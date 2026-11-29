@@ -85,5 +85,6 @@ pub fn all() -> Vec<(&'static str, SuiteFn)> {
         ("security-conformance", runner::security_suite as SuiteFn),
         ("trace-01-mail-offline-revoke", traces::trace01 as SuiteFn),
         ("trace-03-delegation-pool-single-use", traces::trace03 as SuiteFn),
+        ("trace-04-agent-guardian-intake", traces::trace04 as SuiteFn),
     ]
 }

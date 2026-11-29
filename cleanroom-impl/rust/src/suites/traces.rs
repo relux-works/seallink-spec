@@ -199,7 +199,6 @@ pub fn trace01(reg: &Registry) -> Report {
     let exec = d.get("executor_config").unwrap_or(&NULL);
     let ls = d.get("ledger_state").unwrap_or(&NULL);
     let grant = obj_of(d.get("grant").unwrap_or(&NULL));
-    let gid = grants::grant_id(grant);
     let mut chain = d.get("initial_chain_state").cloned().unwrap_or(Value::Null);
     // presentation bundle = inline grant + manifests + sets.auth proof (SPEC-06 §2.1)
     let bundle = obj(vec![
@@ -224,61 +223,156 @@ pub fn trace01(reg: &Registry) -> Report {
             ls.str_at("issuance_opreturn_hex").unwrap_or(""),
         ),
     );
+    let mime = ls.str_at("mime_bytes_hex").and_then(unhex);
     for st in d.arr_at("steps").map(|a| a.as_slice()).unwrap_or(&[]) {
         let name = st.str_at("name").unwrap_or("step");
         if let Some(p) = st.get("chain_patch") {
             merge(&mut chain, p);
         }
-        let r = (|| -> Result<(), String> {
-            let n0 = j.entries.len();
-            if let Some(want) = st.str_at("expected_seal_refusal") {
-                // a witnessed seal spend, observed outside any request
-                let got = grants::grant_seal(&cfg, &chain, &mut j, grant, &gid, None, None);
-                ensure!(got == Err(want), "seal observation {:?} want {}", got, want);
-                if let Some(sp) = st.str_at("spend_txid") {
-                    eq_str("closure.spend_txid", j.entries.last().and_then(|e| e.path_str("body.spend_txid")).unwrap_or(""), sp)?;
+        let r = run_step(&cfg, exec, &chain, &mut j, st, grant, &bundle, None, mime.as_deref());
+        rep.case(&format!("step:{}", name), r);
+    }
+    rep
+}
+
+/// One trace step on the running `(chain, journal)`: a seal observation
+/// (`expected_seal_refusal`) or one request (`invocation`) with its expected verdict, the
+/// byte-exact journal writes, the signed receipt and (on ADMIT) `commit_result`.
+#[allow(clippy::too_many_arguments)]
+fn run_step(
+    cfg: &VCfg,
+    exec: &Value,
+    chain: &Value,
+    j: &mut Journal,
+    st: &Value,
+    grant: &Value,
+    bundle: &Value,
+    raw_message: Option<&[u8]>,
+    mime: Option<&[u8]>,
+) -> Result<(), String> {
+    let gid = grants::grant_id(grant);
+    let n0 = j.entries.len();
+    if let Some(want) = st.str_at("expected_seal_refusal") {
+        // a witnessed seal spend, observed outside any request
+        let got = grants::grant_seal(cfg, chain, j, grant, &gid, None, None);
+        ensure!(got == Err(want), "seal observation {:?} want {}", got, want);
+        if let Some(sp) = st.str_at("spend_txid") {
+            eq_str("closure.spend_txid", j.entries.last().and_then(|e| e.path_str("body.spend_txid")).unwrap_or(""), sp)?;
+        }
+        return check_write(j, n0, st.get("journal_write").unwrap_or(&NULL));
+    }
+    let inv = obj_of(st.get("invocation").unwrap_or(&NULL));
+    let mut rq = req(inv, bundle, exec, st.get("actual_message_meta"), None);
+    rq.raw_message = raw_message.map(|m| m.to_vec());
+    let got = grants::verify_invocation(cfg, chain, j, &rq, None);
+    expect(&got, st.str_at("expected_verdict"), st.str_at("expected_refusal"))?;
+    let receipt = st.get("receipt").map(obj_of);
+    if let Some(rc) = receipt {
+        check_receipt(cfg, exec, rc, inv, st.str_at("expected_refusal"))?;
+        eq_str("receipt.grant_id", rc.path_str("payload.grant_id").unwrap_or(""), &gid)?;
+    }
+    match got {
+        Ok(_) => {
+            check_write(j, n0, st.get("journal_write").ok_or("journal_write missing")?)?;
+            let rc = receipt.ok_or("receipt missing")?;
+            if let Some(ro) = st.get("result_object").map(obj_of) {
+                eq_str("result_sha256", rc.path_str("payload.result_sha256").unwrap_or(""), &hex(&sha256(&jcs(ro))))?;
+                if let Some(mime) = mime {
+                    eq_str("mime_sha256", ro.str_at("mime_sha256").unwrap_or(""), &hex(&sha256(mime)))?;
+                    eq_str("size_bytes", ro.str_at("size_bytes").unwrap_or(""), &mime.len().to_string())?;
                 }
-                return check_write(&j, n0, st.get("journal_write").unwrap_or(&NULL));
-            }
-            let inv = obj_of(st.get("invocation").unwrap_or(&NULL));
-            let rq = req(inv, &bundle, exec, st.get("actual_message_meta"), None);
-            let got = grants::verify_invocation(&cfg, &chain, &mut j, &rq, None);
-            expect(&got, st.str_at("expected_verdict"), st.str_at("expected_refusal"))?;
-            let receipt = st.get("receipt").map(obj_of);
-            if let Some(rc) = receipt {
-                check_receipt(&cfg, exec, rc, inv, st.str_at("expected_refusal"))?;
-                eq_str("receipt.grant_id", rc.path_str("payload.grant_id").unwrap_or(""), &gid)?;
-            }
-            match got {
-                Ok(_) => {
-                    check_write(&j, n0, st.get("journal_write").ok_or("journal_write missing")?)?;
-                    let rc = receipt.ok_or("receipt missing")?;
-                    if let Some(ro) = st.get("result_object").map(obj_of) {
-                        eq_str("result_sha256", rc.path_str("payload.result_sha256").unwrap_or(""), &hex(&sha256(&jcs(ro))))?;
-                        if let Some(mime) = ls.str_at("mime_bytes_hex").and_then(unhex) {
-                            eq_str("mime_sha256", ro.str_at("mime_sha256").unwrap_or(""), &hex(&sha256(&mime)))?;
-                            eq_str("size_bytes", ro.str_at("size_bytes").unwrap_or(""), &mime.len().to_string())?;
-                        }
+                if let Some(raw) = raw_message {
+                    eq_str("message_sha256", ro.str_at("message_sha256").unwrap_or(""), &hex(&sha256(raw)))?;
+                }
+                for k in ["verified_slots", "verified_guardians"] {
+                    if let Some(want) = st.get(k) {
+                        ensure!(ro.get(k).map(jcs) == Some(jcs(want)), "result_object.{} differs from the step's {}", k, k);
                     }
-                    let c = grants::commit_result(
-                        &cfg,
-                        &mut j,
-                        &CommitReq {
-                            receipt_env: rc,
-                            exec,
-                            grant_id: Some(&gid),
-                            actual_quota_usage: None,
-                        },
-                    );
-                    ensure!(c == Ok(Commit::Settled), "commit_result {:?}", c);
-                    check_write(&j, n0 + 1, st.get("settlement_journal_write").ok_or("settlement_journal_write missing")?)
-                }
-                Err(_) => {
-                    ensure!(j.entries.len() == n0, "a refused request wrote {} journal entries", j.entries.len() - n0);
-                    Ok(())
                 }
             }
-        })();
+            let c = grants::commit_result(
+                cfg,
+                j,
+                &CommitReq {
+                    receipt_env: rc,
+                    exec,
+                    grant_id: Some(&gid),
+                    actual_quota_usage: None,
+                },
+            );
+            ensure!(c == Ok(Commit::Settled), "commit_result {:?}", c);
+            check_write(j, n0 + 1, st.get("settlement_journal_write").ok_or("settlement_journal_write missing")?)
+        }
+        Err(_) => {
+            ensure!(j.entries.len() == n0, "a refused request wrote {} journal entries", j.entries.len() - n0);
+            Ok(())
+        }
+    }
+}
+
+// ---- trace-04 --------------------------------------------------------------------------------
+
+/// `origin_bundle` (RUNNERS.md §3.1) assembled from a trace's top-level origin members.
+fn origin_bundle_of(d: &Value) -> Value {
+    let recs = |k: &str| Value::Arr(d.arr_at(k).map(|a| a.iter().map(|x| obj_of(x).clone()).collect()).unwrap_or_default());
+    let mut b = vec![
+        ("origin", obj_of(d.get("origin").unwrap_or(&NULL)).clone()),
+        ("origin_anchor_txid", d.get("origin_anchor_txid").cloned().unwrap_or(Value::Null)),
+        ("name_binding", obj_of(d.get("name_binding").unwrap_or(&NULL)).clone()),
+        ("name_binding_txid", d.get("name_binding_txid").cloned().unwrap_or(Value::Null)),
+        ("guardian_records", recs("guardian_records")),
+        ("guardian_assents", recs("guardian_assents")),
+    ];
+    if let Some(Value::Obj(disc)) = d.get("initial_guardian_disclosures") {
+        let mut m = Map::new();
+        for (slot, v) in disc {
+            m.insert(slot.clone(), obj(vec![("salt_hex", v.get("salt_hex").cloned().unwrap_or(Value::Null))]));
+        }
+        b.push(("initial_guardian_disclosures", Value::Obj(m)));
+    }
+    obj(b)
+}
+
+pub fn trace04(reg: &Registry) -> Report {
+    let mut rep = Report::new("trace-04-agent-guardian-intake.json");
+    let d = match load_vectors(reg, "trace-04-agent-guardian-intake.json") {
+        Ok(d) => d,
+        Err(e) => {
+            rep.case("load", Err(e));
+            return rep;
+        }
+    };
+    walk_records(reg, &mut rep, "", &d);
+    let cfg = cfg_for(reg, d.get("trusted_origin_issuer_pins"));
+    let exec = d.get("executor_config").unwrap_or(&NULL);
+    let mut chain = d.get("initial_chain_state").cloned().unwrap_or(Value::Null);
+    let raw = d.str_at("raw_message_utf8").map(|s| s.as_bytes().to_vec());
+    let ob = origin_bundle_of(&d);
+    let mut j = match Journal::from_seed(&cfg, d.get("initial_journal_state").unwrap_or(&NULL)) {
+        Ok(j) => j,
+        Err(e) => {
+            rep.case("journal", Err(e.to_string()));
+            return rep;
+        }
+    };
+    for st in d.arr_at("steps").map(|a| a.as_slice()).unwrap_or(&[]) {
+        let name = st.str_at("name").unwrap_or("step");
+        if let Some(p) = st.get("chain_patch") {
+            merge(&mut chain, p);
+        }
+        let grant = obj_of(st.str_at("grant_ref").and_then(|k| d.get(k)).unwrap_or(&NULL));
+        let bundle = obj(vec![("grants", Value::Arr(vec![grant.clone()])), ("origin_bundle", ob.clone())]);
+        let r = run_step(&cfg, exec, &chain, &mut j, st, grant, &bundle, raw.as_deref(), None).and_then(|_| {
+            // verifier-derived GuardianEventClass of the ward grant (SPEC-04 §3.1)
+            match st.str_at("derived_event_class") {
+                Some(want) => eq_str(
+                    "derived_event_class",
+                    crate::guardian::derive_event_class(reg, grant.get("payload").unwrap_or(&NULL)),
+                    want,
+                ),
+                None => Ok(()),
+            }
+        });
         rep.case(&format!("step:{}", name), r);
     }
     rep
