@@ -218,6 +218,45 @@ func TestEd25519SmallOrderRForgery(t *testing.T) {
 	t.Fatal("no forgery found (probability ~2^-64)")
 }
 
+// TestEd25519MixedOrderKeyExactEquation pins the exact cofactorless equation
+// [S]B == R + [k]A for a mixed-order key A = [a]B + T (T of order 8), which
+// SPEC-01 §4.1 admits as a valid key. An honest signature (R = [r]B,
+// S = r + k*a) satisfies the equation iff [k]T == identity (k = 0 mod 8):
+// such signatures MUST verify and all others MUST NOT. An implementation that
+// computes [S]B + [(L-k) mod L]A instead (negating the scalar) gets the
+// k = 0 mod 8 case wrong because [L]A = [5]T != identity.
+func TestEd25519MixedOrderKeyExactEquation(t *testing.T) {
+	a, _ := new(edwards25519.Scalar).SetUniformBytes(sha512Sum([]byte("mixed-order-key")))
+	T, _ := decodeEd25519Canonical(hashes.MustHex("c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a"))
+	A := new(edwards25519.Point).Add(new(edwards25519.Point).ScalarBaseMult(a), T)
+	Ab := A.Bytes()
+	if !ValidEd25519Strict(Ab) || isPrimeOrder(A) {
+		t.Fatal("expected a valid mixed-order key")
+	}
+	accepted, rejected := 0, 0
+	for i := 0; i < 200 && (accepted < 3 || rejected < 3); i++ {
+		M := []byte{byte(i), 'm', 'o'}
+		r, _ := new(edwards25519.Scalar).SetUniformBytes(sha512Sum([]byte("nonce"), M))
+		Rb := new(edwards25519.Point).ScalarBaseMult(r).Bytes()
+		k, _ := new(edwards25519.Scalar).SetUniformBytes(sha512Sum(Rb, Ab, M))
+		S := new(edwards25519.Scalar).MultiplyAdd(k, a, r)
+		sig := append(append([]byte(nil), Rb...), S.Bytes()...)
+		kTzero := new(edwards25519.Point).ScalarMult(k, T).Equal(edwards25519.NewIdentityPoint()) == 1
+		got := VerifyEd25519Strict(Ab, M, sig)
+		if got != kTzero {
+			t.Fatalf("i=%d: verify=%v but exact equation holds=%v", i, got, kTzero)
+		}
+		if got {
+			accepted++
+		} else {
+			rejected++
+		}
+	}
+	if accepted == 0 || rejected == 0 {
+		t.Fatalf("did not exercise both branches (accepted=%d rejected=%d)", accepted, rejected)
+	}
+}
+
 func TestEd25519KeyValidity(t *testing.T) {
 	// All 8 small-order points (canonical encodings) must be rejected.
 	small := []string{

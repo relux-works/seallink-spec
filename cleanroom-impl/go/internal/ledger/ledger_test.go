@@ -546,8 +546,8 @@ const (
 	pkG = "02513c0df2541b9bcd92e786b23e515ed45926ebab0641caa38965f1e5ae757076"
 )
 
-// offCurveKey returns a well-formed 03-prefixed key whose x has no curve
-// point, sorting just above pkA's "0369" prefix range is irrelevant.
+// offCurveKey returns a well-formed 03-prefixed key whose x-coordinate has
+// no point on secp256k1.
 func offCurveKey(t *testing.T) string {
 	for i := 1; i < 1000; i++ {
 		k := fmt.Sprintf("036a%062x", i)

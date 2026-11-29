@@ -17,7 +17,8 @@ type GateOpts struct {
 	OperatorMinDepth  int64
 	MaxAutomatonSteps int64
 	MaxHistorySteps   int64
-	HistoricalOnly    bool // historical_existence_only
+	HistoricalOnly    bool  // historical_existence_only
+	AtTime            int64 // historical at_time (0 = none)
 }
 
 // Status is the verified origin status of a resolved name.

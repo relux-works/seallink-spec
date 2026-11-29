@@ -468,3 +468,66 @@ func ReverseBytes(b []byte) []byte {
 	}
 	return out
 }
+
+// FoldTxMerkleBranch folds a block transaction Merkle branch like
+// FoldMerkleBranch but rejects a step where the leaf/node sits at an odd
+// (right-child) position and its left sibling equals it: such a node can only
+// be Bitcoin's duplicated last element, i.e. a fictitious index
+// (CVE-2012-2459 guard of PROFILE-artifact-v1 SegWitNameUpdateProof check 3).
+// A legitimate even-position last element whose sibling is its own duplicate
+// is accepted.
+func FoldTxMerkleBranch(leaf []byte, branch [][]byte, idx uint64) ([]byte, error) {
+	cur := append([]byte{}, leaf...)
+	for _, h := range branch {
+		if idx&1 != 0 {
+			if bytes.Equal(h, cur) {
+				return nil, fmt.Errorf("merkle: odd-position duplicate sibling")
+			}
+			cur = hashes.DSHA256(append(append([]byte{}, h...), cur...))
+		} else {
+			cur = hashes.DSHA256(append(append([]byte{}, cur...), h...))
+		}
+		idx >>= 1
+	}
+	if idx != 0 {
+		return nil, fmt.Errorf("merkle: index exceeds branch depth")
+	}
+	return cur, nil
+}
+
+// witnessCommitmentPrefix is OP_RETURN PUSH36 aa21a9ed (BIP-141).
+var witnessCommitmentPrefix = []byte{0x6a, 0x24, 0xaa, 0x21, 0xa9, 0xed}
+
+// WitnessCommitment extracts the BIP-141 witness commitment [6:38] from the
+// LAST coinbase output whose scriptPubKey starts with 6a24aa21a9ed and has
+// len >= 38.
+func WitnessCommitment(coinbase *Tx) ([]byte, bool) {
+	for i := len(coinbase.Outputs) - 1; i >= 0; i-- {
+		spk := coinbase.Outputs[i].ScriptPubKey
+		if len(spk) >= 38 && bytes.HasPrefix(spk, witnessCommitmentPrefix) {
+			return append([]byte{}, spk[6:38]...), true
+		}
+	}
+	return nil, false
+}
+
+// WitnessReservedValue returns the coinbase's single 32-byte witness
+// reserved value (vin[0].witness must hold exactly one 32-byte item).
+func WitnessReservedValue(coinbase *Tx) ([]byte, bool) {
+	if len(coinbase.Inputs) != 1 {
+		return nil, false
+	}
+	w := coinbase.Inputs[0].Witness
+	if len(w) != 1 || len(w[0]) != 32 {
+		return nil, false
+	}
+	return append([]byte{}, w[0]...), true
+}
+
+// WitnessMerkleCommitment returns SHA256d(wtxidRoot || reserved).
+func WitnessMerkleCommitment(wtxidRoot, reserved []byte) []byte {
+	return hashes.DSHA256(append(append([]byte{}, wtxidRoot...), reserved...))
+}
+
+// NonWitnessSize returns len(SerializeNoWitness()) (anti-64-byte check).
+func (tx *Tx) NonWitnessSize() int { return len(tx.SerializeNoWitness()) }

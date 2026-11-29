@@ -156,9 +156,14 @@ func VerifyEd25519Strict(pk32, msg, sig64 []byte) bool {
 	if err != nil {
 		return false
 	}
-	// R' = [S]B + [-k]A ; accept iff R' == R.
-	negK := new(edwards25519.Scalar).Negate(k)
-	Rp := new(edwards25519.Point).VarTimeDoubleScalarBaseMult(negK, A, S)
+	// R' = [k](-A) + [S]B ; accept iff R' == R.
+	//
+	// Negate the POINT, not the scalar: (L - k) is congruent to -k only on
+	// the prime-order subgroup. A mixed-order A (non-small-order, hence a
+	// valid WIRE_KEY) has [L]A != identity, so [S]B + [L-k]A would differ
+	// from the spec equation [S]B == R + [k]A (SPEC-GAPS-notes.md G-ED-MIXED).
+	minusA := new(edwards25519.Point).Negate(A)
+	Rp := new(edwards25519.Point).VarTimeDoubleScalarBaseMult(k, minusA, S)
 	return Rp.Equal(R) == 1
 }
 
