@@ -33,6 +33,7 @@ type Ctx struct {
 	ActiveBindingID string
 	RecoveryBurned  bool
 	RecoveryOutcome string
+	RecoverySeal    map[string]any // current (unspent / last walked) recovery seal outpoint
 	RebindOutcome   string
 	CapH            int64 // capacity anchor height (0 if none)
 	CapRecord       map[string]any

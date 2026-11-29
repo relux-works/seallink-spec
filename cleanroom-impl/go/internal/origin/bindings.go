@@ -146,6 +146,7 @@ func (c *Ctx) recovery() string {
 	wantSpk, _, _ := ledger.CompilePolicy(want)
 	cur := c.ActiveBinding
 	for step := 0; step <= 256; step++ {
+		c.RecoverySeal = map[string]any{"txid": txid, "vout": vout}
 		sp, spent := v.SpendOf(txid, vout)
 		if !spent {
 			return ""
