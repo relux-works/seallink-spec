@@ -1,1 +1,31 @@
-logic sites total (verifier): 1723 | sampled: 76 across 20 security-critical functions
+logic_mutation_sample.py <repo> 4 8  (verifier logic sites total: 1723; deterministic sample across 20 security-critical functions)
+sampled 76 | outcomes {'survived': 29, 'exception': 11, 'timeout': 4, 'semantic_fail': 32} | SURVIVED 29
+  SURVIVOR tools/seallink_verifier.py:877 check_continuity and->or :: self.write_token_active = (ew.get("active_write_token") == self.write_token) and self.write_token_active
+  SURVIVOR tools/seallink_verifier.py:886 check_continuity and->or :: if self.pos == self.witness_pos + 1 and self.entries and self.entries[-1]["prev_commitment"] == self.witness_c
+  SURVIVOR tools/seallink_verifier.py:1743 check_chain_observation or->and :: if (self.require_observation_bracket or c.get("observation_bracket") is not None) and not self._is_bracket_con
+  SURVIVOR tools/seallink_verifier.py:1778 check_chain_observation or->and :: if not isinstance(p_h, int) or isinstance(p_h, bool) or not isinstance(p_hash, str) or len(p_hash) != 64:
+  SURVIVOR tools/seallink_verifier.py:1858 _tx_satisfies_witness_w or->and :: if not isinstance(inputs, list) or not inputs:
+  SURVIVOR tools/seallink_verifier.py:1866 _tx_satisfies_witness_w or->and :: if not isinstance(wit, list) or len(wit) < 2:
+  SURVIVOR tools/seallink_verifier.py:1872 _tx_satisfies_witness_w or->and :: if not isinstance(item, str) or len(item) % 2 != 0:
+  SURVIVOR tools/seallink_verifier.py:1938 evaluate_seal or->and :: if not tx or conf_h is None or not out or out.get("script_pubkey_hex") != exp_spk.hex():
+  SURVIVOR tools/seallink_verifier.py:1993 evaluate_single_use_seal or->and :: if branch != 0 or out.get("absent_from_utxo") or dec_11 is None:
+  SURVIVOR tools/seallink_verifier.py:2027 _is_owner_authored_update or->and :: if pinp.get("txid") != prev_upd.get("txid") or pinp.get("vout") != prev_upd.get("vout"):
+  SURVIVOR tools/seallink_verifier.py:2037 _is_owner_authored_update or->and :: if not isinstance(sh_bytes, list) or not sh_bytes:
+  SURVIVOR tools/seallink_verifier.py:2742 _verify_salted_set_entry_proof or->and :: if perr is not None or e_res is None:
+  SURVIVOR tools/seallink_verifier.py:2757 _verify_salted_set_entry_proof and->or :: if dormant_pins and sl.sha256(sl.jcs_encode({"m": 1, "pks": [e_res["key"]]})).hex() in dormant_pins:
+  SURVIVOR tools/seallink_verifier.py:2979 verify_auth_challenge or->and :: if self.binding_profile is None or p["network"] != self.pinned_network or p["genesis"] != self.pinned_genesis:
+  SURVIVOR tools/seallink_verifier.py:2997 verify_auth_challenge or->and :: or "issued_at" not in rec
+  SURVIVOR tools/seallink_verifier.py:3270 verify_owner_command or->and :: if self.binding_profile is None or p["network"] != self.pinned_network or p["genesis"] != self.pinned_genesis:
+  SURVIVOR tools/seallink_verifier.py:3288 verify_owner_command or->and :: if len(sig_pks) != 1 or sig_pol["m"] != 1:
+  SURVIVOR tools/seallink_verifier.py:6494 _verify_0x14_utxo_chain or->and :: if rem < 1 or cur_op.get("vout") != 1:
+  SURVIVOR tools/seallink_verifier.py:6545 _verify_0x14_utxo_chain and->or :: if isinstance(cand_tid, str) and self._decode_opreturn_tx(cand_tx, expected_action="0x14") is not None:
+  SURVIVOR tools/seallink_verifier.py:6896 verify_log_fraud or->and :: if self.binding_profile is None or f_res["network"] != self.pinned_network or f_res["genesis"] != self.pinned_
+  SURVIVOR tools/seallink_verifier.py:7987 verify_tier2_name_history_page or->and :: or not self.binding_profile.supports_namecoin_spv
+  SURVIVOR tools/seallink_verifier.py:8063 verify_tier2_name_history_page and->or :: if (ep_start is not None and prev_bits is not None and prev_ntime is not None)
+  SURVIVOR tools/seallink_verifier.py:8171 verify_tier2_name_history_page and->or :: if vin_n["prev_txid"] == spv_res["txid"] and vin_n["prev_vout"] == spv_res["name_vout"]:
+  SURVIVOR tools/seallink_verifier.py:8809 _verify_named_recipient_auth or->and :: r_ob = bundle.get("recipient_origin_bundle") or bundle.get("origin_bundle")
+  SURVIVOR tools/seallink_verifier.py:8816 _verify_named_recipient_auth or->and :: allow_unresolved_voluntary_rebind=(r_ob is not None or bool(r_obs)),
+  SURVIVOR tools/seallink_verifier.py:8827 _verify_named_recipient_auth or->and :: pres_m: dict[str, dict[str, Any]] = dict(bundle.get("manifests") or {})
+  SURVIVOR tools/seallink_verifier.py:8835 _verify_named_recipient_auth or->and :: if not isinstance(sig_pol, dict) or sig_pol.get("m") != 1 or len(sig_pol.get("pks", [])) != 1:
+  SURVIVOR tools/seallink_verifier.py:8897 admit_and_reserve or->and :: if self.binding_profile is None or inv_p["network"] != self.pinned_network or inv_p["genesis"] != self.pinned_
+  SURVIVOR tools/seallink_verifier.py:10925 verify_bearer_session or->and :: or not act_meta.get("allows_bearer_session", False)

@@ -1,0 +1,4 @@
+[retarget] 423 mainnet boundaries 2016..853719: mismatches=0 []
+[retarget] same boundaries with Bitcoin H-2016 ancestor: mismatches=412
+[auxpow] sampled 129 real mainnet blocks: {"ok": 129, "fail": [], "fabe": 122, "nofabe": 7, "branch>0": 85, "cb_vin!=1": 0, "cb_has_witness": 0, "nonauxpow": 0}
+$PY -I consensus_mainnet_auxpow_retarget_differential.py   5.22s user 8.81s system 71% cpu 19.684 total

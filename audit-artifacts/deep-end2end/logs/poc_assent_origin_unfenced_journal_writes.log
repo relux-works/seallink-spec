@@ -10,3 +10,5 @@
    journal fenced (CAS token moved to 2)   : REFUSE JOURNAL_FENCED | writes: 0
    journal other partition (regtest)       : REFUSE CHAIN_MISMATCH | writes: 0
    journal lost (witness unreadable)       : REFUSE JOURNAL_LOST | writes: 0
+
+RESULT: CONFIRMED — 6/6 unfenced outcomes (crash or durable write) vs clean JOURNAL_* / CHAIN_MISMATCH refusals on verify_invocation

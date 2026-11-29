@@ -75,12 +75,21 @@ def run_invocation(j: sv.FencedJournal) -> str:
 
 A = "d10-a17-live-ward-assent-0x0b-compromised-refuse"
 O = "d7-bnd-status-spend-depth-eq-2-subject-ended"
+outs: list = []
 print(f"[assent] {A} (shipped: {cases[A]['expected_refusal']})")
 for lbl, j in journals().items():
-    print(f"   journal {lbl:<32}: {run_assent(A, j)}")
+    outs.append(run_assent(A, j))
+    print(f"   journal {lbl:<32}: {outs[-1]}")
 print(f"[origin_status] {O} (shipped: {cases[O]['expected_refusal']})")
 for lbl, j in journals().items():
-    print(f"   journal {lbl:<32}: {run_origin(O, j)}")
+    outs.append(run_origin(O, j))
+    print(f"   journal {lbl:<32}: {outs[-1]}")
+ctl: list = []
 print("[control] verify_invocation with the same journals")
 for lbl, j in journals().items():
-    print(f"   journal {lbl:<32}: {run_invocation(j)}")
+    ctl.append(run_invocation(j))
+    print(f"   journal {lbl:<32}: {ctl[-1]}")
+bad = sum(("UNCAUGHT" in o) or ("closures written: []" not in o) for o in outs)
+ok_ctl = all("writes: 0" in c and c.startswith("REFUSE") for c in ctl)
+print(f"\nRESULT: {'CONFIRMED' if bad == 6 and ok_ctl else 'NOT REPRODUCED'} — {bad}/6 unfenced outcomes (crash or durable write) vs "
+      f"{'clean JOURNAL_* / CHAIN_MISMATCH refusals' if ok_ctl else 'unexpected control'} on verify_invocation")
