@@ -1,0 +1,2359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.16/schemas/runner-contract.schema.json",
+  "title": "SealLink Conformance Vector Runner Contract Schema",
+  "description": "Closed Draft 2020-12 schema validating case envelopes and per-runner input key allowlists for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/RefusalMatrixDocument"
+    },
+    {
+      "$ref": "#/$defs/SecurityConformanceDocument"
+    }
+  ],
+  "$defs": {
+    "ModuleTag": {
+      "type": "string",
+      "enum": [
+        "core",
+        "bearer-sessions",
+        "service-migration",
+        "federated-screening",
+        "artifact-notarization",
+        "webauthn-fido2"
+      ]
+    },
+    "RuleId": {
+      "type": "string",
+      "pattern": "^SL-[A-Z]+-[0-9]{3}$"
+    },
+    "RefusalCodeStr": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]{3,63}$"
+    },
+    "MatrixCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "expected_refusal",
+        "inputs",
+        "module",
+        "rule",
+        "runner"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/RefusalCodeStr"
+        },
+        "expected_refusal": {
+          "$ref": "#/$defs/RefusalCodeStr"
+        },
+        "inputs": {
+          "type": "object"
+        },
+        "module": {
+          "$ref": "#/$defs/ModuleTag"
+        },
+        "rule": {
+          "$ref": "#/$defs/RuleId"
+        },
+        "runner": {
+          "type": "string",
+          "enum": [
+            "artifact_ticket",
+            "assent",
+            "auth_challenge",
+            "bearer_session",
+            "credential",
+            "federation",
+            "invocation",
+            "log_checkpoint",
+            "migration",
+            "notary_act",
+            "opreturn_decode",
+            "origin_status",
+            "owner_command",
+            "script_parse",
+            "wire_raw"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "artifact_ticket"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "enabled_modules": {},
+                  "journal": {},
+                  "policy": {},
+                  "provisional_revocations": {},
+                  "ticket": {}
+                },
+                "required": [
+                  "chain",
+                  "policy",
+                  "ticket"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "assent"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "anchor_height": {},
+                  "anchor_time": {},
+                  "assent": {},
+                  "chain": {},
+                  "contract": {},
+                  "enabled_modules": {},
+                  "journal": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "assent",
+                  "chain",
+                  "contract",
+                  "origin_bundle",
+                  "trusted_origin_issuer_pins"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "auth_challenge"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "allowed_fido2_origins": {},
+                  "auth_proof": {},
+                  "chain": {},
+                  "challenge": {},
+                  "enabled_modules": {},
+                  "expected_audience": {},
+                  "expected_rp_id": {},
+                  "journal": {},
+                  "manifests": {},
+                  "origin_bundle": {},
+                  "service_id": {}
+                },
+                "required": [
+                  "chain",
+                  "challenge",
+                  "journal",
+                  "manifests",
+                  "service_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "bearer_session"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "action": {},
+                  "actual_message_meta": {},
+                  "arguments": {},
+                  "chain": {},
+                  "contract_env": {},
+                  "enabled_modules": {},
+                  "grant_env": {},
+                  "journal": {},
+                  "parent_grant_env": {},
+                  "slot_binding": {},
+                  "target": {},
+                  "token": {}
+                },
+                "required": [
+                  "chain",
+                  "journal",
+                  "slot_binding",
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "credential"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "allow_reinstatement": {},
+                  "anchor_txid": {},
+                  "chain": {},
+                  "credential": {},
+                  "journal": {},
+                  "log_ctx": {},
+                  "origin_bundle": {}
+                },
+                "required": [
+                  "anchor_txid",
+                  "chain",
+                  "credential"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "federation"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "enabled_modules": {},
+                  "grant": {},
+                  "journal": {},
+                  "peer_ctx": {},
+                  "policy": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "chain",
+                  "grant",
+                  "journal",
+                  "peer_ctx",
+                  "policy"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "invocation"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "actual_message_meta": {},
+                  "allow_window_only": {},
+                  "bundle": {},
+                  "chain": {},
+                  "enabled_modules": {},
+                  "executor_cfg": {},
+                  "invocation": {},
+                  "journal": {},
+                  "operator_min_depth": {},
+                  "trusted_origin_issuer_pins": {},
+                  "use_txid": {}
+                },
+                "required": [
+                  "actual_message_meta",
+                  "bundle",
+                  "chain",
+                  "executor_cfg",
+                  "invocation",
+                  "journal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "log_checkpoint"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "checkpoint": {},
+                  "checkpoint_txid": {},
+                  "genesis_seal": {},
+                  "journal": {},
+                  "prev_checkpoint": {},
+                  "prev_checkpoint_txid": {},
+                  "required_depth": {}
+                },
+                "required": [
+                  "chain",
+                  "checkpoint",
+                  "checkpoint_txid",
+                  "journal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "migration"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "enabled_modules": {},
+                  "export_bundle": {},
+                  "journal": {},
+                  "local_executor_pin": {},
+                  "manifests": {},
+                  "migration": {},
+                  "mode": {}
+                },
+                "required": [
+                  "chain",
+                  "export_bundle",
+                  "journal",
+                  "local_executor_pin",
+                  "manifests",
+                  "migration"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "notary_act"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "allow_reinstatement": {},
+                  "anchor_txid": {},
+                  "chain": {},
+                  "journal": {},
+                  "log_ctx": {},
+                  "notary_act": {}
+                },
+                "required": [
+                  "chain",
+                  "log_ctx",
+                  "notary_act"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "opreturn_decode"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "script_hex": {}
+                },
+                "required": [
+                  "script_hex"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "origin_status"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "assert_binding_id": {},
+                  "chain": {},
+                  "origin_bundle": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "chain",
+                  "origin_bundle",
+                  "trusted_origin_issuer_pins"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "owner_command"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "command": {},
+                  "device_proof": {},
+                  "is_foreign_service": {},
+                  "manifests": {},
+                  "origin_bundle": {},
+                  "owner_manifest": {}
+                },
+                "required": [
+                  "chain",
+                  "command",
+                  "device_proof",
+                  "is_foreign_service"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "script_parse"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "script_hex": {}
+                },
+                "required": [
+                  "script_hex"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "wire_raw"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "max_bytes": {},
+                  "raw_hex": {}
+                },
+                "required": [
+                  "raw_hex"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "SecurityCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_refusal",
+        "expected_verdict",
+        "id",
+        "inputs",
+        "module",
+        "note",
+        "rules",
+        "runner"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "module": {
+          "$ref": "#/$defs/ModuleTag"
+        },
+        "runner": {
+          "type": "string",
+          "enum": [
+            "artifact_ticket",
+            "assent",
+            "auth_challenge",
+            "auth_upgrade",
+            "bearer_session",
+            "cert_entry_proof",
+            "chain_obs",
+            "commit_edge",
+            "continuity",
+            "contract_assents",
+            "credential",
+            "federation",
+            "historical_rereg",
+            "init_verifier",
+            "invocation",
+            "issuer_role",
+            "journal_cas_fence",
+            "journal_entry_wire",
+            "log_checkpoint",
+            "log_fraud",
+            "member_entry_proof",
+            "migration",
+            "multi_step_journal",
+            "name_resolve",
+            "notary_act",
+            "origin_status",
+            "owner_command",
+            "raw_wire",
+            "release",
+            "replay_journal_tamper",
+            "restart_recovery",
+            "seal",
+            "session_lifecycle",
+            "set_entry",
+            "sibling_rows_replay",
+            "single_use_anti_dos",
+            "single_use_seal",
+            "statement",
+            "termination",
+            "tier2_name_history",
+            "two_phase_commit",
+            "verdict"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/RuleId"
+          }
+        },
+        "expected_verdict": {
+          "type": "string",
+          "enum": [
+            "ADMIT",
+            "ADMIT_WARD",
+            "ADMIT_AUTONOMOUS",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
+        },
+        "expected_refusal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RefusalCodeStr"
+            }
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputs": {
+          "type": "object"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "artifact_ticket"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "enabled_modules": {},
+                  "journal": {},
+                  "origin_bundles_by_oid": {},
+                  "policy": {},
+                  "provisional_revocations": {},
+                  "ticket": {}
+                },
+                "required": [
+                  "chain",
+                  "policy",
+                  "ticket"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "assent"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "anchor_height": {},
+                  "anchor_time": {},
+                  "assent": {},
+                  "assent_anchor_txid": {},
+                  "assent_batch_proof": {},
+                  "chain": {},
+                  "contract": {},
+                  "contract_anchor_txid": {},
+                  "enabled_modules": {},
+                  "journal": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "assent",
+                  "chain",
+                  "contract"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "auth_challenge"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "allowed_fido2_origins": {},
+                  "auth_proof": {},
+                  "chain": {},
+                  "challenge": {},
+                  "enabled_modules": {},
+                  "expect_registration": {},
+                  "expected_audience": {},
+                  "expected_channel_binding": {},
+                  "expected_registration": {},
+                  "expected_rp_id": {},
+                  "journal": {},
+                  "manifests": {},
+                  "origin_bundle": {},
+                  "service_id": {}
+                },
+                "required": [
+                  "chain",
+                  "challenge",
+                  "journal",
+                  "service_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "auth_upgrade"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "auth_proof": {},
+                  "chain": {},
+                  "enabled_modules": {},
+                  "expected_account_id": {},
+                  "expected_audience": {},
+                  "expected_channel_binding": {},
+                  "expected_provisional_auth_alg": {},
+                  "expected_provisional_auth_pubkey": {},
+                  "expected_provisional_rp_id": {},
+                  "expected_rp_id": {},
+                  "expected_service_id": {},
+                  "journal": {},
+                  "manifests": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "upgrade": {}
+                },
+                "required": [
+                  "auth_proof",
+                  "chain",
+                  "expected_provisional_auth_pubkey",
+                  "expected_service_id",
+                  "manifests",
+                  "upgrade"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "bearer_session"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "action": {},
+                  "actual_message_meta": {},
+                  "arguments": {},
+                  "chain": {},
+                  "contract_env": {},
+                  "disclosed_clauses": {},
+                  "enabled_modules": {},
+                  "executor_cfg": {},
+                  "expect_zero_writes": {},
+                  "framework_contract_env": {},
+                  "grant_env": {},
+                  "journal": {},
+                  "manifests": {},
+                  "origin_bundle": {},
+                  "origin_bundles_by_oid": {},
+                  "parent_grant_env": {},
+                  "slot_binding": {},
+                  "target": {},
+                  "token": {}
+                },
+                "required": [
+                  "chain",
+                  "journal",
+                  "slot_binding",
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "cert_entry_proof"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "cert_proof": {},
+                  "chain": {},
+                  "device_proof": {},
+                  "is_foreign_service": {},
+                  "journal": {},
+                  "manifests": {},
+                  "origin_bundle": {},
+                  "origin_bundles_by_oid": {},
+                  "owner_manifest": {},
+                  "private_body_hex": {},
+                  "private_body_salt_hex": {},
+                  "statement": {}
+                },
+                "required": [
+                  "cert_proof",
+                  "chain",
+                  "owner_manifest",
+                  "statement"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "chain_obs"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "rebracket": {},
+                  "require_observation_bracket": {},
+                  "risk_class": {}
+                },
+                "required": [
+                  "chain"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "commit_edge"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "actual_message_meta": {},
+                  "actual_quota_usage": {},
+                  "admit_replay_after_p2": {},
+                  "bundle": {},
+                  "chain": {},
+                  "executor_cfg": {},
+                  "expect_head_commitment": {},
+                  "expect_settlement_order": {},
+                  "expect_settlement_recorded_at": {},
+                  "expect_single_use_closure_count": {},
+                  "expect_total_entries": {},
+                  "extra_commits": {},
+                  "invocation": {},
+                  "journal_id": {},
+                  "override_grant_id": {},
+                  "post_restart_new_invocation": {},
+                  "receipt_env": {},
+                  "second_receipt_env": {},
+                  "self_contained_restart": {},
+                  "skip_phase1": {},
+                  "use_txid": {}
+                },
+                "required": [
+                  "chain",
+                  "executor_cfg",
+                  "journal_id",
+                  "receipt_env"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "continuity"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "journal": {}
+                },
+                "required": [
+                  "journal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "contract_assents"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "anchor_height": {},
+                  "anchor_time": {},
+                  "assent_anchors": {},
+                  "assents": {},
+                  "chain": {},
+                  "contract": {},
+                  "contract_anchor_txid": {},
+                  "journal": {},
+                  "origin_bundle": {},
+                  "origin_bundles": {},
+                  "origin_bundles_by_oid": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "assents",
+                  "chain",
+                  "contract"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "credential"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "allow_reinstatement": {},
+                  "anchor_txid": {},
+                  "chain": {},
+                  "credential": {},
+                  "expected_log_id": {},
+                  "heartbeat_max_blocks": {},
+                  "issuer_origin_bundle": {},
+                  "journal": {},
+                  "log_ctx": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "pinned_network": {},
+                  "supported_kinds": {},
+                  "trusted_origin_issuer_pins": {},
+                  "withdrawal_doc": {}
+                },
+                "required": [
+                  "chain",
+                  "credential"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "federation"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "enabled_modules": {},
+                  "grant": {},
+                  "journal": {},
+                  "peer_ctx": {},
+                  "policy": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "chain",
+                  "grant",
+                  "peer_ctx",
+                  "policy"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "historical_rereg"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "name": {},
+                  "new_owner_policy": {},
+                  "new_registration": {},
+                  "old_anchor_txid": {},
+                  "old_credential": {},
+                  "old_owner_policy": {},
+                  "old_registration": {},
+                  "pinned_genesis": {},
+                  "pinned_network": {},
+                  "post_expiry_anchor_txid": {},
+                  "post_expiry_credential": {}
+                },
+                "required": [
+                  "chain",
+                  "name",
+                  "new_owner_policy",
+                  "new_registration",
+                  "old_anchor_txid",
+                  "old_credential",
+                  "old_owner_policy",
+                  "old_registration",
+                  "pinned_genesis",
+                  "pinned_network",
+                  "post_expiry_anchor_txid",
+                  "post_expiry_credential"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "init_verifier"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "enabled_modules": {},
+                  "pinned_genesis": {},
+                  "pinned_network": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "trusted_origin_issuer_pins"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "invocation"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "actual_message_meta": {},
+                  "actual_quota_usage": {},
+                  "allow_window_only": {},
+                  "bundle": {},
+                  "chain": {},
+                  "enabled_modules": {},
+                  "executor_cfg": {},
+                  "expect_zero_closures": {},
+                  "expect_zero_writes": {},
+                  "external_witness": {},
+                  "invocation": {},
+                  "journal": {},
+                  "operator_min_depth": {},
+                  "raw_message_hex": {},
+                  "require_observation_bracket": {},
+                  "trusted_origin_issuer_pins": {},
+                  "use_txid": {},
+                  "write_race": {},
+                  "write_token": {}
+                },
+                "required": [
+                  "bundle",
+                  "chain",
+                  "executor_cfg",
+                  "invocation",
+                  "journal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "issuer_role"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "anchor_height": {},
+                  "chain": {},
+                  "envelope": {},
+                  "issuer_pin": {},
+                  "journal": {},
+                  "origin_bundle": {},
+                  "resolve_at_tip": {},
+                  "role": {}
+                },
+                "required": [
+                  "anchor_height",
+                  "chain",
+                  "envelope",
+                  "issuer_pin",
+                  "role"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "journal_cas_fence"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "journal_id": {}
+                },
+                "required": [
+                  "journal_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "journal_entry_wire"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "body": {},
+                  "expect_exact_bytes": {},
+                  "expect_gt_16384": {},
+                  "journal_id": {},
+                  "kind": {}
+                },
+                "required": [
+                  "body",
+                  "journal_id",
+                  "kind"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "log_checkpoint"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "checkpoint": {},
+                  "checkpoint_txid": {},
+                  "expect_closure_written": {},
+                  "expect_journal_writes": {},
+                  "expect_log_head_txid": {},
+                  "genesis_seal": {},
+                  "is_head": {},
+                  "journal": {},
+                  "max_total_0x14_steps": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "predecessor_chain": {},
+                  "predecessor_terminal_checkpoint": {},
+                  "prev_checkpoint": {},
+                  "prev_checkpoint_txid": {},
+                  "replay_restart_check": {},
+                  "required_depth": {}
+                },
+                "required": [
+                  "chain",
+                  "checkpoint",
+                  "checkpoint_txid"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "log_fraud"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "expect_zero_closures": {},
+                  "expect_zero_writes": {},
+                  "fraud": {},
+                  "journal": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "post_fraud_log_ctx": {},
+                  "post_fraud_policy": {},
+                  "post_fraud_release": {},
+                  "post_fraud_ticket": {}
+                },
+                "required": [
+                  "chain",
+                  "fraud"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "member_entry_proof"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "expected_owner_policy": {},
+                  "expected_registration": {},
+                  "journal": {},
+                  "manifests": {},
+                  "member_pin": {},
+                  "member_proof": {},
+                  "operator_manifest": {},
+                  "operator_name": {},
+                  "origin_bundle": {},
+                  "origin_bundles_by_oid": {},
+                  "required_depth": {}
+                },
+                "required": [
+                  "chain",
+                  "member_pin",
+                  "member_proof",
+                  "operator_manifest",
+                  "operator_name"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "migration"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "dest_accept_stmt": {},
+                  "enabled_modules": {},
+                  "expect_zero_writes": {},
+                  "export_bundle": {},
+                  "holder_assent": {},
+                  "journal": {},
+                  "local_executor_pin": {},
+                  "manifests": {},
+                  "migration": {},
+                  "mode": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "origin_bundles_by_oid": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "chain",
+                  "export_bundle",
+                  "journal",
+                  "manifests",
+                  "migration"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "multi_step_journal"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "expect_head_commitment": {},
+                  "journal": {},
+                  "operator_min_depth": {},
+                  "steps": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "journal",
+                  "steps"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "name_resolve"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "at_height": {},
+                  "chain": {},
+                  "check_manifest": {},
+                  "check_role": {},
+                  "expected_owner_policy": {},
+                  "expected_registration": {},
+                  "journal": {},
+                  "manifests": {},
+                  "max_history_steps": {},
+                  "name": {},
+                  "presented_role_policy": {},
+                  "recent_block_height": {},
+                  "require_history": {},
+                  "require_writer": {}
+                },
+                "required": [
+                  "chain",
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "notary_act"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "allow_reinstatement": {},
+                  "allowed_notaries": {},
+                  "anchor_txid": {},
+                  "chain": {},
+                  "contract_obj": {},
+                  "expected_child_binding": {},
+                  "expected_log_id": {},
+                  "expected_notary_name": {},
+                  "heartbeat_max_blocks": {},
+                  "journal": {},
+                  "log_ctx": {},
+                  "notary": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "chain",
+                  "notary"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "origin_status"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "assert_binding_id": {},
+                  "at_height": {},
+                  "at_time": {},
+                  "chain": {},
+                  "expect_active_name": {},
+                  "expect_rebind_outcome": {},
+                  "expect_recovery_burned": {},
+                  "expect_recovery_outcome": {},
+                  "historical_existence_only": {},
+                  "journal": {},
+                  "max_automaton_steps": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "chain",
+                  "origin_bundle",
+                  "trusted_origin_issuer_pins"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "owner_command"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "command": {},
+                  "device_proof": {},
+                  "enabled_modules": {},
+                  "expected_target_executor": {},
+                  "is_foreign_service": {},
+                  "journal": {},
+                  "manifests": {},
+                  "origin_bundle": {},
+                  "owner_manifest": {}
+                },
+                "required": [
+                  "chain",
+                  "command",
+                  "device_proof",
+                  "is_foreign_service"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "raw_wire"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "enabled_modules": {},
+                  "expected_type": {},
+                  "max_bytes_override": {},
+                  "max_wire_bytes": {},
+                  "object": {},
+                  "raw_bytes_hex": {},
+                  "raw_bytes_utf8": {}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "release"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "allow_reinstatement": {},
+                  "anchor_txid": {},
+                  "chain": {},
+                  "expected_log_id": {},
+                  "heartbeat_max_blocks": {},
+                  "journal": {},
+                  "log_ctx": {},
+                  "operator_min_depth": {},
+                  "origin_bundle": {},
+                  "release": {}
+                },
+                "required": [
+                  "chain",
+                  "release"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "replay_journal_tamper"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "entries": {},
+                  "journal_id": {},
+                  "receipt_store": {},
+                  "require_witness": {},
+                  "witness_commitment": {},
+                  "witness_pos": {},
+                  "write_token_active": {}
+                },
+                "required": [
+                  "entries",
+                  "journal_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "restart_recovery"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "executor_cfg": {},
+                  "journal_id": {},
+                  "post_restart_steps": {},
+                  "pre_restart_steps": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "executor_cfg",
+                  "journal_id",
+                  "post_restart_steps",
+                  "pre_restart_steps"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "seal"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "required_depth": {},
+                  "seal": {}
+                },
+                "required": [
+                  "chain",
+                  "seal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "session_lifecycle"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "enabled_modules": {},
+                  "executor_cfg": {},
+                  "journal": {},
+                  "manifests": {},
+                  "steps": {}
+                },
+                "required": [
+                  "executor_cfg",
+                  "steps"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "set_entry"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "entry_proof": {},
+                  "expected_owner_policy": {},
+                  "expected_registration": {},
+                  "journal": {},
+                  "manifests": {},
+                  "origin_bundle": {},
+                  "origin_bundles_by_oid": {},
+                  "owner_manifest": {},
+                  "owner_name": {},
+                  "required_depth": {},
+                  "set_kind": {}
+                },
+                "required": [
+                  "chain",
+                  "entry_proof",
+                  "owner_manifest",
+                  "owner_name",
+                  "set_kind"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "sibling_rows_replay"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "check_balances": {},
+                  "executor_cfg": {},
+                  "journal": {},
+                  "steps": {}
+                },
+                "required": [
+                  "chain",
+                  "check_balances",
+                  "executor_cfg",
+                  "journal",
+                  "steps"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "single_use_anti_dos"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "actual_message_meta": {},
+                  "bundle": {},
+                  "chain": {},
+                  "executor_cfg": {},
+                  "foreign_invocation": {},
+                  "foreign_use_txid": {},
+                  "good_invocation": {},
+                  "good_use_txid": {},
+                  "journal_id": {}
+                },
+                "required": [
+                  "actual_message_meta",
+                  "bundle",
+                  "chain",
+                  "executor_cfg",
+                  "foreign_invocation",
+                  "foreign_use_txid",
+                  "good_invocation",
+                  "good_use_txid",
+                  "journal_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "single_use_seal"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "invocation_content_addr": {},
+                  "required_depth": {},
+                  "seal": {},
+                  "use_txid": {}
+                },
+                "required": [
+                  "chain",
+                  "invocation_content_addr",
+                  "seal"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "statement"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "device_proof": {},
+                  "enabled_modules": {},
+                  "expected_policy": {},
+                  "is_foreign_service": {},
+                  "journal": {},
+                  "manifests": {},
+                  "origin_bundle": {},
+                  "origin_bundles_by_oid": {},
+                  "owner_manifest": {},
+                  "private_body_hex": {},
+                  "private_body_salt_hex": {},
+                  "statement": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "chain",
+                  "statement"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "termination"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "chain": {},
+                  "contract": {},
+                  "journal": {},
+                  "origin_bundle": {},
+                  "origin_bundles_by_oid": {},
+                  "spend_txid": {},
+                  "termination": {},
+                  "trusted_origin_issuer_pins": {}
+                },
+                "required": [
+                  "chain",
+                  "contract",
+                  "termination"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "tier2_name_history"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "allow_unresolved_voluntary_rebind": {},
+                  "current_time": {},
+                  "enabled_modules": {},
+                  "expect_final_owner_policy_is_none": {},
+                  "expect_next_cursor_owner_policy": {},
+                  "expect_next_header_checkpoint": {},
+                  "expect_owner_authored": {},
+                  "expected_owner_policy": {},
+                  "minimum_chainwork": {},
+                  "page": {},
+                  "pinned_genesis": {},
+                  "pinned_network": {},
+                  "trusted_checkpoint": {}
+                },
+                "required": [
+                  "expected_owner_policy",
+                  "page",
+                  "pinned_network"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "two_phase_commit"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "actual_message_meta": {},
+                  "actual_quota_usage": {},
+                  "bundle": {},
+                  "chain": {},
+                  "drop_receipt_blob_on_restart": {},
+                  "executor_cfg": {},
+                  "expect_cached_receipt_ca": {},
+                  "invocation": {},
+                  "journal_id": {},
+                  "raw_message_hex": {},
+                  "receipt_env": {},
+                  "retry_before_commit": {},
+                  "use_txid": {}
+                },
+                "required": [
+                  "actual_message_meta",
+                  "bundle",
+                  "chain",
+                  "executor_cfg",
+                  "invocation",
+                  "journal_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
+                "const": "verdict"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "anchor_txid": {},
+                  "chain": {},
+                  "contract": {},
+                  "prev_verdict": {},
+                  "verdict": {}
+                },
+                "required": [
+                  "chain",
+                  "contract",
+                  "verdict"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "RefusalMatrixDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite",
+        "version",
+        "description",
+        "total_registered_codes",
+        "total_covered_codes",
+        "cases"
+      ],
+      "properties": {
+        "suite": {
+          "const": "refusal-coverage-matrix"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^1\\.0\\.0-draft\\.[0-9]+$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "total_registered_codes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "total_covered_codes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/MatrixCase"
+          }
+        }
+      }
+    },
+    "SecurityConformanceDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suite",
+        "version",
+        "description",
+        "total_cases",
+        "cases"
+      ],
+      "properties": {
+        "suite": {
+          "const": "security-conformance"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^1\\.0\\.0-draft\\.[0-9]+$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "total_cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "cases": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/SecurityCase"
+          }
+        }
+      }
+    }
+  }
+}

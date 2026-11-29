@@ -28,5 +28,38 @@ jobs:
       - name: Run specification consistency, schema, and vector linter
         run: python3 tools/speclint.py --require-jsonschema
 
+      - name: Run offline Namecoin cold-observer RPC adapter self-test
+        run: python3 tools/nc_rpc_adapter.py
+
+      - name: Verify live regtest trace runner syntax
+        run: python3 -m py_compile conformance/traces-regtest/run_traces_regtest.py
+
       - name: Verify single-file Markdown bundle build
         run: python3 tools/build_bundle.py --version "${GITHUB_SHA::7}" --check
+
+      - name: Smoke-test static documentation site build
+        run: |
+          python3 tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out /tmp/seallink-site-smoke
+          rm -rf /tmp/seallink-site-smoke
+
+  ref_mutation_audit:
+    name: Reference Primitives Mutation Audit (${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        mode: [refusal-return, wrong-code, boundary]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install JSON Schema validator
+        run: python3 -m pip install --quiet "jsonschema>=4.23"
+
+      - name: Run ${{ matrix.mode }} seallink_ref.py mutation audit (100% kill bar)
+        run: python3 tools/mutation_audit.py --target ref --mode "${{ matrix.mode }}" --min-kill-pct 100

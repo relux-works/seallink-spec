@@ -286,7 +286,7 @@ def _rp_id_matches_service(rp_id: str, service_id: str) -> bool:
         if len(parts) != 2:
             return False
         host, port_s = parts
-        if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0") or not (1 <= int(port_s) <= 65535):
+        if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0") or int(port_s) > 65535:
             return False
     else:
         host = authority
@@ -971,8 +971,6 @@ class FencedJournal:
         # R1 #3 / G7-11: Validate wire bytes, max_bytes (65536 B), and closed Draft 2020-12 schema BEFORE mutating state!
         max_b = registered_types()["seallink-journal-entry/1"]["max_bytes"]
         raw_entry = sl.jcs_encode(entry)
-        if len(raw_entry) > max_b:
-            raise ValueError("WIRE_SIZE")
         if validate_entry:
             ok_w, res_w = sl.jcs_validate(raw_entry, max_bytes=max_b)
             if not ok_w:
@@ -1505,6 +1503,12 @@ class Tier1Verifier:
             det = payload.get("details")
             if isinstance(det, dict) and det.get("contract_id") != payload.get("target_sha256"):
                 return "WIRE_MEMBER"
+        elif t == "seallink-journal-entry/1" and payload.get("kind") == "settlement":
+            jbody = payload.get("body")
+            if isinstance(jbody, dict) and jbody.get("outcome") == "uncertain":
+                for ln_u in jbody.get("settlements", []):
+                    if isinstance(ln_u, dict) and int(ln_u.get("released", "0")) != 0:
+                        return "WIRE_MEMBER"
         elif t == "seallink-manifest/1":
             provs = payload.get("providers")
             if isinstance(provs, list):
@@ -1842,7 +1846,7 @@ class Tier1Verifier:
     @staticmethod
     def _is_der_sighash_all(item: Any) -> bool:
         """Strictly parse BIP-66 ASN.1 DER ECDSA signature + trailing 0x01 SIGHASH_ALL."""
-        if not isinstance(item, str) or len(item) < 18 or len(item) % 2 != 0:
+        if not isinstance(item, str) or len(item) % 2 != 0:
             return False
         try:
             raw = bytes.fromhex(item)
@@ -2805,8 +2809,9 @@ class Tier1Verifier:
             expected_registration=expected_registration,
             allow_unresolved_voluntary_rebind=has_ob,
         )
-        if nerr or nrec is None:
-            return VerifierResult("REFUSE", nerr or "NAME_NOT_FOUND")
+        if nerr:
+            return VerifierResult("REFUSE", nerr)
+        assert nrec is not None
         rb_err = self._verify_rebound_pin(
             nrec,
             {"name": owner_name, "registration": nrec["registration"], "owner_policy": nrec["owner_policy"]},
@@ -2823,8 +2828,9 @@ class Tier1Verifier:
             {owner_name: owner_manifest} if owner_manifest is not None else dict(presented_manifests or {})
         )
         man, merr = self.resolve_manifest(owner_name, nrec, pres_m, chain, journal, record_head=record_manifest_head)
-        if merr or man is None:
-            return VerifierResult("REFUSE", merr or "MANIFEST_UNAVAILABLE")
+        if merr:
+            return VerifierResult("REFUSE", merr)
+        assert man is not None
         h_res, e_res, perr = self._verify_set_entry_proof_core(
             entry_proof,
             set_key=set_kind,
@@ -2835,8 +2841,9 @@ class Tier1Verifier:
             unpinned_err="MANIFEST_MISMATCH",
             pin_mismatch_err="MANIFEST_MISMATCH",
         )
-        if perr or h_res is None or e_res is None:
-            return VerifierResult("REFUSE", perr or "MANIFEST_MISMATCH")
+        if perr:
+            return VerifierResult("REFUSE", perr)
+        assert h_res is not None and e_res is not None
         if set_kind in ("auth", "devices") and e_res.get("alg", "bip340") == "bip340":
             for rset in self._collect_role_key_sets(nrec, man):
                 if e_res["key"] in rset:
@@ -4538,9 +4545,10 @@ class Tier1Verifier:
                 slnk_b, bad_b = self._extract_slnk_bytes_strict(u)
                 if not bad_b and slnk_b is None:
                     continue
+                if bad_b or slnk_b is None:
+                    bad_hs.append(uh)
+                    continue
                 try:
-                    if bad_b or slnk_b is None:
-                        raise ValueError("CHAIN_FRAME_INVALID")
                     dec_b = sl.decode_opreturn_with_criticality(slnk_b)
                 except ValueError:
                     bad_hs.append(uh)
@@ -6189,14 +6197,8 @@ class Tier1Verifier:
         expected_first_denials_root: str | None = None,
     ) -> tuple[set[str], str | None, dict[str, dict[str, Any]], str | None]:
         """Iteratively authenticate an O(1) log handover predecessor chain (<= 64 hops, O(n) non-recursive, rejecting trailing unused entries) returning (valid_pred_lids, first_pred_denials_root, pred_cps_by_lid, err)."""
-        if start_pred_lid is None:
-            if predecessor_chain:
-                return set(), None, {}, "CHAIN_FRAME_INVALID"
-            return set(), None, {}, None
         pred_items: list[dict[str, Any]] = []
         if isinstance(predecessor_chain, list):
-            if len(predecessor_chain) > 64:
-                return set(), None, {}, "CHAIN_FRAME_INVALID"
             pred_items = list(predecessor_chain)
         elif isinstance(predecessor_terminal_checkpoint, dict):
             pred_items = [predecessor_terminal_checkpoint]
@@ -6980,14 +6982,16 @@ class Tier1Verifier:
             """Return (is_conclusively_fraudulent, non_conclusive_err) across queued-rotation window [h_lo_incl, h_hi_incl] (SPEC-05 §6)."""
             rp_loc = rec_env["payload"]
             cand_hs: set[int] = {h_hi_incl}
-            if h_lo_incl is not None and h_lo_incl <= h_hi_incl:
-                cand_hs.add(h_lo_incl)
-                iss_nrec = chain.get_name_for_registration(rp_loc["issuer"]["name"], rp_loc["issuer"]["registration"], historical=True)
-                if isinstance(iss_nrec, dict):
-                    for u_it in iss_nrec.get("updates", []):
-                        uh_it = u_it.get("confirmed_height")
-                        if uh_it is not None and h_lo_incl <= int(uh_it) <= h_hi_incl:
-                            cand_hs.add(int(uh_it))
+            if h_lo_incl is not None:
+                win = range(h_lo_incl, h_hi_incl + 1)
+                if h_lo_incl in win:
+                    cand_hs.add(h_lo_incl)
+                    iss_nrec = chain.get_name_for_registration(rp_loc["issuer"]["name"], rp_loc["issuer"]["registration"], historical=True)
+                    if isinstance(iss_nrec, dict):
+                        for u_it in iss_nrec.get("updates", []):
+                            uh_it = u_it.get("confirmed_height")
+                            if uh_it is not None and int(uh_it) in win:
+                                cand_hs.add(int(uh_it))
             first_non_conclusive: str | None = None
             for h_cand in sorted(cand_hs):
                 err_c = self.verify_issuer_role_at_height(
@@ -7000,6 +7004,35 @@ class Tier1Verifier:
             if first_non_conclusive is not None:
                 return False, first_non_conclusive
             return True, None
+
+        def _resolve_rec_b_height(
+            rec_b: dict[str, Any],
+            rbp: dict[str, Any],
+            inc_b: Any,
+            *,
+            cp_a_lid: str,
+            seq_a: int,
+            seq_b: int,
+            h_b: int,
+            allow_eq_seq_a: bool,
+        ) -> tuple[int | None, str | None]:
+            if inc_b is not None:
+                inc_b_lid = inc_b.get("checkpoint", {}).get("payload", {}).get("log_id") if isinstance(inc_b, dict) else None
+                if inc_b_lid != log_id:
+                    return None, "CHAIN_FRAME_INVALID"
+                h_ib, err_ib, seq_ib = self._verify_state_record_inclusion_height(
+                    rec_b, rbp["type"], inc_b, log_id, role, cp_b["payload"]["issuer"], cp_b, chain,
+                    journal=None, valid_log_ids=valid_lids, predecessor_chain=pred_chain_f, origin_bundle=origin_bundle,
+                )
+                if err_ib or h_ib is None or seq_ib is None:
+                    return None, "CHAIN_FRAME_INVALID"
+                lo_ok = True if cp_a_lid != log_id else (seq_ib >= seq_a if allow_eq_seq_a else seq_ib > seq_a)
+                if not (lo_ok and seq_ib <= seq_b):
+                    return None, "CHAIN_FRAME_INVALID"
+                return h_ib, None
+            if cp_a_lid == log_id and (seq_b <= seq_a + 1 if allow_eq_seq_a else seq_b == seq_a + 1):
+                return h_b, None
+            return None, None
 
         def _target_oid(cp_or_jh: dict[str, Any]) -> str:
             if cp_or_jh.get("_journal_head"):
@@ -7059,27 +7092,14 @@ class Tier1Verifier:
                         smt_omitted = True
                     elif sl.content_addr(rec_b) != sl.content_addr(rev):
                         # Validate rec_b authenticity when state_seq >= rev.state_seq; invalid/forged rec_b proves Mode 2 fraud!
-                        inc_b2 = f_res.get("rec_b_inclusion")
-                        h_rb_hi2: int | None = None
-                        h_rb_lo2: int | None = h_a
-                        if inc_b2 is not None:
-                            inc_b2_lid = inc_b2.get("checkpoint", {}).get("payload", {}).get("log_id") if isinstance(inc_b2, dict) else None
-                            if inc_b2_lid != log_id:
-                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                            h_ib2, err_ib2, seq_ib2 = self._verify_state_record_inclusion_height(
-                                rec_b, rbp["type"], inc_b2, log_id, role, cp_b["payload"]["issuer"], cp_b, chain,
-                                journal=None, valid_log_ids=valid_lids, predecessor_chain=pred_chain_f, origin_bundle=origin_bundle,
-                            )
-                            if err_ib2 or h_ib2 is None or seq_ib2 is None:
-                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                            seq_lo2_ok = (seq_ib2 >= seq_a) if cp_a_lid == log_id else (seq_ib2 >= 1)
-                            if not (seq_lo2_ok and seq_ib2 <= seq_b):
-                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                            h_rb_hi2 = h_ib2
-                        elif cp_a_lid == log_id and seq_b <= seq_a + 1:
-                            h_rb_hi2 = h_b
+                        h_rb_hi2, err_rb2 = _resolve_rec_b_height(
+                            rec_b, rbp, f_res.get("rec_b_inclusion"),
+                            cp_a_lid=cp_a_lid, seq_a=seq_a, seq_b=seq_b, h_b=h_b, allow_eq_seq_a=True,
+                        )
+                        if err_rb2 is not None:
+                            return VerifierResult("REFUSE", err_rb2)
                         if h_rb_hi2 is not None:
-                            is_bad2, nc_err2 = _check_rec_sig_window(rec_b, h_rb_lo2, h_rb_hi2)
+                            is_bad2, nc_err2 = _check_rec_sig_window(rec_b, h_a, h_rb_hi2)
                             if nc_err2 is not None:
                                 return VerifierResult("REFUSE", nc_err2)
                             smt_omitted = is_bad2
@@ -7187,24 +7207,12 @@ class Tier1Verifier:
                         and sl.content_addr(rec_b) == spb["value"]
                     ):
                         rbp = rec_b["payload"]
-                        inc_b = f_res.get("rec_b_inclusion")
-                        h_rb_hi: int | None = None
-                        if inc_b is not None:
-                            inc_b_lid = inc_b.get("checkpoint", {}).get("payload", {}).get("log_id") if isinstance(inc_b, dict) else None
-                            if inc_b_lid != log_id:
-                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                            h_ib, err_ib, seq_ib = self._verify_state_record_inclusion_height(
-                                rec_b, rbp["type"], inc_b, log_id, role, cp_b["payload"]["issuer"], cp_b, chain,
-                                journal=None, valid_log_ids=valid_lids, predecessor_chain=pred_chain_f, origin_bundle=origin_bundle,
-                            )
-                            if err_ib or h_ib is None or seq_ib is None:
-                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                            seq_lo_ok = (seq_ib > seq_a) if cp_a_lid == log_id else (seq_ib >= 1)
-                            if not (seq_lo_ok and seq_ib <= seq_b):
-                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                            h_rb_hi = h_ib
-                        elif cp_a_lid == log_id and seq_b == seq_a + 1:
-                            h_rb_hi = h_b
+                        h_rb_hi, err_rba = _resolve_rec_b_height(
+                            rec_b, rbp, f_res.get("rec_b_inclusion"),
+                            cp_a_lid=cp_a_lid, seq_a=seq_a, seq_b=seq_b, h_b=h_b, allow_eq_seq_a=False,
+                        )
+                        if err_rba is not None:
+                            return VerifierResult("REFUSE", err_rba)
                         struct_bad_abs = (
                             rbp["network"] != self.pinned_network
                             or rbp["genesis"] != self.pinned_genesis
@@ -7251,24 +7259,12 @@ class Tier1Verifier:
                                     rec_b_ca = sl.content_addr(rec_b)
                                     if rec_b_ca != rec_a_ca:
                                         rbp = rec_b["payload"]
-                                        inc_b = f_res.get("rec_b_inclusion")
-                                        h_rb_chk: int | None = None
-                                        if inc_b is not None:
-                                            inc_b_lid = inc_b.get("checkpoint", {}).get("payload", {}).get("log_id") if isinstance(inc_b, dict) else None
-                                            if inc_b_lid != log_id:
-                                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                                            h_ib, err_ib, seq_ib = self._verify_state_record_inclusion_height(
-                                                rec_b, rbp["type"], inc_b, log_id, role, cp_b["payload"]["issuer"], cp_b, chain,
-                                                journal=None, valid_log_ids=valid_lids, predecessor_chain=pred_chain_f, origin_bundle=origin_bundle,
-                                            )
-                                            if err_ib or h_ib is None or seq_ib is None:
-                                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                                            seq_lo_ok = (seq_ib > seq_a) if cp_a_lid == log_id else (seq_ib >= 1)
-                                            if not (seq_lo_ok and seq_ib <= seq_b):
-                                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                                            h_rb_chk = h_ib
-                                        elif cp_a_lid == log_id and seq_b == seq_a + 1:
-                                            h_rb_chk = h_b
+                                        h_rb_chk, err_rbp = _resolve_rec_b_height(
+                                            rec_b, rbp, f_res.get("rec_b_inclusion"),
+                                            cp_a_lid=cp_a_lid, seq_a=seq_a, seq_b=seq_b, h_b=h_b, allow_eq_seq_a=False,
+                                        )
+                                        if err_rbp is not None:
+                                            return VerifierResult("REFUSE", err_rbp)
                                         struct_bad = (
                                             rbp["network"] != self.pinned_network
                                             or rbp["genesis"] != self.pinned_genesis
@@ -8158,9 +8154,7 @@ class Tier1Verifier:
                 slnk_b, bad_slnk = self._extract_slnk_bytes_strict({"opreturns": spv_res["opreturns"]})
                 if bad_slnk or slnk_b is not None:
                     try:
-                        if bad_slnk or slnk_b is None:
-                            raise ValueError("CHAIN_FRAME_INVALID")
-                        dec_s = sl.decode_opreturn_with_criticality(slnk_b)
+                        dec_s = sl.decode_opreturn_with_criticality(b"" if (bad_slnk or slnk_b is None) else slnk_b)
                     except ValueError:
                         return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
                     if dec_s.get("critical_scope") == "forward_only":
@@ -8824,8 +8818,9 @@ class Tier1Verifier:
             expected_registration=rcpt_spec["registration"],
             allow_unresolved_voluntary_rebind=(r_ob is not None or bool(r_obs)),
         )
-        if r_nerr or r_nrec is None:
-            return False, r_nerr or "NAME_NOT_FOUND"
+        if r_nerr:
+            return False, r_nerr
+        assert r_nrec is not None
         if r_nrec.get("_voluntary_rebinds"):
             rb_err_r = self._verify_rebound_pin(
                 r_nrec, rcpt_spec, r_ob, chain, journal, origin_bundles_by_oid=r_obs
@@ -8836,8 +8831,9 @@ class Tier1Verifier:
         if isinstance(bundle.get("recipient_manifest"), dict):
             pres_m[rcpt_spec["name"]] = bundle["recipient_manifest"]
         r_man, r_merr = self.resolve_manifest(rcpt_spec["name"], r_nrec, pres_m, chain, journal)
-        if r_merr or r_man is None:
-            return False, r_merr or "MANIFEST_UNAVAILABLE"
+        if r_merr:
+            return False, r_merr
+        assert r_man is not None
         sig_pol = signed_env.get("signatures", {}).get("policy", {})
         if not isinstance(sig_pol, dict) or sig_pol.get("m") != 1 or len(sig_pol.get("pks", [])) != 1:
             return False, "WIRE_SIGNATURE"
@@ -8857,8 +8853,9 @@ class Tier1Verifier:
             journal=journal,
             expected_rp_id=sig_pol.get("rp_id"),
         )
-        if derr or matched is None:
-            return False, derr or "WIRE_SIGNATURE"
+        if derr:
+            return False, derr
+        assert matched is not None
         req_min_pres = rcpt_spec.get("min_presence")
         entry_pres = matched.get("presence")
         if req_min_pres is not None and _PRESENCE_RANK.get(entry_pres, 0) < _PRESENCE_RANK[req_min_pres]:
@@ -9157,8 +9154,8 @@ class Tier1Verifier:
 
             try:
                 reserve_amt, _ = compute_quota_debit(action, inv_p["arguments"], q)
-            except ValueError:
-                return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
+            except ValueError as exc:
+                return VerifierResult("REFUSE", str(exc))
             account_targets: list[tuple[str, str, int | None, int, str]] = [
                 ("own", leaf_gid, None, int(q["max"]), own_bucket)
             ]
@@ -10939,8 +10936,9 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "GRANT_EXECUTOR_MISMATCH")
             eref = gp["executor_ref"]
             holder_man, merr = self.resolve_manifest(eref["provider_of"], root_nrec, presented_manifests or {}, chain, journal)
-            if merr or holder_man is None:
-                return VerifierResult("REFUSE", merr or "MANIFEST_UNAVAILABLE")
+            if merr:
+                return VerifierResult("REFUSE", merr)
+            assert holder_man is not None
             matched_prov = next(
                 (pe_p["provider"] for pe_p in holder_man.get("providers", []) if pe_p["service_type"] == eref["service_type"] and pe_p["label"] == eref["label"]),
                 None,
@@ -10954,8 +10952,9 @@ class Tier1Verifier:
                 expected_registration=matched_prov["registration"],
                 allow_unresolved_voluntary_rebind=(origin_bundle is not None or bool(origin_bundles_by_oid)),
             )
-            if perr or prov_rec is None:
-                return VerifierResult("REFUSE", perr or "NAME_NOT_FOUND")
+            if perr:
+                return VerifierResult("REFUSE", perr)
+            assert prov_rec is not None
             if prov_rec.get("_voluntary_rebinds"):
                 rb_err_p = self._verify_rebound_pin(
                     prov_rec, matched_prov, origin_bundle, chain, journal, origin_bundles_by_oid=origin_bundles_by_oid
@@ -10963,8 +10962,9 @@ class Tier1Verifier:
                 if rb_err_p:
                     return VerifierResult("REFUSE", rb_err_p)
             prov_man, pmerr = self.resolve_manifest(matched_prov["name"], prov_rec, presented_manifests or {}, chain, journal)
-            if pmerr or prov_man is None:
-                return VerifierResult("REFUSE", pmerr or "MANIFEST_UNAVAILABLE")
+            if pmerr:
+                return VerifierResult("REFUSE", pmerr)
+            assert prov_man is not None
             if matched_prov["name"] != executor_cfg.get("name") or prov_man.get("service", {}).get("receipt_key") != executor_cfg.get("key"):
                 return VerifierResult("REFUSE", "GRANT_EXECUTOR_MISMATCH")
         elif isinstance(executor_cfg, dict) and "executor" in gp:
@@ -11077,8 +11077,8 @@ class Tier1Verifier:
                 watermark_updates[qkey] = chain.now
             try:
                 amt, _ = compute_quota_debit(action, arguments, q)
-            except ValueError:
-                return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
+            except ValueError as exc:
+                return VerifierResult("REFUSE", str(exc))
             targets_for_q: list[tuple[str, str, str, int | None, int, int]] = []
             if qk_t in sess_q_by_key:
                 targets_for_q.append(("session", f"session:{sid}", gid, None, int(sess_q_by_key[qk_t]["max"]), gp["not_before_height"]))

@@ -93,6 +93,25 @@ BASE_NON_REFUSAL_IDENTIFIERS = frozenset({
     "NAME_FIRSTUPDATE",
     "NAME_UPDATE",
 })
+NORMATIVE_REGISTRIES = (
+    "actions.json",
+    "artifact-schemes.json",
+    "constraints.json",
+    "crypto-algorithms.json",
+    "key-roles.json",
+    "locator-schemes.json",
+    "object-types.json",
+    "opreturn-actions.json",
+    "refusal-codes.json",
+    "service-types.json",
+)
+OPEN_SCHEMA_ALLOWLIST = frozenset({
+    "common.schema.json#/$defs/DeviceKeyCore",
+    "common.schema.json#/$defs/DeviceKeySpec",
+    "common.schema.json#/$defs/DeviceEntryKeySpec",
+    "name-value.schema.json#",
+    "name-value.schema.json#/properties/nostr/oneOf[1]/properties/names",
+})
 
 
 def load_json(path: Path, errors: list[str]) -> dict[str, Any] | None:
@@ -832,6 +851,9 @@ def verify_all_vectors(
                     checked += 1
                 checked += 1
 
+    if fail_fast and errors:
+        return checked, 0, 0, 0
+
     # 2. ledger-scripts-and-opreturn.json
     if "ledger-scripts-and-opreturn.json" in vectors:
         v = vectors["ledger-scripts-and-opreturn.json"]
@@ -911,6 +933,9 @@ def verify_all_vectors(
             errors.append("ledger merkle_batch_0x02 tampered proof unexpectedly verified")
         checked += 1
 
+    if fail_fast and errors:
+        return checked, 0, 0, 0
+
     # 3. constraints-and-schemas.json (including LIVE semantic & SL-ORIG-016 checks!)
     if "constraints-and-schemas.json" in vectors:
         v = vectors["constraints-and-schemas.json"]
@@ -938,6 +963,9 @@ def verify_all_vectors(
             if ok_gc or code_gc != gc["expected_refusal"]:
                 errors.append(f"guardian consistency fixture '{gc['id']}' expected {gc['expected_refusal']}, got {(ok_gc, code_gc)}")
             checked += 1
+
+    if fail_fast and errors:
+        return checked, 0, 0, 0
 
     # 4. Walk all trace files: verify every signed/unsigned record, journal chain, disclosures, and R8.5/R8.6
     def walk_records(node: Any, prefix: str) -> None:
@@ -1098,8 +1126,15 @@ def verify_jsonschema(
                 if ok_nw or code_nw != neg["expected_refusal"]:
                     errors.append(f"Negative schema fixture '{neg['id']}' in {vname}: expected refusal {neg['expected_refusal']}, verifier computed {(ok_nw, code_nw)}")
             validated += 1
-        # Validate EVERY recognizable typed object inside non-WIRE_* refusal-coverage-matrix cases!
+        # Validate EVERY recognizable typed object inside non-WIRE_* refusal-coverage-matrix cases,
+        # AND validate the entire suite document against closed schemas/runner-contract.schema.json!
         if vname == "refusal-coverage-matrix.json":
+            if "runner-contract.schema.json" in id_by_name:
+                val_rc_m = get_validator("schemas/runner-contract.schema.json#/$defs/RefusalMatrixDocument")
+                errs_rc_m = list(val_rc_m.iter_errors(vdoc))
+                if errs_rc_m:
+                    errors.append(f"refusal-coverage-matrix.json FAILED runner-contract.schema.json: {errs_rc_m[0].message} at {list(errs_rc_m[0].path)}")
+                validated += 1
             for case in vdoc.get("cases", []):
                 if case["code"].startswith("WIRE_"):
                     continue
@@ -1134,6 +1169,12 @@ def verify_jsonschema(
         # Validate EVERY recognizable typed object inside non-wire-syntax security-conformance cases,
         # module tags, AND closed ChainViewSnapshot on all positive (ADMIT*) cases & positive sub-steps!
         if vname == "security-conformance.json":
+            if "runner-contract.schema.json" in id_by_name:
+                val_rc_s = get_validator("schemas/runner-contract.schema.json#/$defs/SecurityConformanceDocument")
+                errs_rc_s = list(val_rc_s.iter_errors(vdoc))
+                if errs_rc_s:
+                    errors.append(f"security-conformance.json FAILED runner-contract.schema.json: {errs_rc_s[0].message} at {list(errs_rc_s[0].path)}")
+                validated += 1
             valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"}
             for case in vdoc.get("cases", []):
                 if case.get("module") not in valid_modules:
@@ -1197,17 +1238,31 @@ def main() -> int:
         sl.self_test()
     except AssertionError as exc:
         errors.append(f"seallink_ref.self_test failed: {exc}")
+    if args.fail_fast and errors:
+        print(f"ERROR: {errors[0]}")
+        return 1
     import nc_rpc_adapter as nca
     try:
         nca.self_test()
     except AssertionError as exc:
         errors.append(f"nc_rpc_adapter.self_test failed: {exc}")
+    if args.fail_fast and errors:
+        print(f"ERROR: {errors[0]}")
+        return 1
 
-    # 1. Load registries
+    # 1. Load registries & enforce exact 10-registry normative allowlist (Q7d: zero exploratory-draft leakage!)
     registries: dict[str, Any] = {}
-    for p in sorted((ROOT / "registry").glob("*.json")):
+    actual_reg_files = sorted((ROOT / "registry").glob("*.json"))
+    actual_reg_names = [p.name for p in actual_reg_files]
+    if actual_reg_names != sorted(NORMATIVE_REGISTRIES):
+        errors.append(
+            f"registry/ allowlist violation: found {actual_reg_names}, expected exact 10 normative registries {sorted(NORMATIVE_REGISTRIES)}"
+        )
+    for p in actual_reg_files:
         data = load_json(p, errors)
         if data is not None:
+            if isinstance(data, dict) and data.get("status") == "exploratory-draft":
+                errors.append(f"Exploratory draft registry forbidden inside normative registry/: {p.name}")
             registries[p.name] = data
 
     # Build NON_REFUSAL_IDENTIFIERS dynamically from opreturn-actions.json
@@ -1446,6 +1501,61 @@ def main() -> int:
             pos_prev = pos_cur
     if "WIRE_MEMBER" not in str(common_sch.get("description", "")):
         errors.append("schemas/common.schema.json description missing Q3 Step 8 WIRE_MEMBER note")
+
+    # 5f. SL-ARCH-010 automated parity checks:
+    # (a) ssh-ed25519 103B SSHSIG formula parity across registry/crypto-algorithms.json, SPEC-01, and GUIDE-01
+    if "crypto-algorithms.json" in registries:
+        ca_by_id = {a.get("id"): a for a in registries["crypto-algorithms.json"].get("algorithms", []) if isinstance(a, dict)}
+        ssh_entry = ca_by_id.get("ssh-ed25519")
+        if not isinstance(ssh_entry, dict) or "seallink-v1" not in json.dumps(ssh_entry) or "sha512" not in json.dumps(ssh_entry).lower():
+            errors.append("SL-ARCH-010: registry/crypto-algorithms.json ssh-ed25519 entry missing canonical 'seallink-v1' / 'sha512' SSHSIG specification")
+        for doc_rel in ("spec/SPEC-01-wire-and-crypto.md", "guides/GUIDE-01-custody-and-signers.md"):
+            dp = ROOT / doc_rel
+            if dp.exists():
+                dtxt = dp.read_text(encoding="utf-8")
+                if "seallink-v1" not in dtxt or "sha512" not in dtxt.lower():
+                    errors.append(f"SL-ARCH-010: {doc_rel} missing canonical ssh-ed25519 'seallink-v1' / 'sha512' SSHSIG formula")
+                if 'string("seallink")' in dtxt or 'string("sha256")' in dtxt:
+                    errors.append(f"SL-ARCH-010: {doc_rel} contains stale non-OpenSSH SSHSIG formula ('seallink' / 'sha256')")
+
+    # (b) locator-schemes.json exact forbidden_schemes & well_known_max_redirects == 0 parity across SPEC-01 and SPEC-03
+    if "locator-schemes.json" in registries:
+        ls_reg = registries["locator-schemes.json"]
+        reg_forb = [str(x).lower() for x in ls_reg.get("forbidden_schemes", [])]
+        wk_red = ls_reg.get("ssrf_protection_rules", {}).get("well_known_max_redirects")
+        if wk_red != 0:
+            errors.append(f"SL-ARCH-010: registry/locator-schemes.json well_known_max_redirects must be 0, got {wk_red!r}")
+        for doc_rel in ("spec/SPEC-01-wire-and-crypto.md", "spec/SPEC-03-identity-and-custody.md"):
+            dp = ROOT / doc_rel
+            if dp.exists():
+                dtxt = dp.read_text(encoding="utf-8")
+                for sch_f in reg_forb:
+                    if f"`{sch_f}`" not in dtxt:
+                        errors.append(f"SL-ARCH-010: {doc_rel} missing forbidden locator scheme `{sch_f}` from registry/locator-schemes.json")
+                if doc_rel.endswith("SPEC-03-identity-and-custody.md") and "well_known_max_redirects = 0" not in dtxt:
+                    errors.append("SL-ARCH-010: SPEC-03 missing `well_known_max_redirects = 0` parity with registry/locator-schemes.json")
+
+    # (c) Closed-schema (additionalProperties: false or unevaluatedProperties: false) parity across all schemas/*.schema.json
+    def _audit_closed_objects(node: Any, sname: str, path: str = "#") -> None:
+        if isinstance(node, dict):
+            if (
+                node.get("type") == "object"
+                and "properties" in node
+                and node.get("additionalProperties") is not False
+                and node.get("unevaluatedProperties") is not False
+            ):
+                loc = f"{sname}{path}"
+                if loc not in OPEN_SCHEMA_ALLOWLIST:
+                    errors.append(f"SL-ARCH-010: schema object '{loc}' lacks closed additionalProperties/unevaluatedProperties: false")
+            for k_c, v_c in node.items():
+                if k_c not in ("if", "then", "else"):
+                    _audit_closed_objects(v_c, sname, f"{path}/{k_c}")
+        elif isinstance(node, list):
+            for idx_c, it_c in enumerate(node):
+                _audit_closed_objects(it_c, sname, f"{path}[{idx_c}]")
+
+    for sname_c, sdoc_c in schemas.items():
+        _audit_closed_objects(sdoc_c, sname_c)
 
     # 6. Check all registry files share the same protocol version string AND zero stale prior draft versions remain in normative docs/schemas
     reg_versions = {name: data.get("version") for name, data in registries.items() if "version" in data}

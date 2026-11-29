@@ -784,12 +784,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     framework_contract_env=step.get("framework_contract_env"),
                     origin_bundle=step.get("origin_bundle"),
                     origin_bundles_by_oid=step.get("origin_bundles_by_oid"),
-                    presented_manifests=step.get("manifests") or inp.get("manifests"),
+                    presented_manifests=step["manifests"] if "manifests" in step else inp.get("manifests"),
                     action=step.get("action"),
                     target=step.get("target"),
                     arguments=step.get("arguments"),
                     actual_message_meta=step.get("actual_message_meta"),
-                    executor_cfg=step.get("executor_cfg") or inp.get("executor_cfg"),
+                    executor_cfg=step["executor_cfg"] if "executor_cfg" in step else inp.get("executor_cfg"),
                     disclosed_clauses=step.get("disclosed_clauses"),
                 )
             else:
@@ -1218,7 +1218,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         if len(raw) > 65536:
             return "REFUSE", f"TOO_LARGE:{len(raw)}"
         ok_w, code_w = v.verify_wire_bytes(raw)
-        return ("ADMIT", None) if ok_w else ("REFUSE", code_w)
+        return ("ADMIT", None) if ok_w else ("REFUSE", f"APPEND_MUTATED_INVALID:{code_w}")
     if runner == "single_use_anti_dos":
         ch = sv.ChainView(inp["chain"])
         j = sv.FencedJournal(inp["journal_id"])
