@@ -1,0 +1,143 @@
+{
+  "base": "ed8ac808c62cd380fcb0415bc10ba14edbf5dbe0",
+  "bundle": "OK: bundle check passed (962811 bytes, sha256=e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15)",
+  "candidate": "5a33f315939b85a7c750747fd039f48c3cbe2cb9",
+  "checksums": [
+    "run_traces_regtest.py: OK",
+    "observed-traces.json: OK",
+    "trace-07-tier2-spv-fixture.json: OK",
+    "README.md: OK",
+    "p2a_peer.py: OK",
+    "observed-result.json: OK"
+  ],
+  "decided_profiles": 3,
+  "exploratory_profiles": 12,
+  "generated_site_paths": {
+    "conformance/schemas/chainview.schema.json": false,
+    "schemas/runner-contract.schema.json": true,
+    "vectors/RUNNERS.md": false
+  },
+  "lint": [
+    "SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 9953 Draft 2020-12 schema checks)",
+    "PASS: 0 errors."
+  ],
+  "mainnet_read_only": {
+    "height": 853718,
+    "matched_retargets": 10,
+    "mined_auxpow_passes": 8,
+    "mtp_controls": 3,
+    "version": 280000
+  },
+  "meta_valid_schemas": 16,
+  "mutation_sites_only_not_kill_outcomes": {
+    "ref": {
+      "boundary": 222,
+      "refusal-return": 268,
+      "wrong-code": 150
+    },
+    "verifier": {
+      "boundary": 279,
+      "refusal-return": 574,
+      "wrong-code": 574
+    }
+  },
+  "normative_specs": 8,
+  "observed_source_branch": "7b5236449cb53394e60ce0643bd79f3cc3486078",
+  "refs_resolved": 1154,
+  "registries": [
+    "actions.json",
+    "artifact-schemes.json",
+    "constraints.json",
+    "crypto-algorithms.json",
+    "key-roles.json",
+    "locator-schemes.json",
+    "object-types.json",
+    "opreturn-actions.json",
+    "refusal-codes.json",
+    "service-types.json"
+  ],
+  "regtest": {
+    "decisions": 70,
+    "groups": 69,
+    "height": 898,
+    "methods": 9,
+    "seconds": 884.43,
+    "stopped": true,
+    "traces": {
+      "trace_01_mail_read_executor_ref_offline_revoke": {
+        "decisions": 5,
+        "groups": 5,
+        "verdict_dicts_match": true
+      },
+      "trace_02_guardian_succession_p2wsh_csv": {
+        "decisions": 6,
+        "groups": 6,
+        "verdict_dicts_match": true
+      },
+      "trace_03_delegation_depth2_restart_single_use_p2a": {
+        "decisions": 11,
+        "groups": 11,
+        "verdict_dicts_match": true
+      },
+      "trace_04_ward_agent_intake": {
+        "decisions": 3,
+        "groups": 3,
+        "verdict_dicts_match": true
+      },
+      "trace_05_historical_diploma_expiry_reregistration": {
+        "decisions": 10,
+        "groups": 10,
+        "verdict_dicts_match": true
+      },
+      "trace_06_voluntary_rebind_0x13_and_alien_p2pkh_hijack": {
+        "decisions": 6,
+        "groups": 6,
+        "verdict_dicts_match": true
+      },
+      "trace_07_transparency_log_0x14_gatekeeper_and_real_mined_spv": {
+        "decisions": 11,
+        "groups": 10,
+        "verdict_dicts_match": true
+      },
+      "trace_08_draft16_csv65535_cred0x14_sets_fido2_spv": {
+        "decisions": 18,
+        "groups": 18,
+        "verdict_dicts_match": true
+      }
+    },
+    "version": "1.0.0-draft.16"
+  },
+  "rpc_selftest_exit": 0,
+  "runner_names": 45,
+  "security_modules": {
+    "artifact-notarization": 120,
+    "bearer-sessions": 60,
+    "core": 1081,
+    "federated-screening": 53,
+    "service-migration": 43,
+    "webauthn-fido2": 42
+  },
+  "shared_git_tree": "98b54a18e3d9f612a8268389e43eb93611cdb230",
+  "swift_testing": {
+    "normative_failures": 7,
+    "positive_pass": 3
+  },
+  "trace_selfcheck_exit": 0,
+  "types": 39,
+  "types_occurring_in_vectors": 39,
+  "vector_sha256_equal_to_seeds_1_and_42": {
+    "constraints-and-schemas.json": "6d3779ddef4d5d977a5667ae1a9b16ebbc091a6e4eaa49d3f7fc36da1cbff3be",
+    "ledger-scripts-and-opreturn.json": "cbfbaed6a3df99e27bac4e86cb8bc440620899ab77cd6069c64be68249d7b7a0",
+    "refusal-coverage-matrix.json": "09dc56a40b2f839eeab9da4bb8ef1459c3b0f8b9bfd91b4e2d74ca5a0d9d26c0",
+    "security-conformance.json": "61cd0041b40e14eeb68ca2f0874036f8ccb6930d448e57997aa4c28f815b9be1",
+    "trace-01-mail-offline-revoke.json": "0da464a0ca981c15ce9300923e465c95504224967d2cbfc53910aa96562bbb8b",
+    "trace-02-guardian-succession-assent.json": "7bd95e5c6cb4b759e0befd8517e9a3852f6406e21f8c4054ca37b5cf2b3518eb",
+    "trace-03-delegation-pool-single-use.json": "ca4d36ce6decfdf5d49defc8f583a6c85c1dd1a55524dd2faca8fc24ceacb610",
+    "trace-04-agent-guardian-intake.json": "1adce086dcd84c71b8ad5e1a8146aeb71b244b56e4554e7af8e2b4e51c6965bb",
+    "wire-jcs-and-hashes.json": "dd879575394cacee7ee56573d29db9448eb8c1265bf029e4f517ea295c1bb4ed"
+  },
+  "versions": {
+    "jsonschema": "4.26.0",
+    "python": "3.13.18"
+  }
+}

@@ -1,0 +1,332 @@
+{
+  "budget": {
+    "code": null,
+    "verdict": "ADMIT",
+    "walks": [
+      {
+        "seq": 3,
+        "starting_budget": 16384,
+        "visits": 2
+      },
+      {
+        "seq": 2,
+        "starting_budget": 16384,
+        "visits": 1
+      }
+    ]
+  },
+  "controls": {
+    "authority": {
+      "identity_attributes": {
+        "guardian_seal_pk": "ADMIT",
+        "registry_ref": "ADMIT"
+      },
+      "stronger_child": {
+        "code": null,
+        "verdict": "ADMIT"
+      }
+    },
+    "credentials": {
+      "issued": {
+        "closures": 0,
+        "code": null,
+        "journal_pos": 1,
+        "verdict": "ADMIT"
+      },
+      "reinstated": {
+        "closures": 0,
+        "code": null,
+        "journal_pos": 3,
+        "verdict": "ADMIT"
+      },
+      "revoked": {
+        "closures": 0,
+        "code": "LOG_ENTRY_REVOKED",
+        "journal_pos": 2,
+        "verdict": "REFUSE"
+      }
+    },
+    "forward_range": {
+      "0x15": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x16": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x17": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x18": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x19": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x1a": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x1b": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x1c": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x1d": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x1e": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ],
+      "0x1f": [
+        "ADMIT",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "ORIGIN_STATUS_INCOMPLETE"
+      ]
+    },
+    "gates": {
+      "counts": {
+        "artifact-notarization": 6,
+        "bearer-sessions": 9,
+        "core": 75,
+        "federated-screening": 5,
+        "webauthn-fido2": 28
+      },
+      "disagreements": [],
+      "total": 123
+    },
+    "quorum": {
+      "all_match": true,
+      "comparisons": 278784
+    },
+    "sparse": {
+      "auth": {
+        "depth": 16,
+        "head_kind": "auth",
+        "head_owner_field": true,
+        "head_type": "seallink-set-head/1",
+        "independent_root": "1133c30f3094b6640f06c6bc119dc14d34ed65df225590af16193ff1cbc3800d",
+        "matches": true,
+        "slot": 31330,
+        "steps": 16
+      },
+      "certs": {
+        "depth": 20,
+        "head_kind": "certs",
+        "head_owner_field": true,
+        "head_type": "seallink-set-head/1",
+        "independent_root": "061b132a4104823a93a7c1dccde4c5c653c8b352c7a678e1a2eced3683744ec9",
+        "matches": true,
+        "slot": 850411,
+        "steps": 20
+      },
+      "devices": {
+        "depth": 16,
+        "head_kind": "devices",
+        "head_owner_field": true,
+        "head_type": "seallink-set-head/1",
+        "independent_root": "4a52b6eed61d800081407d38cd992ea3badd5b412d6ecb4ae3293e02d0480ca3",
+        "matches": true,
+        "slot": 24447,
+        "steps": 16
+      },
+      "members": {
+        "depth": 34,
+        "head_kind": "members",
+        "head_owner_field": true,
+        "head_type": "seallink-set-head/1",
+        "independent_root": "626e3442a5be9c7541b91262df636d6262eefbdda264294335a964b8e4ad4b0f",
+        "matches": true,
+        "slot": 669288006,
+        "steps": 34
+      }
+    }
+  },
+  "manifest": {
+    "login_heads_recorded": 0,
+    "login_journal_kinds": [
+      "nonce"
+    ],
+    "positive_login": {
+      "code": null,
+      "verdict": "ADMIT"
+    },
+    "removed_after": {},
+    "removed_before": {
+      "auth": 3
+    },
+    "replacement_accepted": true,
+    "replacement_contains_auth": false
+  },
+  "membership_gate": {
+    "opaque_context_label": {
+      "schema_pass": true,
+      "wire": "ACTION_UNSUPPORTED"
+    },
+    "ordinary": {
+      "schema_pass": true,
+      "wire": "ADMIT"
+    }
+  },
+  "quotas": {
+    "a": {
+      "both_wire_valid": true,
+      "code": null,
+      "entries": 1,
+      "labels": [
+        [
+          "book|volume",
+          "pages"
+        ]
+      ],
+      "verdict": "ADMIT"
+    },
+    "ab": {
+      "both_wire_valid": true,
+      "code": "QUOTA_EXCEEDED",
+      "entries": 0,
+      "labels": [
+        [
+          "book|volume",
+          "pages"
+        ],
+        [
+          "book",
+          "volume|pages"
+        ]
+      ],
+      "verdict": "REFUSE"
+    },
+    "ac": {
+      "both_wire_valid": true,
+      "code": null,
+      "entries": 1,
+      "labels": [
+        [
+          "book|volume",
+          "pages"
+        ],
+        [
+          "book",
+          "illustrations"
+        ]
+      ],
+      "verdict": "ADMIT"
+    },
+    "b": {
+      "both_wire_valid": true,
+      "code": null,
+      "entries": 1,
+      "labels": [
+        [
+          "book",
+          "volume|pages"
+        ]
+      ],
+      "verdict": "ADMIT"
+    }
+  },
+  "rbf": {
+    "seq2": {
+      "batch_equal": true,
+      "changed_fields": [
+        "prev_log_outpoint"
+      ],
+      "denials_equal": true,
+      "state_id_equal": true
+    },
+    "seq3": {
+      "batch_equal": true,
+      "changed_fields": [
+        "checkpoints_root",
+        "prev_checkpoint_id",
+        "prev_log_outpoint"
+      ],
+      "denials_equal": true,
+      "state_id_equal": false
+    }
+  },
+  "restart": {
+    "after": null,
+    "before": [
+      "main",
+      "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+    ],
+    "commitment_kept": true,
+    "continuity": null,
+    "nonce_kept": true,
+    "pos": 1
+  },
+  "spv": {
+    "control_0_1": {
+      "code": null,
+      "median_checks_at": [],
+      "returned_checkpoint": true,
+      "verdict": "ADMIT"
+    },
+    "first_0_1": {
+      "code": "TICKET_PROOF_INVALID",
+      "median_checks_at": [],
+      "returned_checkpoint": false,
+      "verdict": "REFUSE"
+    },
+    "full_mtp": {
+      "code": null,
+      "median_checks_at": [
+        11,
+        12
+      ],
+      "returned_checkpoint": true,
+      "verdict": "ADMIT"
+    },
+    "short_mtp": {
+      "code": null,
+      "median_checks_at": [],
+      "returned_checkpoint": true,
+      "verdict": "ADMIT"
+    },
+    "whole_0_2": {
+      "code": null,
+      "median_checks_at": [],
+      "returned_checkpoint": true,
+      "verdict": "ADMIT"
+    },
+    "work_4999": "00000000000000000000000000000000000000000000000000216947156ec7d0",
+    "work_5000": "00000000000000000000000000000000000000000000000000216b94bc6764ce",
+    "work_at_height_2": 6597271099392
+  },
+  "ssh": {
+    "openssh_exit": 0,
+    "preimage_bytes": 103
+  }
+}
