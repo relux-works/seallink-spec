@@ -1,0 +1,52 @@
+====================================================================================================
+Probes for VERIFIED areas (attack + positive control each)   [S2L_APPLY_FIXES=1: running against proposed fixes]
+====================================================================================================
+
+[P1] predecessor_chain shape
+  [OK ] control: exact 2-hop chain admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] trailing unused entry refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] skipped hop (L1 omitted) refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] reordered hops refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[P2] handover cannot launder predecessor revocations
+  [OK ] successor cp1 dropping L0's revocation via empty predecessor_terminal_denials_root refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[P3] closed predecessor log
+  [OK ] L2 head refused because predecessor L0 is closed: got=('REFUSE', 'LOG_COMPROMISED') want=('REFUSE', 'LOG_COMPROMISED')
+
+[P4] superseded head
+  [OK ] control: L2 cp1 as non-head admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] L2 cp1 presented as head after matured cp2 refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[P5] same-seq equivocation is blocked by single-use-seal uniqueness
+  [OK ] control: honest cp2 admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] equivocating cp2' spending the already-spent seal refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[P6] shadow log vs expected_log_id
+  [OK ] control: shadow-log credential admits without a pin: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] shadow-log credential refused when expected_log_id pins the announced log: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[P7] LOG_ENTRY_REVOKED is non-closing; reinstatement policy
+  [OK ] allow_reinstatement=false refuses reinstated credential: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+  [OK ] no durable closure written by LOG_ENTRY_REVOKED: got=0 want=0
+  [OK ] same journal, allow_reinstatement=true admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] active revocation refuses even with allow_reinstatement=true: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+
+[P8] heartbeat_max_blocks boundary (head cp3 at 749994, tip 750010)
+  [OK ] tip - h_head == limit admits (revoked => reaches SMT): got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+  [OK ] limit - 1 refuses on freshness: got=('REFUSE', 'CRED_WINDOW_CLOSED') want=('REFUSE', 'CRED_WINDOW_CLOSED')
+
+[P9] 0x15..0x1f / 0x20..0x2f frames in the issuer name history (item cp1 @749200, head cp2 @749990)
+  [OK ] control: no frame admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] 0x15 @750005 (> h_head): historical facts survive: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] 0x15 @749990 (== h_head): fail closed: got=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') want=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+  [OK ] 0x1f (opaque payload) @749500 (h_item < h_frame <= h_head): head fails closed: got=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') want=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+  [OK ] 0x15 @749150 SIGHASH_ALL + clean follow-up @749160: fails closed for h_item >= h_frame: got=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') want=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+  [OK ] same frame in a non-SIGHASH_ALL (non-owner-authored) update + clean follow-up: inert: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] non-SIGHASH_ALL frame update without follow-up: refused by writer verification (not by the frame): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] 0x20 advisory well-formed @749200: ignored: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] 0x20 advisory malformed @749200: CHAIN_FRAME_INVALID: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] 0x20 advisory malformed @750005 (> h_head): forward-only, admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] 0x06 reserved @749200: CHAIN_FRAME_INVALID: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+----------------------------------------------------------------------------------------------------
+poc_09_verified_probes: FIX VALIDATED (every exploit expectation is gone, every control still holds)

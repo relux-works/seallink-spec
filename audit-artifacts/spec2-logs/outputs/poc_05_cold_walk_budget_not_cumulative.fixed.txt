@@ -1,0 +1,21 @@
+====================================================================================================
+F-05: cold-walk step budget resets per walk / per hop instead of being cumulative per call   [S2L_APPLY_FIXES=1: running against proposed fixes]
+====================================================================================================
+
+[calibration] longest single walk in the fixture
+  [OK ] L0 terminal (seq 3) with budget 2: got=('ADMIT', None) want=('ADMIT', None)
+      walks=1 steps=0
+  [OK ] L0 terminal (seq 3) with budget 1 refuses (budget is enforced per walk): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[EXPLOIT] whole verification call exceeds the budget but still admits
+      L2 head + 2-hop predecessor_chain: walks=2 total_steps=0 budget=2
+  [OK ] (fixed) L2 head verification ADMITs anyway (spec: cumulative budget -> CHAIN_FRAME_INVALID): got=('REFUSE', 'CHAIN_FRAME_INVALID') vulnerable_value=('ADMIT', None)
+  [OK ] control: L2 head with budget 3 (= total steps needed) ADMITs: got=('ADMIT', None) want=('ADMIT', None)
+
+[amplification] a single verify_notary_act (L0 act under L2 head, with StateRecordInclusion)
+      budget=2 verdict=('REFUSE', 'CHAIN_FRAME_INVALID') walker_invocations=2 total_steps=0
+  [OK ] (fixed) ... yet every walk passes and evaluation reaches the SMT stage (revoked act): got=('REFUSE', 'CHAIN_FRAME_INVALID') vulnerable_value=('REFUSE', 'LOG_ENTRY_REVOKED')
+  [OK ] control: same call with budget 5 (= total steps needed) reaches the SMT stage: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+      => worst-case work for this call shape ~ 2 x 16384 = 32768 steps; every extra predecessor hop (<= 64) and every StateRecordInclusion (which re-authenticates the predecessor chain) adds another full budget. Spec bound for the whole call: 16384.
+----------------------------------------------------------------------------------------------------
+poc_05_cold_walk_budget_not_cumulative: FIX VALIDATED (every exploit expectation is gone, every control still holds)

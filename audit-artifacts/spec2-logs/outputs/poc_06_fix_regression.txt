@@ -1,0 +1,6 @@
+replaying 1399 security-conformance cases (baseline, unmodified verifier) ...
+  baseline mismatches vs expected: 0
+replaying again with the proposed fixes applied ...
+  cases whose outcome changed under the fixes: 0 {}
+  mismatches vs expected with fixes: 0
+RESULT: all 1399 security-conformance cases unchanged and matching expected values under the fixes

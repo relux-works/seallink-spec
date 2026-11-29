@@ -1,0 +1,34 @@
+====================================================================================================
+F-01: hot link.cred key + self-funded off-seal-chain 0x14 anchor => permanent LOG_COMPROMISED   [S2L_APPLY_FIXES=1: running against proposed fixes]
+====================================================================================================
+
+[baseline] honest log
+  [OK ] honest log_tracked credential admits (cold+journal): got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] Mode 4 over GENUINE cp1 refused (no real fraud): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] no closure written by refused proof: got=False want=False
+
+[variant A] Mode 4 seq==1, forged cp1' with checkpoints_root != EMPTY
+  [OK ] [A-mode4] before: honest credential admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] [A-mode4] control: forged cp (seq=1) is NOT a valid log checkpoint: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] (fixed) [A-mode4] forged fraud proof accepted: got=('REFUSE', 'CHAIN_FRAME_INVALID') vulnerable_value=('ADMIT', None)
+  [OK ] (fixed) [A-mode4] durable LOG_COMPROMISED closure written: got=False vulnerable_value=True
+  [OK ] (fixed) [A-mode4] after: honest historical credential now refused: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
+  [OK ] (fixed) [A-mode4] after: honest head checkpoint refused: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
+
+[variant B] Mode 2 with a self-referential forged checkpoint (cp_a == cp_b)
+  [OK ] [B-mode2] before: honest credential admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] [B-mode2] control: forged cp (seq=7) is NOT a valid log checkpoint: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] (fixed) [B-mode2] forged fraud proof accepted: got=('REFUSE', 'CHAIN_FRAME_INVALID') vulnerable_value=('ADMIT', None)
+  [OK ] (fixed) [B-mode2] durable LOG_COMPROMISED closure written: got=False vulnerable_value=True
+  [OK ] (fixed) [B-mode2] after: honest historical credential now refused: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
+  [OK ] (fixed) [B-mode2] after: honest head checkpoint refused: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
+
+[variant C] Mode 3 genesis path, forged seq==1 checkpoint with an illegal initial SMT record
+  [OK ] [C-mode3] before: honest credential admits: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] [C-mode3] control: forged cp (seq=1) is NOT a valid log checkpoint: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] (fixed) [C-mode3] forged fraud proof accepted: got=('REFUSE', 'CHAIN_FRAME_INVALID') vulnerable_value=('ADMIT', None)
+  [OK ] (fixed) [C-mode3] durable LOG_COMPROMISED closure written: got=False vulnerable_value=True
+  [OK ] (fixed) [C-mode3] after: honest historical credential now refused: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
+  [OK ] (fixed) [C-mode3] after: honest head checkpoint refused: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
+----------------------------------------------------------------------------------------------------
+poc_01_hotkey_offchain_anchor_killswitch: FIX VALIDATED (every exploit expectation is gone, every control still holds)

@@ -1,0 +1,16 @@
+====================================================================================================
+F-04: hardened Gatekeeper admits an artifact vetoed by its trusted notary via that notary's eternal act
+====================================================================================================
+
+[controls]
+  [OK ] eternal act verifies on its own: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] cp3 (target veto) is the genuine current head: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] log_tracked act, pre-veto head cp2 => ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] log_tracked act, vetoing head cp3 => DENIED (veto works here): got=('REFUSE', 'ARTIFACT_POLICY_DENIED') want=('REFUSE', 'ARTIFACT_POLICY_DENIED')
+  [OK ] eternal act + gossip of the target revocation => DENIED (optional mitigation only): got=('REFUSE', 'ARTIFACT_POLICY_DENIED') want=('REFUSE', 'ARTIFACT_POLICY_DENIED')
+  [OK ] EXPLOIT eternal act + honest absent_notary_proof carrying the veto => TICKET_PROOF_INVALID: got=('REFUSE', 'TICKET_PROOF_INVALID') want=('REFUSE', 'TICKET_PROOF_INVALID')
+
+[EXPLOIT]
+  [OK ] EXPLOIT hardened mode: eternal 'pass' act of the vetoing notary => ADMIT: got=('ADMIT', None) want=('ADMIT', None)
+----------------------------------------------------------------------------------------------------
+poc_04_gatekeeper_eternal_act_bypasses_target_veto: ALL EXPECTATIONS MET (exploit reproduced, controls behave as stated)

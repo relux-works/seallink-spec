@@ -1,0 +1,26 @@
+====================================================================================================
+F-03: operator hides a revocation via forged prev_checkpoint_id + rewritten checkpoints_root; Modes 2/3/4 all fail   [S2L_APPLY_FIXES=1: running against proposed fixes]
+====================================================================================================
+
+[control] honest head cp3 carries the revocation
+  [OK ] credential under honest head cp3 is revoked: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+
+[EXPLOIT] dishonest head cp4' (revocation silently dropped)
+  [OK ] cp4' verifies as current head (cold verifier): got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] revoked credential ADMITs again under cp4' (cold verifier): got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] journal: persist honest cp2 as head: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] stateful verifier (head=cp2) also ADMITs the revoked credential under cp4': got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] journal: persist honest cp3 as head: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] stateful verifier (head=cp3) rejects cp4' (only partial mitigation): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[fraud attempts against cp4'] every mode fails
+  [OK ] Mode 2 (cp3 -> cp4', honest-tree proof): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] Mode 2 (cp3 -> cp4', fake-tree proof): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] Mode 3a (rev1 included at cp3 -> absent at cp4'): got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] (fixed) Mode 4 (cp_prev=cp3, cp_next=cp4'): got=('ADMIT', None) vulnerable_value=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] (fixed) => no closure: the omission is unprovable: got=True vulnerable_value=False
+
+[isolating control] truthful prev_checkpoint_id + rewritten checkpoints_root IS caught by Mode 4
+  [OK ] Mode 4 proves fraud when prev_checkpoint_id is truthful: got=('ADMIT', None) want=('ADMIT', None)
+----------------------------------------------------------------------------------------------------
+poc_03_operator_hides_revocation_evades_all_modes: FIX VALIDATED (every exploit expectation is gone, every control still holds)

@@ -1,0 +1,35 @@
+====================================================================================================
+F-02: keyless false-positive LOG_COMPROMISED against an honest log (Mode 3 absent-slot, non-adjacent)   [S2L_APPLY_FIXES=1: running against proposed fixes]
+====================================================================================================
+
+[baseline] the log is honest
+  [OK ] cp1 verifies as a genuine checkpoint (is_head=False): got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] cp2 verifies as a genuine checkpoint (is_head=False): got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] cp3 verifies as a genuine checkpoint (is_head=False): got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] cp4 verifies as a genuine checkpoint (is_head=False): got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] reinstated credential admits under honest terminal head cp4: got=('ADMIT', None) want=('ADMIT', None)
+
+[control] honest ADJACENT absent(cp2) -> state_seq=1 revocation(cp3): correctly NOT fraud
+  [OK ] adjacent honest initial entry refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] no closure: got=False want=False
+
+[control] honest included-slot rev1(cp3) -> reinst2(cp4): correctly NOT fraud
+  [OK ] honest included-slot transition refused: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
+
+[EXPLOIT] non-adjacent absent(cp2) -> reinstatement state_seq=2 (cp4), all public honest data
+  [OK ] (fixed) cp_a=cp1(absent), cp_b=cp4(reinst ss=2): honest log 'proven' fraudulent: got=('REFUSE', 'CHAIN_FRAME_INVALID') vulnerable_value=('ADMIT', None)
+  [OK ] (fixed) durable LOG_COMPROMISED written for the honest log: got=False vulnerable_value=True
+  [OK ] (fixed) honest reinstated credential now refused forever: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
+  [OK ] (fixed) cp_a=cp2(absent), cp_b=cp4(reinst ss=2): honest log 'proven' fraudulent: got=('REFUSE', 'CHAIN_FRAME_INVALID') vulnerable_value=('ADMIT', None)
+  [OK ] (fixed) durable LOG_COMPROMISED written for the honest log: got=False vulnerable_value=True
+  [OK ] (fixed) honest reinstated credential now refused forever: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
+
+[EXPLOIT variant] honest re-revocation (state_seq=3) at a later checkpoint
+  [OK ] honest cp5 (re-revocation ss=3) verifies as head: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] (fixed) cp_a=cp2(absent), cp_b=cp5(revocation ss=3): honest log 'proven' fraudulent: got=('REFUSE', 'CHAIN_FRAME_INVALID') vulnerable_value=('ADMIT', None)
+  [OK ] (fixed) durable LOG_COMPROMISED written: got=False vulnerable_value=True
+
+[positive control, must hold before AND after the fix] genuinely illegal ADJACENT transition
+  [OK ] adjacent absent -> state_seq=2 (dishonest) is proven fraud: got=('ADMIT', None) want=('ADMIT', None)
+----------------------------------------------------------------------------------------------------
+poc_02_keyless_false_fraud_absent_slot: FIX VALIDATED (every exploit expectation is gone, every control still holds)

@@ -1,0 +1,25 @@
+====================================================================================================
+F-06: RBF of T_{k-2} + reorg => false durable LOG_COMPROMISED for an honest operator
+====================================================================================================
+
+[control] spec-covered case: RBF of T_{seq-1} only (cp3 re-anchored with a new prev_log_outpoint)
+  [OK ] re-anchored cp3 admitted: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] no closure: got=False want=False
+  [OK ] journal head moved to the re-anchored tx: got=True want=True
+
+[EXPLOIT] honest RBF of T_{k-2} (T1) resurrected by the reorg; cp2', cp3' re-signed, semantics identical
+  [OK ] EXPLOIT re-anchored honest cp3' refused: got=('REFUSE', 'LOG_COMPROMISED') want=('REFUSE', 'LOG_COMPROMISED')
+  [OK ] EXPLOIT durable LOG_COMPROMISED written for the honest log: got=True want=True
+
+[control] re-anchored cp3' that DROPS the revocation is still LOG_COMPROMISED
+  [OK ] reorg used to drop a revocation => refused: got=('REFUSE', 'LOG_COMPROMISED') want=('REFUSE', 'LOG_COMPROMISED')
+  [OK ] reorg used to drop a revocation => closure: got=True want=True
+
+[proposed fix _fixes.py F-06, applied in-process now]
+  [OK ] fixed: re-anchored honest cp3' admitted: got=('ADMIT', None) want=('ADMIT', None)
+  [OK ] fixed: no closure: got=False want=False
+  [OK ] fixed: journal head moved to the re-anchored tx: got=True want=True
+  [OK ] fixed: revocation-dropping re-anchor still LOG_COMPROMISED: got=(('REFUSE', 'LOG_COMPROMISED'), True) want=(('REFUSE', 'LOG_COMPROMISED'), True)
+  [OK ] fixed: all 113 log_checkpoint/log_fraud vectors still match: got=[] want=[]
+----------------------------------------------------------------------------------------------------
+poc_07_rbf_cascade_false_log_compromised: ALL EXPECTATIONS MET (exploit reproduced, controls behave as stated)
