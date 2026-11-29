@@ -1,0 +1,103 @@
+====================================================================================================
+HARNESS  Restricted JCS + three-hash discipline / domain separation
+====================================================================================================
+
+--- 1. SL-WIRE rule table (expected first refusal code)
+  [x] empty input                                                -> WIRE_JSON  (got WIRE_JSON)
+  [x] minimal object {}                                          -> OK  (got OK)
+  [x] leading space                                              -> WIRE_JSON  (got WIRE_JSON)
+  [x] trailing LF                                                -> WIRE_JSON  (got WIRE_JSON)
+  [x] UTF-8 BOM                                                  -> WIRE_JSON  (got WIRE_JSON)
+  [x] array root                                                 -> WIRE_JSON  (got WIRE_JSON)
+  [x] string root                                                -> WIRE_JSON  (got WIRE_JSON)
+  [x] two concatenated objects                                   -> WIRE_JSON  (got WIRE_JSON)
+  [x] invalid UTF-8 byte                                         -> WIRE_JSON  (got WIRE_JSON)
+  [x] overlong UTF-8 (C0 AF)                                     -> WIRE_JSON  (got WIRE_JSON)
+  [x] UTF-8-encoded surrogate (ED A0 80)                         -> WIRE_JSON  (got WIRE_JSON)
+  [x] code point above U+10FFFF (F4 90 80 80)                    -> WIRE_JSON  (got WIRE_JSON)
+  [x] NaN literal                                                -> WIRE_JSON  (got WIRE_JSON)
+  [x] -Infinity literal                                          -> WIRE_JSON  (got WIRE_JSON)
+  [x] non-ASCII digit (U+0661)                                   -> WIRE_JSON  (got WIRE_JSON)
+  [x] raw TAB inside a string (invalid JSON)                     -> WIRE_JSON  (got WIRE_JSON)
+  [x] duplicate member                                           -> WIRE_DUPLICATE  (got WIRE_DUPLICATE)
+  [x] duplicate after escape decoding                            -> WIRE_DUPLICATE  (got WIRE_DUPLICATE)
+  [x] nested duplicate                                           -> WIRE_DUPLICATE  (got WIRE_DUPLICATE)
+  [x] duplicate beats null / number / string                     -> WIRE_DUPLICATE  (got WIRE_DUPLICATE)
+  [x] null                                                       -> WIRE_VALUE  (got WIRE_VALUE)
+  [x] null beats bad string                                      -> WIRE_VALUE  (got WIRE_VALUE)
+  [x] null beats bad number                                      -> WIRE_VALUE  (got WIRE_VALUE)
+  [x] negative integer                                           -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] negative zero                                              -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] fraction                                                   -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] exponent                                                   -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] 2^53 - 1 (max uint53)                                      -> OK  (got OK)
+  [x] 2^53                                                       -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] 17-digit integer                                           -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] 5000-digit integer (no host int() blow-up)                 -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] leading zero 01                                            -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] explicit plus +1                                           -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] leading dot .5                                             -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] trailing dot 1.                                            -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] bare exponent 1e                                           -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] number beats bad string                                    -> WIRE_NUMBER  (got WIRE_NUMBER)
+  [x] escaped TAB                                                -> WIRE_STRING  (got WIRE_STRING)
+  [x] escaped CR                                                 -> WIRE_STRING  (got WIRE_STRING)
+  [x] escaped NUL                                                -> WIRE_STRING  (got WIRE_STRING)
+  [x] DEL U+007F                                                 -> WIRE_STRING  (got WIRE_STRING)
+  [x] C1 control U+0085                                          -> WIRE_STRING  (got WIRE_STRING)
+  [x] lone high surrogate escape                                 -> WIRE_STRING  (got WIRE_STRING)
+  [x] lone low surrogate escape in member name                   -> WIRE_STRING  (got WIRE_STRING)
+  [x] LF in an untyped object                                    -> WIRE_STRING  (got WIRE_STRING)
+  [x] LF in a member NAME                                        -> WIRE_STRING  (got WIRE_STRING)
+  [x] unsorted members                                           -> WIRE_NOT_CANONICAL  (got WIRE_NOT_CANONICAL)
+  [x] insignificant whitespace                                   -> WIRE_NOT_CANONICAL  (got WIRE_NOT_CANONICAL)
+  [x] \u0041 escape for 'A'                                      -> WIRE_NOT_CANONICAL  (got WIRE_NOT_CANONICAL)
+  [x] escaped solidus \/                                         -> WIRE_NOT_CANONICAL  (got WIRE_NOT_CANONICAL)
+  [x] paired surrogate escapes (must be literal UTF-8)           -> WIRE_NOT_CANONICAL  (got WIRE_NOT_CANONICAL)
+  [x] escaped U+2028 (must be literal)                           -> WIRE_NOT_CANONICAL  (got WIRE_NOT_CANONICAL)
+  [x] literal U+2028 / U+FEFF / noncharacter U+FFFF inside a string -> OK  (got OK)
+  [x] UTF-16 key order: U+1F600 before U+E000                    -> OK  (got OK)
+  [x] code-point key order (wrong)                               -> WIRE_NOT_CANONICAL  (got WIRE_NOT_CANONICAL)
+  [x] depth 16                                                   -> OK  (got OK)
+  [x] depth 17                                                   -> WIRE_SIZE  (got WIRE_SIZE)
+  [x] depth 17 via arrays                                        -> WIRE_SIZE  (got WIRE_SIZE)
+  [x] brackets inside strings do not count as depth              -> OK  (got OK)
+  [x] pre-parse size ceiling                                     -> WIRE_SIZE  (got WIRE_SIZE)
+
+--- 1b. The exact four `\n` allow-list paths (SL-WIRE-005)
+  [x] card.role                                                  -> OK  (got OK)
+  [x] card: LF in another member                                 -> WIRE_STRING  (got WIRE_STRING)
+  [x] grant payload terms_text (payload_bytes form)              -> OK  (got OK)
+  [x] grant envelope payload.terms_text                          -> OK  (got OK)
+  [x] grant: LF nested deeper than the allow-listed path         -> WIRE_STRING  (got WIRE_STRING)
+  [x] termination payload.reason                                 -> OK  (got OK)
+  [x] termination: terms_text is NOT allow-listed there          -> WIRE_STRING  (got WIRE_STRING)
+  [x] statement: no LF exception                                 -> WIRE_STRING  (got WIRE_STRING)
+  [x] CR never allowed even on an allow-listed path              -> WIRE_STRING  (got WIRE_STRING)
+  [x] standalone ClauseObject.text may carry LF (clause_commit)
+  [x] ClauseObject: LF outside `text` refused
+
+--- 2. Differential against an independent canonical serializer / restriction checker
+  [x] 4000 generated documents: serializers agree byte-for-byte (2849 valid, 1151 invalid)
+      mutants: 60000  accepted: 5018  refused: 54982  codes: {'WIRE_DUPLICATE': 231, 'WIRE_JSON': 52229, 'WIRE_NOT_CANONICAL': 530, 'WIRE_NUMBER': 667, 'WIRE_SIZE': 2, 'WIRE_STRING': 1323}
+  [x] reference never raises on mutated input
+  [x] every accepted mutant is exactly the independent canonical form of a valid value
+  [x] only registered WIRE_* codes are produced
+
+--- 3. Three hashes and domain separation
+  [x] id = SHA256(payload_bytes)
+  [x] digest = SHA256(SHA256(tag) || SHA256(tag) || payload_bytes)
+  [x] content_addr = SHA256(signed_bytes)
+  [x] the three values are pairwise distinct
+  [x] published clause vector (SPEC-01 §5)
+  [x] no internal hash tag is a registered (signable) object type
+  [x] 'seallink-issuance/1' (tag reused for anchoring) is registered as an UNSIGNED type
+  [x] guardian digest formula
+  [x] guardian digest is injective over (slot, guardian_name) incl. boundary-shifting names
+  [x] guardian digest differs from the plain signing digest and across payloads
+  [x] guardian digest refuses slots outside 1..32 and non-integers
+
+--- 3b. Closed shapes: no object is simultaneously a payload and an envelope (object_id vs content_addr)
+  [x] 38 registered types sampled from the vectors: dual-shape probes all refused  (38 types)
+
+RESULT: VERIFIED — NO EXPLOIT FOUND in Restricted JCS parsing or the three-hash / domain-tag discipline.  [87/87 checks]

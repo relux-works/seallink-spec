@@ -1,0 +1,15 @@
+====================================================================================================
+F-06  clientDataJSON parser accepts I-JSON-forbidden strings (lone surrogates, noncharacters)
+====================================================================================================
+
+--- Tier1Verifier.verify_auth_challenge (named mode) with custom clientDataJSON bytes
+  [x] control: plain clientDataJSON -> ADMIT  (('ADMIT', None))
+  [x] control: nested duplicate member -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] member value "\ud800" (lone high surrogate) -> ADMIT (I-JSON: MUST NOT)  (('ADMIT', None))
+  [x] member NAME "\udfff" (lone low surrogate) -> ADMIT (I-JSON: MUST NOT)  (('ADMIT', None))
+  [x] noncharacters U+FFFF / U+FDD0 -> ADMIT (I-JSON: MUST NOT)  (('ADMIT', None))
+
+--- For contrast: SealLink's own Restricted-JCS pipeline refuses the same string
+  [x] jcs_validate({"x":"\ud800"}) -> WIRE_STRING  (False, WIRE_STRING)
+
+RESULT: MISMATCH CONFIRMED — clientDataJSON parser is laxer than the I-JSON profile SPEC-01 mandates.  [6/6 checks]

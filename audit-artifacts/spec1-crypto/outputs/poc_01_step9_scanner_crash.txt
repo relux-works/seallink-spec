@@ -1,0 +1,30 @@
+====================================================================================================
+F-01  Step 9a / 9b.3 name-driven scanners crash on user-keyed maps (uncaught TypeError)
+====================================================================================================
+
+--- Control: the same grant with a harmless `where` key is wire-valid on both module sets
+  [x] where{folder} core-only -> OK  (OK)
+  [x] where{folder} webauthn-fido2 enabled -> OK  (OK)
+
+--- A. Step 9a (_uses_webauthn_fido2, verifier.py:354) — default core-only verifier
+  [x] where{alg} core-only -> uncaught TypeError  (EXCEPTION TypeError: unhashable type: 'dict')
+  [x] where{alg} with webauthn-fido2 enabled -> OK (object IS valid)  (OK)
+  [x] where{auth_alg} core-only -> uncaught TypeError  (EXCEPTION TypeError: unhashable type: 'dict')
+  [x] where{auth_alg} with webauthn-fido2 enabled -> OK (object IS valid)  (OK)
+
+--- B. Step 9b.3 (_collect_curve_key_errors, verifier.py:457/461) — ALL module sets
+  [x] where{auth_alg,auth_pubkey} [core-only] -> uncaught TypeError  (EXCEPTION TypeError: unhashable type: 'dict')
+  [x] where{auth_alg,auth_pubkey} [webauthn-fido2] -> uncaught TypeError  (EXCEPTION TypeError: unhashable type: 'dict')
+  [x] where{key_alg,key_hex} [core-only] -> uncaught TypeError  (EXCEPTION TypeError: unhashable type: 'dict')
+  [x] where{key_alg,key_hex} [webauthn-fido2] -> uncaught TypeError  (EXCEPTION TypeError: unhashable type: 'dict')
+
+--- A'. Same defect through seallink-card/1 `avatars` (keys ^[a-z0-9][a-z0-9._-]{0,31}$)
+  [x] card with avatars{work} -> OK (control)
+  [x] card with avatars{alg} core-only -> uncaught TypeError  (EXCEPTION TypeError: unhashable type: 'dict')
+  [x] card with avatars{key_alg,key_hex} [webauthn-fido2] -> uncaught TypeError  (EXCEPTION TypeError: unhashable type: 'dict')
+
+--- C. End-to-end: unauthenticated crash of Tier1Verifier.verify_invocation via one junk bundle grant
+  [x] baseline invocation fixture -> ADMIT
+  [x] same invocation + 1 attacker-signed junk grant in bundle -> verify_invocation raises  (TypeError: unhashable type: 'dict')
+
+RESULT: EXPLOIT CONFIRMED — wire pipeline raises an uncaught TypeError on schema-valid Core input.  [15/15 checks]

@@ -1,0 +1,319 @@
+diff --git a/schemas/common.schema.json b/schemas/common.schema.json
+index 1ebd9c8..7263389 100644
+--- a/schemas/common.schema.json
++++ b/schemas/common.schema.json
+@@ -82,7 +82,7 @@
+       "type": "string",
+       "minLength": 3,
+       "maxLength": 253,
+-      "pattern": "^(localhost|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+)$",
++      "pattern": "^(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$",
+       "not": { "pattern": "\n" },
+       "description": "Strict RFC-1035 lowercase multi-label WebAuthn/CTAP2 Relying Party ID (or 'localhost'; forbids bare TLDs, '/', '_', and ports), hashed as SHA256(UTF8(rp_id)) into FIDO2 authenticatorData[0..32]."
+     },
+diff --git a/tools/seallink_ref.py b/tools/seallink_ref.py
+index 85ef82e..39d8001 100644
+--- a/tools/seallink_ref.py
++++ b/tools/seallink_ref.py
+@@ -708,7 +708,7 @@ ALL_DEVICE_ALGS = frozenset({
+     "fido2-eddsa",
+ })
+ FIDO2_ALGS = frozenset({"fido2-es256", "fido2-eddsa"})
+-RP_ID_RE = re.compile(r"\A(localhost|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+)\Z")
++RP_ID_RE = re.compile(r"\A(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)\Z")
+ 
+ 
+ def is_valid_rp_id(rp_id: Any) -> bool:
+@@ -1195,6 +1195,11 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
+         pos += 8
+     else:
+         return None  # reject indefinite-length (31) and reserved (28..30)
++    # F-05: shortest-form argument for every major type except 7 (floats / simple values)
++    if major != 7 and (
++        (ai == 24 and val < 24) or (ai == 25 and val < 0x100) or (ai == 26 and val < 0x10000) or (ai == 27 and val < 0x100000000)
++    ):
++        return None
+     if major in (0, 1):
+         return pos
+     if major == 2:
+@@ -1221,16 +1226,17 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
+     if major == 5:
+         if val * 2 > len(data) - pos:
+             return None
+-        seen_keys: set[bytes] = set()
++        prev_key: bytes | None = None
+         for _ in range(val):
+             k_start = pos
+             k_end = _cbor_consume_item(data, pos, depth + 1)
+             if k_end is None:
+                 return None
+             k_raw = data[k_start:k_end]
+-            if k_raw in seen_keys:
++            # F-05: CTAP2 canonical key order (shorter encoding first, then bytewise) => keys are unique by VALUE
++            if prev_key is not None and (len(k_raw), k_raw) <= (len(prev_key), prev_key):
+                 return None
+-            seen_keys.add(k_raw)
++            prev_key = k_raw
+             v_end = _cbor_consume_item(data, k_end, depth + 1)
+             if v_end is None:
+                 return None
+@@ -1283,10 +1289,12 @@ def _fido2_origin_matches_rp_id(
+         return True
+     if not is_valid_rp_id(rp_id):
+         return False
++    plain_http = False
+     if origin.startswith("https://"):
+         rest = origin[8:]
+     elif rp_id == "localhost" and origin.startswith("http://"):
+         rest = origin[7:]
++        plain_http = True
+     else:
+         return False
+     if ":" in rest:
+@@ -1302,9 +1310,29 @@ def _fido2_origin_matches_rp_id(
+         host = rest
+     if not is_valid_rp_id(host):
+         return False
++    if plain_http:
++        return host == "localhost"
+     return host == rp_id or host.endswith("." + rp_id)
+ 
+ 
++def _ijson_strings_ok(root: Any) -> bool:
++    """F-06: RFC 7493 §2.1 - member names and string values MUST NOT contain surrogates or noncharacters (iterative)."""
++    stack = [root]
++    while stack:
++        val = stack.pop()
++        if isinstance(val, str):
++            for ch in val:
++                cp = ord(ch)
++                if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
++                    return False
++        elif isinstance(val, list):
++            stack.extend(val)
++        elif isinstance(val, dict):
++            stack.extend(val.keys())
++            stack.extend(val.values())
++    return True
++
++
+ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
+     """Strict RFC 8259 / I-JSON parser for WebAuthn clientDataJSON (forbids UTF-8 BOM, duplicate keys, NaN/Infinity)."""
+     if cd.startswith(b"\xef\xbb\xbf"):
+@@ -1326,7 +1354,9 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
+         obj = json.loads(text, object_pairs_hook=_no_dup_pairs, parse_constant=_reject_json_constant)
+     except Exception:
+         return None
+-    return obj if isinstance(obj, dict) else None
++    if not isinstance(obj, dict) or not _ijson_strings_ok(obj):
++        return None
++    return obj
+ 
+ 
+ def fido2_sign_entry(
+@@ -4292,7 +4322,10 @@ def self_test() -> None:
+     assert _cbor_consume_item(b"\x18\x20", 0) == 2 and _cbor_consume_item(b"\x18", 0) is None
+     assert _cbor_consume_item(b"\x19\x01\x00", 0) == 3 and _cbor_consume_item(b"\x19\x01", 0) is None
+     assert _cbor_consume_item(b"\x1a\x00\x01\x00\x00", 0) == 5 and _cbor_consume_item(b"\x1a\x00\x01", 0) is None
+-    assert _cbor_consume_item(b"\x1b" + b"\x00" * 8, 0) == 9 and _cbor_consume_item(b"\x1b" + b"\x00" * 7, 0) is None
++    assert _cbor_consume_item(b"\x1b\x00\x00\x00\x01" + b"\x00" * 4, 0) == 9 and _cbor_consume_item(b"\x1b" + b"\x00" * 7, 0) is None
++    assert _cbor_consume_item(b"\x1b" + b"\x00" * 8, 0) is None and _cbor_consume_item(b"\x18\x01", 0) is None  # non-minimal heads
++    assert _is_valid_cbor_map(bytes.fromhex("a201020203")) and not _is_valid_cbor_map(bytes.fromhex("a202030102"))  # key order
++    assert not _is_valid_cbor_map(bytes.fromhex("a201020103")) and not _is_valid_cbor_map(bytes.fromhex("a20102180103"))  # duplicates
+     assert _cbor_consume_item(b"\x42ab", 0) == 3 and _cbor_consume_item(b"\x42a", 0) is None
+     assert _cbor_consume_item(b"\x62ab", 0) == 3 and _cbor_consume_item(b"\x62a", 0) is None
+     assert _cbor_consume_item(b"\x82\x01\x02", 0) == 3 and _cbor_consume_item(b"\x83\x01\x02", 0) is None
+diff --git a/tools/seallink_verifier.py b/tools/seallink_verifier.py
+index 69bf14a..b313e93 100644
+--- a/tools/seallink_verifier.py
++++ b/tools/seallink_verifier.py
+@@ -296,6 +296,44 @@ def _rp_id_matches_service(rp_id: str, service_id: str) -> bool:
+     return host_l == rp_id or host_l.endswith("." + rp_id)
+ 
+ 
++def _service_host(service_id: Any) -> str | None:
++    """F-03: lower-case host of a service_id given as bare host, https://host[:port][/path] or http://host[:port][/path]."""
++    if not isinstance(service_id, str) or not service_id:
++        return None
++    if service_id.startswith("https://"):
++        authority = service_id[8:].split("/", 1)[0]
++    elif service_id.startswith("http://"):
++        authority = service_id[7:].split("/", 1)[0]
++    elif "://" in service_id or any(ch in service_id for ch in "/?#\\@:"):
++        return None
++    else:
++        authority = service_id
++    host = authority.split(":", 1)[0].lower()
++    return host if sl.is_valid_rp_id(host) else None
++
++
++def _fido2_origins_bound(sigset: Any, expected_host: Any, allowed: frozenset[str]) -> bool:
++    """F-03: every FIDO2 assertion's clientData.origin MUST be allow-listed or have EXACTLY the expected host."""
++    pol = sigset.get("policy") if isinstance(sigset, dict) else None
++    if not isinstance(pol, dict) or not isinstance(pol.get("alg"), str) or pol["alg"] not in sl.FIDO2_ALGS:
++        return True
++    for entry in sigset.get("sigs", []):
++        try:
++            cd = sl._parse_fido2_client_data(bytes.fromhex(entry["client_data_hex"]))
++        except (KeyError, TypeError, ValueError):
++            return False
++        origin = cd.get("origin") if isinstance(cd, dict) else None
++        if not isinstance(origin, str):
++            return False
++        if origin in allowed:
++            continue
++        if not isinstance(expected_host, str) or "://" not in origin:
++            return False
++        if origin.split("://", 1)[1].split(":", 1)[0] != expected_host:
++            return False
++    return True
++
++
+ def _recipient_expected_policy(rcpt: dict[str, Any]) -> tuple[dict[str, Any], str | None]:
+     """Derive expected DeviceThresholdPolicy and optional canonical FIDO2 presence from grant.recipient(key|group)."""
+     if rcpt["mode"] == "key":
+@@ -334,6 +372,9 @@ def _is_opaque_user_map(key: str, parent_key: str | None, root_type: str | None)
+     """Return True for schema-defined open user-keyed maps skipped by Step 9a/9b recursive scans (SPEC-01 §7)."""
+     if key == "extensions":
+         return True
++    # F-01/F-02: member NAMES here are caller-chosen (argument names / avatar names) - never scan them by name
++    if key == "where" or (key == "avatars" and root_type == "seallink-card/1"):
++        return True
+     if key == "params" and parent_key == "artifact_identity":
+         return True
+     if root_type == "seallink-credential/1" and key in ("claims", "claim_commitments"):
+@@ -351,7 +392,8 @@ def _uses_webauthn_fido2(obj: Any, parent_key: str | None = None, root_type: str
+         return any(_uses_webauthn_fido2(it, parent_key, root_type) for it in obj)
+     if not isinstance(obj, dict):
+         return False
+-    if obj.get("alg") in sl.FIDO2_ALGS or obj.get("auth_alg") in sl.FIDO2_ALGS:
++    alg_v, auth_alg_v = obj.get("alg"), obj.get("auth_alg")
++    if (isinstance(alg_v, str) and alg_v in sl.FIDO2_ALGS) or (isinstance(auth_alg_v, str) and auth_alg_v in sl.FIDO2_ALGS):
+         return True
+     if obj.get("presence") in ("up", "uv") or obj.get("min_presence") in ("up", "uv"):
+         return True
+@@ -381,6 +423,11 @@ _BRANCH_KEY_FIELDS = frozenset({"disposer_pk", "arbiter_pk", "challenger_pk"})
+ _BRANCH_POLICY_KEYS = frozenset({"a", "b", "arbiter", "disposer", "challenger"})
+ 
+ 
++def _curve_validator(alg: Any) -> Any:
++    """F-01: hash-safe lookup (a non-string discriminator can never select a validator)."""
++    return _CURVE_VALIDATORS.get(alg) if isinstance(alg, str) else None
++
++
+ def _collect_curve_key_errors(
+     obj: Any,
+     parent_key: str | None = None,
+@@ -436,7 +483,7 @@ def _collect_curve_key_errors(
+             bad_key = any(not isinstance(pk, str) or not sl.is_valid_compressed_pubkey(pk) for pk in obj.get("pks", []))
+             bad_script = (not bad_key) and (not sl.is_valid_branch_key_spec(obj))
+             return bad_key, False, bad_script
+-        fn = _CURVE_VALIDATORS.get(obj.get("alg", "bip340"))
++        fn = _curve_validator(obj.get("alg", "bip340"))
+         pks = obj.get("pks", [])
+         m_val = obj.get("m")
+         bad_key = fn is None or not isinstance(pks, list) or any(not isinstance(pk, str) or not fn(pk) for pk in pks)
+@@ -450,15 +497,15 @@ def _collect_curve_key_errors(
+         obj.get("type") in ("seallink-auth-entry/1", "seallink-device-entry/1")
+         or obj.get("mode") in ("key", "exact_key")
+     ):
+-        fn = _CURVE_VALIDATORS.get(obj.get("alg", "bip340"))
++        fn = _curve_validator(obj.get("alg", "bip340"))
+         if fn is not None and isinstance(obj["key"], str) and not fn(obj["key"]):
+             bad_key = True
+     if "auth_alg" in obj and "auth_pubkey" in obj:
+-        fn = _CURVE_VALIDATORS.get(obj["auth_alg"])
++        fn = _curve_validator(obj["auth_alg"])
+         if fn is not None and isinstance(obj["auth_pubkey"], str) and not fn(obj["auth_pubkey"]):
+             bad_key = True
+     if "key_alg" in obj and "key_hex" in obj:
+-        fn = _CURVE_VALIDATORS.get(obj["key_alg"])
++        fn = _curve_validator(obj["key_alg"])
+         if fn is not None and isinstance(obj["key_hex"], str) and not fn(obj["key_hex"]):
+             bad_key = True
+ 
+@@ -3026,6 +3073,8 @@ class Tier1Verifier:
+         )
+         if not ok_sig:
+             return VerifierResult("REFUSE", code_sig)
++        if not _fido2_origins_bound(challenge_env["signatures"], _service_host(service_id), self.allowed_fido2_origins):
++            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+         out_details: dict[str, Any] = {}
+         if "name" in p:
+             obs_err = self.check_chain_observation(chain, risk_class=2)
+@@ -3175,6 +3224,8 @@ class Tier1Verifier:
+         )
+         if not ok_sig:
+             return VerifierResult("REFUSE", code_sig)
++        if not _fido2_origins_bound(upgrade_env["signatures"], _service_host(expected_service_id), self.allowed_fido2_origins):
++            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+         obs_err = self.check_chain_observation(chain, risk_class=1)
+         if obs_err:
+             return VerifierResult("REFUSE", obs_err)
+@@ -3341,6 +3392,8 @@ class Tier1Verifier:
+             return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+         if not sl.check_signature_set_presence(cmd_env["signatures"], matched.get("presence")):
+             return VerifierResult("REFUSE", "WIRE_SIGNATURE")
++        if not _fido2_origins_bound(cmd_env["signatures"], matched.get("rp_id"), self.allowed_fido2_origins):
++            return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+         j_writes: list[dict[str, Any]] = []
+         if journal is not None and record_nonce:
+             jw, jw_err = _append_journal_checked(
+@@ -5571,6 +5624,10 @@ class Tier1Verifier:
+             if greg in seen_guardian_regs:
+                 return False, "GUARDIAN_INACTIVE", {}
+             seen_guardian_regs.add(greg)
++            slot_pks = {s["pk"] for s in item["signatures"]["sigs"]}
++            if not slot_pks.isdisjoint(seen_signer_pks):
++                return False, "GUARDIAN_INACTIVE", {}
++            seen_signer_pks |= slot_pks
+             # R1 #1 / R2-04 / F-12b: Resolve guardian's link.grant at eval_h (historical anchor or live tip) + 0x13 origin_bundles_by_oid!
+             gnrec, gerr = self.resolve_name(
+                 gpin["name"],
+@@ -5628,10 +5685,6 @@ class Tier1Verifier:
+             )
+             if not ok_s:
+                 return False, code_s, {}
+-            slot_pks = {s["pk"] for s in item["signatures"]["sigs"]}
+-            if not slot_pks.isdisjoint(seen_signer_pks):
+-                return False, "GUARDIAN_INACTIVE", {}
+-            seen_signer_pks |= slot_pks
+             verified_slots.append(sn)
+             verified_guardians.append(gpin["name"])
+ 
+@@ -8621,6 +8674,8 @@ class Tier1Verifier:
+                         return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+                     if not sl.check_signature_set_presence(stmt_env["signatures"], matched.get("presence")):
+                         return VerifierResult("REFUSE", "WIRE_SIGNATURE")
++                    if not _fido2_origins_bound(stmt_env["signatures"], matched.get("rp_id"), self.allowed_fido2_origins):
++                        return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+                 else:
+                     # Default: verify against issuer's live BIP-340 link.grant policy (+ 0x0b compromise cutoff)
+                     if "alg" in sig_pol:
+@@ -8857,6 +8912,8 @@ class Tier1Verifier:
+         entry_pres = matched.get("presence")
+         if req_min_pres is not None and _PRESENCE_RANK.get(entry_pres, 0) < _PRESENCE_RANK[req_min_pres]:
+             return False, "WIRE_SIGNATURE"
++        if not _fido2_origins_bound(signed_env.get("signatures"), matched.get("rp_id"), self.allowed_fido2_origins):
++            return False, "WIRE_SIGNATURE"
+         exp_pol: dict[str, Any] = {"m": 1, "pks": [matched["key"]]}
+         if "alg" in matched:
+             exp_pol["alg"] = matched["alg"]
+@@ -8939,6 +8996,8 @@ class Tier1Verifier:
+             )
+             if not ok_r:
+                 return VerifierResult("REFUSE", rcode)
++            if not _fido2_origins_bound(inv_env["signatures"], exp_rpol.get("rp_id"), self.allowed_fido2_origins):
++                return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+ 
+         def check_local_replay_or_crash() -> VerifierResult | None:
+             # Check unsettled reservations BEFORE cached receipts so unreconciled `uncertain` ALWAYS returns UNCERTAIN!
+@@ -10393,6 +10452,8 @@ class Tier1Verifier:
+                 required_presence=req_spres,
+                 allowed_origins=self.allowed_fido2_origins,
+             )
++            if ok_s and not _fido2_origins_bound(o_res["signatures"], exp_pol.get("rp_id"), self.allowed_fido2_origins):
++                ok_s, scode = False, "WIRE_SIGNATURE"
+         else:
+             ok_s, scode = self._verify_named_recipient_auth(
+                 rcpt, o_res, "seallink-session-open/1", bundle, chain, journal

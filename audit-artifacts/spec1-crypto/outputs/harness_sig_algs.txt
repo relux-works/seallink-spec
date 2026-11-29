@@ -1,0 +1,92 @@
+====================================================================================================
+HARNESS  Core MTI signature algorithms + x25519 (bip340, p256, ed25519, ssh-ed25519)
+====================================================================================================
+
+--- Known-answer vectors
+  [x] BIP-340 test vector 0 (pk)
+  [x] BIP-340 test vector 0 (sig)
+  [x] RFC 8032 TEST 1 (pk)
+  [x] RFC 8032 TEST 1 (sig)
+  [x] RFC 6979 A.2.5 nonce k
+  [x] RFC 6979 A.2.5 (r, low-S s)
+  [x] RFC 6979 A.2.5 public key X
+
+--- bip340 (BIP-340 Schnorr) edge cases
+  [x] valid signature verifies
+  [x] negated s refused
+  [x] s = n refused
+  [x] s = 2^256-1 refused
+  [x] r = p refused
+  [x] r not an x-coordinate refused
+  [x] upper-case hex refused (single encoding)
+  [x] wrong message refused
+  [x] pubkey not on curve refused
+  [x] pubkey = p / 0 / >= p refused
+  [x] signature whose R has odd Y refused
+
+--- p256 (raw r||s, strict low-S) edge cases
+  [x] valid low-S signature verifies
+  [x] high-S twin (r, n-s) refused
+  [x] RFC 6979 original high-S signature refused
+  [x] r = 0 / s = 0 refused
+  [x] r = n refused
+  [x] r + n alias refused (when representable)
+  [x] key with x >= p refused
+  [x] off-curve x refused
+  [x] uncompressed / hybrid prefixes refused
+  [x] wrong parity prefix does not verify
+  [x] DER(high-S) normalises to the canonical low-S wire form
+  [x] DER(low-S) is preserved
+  [x] DER with trailing byte refused
+  [x] DER with wrong outer length refused
+  [x] DER long-form length (0x81) refused
+  [x] DER non-minimal INTEGER (extra 0x00) refused
+  [x] DER negative INTEGER refused
+  [x] DER r = 0 refused
+  [x] DER r >= n refused
+
+--- ed25519 (strict non-small-order cofactorless profile) edge cases
+  [x] the 8 canonical small-order encodings decode and are all refused as public keys
+  [x] non-canonical encodings (y >= p, sign bit on x = 0) refused
+  [x] valid signature verifies
+  [x] S + L refused (S malleability)
+  [x] small-order R refused for every small-order point
+  [x] small-order A refused even with S = 0, R = small (classic universal forgery)
+  [x] non-canonical R refused
+  [x] R + T8 with unchanged S refused (no cofactored acceptance)
+  [x] mixed-order key A+T8 is a syntactically valid key (spec only bans the 8 small-order points)
+  [x] signature for A does not verify under A+T8
+  [x] mixed-order key: only its own holder can produce a (ground) valid signature
+  [x] ... and that signature is not valid for the prime-order twin key
+
+--- ssh-ed25519 (OpenSSH PROTOCOL.sshsig, namespace 'seallink-v1')
+  [x] preimage is exactly 103 bytes with the documented layout
+  [x] ssh-ed25519 signature verifies
+  [x] ssh-ed25519 signature is NOT a valid plain ed25519 signature over digest
+  [x] plain ed25519 signature over digest is NOT a valid ssh-ed25519 signature
+      system OpenSSH: OpenSSH_10.5p1, LibreSSL 3.3.6
+  [x] real `ssh-keygen -Y sign -n seallink-v1` signature verifies in the reference
+  [x] real signature under another namespace ('file') is refused
+  [x] real ssh signature is refused as plain ed25519
+  [x] reference-produced signature is accepted by real `ssh-keygen -Y check-novalidate`  (Good "seallink-v1" signature with ED25519 key SHA256:z/tPm/b)
+
+--- One key under several algorithm labels: signatures never transfer between labels
+  [x] fido2-eddsa assertion verifies as fido2-eddsa
+  [x] fido2-eddsa signature refused as ed25519 / ssh-ed25519
+  [x] ed25519 / ssh-ed25519 signatures refused as fido2-eddsa
+  [x] fido2-es256 signature refused as raw p256 over digest
+  [x] raw p256 signature over digest refused as fido2-es256
+  [x] relabelling policy.alg ed25519 -> ssh-ed25519 invalidates the envelope
+  [x] device algorithms refused on non-device object types (WIRE_MEMBER)
+  [x] explicit "alg":"bip340" refused (single canonical encoding)
+
+--- x25519 key validation (canonical encoding + low-order rejection)
+  [x] RFC 7748 §6.1 sanity: ladder(9) is non-zero and 9 is accepted
+  [x] every blacklisted u really yields the all-zero shared secret
+  [x] every blacklisted u is refused
+  [x] non-canonical u (u >= p or bit 255 set, incl. the 7 non-canonical low-order aliases) refused
+  [x] no other canonical u in an 800-point sample yields an all-zero secret
+  [x] control: u = 10 ('0a' + 31 zero bytes) accepted
+  [x] upper-case hex and wrong-length encodings refused
+
+RESULT: VERIFIED — NO EXPLOIT FOUND in bip340 / p256 / ed25519 / ssh-ed25519 / x25519 primitives.  [72/72 checks]

@@ -1,0 +1,21 @@
+====================================================================================================
+F-03  FIDO2 clientData.origin is not bound to service_id / executor (sibling-origin relay + blind-signing oracle)
+====================================================================================================
+
+--- A. seallink-auth-challenge/1 for service_id = sso.example.org, AuthEntry rp_id = example.org (presence uv)
+      service_id='sso.example.org' rp_id='example.org' name='id/alice'
+  [x] published baseline case -> ADMIT
+  [x] assertion collected on https://evil.example.org -> ADMIT at sso.example.org  (('ADMIT', None))
+  [x] ... still ADMIT with expected_rp_id='example.org' configured  (('ADMIT', None))
+  [x] deep sub-domain + arbitrary port -> ADMIT  (('ADMIT', None))
+  [x] control: unrelated origin https://evil.org -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+
+--- B. seallink-invocation/1 by a named recipient (sets.auth fido2-es256, rp_id = seallink.local) at executor id/station-a
+      executor='id/station-a' action='agent/session' policy.rp_id='seallink.local'
+  [x] published baseline case -> ADMIT
+  [x] passkey prompt shown by https://login-phish.seallink.local -> executor id/station-a ADMITs the invocation  (('ADMIT', None))
+  [x] control: unrelated origin -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+      Nothing in the verified data ties the assertion to executor 'id/station-a': the executor has no origin,
+      no expected_rp_id, and the WebAuthn challenge is the opaque 32-byte signing_digest (SPEC-01 §8 'No blind digest signing').
+
+RESULT: EXPLOIT CONFIRMED — any web origin under rp_id yields assertions accepted by an unrelated verifier.  [8/8 checks]

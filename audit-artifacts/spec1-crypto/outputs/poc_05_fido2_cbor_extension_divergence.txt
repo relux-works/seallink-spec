@@ -1,0 +1,25 @@
+====================================================================================================
+F-05  CBOR extension validator != SPEC-01 'well-formed CBOR map'; raw-byte duplicate check is bypassable
+====================================================================================================
+
+--- A. Well-formed per RFC 8949 Appendix C, but REFUSED by the reference (spec says: well-formed => OK)
+  [x] indefinite-length map            bf 01 02 ff         RFC8949-well-formed=True, reference=False  (oracle=True ref=False)
+  [x] indefinite-length text value     a1 01 7f 61 61 ff   RFC8949-well-formed=True, reference=False  (oracle=True ref=False)
+  [x] indefinite-length array value    a1 01 9f 01 ff      RFC8949-well-formed=True, reference=False  (oracle=True ref=False)
+  [x] text string with invalid UTF-8   a1 01 61 ff         RFC8949-well-formed=True, reference=False  (oracle=True ref=False)
+  [x] 17 nested arrays (depth bound)   a1 01 81*16 00      RFC8949-well-formed=True, reference=False  (oracle=True ref=False)
+  [x] 17 nested tags (tags = depth)    a1 01 c1*16 00      RFC8949-well-formed=True, reference=False  (oracle=True ref=False)
+  [x] byte-identical duplicate key     a2 01 02 01 03      RFC8949-well-formed=True, reference=False  (oracle=True ref=False)
+
+--- B. The reference duplicate-key rule (raw-byte comparison) is bypassed by a non-minimal encoding
+  [x] {1:2, 1:3} via 01 / 18 01 accepted by the reference  (decoded keys=[1, 1])
+  [x] {'a':1, 'a':2} via 61 / 78 01 accepted by the reference  (decoded keys=['a', 'a'])
+  [x] decoded key lists really contain a duplicate
+  [x] while the canonical spelling of the same duplicate is refused
+
+--- C. End-to-end: the divergence decides ADMIT vs WIRE_SIGNATURE in Tier1Verifier.verify_auth_challenge
+  [x] control: canonical {1: true} -> ADMIT  (('ADMIT', None))
+  [x] RFC-8949-well-formed indefinite map -> reference REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] map with semantically duplicate key -> reference ADMIT  (('ADMIT', None))
+
+RESULT: MISMATCH CONFIRMED — reference CBOR acceptance set differs from the SPEC-01 text; duplicate check is bypassable.  [14/14 checks]

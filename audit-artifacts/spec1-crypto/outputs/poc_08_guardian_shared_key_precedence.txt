@@ -1,0 +1,14 @@
+====================================================================================================
+F-08  Guardian shared-signer-key check runs in Pass 2 (spec: Pass 1) -> wrong refusal code
+====================================================================================================
+
+--- Published control: both slots signed by the same key, both policies match
+  [x] two slots share signer pk  (a934fff6585a5b3f...)
+  [x] published case -> REFUSE GUARDIAN_INACTIVE  (('REFUSE', 'GUARDIAN_INACTIVE'))
+
+--- Same envelope, but guardian B (slot 2) rotated link.grant K -> K' at height 750050 (tip 750100)
+      verifier returned ('REFUSE', 'WIRE_SIGNATURE')
+  [x] verdict is REFUSE (no acceptance bypass)  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] refusal code is WIRE_SIGNATURE, not the spec-mandated Pass-1 GUARDIAN_INACTIVE  (('REFUSE', 'WIRE_SIGNATURE'))
+
+RESULT: MISMATCH CONFIRMED — shared-signer-key refusal is pre-empted by a Pass-2 code.  [4/4 checks]

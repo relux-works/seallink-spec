@@ -1,0 +1,21 @@
+====================================================================================================
+F-07  RpIdStr admits IPv4 literals / all-numeric labels (spec: strict RFC-1035 DNS name)
+====================================================================================================
+
+--- A. Grammar: schema + reference accept what RFC 1035 rejects
+  [x] rp_id '1.2.3.4': schema=accept, reference=accept, RFC-1035=reject  (schema=True ref=True rfc1035=False)
+  [x] rp_id '127.0.0.1': schema=accept, reference=accept, RFC-1035=reject  (schema=True ref=True rfc1035=False)
+  [x] rp_id '0.1': schema=accept, reference=accept, RFC-1035=reject  (schema=True ref=True rfc1035=False)
+  [x] rp_id '10.0': schema=accept, reference=accept, RFC-1035=reject  (schema=True ref=True rfc1035=False)
+  [x] control: 'example.org' is accepted by all three
+
+--- B. Suffix rule over dotted quads: rp_id '0.1' 'covers' unrelated IP hosts
+  [x] _rp_id_matches_service('0.1', '10.0.0.1') is True
+  [x] _rp_id_matches_service('0.1', '192.168.0.1') is True
+  [x] _rp_id_matches_service('0.1', '127.0.0.1') is True
+
+--- C. End-to-end Tier1Verifier.verify_auth_challenge (provisional mode)
+  [x] service 192.168.0.1 accepts a credential scoped to rp_id '0.1' -> ADMIT  (('ADMIT', None))
+  [x] IPv4-literal rp_id '1.2.3.4' end-to-end -> ADMIT  (('ADMIT', None))
+
+RESULT: MISMATCH CONFIRMED — RpIdStr is not RFC-1035; IPv4 literals and numeric suffixes are accepted.  [10/10 checks]

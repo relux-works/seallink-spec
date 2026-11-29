@@ -1,0 +1,69 @@
+====================================================================================================
+HARNESS  Step 9a `webauthn-fido2` gate (sneak direction) + FIDO2 assertion rules
+====================================================================================================
+
+--- A. Published fido2 ADMIT cases replayed on a core-only verifier (real entrypoints)
+  [x] 11 ADMIT cases across {'auth_challenge': 5, 'auth_upgrade': 1, 'invocation': 3, 'owner_command': 1, 'statement': 1}: all REFUSE ACTION_UNSUPPORTED when disabled
+
+--- B. Every FIDO2-bearing wire object in the published vectors is gated
+  [x] 37 valid FIDO2-bearing objects of 8 types -> ACTION_UNSUPPORTED on core-only  (auth-challenge/1=9, auth-entry/1=5, auth-upgrade/1=4, device-entry/1=3, grant/1=6, invocation/1=4, owner-command/1=4, statement/1=2)
+
+--- C. Hiding FIDO2 members from the scanner
+  [x] control: fido2 auth-challenge -> OK (module on) / ACTION_UNSUPPORTED (off)
+  [x] signature set relocated under `extensions` -> schema refusal  (WIRE_MEMBER)
+  [x] policy.alg removed, FIDO2 sig entries kept -> refused on both module sets  (core=WIRE_MEMBER fido2=WIRE_MEMBER)
+  [x] payload.auth_alg=bip340 with a fido2 signature set -> still gated on core-only  (ACTION_UNSUPPORTED)
+  [x] device entry bip340 key + presence 'uv' -> schema refusal (never reaches semantics)  (WIRE_MEMBER)
+  [x] fido2-signed invocation -> ACTION_UNSUPPORTED on core-only regardless of `arguments`
+  [x] control: bip340 invocation case ADMITs on core-only
+
+--- D. Assertion rules with the module enabled (Tier1Verifier.verify_auth_challenge, named mode, entry presence 'uv')
+  [x] control: UP|UV (0x05) -> ADMIT
+  [x] UP only (0x01) against a 'uv' entry -> WIRE_SIGNATURE (no presence downgrade)
+  [x] UV without UP (0x04) -> WIRE_SIGNATURE
+  [x] zero flags -> WIRE_SIGNATURE
+  [x] AT flag (0x45) -> WIRE_SIGNATURE
+  [x] ED=0 with trailing bytes -> WIRE_SIGNATURE
+  [x] ED=1 with no extension bytes -> WIRE_SIGNATURE
+  [x] wrong rpIdHash -> WIRE_SIGNATURE
+  [x] challenge of another digest -> WIRE_SIGNATURE
+  [x] padded base64url challenge -> WIRE_SIGNATURE
+  [x] standard-alphabet / case-folded challenge -> WIRE_SIGNATURE
+  [x] type webauthn.create -> WIRE_SIGNATURE
+  [x] crossOrigin true -> WIRE_SIGNATURE
+  [x] crossOrigin 'false' (string) -> WIRE_SIGNATURE
+  [x] topOrigin present -> WIRE_SIGNATURE
+  [x] origin missing -> WIRE_SIGNATURE
+  [x] origin 'http://sso.example.org' -> WIRE_SIGNATURE
+  [x] origin 'HTTPS://sso.example.org' -> WIRE_SIGNATURE
+  [x] origin 'https://sso.example.org/' -> WIRE_SIGNATURE
+  [x] origin 'https://sso.example.org?x' -> WIRE_SIGNATURE
+  [x] origin 'https://sso.example.org#x' -> WIRE_SIGNATURE
+  [x] origin 'https://u@sso.example.org' -> WIRE_SIGNATURE
+  [x] origin 'https://sso.example.org.' -> WIRE_SIGNATURE
+  [x] origin 'https://SSO.example.org' -> WIRE_SIGNATURE
+  [x] origin 'https://sso.example.org:0' -> WIRE_SIGNATURE
+  [x] origin 'https://sso.example.org:65536' -> WIRE_SIGNATURE
+  [x] origin 'https://sso.example.org:080' -> WIRE_SIGNATURE
+  [x] origin 'https://evil.org\\sso.example.org' -> WIRE_SIGNATURE
+  [x] origin 'https://evilexample.org' -> WIRE_SIGNATURE
+  [x] origin 'https://example.org.evil.org' -> WIRE_SIGNATURE
+  [x] origin 'javascript:alert(1)' -> WIRE_SIGNATURE
+  [x] origin '' -> WIRE_SIGNATURE
+  [x] array-root clientDataJSON -> WIRE_SIGNATURE
+  [x] BOM-prefixed clientDataJSON -> WIRE_SIGNATURE
+  [x] NaN member -> WIRE_SIGNATURE
+  [x] expected_rp_id mismatch -> AUTH_CHALLENGE_INVALID
+
+--- D2. rp_id consistency and guardian approvals
+  [x] payload.rp_id != signatures.policy.rp_id -> WIRE_SIGNATURE at the wire step  (WIRE_SIGNATURE)
+  [x] rp_id not a suffix of service_id host -> AUTH_CHALLENGE_INVALID  (('REFUSE', 'AUTH_CHALLENGE_INVALID'))
+  [x] _rp_id_matches_service('example.org', 'https://sso.example.org@evil.org') is False
+  [x] _rp_id_matches_service('example.org', 'https://evil.org?sso.example.org') is False
+  [x] _rp_id_matches_service('example.org', 'https://evil.org#.example.org') is False
+  [x] _rp_id_matches_service('example.org', 'example.org.evil.org') is False
+  [x] _rp_id_matches_service('example.org', 'notexample.org') is False
+  [x] _rp_id_matches_service('example.org', 'org') is False
+  [x] FIDO2 (any device alg) inside guardian_approvals[] -> WIRE_MEMBER in the reference  ((False, 'WIRE_MEMBER'))
+
+RESULT: VERIFIED — NO EXPLOIT FOUND: no FIDO2 construct passes Step 9a when the module is disabled; flag / challenge / syntax rules hold when enabled.  [54/54 checks]

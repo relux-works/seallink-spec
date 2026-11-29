@@ -1,0 +1,17 @@
+====================================================================================================
+F-04  http://*.localhost accepted as FIDO2 origin (spec allows http only for exact 'localhost')
+====================================================================================================
+
+--- Reference primitive sl.fido2_verify_entry (rp_id = 'localhost')
+  [x] control: http://localhost accepted (spec-permitted)
+  [x] control: http://localhost:8080 accepted (spec-permitted)
+  [x] control: http://evil.com refused
+  [x] http://evil.localhost accepted (spec: MUST refuse)
+  [x] http://evil.localhost:8080 accepted (spec: MUST refuse)
+  [x] http://a.b.c.localhost:1 accepted (spec: MUST refuse)
+
+--- End-to-end Tier1Verifier.verify_auth_challenge (provisional mode, service_id = 'http://localhost:8080')
+  [x] control: origin http://localhost:8080 -> ADMIT  (('ADMIT', None))
+  [x] origin http://evil.localhost:9999 -> ADMIT (spec: WIRE_SIGNATURE)  (('ADMIT', None))
+
+RESULT: MISMATCH CONFIRMED — plaintext http sub-domains of localhost are accepted.  [8/8 checks]

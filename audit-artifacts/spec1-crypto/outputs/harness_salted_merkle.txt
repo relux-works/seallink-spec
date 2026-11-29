@@ -1,0 +1,128 @@
+====================================================================================================
+HARNESS  Sparse masked salted Merkle sets (auth/devices D=16, certs D=20, members D=34)
+====================================================================================================
+
+--- A. Construction matches the SPEC-03 §3.1 formulas
+  [x] D=16: 9 entries, every proof has exactly 16 steps and verifies
+  [x] D=16: slot = uint64_be(H_tag('seallink-set-slot/1', seed||leaf_digest||uint32_be(ctr))[0:8]) & (2^D-1)
+  [x] D=16: slots are pairwise distinct
+  [x] D=16: empty set root == M(D, 0)
+  [x] D=20: 9 entries, every proof has exactly 20 steps and verifies
+  [x] D=20: slot = uint64_be(H_tag('seallink-set-slot/1', seed||leaf_digest||uint32_be(ctr))[0:8]) & (2^D-1)
+  [x] D=20: slots are pairwise distinct
+  [x] D=20: empty set root == M(D, 0)
+  [x] D=34: 9 entries, every proof has exactly 34 steps and verifies
+  [x] D=34: slot = uint64_be(H_tag('seallink-set-slot/1', seed||leaf_digest||uint32_be(ctr))[0:8]) & (2^D-1)
+  [x] D=34: slots are pairwise distinct
+  [x] D=34: some slot index exceeds 2^32 (64-bit prefix arithmetic exercised)  (max slot = 15919482589)
+  [x] D=34: empty set root == M(D, 0)
+  [x] single-entry D=34 tree: every sibling == M(level, prefix) = H_tag('seallink-set-mask/1', seed||uint8(level)||uint64_be(prefix))
+  [x] forced slot collisions (8 entries, D=3): ctr skipping fills all 8 slots and all proofs verify
+  [x] capacity bound: 5 entries at D=2 refused
+  [x] duplicate entry digest refused
+  [x] mask_seed of 0 bytes refused
+  [x] mask_seed of 31 bytes refused
+  [x] mask_seed of 33 bytes refused
+  [x] fresh mask_seed => different root and different slot for every entry (no cross-revision correlation)
+  [x] same mask_seed => deterministic root
+
+--- B. Size / occupancy leakage (structural)
+  [x] proof shape is identical for N = 1, 2, 50, 400 (constant 16 steps, same member sets)
+  [x] distinct tree positions always carry distinct sibling hashes (no repeated 'empty' marker)
+  [x] 2-entry tree: exactly one sibling on a path is a real subtree, and only the seed holder can tell which
+
+--- C. Second-preimage / leaf-node confusion on the reference proof verifier
+  [x] control: genuine proof verifies
+  [x] internal node presented as a leaf digest (15-step path) does not verify (leaf/node tags differ)
+  [x] flipped side bit does not verify
+  [x] one flipped sibling bit does not verify
+  [x] 17-step proof refused by max_steps
+  [x] same members under another entry type => different leaf digest (cross-kind domain separation)
+
+--- D. Tier1Verifier.verify_set_entry on the published ADMIT cases (all four kinds)
+  [x] [auth] baseline ADMIT with exactly 16 steps
+  [x] [auth] 15 steps (one step dropped) -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [auth] 17 steps (one step appended) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] 0 steps with leaf_digest := root -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [auth] side of step 0 flipped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] sibling hash bit flipped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] leaf_digest replaced -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] proof.root replaced (head untouched) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] head.merkle_root + proof.root replaced together (head no longer matches the manifest pin) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] entry salt changed (leaf no longer committed) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] entry owner changed -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] head.seq bumped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [auth] upper-case hex in a step -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [auth] extra member inside a step -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [auth] side value 'X' -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [auth] complete 'devices' proof replayed as 'auth' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [auth] own proof verified under set_kind='devices' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [auth] complete 'certs' proof replayed as 'auth' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [auth] own proof verified under set_kind='certs' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [auth] complete 'members' proof replayed as 'auth' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [auth] own proof verified under set_kind='members' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [devices] baseline ADMIT with exactly 16 steps
+  [x] [devices] 15 steps (one step dropped) -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [devices] 17 steps (one step appended) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] 0 steps with leaf_digest := root -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [devices] side of step 0 flipped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] sibling hash bit flipped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] leaf_digest replaced -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] proof.root replaced (head untouched) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] head.merkle_root + proof.root replaced together (head no longer matches the manifest pin) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] entry salt changed (leaf no longer committed) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] entry owner changed -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] head.seq bumped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [devices] upper-case hex in a step -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [devices] extra member inside a step -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [devices] side value 'X' -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [devices] complete 'auth' proof replayed as 'devices' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [devices] own proof verified under set_kind='auth' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [devices] complete 'certs' proof replayed as 'devices' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [devices] own proof verified under set_kind='certs' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [devices] complete 'members' proof replayed as 'devices' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [devices] own proof verified under set_kind='members' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [certs] baseline ADMIT with exactly 20 steps
+  [x] [certs] 19 steps (one step dropped) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] 21 steps (one step appended) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] 0 steps with leaf_digest := root -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [certs] side of step 0 flipped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] sibling hash bit flipped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] leaf_digest replaced -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] proof.root replaced (head untouched) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] head.merkle_root + proof.root replaced together (head no longer matches the manifest pin) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] entry salt changed (leaf no longer committed) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] entry owner changed -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] head.seq bumped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [certs] upper-case hex in a step -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [certs] extra member inside a step -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [certs] side value 'X' -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [certs] complete 'auth' proof replayed as 'certs' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [certs] own proof verified under set_kind='auth' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [certs] complete 'devices' proof replayed as 'certs' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [certs] own proof verified under set_kind='devices' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [certs] complete 'members' proof replayed as 'certs' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [certs] own proof verified under set_kind='members' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [members] baseline ADMIT with exactly 34 steps
+  [x] [members] 33 steps (one step dropped) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] 35 steps (one step appended) -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [members] 0 steps with leaf_digest := root -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [members] side of step 0 flipped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] sibling hash bit flipped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] leaf_digest replaced -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] proof.root replaced (head untouched) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] head.merkle_root + proof.root replaced together (head no longer matches the manifest pin) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] entry salt changed (leaf no longer committed) -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] entry owner changed -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] head.seq bumped -> REFUSE  (('REFUSE', 'MANIFEST_MISMATCH'))
+  [x] [members] upper-case hex in a step -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [members] extra member inside a step -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [members] side value 'X' -> REFUSE  (('REFUSE', 'WIRE_MEMBER'))
+  [x] [members] complete 'auth' proof replayed as 'members' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [members] own proof verified under set_kind='auth' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [members] complete 'devices' proof replayed as 'members' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [members] own proof verified under set_kind='devices' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [members] complete 'certs' proof replayed as 'members' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+  [x] [members] own proof verified under set_kind='certs' -> REFUSE  (('REFUSE', 'WIRE_TYPE'))
+
+RESULT: VERIFIED — NO EXPLOIT FOUND in the salted sparse Merkle construction or its verifier.  [115/115 checks]

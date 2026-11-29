@@ -1,0 +1,66 @@
+====================================================================================================
+HARNESS  Guardian approvals (slot-bound digest, quorum, shared keys) + SL-IDEN-003
+====================================================================================================
+
+--- G1. Direct-key guardians (A: link.grant = K1, B: link.grant = K2), quorum 2 of 2
+  [x] control: both guardians approve -> ADMIT  (('ADMIT', None))
+  [x] only one slot approves -> GUARDIAN_QUORUM_UNMET  (('REFUSE', 'GUARDIAN_QUORUM_UNMET'))
+  [x] slot-1 approval copied verbatim to slot 2 -> REFUSE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] slot-1 SignatureSet replayed as guardian B / slot 2 -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] slot numbers swapped between the two approvals -> REFUSE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] guardian names swapped -> REFUSE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] descending slot order -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] duplicate slot entry -> REFUSE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] approvals replayed onto another payload (different nonce) -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] approval.revision relabelled 1 -> 2 -> GUARDIAN_QUORUM_UNMET  (('REFUSE', 'GUARDIAN_QUORUM_UNMET'))
+  [x] freshly signed for a non-existent roster revision 2 -> GUARDIAN_QUORUM_UNMET  (('REFUSE', 'GUARDIAN_QUORUM_UNMET'))
+  [x] signer-chosen event_class downgrade (routine_read) -> GUARDIAN_QUORUM_UNMET  (('REFUSE', 'GUARDIAN_QUORUM_UNMET'))
+  [x] guardian A signs slot 2 with its own key (policy != B's link.grant) -> REFUSE (which code: see F-08 / poc_08)  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] ward assent with plain `signatures` (no guardian_context) -> REFUSE  (('REFUSE', 'WARD_AUTONOMOUS_FORBIDDEN'))
+
+--- G2. Overlapping threshold guardians: A = {p: H(1-of-2 [K1,K2])}, B = {p: H(1-of-2 [K1,K3])}
+  [x] control: K2 signs slot A, K3 signs slot B -> ADMIT  (('ADMIT', None))
+  [x] control: shared key K1 used once (slot A) + K3 -> ADMIT  (('ADMIT', None))
+  [x] holder of ONLY the shared key K1 signs both slots -> REFUSE GUARDIAN_INACTIVE  (('REFUSE', 'GUARDIAN_INACTIVE'))
+  [x] K1 appears in slot A (with K2) and again alone in slot B -> REFUSE GUARDIAN_INACTIVE  (('REFUSE', 'GUARDIAN_INACTIVE'))
+  [x] slot B presents a 1-of-1 [K1] policy instead of the pinned 1-of-2 -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] slot A presents a superset policy [K1,K2,Kx] -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] outsider key Kx smuggled into slot A's presented policy -> REFUSE WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+
+--- I1. SL-IDEN-003 on the name value (resolve_name)
+  [x] control: four disjoint roles + nostr -> ADMIT  (('ADMIT', None))
+  [x] grant and cred share a direct key
+  [x] cred = {p: H(1-of-1 [K_grant])} beside direct grant = K_grant
+  [x] two roles pin the same policy hash
+  [x] nostr (string) equals a role key
+  [x] nostr (NIP-05 names._) equals a role key
+  [x] dormant release = {p: H(1-of-1 [K_nostr])}
+  [x] role key equals owner_policy x-coordinate
+  [x] dormant pin of the owner key: notary = {p: H(1-of-1 [owner_x])}
+  [x] nostr equals owner_policy x-coordinate
+
+--- I2. Disclosed m-of-n role policy (resolve_role_policy) and manifest.role_policies (resolve_manifest)
+  [x] control: disclosed 2-of-2 policy matching the pin, disjoint from other roles -> ADMIT  (('ADMIT', None))
+  [x] presented policy does not hash to the pin -> WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] pin without a presented policy -> WIRE_SIGNATURE  (('REFUSE', 'WIRE_SIGNATURE'))
+  [x] disclosed grant policy contains the direct cred key
+  [x] disclosed grant policy contains the owner key
+  [x] disclosed grant policy contains the nostr key
+  [x] disclosed grant policy contains a key whose 1-of-1 hash is another role's dormant pin
+  [x] manifest.role_policies discloses overlapping grant/cred threshold policies (shared K1) -> NAME_VALUE_INVALID  (('REFUSE', 'NAME_VALUE_INVALID'))
+  [x] control: disjoint disclosed threshold policies -> ADMIT  (('ADMIT', None))
+  [x] published: d16-h09-dormant-role-pin-collision-in-sets-auth-refuse  (('REFUSE', 'NAME_VALUE_INVALID'))
+  [x] published: d16-mut-set-entry-auth-collides-dormant-pin-refuse  (('REFUSE', 'NAME_VALUE_INVALID'))
+
+--- I3. 64-hex <-> {p: H} continuity (SL-IDEN-003 / SL-IDEN-004), grant issued at recent_block height 749990
+  [x] K -> {p: H(1-of-1 [K])} repack after issuance -> still ADMIT (same canonical policy)  (('ADMIT', None))
+  [x] {p: H(1-of-1 [K])} -> K repack after issuance -> still ADMIT  (('ADMIT', None))
+  [x] K -> K2 rotation -> grant under K refused  (('REFUSE', 'NAME_ROLE_CHANGED'))
+  [x] K -> K2 -> K round trip: grant issued BEFORE the rotation -> NAME_ROLE_CHANGED  (('REFUSE', 'NAME_ROLE_CHANGED'))
+  [x] K -> K2 -> K round trip: grant issued AFTER the return -> ADMIT  (('ADMIT', None))
+  [x] {p: H(1-of-1 [K])} -> {p: H(1-of-2 [K,K2])}: old 1-of-1 policy no longer accepted  (('REFUSE', 'NAME_ROLE_CHANGED'))
+  [x] ... and the widened policy is refused for a pre-change grant (NAME_ROLE_CHANGED)  (('REFUSE', 'NAME_ROLE_CHANGED'))
+  [x] link.grant removed after issuance -> NAME_ROLE_CHANGED  (('REFUSE', 'NAME_ROLE_CHANGED'))
+  [x] unrelated role (notary) added after issuance -> grant role untouched, ADMIT  (('ADMIT', None))
+
+RESULT: VERIFIED — NO EXPLOIT FOUND in guardian approval binding / quorum counting or SL-IDEN-003 enforcement.  [51/51 checks]

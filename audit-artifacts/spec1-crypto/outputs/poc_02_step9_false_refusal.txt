@@ -1,0 +1,23 @@
+====================================================================================================
+F-02  Valid Core objects false-trigger ACTION_UNSUPPORTED / WIRE_KEY (module-dependent verdict)
+====================================================================================================
+
+--- Control
+  [x] where{folder}: core-only OK and fido2-enabled OK
+
+--- A. Step 9a false trigger: argument NAMED client_data_hex / authenticator_data_hex
+  [x] where{client_data_hex} core-only -> ACTION_UNSUPPORTED (false trigger)  (ACTION_UNSUPPORTED)
+  [x] where{client_data_hex} fido2-enabled -> OK (no FIDO2 construct present)  (OK)
+  [x] where{authenticator_data_hex} core-only -> ACTION_UNSUPPORTED (false trigger)  (ACTION_UNSUPPORTED)
+  [x] where{authenticator_data_hex} fido2-enabled -> OK (no FIDO2 construct present)  (OK)
+
+--- B. Step 9b.3 false WIRE_KEY: argument names `m` + `pks`
+  [x] where{m,pks} [core-only] -> WIRE_KEY although every key in the document is valid  (WIRE_KEY)
+  [x] where{m,pks} [webauthn-fido2] -> WIRE_KEY although every key in the document is valid  (WIRE_KEY)
+
+--- C. Same through seallink-card/1 `avatars`
+  [x] avatars{client_data_hex} core-only -> ACTION_UNSUPPORTED  (ACTION_UNSUPPORTED)
+  [x] avatars{client_data_hex} fido2-enabled -> OK  (OK)
+  [x] avatars{m,pks} -> WIRE_KEY on every verifier  (WIRE_KEY)
+
+RESULT: MISMATCH CONFIRMED — valid Core objects are refused; Step 9a verdict depends on enabled modules.  [10/10 checks]
