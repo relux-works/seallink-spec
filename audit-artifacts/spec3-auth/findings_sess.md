@@ -27,6 +27,7 @@ the current codes; either the spec text or the vectors must change.
 | SESS-08 | LOW | Bearer use skips `config_sha256` and clause-disclosure checks when `contract_env` is raw wire bytes | `spec/SPEC-06-grants-and-delegation.md:179`; `CONFORMANCE.md:55`; `tools/seallink_verifier.py:11012`, `:1465-1483` | `poc_sess_08_bearer_contract_bytes_skip.py` | Re-parse `contract_env` via `_verify_object_wire` instead of gating on `isinstance(dict)` |
 | SESS-09 | LOW | `verify_migration` and `verify_federation_disclosure` raise instead of refusing on schema-valid input | `spec/SPEC-07-services-and-portability.md:36,39,53`; `CONFORMANCE.md:40-41`; `tools/seallink_verifier.py:11242,11606,11612-11613`; `schemas/invocation.schema.json:918,921` | `poc_sess_09_uncaught_exceptions.py` | Catch `ValueError` around `jcs_encode(inventory)`; shape-check `peer_ctx` |
 | SESS-10 | LOW | `vectors/RUNNERS.md` names migration mode `"fence"`; spec, verifier and vectors use `"stage"` | `vectors/RUNNERS.md:54,8`; `spec/SPEC-07-services-and-portability.md:34,36`; `tools/seallink_verifier.py:11155-11156` | `poc_sess_10_runners_migration_mode_contradiction.py` | Change the `RUNNERS.md` row to `"stage" \| "activate"` |
+| SESS-11 | LOW | Session `open` / `use` ignore the closing-bracket decision clock (added after cross-check with the parallel audit) | `spec/SPEC-06-grants-and-delegation.md:164`, `:173`, `:176-178`; `tools/seallink_verifier.py:9094-9103`, `:10258`, `:10590`, `:10853` | `poc_sess_11_session_paths_ignore_rebracket_clock.py` | Use one `decision_now` helper on all three session paths |
 
 ---
 
@@ -355,6 +356,33 @@ with `SERVICE_MIGRATION_INVALID`. A clean-room runner built from `RUNNERS.md` (`
 
 ---
 
+## SESS-11 — Session `open` / `use` ignore the closing-bracket decision clock (LOW)
+
+Added by the lead auditor after cross-checking against the parallel audit on
+`origin/audit/draft16-spec3-auth` @ `c7d3cad`, which reported it first (its AUTH-12, rated HIGH there).
+Independent PoC: `poc_sess_11_session_paths_ignore_rebracket_clock.py`.
+
+`spec/SPEC-06-grants-and-delegation.md:164` makes Step 12 re-check `INVOKE_TIME_INVALID` and `GRANT_WINDOW_CLOSED`
+against `decision_now`; `:173` requires the complete §4 admission on `open`, `:176-178` the live re-check on every
+`use`. `rebracket_tip["now"]` is read only in `admit_and_reserve` (`tools/seallink_verifier.py:9094-9103`);
+`verify_session_open` (`:10258`), `_validate_session_backing_grant` (`:10590`) and `verify_bearer_session`
+(`:10853`) compare against the opening `chain.now`.
+
+```text
+grant.not_after_unix = session.exp = now+30; closing-bracket decision clock = now+60
+  control: signed invocation, decision clock = now+60    -> GRANT_WINDOW_CLOSED   (Step 12 pre_effect_recheck)
+  ATTACK : session OPEN,     decision clock = now+60    -> ADMIT
+  ATTACK : session USE,      decision clock = now+60    -> ADMIT
+  control: session USE,      opening clock itself now+60 -> SESSION_INVALID
+```
+
+Exposure is one observation bracket (seconds), hence LOW.
+
+**Fix (sketch, untested):** derive `decision_now` in one helper (`rebracket_tip["now"]` when present, else
+`chain.now`) and use it for every `exp` / `not_after_unix` / `iat` comparison on the three session paths.
+
+---
+
 ## VERIFIED — NO EXPLOIT FOUND
 
 Each line was probed against the real verifier (scratch harness) or is pinned by a re-executed vector.
@@ -422,7 +450,8 @@ Each line was probed against the real verifier (scratch harness) or is pinned by
    grant's gives `QUOTA_EXCEEDED`"; verifier and vector return `SESSION_INVALID`. The grammar is ambiguous.
 2. **Extend revives an expired session.** `state_ok` (`tools/seallink_verifier.py:10423-10432`) ignores `exp`, so
    the recipient can extend an expired, unclosed session and the old token works again. The spec arguably allows
-   it.
+   it (`spec/SPEC-06-grants-and-delegation.md:174` asks for an existing `"open"` session, and the `extend` is
+   recipient-signed). The parallel audit counts this as a finding (its AUTH-13).
 3. **No federation executor binding by default.** Without `policy.local_executor`, as in every Phase-2 admit
    vector, a grant and approval for vault X are admitted by vault Y. The spec says "when configured";
    `CONFORMANCE.md:32` reads as mandatory.

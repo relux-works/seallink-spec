@@ -1,7 +1,7 @@
 # Area `orig` — Origin & Guardianship state machine (`0x0c`–`0x13`), ward approvals, emancipation / end
 
 Audited commit `5a33f31`. Run any PoC from the repo root with
-`.temp/venv/bin/python audit-artifacts/spec3-auth/<file>`; exit `0` means it reproduces. All seven are
+`.temp/venv/bin/python audit-artifacts/spec3-auth/<file>`; exit `0` means it reproduces. All eight are
 deterministic, offline, and carry positive and negative controls. Captured outputs: `repro/poc_orig_*.txt`.
 Fix snippets are untested sketches.
 
@@ -17,6 +17,7 @@ Line numbers are in `tools/seallink_verifier.py` unless a file is named; "SPEC-0
 | ORIG-05 | LOW | `verify_ward_approvals` checks signer-key disjointness in Pass 2 (wrong first refusal) | `poc_orig_05_ward_approval_pass1_signer_key_order.py` |
 | ORIG-06 | LOW | `0x0c` binding/recovery validation contradicts SPEC-04 §2.2 / §6, pinned by published vectors | `poc_orig_06_0x0c_binding_validation_vs_spec.py` |
 | ORIG-07 | LOW | `verify_origin_and_status` first-refusal order deviates from SPEC-06 §4 step 7b | `poc_orig_07_origin_status_refusal_order.py` |
+| ORIG-08 | HIGH | `0x0c` automaton loses the recovery-seal chain (added after cross-check with the parallel audit) | `poc_orig_08_recovery_seal_tracking_lost.py` |
 
 ---
 
@@ -277,15 +278,55 @@ to the implemented order.
 
 ---
 
+## ORIG-08 (HIGH) — the `0x0c` automaton loses the recovery-seal chain
+
+Added by the lead auditor after cross-checking against the parallel audit on
+`origin/audit/draft16-spec3-auth` @ `c7d3cad`, which reported both variants first (its AUTH-01 / AUTH-02).
+Independent PoC: `poc_orig_08_recovery_seal_tracking_lost.py`. It corrects item 1 of the VERIFIED list below.
+
+**Spec.** SPEC-04:210 (recovery seal spent without a known valid spender → `ORIGIN_STATUS_INCOMPLETE`), SPEC-04:211
+(withheld preimage "NEVER silently reverts to `B_k`"), SPEC-04:213-215 (confirmed valid `0x0c` → `pending_recovery`,
+promotion at the deadline). SPEC-04:212 defines the successor seal of a cancelled unknown-preimage recovery only
+"if unique `both_of_2` output exists"; the non-unique case is unspecified.
+
+**Code.**
+- (A) l.4614-4617: `_inspect_active_rec_seal()` runs only while `pending_rec is None`; `_add_cand` (l.4621-4623)
+  schedules only heights `>= cur_h`. A spend of the new continuation seal confirmed inside a pending window is
+  dropped once a `0x10` resolves that window.
+- (B) l.4297-4307: unknown preimage and `len(cont_vouts) != 1` → `active_recovery_seal = None`, no error.
+
+```text
+(A) second 0x0c spends the continuation seal while the first is still pending
+  [ok ] control: 2nd 0x0c AFTER the 1st was cancelled (sequential)                   -> ward:id/leo-3
+  [VULN] ATTACK : 2nd 0x0c inside the window, old-key holder then sends 0x10         -> ward:id/child-leo   active_recovery_seal=613fa718…:0 spent_on_chain=True
+  [VULN] ATTACK : ... and a 3rd 0x0c 480 blocks later is ignored too (permanent)     -> ward:id/child-leo   active_recovery_seal=613fa718…:0 spent_on_chain=True
+(B) unknown-preimage 0x0c whose tx has two outputs paying the recovery script
+  [ok ] control: full bundle, 2 matching outputs                                     -> ward:id/leo-3
+  [ok ] control: preimages withheld, 1 continuation output (fails closed)            -> ORIGIN_STATUS_INCOMPLETE
+  [VULN] ATTACK : preimages withheld, 2 matching outputs                             -> ward:id/child-leo   active_recovery_seal=None
+```
+
+**Impact.** The old binding (lost or stolen keys) stays the admitted active binding. In (A) governed recovery is
+gone for good: the verifier watches an outpoint that is already spent, so no later `0x0c` is ever seen. In (B) the
+verdict depends on what the presenter withholds.
+
+**Fix (sketch, untested).** (A) After a cancel or promotion, inspect the resulting live seal from the height it was
+created (not from `cur_h`); a confirmed spend opens the next proposal or returns `ORIGIN_STATUS_INCOMPLETE`.
+(B) Unknown preimage with a non-unique continuation output → `ORIGIN_STATUS_INCOMPLETE`; add that row to SPEC-04 §6.
+
+---
+
 ## VERIFIED — NO EXPLOIT FOUND
 
 "Dynamic" means exercised with scratch mutations against the real verifier; "review" means code read against
 the rule.
 
-1. **Unknown-preimage `0x0c` / continuation-seal hijack** (dynamic + review). The continuation seal is always the
-   `both_of_2(disposer, arbiter)` output of `T_rec`. A withheld preimage gives `ORIGIN_STATUS_INCOMPLETE` inside
-   and after the window. Owner `0x10(H)` restores `B_k` and keeps the seal at `(T_rec, 0)`. Only disposer +
-   arbiter can plant a `0x0c`.
+1. **Unknown-preimage `0x0c` / continuation-seal hijack — single recovery with one continuation output only**
+   (dynamic + review). A withheld preimage gives `ORIGIN_STATUS_INCOMPLETE` inside and after the window. Owner
+   `0x10(H)` restores `B_k` and keeps the seal at `(T_rec, 0)`. Only disposer + arbiter can plant a `0x0c`.
+   **Corrected:** the earlier wording ("the continuation seal is always the `both_of_2` output of `T_rec`") was
+   too broad. Overlapping recoveries and recovery transactions with two matching outputs were not exercised and
+   do break — see ORIG-08.
 2. **`0x10` window boundaries** (dynamic). Ignored at `h_rec − 1`; cancels at `h_rec` and `h_rec + D − 1`; ignored
    at `h_rec + D` and later. `at_height` in `[h_rec, h_rec + D)` gives `RECOVERY_FORBIDDEN`. A wrong commitment
    or a non-`SIGHASH_ALL` carrier is inert.

@@ -2,7 +2,9 @@
 
 - **Repository:** `https://github.com/relux-works/seallink-spec`
 - **Base ref:** `draft16-audit-unsigned` @ `5a33f315939b85a7c750747fd039f48c3cbe2cb9`
-- **Audit branch:** `audit/draft16-spec3-auth` (adds only `audit-artifacts/spec3-auth/`; no existing file modified)
+- **Audit branch:** local `audit/draft16-spec3-auth`, published as `audit/draft16-spec3-auth-claude` (adds only
+  `audit-artifacts/spec3-auth/`; no existing file modified). The remote name `audit/draft16-spec3-auth` was already
+  taken by another, independent audit (`c7d3cad`) when this one was pushed; it is not overwritten — see §3.
 - **Domain:** Authorization, Grants & Delegation, Sessions, Quotas, Federation, Contracts, Statements/Sets,
   Origin & Guardianship (`0x0c`–`0x13`), Service Migration, Wire pipeline (`Step 8 / 9a / 9b`)
 - **Code under test:** `tools/seallink_verifier.py`, `tools/seallink_ref.py`, `schemas/*.schema.json`, `registry/*.json`
@@ -41,9 +43,12 @@ verifier's chain view, journal, clock or operator configuration.
 
 ## 1. Summary
 
-**50 confirmed findings: 0 BLOCKER · 8 HIGH · 15 MEDIUM · 27 LOW.** No finding lets an outsider with no prior
+**53 confirmed findings: 0 BLOCKER · 9 HIGH · 15 MEDIUM · 29 LOW.** No finding lets an outsider with no prior
 authority obtain an admit in the default configuration (hence no BLOCKER); the HIGH findings are authority that
 outlives protocol state or issuer limits, and outsider-triggered permanent denial of a legitimate authorization.
+Three of the 53 (ORIG-08, SESS-11, ADM-05) were added after cross-checking this report against the independent
+audit already published on `origin/audit/draft16-spec3-auth` @ `c7d3cad`; each was reproduced here with a PoC of
+this audit's own, and ORIG-08 corrects a "VERIFIED" statement this audit had got wrong (§3, cross-check table).
 The published vector suites (90/90 matrix, 1399/1399 security cases) pass on the audited tree — none of the
 findings is visible to them, and several are pinned *against* the normative text by shipped vectors
 (STMT-01, STMT-06, WIRE-05, WIRE-08, ORIG-06, SESS-07, QUOTA-02).
@@ -58,6 +63,7 @@ findings is visible to them, and several are pinned *against* the normative text
 | ORIG-01 | HIGH | Confirmed `0x0c` ward / ended subject admitted as an autonomous actor (registrar-funded `link.origin` ignored) | `poc_orig_01_ward_bypass_registrar_funded_link_origin.py` |
 | ORIG-02 | HIGH² | Old-key holder permanently bricks the origin (recovery griefing via lineage corruption) | `poc_orig_02_recovery_bricked_by_lineage_corruption.py` |
 | ORIG-03 | HIGH | `SUBJECT_ENDED` / superseded binding not enforced for role issuers and approving guardians | `poc_orig_03_end_gate_skipped_for_issuers_and_guardians.py` |
+| ORIG-08 | HIGH | `0x0c` recovery automaton loses the recovery-seal chain: superseded binding stays admitted, matured recovery ignored | `poc_orig_08_recovery_seal_tracking_lost.py` |
 | ADM-01 | MEDIUM | Contract `config_sha256` enforcement fails open when the launcher supplies no runtime hash | `poc_adm_01_contract_config_sha256_fail_open.py` |
 | ADM-03 | MEDIUM | `window_only`: `recent_block` never validated → `link.grant` continuity and epoch closure bypass | `poc_adm_03_window_only_unknown_recent_block.py` |
 | WIRE-01 | MEDIUM | Schema-valid `where` / `avatars` key crashes the wire pipeline (`TypeError`, pre-auth) | `poc_wire_01_where_argname_typeerror_crash.py` |
@@ -76,6 +82,7 @@ findings is visible to them, and several are pinned *against* the normative text
 | NR-04 | LOW | Row stop coin ignores `operator_min_depth` | `poc_nr_04_stop_coin_ignores_operator_min_depth.py` |
 | ADM-02 | LOW | Admission first-refusal order (Step 3a, `CONTRACT_SEAL_MISSING`) | `poc_adm_02_admission_refusal_order_determinism.py` |
 | ADM-04 | LOW | `mail/send.to` `not_in` deny-list bypass by local-part case | `poc_adm_04_mail_send_to_denylist_case_bypass.py` |
+| ADM-05 | LOW | Profile `where`-predicate tables vs `registry/actions.json` (`hash_eq` on five arguments) | `poc_adm_05_profile_vs_registry_where_predicates.py` |
 | WIRE-02 | LOW | False `WIRE_KEY` for user-map keys `m` + `pks` | `poc_wire_02_where_m_pks_false_wire_key.py` |
 | WIRE-05 | LOW | Shallow `ipfs://` / `nostr:` / `seallink://` syntax | `poc_wire_05_locator_per_scheme_syntax_shallow.py` |
 | WIRE-06 | LOW | Guardian quorum `WIRE_INTEGER` emitted after `WIRE_KEY` / `WIRE_SIGNATURE` | `poc_wire_06_guardian_quorum_wire_integer_order.py` |
@@ -94,6 +101,7 @@ findings is visible to them, and several are pinned *against* the normative text
 | SESS-08 | LOW | Bearer contract checks skipped for raw-bytes `contract_env` | `poc_sess_08_bearer_contract_bytes_skip.py` |
 | SESS-09 | LOW | Uncaught exceptions in migration / federation | `poc_sess_09_uncaught_exceptions.py` |
 | SESS-10 | LOW | `RUNNERS.md` migration mode `"fence"` vs `"stage"` | `poc_sess_10_runners_migration_mode_contradiction.py` |
+| SESS-11 | LOW | Session `open` / `use` ignore the closing-bracket decision clock (`rebracket_tip.now`) | `poc_sess_11_session_paths_ignore_rebracket_clock.py` |
 | STMT-07 | LOW | FIDO2 `expected_rp_id` ANDed with hostname rule | `poc_stmt_07_fido2_expected_rp_id_and_hostname.py` |
 | STMT-08 | LOW | `SL-IDEN-008` manifest rollback never armed | `poc_stmt_08_manifest_rollback_never_journaled.py` |
 | ORIG-04 | LOW | `0x10` cancel without chain of custody | `poc_orig_04_recovery_cancel_0x10_without_chain_of_custody.py` |
@@ -106,7 +114,7 @@ findings is visible to them, and several are pinned *against* the normative text
 **Recommended fix order.** (1) One change closes NR-01 and ORIG-03: make `_verify_rebound_pin` enforce the
 origin gate at every name-resolving call site; ORIG-01 then needs history-only detectability of `0x0c`
 bindings. (2) NR-03 (two-line change) and QUOTA-01 / QUOTA-02 / QUOTA-03 (validated diff shipped). (3) STMT-01
-(drop path (a) for wards) and NR-02 (bind `rp_id` to the executor). (4) ORIG-02. (5) the MEDIUM fail-open
+(drop path (a) for wards) and NR-02 (bind `rp_id` to the executor). (4) ORIG-02 and ORIG-08 (both in the `0x0c` automaton). (5) the MEDIUM fail-open
 defaults (ADM-01, ADM-03, STMT-05, STMT-06, SESS-01…03) and the locator filter (WIRE-01 / 03 / 04). (6) decide,
 per LOW determinism item, whether the text or the code / vector is authoritative, and add the missing vectors.
 
@@ -316,7 +324,8 @@ Backed by `checks_nr_named_recipient_negative_battery.py` (51 rows, all as expec
   leaves and nodes are separately tagged, step count is exact.
 - **Stale `sets.auth` head / stale manifest replay after key removal — VERIFIED — NO EXPLOIT FOUND**
   (`MANIFEST_MISMATCH`): the presented manifest must hash to the confirmed on-chain `m.h`, the head to the
-  manifest's `SetPin`.
+  manifest's `SetPin`. This covers replay against the current on-chain pin only; the journal-side rollback memory
+  (`SL-IDEN-008`) is never armed — STMT-08.
 - **Residual `nostr` / role-key authority (`SL-IDEN-003`) — VERIFIED — NO EXPLOIT FOUND.** `nostr` key signing
   without an entry → `WIRE_SIGNATURE`; `nostr` (string and NIP-05 form), `link.grant`, dormant `{"p": H}` 1-of-1
   and the cold `owner_policy` x-coordinate enrolled as `bip340` `AuthEntry` → `NAME_VALUE_INVALID`.
@@ -475,6 +484,25 @@ defines no server-side recipient check (unlike `mail/read`, `profiles/PROFILE-ma
 **Minimal fix.** Give `SingleAddrSpec` one canonical encoding (`^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@…`), or remove
 `not_in` from `allowed_where_predicates.to` in `registry/actions.json` and the PROFILE-mail §4.1 table.
 
+#### ADM-05 · LOW · Profile "Supported `where` Predicates" tables disagree with `registry/actions.json`
+
+**Where.** The registry allows `hash_eq` on five arguments whose profile rows do not list it:
+`registry/actions.json:26`, `:52` (`mail/list`, `mail/read` → `sender_domain`), `:51` (`mail/read` →
+`message_id`), `:117` (`agent/brief` → `artifact_channel`), `:181` (`agent/session` → `session_slot`) versus
+`profiles/PROFILE-mail-v1.md:75`, `:76` and `profiles/PROFILE-agent-v1.md:66`, `:74`. The verifier follows the
+registry.
+
+**Impact.** A profile-faithful issuer tool or second implementation refuses `WIRE_CONSTRAINT` where the reference
+admits — accept / refuse divergence on the same signed grant (`CONFORMANCE.md` dual-implementation bar). No
+false admit against the registry, hence LOW. (Also listed by the parallel audit as its AUTH-26.)
+
+**PoC.** `poc_adm_05_profile_vs_registry_where_predicates.py` — parses both tables and prints the five differing
+`(action, argument)` pairs; a grant with `where.message_id = {"hash_eq": …}` → `ADMIT`; control `{"prefix": …}`
+(in neither list) → `WIRE_CONSTRAINT`.
+
+**Minimal fix.** Decide which is authoritative and align the other: either add `hash_eq` to the five profile rows
+or delete it from the five registry entries; add a lint that derives the profile tables from the registry.
+
 ---
 
 ### Target 2 — Wire pipeline determinism (`Step 8 → 9a → 9b`) and `LocatorUri` SSRF
@@ -575,6 +603,7 @@ child's value (hunk in `findings_quota_validated_fixes.diff`).
 | SESS-08 | LOW | Bearer `use` skips the contract `config_sha256` and clause-disclosure enforcement when `contract_env` is handed over as raw wire bytes (`isinstance(contract_env, dict)` guard); integration-dependent | `spec/SPEC-06-grants-and-delegation.md:179`; `CONFORMANCE.md:55` | `tools/seallink_verifier.py:11012` | `poc_sess_08_bearer_contract_bytes_skip.py` | Re-parse through `_verify_object_wire` and enforce unconditionally |
 | SESS-09 | LOW | `verify_migration` / `verify_federation_disclosure` raise (`ValueError`, `TypeError`, `AttributeError`) instead of refusing on schema-valid presenter input | `spec/SPEC-07-services-and-portability.md:36`, `:39`, `:53`; `CONFORMANCE.md:40-41` | `tools/seallink_verifier.py:11242`, `:11606`, `:11612-11613` | `poc_sess_09_uncaught_exceptions.py` | Catch `ValueError` around `jcs_encode(inventory)`; shape-check `peer_ctx` |
 | SESS-10 | LOW | `vectors/RUNNERS.md` names migration mode `"fence"`; SPEC-07, the verifier and the vectors use `"stage"` (the verifier refuses `"fence"`) | `vectors/RUNNERS.md:54`; `spec/SPEC-07-services-and-portability.md:34`, `:36` | `tools/seallink_verifier.py:11155-11156` | `poc_sess_10_runners_migration_mode_contradiction.py` | Fix the `RUNNERS.md` row to `"stage" \| "activate"` |
+| SESS-11 | LOW | Session `open` and in-session `use` ignore the closing-bracket decision clock: with `rebracket_tip.now` already past `grant.not_after_unix` / `session.exp`, the signed invocation is refused `GRANT_WINDOW_CLOSED` but session `open` and `use` are admitted. Exposure is one observation bracket (seconds). First reported by the parallel audit (its AUTH-12); reproduced here | `spec/SPEC-06-grants-and-delegation.md:164`, `:173`, `:176-178`; `spec/SPEC-02-ledger-and-names.md:173` | `tools/seallink_verifier.py:9094-9103` (the only reader of `rebracket_tip["now"]`); `:10258`, `:10590`, `:10853` (session paths use `chain.now`) | `poc_sess_11_session_paths_ignore_rebracket_clock.py` | Compute `decision_now` once in a helper and use it for `exp`, `not_after_unix` and `iat` in `verify_session_open`, `_validate_session_backing_grant` and `verify_bearer_session` |
 
 Cross-reference: the bearer path has the same fail-open on a missing `runtime_config_sha256` as ADM-01
 (`tools/seallink_verifier.py:11039-11043`, shown as an observation in `poc_sess_08…`), and NR-01 / NR-02 apply to
@@ -587,7 +616,10 @@ Cross-reference: the bearer path has the same fail-open on a missing `runtime_co
   and framework `not_after_unix` reach the Step 12 `rebracket_tip` decision-clock re-check; session `open` /
   `extend` cannot exceed `now + 3600` or any active `not_after_unix`, and extend chains cannot ratchet past it;
   bearer `use` re-checks seal, window, anchor, role rotation, `0x0b`, parent / stop coin and contract seal on every
-  request (sole gap: SESS-01). The `window_only` `recent_block` gap is ADM-03.
+  request. Gaps: SESS-01 (provider cut-over) and SESS-11 (the session paths compare against the opening clock, not
+  the `rebracket_tip` decision clock — a bracket-wide overrun). `extend` of an expired but unclosed session revives
+  the old token; this audit treats that as a design question (`findings_sess.md`, observation 2), the parallel
+  audit counts it as a finding (its AUTH-13). The `window_only` `recent_block` gap is ADM-03.
 - **`_parse_quota_uint` / `compute_quota_debit` on registered actions — VERIFIED — NO EXPLOIT FOUND** for
   `count`, `tokens`, `cost`, `coins` (Unicode digits, sign, whitespace, empty and huge values; tokens / cost / coins
   fail closed on a missing argument; `max` of `0` and `2^64−1`; resource mismatch; duplicate tuples; `blocks:1`,
@@ -717,6 +749,48 @@ key counts towards quorum → `ADMIT`.
 **Minimal fix.** Pass `enforce_origin_if_bound=True` at `:2581` and `:5991`; in `verify_ward_approvals` drop the
 `_voluntary_rebinds` guard and pass `enforce_origin_if_bound=True, forbid_ward=True`.
 
+#### ORIG-08 · HIGH · The `0x0c` automaton loses the recovery-seal chain: a superseded binding stays admitted and later recoveries are ignored
+
+First reported by the parallel audit on `origin/audit/draft16-spec3-auth` @ `c7d3cad` (its AUTH-01 and AUTH-02,
+rated BLOCKER there). Reproduced here with an independent PoC; it replaces this audit's earlier, wrong "VERIFIED"
+statement for the unknown-preimage `0x0c` path. Rated HIGH on this report's scale: the actor already holds the old
+binding's name keys, and each variant needs a specific (ordinary) transaction shape from the institution.
+
+**Where.** `tools/seallink_verifier.py`, `verify_origin_and_status`:
+(A) `:4614-4617` — the live recovery seal is inspected only while no recovery is pending, and `_add_cand`
+(`:4621-4623`) schedules only heights `>= cur_h`. A second `0x0c` that spends the continuation seal *inside* a
+pending window is therefore never seen once that window is resolved by a `0x10`.
+(B) `:4297-4307` — for an unknown-preimage `0x0c`, the continuation seal is taken only if exactly one output
+pays the recovery script; otherwise it becomes `None` with no error and no burn.
+
+**Normative text.** `spec/SPEC-04-origin-and-guardianship.md:210` (a recovery seal that is spent without a known
+valid spender is `ORIGIN_STATUS_INCOMPLETE`), `:211` (a withheld preimage "NEVER silently reverts to `B_k`"),
+`:213`-`:215` (a confirmed valid `0x0c` opens `pending_recovery`; with no valid `0x10` it promotes and `B_k` is
+permanently superseded), `spec/SPEC-00-architecture.md:47` (`SL-ARCH-002`: unavailable evidence never degrades to
+Admit). For (B) the text itself is incomplete: `:212` defines the successor seal only "if unique `both_of_2`
+output exists" and says nothing about the non-unique case.
+
+**Attack.** The holder of the old binding's name keys — the party governed recovery exists to evict:
+(A) the institution issues a recovery and, before the window closes, a second one (e.g. correcting the first);
+the old-key holder sends one ordinary owner-authored `0x10` against the first. Result `ward:id/child-leo` (old
+binding), `err = None`, and `active_recovery_seal` pointing at an outpoint that is already spent on chain. The
+second recovery never matures, and neither does a third issued 480 blocks later, because the verifier keeps
+watching the dead outpoint: governed recovery is lost for good.
+(B) a recovery transaction has two outputs paying the recovery script, is cancelled, and a later recovery
+matures. Presenting the same chain *without* `recovery_bindings` returns the old binding with
+`active_recovery_seal = None`; presenting the full bundle returns the recovered binding. The verdict is chosen by
+what the presenter withholds.
+
+**PoC.** `poc_orig_08_recovery_seal_tracking_lost.py` — controls: sequential recoveries → `ward:id/leo-3`; one
+continuation output with withheld preimages → `ORIGIN_STATUS_INCOMPLETE`; full bundle → `ward:id/leo-3`.
+Attack rows: (A) → `ward:id/child-leo` with `spent_on_chain=True` (also with the third recovery), (B) →
+`ward:id/child-leo`, `active_recovery_seal=None`.
+
+**Minimal fix.** (A) When a pending recovery is resolved (cancel or promotion), re-inspect the resulting live seal
+from the height it was created, not from `cur_h`; a confirmed spend found there opens the next proposal or
+returns `ORIGIN_STATUS_INCOMPLETE`. (B) When the preimage is unknown and the continuation output is not unique,
+return `ORIGIN_STATUS_INCOMPLETE` instead of clearing the seal, and state that rule in `SPEC-04 §6` (`:212`).
+
 | ID | Sev | Finding | Normative text | Code | PoC | Minimal fix |
 | --- | --- | --- | --- | --- | --- | --- |
 | STMT-02 | MEDIUM | `migration-accept` / `migration-fence` signer matrix: SPEC-03, `verify_statement` and `verify_migration` disagree — the hot `service.receipt_key` accepts a migration SPEC-03 reserves for `link.grant`, and the spec-conformant signer is refused; one signed statement gets opposite verdicts from two entry points | `spec/SPEC-03-identity-and-custody.md:103-104`; `spec/SPEC-07-services-and-portability.md:43` | `tools/seallink_verifier.py:8530-8539`, `:8625-8638`, `:11262`, `:11404` | `poc_stmt_02_migration_statement_signer_matrix.py` | Verify proof (d) without `expected_policy` (→ `link.grant`); derive the receipt key from the confirmed manifest for `migration-fence`; or change the SPEC-03 table |
@@ -755,16 +829,20 @@ key counts towards quorum → `ADMIT`.
   vs `devices`-set key confusion, foreign service, revoked device, unissued / relayed / replayed nonces,
   client-extended expiry, audience and channel-binding mismatch, `p256` entry claimed as `fido2-es256`.
   Exceptions: STMT-05, STMT-07.
-- **Unknown-preimage `0x0c` pending window and `0x10` rescue — VERIFIED — NO EXPLOIT FOUND**: the continuation
-  (`next_unk_seal`) seal is always the `both_of_2(disposer, arbiter)` output of `T_rec`, so only disposer + arbiter
-  can plant a `0x0c`; a withheld preimage gives `ORIGIN_STATUS_INCOMPLETE` inside and after the window; owner
-  `0x10(H)` restores `B_k`; window boundaries are exact (`h_rec − 1`, `h_rec`, `h_rec + D − 1`, `h_rec + D`); a
-  wrong commitment or non-`SIGHASH_ALL` carrier is inert; State-3 lockout of an explicit `0x10` holds. The
-  griefing path that does work is ORIG-02 (lineage corruption), plus ORIG-04 under its precondition.
+- **Single `0x0c` recovery with one continuation output: pending window and `0x10` rescue — VERIFIED — NO EXPLOIT
+  FOUND**: only disposer + arbiter can plant a `0x0c` (the seal is a `both_of_2` output); a withheld preimage
+  gives `ORIGIN_STATUS_INCOMPLETE` inside and after the window; owner `0x10(H)` restores `B_k`; window boundaries
+  are exact (`h_rec − 1`, `h_rec`, `h_rec + D − 1`, `h_rec + D`); a wrong commitment or non-`SIGHASH_ALL` carrier is
+  inert; State-3 lockout of an explicit `0x10` holds. **This statement does not extend to overlapping recoveries
+  or to recovery transactions with more than one matching output — those are ORIG-08**, which an earlier version
+  of this bullet wrongly covered. Further griefing paths: ORIG-02 (lineage corruption), ORIG-04 under its
+  precondition.
 - **`0x0d` / `0x0e` / `0x0f` guardian transitions — VERIFIED — NO EXPLOIT FOUND**: Stage-2 `0x0e` CSV branch
   (14 mutations refused `GUARDIAN_INACTIVE`), quorum (duplicate slots / registrations, stale revisions, approval
   domain separation by payload + slot + name, no `event_class` downgrade), roster `0x0f` (roster-seal spend,
-  issuer signature at anchor, `prev_revision + 1`, delay floor).
+  issuer signature at anchor, `prev_revision + 1`, delay floor). Not covered by this battery: the content checks on
+  the incoming guardian's `seallink-assent/1` (`_verify_guardian_incoming_assent`), `0x0f` output aliasing and the
+  confirmation depth of slot transitions — see the cross-check table in §3 (parallel audit AUTH-05, AUTH-23).
 - **`0x13` voluntary rebind automaton — VERIFIED — NO EXPLOIT FOUND**: consent spend required, withheld preimage →
   `ORIGIN_STATUS_INCOMPLETE`, exact window, autonomy + full owner-authored chain required, cancels custody-pinned.
 - **Emancipation / `end/1` on the subject's own issuer path — VERIFIED — NO EXPLOIT FOUND**: majority alone or
@@ -785,6 +863,46 @@ three severities to one common scale (SESS-01 ↓, WIRE-06 ↓, ORIG-03 ↑ — 
 `tools/` against the full vector suites (see `findings_wire.md`, `findings_quota.md`, `findings_sess.md`);
 all other fix snippets are unvalidated sketches.
 
+**Cross-check against the parallel audit.** When this branch was first pushed, the remote already had a branch of
+the same name, `origin/audit/draft16-spec3-auth` @ `c7d3cad`, holding another, independent audit of the same
+domain (26 findings, `AUTH-01`…`AUTH-26`). The push was rejected (`! [rejected] … (fetch first)`); nothing was
+forced, and this audit is published as `audit/draft16-spec3-auth-claude` instead. Before publishing, the other
+report's finding list was read and compared with this one. Its scripts were not executed and its report is not
+merged here. Outcome:
+
+| Parallel audit | This audit | Status |
+| --- | --- | --- |
+| AUTH-01, AUTH-02 | ORIG-08 | **Missed here, and wrongly marked VERIFIED.** Reproduced with a PoC of this audit's own; the VERIFIED bullet is corrected |
+| AUTH-12 | SESS-11 | Missed here. Reproduced with a PoC of this audit's own |
+| AUTH-26 | ADM-05 | Missed here. Reproduced with a PoC of this audit's own |
+| AUTH-03 | NR-01 | Found independently by both |
+| AUTH-04 | ORIG-03 | Found independently by both |
+| AUTH-06 | STMT-08 | Found independently by both |
+| AUTH-08 | SESS-02 | Found independently by both |
+| AUTH-09 | SESS-03; `findings_sess.md` observations 3, 4 | Overlap (screening boundary; executor / peer binding is listed here as an open design point) |
+| AUTH-10 | STMT-04 | Found independently by both |
+| AUTH-11 | STMT-01 | Found independently by both |
+| AUTH-14 | SESS-01 | Found independently by both |
+| AUTH-15 | SESS-08 | Found independently by both |
+| AUTH-16 | NR-04 | Found independently by both |
+| AUTH-17 | WIRE-03, WIRE-04 | Found independently by both |
+| AUTH-18 | QUOTA-03 | Found independently by both |
+| AUTH-19 | STMT-02 | Found independently by both |
+| AUTH-20 | SESS-05 | Found independently by both |
+| AUTH-21 | NR-02 | Found independently by both |
+| AUTH-13 | `findings_sess.md` observation 2 | Same behaviour observed; classified here as a design question (the `extend` is recipient-signed, and `SPEC-06 §5` asks only for an existing `"open"` session), not counted |
+| AUTH-24 | WIRE-02, WIRE-06…10 | Same area (Step 9a / 9b determinism); item-level equivalence not checked |
+| AUTH-22 | QUOTA-04, QUOTA-07 (partly) | Its remaining items — duplicate `delegate.pools[]` tuples, key-mode cached receipt returned before the journal health check, bearer `parent_row_caps` aggregation — were **not examined here** |
+| AUTH-05 | — | **Not reproduced here.** The code fact holds by reading: `_verify_guardian_incoming_assent` (`tools/seallink_verifier.py:3367-3412`) checks binding, signer and `expires_at > issued_at` only — no freshness window, no `0x0b` check, no origin gate. Whether freshness is normative for guardian assents is unclear: `spec/SPEC-04-origin-and-guardianship.md:114`, `:118` state none, and `spec/SPEC-05-contracts-and-credentials.md:48` is written for contract assents |
+| AUTH-07 | — | **Not reproduced here.** Consistent with the code by reading (`tools/seallink_verifier.py:2919-2942`: the removal-mark check and its carry-over both sit under `prev_active`) and contrary to `spec/SPEC-03-identity-and-custody.md:137`; latent while STMT-08 holds, since no entry point records manifest heads |
+| AUTH-23 | — | **Not examined here** (`0x0c` cycling back to a superseded registration, `0x0f` output aliasing, slot-transition depth, origin gate on `executor_ref` providers — the last shares the root cause of NR-01 / ORIG-03) |
+| AUTH-25 | — | **Not examined here** (optional `visibility` gives two `subject_scope_key`s for one profile section); the statement battery of this audit tested collisions, not this split |
+
+Severity labels differ between the two reports because the scales differ: the parallel audit rates AUTH-01…03
+BLOCKER, this report keeps BLOCKER for an outsider with no prior authority in the default configuration.
+Judged by titles only, the parallel report has no counterpart for NR-03, QUOTA-01, QUOTA-02, ORIG-01, ORIG-02,
+ADM-01…04, WIRE-01, STMT-03, STMT-05 and STMT-06.
+
 **Artifacts** (all under `audit-artifacts/spec3-auth/`)
 
 | File | Purpose |
@@ -792,7 +910,7 @@ all other fix snippets are unvalidated sketches.
 | `REPORT.md` | This report |
 | `findings_wire.md`, `findings_quota.md`, `findings_sess.md`, `findings_stmt.md`, `findings_orig.md` | Per-area detail: narrative, captured output, diff-style fix, VERIFIED lists, unconfirmed observations |
 | `findings_quota_validated_fixes.diff` | Validated patch for QUOTA-01…06 (not applied) |
-| `poc_*.py` (50 files) | One runnable PoC per finding; exit `0` iff the defect reproduces |
+| `poc_*.py` (53 files) | One runnable PoC per finding; exit `0` iff the defect reproduces |
 | `checks_nr_named_recipient_negative_battery.py`, `checks_stmt_negative_battery.py` | 51 + 123 attack rows that must be (and are) refused — evidence for the VERIFIED sections |
 | `run_all.sh`, `repro/` | Runner and the captured stdout of every script (`repro/SUMMARY.txt` lists exit codes) |
 
@@ -800,7 +918,8 @@ all other fix snippets are unvalidated sketches.
 - The reference verifier works on a declarative `ChainView`; nothing was run against a live Namecoin node, and
   node-adapter behaviour (`tools/nc_rpc_adapter.py`) was read, not executed, except where a PoC says otherwise.
 - "VERIFIED — NO EXPLOIT FOUND" means the listed attacks were executed (or the code was read where stated) and
-  refused; it is not a proof of absence.
+  refused; it is not a proof of absence. ORIG-08 is a concrete example: the single-recovery attacks were refused,
+  the overlapping-recovery ones had not been tried.
 - Credentials (`SPEC-05 §4–§6`), `0x14` logs and `PROFILE-artifact-v1` were out of scope and touched only where
   the audited paths call into them.
 - Observations that could not be turned into a concrete PoC, or that are design questions rather than

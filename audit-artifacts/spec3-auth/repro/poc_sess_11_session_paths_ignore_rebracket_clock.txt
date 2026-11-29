@@ -1,0 +1,9 @@
+grant.not_after_unix = session.exp = now+30; closing-bracket decision clock = now+60
+  control: signed invocation, decision clock = now       -> ADMIT
+  control: signed invocation, decision clock = now+60    -> GRANT_WINDOW_CLOSED   (Step 12 pre_effect_recheck)
+  ATTACK : session OPEN,     decision clock = now+60    -> ADMIT   (spec: GRANT_WINDOW_CLOSED / SESSION_INVALID)
+  control: session USE,      clock = now                -> ADMIT
+  ATTACK : session USE,      decision clock = now+60    -> ADMIT   (spec: SESSION_INVALID — now >= exp)
+  control: session USE,      opening clock itself now+60 -> SESSION_INVALID
+
+REPRODUCED: session open/use ignore the closing-bracket decision clock

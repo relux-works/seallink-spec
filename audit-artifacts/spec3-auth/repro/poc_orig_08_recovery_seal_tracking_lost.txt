@@ -1,0 +1,13 @@
+tip=750100  first 0x0c @ 749200, delay 144
+(A) second 0x0c spends the continuation seal while the first is still pending
+  [ok ] control: 2nd 0x0c AFTER the 1st was cancelled (sequential)                   -> ward:id/leo-3
+  [info] 2nd 0x0c inside the window, nobody cancels (not a control)              -> ward:id/leo-2
+  [VULN] ATTACK : 2nd 0x0c inside the window, old-key holder then sends 0x10         -> ward:id/child-leo   active_recovery_seal=613fa718…:0 spent_on_chain=True
+  [VULN] ATTACK : ... and a 3rd 0x0c 480 blocks later is ignored too (permanent)     -> ward:id/child-leo   active_recovery_seal=613fa718…:0 spent_on_chain=True
+(B) unknown-preimage 0x0c whose tx has two outputs paying the recovery script
+  [ok ] control: full bundle, 1 continuation output                                  -> ward:id/leo-3
+  [ok ] control: full bundle, 2 matching outputs                                     -> ward:id/leo-3
+  [ok ] control: preimages withheld, 1 continuation output (fails closed)            -> ORIGIN_STATUS_INCOMPLETE
+  [VULN] ATTACK : preimages withheld, 2 matching outputs                             -> ward:id/child-leo   active_recovery_seal=None
+
+VULNERABLE: superseded binding admitted as active; matured recovery ignored

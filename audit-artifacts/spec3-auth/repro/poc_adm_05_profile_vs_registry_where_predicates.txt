@@ -1,0 +1,10 @@
+  DIFF agent/brief              artifact_channel   profile=['eq', 'in', 'prefix']  registry=['eq', 'hash_eq', 'in', 'prefix']
+  DIFF agent/session            session_slot       profile=['eq', 'in', 'prefix']  registry=['eq', 'hash_eq', 'in', 'prefix']
+  DIFF mail/list                sender_domain      profile=['eq', 'in', 'not_in', 'suffix']  registry=['eq', 'hash_eq', 'in', 'not_in', 'suffix']
+  DIFF mail/read                message_id         profile=['eq', 'in']  registry=['eq', 'hash_eq', 'in']
+  DIFF mail/read                sender_domain      profile=['eq', 'in', 'not_in', 'suffix']  registry=['eq', 'hash_eq', 'in', 'not_in', 'suffix']
+5 (action, argument) pairs differ between the profile tables and registry/actions.json
+grant where.message_id = {hash_eq: …} (not in PROFILE-mail §4.1) -> ADMIT   (profile-faithful reading: WIRE_CONSTRAINT)
+control: where.message_id = {prefix: …} (in neither list)          -> WIRE_CONSTRAINT
+
+MISMATCH REPRODUCED: profile tables and registry disagree; verifier follows the registry
