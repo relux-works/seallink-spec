@@ -10,13 +10,13 @@ import (
 
 // Profile is a registered LedgerBindingProfile (SPEC-02 §1.2, §2.1).
 type Profile struct {
-	Network                string
-	Genesis                string // "" = verifier-configured (regtest)
-	NameExpiry             int64
+	Network                 string
+	Genesis                 string // "" = verifier-configured (regtest)
+	NameExpiry              int64
 	VoluntaryRebindMaxDelay int64
-	Recency                int64
-	IsRegtest              bool
-	Tier2                  bool
+	Recency                 int64
+	IsRegtest               bool
+	Tier2                   bool
 }
 
 // MainGenesis is the Namecoin mainnet genesis hash.
@@ -246,10 +246,10 @@ func Witness(tx map[string]any, idx int) []string {
 // OpReturns returns all OP_RETURN scripts of a tx with their values: from `opreturns[]`
 // (structured), `opreturn_hex`, and any output whose script starts with 0x6a.
 type OpRet struct {
-	Script []byte
-	Value  int64
-	HasVal bool
-	Vout   int64
+	Script  []byte
+	Value   int64
+	HasVal  bool
+	Vout    int64
 	HasVout bool
 }
 

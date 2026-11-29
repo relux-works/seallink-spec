@@ -1,8 +1,8 @@
 package runner
 
 import (
-	"seallink-cleanroom/internal/journal"
 	"encoding/hex"
+	"seallink-cleanroom/internal/journal"
 
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/identity"

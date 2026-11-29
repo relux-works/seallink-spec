@@ -22,24 +22,24 @@ type Closure struct {
 
 // Witness is the external CAS register.
 type Witness struct {
-	JournalID   string
-	Pos         int64
-	Commitment  string
-	WriteToken  int64
-	Readable    bool
+	JournalID  string
+	Pos        int64
+	Commitment string
+	WriteToken int64
+	Readable   bool
 }
 
 // Journal is a FencedJournal.
 type Journal struct {
-	ID         string
-	Network    string
-	Genesis    string
-	Pos        int64
-	Commit     []byte
-	Entries    []map[string]any
-	Witness    *Witness
-	MyToken    int64
-	TokenActive bool
+	ID            string
+	Network       string
+	Genesis       string
+	Pos           int64
+	Commit        []byte
+	Entries       []map[string]any
+	Witness       *Witness
+	MyToken       int64
+	TokenActive   bool
 	StoreReadable bool
 
 	Closures      []Closure

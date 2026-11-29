@@ -9,27 +9,27 @@ import (
 
 // Cfg is the fresh verifier configuration for one case (RUNNERS.md §2).
 type Cfg struct {
-	PinnedNetwork          string
-	PinnedGenesis          string
-	OperatorMinDepth       int64
-	AllowWindowOnly        bool
-	TrustedOriginPins      []any
-	MaxHistorySteps        int64
-	MaxAutomatonSteps      int64
-	MaxTotal0x14Steps      int64
-	RequireBracket         bool
-	AllowedFido2Origins    []string
-	AllowReinstatement     bool
-	IsForeignService       bool
-	RiskClass              int
-	RequireWriter          bool
-	RequireHistory         bool
-	Mode                   string
-	ExpectedProvAuthAlg    string
-	MinimumChainwork       string
-	RequireWitness         bool
-	WriteTokenActive       bool
-	Modules                map[string]bool
+	PinnedNetwork       string
+	PinnedGenesis       string
+	OperatorMinDepth    int64
+	AllowWindowOnly     bool
+	TrustedOriginPins   []any
+	MaxHistorySteps     int64
+	MaxAutomatonSteps   int64
+	MaxTotal0x14Steps   int64
+	RequireBracket      bool
+	AllowedFido2Origins []string
+	AllowReinstatement  bool
+	IsForeignService    bool
+	RiskClass           int
+	RequireWriter       bool
+	RequireHistory      bool
+	Mode                string
+	ExpectedProvAuthAlg string
+	MinimumChainwork    string
+	RequireWitness      bool
+	WriteTokenActive    bool
+	Modules             map[string]bool
 }
 
 func in(c *Case, k string) (any, bool) { v, ok := c.Inputs[k]; return v, ok }

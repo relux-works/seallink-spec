@@ -12,12 +12,12 @@ import (
 
 // CommitOpts configures commit_result.
 type CommitOpts struct {
-	ExecutorName   string
-	ExecutorKey    string
-	Network        string
-	Genesis        string
-	ActualUsage    map[string]any // "kind|resource|unit|window" -> integer
-	OverrideGrant  string
+	ExecutorName  string
+	ExecutorKey   string
+	Network       string
+	Genesis       string
+	ActualUsage   map[string]any // "kind|resource|unit|window" -> integer
+	OverrideGrant string
 }
 
 func lineQKey(m map[string]any, kindKey string) string {

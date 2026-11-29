@@ -16,18 +16,18 @@ import (
 
 // Ctx carries one verify_origin_and_status evaluation.
 type Ctx struct {
-	V        *chain.View
-	O        GateOpts
-	Bundle   map[string]any
-	Origin   map[string]any // envelope
-	P        map[string]any // origin payload
-	OID      string
-	HOrigin  int64
-	EvalH    int64
-	Hist     bool
-	Steps    int64
-	St       *Status
-	Detail   string
+	V       *chain.View
+	O       GateOpts
+	Bundle  map[string]any
+	Origin  map[string]any // envelope
+	P       map[string]any // origin payload
+	OID     string
+	HOrigin int64
+	EvalH   int64
+	Hist    bool
+	Steps   int64
+	St      *Status
+	Detail  string
 	// outputs for post-condition checks
 	ActiveBinding   map[string]any
 	ActiveBindingID string

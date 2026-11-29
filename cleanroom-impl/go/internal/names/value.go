@@ -2,8 +2,8 @@
 package names
 
 import (
-	"encoding/json"
 	"encoding/hex"
+	"encoding/json"
 	"sort"
 
 	"seallink-cleanroom/internal/hashes"

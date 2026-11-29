@@ -15,30 +15,30 @@ import (
 
 // SlotState is the state of one guardian slot at evaluation height.
 type SlotState struct {
-	Slot     int64
-	State    string // initial_vacant | vacant | pending_delay | active | contested_burned | closed
-	Outpoint [2]any // txid, vout
-	Guardian map[string]any // active guardian NamePin
-	Record   map[string]any // guardian record payload
-	Term     map[string]any
-	ActiveH  int64
+	Slot          int64
+	State         string         // initial_vacant | vacant | pending_delay | active | contested_burned | closed
+	Outpoint      [2]any         // txid, vout
+	Guardian      map[string]any // active guardian NamePin
+	Record        map[string]any // guardian record payload
+	Term          map[string]any
+	ActiveH       int64
 	HaltedMempool bool
-	NotBefore int64 // new_vacant outputs cannot be appointed before the roster takes effect
+	NotBefore     int64 // new_vacant outputs cannot be appointed before the roster takes effect
 }
 
 // RosterRev is one effective roster revision.
 type RosterRev struct {
-	Revision  int64
-	Size      int64
-	Disposer  any
-	Arbiter   any
+	Revision   int64
+	Size       int64
+	Disposer   any
+	Arbiter    any
 	Challenger any
-	Quorums   map[string]any
-	Slots     []any // slot declarations (origin slots or roster slot actions)
-	EffH      int64 // height at which this revision takes effect
-	TxID      string
-	Payload   map[string]any
-	Delay     int64
+	Quorums    map[string]any
+	Slots      []any // slot declarations (origin slots or roster slot actions)
+	EffH       int64 // height at which this revision takes effect
+	TxID       string
+	Payload    map[string]any
+	Delay      int64
 }
 
 func (c *Ctx) rosterSpine(gp map[string]any) string {

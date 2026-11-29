@@ -33,64 +33,64 @@ type Opts struct {
 
 // Request is one verify_invocation call.
 type Request struct {
-	V          *chain.View
-	J          *journal.Journal
-	O          Opts
-	Cfg        map[string]any // executor_cfg
-	Bundle     map[string]any
-	Inv        map[string]any
-	ActualMeta map[string]any
-	HasMeta    bool
-	RawMessage []byte
-	HasRaw     bool
-	UseTxid    string
-	WriteRace  string // "" | "fenced" | "lost" | "value_error"
+	V           *chain.View
+	J           *journal.Journal
+	O           Opts
+	Cfg         map[string]any // executor_cfg
+	Bundle      map[string]any
+	Inv         map[string]any
+	ActualMeta  map[string]any
+	HasMeta     bool
+	RawMessage  []byte
+	HasRaw      bool
+	UseTxid     string
+	WriteRace   string // "" | "fenced" | "lost" | "value_error"
 	DecisionNow *int64
 }
 
 // Result of admission.
 type Result struct {
-	Verdict      string // ADMIT | REFUSE | UNCERTAIN
-	Code         string
-	InvID        string
-	Reservation  map[string]any
-	Cached       map[string]any
-	Leaf, Root   map[string]any // grant payloads
-	LeafEnv      map[string]any
-	RootID       string
-	LeafID       string
-	Detail       string
+	Verdict     string // ADMIT | REFUSE | UNCERTAIN
+	Code        string
+	InvID       string
+	Reservation map[string]any
+	Cached      map[string]any
+	Leaf, Root  map[string]any // grant payloads
+	LeafEnv     map[string]any
+	RootID      string
+	LeafID      string
+	Detail      string
 }
 
 func refuse(c string) Result { return Result{Verdict: "REFUSE", Code: c} }
 
 type state struct {
-	r        *Request
-	v        *chain.View
-	invP     map[string]any
-	invID    string
-	action   string
-	actReg   map[string]any
-	now      int64
-	grants   []map[string]any // envelopes along proof_path
-	payloads []map[string]any
-	ids      []string
-	root     map[string]any
-	leaf     map[string]any
-	rootRes  *names.Resolution
-	originSt *origin.Status
-	originCtx *origin.Ctx
-	ward     bool
-	cap      map[string]any // matched capability
-	tmplCap  map[string]any
-	group    map[string]any
-	ordinalRange map[string]any
-	anchorH  []int64
-	contract map[string]any
-	framework map[string]any
+	r              *Request
+	v              *chain.View
+	invP           map[string]any
+	invID          string
+	action         string
+	actReg         map[string]any
+	now            int64
+	grants         []map[string]any // envelopes along proof_path
+	payloads       []map[string]any
+	ids            []string
+	root           map[string]any
+	leaf           map[string]any
+	rootRes        *names.Resolution
+	originSt       *origin.Status
+	originCtx      *origin.Ctx
+	ward           bool
+	cap            map[string]any // matched capability
+	tmplCap        map[string]any
+	group          map[string]any
+	ordinalRange   map[string]any
+	anchorH        []int64
+	contract       map[string]any
+	framework      map[string]any
 	recipientEntry map[string]any
-	idMismatch bool
-	useTxid    string
+	idMismatch     bool
+	useTxid        string
 }
 
 func pnum(m map[string]any, k string) int64 { i, _ := chain.I(m, k); return i }
@@ -542,7 +542,7 @@ func (s *state) issuer() string {
 			}
 			return "CRED_ISSUER_CLOSED"
 		}
-	}	// authenticate root_grant against the historical link.grant (at recent_block) BEFORE any
+	} // authenticate root_grant against the historical link.grant (at recent_block) BEFORE any
 	// durable role closure (SPEC-06 §4 Step 7a).
 	if rhp != nil {
 		hp, hu := res.RoleAt("grant", *rhp)

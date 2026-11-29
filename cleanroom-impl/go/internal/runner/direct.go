@@ -55,8 +55,8 @@ func lexical(b []byte) string {
 	return ""
 }
 
-func mp(v any) map[string]any { m, _ := v.(map[string]any); return m }
-func hx(s any) []byte         { b, _ := hex.DecodeString(fmt.Sprint(s)); return b }
+func mp(v any) map[string]any  { m, _ := v.(map[string]any); return m }
+func hx(s any) []byte          { b, _ := hex.DecodeString(fmt.Sprint(s)); return b }
 func eqh(b []byte, s any) bool { return hex.EncodeToString(b) == fmt.Sprint(s) }
 
 var allModules = map[string]bool{"core": true, "webauthn-fido2": true, "bearer-sessions": true, "service-migration": true, "federated-screening": true, "artifact-notarization": true}

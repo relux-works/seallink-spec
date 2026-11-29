@@ -5,8 +5,8 @@ package runner
 import (
 	"fmt"
 
-	"seallink-cleanroom/internal/journal"
 	"runtime/debug"
+	"seallink-cleanroom/internal/journal"
 	"sort"
 	"strings"
 
@@ -41,8 +41,8 @@ type Outcome struct {
 	Detail  string // diagnostic only
 }
 
-func Admit() Outcome               { return Outcome{Verdict: "ADMIT"} }
-func Refuse(code string) Outcome   { return Outcome{Verdict: "REFUSE", Refusal: code} }
+func Admit() Outcome             { return Outcome{Verdict: "ADMIT"} }
+func Refuse(code string) Outcome { return Outcome{Verdict: "REFUSE", Refusal: code} }
 func FromCode(code string) Outcome {
 	if code == "" {
 		return Admit()

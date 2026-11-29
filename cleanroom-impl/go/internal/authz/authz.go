@@ -98,17 +98,17 @@ type IssuerOpts struct {
 	MaxHistorySteps int64
 	Profile         chain.Profile
 	RequireWriter   bool
-	ResolveAtTip    bool // evaluate role policy at tip instead of anchor height
+	ResolveAtTip    bool           // evaluate role policy at tip instead of anchor height
 	Presented       map[string]any // presented role_policy (pin.role_policy)
 	VerifyEnvelope  bool           // compare & verify envelope.signatures against the derived policy
 }
 
 // Result of issuer role verification.
 type Result struct {
-	Policy   map[string]any
-	Res      *names.Resolution
-	Live     *names.Resolution
-	Breaks   []Break
+	Policy map[string]any
+	Res    *names.Resolution
+	Live   *names.Resolution
+	Breaks []Break
 }
 
 // VerifyIssuerRole implements verify_issuer_role_at_height: resolves `pin` (NamePin) at

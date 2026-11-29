@@ -15,6 +15,7 @@ func main() {
 	suite := flag.String("suite", "", "substring filter on suite name")
 	run := flag.String("runner", "", "only this runner")
 	fails := flag.Int("fails", 20, "max failures to print per suite")
+	perRunner := flag.Bool("runners", false, "print per-runner pass counts for runner-dispatched suites")
 	flag.Parse()
 	total, passed := 0, 0
 	for _, s := range runner.AllSuites() {
@@ -38,7 +39,7 @@ func main() {
 			sort.Strings(keys)
 			for _, k := range keys {
 				br := res.ByRunner[k]
-				if br[0] != br[1] {
+				if br[0] != br[1] || *perRunner {
 					fmt.Printf("    %-28s %4d / %4d\n", k, br[0], br[1])
 				}
 			}

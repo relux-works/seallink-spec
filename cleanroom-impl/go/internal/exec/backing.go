@@ -12,12 +12,12 @@ import (
 // 4-10 and 11b-11d) without a signed invocation: used by bearer sessions (SPEC-06 §5),
 // federated screening (SPEC-07 §3) and migration (SPEC-07 §2).
 type BackingRequest struct {
-	V         *Request // V.Inv may be nil
-	ProofPath []any    // [{grant_id, issuance_txid?, batch_proof?}, ...]
-	Action    string   // action to authorize ("" = skip 11b-11d)
-	Target    string
-	Arguments map[string]any
-	Now       int64 // decision clock (0 = chain.now)
+	V                   *Request // V.Inv may be nil
+	ProofPath           []any    // [{grant_id, issuance_txid?, batch_proof?}, ...]
+	Action              string   // action to authorize ("" = skip 11b-11d)
+	Target              string
+	Arguments           map[string]any
+	Now                 int64 // decision clock (0 = chain.now)
 	SkipExecutorBinding bool
 }
 

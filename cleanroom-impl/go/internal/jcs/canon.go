@@ -1,11 +1,13 @@
 // Package jcs implements Restricted RFC 8785 JCS (SPEC-01 §1).
 //
 // JSON value representation used across the whole implementation:
-//   object  -> map[string]any
-//   array   -> []any
-//   string  -> string
-//   integer -> json.Number (canonical decimal digits only)
-//   bool    -> bool
+//
+//	object  -> map[string]any
+//	array   -> []any
+//	string  -> string
+//	integer -> json.Number (canonical decimal digits only)
+//	bool    -> bool
+//
 // null is never produced by the strict wire parser.
 package jcs
 
