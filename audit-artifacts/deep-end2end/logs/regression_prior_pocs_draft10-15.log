@@ -1,0 +1,337 @@
+=================== <prior-pocs>/poc_closure_overwrite.py
+Traceback (most recent call last):
+  File "<prior-pocs>/poc_closure_overwrite.py", line 11, in <module>
+    print("after write #1:", j.lookup_closure(subj)["cause"], "cutoff=", j.lookup_closure(subj)["subject"].get("cutoff_height"))
+TypeError: 'NoneType' object is not subscriptable
+=================== <prior-pocs>/poc_d11_0x13_brick.py
+(a) base vector                      : ('ADMIT_AUTONOMOUS', None) expected ADMIT_AUTONOMOUS
+(a) 0x13 with unknown commitment     : ('ADMIT_AUTONOMOUS', None) (0x0c recovery to id/alice-rec never reached)
+(b) resolve_name(id/reg-d11) before  : None
+(b) resolve_name(id/reg-d11) after   : None <- update was NOT owner-authored (sighash 0x83)
+(b) historical at_height < frame     : None
+=================== <prior-pocs>/poc_d11_fraud_rotation.py
+honest cp4' (K2) verifies        : REFUSE WIRE_MEMBER
+fraud proof on an honest log     : REFUSE WIRE_MEMBER {}
+journal closures                 : []
+honest cp4' afterwards           : REFUSE WIRE_MEMBER
+=================== <prior-pocs>/poc_d11_log_forgery.py
+(a) forged equivocation (attacker's own name)  : REFUSE WIRE_MEMBER | closures: []
+(a) victim's honest log_tracked act afterwards  : True None
+(b) stateful: honest head cp3                    : REFUSE LOG_ENTRY_REVOKED | journal head seq [3]
+(b) stateful: forged cp4 (role key, no seal key) : REFUSE CHAIN_FRAME_INVALID | journal head seq [3]
+(c) attacker cp (victim log_id, own issuer, seq 1000): False CHAIN_FRAME_INVALID | victim log_heads seq []
+(c) victim's honest act (head cp2) afterwards        : True None
+=================== <prior-pocs>/poc_d11_misc.py
+(1) shipped vector (1 pass + 1 inconclusive, quorum 1, claims [build-repro]): ('ADMIT', None)
+(1) same ticket, required_claims=[], quorum_m=2 (only ONE pass vote)       : ('REFUSE', 'ARTIFACT_POLICY_DENIED')
+(2) historical resolve_name(id/reg-d11, at_height=748501) before: None
+(2) same query after a non-owner-authored update at 749797 with 2 SLNK outputs: None
+(3) NAME_ROLE_CHANGED rbh=600 CRED_ISSUER_CLOSED cutoff=900 entries=2 | after replay rbh=600 cutoff=900
+=================== <prior-pocs>/poc_d11_stale_head.py
+tip_height 750010 | cp2 conf 749990 | cp2.next_log_vout spent_by bc987a6d6f00
+head = cp3 (real tip)          : REFUSE LOG_ENTRY_REVOKED
+head = cp2 (superseded)        : REFUSE CHAIN_FRAME_INVALID
+head omitted (cp1 as head)     : REFUSE CHAIN_FRAME_INVALID
+head = cp2, heartbeat=144      : REFUSE CHAIN_FRAME_INVALID
+stateful: verify cp3 first     : REFUSE LOG_ENTRY_REVOKED | journal log_heads seq [3]
+stateful: then present cp2     : REFUSE CHAIN_FRAME_INVALID
+=================== <prior-pocs>/poc_d11_step_cap.py
+N=   0 | origin_status            : ADMIT capacity=autonomous active=id/alice-v2 rebind_events=1
+       | origin_status(assert B_1): REFUSE ORIGIN_BINDING_INVALID
+       | verify_assent(B_1), max_history_steps=500 : REFUSE ORIGIN_BINDING_INVALID
+       | verify_assent(B_1), max_history_steps=5000: REFUSE ORIGIN_BINDING_INVALID
+N=1000 | origin_status            : ADMIT capacity=autonomous active=id/alice-v2 rebind_events=1001
+       | origin_status(assert B_1): REFUSE ORIGIN_BINDING_INVALID
+       | verify_assent(B_1), max_history_steps=500 : REFUSE NAME_HISTORY_UNAVAILABLE
+       | verify_assent(B_1), max_history_steps=5000: REFUSE ORIGIN_BINDING_INVALID
+N=1030 | origin_status            : ADMIT capacity=autonomous active=id/alice-v2 rebind_events=1031
+       | origin_status(assert B_1): REFUSE ORIGIN_BINDING_INVALID
+       | verify_assent(B_1), max_history_steps=500 : REFUSE NAME_HISTORY_UNAVAILABLE
+       | verify_assent(B_1), max_history_steps=5000: REFUSE ORIGIN_BINDING_INVALID
+=================== <prior-pocs>/poc_d11_tier2_page.py
+blocks of the 2 updates          : ['20a1d1dd2e29', '20a1d1dd2e29'] heights [750010, 750010]
+Traceback (most recent call last):
+  File "<prior-pocs>/poc_d11_tier2_page.py", line 37, in <module>
+    print("shipped vector (expects ADMIT)   :", run(p0))
+  File "<prior-pocs>/poc_d11_tier2_page.py", line 29, in run
+    r = v.verify_tier2_name_history_page(page, base["inputs"]["expected_owner_policy"], headers=headers)
+TypeError: verify_tier2_name_history_page() got an unexpected keyword argument 'headers'
+=================== <prior-pocs>/poc_d12_fraud_rotation_successor.py
+honest cp4' (K1) as non-head          : ADMIT
+honest cp5  (K2) as head              : REFUSE
+illegal_reversion 'fraud' on honest log: REFUSE WIRE_MEMBER {}
+journal closures                       : []
+honest cp5 afterwards (same journal)   : WIRE_MEMBER
+=================== <prior-pocs>/poc_d12_log_p2a_fork.py
+forged cp4' (role key only, spends cp3 P2A) as stateless head: REFUSE WIRE_MEMBER
+fresh verifier, honest head cp3                             : REFUSE LOG_ENTRY_REVOKED
+fresh verifier, forged head cp4'                            : REFUSE CHAIN_FRAME_INVALID
+stateful verifier: cp3 then forged cp4'                     : LOG_ENTRY_REVOKED -> REFUSE CHAIN_FRAME_INVALID
+control: same cp4' with prev_cp_env/prev_cp_txid supplied   : REFUSE WIRE_MEMBER
+=================== <prior-pocs>/poc_d12_mempool_rotation_divergence.py
+t0 long-lived, mempool rotation visible : ('REFUSE', 'NAME_ROLE_CHANGED') | closures: [('NAME_ROLE_CHANGED', 750011)]
+t1 fresh verifier, same confirmed chain  : ('ADMIT', None)
+t1 long-lived verifier, same chain       : ('REFUSE', 'NAME_ROLE_CHANGED')
+=================== <prior-pocs>/poc_d12_sale_bricks_name.py
+before sale            : None
+after sale (no self-up): NAME_WRITER_UNVERIFIED (expected: NAME_WRITER_UNVERIFIED)
+after buyer self-update: None (prose SL-LDGR-007 -> resolvable)
+after 3 more self-ups  : None
+=================== <prior-pocs>/poc_d12_tier2_multisig_rotation.py
+u1 alone (key -> 2-of-2 P2WSH transfer)        : REFUSE ACTION_UNSUPPORTED
+u1 + u2 (u2 correctly signed by the new 2-of-2): REFUSE ACTION_UNSUPPORTED <- valid history, expected ADMIT
+control: u2 alone with expected_owner_policy=ms: REFUSE ACTION_UNSUPPORTED
+page with 0x0b break (shipped vector)          : REFUSE | details: {}
+=================== <prior-pocs>/poc_d12_tier2_unanchored.py
+Traceback (most recent call last):
+  File "<prior-pocs>/poc_d12_tier2_unanchored.py", line 37, in <module>
+    print("shipped mainnet vector, no headers          :", run(page0), "| header nBits=%08x" % struct.unpack("<I", hdr0[72:76])[0])
+  File "<prior-pocs>/poc_d12_tier2_unanchored.py", line 33, in run
+    r = sv.Tier1Verifier(pinned_network="main").verify_tier2_name_history_page(page, pol, headers=headers)
+TypeError: verify_tier2_name_history_page() got an unexpected keyword argument 'headers'
+=================== <prior-pocs>/poc_d13_0x13_stall_killswitch.py
+shipped vector (0x13 valid, 0x0c intercept @749620): ('ADMIT_AUTONOMOUS', None)
+control: no 0x13, 0x0c recovery @749745            : ('ADMIT_AUTONOMOUS', None)
+junk owner-authored 0x13 @749600, 0x0c @749745      : ('ADMIT_AUTONOMOUS', None)
+=================== <prior-pocs>/poc_d13_ed25519_cofactor_split.py
+R' small-order?                       : False
+reference ed25519_verify (cofactorless): False
+cofactored verifier (registry wording) : True
+=================== <prior-pocs>/poc_d13_set_size_leak.py
+Traceback (most recent call last):
+  File "<prior-pocs>/poc_d13_set_size_leak.py", line 29, in <module>
+    _, proofs = sl.build_salted_set_merkle([entry(i) for i in range(n)])
+TypeError: build_salted_set_merkle() missing 1 required keyword-only argument: 'mask_seed'
+=================== <prior-pocs>/poc_d13_tier2_unanchored.py
+mined header: 0000000009ef29118d4b9dc820a526c8dc6e8dafeea20194d8c54c81f52f0821 | nc28 PoW+version rule ok @750010: True
+main page, no trusted_checkpoint, claimed h=750010 : REFUSE TICKET_PROOF_INVALID
+main page, no trusted_checkpoint, claimed h=4000000: REFUSE TICKET_PROOF_INVALID
+control: same page with a pinned trusted_checkpoint   : REFUSE TICKET_PROOF_INVALID
+=================== <prior-pocs>/poc_f3_scope.py
+as shipped (live, owner-authored 0x13 at h=749010)                             -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+historical at_height=749005 (before 0x13), owner-authored 0x13 later           -> ('ADMIT', None)
+historical at_height=749005, same 0x13 but name input signed 0x83 (SINGLE|ACP) -> ('ADMIT', None)
+live, same 0x13 but name input signed 0x83                                     -> ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+historical, non-ALL update with TWO SLNK frames (prose: CHAIN_FRAME_INVALID)   -> ('ADMIT', None)
+=================== <prior-pocs>/poc_mutation_gaps.py
+repo: <repo>
+work: <tmp>
+Traceback (most recent call last):
+  File "<prior-pocs>/poc_mutation_gaps.py", line 214, in <module>
+    main()
+  File "<prior-pocs>/poc_mutation_gaps.py", line 206, in main
+    m = mirror(f"mut-{site[0]}-{site[1]}", site)
+  File "<prior-pocs>/poc_mutation_gaps.py", line 33, in mirror
+    assert lines[line - 1][c0:c1] in ("and", "or"), (line, lines[line - 1][c0:c1])
+AssertionError: (1707, '')
+=================== <prior-pocs>/smt_check.py
+inclusion proofs verify: True | absence proof verifies: True | siblings used: 9
+non-canonical proof (explicit empty sibling) also verifies: True
+=================== <prior-pocs>/d11/h.py
+set WT=<path to seallink-spec checkout at e2306b7>
+=================== <prior-pocs>/d11/poc_13_brick.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_13_brick.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d11/poc_13_post_b1.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_13_post_b1.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d11/poc_auxpow.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_auxpow.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d11/poc_closure_d10_1.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_closure_d10_1.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d11/poc_fraud_forgery.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_fraud_forgery.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d11/poc_gatekeeper.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_gatekeeper.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d11/poc_log_seal_bypass.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_log_seal_bypass.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d11/poc_retarget.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_retarget.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d11/poc_tier2.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d11/poc_tier2.py", line 2, in <module>
+    from h import *
+ModuleNotFoundError: No module named 'h'
+=================== <prior-pocs>/d12/jcs_edge.py
+b'{"a":1e}' -> (False, 'WIRE_NUMBER')
+b'{"a":1e+}' -> (False, 'WIRE_NUMBER')
+b'{"a":-}' -> (False, 'WIRE_JSON')
+b'{"a":1.5.5}' -> (False, 'WIRE_JSON')
+b'{"a":0x10}' -> (False, 'WIRE_JSON')
+b'{"a":-.5}' -> (False, 'WIRE_NUMBER')
+b'{"a":0\xd9\xa1}' -> (False, 'WIRE_JSON')
+b'{"a":null,"b":01}' -> (False, 'WIRE_NUMBER')
+b'{"a":1,"a":01}' -> (False, 'WIRE_NUMBER')
+b'{"a":1,"a":1.5}' -> (False, 'WIRE_DUPLICATE')
+b'{"a":"\\ud800"}' -> (False, 'WIRE_STRING')
+b'{"a":"\t"}' -> (False, 'WIRE_JSON')
+b'{"a":"\\t","b":null}' -> (False, 'WIRE_VALUE')
+b'{"a":9999999999999999999999999999999999999999999999999999999'... -> (False, 'WIRE_NUMBER')
+b'{"a":[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]}' -> (False, 'WIRE_SIZE')
+b'{"a":[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]],"b" 1}' -> (False, 'WIRE_SIZE')
+b'{"a":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[['... -> (False, 'WIRE_SIZE')
+b'{"a":[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]}' -> (False, 'WIRE_SIZE')
+b'{"a":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[['... -> (False, 'WIRE_SIZE')
+b'{"b":1,"a":2}' -> (False, 'WIRE_NOT_CANONICAL')
+b'{"a":"\\u0041"}' -> (False, 'WIRE_NOT_CANONICAL')
+b'{"a":"\\/"}' -> (False, 'WIRE_NOT_CANONICAL')
+b'{"a":"\xc2\x80"}' -> (False, 'WIRE_STRING')
+b'{"a":"\\u2028"}' -> (False, 'WIRE_NOT_CANONICAL')
+b'{"a":"\xe2\x80\xa8"}' -> (True, 'OK')
+=================== <prior-pocs>/d12/mainnet_auxpow_retarget.py
+[retarget] 423 mainnet boundaries 2016..853718: mismatches=0 []
+[retarget] same boundaries with Bitcoin H-2016 ancestor: mismatches=412
+[auxpow] sampled 129 real mainnet blocks: {"ok": 129, "fail": [], "fabe": 122, "nofabe": 7, "branch>0": 85, "cb_vin!=1": 0, "cb_has_witness": 0, "nonauxpow": 0}
+=================== <prior-pocs>/d12/mainnet_tier2_real.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d12/mainnet_tier2_real.py", line 42, in <module>
+    txid = sys.argv[2]
+IndexError: list index out of range
+=================== <prior-pocs>/d12/poc_d12_automaton_cost.py
+N=    0 updates_on_B1=    3 max_automaton_steps=1024: ADMIT active=id/alice-v2  (0.0s)
+N=   50 updates_on_B1=   53 max_automaton_steps=1024: ADMIT active=id/alice-v2  (0.0s)
+N=  100 updates_on_B1=  103 max_automaton_steps=1024: ADMIT active=id/alice-v2  (0.1s)
+N=  200 updates_on_B1=  203 max_automaton_steps=1024: ADMIT active=id/alice-v2  (0.1s)
+=================== <prior-pocs>/d12/poc_d12_false_fraud_bogus_inclusion.py
+rec_a state_seq 1 | rec_b state_seq 2 | rec_b.prev_record_id == content_addr(rec_a): True
+honest transition, no rec_b_inclusion        : REFUSE CHAIN_FRAME_INVALID
+same + BOGUS rec_b_inclusion (cp1 / item proof): REFUSE CHAIN_FRAME_INVALID | closures: []
+honest reinstated release, fresh verifier     : ADMIT None
+same release after the 'fraud' (journal j)    : ADMIT None
+=================== <prior-pocs>/d12/poc_d12_head_forgery_anchor.py
+fresh   : head = cp3 (real tip, revokes)        : REFUSE LOG_ENTRY_REVOKED
+fresh   : head = forged terminal cp4 (role key) : REFUSE CHAIN_FRAME_INVALID
+fresh   : same, heartbeat_max_blocks=1          : REFUSE CHAIN_FRAME_INVALID
+stateful: cp3 first                             : REFUSE LOG_ENTRY_REVOKED | head seq [3]
+stateful: then forged cp4                       : REFUSE CHAIN_FRAME_INVALID
+stateful(new journal): forged cp4 first         : REFUSE CHAIN_FRAME_INVALID | head []
+stateful(new journal): then honest cp3          : REFUSE LOG_ENTRY_REVOKED
+=================== <prior-pocs>/d12/poc_d12_head_gap.py
+cp3 in mempool | head = cp2 (confirmed): CHAIN_FRAME_INVALID
+cp3 in mempool | head = cp3 (unconfirmed): CHAIN_FRAME_INVALID
+cp3 confirmed, depth 17 < 6 | head = cp2: CHAIN_FRAME_INVALID | head = cp3: LOG_ENTRY_REVOKED
+=================== <prior-pocs>/d12/poc_d12_third_party_retroactive.py
+(a) 2 x SLNK 0x01 sighash=0x83: historical resolve_name(at_height=748501) before=None after=None | live after=NAME_WRITER_UNVERIFIED
+(a) 2 x SLNK 0x01 sighash=0x01: historical resolve_name(at_height=748501) before=None after=None | live after=CHAIN_FRAME_INVALID
+(b) 1 x SLNK 0x1b sighash=0x83: historical resolve_name(at_height=748501) before=None after=None | live after=NAME_WRITER_UNVERIFIED
+(b) 1 x SLNK 0x1b sighash=0x01: historical resolve_name(at_height=748501) before=None after=None | live after=ORIGIN_STATUS_INCOMPLETE
+=================== <prior-pocs>/d12/poc_d12_tier2_no_pow.py
+    verifier result: ('ADMIT', None)
+=================== <prior-pocs>/d12/regtest_bad_version_probe.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d12/regtest_bad_version_probe.py", line 4, in <module>
+    B, D = sys.argv[1], sys.argv[2]
+IndexError: list index out of range
+=================== <prior-pocs>/d12/schema_survey.py
+   card.schema.json #/properties/avatars {"$ref": "#/$defs/AvatarRef"}
+   common.schema.json #/$defs/DeviceKeyCore null
+   common.schema.json #/$defs/DeviceKeySpec null
+   common.schema.json #/$defs/DeviceEntryKeySpec null
+   common.schema.json #/$defs/DeviceSignatureSet/allOf/0/if null
+   common.schema.json #/$defs/DeviceSignatureSet/allOf/0/if/properties/policy null
+   common.schema.json #/$defs/Capability/properties/where {"$ref": "#/$defs/ConstraintPredicate"}
+   credential.schema.json #/$defs/Credential/properties/payload/properties/claims {"oneOf": [{"type": "string", "maxLength": 1024, "not": {"pattern": "\n"}}, {"ty
+   credential.schema.json #/$defs/Credential/properties/payload/properties/claim_commitments {"$ref": "common.schema.json#/$defs/Hex64"}
+   grant.schema.json #/$defs/GrantPayload/properties/recipient/oneOf/2/allOf/0/if null
+   grant.schema.json #/$defs/GrantPayload/properties/recipient/oneOf/2/allOf/0/if/properties/threshold null
+   invocation.schema.json #/$defs/Invocation/properties/payload/properties/arguments null
+   log.schema.json #/$defs/ArtifactIdentity/oneOf/1/properties/params {"type": "string", "maxLength": 512, "not": {"pattern": "\n"}}
+   log.schema.json #/$defs/ArtifactIdentity/oneOf/2/properties/params {"type": "string", "maxLength": 512, "not": {"pattern": "\n"}}
+   name-value.schema.json # true
+   name-value.schema.json #/properties/nostr/oneOf/1/properties/names {"$ref": "common.schema.json#/$defs/XOnlyPubkey64"}
+   name-value.schema.json #/properties/nostr/oneOf/1/properties/relays {"type": "array", "maxItems": 16, "items": {"$ref": "common.schema.json#/$defs/R
+   origin.schema.json #/properties/payload/properties/claims/properties/identity_commitments {"$ref": "common.schema.json#/$defs/Hex64"}
+   profile-artifact.schema.json #/$defs/GatekeeperPolicy/properties/release_floor {"$ref": "common.schema.json#/$defs/PositiveUint53"}
+   runner-contract.schema.json #/$defs/MatrixCase/properties/inputs null
+   runner-contract.schema.json #/$defs/SecurityCase/properties/inputs null
+Traceback (most recent call last):
+  File "<prior-pocs>/d12/schema_survey.py", line 60, in <module>
+    json.dump(pats, open(sys.argv[2],"w"))
+IndexError: list index out of range
+=================== <prior-pocs>/d13/poc_0x0b_after_sale.py
+after sale, buyer self-update, no 0x0b      : ('ADMIT', None)
+buyer's 0x0b on seller's K1 with h_c = 1     : ('REFUSE', 'CRED_ISSUER_CLOSED') | seller anchor height: 749995
+=================== <prior-pocs>/d13/poc_3d_adjacent_stale_record.py
+cp4 (K2) as head, prev cp3: ADMIT
+third-party 'illegal_reversion' (3d, adjacent): REFUSE CHAIN_FRAME_INVALID None
+journal closures: []
+=================== <prior-pocs>/d13/poc_auth_rereg_takeover.py
+challenge payload keys: ['audience', 'auth_alg', 'auth_pubkey', 'expires_at', 'genesis', 'issued_at', 'name', 'network', 'nonce', 'service_id', 'type']
+original registration {'txid': '845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c', 'vout': 0} -> ('ADMIT', None, {'name': 'id/alice', 'registration': {'txid': '845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c', 'vout': 0}, 'owner_policy': {'kind': 'key', 'pk': '036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9'}})
+re-registered (new outpoint) {'txid': 'abababababababababababababababababababababababababababababababab', 'vout': 0} -> ('ADMIT', None, {'name': 'id/alice', 'registration': {'txid': 'abababababababababababababababababababababababababababababababab', 'vout': 0}, 'owner_policy': {'kind': 'key', 'pk': '036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9'}})
+=================== <prior-pocs>/d13/poc_d13_rotation_queued_record_fraud.py
+baseline (no rotation)                               : REFUSE CHAIN_FRAME_INVALID
+cp4 (K2) verifies as checkpoint                      : ADMIT
+(a) third-party illegal_reversion after K1->K2       : REFUSE CHAIN_FRAME_INVALID | closures: []
+    honest release afterwards (same journal)         : CHAIN_FRAME_INVALID
+(b) third-party illegal_reversion after 0x0b(h_c<=h4): REFUSE CRED_ISSUER_CLOSED | closures: []
+cp4 (pin P2) verifies as checkpoint                  : ADMIT
+(c) third-party illegal_reversion after cold P1->P2  : REFUSE CHAIN_FRAME_INVALID | closures: []
+=================== <prior-pocs>/d13/poc_d13_set_size_leak.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d13/poc_d13_set_size_leak.py", line 14, in <module>
+    root, proofs = sl.build_salted_set_merkle([entry(i) for i in range(n)])
+TypeError: build_salted_set_merkle() missing 1 required keyword-only argument: 'mask_seed'
+=================== <prior-pocs>/d13/poc_d13_ward_statements.py
+shipped: ward autonomous identity-link        : ('REFUSE', 'WARD_AUTONOMOUS_FORBIDDEN')
+ward autonomous transport-binding  (same key)  : ('REFUSE', 'WIRE_MEMBER') | subject: {"endpoint": "t.me/child_handle", "key_alg": "x25519", "key_hex": "f544cbd3187ca430db87c01
+ward autonomous profile-section    (same key)  : ('REFUSE', 'WARD_AUTONOMOUS_FORBIDDEN') | subject: {"section_kind": "org.seallink/payments-v1", "visibility": "public"}
+=================== <prior-pocs>/d13/poc_set_size_leak.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d13/poc_set_size_leak.py", line 21, in <module>
+    _, proofs = sl.build_salted_set_merkle(entries(n))
+TypeError: build_salted_set_merkle() missing 1 required keyword-only argument: 'mask_seed'
+=================== <prior-pocs>/d13/poc_tier2_checkpoint_unusable.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d13/poc_tier2_checkpoint_unusable.py", line 6, in <module>
+    WT, RD = sys.argv[1], sys.argv[2]
+IndexError: list index out of range
+=================== <prior-pocs>/d13/poc_tier2_unanchored_main.py
+Traceback (most recent call last):
+  File "<prior-pocs>/d13/poc_tier2_unanchored_main.py", line 7, in <module>
+    WT, MINER = sys.argv[1], sys.argv[2]
+IndexError: list index out of range
+=================== <prior-pocs>/d15/poc_d15_head_grace_recheck.py
+cp3 unconfirmed, in_mempool=true                     | head = cp2: None
+cp3 unconfirmed, in_mempool absent (old PoC)         | head = cp2: CHAIN_FRAME_INVALID
+cp3 confirmed, depth 17, operator_min_depth 18       | head = cp2: None
+cp3 confirmed, depth 17, operator_min_depth 17       | head = cp2: CHAIN_FRAME_INVALID
+=================== <prior-pocs>/d15/poc_d15_hw_wrappers.py
+(1) prose-conformant ssh-ed25519 signature accepted by ssh_ed25519_verify : False
+    code/registry-conformant signature accepted                        : True
+(2) fido2-es256 UP=0 (silent, no touch) : presence omitted -> False WIRE_SIGNATURE | 'declared' -> False
+(2) fido2-es256 UP=1                    : presence omitted -> True OK | 'declared' -> True
+(2) fido2-es256 UP+UV                   : presence omitted -> True OK | 'declared' -> True
+(3) duplicate-challenge clientDataJSON: valid for digest B (last-wins) : False
+    same signature for digest A (what a first-wins parser would accept): False <- reference rejects, first-wins/serde implementations disagree
+(4) origin=http://evil.example          crossOrigin=true -> False
+(4) origin=android:apk-key-hash:XYZ     crossOrigin=true -> False
+(4) origin=https://evil.example         crossOrigin=true -> False
+RP_ID_RE: \A(localhost|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+)\Z
+   rp_id 'Signer.Example' -> False
+   rp_id 'xn--bcher-kva.example' -> True
+   rp_id 'localhost' -> True
+   rp_id '1.2.3.4' -> True
+   rp_id 'a..b' -> False

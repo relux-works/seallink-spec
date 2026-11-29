@@ -1,0 +1,12 @@
+[assent] d10-a17-live-ward-assent-0x0b-compromised-refuse (shipped: CRED_ISSUER_CLOSED)
+   journal fenced (CAS token moved to 2)   : UNCAUGHT PermissionError(JOURNAL_FENCED) | closures written: []
+   journal other partition (regtest)       : REFUSE CRED_ISSUER_CLOSED | closures written: ['CRED_ISSUER_CLOSED']
+   journal lost (witness unreadable)       : REFUSE CRED_ISSUER_CLOSED | closures written: ['CRED_ISSUER_CLOSED']
+[origin_status] d7-bnd-status-spend-depth-eq-2-subject-ended (shipped: SUBJECT_ENDED)
+   journal fenced (CAS token moved to 2)   : UNCAUGHT PermissionError(JOURNAL_FENCED) | closures written: []
+   journal other partition (regtest)       : REFUSE SUBJECT_ENDED | closures written: ['SUBJECT_ENDED']
+   journal lost (witness unreadable)       : REFUSE SUBJECT_ENDED | closures written: ['SUBJECT_ENDED']
+[control] verify_invocation with the same journals
+   journal fenced (CAS token moved to 2)   : REFUSE JOURNAL_FENCED | writes: 0
+   journal other partition (regtest)       : REFUSE CHAIN_MISMATCH | writes: 0
+   journal lost (witness unreadable)       : REFUSE JOURNAL_LOST | writes: 0

@@ -1,0 +1,4 @@
+released=0: Draft 2020-12 schema -> PASS | reference verify_wire_bytes -> ADMIT
+released=1: Draft 2020-12 schema -> PASS | reference verify_wire_bytes -> WIRE_MEMBER
+
+RESULT: CONFIRMED — schema-valid object refused WIRE_MEMBER by an invariant absent from SPEC-01 §7 Step 8

@@ -1,0 +1,7 @@
+rp_id=1.2.3.4          schema=PASS        is_valid_rp_id=True  origin https://1.2.3.4 accepted=True
+rp_id=127.0.0.1        schema=PASS        is_valid_rp_id=True  origin https://127.0.0.1 accepted=True
+rp_id=10.0.0.1         schema=PASS        is_valid_rp_id=True  origin https://10.0.0.1 accepted=True
+rp_id=999.999.999.999  schema=PASS        is_valid_rp_id=True  origin https://999.999.999.999 accepted=True
+rp_id=0.0              schema=PASS        is_valid_rp_id=True  origin https://0.0 accepted=True
+
+RESULT: CONFIRMED — 5/5 IP-literal / all-numeric RP IDs accepted
