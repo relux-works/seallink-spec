@@ -114,12 +114,22 @@ func trace03() Result {
 		}
 		for k, x := range mp(sc["expected_settled_balances"]) {
 			want, _ := chain.I(map[string]any{"v": x}, "v")
-			if q := ja.Quotas[k]; q == nil || q.Used != want {
+			// SPEC-GAP: trace-03 keys balances as scope|kind|resource|unit|window (bucket implied
+			// "term"), unlike the security-suite check_balances {scope, qkey, bucket_id}.
+			q := ja.Quotas[k]
+			if q == nil {
+				q = ja.Quotas[k+"|term"]
+			}
+			if q == nil || q.Used != want {
 				got := int64(-1)
 				if q != nil {
 					got = q.Used
 				}
-				ok, detail = false, "balance "+k+" got "+strconv.FormatInt(got, 10)
+				keys := []string{}
+				for kk := range ja.Quotas {
+					keys = append(keys, kk[:12]+"…"+kk[len(kk)-40:])
+				}
+				ok, detail = false, "balance "+k+" got "+strconv.FormatInt(got, 10)+fmt.Sprint(keys)
 			}
 		}
 	}

@@ -103,6 +103,11 @@ func (c *Ctx) bindings() string {
 	if _, code := c.lineageFirst(nb, c.HOrigin, bh, "ORIGIN_BINDING_INVALID"); code != "" {
 		return code
 	}
+	// reverse uniqueness (SL-ORIG-003 item 4): a registration already bound to another origin
+	rt, rv := outpoint(chain.Mp(nb, "registration"))
+	if oid := chain.S(chain.Mp(v.M, "registered_bindings"), rt+":"+itoa64(rv)); oid != "" && oid != c.OID {
+		return "ORIGIN_BINDING_INVALID"
+	}
 	c.ActiveBinding = nb
 	c.ActiveBindingID = idOf(nb)
 	return c.recovery()
@@ -347,4 +352,23 @@ func witnessW(tx map[string]any) bool {
 		}
 	}
 	return true
+}
+
+func itoa64(i int64) string {
+	if i == 0 {
+		return "0"
+	}
+	neg := i < 0
+	if neg {
+		i = -i
+	}
+	var b []byte
+	for i > 0 {
+		b = append([]byte{byte('0' + i%10)}, b...)
+		i /= 10
+	}
+	if neg {
+		b = append([]byte{'-'}, b...)
+	}
+	return string(b)
 }
