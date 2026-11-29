@@ -2045,7 +2045,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     b1_ir_root, b1_ir_pfs = sl.build_merkle_tree([bad_reinst_ed])
     kv_ir_bad = {eco_ir["denial_key"]: bad_reinst_ca}
     dr_ir_bad = sl.smt_root(kv_ir_bad)
-    # Put bad_reinst at L2.seq=2 (so seq_ib == 2, since handover L2.seq==1 MUST have empty denials_delta_root!) and keep it at L2.seq=2 (cp_b == L2.cp2)!
+    # Put bad_reinst at L2.seq=2 (so seq_ib == 2 after handover L2.seq==1 carries predecessor_terminal_denials_root) and keep it at L2.seq=2 (cp_b == L2.cp2)!
     l2_ir_cp1_env = ho_ir["l2_cp1_env"]
     l2_ir_cp1_oid = sl.object_id(l2_ir_cp1_env["payload"])
     l2_ir_ck1 = [sl.ckpt_leaf(1, l2_ir_cp1_oid)]

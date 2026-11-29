@@ -1998,7 +1998,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     add("d10-l1-slnk-0x13-forward-only-at-hframe-refuse", ["SL-LDGR-010", "SL-CONT-008"], "credential",
         {"anchor_txid": sl_atx_at, "chain": _slnk_chain(frame_0x13_ok), "credential": sl_cred_env},
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "L1 (SPEC-02 §5.2): Future critical_forward_only 0x13 frame at h_frame=750000 MUST refuse ORIGIN_STATUS_INCOMPLETE at at_height == h_frame.")
-    add("d10-l1-slnk-0x1b-retroactive-before-hframe-refuse", ["SL-LDGR-010", "SL-CONT-008"], "credential",
+    add("d10-l1-slnk-0x1b-forward-only-before-hframe-admit", ["SL-LDGR-010", "SL-CONT-008"], "credential",
         {"anchor_txid": sl_atx_before, "chain": _slnk_chain(frame_0x1b_ok), "credential": sl_cred_env},
         "ADMIT", None, "draft.16 (Q6 / SPEC-02 §5.2): 0x15..0x1f are unified as forward_only; 0x1b at h_frame=750000 MUST NOT retroactively break historical eternal credential at at_height=749999 < h_frame.")
     add("d10-l1-slnk-0x13-malformed-outer-frame-invalid", ["SL-LDGR-010"], "credential",

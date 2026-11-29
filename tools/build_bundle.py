@@ -109,7 +109,8 @@ def build_bundle(version: str) -> str:
         if p.exists()
     ]
     registry_files = _normative_registry_files(ROOT)
-    schema_files = sorted((ROOT / "schemas").glob("*.schema.json"))
+    # Exclude conformance test-harness schema (runner-contract.schema.json) from the human-readable spec Markdown bundle; keep strictly the 14 normative wire schemas.
+    schema_files = sorted(p for p in (ROOT / "schemas").glob("*.schema.json") if p.name != "runner-contract.schema.json")
     guide_files = sorted((ROOT / "guides").glob("GUIDE-*.md"))
     inventory_file = ROOT / "archive" / "rule-inventory.md"
     vector_files = sorted((ROOT / "vectors").glob("*.json"))

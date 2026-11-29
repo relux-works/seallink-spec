@@ -8,17 +8,17 @@ Appends executable conformance, adversarial, boundary, and mutation-killing case
   - Section 1 (Closed OQ-005 — Hardware Wrappers & Hardware-Attested Presence):
       * ssh-ed25519 (OpenSSH PROTOCOL.sshsig), fido2-es256 & fido2-eddsa (WebAuthn/CTAP2)
       * rp_id binding against service_id / AuthEntry / DeviceEntry / grant.recipient
-      * presence_attestation ("declared" | "up" | "uv") enforcing UP=0x01 & UV=0x04 flags
+      * canonical presence ("none" | "declared" | "up" | "uv") enforcing UP=0x01 & UV=0x04 flags
       * DeviceSignatureSet on grant.recipient (key/group), exact_key child rules, invocation/1, and session-open/1
 
   - Section 2 (log_tracked 0x14 for seallink-credential/1):
       * role="cred" 0x14 transparency/denial logs, cred:<id>|* SMT absence/revocation/reinstatement
-      * seallink-log-fraud/1 equivocation permanently closing a compromised cred log_id
+      * seallink-log-fraud/1 permanently closing a compromised cred log_id (LOG_COMPROMISED)
       * manifest.cred.log operational binding & role-scoped denial_key prefix enforcement
 
   - Section 3 (100% Symmetric Salted Sparse Masked Merkle Sets — Depths 16 / 20 / 34):
-      * seallink-cert-set-head/1 + seallink-cert-entry/1 + CertEntryProof (exact 20 steps)
-      * seallink-member-set-head/1 + seallink-member-entry/1 + MemberEntryProof (exact 34 steps, durable SEAL_SPENT)
+      * unified seallink-set-head/1 [set_kind="certs"] + seallink-cert-entry/1 + CertEntryProof (exact 20 steps)
+      * unified seallink-set-head/1 [set_kind="members"] + seallink-member-entry/1 + MemberEntryProof (exact 34 steps, durable SEAL_SPENT)
 
   - Section 4 (Core Object Symmetry, Multi-Chain Network & IPv4 Limits):
       * seallink-notary/1 act_kind="contract-ruling" (target_sha256 binding, sorted disclosed_clause_indices)

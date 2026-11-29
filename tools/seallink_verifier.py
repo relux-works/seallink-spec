@@ -628,6 +628,12 @@ def make_name_history(
     return {"registration": copy.deepcopy(registration), "updates": updates}
 
 
+def _parse_quota_uint(raw: Any) -> int:
+    if not (isinstance(raw, str) and raw.isascii() and raw.isdigit()):
+        raise ValueError("QUOTA_EXCEEDED")
+    return int(raw)
+
+
 def compute_quota_debit(
     action: str,
     arguments: dict[str, Any],
@@ -640,25 +646,16 @@ def compute_quota_debit(
         reserve = 0 if (action == "agent/session" and arguments.get("op") in ("checkpoint", "halt")) else 1
     elif kind == "seallink/bytes":
         raw = arguments.get("max_output_bytes") or arguments.get("size_bytes") or arguments.get("max_bytes") or "1"
-        reserve = int(raw)
+        reserve = _parse_quota_uint(raw)
     elif kind == "seallink/duration":
         raw = arguments.get("max_duration_sec") or arguments.get("max_wall_sec") or "1"
-        reserve = int(raw)
+        reserve = _parse_quota_uint(raw)
     elif kind == "seallink/tokens":
-        raw = arguments.get("max_tokens")
-        if raw is None:
-            raise ValueError("QUOTA_EXCEEDED")
-        reserve = int(raw)
+        reserve = _parse_quota_uint(arguments.get("max_tokens"))
     elif kind == "seallink/cost":
-        raw = arguments.get("max_cost")
-        if raw is None:
-            raise ValueError("QUOTA_EXCEEDED")
-        reserve = int(raw)
+        reserve = _parse_quota_uint(arguments.get("max_cost"))
     elif kind == "seallink/coins":
-        raw = arguments.get("amount")
-        if raw is None:
-            raise ValueError("QUOTA_EXCEEDED")
-        reserve = int(raw)
+        reserve = _parse_quota_uint(arguments.get("amount"))
     else:
         reserve = 1
     return reserve, reserve

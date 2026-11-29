@@ -1026,7 +1026,7 @@ def build_constraints_vectors() -> dict[str, Any]:
     return {
         "suite": "constraints-and-schemas",
         "version": VERSION,
-        "description": "All 7 Constraint Algebra predicates (match + conservative narrowing), negative schema/semantic fixtures with deterministic x-seallink-refusal codes, and SL-ORIG-016 guardianship consistency fixtures.",
+        "description": "All 7 Constraint Algebra predicates (match + conservative narrowing), negative schema/semantic fixtures with uniform Step 8 WIRE_MEMBER and deterministic Step 9a/9b refusal codes, and SL-ORIG-016 guardianship consistency fixtures.",
         "predicate_matches": pred_match_cases,
         "predicate_narrowing": narrowing_cases,
         "negative_schema_fixtures": [

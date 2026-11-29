@@ -9,7 +9,7 @@
 
 ---
 
-## Design Rationale {#why-seallink}
+## Why SealLink
 
 **Why SealLink Exists (and Why a Decentralized Ledger):**
 SealLink began with a concrete engineering problem: how to build a safe **delegation and trust layer** between parties who do not necessarily trust each other — and between the autonomous agents acting on their behalf. We expect an agentic internet and economy where individuals and organizations do not merely use one assistant each, but orchestrate vast multi-agent systems spanning **billions to hundreds of billions of entities, credentials, and bounded permissions**. Making the internet natively safe at that scale requires rethinking foundational pillars — identity, authentication, delegated grants, contracts, and verifiable revocation — without a single central gatekeeper. Fifteen years after its invention, blockchain technology remains largely niche outside DeFi; yet **to the best of our knowledge**, globally verifiable identity, non-equivocating revocation, and cryptographic accountability across mutually untrusting actors and agents can only be grounded in cryptography paired with a decentralized ledger.

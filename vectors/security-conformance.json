@@ -415302,7 +415302,7 @@
     {
       "expected_refusal": null,
       "expected_verdict": "ADMIT",
-      "id": "d10-l1-slnk-0x1b-retroactive-before-hframe-refuse",
+      "id": "d10-l1-slnk-0x1b-forward-only-before-hframe-admit",
       "inputs": {
         "anchor_txid": "86cf91c2edda89113d9dfbbc5f67200ca839b5c20111a264e7f6a4bc69029624",
         "chain": {
@@ -753733,6 +753733,603 @@
       "runner": "invocation"
     },
     {
+      "expected_refusal": "QUOTA_EXCEEDED",
+      "expected_verdict": "REFUSE",
+      "id": "d16-mut-quota-non-integer-arg-fail-closed-refuse",
+      "inputs": {
+        "actual_message_meta": {
+          "folder": "Invoices"
+        },
+        "bundle": {
+          "grants": [
+            {
+              "payload": {
+                "capabilities": [
+                  {
+                    "action": "com.example/blob-put",
+                    "quotas": [
+                      {
+                        "kind": "seallink/bytes",
+                        "max": "1024",
+                        "resource": "blob:id/alice:b1",
+                        "unit": "bytes",
+                        "window": "term"
+                      }
+                    ],
+                    "target": "blob:id/alice:b1"
+                  }
+                ],
+                "executor": {
+                  "key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+                  "name": "id/mail-host-a"
+                },
+                "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+                "issuer": {
+                  "name": "id/alice",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "registration": {
+                    "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                    "vout": 0
+                  },
+                  "role_policy": {
+                    "m": 1,
+                    "pks": [
+                      "ff3dd5d92d9831dff3c35adc0cfb440815c951e995f8452a8e7b07f8697e2137"
+                    ]
+                  }
+                },
+                "network": "main",
+                "not_after_height": 760000,
+                "not_before_height": 750000,
+                "recent_block": "543a756ce9eaf98201ccb6afbe71c0ba8e119818fea89209ed0e6a2d80c7b564",
+                "recipient": {
+                  "key": "819265166280b3fcd4da07d205791628e73a1ded121afc52976ea316f092e007",
+                  "mode": "key"
+                },
+                "revocation": {
+                  "construction": "W",
+                  "kind": "revocable",
+                  "mode": "seal",
+                  "seal": {
+                    "script_policy": {
+                      "kind": "key",
+                      "pk": "023a93e8ae0db0e235409554a3180df043ba4b43f861d9e278e137933d1f6419ca"
+                    },
+                    "txid": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+                    "vout": 0
+                  }
+                },
+                "type": "seallink-grant/1"
+              },
+              "signatures": {
+                "policy": {
+                  "m": 1,
+                  "pks": [
+                    "ff3dd5d92d9831dff3c35adc0cfb440815c951e995f8452a8e7b07f8697e2137"
+                  ]
+                },
+                "sigs": [
+                  {
+                    "pk": "ff3dd5d92d9831dff3c35adc0cfb440815c951e995f8452a8e7b07f8697e2137",
+                    "sig": "10ae8bdd95f5cce10ad698e5f7f336cea5c2f1c22316789af55ee4161bfdfdd153c638bcf6b7423cb40714d53a4d825851ea51df02765c9499733b37b4dcb8f8"
+                  }
+                ]
+              }
+            }
+          ],
+          "manifests": {
+            "36a46ed5146c4028fb0cfd31de03ae32285b751b9be4d560746a6c9eff80fc93": {
+              "network": "main",
+              "owner": "id/alice-acct-agent",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "ed53761b4dbf2c07a742dd5fcd97d8920295143bd820ab5b3ec52a6acea90546"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "d4b1220f59889c2a09e6302c4acbaa4dc08127b2fdcd6f8db0c2a7c4cfde098f": {
+              "network": "main",
+              "owner": "id/mail-host-a",
+              "seq": 1,
+              "service": {
+                "actions": [
+                  "mail/list",
+                  "mail/read",
+                  "mail/send"
+                ],
+                "endpoint": "https://mail-a.example/seallink/v1",
+                "receipt_key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+                "service_type": "mail",
+                "tls_spki_sha256": "5d6be3856dce5c449bb5edf7ad97a36137a1f76409ad38ac2920c9bb26f1d445"
+              },
+              "type": "seallink-manifest/1"
+            },
+            "e46c81013bdfb7df483ebd1a301cd378132a5925d02bf63187fb13297a045dca": {
+              "network": "main",
+              "owner": "id/alice",
+              "providers": [
+                {
+                  "label": "work",
+                  "provider": {
+                    "name": "id/mail-host-a",
+                    "owner_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    },
+                    "registration": {
+                      "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                      "vout": 0
+                    }
+                  },
+                  "service_type": "mail"
+                }
+              ],
+              "seq": 1,
+              "type": "seallink-manifest/1"
+            }
+          },
+          "recipient_auth_proof": {
+            "entry": {
+              "key": "819265166280b3fcd4da07d205791628e73a1ded121afc52976ea316f092e007",
+              "label": "agent-auth",
+              "network": "main",
+              "owner": "id/alice-acct-agent",
+              "salt": "fe6cdca7cb4c85712e17687fba7c31ff02ee5ebd4047df0a210d8d494bbdb658",
+              "seal": {
+                "script_policy": {
+                  "kind": "key",
+                  "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                },
+                "txid": "47e42d9669fc5de10a9fdcf0ae7fc153514c5b3d35ed597a063593803094b0de",
+                "vout": 0
+              },
+              "type": "seallink-auth-entry/1"
+            },
+            "head": {
+              "merkle_root": "1f1c039a08bd1db9f936493f284661be401be6e4554e9ab69c7a30d1465d31bb",
+              "network": "main",
+              "owner": "id/alice-acct-agent",
+              "seq": 1,
+              "set_kind": "auth",
+              "type": "seallink-set-head/1"
+            },
+            "proof": {
+              "leaf_digest": "e406d81d9b4f8085b627a51b3ad93eaaaee3007a41169ecda104d8510801aad2",
+              "root": "1f1c039a08bd1db9f936493f284661be401be6e4554e9ab69c7a30d1465d31bb",
+              "steps": [
+                {
+                  "hash": "d46e19e113fbcce8cc451cc82182b411753222b8bb6a538adca3d5f40e7ed50d",
+                  "side": "R"
+                },
+                {
+                  "hash": "42b466829278c3447cbbb446b801c512ca2ceb20027c95da1534a552af47d917",
+                  "side": "L"
+                },
+                {
+                  "hash": "d18d1cd847ce3be701b601f7935e7c59410ac85a22d8e1ccf5e322caf02285d7",
+                  "side": "R"
+                },
+                {
+                  "hash": "66ed0bd1fd0087d91227e4dff22b2a8b437cfaf741098e5f815b4aacdafa439f",
+                  "side": "R"
+                },
+                {
+                  "hash": "09e274130b3d962a900532a54c827930efff423693599df5cb71e4c73dd06742",
+                  "side": "L"
+                },
+                {
+                  "hash": "774ca74891fb9def94af23b6a27a8c0f18b2b0b93549e3130eb56dca7dcfdc92",
+                  "side": "L"
+                },
+                {
+                  "hash": "e1f05e360dad7f27cb04d5519aec60787aa2f80d78f0ea904e5e26d8e2a7d503",
+                  "side": "L"
+                },
+                {
+                  "hash": "5c6812a9c639c54353875bfa06c6382465c3a3f99681d428049444cf2a7b77ed",
+                  "side": "L"
+                },
+                {
+                  "hash": "d22c28841b4f9535e0f6950bc9dd7761ad41c0f152884c486c38c66fe4b08851",
+                  "side": "L"
+                },
+                {
+                  "hash": "8c1a086c586b0df2a711c75fa5223e0c8e3b55fd91c12c0514e0d954e5888dcd",
+                  "side": "R"
+                },
+                {
+                  "hash": "557ddb139c1ca2b4bfc5c1055f4801c16b34350f10df0a087155fc164963042c",
+                  "side": "R"
+                },
+                {
+                  "hash": "6d2aaf8930d9577a13b2eb620bcff0676e8e9f61474532f8f06ba494017586f2",
+                  "side": "R"
+                },
+                {
+                  "hash": "3c1cf3fa041f65d673bf122c4e94d20774a810f44f2c977be776ad32e78f276e",
+                  "side": "R"
+                },
+                {
+                  "hash": "369616695cf64c29a64c65127aa5ee56c6ab6c4e85975f74bb6343eb52b0d092",
+                  "side": "R"
+                },
+                {
+                  "hash": "f09a2ee66fcd7b61301d6d6fc58e7f917b78f1f8af832b8d0eb22f4391d9bff1",
+                  "side": "R"
+                },
+                {
+                  "hash": "669597bbae41fd9034658158c9619e599e9fb2bfd3193315e6963ec902d6720a",
+                  "side": "L"
+                }
+              ]
+            }
+          },
+          "recipient_manifest": {
+            "network": "main",
+            "owner": "id/alice-acct-agent",
+            "seq": 1,
+            "sets": {
+              "auth": {
+                "seq": 1,
+                "sha256": "ed53761b4dbf2c07a742dd5fcd97d8920295143bd820ab5b3ec52a6acea90546"
+              }
+            },
+            "type": "seallink-manifest/1"
+          }
+        },
+        "chain": {
+          "best_header_height": 750010,
+          "blocks": {
+            "543a756ce9eaf98201ccb6afbe71c0ba8e119818fea89209ed0e6a2d80c7b564": 749990
+          },
+          "clock_watermark": 1795219000,
+          "comparison_peers": [
+            {
+              "hash_at_tip": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "healthy": true,
+              "height": 750010,
+              "id": "peer-1"
+            }
+          ],
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "in_ibd": false,
+          "manifests": {
+            "36a46ed5146c4028fb0cfd31de03ae32285b751b9be4d560746a6c9eff80fc93": {
+              "network": "main",
+              "owner": "id/alice-acct-agent",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "ed53761b4dbf2c07a742dd5fcd97d8920295143bd820ab5b3ec52a6acea90546"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "d4b1220f59889c2a09e6302c4acbaa4dc08127b2fdcd6f8db0c2a7c4cfde098f": {
+              "network": "main",
+              "owner": "id/mail-host-a",
+              "seq": 1,
+              "service": {
+                "actions": [
+                  "mail/list",
+                  "mail/read",
+                  "mail/send"
+                ],
+                "endpoint": "https://mail-a.example/seallink/v1",
+                "receipt_key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+                "service_type": "mail",
+                "tls_spki_sha256": "5d6be3856dce5c449bb5edf7ad97a36137a1f76409ad38ac2920c9bb26f1d445"
+              },
+              "type": "seallink-manifest/1"
+            },
+            "e46c81013bdfb7df483ebd1a301cd378132a5925d02bf63187fb13297a045dca": {
+              "network": "main",
+              "owner": "id/alice",
+              "providers": [
+                {
+                  "label": "work",
+                  "provider": {
+                    "name": "id/mail-host-a",
+                    "owner_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    },
+                    "registration": {
+                      "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                      "vout": 0
+                    }
+                  },
+                  "service_type": "mail"
+                }
+              ],
+              "seq": 1,
+              "type": "seallink-manifest/1"
+            }
+          },
+          "names": {
+            "id/alice": {
+              "registration": {
+                "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "confirmed_height": 748000,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520869642f616c69636514d7cf29331fa142da7710e5787836c3a18af03d524ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2265343663383130313362646662376466343833656264316133303163643337383133326135393235643032626636333138376662313332393761303435646361222c2273223a317d7d6d6d00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                  "vout": 0
+                },
+                {
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530869642f616c6963654ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2265343663383130313362646662376466343833656264316133303163643337383133326135393235643032626636333138376662313332393761303435646361222c2273223a317d7d6d7500145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                    }
+                  },
+                  "txid": "d64a8e1b13e909ff17aa176831e51d80df991c313cb5f5da6d4d9a7ced3abb01",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/alice-acct-agent": {
+              "registration": {
+                "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "confirmed_height": 748000,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "521369642f616c6963652d616363742d6167656e741478cdc8ea064148bfecd727764db0c9b78cdc0f894c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d6d0014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                  "vout": 0
+                },
+                {
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "531369642f616c6963652d616363742d6167656e744c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d750014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                    }
+                  },
+                  "txid": "983d44c274dc053751917132ba3c1d373605ed3ff5ac935c7648e8403f51f2d9",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/mail-host-a": {
+              "registration": {
+                "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "confirmed_height": 748000,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520e69642f6d61696c2d686f73742d6114d40f221b864c45b83ad824fa2dd20e164dce0b994c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d6d001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                  "vout": 0
+                },
+                {
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530e69642f6d61696c2d686f73742d614c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d75001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    }
+                  },
+                  "txid": "d2ae9928874791c1fd1d1fa62b4e85ad75401075be157ab5e6c05723095677a0",
+                  "vout": 0
+                }
+              ]
+            }
+          },
+          "network": "main",
+          "node_reachable": true,
+          "now": 1795220010,
+          "observation_bracket": {
+            "consistent": true,
+            "end": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            },
+            "start": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            }
+          },
+          "tip_first_sight": 1795220005,
+          "tip_hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+          "tip_header_time": 1795220000,
+          "tip_height": 750010,
+          "tip_median_time_past": 1795219900,
+          "txindex": true,
+          "txs": {
+            "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf": {
+              "confirmed_height": 749995,
+              "inputs": [
+                {
+                  "prev_txid": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2",
+                  "prev_vout": 0,
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "02bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  ]
+                }
+              ],
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00148bd108ec2a48baa40c1eeb83c6378336b1143922"
+                },
+                "1": {
+                  "script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"
+                }
+              }
+            },
+            "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193": {
+              "confirmed_height": 749998,
+              "inputs": [
+                {
+                  "prev_txid": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+                  "prev_vout": 1,
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "02bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  ]
+                }
+              ],
+              "opreturn_hex": "6a05534c4e4b012201043fd90020ec3336f6aa2d286b129bc6e0635625408a9f659b2e07fa4c6b1b0300",
+              "outputs": {}
+            },
+            "47e42d9669fc5de10a9fdcf0ae7fc153514c5b3d35ed597a063593803094b0de": {
+              "confirmed_height": 749990,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "0014d0174a960143676a0bce41b924d1aeb0e626168b"
+                }
+              }
+            }
+          }
+        },
+        "executor_cfg": {
+          "action_profiles": {
+            "com.example/blob-put": {
+              "allows_bearer_session": false,
+              "allows_executor_ref": false,
+              "discloses_data": false,
+              "external_mutation": true,
+              "quota_consuming": true,
+              "require_seal": true,
+              "requires_contract": false,
+              "risk_class": 1,
+              "target_authority": "none",
+              "target_regex": "^blob:id/[a-z0-9-]+:[a-z0-9-]+$"
+            }
+          },
+          "actions": [
+            "com.example/blob-put"
+          ],
+          "key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+          "name": "id/mail-host-a",
+          "pin": {
+            "name": "id/mail-host-a",
+            "owner_policy": {
+              "kind": "key",
+              "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+            },
+            "registration": {
+              "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+              "vout": 0
+            }
+          }
+        },
+        "invocation": {
+          "payload": {
+            "action": "com.example/blob-put",
+            "arguments": {
+              "max_bytes": "not-a-number"
+            },
+            "executor": {
+              "key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+              "name": "id/mail-host-a"
+            },
+            "exp": 1795220300,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "iat": 1795220000,
+            "network": "main",
+            "nonce": "f359750df855f8c72db51e4896202156aeb933f8bc0967c88aa48717dd438f25",
+            "proof_path": [
+              {
+                "grant_id": "2ea319a7000cb84514b7020fea069e0de91495b1e42cd4d3289e6a53ed4478f2",
+                "issuance_txid": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193"
+              }
+            ],
+            "target": "blob:id/alice:b1",
+            "type": "seallink-invocation/1"
+          },
+          "signatures": {
+            "policy": {
+              "m": 1,
+              "pks": [
+                "819265166280b3fcd4da07d205791628e73a1ded121afc52976ea316f092e007"
+              ]
+            },
+            "sigs": [
+              {
+                "pk": "819265166280b3fcd4da07d205791628e73a1ded121afc52976ea316f092e007",
+                "sig": "98489a85766b32cb0dd1d4b5aa78de1111bc169b818b183aff9264dbcf5df0c8a407fa3a7807acab3b90536d6d77ee1862f8e000ecb91b961a8e89a98510b6e2"
+              }
+            ]
+          }
+        },
+        "journal": {
+          "journal_id": "85d5ad8d4ffecae2210745e2638ab548f3755d1b42290971ceebcaa08973a47d"
+        }
+      },
+      "module": "core",
+      "note": "draft.16: Non-integer string quota argument on custom action MUST fail closed with registered QUOTA_EXCEEDED (never raw ValueError).",
+      "rules": [
+        "SL-GRNT-006"
+      ],
+      "runner": "invocation"
+    },
+    {
       "expected_refusal": "WIRE_MEMBER",
       "expected_verdict": "REFUSE",
       "id": "d16-mut-journal-uncertain-settlement-released-nonzero-refuse",
@@ -781996,6 +782593,6 @@
   ],
   "description": "Executable adversarial false-admit regression, acceptance (0x0b policy-scoped compromise, sibling-row row_ordinal quota accounting & journal replay, 32-quota/64-settlement max receipt), interoperability, and exhaustive refusal-branch suite.",
   "suite": "security-conformance",
-  "total_cases": 1398,
+  "total_cases": 1399,
   "version": "1.0.0-draft.16"
 }

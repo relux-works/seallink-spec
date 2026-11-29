@@ -1396,6 +1396,44 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
             "QUOTA_EXCEEDED",
             f"draft.16: {qk_m} quota without required argument MUST fail closed with QUOTA_EXCEEDED.",
         )
+    # Also verify non-integer string quota argument fails closed with registered QUOTA_EXCEEDED (never leaking raw ValueError!)
+    fx_qbad = rm._base_invocation_fixture()
+    gp_qb = copy.deepcopy(fx_qbad["bundle"]["grants"][0]["payload"])
+    gp_qb["capabilities"] = [{
+        "action": "com.example/blob-put",
+        "quotas": [{"kind": "seallink/bytes", "max": "1024", "resource": "blob:id/alice:b1", "unit": "bytes", "window": "term"}],
+        "target": "blob:id/alice:b1",
+    }]
+    g_qb = sl.sign_envelope(gp_qb, [fx_qbad["_keys"]["alice_gr"]["sk"]])
+    gid_qb = sl.object_id(gp_qb)
+    itx_qb = fx_qbad["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    fx_qbad["chain"]["txs"][itx_qb]["opreturn_hex"] = sl.encode_opreturn(0x01, _issuance_digest(g_qb)).hex()
+    fx_qbad["bundle"]["grants"] = [g_qb]
+    fx_qbad["executor_cfg"]["actions"] = ["com.example/blob-put"]
+    fx_qbad["executor_cfg"]["action_profiles"] = {
+        "com.example/blob-put": {
+            "allows_bearer_session": False, "allows_executor_ref": False, "discloses_data": False,
+            "external_mutation": True, "quota_consuming": True, "require_seal": True,
+            "requires_contract": False, "risk_class": 1, "target_authority": "none",
+            "target_regex": r"^blob:id/[a-z0-9-]+:[a-z0-9-]+$",
+        }
+    }
+    fx_qbad["invocation"] = sl.sign_envelope({
+        **fx_qbad["invocation"]["payload"],
+        "action": "com.example/blob-put",
+        "arguments": {"max_bytes": "not-a-number"},
+        "proof_path": [{"grant_id": gid_qb, "issuance_txid": itx_qb}],
+        "target": "blob:id/alice:b1",
+    }, [fx_qbad["_keys"]["agent_req"]["sk"]])
+    add(
+        "d16-mut-quota-non-integer-arg-fail-closed-refuse",
+        ["SL-GRNT-006"],
+        "invocation",
+        fx_qbad,
+        "REFUSE",
+        "QUOTA_EXCEEDED",
+        "draft.16: Non-integer string quota argument on custom action MUST fail closed with registered QUOTA_EXCEEDED (never raw ValueError).",
+    )
 
     # 6.3 JournalEntry uncertain settlement with released != 0 (FencedJournal.append L987 & raw_wire Step 8 L1511)
     unc_body = {

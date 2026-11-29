@@ -507,7 +507,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "PR #1 B-6 closed: child recipient key mismatching template.recipient_rule.exact_key MUST refuse GRANT_CHILD_WIDER.",
     )
 
-    # member_class positive + negative (exercises depth-34 salted Merkle seallink-member-set-head/1 + seallink-member-entry/1!)
+    # member_class positive + negative (exercises depth-34 salted Merkle seallink-set-head/1 [set_kind='members'] + seallink-member-entry/1!)
     def _member_class_fx(*, include_bob: bool = True) -> dict[str, Any]:
         fx_mc = rm._delegation_fx()
         bob_own, bob_req = _kp("d7-mc-bob-own"), _kp("d7-mc-bob-req")

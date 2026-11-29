@@ -725,6 +725,8 @@ def build_site(
         if isinstance(rdoc, dict) and rdoc.get("status") == "exploratory-draft":
             raise RuntimeError(f"Exploratory draft registry forbidden inside normative registry/: {rf.name}")
     schema_files = sorted((root / "schemas").glob("*.schema.json"))
+    wire_schema_files = [sf for sf in schema_files if sf.name != "runner-contract.schema.json"]
+    harness_schema_files = [sf for sf in schema_files if sf.name == "runner-contract.schema.json"]
     vector_files = sorted((root / "vectors").glob("*.json"))
     doc_files = [
         (root / "CONFORMANCE.md", "CONFORMANCE.html"),
@@ -994,7 +996,12 @@ def build_site(
     schema_links = "\n".join(
         f'<li><a href="/releases/{html.escape(version)}/schemas/{sf.name}"><code>{sf.name}</code></a> '
         f'<span style="color:var(--fg-muted);font-size:0.84rem;">(<code>$id</code> live)</span></li>'
-        for sf in schema_files
+        for sf in wire_schema_files
+    )
+    harness_schema_links = "\n".join(
+        f'<li><a href="/releases/{html.escape(version)}/schemas/{sf.name}"><code>{sf.name}</code></a> '
+        f'<span style="color:var(--fg-muted);font-size:0.84rem;">(conformance harness contract, <code>$id</code> live)</span></li>'
+        for sf in harness_schema_files
     )
     registry_links = "\n".join(
         f'<li><a href="/releases/{html.escape(version)}/registry/{rf.name}"><code>{rf.name}</code></a></li>'
@@ -1042,7 +1049,7 @@ def build_site(
   <div class="metric-card"><div class="metric-num">{len(spec_files)} + {len(profile_files)}</div><div class="metric-label">Core Specs &amp; Standard Profiles</div></div>
   <div class="metric-card"><div class="metric-num">{len(reg_obj["types"])}</div><div class="metric-label">Canonical Object Types</div></div>
   <div class="metric-card"><div class="metric-num">{len(executed_ref_codes)}/{len(reg_ref_codes)}</div><div class="metric-label">Refusal Codes Executed in CI</div></div>
-  <div class="metric-card"><div class="metric-num">{len(schema_files)}</div><div class="metric-label">Draft 2020-12 JSON Schemas</div></div>
+  <div class="metric-card"><div class="metric-num">{len(wire_schema_files)}</div><div class="metric-label">Draft 2020-12 Wire Schemas</div></div>
   <div class="metric-card"><div class="metric-num">{len(vector_files)}</div><div class="metric-label">Executable Vector Suites</div></div>
 </section>
 
@@ -1093,8 +1100,9 @@ def build_site(
 </p>
 <div class="grid-2">
   <div class="card">
-    <h3>JSON Schemas ({len(schema_files)})</h3>
+    <h3>Normative Wire JSON Schemas ({len(wire_schema_files)})</h3>
     <ul style="margin:8px 0 0;padding-left:20px;">{schema_links}</ul>
+    {f'<h3 style="margin-top:20px;">Conformance Harness Schema</h3><ul style="margin:8px 0 0;padding-left:20px;">{harness_schema_links}</ul>' if harness_schema_links else ''}
   </div>
   <div class="card">
     <h3>Machine-Readable Registries ({len(registry_files)})</h3>
@@ -1154,8 +1162,9 @@ def build_site(
         f'<a class="btn" href="/releases/{html.escape(version)}/{html.escape(md_name)}">Single-File Markdown</a>'
         f'<a class="btn" href="https://github.com/relux-works/seallink-spec/releases/tag/{html.escape(version)}" target="_blank" rel="noopener">GitHub Release</a>'
         '</div></section>\n'
-        f'<h2>Schemas ({len(schema_files)})</h2><ul>{schema_links}</ul>\n'
-        f'<h2>Registries ({len(registry_files)})</h2><ul>{registry_links}</ul>\n'
+        f'<h2>Normative Wire Schemas ({len(wire_schema_files)})</h2><ul>{schema_links}</ul>\n'
+        + (f'<h2>Conformance Harness Schema</h2><ul>{harness_schema_links}</ul>\n' if harness_schema_links else '')
+        + f'<h2>Registries ({len(registry_files)})</h2><ul>{registry_links}</ul>\n'
         f'<h2>Conformance Vectors ({len(vector_files)})</h2><div class="table-wrap"><table>'
         f'<thead><tr><th>Suite</th><th>Size</th><th>SHA-256</th><th>Summary</th></tr></thead><tbody>{"".join(vector_rows)}</tbody></table></div>\n'
         f'<h2>Release Checksums</h2><pre><code>{bundle_sha}  {html.escape(md_name)}\n{full_html_sha}  {html.escape(html_name)}</code></pre>\n'
@@ -1167,13 +1176,14 @@ def build_site(
     schemas_idx_body = (
         '<section class="hero">'
         f'<span class="badge">JSON Schemas &middot; {html.escape(version)}</span>'
-        f'<h1>Draft 2020-12 JSON Schemas ({len(schema_files)})</h1>'
+        f'<h1>Draft 2020-12 JSON Schemas ({len(wire_schema_files)} wire{f" + {len(harness_schema_files)} runner-contract" if harness_schema_files else ""})</h1>'
         f'<p class="lead">Canonical live <code>$id</code> endpoints under <code>https://seallink.org/releases/{html.escape(version)}/schemas/</code>.</p>'
         '<div class="btn-row">'
         f'<a class="btn btn-primary" href="/releases/{html.escape(version)}/">Release {html.escape(version)}</a>'
         '<a class="btn" href="/">Home</a>'
         '</div></section>\n'
-        f'<ul>{schema_links}</ul>\n'
+        f'<h2>Normative Wire Schemas ({len(wire_schema_files)})</h2><ul>{schema_links}</ul>\n'
+        + (f'<h2>Conformance Harness Schema</h2><ul>{harness_schema_links}</ul>\n' if harness_schema_links else '')
     )
     (rel_base / "schemas" / "index.html").write_text(
         render_page(f"SealLink Schemas ({version})", version, schemas_idx_body), encoding="utf-8"
@@ -1242,7 +1252,7 @@ def build_site(
         )
     all_rel_rows = [
         f'<tr><td><a href="/releases/{html.escape(version)}/"><code>{html.escape(version)}</code></a> (current)</td>'
-        f'<td>{len(schema_files)} schemas</td>'
+        f'<td>{len(wire_schema_files)} wire{f" + {len(harness_schema_files)} harness" if harness_schema_files else ""} schemas</td>'
         f'<td><a href="https://github.com/relux-works/seallink-spec/releases/tag/{html.escape(version)}" target="_blank" rel="noopener">GitHub Release</a></td></tr>'
     ] + [
         f'<tr><td><a href="/releases/{html.escape(t)}/"><code>{html.escape(t)}</code></a></td>'
