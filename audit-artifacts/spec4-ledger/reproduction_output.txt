@@ -1,0 +1,42 @@
+================================================================================
+RUN: /opt/homebrew/bin/python3.11 audit-artifacts/spec4-ledger/poc_01_tier2_spv_consensus.py
+================================================================================
+[CONFIRMED F-01] Honest Page 1 -> REFUSE/ORIGIN_STATUS_INCOMPLETE; Prover omitting OP_NAME_FIRSTUPDATE (hiding 0x13) -> ADMIT (slnk_frame stripped!)
+[CONFIRMED F-02] (a) height=0..11 with 10 blocks at nTime=0 -> ADMIT; (b) TrustedHeaderCheckpoint omitting recent_11_times accepts nTime=0 -> ADMIT
+[CONFIRMED F-03] (a) Terminal page past expiry (cursor_h=10, tip=50000, D=30) -> ADMIT; (b) Continuation page with tip=50 < cursor_h=100 -> ADMIT
+[CONFIRMED F-04] (a) _check_namecoin_version_rules(0x00010100, network='nmc:fork', height=500000) -> True (BIP34/65/66 skipped); (b) max 5000-header page work from genesis = 10995451832320000 (cannot meet real mainnet minimum_chainwork across pages)
+[VERIFIED CLEAN] parse_raw_tx bounds, parse_bip66_der_sig, encode_script_int(0..65535), namecoin_retarget_ancestor_height (H-2017), auxpow_expected_index (10k trials), verify_namecoin_auxpow
+PoC 01 ALL CHECKS PASSED
+================================================================================
+RUN: /opt/homebrew/bin/python3.11 audit-artifacts/spec4-ledger/poc_02_witness_w_and_batch.py
+================================================================================
+[CONFIRMED F-05a] _spend_violates_profile_w fails open (returns False) on: missing witness, empty witness, zero-sig witness, malformed 0x30 SIGHASH_NONE, and non-canonical BIP-66 DER (all 5 rejected by _tx_satisfies_witness_w)
+[CONFIRMED F-06] Valid 2-grant 0x02 Merkle batch anchor with same-block T_1, T_2 (h=102==a_height): control (h=101<102) -> ADMIT; same-block (h=102==102) -> REFUSE/CHAIN_TX_CONSTRUCTION
+[CONFIRMED F-05b] seal_tx with inputs=[] fails _tx_satisfies_witness_w (False), yet admit_and_reserve returns ADMIT (line 9907 truthiness skip)
+[VERIFIED CLEAN] _tx_satisfies_witness_w accepts all 8 legitimate P2WPKH/P2WSH branch witnesses & rejects all non-0x01 sighash / non-DER / non-empty scriptSig
+PoC 02 ALL CHECKS PASSED
+================================================================================
+RUN: /opt/homebrew/bin/python3.11 audit-artifacts/spec4-ledger/poc_03_fenced_journal_and_multichain.py
+================================================================================
+[CONFIRMED F-07a] Chain-B admit_and_reserve on Chain-A-bound journal: (1) nonce leak -> INVOKE_REPLAY (should be CHAIN_MISMATCH); (2) Chain-A + FENCED + LOST journal with cached receipt -> ADMIT (bypassed CHAIN_MISMATCH, JOURNAL_FENCED & JOURNAL_LOST!)
+[CONFIRMED F-07b] evaluate_seal() & resolve_manifest() omit _check_journal(): (1) Chain-A write leaves chain_scope=None so Chain-B silently binds contaminated journal; (2) even with chain_scope=(regtest, GENESIS_REG), Chain-B evaluate_seal() & resolve_manifest() mutate Chain-A's journal (pos=0 -> 2) without CHAIN_MISMATCH
+[CONFIRMED F-07c] FencedJournal.replay_persisted_entries() resets chain_scope=None; Chain-B (main) verifier silently binds replayed Chain-A (regtest) journal & inherits all Chain-A nonces/closures
+[CONFIRMED F-08] (a) ColdNamecoinObserver allows regtest_deterministic on slchain:main/nmc:main/testnet; (b) verify_origin_and_status on unregistered nmc:main -> ORIGIN_UNVERIFIED (not CHAIN_MISMATCH); (c) verify_contract_assents swallows CHAIN_MISMATCH -> CONTRACT_ASSENT_INVALID; (d) chain.raw['name_expiry_blocks']=999999 resurrects expired mainnet name (NAME_EXPIRED -> resolved)!
+PoC 03 ALL CHECKS PASSED
+================================================================================
+RUN: /opt/homebrew/bin/python3.11 audit-artifacts/spec4-ledger/poc_04_firstupdate_origin_poison_and_observer.py
+================================================================================
+[CONFIRMED F-09] (a1) Seller transfer poisons _historical_origin_id=dededededede...; (a2) buyer binding genuine origin -> ORIGIN_UNVERIFIED; (b) seller transfer 0x13 permanently bricks buyer -> ORIGIN_STATUS_INCOMPLETE; (c) future non-JCS update at h=115 retroactively kills at_height=105 lookup -> NAME_VALUE_INVALID
+[CONFIRMED F-10] (a) Tier-1 resolve_name ignores 0x13 on self-funded OP_NAME_FIRSTUPDATE (ADMIT, _voluntary_rebinds=[] vs Tier-2 REFUSE/ORIGIN_STATUS_INCOMPLETE); (b) _extract_sighash_bytes accepts non-DER '3000000000000001' & trailing wit[-1] -> [0x01]
+[CONFIRMED F-11] (a) Hint-budget DoS on valid 3-notary 64-hop ticket (>512 txids) & single count=2048 delegation range (>4096 outpoints); (b) pre_effect_recheck resurrects missing `consistent`->True, ignores extra_names, leaves name_registrations mempool_updates stale; (c) check_rebracket crashes with TypeError on non-int first_sight
+[VERIFIED CLEAN] ColdNamecoinObserver catches spent seq=17 (>max_spend_hops=16) terminal handover_next_vout=1 -> REFUSE/CHAIN_FRAME_INVALID
+[VERIFIED CLEAN] ColdNamecoinObserver tracks recipient.mode='name' sets.auth seal mempool spends; check_chain_observation enforces watermark rollback, future_bound_s, tip_age, and peer disagreement
+PoC 04 ALL CHECKS PASSED
+================================================================================
+RUN: /opt/homebrew/bin/python3.11 audit-artifacts/spec4-ledger/poc_05_regtest_evidence_and_draft_profiles.py
+================================================================================
+[CONFIRMED F-12] (a) observed-traces.json pins stale tools/seallink_ref.py=fef182edd53deaef... vs HEAD=8a09d7095f6ffbff...; (b) Trace 08 confirmed: 8.2 0x0B not on OP_NAME_UPDATE & unverified, 8.2 seq=1005 synthetic ChainView, 8.4 H-04 manual rebracket_tip dict mutation, 8.5 B-09 vacuous nmc:main test using regtest dip_env
+[CONFIRMED F-13] SPEC-03 §5 / PROFILE-sso-v1 Mode A2 (service_id='shop.example', expected_rp_id='auth.alice.me'): same-domain control -> ADMIT; verify_auth_challenge Mode A2 -> REFUSE/AUTH_CHALLENGE_INVALID; verify_auth_upgrade Mode A2 -> REFUSE/AUTH_CHALLENGE_INVALID
+[CONFIRMED F-14] Draft profile contradictions verified against Core v1.0.0-draft.16: (a) PROFILE-rental-v1 (recipient.name_pin, contract.termination.seal, MachineClauseTerms.not_after_unix -> WIRE_MEMBER); (b) PROFILE-payment-v1 (subject.body_sha256 forbidden by StatementPayload); (c) PROFILE-ssh-v1 (multisig.pks negated-point collision -> CHAIN_SCRIPT_UNSUPPORTED); (d) PROFILE-wallet-v1 & PROFILE-compute-v1 (units/args/hash_eq contradict registry/constraints.json)
+[VERIFIED CLEAN] conformance/traces-regtest/SHA256SUMS (3 files), p2a-regtest/observed-result.json (TRUC v3 + 51024e73), payment-schemes.json (8 traditional schemes), and Core registries parse consistently
+PoC 05 ALL CHECKS PASSED
