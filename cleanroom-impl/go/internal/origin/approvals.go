@@ -145,7 +145,11 @@ func (c *Ctx) VerifyApprovals(env map[string]any, o ApprovalOpts) string {
 				return "GUARDIAN_INACTIVE"
 			}
 		}
-		key := chain.S(chain.Mp(st.Guardian, "registration"), "txid") + ":" + gname
+		if rp := names.Role(res.Value, "grant"); !rp.Present || rp.Bad {
+			return "GUARDIAN_INACTIVE"
+		}
+		gv, _ := chain.I(chain.Mp(st.Guardian, "registration"), "vout")
+		key := chain.S(chain.Mp(st.Guardian, "registration"), "txid") + ":" + strconv.FormatInt(gv, 10)
 		if seenG[key] {
 			return "GUARDIAN_INACTIVE"
 		}
@@ -173,6 +177,20 @@ func (c *Ctx) VerifyApprovals(env map[string]any, o ApprovalOpts) string {
 			bs := authz.Breaks(live, c.V.Genesis(), authz.CandidatePolicies(live, pol))
 			if hc, ok := authz.MinHC(bs, "grant", names.PolicyHash(pol)); ok && evalH >= hc {
 				return "CRED_ISSUER_CLOSED"
+			}
+		}
+		if c.O.Journal != nil {
+			for _, cl := range c.O.Journal.Closures {
+				sj := cl.Subject
+				if cl.Cause != "CRED_ISSUER_CLOSED" || sj == nil || chain.S(sj, "subject_kind") != "role" || chain.S(sj, "role") != "grant" || chain.S(sj, "name") != a.res.Name {
+					continue
+				}
+				if chain.S(sj, "policy_sha256") != names.PolicyHash(pol) {
+					continue
+				}
+				if co, ok := chain.I(sj, "cutoff_height"); !ok || evalH >= co {
+					return "CRED_ISSUER_CLOSED"
+				}
 			}
 		}
 		ad := wire.ApprovalDigest(digest, uint32(a.slot), chain.S(a.em, "guardian_name"))

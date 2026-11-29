@@ -2,6 +2,9 @@ package origin
 
 import (
 	"encoding/hex"
+	"strconv"
+
+	"seallink-cleanroom/internal/authz"
 
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/hashes"
@@ -20,6 +23,7 @@ type SlotState struct {
 	Term     map[string]any
 	ActiveH  int64
 	HaltedMempool bool
+	NotBefore int64 // new_vacant outputs cannot be appointed before the roster takes effect
 }
 
 // RosterRev is one effective roster revision.
@@ -159,46 +163,70 @@ func commitNamePin(saltHex string, pin map[string]any) string {
 	return hex.EncodeToString(hashes.Tagged("seallink-clause/1", s, jcs.MustCanonical(pin)))
 }
 
-// walkSlots traces every slot of the effective revision to EvalH.
+// walkSlots traces every slot revision by revision (SL-ORIG-015 item 4): revision R is traced
+// strictly below the next revision's effective height, then carried into R+1.
 func (c *Ctx) walkSlots() string {
-	c.Slots = map[int64]*SlotState{}
-	eff := c.effRev
-	for _, s := range eff.Slots {
-		sm, _ := s.(map[string]any)
-		n, _ := chain.I(sm, "slot")
-		st := &SlotState{Slot: n}
-		var txid string
-		var vout int64
-		switch {
-		case eff.Revision == 1:
-			txid, vout = outpoint(chain.Mp(sm, "vacant_utxo"))
-			st.State = "initial_vacant"
-		case chain.S(sm, "action") == "new_vacant":
-			txid = eff.TxID
-			vout, _ = chain.I(sm, "new_vacant_vout")
-			st.State = "vacant"
-		case chain.S(sm, "action") == "retain_vacant":
-			txid, vout = outpoint(chain.Mp(sm, "vacant_outpoint"))
-			st.State = "vacant"
-		case chain.S(sm, "action") == "retain_active":
-			txid, vout = outpoint(chain.Mp(sm, "active_outpoint"))
-			st.State = "active"
-			// carry forward the guardian from the previous revision's walk is approximated by
-			// re-deriving from guardian records whose active outpoint matches.
-			for _, gr := range c.guardianRecords() {
-				gp := chain.Mp(gr, "payload")
-				if chain.S(gp, "slot") != "" {
-					continue
-				}
-				_ = gp
-			}
+	effIdx := 0
+	for i, r := range c.revs {
+		if r == c.effRev {
+			effIdx = i
 		}
-		code := c.traceSlot(st, txid, vout)
-		if code != "" {
-			return code
-		}
-		c.Slots[n] = st
 	}
+	var prev map[int64]*SlotState
+	for ri := 0; ri <= effIdx; ri++ {
+		rev := c.revs[ri]
+		until := c.EvalH
+		if ri < effIdx {
+			until = c.revs[ri+1].EffH - 1
+		}
+		c.traceRev = rev
+		cur := map[int64]*SlotState{}
+		for _, sd := range rev.Slots {
+			sm, _ := sd.(map[string]any)
+			n, _ := chain.I(sm, "slot")
+			st := &SlotState{Slot: n}
+			var txid string
+			var vout int64
+			switch {
+			case ri == 0:
+				txid, vout = outpoint(chain.Mp(sm, "vacant_utxo"))
+				st.State = "initial_vacant"
+			case chain.S(sm, "action") == "new_vacant":
+				txid = rev.TxID
+				vout, _ = chain.I(sm, "new_vacant_vout")
+				st.State = "vacant"
+				st.NotBefore = rev.EffH
+			case chain.S(sm, "action") == "retain_vacant":
+				txid, vout = outpoint(chain.Mp(sm, "vacant_outpoint"))
+				st.State = "contested_burned"
+				for _, ps := range prev {
+					if (ps.State == "vacant" || ps.State == "initial_vacant") && ps.Outpoint[0] == txid && ps.Outpoint[1] == vout {
+						st.State = "vacant"
+					}
+				}
+			case chain.S(sm, "action") == "retain_active":
+				txid, vout = outpoint(chain.Mp(sm, "active_outpoint"))
+				st.State = "contested_burned"
+				for _, ps := range prev {
+					if ps.State == "active" && ps.Outpoint[0] == txid && ps.Outpoint[1] == vout {
+						cp := *ps
+						cp.Slot = n
+						st = &cp
+					}
+				}
+			}
+			if st.State == "contested_burned" {
+				cur[n] = st
+				continue
+			}
+			if code := c.traceSlot(st, txid, vout, until); code != "" {
+				return code
+			}
+			cur[n] = st
+		}
+		prev = cur
+	}
+	c.Slots = prev
 	return ""
 }
 
@@ -221,7 +249,135 @@ func (c *Ctx) recordFor(commit string) map[string]any {
 	return nil
 }
 
-func (c *Ctx) traceSlot(st *SlotState, txid string, vout int64) string {
+// validRecord verifies a guardian record envelope at its anchor height (issuer authority,
+// link.cred signature, origin/revision/slot binding) and the incoming guardian's assent.
+func (c *Ctx) validRecord(rec map[string]any, slot int64, h int64, blockTime int64, hasBT bool) bool {
+	if c.wireOK(rec, "seallink-guardian/1") != "" {
+		return false
+	}
+	rp := chain.Mp(rec, "payload")
+	if chain.S(rp, "origin_id") != c.OID {
+		return false
+	}
+	if s, _ := chain.I(rp, "slot"); s != slot {
+		return false
+	}
+	iss := pinOnly(chain.Mp(rp, "issuer"))
+	if !eqNamePin(iss, pinOnly(chain.Mp(c.P, "issuer"))) && !eqNamePin(iss, chain.Mp(c.P, "capacity_authority")) {
+		return false
+	}
+	if c.issuerRoleAt(chain.Mp(rp, "issuer"), rec, h) != "" {
+		return false
+	}
+	// calendar term ceiling against opened majority
+	if T, ok := c.majorityT(); ok {
+		if t := chain.Mp(rp, "term"); chain.S(t, "mode") == "calendar" {
+			if na, _ := chain.I(t, "not_after_unix"); na > T {
+				return false
+			}
+		}
+	}
+	// incoming guardian assent (target_type seallink-guardian/1)
+	g := chain.Mp(rp, "guardian")
+	rid := idOf(rec)
+	for _, x := range chain.A(c.Bundle, "guardian_assents") {
+		a, _ := x.(map[string]any)
+		ap := chain.Mp(a, "payload")
+		if chain.S(ap, "target_type") != "seallink-guardian/1" || chain.S(ap, "target_id") != rid || chain.S(ap, "party_name") != chain.S(g, "name") {
+			continue
+		}
+		if c.wireOK(a, "seallink-assent/1") != "" {
+			continue
+		}
+		ia, _ := chain.I(ap, "issued_at")
+		ea, _ := chain.I(ap, "expires_at")
+		if !(ea > ia && ea-ia <= 259200) {
+			continue
+		}
+		if hasBT && !(ia <= blockTime && blockTime < ea && blockTime-ia <= 259200) {
+			continue
+		}
+		hh := h
+		if _, code := authz.VerifyIssuerRole(c.V, g, a, "grant", &hh, authz.IssuerOpts{MaxHistorySteps: c.O.MaxHistorySteps, Profile: c.profile(), VerifyEnvelope: true}); code != "" {
+			continue
+		}
+		return true
+	}
+	return false
+}
+
+func (c *Ctx) disclosureOK(slot int64, g map[string]any) bool {
+	var decl map[string]any
+	for _, s := range chain.A(chain.Mp(c.P, "guardian_policy"), "slots") {
+		sm, _ := s.(map[string]any)
+		if n, _ := chain.I(sm, "slot"); n == slot {
+			decl = sm
+		}
+	}
+	d := chain.Mp(chain.Mp(c.Bundle, "initial_guardian_disclosures"), strconv.FormatInt(slot, 10))
+	if decl == nil || d == nil {
+		return false
+	}
+	pin := chain.Mp(d, "name_pin")
+	if pin == nil {
+		pin = pinOnly(g)
+	}
+	if commitNamePin(chain.S(d, "salt_hex"), pin) != chain.S(decl, "initial_guardian_commitment") {
+		return false
+	}
+	return eqNamePin(pin, pinOnly(g))
+}
+
+func spendBlockTime(sp chain.Spend, v *chain.View) (int64, bool) {
+	if t, ok := chain.I(sp.Tx, "block_time"); ok {
+		return t, true
+	}
+	if t, ok := chain.I(chain.Mp(v.M, "block_times"), strconv.FormatInt(sp.Height, 10)); ok {
+		return t, true
+	}
+	return 0, false
+}
+
+// csvActivationOK checks the Stage 2 0x0e CSV guardian branch spend (SPEC-04 §3.4 item 3).
+func (c *Ctx) csvActivationOK(sp chain.Spend, pending map[string]any) bool {
+	ins := chain.A(sp.Tx, "inputs")
+	if sp.InputIdx < 0 || sp.InputIdx >= len(ins) {
+		return false
+	}
+	im, _ := ins[sp.InputIdx].(map[string]any)
+	wit := chain.Witness(sp.Tx, sp.InputIdx)
+	if len(wit) != 4 {
+		return false
+	}
+	_, ws, err := ledger.CompilePolicy(pending)
+	if err != nil || wit[3] != hex.EncodeToString(ws) {
+		return false
+	}
+	if castBool(wit[2]) || castBool(wit[1]) {
+		return false
+	}
+	seq, ok := chain.I(im, "sequence")
+	if !ok || seq&(1<<31) != 0 || seq&(1<<22) != 0 {
+		return false
+	}
+	d, _ := chain.I(pending, "delay_blocks")
+	return seq&0xffff >= d
+}
+
+func castBool(h string) bool {
+	b, err := hex.DecodeString(h)
+	if err != nil {
+		return true
+	}
+	for i, x := range b {
+		if x != 0 {
+			return !(i == len(b)-1 && x == 0x80)
+		}
+	}
+	return false
+}
+
+func (c *Ctx) traceSlot(st *SlotState, txid string, vout int64, until int64) string {
 	v := c.V
 	st.Outpoint = [2]any{txid, vout}
 	for step := 0; step <= 256; step++ {
@@ -232,7 +388,6 @@ func (c *Ctx) traceSlot(st *SlotState, txid string, vout int64) string {
 		if !sp.Known || sp.Tx == nil {
 			if st.State == "active" {
 				st.HaltedMempool = true
-				st.State = "contested_burned"
 			}
 			return ""
 		}
@@ -242,54 +397,82 @@ func (c *Ctx) traceSlot(st *SlotState, txid string, vout int64) string {
 			}
 			return ""
 		}
-		if sp.Height > c.EvalH {
+		if sp.Height > until {
 			return ""
 		}
 		f, _ := slnkFrame(sp.Tx)
+		bt, hasBT := spendBlockTime(sp, v)
 		switch st.State {
 		case "initial_vacant", "vacant":
-			if f != nil && (f.Action == 0x12 || f.Action == 0x0d) {
-				rec := c.recordFor(hex.EncodeToString(f.Commitment))
-				if rec == nil {
-					st.State = "contested_burned"
-					return ""
-				}
-				rp := chain.Mp(rec, "payload")
-				mode := chain.S(rp, "activation_mode")
-				pt, pv := outpoint(chain.Mp(rp, "prev_outpoint"))
-				if pt != txid || pv != vout {
-					st.State = "contested_burned"
-					return ""
-				}
-				if f.Action == 0x12 {
-					if mode != "initial" || st.State != "initial_vacant" {
-						st.State = "contested_burned"
-						return ""
-					}
-					av, _ := chain.I(rp, "active_vout")
-					st.State = "active"
-					st.Guardian = chain.Mp(rp, "guardian")
-					st.Record = rp
-					st.Term = chain.Mp(rp, "term")
-					st.ActiveH = sp.Height
-					txid, vout = sp.Txid, av
-				} else {
-					if mode != "appointed" {
-						st.State = "contested_burned"
-						return ""
-					}
-					pv2, _ := chain.I(rp, "pending_vout")
-					st.State = "pending_delay"
-					st.Record = rp
-					st.ActiveH = sp.Height
-					txid, vout = sp.Txid, pv2
-				}
-			} else {
+			if f == nil || (f.Action != 0x12 && f.Action != 0x0d) {
 				st.State = "contested_burned"
 				return ""
 			}
+			rec := c.recordFor(hex.EncodeToString(f.Commitment))
+			if rec == nil {
+				st.State = "contested_burned"
+				return ""
+			}
+			rp := chain.Mp(rec, "payload")
+			mode := chain.S(rp, "activation_mode")
+			pt, pv := outpoint(chain.Mp(rp, "prev_outpoint"))
+			if pt != txid || pv != vout {
+				st.State = "contested_burned"
+				return ""
+			}
+			if !c.depthOK(sp.Height) {
+				st.State = "unconfirmed_activation"
+				return ""
+			}
+			if f.Action == 0x12 {
+				if mode != "initial" || st.State != "initial_vacant" || !c.validRecord(rec, st.Slot, sp.Height, bt, hasBT) || !c.disclosureOK(st.Slot, chain.Mp(rp, "guardian")) {
+					st.State = "contested_burned"
+					return ""
+				}
+				av, _ := chain.I(rp, "active_vout")
+				spk, ok := v.OutputScript(sp.Txid, av)
+				want, _, err := ledger.CompilePolicy(chain.Mp(rp, "active_policy"))
+				if !ok || err != nil || hex.EncodeToString(spk) != hex.EncodeToString(want) {
+					st.State = "contested_burned"
+					return ""
+				}
+				st.State = "active"
+				st.Guardian = chain.Mp(rp, "guardian")
+				st.Record = rp
+				st.Term = chain.Mp(rp, "term")
+				st.ActiveH = sp.Height
+				txid, vout = sp.Txid, av
+			} else {
+				if mode != "appointed" || (st.NotBefore != 0 && sp.Height < st.NotBefore) || !c.validRecord(rec, st.Slot, sp.Height, bt, hasBT) {
+					st.State = "contested_burned"
+					return ""
+				}
+				pv2, _ := chain.I(rp, "pending_vout")
+				spk, ok := v.OutputScript(sp.Txid, pv2)
+				want, _, err := ledger.CompilePolicy(chain.Mp(rp, "pending_policy"))
+				if !ok || err != nil || hex.EncodeToString(spk) != hex.EncodeToString(want) {
+					st.State = "contested_burned"
+					return ""
+				}
+				st.State = "pending_delay"
+				st.Record = rp
+				st.ActiveH = sp.Height
+				txid, vout = sp.Txid, pv2
+			}
 		case "pending_delay":
-			if f != nil && f.Action == 0x0e {
+			pp := chain.Mp(st.Record, "pending_policy")
+			d, _ := chain.I(pp, "delay_blocks")
+			if f != nil && f.Action == 0x0e && sp.Height >= st.ActiveH+d && c.csvActivationOK(sp, pp) {
+				if !c.depthOK(sp.Height) {
+					st.State = "unconfirmed_activation"
+					return ""
+				}
+				spk, ok := v.OutputScript(sp.Txid, 0)
+				want, _, err := ledger.CompilePolicy(chain.Mp(st.Record, "active_policy"))
+				if !ok || err != nil || hex.EncodeToString(spk) != hex.EncodeToString(want) {
+					st.State = "contested_burned"
+					return ""
+				}
 				st.State = "active"
 				st.Guardian = chain.Mp(st.Record, "guardian")
 				st.Term = chain.Mp(st.Record, "term")
@@ -307,6 +490,7 @@ func (c *Ctx) traceSlot(st *SlotState, txid string, vout int64) string {
 			if c.isVacantRecreate(sp) {
 				st.State = "vacant"
 				st.Guardian = nil
+				st.NotBefore = 0
 				txid, vout = sp.Txid, 0
 			} else {
 				st.State = "contested_burned"
@@ -321,7 +505,11 @@ func (c *Ctx) traceSlot(st *SlotState, txid string, vout int64) string {
 }
 
 func (c *Ctx) isVacantRecreate(sp chain.Spend) bool {
-	want, _, err := ledger.CompilePolicy(BothOf2(c.effRev.Disposer, c.effRev.Arbiter))
+	rev := c.traceRev
+	if rev == nil {
+		rev = c.effRev
+	}
+	want, _, err := ledger.CompilePolicy(BothOf2(rev.Disposer, rev.Arbiter))
 	if err != nil {
 		return false
 	}

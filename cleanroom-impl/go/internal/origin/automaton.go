@@ -43,6 +43,7 @@ type Ctx struct {
 	revs            []*RosterRev
 	effRev          *RosterRev
 	Slots           map[int64]*SlotState
+	traceRev        *RosterRev
 }
 
 func idOf(obj map[string]any) string { return hex.EncodeToString(wire.ObjectID(obj)) }

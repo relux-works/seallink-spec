@@ -102,6 +102,29 @@ func (e *Env) resolve(name string, reg, ownerPolicy map[string]any) (*names.Reso
 	return names.Resolve(e.V, name, o)
 }
 
+// NameOptsFor returns the resolve_name options for a pinned (registration, owner_policy).
+func (e *Env) NameOptsFor(reg, ownerPolicy map[string]any) names.Opts {
+	o := e.NameOpts
+	if reg != nil {
+		o.ExpectedRegistration = reg
+	}
+	if ownerPolicy != nil {
+		o.ExpectedOwnerPolicy = ownerPolicy
+	}
+	if e.OriginBundle != nil || e.BundlesByOID != nil {
+		o.HasOriginBundle = true
+	}
+	return o
+}
+
+// ResolveFor runs resolve_name for a pinned name (exported for SPEC-07 verifiers).
+func (e *Env) ResolveFor(name string, reg, ownerPolicy map[string]any) (*names.Resolution, string) {
+	return e.resolve(name, reg, ownerPolicy)
+}
+
+// GateOpts exposes the origin gate configuration.
+func (e *Env) GateOpts(forbidWard bool) origin.GateOpts { return e.gateOpts(forbidWard) }
+
 // gate runs the universal origin/rebind/end gate.
 func (e *Env) gate(res *names.Resolution, forbidWard bool) (*origin.Status, string) {
 	return origin.Gate(e.V, res, e.gateOpts(forbidWard))

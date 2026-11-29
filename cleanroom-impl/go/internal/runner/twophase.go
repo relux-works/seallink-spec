@@ -59,3 +59,25 @@ func init() {
 		return Admit()
 	})
 }
+
+func init() {
+	Register("single_use_anti_dos", func(c *Case) Outcome {
+		g := NewCfg(c)
+		j := journal.New(inStr(c, "journal_id", ""))
+		req := NewRequest(c, g, j)
+		req.Inv = inMap(c, "foreign_invocation")
+		req.UseTxid = inStr(c, "foreign_use_txid", "")
+		r := exec.Verify(req)
+		if r.Verdict != "REFUSE" || r.Code != "SEAL_SPENT" {
+			return post("foreign: " + r.Verdict + " " + r.Code)
+		}
+		if len(j.Entries) != 0 {
+			return post("foreign 0x11 wrote journal entries")
+		}
+		req2 := NewRequest(c, g, j)
+		req2.Inv = inMap(c, "good_invocation")
+		req2.UseTxid = inStr(c, "good_use_txid", "")
+		r2 := exec.Verify(req2)
+		return Outcome{Verdict: r2.Verdict, Refusal: r2.Code}
+	})
+}
