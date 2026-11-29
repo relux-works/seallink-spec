@@ -1,53 +1,5 @@
 # SealLink draft.16 — independent engineering and standards review
 
-
-## Remediation and clean scopes
-
-| Surface | Independent result at the candidate |
-|---|---|
-| Draft.15 SSHSIG signing preimage | **Clean for the tested byte contract.** System [OpenSSH SSHSIG](https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig) verified the unchanged positive vector: `seallink-v1` namespace, SHA-512 of the 32-byte typed digest, 103-byte signed preimage. The four Core signature algorithms are BIP-340, P-256, Ed25519, SSH-Ed25519; FIDO is not an implicit fifth Core signing primitive. [SPEC-01 §4](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/spec/SPEC-01-wire-and-crypto.md#L59-L76). |
-| Optional FIDO and presence attenuation | Module-off/UP-missing refusals and module-on UV admission matched in fresh Trace 08. Re-issued a legitimate depth-two `exact_key` parent UP → child UV with both flags present: **ADMIT** (draft.15 wrongly returned `GRANT_CHILD_WIDER`). Explicit RP binding, strict clientData/ED tests and exact native-origin controls matched the released cases. This is a wire/RP-profile result; no physical-authenticator certification. M1 remains about module selection for *unrelated metadata*. |
-| Step 8/9a/9b, single set head and DeviceKeySpec | The structural error mapping is now uniformly `WIRE_MEMBER` on built-in schema validation; FIDO gating precedes the six semantic passes. The previously misclassified legitimate `Origin.claims.identity_commitments.guardian_seal_pk` now passes under the same signed issuer. Independently recalculated typed leaf, keyed slot and masked root at D=16/16/20/34, including a member slot beyond 32 bits; all four matched, with the same `seallink-set-head/1`, `set_kind` and `owner` grammar. This is four positive constructions, not an exhaustive proof of every parser predicate or a global privacy guarantee. |
-| Named recipient, auth vs messaging | The positive contract-bound FIDO invocation and required proof, min-presence and spent-seal regressions matched. `nostr` is no longer the authority for the tested named path. M2 remains an exact-code issue; B4 remains relevant when a verified auth set is removed. |
-| Credential history, logs, handovers | Fresh Trace 08 accepts the signed `role="cred"` credential after subject expiry. One journal, one item: `ADMIT → LOG_ENTRY_REVOKED → ADMIT`; positions 1, 2, 3; **zero permanent closures** at each point. Advancing an authenticated log head is not permanently closing an item. The wire now has three confirmed fraud variants (`revocation_omission`, `illegal_reversion`, `invalid_checkpoint_chain`); no offline equivocation variant or `denials_delta_root` member. The fresh absent-slot fraud and queued honest rotation controls matched. B3 and H2 specifically limit the stronger reorg and aggregate-budget claims. [Log fraud grammar](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/schemas/log.schema.json#L360-L390). |
-| `0x0c`/`0x13`, guardian quorum, forward criticality | Initial activation, CSV delay, recovery cancellation, and post-rebind old-registration isolation matched in actual Traces 02 and 06. Independently compared all 278,784 admissible `revision_size,num,den,min` combinations in the 1..32 arithmetic domain with integer ceiling; all matched. All 11 selectors also gave the specified boundary result in the declarative name-history control: admit at H−1, incomplete at H, H+1 and live. The full reserved critical interval is forward-only [SPEC-02 §5.2](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/spec/SPEC-02-ledger-and-names.md#L226-L237). Calendar majority, issuer cutoffs, future unknown frames and mempool activity are different mechanisms. No new defect was demonstrated in these exercised transitions. |
-| Bearer, federation, migration and profile effects | Baseline traced the two-phase effect/retry window, membership revocation, close/extend and executor-ref scenarios; the UTC cutoff recheck passed before reservation. Profile registry bindings/schemas were included in the full rerun. This does not close the quota/accounting and replay-partition failures. The migration mode typo does not invalidate the functioning stage-before-fence path. |
-| Clean-room artifact scope | 8 Core documents + 3 decided profiles, ten normative registries and fourteen protocol schemas. The separate runner schema and ChainView ABI make **16 schema documents** in the full meta-validation; all **1,154** `$ref` occurrences resolved locally. The 12 exploratory profiles are outside the three decided profiles; the bundle has an explicit registry allowlist. RUNNERS and the runner schema clarify input selection; the installed test corpus has **45** runner names across the two matrices. Only M2/L1/L2 above are claimed here, not a general certification of the informal drafts. |
-
-## Reproduction and confidence limits
-
-All build/test execution used a clean archive of the candidate, an absolute scratch HOME, isolated temp/cache directories and no existing operational wallet. Public mainnet data was read only. The audit branch introduces only files under this directory.
-
-| Check | Result |
-|---|---:|
-| `python3 tools/speclint.py --require-jsonschema` | PASS; 123 rules, 39 types, 90/90 refusal codes; 309 crypto/logic checks, 1,516 verifier checks, 9,953 schema checks, 10/10 quick mutations |
-| `python3 tools/nc_rpc_adapter.py`; regtest harness `--self-check`; both checksum manifests | PASS |
-| `tools/build_bundle.py --version v1.0.0-draft.16 --check` | 962,811 bytes; SHA-256 `e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15` |
-| Determinism | All 9 vector JSON files regenerated from seeds 1/42 and matched the exact candidate bytes |
-| Released semantic gates | 1,399 security cases; all 123 `d16-*` rows re-executed separately without giving the dispatcher the expected top-level results; 0 disagreements. This is a reference regression gate, not an independent semantic oracle. |
-| Fresh two-node Namecoin Core 28 regtest | 8 traces, 69 named groups / **70 individual decisions**, terminal height **898**, **884.43 s**. All eight verdict dictionaries matched the committed observations, incl. both pagination decisions. Nine whitelisted reader RPC methods, all owned daemons stopped. `conformance/p2a-regtest/` had no diff against draft.15. |
-| Archived mainnet consensus positives | Local Core 28.0.0 at height 853,718: ten genuine retarget boundaries, eight genuine AuxPoW header proofs and three eleven-header median controls matched. Not an all-block replay or a claim of network-wide mempool behavior. |
-| Large mutation campaign | Enumerated **2,067** sites in the candidate's two targets / three modes (breakdown in validation.json). Did **not** re-run the full long mutation campaign or infer kill outcomes from enumeration. |
-| Independent regression suites | Three positive Swift Testing groups pass. Seven isolated required invariants fail on the candidate at their intended semantic assertions, not on setup. H1 also has a positive-prefix numerical witness and a page-cap proof. |
-
-### Run the audit artifacts
-
-Requires Python 3 with `jsonschema`, and Swift 6+ for the Swift Testing assertions. `ssh-keygen` is used for the external SSHSIG positive; the standalone diagnostic records `null` if unavailable. The code under test and fixture builders are loaded from **your local checkout**. No network or services are needed for the supplied witnesses.
-
-From the repository root, with an isolated environment already activated:
-
-~~~~sh
-A=audit-artifacts/standards-review
-python3 "$A/observations.py" --repo "$PWD" --out /absolute/scratch/observations.json
-export SEALLINK_REVIEW_PYTHON="$(command -v python3)"
-swift test --package-path "$A" --scratch-path /absolute/scratch/swift --filter PositiveControls
-swift test --package-path "$A" --scratch-path /absolute/scratch/swift --filter RequiredInvariants
-~~~~
-
-The last command is **intentionally red at this candidate**; the names and comments state the seven specific expected invariants. The tests execute the Python probe rather than silently trusting the checked-in snapshot. `observations.py` measures actual verifier output/journal state; the RBF and sparse-set calculations also compute independent hash inputs. Byte-level proof checks use only small ordinary fixtures. For a fresh node rerun, use `conformance/traces-regtest/run_traces_regtest.py --bin-dir <absolute-nc28-bin> --output-json <scratch/result.json> --spv-fixture-out <scratch/fixture.json>`.
-
-**Engineering decision:** start independent implementations for differential testing, but do not freeze the wire/observation, restart and consensus contracts yet. For RC1 require agreement on *derived state and continuity*, not only the terminal verdict: structured quota balances, chain partition after genuine restart, removal watermark after reorg, checkpoint lineage after multiple honest replacements, and the header/work state carried between pages.
-
 **RC1 freeze verdict: NO-GO.** Five blockers remain: non-injective quota accounting, loss of ledger identity on journal replay, non-transitive checkpoint identity across fee replacement, loss of set-removal watermarks on reorg, and an incomplete contextual MTP check in Tier 2. The first four concern Core; omitting the optional artifact profile would not make Core ready.
 
 **Reviewed objects.** Baseline: signed draft.15, `ed8ac808c62cd380fcb0415bc10ba14edbf5dbe0`. Requested candidate and parent of this report branch: `5a33f315939b85a7c750747fd039f48c3cbe2cb9`. At review time the remote source branch pointed to `7b5236449cb53394e60ce0643bd79f3cc3486078`. These are sibling commits, not an ancestor and its successor: both have parent `3c71ad12249c4fff427782ab0a803e4cee4811ea` and exactly the same Git tree, `98b54a18e3d9f612a8268389e43eb93611cdb230`. The candidate was reviewed by immutable SHA, not treated as a signed release.
@@ -138,3 +90,50 @@ There is a second, independent integration gap on the normal path: a successful 
 
 - **L1 — runner migration vocabulary.** [RUNNERS.md:54](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/vectors/RUNNERS.md#L50-L56) lists `fence | activate`; [SPEC-07 §2](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/spec/SPEC-07-services-and-portability.md#L33-L40) and [the verifier](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/tools/seallink_verifier.py#L11150-L11159) implement `stage | activate`. Published `d9-m8-migration-stage-before-fencing-admit` uses `stage`. Change the table, keeping fencing as an operation/condition, not a mode name.
 - **L2 — the release site omits two machine-consumer inputs.** [RUNNERS.md](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/vectors/RUNNERS.md#L1-L10) and the [ChainView schema's own identifier](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/conformance/schemas/chainview.schema.json#L1-L8) exist in Git. An exact offline build of the [site generator](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/tools/build_site.py#L727-L764) includes `releases/<tag>/schemas/runner-contract.schema.json` but not `releases/<tag>/conformance/schemas/chainview.schema.json` or `releases/<tag>/vectors/RUNNERS.md`. This is a build-layout observation, **not** an assertion that a JSON Schema identifier must always be fetchable or that Git-based validation failed. Publish both at versioned paths, or advertise the immutable Git source as the explicit retrieval location.
+
+## Remediation and clean scopes
+
+| Surface | Independent result at the candidate |
+|---|---|
+| Draft.15 SSHSIG signing preimage | **Clean for the tested byte contract.** System [OpenSSH SSHSIG](https://github.com/openssh/openssh-portable/blob/master/PROTOCOL.sshsig) verified the unchanged positive vector: `seallink-v1` namespace, SHA-512 of the 32-byte typed digest, 103-byte signed preimage. The four Core signature algorithms are BIP-340, P-256, Ed25519, SSH-Ed25519; FIDO is not an implicit fifth Core signing primitive. [SPEC-01 §4](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/spec/SPEC-01-wire-and-crypto.md#L59-L76). |
+| Optional FIDO and presence attenuation | Module-off/UP-missing refusals and module-on UV admission matched in fresh Trace 08. Re-issued a legitimate depth-two `exact_key` parent UP → child UV with both flags present: **ADMIT** (draft.15 wrongly returned `GRANT_CHILD_WIDER`). Explicit RP binding, strict clientData/ED tests and exact native-origin controls matched the released cases. This is a wire/RP-profile result; no physical-authenticator certification. M1 remains about module selection for *unrelated metadata*. |
+| Step 8/9a/9b, single set head and DeviceKeySpec | The structural error mapping is now uniformly `WIRE_MEMBER` on built-in schema validation; FIDO gating precedes the six semantic passes. The previously misclassified legitimate `Origin.claims.identity_commitments.guardian_seal_pk` now passes under the same signed issuer. Independently recalculated typed leaf, keyed slot and masked root at D=16/16/20/34, including a member slot beyond 32 bits; all four matched, with the same `seallink-set-head/1`, `set_kind` and `owner` grammar. This is four positive constructions, not an exhaustive proof of every parser predicate or a global privacy guarantee. |
+| Named recipient, auth vs messaging | The positive contract-bound FIDO invocation and required proof, min-presence and spent-seal regressions matched. `nostr` is no longer the authority for the tested named path. M2 remains an exact-code issue; B4 remains relevant when a verified auth set is removed. |
+| Credential history, logs, handovers | Fresh Trace 08 accepts the signed `role="cred"` credential after subject expiry. One journal, one item: `ADMIT → LOG_ENTRY_REVOKED → ADMIT`; positions 1, 2, 3; **zero permanent closures** at each point. Advancing an authenticated log head is not permanently closing an item. The wire now has three confirmed fraud variants (`revocation_omission`, `illegal_reversion`, `invalid_checkpoint_chain`); no offline equivocation variant or `denials_delta_root` member. The fresh absent-slot fraud and queued honest rotation controls matched. B3 and H2 specifically limit the stronger reorg and aggregate-budget claims. [Log fraud grammar](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/schemas/log.schema.json#L360-L390). |
+| `0x0c`/`0x13`, guardian quorum, forward criticality | Initial activation, CSV delay, recovery cancellation, and post-rebind old-registration isolation matched in actual Traces 02 and 06. Independently compared all 278,784 admissible `revision_size,num,den,min` combinations in the 1..32 arithmetic domain with integer ceiling; all matched. All 11 selectors also gave the specified boundary result in the declarative name-history control: admit at H−1, incomplete at H, H+1 and live. The full reserved critical interval is forward-only [SPEC-02 §5.2](https://github.com/relux-works/seallink-spec/blob/5a33f315939b85a7c750747fd039f48c3cbe2cb9/spec/SPEC-02-ledger-and-names.md#L226-L237). Calendar majority, issuer cutoffs, future unknown frames and mempool activity are different mechanisms. No new defect was demonstrated in these exercised transitions. |
+| Bearer, federation, migration and profile effects | Baseline traced the two-phase effect/retry window, membership revocation, close/extend and executor-ref scenarios; the UTC cutoff recheck passed before reservation. Profile registry bindings/schemas were included in the full rerun. This does not close the quota/accounting and replay-partition failures. The migration mode typo does not invalidate the functioning stage-before-fence path. |
+| Clean-room artifact scope | 8 Core documents + 3 decided profiles, ten normative registries and fourteen protocol schemas. The separate runner schema and ChainView ABI make **16 schema documents** in the full meta-validation; all **1,154** `$ref` occurrences resolved locally. The 12 exploratory profiles are outside the three decided profiles; the bundle has an explicit registry allowlist. RUNNERS and the runner schema clarify input selection; the installed test corpus has **45** runner names across the two matrices. Only M2/L1/L2 above are claimed here, not a general certification of the informal drafts. |
+
+## Reproduction and confidence limits
+
+All build/test execution used a clean archive of the candidate, an absolute scratch HOME, isolated temp/cache directories and no existing operational wallet. Public mainnet data was read only. The audit branch introduces only files under this directory.
+
+| Check | Result |
+|---|---:|
+| `python3 tools/speclint.py --require-jsonschema` | PASS; 123 rules, 39 types, 90/90 refusal codes; 309 crypto/logic checks, 1,516 verifier checks, 9,953 schema checks, 10/10 quick mutations |
+| `python3 tools/nc_rpc_adapter.py`; regtest harness `--self-check`; both checksum manifests | PASS |
+| `tools/build_bundle.py --version v1.0.0-draft.16 --check` | 962,811 bytes; SHA-256 `e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15` |
+| Determinism | All 9 vector JSON files regenerated from seeds 1/42 and matched the exact candidate bytes |
+| Released semantic gates | 1,399 security cases; all 123 `d16-*` rows re-executed separately without giving the dispatcher the expected top-level results; 0 disagreements. This is a reference regression gate, not an independent semantic oracle. |
+| Fresh two-node Namecoin Core 28 regtest | 8 traces, 69 named groups / **70 individual decisions**, terminal height **898**, **884.43 s**. All eight verdict dictionaries matched the committed observations, incl. both pagination decisions. Nine whitelisted reader RPC methods, all owned daemons stopped. `conformance/p2a-regtest/` had no diff against draft.15. |
+| Archived mainnet consensus positives | Local Core 28.0.0 at height 853,718: ten genuine retarget boundaries, eight genuine AuxPoW header proofs and three eleven-header median controls matched. Not an all-block replay or a claim of network-wide mempool behavior. |
+| Large mutation campaign | Enumerated **2,067** sites in the candidate's two targets / three modes (breakdown in validation.json). Did **not** re-run the full long mutation campaign or infer kill outcomes from enumeration. |
+| Independent regression suites | Three positive Swift Testing groups pass. Seven isolated required invariants fail on the candidate at their intended semantic assertions, not on setup. H1 also has a positive-prefix numerical witness and a page-cap proof. |
+
+### Run the audit artifacts
+
+Requires Python 3 with `jsonschema`, and Swift 6+ for the Swift Testing assertions. `ssh-keygen` is used for the external SSHSIG positive; the standalone diagnostic records `null` if unavailable. The code under test and fixture builders are loaded from **your local checkout**. No network or services are needed for the supplied witnesses.
+
+From the repository root, with an isolated environment already activated:
+
+~~~~sh
+A=audit-artifacts/standards-review
+python3 "$A/observations.py" --repo "$PWD" --out /absolute/scratch/observations.json
+export SEALLINK_REVIEW_PYTHON="$(command -v python3)"
+swift test --package-path "$A" --scratch-path /absolute/scratch/swift --filter PositiveControls
+swift test --package-path "$A" --scratch-path /absolute/scratch/swift --filter RequiredInvariants
+~~~~
+
+The last command is **intentionally red at this candidate**; the names and comments state the seven specific expected invariants. The tests execute the Python probe rather than silently trusting the checked-in snapshot. `observations.py` measures actual verifier output/journal state; the RBF and sparse-set calculations also compute independent hash inputs. Byte-level proof checks use only small ordinary fixtures. For a fresh node rerun, use `conformance/traces-regtest/run_traces_regtest.py --bin-dir <absolute-nc28-bin> --output-json <scratch/result.json> --spv-fixture-out <scratch/fixture.json>`.
+
+**Engineering decision:** start independent implementations for differential testing, but do not freeze the wire/observation, restart and consensus contracts yet. For RC1 require agreement on *derived state and continuity*, not only the terminal verdict: structured quota balances, chain partition after genuine restart, removal watermark after reorg, checkpoint lineage after multiple honest replacements, and the header/work state carried between pages.
