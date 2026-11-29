@@ -1,0 +1,72 @@
+`return False` sites outside self-test code: seallink_verifier.py=90 (in audit population: 0) | seallink_ref.py=118 (in audit population: 118)
+running 90 verifier mutants + 12 ref control mutants with 10 workers ...
+done in 240s
+CONTROL  seallink_ref.py      `return False` deletions (in population): {'semantic_fail': 8, 'exception': 4}  -> all killed: True
+SWEEP    seallink_verifier.py `return False` deletions (NOT in population): {'survived': 61, 'semantic_fail': 22, 'exception': 7}
+         survivors: 61/90 (67.8%) -- each one is a deleted rejection that the full speclint gate accepts
+         by function: {'_is_0x0e_guardian_csv_branch': 11, '_tx_satisfies_witness_w': 9, '_is_owner_authored_update': 6, '_validate_locator_uri_step9b': 5, '_rp_id_matches_service': 5, '_verify_issuance_anchor_live': 4, '_verify_guardian_incoming_assent': 3, '_party_matches_actor': 3, '_match_capability_where': 3, '_name_pin_equal': 2, '_is_bracket_consistent': 2, '_is_der_sighash_all': 2, '_is_opaque_user_map': 1, '_uses_webauthn_fido2': 1, '_check_name_value_disjointness': 1, '_spend_violates_profile_w': 1, '_binding_history_ok_until': 1, '_verify_0x14_utxo_chain': 1}
+
+Surviving sites (line, function, guard on the previous line):
+  L   73 [_validate_locator_uri_step9b] if ":" not in uri:
+  L   80 [_validate_locator_uri_step9b] if not rest.startswith("//"):
+  L   83 [_validate_locator_uri_step9b] if not auth or any(ch in auth for ch in "@\\?#"):
+  L   88 [_validate_locator_uri_step9b] if not m:
+  L   95 [_validate_locator_uri_step9b] if not rest.startswith("?") or not _MAGNET_XT_RE.search(rest[1:]):
+  L  227 [_name_pin_equal] if not isinstance(a, dict) or not isinstance(b, dict):
+  L  235 [_name_pin_equal] except (ValueError, KeyError, TypeError):
+  L  273 [_rp_id_matches_service] if not sl.is_valid_rp_id(rp_id) or not isinstance(service_id, str) or not service_id:
+  L  279 [_rp_id_matches_service] elif "://" in service_id or any(ch in service_id for ch in "/?#\\@:"):
+  L  283 [_rp_id_matches_service] if not authority or any(ch in authority for ch in "?#\\@"):
+  L  287 [_rp_id_matches_service] if len(parts) != 2:
+  L  295 [_rp_id_matches_service] if not sl.is_valid_rp_id(host_l):
+  L  345 [_is_opaque_user_map] return True
+  L  365 [_uses_webauthn_fido2] return True
+  L 1720 [_is_bracket_consistent] if ob.get("consistent") is not True:
+  L 1734 [_is_bracket_consistent] elif ob is not None:
+  L 1847 [_is_der_sighash_all] if not isinstance(item, str) or len(item) % 2 != 0:
+  L 1851 [_is_der_sighash_all] except ValueError:
+  L 1859 [_tx_satisfies_witness_w] if not isinstance(inputs, list) or not inputs:
+  L 1862 [_tx_satisfies_witness_w] if not isinstance(inp, dict):
+  L 1867 [_tx_satisfies_witness_w] if not isinstance(wit, list) or len(wit) < 2:
+  L 1869 [_tx_satisfies_witness_w] if not isinstance(wit[-1], str):
+  L 1873 [_tx_satisfies_witness_w] if not isinstance(item, str) or len(item) % 2 != 0:
+  L 1877 [_tx_satisfies_witness_w] except ValueError:
+  L 1882 [_tx_satisfies_witness_w] if parsed[2] != 0x01:
+  L 1884 [_tx_satisfies_witness_w] elif raw and raw[0] == 0x30:
+  L 1886 [_tx_satisfies_witness_w] if not saw_sig:
+  L 2023 [_is_owner_authored_update] if upd.get("op") != "NAME_UPDATE":
+  L 2026 [_is_owner_authored_update] if not isinstance(pinp, dict):
+  L 2028 [_is_owner_authored_update] if pinp.get("txid") != prev_upd.get("txid") or pinp.get("vout") != prev_upd.get("vout"):
+  L 2033 [_is_owner_authored_update] except (ValueError, KeyError, TypeError):
+  L 2035 [_is_owner_authored_update] if wit_spk != prev_spk:
+  L 2038 [_is_owner_authored_update] if not isinstance(sh_bytes, list) or not sh_bytes:
+  L 2071 [_check_name_value_disjointness] if sl.sha256(sl.jcs_encode({"m": 1, "pks": [k]})).hex() in used_policy_hashes:
+  L 3379 [_verify_guardian_incoming_assent] if g_assent is None:
+  L 3382 [_verify_guardian_incoming_assent] if not ok_w or "signatures" not in g_assent:
+  L 3405 [_verify_guardian_incoming_assent] if rerr or gpol is None:
+  L 3580 [_spend_violates_profile_w] return True
+  L 3592 [_is_0x0e_guardian_csv_branch] if not isinstance(inputs, list):
+  L 3596 [_is_0x0e_guardian_csv_branch] except ValueError:
+  L 3598 [_is_0x0e_guardian_csv_branch] if exp_ws is None:
+  L 3606 [_is_0x0e_guardian_csv_branch] if inp.get("script_sig_hex", "") != "":
+  L 3609 [_is_0x0e_guardian_csv_branch] if "sequence" not in inp or isinstance(inp["sequence"], bool):
+  L 3613 [_is_0x0e_guardian_csv_branch] except (ValueError, TypeError):
+  L 3615 [_is_0x0e_guardian_csv_branch] if (seq & (1 << 31)) != 0 or (seq & (1 << 22)) != 0 or (seq & 0xFFFF) < delay_blocks:
+  L 3619 [_is_0x0e_guardian_csv_branch] if not isinstance(wit, list) or len(wit) != 4 or wit[-1] != exp_ws_hex:
+  L 3621 [_is_0x0e_guardian_csv_branch] if not Tier1Verifier._is_der_sighash_all(wit[0]):
+  L 3625 [_is_0x0e_guardian_csv_branch] except ValueError:
+  L 3626 [_is_0x0e_guardian_csv_branch] return False
+  L 3635 [_binding_history_ok_until] if not isinstance(nrec, dict):
+  L 6566 [_verify_0x14_utxo_chain] stack.pop()
+  L 8697 [_party_matches_actor] return _normalize_policy(party["signing_policy"]) == _normalize_policy(actor_pin["role_policy"])
+  L 8703 [_party_matches_actor] return _name_pin_equal(party["name_pin"], actor_pin)
+  L 8712 [_party_matches_actor] return "signing_policy" in party and _normalize_policy(party["signing_policy"]) == _normalize_policy(actor_pin["threshol
+  L 9258 [_match_capability_where] if arg_k not in arguments:
+  L 9260 [_match_capability_where] if not sl.match_predicate(pred, arguments[arg_k]):
+  L 9263 [_match_capability_where] if not sl.match_predicate(pred, actual_message_meta[arg_k]):
+  L10533 [_verify_issuance_anchor_live] if rev.get("mode") != "seal" or rev.get("construction") != "W":
+  L10549 [_verify_issuance_anchor_live] if dec_i["commitment"] != exp_digest:
+  L10571 [_verify_issuance_anchor_live] ):
+  L10587 [_verify_issuance_anchor_live] if iss_upd_at_a and gp["not_after_height"] > max(iss_upd_at_a) + self._name_expiry_blocks(chain):
+
+RESULT: CONFIRMED

@@ -1,0 +1,22 @@
+Violated / relevant rules:
+  - spec/SPEC-07-services-and-portability.md:58  Phase 2: 'targeting ONE exact named recipient' / 'PII MUST flow in one direct hop ... to the exact authorized recipient_name'
+  - spec/SPEC-07-services-and-portability.md:15  NamePin rationale: 'an expired and re-registered provider spelling cannot hijack dynamic delegations'
+  - spec/SPEC-06-grants-and-delegation.md:159    Step 11a (ordinary pipeline): resolve recipient name (NAME_NOT_FOUND / NAME_EXPIRED / NAME_OWNER_MISMATCH)
+  - tools/seallink_verifier.py:11601-11611, 11633-11640  Phase 2 compares gp['recipient']['name'] strings only; no resolve_name() for the recipient
+
+grant.recipient = mode=name name=id/agent-1 registration=9f4d837cc0f260f4..:0
+names present in ChainView: ['id/alice', 'id/alice-acct-agent', 'id/mail-host-a']
+
+(A) published vector, recipient name absent from chain=True
+    expected by prose : REFUSE (recipient NamePin cannot be confirmed; ordinary pipeline says NAME_NOT_FOUND)
+    actual            : ADMIT None journal_writes=1
+
+(B) spelling now registered by an ATTACKER (different registration + owner_policy)
+    resolve_name(pinned registration/owner_policy from the grant) -> NAME_OWNER_MISMATCH
+    expected by prose : REFUSE (NAME_OWNER_MISMATCH-class; PII must reach the exact pinned recipient)
+    actual            : ADMIT None details={'grant_id': '654241e403db99239089e96a1a2b62b64a438538e4597706651357a1dc4ac934', 'route_mode': 'direct'}
+
+(C) control: ordinary invocation pipeline, named recipient unregistered (published case branch-recipient-name-missing)
+    actual            : REFUSE NAME_NOT_FOUND
+
+RESULT: CONFIRMED

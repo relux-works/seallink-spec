@@ -1,0 +1,32 @@
+(a) null vs malformed numeric token      prose: WIRE_VALUE (spec/SPEC-01-wire-and-crypto.md:196,200)
+    {"a":null,"b":-1}                      prose=WIRE_VALUE  reference=WIRE_VALUE  [control (negative integer: reference scans whole tree)]
+    {"a":null,"b":12345678901234567}       prose=WIRE_VALUE  reference=WIRE_VALUE  [control (>16 digits)]
+    {"a":null,"b":01}                      prose=WIRE_VALUE  reference=WIRE_NUMBER [leading zero]   <-- contradiction
+    {"a":null,"b":+1}                      prose=WIRE_VALUE  reference=WIRE_NUMBER [explicit plus]   <-- contradiction
+    {"a":null,"b":1.}                      prose=WIRE_VALUE  reference=WIRE_NUMBER [trailing dot]   <-- contradiction
+    {"b":1e,"z":null}                      prose=WIRE_VALUE  reference=WIRE_NUMBER [bare exponent, null after]   <-- contradiction
+(b) non-object `payload`                 prose: WIRE_TYPE (spec/SPEC-01-wire-and-crypto.md:46, Step 6 before Step 8)
+    {"a":1}                                prose=WIRE_TYPE   reference=WIRE_TYPE  
+    {"payload":"x"}                        prose=WIRE_TYPE   reference=WIRE_MEMBER   <-- contradiction
+    {"payload":[]}                         prose=WIRE_TYPE   reference=WIRE_MEMBER   <-- contradiction
+(c) LF allowlist root type (Step 4d) vs Step 6 type      reference uses two different rules
+    grant payload.terms_text LF, no top-level type              -> WIRE_MEMBER  (LF allowed, later schema error)
+    same + top-level type=seallink-card/1                       -> WIRE_STRING  (Step 4d keyed by TOP-LEVEL type)
+    payload.type=grant, top-level role LF, no top-level type    -> WIRE_STRING
+    same + top-level type=seallink-card/1                       -> WIRE_MEMBER  (LF allowed via card; Step 6 then keys by PAYLOAD type)
+    an implementation using ONE rule (payload.type when payload is present, as Step 6 does) returns WIRE_MEMBER / WIRE_STRING for rows 2 / 4
+(d) malformed numeric token class        prose :196 'Malformed ASCII numeric tokens ... MUST map deterministically to WIRE_NUMBER'
+    {"a":1.}                               reference=WIRE_NUMBER
+    {"a":.5}                               reference=WIRE_NUMBER
+    {"a":1e}                               reference=WIRE_NUMBER
+    {"a":1.e5}                             reference=WIRE_JSON
+    {"a":1.5.5}                            reference=WIRE_JSON
+    {"a":--1}                              reference=WIRE_JSON
+    {"a":1ee5}                             reference=WIRE_JSON
+    {"a":-}                                reference=WIRE_JSON
+(e) guardian quorum num > den + invalid signature         schema/registry: Step 9b WIRE_INTEGER pass (ordered first)
+    origin, num>den, valid signature                    -> WIRE_INTEGER
+    origin, num>den, invalid signature                  -> WIRE_SIGNATURE   Step 9b order (WIRE_INTEGER first): WIRE_INTEGER
+    control: grant inverted window + invalid signature  -> WIRE_INTEGER
+
+RESULT: CONFIRMED

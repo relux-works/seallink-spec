@@ -1,0 +1,29 @@
+Rule: spec/SPEC-01-wire-and-crypto.md:161 (every where operator MUST be listed in the action's allowed_where_predicates, WIRE_CONSTRAINT otherwise)
+Code: tools/seallink_verifier.py:1592-1601 (registry-driven)
+
+agent/brief / artifact_channel
+    prose    profiles/PROFILE-agent-v1.md:66: ['eq', 'in', 'prefix']
+    registry registry/actions.json:117: ['eq', 'hash_eq', 'in', 'prefix']
+    grant using where.artifact_channel.hash_eq: expected by profile prose = REFUSE WIRE_CONSTRAINT | actual reference wire pipeline = ACCEPTED
+agent/session / session_slot
+    prose    profiles/PROFILE-agent-v1.md:74: ['eq', 'in', 'prefix']
+    registry registry/actions.json:181: ['eq', 'hash_eq', 'in', 'prefix']
+    grant using where.session_slot.hash_eq: expected by profile prose = REFUSE WIRE_CONSTRAINT | actual reference wire pipeline = ACCEPTED
+mail/list / sender_domain
+    prose    profiles/PROFILE-mail-v1.md:75: ['eq', 'in', 'not_in', 'suffix']
+    registry registry/actions.json:26: ['eq', 'hash_eq', 'in', 'not_in', 'suffix']
+    grant using where.sender_domain.hash_eq: expected by profile prose = REFUSE WIRE_CONSTRAINT | actual reference wire pipeline = ACCEPTED
+mail/read / message_id
+    prose    profiles/PROFILE-mail-v1.md:76: ['eq', 'in']
+    registry registry/actions.json:51: ['eq', 'hash_eq', 'in']
+    grant using where.message_id.hash_eq: expected by profile prose = REFUSE WIRE_CONSTRAINT | actual reference wire pipeline = ACCEPTED
+mail/read / sender_domain
+    prose    profiles/PROFILE-mail-v1.md:75: ['eq', 'in', 'not_in', 'suffix']
+    registry registry/actions.json:52: ['eq', 'hash_eq', 'in', 'not_in', 'suffix']
+    grant using where.sender_domain.hash_eq: expected by profile prose = REFUSE WIRE_CONSTRAINT | actual reference wire pipeline = ACCEPTED
+
+registry/constraints.json:74  seallink/count units = ['requests', 'messages', 'operations', 'starts', 'calls']
+published ADMIT vector d7-obj-session-open-full-lifecycle-admit uses quota unit = 'reads' (registered: False; expected verdict ADMIT)
+
+prose/registry where-table differences: 5; registry-only operators accepted by the reference: 5
+RESULT: CONFIRMED

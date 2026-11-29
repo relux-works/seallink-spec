@@ -1,0 +1,26 @@
+(1) missing owner manifest     prose spec/SPEC-03-identity-and-custody.md:177: MANIFEST_MISMATCH if missing or mismatched
+    owner-command, manifest presented and pinned (control) -> ADMIT None
+    owner-command, manifest mismatched                     -> REFUSE MANIFEST_MISMATCH
+    owner-command, manifest missing                        -> REFUSE MANIFEST_UNAVAILABLE   prose: REFUSE MANIFEST_MISMATCH
+    device-signed statement, manifest missing              -> REFUSE MANIFEST_UNAVAILABLE   prose: REFUSE MANIFEST_MISMATCH
+    registry retryable: MANIFEST_UNAVAILABLE=True MANIFEST_MISMATCH=False
+(2) set-entry proof step count   schema AuthEntryProof/DeviceEntryProof: exactly 16 -> Step 8 WIRE_MEMBER
+    schemas/manifest.schema.json#/$defs/AuthEntryProof verdict: 15=WIRE_MEMBER 16=None 17=WIRE_MEMBER
+    auth-challenge   16 steps -> ADMIT None | 15 steps -> REFUSE WIRE_MEMBER | 17 steps -> REFUSE AUTH_KEY_UNPINNED   schema: REFUSE WIRE_MEMBER
+    owner-command    15 steps -> REFUSE WIRE_MEMBER | 17 steps -> REFUSE MANIFEST_MISMATCH   schema: REFUSE WIRE_MEMBER; prose :177: DEVICE_UNAUTHORIZED
+(3) auth-upgrade rp_id != provisional rp_id   prose spec/SPEC-03-identity-and-custody.md:168 -> AUTH_CHALLENGE_INVALID
+    control (same rp_id)                                  -> ADMIT None
+    control expected_rp_id mismatch                       -> REFUSE AUTH_CHALLENGE_INVALID
+    upgrade rp_id=sso.example.org, provisional=example.org -> REFUSE AUTH_KEY_UNPINNED   prose/registry: REFUSE AUTH_CHALLENGE_INVALID
+(4) expires_at == issued_at      prose :168 'symmetric with auth-challenge/1'
+    auth-challenge -> REFUSE AUTH_CHALLENGE_EXPIRED | auth-upgrade -> REFUSE AUTH_CHALLENGE_INVALID
+(5) SL-WIRE-017 'incompatible window counting mode'  spec/SPEC-01-wire-and-crypto.md:185
+    occurrences of 'counting mode' across spec/ profiles/ registry/ schemas/: 1 (the rule itself; no definition)
+    child adds (same kind/resource/unit, window=seconds:1) next to parent's window=term -> narrows=True
+(6) statement matrix 'Foreign Verifier?' = NO / Own host only   spec/SPEC-03-identity-and-custody.md:97,101,102
+    config-section  signed by link.grant, is_foreign_service=True -> ADMIT None   prose: not accepted by a foreign verifier (no code defined)
+    root-rotate     signed by link.grant, is_foreign_service=True -> ADMIT None   prose: not accepted by a foreign verifier (no code defined)
+    root-cancel     signed by link.grant, is_foreign_service=True -> ADMIT None   prose: not accepted by a foreign verifier (no code defined)
+
+sub-results: (1)=True (2)=True (3)=True (4)=True (5)=True (6)=True
+RESULT: CONFIRMED

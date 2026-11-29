@@ -1,0 +1,26 @@
+A1 named recipient, recipient_auth_proof missing
+    rule              : spec/SPEC-06-grants-and-delegation.md:159 (Step 11a lists AUTH_KEY_UNPINNED); registry/refusal-codes.json:46 ('Manifest lacks sets.auth pin, set-head/Merkle proof fails verification, ...'); code tools/seallink_verifier.py:8848
+    expected by prose : REFUSE AUTH_KEY_UNPINNED
+    actual            : REFUSE WIRE_SIGNATURE   -> DIVERGES
+A2 named recipient, sets.auth Merkle proof broken
+    rule              : registry/refusal-codes.json:46 (AUTH_KEY_UNPINNED: 'set-head/Merkle proof fails verification'); code tools/seallink_verifier.py:8849
+    expected by prose : REFUSE AUTH_KEY_UNPINNED
+    actual            : REFUSE MANIFEST_MISMATCH   -> DIVERGES
+B1 invocation.genesis wrong + expired window
+    rule              : spec/SPEC-06-grants-and-delegation.md:127 (2a INVOKE_TIME_INVALID) precedes :135 (4b chain/genesis pin CHAIN_MISMATCH); code tools/seallink_verifier.py:8897-8901
+    expected by prose : REFUSE INVOKE_TIME_INVALID
+    actual            : REFUSE CHAIN_MISMATCH   -> DIVERGES
+B2 invocation.genesis wrong + foreign executor
+    rule              : spec/SPEC-06-grants-and-delegation.md:128 (2b GRANT_EXECUTOR_MISMATCH) precedes :135 (4b); code tools/seallink_verifier.py:8897-8903
+    expected by prose : REFUSE GRANT_EXECUTOR_MISMATCH
+    actual            : REFUSE CHAIN_MISMATCH   -> DIVERGES
+C  not_after_height > issuer name expiry at issuance (alone: REFUSE GRANT_WINDOW_CLOSED) + wrong 0x01 commitment
+    rule              : spec/SPEC-06-grants-and-delegation.md:152 (10a incl. expiry bound -> GRANT_WINDOW_CLOSED) precedes :154 (10c frame -> CHAIN_FRAME_INVALID); code tools/seallink_verifier.py:9858-9860 before 9889-9899
+    expected by prose : REFUSE GRANT_WINDOW_CLOSED
+    actual            : REFUSE CHAIN_FRAME_INVALID   -> DIVERGES
+D  contract seal: confirmed output carries a DIFFERENT script than contract.seal.script_policy
+    rule              : spec/SPEC-05-contracts-and-credentials.md:56 ('CONTRACT_SEAL_MISSING on conclusive absence/mismatch; SEAL_UNAVAILABLE on inconclusive read'); spec/SPEC-06-grants-and-delegation.md:149; code tools/seallink_verifier.py:9561-9565 -> 1938-1939
+    expected by prose : REFUSE CONTRACT_SEAL_MISSING
+    actual            : REFUSE SEAL_UNAVAILABLE   -> DIVERGES
+
+RESULT: CONFIRMED

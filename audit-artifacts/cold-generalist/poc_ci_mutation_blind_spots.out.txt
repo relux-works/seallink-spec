@@ -1,0 +1,70 @@
+=== A. What the audit mutates vs. what exists (static, pristine tree) ===
+[tools/seallink_verifier.py]
+  audit population (the claimed denominator): refusal-return=574 wrong-code=574 boundary=279 -> 1427   | `logic` mode (implemented, never run in CI, not in the claim): 1723 sites
+  comparison operators in AST: 2706 {'Eq': 507, 'Gt': 65, 'GtE': 66, 'In': 322, 'Is': 311, 'IsNot': 578, 'Lt': 93, 'LtE': 55, 'NotEq': 615, 'NotIn': 94}
+    mutated by `boundary` (< <= > >=): 279   never mutated (== != in not-in is is-not): 2427
+  `return False` statements: 90, of which in the population: 0
+  unary `not`: 601 (never mutated)
+  functions: 157, with ZERO mutation sites in all three CI modes: 67
+[tools/seallink_ref.py]
+  audit population (the claimed denominator): refusal-return=268 wrong-code=150 boundary=222 -> 640   | `logic` mode (implemented, never run in CI, not in the claim): 346 sites
+  comparison operators in AST: 1235 {'Eq': 509, 'Gt': 56, 'GtE': 20, 'In': 81, 'Is': 140, 'IsNot': 48, 'Lt': 61, 'LtE': 95, 'NotEq': 199, 'NotIn': 26}
+    mutated by `boundary` (< <= > >=): 232   never mutated (== != in not-in is is-not): 1003
+  `return False` statements: 121, of which in the population: 118
+  unary `not`: 355 (never mutated)
+  functions: 184, with ZERO mutation sites in all three CI modes: 107
+
+=== B. Five deleted security checks in seallink_verifier.py ===
+
+[M1-where-constraint] tools/seallink_verifier.py:9260  in _match_capability_where()
+  check deleted      : if not sl.match_predicate(pred, arguments[arg_k]):  ->  return False   (now: `pass  # MUTANT`)
+  enforces           : grant capability `where` predicate on invocation arguments (SPEC-06 constraint algebra)
+  1. site in CI modes: {'refusal-return': False, 'wrong-code': False, 'boundary': False}  -> outside population: True
+  2. hostile input   : sv.Tier1Verifier._match_capability_where("mail/send", {"where": {"to": {"eq": "boss@example.com"}}}, {"to": "attacker@evil.example"})
+     original -> false   mutant -> true   (behavioural difference: True)
+  3. full gate       : exit=0  PASS: 0 errors.
+     SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 
+  => undetected security regression outside the '100%' denominator: True
+
+[M2-witness-w-sighash] tools/seallink_verifier.py:1882  in _tx_satisfies_witness_w()
+  check deleted      : if parsed[2] != 0x01:  ->  return False   (now: `pass  # MUTANT`)
+  enforces           : Witness Profile W: every DER signature must be SIGHASH_ALL (SPEC-02 seal attribution)
+  1. site in CI modes: {'refusal-return': False, 'wrong-code': False, 'boundary': False}  -> outside population: True
+  2. hostile input   : sv.Tier1Verifier()._tx_satisfies_witness_w({"inputs": [{"script_sig_hex": "", "witness": [DER + "02", pk("w")]}]})  # SIGHASH_NONE
+     original -> false   mutant -> true   (behavioural difference: True)
+  3. full gate       : exit=0  PASS: 0 errors.
+     SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 
+  => undetected security regression outside the '100%' denominator: True
+
+[M3-owner-policy-equality] tools/seallink_verifier.py:2035  in _is_owner_authored_update()
+  check deleted      : if wit_spk != prev_spk:  ->  return False   (now: `pass  # MUTANT`)
+  enforces           : SL-LDGR-007: NAME_UPDATE must be authored by the PREVIOUS owner policy
+  1. site in CI modes: {'refusal-return': False, 'wrong-code': False, 'boundary': False}  -> outside population: True
+  2. hostile input   : sv.Tier1Verifier()._is_owner_authored_update({"op": "NAME_UPDATE", "prev_input": {"txid": "aa" * 32, "vout": 0, "witness_policy": {"kind": "key", "pk": pk("attacker")}, "
+     original -> false   mutant -> true   (behavioural difference: True)
+  3. full gate       : exit=0  PASS: 0 errors.
+     SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 
+  => undetected security regression outside the '100%' denominator: True
+
+[M4-guardian-csv-delay] tools/seallink_verifier.py:3615  in _is_0x0e_guardian_csv_branch()
+  check deleted      : if (seq & (1 << 31)) != 0 or (seq & (1 << 22)) != 0 or (seq & 0xFFFF) < delay_blocks:  ->  return False   (now: `pass  # MUTANT`)
+  enforces           : 0x0e guardian activation: BIP-68 relative lock >= delay_blocks (guardian succession delay)
+  1. site in CI modes: {'refusal-return': False, 'wrong-code': False, 'boundary': False}  -> outside population: True
+  2. hostile input   : (lambda pol: sv.Tier1Verifier._is_0x0e_guardian_csv_branch({"inputs": [{"prev_txid": "bb" * 32, "prev_vout": 2, "script_sig_hex": "", "sequence": 1, "witness": [DER + "01
+     original -> false   mutant -> true   (behavioural difference: True)
+  3. full gate       : exit=0  PASS: 0 errors.
+     SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 
+  => undetected security regression outside the '100%' denominator: True
+
+[M5-locator-userinfo] tools/seallink_verifier.py:83  in _validate_locator_uri_step9b()
+  check deleted      : if not auth or any(ch in auth for ch in "@\\?#"):  ->  return False   (now: `pass  # MUTANT`)
+  enforces           : Step 9b LocatorUri: no userinfo/backslash/?/# in authority (SSRF / host-confusion rule)
+  1. site in CI modes: {'refusal-return': False, 'wrong-code': False, 'boundary': False}  -> outside population: True
+  2. hostile input   : sv._validate_locator_uri_step9b("https://seallink.org@evil.example/x")
+     original -> false   mutant -> true   (behavioural difference: True)
+  3. full gate       : exit=0  PASS: 0 errors.
+     SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 
+  => undetected security regression outside the '100%' denominator: True
+
+mutants satisfying all three conditions: 5/5
+RESULT: CONFIRMED

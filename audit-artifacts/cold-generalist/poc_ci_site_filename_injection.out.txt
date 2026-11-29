@@ -1,0 +1,24 @@
+=== C. Pristine build: landing-page assurance metric ===
+smoke build exit=0; landing page says: '0/90 Refusal Codes Executed in CI'
+matrix cases: 90; cases having key 'expected_refusal_code': 0; having 'expected_refusal': 90
+active-content elements in pristine index.html (beyond the page's own head and print button): []
+
+=== B. Control: hostile Markdown content and --version are escaped ===
+Markdown/version payloads rendered: 29; producing active content: 0 []
+
+=== A. File names -> live HTML elements, gates green ===
+added vectors/zz-<img src=x onerror=alert(document.domain)>.json and profiles/drafts/PROFILE-zz-<img src=x onerror=alert(document.domain)>.md (valid file names on Linux/macOS, valid git paths)
+  exit=0  python3 tools/speclint.py --require-jsonschema                         | PASS: 0 errors.
+  exit=0  python3 tools/build_bundle.py --version "${GITHUB_SHA::7}" --check     | OK: bundle check passed (962972 bytes, sha256=49581b57e5ad8a59577ce9983d93b6b6448bc32d4904a6929aaba4
+  exit=0  python3 tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tag | Built seallink.org static site (104 files, version=abc1234, archived=0, header_rules=36, externalize
+  index.html: raw payload occurrences=3, parsed active elements=["<img> ['onerror', 'src']", "<img onerror='alert(document.domain)'>"]
+    context: s/abc1234/vectors/zz-<img src=x onerror=alert(document.domain)>.json"><code>zz-<img src=x onerror=alert(document.domain)>.json</code></a></td
+  releases/abc1234/index.html: raw payload occurrences=2, parsed active elements=["<img> ['onerror', 'src']", "<img onerror='alert(document.domain)'>"]
+    context: s/abc1234/vectors/zz-<img src=x onerror=alert(document.domain)>.json"><code>zz-<img src=x onerror=alert(document.domain)>.json</code></a></td
+  deployed-site mitigation (_headers): Content-Security-Policy: default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'
+A reproduced (gates green + live <img onerror> element in generated pages): True
+
+=== D. --version path join (CLI only) ===
+build_site --version ../../ESCAPED --out site: exit=1; directory created OUTSIDE --out: True; could a tag carry '..'? git check-ref-format says valid=False
+
+RESULT: CONFIRMED

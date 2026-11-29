@@ -1,0 +1,9 @@
+(1) files matching schemas/*.schema.json: 15; prose occurrences of "14 `schemas/*.schema.json`": 4 -> drift=True
+(2) registry mti_v1 ids: ['bip340', 'p256', 'ed25519', 'ssh-ed25519', 'ecdsa-secp256k1-bip66', 'sha256', 'hash160', 'x25519', 'sha256-spki', 'sha256-fingerprint']
+    SPEC-00:122 list   : ['bip340', 'p256', 'ed25519', 'ssh-ed25519', 'ecdsa-secp256k1-bip66', 'sha256', 'x25519', 'sha256-spki', 'sha256-fingerprint']
+    registered mti_v1 but absent from prose list: ['hash160'] -> drift=True
+(3) CONFORMANCE.md Tier 1 row scopes SPEC-03 to §1–4 and requires all vectors: True; module=core vectors for SPEC-03 §5/§6 runners (auth_challenge, auth_upgrade, owner_command): 64 -> drift=True
+(4) rp_id samples ['1.2.3.4', '3com.example', '0.0']: schema RpIdStr={'1.2.3.4': True, '3com.example': True, '0.0': True} code={'1.2.3.4': True, '3com.example': True, '0.0': True} strict RFC-1035 letter-first={'1.2.3.4': False, '3com.example': False, '0.0': False} -> drift=True
+(5) registry range.match_rule contains '0 <= arg <= 2^53-1': True; match_predicate(range[0,2^64-1], int 2^64-1) = True -> drift=True (unreachable from wire: integers > 2^53-1 refuse WIRE_NUMBER)
+
+RESULT: CONFIRMED

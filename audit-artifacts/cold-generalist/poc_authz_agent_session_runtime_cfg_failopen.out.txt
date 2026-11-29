@@ -1,0 +1,18 @@
+Violated / relevant rules:
+  - profiles/PROFILE-agent-v1.md:103   'the host MUST compute the hash of the assembled runtime profile, skills, and tool allowlist and require exact equality with both contract.config_sha256 and arguments.config_sha256 (CONTRACT_CONFIG_MISMATCH)'
+  - spec/SPEC-05-contracts-and-credentials.md:70   'A runtime launcher that cannot reproduce config_sha256 ... MUST refuse to start (CONTRACT_CONFIG_MISMATCH)'
+  - spec/SPEC-06-grants-and-delegation.md:149   Step 8: 'runtime config_sha256 if required (CONTRACT_CONFIG_MISMATCH)'
+  - tools/seallink_verifier.py:9621-9636   `if (rt_cfg is not None and rt_cfg != req_cfg) or ...` -> absent runtime hash passes (same pattern at 11039-11047 for bearer use)
+
+published case d7-b10-issuance-prep-without-assent-addrs-admit: action=agent/session op=start
+  contract.config_sha256   = 60f9272c90408942f28191e08a2584a9b2a261c4db2c6ac9e25fd99cea71ef1b
+  arguments.config_sha256  = 60f9272c90408942f28191e08a2584a9b2a261c4db2c6ac9e25fd99cea71ef1b  (chosen by the invoker)
+  executor runtime hash    = 60f9272c90408942f28191e08a2584a9b2a261c4db2c6ac9e25fd99cea71ef1b
+
+baseline (runtime hash supplied and equal)        : ADMIT None
+control  (runtime hash supplied but different)    : REFUSE CONTRACT_CONFIG_MISMATCH
+host supplies NO runtime hash (cannot reproduce it):
+  expected by prose : REFUSE CONTRACT_CONFIG_MISMATCH
+  actual            : ADMIT None outcome=reserved
+
+RESULT: CONFIRMED

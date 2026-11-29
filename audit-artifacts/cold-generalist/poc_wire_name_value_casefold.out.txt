@@ -1,0 +1,12 @@
+prose : spec/SPEC-03-identity-and-custody.md:17  (71 simple case-fold aliases, enumerated in schema; unknown members ignored)
+code  : tools/seallink_verifier.py:2087  (str.casefold() = FULL case folding)
+schema: propertyNames.not.enum has 71 entries
+
+control key 'x-owner-defined'    in 71-enum=False prose=ADMIT           reference=ADMIT
+control key 'Link'               in 71-enum=True  prose=WIRE_DUPLICATE  reference=WIRE_DUPLICATE
+control key 'linK'               in 71-enum=True  prose=WIRE_DUPLICATE  reference=WIRE_DUPLICATE
+control key 'noſtr'              in 71-enum=True  prose=WIRE_DUPLICATE  reference=WIRE_DUPLICATE
+
+sample key 'noﬅr' (n,o,U+FB05,r): casefold()='nostr' in 71-enum=False schema=valid prose=ADMIT (unknown member ignored) reference=WIRE_DUPLICATE
+keys outside the 71-alias enum, schema-valid, yet refused WIRE_DUPLICATE by reference: 16/16
+RESULT: CONFIRMED

@@ -1,0 +1,43 @@
+context: negative_schema_fixtures in the whole vector corpus: 4; loosenable constraints in schemas/*.schema.json: 1380
+pristine baseline (recorded): SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 9953 Draft 2020-12 schema checks)
+
+=== S1  schema + registry drift, full vector corpus ===
+  * schemas/common.schema.json#/$defs/DeviceSignatureEntry/required: ["pk", "sig"] -> drop "sig"
+  * schemas/common.schema.json#/$defs/SignatureSet/properties/sigs/maxItems: 32 -> set 32007
+  * schemas/common.schema.json#/$defs/ScriptPolicy/oneOf/1/properties/pks/minItems: 1 -> set 0
+  * schemas/common.schema.json#/$defs/OwnerScriptPolicy/oneOf/1/properties/m/maximum: 15 -> set 15007
+  * schemas/grant.schema.json#/$defs/GrantPayload/properties/min_depth/minimum: 1 -> set 0
+  * schemas/grant.schema.json#/$defs/GrantPayload/properties/executor/required: ["name", "key"] -> drop "key"
+  * schemas/grant.schema.json#/$defs/GrantPayload/properties/revocation/oneOf/0/properties/construction/enum: ["W", "L"] -> add "X-anything"
+  * schemas/manifest.schema.json#/$defs/SetHead/required: ["type", "network", "owner", "set_kind", "seq",  -> drop "merkle_root"
+  * schemas/invocation.schema.json#/$defs/AuthChallenge/properties/payload/allOf/4/then/required: ["rp_id"] -> drop "rp_id"
+  * schemas/log.schema.json#/$defs/SmtProof/properties/state/enum: ["included", "absent"] -> add "maybe"
+  * registry/key-roles.json: forbidden_operations emptied for 25 of 25 roles
+  * registry/crypto-algorithms.json: p256 entry, 'low-S' wording replaced in 2 field(s)
+  * registry/key-roles.json: removed whole entry roles[-1] = 'funding'
+  * registry/crypto-algorithms.json: removed whole entry algorithms[-1] = 'brainpoolp256r1'
+  * registry/service-types.json: removed whole entry standard_types[-1] = 'sso'
+  * registry/artifact-schemes.json: removed whole entry schemes[-1] = 'apple-cdhash-sha256'
+  * registry/constraints.json: removed whole entry predicates[-1] = 'hash_eq'
+  * registry/constraints.json: removed whole entry standard_quota_kinds[-1] = 'seallink/tokens'
+  speclint exit=0 | PASS: 0 errors.
+  SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 9953 Draft 2020-12 schema checks)
+
+=== S2  shrinking denominators ===
+  * security-conformance.json: cases 1399 -> 406; REFUSE (attack) cases 1002 -> 9 (8 kept for the in-process mutation tests + 1 re-added for type coverage); total_cases still says 1399
+  * deleted vector suites (6 of 9): ['wire-jcs-and-hashes.json', 'ledger-scripts-and-opreturn.json', 'constraints-and-schemas.json', 'trace-04-agent-guardian-intake.json', 'trace-03-delegation-pool-single-use.json', 'trace-02-guardian-succession-assent.json']
+  * refusal-coverage-matrix.json: total_registered_codes=1, total_covered_codes=12345
+  * archive/rule-inventory.md deleted
+  * case d15-hw-auth-challenge-fido2-es256-uv-admit: module webauthn-fido2 -> core, inputs.enabled_modules=['core','webauthn-fido2']
+  * type coverage predicted missing: []
+  speclint exit=0 | PASS: 0 errors.
+  SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 3 vector suites (21 crypto/logic checks, 501 live verifier checks, 10/10 verifier mutations killed, 4508 Draft 2020-12 schema checks)
+
+=== C   positive control ===
+  * case stranger-signed-origin-rejected: expected verdict flipped REFUSE -> ADMIT
+  speclint exit=1 | FAILED with 1 error(s).
+  SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1516 live verifier checks, 10/10 verifier mutations killed, 9954 Draft 2020-12 schema checks)
+   ERROR: security-conformance 'stranger-signed-origin-rejected': expected ('ADMIT', None), got ('REFUSE', 'WIRE_SIGNATURE')
+
+S1 green: True | S2 green: True | control red: True
+RESULT: CONFIRMED

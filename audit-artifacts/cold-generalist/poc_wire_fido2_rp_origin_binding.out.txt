@@ -1,0 +1,29 @@
+(1) prose spec/SPEC-03-identity-and-custody.md:165  rp_id == expected_rp_id if configured, OR hostname(service_id)
+    code  tools/seallink_verifier.py:3013-3018      requires BOTH
+    control  service_id=sso.example.org, expected_rp_id unset          -> ADMIT None
+    control  service_id=sso.example.org, expected_rp_id=example.org    -> ADMIT None
+    control  service_id=sso.example.org, expected_rp_id=other.org      -> REFUSE AUTH_CHALLENGE_INVALID
+    service_id=id/sso-provider (NamePin identity), expected_rp_id=example.org -> REFUSE AUTH_CHALLENGE_INVALID   prose: ADMIT
+    service_id=https://api.example.net, expected_rp_id=example.org            -> REFUSE AUTH_CHALLENGE_INVALID   prose: ADMIT
+    contradiction reproduced: True
+(2) prose spec/SPEC-01-wire-and-crypto.md:88  rp_id=localhost: only http(s)://localhost[:port]
+    code  tools/seallink_ref.py:1288-1305
+    control http://localhost:8080 (rp_id=localhost)          -> ADMIT
+    control http://example.com (rp_id=example.com)           -> REFUSE WIRE_SIGNATURE
+    http://evil.sub.localhost:8080 (rp_id=localhost)         -> ADMIT   prose: REFUSE WIRE_SIGNATURE
+    contradiction reproduced: True
+(3) prose spec/SPEC-01-wire-and-crypto.md:81  ED=1 -> exactly one well-formed, bounded-depth CBOR map (RFC 8949)
+    code  tools/seallink_ref.py:1166-1251     definite-length only, no duplicate keys, depth <= 16
+    control empty map a0                         -> ADMIT
+    indefinite-length empty map bf ff            -> REFUSE WIRE_SIGNATURE   RFC 8949 well-formed -> prose: ADMIT
+    duplicate-key map a2 01 01 01 02             -> REFUSE WIRE_SIGNATURE   RFC 8949 well-formed (validity != well-formedness) -> prose: ADMIT
+    nested arrays depth 16 / 18 inside the map   -> ADMIT / REFUSE WIRE_SIGNATURE   prose gives no numeric depth bound
+    divergence reproduced: True
+(4) prose spec/SPEC-01-wire-and-crypto.md:84  strict RFC 8259 / I-JSON clientDataJSON parser
+    code  tools/seallink_ref.py:1308-1329     json.loads (admits lone surrogate escapes; RFC 7493 §2.1 forbids)
+    control minimal clientDataJSON               -> ADMIT
+    control duplicate member                     -> REFUSE WIRE_SIGNATURE
+    extra member with lone surrogate "\ud800"   -> ADMIT   I-JSON: REFUSE WIRE_SIGNATURE
+    divergence reproduced: True
+
+RESULT: CONFIRMED

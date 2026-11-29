@@ -1,0 +1,17 @@
+Violated / relevant rules:
+  - spec/SPEC-06-grants-and-delegation.md:176,180  every unsigned in-session request MUST re-run live backing-grant verification incl. 'mailbox: provider binding against executor_cfg'
+  - profiles/PROFILE-mail-v1.md:62                 provider MUST verify the holder's confirmed manifest binds this provider for (mail, <label>) (SERVICE_PROVIDER_UNBOUND)
+  - spec/SPEC-07-services-and-portability.md:23    switching providers MUST NOT create duplicate authorized effects
+  - tools/seallink_verifier.py:10967-10976         `elif isinstance(executor_cfg, dict) ...: if presented_manifests is not None and ...: _check_target_authority(...)`
+  - vectors/RUNNERS.md:175-176                     bearer_session / session_lifecycle list `manifests` and `executor_cfg` as optional inputs
+
+session-open at id/mail-host-a (holder manifest binds host-a)        : ADMIT None journal_writes=1
+bearer use before cut-over                                           : ADMIT None journal_writes=1
+--- holder's confirmed manifest now binds id/mail-host-b for (mail, work) ---
+expected by prose for every later bearer use at host-a               : REFUSE SERVICE_PROVIDER_UNBOUND
+actual, manifests omitted (runner default)                           : ADMIT None journal_writes=1
+actual, executor_cfg AND manifests omitted                           : ADMIT None journal_writes=1
+actual, presented_manifests={} (check enabled, chain manifest used)  : REFUSE SERVICE_PROVIDER_UNBOUND journal_writes=0
+control: signed session-open on the same chain                       : REFUSE SERVICE_PROVIDER_UNBOUND journal_writes=0
+
+RESULT: CONFIRMED

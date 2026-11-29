@@ -1,0 +1,22 @@
+Violated / relevant rules:
+  - registry/constraints.json:81   seallink/bytes reserve_formula: parse_uint64_str(size_bytes or max_output_bytes or max_bytes or '1')
+  - registry/constraints.json:82   settlement: 0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED (i.e. only AFTER the effect)
+  - spec/SPEC-06-grants-and-delegation.md:69   Phase 1 'computes the profile-defined maximum debit for every quota key consumed by the action'
+  - spec/SPEC-07-services-and-portability.md:85   quota kinds: 'rounding direction (always upward/conservative on reservation)'
+  - schemas/profile-mail.schema.json (MailReadArgs/MailListArgs)   max_bytes is optional; profiles/PROFILE-mail-v1.md:77 lists it only as a where-`range` argument
+  - tools/seallink_verifier.py:647-649   reserve = arguments.get('max_output_bytes') or ... or '1'; no comparison with actual_message_meta['size_bytes']
+
+grant: mail/read with seallink/bytes budget = 100 bytes (term); stored message size = 69 bytes
+
+control (honest max_bytes=69): read#1 ADMIT None, read#2 REFUSE QUOTA_EXCEEDED
+
+attack 1 (max_bytes omitted): 20/20 reads ADMIT, reserved per read = 1 byte
+    bytes actually released: 1380  |  quota debited: 20 of 100
+
+attack 2 (max_bytes = "0"): 20/20 reads ADMIT, reserved per read = 0 bytes
+    bytes actually released: 1380  |  quota debited: 0 of 100
+
+expected by prose : a 100-byte budget admits at most 1 read(s) of a 69-byte message (QUOTA_EXCEEDED afterwards)
+actual            : 20 + 20 reads admitted; the budget is never exhausted by the data volume
+
+RESULT: CONFIRMED

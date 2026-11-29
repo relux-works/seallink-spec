@@ -1,7 +1,7 @@
 conformance default max_history_steps: 4096
-4096 updates, default verifier          -> ADMIT None  (4.4s)
+4096 updates, default verifier          -> ADMIT None  (2.7s)
 4097 updates, default verifier          -> REFUSE NAME_HISTORY_UNAVAILABLE  (0.0s)
-4097 updates, verifier with bound 8192  -> ADMIT None  (5.2s)
+4097 updates, verifier with bound 8192  -> ADMIT None  (2.7s)
 
 One more routine owner-authored update than the bound turns a healthy issuer into a permanently
 unresolvable one for default-configured verifiers; the owner cannot shrink history, and verifiers

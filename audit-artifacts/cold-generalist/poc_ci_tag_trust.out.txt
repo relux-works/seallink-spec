@@ -1,0 +1,54 @@
+=== A. Static review of .github/workflows/*.yml ===
+references to ALLOWED_SIGNERS / verify-tag / tag -v / attestations in ANY workflow: NONE
+release.yml top-level permissions: contents: write;   deployments: write; job-level `permissions:` blocks: 0 -> jobs ['lint', 'mutation_audit', 'publish', 'deploy_site'] all get that token
+actions not pinned to a commit SHA:
+    ci.yml:18 actions/checkout@v4
+    ci.yml:21 actions/setup-python@v5
+    ci.yml:54 actions/checkout@v4
+    ci.yml:57 actions/setup-python@v5
+    deploy-site.yml:31 actions/checkout@v4
+    deploy-site.yml:66 actions/setup-python@v5
+    deploy-site.yml:80 cloudflare/wrangler-action@v3
+    release.yml:18 actions/checkout@v4
+    release.yml:21 actions/setup-python@v5
+    release.yml:47 actions/checkout@v4
+    release.yml:50 actions/setup-python@v5
+    release.yml:66 actions/checkout@v4
+    release.yml:69 actions/setup-python@v5
+pip installs without hashes/pins:
+    ci.yml:26 run: python3 -m pip install --quiet "jsonschema>=4.23"
+    ci.yml:62 run: python3 -m pip install --quiet "jsonschema>=4.23"
+    deploy-site.yml:71 run: python3 -m pip install --quiet "jsonschema>=4.23"
+    release.yml:26 run: python3 -m pip install --quiet "jsonschema>=4.23"
+    release.yml:55 run: python3 -m pip install --quiet "jsonschema>=4.23"
+`${{ ... }}` expressions interpolated into `run:` shell text (excluding static matrix values):
+    ci.yml:65 run: python3 tools/mutation_audit.py --target ref --mode "${{ matrix.mode }}" --min-kill-pct 100
+    deploy-site.yml:41 if [[ -n "${{ inputs.version }}" ]]; then
+    deploy-site.yml:42 TAG="${{ inputs.version }}"
+    deploy-site.yml:77 run: python3 "${RUNNER_TEMP}/build_site.py" --root . --version "${{ steps.ver.outputs.version }}" --
+    release.yml:58 run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --m
+
+=== B. Tags that the documented verification rejects ===
+created lightweight UNSIGNED tag v0.0.0-rogue -> 2b90d1c281d6
+created SSH-signed annotated tag v0.0.1-foreignkey (ephemeral key, NOT listed in ALLOWED_SIGNERS)
+documented check `git -c gpg.ssh.allowedSignersFile=./ALLOWED_SIGNERS tag -v v0.0.0-rogue` -> exit=1 (error: v0.0.0-rogue: cannot verify a non-tag object of type commit.)
+documented check `git -c gpg.ssh.allowedSignersFile=./ALLOWED_SIGNERS tag -v v0.0.1-foreignkey` -> exit=1 (No principal matched.)
+deploy-site.yml step 'Resolve and verify immutable release tag' with version=v0.0.0-rogue: exit=0, GITHUB_OUTPUT='version=v0.0.0-rogue', HEAD now 2b90d1c281d6 (rogue commit: True)
+  next step `python3 tools/speclint.py --require-jsonschema` (from the tag itself): exit=0 'PASS: 0 errors. (rogue speclint)'
+deploy-site.yml step 'Resolve and verify immutable release tag' with version=v0.0.1-foreignkey: exit=0, GITHUB_OUTPUT='version=v0.0.1-foreignkey', HEAD now 2b90d1c281d6 (rogue commit: True)
+  next step `python3 tools/speclint.py --require-jsonschema` (from the tag itself): exit=0 'PASS: 0 errors. (rogue speclint)'
+
+=== C. What the next legitimate deploy publishes (`build_site.py --archive-tags auto`) ===
+build exit=0: Built seallink.org static site (137 files, version=v9.9.9-legit, archived=1, header_rules=51, externalized_vectors=2, max_file=1,8
+site/releases/v0.0.0-rogue/schemas/common.schema.json published with rogue marker: True (sha256 c5b9ba5d9121a309b1e991d1642a0a209b38f9d7e7198fe7652a52ec2fb0481b)
+landing page lists v0.0.0-rogue under 'Archived Immutable Releases': True
+served with `Cache-Control: public, max-age=31536000, immutable` for /releases/*: True
+after `git tag -f v0.0.0-rogue` + rebuild: exit=0, sha256 adade5248a0dbe458ea9288215627046aa4b3ecebc8716febb73965369b53b29; bytes changed: True; warnings printed: NONE
+
+=== D. Tag name as shell payload for `${{ inputs.version }}` (release.yml -> deploy-site.yml) ===
+`git tag 'v9$(touch${IFS}INJECTED_BY_TAG_NAME)'` exit=0; git check-ref-format exit=0 (0 = valid, pushable ref name)
+ran the extracted step with version=<that tag name>: step exit=1; marker file created by injected command: True
+  step stderr: ERROR: release tag 'refs/tags/v9' does not exist in git history; refusing to deploy untagged commit.
+
+summary: no_signature_gate=True documented_check_rejects=True ci_step_accepts=True rogue_archive_published=True immutable_endpoint_mutated_silently=True tag_name_shell_injection=True
+RESULT: CONFIRMED

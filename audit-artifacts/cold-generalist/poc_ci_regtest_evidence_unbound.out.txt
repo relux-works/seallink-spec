@@ -1,0 +1,28 @@
+=== A. Recorded provenance vs. the tree at HEAD (pristine repo, read-only) ===
+STALE  tools/seallink_ref.py
+         recorded in observed-traces.json : fef182edd53deaef145e859b3530cb445399e09e7205dbf14c5edf08e7c2b069
+         actual file in tree              : 8a09d7095f6ffbff714d1180fcf130b442557f648c5a7900da47331394bb7672
+artifact_sha256 entries: 19, stale: 1 ['tools/seallink_ref.py']
+recorded verdict leaves: 70 (claim: 70), final_tip_height=898, elapsed=907.67
+pristine `run_traces_regtest.py --self-check` exit=0: run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+=> LIVE AT HEAD: the shipped '70 live verdicts' were produced by different tool bytes than the ones in this tree, and the CI self-check is green.
+
+=== B. Who reads the evidence? ===
+  release.yml:127 [release-notes prose] - Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`confo
+workflow commands / tool code that READ the evidence files or verify SHA256SUMS: 0
+
+=== C. Tamper with the evidence in a temp copy; run the ci.yml `validate` gate ===
+tampered: trace_01 mempool_revocation {'refusal_code': 'SEAL_SPENT', 'verdict': 'REFUSE'} -> ADMIT; trace_08 deleted; final_tip_height=999999; all artifact_sha256 zeroed; p2a observed-result.json replaced
+verdict leaves now: 52
+  exit=0  python3 tools/speclint.py --require-jsonschema                                 | PASS: 0 errors.
+  exit=0  python3 tools/nc_rpc_adapter.py                                                | nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 0x13 quiet maturity MTP + first_error_h
+  exit=0  python3 conformance/traces-regtest/run_traces_regtest.py --self-check          | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier
+  exit=0  python3 tools/build_bundle.py --version "${GITHUB_SHA::7}" --check             | OK: bundle check passed (962803 bytes, sha256=316d33ca6ffa56bca6d4f71d601a93fba00d03b137d309046d16e9764d6f8ce0)
+  exit=0  python3 tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none - | Built seallink.org static site (102 files, version=abc1234, archived=0, header_rules=36, externalized_vectors=1, max_fil
+ci.yml validate-job commands all green on tampered evidence: True
+
+=== D. SHA256SUMS: only a manual check notices, and it is trivially regenerated ===
+manual shasum -c equivalent on tampered copy -> mismatches: traces=['observed-traces.json'] p2a=['observed-result.json']
+after attacker regenerates the unsigned SHA256SUMS next to the data -> mismatches: []
+
+RESULT: CONFIRMED

@@ -1,0 +1,21 @@
+Violated / relevant rules:
+  - spec/SPEC-06-grants-and-delegation.md:142   Step 6a: 'INVOKE_REPLAY if closed specifically by SINGLE_USE_CONSUMED (for a new invocation_id)'
+  - spec/SPEC-06-grants-and-delegation.md:159   Step 11a: '... and then execute the Step 3c local journal replay / crash-recovery check (INVOKE_REPLAY, cached receipt, or uncertain)'
+  - spec/SPEC-02-ledger-and-names.md:276         `consumed`: 'Identical invocation_id: perform zero second effect and return cached receipt'
+  - spec/SPEC-06-grants-and-delegation.md:75,80 're-invoking while uncertain returns UNCERTAIN'; repeated identical invocation_id returns the stored signed receipt
+  - profiles/PROFILE-mail-v1.md:68, profiles/PROFILE-agent-v1.md:57   duplicate invocation_id MUST return the original stored signed receipt
+  - tools/seallink_verifier.py:9293-9299 (Step 6a, no invocation_id distinction) runs before 9020-9028 (named-recipient replay check)
+
+single_use grant, receipt outcome = executed, then the IDENTICAL signed invocation is re-sent:
+  recipient.mode=key   first: ADMIT code=None outcome=executed cached_receipt=True
+                       retry: ADMIT code=None outcome=executed cached_receipt=True
+  recipient.mode=name  first: ADMIT code=None outcome=executed cached_receipt=True
+                       retry: REFUSE code=INVOKE_REPLAY outcome=refused cached_receipt=False
+  expected by prose (name): ADMIT with the stored signed receipt, zero second effect
+
+single_use grant, receipt outcome = uncertain (unresolved effect), identical retry:
+  recipient.mode=key   retry: UNCERTAIN code=None outcome=uncertain cached_receipt=False
+  recipient.mode=name  retry: REFUSE code=INVOKE_REPLAY outcome=refused cached_receipt=False
+  expected by prose (name): UNCERTAIN (reservation retained)
+
+RESULT: CONFIRMED

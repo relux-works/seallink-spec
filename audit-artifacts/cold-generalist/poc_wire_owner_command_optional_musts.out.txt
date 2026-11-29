@@ -1,0 +1,19 @@
+prose : spec/SPEC-03-identity-and-custody.md:177  MUST verify target_executor == local identity, MUST reject
+        replayed nonce (INVOKE_REPLAY), MUST durably persist nonce in the fenced journal
+code  : tools/seallink_verifier.py:3258,3261,3272,3277-3282,3345
+
+control  own id=id/station-a + journal, 1st: (ADMIT, None) writes=1
+control  same call replayed               : (REFUSE, INVOKE_REPLAY)
+control  own id=id/station-b (not target)  : (REFUSE, DEVICE_UNAUTHORIZED)
+omitted  journal + expected_target_executor, 1st: (ADMIT, None) writes=0
+omitted  identical command replayed            : (ADMIT, None) writes=0
+         expected by prose: no ADMIT without local-identity match; 2nd presentation -> INVOKE_REPLAY; >=1 durable nonce write
+omitted  expected_target_executor only (cmd targets id/station-a): (ADMIT, None)
+vectors  owner_command cases expecting ADMIT with NEITHER journal NOR expected_target_executor: 5
+           owner-command-ed25519-admit
+           owner-command-p256-low-s-admit
+           bnd-owner-cmd-now-eq-iat-admit
+           d15-hw-owner-command-ssh-ed25519-admit
+           d15-hw-owner-command-fido2-uv-admit
+
+RESULT: CONFIRMED

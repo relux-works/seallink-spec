@@ -1,0 +1,19 @@
+prose : spec/SPEC-01-wire-and-crypto.md:161 (where = arbitrary arg_name map), :226-227 (schema-path-driven), :193
+code  : tools/seallink_verifier.py:333-345 (opaque-map skip list), :354, :358, :434-446
+input (schema-valid)                           prose/schema reference(core-only)
+control: grant where {x: eq}                   ADMIT        ADMIT
+grant where key 'alg'                          ADMIT        UNCAUGHT TypeError: unhashable type: 'dict'
+grant where key 'auth_alg'                     ADMIT        UNCAUGHT TypeError: unhashable type: 'dict'
+grant where keys 'key_alg'+'key_hex'           ADMIT        UNCAUGHT TypeError: unhashable type: 'dict'
+grant where keys 'm'+'pks'                     ADMIT        REFUSE WIRE_KEY
+grant where key 'client_data_hex'              ADMIT        REFUSE ACTION_UNSUPPORTED
+control: card avatars {small}                  ADMIT        ADMIT
+card avatars {alg}                             ADMIT        UNCAUGHT TypeError: unhashable type: 'dict'
+card avatars {m, pks}                          ADMIT        REFUSE WIRE_KEY
+card avatars {authenticator_data_hex}          ADMIT        REFUSE ACTION_UNSUPPORTED
+invocation arguments {alg:fido2-es256,...}     (9a literal: ACTION_UNSUPPORTED) ADMIT
+
+uncaught exception on schema-valid input : True
+false WIRE_KEY on user-keyed map         : True
+false ACTION_UNSUPPORTED on user-keyed map: True
+RESULT: CONFIRMED

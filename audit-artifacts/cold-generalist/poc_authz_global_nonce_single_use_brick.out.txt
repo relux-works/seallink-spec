@@ -1,0 +1,16 @@
+Relevant rules:
+  - spec/SPEC-06-grants-and-delegation.md:80    'A reused nonce with a different payload MUST refuse INVOKE_REPLAY' (no per-grant / per-signer scope)
+  - spec/SPEC-06-grants-and-delegation.md:132   Step 3c: 'If nonce was already used for a different invocation_id, refuse INVOKE_REPLAY'
+  - spec/SPEC-06-grants-and-delegation.md:61-64 T_use commits invocation_content_addr BEFORE delivery (acyclic single-use)
+  - spec/SPEC-02-ledger-and-names.md:273        mismatched 0x11 presentation -> SEAL_SPENT (non-closing)
+  - tools/seallink_verifier.py:1013-1017, 8969  journal.nonces keyed by nonce only
+
+control (no interference) victim single-use invocation      : ADMIT None outcome=reserved
+attacker (other tenant, own grant, victim's nonce)           : ADMIT None outcome=reserved
+victim's committed invocation afterwards
+  expected for an isolated tenant : ADMIT (nonce collision with a different grant/signer is irrelevant)
+  actual                          : REFUSE INVOKE_REPLAY outcome=refused
+victim re-signs with a fresh nonce (same seal spend)         : REFUSE SEAL_SPENT outcome=refused
+grant journal-closed? False  -> the single-use right is unusable although never executed
+
+RESULT: CONFIRMED

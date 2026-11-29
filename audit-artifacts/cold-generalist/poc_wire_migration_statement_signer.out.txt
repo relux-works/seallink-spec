@@ -1,0 +1,18 @@
+prose : spec/SPEC-03-identity-and-custody.md:103  migration-accept signer = `link.grant` ONLY
+prose : spec/SPEC-03-identity-and-custody.md:104  migration-fence  signer = source `service.receipt_key` ONLY
+vector: d8-2a-migration-activate-full-proofs-admit expected = (ADMIT, None)
+  dest name                : id/mail-host-b
+  dest on-chain link.grant : 47d031d0b35bea7be1684207df1cfd3c18c8378acd41c673c8cc931335464310
+  dest service.receipt_key : f3a21b71e36efa9c4e7fd989c89fff2ee39442c313b33d61378750293ebe1012
+  migration-accept signer  : ['f3a21b71e36efa9c4e7fd989c89fff2ee39442c313b33d61378750293ebe1012']
+A. reference verdict on shipped vector (accept signed by receipt_key != link.grant): ('ADMIT', None)
+   expected by prose: REFUSE (receipt_key is not `link.grant`)
+B. reference verdict with migration-accept re-signed by dest link.grant: ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+   expected by prose: ADMIT (`link.grant` is the ONLY permitted signer)
+C1. verify_statement(shipped receipt_key-signed migration-accept): (REFUSE, WIRE_SIGNATURE)   [same object that verify_migration ADMITs in A]
+C2. verify_statement(shipped migration-fence signed by source receipt_key=True): (REFUSE, NAME_ROLE_CHANGED)   expected by prose: ADMIT
+C3. verify_statement(migration-fence signed by issuer link.grant, no receipt_key involved): (ADMIT, None)   expected by prose: REFUSE (receipt_key ONLY)
+
+SUMMARY: migration-accept -> vectors+verify_migration require dest receipt_key, prose requires link.grant ONLY;
+         migration-fence  -> standalone verify_statement requires link.grant, prose requires receipt_key ONLY.
+RESULT: CONFIRMED

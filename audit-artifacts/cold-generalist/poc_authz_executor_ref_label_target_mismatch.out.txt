@@ -1,0 +1,18 @@
+Violated / relevant rules:
+  - profiles/PROFILE-mail-v1.md:62   'for both executor_ref and concrete executor grants — that <owner_name>'s confirmed manifest binds this provider's exact NamePin for ("mail", <label>) (SERVICE_PROVIDER_UNBOUND if missing or mismatched)'
+  - spec/SPEC-06-grants-and-delegation.md:162   Step 11d target authority (fail-closed) -> GRANT_TARGET_UNAUTHORIZED / SERVICE_PROVIDER_UNBOUND
+  - tools/seallink_verifier.py:8759   `if "executor_ref" not in leaf_gp and not is_self_hosted:` (binding for the TARGET label only checked for concrete executors)
+  - tools/seallink_verifier.py:9960-9966   Step 10d matches (executor_ref.service_type, executor_ref.label) only
+
+holder manifest providers[]: [{"label": "work", "provider": "id/mail-host-a", "service_type": "mail"}]
+executor under test: id/mail-host-a (bound ONLY for (mail, work))
+
+grant: executor_ref{label: work} + capability target mailbox:id/alice:personal
+  expected by prose : REFUSE SERVICE_PROVIDER_UNBOUND (no (mail, personal) binding for this provider)
+  actual            : ADMIT None outcome=reserved
+control: concrete executor + target mailbox:id/alice:personal
+  actual            : REFUSE SERVICE_PROVIDER_UNBOUND
+control: concrete executor + target mailbox:id/alice:work
+  actual            : ADMIT None
+
+RESULT: CONFIRMED

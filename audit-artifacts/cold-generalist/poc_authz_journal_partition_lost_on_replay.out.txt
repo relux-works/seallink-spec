@@ -1,0 +1,16 @@
+Violated / relevant rules:
+  - spec/SPEC-06-grants-and-delegation.md:190   'journal_id bound strictly to ONE (network, genesis) partition (a journal initialized for one ledger MUST refuse cross-chain reuse with CHAIN_MISMATCH / JOURNAL_LOST)'; c(0) = H_tag("seallink-journal/1", journal_id)
+  - spec/SPEC-06-grants-and-delegation.md:195   restart reconstruction MUST deterministically restore journal state
+  - spec/SPEC-02-ledger-and-names.md:37          'FencedJournal state, closures, nonces, and caches MUST be strictly partitioned by (network, genesis)'
+  - tools/seallink_verifier.py:720-726 (bind_chain binds on first use), :819 (replay_persisted_entries: cls(journal_id, write_token=...) -> chain_scope None)
+
+mainnet admission wrote 1 entry; entry members: ['body', 'journal_id', 'kind', 'pos', 'prev_commitment', 'type'] (no network/genesis)
+live journal scope                          : ('main', '000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770')
+live journal used by a regtest verifier     : CHAIN_MISMATCH   (correct)
+after replay_persisted_entries(): scope     : None; commitment+nonces restored: True
+replayed mainnet journal used by a regtest verifier
+  expected by prose : CHAIN_MISMATCH (or JOURNAL_LOST)
+  actual            : None  (accepted; journal re-bound to ('regtest', '2222222222222222222222222222222222222222222222222222222222222222'))
+same journal then used by its rightful mainnet verifier: CHAIN_MISMATCH
+
+RESULT: CONFIRMED

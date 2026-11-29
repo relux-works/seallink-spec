@@ -1,0 +1,13 @@
+prose : spec/SPEC-01-wire-and-crypto.md:225  https://<public-host-or-path> with no userinfo/loopback/link-local literal -> WIRE_STRING
+code  : tools/seallink_verifier.py:78-84
+card.avatar.locators[0]                        prose                reference
+https://cdn.example.org/a.webp                 ADMIT                ADMIT
+http://cdn.example.org/a.webp                  REFUSE WIRE_STRING   REFUSE WIRE_STRING
+https://127.0.0.1/a.webp                       REFUSE WIRE_STRING   ADMIT   <-- contradiction
+https://127.0.0.1:8443/admin                   REFUSE WIRE_STRING   ADMIT   <-- contradiction
+https://[::1]/a.webp                           REFUSE WIRE_STRING   ADMIT   <-- contradiction
+https://169.254.169.254/latest/meta-data/      REFUSE WIRE_STRING   ADMIT   <-- contradiction
+https://[fe80::1]/a.webp                       REFUSE WIRE_STRING   ADMIT   <-- contradiction
+
+loopback/link-local https literals admitted by reference: 5/5
+RESULT: CONFIRMED

@@ -1,0 +1,13 @@
+prose : spec/SPEC-03-identity-and-custody.md:136-137 (durable removal mark; retained across reorg)
+code  : tools/seallink_verifier.py:2919-2930, 2932, 2936
+
+control 1: manifest seq1, devices@5                            -> ADMIT              journal head: seq=1 sets={'devices': 5} removed_sets=None
+control 2: manifest seq2, devices omitted                      -> ADMIT              journal head: seq=2 sets={} removed_sets={'devices': 5}
+control 3: devices reintroduced @3 (anchor still active)       -> MANIFEST_ROLLBACK  journal head: seq=2 sets={} removed_sets={'devices': 5}
+reorg 1: manifest seq1, devices@5                              -> ADMIT              journal head: seq=1 sets={'devices': 5} removed_sets=None
+reorg 2: manifest seq2, devices omitted                        -> ADMIT              journal head: seq=2 sets={} removed_sets={'devices': 5}
+reorg 3: u2 orphaned; devices reintroduced @3 on new chain     -> ADMIT              journal head: seq=3 sets={'devices': 3} removed_sets=None
+          expected by prose: MANIFEST_ROLLBACK (removal mark devices@5 retained; 3 is not strictly higher)
+
+removal mark recorded before reorg: True; after reorg ADMIT with mark discarded: True
+RESULT: CONFIRMED

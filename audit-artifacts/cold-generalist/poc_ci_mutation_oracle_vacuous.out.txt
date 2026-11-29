@@ -1,0 +1,16 @@
+=== A. Baseline is red for an unrelated reason -> audit says 100% ===
+unmutated copy: speclint exit=1; first error: ERROR: CONFORMANCE.md: stale protocol version '1.0.0-draft.1' (expected '1.0.0-draft.16')
+mutation_audit exit=0: Mutation audit [target=ref, mode=wrong-code] complete in 17.2s (8 workers): 150/150 killed (100.0%) | semantic_fail=150, exception=0, timeout=0, survived=0.
+outcomes: {'semantic_fail': 150}
+kills whose run ended with exactly ONE error on record (= only the unrelated CONFORMANCE.md one; with --fail-fast the vector
+  sections that could have judged the mutant were skipped): 11 of 150  -> counted as killed, never actually tested
+other kill tails (genuine early kills by seallink_ref.self_test etc.): [('ERROR: seallink_ref.self_test failed:', 75), ("ERROR: seallink_ref.self_test failed: Expected ValueError('CHAIN_SCRIP", 32), ("ERROR: seallink_ref.self_test failed: Expected ValueError('CHAIN_FRAME", 16)]
+A reproduced (red baseline, 150/150 'killed', audit exit 0, 11 untested kills): True
+
+=== B. Behaviour-preserving re-wrap empties the population -> '0/0 killed (100.0%)' ===
+re-wrapped refusal statements in the copy of seallink_ref.py (`return (False, "CODE"` / `)` and `raise ValueError(` / `"CODE")`); pristine wrong-code population: 150
+speclint on re-wrapped copy: exit=0 | PASS: 0 errors.  (behaviour preserved)
+mutation_audit exit=0: Mutation audit [target=ref, mode=wrong-code] complete in 0.0s (8 workers): 0/0 killed (100.0%) | semantic_fail=0, exception=0, timeout=0, survived=0.
+B reproduced (population 150 -> 0, kill_pct=100.0, audit exit 0, lines moved: 150): True
+
+RESULT: CONFIRMED

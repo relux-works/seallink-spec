@@ -1,0 +1,25 @@
+Violated / relevant rules:
+  - spec/SPEC-06-grants-and-delegation.md:99-105  R8.5 'Whole-parent aggregate budget': sum(rows*cap) <= pool_max(q) AND pool_max(q) <= root_cap(q)
+  - spec/SPEC-06-grants-and-delegation.md:69      accounts debited for a child: child `own` + parent per-row `row` (no whole-parent / root account)
+  - spec/SPEC-06-grants-and-delegation.md:201     'split budgets across ... parent row groups verified under R8.5'
+  - tools/seallink_verifier.py:9156-9162           account_targets = own(leaf) [+ row(root, ordinal)]; root's own:<root_gid> balance is never touched by children
+  - tools/seallink_ref.py:2529-2537                pool <= root cap is checked, then never used for accounting
+
+signed root capability quota (calls on station:id/station-a:tools) : 6
+signed delegate.pools entry for the same quota key      : 6   (R8.5: pool <= root cap holds: True)
+rows x template row cap                                 : 3 x 2 = 6
+
+expected by prose (root cap bounds the whole parent)   : <= 6 admitted calls in total
+actual: root recipient direct (no template `where`)     : 6 ADMIT
+actual: children via rows                               : 6 ADMIT
+actual: total admitted calls under ONE root grant       : 12
+journal balances (scope, used):
+    own:406d0aaafce0a73e9cb8..  2
+    own:7f630b42b2bf9f152345..  2
+    own:ac1b089524686a95688b..  2
+    own:d4d184610e73be4b1478..  6
+    row:d4d184610e73be4b1478..  2
+    row:d4d184610e73be4b1478..  2
+    row:d4d184610e73be4b1478..  2
+
+RESULT: CONFIRMED
