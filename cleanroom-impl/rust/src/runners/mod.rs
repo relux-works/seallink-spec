@@ -1,6 +1,7 @@
 //! Runner registry: one function per runner name of `vectors/RUNNERS.md §4`.
 
 pub mod basic;
+pub mod identity_r;
 pub mod names_r;
 
 use crate::json::Value;
@@ -15,6 +16,7 @@ pub fn registry() -> BTreeMap<&'static str, RunnerFn> {
     let mut m: BTreeMap<&'static str, RunnerFn> = BTreeMap::new();
     basic::register(&mut m);
     names_r::register(&mut m);
+    identity_r::register(&mut m);
     m
 }
 

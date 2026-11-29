@@ -6,7 +6,9 @@
 pub mod chain;
 pub mod constraints;
 pub mod crypto;
+pub mod guardian;
 pub mod hash;
+pub mod identity;
 pub mod issuer;
 pub mod journal;
 pub mod json;
@@ -18,6 +20,7 @@ pub mod registry;
 pub mod runners;
 pub mod schema;
 pub mod script;
+pub mod sets;
 pub mod spv;
 pub mod suites;
 pub mod verifier;
