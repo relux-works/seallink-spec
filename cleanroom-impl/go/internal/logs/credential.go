@@ -73,8 +73,36 @@ func (x *Ctx) logTracked(env, p map[string]any, pin map[string]any, role, key st
 // 0x0b cutoff evaluated at h (revocable).
 func (x *Ctx) signerAt(pin, env map[string]any, role string, h int64, atTip bool) string {
 	hh := h
-	_, code := authz.VerifyIssuerRole(x.V, pin, env, role, &hh, authz.IssuerOpts{MaxHistorySteps: x.MaxHistorySteps,
+	r, code := authz.VerifyIssuerRole(x.V, pin, env, role, &hh, authz.IssuerOpts{MaxHistorySteps: x.MaxHistorySteps,
 		Profile: x.Profile, RequireWriter: x.RequireWriter, ResolveAtTip: atTip, VerifyEnvelope: true})
+	if x.J == nil || r == nil || r.Policy == nil {
+		return code
+	}
+	ph := names.PolicyHash(r.Policy)
+	name := str(pin["name"])
+	switch code {
+	case cIssuerClose:
+		// persist a cutoff-scoped role closure (SPEC-02 §6 / SPEC-06 §4 Step 7 analogue) so
+		// later evaluations stay closed even if the 0x0b leaves the chain view.
+		if hc, ok := authz.MinHC(r.Breaks, role, ph); ok {
+			var reg any
+			if r.Res != nil {
+				reg = r.Res.Registration
+			}
+			subj := map[string]any{"subject_kind": "role", "name": name, "registration": reg, "role": role, "policy_sha256": ph, "cutoff_height": jnum(hc)}
+			x.J.AddClosure(subj, cIssuerClose, x.V.Now(), map[string]any{"observed_height": jnum(x.V.TipHeight())})
+		}
+	case "":
+		for _, cl := range x.J.Closures {
+			sj := cl.Subject
+			if cl.Cause != cIssuerClose || sj == nil || str(sj["subject_kind"]) != "role" || str(sj["role"]) != role || str(sj["name"]) != name || str(sj["policy_sha256"]) != ph {
+				continue
+			}
+			if co, ok := num(sj["cutoff_height"]); !ok || h >= co {
+				return cIssuerClose
+			}
+		}
+	}
 	return code
 }
 
