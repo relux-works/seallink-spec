@@ -158,6 +158,7 @@ fn issuer_role(
                 at_height: if at_tip { None } else { Some(h_anchor) },
                 at_time: None,
                 historical_existence_only: !at_tip,
+                ..Default::default()
             };
             let view = origin::verify_origin_and_status(cfg, c, bundle.unwrap(), journal.as_deref_mut(), &opts)?;
             if Some(view.name.as_str()) != pin.str_at("name") {
@@ -343,6 +344,7 @@ pub fn verify_credential(cfg: &VCfg, c: &Value, cred: &Value, a: &CredentialArgs
                         at_height: opts.at_height,
                         at_time: None,
                         historical_existence_only: !revocable,
+                        ..Default::default()
                     };
                     let view = origin::verify_origin_and_status(cfg, c, a.origin_bundle.unwrap(), journal.as_deref_mut(), &oo)?;
                     let reg_ok = pin.path_str("registration.txid") == Some(view.registration.0.as_str())
@@ -364,6 +366,7 @@ pub fn verify_credential(cfg: &VCfg, c: &Value, cred: &Value, a: &CredentialArgs
                 at_height: if revocable { None } else { Some(h_anchor) },
                 at_time: None,
                 historical_existence_only: !revocable,
+                ..Default::default()
             };
             let view = origin::verify_origin_and_status(cfg, c, bundle, journal.as_deref_mut(), &oo)?;
             if Some(view.origin_id.as_str()) != subject.str_at("origin_id") || (!revocable && view.h_origin > h_anchor) {

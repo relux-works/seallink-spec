@@ -6,6 +6,7 @@ pub mod grants_r;
 pub mod identity_r;
 pub mod logs_r;
 pub mod migration_r;
+pub mod origin_r;
 pub mod names_r;
 pub mod tier2_r;
 
@@ -27,6 +28,7 @@ pub fn registry() -> BTreeMap<&'static str, RunnerFn> {
     grants_r::register(&mut m);
     logs_r::register(&mut m);
     migration_r::register(&mut m);
+    origin_r::register(&mut m);
     m
 }
 
