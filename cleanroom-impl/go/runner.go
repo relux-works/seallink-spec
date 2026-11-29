@@ -142,6 +142,10 @@ func outcome(code string) result {
 	if strings.HasPrefix(code, "UNIMPLEMENTED") {
 		return result{code, nil}
 	}
+	schemaInit()
+	if !schemaStore.refusals[code] {
+		return result{code, nil}
+	}
 	return result{"REFUSE", code}
 }
 func execute(runner string, in obj) (string, bool) {
@@ -207,7 +211,13 @@ func runCases(s obj, record func(string, any, any)) {
 			}
 			in["enabled_modules"] = mods
 		}
+		j := object(in["journal"])
+		entryCount := len(list(j["entries"]))
+		closureCount := len(object(j["closures"]))
 		v := safeExecute(str(c["runner"]), in)
+		if in["expect_zero_writes"] == true && len(list(j["entries"])) != entryCount || in["expect_zero_closures"] == true && len(object(j["closures"])) != closureCount {
+			v = "ASSERTION_FAILED"
+		}
 		got := outcome(v)
 		if !shape {
 			got = result{"INVALID_RUNNER_DOCUMENT", nil}

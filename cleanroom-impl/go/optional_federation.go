@@ -55,25 +55,6 @@ func optClosure(j optMap, env optMap, rb, tip int64) string {
 	}
 	return ""
 }
-func optBreak(chain, pin optMap, role string, policy optMap, at int64) bool {
-	line := optObj(optObj(chain["names"])[optString(pin["name"])])
-	var prev optMap
-	for _, v := range optList(line["updates"]) {
-		u := optObj(v)
-		height := uint64(optInt(u["confirmed_height"]))
-		if prev != nil && coreNameAuth(u, prev) {
-			f, _ := coreTxFrame(u, &height)
-			if f["action"] == "0x0b" && optInt(f["h_c"]) <= at {
-				body := optMap{"type": "seallink-credential-break/1", "genesis": chain["genesis"], "issuer": optMap{"name": pin["name"], "registration": pin["registration"]}, "role": role, "compromised_policy": policy, "name_input": optMap{"txid": prev["txid"], "vout": prev["vout"]}, "h_c": f["h_c"]}
-				if optEnc(wireTag("seallink-credential-break/1", wireJCS(body))) == f["commitment"] {
-					return true
-				}
-			}
-		}
-		prev = u
-	}
-	return false
-}
 func optPresent(arr any, want any) bool {
 	for _, v := range optList(arr) {
 		if optEqual(v, want) {
@@ -205,7 +186,19 @@ func optAnchor(i, env, path optMap) string {
 	if s := optWInputs(txs, a); s != "" {
 		return s
 	}
-	return optWInputs(txs, t)
+	if s := optWInputs(txs, t); s != "" {
+		return s
+	}
+	for _, tx := range []optMap{a, t} {
+		depth, active := coreTxDepth(chain, tx)
+		if !active {
+			return "UNIMPLEMENTED_MISSING_BLOCK_HASH"
+		}
+		if depth < 1 {
+			return "CHAIN_FRAME_INVALID"
+		}
+	}
+	return ""
 }
 func optFederation(i optMap) string {
 	c, j := optObj(i["chain"]), optObj(i["journal"])
@@ -260,12 +253,14 @@ func optFederation(i optMap) string {
 			a["recent_block_height"] = optNum(rb)
 		}
 	}
+	if sigPol != nil {
+		if code := coreBreak(a, issuer, sigPol, "grant", uint64(tip)); code != "" {
+			return code
+		}
+	}
 	val, s := coreName(a)
 	if s != "" {
 		return s
-	}
-	if sigPol != nil && optBreak(c, issuer, "grant", sigPol, tip) {
-		return "CRED_ISSUER_CLOSED"
 	}
 	a["origin_bundle"] = peer["origin_bundle"]
 	if s := optOriginGuard(a, issuer, val); s != "" {
@@ -279,8 +274,9 @@ func optFederation(i optMap) string {
 	}
 	a["seal"] = rev["seal"]
 	a["required_depth"] = p["min_depth"]
-	if code, ok := coreSeal(a, false); code != "ADMIT" && ok {
-		return code
+	sealCode, sealOK := coreSeal(a, false)
+	if sealOK && sealCode != "ADMIT" {
+		return sealCode
 	}
 	rec := optObj(p["recipient"])
 	var peerID any
@@ -306,7 +302,7 @@ func optFederation(i optMap) string {
 		if cp["target_executor"] != executor["name"] {
 			return "DEVICE_UNAUTHORIZED"
 		}
-		if _, ok := peer["manifests"]; !ok {
+		if optObj(peer["manifests"])[optString(optObj(val["m"])["h"])] == nil {
 			return "MANIFEST_UNAVAILABLE"
 		}
 		if peer["device_proof"] == nil {
@@ -326,18 +322,30 @@ func optFederation(i optMap) string {
 		if optHash(wirePayload(co)) != p["contract_id"] {
 			return "CONTRACT_ID_MISMATCH"
 		}
-		for _, doc := range []optMap{co, optObj(peer["framework_contract"])} {
+		fw := optObj(peer["framework_contract"])
+		for _, doc := range []optMap{co, fw} {
 			if doc == nil {
-				if co["framework_id"] != nil {
+				continue
+			}
+			cp := wirePayload(doc)
+			if cp["framework_id"] != nil {
+				if fw == nil {
 					return "CONTRACT_NOT_PRESENTED"
 				}
-				break
+				if optHash(wirePayload(fw)) != cp["framework_id"] {
+					return "CONTRACT_ID_MISMATCH"
+				}
 			}
-			if !optGrantWindow(c, wirePayload(doc)) {
+			if er := optWire(i, doc); er != "" {
+				return er
+			}
+			w := optObj(cp["window"])
+			now := optInt(c["now"])
+			if tip < optInt(w["not_before_height"]) || w["not_after_height"] != nil && tip >= optInt(w["not_after_height"]) || w["not_after_unix"] != nil && now >= optInt(w["not_after_unix"]) {
 				return "GRANT_WINDOW_CLOSED"
 			}
 		}
-		return "UNIMPLEMENTED"
+		return "UNIMPLEMENTED_CONTRACT_TERMS"
 	}
 	if phase == "screening" {
 		bounded := true
@@ -359,6 +367,7 @@ func optFederation(i optMap) string {
 	} else {
 		a["command"] = cmd
 		a["manifests"] = peer["manifests"]
+		a["owner_manifest"] = optObj(peer["manifests"])[optString(optObj(val["m"])["h"])]
 		a["device_proof"] = peer["device_proof"]
 		a["expected_target_executor"] = executor["name"]
 		v, ok := ownerCommand(a, true)
@@ -372,6 +381,47 @@ func optFederation(i optMap) string {
 	if code != "" {
 		return code
 	}
-	// A live expiry-at-issuance proof and durable authorization nonce are still required.
-	return "UNIMPLEMENTED"
+	if !sealOK {
+		return "UNIMPLEMENTED_SEAL_EVIDENCE"
+	}
+	if p["parent"] != nil || p["delegate"] != nil {
+		return "UNIMPLEMENTED_DELEGATION"
+	}
+	h := optInt(optObj(optObj(c["txs"])[optString(peer["issuance_txid"])])["confirmed_height"])
+	line := optObj(optObj(c["names"])[optString(issuer["name"])])
+	last := int64(-1)
+	for _, item := range optList(line["updates"]) {
+		u := optObj(item)
+		height := optInt(u["confirmed_height"])
+		if height <= h && height > last {
+			last = height
+		}
+	}
+	expiry := int64(36000)
+	if c["network"] == "regtest" {
+		expiry = 30
+	}
+	if last < 0 || optInt(p["not_after_height"]) > last+expiry || rb > optInt(p["not_before_height"]) {
+		return "GRANT_WINDOW_CLOSED"
+	}
+	for _, key := range []string{"allowed_peers", "max_screening_cap", "peer_policies", "peer_min_tier", "pii_contour"} {
+		if policy[key] != nil {
+			return "UNIMPLEMENTED_FEDERATION_POLICY"
+		}
+	}
+	if phase == "pii_disclosure" {
+		cp := optObj(cmd["payload"])
+		for _, e := range optList(j["initial_entries"]) {
+			entry := optObj(e)
+			body := optObj(entry["body"])
+			if entry["kind"] == "nonce" && body["nonce"] == cp["nonce"] && body["scope"] == "owner-command" {
+				return "INVOKE_REPLAY"
+			}
+		}
+		body := optMap{"scope": "owner-command", "nonce": cp["nonce"], "invocation_id": optHash(cp), "expires_at": cp["exp"]}
+		if s := appendJournal(i, j, "nonce", body); s != "" {
+			return s
+		}
+	}
+	return "ADMIT"
 }

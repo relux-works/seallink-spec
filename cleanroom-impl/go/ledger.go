@@ -376,10 +376,10 @@ func runLedgerPrimitive(runner string, in map[string]any) (string, bool) {
 	switch runner {
 	case "script_parse":
 		_, code := ledgerName(script)
-		return code, true
+		return coreResult(code)
 	case "opreturn_decode":
 		_, code := ledgerFrame(script, 0, nil)
-		return code, true
+		return coreResult(code)
 	default:
 		return "", false
 	}

@@ -170,6 +170,17 @@ func coreOrigin(in map[string]any) (string, bool) {
 			return code, ok
 		}
 	}
+	if !historical {
+		if code, ok := coreRecovery(in, b, p, at); !ok || code != "" {
+			return code, ok
+		}
+		if code, ok := coreHandover(in, b, p, at); !ok || code != "" {
+			return code, ok
+		}
+		if code, ok := coreConsent(in, b, p, at); !ok || code != "" {
+			return code, ok
+		}
+	}
 	return coreInitialState(in, b, p, at)
 }
 
@@ -212,11 +223,11 @@ func coreStatement(in, env map[string]any) (string, bool) {
 		if len(keys) != 1 || keys[0] != e["key"] || policy["alg"] != e["alg"] || policy["rp_id"] != e["rp_id"] {
 			return "DEVICE_UNAUTHORIZED", true
 		}
-		if v, ok := coreSet(a, device, "devices", coreStr(pin["name"]), pin, coreMap(in["owner_manifest"])); !ok || v != "ADMIT" {
-			return v, ok
+		verifySignature := func() string {
+			return cryptoVerifySet(coreTag(p), sg, coreStr(e["presence"]), stringList(in["allowed_fido2_origins"]))
 		}
-		if code := cryptoVerifySet(coreTag(p), sg, coreStr(e["presence"]), stringList(in["allowed_fido2_origins"])); code != "" {
-			return code, true
+		if v, ok := coreSetChecked(a, device, "devices", coreStr(pin["name"]), pin, coreMap(in["owner_manifest"]), verifySignature); !ok || v != "ADMIT" {
+			return v, ok
 		}
 	} else {
 		if alg := coreStr(policy["alg"]); alg != "" && alg != "bip340" {

@@ -21,6 +21,9 @@ func corePinInputs(in, pin map[string]any) map[string]any {
 	return a
 }
 func coreBreak(in, pin, policy map[string]any, role string, h uint64) string {
+	return coreBreakChecked(in, pin, policy, role, h, false)
+}
+func coreBreakChecked(in, pin, policy map[string]any, role string, h uint64, persist bool) string {
 	ch := coreMap(in["chain"])
 	name := coreStr(pin["name"])
 	reg := coreMap(pin["registration"])
@@ -53,6 +56,13 @@ func coreBreak(in, pin, policy map[string]any, role string, h uint64) string {
 					if code == "" && frame["action"] == "0x0b" && int64(h) >= coreInt(frame["h_c"], 1<<53) {
 						p := map[string]any{"type": "seallink-credential-break/1", "genesis": ch["genesis"], "role": role, "issuer": map[string]any{"name": name, "registration": reg}, "compromised_policy": policy, "name_input": corePoint(prev), "h_c": frame["h_c"]}
 						if hex.EncodeToString(coreTag(p)) == frame["commitment"] {
+							if persist && j != nil {
+								subject := obj{"subject_kind": "role", "role": role, "name": name, "registration": reg, "policy_sha256": coreAddr(policy), "cutoff_height": frame["h_c"]}
+								body := obj{"subject": subject, "cause": "CRED_ISSUER_CLOSED", "observed_at": ch["now"], "observed_height": ch["tip_height"]}
+								if code := stateRecordClosure(in, j, body); code != "" {
+									return code
+								}
+							}
 							return "CRED_ISSUER_CLOSED"
 						}
 					}
@@ -74,7 +84,7 @@ func coreIssuer(in, env, pin map[string]any, role string, atHeight uint64) (stri
 	if code != "" {
 		return code, true
 	}
-	if code := coreBreak(in, pin, coreMap(pin["role_policy"]), role, atHeight); code != "" {
+	if code := coreBreakChecked(in, pin, coreMap(pin["role_policy"]), role, atHeight, coreEqual(coreMap(env["signatures"])["policy"], pin["role_policy"])); code != "" {
 		return code, true
 	}
 	if res, ok := coreOriginGate(a, v, false); !ok || res != "ADMIT" {
@@ -134,6 +144,16 @@ func coreOriginGate(in, value map[string]any, forbidWard bool) (string, bool) {
 	result, ok := coreOrigin(a)
 	if !ok {
 		return "", false
+	}
+	if result == "ADMIT_AUTONOMOUS" || result == "ADMIT_WARD" {
+		// The implemented positive state is the unchanged initial binding.
+		binding := coreMap(b["name_binding"])
+		if name != coreStr(binding["name"]) || !coreSamePoint(coreMap(binding["registration"]), coreMap(line["registration"])) {
+			return "ORIGIN_BINDING_INVALID", true
+		}
+		if op := coreMap(in["expected_owner_policy"]); op != nil && !coreEqual(op, binding["owner_policy"]) {
+			return "ORIGIN_BINDING_INVALID", true
+		}
 	}
 	switch result {
 	case "ADMIT_WARD":

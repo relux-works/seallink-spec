@@ -119,8 +119,12 @@ func optHeaders(i, p optMap) (optHeaderChain, bool) {
 		den := new(big.Int).Add(target, big.NewInt(1))
 		work.Add(work, new(big.Int).Div(new(big.Int).Lsh(big.NewInt(1), 256), den))
 		if height%2016 == 0 {
-			if height >= 20160 && j > 0 {
-				epoch = lastTime
+			if net == "main" && ledgerRetargetAncestor(uint64(height)+2016) < uint64(height) {
+				// When the new epoch starts at the supplied checkpoint, its
+				// trusted epoch reference already contains the preceding time.
+				if j > 0 {
+					epoch = lastTime
+				}
 			} else {
 				epoch = stamp
 			}

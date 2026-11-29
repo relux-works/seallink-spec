@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/hex"
+	"encoding/json"
 	"fmt"
 	"strings"
 )
@@ -44,7 +45,7 @@ func logIdentity(p obj, termRoot string) string {
 func logSameIssuer(a, b obj) bool {
 	return a["name"] == b["name"] && coreEqual(a["registration"], b["registration"])
 }
-func logOutputLayout(tx, p obj) string {
+func logOutputLayout(tx, p obj, commitment string) string {
 	outputs := object(tx["outputs"])
 	zero := object(outputs["0"])
 	anchored := false
@@ -58,8 +59,14 @@ func logOutputLayout(tx, p obj) string {
 		}
 	}
 	if zero != nil {
-		if !strings.HasPrefix(str(zero["script_pubkey_hex"]), "6a05534c4e4b14") || num(zero["value_sat"]) != 0 {
+		raw := wireHex(zero["script_pubkey_hex"])
+		value, known := uintVal(zero["value_sat"])
+		frame, code := ledgerFrame(raw, int64(value), nil)
+		if code != "" || frame["action"] != "0x14" || frame["commitment"] != commitment {
 			return "CHAIN_FRAME_INVALID"
+		}
+		if !known && !anchored {
+			return "UNIMPLEMENTED_ANCHOR_AMOUNT_EVIDENCE"
 		}
 		anchored = true
 	}
@@ -91,91 +98,116 @@ func logOutputLayout(tx, p obj) string {
 	}
 	return ""
 }
+
+// Walk vout 1 through active 0x14 transactions. A transaction may carry
+// unrelated fee inputs which also spend vout 1. Explore eligible parents
+// iteratively under the same cumulative budget until the pinned genesis is reached.
 func logWalk(in, tx, p obj, txid string, budget *int64) string {
 	c := object(in["chain"])
 	txs := object(c["txs"])
 	pt := object(p["prev_log_outpoint"])
 	gen := object(p["genesis_seal_outpoint"])
 	seq := num(p["seq"])
-	if seq < 1 || !logSpends(tx, pt) {
+	if seq == 0 || !logSpends(tx, pt) {
 		return "CHAIN_FRAME_INVALID"
-	}
-	for {
-		if *budget <= 0 {
-			return "CHAIN_FRAME_INVALID"
-		}
-		*budget--
-		funding := object(txs[str(pt["txid"])])
-		out := logOut(c, pt)
-		if out == nil || out["script_pubkey_hex"] == "51024e73" || out["spent_by_txid"] != txid {
-			return "CHAIN_FRAME_INVALID"
-		}
-		if code := logConfirm(in, funding); code != "" {
-			return code
-		}
-		if coreSamePoint(pt, gen) {
-			if seq != 1 {
-				return "CHAIN_FRAME_INVALID"
-			}
-			break
-		}
-		if seq <= 1 || num(pt["vout"]) != 1 {
-			return "CHAIN_FRAME_INVALID"
-		}
-		h := num(funding["confirmed_height"])
-		f, code := coreTxFrame(funding, &h)
-		if code != "" {
-			return code
-		}
-		if f["action"] != "0x14" {
-			return "CHAIN_FRAME_INVALID"
-		}
-		var prev obj
-		for _, v := range list(funding["inputs"]) {
-			i := object(v)
-			candidate := obj{"txid": i["prev_txid"], "vout": i["prev_vout"]}
-			if seq == 2 && !coreSamePoint(candidate, gen) || seq > 2 && num(candidate["vout"]) != 1 {
-				continue
-			}
-			if logOut(c, candidate)["spent_by_txid"] != pt["txid"] {
-				continue
-			}
-			if prev != nil {
-				return "UNIMPLEMENTED_AMBIGUOUS_PARENT"
-			}
-			prev = candidate
-		}
-		if prev == nil {
-			return "CHAIN_FRAME_INVALID"
-		}
-		txid = str(pt["txid"])
-		pt = prev
-		seq--
 	}
 	if supplied := object(in["genesis_seal"]); supplied != nil {
 		if !coreSamePoint(gen, supplied) {
 			return "CHAIN_FRAME_INVALID"
 		}
-		s, _, err := ledgerCompile(object(supplied["script_policy"]))
-		if err != "" || hex.EncodeToString(s) != logOut(c, gen)["script_pubkey_hex"] {
+		script, _, err := ledgerCompile(object(supplied["script_policy"]))
+		if err != "" || hex.EncodeToString(script) != logOut(c, gen)["script_pubkey_hex"] {
 			return "CHAIN_FRAME_INVALID"
 		}
 	}
-	return ""
+	type hop struct {
+		point     obj
+		spentBy   string
+		remaining uint64
+	}
+	stack := []hop{{pt, txid, seq}}
+	unavailable := ""
+	for len(stack) > 0 {
+		if *budget <= 0 {
+			return "CHAIN_FRAME_INVALID"
+		}
+		*budget--
+		curr := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		point := curr.point
+		funding := object(txs[str(point["txid"])])
+		out := logOut(c, point)
+		if out == nil || out["script_pubkey_hex"] == "51024e73" || out["spent_by_txid"] != nil && out["spent_by_txid"] != curr.spentBy {
+			continue
+		}
+		if code := logConfirm(in, funding); code != "" {
+			if unavailable == "" {
+				unavailable = code
+			}
+			continue
+		}
+		if coreSamePoint(point, gen) {
+			if curr.remaining == 1 {
+				return ""
+			}
+			continue
+		}
+		if curr.remaining <= 1 || num(point["vout"]) != 1 {
+			continue
+		}
+		height := num(funding["confirmed_height"])
+		frame, code := coreTxFrame(funding, &height)
+		if code != "" || frame["action"] != "0x14" {
+			continue
+		}
+		for _, v := range list(funding["inputs"]) {
+			input := object(v)
+			parent := obj{"txid": input["prev_txid"], "vout": input["prev_vout"]}
+			if curr.remaining == 2 && !coreSamePoint(parent, gen) || curr.remaining > 2 && num(parent["vout"]) != 1 {
+				continue
+			}
+			if int64(len(stack)) >= *budget {
+				return "CHAIN_FRAME_INVALID"
+			}
+			stack = append(stack, hop{parent, str(point["txid"]), curr.remaining - 1})
+		}
+	}
+	if unavailable != "" {
+		return unavailable
+	}
+	return "CHAIN_FRAME_INVALID"
 }
 func logFresh(in, p, tx obj, txid string) string {
 	if p["terminal"] == true && p["handover_next_policy"] == nil {
 		return ""
 	}
 	out := object(object(tx["outputs"])["1"])
-	spender := str(out["spent_by_txid"])
+	c := object(in["chain"])
+	txs := object(c["txs"])
+	point := obj{"txid": txid, "vout": jNumber(1)}
+	spender := ""
+	for id, v := range txs {
+		candidate := object(v)
+		if !logSpends(candidate, point) {
+			continue
+		}
+		if candidate["confirmed_height"] == nil && candidate["mempool"] != true && candidate["in_mempool"] != true {
+			continue
+		}
+		if spender != "" {
+			return "CHAIN_FRAME_INVALID"
+		}
+		spender = id
+	}
+	if hint := str(out["spent_by_txid"]); hint != "" && spender != hint {
+		return "CHAIN_FRAME_INVALID"
+	}
 	if spender == "" {
 		if out["absent_from_utxo"] == true {
 			return "CHAIN_FRAME_INVALID"
 		}
 		return ""
 	}
-	c := object(in["chain"])
 	spend := object(object(c["txs"])[spender])
 	if spend == nil || !logSpends(spend, obj{"txid": txid, "vout": jNumber(1)}) {
 		return "CHAIN_FRAME_INVALID"
@@ -218,7 +250,7 @@ func logCP(in, doc obj, txid, termRoot string, head, honest bool, budget *int64)
 		}
 		return 0, v
 	}
-	if code := logOutputLayout(tx, p); code != "" {
+	if code := logOutputLayout(tx, p, coreAddr(doc)); code != "" {
 		return 0, code
 	}
 	if code := logWalk(in, tx, p, txid, budget); code != "" {
@@ -264,8 +296,51 @@ func logHistory(in, doc obj, budget *int64) (string, string) {
 	if len(chain) > 64 {
 		return "", "CHAIN_FRAME_INVALID"
 	}
+	if single := object(in["predecessor_terminal_checkpoint"]); single != nil {
+		if len(chain) > 0 {
+			return "", "CHAIN_FRAME_INVALID"
+		}
+		chain = []any{single}
+	}
 	if len(chain) == 0 {
-		return "", "UNIMPLEMENTED_PERSISTED_HANDOVER"
+		j := object(in["journal"])
+		if j == nil {
+			return "", "CHAIN_FRAME_INVALID"
+		}
+		if code := continuity(j); code != "" {
+			return "", code
+		}
+		seen := map[string]bool{str(p["log_id"]): true}
+		termRoot := ""
+		for pred != "" {
+			if len(seen) > 64 || seen[pred] {
+				return "", "CHAIN_FRAME_INVALID"
+			}
+			seen[pred] = true
+			if code := logClosure(j, "log", pred); code != "" {
+				return "", code
+			}
+			state := logHead(j, pred)
+			issuer := object(p["issuer"])
+			if state == nil || state["terminal"] != true || state["issuer_name"] != issuer["name"] || !coreEqual(state["issuer_registration"], issuer["registration"]) || state["role"] != p["role"] {
+				return "", "CHAIN_FRAME_INVALID"
+			}
+			if termRoot == "" {
+				if !coreSamePoint(object(state["handover_next_outpoint"]), object(p["genesis_seal_outpoint"])) {
+					return "", "CHAIN_FRAME_INVALID"
+				}
+				termRoot = str(state["denials_root"])
+			}
+			tx := object(object(object(in["chain"])["txs"])[str(state["checkpoint_txid"])])
+			if state["block_hash"] != tx["block_hash"] {
+				return "", "CHAIN_FRAME_INVALID"
+			}
+			if code := logConfirm(in, tx); code != "" {
+				return "", code
+			}
+			pred = str(state["predecessor_log_id"])
+		}
+		return termRoot, ""
 	}
 	seen := map[string]bool{str(p["log_id"]): true}
 	prev := p
@@ -322,6 +397,10 @@ func logStandalone(in obj) string {
 			return "CHAIN_FRAME_INVALID"
 		}
 	}
+	return logPersist(in, cp, tid, h)
+}
+func logPersist(in, cp obj, tid string, h uint64) string {
+	p := payload(cp)
 	j := object(in["journal"])
 	if j == nil {
 		return "ADMIT"
@@ -378,9 +457,40 @@ func logStandalone(in obj) string {
 		return "ASSERTION_FAILED"
 	}
 	if in["replay_restart_check"] == true {
-		return "UNIMPLEMENTED_LOG_RESTART"
+		if code := logReplay(in, j, id, b); code != "" {
+			return code
+		}
 	}
 	return "ADMIT"
+}
+
+// Recompute the hash chain and log-head projection from serialized journal entries.
+func logReplay(in, j obj, logID string, want obj) string {
+	var entries []any
+	raw := wireJCS(list(j["entries"]))
+	d := json.NewDecoder(bytes.NewReader(raw))
+	d.UseNumber()
+	if err := d.Decode(&entries); err != nil {
+		return "JOURNAL_LOST"
+	}
+	id := str(j["journal_id"])
+	head := genesisCommit(id)
+	var projected obj
+	for i, v := range entries {
+		entry := object(v)
+		if entry["journal_id"] != id || num(entry["pos"]) != uint64(i+1) || entry["prev_commitment"] != head || wireCheck(entry, in, "seallink-journal-entry/1") != "" {
+			return "JOURNAL_LOST"
+		}
+		head = nextCommit(head, entry)
+		body := object(entry["body"])
+		if entry["kind"] == "log-head" && body["log_id"] == logID {
+			projected = body
+		}
+	}
+	if head != j["witness_commitment"] || uint64(len(entries)) != num(j["witness_pos"]) || !coreEqual(want, projected) {
+		return "JOURNAL_LOST"
+	}
+	return ""
 }
 
 // Rebuild the checkpoint root from a bottom-up RFC 9162 audit path.

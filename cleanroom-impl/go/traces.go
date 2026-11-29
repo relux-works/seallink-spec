@@ -132,12 +132,35 @@ func traceSteps(s obj, r traceRecord) {
 			in["invocation"] = traceObj(rec)
 			actual := safeExecute("invocation", in)
 			r(id+"/verdict", actual, traceVerdict(step))
-			if step["receipt"] != nil && step["expected_verdict"] == "ADMIT" {
+			if receipt := traceObj(step["receipt"]); receipt != nil {
+				signed := payload(receipt)
+				result := traceObj(step["result_object"])
+				r(id+"/receipt-signature", wireCheck(receipt, in, "seallink-receipt/1"), "")
+				r(id+"/receipt-invocation", digest(wireJCS(payload(object(in["invocation"])))), signed["invocation_id"])
+				if result != nil {
+					r(id+"/result-digest", digest(wireJCS(result)), signed["result_sha256"])
+					if result["mime_sha256"] != nil {
+						r(id+"/message-digest", digest(decodeHex(ledger["mime_bytes_hex"])), result["mime_sha256"])
+					}
+				}
+			}
+			if step["settlement_journal_write"] != nil {
+				r(id+"/commit", stateCommit(in, j, traceObj(step["receipt"])), "")
 				r(id+"/reservation", lastJournal(j, "reservation"), traceObj(object(step["journal_write"])["entry"]))
 				r(id+"/receipt-settlement", lastJournal(j, "settlement"), traceObj(object(step["settlement_journal_write"])["entry"]))
 			}
 			if step["verified_slots"] != nil {
-				r(id+"/verified-authority", nil, step["verified_slots"])
+				var slots, names []any
+				if actual == "ADMIT" {
+					for _, v := range list(grant["guardian_approvals"]) {
+						a := object(v)
+						slots = append(slots, a["slot"])
+						names = append(names, a["guardian_name"])
+					}
+				}
+				r(id+"/verified-authority", slots, step["verified_slots"])
+				r(id+"/verified-guardians", names, step["verified_guardians"])
+				r(id+"/event-class", schemaAction(str(payload(object(in["invocation"]))["action"]))["guardian_event_class"], step["derived_event_class"])
 			}
 			if step["dropped_before_model_context"] == true {
 				r(id+"/pre-admission-drop", actual == "WIRE_SIGNATURE", true)
@@ -146,6 +169,19 @@ func traceSteps(s obj, r traceRecord) {
 			in["seal"] = object(payload(grant)["revocation"])["seal"]
 			verdict := safeExecute("seal", in)
 			r(id+"/seal", verdict, step["expected_seal_refusal"])
+			if verdict == "SEAL_SPENT" {
+				seal := object(in["seal"])
+				out := contractOutput(in, seal)
+				spend := out["mempool_spent_by"]
+				if spend == nil {
+					spend = out["spent_by_txid"]
+				}
+				body := obj{"cause": "SEAL_SPENT", "subject": obj{"subject_kind": "grant", "subject_id": digest(wireJCS(payload(grant)))}, "observed_at": chain["now"], "observed_height": chain["tip_height"]}
+				if spend != nil {
+					body["spend_txid"] = spend
+				}
+				r(id+"/closure-append", stateRecordClosure(in, j, body), "")
+			}
 			r(id+"/closure", lastJournal(j, "closure"), traceObj(object(step["journal_write"])["entry"]))
 		}
 	}
@@ -160,73 +196,17 @@ func lastJournal(j obj, kind string) any {
 	}
 	return nil
 }
-func traceGuardians(s obj, r traceRecord) {
-	b := traceOrigin(s)
-	base := obj{"origin_bundle": b, "chain": s["chain_state"], "contract": traceObj(s["contract"]), "enabled_modules": []any{"core"}, "trusted_origin_issuer_pins": s["trusted_origin_issuer_pins"]}
-	for k, field := range map[string]string{"majority_disclosure": "majority_obj", "initial_guardian_1_disclosure": "name_pin", "machine_clause_0_disclosure": "clause"} {
-		d := object(s[k])
-		r(k, hex.EncodeToString(wireTag("seallink-clause/1", decodeHex(d["salt_hex"]), wireJCS(d[field]))), d["commitment_hex"])
-	}
-	for _, v := range list(s["assent_verdicts"]) {
-		step := object(v)
-		in := shallow(base)
-		in["assent"] = traceObj(step["assent"])
-		actual := safeExecute("assent", in)
-		r("assent/"+str(step["id"]), actual, traceVerdict(step))
-		if step["verified_slots"] != nil {
-			r("assent/verified-slots", nil, step["verified_slots"])
+func traceJournalCompare(prefix string, j obj, wants any, r traceRecord) {
+	entries := list(j["entries"])
+	r(prefix+"/entries", len(entries), len(list(wants)))
+	for n, w := range list(wants) {
+		var got any
+		if n < len(entries) {
+			got = entries[n]
 		}
-	}
-	co := object(s["co_tenant_same_role_contract"])
-	in := shallow(base)
-	in["contract"] = traceObj(co["contract"])
-	in["assents"] = traceDocs(co["assents"])
-	r("co-tenant/verdict", safeExecute("contract_assents", in), traceVerdict(co))
-	var parties []any
-	for _, a := range list(in["assents"]) {
-		parties = append(parties, payload(object(a))["party_id"])
-	}
-	sort.Slice(parties, func(i, j int) bool { return str(parties[i]) < str(parties[j]) })
-	r("co-tenant/party-ids", parties, co["expected_covered_party_ids"])
-	rec := object(s["name_recovery_positive_traces"])
-	b = shallow(b)
-	b["recovery_bindings"] = []any{traceObj(rec["candidate_b2"]), traceObj(rec["candidate_b3"])}
-	for _, k := range []string{"branch_a_timely_0x10_cancel_restores_b1", "branch_b_post_delay_recovery_promotes_b3"} {
-		z := object(rec[k])
-		i := shallow(base)
-		i["chain"] = z["chain_state"]
-		i["origin_bundle"] = b
-		// The origin evaluator currently exposes a verdict, but no derived recovery outpoint.
-		actual := safeExecute("origin_status", i)
-		r(k+"/status", actual, "ADMIT_WARD")
-		r(k+"/binding", nil, z["expected_active_binding_id"])
-		r(k+"/seal", nil, z["expected_active_recovery_seal"])
-		key := "expected_cancelled_b2_refusal"
-		candidate := "candidate_b2"
-		if z[key] == nil {
-			key = "expected_superseded_b1_refusal"
-			candidate = ""
-		}
-		current := traceObj(s["name_binding"])
-		if candidate != "" {
-			current = traceObj(rec[candidate])
-		}
-		i["assert_binding_id"] = digest(wireJCS(payload(current)))
-		r(k+"/obsolete", safeExecute("origin_status", i), z[key])
-	}
-	// Each historic stage requires authenticating the transition before its outpoint can be used.
-	for _, k := range []string{"stage_0_initial_activation", "stage_1_appointment", "stage_2_activation", "roster_transition"} {
-		stage := object(s[k])
-		id := str(stage["activation_txid"])
-		if id == "" {
-			id = str(stage["anchor_txid"])
-		}
-		tx := object(object(object(s["chain_state"])["txs"])[id])
-		r(k+"/anchor-frame", tx["opreturn_hex"], stage["opreturn_hex"])
-		r(k+"/authenticated-transition", "UNIMPLEMENTED", "verified transition")
+		r(fmt.Sprintf("%s/entry/%d", prefix, n), got, traceObj(object(w)["entry"]))
 	}
 }
-
 func traceRows(s obj, r traceRecord) {
 	root := traceObj(s["parent_grant"])
 	p := payload(root)
@@ -238,6 +218,21 @@ func traceRows(s obj, r traceRecord) {
 		rawTotals[strings.Join([]string{k.kind, k.resource, k.unit, k.window}, "|")] = jNumber(v.Uint64())
 	}
 	r("r85/totals", rawTotals, agg["computed_totals"])
+	poolBytes, poolCalls := uint64(0), uint64(0)
+	for _, v := range list(object(p["delegate"])["pools"]) {
+		q := object(v)
+		n, ok := constraintUint(q["max"])
+		if ok {
+			switch q["kind"] {
+			case "seallink/count":
+				poolCalls += n
+			case "seallink/bytes":
+				poolBytes += n
+			}
+		}
+	}
+	r("r85/pool-bytes", jNumber(poolBytes), agg["pool_max_bytes"])
+	r("r85/pool-calls", jNumber(poolCalls), agg["pool_max_calls"])
 	for _, k := range []string{"r85_negative_parent", "r86_negative_parent"} {
 		d := object(s[k])
 		np := payload(object(d["object"]))
@@ -258,7 +253,26 @@ func traceRows(s obj, r traceRecord) {
 		d := object(child[k])
 		if k == "step_b_crash_in_effect_window" {
 			tracePatch(chain, object(s["confirm_use_tx_patch"]))
-			r(k+"/verified-crash-replay", "UNIMPLEMENTED", d["expected_verdict_after_restart"])
+			cj := obj{"journal_id": s["station_a_crash_journal_id"]}
+			crash := shallow(i)
+			crash["journal"] = cj
+			admission := safeExecute("invocation", crash)
+			r(k+"/reservation-admission", admission, "ADMIT")
+			restart, reason, supported := stateRestart(crash, cj)
+			retry := reason
+			if supported && reason == "" {
+				crash["journal"] = restart
+				retry = safeExecute("invocation", crash)
+			} else if !supported {
+				retry = "UNIMPLEMENTED"
+			}
+			r(k+"/verified-crash-replay", retry, d["expected_verdict_after_restart"])
+			r(k+"/outcome", strings.ToLower(retry), d["expected_outcome"])
+			body := object(object(lastJournal(cj, "reservation"))["body"])
+			r(k+"/retained", body != nil && lastJournal(cj, "settlement") == nil, d["reservation_retained"])
+			r(k+"/unsettled-lines", jNumber(uint64(len(list(body["reservations"])))), d["expected_unsettled_count"])
+			r(k+"/no-second-effect", admission == "ADMIT" && retry == "UNCERTAIN" && len(list(restart["entries"])) == len(list(cj["entries"])), d["zero_second_effect"])
+			traceJournalCompare(k+"/crash", cj, d["crash_journal_writes"], r)
 			continue
 		}
 		tracePatch(chain, object(d["chain_patch"]))
@@ -268,11 +282,24 @@ func traceRows(s obj, r traceRecord) {
 		}
 		actual := safeExecute("invocation", a)
 		r(k+"/verdict", actual, traceVerdict(d))
+		if d["receipt"] != nil {
+			a["actual_quota_usage"] = child["actual_quota_usage"]
+			receipt := traceObj(d["receipt"])
+			r(k+"/commit", stateCommit(a, j, receipt), "")
+			r(k+"/signed-result", digest(wireJCS(traceObj(d["result_object"]))), payload(receipt)["result_sha256"])
+			traceJournalCompare(k, j, d["journal_chain"], r)
+		}
 		if d["cached_receipt_content_addr"] != nil {
-			r(k+"/cached-receipt", object(lastJournal(j, "settlement"))["receipt_sha256"], d["cached_receipt_content_addr"])
+			r(k+"/cached-receipt", object(object(lastJournal(j, "settlement"))["body"])["receipt_sha256"], d["cached_receipt_content_addr"])
 		}
 		if d["expected_settled_balances"] != nil {
-			r(k+"/balances", j["quotas_used"], d["expected_settled_balances"])
+			balances := obj{}
+			if used, ok := stateBalances(j); ok {
+				for key, n := range used {
+					balances[key.scope+"|"+key.quota] = jNumber(n)
+				}
+			}
+			r(k+"/balances", balances, d["expected_settled_balances"])
 		}
 	}
 	rv := object(s["child_2_issuer_revocation"])
@@ -283,6 +310,7 @@ func traceRows(s obj, r traceRecord) {
 		i["invocation"] = traceObj(rv[p[0]])
 		r("issuer-revocation/"+p[0], safeExecute("invocation", i), rv[p[1]])
 	}
+	r("issuer-revocation/closure", lastJournal(object(i["journal"]), "closure"), traceObj(object(rv["closure_journal_write"])["entry"]))
 	rollback := object(s["atomic_quota_rollback"])
 	j = obj{"journal_id": s["station_a_rollback_journal_id"]}
 	i["journal"] = j

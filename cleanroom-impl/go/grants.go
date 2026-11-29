@@ -112,6 +112,9 @@ func childGrant(in, p, c, childEnv, path obj) (string, bool) {
 	if d == nil || c["delegate"] != nil || object(c["revocation"])["mode"] != "seal" {
 		return "GRANT_NOT_DELEGABLE", true
 	}
+	if object(c["parent"])["grant_id"] != digest(wireJCS(p)) {
+		return "GRANT_NOT_DELEGABLE", true
+	}
 	if _, code := poolTotals(p); code != "" {
 		return code, true
 	}
@@ -150,7 +153,12 @@ func childGrant(in, p, c, childEnv, path obj) (string, bool) {
 	if !linked {
 		return "GRANT_ROW_INVALID", true
 	}
-	if template["notary_mode"] == "required_act" && object(in["bundle"])["notary_act"] == nil {
+	rev := object(c["revocation"])
+	sp := object(object(rev["seal"])["script_policy"])
+	if sp["kind"] == "key" && sp["pk"] != d["child_seal_key"] || sp["kind"] == "branch" && object(sp["keys"])["issuer"] != d["child_seal_key"] {
+		return "GRANT_CHILD_WIDER", true
+	}
+	if template["notary_mode"] == "required_act" && object(object(in["bundle"])["notary_act"]) == nil {
 		return "NOTARY_REQUIRED", true
 	}
 	if !reflect.DeepEqual(object(childEnv["signatures"])["policy"], obj{"m": jNumber(1), "pks": []any{d["key"]}}) {
@@ -205,6 +213,13 @@ func invocationClosures(j obj, grants []any) string {
 	}
 	for _, v := range grants {
 		g := payload(object(v))
+		parent := object(g["parent"])
+		if parent != nil {
+			row := fmt.Sprintf("%s:%d", str(parent["grant_id"]), num(parent["ordinal"]))
+			if closed[row] != nil || closed["row:"+row] != nil {
+				return "GRANT_ROW_STOPPED"
+			}
+		}
 		issuer := object(g["issuer"])
 		reg := object(issuer["registration"])
 		role := fmt.Sprintf("role:%s:%s:%d:grant:%s", str(issuer["name"]), str(reg["txid"]), num(reg["vout"]), digest(wireJCS(issuer["role_policy"])))
@@ -233,7 +248,10 @@ func invocationRun(in obj) (string, bool) {
 		return "GRANT_EXECUTOR_MISMATCH", true
 	}
 	grants, path := list(b["grants"]), list(p["proof_path"])
-	if len(grants) == 0 || len(grants) != len(path) || len(grants) > 2 {
+	if len(grants) == 0 || len(grants) != len(path) {
+		return "WIRE_MEMBER", true
+	}
+	if len(grants) > 2 {
 		return "GRANT_NOT_DELEGABLE", true
 	}
 	var docs []obj
@@ -260,7 +278,7 @@ func invocationRun(in obj) (string, bool) {
 	rec := object(leaf["recipient"])
 	pol := object(object(env["signatures"])["policy"])
 	if rec["mode"] == "key" || rec["mode"] == "group" {
-		want := object(rec["policy"])
+		want := object(rec["threshold"])
 		if rec["mode"] == "key" {
 			want = obj{"m": jNumber(1), "pks": []any{rec["key"]}}
 			if a := str(rec["alg"]); a != "" && a != "bip340" {
@@ -278,6 +296,9 @@ func invocationRun(in obj) (string, bool) {
 				return c, true
 			}
 		}
+		if used := object(object(in["journal"])["nonces"])[str(p["nonce"])]; used != nil && used != digest(wireJCS(p)) {
+			return "INVOKE_REPLAY", true
+		}
 		if code, found := stateCached(object(in["journal"]), digest(wireJCS(p)), str(p["nonce"])); found {
 			return code, true
 		}
@@ -292,7 +313,7 @@ func invocationRun(in obj) (string, bool) {
 	}
 	docs = append(docs, p)
 	for _, doc := range docs {
-		if doc["network"] != chain["network"] || doc["genesis"] != nil && doc["genesis"] != chain["genesis"] {
+		if doc["network"] != nil && doc["network"] != chain["network"] || doc["genesis"] != nil && doc["genesis"] != chain["genesis"] {
 			return "CHAIN_MISMATCH", true
 		}
 	}
@@ -327,7 +348,7 @@ func invocationRun(in obj) (string, bool) {
 		}
 		return "", false
 	}
-	if code := coreBreak(s, issuer, object(issuer["role_policy"]), "grant", tip); code != "" {
+	if code := coreBreakChecked(s, issuer, object(issuer["role_policy"]), "grant", tip, reflect.DeepEqual(object(object(grants[0])["signatures"])["policy"], issuer["role_policy"])); code != "" {
 		return code, true
 	}
 	if !reflect.DeepEqual(object(object(grants[0])["signatures"])["policy"], issuer["role_policy"]) {
@@ -344,7 +365,7 @@ func invocationRun(in obj) (string, bool) {
 		if digest(wireJCS(payload(contract))) != root["contract_id"] {
 			return "CONTRACT_ID_MISMATCH", true
 		}
-		return "", false
+		return grantContract(in, root, b, contract)
 	}
 	if len(grants) == 2 {
 		return childGrant(in, root, leaf, object(grants[1]), object(path[1]))
@@ -354,7 +375,7 @@ func invocationRun(in obj) (string, bool) {
 	}
 	rev := object(leaf["revocation"])
 	if rev["mode"] == "window_only" {
-		if in["allow_window_only"] != true {
+		if in["allow_window_only"] != true || act["require_seal"] == true {
 			return "GRANT_SEAL_REQUIRED", true
 		}
 		return "", false
@@ -373,13 +394,30 @@ func invocationRun(in obj) (string, bool) {
 	}
 	dh := hex.EncodeToString(tagged("seallink-issuance/1", wireJCS(prep)))
 	if frame["action"] == "0x02" {
-		return "", false
-	}
-	if frame["action"] != "0x01" || frame["commitment"] != dh {
+		proof := object(pkt["batch_proof"])
+		if proof["leaf_digest"] != dh || !ledgerBatchProof(proof, decodeHex(frame["commitment"])) {
+			return "CHAIN_FRAME_INVALID", true
+		}
+	} else if frame["action"] != "0x01" || frame["commitment"] != dh {
 		return "CHAIN_FRAME_INVALID", true
 	}
+	line := object(object(chain["names"])[str(issuer["name"])])
+	var atIssue uint64
+	for _, v := range list(line["updates"]) {
+		u := object(v)
+		if ht, ok := uintVal(u["confirmed_height"]); ok && ht <= h && ht > atIssue {
+			atIssue = ht
+		}
+	}
+	life := uint64(36000)
+	if chain["network"] == "regtest" {
+		life = 30
+	}
+	if atIssue > 0 && num(root["not_after_height"]) > atIssue+life {
+		return "GRANT_WINDOW_CLOSED", true
+	}
 	recent, ok := uintVal(object(chain["blocks"])[str(root["recent_block"])])
-	if !ok || h < recent || h-recent > 432 {
+	if !ok || h <= recent || h-recent > 432 {
 		return "CHAIN_RECENCY_INVALID", true
 	}
 	seal := object(rev["seal"])
@@ -394,7 +432,7 @@ func invocationRun(in obj) (string, bool) {
 	if rev["construction"] != "W" || !link || len(list(fund["inputs"])) == 0 {
 		return "CHAIN_TX_CONSTRUCTION", true
 	}
-	for _, transaction := range []obj{fund, tx} {
+	for which, transaction := range []obj{fund, tx} {
 		for _, v := range list(transaction["inputs"]) {
 			vin := object(v)
 			funding := object(txs[str(vin["prev_txid"])])
@@ -404,13 +442,13 @@ func invocationRun(in obj) (string, bool) {
 			if vin["script_sig_hex"] != "" || len(w) < 2 || !(len(spk) == 22 && spk[0] == 0 && spk[1] == 20 || len(spk) == 34 && spk[0] == 0 && spk[1] == 32) {
 				return "CHAIN_TX_CONSTRUCTION", true
 			}
-			if len(spk) == 22 && !coreDER(w[0]) {
+			if len(spk) == 22 && (!coreDER(w[0]) || !validFundingKey(spk, w)) {
 				return "CHAIN_TX_CONSTRUCTION", true
 			}
 			if len(spk) == 34 {
 				return "", false
 			}
-			if vin["prev_txid"] != seal["txid"] && (funding["confirmed_height"] == nil || num(funding["confirmed_height"]) >= h) {
+			if which == 1 && vin["prev_txid"] != seal["txid"] && (funding["confirmed_height"] == nil || num(funding["confirmed_height"]) >= h) {
 				return "CHAIN_TX_CONSTRUCTION", true
 			}
 		}
@@ -429,5 +467,5 @@ func invocationRun(in obj) (string, bool) {
 	if c, ok := coreSeal(s, rev["kind"] == "single_use"); !ok || c != "ADMIT" {
 		return c, ok
 	}
-	return "", false // Named-recipient, contract and executor checks, final recheck and reservation must all finish before admission.
+	return finishRoot(s, root, p, env, b, value)
 }

@@ -80,7 +80,15 @@ func journalRunner(r string, in obj) (string, bool) {
 		if in["expect_gt_16384"] == true && len(raw) <= 16384 {
 			return "ASSERTION_FAILED", true
 		}
-		return coreResult(wireCheck(entry, in, "seallink-journal-entry/1"))
+		j := obj{"journal_id": id}
+		code := appendJournal(in, j, str(in["kind"]), object(in["body"]))
+		if code != "" {
+			if len(list(j["entries"])) != 0 {
+				return "ASSERTION_FAILED", true
+			}
+			return code, true
+		}
+		return coreResult(wireCheck(object(lastJournal(j, str(in["kind"]))), in, "seallink-journal-entry/1"))
 	case "journal_cas_fence":
 		w := auditWitness{id: id, head: head, token: 1}
 		old := w.token
@@ -139,6 +147,13 @@ func appendJournal(in, j obj, kind string, body obj) string {
 	entry := jEntry(id, pos+1, head, kind, body)
 	if c := wireCheck(entry, in, "seallink-journal-entry/1"); c != "" {
 		return c
+	}
+	if kind == "settlement" && body["outcome"] == "uncertain" {
+		for _, v := range list(body["settlements"]) {
+			if object(v)["released"] != "0" {
+				return "WIRE_MEMBER"
+			}
+		}
 	}
 	witness := object(in["external_witness"])
 	w := auditWitness{id: id, head: head, pos: pos, token: uint64(token)}

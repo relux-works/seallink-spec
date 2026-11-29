@@ -225,6 +225,9 @@ func coreSeal(in map[string]any, once bool) (string, bool) {
 			spendID = k
 		}
 	}
+	if hint := coreStr(out["spent_by_txid"]); hint != "" && hint != spendID {
+		return "", false
+	}
 	if once {
 		if spend == nil {
 			if out["absent_from_utxo"] == true {
@@ -292,6 +295,20 @@ func corePin(v any) bool {
 func runCore(runner string, in map[string]any) (string, bool) {
 	switch runner {
 	case "init_verifier":
+		net := in["pinned_network"]
+		gen := in["pinned_genesis"]
+		if net == nil {
+			net = "main"
+		}
+		if gen == nil {
+			gen = coreMainGenesis
+		}
+		if (net != "main" && net != "regtest") || !coreHex(gen, 32) || net == "main" && gen != coreMainGenesis {
+			return "CHAIN_MISMATCH", true
+		}
+		if _, present := in["trusted_origin_issuer_pins"]; present && coreList(in["trusted_origin_issuer_pins"]) == nil {
+			return "ORIGIN_UNVERIFIED", true
+		}
 		for _, v := range coreList(in["trusted_origin_issuer_pins"]) {
 			if !corePin(v) {
 				return "ORIGIN_UNVERIFIED", true

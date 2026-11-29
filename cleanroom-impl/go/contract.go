@@ -18,6 +18,15 @@ func contractRunner(runner string, in obj) (string, bool) {
 		if len(assents) != len(parties) {
 			return invalidAssent, true
 		}
+		for _, entry := range parties {
+			party := object(entry)
+			if oid := party["ward_origin_id"]; oid != nil {
+				b := contractBundle(in, oid)
+				if b == nil || coreAddr(payload(object(b["origin"]))) != oid {
+					return "ORIGIN_UNVERIFIED", true
+				}
+			}
+		}
 		seen := map[string]bool{}
 		for _, a := range assents {
 			doc := object(a)
@@ -161,17 +170,23 @@ func contractAssent(in obj) string {
 	pin := object(party["name_pin"])
 	name := str(pin["name"])
 	if p["party_name"] != nil && p["party_name"] != name {
+		if oid := party["ward_origin_id"]; oid != nil {
+			b := contractBundle(in, oid)
+			if binding := object(b["name_binding"]); binding != nil && binding["name"] != name {
+				return "ORIGIN_BINDING_INVALID"
+			}
+		}
 		return invalidAssent
 	}
 	if party["ward_origin_id"] != nil {
 		code := contractWard(in, party, doc, eval)
-		if code != "" {
+		if code != "" && code != "UNIMPLEMENTED_ORIGIN_STATE" {
 			return code
 		}
 		if in["anchor_height"] != nil && !contractVerifyAssentAnchor(in, doc, contract, uint64(eval)) {
 			return invalidAssent
 		}
-		return ""
+		return code
 	}
 	policy := object(party["signing_policy"])
 	if policy == nil {
@@ -184,10 +199,9 @@ func contractAssent(in obj) string {
 		if e != "" {
 			return e
 		}
-		if e, ok := coreOriginGate(ni, val, true); !ok {
-			return "UNIMPLEMENTED_ORIGIN"
-		} else if e != "ADMIT" {
-			return e
+		outcome, complete := coreOriginGate(ni, val, true)
+		if complete && outcome != "ADMIT" {
+			return outcome
 		}
 		ni["check_role"] = "grant"
 		ni["presented_role_policy"] = policy
@@ -196,6 +210,9 @@ func contractAssent(in obj) string {
 		}
 		if code := coreBreak(in, pin, policy, "grant", uint64(eval)); code != "" {
 			return code
+		}
+		if !complete {
+			return "UNIMPLEMENTED_ORIGIN"
 		}
 	}
 	if !coreEqual(object(doc["signatures"])["policy"], policy) {
@@ -220,13 +237,10 @@ func contractTermination(in obj) string {
 	if policy["kind"] == "branch" {
 		branch = map[string]string{"either_of_2": "either_party", "both_of_2": "both_together", "arbiter_or_both": "arbiter"}[str(policy["template"])]
 	}
-	if p["termination_branch"] != branch {
-		return "CONTRACT_TERMS_MISMATCH"
-	}
 	sig := object(object(doc["signatures"])["policy"])
 	ctx := object(p["guardian_context"])
 	if ctx != nil {
-		if branch == "arbiter" {
+		if p["termination_branch"] == "arbiter" {
 			return "WIRE_SIGNATURE"
 		}
 		var party obj
@@ -245,7 +259,7 @@ func contractTermination(in obj) string {
 		}
 	} else {
 		ok := false
-		if branch == "arbiter" {
+		if p["termination_branch"] == "arbiter" {
 			mod := object(contract["moderation"])
 			ok = sig != nil && (coreEqual(contract["arbiter_signing_policy"], sig) || (mod["moderator_key"] != nil && coreEqual(corePolicy1(mod["moderator_key"]), sig)))
 		} else {
@@ -262,6 +276,9 @@ func contractTermination(in obj) string {
 		if e := wireCheck(doc, in, "seallink-termination/1"); e != "" {
 			return e
 		}
+	}
+	if p["termination_branch"] != branch {
+		return "CONTRACT_TERMS_MISMATCH"
 	}
 	if id := in["spend_txid"]; id != nil {
 		tx := contractTx(in, id)

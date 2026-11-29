@@ -55,26 +55,32 @@ func optForbiddenExport(item optMap) bool {
 func optSpent(i, seal optMap) bool {
 	chain := optObj(i["chain"])
 	txs := optObj(chain["txs"])
-	tx := optObj(txs[optString(seal["txid"])])
-	o := optObj(optObj(tx["outputs"])[fmt.Sprint(seal["vout"])])
-	spender := optObj(txs[optString(o["spent_by_txid"])])
+	fund := optObj(txs[optString(seal["txid"])])
+	o := optObj(optObj(fund["outputs"])[fmt.Sprint(seal["vout"])])
 	spk, _, code := ledgerCompile(optObj(seal["script_policy"]))
-	depth := optInt(i["operator_min_depth"])
-	if depth < 1 {
-		depth = 1
-	}
-	tip := optInt(chain["tip_height"])
-	spent := optInt(spender["confirmed_height"])
-	if code != "" || o["script_pubkey_hex"] != optEnc(spk) || optInt(tx["confirmed_height"]) < 0 || spent < 0 || tip-spent+1 < depth {
+	fundDepth, active := coreTxDepth(chain, fund)
+	if code != "" || o["script_pubkey_hex"] != optEnc(spk) || !active || fundDepth < 1 {
 		return false
 	}
-	for _, v := range optList(spender["inputs"]) {
-		in := optObj(v)
-		if in["prev_txid"] == seal["txid"] && optEqual(in["prev_vout"], seal["vout"]) {
-			return true
+	depth := max(int64(1), optInt(i["operator_min_depth"]))
+	found := false
+	for _, item := range txs {
+		tx := optObj(item)
+		d, ok := coreTxDepth(chain, tx)
+		if !ok || d < depth || d > fundDepth {
+			continue
+		}
+		for _, v := range optList(tx["inputs"]) {
+			in := optObj(v)
+			if in["prev_txid"] == seal["txid"] && optEqual(in["prev_vout"], seal["vout"]) {
+				if found {
+					return false
+				}
+				found = true
+			}
 		}
 	}
-	return false
+	return found
 }
 func optMigration(i optMap) string {
 	env := optObj(i["migration"])
@@ -229,7 +235,7 @@ func optMigration(i optMap) string {
 		}
 	}
 	body := optMap{"migration_id": p["migration_id"], "holder_name": holder["name"], "source_name": src["name"], "inventory_sha256": p["inventory_sha256"], "recorded_at": optNum(now)}
-	if s := optAppend(i, j, "migration-applied", body); s != "" {
+	if s := appendJournal(i, j, "migration-applied", body); s != "" {
 		return s
 	}
 	j["migrations_applied"] = append(optList(j["migrations_applied"]), p["migration_id"])
@@ -252,34 +258,4 @@ func optOriginGuard(i, pin, val optMap) string {
 	}
 	// Origin status and the exact effective binding must be evaluated together.
 	return "UNIMPLEMENTED"
-}
-func optAppend(i, j optMap, kind string, body optMap) string {
-	if s := continuity(j); s != "" {
-		return s
-	}
-	id := optString(j["journal_id"])
-	pos := num(j["pos"])
-	head := optString(j["commitment"])
-	if head == "" {
-		head = genesisCommit(id)
-	}
-	entry := jEntry(id, pos+1, head, kind, body)
-	if s := optWire(i, entry); s != "" {
-		return s
-	}
-	witness := auditWitness{id: id, token: 1, pos: num(j["witness_pos"]), head: optString(j["witness_commitment"])}
-	if witness.head == "" && witness.pos == 0 {
-		witness.head = genesisCommit(id)
-	}
-	newHead := nextCommit(head, entry)
-	if s := witness.advance(id, 1, pos, head, newHead); s != "" {
-		return s
-	}
-	j["entries"] = append(optList(j["entries"]), entry)
-	j["pos"] = jNumber(pos + 1)
-	j["prev_commitment"] = head
-	j["commitment"] = newHead
-	j["witness_pos"] = jNumber(witness.pos)
-	j["witness_commitment"] = witness.head
-	return ""
 }

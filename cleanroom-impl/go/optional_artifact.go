@@ -13,7 +13,7 @@ func optTicketResult(s string) string {
 		return ""
 	case "LOG_ENTRY_REVOKED", "CRED_REVOKED_FOR_CAUSE", "SEAL_SPENT":
 		return optPolicyDeny
-	case "CHAIN_FRAME_INVALID", "LOG_CHAIN_INVALID", "CHAIN_DEPTH_INSUFFICIENT", "WIRE_SIGNATURE", "SEAL_UNAVAILABLE":
+	case "CHAIN_FRAME_INVALID", "CRED_ANCHOR_MISSING", "LOG_CHAIN_INVALID", "CHAIN_DEPTH_INSUFFICIENT", "WIRE_SIGNATURE", "SEAL_UNAVAILABLE":
 		return optBadProof
 	}
 	return s
@@ -28,7 +28,11 @@ func optArtifactCtx(e optMap, release bool) optMap {
 			src = "act_" + k
 		}
 		if v, ok := e[src]; ok {
-			m[k] = v
+			dest := k
+			if dest == "state_inclusion" {
+				dest = "state_record_inclusion"
+			}
+			m[dest] = v
 		}
 	}
 	if m["head_checkpoint"] == nil {
@@ -293,12 +297,9 @@ func optTargetProof(i, pol optMap, target string, n, head optMap, tx string) str
 		}
 		return ""
 	}
-	if n["target_state_inclusion"] != nil {
-		return "UNIMPLEMENTED"
-	}
 	doc := optObj(n["target_state_record"])
 	r := optObj(doc["payload"])
-	if r["denial_key"] != proof["key_str"] || r["log_id"] != p["log_id"] || !optNet(i, r) || optWire(i, doc) != "" {
+	if r["denial_key"] != proof["key_str"] || !logSameIssuer(optObj(r["issuer"]), optObj(p["issuer"])) || r["role"] != "notary" || !optNet(i, r) || optWire(i, doc) != "" {
 		return optBadProof
 	}
 	kind := byte(2)
@@ -307,12 +308,37 @@ func optTargetProof(i, pol optMap, target string, n, head optMap, tx string) str
 	} else if r["type"] != "seallink-log-revocation/1" {
 		return optBadProof
 	}
-	if optEnc(wireTag("seallink-log-entry/1", []byte{kind}, wireSHA(wireJCS(doc)))) != proof["value"] {
+	if optHash(doc) != proof["value"] {
 		return optBadProof
 	}
 	h := optInt(optObj(optObj(optObj(i["chain"])["txs"])[tx])["confirmed_height"])
 	if h < 0 {
 		return optBadProof
+	}
+	if r["log_id"] != p["log_id"] {
+		return "UNIMPLEMENTED_INHERITED_DENIAL"
+	}
+	if inc := optObj(n["target_state_inclusion"]); inc != nil {
+		a := optCopy(i)
+		a["predecessor_chain"] = n["predecessor_chain"]
+		budget := coreInt(i["max_total_0x14_steps"], 16384)
+		term, code := logHistory(a, head, &budget)
+		if code != "" {
+			return optTicketResult(code)
+		}
+		cp := optObj(inc["checkpoint"])
+		ip := wirePayload(cp)
+		if ip["log_id"] != p["log_id"] || !logSameIssuer(optObj(ip["issuer"]), optObj(p["issuer"])) || ip["role"] != "notary" {
+			return optBadProof
+		}
+		anchor, code := logCP(a, cp, optString(inc["checkpoint_txid"]), term, false, true, &budget)
+		if code != "" {
+			return optTicketResult(code)
+		}
+		if !logAncestor(ip, p, optObj(inc["checkpoints_proof"])) || !logBatch(optObj(inc["batch_proof"]), ip, doc, kind) {
+			return optBadProof
+		}
+		h = int64(anchor)
 	}
 	res, ok := coreIssuer(i, doc, optObj(r["issuer"]), "notary", uint64(h))
 	if !ok {

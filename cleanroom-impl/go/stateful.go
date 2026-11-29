@@ -112,6 +112,7 @@ func stateReconcile(receipt, reserve obj, usage obj) ([]any, string) {
 	}
 	seen := map[settlementKey]bool{}
 	meters := map[string]uint64{}
+	displayKeys := map[string][4]string{}
 	for _, x := range input {
 		l := object(x)
 		k := stateSetKey(l)
@@ -125,6 +126,11 @@ func stateReconcile(receipt, reserve obj, usage obj) ([]any, string) {
 			return nil, "WIRE_MEMBER"
 		}
 		key := stateQKey(r)
+		tuple := [4]string{k.kind, k.resource, k.unit, k.window}
+		if identity, found := displayKeys[key]; found && identity != tuple {
+			return nil, "INVALID_FIXTURE"
+		}
+		displayKeys[key] = tuple
 		if old, found := meters[key]; !found || n < old {
 			meters[key] = n
 		}
@@ -231,7 +237,13 @@ func stateCommit(in, j, receipt obj) string {
 		body["closes_grant_id"] = r["grant_id"]
 	}
 	stateField(j, "receipt_store")[ca] = receipt
-	return appendJournal(in, j, "settlement", body)
+	if c := appendJournal(in, j, "settlement", body); c != "" {
+		return c
+	}
+	if body["single_use_consumed"] == true {
+		stateField(j, "closures")["grant:"+str(r["grant_id"])] = obj{"cause": "SINGLE_USE_CONSUMED"}
+	}
+	return ""
 }
 
 // Rebuild from serialized entries and content-addressed receipts. The witness
@@ -246,6 +258,19 @@ func stateRestart(in, j obj) (obj, string, bool) {
 	head := genesisCommit(id)
 	var pos uint64
 	re["receipt_store"] = old["receipt_store"]
+	// Issuance metadata belongs to the local challenge issuer; consumption is
+	// restored independently from persisted nonce entries.
+	if issued := object(old["auth_nonces"]); issued != nil {
+		seeds := obj{}
+		for nonce, raw := range issued {
+			entry := shallow(object(raw))
+			entry["used"] = false
+			seeds[nonce] = entry
+		}
+		re["auth_nonces"] = seeds
+	}
+	marks := obj{}
+	re["quota_watermarks"] = marks
 	for _, x := range list(old["entries"]) {
 		e := object(x)
 		pos++
@@ -254,19 +279,42 @@ func stateRestart(in, j obj) (obj, string, bool) {
 		}
 		b := object(e["body"])
 		switch e["kind"] {
+		case "session-use", "session-state":
+			if !sessionReplay(re, str(e["kind"]), b) {
+				return nil, "JOURNAL_LOST", true
+			}
 		case "closure":
 			stateField(re, "closures")[stateClosureKey(object(b["subject"]), str(b["cause"]))] = b
-		case "nonce", "recovery", "boundary":
+		case "nonce":
+			if n := object(object(re["auth_nonces"])[str(b["nonce"])]); n != nil && b["scope"] == "auth" {
+				n["used"] = true
+			}
+		case "recovery", "boundary":
 		case "manifest-head":
-			re["manifest_heads"] = append(list(re["manifest_heads"]), b)
+			headEntry := shallow(b)
+			headEntry["reg_key"] = coreRegKey(object(b["registration"]))
+			headEntry["sha256"] = b["manifest_sha256"]
+			re["manifest_heads"] = append(list(re["manifest_heads"]), headEntry)
 		case "reservation":
+			for _, item := range list(b["reservations"]) {
+				line := object(item)
+				if strings.HasPrefix(str(line["window"]), "seconds:") {
+					key := stateQKey(line)
+					if num(b["recorded_at"]) > num(marks[key]) {
+						marks[key] = b["recorded_at"]
+					}
+				}
+			}
 			if stateStored(re, "reservation", str(b["invocation_id"])) != nil {
 				return nil, "JOURNAL_LOST", true
 			}
 		case "settlement":
 			ca := str(b["receipt_sha256"])
 			rx := object(object(old["receipt_store"])[ca])
-			if rx == nil || ca != digest(wireJCS(rx)) || wireCheck(rx, in, "seallink-receipt/1") != "" {
+			if rx == nil || ca != digest(wireJCS(rx)) {
+				return nil, "INVOKE_REPLAY", true
+			}
+			if wireCheck(rx, in, "seallink-receipt/1") != "" {
 				return nil, "JOURNAL_LOST", true
 			}
 			r := stateStored(re, "reservation", str(b["invocation_id"]))
@@ -275,6 +323,12 @@ func stateRestart(in, j obj) (obj, string, bool) {
 				return nil, "JOURNAL_LOST", true
 			}
 			lines, c := stateReconcile(p, r, nil)
+			if b["single_use_consumed"] == true {
+				if !reflect.DeepEqual(r["use_txid"], b["use_txid"]) || r["single_use"] != true || b["closes_grant_id"] != r["grant_id"] {
+					return nil, "JOURNAL_LOST", true
+				}
+				stateField(re, "closures")["grant:"+str(r["grant_id"])] = obj{"cause": "SINGLE_USE_CONSUMED"}
+			}
 			if c != "" || !reflect.DeepEqual(b["settlements"], lines) {
 				return nil, "JOURNAL_LOST", true
 			}
@@ -338,6 +392,92 @@ func stateStepMatch(code string, s obj) bool {
 	got := outcome(code)
 	return got.Verdict == s["want_verdict"] && got.Refusal == s["want_refusal"]
 }
+
+// Persist the manifest watermark only after the writer-verified name walk.
+func stateManifest(in, j obj) (string, bool) {
+	m := shallow(in)
+	m["check_manifest"] = true
+	name := str(m["name"])
+	line := object(object(object(m["chain"])["names"])[name])
+	updates := list(line["updates"])
+	if len(updates) == 0 {
+		return coreResult("NAME_NOT_FOUND")
+	}
+	active := map[string]bool{}
+	for _, x := range updates {
+		active[str(object(x)["txid"])] = true
+	}
+	p := object(line["registration"])
+	reg := coreRegKey(p)
+	removed := obj{}
+	var current obj
+	var watermarks []any
+	for _, x := range list(j["manifest_heads"]) {
+		h := object(x)
+		if h["name"] != name || h["reg_key"] != reg {
+			continue
+		}
+		for k, v := range object(h["removed_sets"]) {
+			if num(v) > num(removed[k]) {
+				removed[k] = v
+			}
+		}
+		if active[str(h["anchoring_txid"])] {
+			current = h
+		}
+	}
+	if current != nil {
+		entry := shallow(current)
+		entry["removed_sets"] = removed
+		watermarks = append(watermarks, entry)
+	}
+	local := shallow(j)
+	local["manifest_heads"] = watermarks
+	m["journal"] = local
+	val, code := coreName(m)
+	if code != "" {
+		return code, true
+	}
+	pin := object(val["m"])
+	h := str(pin["h"])
+	manifest := object(object(m["manifests"])[h])
+	if manifest == nil {
+		manifest = object(object(object(m["chain"])["manifests"])[h])
+	}
+	if code := wireCheck(manifest, m, "seallink-manifest/1"); code != "" {
+		return code, true
+	}
+	sets := object(manifest["sets"])
+	for k, v := range sets {
+		if num(object(v)["seq"]) <= num(removed[k]) {
+			return "MANIFEST_ROLLBACK", true
+		}
+	}
+	for k, v := range object(current["sets"]) {
+		if sets[k] == nil && num(object(v)["seq"]) > num(removed[k]) {
+			removed[k] = object(v)["seq"]
+		}
+	}
+	anchor := object(updates[len(updates)-1])["txid"]
+	if current != nil && current["sha256"] == h && current["anchoring_txid"] == anchor {
+		return "ADMIT", true
+	}
+	body := obj{"name": name, "registration": p, "seq": manifest["seq"], "manifest_sha256": h, "anchoring_txid": anchor}
+	if len(sets) > 0 {
+		body["sets"] = sets
+	}
+	if len(removed) > 0 {
+		body["removed_sets"] = removed
+	}
+	if c := appendJournal(in, j, "manifest-head", body); c != "" {
+		return c, true
+	}
+	idx := shallow(body)
+	idx["sha256"] = h
+	idx["reg_key"] = reg
+	j["manifest_heads"] = append(list(j["manifest_heads"]), idx)
+	return "ADMIT", true
+}
 func stateRunSteps(in, j obj, steps []any, defaultKind string) (obj, string, bool) {
 	for _, v := range steps {
 		s := object(v)
@@ -374,7 +514,9 @@ func stateRunSteps(in, j obj, steps []any, defaultKind string) (obj, string, boo
 			if code == "ADMIT" && ok && m["receipt_env"] != nil {
 				code, ok = coreResult(stateCommit(m, j, object(m["receipt_env"])))
 			}
-		case "credential", "federation", "auth_challenge", "auth_upgrade", "owner_command", "statement", "origin_status", "manifest":
+		case "manifest":
+			code, ok = stateManifest(m, j)
+		case "credential", "federation", "auth_challenge", "auth_upgrade", "owner_command", "statement", "origin_status":
 			code, ok = execute(kind, m)
 		default:
 			return j, "", false
@@ -412,6 +554,8 @@ func stateBalances(j obj) (map[stateAccount]uint64, bool) {
 		k := ""
 		field := ""
 		switch e["kind"] {
+		case "session-use":
+			k, field = "debits", "amount"
 		case "reservation":
 			k, field = "reservations", "amount"
 		case "settlement":
@@ -422,6 +566,9 @@ func stateBalances(j obj) (map[stateAccount]uint64, bool) {
 		for _, x := range list(b[k]) {
 			row := object(x)
 			scope := str(row["account"]) + ":" + str(row["grant_id"])
+			if row["account"] == "session" {
+				scope = "session:" + str(b["session_id"])
+			}
 			if row["account"] == "row" {
 				scope += ":" + strconv.FormatUint(num(row["row_ordinal"]), 10)
 			}
@@ -431,7 +578,7 @@ func stateBalances(j obj) (map[stateAccount]uint64, bool) {
 			if !ok {
 				return nil, false
 			}
-			if k == "reservations" {
+			if k != "settlements" {
 				if ^uint64(0)-v < n {
 					return nil, false
 				}

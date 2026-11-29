@@ -107,11 +107,13 @@ func logClosure(j obj, kind, id string) string {
 			return code
 		}
 	}
-	for _, v := range list(j["initial_entries"]) {
-		e := object(v)
-		if e["kind"] == "closure" {
-			if code := find(object(e["body"])); code != "" {
-				return code
+	for _, field := range []string{"initial_entries", "entries"} {
+		for _, v := range list(j[field]) {
+			e := object(v)
+			if e["kind"] == "closure" {
+				if code := find(object(e["body"])); code != "" {
+					return code
+				}
 			}
 		}
 	}
@@ -234,8 +236,14 @@ func logItem(in obj, kind string) (string, bool) {
 						return "CHAIN_FRAME_INVALID", true
 					}
 				}
-				if in["journal"] != nil {
-					return "UNIMPLEMENTED_JOURNAL_CLOSURE", true
+				if j := object(in["journal"]); j != nil {
+					if code := logConfirm(in, spender); code != "" {
+						return "SEAL_SPENT", true
+					}
+					body := obj{"subject": obj{"subject_kind": "credential", "subject_id": coreAddr(p)}, "cause": "CRED_REVOKED_FOR_CAUSE", "observed_at": c["now"], "observed_height": spender["confirmed_height"]}
+					if code := appendJournal(in, j, "closure", body); code != "" {
+						return code, true
+					}
 				}
 				return "CRED_REVOKED_FOR_CAUSE", true
 			}
@@ -289,7 +297,42 @@ func logItem(in obj, kind string) (string, bool) {
 	}
 	return "ADMIT", true
 }
+
+// Materialize the runner's initial {kind,body} records as ordinary entries
+// before evaluating the case, retaining only complete wire-valid progress.
+func logPrepareJournal(in, j obj) string {
+	initial := list(j["initial_entries"])
+	if len(initial) == 0 {
+		return ""
+	}
+	if num(j["pos"]) != 0 || len(list(j["entries"])) > 0 {
+		return "UNIMPLEMENTED_COMBINED_JOURNAL_SEEDS"
+	}
+	scratch := shallow(j)
+	delete(scratch, "initial_entries")
+	opts := shallow(in)
+	delete(opts, "external_witness")
+	for _, v := range initial {
+		e := object(v)
+		if code := appendJournal(opts, scratch, str(e["kind"]), object(e["body"])); code != "" {
+			return code
+		}
+	}
+	delete(j, "initial_entries")
+	for k, v := range scratch {
+		j[k] = v
+	}
+	return ""
+}
 func logRunner(r string, in obj) (string, bool) {
+	switch r {
+	case "credential", "release", "notary_act", "log_checkpoint", "log_fraud":
+		if code := logPrepareJournal(in, object(in["journal"])); code != "" {
+			return code, true
+		}
+	default:
+		return "", false
+	}
 	switch r {
 	case "credential", "release", "notary_act":
 		return logItem(in, r)

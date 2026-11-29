@@ -92,6 +92,7 @@ func contractRoster(in, b, origin obj, h int64) (obj, any, int64, string) {
 type contractGuardian struct {
 	pin, policy obj
 	record      obj
+	active      obj
 	nameValue   obj
 }
 
@@ -101,8 +102,11 @@ func contractGuardianState(in, b, origin, roster, slot, entry obj, rosterTx any,
 	if slot["action"] == "new_vacant" {
 		ref = contractPoint(rosterTx, slot["new_vacant_vout"])
 	}
-	if slot["action"] == "retain_active" || slot["action"] == "retain_vacant" {
-		return invalid, "UNIMPLEMENTED_GUARDIAN_CARRY"
+	if slot["action"] == "retain_vacant" {
+		return invalid, "UNIMPLEMENTED_VACANT_SLOT_CONTINUATION"
+	}
+	if slot["action"] == "retain_active" {
+		return contractCarriedGuardian(in, b, origin, roster, slot, entry, effective, h)
 	}
 	old := contractOutput(in, ref)
 	txid := old["spent_by_txid"]
@@ -186,7 +190,7 @@ func contractGuardianState(in, b, origin, roster, slot, entry obj, rosterTx any,
 			return invalid, inactiveGuardian
 		}
 	}
-	if in["anchor_height"] == nil && out["mempool_spender_txid"] != nil {
+	if out["absent_from_utxo"] == true && out["spent_by_txid"] == nil {
 		return invalid, inactiveGuardian
 	}
 	for _, v := range object(object(in["journal"])["closures"]) {
@@ -228,7 +232,7 @@ func contractGuardianState(in, b, origin, roster, slot, entry obj, rosterTx any,
 	if !accepted {
 		return invalid, inactiveGuardian
 	}
-	return contractGuardian{pin: pin, policy: object(object(entry["signatures"])["policy"]), record: g, nameValue: val}, ""
+	return contractGuardian{pin: pin, policy: object(object(entry["signatures"])["policy"]), record: g, active: active, nameValue: val}, ""
 }
 func contractCastBool(v []byte) bool {
 	for i, b := range v {
@@ -305,7 +309,7 @@ func contractWard(in, party, doc obj, h int64) string {
 		if code != "" {
 			return code
 		}
-		reg := "pin:" + str(state.pin["name"]) + ":" + coreRegKey(object(state.pin["registration"]))
+		reg := "registration:" + coreRegKey(object(state.pin["registration"]))
 		if seen[reg] {
 			return inactiveGuardian
 		}
@@ -341,4 +345,86 @@ func contractWard(in, party, doc obj, h int64) string {
 		return "UNIMPLEMENTED_ORIGIN_STATE"
 	}
 	return ""
+}
+
+// A carried active slot has two independent pins, its signed guardian object
+// ID and its output at the revision boundary. Establish the previous slot at
+// the boundary before checking eligibility again at the decision height.
+func contractCarriedGuardian(in, b, origin, roster, slot, entry obj, effective, h int64) (contractGuardian, string) {
+	bad := contractGuardian{}
+	if effective < 1 {
+		return bad, inactiveGuardian
+	}
+	var candidate obj
+	for _, v := range list(b["guardian_records"]) {
+		g := payload(object(v))
+		if coreAddr(g) == slot["guardian_id"] {
+			candidate = g
+			break
+		}
+	}
+	if candidate == nil || object(candidate["guardian"])["name"] != entry["guardian_name"] {
+		return bad, inactiveGuardian
+	}
+	prev, ptid, oldEffective, code := contractRoster(in, b, origin, effective-1)
+	if code != "" {
+		return bad, code
+	}
+	if !coreEqual(prev["disposer_pk"], roster["disposer_pk"]) || !coreEqual(prev["arbiter_pk"], roster["arbiter_pk"]) {
+		return bad, inactiveGuardian
+	}
+	if !coreEqual(candidate["revision"], prev["revision"]) {
+		return bad, "UNIMPLEMENTED_MULTIPLE_CARRIED_REVISIONS"
+	}
+	previousSlot := contractSlot(prev, candidate["slot"])
+	if previousSlot == nil {
+		return bad, inactiveGuardian
+	}
+	prevRef := object(previousSlot["vacant_utxo"])
+	if previousSlot["action"] == "new_vacant" {
+		prevRef = contractPoint(ptid, previousSlot["new_vacant_vout"])
+	}
+	// Reappointments trace the preceding active guardian's halt into the
+	// correctly re-created vacant output before trusting the new appointment.
+	target := object(candidate["prev_outpoint"])
+	if !coreSamePoint(prevRef, target) {
+		if previousSlot["action"] == "retain_active" || previousSlot["action"] == "retain_vacant" {
+			return bad, "UNIMPLEMENTED_MULTIPLE_CARRIED_REVISIONS"
+		}
+		firstTxid := contractOutput(in, prevRef)["spent_by_txid"]
+		firstTx := contractTx(in, firstTxid)
+		f, e := coreTxFrame(firstTx, nil)
+		first := contractGuardianRecord(b, prevRef, f["commitment"])
+		gp := payload(first)
+		if e != "" || f["action"] != "0x12" || first == nil || gp["activation_mode"] != "initial" {
+			return bad, "UNIMPLEMENTED_GUARDIAN_REAPPOINTMENT"
+		}
+		historical := shallow(in)
+		firstH := coreInt(firstTx["confirmed_height"], -1)
+		historical["anchor_height"] = firstH
+		firstEntry := obj{"slot": gp["slot"], "guardian_name": object(gp["guardian"])["name"]}
+		state, e := contractGuardianState(historical, b, origin, prev, previousSlot, firstEntry, ptid, oldEffective, firstH)
+		if e != "" {
+			return bad, e
+		}
+		haltID := contractOutput(in, state.active)["spent_by_txid"]
+		halt := contractTx(in, haltID)
+		if !coreSamePoint(target, contractPoint(haltID, ledgerNumber(0))) || !contractAnchorDepth(in, halt, effective) || !contractMatchesScript(contractOutput(in, target), object(object(object(origin["guardian_policy"])["roster_seal"])["script_policy"])) {
+			return bad, inactiveGuardian
+		}
+		previousSlot = shallow(previousSlot)
+		previousSlot["vacant_utxo"] = target
+	}
+	compare := shallow(entry)
+	compare["slot"] = candidate["slot"]
+	bound := shallow(in)
+	bound["anchor_height"] = effective
+	state, e := contractGuardianState(bound, b, origin, prev, previousSlot, compare, ptid, oldEffective, effective)
+	if e != "" {
+		return bad, e
+	}
+	if !coreSamePoint(state.active, object(slot["active_outpoint"])) || coreAddr(state.record) != slot["guardian_id"] {
+		return bad, inactiveGuardian
+	}
+	return contractGuardianState(in, b, origin, prev, previousSlot, compare, ptid, oldEffective, h)
 }
