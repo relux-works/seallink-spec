@@ -198,3 +198,27 @@
   on terminal outcomes, equal `settled` on the `own` and `row` lines of one quota, and no `actual_quota_usage` key
   outside the reservation (`WIRE_MEMBER`). `actual_quota_usage` itself (a `kind|resource|unit|window -> integer`
   map) appears only as a runner input name.
+- G-043 (RUNNERS.md §1 rows `trace-01..04`, "Sequential trace"; extends G-001): the four trace files have no
+  execution contract at all — no step grammar, no statement of what an "executable" trace must reproduce. Each
+  file has its own ad-hoc member set (`steps[]` with `chain_patch` / `journal_write {c_before, c_after, entry}` /
+  `settlement_journal_write` / `receipt` / `result_object` / `expected_seal_refusal` in trace-01;
+  `child_1_trace.step_a..step_f`, `crash_journal_writes`, `journal_chain`, `expected_settled_balances`
+  (`"<scope>|<quota_key>"` keys), `confirm_use_tx_patch`, `station_*_journal_id`, `r85_*` / `r86_*` in trace-03).
+  Readings adopted here: every `{canonical_jcs, content_addr, object, object_id, [signing_digest], [schema]}` record
+  must reproduce its three hashes and validate against `schema`; `chain_patch` is a recursive object merge into the
+  running ChainView; each step with `invocation` is one `verify_invocation` on the running journal, an ADMIT step
+  is followed by `commit_result(receipt)`; `journal_write.entry` must equal the appended entry byte-for-byte and
+  `c_after` its chained commitment; a step with `expected_seal_refusal` is a seal observation outside any request
+  that writes the closure; refused steps write nothing. Under these readings trace-01 and trace-03 reproduce
+  byte-exactly, but none of it is stated.
+- G-044 (`conformance/schemas/chainview.schema.json#/$defs/ChainViewOutput` vs trace-01 step 3 `chain_patch`): the
+  patched seal output carries `"spend_in_mempool": true`, a member the closed `ChainViewOutput` schema
+  (`additionalProperties: false`: `script_pubkey_hex`, `value_sat`, `spent_by_txid`, `absent_from_utxo`) forbids;
+  the spending transaction itself is absent from `txs`. Likewise trace-03 `confirm_use_tx_patch` sets
+  `"mempool": false` and security vectors use `"confirmed_height": null`. A cold adapter validating snapshots
+  against the published ABI schema would reject the trace's own chain state.
+- G-045 (`schemas/invocation.schema.json` JournalEntry `closure.body.spend_txid` (optional) vs trace-01 step 3 and
+  trace-03 `child_2_issuer_revocation.closure_journal_write`): the golden closure entries carry `spend_txid`
+  (and `observed_height`), so the head commitment depends on them, but no normative text says when a closure MUST
+  record `spend_txid` (here: a grant closure caused by a witnessed seal spend whose txid the view names) or
+  `observed_height`. Two conforming executors may chain different commitments for the same observation.

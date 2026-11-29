@@ -2,6 +2,7 @@
 
 pub mod direct;
 pub mod runner;
+pub mod traces;
 
 use crate::json::{parse_file, Value};
 use crate::registry::Registry;
@@ -82,5 +83,7 @@ pub fn all() -> Vec<(&'static str, SuiteFn)> {
         ("constraints-and-schemas", direct::constraints_suite as SuiteFn),
         ("refusal-coverage-matrix", runner::matrix_suite as SuiteFn),
         ("security-conformance", runner::security_suite as SuiteFn),
+        ("trace-01-mail-offline-revoke", traces::trace01 as SuiteFn),
+        ("trace-03-delegation-pool-single-use", traces::trace03 as SuiteFn),
     ]
 }

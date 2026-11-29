@@ -589,6 +589,19 @@ impl Journal {
     }
 
     pub fn close(&mut self, cfg: &VCfg, subject: Value, cause: &str, observed_at: u64, observed_height: Option<u64>) -> Result<(), Code> {
+        self.close_with(cfg, subject, cause, observed_at, observed_height, None)
+    }
+
+    /// `close` carrying the witnessed spending transaction, when one is known.
+    pub fn close_with(
+        &mut self,
+        cfg: &VCfg,
+        subject: Value,
+        cause: &str,
+        observed_at: u64,
+        observed_height: Option<u64>,
+        spend_txid: Option<&str>,
+    ) -> Result<(), Code> {
         let key = subject_key(&subject);
         let same: Vec<&Closure> = self.closures.iter().filter(|c| c.key == key && c.cause == cause).collect();
         if !same.is_empty() {
@@ -613,6 +626,9 @@ impl Journal {
         let mut b = vec![("subject", subject), ("cause", Value::s(cause)), ("observed_at", Value::Int(observed_at))];
         if let Some(h) = observed_height {
             b.push(("observed_height", Value::Int(h)));
+        }
+        if let Some(t) = spend_txid {
+            b.push(("spend_txid", Value::s(t)));
         }
         self.append(cfg, "closure", obj(b))
     }

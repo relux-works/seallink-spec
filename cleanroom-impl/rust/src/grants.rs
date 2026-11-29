@@ -1172,7 +1172,17 @@ pub fn grant_seal(
     let rev = gp.get("revocation").unwrap_or(&Value::Null);
     let seal = rev.get("seal").ok_or("SEAL_UNAVAILABLE")?;
     let depth = gp.u64_at("min_depth").unwrap_or(1).max(cfg.operator_min_depth);
-    let close = |j: &mut Journal| j.close(cfg, subj_id("grant", gid), "SEAL_SPENT", c.u64_at("now").unwrap_or(0), c.u64_at("tip_height"));
+    let spend = Chain::new(c).spender_txid(seal.str_at("txid").unwrap_or(""), seal.u64_at("vout").unwrap_or(0));
+    let close = |j: &mut Journal| {
+        j.close_with(
+            cfg,
+            subj_id("grant", gid),
+            "SEAL_SPENT",
+            chain::decision_now(c),
+            c.u64_at("tip_height"),
+            spend,
+        )
+    };
     if rev.str_at("kind") == Some("single_use") {
         return match chain::single_use_state(cfg, c, seal, use_txid, inv_content_addr.unwrap_or(""), depth)? {
             SingleUse::ReadyOnce { use_txid } => Ok(Some(use_txid)),

@@ -76,6 +76,12 @@ impl<'a> Chain<'a> {
         }
         out
     }
+    /// Txid of the witnessed spend of `(txid, vout)`, when the view names one.
+    pub fn spender_txid(&self, txid: &str, vout: u64) -> Option<&'a str> {
+        self.output(txid, vout)
+            .and_then(|o| o.str_at("spent_by_txid"))
+            .or_else(|| self.spenders(txid, vout).first().map(|(id, _)| *id))
+    }
     /// The output is marked spent (hint or absent from the UTXO set) even without a known tx.
     pub fn marked_spent(&self, txid: &str, vout: u64) -> bool {
         self.output(txid, vout)
