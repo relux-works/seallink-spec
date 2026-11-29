@@ -14,7 +14,49 @@
   using the repository's own executor (`tools/build_security_suite.execute_security_case`) and published vectors as baselines.
   No repository file was modified.
 
+## Status of this branch — read first
+
+**The work was cut short: session limits were running out and there was no time left. Everything below is pushed as-is.**
+
+The branch has two commits on top of the base:
+
+1. `8d22a403f7e14710b5f193e77ba043ff91ddc71f` — audit only (`audit-artifacts/spec1-crypto/`, no repository file touched).
+   **All findings F-01…F-08 reproduce at this commit**; `outputs/*.txt` were recorded there.
+2. the following commit — fixes for F-01…F-08 landed in the tree: `tools/seallink_verifier.py`, `tools/seallink_ref.py`
+   (+ self-test assertions), `schemas/common.schema.json`, spec wording (`SPEC-01 §4.1` / `§7`, `SPEC-03 §5–§6`),
+   `CONFORMANCE.md`, `registry/crypto-algorithms.json`, `CHANGELOG.md` (`[Unreleased]`), `OPEN-QUESTIONS.md`
+   (`OQ-008`, `OQ-009`), and 44 new `d16-sc1-*` cases in `vectors/security-conformance.json`
+   (`tools/build_draft16_suite.py::add_draft16_audit_closure_cases`).
+
+Differences between the landed fix and `fixes/suggested-fixes.patch` (the patch is the earlier, narrower draft):
+the origin rule accepts `host(origin) == rp_id` **or** `host(origin) == host(service_id)` (auth flows), instead of the
+service host only, so that it stays compatible with both readings of `expected_rp_id` (see F-09 below).
+
+**Verified on the fix commit:** `tools/speclint.py --require-jsonschema` (PASS, 0 errors: 1443 cases, 1560 live verifier checks, 10241 schema checks),
+`tools/nc_rpc_adapter.py`, `conformance/traces-regtest/run_traces_regtest.py --self-check`, `tools/build_bundle.py --check`,
+`tools/build_site.py` smoke build; `tools/gen_vectors.py` regenerates only `vectors/security-conformance.json`
+(the other eight vector files are byte-identical).
+
+**NOT done (no time):**
+
+- `tools/mutation_audit.py` was **not** run against the new code (CI requires 100 % for `--target ref` in three modes).
+  Self-test assertions were written to hit every new comparison boundary, but the kill rate is unverified.
+- `README.md` and `vectors/RUNNERS.md` still quote the draft.16 counts (`1399` cases, `1516` live checks); the tree now
+  has `1443` cases.
+- At the branch tip the `poc_*.py` scripts are expected to print `NOT REPRODUCED` (exit 1); `run_all.sh` has no
+  "expect fixed" mode and `outputs/` were not regenerated. The five `harness_*.py` scripts were last run against the
+  earlier patch draft, not against the final tree.
+- **F-09 (LOW, found late, no PoC script, not fixed):** `spec/SPEC-03-identity-and-custody.md:165` says `rp_id` is
+  verified "against explicit `expected_rp_id` if configured, **or** … the hostname of `service_id`", and
+  `profiles/drafts/PROFILE-sso-v1.md` Mode A2 relies on that opt-in (service `shop.example`, `rp_id = auth.alice.me`).
+  `tools/seallink_verifier.py:3013-3017` (base line numbers) requires **both**, so that flow refuses
+  `AUTH_CHALLENGE_INVALID` (checked once by hand on the base tree). Fail-closed; recorded as `OQ-009` for an owner
+  decision rather than changed.
+- The F-03 residual (the enrolled origin can request signatures over any SealLink digest) is recorded as `OQ-008`.
+
 ## Reproduction
+
+To reproduce the findings, check out the audit-only commit first: `git checkout 8d22a403f7e14710b5f193e77ba043ff91ddc71f`.
 
 ```bash
 python3 -m pip install "jsonschema>=4.23"        # same dependency as .github/workflows/ci.yml

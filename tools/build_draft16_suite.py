@@ -2384,3 +2384,321 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "draft.16: _verify_issuance_anchor_live MUST refuse when recent_block height == issuance anchor height (requires strictly r_h < a_h).",
         module="federated-screening",
     )
+
+
+def add_draft16_audit_closure_cases(add: Callable[..., None], cases: list[dict[str, Any]]) -> None:
+    """spec1-crypto audit closure (F-01..F-08, `audit-artifacts/spec1-crypto/REPORT.md`).
+
+    Every case is derived from an already published ADMIT case by re-signing with the same deterministic
+    fixture keys, so each vector isolates exactly one audited rule.
+    """
+    by_id = {c["id"]: c for c in cases}
+
+    def base(cid: str) -> dict[str, Any]:
+        return copy.deepcopy(by_id[cid]["inputs"])
+
+    p256_d16 = sl.deterministic_p256_privkey("d16-fido2-p256")
+    p256_d15 = sl.deterministic_p256_privkey("d15-hw-p256")
+    ed_d15 = sl.deterministic_ed25519_seed("d15-hw-ed")
+    sk_by_pk = {sl.p256_compressed_pubkey(p256_d16): p256_d16, sl.p256_compressed_pubkey(p256_d15): p256_d15, sl.ed25519_pubkey(ed_d15): ed_d15}
+
+    def resign(env: dict[str, Any], origin: str, *, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Same payload / policy / UP-UV flags as `env`, but a WebAuthn assertion collected on `origin`."""
+        pol = env["signatures"]["policy"]
+        flags = int(env["signatures"]["sigs"][0]["authenticator_data_hex"][64:66], 16) & 0x7F
+        return sl.sign_envelope(
+            payload if payload is not None else env["payload"], [sk_by_pk[pol["pks"][0]]],
+            alg=pol["alg"], rp_id=pol["rp_id"], origin=origin, fido2_flags=flags,
+        )
+
+    f2 = "webauthn-fido2"
+
+    # ---------------------------------------------------------------- F-01 / F-02: user-keyed maps are opaque to Step 9a / 9b.3
+    g_base = by_id["d16-h09-role-key-64hex-to-hashpin-same-policy-admit"]["inputs"]["bundle"]["grants"][0]["payload"]
+    wire_sk = _kp("sc1-wire")["sk"]
+
+    def grant_where(where: dict[str, Any]) -> dict[str, Any]:
+        gp = copy.deepcopy(g_base)
+        gp["capabilities"] = [{"action": "com.example/sign", "target": gp["capabilities"][0]["target"], "where": where}]
+        return sl.sign_envelope(gp, [wire_sk])
+
+    for lbl, where, rule_note in [
+        ("alg", {"alg": {"eq": "ES256"}}, "argument named `alg`"),
+        ("auth-alg-auth-pubkey", {"auth_alg": {"eq": "a"}, "auth_pubkey": {"eq": "b"}}, "arguments named `auth_alg` + `auth_pubkey`"),
+        ("key-alg-key-hex", {"key_alg": {"in": ["a"]}, "key_hex": {"prefix": "00"}}, "arguments named `key_alg` + `key_hex`"),
+        ("m-pks-alg", {"alg": {"eq": "x"}, "m": {"eq": "1"}, "pks": {"eq": "x"}}, "arguments named `m` + `pks` + `alg`"),
+        ("fido2-member-names", {"authenticator_data_hex": {"eq": "00"}, "client_data_hex": {"eq": "00"}, "min_presence": {"eq": "uv"}, "presence": {"eq": "up"}},
+         "arguments named like FIDO2 members"),
+    ]:
+        add(
+            f"d16-sc1-f01-grant-where-{lbl}-core-admit",
+            ["SL-WIRE-018", "SL-WIRE-012"],
+            "raw_wire",
+            {"object": grant_where(where)},
+            "ADMIT",
+            None,
+            f"audit F-01/F-02: Capability.where is a user-keyed map; {rule_note} MUST NOT crash or trigger Step 9a / 9b.3 on a core-only verifier.",
+        )
+    av_sc1 = {"bytes": 1024, "locators": ["https://cdn.example.org/a.png"], "mime": "image/png", "sha256": _h32("sc1-avatar")}
+    card_sc1 = {
+        "avatars": {"alg": av_sc1, "client_data_hex": av_sc1, "key_alg": av_sc1, "key_hex": av_sc1, "m": av_sc1, "pks": av_sc1},
+        "contact": "alice@example.org", "display": "Alice", "kind": "person", "name": "id/alice", "network": "main",
+        "relays": [], "replaces": 0, "role": "owner", "seq": 1, "transports": [], "type": "seallink-card/1",
+    }
+    add(
+        "d16-sc1-f01-card-avatars-crypto-member-names-core-admit",
+        ["SL-WIRE-018", "SL-WIRE-012"],
+        "raw_wire",
+        {"object": card_sc1},
+        "ADMIT",
+        None,
+        "audit F-01/F-02: card.avatars is a user-keyed map; avatar names `alg`, `m`, `pks`, `key_alg`, `client_data_hex` MUST NOT crash or trigger Step 9a / 9b.3.",
+    )
+    card_bad_loc = copy.deepcopy(card_sc1)
+    card_bad_loc["avatars"]["alg"] = {**av_sc1, "locators": ["http://cdn.example.org/a.png"]}
+    add(
+        "d16-sc1-f01-card-avatars-locator-policy-still-enforced-refuse",
+        ["SL-WIRE-018"],
+        "raw_wire",
+        {"object": card_bad_loc},
+        "REFUSE",
+        "WIRE_STRING",
+        "audit F-01: skipping card.avatars in the name-driven scanners MUST NOT skip the Step 9b.2 LocatorUri policy inside it.",
+    )
+
+    # ---------------------------------------------------------------- F-03: clientData.origin is bound to the verifying party
+    ac = base("d16-b02-fido2-native-origin-with-allowlist-admit")
+    ac.pop("allowed_fido2_origins")
+    ac_env = ac["challenge"]
+    for lbl, origin, extra, verdict, code, note in [
+        ("service-origin", "https://sso.example.org", {}, "ADMIT", None, "assertion collected on the service's own origin admits."),
+        ("service-origin-port", "https://sso.example.org:8443", {}, "ADMIT", None, "the origin host is compared exactly; an explicit port does not change the host."),
+        ("sibling-origin", "https://evil.example.org", {}, "REFUSE", "WIRE_SIGNATURE", "a sibling origin under rp_id MUST refuse WIRE_SIGNATURE (relay phishing)."),
+        ("sibling-origin-expected-rp-id", "https://evil.example.org", {"expected_rp_id": "example.org"}, "REFUSE", "WIRE_SIGNATURE", "expected_rp_id does not legitimise a sibling origin."),
+        ("rp-id-apex-origin", "https://example.org", {}, "ADMIT", None, "the exact rp_id host itself is an acceptable origin."),
+        ("subdomain-of-service", "https://a.sso.example.org", {}, "REFUSE", "WIRE_SIGNATURE", "a sub-domain of the service host is not the service origin."),
+        ("sibling-origin-allowlisted", "https://app.example.org", {"allowed_fido2_origins": ["https://app.example.org"]}, "ADMIT", None,
+         "an explicitly allow-listed web origin under rp_id admits."),
+    ]:
+        add(
+            f"d16-sc1-f03-auth-challenge-{lbl}-{'admit' if verdict == 'ADMIT' else 'refuse'}",
+            ["SL-WIRE-012", "SL-IDEN-010"],
+            "auth_challenge",
+            {**copy.deepcopy(ac), "challenge": resign(ac_env, origin), **extra},
+            verdict,
+            code,
+            f"audit F-03 (auth-challenge, service_id sso.example.org, rp_id example.org): {note}",
+            module=f2,
+        )
+    au = base("d15-hw-auth-upgrade-fido2-es256-admit")
+    au_rp = au["upgrade"]["signatures"]["policy"]["rp_id"]
+    add(
+        "d16-sc1-f03-auth-upgrade-sibling-origin-refuse",
+        ["SL-WIRE-012", "SL-IDEN-010"],
+        "auth_upgrade",
+        {**au, "upgrade": resign(au["upgrade"], f"https://evil.{au_rp}")},
+        "REFUSE",
+        "WIRE_SIGNATURE",
+        "audit F-03 (auth-upgrade): an assertion collected on a sibling origin under rp_id MUST refuse WIRE_SIGNATURE.",
+        module=f2,
+    )
+    oc = base("d15-hw-owner-command-fido2-uv-admit")
+    add(
+        "d16-sc1-f03-owner-command-subdomain-origin-refuse",
+        ["SL-WIRE-012", "SL-IDEN-011"],
+        "owner_command",
+        {**oc, "command": resign(oc["command"], "https://panel.seallink.local")},
+        "REFUSE",
+        "WIRE_SIGNATURE",
+        "audit F-03 (owner-command): the assertion origin host MUST equal the DeviceEntry rp_id exactly; a sub-domain refuses WIRE_SIGNATURE.",
+        module=f2,
+    )
+    st = base("d15-hw-statement-fido2-up-admit")
+    add(
+        "d16-sc1-f03-device-statement-subdomain-origin-refuse",
+        ["SL-WIRE-012", "SL-IDEN-006"],
+        "statement",
+        {**st, "statement": resign(st["statement"], "https://panel.seallink.local")},
+        "REFUSE",
+        "WIRE_SIGNATURE",
+        "audit F-03 (device statement): the assertion origin host MUST equal the DeviceEntry rp_id exactly.",
+        module=f2,
+    )
+    inv_n = base("d16-q5-contract-bound-name-recipient-fido2-uv-admit")
+    add(
+        "d16-sc1-f03-invocation-name-recipient-subdomain-origin-refuse",
+        ["SL-WIRE-012", "SL-GRNT-001"],
+        "invocation",
+        {**inv_n, "invocation": resign(inv_n["invocation"], "https://login-phish.seallink.local"), "expect_zero_writes": True},
+        "REFUSE",
+        "WIRE_SIGNATURE",
+        "audit F-03 (invocation, recipient.mode='name'): an assertion collected on a sub-domain of the AuthEntry rp_id MUST refuse WIRE_SIGNATURE with zero journal writes.",
+        module=f2,
+    )
+    inv_k = base("d15-hw-grant-recipient-fido2-uv-invocation-admit")
+    add(
+        "d16-sc1-f03-invocation-key-recipient-subdomain-origin-refuse",
+        ["SL-WIRE-012", "SL-GRNT-001"],
+        "invocation",
+        {**inv_k, "invocation": resign(inv_k["invocation"], "https://login-phish.seallink.local"), "expect_zero_writes": True},
+        "REFUSE",
+        "WIRE_SIGNATURE",
+        "audit F-03 (invocation, recipient.mode='key'): an assertion collected on a sub-domain of recipient.rp_id MUST refuse WIRE_SIGNATURE with zero journal writes.",
+        module=f2,
+    )
+    so = base("d15-hw-session-open-ed25519-admit")
+    so_step = so["steps"][0]
+    so_p = {**so_step["session_open"]["payload"], "executor": inv_k["invocation"]["payload"]["executor"],
+            "nonce": _h32("sc1-so-nonce"), "proof_path": inv_k["invocation"]["payload"]["proof_path"], "slot_binding": "slot:hw-fido2"}
+    for lbl, origin, verdict, code in [
+        ("exact-origin", "https://seallink.local", "ADMIT", None),
+        ("subdomain-origin", "https://login-phish.seallink.local", "REFUSE", "WIRE_SIGNATURE"),
+    ]:
+        add(
+            f"d16-sc1-f03-session-open-key-recipient-{lbl}-{'admit' if verdict == 'ADMIT' else 'refuse'}",
+            ["SL-WIRE-012", "SL-GRNT-001"],
+            "session_lifecycle",
+            {
+                "enabled_modules": ["core", "bearer-sessions", f2],
+                "executor_cfg": inv_k["executor_cfg"],
+                "journal": {"journal_id": _h32(f"sc1-so-j-{lbl}")},
+                "steps": [{"bundle": inv_k["bundle"], "chain": inv_k["chain"], "kind": "session_open", "label": f"open-fido2-{lbl}",
+                           "session_open": resign(inv_k["invocation"], origin, payload=so_p), "want_refusal": code, "want_verdict": verdict}],
+            },
+            "ADMIT",
+            None,
+            f"audit F-03 (session-open, recipient.mode='key', fido2-es256): assertion origin {origin} -> {verdict}{' ' + code if code else ''}.",
+            module="bearer-sessions",
+        )
+
+    # ---------------------------------------------------------------- F-04: plaintext http only for the exact host `localhost`
+    def provisional(service_id: str, rp_id: str, origin: str) -> dict[str, Any]:
+        inp = copy.deepcopy(ac)
+        payload = {k: v for k, v in ac_env["payload"].items() if k != "name"}
+        payload.update(rp_id=rp_id, service_id=service_id)
+        for rec in inp["journal"]["auth_nonces"].values():
+            rec["service_id"] = service_id
+        inp.pop("auth_proof", None)
+        inp["service_id"] = service_id
+        inp["challenge"] = sl.sign_envelope(payload, [p256_d16], alg="fido2-es256", rp_id=rp_id, origin=origin, fido2_flags=0x05)
+        return inp
+
+    add(
+        "d16-sc1-f04-http-localhost-exact-admit",
+        ["SL-WIRE-012"],
+        "auth_challenge",
+        provisional("http://localhost:8080", "localhost", "http://localhost:8080"),
+        "ADMIT",
+        None,
+        "audit F-04: for rp_id 'localhost' the plaintext origin http://localhost:8080 admits.",
+        module=f2,
+    )
+    add(
+        "d16-sc1-f04-http-localhost-subdomain-refuse",
+        ["SL-WIRE-012"],
+        "auth_challenge",
+        provisional("http://dev.localhost:8080", "localhost", "http://dev.localhost:8080"),
+        "REFUSE",
+        "WIRE_SIGNATURE",
+        "audit F-04: plaintext http://dev.localhost:8080 MUST refuse WIRE_SIGNATURE even when the service itself is configured at that host.",
+        module=f2,
+    )
+
+    # ---------------------------------------------------------------- F-05: deterministic (CTAP2 canonical) extension map
+    ac_ed = base("d16-b02-fido2-ed1-valid-cbor-map-admit")
+    ac_ed_p = ac_ed["challenge"]["payload"]
+    rph_sc1 = sl.sha256(b"example.org")
+    cd_sc1 = sl.fido2_make_client_data(sl.signing_digest(ac_ed_p), "https://sso.example.org")
+
+    def ext_case(ext_hex: str) -> dict[str, Any]:
+        ad = rph_sc1 + bytes([0x85]) + struct.pack(">I", 1) + bytes.fromhex(ext_hex)
+        return {**copy.deepcopy(ac_ed), "challenge": _raw_fido2_env(ac_ed_p, p256_d16, rp_id="example.org", auth_data=ad, client_data_bytes=cd_sc1)}
+
+    for lbl, ext_hex, verdict, note in [
+        ("two-sorted-keys", "a2010202f5", "ADMIT", "{1: 2, 2: true} with shortest heads and ascending keys admits."),
+        ("length-first-key-order", "a202016161f5", "ADMIT", "key 2 (1 byte) sorts before key 'a' (2 bytes)."),
+        ("head-boundary-24", "a1181801", "ADMIT", "0x18 0x18 is the shortest encoding of 24."),
+        ("non-minimal-key-head", "a1180102", "REFUSE", "key 1 encoded as 0x18 0x01 is not shortest-form."),
+        ("non-minimal-text-length", "a178016101", "REFUSE", "text length 1 encoded as 0x78 0x01 is not shortest-form."),
+        ("semantic-duplicate-key", "a20102180103", "REFUSE", "{1: 2, 1: 3} hidden behind a non-minimal second key."),
+        ("byte-identical-duplicate-key", "a201020103", "REFUSE", "duplicate key."),
+        ("descending-keys", "a202000100", "REFUSE", "keys MUST be strictly ascending."),
+        ("longer-key-first", "a26161f50201", "REFUSE", "the 2-byte key 'a' MUST NOT precede the 1-byte key 2."),
+        ("indefinite-length-map", "bf0102ff", "REFUSE", "indefinite-length encoding is not part of the profile."),
+    ]:
+        add(
+            f"d16-sc1-f05-ext-cbor-{lbl}-{'admit' if verdict == 'ADMIT' else 'refuse'}",
+            ["SL-WIRE-012"],
+            "auth_challenge",
+            ext_case(ext_hex),
+            verdict,
+            None if verdict == "ADMIT" else "WIRE_SIGNATURE",
+            f"audit F-05 (ED=1 extension map, CTAP2 canonical CBOR): {note}",
+            module=f2,
+        )
+
+    # ---------------------------------------------------------------- F-06: clientDataJSON is I-JSON
+    ch_sc1 = _b64u(sl.signing_digest(ac_ed_p))
+    ad_sc1 = rph_sc1 + bytes([0x05]) + struct.pack(">I", 1)
+
+    def cd_case(extra_json: str) -> dict[str, Any]:
+        cd = ('{"type":"webauthn.get","challenge":"' + ch_sc1 + '","origin":"https://sso.example.org"' + extra_json + "}").encode("utf-8")
+        return {**copy.deepcopy(ac_ed), "challenge": _raw_fido2_env(ac_ed_p, p256_d16, rp_id="example.org", auth_data=ad_sc1, client_data_bytes=cd)}
+
+    for lbl, extra_json, verdict, note in [
+        ("paired-surrogate-escape", ',"x":"\\ud83d\\ude00"', "ADMIT", "a correctly paired surrogate escape is an ordinary scalar value."),
+        ("lone-high-surrogate-value", ',"x":"\\ud800"', "REFUSE", "lone surrogate in a string value."),
+        ("lone-low-surrogate-name", ',"\\udfff":1', "REFUSE", "lone surrogate in a member name."),
+        ("noncharacter-ffff", ',"x":["\\uffff"]', "REFUSE", "noncharacter U+FFFF inside a nested array."),
+        ("noncharacter-fdd0", ',"x":{"y":"\\ufdd0"}', "REFUSE", "noncharacter U+FDD0 inside a nested object."),
+    ]:
+        add(
+            f"d16-sc1-f06-clientdata-{lbl}-{'admit' if verdict == 'ADMIT' else 'refuse'}",
+            ["SL-WIRE-012"],
+            "auth_challenge",
+            cd_case(extra_json),
+            verdict,
+            None if verdict == "ADMIT" else "WIRE_SIGNATURE",
+            f"audit F-06 (RFC 7493 I-JSON clientDataJSON): {note}",
+            module=f2,
+        )
+
+    # ---------------------------------------------------------------- F-07: RpIdStr last label starts with a letter
+    entry_sc1 = ac_ed["auth_proof"]["entry"]
+    for lbl, rp, verdict in [
+        ("ipv4-literal", "1.2.3.4", "REFUSE"),
+        ("numeric-suffix", "0.1", "REFUSE"),
+        ("digit-leading-tld", "example.1org", "REFUSE"),
+        ("digit-leading-label", "3com.example", "ADMIT"),
+        ("punycode", "xn--e1afmkfd.xn--p1ai", "ADMIT"),
+    ]:
+        add(
+            f"d16-sc1-f07-rpid-{lbl}-{'admit' if verdict == 'ADMIT' else 'refuse'}",
+            ["SL-WIRE-010", "SL-WIRE-012"],
+            "raw_wire",
+            {"object": {**entry_sc1, "rp_id": rp}},
+            verdict,
+            None if verdict == "ADMIT" else "WIRE_MEMBER",
+            f"audit F-07: RpIdStr '{rp}' -> {verdict} (the last label MUST start with a letter; IPv4 literals and all-numeric names are not RP IDs).",
+            module=f2,
+        )
+
+    # ---------------------------------------------------------------- F-08: shared signer key is a Pass-1 refusal
+    wd = base("d16-mut-ward-duplicate-guardian-signer-pk-across-slots-refuse")
+    shared_pk = wd["assent"]["guardian_approvals"][0]["signatures"]["sigs"][0]["pk"]
+    b_rec = wd["chain"]["names"]["id/parent-b"]
+    wd["chain"]["names"]["id/parent-b"] = sv.make_name_history(
+        "id/parent-b", b_rec["registration"], b_rec["updates"][-1]["owner_policy"], {"link": {"grant": shared_pk}},
+        first_height=748000, update_height=748600,
+        extra_updates=[{"confirmed_height": 750050, "txid": _h32("sc1-f08-rotate"), "value": {"link": {"grant": _kp("sc1-f08-rotated")["xonly"]}}}],
+    )
+    add(
+        "d16-sc1-f08-ward-shared-signer-key-beats-pass2-policy-mismatch-refuse",
+        ["SL-ORIG-006", "SL-ORIG-005"],
+        "assent",
+        wd,
+        "REFUSE",
+        "GUARDIAN_INACTIVE",
+        "audit F-08: a signing key shared by two approving slots is a Pass-1 GUARDIAN_INACTIVE refusal and MUST take precedence over the Pass-2 "
+        "policy mismatch (WIRE_SIGNATURE) of the second slot.",
+    )

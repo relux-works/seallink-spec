@@ -82,9 +82,9 @@
       "type": "string",
       "minLength": 3,
       "maxLength": 253,
-      "pattern": "^(localhost|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+)$",
+      "pattern": "^(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$",
       "not": { "pattern": "\n" },
-      "description": "Strict RFC-1035 lowercase multi-label WebAuthn/CTAP2 Relying Party ID (or 'localhost'; forbids bare TLDs, '/', '_', and ports), hashed as SHA256(UTF8(rp_id)) into FIDO2 authenticatorData[0..32]."
+      "description": "Strict lowercase multi-label DNS host name used as WebAuthn/CTAP2 Relying Party ID (or 'localhost'): letter-digit-hyphen labels, last label starting with a letter (forbids bare TLDs, IPv4 literals and all-numeric names, '/', '_', and ports), hashed as SHA256(UTF8(rp_id)) into FIDO2 authenticatorData[0..32]."
     },
     "Fido2Presence": {
       "type": "string",

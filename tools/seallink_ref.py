@@ -708,7 +708,7 @@ ALL_DEVICE_ALGS = frozenset({
     "fido2-eddsa",
 })
 FIDO2_ALGS = frozenset({"fido2-es256", "fido2-eddsa"})
-RP_ID_RE = re.compile(r"\A(localhost|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+)\Z")
+RP_ID_RE = re.compile(r"\A(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)\Z")
 
 
 def is_valid_rp_id(rp_id: Any) -> bool:
@@ -1195,6 +1195,11 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
         pos += 8
     else:
         return None  # reject indefinite-length (31) and reserved (28..30)
+    # CTAP2 canonical CBOR: shortest-form argument for every major type except 7 (floats / simple values)
+    if major != 7 and (
+        (ai == 24 and val < 24) or (ai == 25 and val < 0x100) or (ai == 26 and val < 0x10000) or (ai == 27 and val < 0x100000000)
+    ):
+        return None
     if major in (0, 1):
         return pos
     if major == 2:
@@ -1221,16 +1226,17 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
     if major == 5:
         if val * 2 > len(data) - pos:
             return None
-        seen_keys: set[bytes] = set()
+        prev_key: bytes | None = None
         for _ in range(val):
             k_start = pos
             k_end = _cbor_consume_item(data, pos, depth + 1)
             if k_end is None:
                 return None
             k_raw = data[k_start:k_end]
-            if k_raw in seen_keys:
+            # CTAP2 canonical key order (shorter encoding first, then bytewise) => keys are unique by VALUE
+            if prev_key is not None and (len(k_raw), k_raw) <= (len(prev_key), prev_key):
                 return None
-            seen_keys.add(k_raw)
+            prev_key = k_raw
             v_end = _cbor_consume_item(data, k_end, depth + 1)
             if v_end is None:
                 return None
@@ -1283,10 +1289,12 @@ def _fido2_origin_matches_rp_id(
         return True
     if not is_valid_rp_id(rp_id):
         return False
+    plain_http = False
     if origin.startswith("https://"):
         rest = origin[8:]
     elif rp_id == "localhost" and origin.startswith("http://"):
         rest = origin[7:]
+        plain_http = True
     else:
         return False
     if ":" in rest:
@@ -1302,7 +1310,27 @@ def _fido2_origin_matches_rp_id(
         host = rest
     if not is_valid_rp_id(host):
         return False
+    if plain_http:
+        return host == "localhost"
     return host == rp_id or host.endswith("." + rp_id)
+
+
+def _ijson_strings_ok(root: Any) -> bool:
+    """RFC 7493 §2.1 (I-JSON): member names and string values MUST NOT contain surrogates or noncharacters (iterative walk)."""
+    stack = [root]
+    while stack:
+        val = stack.pop()
+        if isinstance(val, str):
+            for ch in val:
+                cp = ord(ch)
+                if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+                    return False
+        elif isinstance(val, list):
+            stack.extend(val)
+        elif isinstance(val, dict):
+            stack.extend(val.keys())
+            stack.extend(val.values())
+    return True
 
 
 def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
@@ -1326,7 +1354,9 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
         obj = json.loads(text, object_pairs_hook=_no_dup_pairs, parse_constant=_reject_json_constant)
     except Exception:
         return None
-    return obj if isinstance(obj, dict) else None
+    if not isinstance(obj, dict) or not _ijson_strings_ok(obj):
+        return None
+    return obj
 
 
 def fido2_sign_entry(
@@ -4292,7 +4322,10 @@ def self_test() -> None:
     assert _cbor_consume_item(b"\x18\x20", 0) == 2 and _cbor_consume_item(b"\x18", 0) is None
     assert _cbor_consume_item(b"\x19\x01\x00", 0) == 3 and _cbor_consume_item(b"\x19\x01", 0) is None
     assert _cbor_consume_item(b"\x1a\x00\x01\x00\x00", 0) == 5 and _cbor_consume_item(b"\x1a\x00\x01", 0) is None
-    assert _cbor_consume_item(b"\x1b" + b"\x00" * 8, 0) == 9 and _cbor_consume_item(b"\x1b" + b"\x00" * 7, 0) is None
+    assert _cbor_consume_item(b"\x1b\x00\x00\x00\x01" + b"\x00" * 4, 0) == 9 and _cbor_consume_item(b"\x1b" + b"\x00" * 7, 0) is None
+    assert _cbor_consume_item(b"\x1b" + b"\x00" * 8, 0) is None and _cbor_consume_item(b"\x18\x01", 0) is None  # non-minimal heads
+    assert _is_valid_cbor_map(bytes.fromhex("a201020203")) and not _is_valid_cbor_map(bytes.fromhex("a202030102"))  # key order
+    assert not _is_valid_cbor_map(bytes.fromhex("a201020103")) and not _is_valid_cbor_map(bytes.fromhex("a20102180103"))  # duplicates
     assert _cbor_consume_item(b"\x42ab", 0) == 3 and _cbor_consume_item(b"\x42a", 0) is None
     assert _cbor_consume_item(b"\x62ab", 0) == 3 and _cbor_consume_item(b"\x62a", 0) is None
     assert _cbor_consume_item(b"\x82\x01\x02", 0) == 3 and _cbor_consume_item(b"\x83\x01\x02", 0) is None
@@ -4306,6 +4339,26 @@ def self_test() -> None:
     assert _fido2_origin_matches_rp_id("https://a.b:1", "a.b")
     assert _fido2_origin_matches_rp_id("https://a.b:65535", "a.b")
     assert not _fido2_origin_matches_rp_id("https://x..a.b", "a.b")
+    # Audit closure F-04: plaintext http is accepted ONLY for the exact host "localhost"
+    assert _fido2_origin_matches_rp_id("http://localhost", "localhost") and _fido2_origin_matches_rp_id("http://localhost:8080", "localhost")
+    assert _fido2_origin_matches_rp_id("https://x.localhost", "localhost")
+    assert not _fido2_origin_matches_rp_id("http://x.localhost", "localhost") and not _fido2_origin_matches_rp_id("http://x.localhost:8080", "localhost")
+    # Audit closure F-05: exact shortest-form head boundaries (24, 2^8, 2^16, 2^32); major type 7 is exempt
+    assert _cbor_consume_item(b"\x18\x18", 0) == 2 and _cbor_consume_item(b"\x18\x17", 0) is None
+    assert _cbor_consume_item(b"\x19\x00\xff", 0) is None and _cbor_consume_item(b"\x1a\x00\x00\xff\xff", 0) is None
+    assert _cbor_consume_item(b"\x1b\x00\x00\x00\x00\xff\xff\xff\xff", 0) is None and _cbor_consume_item(b"\xf9\x00\x00", 0) == 3
+    assert _is_valid_cbor_map(bytes.fromhex("a202016161f5")) and not _is_valid_cbor_map(bytes.fromhex("a26161f50201"))  # length-first key order
+    # Audit closure F-06: RFC 7493 I-JSON forbids surrogates and noncharacters in member names and string values
+    for _cp_bad in (0xD800, 0xDFFF, 0xFDD0, 0xFDEF, 0xFFFE, 0xFFFF, 0x1FFFE, 0x10FFFF):
+        assert not _ijson_strings_ok({"k": [chr(_cp_bad)]}) and not _ijson_strings_ok({chr(_cp_bad): 1})
+    for _cp_ok in (0xD7FF, 0xE000, 0xFDCF, 0xFDF0, 0xFFFD, 0x10000, 0x10FFFD):
+        assert _ijson_strings_ok({"k": [chr(_cp_ok)], chr(_cp_ok): {"n": 1, "t": True}})
+    assert _parse_fido2_client_data(b'{"a":"\\ud800"}') is None and _parse_fido2_client_data(b'{"\\uffff":1}') is None
+    assert _parse_fido2_client_data(b'{"a":"\\ud83d\\ude00"}') == {"a": "\U0001f600"}
+    assert _parse_fido2_client_data(b'{"a":' + b"[" * 900 + b"]" * 900 + b"}") is not None  # iterative walk: no recursion limit
+    # Audit closure F-07: the last rp_id label starts with a letter (no IPv4 literals / all-numeric names)
+    assert not is_valid_rp_id("1.2.3.4") and not is_valid_rp_id("0.1") and not is_valid_rp_id("a.1b")
+    assert is_valid_rp_id("3com.b1") and is_valid_rp_id("1.a") and is_valid_rp_id("xn--e1afmkfd.xn--p1ai")
     _f2_e0 = _env_f2_ed_up["signatures"]["sigs"][0]
     _f2_d0 = signing_digest(_hw_payload)
     _f2_ext_max = b"\xa1\x61a\x59" + struct.pack(">H", 981) + (b"x" * 981)  # 37 + 987 = 1024B = 2048 hex
