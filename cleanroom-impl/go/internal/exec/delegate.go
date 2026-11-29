@@ -67,99 +67,8 @@ func (s *state) delegation() string {
 	if _, ok := child["delegate"]; ok {
 		return "GRANT_NOT_DELEGABLE"
 	}
-	// R8.5 whole-parent aggregate budget
-	pools := map[string]*big.Int{}
-	for _, p := range chain.A(del, "pools") {
-		pm, _ := p.(map[string]any)
-		pools[quotaKey(pm)] = u64(pm["max"])
-	}
-	rootCaps := map[string]*big.Int{}
-	for _, c := range chain.A(root, "capabilities") {
-		cm, _ := c.(map[string]any)
-		for _, q := range chain.A(cm, "quotas") {
-			qm, _ := q.(map[string]any)
-			k := quotaKey(qm)
-			if rootCaps[k] == nil {
-				rootCaps[k] = new(big.Int)
-			}
-			rootCaps[k].Add(rootCaps[k], u64(qm["max"]))
-		}
-	}
-	sums := map[string]*big.Int{}
-	for _, g := range chain.A(del, "groups") {
-		gm, _ := g.(map[string]any)
-		rows := int64(0)
-		for _, r := range chain.A(gm, "ranges") {
-			rows += pnum(r.(map[string]any), "count")
-		}
-		caps := map[string]*big.Int{}
-		for _, c := range chain.A(chain.Mp(gm, "template"), "capabilities") {
-			cm, _ := c.(map[string]any)
-			for _, q := range chain.A(cm, "quotas") {
-				qm, _ := q.(map[string]any)
-				k := quotaKey(qm)
-				if caps[k] == nil {
-					caps[k] = new(big.Int)
-				}
-				caps[k].Add(caps[k], u64(qm["max"]))
-			}
-		}
-		for k, c := range caps {
-			if sums[k] == nil {
-				sums[k] = new(big.Int)
-			}
-			sums[k].Add(sums[k], new(big.Int).Mul(big.NewInt(rows), c))
-		}
-	}
-	for k, sum := range sums {
-		pm, ok := pools[k]
-		if !ok || pm == nil {
-			return "GRANT_CHILD_WIDER"
-		}
-		if rc, ok := rootCaps[k]; ok && pm.Cmp(rc) > 0 {
-			return "GRANT_CHILD_WIDER"
-		}
-		if sum.Cmp(pm) > 0 {
-			return "GRANT_CHILD_WIDER"
-		}
-	}
-	// R8.6 pairwise disjoint coin ranges + parent seal & linkage
-	seen := map[string]bool{}
-	add := func(t string, v int64) bool {
-		k := t + ":" + strconv.FormatInt(v, 10)
-		if seen[k] {
-			return false
-		}
-		seen[k] = true
-		return true
-	}
-	ps := chain.Mp(chain.Mp(root, "revocation"), "seal")
-	if ps != nil {
-		add(chain.S(ps, "txid"), pnum(ps, "vout"))
-		add(chain.S(ps, "txid"), pnum(ps, "vout")+1)
-	}
-	for _, g := range chain.A(del, "groups") {
-		gm, _ := g.(map[string]any)
-		for _, r := range chain.A(gm, "ranges") {
-			rm, _ := r.(map[string]any)
-			f, n := pnum(rm, "first"), pnum(rm, "count")
-			if f+n > 1<<32 {
-				return "GRANT_ROW_INVALID"
-			}
-			for i := int64(0); i < n; i++ {
-				if !add(chain.S(rm, "txid"), f+i) {
-					return "GRANT_ROW_INVALID"
-				}
-			}
-			if st := chain.S(rm, "stop_txid"); st != "" {
-				sf := pnum(rm, "stop_first")
-				for i := int64(0); i < n; i++ {
-					if !add(st, sf+i) {
-						return "GRANT_ROW_INVALID"
-					}
-				}
-			}
-		}
+	if c := s.parentChecks(); c != "" {
+		return c
 	}
 	ord := pnum(chain.Mp(child, "parent"), "ordinal")
 	gm, rm, off := locateRow(del, ord)
@@ -578,4 +487,135 @@ func legacyKey(m map[string]any) string {
 	}
 	qk := chain.S(m, "quota_kind") + "|" + chain.S(m, "resource") + "|" + chain.S(m, "unit") + "|" + chain.S(m, "window")
 	return scope + "|" + qk + "|" + chain.S(m, "bucket_id")
+}
+
+// R85Totals returns sum over groups of rows(g) * cap(g, q) per quota key (SPEC-06 §3 item 3).
+func R85Totals(root map[string]any) map[string]int64 {
+	out := map[string]int64{}
+	del := chain.Mp(root, "delegate")
+	for _, g := range chain.A(del, "groups") {
+		gm, _ := g.(map[string]any)
+		rows := int64(0)
+		for _, r := range chain.A(gm, "ranges") {
+			rows += pnum(r.(map[string]any), "count")
+		}
+		for _, c := range chain.A(chain.Mp(gm, "template"), "capabilities") {
+			cm, _ := c.(map[string]any)
+			for _, q := range chain.A(cm, "quotas") {
+				qm, _ := q.(map[string]any)
+				if m := u64(qm["max"]); m != nil {
+					out[quotaKey(qm)] += rows * m.Int64()
+				}
+			}
+		}
+	}
+	return out
+}
+
+// CheckDelegateParent applies the parent-only R8.5 / R8.6 delegation checks.
+func CheckDelegateParent(root map[string]any) string {
+	s := &state{root: root, leaf: map[string]any{"parent": map[string]any{"grant_id": "", "ordinal": jnum(1)}}}
+	s.payloads = []map[string]any{root}
+	return s.parentChecks()
+}
+
+// parentChecks runs the whole-parent R8.5 aggregate budget and R8.6 disjointness checks.
+func (s *state) parentChecks() string {
+	root := s.root
+	del := chain.Mp(root, "delegate")
+	// R8.5 whole-parent aggregate budget
+	pools := map[string]*big.Int{}
+	for _, p := range chain.A(del, "pools") {
+		pm, _ := p.(map[string]any)
+		pools[quotaKey(pm)] = u64(pm["max"])
+	}
+	rootCaps := map[string]*big.Int{}
+	for _, c := range chain.A(root, "capabilities") {
+		cm, _ := c.(map[string]any)
+		for _, q := range chain.A(cm, "quotas") {
+			qm, _ := q.(map[string]any)
+			k := quotaKey(qm)
+			if rootCaps[k] == nil {
+				rootCaps[k] = new(big.Int)
+			}
+			rootCaps[k].Add(rootCaps[k], u64(qm["max"]))
+		}
+	}
+	sums := map[string]*big.Int{}
+	for _, g := range chain.A(del, "groups") {
+		gm, _ := g.(map[string]any)
+		rows := int64(0)
+		for _, r := range chain.A(gm, "ranges") {
+			rows += pnum(r.(map[string]any), "count")
+		}
+		caps := map[string]*big.Int{}
+		for _, c := range chain.A(chain.Mp(gm, "template"), "capabilities") {
+			cm, _ := c.(map[string]any)
+			for _, q := range chain.A(cm, "quotas") {
+				qm, _ := q.(map[string]any)
+				k := quotaKey(qm)
+				if caps[k] == nil {
+					caps[k] = new(big.Int)
+				}
+				caps[k].Add(caps[k], u64(qm["max"]))
+			}
+		}
+		for k, c := range caps {
+			if sums[k] == nil {
+				sums[k] = new(big.Int)
+			}
+			sums[k].Add(sums[k], new(big.Int).Mul(big.NewInt(rows), c))
+		}
+	}
+	for k, sum := range sums {
+		pm, ok := pools[k]
+		if !ok || pm == nil {
+			return "GRANT_CHILD_WIDER"
+		}
+		if rc, ok := rootCaps[k]; ok && pm.Cmp(rc) > 0 {
+			return "GRANT_CHILD_WIDER"
+		}
+		if sum.Cmp(pm) > 0 {
+			return "GRANT_CHILD_WIDER"
+		}
+	}
+	// R8.6 pairwise disjoint coin ranges + parent seal & linkage
+	seen := map[string]bool{}
+	add := func(t string, v int64) bool {
+		k := t + ":" + strconv.FormatInt(v, 10)
+		if seen[k] {
+			return false
+		}
+		seen[k] = true
+		return true
+	}
+	ps := chain.Mp(chain.Mp(root, "revocation"), "seal")
+	if ps != nil {
+		add(chain.S(ps, "txid"), pnum(ps, "vout"))
+		add(chain.S(ps, "txid"), pnum(ps, "vout")+1)
+	}
+	for _, g := range chain.A(del, "groups") {
+		gm, _ := g.(map[string]any)
+		for _, r := range chain.A(gm, "ranges") {
+			rm, _ := r.(map[string]any)
+			f, n := pnum(rm, "first"), pnum(rm, "count")
+			if f+n > 1<<32 {
+				return "GRANT_ROW_INVALID"
+			}
+			for i := int64(0); i < n; i++ {
+				if !add(chain.S(rm, "txid"), f+i) {
+					return "GRANT_ROW_INVALID"
+				}
+			}
+			if st := chain.S(rm, "stop_txid"); st != "" {
+				sf := pnum(rm, "stop_first")
+				for i := int64(0); i < n; i++ {
+					if !add(st, sf+i) {
+						return "GRANT_ROW_INVALID"
+					}
+				}
+			}
+		}
+	}
+	return ""
 }

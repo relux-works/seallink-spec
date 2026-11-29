@@ -2,7 +2,6 @@ package logs
 
 import (
 	"seallink-cleanroom/internal/authz"
-	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/ledger"
 	"seallink-cleanroom/internal/merkle"
 	"seallink-cleanroom/internal/names"
@@ -277,5 +276,3 @@ func (x *Ctx) window(p map[string]any) string {
 	}
 	return ""
 }
-
-var _ = chain.S

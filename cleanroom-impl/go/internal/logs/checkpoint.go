@@ -429,9 +429,7 @@ func (x *Ctx) issuerAt(p map[string]any, env map[string]any, role string, h int6
 
 // checkPrev verifies an explicitly supplied cp_{seq-1}.
 func (x *Ctx) checkPrev(cp *CP, prevEnv map[string]any, prevTxid string) string {
-	sub := *x
 	prev, code := x.VerifyCheckpoint(prevEnv, prevTxid, CPOpts{SkipPred: true, PredTermDR: x.predRootFor(cp)})
-	_ = sub
 	if code != "" {
 		return frame()
 	}

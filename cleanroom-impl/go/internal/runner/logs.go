@@ -114,13 +114,12 @@ func init() {
 		}
 		cp, code := x.VerifyCheckpoint(c.Inputs["checkpoint"], inStr(c, "checkpoint_txid", ""), o)
 		out := FromCode(code)
-		if n, ok := c.Inputs["expect_journal_writes"]; ok {
+		if _, ok := c.Inputs["expect_journal_writes"]; ok {
 			want := inInt(c, "expect_journal_writes", -1)
 			got := 0
 			if x.J != nil {
 				got = x.J.Writes
 			}
-			_ = n
 			if int64(got) != want {
 				return postFail("journal writes")
 			}
