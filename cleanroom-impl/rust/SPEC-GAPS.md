@@ -65,3 +65,22 @@
 - G-017 (SPEC-01 §7 9b.1 vs `common.schema.json` RationalQuorum/QuorumMap descriptions vs registry WIRE_INTEGER
   description): §7 says guardian quorum/roster consistency lives in domain verifiers; schema descriptions and the
   registry say "Step 9b enforces … (WIRE_INTEGER)". Placement differs although the code is the same.
+- G-018 (RUNNERS §4, all stateful runners): the `journal` input is "FencedJournal.from_dict(...)" — an
+  implementation-private seed format. Observed keys with no definition anywhere in spec/schemas/RUNNERS:
+  `closures` (map keyed by `<64hex>`, `<64hex>:<ordinal>`, `<txid>:<vout>`, and longer composite role keys, with
+  values using either `cause` or `reason`), `auth_nonces`, `initial_entries` (entries lacking `type`/`pos`/
+  `prev_commitment`), `sessions`, `migrations_applied`, `manifest_heads` (with `reg_key = "<txid>:<vout>"`),
+  `log_heads`, `quotas_used` (with `scope = "own:<grant_id>"`, `quota_key = "kind|resource|unit|window"`),
+  `witness_journal_id`, `witness_pos`, `witness_readable`, `pos`, `network`/`genesis`.
+- G-019 (SPEC-01 §7 Step 8 cross-field list): vector
+  `d16-mut-raw-wire-journal-uncertain-settlement-released-nonzero-refuse` requires WIRE_MEMBER for a standalone
+  `seallink-journal-entry/1` (`kind = "settlement"`, `outcome = "uncertain"`) whose `settlements[].released != "0"`.
+  Neither `schemas/invocation.schema.json` nor the four Step 8 cross-field invariants express this.
+- G-020 (SPEC-02 §6.1 table row 3): "`SEAL_UNAVAILABLE` (or `CHAIN_DEPTH_INSUFFICIENT` / `CHAIN_SCRIPT_UNSUPPORTED`)"
+  does not say which code applies to which cause. Vectors pin depth shortfall -> SEAL_UNAVAILABLE
+  (`branch-seal-depth-insufficient`) and uncompilable policy -> CHAIN_SCRIPT_UNSUPPORTED; an on-chain script that
+  mismatches a compilable policy is not pinned (SPEC-02 §3.2 item 2 says CHAIN_SCRIPT_UNSUPPORTED, §6.1 says
+  `unavailable`).
+- G-021 (SPEC-02 §4 / §2.2): the internal order of `check_chain_observation` is only implied (a parenthesised
+  list in PROFILE-artifact §2 item 1). Vector `d7-r1b-bracket-void-precedes-peer-disagreement-refuse` cites
+  "Step 4a ... Step 4d" which do not exist in SPEC-02 §4 (numbered 1–5).

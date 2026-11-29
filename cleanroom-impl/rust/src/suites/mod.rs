@@ -1,6 +1,7 @@
 //! Conformance suite drivers. One `Report` per `vectors/*.json` file; one "case" per vector item.
 
 pub mod direct;
+pub mod runner;
 
 use crate::json::{parse_file, Value};
 use crate::registry::Registry;
@@ -79,5 +80,7 @@ pub fn all() -> Vec<(&'static str, SuiteFn)> {
         ("wire-jcs-and-hashes", direct::wire_suite as SuiteFn),
         ("ledger-scripts-and-opreturn", direct::ledger_suite as SuiteFn),
         ("constraints-and-schemas", direct::constraints_suite as SuiteFn),
+        ("refusal-coverage-matrix", runner::matrix_suite as SuiteFn),
+        ("security-conformance", runner::security_suite as SuiteFn),
     ]
 }

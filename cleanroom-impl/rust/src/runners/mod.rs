@@ -1,0 +1,22 @@
+//! Runner registry: one function per runner name of `vectors/RUNNERS.md §4`.
+
+pub mod basic;
+
+use crate::json::Value;
+use crate::registry::Registry;
+use crate::verifier::Outcome;
+use std::collections::BTreeMap;
+
+/// A runner receives the whole case object (for `module` / `inputs`) and returns an outcome.
+pub type RunnerFn = fn(&Registry, &Value) -> Outcome;
+
+pub fn registry() -> BTreeMap<&'static str, RunnerFn> {
+    let mut m: BTreeMap<&'static str, RunnerFn> = BTreeMap::new();
+    basic::register(&mut m);
+    m
+}
+
+pub fn inputs(case: &Value) -> &Value {
+    static EMPTY: Value = Value::Null;
+    case.get("inputs").unwrap_or(&EMPTY)
+}

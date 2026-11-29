@@ -1182,6 +1182,17 @@ fn cross_field(reg: &Registry, ty: &str, v: &Value) -> Result<(), Code> {
                 return Err(E);
             }
         }
+        "seallink-journal-entry/1" => {
+            // SPEC-GAPS G-019: not listed in SPEC-01 §7 Step 8, required by vector
+            // d16-mut-raw-wire-journal-uncertain-settlement-released-nonzero-refuse.
+            if p.str_at("kind") == Some("settlement") && p.path_str("body.outcome") == Some("uncertain") {
+                if let Some(ss) = p.path("body.settlements").and_then(|x| x.as_arr()) {
+                    if ss.iter().any(|x| x.str_at("released") != Some("0")) {
+                        return Err(E);
+                    }
+                }
+            }
+        }
         "seallink-manifest/1" => {
             if let Some(ps) = p.arr_at("providers") {
                 let mut seen = BTreeSet::new();
