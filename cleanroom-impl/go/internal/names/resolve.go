@@ -450,3 +450,41 @@ func oversizeValue(spk []byte, name string) ([]byte, bool) {
 	}
 	return val, true
 }
+
+// History parses every listed update of a lineage that chains correctly from the registration
+// (ignoring history_truncated / first_error_height), returning the parsed updates, the
+// first_error_height bound (if any) and whether the lineage is truncated.
+func History(v *chain.View, name string, reg map[string]any) (all []*Update, feh int64, hasFeh bool, truncated bool, ok bool) {
+	lin, code := Lineage(v, name, reg)
+	if code != "" || lin == nil {
+		return nil, 0, false, false, false
+	}
+	truncated, _ = chain.B(lin, "history_truncated")
+	feh, hasFeh = chain.I(lin, "first_error_height")
+	r := chain.Mp(lin, "registration")
+	regTx := chain.S(r, "txid")
+	regV, _ := chain.I(r, "vout")
+	var prev *Update
+	for i, x := range chain.A(lin, "updates") {
+		m, _ := x.(map[string]any)
+		u := parseUpdate(m, name, false)
+		if i == 0 {
+			if u.Op != "NAME_FIRSTUPDATE" || u.Txid != regTx || u.Vout != regV {
+				return all, feh, hasFeh, truncated, true
+			}
+			sf, _ := chain.B(m, "firstupdate_self_funded")
+			u.Authored, u.SelfUpdate, u.WriterVerified = sf, true, sf
+		} else {
+			pi := chain.Mp(m, "prev_input")
+			if pi == nil || !outpointEq(pi, prev.Txid, prev.Vout) {
+				return all, feh, hasFeh, true, true
+			}
+			u.Authored = authored(u, prev)
+			u.SelfUpdate = samePolicy(u.OwnerPolicy, prev.OwnerPolicy)
+			u.WriterVerified = u.Authored && u.SelfUpdate
+		}
+		all = append(all, u)
+		prev = u
+	}
+	return all, feh, hasFeh, truncated, true
+}

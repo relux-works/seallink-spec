@@ -3,6 +3,9 @@ package sessions
 import (
 	"crypto/rand"
 	"encoding/hex"
+	"path/filepath"
+	"runtime"
+	"strconv"
 
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/exec"
@@ -23,9 +26,19 @@ type OpenResult struct {
 	Token     string // bearer_token returned once on op = "open"
 	SessionID string
 	Entry     map[string]any
+	Detail    string // diagnostic only (refusal site)
 }
 
-func fail(c string) OpenResult { return OpenResult{Code: c} }
+func fail(c string) OpenResult { return OpenResult{Code: c, Detail: site()} }
+
+// site returns the caller's caller source position (diagnostics only).
+func site() string {
+	_, f, l, ok := runtime.Caller(2)
+	if !ok {
+		return ""
+	}
+	return filepath.Base(f) + ":" + strconv.Itoa(l)
+}
 
 // presented resolves proof_path entry i to the presented grant envelope (by grant_id, else
 // positionally, mirroring the §4 Step 3a presentation-bundle lookup).
@@ -138,7 +151,7 @@ func Open(req *exec.Request, so any, o OpenOpts) OpenResult {
 	// complete SPEC-06 §4 backing-grant chain admission
 	b, code := exec.VerifyBacking(&exec.BackingRequest{V: req, ProofPath: pp})
 	if code != "" {
-		return fail(code)
+		return OpenResult{Code: code, Detail: "backing"}
 	}
 	leafID := b.IDs[len(b.IDs)-1]
 	contract, _ := req.Bundle["contract"].(map[string]any)

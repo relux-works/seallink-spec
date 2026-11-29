@@ -655,7 +655,7 @@ func (c *Ctx) capacityState() string {
 		}
 	}
 	if inState3 {
-		if _, ok := c.emancipationHeight(c.ActiveBinding); ok {
+		if c.emancipatedBy(c.EvalH) {
 			c.St.Ward = false
 			c.St.EffectiveOwnerPolicy, _ = c.ActiveBinding["owner_policy"].(map[string]any)
 			if res, _ := names.Resolve(v, chain.S(c.ActiveBinding, "name"), names.Opts{ExpectedRegistration: chain.Mp(c.ActiveBinding, "registration"), Profile: c.profile(), HasOriginBundle: true, AtHeight: c.O.AtHeight}); res != nil && res.Current != nil {

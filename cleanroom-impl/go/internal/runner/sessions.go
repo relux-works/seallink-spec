@@ -43,7 +43,9 @@ func runSessionOpen(c *Case, j *journal.Journal) (Outcome, sessions.OpenResult) 
 		o.Token, o.HasToken = t, true
 	}
 	res := sessions.Open(req, c.Inputs["session_open"], o)
-	return FromCode(res.Code), res
+	out := FromCode(res.Code)
+	out.Detail = res.Detail
+	return out, res
 }
 
 // runBearerUse executes one verify_bearer_session call.

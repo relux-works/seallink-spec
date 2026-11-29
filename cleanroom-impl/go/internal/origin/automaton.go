@@ -46,6 +46,7 @@ type Ctx struct {
 	Slots           map[int64]*SlotState
 	traceRev        *RosterRev
 	promotions      []promotion
+	held            []map[string]any // every binding the origin has held, in order
 	aborted         []string
 	superseded      []string
 }
@@ -261,7 +262,7 @@ func (c *Ctx) run() string {
 	if code := c.bindings(); code != "" {
 		return code
 	}
-	if code := c.rebind(); code != "" {
+	if code := c.governance(); code != "" {
 		if code == "RECOVERY_FORBIDDEN" || code == "ORIGIN_BINDING_INVALID" {
 			if id := c.O.AssertBindingID; id != "" && id != c.ActiveBindingID {
 				for _, s := range c.superseded {

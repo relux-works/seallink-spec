@@ -4,6 +4,7 @@ import (
 	"encoding/hex"
 	"math/big"
 	"strings"
+	"sync"
 
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/constraints"
@@ -35,7 +36,7 @@ type UseResult struct {
 	Detail string // diagnostic only (raw code of the failing phase)
 }
 
-func refuse(c string) UseResult { return UseResult{Code: c} }
+func refuse(c string) UseResult { return UseResult{Code: c, Detail: site()} }
 
 // chainPhase maps a refusal of the live §4 backing-grant re-verification (issuer link.grant,
 // role closures, 0x0b, origin / ward status, durable closures, delegation incl. stop coin,
@@ -151,7 +152,15 @@ func Use(req *exec.Request, in *UseInput) UseResult {
 	r := *req
 	r.Bundle = bundle
 	br := &exec.BackingRequest{V: &r, ProofPath: pp, Action: action, Target: target, Arguments: args}
-	b, code := exec.VerifyBacking(br)
+	// Step 8 on use is exactly the SPEC-06 §5 item 2 live contract recheck (contract_env,
+	// live contract_seal, windows, disclosed machine clauses, runtime config, framework): party
+	// assents are not part of the unsigned in-session presentation.
+	hook := func(_ *chain.View, rq *exec.Request, grant map[string]any, _ map[string]any) string {
+		return contractCheck(rq, cid, grant, in.ContractEnv, in.FrameworkEnv, in.Disclosed, false)
+	}
+	var b *exec.Backing
+	var code string
+	withContractHook(hook, func() { b, code = exec.VerifyBacking(br) })
 	execCode, c11 := "", ""
 	if code != "" {
 		if b != nil {
@@ -159,16 +168,13 @@ func Use(req *exec.Request, in *UseInput) UseResult {
 		} else {
 			cb := *br
 			cb.SkipExecutorBinding = true
-			if bb, c2 := exec.VerifyBacking(&cb); c2 != "" && bb == nil {
+			var bb *exec.Backing
+			var c2 string
+			withContractHook(hook, func() { bb, c2 = exec.VerifyBacking(&cb) })
+			if c2 != "" && bb == nil {
 				return UseResult{Code: chainPhase(c2), Detail: "backing: " + c2}
 			}
 			execCode = code // executor / executor_ref / provider binding (Step 10c)
-		}
-	}
-	if cid != "" {
-		ctReq := r
-		if c := contractCheck(&ctReq, cid, leafP, in.ContractEnv, in.FrameworkEnv, in.Disclosed, false); c != "" {
-			return UseResult{Code: chainPhase(c), Detail: "contract: " + c}
 		}
 	}
 	if execCode != "" {
@@ -194,6 +200,18 @@ func Use(req *exec.Request, in *UseInput) UseResult {
 		return refuse(code)
 	}
 	return UseResult{Entry: e, Debits: lines}
+}
+
+// hookMu serializes the per-call exec.ContractCheck override (runners are sequential; the
+// override is restored before returning).
+var hookMu sync.Mutex
+
+func withContractHook(h func(*chain.View, *exec.Request, map[string]any, map[string]any) string, f func()) {
+	hookMu.Lock()
+	prev := exec.ContractCheck
+	exec.ContractCheck = h
+	defer func() { exec.ContractCheck = prev; hookMu.Unlock() }()
+	f()
 }
 
 // debitLines plans the atomic session-use debits: ONLY the session.quotas entries belonging
