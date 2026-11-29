@@ -139,6 +139,8 @@ func (x *Ctx) resolvePred(cp *CP, o CPOpts) (string, []string, string) {
 			return "", nil, cFrame
 		}
 		cp.PredHeights[n.LogID] = pcp.Height
+		cp.PredSeq[n.LogID] = pcp.Seq
+		cp.PredObj[n.LogID] = pcp.ObjectID
 	}
 	var lineage []string
 	for _, n := range nodes {

@@ -26,6 +26,10 @@ type CPOpts struct {
 	PredTermDR string
 	// Journal: apply persisted log-head rules (stale / equivocation / RBF) and persist the head.
 	Journal bool
+	// Lenient: authenticate anchor, signature, layout, walk and log_id only, without enforcing
+	// the content invariants a Mode 4 fraud proof demonstrates (seq 1 empty checkpoints_root,
+	// cumulative counts, predecessor terminal denials root).
+	Lenient bool
 }
 
 // CP is a verified checkpoint.
@@ -46,6 +50,11 @@ type CP struct {
 	Lineage     []string          // log_id followed by authenticated predecessor log ids
 	PredRoots   map[string]string // predecessor log_id -> terminal denials_root
 	PredHeights map[string]int64  // predecessor log_id -> terminal checkpoint height
+	PredSeq     map[string]int64  // predecessor log_id -> terminal seq (presented only)
+	PredObj     map[string]string // predecessor log_id -> terminal object_id (presented only)
+	// PredRootMismatch: seq 1 handover whose predecessor_terminal_denials_root differs from the
+	// authenticated predecessor terminal denials_root (recorded in Lenient mode only).
+	PredRootMismatch bool
 }
 
 func (c *CP) inLineage(logID string) bool {
@@ -272,7 +281,8 @@ func (x *Ctx) VerifyCheckpoint(env any, txid string, o CPOpts) (*CP, string) {
 		return nil, c
 	}
 	cp := &CP{Env: obj, P: p, Txid: txid, LogID: str(p["log_id"]), Role: str(p["role"]),
-		ObjectID: objectID(obj), ContentAddr: contentAddr(obj), StateID: stateID(p), PredRoots: map[string]string{}, PredHeights: map[string]int64{}}
+		ObjectID: objectID(obj), ContentAddr: contentAddr(obj), StateID: stateID(p), PredRoots: map[string]string{}, PredHeights: map[string]int64{},
+		PredSeq: map[string]int64{}, PredObj: map[string]string{}}
 	cp.Seq, _ = num(p["seq"])
 	cp.Terminal, _ = p["terminal"].(bool)
 	cp.Handover = cp.Terminal && p["handover_next_policy"] != nil
@@ -290,7 +300,10 @@ func (x *Ctx) VerifyCheckpoint(env any, txid string, o CPOpts) (*CP, string) {
 	}
 	if str(p["predecessor_log_id"]) != "" && cp.Seq == 1 {
 		if str(p["predecessor_terminal_denials_root"]) != predTermDR && predTermDR != "" {
-			return cp, cFrame
+			if !o.Lenient {
+				return cp, cFrame
+			}
+			cp.PredRootMismatch = true
 		}
 		predTermDR = str(p["predecessor_terminal_denials_root"])
 	}
@@ -330,13 +343,18 @@ func (x *Ctx) VerifyCheckpoint(env any, txid string, o CPOpts) (*CP, string) {
 	gso := opOf(p["genesis_seal_outpoint"])
 	prevOp := opOf(p["prev_log_outpoint"])
 	if cp.Seq == 1 {
-		if str(p["checkpoints_root"]) != hx(merkle.CkptEmptyRoot()) || cum != bc || !prevOp.eq(gso) {
+		if !prevOp.eq(gso) {
 			return cp, cFrame
 		}
-		if pd := str(p["predecessor_terminal_denials_root"]); pd != "" && str(p["denials_root"]) != pd {
-			return cp, cFrame
+		if !o.Lenient {
+			if str(p["checkpoints_root"]) != hx(merkle.CkptEmptyRoot()) || cum != bc {
+				return cp, cFrame
+			}
+			if pd := str(p["predecessor_terminal_denials_root"]); pd != "" && str(p["denials_root"]) != pd {
+				return cp, cFrame
+			}
 		}
-	} else if cum < bc {
+	} else if cum < bc && !o.Lenient {
 		return cp, cFrame
 	}
 	if o.GenesisSeal != nil {
