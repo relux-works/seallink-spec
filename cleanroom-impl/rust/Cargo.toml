@@ -1,0 +1,30 @@
+[package]
+name = "seallink-cleanroom"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+name = "cleanroom"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+ciborium = "0.2"
+curve25519-dalek = "4"
+ed25519-dalek = "2"
+hex = "0.4"
+ipnet = "2"
+jsonschema = { version = "0.61", default-features = false }
+k256 = { version = "0.13", features = ["schnorr"] }
+num-bigint = "0.4"
+p256 = { version = "0.13", features = ["ecdsa"] }
+ripemd = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+url = "2"
+
+cid = "0.11"
+bech32 = "0.11"
