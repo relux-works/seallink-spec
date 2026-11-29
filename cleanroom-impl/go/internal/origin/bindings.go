@@ -6,6 +6,7 @@ import (
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/ledger"
 	"seallink-cleanroom/internal/names"
+	"seallink-cleanroom/internal/slcrypto"
 )
 
 // lineageFirst verifies the target registration lineage of a binding:
@@ -155,6 +156,13 @@ func (c *Ctx) recovery() string {
 		}
 		hRec := sp.Height
 		f, _ := slnkFrame(sp.Tx)
+		// SPEC-GAP: SPEC-04 §6 item 2 says a Profile-W violation refuses CHAIN_TX_CONSTRUCTION;
+		// vectors (d14-b10-profile-w-p2wpkh-len2-non-sighash-all-burns-recovery) burn recovery.
+		if !witnessW(sp.Tx) {
+			c.RecoveryBurned = true
+			c.RecoveryOutcome = "burned"
+			return ""
+		}
 		if f == nil || f.Action != 0x0c {
 			c.RecoveryBurned = true
 			c.RecoveryOutcome = "burned"
@@ -212,19 +220,29 @@ func (c *Ctx) recovery() string {
 			return ""
 		}
 		if _, code := c.lineageFirst(cand, -1, hRec, "ORIGIN_STATUS_INCOMPLETE"); code != "" {
+			if code == "ORIGIN_BINDING_INVALID" {
+				// candidate registration violating the target-lineage preconditions (e.g.
+				// FIRSTUPDATE after h_rec) is a provably invalid 0x0c preimage: burns recovery.
+				c.RecoveryBurned = true
+				c.RecoveryOutcome = "burned"
+				return ""
+			}
 			return code
 		}
 		if c.cancelOn(cur, idOf(cand), hRec, delay) {
+			c.aborted = append(c.aborted, idOf(cand))
 			c.RecoveryOutcome = "cancelled_restored"
 			txid, vout = sp.Txid, nrv
 			continue
 		}
 		if c.EvalH < hRec+delay {
+			c.aborted = append(c.aborted, idOf(cand))
 			c.RecoveryOutcome = "pending"
 			return "RECOVERY_FORBIDDEN"
 		}
 		c.RecoveryOutcome = "promoted"
 		c.promotions = append(c.promotions, promotion{binding: cand, hRec: hRec, hPromo: hRec + delay})
+		c.superseded = append(c.superseded, idOf(cur))
 		cur = cand
 		c.ActiveBinding = cand
 		c.ActiveBindingID = idOf(cand)
@@ -292,4 +310,41 @@ func (c *Ctx) lockedOut(u *names.Update) bool {
 		}
 	}
 	return locked
+}
+
+// witnessW checks Witness Profile W on an input set: non-empty witness, empty scriptSig and
+// strict DER + SIGHASH_ALL signature items (SPEC-02 §5.1).
+func witnessW(tx map[string]any) bool {
+	for _, in := range chain.A(tx, "inputs") {
+		im, _ := in.(map[string]any)
+		if chain.S(im, "script_sig_hex") != "" {
+			return false
+		}
+		wit := chain.A(im, "witness")
+		if len(wit) == 0 {
+			return false
+		}
+		items := make([]string, 0, len(wit))
+		for _, w := range wit {
+			ws, _ := w.(string)
+			items = append(items, ws)
+		}
+		cands := items[:len(items)-1]
+		if len(items) == 2 {
+			if b, _ := hex.DecodeString(items[1]); len(b) == 33 {
+				cands = items[:1]
+			}
+		}
+		for _, it := range cands {
+			b, _ := hex.DecodeString(it)
+			if len(b) <= 1 {
+				continue
+			}
+			_, _, ht, ok := slcrypto.ParseStrictDERWithHashType(b)
+			if !ok || ht != 0x01 {
+				return false
+			}
+		}
+	}
+	return true
 }

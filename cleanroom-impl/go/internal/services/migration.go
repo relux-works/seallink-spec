@@ -17,17 +17,15 @@ import (
 
 const smi = "SERVICE_MIGRATION_INVALID"
 
-var Debug = func(string, ...any) {}
-
 // MigReq is one verify_migration call (SPEC-07 §2).
 type MigReq struct {
-	Id             *identity.Env // chain, journal, modules, manifests, origin bundles, operator depth
-	Migration      map[string]any
-	ExportBundle   any
-	HolderAssent   map[string]any // top-level input (falls back to export_bundle.holder_assent)
-	DestAccept     map[string]any // top-level input (falls back to export_bundle.dest_accept_stmt)
-	LocalExecutor  map[string]any // local_executor_pin (NamePin)
-	Mode           string         // "stage" | "activate"
+	Id            *identity.Env // chain, journal, modules, manifests, origin bundles, operator depth
+	Migration     map[string]any
+	ExportBundle  any
+	HolderAssent  map[string]any // top-level input (falls back to export_bundle.holder_assent)
+	DestAccept    map[string]any // top-level input (falls back to export_bundle.dest_accept_stmt)
+	LocalExecutor map[string]any // local_executor_pin (NamePin)
+	Mode          string         // "stage" | "activate"
 }
 
 // Execution-credential export blocklist (SPEC-07 §2.1).
@@ -172,8 +170,7 @@ func (r *MigReq) activate(mp, eb map[string]any) string {
 	if fs == nil {
 		return smi
 	}
-	if c := e.VerifyStatement(&identity.StatementReq{Statement: fs}); c != "" {
-		Debug("fence stmt %s", c)
+	if e.VerifyStatement(&identity.StatementReq{Statement: fs}) != "" {
 		return smi
 	}
 	fp := chain.Mp(fs, "payload")
@@ -229,8 +226,7 @@ func (r *MigReq) activate(mp, eb map[string]any) string {
 	if da == nil {
 		return smi
 	}
-	if c := e.VerifyStatement(&identity.StatementReq{Statement: da}); c != "" {
-		Debug("accept stmt %s", c)
+	if e.VerifyStatement(&identity.StatementReq{Statement: da}) != "" {
 		return smi
 	}
 	dp := chain.Mp(da, "payload")

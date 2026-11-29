@@ -45,6 +45,8 @@ type Ctx struct {
 	Slots           map[int64]*SlotState
 	traceRev        *RosterRev
 	promotions      []promotion
+	aborted         []string
+	superseded      []string
 }
 
 func idOf(obj map[string]any) string { return hex.EncodeToString(wire.ObjectID(obj)) }
@@ -235,9 +237,54 @@ func (c *Ctx) run() string {
 	// status spine first (capacity trigger height feeds recovery lockout / emancipation),
 	// reported after binding errors.
 	statusCode := c.statusSpine()
+	if c.O.HistoricalOnly {
+		bt, _ := outpoint(chain.Mp(c.P, "binding_seal"))
+		if h, ok := v.Confirmed(bt); !ok || h > c.EvalH {
+			return "ORIGIN_BINDING_INVALID"
+		}
+		stt, _ := outpoint(chain.Mp(c.P, "status_seal"))
+		if h, ok := v.Confirmed(stt); !ok || h > c.EvalH {
+			return "ORIGIN_STATUS_INCOMPLETE"
+		}
+		if h, ok := v.Confirmed(chain.S(c.Bundle, "name_binding_txid")); ok && h > c.EvalH {
+			// not yet bound at the historical evaluation height
+			if statusCode != "" {
+				return statusCode
+			}
+			c.St.Certified = true
+			c.St.Ward = c.CapH == 0 && chain.Mp(c.P, "guardian_policy") != nil
+			return ""
+		}
+	}
 	// name binding (initial + recovery + voluntary automaton)
 	if code := c.bindings(); code != "" {
 		return code
+	}
+	if code := c.rebind(); code != "" {
+		if code == "RECOVERY_FORBIDDEN" || code == "ORIGIN_BINDING_INVALID" {
+			if id := c.O.AssertBindingID; id != "" && id != c.ActiveBindingID {
+				for _, s := range c.superseded {
+					if s == id {
+						return "ORIGIN_BINDING_INVALID"
+					}
+				}
+				return "RECOVERY_FORBIDDEN"
+			}
+		}
+		return code
+	}
+	if id := c.O.AssertBindingID; id != "" && id != c.ActiveBindingID {
+		for _, s := range c.superseded {
+			if s == id {
+				return "ORIGIN_BINDING_INVALID"
+			}
+		}
+		return "RECOVERY_FORBIDDEN"
+	}
+	if lin, _ := names.Lineage(v, chain.S(c.ActiveBinding, "name"), chain.Mp(c.ActiveBinding, "registration")); lin != nil {
+		if t, _ := chain.B(lin, "history_truncated"); t {
+			return "ORIGIN_STATUS_INCOMPLETE"
+		}
 	}
 	// card cross-check
 	if card, has := c.Bundle["card"]; has {

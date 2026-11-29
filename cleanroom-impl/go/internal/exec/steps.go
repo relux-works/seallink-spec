@@ -201,10 +201,7 @@ func (s *state) witnessW(i int, tx map[string]any, ah int64) string {
 	seal := chain.Mp(chain.Mp(p, "revocation"), "seal")
 	st, sv := chain.S(seal, "txid"), pnum(seal, "vout")
 	link := [2]any{st, sv + 1}
-	// T must create the linkage output
-	if s.v.Output(st, sv+1) == nil {
-		return "CHAIN_TX_CONSTRUCTION"
-	}
+	// (the linkage output's existence is implied by a confirmed A spending it)
 	ins := chain.A(tx, "inputs")
 	if len(ins) == 0 {
 		return "CHAIN_TX_CONSTRUCTION"

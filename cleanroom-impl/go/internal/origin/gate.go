@@ -19,6 +19,7 @@ type GateOpts struct {
 	MaxHistorySteps   int64
 	HistoricalOnly    bool  // historical_existence_only
 	AtTime            int64 // historical at_time (0 = none)
+	AssertBindingID   string
 }
 
 // Status is the verified origin status of a resolved name.

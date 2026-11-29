@@ -112,6 +112,11 @@ func VerifyFederationDisclosure(r *FedReq) string {
 		}
 	}
 	back, code := r.backing(br, g)
+	if code == "CHAIN_RECENCY_INVALID" && r.anchorNotAfterRecent(g) {
+		// SPEC-GAP G-FED-RECENCY-CODE: an issuance anchor at or below recent_block is an
+		// invalid anchor placement (CHAIN_FRAME_INVALID) for the federation live re-check.
+		return "CHAIN_FRAME_INVALID"
+	}
 	if code != "" {
 		return code
 	}
@@ -135,6 +140,17 @@ func (r *FedReq) backing(br *exec.BackingRequest, g map[string]any) (*exec.Backi
 	exec.ContractCheck = func(*chain.View, *exec.Request, map[string]any, map[string]any) string { return r.contract(g) }
 	defer func() { exec.ContractCheck = prev; contractHookMu.Unlock() }()
 	return exec.VerifyBacking(br)
+}
+
+// anchorNotAfterRecent reports a known recent_block at or above the confirmed issuance anchor.
+func (r *FedReq) anchorNotAfterRecent(g map[string]any) bool {
+	v := r.Exec.V
+	rh, ok := chain.I(chain.Mp(v.M, "blocks"), chain.S(g, "recent_block"))
+	if !ok {
+		return false
+	}
+	ah, ok := v.Confirmed(chain.S(r.Peer, "issuance_txid"))
+	return ok && rh >= ah
 }
 
 // unrelatedOriginBundle: an origin_bundle presented for a non-origin-bound issuer must still

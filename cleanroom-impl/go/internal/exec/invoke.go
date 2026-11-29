@@ -421,6 +421,11 @@ func (s *state) closures() string {
 		if rp != nil && chain.S(c.Subject, "policy_sha256") != names.PolicyHash(rp) {
 			continue
 		}
+		if c.Cause == "CRED_ISSUER_CLOSED" {
+			if ch, ok := chain.I(c.Subject, "cutoff_height"); ok && s.v.TipHeight() < ch {
+				continue
+			}
+		}
 		if c.Cause == "NAME_ROLE_CHANGED" {
 			if rb, ok := chain.I(c.Subject, "retired_before_height"); ok {
 				rh := s.recentHeight(s.root)
