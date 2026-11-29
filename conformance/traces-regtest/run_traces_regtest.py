@@ -4051,16 +4051,18 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     cgen_op = {"txid": cgen_tx, "vout": 0}
     cred_log_id = sl.compute_log_id("regtest", cl.genesis_hash, "cred", "id/t8-univ", univ_rec["registration"], cgen_op)
 
+    tip_h_c = cl.rpc(1, "getblockcount")
     tip_t = int(cl.rpc(1, "getblockheader", cl.rpc(1, "getbestblockhash"))["time"])
     dip_p = {
         "claims": {"degree": "BSc Computer Science"},
-        "cred_kind": "education/diploma",
+        "credential_kind": "education/diploma",
         "genesis": cl.genesis_hash,
         "issued_at": tip_t,
         "issuer": univ_role_pin1,
         "lifecycle": "log_tracked",
         "log_id": cred_log_id,
         "network": "regtest",
+        "not_before_height": tip_h_c - 1,
         "subject": {"mode": "name", "name_pin": stu_pin},
         "type": "seallink-credential/1",
     }
@@ -4091,7 +4093,9 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     # Keep id/t8-univ renewed while letting id/t8-student expire (>30 blocks on regtest) and re-register to stu_new_own!
     cl.mine(15)
     cl.update_name_p2wpkh(univ_rec, "id/t8-univ", univ_own, {"link": {"cred": univ_c1["xonly"]}})
-    cl.mine(20)
+    cl.mine(15)
+    # Renew id/t8-univ BEFORE register_names_batch (which mines 14 blocks!) so id/t8-univ never expires while id/t8-student (>30 blocks old) is expired!
+    cl.update_name_p2wpkh(univ_rec, "id/t8-univ", univ_own, {"link": {"cred": univ_c1["xonly"]}})
     # Re-register id/t8-student under a completely different owner_policy (B-05: historical log_tracked MUST STILL ADMIT!)
     cl.register_names_batch([
         {"name": "id/t8-student", "owner_policy": stu_new_pol, "owner_kp": stu_new_own, "value_obj": {}, "rand_label": "t8-stu2"},
@@ -4100,7 +4104,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
 
     v_core = sv.Tier1Verifier(pinned_network="regtest", pinned_genesis=cl.genesis_hash, require_jsonschema=True, require_observation_bracket=True, enabled_modules=["core"])
     j_cred = sv.FencedJournal(sl.sha256(b"t8-cred-j").hex())
-    ch_b05 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1]))
+    ch_b05 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1], extra_txids=[cp1_tx]))
     r_b05_admit = v_core.verify_credential(
         dip_env, None, ch_b05, journal=j_cred, expected_log_id=cred_log_id,
         log_ctx={"batch_proof": cb1_pfs[ce1], "checkpoint": cp1, "checkpoint_txid": cp1_tx, "head_checkpoint": cp1, "head_checkpoint_txid": cp1_tx, "smt_proof": sl.smt_prove({}, dip_dkey)},
@@ -4136,7 +4140,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     cl.broadcast_and_wait_peer(cp2_raw)
     cl.mine(1)
 
-    ch_rev = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1, cp2, rev1]))
+    ch_rev = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1, cp2, rev1], extra_txids=[cp1_tx, cp2_tx]))
     r_q7f_rev = v_core.verify_credential(
         dip_env, None, ch_rev, journal=j_cred, allow_reinstatement=True, expected_log_id=cred_log_id,
         log_ctx={
@@ -4152,7 +4156,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     reinst2 = sl.sign_envelope({
         "denial_key": dip_dkey, "genesis": cl.genesis_hash, "issued_at": tip_t + 200,
         "issuer": univ_role_pin1, "log_id": cred_log_id, "network": "regtest",
-        "prev_state_content_addr": rev1_ca, "reason_code": "audit-cleared",
+        "prev_record_id": sl.object_id(rev1["payload"]), "reason_code": "audit-cleared",
         "role": "cred", "state_seq": 2, "type": "seallink-log-reinstatement/1",
     }, [univ_c1["sk"]])
     reinst2_ca = sl.content_addr(reinst2)
@@ -4179,7 +4183,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     cl.broadcast_and_wait_peer(cp3_raw)
     blk_cp3 = cl.mine(1)[0]
 
-    ch_reinst = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1, cp2, cp3, reinst2]))
+    ch_reinst = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1, cp2, cp3, reinst2], extra_txids=[cp1_tx, cp2_tx, cp3_tx]))
     r_reinst = v_core.verify_credential(
         dip_env, None, ch_reinst, journal=j_cred, allow_reinstatement=True, expected_log_id=cred_log_id,
         log_ctx={
@@ -4202,7 +4206,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     assert cp3_rbf_tx != cp3_tx
     cl.broadcast_and_wait_peer(cp3_rbf_raw)
     cl.mine(2)
-    ch_rbf = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3]))
+    ch_rbf = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3], extra_txids=[cp3_rbf_tx]))
     r_rbf_ok = v_core.verify_log_checkpoint(cp3, cp3_rbf_tx, ch_rbf, journal=j_cred)
     assert r_rbf_ok.verdict == "ADMIT", f"Trace 08 H-02 honest RBF reorg must NOT self-kill log, got {r_rbf_ok}"
 
@@ -4237,7 +4241,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     fi += 1
     cl.broadcast_and_wait_peer(cp4_raw)
     cl.mine(1)
-    ch_rot = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3, cp4, rev_q]))
+    ch_rot = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3, cp4, rev_q], extra_txids=[cp3_rbf_tx, cp4_tx]))
     fraud_q_rot = {
         "checkpoints_proof": sl.rfc9162_inclusion_proof(cl3, 2),
         "cp_a": cp3, "cp_a_txid": cp3_rbf_tx, "cp_b": cp4, "cp_b_txid": cp4_tx,
@@ -4252,12 +4256,12 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
         f"Trace 08 H-03 queued record across K1->K2 rotation must NOT trigger fraud, got {r_h03_nofraud}"
     )
 
-    # B-06: Mode 3 absent-slot illegal_reversion (forged rec_b with state_seq=2 on previously absent slot) -> LOG_COMPROMISED!
+    # B-06: Mode 3 absent-slot illegal_reversion (forged rec_b with state_seq=2 on previously absent slot) -> ADMIT + LOG_COMPROMISED!
     bad_key = f"cred:{sl.sha256(b't8-absent-fraud').hex()}|*"
     bad_rec = sl.sign_envelope({
         "denial_key": bad_key, "genesis": cl.genesis_hash, "issued_at": tip_t + 300,
         "issuer": univ_role_pin2, "log_id": cred_log_id, "network": "regtest",
-        "prev_state_content_addr": sl.sha256(b"fake-prev").hex(), "reason_code": "forged-absent",
+        "prev_record_id": sl.sha256(b"fake-prev").hex(), "reason_code": "forged-absent",
         "role": "cred", "state_seq": 2, "type": "seallink-log-reinstatement/1",
     }, [univ_c2["sk"]])
     bad_rec_ca = sl.content_addr(bad_rec)
@@ -4278,7 +4282,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     )
     cl.broadcast_and_wait_peer(cp5_bad_raw)
     cl.mine(1)
-    ch_fraud = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp4, cp5_bad, bad_rec]))
+    ch_fraud = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1, cp4, cp5_bad, bad_rec], extra_txids=[cp1_tx, cp4_tx, cp5_bad_tx]))
     fraud_absent = {
         "checkpoints_proof": sl.rfc9162_inclusion_proof(cl4, 3),
         "cp_a": cp4, "cp_a_txid": cp4_tx, "cp_b": cp5_bad, "cp_b_txid": cp5_bad_tx,
@@ -4296,9 +4300,9 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
         dip_env, None, ch_fraud, journal=j_cred, allow_reinstatement=True, expected_log_id=cred_log_id,
         log_ctx={
             "batch_proof": cb1_pfs[ce1], "checkpoint": cp1, "checkpoint_txid": cp1_tx,
-            "checkpoints_proof": sl.rfc9162_inclusion_proof(cl3, 0),
-            "head_checkpoint": cp4, "head_checkpoint_txid": cp4_tx,
-            "smt_proof": sl.smt_prove(kv_c4, dip_dkey), "state_record": reinst2,
+            "checkpoints_proof": sl.rfc9162_inclusion_proof(cl4, 0),
+            "head_checkpoint": cp5_bad, "head_checkpoint_txid": cp5_bad_tx,
+            "smt_proof": sl.smt_prove(kv_c5, dip_dkey), "state_record": reinst2,
         },
     )
     assert (r_b06_post.verdict, r_b06_post.refusal_code) == ("REFUSE", "LOG_COMPROMISED"), (
@@ -4307,16 +4311,17 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
 
     # Live 0x0b credential-compromise break on id/t8-univ role='cred'
     brk_p = {
+        "compromised_policy": {"m": 1, "pks": [univ_c2["xonly"]]},
         "genesis": cl.genesis_hash,
+        "h_c": cl.rpc(1, "getblockcount"),
         "issuer": {"name": "id/t8-univ", "registration": univ_rec["registration"]},
-        "network": "regtest",
-        "reason": "key-rotation-audit",
+        "name_input": {"txid": univ_rec["current_txid"], "vout": univ_rec["current_vout"]},
         "role": "cred",
         "type": "seallink-credential-break/1",
     }
     brk_tx, brk_raw = build_signed_tx(
         [f_all[fi]],
-        [(0, op_return_spk(0x0B, sl.object_id(brk_p))), (f_all[fi]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        [(0, sl.encode_opreturn(0x0B, sl.object_id(brk_p), h_c=brk_p["h_c"])), (f_all[fi]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
     )
     fi += 1
     cl.broadcast_and_wait_peer(brk_raw)
@@ -4538,13 +4543,13 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     cl.broadcast_and_wait_peer(na_seal_raw)
     na_blk = cl.mine(1)[0]
     na_h = cl.rpc(1, "getblockcount")
-    na_now = int(cl.rpc(1, "getblockheader", na_blk)["time"]) + 10
+    na_now = int(cl.rpc(1, "getblockheader", na_blk)["time"])
     na_grant_p = {
         "capabilities": [{"action": "mail/read", "target": "mailbox:id/t8-org:inbox", "where": {}}],
         "executor": {"key": na_exec_rcpt["xonly"], "name": "id/t8-na-host"},
         "genesis": cl.genesis_hash,
         "issuer": {"name": "id/t8-org", "owner_policy": org_pol, "registration": org_rec["registration"], "role_policy": {"m": 1, "pks": [org_gr["xonly"]]}},
-        "network": "regtest", "not_after_height": na_h + 10, "not_after_unix": na_now + 30, "not_before_height": na_h - 1,
+        "network": "regtest", "not_after_height": na_h + 10, "not_after_unix": na_now + 120, "not_before_height": na_h - 1,
         "recent_block": na_blk, "recipient": {"key": na_rec_k["xonly"], "mode": "key"},
         "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": {"kind": "key", "pk": na_seal_k["comp"]}, "txid": na_seal_tx, "vout": 0}},
         "type": "seallink-grant/1",
@@ -4560,17 +4565,18 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     na_inv = sl.sign_envelope({
         "action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m1"},
         "executor": {"key": na_exec_rcpt["xonly"], "name": "id/t8-na-host"},
-        "exp": na_now + 300, "genesis": cl.genesis_hash, "iat": na_now - 5, "network": "regtest",
+        "exp": na_now + 300, "genesis": cl.genesis_hash, "iat": na_now, "network": "regtest",
         "nonce": sl.sha256(b"t8-na-n1").hex(), "proof_path": [{"grant_id": na_gid, "issuance_txid": na_iss_tx}],
         "target": "mailbox:id/t8-org:inbox", "type": "seallink-invocation/1",
     }, [na_rec_k["sk"]])
     na_manifests = {na_man_ca: na_man, org_man_ca: org_man}
     ch_na_dict = cl.new_cold_observer().build_chain_view(wire_objects=[na_grant_env, na_inv], manifests=na_manifests)
     # Simulate clock advancing past grant.not_after_unix right at Step 12 rebracket_tip!
-    ch_na_dict["now"] = na_now
+    assert int(ch_na_dict["now"]) < na_grant_p["not_after_unix"], f"Unexpected regtest clock drift: {ch_na_dict['now']} >= {na_grant_p['not_after_unix']}"
     ch_na_dict["rebracket_tip"] = {
-        "first_sight": na_now + 35, "hash": ch_na_dict["tip_hash"], "header_time": ch_na_dict["tip_header_time"],
-        "height": ch_na_dict["tip_height"], "now": na_now + 35,
+        "first_sight": ch_na_dict["tip_first_sight"], "hash": ch_na_dict["tip_hash"],
+        "header_time": ch_na_dict["tip_header_time"], "height": ch_na_dict["tip_height"],
+        "now": na_grant_p["not_after_unix"] + 5,
     }
     r_h04_rebracket = v_core.admit_and_reserve(
         na_inv, {"grants": [na_grant_env], "manifests": na_manifests}, sv.ChainView(ch_na_dict),
