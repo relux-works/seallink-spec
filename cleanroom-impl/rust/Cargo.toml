@@ -1,0 +1,35 @@
+[package]
+name = "seallink-cleanroom"
+version = "0.1.0"
+edition = "2021"
+description = "Independent clean-room conformance implementation of SealLink v1.0.0-draft.16 (derived solely from spec/, profiles/, registry/, schemas/, vectors/RUNNERS.md)"
+license = "MIT"
+publish = false
+
+[lib]
+name = "seallink"
+path = "src/lib.rs"
+
+[[bin]]
+name = "conformance"
+path = "src/bin/conformance.rs"
+
+[dependencies]
+sha2 = "0.10"
+ripemd = "0.1"
+k256 = { version = "0.13", default-features = false, features = ["std", "arithmetic", "ecdsa", "schnorr"] }
+p256 = { version = "0.13", default-features = false, features = ["std", "arithmetic", "ecdsa"] }
+curve25519-dalek = { version = "4", default-features = false, features = ["alloc", "precomputed-tables"] }
+regex = "1"
+num-bigint = "0.4"
+num-traits = "0.2"
+
+[profile.dev]
+opt-level = 2
+
+[profile.test]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+debug = 1

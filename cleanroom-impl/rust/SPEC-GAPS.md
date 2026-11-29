@@ -1,0 +1,67 @@
+# SealLink v1.0.0-draft.16 — Clean-Room Rust Conformance Report (`SPEC-GAPS.md`)
+
+> WORK IN PROGRESS — this file is appended to live while the implementation proceeds; the final
+> ranked report replaces this header when the run completes.
+
+## Raw gap log (chronological, unranked)
+
+- G-001 (RUNNERS.md §1 vs §4): §1 claims a "complete, language-independent execution contract for all 9 suites",
+  but §4 + `schemas/runner-contract.schema.json` only define the two runner-dispatched suites. The three "direct"
+  suites and the four traces have no field-level contract; every key (`jcs_positive[].expected = "VALID"`,
+  `negative_signaturesets`, `salted_set_merkle_construction`, ...) must be inferred from its name.
+- G-002 (SPEC-01 §7 Step 2): relative precedence inside Step 2 between `WIRE_JSON` (syntax) and lexical depth
+  `WIRE_SIZE` is not stated for a document that is both > 16 deep and syntactically broken.
+- G-003 (SPEC-01 §7 Step 2): the lexical class "malformed ASCII numeric token" is defined by example only
+  (`01`, `-01`, `+1`, `.5`, `-.5`, `1.`, `1e`, `1e+`, > 16 digits). Bare `-`, `+`, `.`, `1-2`, `0x10`, `1E5` are unspecified
+  between `WIRE_JSON` and `WIRE_NUMBER`. Also: is a malformed numeric token reported at Step 2 (before
+  `WIRE_DUPLICATE`) or deferred to Step 4c (after `WIRE_DUPLICATE` / `WIRE_VALUE`)? The parenthetical only covers `null`.
+- G-004 (SPEC-01 §7 Step 2/4d): an unescaped raw control byte (`0x00..0x1f`) inside a JSON string is invalid
+  RFC 8259 (=> `WIRE_JSON`) but is also a "forbidden string code point" (=> `WIRE_STRING`); precedence unstated.
+- G-005 (vectors/wire-jcs-and-hashes.json `jcs_positive`): `expected: "VALID"` cases such as
+  `{"terms_text":"Line 1\nLine 2","type":"seallink-grant/1"}` are valid only for Steps 1–5; they are not
+  schema-valid `seallink-grant/1` objects. The suite does not say which pipeline prefix "VALID" asserts.
+- G-006 (SPEC-06 §6 item 1 vs `wire-jcs-and-hashes.json#journal_commit_vectors`): spec says
+  `c(n) = H_tag("seallink-journal/1", c(n-1) || canonical_JCS(entry_n))` where `entry_n` is the wire-validated
+  `seallink-journal-entry/1` carrying `pos == n` and `prev_commitment == c(n-1)`. The vector only reproduces when the
+  preimage is the reduced 3-member projection `{"body","kind","pos"}` (no `type`, `journal_id`, `prev_commitment`),
+  which is not a schema-valid JournalEntry. Found by brute-forcing 24 preimage shapes; exposing ids `step-1-closure`,
+  `step-2-nonce`.
+- G-007 (CONFORMANCE §1.1 vs `wire-jcs-and-hashes.json#device_signature_algorithms`): "every vector case belongs to
+  module = core unless tagged" + "every core vector MUST pass with enabled_modules = {core}", yet
+  `owner_command_fido2_es256` / `owner_command_fido2_eddsa` are untagged and only pass with `webauthn-fido2` enabled
+  (core-only yields Step 9a ACTION_UNSUPPORTED). Direct suites carry no `module` tag at all.
+- G-008 (`constraints-and-schemas.json#orig-disposer-rotation-forbids-retain-active`): SL-ORIG-015/016 item 3 forbids
+  `retain_active` only "when disposer_pk or arbiter_pk changed relative to the previous roster revision", but the
+  fixture supplies only the new roster fragment (no previous revision, no origin). The expected
+  CHAIN_SCRIPT_UNSUPPORTED is reachable only by assuming the previous revision equals the `guardian_policy` of the
+  sibling fixtures (disposer `022431aa…`).
+- G-009 (`constraints-and-schemas.json#grant-terms-text-on-mechanical-mail`): filed under
+  `negative_semantic_fixtures` ("Step 9a/9b") but expects GRANT_TEXT_FORBIDDEN, an executor admission refusal
+  (SPEC-06 §1.5), not a wire-pipeline code; no entry point is named.
+- G-010 (SPEC-01 §7 Step 6): how `type` is located is unspecified. Vectors require
+  `{"payload":1,"signatures":{}}` -> WIRE_MEMBER (`branch-wire-payload-not-dict`) but `{"signatures":{}}` -> WIRE_TYPE
+  (`branch-wire-missing-type-with-signatures`); "unknown, missing, or unregistered type MUST refuse WIRE_TYPE"
+  would give WIRE_TYPE for both.
+- G-011 (CONFORMANCE §2 item 1 vs SPEC-01 §7): CONFORMANCE cites "SPEC-01 §7 (Steps 1–10 …)", §7 defines Steps
+  1–9b only. Meanwhile raw_wire vectors `d7-g09-origin-duplicate-seal-outpoint-refuse` (ORIGIN_UNVERIFIED) and
+  `d7-g09-origin-recovery-seal-script-mismatch-refuse` (CHAIN_SCRIPT_UNSUPPORTED) expect origin structural
+  invariants from the wire entry point, although §7 Step 9b.1's parenthetical assigns `guardian_policy` consistency
+  to "domain verifiers". The missing "Step 10" (object-specific structural invariants + their order vs 9b.1–9b.6)
+  is undefined.
+- G-012 (RUNNERS §4.1): `max_bytes` (wire_raw), `max_bytes_override` and `max_wire_bytes` (raw_wire) semantics are not
+  defined (Step 1 ceiling? Step 7 ceiling? post-check?). Matrix WIRE_SIZE case passes an untyped 28-byte object with
+  `max_bytes = 16`, so it must act at Step 1 (a Step 7 override would yield WIRE_TYPE first).
+- G-013 (SPEC-01 §4.1 rule 2): "well-formed, bounded-depth CBOR map" — depth bound value, indefinite-length items,
+  duplicate map keys, and non-minimal integer encodings are unspecified.
+- G-014 (PROFILE-artifact §3.1): AuxPoW rules needed for byte-exact behaviour are delegated to nc28.0 source
+  (`GetExpectedIndex` LCG constants, reversed aux merkle root inside coinbase scriptSig, size/nonce placement after
+  the root, single-`fabe6d6d` rule, index-bit branch folding). Not derivable from the spec text alone.
+- G-015 (`wire-jcs-and-hashes.json#rfc9162_checkpoints_tree.checkpoint_content_addrs`): spec leaf is
+  `C_i = H_tag(…, uint64_be(i+1) || object_id(cp.payload))`; vector field is named `…content_addrs` (values only
+  reproduce when fed in as the 32-byte leaf input).
+- G-016 (SPEC-01 §7 Step 9b.2 / SPEC-03 §4): per-scheme LocatorUri syntax is prose-level only (`https` "public
+  host", `ipfs://<cid>`, `nostr:<nip19>`, `seallink://<name>…`, `sftp`); no grammar, so WIRE_STRING boundaries are
+  implementation-defined beyond the exercised cases.
+- G-017 (SPEC-01 §7 9b.1 vs `common.schema.json` RationalQuorum/QuorumMap descriptions vs registry WIRE_INTEGER
+  description): §7 says guardian quorum/roster consistency lives in domain verifiers; schema descriptions and the
+  registry say "Step 9b enforces … (WIRE_INTEGER)". Placement differs although the code is the same.
