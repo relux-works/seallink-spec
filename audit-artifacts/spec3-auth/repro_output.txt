@@ -1,0 +1,161 @@
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_01_origin_recovery_automaton_blindspot.py
+============================================================
+[CONFIRMED 1A-i BLOCKER] Confirmed 0x0c recovery rtx2 -> id/cand-two (H=749210) silently dropped while rtx1 pending:
+  Returned binding       = id/child-leo (expected id/cand-two or burn)
+  active_recovery_seal   = {'txid': '99371a12437b23c7a1f9d54651c9f37dd691b7abaab05ba921bc168a97f6d386', 'vout': 0, 'script_policy': {'kind': 'branch', 'template': 'both_of_2', 'keys': {'a': '021d1445ec5d0e13feb3d11602891f32cddd12967bbda52a32d0edd112db6534f9', 'b': '03e96f5feb4aa69efdac37a71f184a2573f16bae16caa24724fc73204770fcf18d'}}} (ALREADY SPENT by rtx2=1e7eef8173145eda...)
+[CONFIRMED 1A-ii BLOCKER] Confirmed recovery seal BURN at H=749210 silently dropped -> recovery_burned=False!
+[CONFIRMED 1B BLOCKER] Omitting cancelled 0x0c preimage with 2 matching outputs erases active_recovery_seal:
+  Honest verifier resolves active binding  = id/recovered-leo
+  Attacker-pruned bundle resolves binding  = id/child-leo (err=None, active_recovery_seal=None)
+[CONFIRMED 1C MEDIUM] 0x0c recovery cycled back to already-superseded registration B_1:
+  Returned binding = id/child-leo (seq=3, same reg as superseded B_1)
+
+ALL PoC 01 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_02_named_recipient_and_guardian_origin_bypass.py
+============================================================
+[CONFIRMED 2A-i BLOCKER/HIGH] SUBJECT_ENDED named recipient (id/bob-dead) ADMITTED in both admit_and_reserve AND verify_session_open!
+[CONFIRMED 2A-ii BLOCKER/HIGH] 0x0c-superseded compromised recipient (id/bob-stolen) ADMITTED after recovery migrated origin to id/recovered-bobrec!
+[CONFIRMED 2A-iii HIGH] Non-emancipated ward (id/child-leo) ADMITTED autonomously as named recipient (missing forbid_ward=True)!
+[CONFIRMED 2B HIGH] SUBJECT_ENDED guardian (id/parent-a) ADMITTED in verify_ward_approvals!
+  verified_guardians = ['id/parent-a'] (despite guardian origin status == SUBJECT_ENDED)
+[CONFIRMED 2C HIGH] _verify_guardian_incoming_assent ADMITTED 0x0d guardian appointment despite:
+  1) 0x0b CredentialBreak on incoming guardian link.grant (h_c=749010 <= h_0x0d=749100)
+  2) Assent expired in 2017 with 100-day span (> 72h limit)
+  3) Incoming guardian confirmed SUBJECT_ENDED!
+  Slot 2 transitioned to: pending_delay
+[CONFIRMED 2D MEDIUM] SUBJECT_ENDED executor_ref provider (id/mail-host-a) ADMITTED in admit_and_reserve (line 9978)!
+
+ALL PoC 02 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_03_manifest_rollback_dead_and_reorg_wipe.py
+============================================================
+[CONFIRMED 3A HIGH] SL-IDEN-008 MANIFEST_ROLLBACK is dead across domain entrypoints:
+  After seq=2 verify_auth_challenge: len(journal.manifest_heads) = 0
+  Subsequent rollback to seq=1 (retired k1): verdict = ADMIT (expected REFUSE MANIFEST_ROLLBACK)
+[CONFIRMED 3B HIGH] Chain reorg wipes permanent removed_sets marks in resolve_manifest (lines 2928-2936):
+  Before reorg: removed_sets = {'auth': 1}
+  After reorg with resurrected sets.auth (seq=1 <= 1): err = None, new removed_sets = {}
+
+ALL PoC 03 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_04_federation_contract_and_screening_bypass.py
+============================================================
+[CONFIRMED 4A-i HIGH] verify_federation_disclosure ADMITTED contract-bound grant despite:
+  1) ZERO seallink-assent/1 signatures from any party
+  2) Undisclosed machine_clause_indices=[0] restricting capabilities & config_sha256
+  3) Grant window [749000, 760000) wider than contract window [750000, 750200)
+  4) Neither issuer nor recipient is a party in contract.parties[]!
+[CONFIRMED 4A-ii MEDIUM] Missing contract returns FEDERATION_POLICY_DENIED instead of SPEC-07:53 CONTRACT_NOT_PRESENTED!
+[CONFIRMED 4B HIGH] phase='screening' ADMITTED:
+  1) Grant with recipient.mode='key' issued to unrelated third-party key presented by peer_id='id/peer-trusted'
+  2) Grant executor='id/other-mail-host' despite policy.local_executor_name='id/my-local-host'!
+
+ALL PoC 04 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_05_termination_and_ward_assent_backdating.py
+============================================================
+[CONFIRMED 5A HIGH] verify_termination ADMITTED forged termination despite:
+  1) spend_txid NEVER spends contract.seal (seal remains UNSPENT on chain) and lacks Witness W
+  2) termination_branch='either_party' contradicts contract.seal.script_policy='both_of_2'
+  3) Signer key p1_gr has confirmed 0x0b CredentialBreak (CRED_ISSUER_CLOSED) on id/party-one!
+[CONFIRMED 5B HIGH] Post-emancipation backdated ward seallink-assent/1 ADMITTED via attacker's 1-of-1 assent_output:
+  1) assent_output.script_policy is 1-of-1 P2WPKH controlled solely by attacker (not N-of-N P2WSH)
+  2) contract_anchor_txid carries NO 0x07 commitment to contract_id
+  3) Former guardians backdated ward assent to H=749050 after ward already reached majority!
+
+ALL PoC 05 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_06_session_rebracket_expiry_resurrection_and_provider_bypass.py
+============================================================
+[CONFIRMED 6A HIGH] rebracket_tip['now'] completely ignored in BOTH verify_session_open AND verify_bearer_session:
+  grant.not_after_unix = 1795220040, session.exp = 1795220040, rebracket_tip.now = 1795220070
+  verify_session_open = ADMIT, verify_bearer_session = ADMIT (admit_and_reserve refuses GRANT_WINDOW_CLOSED)
+[CONFIRMED 6B HIGH] verify_session_open(op='extend') resurrected an already-expired bearer session:
+  Session expired at 1795220070; at t=1795221010 bearer use refused (SESSION_INVALID)
+  op='extend' ADMITTED -> same bearer token resurrected and ADMITTED at t=1795221010!
+[CONFIRMED 6C HIGH] verify_bearer_session skips mailbox provider revocation when presented_manifests=None (default):
+  With presented_manifests={}: REFUSE (SERVICE_PROVIDER_UNBOUND)
+  With presented_manifests=None (default): ADMIT (revoked provider bypassed!)
+[CONFIRMED 6D HIGH] verify_bearer_session skips machine_clause_indices & config_sha256 when contract_env is wire bytes:
+  With contract_env=dict  (wrong runtime_config_sha256, no disclosed_clauses): REFUSE (CONTRACT_CONFIG_MISMATCH)
+  With contract_env=bytes (wrong runtime_config_sha256, no disclosed_clauses): ADMIT!
+[CONFIRMED 6E MEDIUM] _validate_session_backing_grant (lines 10710-10713) over-aggregates parent_row_caps across unrelated actions:
+  agent/tool template row cap = 2, agent/brief template row cap = 10 -> computed parent_row_caps = 10 (diverges from admit_and_reserve:9122)!
+
+ALL PoC 06 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_07_stop_coin_depth_and_quota_delegation_bugs.py
+============================================================
+[CONFIRMED 7A HIGH] Row stop_outpoint at depth=1 ADMITTED with operator_min_depth=6 (violates SPEC-02 §6.1)!
+[CONFIRMED 7B HIGH/MEDIUM] compute_quota_debit ignores quota['unit']=='starts' (registry/constraints.json:75):
+  agent/session op='checkpoint' against unit='operations' (max=1) charged: 0 (expected 1 -> unlimited bypass!)
+  agent/session op='halt'       against unit='operations' (max=1) charged: 0 (expected 1 -> unlimited bypass!)
+[CONFIRMED 7C MEDIUM] Duplicate quota tuples in delegate.pools[] bypass Step 9b (WIRE_CONSTRAINT):
+  delegate.pools = [max='1', max='1000'] -> verify_wire_bytes=OK, R8.5=OK (last-wins overwrite!)
+[CONFIRMED 7D-i MEDIUM] Key-mode Step 3c runs before Step 5 _check_journal:
+  Journal state = JOURNAL_FENCED, yet admit_and_reserve returned ADMIT (cached receipt)!
+[CONFIRMED 7D-ii MEDIUM] Named-recipient Step 11a runs after Step 10 -> crashed UNCERTAIN invocation reports REFUSE:
+  Unsettled reservation exists, grant expired -> returned REFUSE(GRANT_WINDOW_CLOSED) instead of outcome='uncertain'!
+[CONFIRMED 7E MEDIUM] seallink-guardian-roster/1 allows next_roster_vout == slot[1].new_vacant_vout == slot[2].new_vacant_vout == 0:
+  verify_wire_bytes = True, check_guardian_policy_consistency = True!
+[CONFIRMED 7F MEDIUM] trace_slot active->vacant transition accepted at depth=1 with operator_min_depth=6!
+
+ALL PoC 07 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_08_locator_uri_ssrf_and_wire_pipeline_determinism.py
+============================================================
+[CONFIRMED 8A HIGH] ALL 18 SSRF LocatorUri payloads bypassed Step 9b (verify_wire_bytes returned ADMIT):
+  ADMITTED: https://127.0.0.1/admin
+  ADMITTED: https://[::1]/admin
+  ADMITTED: https://169.254.169.254/latest/meta-data/iam/security-credentials/
+  ADMITTED: https://[fe80::1]/secret
+  ADMITTED: https://[::ffff:127.0.0.1]/admin
+  ADMITTED: https://localhost/internal
+  ... plus 12 more (blossom:// loopback/IMDS, magnet: tr.0=/ws.0=/;tr=/%74r=)
+[CONFIRMED 8B MEDIUM] Step 9b error-precedence determinism violated on seallink-origin/1 (and roster/1):
+  QuorumMap num>den alone:                 WIRE_INTEGER
+  QuorumMap num>den + bad sig:             WIRE_SIGNATURE (violates SPEC-01 §7: WIRE_INTEGER must precede WIRE_SIGNATURE)
+  QuorumMap num>den + invalid curve key:   WIRE_KEY (violates SPEC-01 §7: WIRE_INTEGER must precede WIRE_KEY)
+[CONFIRMED 8C MEDIUM] Step 9a _uses_webauthn_fido2 falsely refuses valid non-FIDO2 documents (ACTION_UNSUPPORTED):
+  seallink-card/1  with avatars['client_data_hex']:              ACTION_UNSUPPORTED (core-only) vs ADMIT (with webauthn-fido2)
+  seallink-grant/1 with custom where['client_data_hex']={eq:..}: ACTION_UNSUPPORTED (core-only) vs ADMIT (with webauthn-fido2)
+
+ALL PoC 08 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_09_migration_secret_bypass_and_statement_signer_mismatch.py
+============================================================
+[CONFIRMED 9A HIGH/MEDIUM] Spec↔Code signer-key contradiction on migration-accept and migration-fence:
+  SPEC-03:103 link.grant-signed migration-accept: verify_statement=ADMIT, verify_migration=REFUSE(SERVICE_MIGRATION_INVALID)
+  SPEC-03:104 receipt_key-signed migration-fence: verify_statement=REFUSE(WIRE_SIGNATURE)
+  Forbidden   link.grant-signed  migration-fence: verify_statement=ADMIT!
+[CONFIRMED 9B MEDIUM] _is_forbidden_export_item bypassed by ALL 6 secret paths in verify_migration(mode='activate'):
+  ADMITTED: ./.seallink/secret.json (application/json)
+  ADMITTED: backup/.seallink/secret.json (application/json)
+  ADMITTED: export/secrets/dkim.json (application/json)
+  ADMITTED: export/keys/tls-private.json (application/json)
+  ADMITTED: config/.env.local (text/plain)
+  ADMITTED: export/seallink-secrets/bearer.json (application/json)
+[CONFIRMED 9C MEDIUM] _verify_named_recipient_auth ADMITTED FIDO2 assertion with arbitrary unrelated rp_id='evil-phish.example' at executor 'id/mail-host-a'!
+[CONFIRMED 9D LOW] profile-section omitted visibility vs visibility='public' yields DIFFERENT subject_scope_key:
+  omitted visibility  -> 81dd5f4c6e41b72bcb8df3bc...
+  visibility='public' -> 982cb44347b613b1541bd4a9...
+[CONFIRMED 9E LOW] Profile docs omit `hash_eq` on 4 fields permitted in registry/actions.json (mail/list+read sender_domain, mail/read message_id, agent/brief artifact_channel, agent/session session_slot).
+
+ALL PoC 09 EXPLOITS CONFIRMED.
+============================================================
+RUNNING: python3.11 audit-artifacts/spec3-auth/poc_10_verified_clean_controls.py
+============================================================
+[VERIFIED C1] DeviceKeySpec / DeviceEntryKeySpec single-encoding & presence='none' ceiling<=1 enforced.
+[VERIFIED C2] Cross-set_kind confusion (auth vs devices, both depth 16) strictly blocked.
+[VERIFIED C3] Depth-2 min_depth & min_presence monotonic narrowing strictly enforced (GRANT_CHILD_WIDER).
+[VERIFIED C4] nostr has zero protocol authority & SL-IDEN-003 key disjointness strictly enforced.
+[VERIFIED C5] Constraint Algebra (match_predicate, narrows_predicate, hash_eq, UINT64 overflow) holds.
+[VERIFIED C6] _parse_quota_uint & all 6 quota kinds reject negative/non-string/missing amounts (except count unit!='starts' in PoC 07).
+[VERIFIED C7] FencedJournal (network, genesis) partition & external CAS witness write_token fencing strictly enforced.
+[VERIFIED C8] Foreign-service device ban, private profile-section locator ban, & (transport, key_alg) matrix enforced.
+[VERIFIED C9] verify_termination strict arbiter vs ordinary-party & ECDSA-slicing separation holds.
+
+ALL 9 CLEAN SECURITY CONTROLS VERIFIED.
+ALL 10 POC SCRIPTS PASSED (EXIT 0).
