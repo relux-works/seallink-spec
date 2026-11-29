@@ -110,10 +110,13 @@ func (x *Ctx) inclusionCP(head *CP, cpEnv map[string]any, cpTxid string, proof m
 		dr = head.PredRoots[pl]
 	}
 	inc, code := x.VerifyCheckpoint(cpEnv, cpTxid, CPOpts{SkipPred: true, PredTermDR: dr})
-	if code == cCompromised {
-		return nil, code
-	}
 	if code != "" {
+		// SPEC-05 §6 item 3: CRED_ISSUER_CLOSED, LOG_COMPROMISED, JOURNAL_LOST and JOURNAL_FENCED
+		// propagate unconditionally; every other inclusion failure is CHAIN_FRAME_INVALID.
+		switch code {
+		case cCompromised, cIssuerClose, "JOURNAL_LOST", "JOURNAL_FENCED":
+			return nil, code
+		}
 		return nil, cFrame
 	}
 	if !head.inLineage(inc.LogID) {

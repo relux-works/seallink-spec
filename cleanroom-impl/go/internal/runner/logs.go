@@ -16,9 +16,50 @@ func logCtx(c *Case) (*logs.Ctx, *Cfg) {
 	return x, g
 }
 
+// docOpts maps the shared credential / notary / release runner inputs.
+func docOpts(c *Case, g *Cfg) logs.DocOpts {
+	o := logs.DocOpts{AnchorTxid: inStr(c, "anchor_txid", ""), LogCtx: inMap(c, "log_ctx"), ExpectedLogID: inStr(c, "expected_log_id", ""),
+		AllowReinstatement: g.AllowReinstatement, OriginBundle: inMap(c, "origin_bundle"), TrustedPins: g.TrustedOriginPins,
+		MaxAutomatonSteps: g.MaxAutomatonSteps, WithdrawalDoc: inMap(c, "withdrawal_doc"),
+		ExpectedNotaryName: inStr(c, "expected_notary_name", ""), ExpectedChild: inMap(c, "expected_child_binding"),
+		ContractObj: inMap(c, "contract_obj")}
+	_, o.HasLogCtx = c.Inputs["log_ctx"]
+	if _, ok := c.Inputs["heartbeat_max_blocks"]; ok {
+		o.Heartbeat, o.HasHeartbeat = inInt(c, "heartbeat_max_blocks", 0), true
+	}
+	if sk, ok := c.Inputs["supported_kinds"].([]any); ok {
+		o.HasSupported = true
+		for _, k := range sk {
+			if s, ok := k.(string); ok {
+				o.SupportedKinds = append(o.SupportedKinds, s)
+			}
+		}
+	}
+	if an, ok := c.Inputs["allowed_notaries"].([]any); ok {
+		o.AllowedNotaries, o.HasAllowed = an, true
+	}
+	return o
+}
+
 func postFail(d string) Outcome { return Outcome{Verdict: "REFUSE", Refusal: "POSTCONDITION", Detail: d} }
 
 func init() {
+	Register("credential", func(c *Case) Outcome {
+		x, g := logCtx(c)
+		return FromCode(x.VerifyCredential(c.Inputs["credential"], docOpts(c, g)))
+	})
+	Register("notary_act", func(c *Case) Outcome {
+		x, g := logCtx(c)
+		n, ok := c.Inputs["notary"]
+		if !ok {
+			n = c.Inputs["notary_act"]
+		}
+		return FromCode(x.VerifyNotary(n, docOpts(c, g)))
+	})
+	Register("release", func(c *Case) Outcome {
+		x, g := logCtx(c)
+		return FromCode(x.VerifyRelease(c.Inputs["release"], docOpts(c, g)))
+	})
 	Register("log_checkpoint", func(c *Case) Outcome {
 		x, _ := logCtx(c)
 		if x.V == nil {

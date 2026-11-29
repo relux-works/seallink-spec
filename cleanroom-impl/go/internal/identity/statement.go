@@ -48,6 +48,9 @@ func (e *Env) VerifyStatement(r *StatementReq) string {
 		return c
 	}
 	p := chain.Mp(env, "payload")
+	if c := e.Journal.CheckContinuity(); c != "" {
+		return c
+	}
 	if c := e.V.CheckObservation(e.Obs); c != "" {
 		return c
 	}
@@ -226,6 +229,9 @@ type CertEntryReq struct {
 func (e *Env) VerifyCertEntryProof(r *CertEntryReq) string {
 	st := r.Statement.Statement
 	if c := wireVerify(st, e.wireOpts("seallink-statement/1")); c != "" {
+		return c
+	}
+	if c := e.Journal.CheckContinuity(); c != "" {
 		return c
 	}
 	if c := e.V.CheckObservation(e.Obs); c != "" {

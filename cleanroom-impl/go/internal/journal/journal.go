@@ -487,3 +487,24 @@ func (j *Journal) AddClosure(subject map[string]any, cause string, observedAt in
 
 // Num is a helper to build json.Number values.
 func Num(i int64) json.Number { return json.Number(strconv.FormatInt(i, 10)) }
+
+// Restart serializes entries + receipt store and replays them into a fresh journal,
+// verifying against this journal's external witness (SPEC-06 §6 item 6).
+func (j *Journal) Restart(keepReceipts bool) (*Journal, string) {
+	var entries []any
+	for _, e := range j.Entries {
+		entries = append(entries, e)
+	}
+	wp := j.Witness.Pos
+	n, code := ReplayPersisted(j.ID, entries, true, &wp, j.Witness.Commitment, j.TokenActive)
+	if code != "" {
+		return nil, code
+	}
+	n.Network, n.Genesis = j.Network, j.Genesis
+	if keepReceipts {
+		for k, v := range j.Receipts {
+			n.Receipts[k] = v
+		}
+	}
+	return n, ""
+}

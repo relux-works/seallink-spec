@@ -516,7 +516,7 @@ func (s *state) recheckAndReserve() Result {
 	body := map[string]any{"invocation_id": s.invID, "grant_id": s.ids[len(s.ids)-1], "action": s.action, "nonce": s.invP["nonce"], "expires_at": s.invP["exp"], "recorded_at": jnum(dnow), "reservations": lines}
 	if chain.S(chain.Mp(s.leaf, "revocation"), "kind") == "single_use" {
 		body["single_use"] = true
-		body["use_txid"] = r.UseTxid
+		body["use_txid"] = s.useTxid
 	}
 	if r.J != nil {
 		switch r.WriteRace {

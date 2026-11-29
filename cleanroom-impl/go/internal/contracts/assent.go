@@ -182,9 +182,11 @@ func (e *Env) verifyAutonomousAssent(party, assent, p map[string]any, o AssentOp
 			return code
 		}
 	}
-	// SL-WIRE-013 authoritative policy binding: signatures.policy == party.signing_policy
+	// SL-WIRE-013 authoritative policy binding: signatures.policy == party.signing_policy.
+	// A self-consistent assent signed under another policy is not this party's assent
+	// (CONTRACT_ASSENT_INVALID; see SPEC-GAPS-notes.md G-1).
 	if !names.SamePolicy(chain.Mp(sigs, "policy"), sp) {
-		return "WIRE_SIGNATURE"
+		return "CONTRACT_ASSENT_INVALID"
 	}
 	return ""
 }
@@ -335,6 +337,9 @@ func (e *Env) verifyWardAssent(contract map[string]any, cid string, party, assen
 		}
 		return "CONTRACT_ASSENT_INVALID"
 	}
+	if code := bindWardParty(ctx, party); code != "" {
+		return code
+	}
 	if code := e.verifyWardApprovals(ctx, assent, "contract_assent", o.AnchorHeight); code != "" {
 		return code
 	}
@@ -348,7 +353,7 @@ func (e *Env) verifyWardAssent(contract map[string]any, cid string, party, assen
 }
 
 // wardContext verifies the ward party's own origin bundle (keyed by ward_origin_id) at
-// h_anchor (or tip) and binds party.name_pin to the active binding.
+// h_anchor (or tip).
 func (e *Env) wardContext(party map[string]any, at *int64, atTime int64) (*origin.Ctx, string) {
 	oid := chain.S(party, "ward_origin_id")
 	bundle := e.bundleFor(oid)
@@ -362,10 +367,15 @@ func (e *Env) wardContext(party map[string]any, at *int64, atTime int64) (*origi
 	if ctx.OID != oid {
 		return ctx, "ORIGIN_UNVERIFIED"
 	}
-	if !namePinEqual(chain.Mp(party, "name_pin"), effectivePin(ctx)) {
-		return ctx, "ORIGIN_BINDING_INVALID"
-	}
 	return ctx, ""
+}
+
+// bindWardParty binds party.name_pin to the origin's effective binding (ORIGIN_BINDING_INVALID).
+func bindWardParty(ctx *origin.Ctx, party map[string]any) string {
+	if !namePinEqual(chain.Mp(party, "name_pin"), effectivePin(ctx)) {
+		return "ORIGIN_BINDING_INVALID"
+	}
+	return ""
 }
 
 // verifyWardApprovals runs the SL-ORIG-006 precedence and the persisted guardian role

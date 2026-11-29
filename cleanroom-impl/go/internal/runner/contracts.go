@@ -57,3 +57,14 @@ func init() {
 		return FromCode(code)
 	})
 }
+
+func init() {
+	Register("termination", func(c *Case) Outcome {
+		e := contractEnv(c)
+		return FromCode(contracts.VerifyTermination(e, inMap(c, "contract"), inMap(c, "termination"), contracts.TerminationOpts{SpendTxid: inStr(c, "spend_txid", "")}))
+	})
+	Register("verdict", func(c *Case) Outcome {
+		e := contractEnv(c)
+		return FromCode(contracts.VerifyVerdict(e, inMap(c, "contract"), inMap(c, "verdict"), contracts.VerdictOpts{AnchorTxid: inStr(c, "anchor_txid", ""), PrevVerdict: inMap(c, "prev_verdict")}))
+	})
+}

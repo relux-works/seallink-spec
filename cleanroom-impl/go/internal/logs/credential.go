@@ -148,10 +148,18 @@ func (x *Ctx) subjectNameAt(pin map[string]any, h *int64, o DocOpts, historical 
 		return code
 	}
 	if o.OriginBundle != nil {
-		if _, code := origin.Gate(x.V, res, origin.GateOpts{TrustedPins: o.TrustedPins, AtHeight: h, Bundle: o.OriginBundle,
+		st, code := origin.Gate(x.V, res, origin.GateOpts{TrustedPins: o.TrustedPins, AtHeight: h, Bundle: o.OriginBundle,
 			Journal: x.J, OperatorMinDepth: x.OperatorMinDepth, MaxAutomatonSteps: o.MaxAutomatonSteps,
-			MaxHistorySteps: x.MaxHistorySteps, HistoricalOnly: historical}); code != "" {
+			MaxHistorySteps: x.MaxHistorySteps, HistoricalOnly: historical})
+		if code != "" {
 			return code
+		}
+		// SPEC-04 §6.1 item 4: exact canonical NamePin equality with the active binding
+		// (ORIGIN_BINDING_INVALID when the pinned binding was superseded).
+		if st != nil && st.OriginID != "" && st.EffectiveName != "" {
+			if st.EffectiveName != str(pin["name"]) || (st.EffectiveOwnerPolicy != nil && !sameJSON(st.EffectiveOwnerPolicy, pin["owner_policy"])) {
+				return "ORIGIN_BINDING_INVALID"
+			}
 		}
 	}
 	return ""

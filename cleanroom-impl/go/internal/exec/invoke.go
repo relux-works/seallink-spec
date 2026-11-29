@@ -90,6 +90,7 @@ type state struct {
 	framework map[string]any
 	recipientEntry map[string]any
 	idMismatch bool
+	useTxid    string
 }
 
 func pnum(m map[string]any, k string) int64 { i, _ := chain.I(m, k); return i }

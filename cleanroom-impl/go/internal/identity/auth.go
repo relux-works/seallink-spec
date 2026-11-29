@@ -20,10 +20,10 @@ type AuthReq struct {
 	ExpectedRegistration   map[string]any
 
 	// auth-upgrade only: the provisional cell binding.
-	ExpectedAccountID       *string
-	ExpectedProvAlg         string
-	ExpectedProvPubkey      *string
-	ExpectedProvRpID        *string
+	ExpectedAccountID  *string
+	ExpectedProvAlg    string
+	ExpectedProvPubkey *string
+	ExpectedProvRpID   *string
 }
 
 const maxAuthTTL = 120

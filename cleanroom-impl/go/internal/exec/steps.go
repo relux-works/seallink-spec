@@ -274,6 +274,9 @@ func (s *state) sealState(i int) string {
 	if kind == "single_use" {
 		ca := hex.EncodeToString(wire.ContentAddr(s.r.Inv))
 		r := s.v.EvaluateSingleUseSeal(seal, s.r.UseTxid, ca, d)
+		if r.Code == "" && r.Spend != nil {
+			s.useTxid = r.Spend.Txid
+		}
 		if r.Code != "" {
 			if r.Closing {
 				s.writeGrantClosure(s.ids[i], r)
