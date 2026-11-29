@@ -34,8 +34,6 @@ func sha512Sum(parts ...[]byte) []byte {
 	return h.Sum(nil)
 }
 
-func p256Params() *elliptic.CurveParams { return elliptic.P256().Params() }
-
 func testSecpKey(t testing.TB) (*secp256k1.PrivateKey, []byte) {
 	t.Helper()
 	priv := secp256k1.PrivKeyFromBytes(hashes.SHA256([]byte("slcrypto test key")))
@@ -82,9 +80,9 @@ func encodeDER(r, s *big.Int) []byte { return encodeDERRaw(derInt(r), derInt(s))
 // ---------------------------------------------------------------------------
 
 type fidoSigner struct {
-	alg   string
-	pk    []byte
-	p256  *ecdsa.PrivateKey
+	alg    string
+	pk     []byte
+	p256   *ecdsa.PrivateKey
 	edPriv ed25519.PrivateKey
 }
 
@@ -145,6 +143,10 @@ func clientData(digest []byte, origin string) []byte {
 		`","origin":"` + origin + `","crossOrigin":false}`)
 }
 
+// esc returns the JSON escape sequence (backslash, "u", h) built at run time,
+// so the test source stays pure ASCII with no ambiguous escapes.
+func esc(h string) string { return string(rune(92)) + "u" + h }
+
 func fidoRule(err error) string {
 	var fe *Fido2Error
 	if errors.As(err, &fe) {
@@ -189,9 +191,9 @@ func TestFido2HandMade(t *testing.T) {
 				{name: "valid-whitespace-and-extra-members", ad: okAD, p: p,
 					cd: cdWith(" {\n\t\"type\" : \"webauthn.get\", \"challenge\":\"" + ch + "\", \"origin\":\"https://example.org\", \"other_keys_can_be_added_here\":\"x\", \"tokenBinding\":{\"status\":\"present\",\"id\":null}, \"n\":[1.5e3,-0,true]}\r\n")},
 				{name: "valid-escaped-type", ad: okAD, p: p,
-					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https:\/\/example.org"}`)},
+					cd: cdWith(`{"type":"webauthn` + esc("002e") + `get","challenge":"` + ch + `","origin":"https:` + string(rune(92)) + `/` + string(rune(92)) + `/example.org"}`)},
 				{name: "valid-ed1-cbor-map", ad: authData(rp, flagUP|flagED, []byte{0xa1, 0x01, 0xf5}), cd: okCD, p: p},
-				{name: "valid-ed1-nested-cbor", ad: authData(rp, flagUP|flagED, hashes.MustHex("a26b6372656450726f74656374026a6c61726765426c6f62a1615840")), cd: okCD, p: p},
+				{name: "valid-ed1-nested-cbor", ad: authData(rp, flagUP|flagED, hashes.MustHex("a26b6372656450726f7465637402696c61726765426c6f62a1615840")), cd: okCD, p: p},
 
 				// Rule 1.
 				{name: "rp-id-bare-tld", ad: authData("com", flagUP, nil), cd: okCD, p: Fido2Params{RpID: "com", Presence: "up"}, wantRule: "1.rp_id"},
@@ -219,7 +221,7 @@ func TestFido2HandMade(t *testing.T) {
 				{name: "cd-dup-key-nested", ad: okAD, p: p, wantRule: "3.ijson",
 					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https://example.org","x":{"a":1,"a":2}}`)},
 				{name: "cd-dup-key-after-escape", ad: okAD, p: p, wantRule: "3.ijson",
-					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https://example.org","a":1,"a":2}`)},
+					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https://example.org","` + esc("0061") + `":1,"a":2}`)},
 				{name: "cd-nan", ad: okAD, p: p, wantRule: "3.ijson",
 					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https://example.org","x":NaN}`)},
 				{name: "cd-neg-infinity", ad: okAD, p: p, wantRule: "3.ijson",
@@ -227,9 +229,9 @@ func TestFido2HandMade(t *testing.T) {
 				{name: "cd-array-root", ad: okAD, p: p, wantRule: "3.ijson", cd: cdWith(`["webauthn.get"]`)},
 				{name: "cd-trailing-garbage", ad: okAD, p: p, wantRule: "3.ijson", cd: append(append([]byte(nil), okCD...), '}')},
 				{name: "cd-lone-surrogate", ad: okAD, p: p, wantRule: "3.ijson",
-					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https://example.org","x":"\ud800"}`)},
+					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https://example.org","x":"` + esc("d800") + `"}`)},
 				{name: "cd-noncharacter", ad: okAD, p: p, wantRule: "3.ijson",
-					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https://example.org","x":"￿"}`)},
+					cd: cdWith(`{"type":"webauthn.get","challenge":"` + ch + `","origin":"https://example.org","x":"` + esc("ffff") + `"}`)},
 				{name: "cd-raw-control", ad: okAD, p: p, wantRule: "3.ijson",
 					cd: cdWith("{\"type\":\"webauthn.get\",\"challenge\":\"" + ch + "\",\"origin\":\"https://example.org\",\"x\":\"a\tb\"}")},
 				{name: "cd-too-deep", ad: okAD, p: p, wantRule: "3.ijson",
@@ -355,25 +357,25 @@ func TestValidRpID(t *testing.T) {
 func TestCBORWellFormed(t *testing.T) {
 	ok := []string{
 		"a0", "a101f5", "a1016161", "bf01f5ff", "a1015f4101ff", "a1017f6161ff", "a1019f01ff", "a101c1f5",
-		"a1181801", // non-preferred int key: well-formed
+		"a1180101", // non-preferred (two-byte) encoding of key 1: well-formed
 		"a20101 0102",
-		"a101f97e00",                 // half-float NaN
-		"a101f820",                   // simple(32)
-		"a101" + "62" + "c3a9",       // text "é"
-		"a10162ff00",                 // invalid UTF-8 text: well-formed (validity not checked)
+		"a101f97e00",           // half-float NaN
+		"a101f820",             // simple(32)
+		"a101" + "62" + "c3a9", // text "e-acute" (U+00E9)
+		"a10162ff00",           // invalid UTF-8 text: well-formed (validity not checked)
 		"a1" + strings.Repeat("81", 14) + "01" + "01", // depth: map(1) + 14 arrays = 15
 	}
 	bad := []string{
 		"", "81", "01", "f5", "a1", "a101", "a101f5ff", "a101f5a0", "bf01ff", "bf01f5", "ff",
-		"a11c01",           // reserved ai 28
-		"a1011f",           // ai 31 on uint
-		"a101f801",         // two-byte simple < 32
-		"a1015f01ff",       // indefinite bytes with non-string chunk
-		"a1015f5f4101ffff", // nested indefinite chunk
-		"a1015f6161ff",     // text chunk inside byte string
-		"a1015a0000ffff",   // huge byte string length
+		"a11c01",                   // reserved ai 28
+		"a1011f",                   // ai 31 on uint
+		"a101f801",                 // two-byte simple < 32
+		"a1015f01ff",               // indefinite bytes with non-string chunk
+		"a1015f5f4101ffff",         // nested indefinite chunk
+		"a1015f6161ff",             // text chunk inside byte string
+		"a1015a0000ffff",           // huge byte string length
 		"a1019b00000000ffffffff01", // huge array count
-		"a101dc01",         // reserved ai on tag
+		"a101dc01",                 // reserved ai on tag
 		"a1" + strings.Repeat("81", 16) + "01" + "01", // depth 17
 		"a101" + strings.Repeat("c1", 16) + "01",      // tag chain depth 17
 	}
@@ -391,11 +393,16 @@ func TestCBORWellFormed(t *testing.T) {
 }
 
 func TestIJSONParser(t *testing.T) {
-	ok := []string{`{}`, ` {"a":[1,-0,0.5,1e10,1E-2,-1.25e+3,true,false,null,"x\"\\\/\b\f\n\r\té😀"]} `, `{"a":{"a":{"a":1}}}`,
-		`{"` + "é" + `":"` + " " + `"}`}
+	b := string(rune(92)) // backslash
+	ok := []string{`{}`,
+		` {"a":[1,-0,0.5,1e10,1E-2,-1.25e+3,true,false,null,"x` + b + `"` + b + b + b + `/` + b + `b` + b + `f` + b + `n` + b + `r` + b + `t` + esc("00e9") + esc("d83d") + esc("de00") + `"]} `,
+		`{"a":{"a":{"a":1}}}`,
+		"{\"" + string(rune(0xe9)) + "\":\"" + string(rune(0x2028)) + "\"}", // raw (unescaped) non-ASCII is fine
+	}
 	bad := []string{``, ` `, `[]`, `"x"`, `1`, `{"a":01}`, `{"a":1.}`, `{"a":.5}`, `{"a":+1}`, `{"a":1e}`, `{"a":Infinity}`, `{"a":nul}`,
-		`{"a":1,}`, `{,}`, `{"a" 1}`, `{'a':1}`, `{"a":"\x"}`, `{"a":"\u12"}`, `{"a":"\udc00"}`, `{"a":"\ud800A"}`, `{"a":1}{}`,
-		`{"a":"` + "\x00" + `"}`, `{"a":"` + "\xef\xbf\xbe" + `"}`, `{"a":"` + "\xed\xa0\x80" + `"}`, "\xef\xbb\xbf{}", `{"a":1,"a":1}`}
+		`{"a":1,}`, `{,}`, `{"a" 1}`, `{'a':1}`, `{"a":"` + b + `x"}`, `{"a":"` + esc("12") + `"}`, `{"a":"` + esc("dc00") + `"}`,
+		`{"a":"` + esc("d800") + esc("0041") + `"}`, `{"a":"` + esc("d800") + `"}`, `{"a":"` + esc("fdd0") + `"}`, `{"a":"` + esc("fffe") + `"}`,
+		`{"a":1}{}`, "{\"a\":\"\x00\"}", "{\"a\":\"\xef\xbf\xbe\"}", "{\"a\":\"\xed\xa0\x80\"}", "\xef\xbb\xbf{}", `{"a":1,"a":1}`}
 	for _, s := range ok {
 		if _, err := parseIJSONObject([]byte(s)); err != nil {
 			t.Errorf("%q: unexpected error %v", s, err)
@@ -407,8 +414,8 @@ func TestIJSONParser(t *testing.T) {
 		}
 	}
 	// Decoded values: escapes are decoded before comparison.
-	v, err := parseIJSONObject([]byte(`{"t":"webauthn.get","e":"😀"}`))
-	if err != nil || v.get("t").s != "webauthn.get" || v.get("e").s != "\U0001F600" {
+	v, err := parseIJSONObject([]byte(`{"t":"webauthn` + esc("002E") + `get","e":"` + esc("d83d") + esc("de00") + `"}`))
+	if err != nil || v.get("t").s != "webauthn.get" || v.get("e").s != string(rune(0x1F600)) {
 		t.Fatalf("decode mismatch: %v", err)
 	}
 	// Depth 16 accepted, 17 rejected.
@@ -437,38 +444,38 @@ var fidoConformanceExpect = map[string]struct {
 	presence string
 	rule     string
 }{
-	"d15-hw-auth-challenge-fido2-es256-uv-admit":              {"uv", ""},
-	"d15-hw-auth-challenge-fido2-uv-unmet-refuse":             {"uv", "2.UV"},
-	"d15-hw-auth-challenge-fido2-eddsa-up-admit":              {"up", ""},
-	"d15-hw-auth-upgrade-fido2-es256-admit":                   {"uv", ""},
-	"d15-hw-auth-upgrade-fido2-uv-unmet-refuse":               {"uv", "2.UV"},
-	"d15-hw-owner-command-fido2-uv-admit":                     {"uv", ""},
-	"d15-hw-owner-command-fido2-uv-unmet-refuse":              {"uv", "2.UV"},
-	"d15-hw-statement-fido2-up-admit":                         {"up", ""},
-	"d15-hw-statement-fido2-up-unmet-refuse":                  {"up", "2.UP"},
-	"d15-hw-grant-recipient-fido2-uv-invocation-admit":        {"uv", ""},
-	"d15-hw-grant-recipient-fido2-uv-unmet-refuse":            {"uv", "2.UV"},
-	"d16-b02-fido2-ed1-valid-cbor-map-admit":                  {"uv", ""},
-	"d16-b02-fido2-authdata-at1-refuse":                       {"uv", "2.AT"},
-	"d16-b02-fido2-authdata-ed0-trailing-refuse":              {"uv", "2.ED"},
-	"d16-b02-fido2-authdata-ed1-nonmap-cbor-refuse":           {"uv", "2.ED"},
-	"d16-b02-fido2-authdata-ed1-trailing-garbage-refuse":      {"uv", "2.ED"},
-	"d16-b02-fido2-clientdata-crossorigin-true-refuse":        {"uv", "3.crossOrigin"},
-	"d16-b02-fido2-clientdata-toporigin-present-refuse":       {"uv", "3.topOrigin"},
-	"d16-b02-fido2-clientdata-dup-key-refuse":                 {"uv", "3.ijson"},
-	"d16-b02-fido2-clientdata-utf8-bom-refuse":                {"uv", "3.ijson"},
-	"d16-b02-fido2-clientdata-origin-http-refuse":             {"uv", "3.origin"},
-	"d16-b02-fido2-clientdata-origin-userinfo-refuse":         {"uv", "3.origin"},
-	"d16-b02-fido2-clientdata-origin-path-refuse":             {"uv", "3.origin"},
-	"d16-b02-fido2-clientdata-origin-query-refuse":            {"uv", "3.origin"},
-	"d16-b02-fido2-clientdata-origin-backslash-refuse":        {"uv", "3.origin"},
-	"d16-b02-fido2-native-origin-without-allowlist-refuse":    {"uv", "3.origin"},
-	"d16-b02-fido2-native-origin-with-allowlist-admit":        {"uv", ""},
-	"d16-q5-contract-bound-name-recipient-fido2-uv-admit":     {"uv", ""},
-	"d16-bnd-rpid-service-port-65535-admit":                   {"uv", ""},
-	"d16-mut-statement-fido2-device-uv-missing-refuse":        {"uv", "2.UV"},
-	"d16-bnd-d2-exact-name-min-presence-equal-up-admit":       {"up", ""},
-	"d16-b04-fido2-expected-rp-id-mismatch-refuse":            {"uv", ""}, // refused by expected_rp_id (AUTH_CHALLENGE_INVALID)
+	"d15-hw-auth-challenge-fido2-es256-uv-admit":               {"uv", ""},
+	"d15-hw-auth-challenge-fido2-uv-unmet-refuse":              {"uv", "2.UV"},
+	"d15-hw-auth-challenge-fido2-eddsa-up-admit":               {"up", ""},
+	"d15-hw-auth-upgrade-fido2-es256-admit":                    {"uv", ""},
+	"d15-hw-auth-upgrade-fido2-uv-unmet-refuse":                {"uv", "2.UV"},
+	"d15-hw-owner-command-fido2-uv-admit":                      {"uv", ""},
+	"d15-hw-owner-command-fido2-uv-unmet-refuse":               {"uv", "2.UV"},
+	"d15-hw-statement-fido2-up-admit":                          {"up", ""},
+	"d15-hw-statement-fido2-up-unmet-refuse":                   {"up", "2.UP"},
+	"d15-hw-grant-recipient-fido2-uv-invocation-admit":         {"uv", ""},
+	"d15-hw-grant-recipient-fido2-uv-unmet-refuse":             {"uv", "2.UV"},
+	"d16-b02-fido2-ed1-valid-cbor-map-admit":                   {"uv", ""},
+	"d16-b02-fido2-authdata-at1-refuse":                        {"uv", "2.AT"},
+	"d16-b02-fido2-authdata-ed0-trailing-refuse":               {"uv", "2.ED"},
+	"d16-b02-fido2-authdata-ed1-nonmap-cbor-refuse":            {"uv", "2.ED"},
+	"d16-b02-fido2-authdata-ed1-trailing-garbage-refuse":       {"uv", "2.ED"},
+	"d16-b02-fido2-clientdata-crossorigin-true-refuse":         {"uv", "3.crossOrigin"},
+	"d16-b02-fido2-clientdata-toporigin-present-refuse":        {"uv", "3.topOrigin"},
+	"d16-b02-fido2-clientdata-dup-key-refuse":                  {"uv", "3.ijson"},
+	"d16-b02-fido2-clientdata-utf8-bom-refuse":                 {"uv", "3.ijson"},
+	"d16-b02-fido2-clientdata-origin-http-refuse":              {"uv", "3.origin"},
+	"d16-b02-fido2-clientdata-origin-userinfo-refuse":          {"uv", "3.origin"},
+	"d16-b02-fido2-clientdata-origin-path-refuse":              {"uv", "3.origin"},
+	"d16-b02-fido2-clientdata-origin-query-refuse":             {"uv", "3.origin"},
+	"d16-b02-fido2-clientdata-origin-backslash-refuse":         {"uv", "3.origin"},
+	"d16-b02-fido2-native-origin-without-allowlist-refuse":     {"uv", "3.origin"},
+	"d16-b02-fido2-native-origin-with-allowlist-admit":         {"uv", ""},
+	"d16-q5-contract-bound-name-recipient-fido2-uv-admit":      {"uv", ""},
+	"d16-bnd-rpid-service-port-65535-admit":                    {"uv", ""},
+	"d16-mut-statement-fido2-device-uv-missing-refuse":         {"uv", "2.UV"},
+	"d16-bnd-d2-exact-name-min-presence-equal-up-admit":        {"up", ""},
+	"d16-b04-fido2-expected-rp-id-mismatch-refuse":             {"uv", ""}, // refused by expected_rp_id (AUTH_CHALLENGE_INVALID)
 	"d16-b04-fido2-expected-provisional-rp-id-mismatch-refuse": {"uv", ""}, // refused by provisional rp_id continuity
 }
 

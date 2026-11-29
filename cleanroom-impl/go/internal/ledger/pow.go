@@ -146,21 +146,21 @@ func BlockProof(bits uint32) *big.Int {
 // ChainParams carries the Namecoin nc28.0 consensus parameters needed for
 // SPV header validation (PROFILE-artifact-v1 SL-ARTF-006).
 type ChainParams struct {
-	Name                   string
-	IsRegtest              bool
-	PowLimit               *big.Int
-	AuxpowStartHeight      int64
-	LegacyBlocksBefore     int64
-	StrictChainID          bool
-	AuxpowChainID          int32
-	PowNoRetargeting       bool
-	AdjustmentInterval     int64 // 2016
-	TargetTimespan         int64 // 1209600 (14 days)
-	NameExpiryBlocks       int64
-	MaxFutureBlockTime     int64 // 7200
-	BIP34And66Height       int64 // base_ver >= 3 from here (main 250000)
-	BIP65Height            int64 // base_ver >= 4 from here (main 335000)
-	GenesisHashDisplayHex  string
+	Name                  string
+	IsRegtest             bool
+	PowLimit              *big.Int
+	AuxpowStartHeight     int64
+	LegacyBlocksBefore    int64
+	StrictChainID         bool
+	AuxpowChainID         int32
+	PowNoRetargeting      bool
+	AdjustmentInterval    int64 // 2016
+	TargetTimespan        int64 // 1209600 (14 days)
+	NameExpiryBlocks      int64
+	MaxFutureBlockTime    int64 // 7200
+	BIP34And66Height      int64 // base_ver >= 3 from here (main 250000)
+	BIP65Height           int64 // base_ver >= 4 from here (main 335000)
+	GenesisHashDisplayHex string
 }
 
 func mustBigHex(s string) *big.Int {

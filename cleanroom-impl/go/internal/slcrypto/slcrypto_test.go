@@ -2,7 +2,9 @@ package slcrypto
 
 import (
 	"bytes"
+	"crypto/elliptic"
 	"crypto/sha256"
+	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"math/big"
@@ -134,7 +136,7 @@ func TestEd25519MixedOrderRReject(t *testing.T) {
 	lhs8 := new(edwards25519.Point).MultByCofactor(lhs)
 	rhs8 := new(edwards25519.Point).MultByCofactor(rhs)
 	if lhs8.Equal(rhs8) != 1 {
-		t.Log("note: vector also fails the cofactored equation")
+		t.Fatal("vector is expected to satisfy the cofactored equation (only the strict cofactorless check rejects it)")
 	}
 }
 
@@ -151,13 +153,78 @@ func isPrimeOrder(P *edwards25519.Point) bool {
 	return Q.Equal(edwards25519.NewIdentityPoint()) == 1
 }
 
+func TestEd25519Malleability(t *testing.T) {
+	c := obj(arr(wireVectors(t)["ed25519_speccheck"])[0])
+	pk, msg, sig := hx(t, c["pubkey_hex"]), hx(t, c["msg_hex"]), hx(t, c["sig_hex"])
+	if !VerifyEd25519Strict(pk, msg, sig) {
+		t.Fatal("base vector invalid")
+	}
+	// S' = S + L still fits in 32 bytes (L ~ 2^252) and is congruent mod L:
+	// a reducing verifier would accept it; the strict profile must not.
+	L, _ := new(big.Int).SetString("7237005577332262213973186563042994240857116359379907606001950938285454250989", 10)
+	S := leUint(sig[32:])
+	mal := append(append([]byte(nil), sig[:32]...), leBytes32(new(big.Int).Add(S, L))...)
+	if VerifyEd25519Strict(pk, msg, mal) {
+		t.Fatal("S + L accepted (signature malleability)")
+	}
+}
+
+// TestEd25519SmallOrderRForgery builds a signature with a SMALL-ORDER R that
+// satisfies the cofactorless equation [S]B == R + [k]A exactly, using a
+// mixed-order public key A = [a]B + T (T of order 8; A is not small order so
+// it passes WIRE_KEY per SPEC-01 §4.1). Only the "non-small-order R" rule
+// rejects it.
+func TestEd25519SmallOrderRForgery(t *testing.T) {
+	a, _ := new(edwards25519.Scalar).SetUniformBytes(sha512Sum([]byte("forgery-key")))
+	T, ok := decodeEd25519Canonical(hashes.MustHex("26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05"))
+	if !ok || !isSmallOrderPoint(T) {
+		t.Fatal("bad torsion point")
+	}
+	Ap := new(edwards25519.Point).ScalarBaseMult(a)
+	A := new(edwards25519.Point).Add(Ap, T)
+	Ab := A.Bytes()
+	if !ValidEd25519Strict(Ab) {
+		t.Fatal("mixed-order key should pass the WIRE_KEY predicate (only the 8 small-order points are forbidden)")
+	}
+	// Enumerate the 8 small-order points as multiples of T.
+	var small []*edwards25519.Point
+	P := edwards25519.NewIdentityPoint()
+	for i := 0; i < 8; i++ {
+		small = append(small, new(edwards25519.Point).Set(P))
+		P = new(edwards25519.Point).Add(P, T)
+	}
+	for i := 0; i < 64; i++ {
+		M := []byte{byte(i), 's', 'l'}
+		for _, R := range small {
+			Rb := R.Bytes()
+			k, _ := new(edwards25519.Scalar).SetUniformBytes(sha512Sum(Rb, Ab, M))
+			kT := new(edwards25519.Point).ScalarMult(k, T)
+			if new(edwards25519.Point).Add(R, kT).Equal(edwards25519.NewIdentityPoint()) != 1 {
+				continue
+			}
+			S := new(edwards25519.Scalar).Multiply(k, a)
+			sig := append(append([]byte(nil), Rb...), S.Bytes()...)
+			lhs := new(edwards25519.Point).ScalarBaseMult(S)
+			rhs := new(edwards25519.Point).Add(R, new(edwards25519.Point).ScalarMult(k, A))
+			if lhs.Equal(rhs) != 1 {
+				t.Fatal("construction error: cofactorless equation does not hold")
+			}
+			if VerifyEd25519Strict(Ab, M, sig) {
+				t.Fatalf("small-order R %x accepted", Rb)
+			}
+			return
+		}
+	}
+	t.Fatal("no forgery found (probability ~2^-64)")
+}
+
 func TestEd25519KeyValidity(t *testing.T) {
 	// All 8 small-order points (canonical encodings) must be rejected.
 	small := []string{
 		"0100000000000000000000000000000000000000000000000000000000000000", // identity
 		"ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f", // order 2 (y = -1)
 		"0000000000000000000000000000000000000000000000000000000000000000", // order 4
-		"0000000000000000000000000000000000000000000000000000000000000080", // order 4 (sign bit) -> non-canonical "-0"? no: x=sqrt(-1)
+		"0000000000000000000000000000000000000000000000000000000000000080", // order 4 (y = 0, negative x)
 		"26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05", // order 8
 		"26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85", // order 8
 		"c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a", // order 8
@@ -172,18 +239,42 @@ func TestEd25519KeyValidity(t *testing.T) {
 			t.Errorf("IsSmallOrderEd25519(%s) = false", s)
 		}
 	}
-	// Non-canonical encodings of valid points: y = p + 1 (== identity, also
-	// small order) and the y >= p encoding of the basepoint is impossible, so
-	// use "negative zero" x for y = 1 and a y >= p non-small-order case.
-	nonCanon := []string{
-		"eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f", // y = p+1 ≡ 1
-		"0100000000000000000000000000000000000000000000000000000000000080", // y = 1, sign bit set (x = -0)
-		"edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", // y = p, sign set
-	}
-	for _, s := range nonCanon {
+	// Non-canonical encodings: "negative zero" x for y = ±1, and every
+	// y >= p encoding (y = p + c, c in 0..18) that decodes to a curve point —
+	// including the non-small-order ones, so the canonicality check (not the
+	// small-order check) is what rejects them.
+	for _, s := range []string{
+		"0100000000000000000000000000000000000000000000000000000000000080", // y = 1, sign bit set
+		"ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff", // y = -1, sign bit set
+	} {
 		if ValidEd25519Strict(hashes.MustHex(s)) {
 			t.Errorf("non-canonical encoding %s accepted", s)
 		}
+	}
+	p := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 255), big.NewInt(19))
+	nonSmall := 0
+	for c := int64(0); c <= 18; c++ {
+		for _, sign := range []byte{0, 0x80} {
+			enc := leBytes32(new(big.Int).Add(p, big.NewInt(c)))
+			enc[31] |= sign
+			if _, err := new(edwards25519.Point).SetBytes(enc); err != nil {
+				continue // not a curve point at all
+			}
+			if !IsSmallOrderEd25519(enc) {
+				nonSmall++
+			}
+			if ValidEd25519Strict(enc) {
+				t.Errorf("non-canonical y >= p encoding %x accepted", enc)
+			}
+			canon := leBytes32(big.NewInt(c))
+			canon[31] |= sign
+			if q, err := new(edwards25519.Point).SetBytes(canon); err == nil && bytes.Equal(q.Bytes(), canon) && !IsSmallOrderEd25519(canon) && !ValidEd25519Strict(canon) {
+				t.Errorf("canonical twin %x rejected", canon)
+			}
+		}
+	}
+	if nonSmall == 0 {
+		t.Error("no non-small-order y >= p encoding exercised")
 	}
 	// Basepoint and the vector key are valid.
 	for _, s := range []string{
@@ -251,6 +342,13 @@ func TestX25519LowOrderRejects(t *testing.T) {
 	pm2 := leBytes32(new(big.Int).Sub(x25519P, big.NewInt(2)))
 	if !ValidX25519(pm2) {
 		t.Error("u = p-2 rejected")
+	}
+	// Non-canonical u in [p+2, 2^255) with bit 255 clear (not in the
+	// 12-entry list): rejected by the u < p rule alone.
+	for _, u := range []*big.Int{new(big.Int).Add(x25519P, big.NewInt(2)), new(big.Int).Add(x25519P, big.NewInt(9)), new(big.Int).Add(x25519P, big.NewInt(18))} {
+		if ValidX25519(leBytes32(u)) {
+			t.Errorf("non-canonical u = %x accepted", leBytes32(u))
+		}
 	}
 	nine := hashes.MustHex("0900000000000000000000000000000000000000000000000000000000000080")
 	if ValidX25519(nine) {
@@ -328,6 +426,35 @@ func TestSSHSIGRealKeygen(t *testing.T) {
 		if _, err := ParseArmoredSSHSig(bad); err == nil {
 			t.Errorf("malformed armor accepted: %q", bad)
 		}
+	}
+	// Blob-level trailing bytes / inner blob trailing bytes are rejected.
+	armor := func(blob []byte) string {
+		enc := base64.StdEncoding.EncodeToString(blob)
+		var sb strings.Builder
+		sb.WriteString("-----BEGIN SSH SIGNATURE-----\n")
+		for len(enc) > 70 {
+			sb.WriteString(enc[:70] + "\n")
+			enc = enc[70:]
+		}
+		sb.WriteString(enc + "\n-----END SSH SIGNATURE-----\n")
+		return sb.String()
+	}
+	armLines := strings.Split(strings.TrimSpace(str(v["armored_sig"])), "\n")
+	body := strings.Join(armLines[1:len(armLines)-1], "")
+	blob, err := base64.StdEncoding.DecodeString(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s2, err := ParseArmoredSSHSig(armor(blob)); err != nil || !bytes.Equal(s2.Signature, s.Signature) {
+		t.Fatalf("re-armored blob rejected: %v", err)
+	}
+	if _, err := ParseArmoredSSHSig(armor(append(append([]byte(nil), blob...), 0x00))); err == nil {
+		t.Error("blob with trailing byte accepted")
+	}
+	wrongVer := append([]byte(nil), blob...)
+	wrongVer[9] = 2
+	if _, err := ParseArmoredSSHSig(armor(wrongVer)); err == nil {
+		t.Error("SSHSIG version 2 accepted")
 	}
 	if SSHSIGPreimage(make([]byte, 31)) != nil {
 		t.Error("SSHSIGPreimage accepted 31-byte digest")
@@ -548,6 +675,37 @@ func TestBIP340EdgeCases(t *testing.T) {
 	if !VerifyBIP340(pk, msg, sig) {
 		t.Fatal("BIP-340 vector 0 failed")
 	}
+	// BIP-340 official test vectors 1-4 (valid) and 6-13 (invalid
+	// signatures for the vector-1 key/message).
+	pk1 := "dff1d77f2a671c5f36183726db2341be58feae1da2deced843240f7b502ba659"
+	m1 := "243f6a8885a308d313198a2e03707344a4093822299f31d0082efa98ec4e6c89"
+	type bv struct{ pk, msg, sig, note string }
+	valid := []bv{
+		{pk1, m1, "6896bd60eeae296db48a229ff71dfe071bde413e6d43f917dc8dcf8c78de33418906d11ac976abccb20b091292bff4ea897efcb639ea871cfa95f6de339e4b0a", "v1"},
+		{"dd308afec5777e13121fa72b9cc1b7cc0139715309b086c960e18fd969774eb8", "7e2d58d8b3bcdf1abadec7829054f90dda9805aab56c77333024b9d0a508b75c", "5831aaeed7b44bb74e5eab94ba9d4294c49bcf2a60728d8b4c200f50dd313c1bab745879a5ad954a72c45a91c3a51d3c7adea98d82f8481e0e1e03674a6f3fb7", "v2"},
+		{"25d1dff95105f5253c4022f628a996ad3a0d95fbf21d468a1b33f8c160d8f517", strings.Repeat("ff", 32), "7eb0509757e246f19449885651611cb965ecc1a187dd51b64fda1edc9637d5ec97582b9cb13db3933705b32ba982af5af25fd78881ebb32771fc5922efc66ea3", "v3"},
+		{"d69c3509bb99e412e68b0fe8544e72837dfa30746d8be2aa65975f29d22dc7b9", "4df3c3f68fcc83b27e9d42c90431a72499f17875c81a599b566c9889b9696703", "00000000000000000000003b78ce563f89a0ed9414f5aa28ad0d96d6795f9c6376afb1548af603b3eb45c9f8207dee1060cb71c04e80f593060b07d28308d7f4", "v4"},
+	}
+	for _, c := range valid {
+		if !VerifyBIP340(hashes.MustHex(c.pk), hashes.MustHex(c.msg), hashes.MustHex(c.sig)) {
+			t.Errorf("BIP-340 %s rejected", c.note)
+		}
+	}
+	invalid := []bv{
+		{pk1, m1, "fff97bd5755eeea420453a14355235d382f6472f8568a18b2f057a14602975563cc27944640ac607cd107ae10923d9ef7a73c643e166be5ebeafa34b1ac553e2", "v6 odd R.y"},
+		{pk1, m1, "1fa62e331edbc21c394792d2ab1100a7b432b013df3f6ff4f99fcb33e0e1515f28890b3edb6e7189b630448b515ce4f8622a954cfe545735aaea5134fccdb2bd", "v7 negated message"},
+		{pk1, m1, "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e177769961764b3aa9b2ffcb6ef947b6887a226e8d7c93e00c5ed0c1834ff0d0c2e6da6", "v8 negated s"},
+		{pk1, m1, "0000000000000000000000000000000000000000000000000000000000000000123dda8328af9c23a94c1feecfd123ba4fb73476f0d594dcb65c6425bd186051", "v9 R at infinity, x=0"},
+		{pk1, m1, "00000000000000000000000000000000000000000000000000000000000000017615fbaf5ae28864013c099742deadb4dba87f11ac6754f93780d5a1837cf197", "v10 R at infinity, x=1"},
+		{pk1, m1, "4a298dacae57395a15d0795ddbfd1dcb564da82b0f269bc70a74f8220429ba1d69e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b", "v11 r not on curve"},
+		{pk1, m1, "fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2f69e89b4c5564d00349106b8497785dd7d1d713a8ae82b32fa79d5f7fc407d39b", "v12 r = p"},
+		{pk1, m1, "6cff5c3ba86c69ea4b7376f31a9bcb4f74c1976089b2d9963da2e5543e177769fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141", "v13 s = n"},
+	}
+	for _, c := range invalid {
+		if VerifyBIP340(hashes.MustHex(c.pk), hashes.MustHex(c.msg), hashes.MustHex(c.sig)) {
+			t.Errorf("BIP-340 %s accepted", c.note)
+		}
+	}
 	// BIP-340 vector 5: public key not on the curve.
 	if ValidXOnly(hashes.MustHex("eefdea4cdb677750a420fee807eacf21eb9898ae79b9768766e4faa04a2d4a34")) {
 		t.Error("off-curve x-only key accepted")
@@ -556,13 +714,11 @@ func TestBIP340EdgeCases(t *testing.T) {
 	if ValidXOnly(hashes.MustHex("fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc30")) {
 		t.Error("x >= p accepted")
 	}
-	// s >= n must be rejected (not reduced): s' = s + n.
-	s := new(big.Int).SetBytes(sig[32:])
-	s.Add(s, secpN)
-	if s.BitLen() <= 256 {
+	// s >= n must be rejected, not reduced mod n.
+	for _, s := range []*big.Int{secpN, new(big.Int).Add(secpN, big.NewInt(1)), new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 256), big.NewInt(1))} {
 		bad := append(append([]byte(nil), sig[:32]...), s.FillBytes(make([]byte, 32))...)
 		if VerifyBIP340(pk, msg, bad) {
-			t.Error("s >= n accepted")
+			t.Errorf("s = %x accepted", s)
 		}
 	}
 	// r >= p.
@@ -581,50 +737,43 @@ func TestSecp256k1AndP256KeyValidity(t *testing.T) {
 		t.Error("secp256k1 generator rejected")
 	}
 	for _, bad := range []string{
-		"0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+		"0479be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798", // wrong prefix
 		"02fffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc30", // x >= p
 		"02eefdea4cdb677750a420fee807eacf21eb9898ae79b9768766e4faa04a2d4a34", // not on curve
-		"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+		"79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",   // 32 bytes
 	} {
 		if ValidSecp256k1Compressed(hashes.MustHex(bad)) {
 			t.Errorf("invalid secp256k1 key %s accepted", bad)
 		}
 	}
 	p256G := "036b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"
-	if !ValidP256Compressed(hashes.MustHex(p256G)) {
-		t.Error("P-256 generator rejected")
-	}
-	if !ValidP256Compressed(hashes.MustHex("02f3e69444b0a0f56bee14e5b325957cc05ebbceb0238103e81ba534d3a37bbbba")) {
-		t.Error("vector P-256 key rejected")
+	for _, good := range []string{p256G, "02f3e69444b0a0f56bee14e5b325957cc05ebbceb0238103e81ba534d3a37bbbba"} {
+		if !ValidP256Compressed(hashes.MustHex(good)) {
+			t.Errorf("valid P-256 key %s rejected", good)
+		}
 	}
 	for _, bad := range []string{
-		"04" + p256G[2:],
+		"04" + p256G[2:], // wrong prefix
 		"02ffffffff00000001000000000000000000000000ffffffffffffffffffffffff", // x = p
-		g, // a secp256k1 x is (very likely) not on P-256: check explicitly below
+		p256G[:64], // short
 	} {
-		b := hashes.MustHex(bad)
-		if bad == g {
-			// Not an assertion of invalidity in general; just make sure the
-			// predicate agrees with the curve equation.
-			x := new(big.Int).SetBytes(b[1:])
-			if _, _, ok := decompressP256(b); ok != isOnP256(x) {
-				t.Error("decompressP256 disagrees with curve equation")
-			}
-			continue
-		}
-		if ValidP256Compressed(b) {
+		if ValidP256Compressed(hashes.MustHex(bad)) {
 			t.Errorf("invalid P-256 key %s accepted", bad)
 		}
 	}
-}
-
-func isOnP256(x *big.Int) bool {
-	params := p256Params()
-	y2 := new(big.Int).Exp(x, big.NewInt(3), params.P)
-	y2.Sub(y2, new(big.Int).Mul(x, big.NewInt(3)))
-	y2.Add(y2, params.B)
-	y2.Mod(y2, params.P)
-	return new(big.Int).ModSqrt(y2, params.P) != nil
+	// Smallest x that is not on P-256 (x^3 - 3x + b non-square).
+	params := elliptic.P256().Params()
+	for x := int64(1); x < 64; x++ {
+		X := big.NewInt(x)
+		y2 := new(big.Int).Exp(X, big.NewInt(3), params.P)
+		y2.Sub(y2, new(big.Int).Mul(X, big.NewInt(3)))
+		y2.Add(y2, params.B).Mod(y2, params.P)
+		onCurve := new(big.Int).ModSqrt(y2, params.P) != nil
+		enc := append([]byte{0x02}, X.FillBytes(make([]byte, 32))...)
+		if ValidP256Compressed(enc) != onCurve {
+			t.Fatalf("x=%d: ValidP256Compressed=%v, curve equation says %v", x, !onCurve, onCurve)
+		}
+	}
 }
 
 func TestStrictDERAndLedgerECDSA(t *testing.T) {
