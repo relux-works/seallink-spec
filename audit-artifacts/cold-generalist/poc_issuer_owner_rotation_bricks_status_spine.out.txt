@@ -1,0 +1,11 @@
+origin.capacity_authority.owner_policy : {"kind":"key","pk":"0313f3cb9d9836da4e7aae766efeaf1067f09731de2c6c6889c5fc02a06b229abe"}
+registry owner_policy after rotation   : {"kind":"key","pk":"02835f2741be43e6708b3009fba53c14bb21a3e5524514bae109cf1c66d89e0686"}
+CONTROL  no rotation, capacity/1 + handover          -> autonomous None
+CASE 1   rotated, capacity.issuer pin = P1 (as pinned) -> None ORIGIN_STATUS_INCOMPLETE
+CASE 2   rotated, capacity.issuer pin = P2 (actual)    -> None ORIGIN_STATUS_INCOMPLETE
+CASE 3   rotated, authority never acts                 -> ward None
+
+After one supported owner_policy rotation the certifying authority can never again produce a valid
+capacity/1 (same for end/1, guardian/1, guardian-roster/1): no pin satisfies both the frozen origin
+pin and the live chain. Trying anyway spends the single-use status seal -> origin bricked for good.
+RESULT: CONFIRMED

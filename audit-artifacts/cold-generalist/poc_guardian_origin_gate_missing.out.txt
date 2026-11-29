@@ -1,0 +1,10 @@
+[0] CONTROL guardian id/parent-a is an ordinary autonomous name -> (True, None, ['id/parent-a'])
+[1] resolve_name(id/parent-a): history-detected origin id      -> c43a8a0b1ef802177379b3255ea756d0be3299ff218a7c709d58a94607408d53
+[1] universal origin/ward gate used by every other entrypoint   -> ORIGIN_UNVERIFIED
+[2] statement issued directly by id/parent-a                    -> REFUSE ORIGIN_UNVERIFIED
+[3] guardian approval by the same name/key for ward id/child-leo -> (True, None, ['id/parent-a'])
+
+An origin-bound guardian name that every other entrypoint refuses (unverified ward / ended subject /
+superseded binding) still satisfies a guardian slot: 'Only an autonomous actor MAY hold a guardianship
+slot' is neither enforced at activation (0x12/0x0d/0x0e) nor at approval time.
+RESULT: CONFIRMED

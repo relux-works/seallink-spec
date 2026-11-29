@@ -1,0 +1,14 @@
+[A] origin anchored at h_origin=749000; 0x0b update confirmed at 750050 (1050 blocks later)
+[A] no 0x0b                         -> ward None
+[A] 0x0b h_c=749001 (after origin)   -> ward None
+[A] 0x0b h_c=0 (backdated to genesis) -> None CRED_ISSUER_CLOSED
+[A] durable journal closure: CRED_ISSUER_CLOSED {'subject_kind': 'role', 'role': 'cred', 'cutoff_height': 0, 'name': 'id/civil-registry'}
+
+[B] contract anchored at h_anchor=749600, seal = both_of_2 ('both_together'); 0x0b confirmed at 750005
+[B] landlord assent @h_anchor, no 0x0b            -> ADMIT None | seal spent: False
+[B] landlord assent @h_anchor, own 0x0b h_c=0     -> REFUSE CRED_ISSUER_CLOSED | seal spent: False
+
+h_c is bounded only from above. A single owner-authored frame (or anyone who later obtains / buys the
+name-owner key) durably erases 'eternal' origins and lets a contract party void a concluded
+both-together contract without touching the contract seal.
+RESULT: CONFIRMED

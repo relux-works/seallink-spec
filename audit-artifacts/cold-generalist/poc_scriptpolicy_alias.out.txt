@@ -1,0 +1,10 @@
+[1-of-2] scriptPubKey equal: True (0020a14038fae3c46d091781215ebd368a774a78f287a788c588d4ce1987b57fcaa5)
+[1-of-2] witnessScript equal: True | canonical JCS equal: False | _name_pin_equal: False
+[1-of-2] resolve_name with multisig pin -> None; with branch pin -> None
+[1-of-2] termination type by spelling: issuer_only vs either_party; distinct party keys: True
+[2-of-2] scriptPubKey equal: True (0020956e83e475e385224f94e44c7dba610334b3f5328f1b2f1c9c53a28eed6f4021)
+[2-of-2] witnessScript equal: True | canonical JCS equal: False | _name_pin_equal: False
+[2-of-2] resolve_name with multisig pin -> None; with branch pin -> None
+[2-of-2] termination type by spelling: issuer_only vs both_together; distinct party keys: True
+
+RESULT: CONFIRMED

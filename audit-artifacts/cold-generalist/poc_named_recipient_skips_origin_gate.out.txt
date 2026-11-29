@@ -1,0 +1,17 @@
+== recipient is a WARD (status seal unspent)
+   verify_origin_and_status(bundle)                    -> ward None
+   verify_set_entry(auth key), no bundle presented      -> REFUSE ORIGIN_UNVERIFIED
+   verify_set_entry(auth key), bundle presented         -> ADMIT None
+   verify_invocation as named recipient, no bundle      -> ADMIT None
+   verify_invocation as named recipient, bundle present -> ADMIT None
+== recipient has ENDED (seallink-end/1 confirmed)
+   verify_origin_and_status(bundle)                    -> None SUBJECT_ENDED
+   verify_set_entry(auth key), no bundle presented      -> REFUSE ORIGIN_UNVERIFIED
+   verify_set_entry(auth key), bundle presented         -> REFUSE SUBJECT_ENDED
+   verify_invocation as named recipient, no bundle      -> ADMIT None
+   verify_invocation as named recipient, bundle present -> ADMIT None
+
+A subject that the origin verifier reports as ward / SUBJECT_ENDED, and whose auth key the unified
+set-entry gate refuses, is still ADMITTED as the named recipient of an effect-bearing invocation --
+even when the verifier is handed the very bundle that proves the subject has ended.
+RESULT: CONFIRMED

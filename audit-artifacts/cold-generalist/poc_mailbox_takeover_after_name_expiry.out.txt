@@ -1,0 +1,10 @@
+t1 tip=750010  issuer id/alice @ 845ebd8c0fd0860d…  target mailbox:id/alice:work  -> ADMIT None
+   id/alice last updated at 749000 -> expired at 785000; re-registered by Mallory at 786000
+t2 tip=790010  issuer id/alice @ 0f7c44fb62b1efca…  target mailbox:id/alice:work  -> ADMIT None
+   same host identity: id/mail-host-a | same journal object: True | registrations differ: True | owner policies differ: True
+   executor_cfg keys available to pin a mailbox holder: none
+
+The host admits mail/read on Alice's mailbox for a different registration of the same spelling.
+Nothing in PROFILE-mail-v1 / registry/actions.json / the verifier binds the mailbox to the holder's
+(name, registration, owner_policy): a lapsed renewal is a full mailbox takeover (read, list and send).
+RESULT: CONFIRMED

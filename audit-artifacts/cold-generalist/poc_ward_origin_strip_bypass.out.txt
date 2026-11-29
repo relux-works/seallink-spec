@@ -1,0 +1,13 @@
+grant issuer            : id/alice
+grant has guardian_context / guardian_approvals: False / False
+updates[0] op/self_funded: NAME_FIRSTUPDATE / False
+[1] verify_origin_and_status(bundle) -> ward None
+[2] CONTROL  indexed verifier, link.origin stripped  -> REFUSE ORIGIN_UNVERIFIED
+[3] CONTROL  cold verifier, link.origin preserved    -> REFUSE ORIGIN_UNVERIFIED
+[4] ATTACK   cold verifier, link.origin stripped     -> ADMIT None
+tools/nc_rpc_adapter.py mentions 'registered_bindings': False
+
+A verified ward's autonomous grant (no guardian quorum) is ADMITTED by a cold verifier, while a
+verifier holding off-chain knowledge of the same 0x0c binding refuses it: SL-ORIG-003 item 3 and
+SL-ORIG-006 are violated, and two honest Tier-1 verifiers on the same chain diverge.
+RESULT: CONFIRMED
