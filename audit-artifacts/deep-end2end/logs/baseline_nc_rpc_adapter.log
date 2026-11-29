@@ -1,0 +1,2 @@
+nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 0x13 quiet maturity MTP + first_error_height + nVersion + bracket/retry + R1-B transactional clock & recheck + R3-H1 no-resurrection + A-1 absent_from_utxo + A-2 orphan filter + A-3 cache invalidation + A-4/R2-A-01/02 scoped truncated history + A-5/R2-A-03 mempool name update + A-9 mainnet clock guard + A-11 chain/txindex + A-13 strict gettxout + H-23 dup SLNK + no header.time fallback)
+$PY tools/nc_rpc_adapter.py  0.29s user 0.04s system 91% cpu 0.358 total

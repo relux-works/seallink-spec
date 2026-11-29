@@ -1,0 +1,28 @@
+[A] registry formula vs reference compute_quota_debit
+    count formula: 0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') in ('checkpoint', 'halt')) else 1
+    agent/session op=start      unit=starts     registry=1 reference=1
+    agent/session op=checkpoint unit=starts     registry=0 reference=0
+    agent/session op=halt       unit=starts     registry=0 reference=0
+    agent/session op=start      unit=calls      registry=1 reference=1
+    agent/session op=checkpoint unit=calls      registry=1 reference=0   <-- MISMATCH
+    agent/session op=halt       unit=calls      registry=1 reference=0   <-- MISMATCH
+    agent/session op=start      unit=requests   registry=1 reference=1
+    agent/session op=checkpoint unit=requests   registry=1 reference=0   <-- MISMATCH
+    agent/session op=halt       unit=requests   registry=1 reference=0   <-- MISMATCH
+    agent/session op=start      unit=operations registry=1 reference=1
+    agent/session op=checkpoint unit=operations registry=1 reference=0   <-- MISMATCH
+    agent/session op=halt       unit=operations registry=1 reference=0   <-- MISMATCH
+    agent/session op=start      unit=messages   registry=1 reference=1
+    agent/session op=checkpoint unit=messages   registry=1 reference=0   <-- MISMATCH
+    agent/session op=halt       unit=messages   registry=1 reference=0   <-- MISMATCH
+    bytes formula: parse_uint64_str(arguments['size_bytes'] or arguments['max_output_bytes'] or arguments['max_bytes'] or '1')
+    seallink/bytes args={'size_bytes': '1000000', 'max_output_bytes': '1'}: registry=1000000 reference=1   <-- MISMATCH (no registered action has both today; latent for profiles)
+    => 8 count-unit mismatches
+
+[B] end-to-end: agent/session grant with an extra `calls` quota max=1 (term), 3 checkpoint invocations
+    checkpoint #1: ADMIT None | reserved on `calls`: [0]
+    checkpoint #2: ADMIT None | reserved on `calls`: [0] | registry would reserve 1 (cumulative 2 > max 1 => QUOTA_EXCEEDED from #2)
+    checkpoint #3: ADMIT None | reserved on `calls`: [0] | registry would reserve 1 (cumulative 3 > max 1 => QUOTA_EXCEEDED from #2)
+    journal quotas_used for `calls`: {('own:002b253594e3d724359809f01c06454a2fe41f54a7e60d9d37770f7d0fd48730', 'seallink/count|station:id/station-a:slot1|calls|term', 'term'): 0}
+
+RESULT: CONFIRMED — 3/3 checkpoints admitted against a calls cap of 1

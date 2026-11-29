@@ -1,0 +1,13 @@
+[1] OP_NAME_FIRSTUPDATE at h=750010, regtest name_expiry_blocks=30
+    tip=750039 (tip - last_update =  29): Tier-2 ADMIT None verified_tip=750039 final_owner_policy=owner | Tier-1 resolve_name: ('ADMIT', None)
+    tip=750040 (tip - last_update =  30): Tier-2 ADMIT None verified_tip=750040 final_owner_policy=owner | Tier-1 resolve_name: ('REFUSE', 'NAME_EXPIRED')
+    tip=750540 (tip - last_update = 530): Tier-2 ADMIT None verified_tip=750540 final_owner_policy=owner | Tier-1 resolve_name: ('REFUSE', 'NAME_EXPIRED')
+
+[2] registration := outpoint of an OP_NAME_UPDATE (never a NAME_FIRSTUPDATE)
+    prevout op at 'registration': NAME_UPDATE
+    Tier-2 page: ADMIT None | verified ops: ['NAME_UPDATE']
+    Tier-1 (adapter-derived ChainView) resolve_name(registration=that outpoint): REFUSE NAME_HISTORY_UNAVAILABLE
+    note: resolve_name itself never asserts updates[0].op == NAME_FIRSTUPDATE (:2128-2130); it relies on the adapter
+
+RESULT (1) expired-at-tip parity gap: CONFIRMED
+RESULT (2) non-FIRSTUPDATE registration admitted: CONFIRMED
