@@ -171,17 +171,29 @@ func (v *View) SpendOf(txid string, vout int64) (Spend, bool) {
 			if S(im, "prev_txid") == txid && pv == vout {
 				h, conf := v.Confirmed(id)
 				sp := Spend{Txid: id, Tx: tx, InputIdx: i, Confirmed: conf, Height: h, Known: true}
-				if best == nil || (sp.Confirmed && !best.Confirmed) || (sp.Confirmed == best.Confirmed && sp.Txid < best.Txid) {
+				if better(&sp, best) {
 					cp := sp
 					best = &cp
 				}
 			}
 		}
 	}
+	o := v.Output(txid, vout)
+	// SPEC-GAP (chainview ABI): an outpoint can carry both a listed spending input and a
+	// conflicting spent_by_txid. Only one spend can be valid on chain: prefer confirmed, then
+	// the lowest confirmation height (a later conflicting spend is an invalid double spend).
+	if sb := S(o, "spent_by_txid"); sb != "" && best != nil && sb != best.Txid {
+		if t := v.Tx(sb); t != nil {
+			h, conf := v.Confirmed(sb)
+			sp := Spend{Txid: sb, Tx: t, InputIdx: -1, Confirmed: conf, Height: h, Known: true}
+			if better(&sp, best) {
+				best = &sp
+			}
+		}
+	}
 	if best != nil {
 		return *best, true
 	}
-	o := v.Output(txid, vout)
 	if sb := S(o, "spent_by_txid"); sb != "" {
 		if t := v.Tx(sb); t != nil {
 			h, conf := v.Confirmed(sb)
@@ -201,6 +213,19 @@ func (v *View) SpendOf(txid string, vout int64) (Spend, bool) {
 		return Spend{}, true
 	}
 	return Spend{}, false
+}
+
+func better(a, b *Spend) bool {
+	if b == nil {
+		return true
+	}
+	if a.Confirmed != b.Confirmed {
+		return a.Confirmed
+	}
+	if a.Confirmed && a.Height != b.Height {
+		return a.Height < b.Height
+	}
+	return a.Txid < b.Txid
 }
 
 // Witness returns the witness stack (hex strings) of an input.
