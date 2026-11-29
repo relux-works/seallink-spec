@@ -1,0 +1,7 @@
+RUNNERS.md §2 : | Migration verification mode | `mode` | `"activate"` (`"fence"` \| `"activate"`) |
+               documented modes = ['activate', 'fence']
+SPEC-07 §2.2  : modes named in normative text = ['activate', 'stage']
+vectors       : 3 migration cases use mode='stage' expecting ADMIT; 0 use mode='fence'
+verifier      : mode='stage' -> ('ADMIT', None)   (SPEC-07 mode; NOT listed in RUNNERS.md)
+verifier      : mode='fence' -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')   (listed in RUNNERS.md; unknown to SPEC-07 / verifier)
+RESULT: REPRODUCED - RUNNERS.md and SPEC-07/verifier/vectors disagree on accept/refuse for the same migration input

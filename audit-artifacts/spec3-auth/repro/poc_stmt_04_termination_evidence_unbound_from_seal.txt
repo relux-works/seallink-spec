@@ -1,0 +1,7 @@
+POSITIVE  0x08 in the real seal-spend tx            : ADMIT                seal=revoked   (spec: ADMIT, seal revoked)
+NEGATIVE1 0x08 commits a different digest           : CHAIN_FRAME_INVALID  (spec: CHAIN_FRAME_INVALID)
+NEGATIVE2 party on arbiter branch / stranger signer : WIRE_SIGNATURE / WIRE_SIGNATURE (spec: WIRE_SIGNATURE)
+ATTACK A  0x08 in unrelated UNCONFIRMED tx          : ADMIT                seal=unspent   (spec: frame must be in the seal-spending tx)
+ATTACK B  both_of_2 seal, 1 party, 'either_party'   : ADMIT                (script-derived type is both_together)
+ATTACK C  arbiter policy == party policy, 'arbiter' : ADMIT                contract wire-valid=True (spec: ordinary parties STRICTLY FORBIDDEN on arbiter branch)
+RESULT: VULNERABLE — termination evidence admitted without any seal spend (+ branch/arbiter sub-cases)

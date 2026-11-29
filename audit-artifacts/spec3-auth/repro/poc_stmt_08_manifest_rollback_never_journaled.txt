@@ -1,0 +1,4 @@
+step 1  NEW device under manifest seq 2                     : ADMIT   journal.manifest_heads entries = 0
+step 2  OLD device after re-pin of manifest seq 1 (rollback) : ADMIT   (spec: MANIFEST_ROLLBACK)
+CONTROL explicit resolve_manifest(record_head=True) first    : record_err=None  then step 2 -> MANIFEST_ROLLBACK
+RESULT: REPRODUCED — manifest rollback is not detected by the manifest-consuming entry points

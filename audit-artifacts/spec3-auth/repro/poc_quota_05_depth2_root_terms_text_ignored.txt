@@ -1,0 +1,8 @@
+positive control  root(no text)  -> child(no text), agent/tool          : ADMIT
+negative control  root(TEXT) invoked directly (depth 1), agent/tool     : GRANT_TEXT_FORBIDDEN
+negative control  root(no text)  -> child(TEXT), agent/tool             : GRANT_TEXT_FORBIDDEN
+ATTACK            root(TEXT)     -> child(no text), agent/tool          : ADMIT
+
+observed     : ADMIT - mechanical `agent/tool` executed under a proof path whose root grant carries terms_text
+spec-expected: REFUSE GRANT_TEXT_FORBIDDEN (SL-GRNT-005: 'MUST refuse any grant containing terms_text')
+RESULT: DEVIATION REPRODUCED

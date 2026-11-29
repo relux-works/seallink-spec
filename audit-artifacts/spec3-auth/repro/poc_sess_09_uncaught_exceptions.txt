@@ -1,0 +1,12 @@
+[positive control] path 'mail/a-b.eml' (stage)                 : ADMIT None   [closed-schema verdict on bundle: valid]
+[negative control] path 'mail/other.eml' (hash mismatch, stage): REFUSE SERVICE_MIGRATION_INVALID   [closed-schema verdict on bundle: valid]
+[ATTACK] path 'mail/a\u0001b.eml' (stage)        : UNCAUGHT ValueError(WIRE_STRING)   [closed-schema verdict on bundle: valid]
+[ATTACK] path 'mail/a\u0085b.eml' (activate)     : UNCAUGHT ValueError(WIRE_STRING)   [closed-schema verdict on bundle: valid]
+[ATTACK] media_type 'text/plain\u0001' (stage)   : UNCAUGHT ValueError(WIRE_STRING)   [closed-schema verdict on bundle: valid]
+         spec-expected: REFUSE SERVICE_MIGRATION_INVALID (deterministic fail-closed refusal)
+[positive control] federation screening, peer_id 'id/peer-b'    : ADMIT None
+[negative control] federation screening, untrusted peer_id      : REFUSE FEDERATION_POLICY_DENIED
+[ATTACK] pii, route_hops[0].role = ['relay']     : UNCAUGHT TypeError(cannot use 'list' as a set element (unhashable type: 'list'))
+[ATTACK] pii, manifests = ['x'] (not an object)  : UNCAUGHT AttributeError('list' object has no attribute 'get')
+         spec-expected: REFUSE FEDERATION_POLICY_DENIED (fail closed)
+RESULT: REPRODUCED - verify_migration / verify_federation_disclosure raised instead of returning a refusal

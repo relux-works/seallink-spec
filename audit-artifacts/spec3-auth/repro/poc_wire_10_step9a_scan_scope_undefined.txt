@@ -1,0 +1,14 @@
+POSITIVE CONTROL  credential claims={'role':'member'} (core-only)          -> ADMIT
+POSITIVE CONTROL  invocation com.example/blob-put arguments={'x':'y'} (core-only) -> ADMIT
+NEGATIVE CONTROL  real FIDO2 construct: auth-entry alg=fido2-es256 (core-only) -> ACTION_UNSUPPORTED (want ACTION_UNSUPPORTED)
+
+[DIVERGE] credential claims={'alg':'fido2-es256'}                    reference: ADMIT    literal §4.1/§7-9a: ACTION_UNSUPPORTED
+[DIVERGE] credential claims={'presence':'up'}                        reference: ADMIT    literal §4.1/§7-9a: ACTION_UNSUPPORTED
+[DIVERGE] invocation arguments={'presence':'uv'}                     reference: ADMIT    literal §4.1/§7-9a: ACTION_UNSUPPORTED
+[DIVERGE] invocation arguments={'client_data_hex':'aa'}              reference: ADMIT    literal §4.1/§7-9a: ACTION_UNSUPPORTED
+[DIVERGE] invocation arguments={'nested':{'auth_alg':'fido2-eddsa'}} reference: ADMIT    literal §4.1/§7-9a: ACTION_UNSUPPORTED
+
+POSITIVE CONTROL  grant where={'client_data': {'eq':'aa'}} (core-only)        -> ADMIT
+[DIVERGE] grant where={'client_data_hex': {'eq':'aa'}} (core-only)      -> ACTION_UNSUPPORTED   (webauthn-fido2 enabled: ADMIT; the matching invocation argument above was ADMITTED)
+
+RESULT: REPRODUCED - Step 9a scan scope is not defined by the spec; reference skips opaque maps, literal text does not

@@ -1,0 +1,8 @@
+[setup] session open at old provider              : ADMIT None
+[positive control] use before cut-over (manifests)  : ('ADMIT', None)
+[negative control] signed invocation after cut-over : ('REFUSE', 'SERVICE_PROVIDER_UNBOUND')
+[negative control] bearer use, new manifest shown   : ('REFUSE', 'SERVICE_PROVIDER_UNBOUND')
+[negative control] bearer use, manifests = {}       : ('REFUSE', 'SERVICE_PROVIDER_UNBOUND')
+[ATTACK] bearer use after cut-over, manifests omitted: ('ADMIT', None)
+         spec-expected: REFUSE SERVICE_PROVIDER_UNBOUND (SPEC-06 §5.2 / §1.3, SL-GRNT-013, SL-SERV-001)
+RESULT: VULNERABLE - old (un-pinned) provider admitted the bearer request (journal entries 1->1)

@@ -1,0 +1,17 @@
+non-SegWit OP_NAME_UPDATE -> parse_name_output raises CHAIN_SCRIPT_UNSUPPORTED (adapter: history_truncated + first_error_height)
+
+(A) State 3 — former guardian vs the adult's governed 0x0c recovery (h_rec=749600, deadline=749744)
+  [ok ] POSITIVE: post-majority recovery, no interference                          observed=autonomous:id/leo-adult
+  [ok ] NEGATIVE: former guardian broadcasts 0x10 in window (locked out)           observed=autonomous:id/leo-adult
+  [ok ] NEGATIVE: old lineage corrupted AT the deadline (isolated)                 observed=autonomous:id/leo-adult
+  [VULN] ATTACK: former guardian corrupts old lineage inside the window             observed=ORIGIN_STATUS_INCOMPLETE   spec-expected=autonomous:id/leo-adult
+  [VULN] ATTACK: same, in the LAST block of the window                              observed=ORIGIN_STATUS_INCOMPLETE
+  [ok ] NEGATIVE: retry scenario (2nd 0x0c @755000, tip 760000) WITHOUT corruption observed=autonomous:id/leo-adult-retry
+  [VULN] ATTACK: 10k blocks later, after a second 0x0c retry (still bricked)        observed=ORIGIN_STATUS_INCOMPLETE
+
+(B) Finality — B_1 -(0x0c@749200)-> B_2 -(0x0c@749500)-> B_3, both promoted (B_3 active from 749644)
+  [ok ] POSITIVE: chain of two promoted recoveries                                 observed=ward:id/leo-3
+  [ok ] NEGATIVE: superseded INITIAL binding B_1 corrupted @749900 (isolated)      observed=ward:id/leo-3
+  [VULN] ATTACK: superseded recovery binding B_2 corrupted @749900 (after B_3)      observed=ORIGIN_STATUS_INCOMPLETE   spec-expected=ward:id/leo-3
+
+RESULT: VULNERABLE — old-key holder permanently bricks the origin / defeats State-3 lockout

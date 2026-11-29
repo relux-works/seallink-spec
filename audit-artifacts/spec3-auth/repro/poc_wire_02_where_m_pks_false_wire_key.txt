@@ -1,0 +1,11 @@
+POSITIVE CONTROL  unmodified fixture                                  -> ADMIT
+POSITIVE CONTROL  where={'threshold':…, 'signers':…} (same predicates) -> ADMIT
+POSITIVE CONTROL  where={'m':…} only                                 -> ADMIT
+ATTACK            where={'m':…, 'pks':…} (same predicates)            -> WIRE_KEY
+                  spec: ADMIT - no typed key field in the document is invalid (SPEC-01 §7 Step 9b.3)
+ATTACK            wire_raw on that grant                              -> WIRE_KEY
+POSITIVE CONTROL  card avatars={'sm':…, 'lg':…}                       -> ADMIT
+ATTACK            card avatars={'m':…, 'pks':…}                       -> WIRE_KEY  (spec: ADMIT)
+NEGATIVE CONTROL  grant with a genuinely off-curve executor.key        -> WIRE_KEY
+
+RESULT: VULNERABLE - valid objects refused WIRE_KEY purely because two user-chosen map keys are named 'm' and 'pks'

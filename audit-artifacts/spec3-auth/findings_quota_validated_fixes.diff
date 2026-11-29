@@ -1,0 +1,113 @@
+--- a/tools/seallink_verifier.py
++++ b/tools/seallink_verifier.py
+@@ -629,7 +629,7 @@
+ 
+ 
+ def _parse_quota_uint(raw: Any) -> int:
+-    if not (isinstance(raw, str) and raw.isascii() and raw.isdigit()):
++    if not (isinstance(raw, str) and sl.UINT64_STR_RE.match(raw) and int(raw) <= sl.MAX_UINT64):
+         raise ValueError("QUOTA_EXCEEDED")
+     return int(raw)
+ 
+@@ -643,12 +643,12 @@
+     kind = quota["kind"]
+     if kind == "seallink/count":
+         # agent/session checkpoint and halt consume 0 starts (B-8 / registry/constraints.json)
+-        reserve = 0 if (action == "agent/session" and arguments.get("op") in ("checkpoint", "halt")) else 1
++        reserve = 0 if (action == "agent/session" and quota.get("unit") == "starts" and arguments.get("op") in ("checkpoint", "halt")) else 1
+     elif kind == "seallink/bytes":
+-        raw = arguments.get("max_output_bytes") or arguments.get("size_bytes") or arguments.get("max_bytes") or "1"
++        raw = next((arguments[k] for k in ("size_bytes", "max_output_bytes", "max_bytes") if k in arguments), None)
+         reserve = _parse_quota_uint(raw)
+     elif kind == "seallink/duration":
+-        raw = arguments.get("max_duration_sec") or arguments.get("max_wall_sec") or "1"
++        raw = next((arguments[k] for k in ("max_duration_sec", "max_wall_sec") if k in arguments), None)
+         reserve = _parse_quota_uint(raw)
+     elif kind == "seallink/tokens":
+         reserve = _parse_quota_uint(arguments.get("max_tokens"))
+@@ -9004,6 +9004,7 @@
+             inv_caddr=inv_caddr,
+             use_txid=use_txid,
+             for_session_open=False,
++            inv_id=inv_id,
+         )
+         if not ok_bg:
+             assert err_bg is not None
+@@ -9033,7 +9034,7 @@
+             return VerifierResult("REFUSE", "INVOKE_ACTION_DENIED")
+ 
+         # 11c. Mechanical effect text ban
+-        if act_meta.get("mechanical", True) and "terms_text" in leaf_gp:
++        if act_meta.get("mechanical", True) and any("terms_text" in grants_by_id[pe["grant_id"]]["payload"] for pe in ppath):
+             return VerifierResult("REFUSE", "GRANT_TEXT_FORBIDDEN")
+ 
+         # 11d. Target Authority Verification
+@@ -9124,17 +9125,28 @@
+                         pk_t = (pq["kind"], pq["resource"], pq["unit"], pq["window"])
+                         parent_row_caps[pk_t] = max(parent_row_caps.get(pk_t, 0), int(pq["max"]))
+ 
++        # QUOTA-01: a mandatory profile quota must be carried (and therefore capped) by the parent row template
++        if len(ppath) == 2:
++            for rq in act_meta.get("required_quotas", []):
++                exp_res = target_str if rq.get("resource") == "{target}" else rq.get("resource")
++                if not any(
++                    k[0] == rq["kind"] and k[2] == rq["unit"] and (exp_res is None or k[1] == exp_res)
++                    for k in parent_row_caps
++                ):
++                    return VerifierResult("REFUSE", "QUOTA_EXCEEDED")
++
+         # Validate ALL accounts & quotas BEFORE mutating journal or watermarks (atomic batch!)
+         pending_ops: list[dict[str, Any]] = []
+         watermark_updates: dict[str, int] = {}
+         planned_usage_delta: dict[tuple[str, str, str], int] = {}
+ 
++        for q in quotas:  # pass 1: seconds-window clock watermark for the WHOLE batch
++            if q["window"].startswith("seconds:"):
++                if decision_now < journal.quota_watermarks.get(f"{q['kind']}|{q['resource']}|{q['unit']}|{q['window']}", 0):
++                    return VerifierResult("REFUSE", "QUOTA_CLOCK_REGRESSION")
+         for q in quotas:
+             qkey = f"{q['kind']}|{q['resource']}|{q['unit']}|{q['window']}"
+             if q["window"].startswith("seconds:"):
+-                wm = journal.quota_watermarks.get(qkey, 0)
+-                if decision_now < wm:
+-                    return VerifierResult("REFUSE", "QUOTA_CLOCK_REGRESSION")
+                 watermark_updates[qkey] = decision_now
+                 sec_s = int(q["window"].split(":", 1)[1])
+                 own_bucket = f"sec:{(decision_now // sec_s) * sec_s}"
+@@ -9253,6 +9265,13 @@
+                     return False
+                 if not sl.match_predicate(pred, actual_message_meta[meta_key]):
+                     return False
++                if arg_k == "max_bytes" and "max_bytes" in arguments:
++                    # a declared bound must itself satisfy the predicate and cover the stored message
++                    if not sl.match_predicate(pred, arguments["max_bytes"]):
++                        return False
++                    a_sz = actual_message_meta[meta_key]
++                    if isinstance(a_sz, str) and sl.UINT64_STR_RE.match(a_sz) and sl.UINT64_STR_RE.match(str(arguments["max_bytes"])) and int(a_sz) > int(arguments["max_bytes"]):
++                        return False
+                 continue
+             if arg_k not in arguments:
+                 return False
+@@ -9279,6 +9298,7 @@
+         inv_caddr: str | None,
+         use_txid: str | None,
+         for_session_open: bool = False,
++        inv_id: str | None = None,
+     ) -> tuple[bool, VerifierResult | None, dict[str, Any]]:
+         """Shared SPEC-06 §4 Steps 6–10d backing-grant chain verification (used by BOTH admit_and_reserve & verify_session_open, G7-03)."""
+         root_gid = ppath[0]["grant_id"]
+@@ -9295,6 +9315,14 @@
+             cl = journal.lookup_closure({"subject_id": gid, "subject_kind": "grant"}, legacy_key=gid)
+             if cl is not None:
+                 if cl.get("cause") == "SINGLE_USE_CONSUMED":
++                    # Step 6a: INVOKE_REPLAY only "for a new invocation_id"; the consuming invocation itself
++                    # proceeds to the Step 3c / 11a replay lookup (cached receipt or UNCERTAIN).
++                    own_rec = journal.unsettled_reservations.get(inv_id) if inv_id is not None else None
++                    is_own = inv_id is not None and (
++                        (own_rec is not None and own_rec.get("grant_id") == gid) or inv_id in journal.terminal_invocations
++                    )
++                    if is_own and gid == leaf_gid:
++                        continue
+                     return False, VerifierResult("REFUSE", "INVOKE_REPLAY"), {}
+                 return False, VerifierResult("REFUSE", "GRANT_CLOSED"), {}
+         if len(ppath) == 2 and "parent" in leaf_gp:

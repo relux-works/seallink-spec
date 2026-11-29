@@ -1,0 +1,16 @@
+CONTROL  ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi -> ADMIT (want ADMIT)
+CONTROL  nostr:npub1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzqu -> ADMIT (want ADMIT)
+CONTROL  seallink://id/alice                                                -> ADMIT (want ADMIT)
+CONTROL  ipfs:bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi   -> WIRE_STRING (want WIRE_STRING)
+CONTROL  nostr:nsec1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq -> WIRE_STRING (want WIRE_STRING)
+CONTROL  seallink:id/alice                                                  -> WIRE_STRING (want WIRE_STRING)
+
+[VULN] ipfs://127.0.0.1/api/v0/id                                   -> ADMIT       (authority is an IPv4 literal, not a CIDv1)   spec: WIRE_STRING
+[VULN] ipfs://localhost/x                                           -> ADMIT       (authority is a hostname, not a CIDv1)   spec: WIRE_STRING
+[VULN] ipfs://example.org/../../admin                               -> ADMIT       (hostname + dot-dot path)   spec: WIRE_STRING
+[VULN] nostr:npub1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq -> ADMIT       (bech32 checksum invalid -> not a NIP-19 entity)   spec: WIRE_STRING
+[VULN] seallink://NOT_A_NAME:99/x                                   -> ADMIT       (authority violates NameStr)   spec: WIRE_STRING
+
+[info] vector d13-c2-card-avatar-and-links-admit (expected ADMIT) uses nostr:npub1qqqqqqqqq…qq5z0q4k  bech32 checksum valid: False
+
+RESULT: VULNERABLE - strings that are not <cid> / <nip19> / <name> pass the per-scheme Step 9b.2 check

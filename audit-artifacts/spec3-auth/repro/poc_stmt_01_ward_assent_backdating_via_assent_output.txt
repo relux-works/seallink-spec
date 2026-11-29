@@ -1,0 +1,7 @@
+assent_output.script_policy             : key (single key, owned by the counter-party)
+guardian link.grant rotated at heights   : 750050 / 750051  (contract anchor at 749999)
+POSITIVE  honest 0x01-anchored assent    : ADMIT                    (spec: ADMIT)
+NEGATIVE1 no assent_output, no 0x01      : CONTRACT_ASSENT_INVALID  (spec: CONTRACT_ASSENT_INVALID)
+NEGATIVE2 retired keys, live assent      : WIRE_SIGNATURE           (spec: WIRE_SIGNATURE)
+ATTACK    backdated assent + own UTXO    : ADMIT                    (spec: CONTRACT_ASSENT_INVALID — not bound on chain by any party/guardian key)
+RESULT: VULNERABLE — backdated ward assent admitted

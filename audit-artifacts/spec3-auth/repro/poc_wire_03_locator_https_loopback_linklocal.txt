@@ -1,0 +1,18 @@
+POSITIVE CONTROL  https://example.org/avatar.png                             avatar/link/profile-section -> ['ADMIT', 'ADMIT', 'ADMIT']
+NEGATIVE CONTROL  http://169.254.169.254/latest/meta-data/                   -> WIRE_STRING (want WIRE_STRING)
+NEGATIVE CONTROL  https://admin@127.0.0.1/                                   -> WIRE_MEMBER (want WIRE_MEMBER)
+NEGATIVE CONTROL  blossom://example.org:65536/ababababababababababababababab -> WIRE_STRING (want WIRE_STRING)
+
+[VULN] https://127.0.0.1:8443/admin/shutdown?confirm=1      (loopback  ) avatar/link/profile-section -> ['ADMIT', 'ADMIT', 'ADMIT']   spec: WIRE_STRING
+[VULN] https://[::1]/a.png                                  (loopback  ) avatar/link/profile-section -> ['ADMIT', 'ADMIT', 'ADMIT']   spec: WIRE_STRING
+[VULN] https://169.254.169.254/latest/meta-data/iam/        (link-local) avatar/link/profile-section -> ['ADMIT', 'ADMIT', 'ADMIT']   spec: WIRE_STRING
+[VULN] https://[fe80::1]/a.png                              (link-local) avatar/link/profile-section -> ['ADMIT', 'ADMIT', 'ADMIT']   spec: WIRE_STRING
+[VULN] https://[::ffff:127.0.0.1]/a.png                     (loopback  ) avatar/link/profile-section -> ['ADMIT', 'ADMIT', 'ADMIT']   spec: WIRE_STRING
+[VULN] https://10.0.0.1/a.png                               (private   ) avatar/link/profile-section -> ['ADMIT', 'ADMIT', 'ADMIT']   spec: WIRE_STRING
+
+[info] malformed authority https://:443/x                       -> ADMIT
+[info] malformed authority https://[/x                          -> ADMIT
+[info] malformed authority https://a:b:c/x                      -> ADMIT
+[info] malformed authority https://example.org:99999999/x       -> ADMIT
+
+RESULT: VULNERABLE - loopback / link-local / private https:// IP literals pass Step 9b.2 (spec: WIRE_STRING)

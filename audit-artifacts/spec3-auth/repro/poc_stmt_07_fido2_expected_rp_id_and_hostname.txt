@@ -1,0 +1,5 @@
+POSITIVE  service_id=sso.example.org, no expected_rp_id            : ADMIT
+POSITIVE  service_id=sso.example.org, expected_rp_id=example.org   : ADMIT
+NEGATIVE  service_id=sso.example.org, expected_rp_id=other.example.net : AUTH_CHALLENGE_INVALID   (spec: AUTH_CHALLENGE_INVALID)
+CONTRA    service_id=id/mail-host-a,  expected_rp_id=example.org   : AUTH_CHALLENGE_INVALID   (spec: ADMIT — rp_id equals the configured expected_rp_id)
+RESULT: CONTRADICTION REPRODUCED — expected_rp_id is ANDed with the service_id hostname rule

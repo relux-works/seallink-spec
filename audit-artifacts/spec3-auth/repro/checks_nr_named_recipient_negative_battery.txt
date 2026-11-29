@@ -1,0 +1,53 @@
+[ok] control: bip340 sets.auth key invokes named grant                              -> ADMIT                  expected ADMIT
+[ok] DeviceEntryProof (same key, same owner) presented as recipient_auth_proof      -> WIRE_TYPE              expected MANIFEST_MISMATCH/WIRE_MEMBER/WIRE_TYPE
+[ok] devices head pinned under manifest.sets.auth + DeviceEntryProof                -> WIRE_TYPE              expected MANIFEST_MISMATCH/WIRE_MEMBER/WIRE_TYPE
+[ok] auth leaves under head.set_kind='devices' pinned as sets.auth                  -> MANIFEST_MISMATCH      expected MANIFEST_MISMATCH
+[ok] attacker's own-name AuthEntryProof + victim's real manifest                    -> MANIFEST_MISMATCH      expected MANIFEST_MISMATCH
+[ok] forged entry (owner rewritten) grafted onto victim's real head                 -> MANIFEST_MISMATCH      expected MANIFEST_MISMATCH
+[ok] attacker's manifest + proof substituted for the recipient's                    -> MANIFEST_MISMATCH      expected MANIFEST_MISMATCH
+[ok] control: key still enrolled at seq=1                                           -> ADMIT                  expected ADMIT
+[ok] removed key: stale seq=1 head/proof vs current manifest (seq=2)                -> MANIFEST_MISMATCH      expected MANIFEST_MISMATCH
+[ok] removed key: stale manifest (seq=1) replayed against on-chain m pin (seq=2)    -> MANIFEST_MISMATCH      expected MANIFEST_MISMATCH/MANIFEST_UNAVAILABLE
+[ok] name-value.nostr key signs invocation (no AuthEntry for it)                    -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] nostr key enrolled in sets.auth (string form)                                  -> NAME_VALUE_INVALID     expected NAME_VALUE_INVALID
+[ok] nostr key enrolled in sets.auth (NIP-05 names._ form)                          -> NAME_VALUE_INVALID     expected NAME_VALUE_INVALID
+[ok] link.grant key enrolled in sets.auth                                           -> NAME_VALUE_INVALID     expected NAME_VALUE_INVALID
+[ok] dormant link.cred {p:H} 1-of-1 key enrolled in sets.auth                       -> NAME_VALUE_INVALID     expected NAME_VALUE_INVALID
+[ok] cold owner_policy key x-coordinate enrolled in sets.auth                       -> NAME_VALUE_INVALID     expected NAME_VALUE_INVALID
+[ok] entry.seal spent (owner revoked the key)                                       -> SEAL_SPENT             expected SEAL_SPENT
+[ok] entry.seal absent_from_utxo                                                    -> SEAL_SPENT             expected SEAL_SPENT
+[ok] control: entry.seal depth 3, operator_min_depth 3                              -> ADMIT                  expected ADMIT
+[ok] entry.seal depth 3 < operator_min_depth 4                                      -> SEAL_UNAVAILABLE       expected SEAL_UNAVAILABLE
+[ok] entry.seal unconfirmed (mempool only)                                          -> SEAL_UNAVAILABLE       expected SEAL_UNAVAILABLE
+[ok] entry.seal script does not match on-chain output                               -> SEAL_UNAVAILABLE       expected SEAL_UNAVAILABLE
+[ok] AuthEntryProof with 15 steps                                                   -> WIRE_MEMBER            expected MANIFEST_MISMATCH/WIRE_MEMBER
+[ok] AuthEntryProof with 17 steps                                                   -> MANIFEST_MISMATCH      expected MANIFEST_MISMATCH/WIRE_MEMBER
+[ok] recipient_auth_proof omitted                                                   -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] 1-of-2 policy {enrolled key, attacker key} signed by attacker only             -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] control: min_presence=uv, entry uv, UP|UV asserted                             -> ADMIT                  expected ADMIT
+[ok] core-only executor, FIDO2 named recipient                                      -> ACTION_UNSUPPORTED     expected ACTION_UNSUPPORTED
+[ok] min_presence=uv, entry presence=up (assertion carries UV)                      -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] min_presence=uv, entry uv, assertion UP only                                   -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] min_presence=up, entry uv, assertion UP only (entry.presence governs)          -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] no min_presence, entry uv, assertion UP only                                   -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] entry up, assertion with UP=0 (flags 0x04)                                     -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] min_presence=up satisfied by ssh-ed25519 key?                                  -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] control: ssh-ed25519 entry, no min_presence                                    -> ADMIT                  expected ADMIT
+[ok] entry rp_id=A, assertion/policy rp_id=B (same passkey)                         -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] assertion origin outside rp_id                                                 -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] entry alg=ssh-ed25519, signature alg=ed25519 (same key)                        -> WIRE_SIGNATURE         expected WIRE_SIGNATURE
+[ok] control d2: exact_name(uv) -> child name(uv), FIDO2 UV                         -> ADMIT                  expected ADMIT
+[ok] d2 exact_name(uv) -> child min_presence=up                                     -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] d2 exact_name(uv) -> child min_presence omitted                                -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] d2 exact_name(up) -> child min_presence omitted                                -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] control d2: exact_name(up) -> child uv (narrowing)                             -> ADMIT                  expected ADMIT
+[ok] d2 exact_name(AGENT) -> child names a different actor                          -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] d2 exact_name -> same name string, different registration                      -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] d2 exact_name -> child mode=key with the enrolled auth key                     -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] control d2: exact_key(uv) -> child key(uv)                                     -> ADMIT                  expected ADMIT
+[ok] d2 exact_key(uv) -> child presence=up                                          -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] d2 exact_key(rp A) -> child rp_id B                                            -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] d2 member_class(uv) -> child min_presence=up                                   -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+[ok] d2 member_class -> recipient with NO MemberEntryProof                          -> GRANT_CHILD_WIDER      expected GRANT_CHILD_WIDER
+
+51/51 rows as expected

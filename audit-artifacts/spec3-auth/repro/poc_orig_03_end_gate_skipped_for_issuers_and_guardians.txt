@@ -1,0 +1,29 @@
+(A) origin-certified issuer id/acme; seallink-end/1 confirmed @749900; credentials anchored @750000
+  [ok ] POSITIVE: issuer alive — origin status                                         observed=autonomous:id/acme
+  [ok ] POSITIVE: issuer alive — revocable credential                                  observed=ADMIT
+  [ok ] POSITIVE: issuer alive — eternal credential                                    observed=ADMIT
+  [ok ] POSITIVE: issuer alive — statement by same issuer                              observed=ADMIT
+  [ok ] NEGATIVE: issuer ended — origin status                                         observed=SUBJECT_ENDED
+  [ok ] NEGATIVE: issuer ended — statement by same issuer                              observed=SUBJECT_ENDED
+  [VULN] ATTACK: revocable credential issued AFTER the end (issuer end bundle supplied) observed=ADMIT   spec-expected=SUBJECT_ENDED
+  [VULN] ATTACK: revocable credential issued AFTER the end (no bundle)                  observed=ADMIT   spec-expected=SUBJECT_ENDED / ORIGIN_UNVERIFIED
+  [VULN] ATTACK: eternal credential issued AFTER the end (issuer end bundle supplied)   observed=ADMIT   spec-expected=SUBJECT_ENDED
+  [VULN] ATTACK: eternal credential issued AFTER the end (no bundle)                    observed=ADMIT   spec-expected=SUBJECT_ENDED / ORIGIN_UNVERIFIED
+
+(B) origin binding B_1 (id/child-leo) superseded by promoted 0x0c recovery to id/leo-2 @749344
+  [ok ] POSITIVE: before any recovery — origin status                                  observed=ward:id/child-leo
+  [ok ] POSITIVE: before any recovery — revocable credential by B_1 pin                observed=ADMIT
+  [ok ] NEGATIVE: origin status — active binding is the recovered name                 observed=ward:id/leo-2
+  [ok ] NEGATIVE: origin status asserting OLD binding id                               observed=ORIGIN_BINDING_INVALID
+  [VULN] ATTACK: revocable credential by OLD pin anchored after supersession (bundle supplied) observed=ADMIT   spec-expected=ORIGIN_BINDING_INVALID
+  [VULN] ATTACK: eternal credential by OLD pin anchored after supersession (bundle supplied) observed=ADMIT   spec-expected=ORIGIN_BINDING_INVALID
+
+(C) ward id/child-leo needs 2-of-2 for contract_assent; guardian #1 (id/parent-a) is origin-certified
+  [ok ] POSITIVE: guardian #1 alive (origin autonomous) — ward assent                  observed=ADMIT
+  [ok ] NEGATIVE: guardian #1 slot seal spent (fast halt) — ward assent                observed=GUARDIAN_INACTIVE
+  [ok ] NEGATIVE: guardian #1 own origin status after end/1                            observed=SUBJECT_ENDED
+  [ok ] NEGATIVE: statement signed by the ended guardian himself                       observed=SUBJECT_ENDED
+  [VULN] ATTACK: ward assent approved with the ENDED guardian's key (bundles supplied)  observed=ADMIT   spec-expected=SUBJECT_ENDED / GUARDIAN_INACTIVE
+  [VULN] ATTACK: same, no guardian bundle presented                                     observed=ADMIT   spec-expected=ORIGIN_UNVERIFIED / GUARDIAN_INACTIVE
+
+RESULT: VULNERABLE — ended / superseded origin-certified actors still admitted as issuer and guardian

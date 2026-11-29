@@ -1,0 +1,28 @@
+reference cold adapter mentions `registered_bindings`: False
+
+POSITIVE CONTROL — the attack chain carries a valid confirmed 0x0c ward binding
+  [ok ] verify_origin_and_status(attack chain, bundle)                     observed=capacity=ward                spec-expected=capacity=ward
+
+NEGATIVE CONTROL 1 — owner-authored update preserves link.origin (history detection works)
+  [ok ] statement, no bundle                                               observed=ORIGIN_UNVERIFIED            spec-expected=ORIGIN_UNVERIFIED
+  [ok ] statement, bundle                                                  observed=WARD_AUTONOMOUS_FORBIDDEN    spec-expected=WARD_AUTONOMOUS_FORBIDDEN
+  [ok ] assent as autonomous party, no bundle                              observed=ORIGIN_UNVERIFIED            spec-expected=ORIGIN_UNVERIFIED
+  [ok ] assent as autonomous party, bundle                                 observed=WARD_AUTONOMOUS_FORBIDDEN    spec-expected=WARD_AUTONOMOUS_FORBIDDEN
+
+NEGATIVE CONTROL 2 — attack chain + pre-seeded verifier-local registered_bindings index
+  [ok ] statement, no bundle                                               observed=ORIGIN_UNVERIFIED            spec-expected=ORIGIN_UNVERIFIED
+  [ok ] statement, bundle                                                  observed=WARD_AUTONOMOUS_FORBIDDEN    spec-expected=WARD_AUTONOMOUS_FORBIDDEN
+  [ok ] assent as autonomous party, bundle                                 observed=WARD_AUTONOMOUS_FORBIDDEN    spec-expected=WARD_AUTONOMOUS_FORBIDDEN
+
+ATTACK — registrar-funded FIRSTUPDATE link.origin + owner update without link.origin, cold ChainView
+  [VULN] ward identity-link statement, no bundle                            observed=ADMIT                        spec-expected=WARD_AUTONOMOUS_FORBIDDEN / ORIGIN_UNVERIFIED
+  [VULN] ward identity-link statement, bundle PROVING ward status supplied  observed=ADMIT                        spec-expected=WARD_AUTONOMOUS_FORBIDDEN / ORIGIN_UNVERIFIED
+  [VULN] ward assent as autonomous contract party, no bundle                observed=ADMIT                        spec-expected=WARD_AUTONOMOUS_FORBIDDEN / ORIGIN_UNVERIFIED
+  [VULN] ward assent as autonomous contract party, bundle supplied          observed=ADMIT                        spec-expected=WARD_AUTONOMOUS_FORBIDDEN / ORIGIN_UNVERIFIED
+
+ATTACK (subject ended) — seallink-end/1 confirmed; name owners keep signing as the dead subject
+  [ok ] control: verify_origin_and_status(end bundle)                      observed=SUBJECT_ENDED                spec-expected=SUBJECT_ENDED
+  [ok ] control: statement, honest history, end bundle                     observed=SUBJECT_ENDED                spec-expected=SUBJECT_ENDED
+  [VULN] statement, stripped history, end bundle supplied                   observed=ADMIT                        spec-expected=SUBJECT_ENDED
+
+RESULT: VULNERABLE — ward / ended subject admitted as an autonomous actor

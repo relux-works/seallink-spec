@@ -1,0 +1,125 @@
+ok  stmt  + link.grant signed profile-section (control)                        expected=ADMIT                    got=ADMIT
+ok  stmt  + L1 device, local host (control)                                    expected=ADMIT                    got=ADMIT
+ok  stmt  foreign verifier, bip340 L2 device + DeviceEntryProof                expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  stmt  foreign verifier, ssh-ed25519 device + proof (transport-binding)     expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  stmt  foreign verifier, ssh-ed25519 device sig, proof WITHHELD             expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  stmt  foreign verifier, bip340 device sig, proof WITHHELD                  expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  stmt  identity-link device-signed at foreign verifier                      expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  stmt  privileged root-rotate signed by L2 device (schema allows bip340)    expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  stmt  privileged root-rotate with non-bip340 device alg                    expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  stmt  config-section by L1 device (needs ceiling 2)                        expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  stmt  profile-section by L0 device                                         expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  stmt  device key not in set (proof of another entry)                       expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  stmt  AuthEntryProof offered as device_proof (auth key signs statement)    expected=WIRE_TYPE                got=WIRE_TYPE
+ok  stmt  DeviceEntryProof of ANOTHER owner replayed for id/alice              expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  stmt  device entry with spent seal                                         expected=SEAL_SPENT               got=SEAL_SPENT
+ok  stmt  device entry with unconfirmed seal                                   expected=SEAL_UNAVAILABLE         got=SEAL_UNAVAILABLE
+ok  stmt  signed by stranger key claiming link.grant                           expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  stmt  not_after == now (expired)                                           expected=INVOKE_TIME_INVALID      got=INVOKE_TIME_INVALID
+ok  stmt  not_before in the future                                             expected=INVOKE_TIME_INVALID      got=INVOKE_TIME_INVALID
+ok  stmt  wrong genesis                                                        expected=CHAIN_MISMATCH           got=CHAIN_MISMATCH
+ok  stmt  issuer pin with foreign registration                                 expected=NAME_OWNER_MISMATCH      got=NAME_OWNER_MISMATCH
+ok  stmt  optional seal already spent                                          expected=SEAL_SPENT               got=SEAL_SPENT
+ok  stmt  guardian_context on a non-identity-link kind                         expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  stmt  signed by ROTATED-OUT link.grant key                                 expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  tb    nostr + bip340 (control)                                             expected=ADMIT                    got=ADMIT
+ok  tb    nostr + ed25519                                                      expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  tb    ssh + bip340                                                         expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  tb    'Nostr' case variant + ed25519                                       expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  tb    'nostr.x' pseudo-custom transport                                    expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  tb    https-tls-spki + sha256-fingerprint                                  expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  tb    nostr + bip340 with off-curve key                                    expected=WIRE_KEY                 got=WIRE_KEY
+ok  tb    age + x25519 low-order u=0                                           expected=WIRE_KEY                 got=WIRE_KEY
+ok  priv  salted body disclosed correctly (control)                            expected=ADMIT                    got=ADMIT
+ok  priv  different body under the same salt                                   expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  priv  different salt                                                       expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  priv  UNSALTED commitment SHA256(body)                                     expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  priv  body disclosed without salt                                          expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  priv  16-byte salt                                                         expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  priv  private + locators                                                   expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  set   auth entry (control)                                                 expected=ADMIT                    got=ADMIT
+ok  set   devices entry (control)                                              expected=ADMIT                    got=ADMIT
+ok  set   AuthEntryProof verified as set_kind=devices                          expected=WIRE_TYPE                got=WIRE_TYPE
+ok  set   DeviceEntryProof verified as set_kind=auth                           expected=WIRE_TYPE                got=WIRE_TYPE
+ok  set   auth entry + auth proof under the DEVICES head                       expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   device entry with head.set_kind relabelled 'auth'                    expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   device entry relabelled type=seallink-auth-entry/1                   expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  set   15 steps                                                             expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  set   17 steps                                                             expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   tampered sibling                                                     expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   flipped side bit (slot index malleability)                           expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   entry salt changed (leaf malleability)                               expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   proof.root replaced, head untouched                                  expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   head.merkle_root replaced (unanchored head)                          expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   head.seq bumped                                                      expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   proof of another owner's devices set                                 expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   entry.owner rewritten                                                expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   extra member in proof bundle                                         expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  set   unknown set_kind                                                     expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  set   entry seal spent                                                     expected=SEAL_SPENT               got=SEAL_SPENT
+ok  set   entry seal unconfirmed                                               expected=SEAL_UNAVAILABLE         got=SEAL_UNAVAILABLE
+ok  set   required_depth above seal depth                                      expected=SEAL_UNAVAILABLE         got=SEAL_UNAVAILABLE
+ok  set   internal node offered as leaf_digest                                 expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   STALE sets.auth head (seq 1) replayed after rotation to seq 2        expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  set   stale MANIFEST presented after rotation                              expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  oc    L2 device keyholder-halt (control)                                   expected=ADMIT                    got=ADMIT
+ok  oc    foreign service                                                      expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  oc    L1 device issues level-2 command                                     expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  oc    level downgrade: keyholder-halt declared level 1                     expected=WIRE_MEMBER              got=WIRE_MEMBER
+ok  oc    L0 device dispatch declared level 1                                  expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  oc    L0 device dispatch level 0 (control)                                 expected=ADMIT                    got=ADMIT
+ok  oc    sets.AUTH key + AuthEntryProof signs owner command                   expected=WIRE_TYPE                got=WIRE_TYPE
+ok  oc    link.grant key signs owner command (no device entry)                 expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  oc    device proof of another owner                                        expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  oc    owner = id/other but alice's manifest/proof                          expected=MANIFEST_MISMATCH        got=MANIFEST_MISMATCH
+ok  oc    revoked device (seal spent)                                          expected=SEAL_SPENT               got=SEAL_SPENT
+ok  oc    expired                                                              expected=INVOKE_TIME_INVALID      got=INVOKE_TIME_INVALID
+ok  oc    wrong target executor                                                expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  oc    nonce already journaled                                              expected=INVOKE_REPLAY            got=INVOKE_REPLAY
+ok  oc    ssh-ed25519 device, alg stripped to plain ed25519                    expected=DEVICE_UNAUTHORIZED      got=DEVICE_UNAUTHORIZED
+ok  auth  named bip340 login (control)                                         expected=ADMIT                    got=ADMIT
+ok  auth  key-only provisional login (control)                                 expected=ADMIT                    got=ADMIT
+ok  auth  nonce never issued by the service                                    expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  auth  nonce issued for ANOTHER service_id                                  expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  auth  challenge names another service_id (relay)                           expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  auth  nonce replay on the same journal                                     expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  auth  client stretches expires_at beyond the record                        expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  auth  service record TTL 121 s                                             expected=AUTH_CHALLENGE_EXPIRED   got=AUTH_CHALLENGE_EXPIRED
+ok  auth  audience not expected                                                expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  auth  channel_binding mismatch                                             expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  auth  signed by a key other than auth_pubkey                               expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  auth  named mode, AuthEntryProof withheld                                  expected=AUTH_KEY_UNPINNED        got=AUTH_KEY_UNPINNED
+ok  auth  named mode, key not enrolled (other entry's proof)                   expected=AUTH_KEY_UNPINNED        got=AUTH_KEY_UNPINNED
+ok  auth  DEVICE key + DeviceEntryProof used for login                         expected=WIRE_TYPE                got=WIRE_TYPE
+ok  auth  link.grant key used for named login                                  expected=AUTH_KEY_UNPINNED        got=AUTH_KEY_UNPINNED
+ok  auth  p256 entry, alg claimed as fido2-es256                               expected=AUTH_KEY_UNPINNED        got=AUTH_KEY_UNPINNED
+ok  auth  expected_registration pins another registration                      expected=NAME_OWNER_MISMATCH      got=NAME_OWNER_MISMATCH
+ok  upg   provisional cell upgraded (control)                                  expected=ADMIT                    got=ADMIT
+ok  upg   nonce not issued by the service                                      expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  upg   different provisional key on file                                    expected=AUTH_KEY_UNPINNED        got=AUTH_KEY_UNPINNED
+ok  upg   account_id of another cell                                           expected=AUTH_CHALLENGE_INVALID   got=AUTH_CHALLENGE_INVALID
+ok  upg   firstupdate_txid of another registration                             expected=NAME_OWNER_MISMATCH      got=NAME_OWNER_MISMATCH
+ok  asnt  both parties assent (control)                                        expected=ADMIT                    got=ADMIT
+ok  asnt  non-party key signs as worker-1                                      expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  asnt  client signs an assent labelled party_id=worker-1                    expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  asnt  unknown party_id                                                     expected=CONTRACT_ASSENT_INVALID  got=CONTRACT_ASSENT_INVALID
+ok  asnt  right party_id, wrong party_role                                     expected=CONTRACT_ASSENT_INVALID  got=CONTRACT_ASSENT_INVALID
+ok  asnt  assent over a different contract_id                                  expected=CONTRACT_ASSENT_INVALID  got=CONTRACT_ASSENT_INVALID
+ok  asnt  TTL > 72 h                                                           expected=CONTRACT_ASSENT_INVALID  got=CONTRACT_ASSENT_INVALID
+ok  asnt  expired at anchor_time                                               expected=CONTRACT_ASSENT_INVALID  got=CONTRACT_ASSENT_INVALID
+ok  asnt  post-dated at anchor_time                                            expected=CONTRACT_ASSENT_INVALID  got=CONTRACT_ASSENT_INVALID
+ok  asnt  one party's assent presented twice                                   expected=CONTRACT_ASSENT_INVALID  got=CONTRACT_ASSENT_INVALID
+ok  asnt  worker assent missing                                                expected=CONTRACT_ASSENT_INVALID  got=CONTRACT_ASSENT_INVALID
+ok  asnt  2-of-3 party policy, two distinct signers (control)                  expected=ADMIT                    got=ADMIT
+ok  asnt  2-of-3 party policy, single signer                                   expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  asnt  2-of-3 party policy, same signer counted twice                       expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  asnt  2-of-3 declared as 1-of-3 in signatures.policy                       expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  term  party-signed either_party (control)                                  expected=ADMIT                    got=ADMIT
+ok  term  explicit arbiter on arbiter branch (control)                         expected=ADMIT                    got=ADMIT
+ok  term  non-party key                                                        expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  term  ordinary party on arbiter branch                                     expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  term  arbiter on an ordinary-party branch                                  expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  term  arbiter branch on a contract without arbiter/moderator               expected=WIRE_SIGNATURE           got=WIRE_SIGNATURE
+ok  term  replayed against another contract                                    expected=CONTRACT_ID_MISMATCH     got=CONTRACT_ID_MISMATCH
+
+123/123 rows as expected

@@ -1,0 +1,8 @@
+POSITIVE CONTROL  grant envelope                                         -> ADMIT
+NEGATIVE CONTROL  off-curve key in signatures.policy.pks[0]             -> WIRE_KEY (want WIRE_KEY)
+ATTACK (1)        off-curve key ONLY in signatures.sigs[0].pk           -> WIRE_SIGNATURE   spec: WIRE_KEY (9b.3 before 9b.4)
+POSITIVE CONTROL  seallink-ticket/1 from vectors (2 embedded sig entries) -> ADMIT
+NEGATIVE CONTROL  off-curve key in embedded notarizations/0/checkpoint/signatures/policy/pks[0] -> WIRE_KEY (want WIRE_KEY)
+ATTACK (2)        off-curve key in ALL 2 embedded sigs[].pk fields          -> ADMIT   spec: WIRE_KEY
+
+RESULT: VULNERABLE - sigs[].pk is a typed key field that the WIRE_KEY pass never visits

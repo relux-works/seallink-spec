@@ -1,0 +1,26 @@
+POSITIVE CONTROL  unmodified fixture                           -> ADMIT
+POSITIVE CONTROL  extra capability where={'algo': {'eq': 'ed25519'}}     -> ADMIT
+[VULN] issuer-signed, chain-anchored grant, where={'alg': {'eq': 'ed25519'}} (core-only)
+        observed: EXCEPTION TypeError: cannot use 'dict' as a set element (unhashable type: 'dict')
+        spec    : ADMIT (schema-valid; `where` keys are free arg names, SPEC-01 §6.1)
+CROSS-CHECK       same grant, enabled_modules=['core', 'webauthn-fido2']  -> ADMIT  (proves the object itself is admissible)
+[VULN] where={'auth_alg':…, 'auth_pubkey':…} with webauthn-fido2 ENABLED (Step 9b.3 walker)
+        observed: EXCEPTION TypeError: cannot use 'dict' as a dict key (unhashable type: 'dict')
+        spec    : ADMIT
+[VULN] where={'key_alg':…, 'key_hex':…} (Step 9b.3 walker, any module set)
+        observed: EXCEPTION TypeError: cannot use 'dict' as a dict key (unhashable type: 'dict')
+        spec    : ADMIT
+NEGATIVE CONTROL  tampered grant (stale signature), where key 'algo' -> WIRE_SIGNATURE
+[VULN] UNAUTHENTICATED presenter: tampered grant (stale signature), where key 'alg'
+        observed: EXCEPTION TypeError: cannot use 'dict' as a set element (unhashable type: 'dict')
+        spec    : WIRE_SIGNATURE (deterministic refusal, CONFORMANCE.md §2.1)
+POSITIVE CONTROL  wire_raw grant where key 'algo'               -> ADMIT
+[VULN] wire_raw grant where key 'alg'
+        observed: EXCEPTION TypeError: cannot use 'dict' as a set element (unhashable type: 'dict')
+        spec    : ADMIT
+POSITIVE CONTROL  wire_raw card avatars={'algo': AvatarRef}      -> ADMIT
+[VULN] wire_raw card avatars={'alg': AvatarRef} (propertyNames ^[a-z0-9][a-z0-9._-]{0,31}$ allows 'alg')
+        observed: EXCEPTION TypeError: cannot use 'dict' as a set element (unhashable type: 'dict')
+        spec    : ADMIT
+
+RESULT: VULNERABLE - schema-valid objects make the wire pipeline raise TypeError instead of ADMIT / a refusal code

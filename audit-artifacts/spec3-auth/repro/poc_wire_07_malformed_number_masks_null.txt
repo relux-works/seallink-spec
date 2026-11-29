@@ -1,0 +1,19 @@
+CONTROL  valid seallink-card/1                      {"contact":"x@example.org","display":"X" -> ADMIT (want ADMIT)
+CONTROL  spec example  tab + null                   {"a":"\t","b":null}                      -> WIRE_VALUE (want WIRE_VALUE)
+CONTROL  float + null  (json-parsable bad number)   {"a":1.5,"b":null}                       -> WIRE_VALUE (want WIRE_VALUE)
+CONTROL  20-digit int + null                        {"a":12345678901234567890,"b":null}      -> WIRE_VALUE (want WIRE_VALUE)
+CONTROL  malformed token alone                      {"a":01}                                 -> WIRE_NUMBER (want WIRE_NUMBER)
+CONTROL  null alone                                 {"b":null}                               -> WIRE_VALUE (want WIRE_VALUE)
+
+[VULN] {"a":01,"b":null}                                            -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"a":null,"b":01}                                            -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"a":-01,"b":null}                                           -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"a":+1,"b":null}                                            -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"a":.5,"b":null}                                            -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"a":-.5,"b":null}                                           -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"a":1.,"b":null}                                            -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"a":1e,"b":null}                                            -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"a":1e+,"b":null}                                           -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+[VULN] {"contact":null,"display":"X","kind":"person","name":"id/ali -> WIRE_NUMBER  spec: WIRE_VALUE (null takes precedence)
+
+RESULT: VULNERABLE - WIRE_NUMBER is emitted although the spec orders WIRE_VALUE first for these inputs

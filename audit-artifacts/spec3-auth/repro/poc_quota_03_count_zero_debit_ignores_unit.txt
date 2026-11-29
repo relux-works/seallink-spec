@@ -1,0 +1,30 @@
+== registry formula vs compute_quota_debit (unit dimension)
+   registry: 0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') in ('checkpoint', 'halt')) else 1
+   agent/session op=checkpoint unit=starts     registry=0 code=0 
+   agent/session op=start      unit=operations registry=1 code=1 
+   agent/session op=checkpoint unit=operations registry=1 code=0 <-- MISMATCH
+   agent/session op=halt       unit=operations registry=1 code=0 <-- MISMATCH
+   agent/session op=checkpoint unit=calls      registry=1 code=0 <-- MISMATCH
+== end-to-end (admit_and_reserve): capability quotas = [count/operations max 2, count/starts max 5]
+   negative control - `start` IS debited against `operations`:
+      ('start', 'ADMIT', {'operations': '1', 'starts': '1'})
+      ('start', 'ADMIT', {'operations': '1', 'starts': '1'})
+      ('start', 'QUOTA_EXCEEDED', {})
+   ATTACK - exhaust `operations` (2 starts), then keep operating with checkpoint/halt:
+      ('start', 'ADMIT', {'operations': '1', 'starts': '1'})
+      ('start', 'ADMIT', {'operations': '1', 'starts': '1'})
+      ('checkpoint', 'ADMIT', {'operations': '0', 'starts': '0'})
+      ('halt', 'ADMIT', {'operations': '0', 'starts': '0'})
+      ('checkpoint', 'ADMIT', {'operations': '0', 'starts': '0'})
+      ('halt', 'ADMIT', {'operations': '0', 'starts': '0'})
+      ('checkpoint', 'ADMIT', {'operations': '0', 'starts': '0'})
+      ('halt', 'ADMIT', {'operations': '0', 'starts': '0'})
+== secondary deviations (custom / SLIP actions without a closed args schema; informational)
+   seallink/bytes args={"size_bytes": "500", "max_output_bytes": "10"} registry=500 code=10 <-- MISMATCH
+   seallink/bytes args={"max_bytes": "0000512"} registry=QUOTA_EXCEEDED code=512 <-- MISMATCH
+
+observed     : 6/6 checkpoint/halt operations ADMITTED with operations-debit "0" after the
+               `operations` budget (2) was already exhausted
+spec-expected: registry reserve_formula -> debit 1 per operation on unit `operations`;
+               REFUSE QUOTA_EXCEEDED for every operation after the 2nd
+RESULT: VULNERABLE (reproduced)

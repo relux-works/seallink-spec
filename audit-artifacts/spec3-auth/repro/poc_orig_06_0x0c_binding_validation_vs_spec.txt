@@ -1,0 +1,35 @@
+Controls
+  [ok ] POSITIVE: base ward fixture                                                observed=ADMIT_WARD(active=id/child-leo, recovery_burned=False)
+  [ok ] POSITIVE: valid governed recovery                                          observed=ADMIT_WARD(active=id/leo-2, recovery_burned=False)
+  [ok ] NEGATIVE: initial binding, FIRSTUPDATE without link.origin                 observed=ORIGIN_BINDING_INVALID
+  [ok ] NEGATIVE: recovery target registration absent from ChainView               observed=ORIGIN_STATUS_INCOMPLETE
+
+(1) initial 0x0c binding — FIRSTUPDATE owner script != claims.intended_owner_policy
+  [DEVIATION] registration entirely owned by a foreign key                         observed=ADMIT_WARD(active=id/child-leo, recovery_burned=False)
+              spec-expected=ORIGIN_BINDING_INVALID (SPEC-04 l.59 / l.200)
+  [DEVIATION] updates[0].op is not NAME_FIRSTUPDATE                                observed=ADMIT_WARD(active=id/child-leo, recovery_burned=False)
+              spec-expected=ORIGIN_BINDING_INVALID (SPEC-04 l.200)
+
+(2) recovery 0x0c — target lineage violation (spec: refuse; code: burn recovery, keep admitting B_k)
+  [DEVIATION] target FIRSTUPDATE confirmed AFTER h_rec                             observed=ADMIT_WARD(active=id/child-leo, recovery_burned=True)
+              spec-expected=ORIGIN_BINDING_INVALID (SPEC-04 l.200)
+  [DEVIATION] target FIRSTUPDATE owner script != binding.owner_policy              observed=ADMIT_WARD(active=id/child-leo, recovery_burned=True)
+              spec-expected=ORIGIN_BINDING_INVALID (SPEC-04 l.200)
+  [DEVIATION] target FIRSTUPDATE lacks link.origin                                 observed=ADMIT_WARD(active=id/child-leo, recovery_burned=True)
+              spec-expected=ORIGIN_BINDING_INVALID (SPEC-04 l.200)
+
+(3) recovery_seal spend violating Witness Profile W (non-SIGHASH_ALL 0x81)
+  [DEVIATION] recovery_seal spend, sighash 0x81                                    observed=ADMIT_WARD(active=id/child-leo, recovery_burned=True)
+              spec-expected=CHAIN_TX_CONSTRUCTION (SPEC-04 l.200)
+
+(4) binding_seal spend violating Witness Profile W (non-SIGHASH_ALL 0x81)
+  [DEVIATION] binding_seal spend, sighash 0x81                                     observed=ORIGIN_BINDING_INVALID
+              spec-expected=CHAIN_TX_CONSTRUCTION (SPEC-04 l.200; l.59 says ORIGIN_BINDING_INVALID)
+
+Published vectors that pin the code behaviour of (2)/(3) against SPEC-04 l.200
+  [DEVIATION] d14-b10-0x0c-candidate-firstupdate-after-hr-burned
+              vector expects=ADMIT_AUTONOMOUS/None  verifier=ADMIT(autonomous, recovery_burned=True)  SPEC-04 l.200 expects=REFUSE/ORIGIN_BINDING_INVALID
+  [DEVIATION] d14-b10-profile-w-p2wpkh-len2-non-sighash-all-burns-recovery
+              vector expects=ADMIT_AUTONOMOUS/None  verifier=ADMIT(autonomous, recovery_burned=True)  SPEC-04 l.200 expects=REFUSE/CHAIN_TX_CONSTRUCTION
+
+RESULT: DEVIATIONS REPRODUCED — 0x0c binding validation contradicts SPEC-04 §2.2 / §6

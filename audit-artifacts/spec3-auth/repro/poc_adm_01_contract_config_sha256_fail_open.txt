@@ -1,0 +1,13 @@
+action=agent/session op=start contract.config_sha256=60f9272c90408942…
+== Controls ==
+  [ok] runtime_config_sha256 == contract.config_sha256                                          -> ADMIT                    (spec: ADMIT)
+  [ok] runtime_config_sha256 != contract.config_sha256                                          -> CONTRACT_CONFIG_MISMATCH (spec: CONTRACT_CONFIG_MISMATCH)
+== Variant A: launcher never reproduced the hash (runtime_config_sha256 absent) ==
+  [!!] agent/session start on config-pinned contract, NO runtime hash                           -> ADMIT                    (spec: CONTRACT_CONFIG_MISMATCH)
+== Variant B: clause config substitutes for a contract that carries NO config_sha256 ==
+  [!!] contract.config_sha256 ABSENT, machine_terms.config_sha256 = X, args = X, no runtime hash -> ADMIT                    (spec: CONTRACT_TERMS_MISMATCH)
+== Variant C: clause config != contract config (refusal-code determinism) ==
+  [!!] machine_terms.config_sha256 != contract.config_sha256                                    -> CONTRACT_CONFIG_MISMATCH (spec: CONTRACT_TERMS_MISMATCH)
+
+controls ok=True  A fail-open=True  B admitted=True  C wrong-code=True
+VULNERABLE: Step 8 admits a config-pinned agent session when the launcher supplies no runtime hash.

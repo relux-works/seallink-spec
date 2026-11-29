@@ -1,0 +1,15 @@
+POSITIVE CONTROL  vector roster as published                       -> ADMIT
+POSITIVE CONTROL  same payload, re-signed with PoC key             -> ADMIT
+SINGLE DEFECT     quorum num>den only                              -> WIRE_INTEGER
+SINGLE DEFECT     off-curve issuer.owner_policy.pk only            -> WIRE_KEY
+SINGLE DEFECT     broken signature only                            -> WIRE_SIGNATURE
+
+DOUBLE DEFECT     quorum num>den + off-curve key                   -> WIRE_KEY
+                  fixed Step 9b order (CONFORMANCE.md §2.1, registry WIRE_INTEGER = Step 9b): WIRE_INTEGER
+DOUBLE DEFECT     quorum num>den + broken signature                -> WIRE_SIGNATURE
+                  fixed Step 9b order: WIRE_INTEGER
+
+SPEC-01 §7 Step 9b.1 reading (quorum consistency is a DOMAIN check, not a wire pass):
+                  wire pipeline on quorum-only defect should ADMIT; observed WIRE_INTEGER
+
+RESULT: VULNERABLE - the wire pipeline emits WIRE_INTEGER for quorum bounds, but only AFTER WIRE_KEY/WIRE_SIGNATURE

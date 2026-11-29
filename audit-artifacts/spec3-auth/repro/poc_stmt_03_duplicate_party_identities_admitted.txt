@@ -1,0 +1,5 @@
+POSITIVE 2 distinct parties                         : ADMIT                    (spec: ADMIT)
+NEGATIVE issuer == recipient identity (2 party_ids) : CONTRACT_TERMS_MISMATCH  (spec: CONTRACT_TERMS_MISMATCH)
+ATTACK A 3 party_ids / 2 identities  verify_contract_assents : ADMIT    verify_invocation : ADMIT    (spec: CONTRACT_TERMS_MISMATCH)
+ATTACK B 4 party_ids / 2 identities  verify_contract_assents : ADMIT    verify_invocation : ADMIT    (spec: CONTRACT_TERMS_MISMATCH)
+RESULT: VULNERABLE — contracts with duplicate party identities are concluded and admitted

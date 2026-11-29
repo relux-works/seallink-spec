@@ -1,0 +1,10 @@
+  [ok] positive control: clean journal, quotas [term, seconds]  -> ADMIT                    (spec first refusal: ADMIT)
+  [ok] control: only the term quota exhausted                   -> QUOTA_EXCEEDED           (spec first refusal: QUOTA_EXCEEDED)
+  [ok] control: only the seconds watermark regressed            -> QUOTA_CLOCK_REGRESSION   (spec first refusal: QUOTA_CLOCK_REGRESSION)
+  [ok] BOTH faults, signed order [seconds, term]                -> QUOTA_CLOCK_REGRESSION   (spec first refusal: QUOTA_CLOCK_REGRESSION)
+  [!!] BOTH faults, signed order [term, seconds]                -> QUOTA_EXCEEDED           (spec first refusal: QUOTA_CLOCK_REGRESSION)
+
+observed     : same two faults, same quota set -> QUOTA_CLOCK_REGRESSION or QUOTA_EXCEEDED depending only on
+               the order of capability.quotas[]
+spec-expected: QUOTA_CLOCK_REGRESSION in both orders (Step 12: clock verification precedes the reservation)
+RESULT: DEVIATION REPRODUCED

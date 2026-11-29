@@ -1,0 +1,9 @@
+[setup] contract-bound session open                           : ADMIT None
+[positive control] dict contract, matching runtime config      : ('ADMIT', None)
+[negative control] dict contract, DRIFTED runtime config       : ('REFUSE', 'CONTRACT_CONFIG_MISMATCH')
+[negative control] dict contract, clauses NOT disclosed        : ('REFUSE', 'CONTRACT_CONFIG_MISMATCH')
+[ATTACK] bytes contract, DRIFTED runtime config, no clauses    : ('ADMIT', None)  journal writes=1
+[ATTACK] bytes contract, clauses NOT disclosed                 : ('ADMIT', None)  journal writes=1
+         spec-expected: REFUSE (CONTRACT_CONFIG_MISMATCH resp. SESSION_INVALID / CONTRACT_TERMS_MISMATCH)
+[observation] dict contract, executor_cfg WITHOUT runtime_config_sha256: ('ADMIT', None)  (SPEC-06 §5.2: 'verify runtime_config_sha256 == contract.config_sha256')
+RESULT: VULNERABLE - identical contract presented as raw wire bytes bypasses config_sha256 and clause-disclosure enforcement

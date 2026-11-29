@@ -1,0 +1,11 @@
+passkey AuthEntry: alg=fido2-es256 presence=uv rp_id='partner-sso.example'; executor='id/mail-host-a'
+== Controls: seallink-auth-challenge/1 enforces the RP <-> service binding ==
+  [ok] auth-challenge at the passkey's own RP (service_id='partner-sso.example')            -> ADMIT  (expected by this PoC: ADMIT)
+  [ok] auth-challenge relayed to the executor's service (service_id='mail.host-a.example')  -> AUTH_CHALLENGE_INVALID  (expected by this PoC: AUTH_CHALLENGE_INVALID)
+== Control: the invocation path does verify WebAuthn (wrong web origin is refused) ==
+  [ok] invocation, assertion with clientData.origin = https://evil.example                  -> WIRE_SIGNATURE  (expected by this PoC: WIRE_SIGNATURE)
+== Attack: RP-origin page turns a routine passkey tap into a grant invocation elsewhere ==
+  [ok] invocation at id/mail-host-a signed under rp_id='partner-sso.example' (min_presence='uv' grant) -> ADMIT  (expected by this PoC: ADMIT)
+
+VULNERABLE: an assertion minted under an unrelated relying party is accepted as the named
+            recipient's signature; reservation journaled: True

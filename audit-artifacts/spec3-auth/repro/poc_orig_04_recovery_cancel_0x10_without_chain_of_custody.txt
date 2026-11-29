@@ -1,0 +1,8 @@
+  [ok ] POSITIVE 1: governed 0x0c recovery, nobody cancels                             observed=autonomous:id/adult-2 [promoted]
+  [ok ] POSITIVE 2: real B_1 owner (SIGHASH_ALL) 0x10 in window                        observed=autonomous:id/adult [cancelled_restored]
+  [ok ] NEGATIVE: 0x10 frame inside a non-SIGHASH_ALL update is inert                  observed=autonomous:id/adult-2 [promoted]
+  [VULN] ATTACK: hijacker X (never B_1.owner_policy, no owner-authored transfer) sends 0x10 observed=autonomous:id/adult [cancelled_restored]
+         spec-expected=autonomous:id/adult-2 [promoted]  (X's 0x10 does not prove the old keys are alive)
+  [VULN] effective_binding.owner_policy of the origin-certified subject is now the hijacker's policy: True
+
+RESULT: VULNERABLE — 0x10 recovery veto honoured without chain of custody from B_k.owner_policy

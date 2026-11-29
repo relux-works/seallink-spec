@@ -1,0 +1,15 @@
+== Controls ==
+  [ok] window_only without executor opt-in                                                    -> GRANT_SEAL_REQUIRED    (spec: GRANT_SEAL_REQUIRED)
+  [ok] window_only, opt-in, no rotation, real recent_block                                    -> ADMIT                  (spec: ADMIT)
+  [ok] A->B->A history: grant pinned to REAL pre-rotation recent_block (h=749990)             -> NAME_ROLE_CHANGED      (spec: NAME_ROLE_CHANGED)
+  [ok] A->B->A history: genuinely new grant pinned to REAL post-return block (h=750007)       -> ADMIT                  (spec: ADMIT)
+  [ok] sealed grant with off-chain recent_block (rule exists for mode='seal')                 -> CHAIN_RECENCY_INVALID  (spec: CHAIN_RECENCY_INVALID)
+== Attack: the same K1-signed window_only grant, recent_block := hash NOT on the active chain ==
+  [!!] A->B->A history, off-chain recent_block, fresh journal                                 -> ADMIT                  (spec: CHAIN_RECENCY_INVALID)
+  (stateful) first presentation with real recent_block -> NAME_ROLE_CHANGED; durable NAME_ROLE_CHANGED closure journaled: True
+  [!!] same journal, off-chain recent_block (Step 6c closure bypass)                          -> ADMIT                  (spec: CHAIN_RECENCY_INVALID)
+== Related LOW: recent_block_height <= not_before_height is not enforced (sealed grant) ==
+  [!!] sealed grant, not_before_height = recent_block_height - 500 (749490 < 749990)          -> ADMIT                  (spec: GRANT_WINDOW_CLOSED)
+
+controls ok=True  unknown-recent_block bypass=True  window-precedes-recent admitted=True
+VULNERABLE: an off-chain recent_block revives a pre-rotation window_only grant after K1 -> K2 -> K1.

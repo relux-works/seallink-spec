@@ -1,0 +1,13 @@
+== (a) Step 3a bundle wire check must precede Steps 4-7 ==
+  [ok] control: wire-invalid presented contract alone                             -> WIRE_MEMBER              (spec first refusal: WIRE_MEMBER)
+  [!!] wire-invalid contract + stale tip (Step 4f)                                -> CHAIN_TIP_STALE          (spec first refusal: WIRE_MEMBER)
+  [!!] wire-invalid contract + torn observation bracket (Step 4a)                 -> CHAIN_OBSERVATION_VOID   (spec first refusal: WIRE_MEMBER)
+  [!!] wire-invalid contract + unknown issuer name (Step 7a)                      -> NAME_NOT_FOUND           (spec first refusal: WIRE_MEMBER)
+  [ok] control: wire-invalid presented holder manifest alone                      -> WIRE_MEMBER              (spec first refusal: WIRE_MEMBER)
+  [!!] wire-invalid manifest + unknown issuer name (Step 7a)                      -> NAME_NOT_FOUND           (spec first refusal: WIRE_MEMBER)
+== (b) contract seal: conclusive absence/mismatch must be CONTRACT_SEAL_MISSING ==
+  [!!] confirmed seal output with a DIFFERENT script (conclusive mismatch)        -> SEAL_UNAVAILABLE         (spec first refusal: CONTRACT_SEAL_MISSING)
+  [!!] confirmed seal tx has no such vout (conclusive absence)                    -> SEAL_UNAVAILABLE         (spec first refusal: CONTRACT_SEAL_MISSING)
+  [!!] seal tx unknown to a healthy txindex=1 node (conclusive absence)           -> SEAL_UNAVAILABLE         (spec first refusal: CONTRACT_SEAL_MISSING)
+
+deviations: step-3a order=4  contract-seal code=3

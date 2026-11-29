@@ -1,0 +1,8 @@
+== Control: consumed single-use grant, untouched executor journal ==
+  victim invocation                         -> ADMIT (outcome=reserved, single_use=True)
+== Attack: attacker 'logs in' with an AuthEntry sealed by the victim's (already spent) seal ==
+  attacker auth-challenge (named mode)      -> SEAL_SPENT
+  executor journal seal-subject closure     -> SEAL_SPENT for 13ba8c1099dcd48c…:0
+  victim invocation (same valid T_use/0x11) -> SEAL_SPENT
+
+VULNERABLE: an unrelated party durably closed a correctly consumed single-use grant at this executor.

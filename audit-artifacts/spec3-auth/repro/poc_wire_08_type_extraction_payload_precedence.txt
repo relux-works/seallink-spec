@@ -1,0 +1,16 @@
+CONTROL  valid card                                   -> ADMIT (want ADMIT)
+CONTROL  {} (no type)                                 -> WIRE_TYPE (want WIRE_TYPE)
+CONTROL  {"payload":{}} (no type)                     -> WIRE_TYPE (want WIRE_TYPE)
+CONTROL  {"type":"seallink-nope/1"}                   -> WIRE_TYPE (want WIRE_TYPE)
+CONTROL  card + unknown member 'zz'                   -> WIRE_MEMBER (want WIRE_MEMBER)
+CONTROL  card with LF in role (allow-listed path)     -> ADMIT (want ADMIT)
+
+[VULN] (a) {"payload":1}                      -> WIRE_MEMBER spec: WIRE_TYPE (no `type` anywhere; Step 6 < Step 8)
+[VULN] (a) {"payload":[]}                     -> WIRE_MEMBER spec: WIRE_TYPE (no `type` anywhere; Step 6 < Step 8)
+[VULN] (a) {"payload":"seallink-grant/1"}     -> WIRE_MEMBER spec: WIRE_TYPE (no `type` anywhere; Step 6 < Step 8)
+[VULN] (a) {"payload":true}                   -> WIRE_MEMBER spec: WIRE_TYPE (no `type` anywhere; Step 6 < Step 8)
+[VULN] (b) valid card + unknown member 'payload': {}   -> WIRE_TYPE   spec: WIRE_MEMBER (type = seallink-card/1 is registered; control with member 'zz' -> WIRE_MEMBER)
+[VULN] (c) one document: Step 4d LF-allowlist type = 'seallink-card/1', Step 6/8 schema type = 'seallink-invocation/1' -> WIRE_MEMBER
+        with the Step 6 rule applied consistently the LF in `role` is NOT allow-listed -> WIRE_STRING (Step 4d) would be first
+
+RESULT: VULNERABLE - Step 6 emits WIRE_MEMBER / WIRE_TYPE contrary to SL-WIRE-010 ordering and disagrees with Step 4d's type rule

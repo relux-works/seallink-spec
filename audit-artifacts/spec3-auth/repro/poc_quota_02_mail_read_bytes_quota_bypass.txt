@@ -1,0 +1,20 @@
+grant: mail/read where max_bytes in [1,1024], quota seallink/bytes max 2048 (term); every stored message is 1024 bytes
+== positive control: caller declares arguments.max_bytes = 1024
+   -> [('ADMIT', '1024'), ('ADMIT', '1024'), ('QUOTA_EXCEEDED', None), ('QUOTA_EXCEEDED', None)]
+== negative control: where.max_bytes IS enforced server-side (actual size 1025 > range)
+   -> [('INVOKE_CONSTRAINT_FAILED', None)]
+== ATTACK A: caller omits the constrained argument `max_bytes`
+   -> [('ADMIT', '1'), ('ADMIT', '1'), ('ADMIT', '1'), ('ADMIT', '1'), ('ADMIT', '1'), ('ADMIT', '1'), ('ADMIT', '1'), ('ADMIT', '1')]
+   journal balance after 8 reads of 1024 B each (8192 B disclosed): used = 8 / 2048
+== ATTACK B: caller declares arguments.max_bytes = "0" (outside the signed range [1,1024]; the predicate is never applied to the argument)
+   -> [('ADMIT', '0'), ('ADMIT', '0'), ('ADMIT', '0'), ('ADMIT', '0'), ('ADMIT', '0'), ('ADMIT', '0'), ('ADMIT', '0'), ('ADMIT', '0')]
+== Phase 2: provider tries to settle the real usage of the last ATTACK-A read (1024 B)
+   commit_result -> QUOTA_EXCEEDED (reserved 1 < actual 1024: the real debit can never be journaled)
+== informational, same root cause: agent/session `start` x4 with quota seallink/duration max 3600 s (term)
+   max_wall_sec=3600      -> [('ADMIT', '3600'), ('QUOTA_EXCEEDED', None), ('QUOTA_EXCEEDED', None), ('QUOTA_EXCEEDED', None)]
+   max_wall_sec omitted   -> [('ADMIT', '1'), ('ADMIT', '1'), ('ADMIT', '1'), ('ADMIT', '1')]
+
+observed     : 8/8 reads ADMITTED, reservations of 1 byte (A) / 0 bytes (B) each; 8192 bytes readable against a 2048-byte quota
+spec-expected: REFUSE INVOKE_CONSTRAINT_FAILED (missing constrained argument, SPEC-01 §6.2) - or, at the
+               latest, QUOTA_EXCEEDED on the 3rd read (maximum debit 1024 B each, SPEC-06 §2.2).
+RESULT: VULNERABLE (reproduced)

@@ -1,0 +1,19 @@
+== Controls: the subject really is an origin-certified, non-emancipated WARD ==
+  [ok] verify_origin_and_status(origin_bundle)                                        -> capacity=ward  (expected by this PoC: capacity=ward)
+  [ok] verify_set_entry(auth) WITHOUT origin bundle (unified gate demands origin proof) -> ORIGIN_UNVERIFIED  (expected by this PoC: ORIGIN_UNVERIFIED)
+  [ok] verify_auth_challenge(named, same key+proof) WITHOUT origin bundle             -> ORIGIN_UNVERIFIED  (expected by this PoC: ORIGIN_UNVERIFIED)
+  [ok] verify_auth_challenge(named, same key+proof) WITH ward bundle                  -> WARD_AUTONOMOUS_FORBIDDEN  (expected by this PoC: WARD_AUTONOMOUS_FORBIDDEN)
+== Attack 1: the ward's own sets.auth key invokes a grant addressed to it by name ==
+  [ok] verify_invocation — NO origin bundle presented at all                          -> ADMIT  (expected by this PoC: ADMIT)
+  [ok] verify_invocation — ward origin bundle presented (still never evaluated)       -> ADMIT  (expected by this PoC: ADMIT)
+== Attack 2: authoritative seallink-end/1 confirmed (SUBJECT_ENDED), subject keeps invoking ==
+  [ok] verify_origin_and_status(ended bundle)                                         -> SUBJECT_ENDED  (expected by this PoC: SUBJECT_ENDED)
+  [ok] verify_set_entry(auth) WITH ended bundle                                       -> SUBJECT_ENDED  (expected by this PoC: SUBJECT_ENDED)
+  [ok] verify_auth_challenge(named) WITH ended bundle                                 -> SUBJECT_ENDED  (expected by this PoC: SUBJECT_ENDED)
+  [ok] verify_invocation — no bundle (executor cannot even learn the subject ended)   -> ADMIT  (expected by this PoC: ADMIT)
+  [ok] verify_invocation — ENDED bundle presented under every bundle key              -> ADMIT  (expected by this PoC: ADMIT)
+  [ok] executor journals durable origin closure first                                 -> SUBJECT_ENDED/closure=True  (expected by this PoC: SUBJECT_ENDED/closure=True)
+  [ok] verify_invocation — same journal, AFTER the durable SUBJECT_ENDED closure      -> ADMIT  (expected by this PoC: ADMIT)
+
+VULNERABLE: named-recipient admission ignores ward status and SUBJECT_ENDED of the recipient;
+            a reservation was journaled: True

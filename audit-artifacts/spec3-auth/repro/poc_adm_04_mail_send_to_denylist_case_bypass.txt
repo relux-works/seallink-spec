@@ -1,0 +1,7 @@
+grant: mail/send where {'to': {'not_in': ['ceo@corp.example']}}
+  [ok] control: deny-listed address, exact spelling               to=ceo@corp.example     -> INVOKE_CONSTRAINT_FAILED (intended: INVOKE_CONSTRAINT_FAILED)
+  [ok] control: unrelated recipient                               to=bob@corp.example     -> ADMIT                    (intended: ADMIT)
+  [ok] control: DOMAIN case variant (schema has one encoding)     to=ceo@Corp.example     -> WIRE_MEMBER              (intended: WIRE_MEMBER)
+  [!!] attack : LOCAL-PART case variant of the deny-listed address to=CEO@corp.example     -> ADMIT                    (intended: INVOKE_CONSTRAINT_FAILED)
+
+BYPASS REPRODUCED: deny-list on `to` is defeated by local-part case

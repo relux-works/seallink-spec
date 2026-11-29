@@ -1,0 +1,18 @@
+POSITIVE CONTROL  base ward fixture -> ADMIT(ward)
+
+Single-defect controls (each defect alone yields its own code)
+  [ok ] time boundary (interval straddles T)       -> GUARDIAN_TIME_BOUNDARY
+  [ok ] roster_seal spent, roster withheld         -> ORIGIN_STATUS_INCOMPLETE
+  [ok ] status_seal spent by unknown tx            -> ORIGIN_STATUS_INCOMPLETE
+  [ok ] wrong majority opening                     -> ORIGIN_UNVERIFIED
+  [ok ] capacity/1 confirmed, no handover          -> GUARDIAN_TRANSFER_PENDING
+
+Double-defect presentations (normative first refusal = earlier code in the SPEC-06 §4 step 7b order)
+  [DEVIATION] roster_seal spent, roster withheld + time boundary (interval straddles T)
+              observed=GUARDIAN_TIME_BOUNDARY   spec-expected=ORIGIN_STATUS_INCOMPLETE
+  [DEVIATION] capacity/1 confirmed, no handover + time boundary (interval straddles T)
+              observed=GUARDIAN_TIME_BOUNDARY   spec-expected=GUARDIAN_TRANSFER_PENDING
+  [DEVIATION] wrong majority opening + status_seal spent by unknown tx
+              observed=ORIGIN_STATUS_INCOMPLETE   spec-expected=ORIGIN_UNVERIFIED
+
+RESULT: DEVIATION REPRODUCED (3/3 combinations return the later code)

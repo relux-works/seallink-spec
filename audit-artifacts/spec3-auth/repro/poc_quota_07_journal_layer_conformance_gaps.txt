@@ -1,0 +1,27 @@
+== (A) (network, genesis) partition binding across witness-verified restart
+   live journal: mainnet invocation                       -> ADMIT | chain_scope = main
+   control: live journal offered to a regtest verifier    -> CHAIN_MISMATCH
+   restart replay reproduces pos/commitment, continuity   -> True | chain_scope = None
+   ATTACK: replayed journal offered to the regtest verifier-> None (spec: CHAIN_MISMATCH / JOURNAL_LOST)
+   ... and afterwards its own mainnet verifier gets        -> CHAIN_MISMATCH | chain_scope = regtest
+== (B) attended-recovery gate (`recovery` entry without a later `boundary`)
+   positive control: fresh journal                        -> ADMIT
+   journal = [recovery(fenced_at = now-5s)], no boundary    -> ADMIT | entries now = ['recovery', 'reservation']
+   tip header_time - fenced_at = -5 s  (spec requires a confirmed boundary block > fenced_at + 7200 s)
+== (C) append-time CAS against a shared external witness (two replicas, SAME write_token)
+   replica A append                                       -> ok | witness.pos = 1
+   replica B append after A advanced the head concurrently -> JOURNAL_LOST (spec §6.2: JOURNAL_FENCED)
+   control: newer write_token held elsewhere              -> JOURNAL_FENCED
+== (D) CAS fence hits between the continuity check and a CLOSURE write (revoked grant seal)
+   control: seal spent, no race                           -> SEAL_SPENT
+   control: fence at RESERVATION write                    -> JOURNAL_FENCED
+   ATTACK : fence at CLOSURE write                        -> UNHANDLED PermissionError(JOURNAL_FENCED) (spec: REFUSE JOURNAL_FENCED)
+
+observed     : (A) replayed journal silently re-binds to a different ledger; (B) admission + reservation
+               5 s after a `recovery` entry with no `boundary`; (C) JOURNAL_LOST for a concurrent head advance;
+               (D) PermissionError escapes verify_invocation when the fence hits a closure write
+spec-expected: (A) CHAIN_MISMATCH / JOURNAL_LOST on cross-chain reuse, also after restart;
+               (B) no admission until a confirmed `boundary` with header_time > fenced_at + 7200 s;
+               (C) JOURNAL_FENCED ('... or advanced the head concurrently');
+               (D) REFUSE JOURNAL_FENCED as a VerifierResult, never a raw exception
+RESULT: DEVIATION REPRODUCED

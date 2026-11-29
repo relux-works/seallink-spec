@@ -1,0 +1,8 @@
+grant.executor.name = id/mail-host-a
+[positive control] cmd.target=id/mail-host-a, no expected executor         : ('ADMIT', None)
+[negative control] cmd.target=id/vault-local, no expected executor         : ('REFUSE', 'DEVICE_UNAUTHORIZED')
+[negative control] cmd.target=id/mail-host-a, expected=id/vault-local      : ('REFUSE', 'DEVICE_UNAUTHORIZED')
+[ATTACK]           cmd.target=id/vault-local, expected=id/vault-local      : ('ADMIT', None)
+           spec-expected: REFUSE (target_executor MUST equal grant.executor.name AND expected_target_executor;
+                          grant executor MUST match expected_target_executor when configured)
+RESULT: VULNERABLE - vault id/vault-local approved PII disclosure under a grant pinned to executor id/mail-host-a

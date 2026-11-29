@@ -1,0 +1,16 @@
+mail/send, recipient.mode=key  settled outcome=executed  | phase1=ADMIT/reserved phase2=ADMIT/executed+cached_receipt
+      identical retry -> ADMIT/executed+cached_receipt    (spec: ADMIT/executed+cached_receipt)
+      new invocation  -> REFUSE/INVOKE_REPLAY             (spec: REFUSE/INVOKE_REPLAY)   journal writes on retries: 0
+mail/send, recipient.mode=key  settled outcome=uncertain | phase1=ADMIT/reserved phase2=ADMIT/uncertain+cached_receipt
+      identical retry -> UNCERTAIN/uncertain              (spec: UNCERTAIN/uncertain)
+      new invocation  -> REFUSE/INVOKE_REPLAY             (spec: REFUSE/INVOKE_REPLAY)   journal writes on retries: 0
+mail/send, recipient.mode=name settled outcome=executed  | phase1=ADMIT/reserved phase2=ADMIT/executed+cached_receipt
+      identical retry -> REFUSE/INVOKE_REPLAY             (spec: ADMIT/executed+cached_receipt)
+      new invocation  -> REFUSE/INVOKE_REPLAY             (spec: REFUSE/INVOKE_REPLAY)   journal writes on retries: 0
+mail/send, recipient.mode=name settled outcome=uncertain | phase1=ADMIT/reserved phase2=ADMIT/uncertain+cached_receipt
+      identical retry -> REFUSE/INVOKE_REPLAY             (spec: UNCERTAIN/uncertain)
+      new invocation  -> REFUSE/INVOKE_REPLAY             (spec: REFUSE/INVOKE_REPLAY)   journal writes on retries: 0
+
+observed     : named recipient, identical invocation_id -> REFUSE/INVOKE_REPLAY (after `executed` AND after `uncertain`)
+spec-expected: stored signed receipt (terminal) / UNCERTAIN (unreconciled), exactly as for key recipients
+RESULT: DEVIATION REPRODUCED

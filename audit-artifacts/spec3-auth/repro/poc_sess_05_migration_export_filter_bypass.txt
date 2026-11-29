@@ -1,0 +1,16 @@
+[positive control] mail/2026/msg-1.eml                    stage -> ('ADMIT', None)
+[negative control] 'secrets/dkim-private-key'             stage -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+[negative control] '/secrets/dkim-private-key'            stage -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+[negative control] ' SECRETS/dkim-private-key'            stage -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+[negative control] 'keys/wallet.dat'                      stage -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+[negative control] '.seallink/bearer-tokens.db'           stage -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+[negative control] 'mail/dkim.pem'                        stage -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+[negative control] 'mail/DKIM.PEM '                       stage -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+[ATTACK]           './secrets/dkim-private-key'           stage -> ('ADMIT', None)   (spec-expected: REFUSE SERVICE_MIGRATION_INVALID)
+[ATTACK]           './/keys/wallet.dat'                   stage -> ('ADMIT', None)   (spec-expected: REFUSE SERVICE_MIGRATION_INVALID)
+[ATTACK]           './.seallink/bearer-tokens.db'         stage -> ('ADMIT', None)   (spec-expected: REFUSE SERVICE_MIGRATION_INVALID)
+[ATTACK]           'secrets\\smtp-relay-password'         stage -> ('ADMIT', None)   (spec-expected: REFUSE SERVICE_MIGRATION_INVALID)
+[ATTACK]           'mail/dkim.pem.'                       stage -> ('ADMIT', None)   (spec-expected: REFUSE SERVICE_MIGRATION_INVALID)
+[ATTACK]           'mail/dkim.pem/'                       stage -> ('ADMIT', None)   (spec-expected: REFUSE SERVICE_MIGRATION_INVALID)
+[ATTACK]           './secrets/dkim-private-key'           activate (all 4 proofs) -> ('ADMIT', None), journal entries appended=1
+RESULT: VULNERABLE - 6/6 reserved-prefix / secret-extension spellings bypass the export blocklist

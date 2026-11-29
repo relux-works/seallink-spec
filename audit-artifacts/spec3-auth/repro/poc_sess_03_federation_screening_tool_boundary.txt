@@ -1,0 +1,11 @@
+registry: mail/send external_mutation=True, mail/read discloses_data=True, agent/brief external_mutation=False/discloses_data=False
+[positive control] bounded non-mutating screening grant (agent/brief): ('ADMIT', None)
+[negative control] grant with no quotas at all                   : ('REFUSE', 'FEDERATION_POLICY_DENIED')
+[ATTACK 1] screening grant = mail/send (external_mutation=true)  : ('ADMIT', None)   journal writes=0
+           spec-expected: REFUSE FEDERATION_POLICY_DENIED ('zero external mutation tools inside the screening context')
+[ATTACK 2] bounded mail/read + UNBOUNDED mail/list               : ('ADMIT', None)
+           spec-expected: REFUSE FEDERATION_POLICY_DENIED ('Explicit per-peer quotas required')
+[negative control] Phase 2 on that grant WITHOUT L2 approval     : ('REFUSE', 'FEDERATION_POLICY_DENIED')
+[ATTACK 3] same grant, request labelled phase='screening'        : ('ADMIT', None)
+           spec-expected: REFUSE ('Zero PII ... inside the screening context'; PII needs Phase 2 + L2 approval)
+RESULT: VULNERABLE - Phase-1 screening admitted an external-mutation tool and an unbounded capability and a data-disclosing named-recipient grant without L2 approval

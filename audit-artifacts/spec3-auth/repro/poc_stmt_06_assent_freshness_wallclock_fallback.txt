@@ -1,0 +1,10 @@
+assents issued_at T = 1795220000, verifier wall clock now = 1795220010
+P   0x01 grant anchor block_time = T+5                         : ADMIT                    (spec: ADMIT)
+N   0x01 grant anchor block_time = T-1000 (post-dated assents)  : CONTRACT_ASSENT_INVALID  (spec: CONTRACT_ASSENT_INVALID)
+C   0x01 grant anchor block_time MISSING                        : ADMIT                    (spec: CHAIN_FRAME_INVALID — never wall clock)
+N2  0x07 anchor w/o block_time, contract_anchor_txid presented  : CHAIN_FRAME_INVALID      (spec: CHAIN_FRAME_INVALID)
+C2  same chain, presenter omits contract_anchor_txid            : ADMIT                    (spec: CHAIN_FRAME_INVALID)
+N3  0x07 anchor block_time = T-1000, presented                  : CONTRACT_ASSENT_INVALID  (spec: CONTRACT_ASSENT_INVALID)
+C3  same chain, presenter omits contract_anchor_txid            : ADMIT                    (0x07 anchor exists on chain; presenter picked the 0x01 one)
+shipped ADMIT vectors for contract-bound invocations            : 7, of which 7 have neither 0x07 anchor nor block_time on the 0x01 anchor
+RESULT: CONTRADICTION REPRODUCED — silent wall-clock / presenter-selected anchor for assent evaluation

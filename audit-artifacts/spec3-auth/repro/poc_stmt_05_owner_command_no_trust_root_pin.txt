@@ -1,0 +1,10 @@
+POSITIVE  Alice L2 device, pinned executor + journal        : ADMIT
+NEGATIVE  expected_target_executor = id/station-b            : DEVICE_UNAUTHORIZED   (spec: DEVICE_UNAUTHORIZED)
+NEGATIVE  replay with the same journal                       : ADMIT -> INVOKE_REPLAY   (spec: INVOKE_REPLAY)
+NEGATIVE  resolve_name(id/alice, expected_registration=R1)   : NAME_OWNER_MISMATCH   (a registration pin detects the take-over)
+ATTACK A  re-registered name (R2 != pinned R1), Mallory's key : ADMIT   details={'device_alg': 'bip340', 'device_label': 'mallory-l2'}
+          trust-root pin parameters of verify_owner_command  : NONE
+          pinned R1 = 845ebd8c0fd0860d…  current R2 = 0e85834d674ab39b…
+ATTACK B  expected_target_executor omitted (other executor)  : ADMIT   (spec: MUST verify target_executor)
+ATTACK B  journal omitted, same command twice                : ADMIT -> ADMIT   (spec: INVOKE_REPLAY)
+RESULT: VULNERABLE — owner command of a re-registered name admitted; no trust-root pin possible

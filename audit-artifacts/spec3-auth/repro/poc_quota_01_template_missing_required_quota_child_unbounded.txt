@@ -1,0 +1,27 @@
+== positive control: stock fixture (template row cap = 2, pool = 10, root cap = 10)
+   3 child invocations -> ['ADMIT', 'ADMIT', 'QUOTA_EXCEEDED']
+== negative control A: template keeps row cap 2, child self-declares max 2^64-1
+   -> ['GRANT_CHILD_WIDER'] (expected GRANT_CHILD_WIDER)
+== negative control B: same omission at depth 1 (root capability without the mandatory quota)
+   -> ['QUOTA_EXCEEDED'] (expected QUOTA_EXCEEDED: mandatory profile quota missing)
+== negative control C: template without quota, child also without quota
+   -> ['QUOTA_EXCEEDED'] (expected QUOTA_EXCEEDED)
+== ATTACK: template without the mandatory quota; child (delegate.key) self-declares max = 18446744073709551615
+   issuer-signed root cap      : 10 calls (term)
+   issuer-signed delegate.pools: ['10'] calls (term)
+   R8.5 check on the root      : True totals = {} (vacuous: no template quota to sum)
+   25 child invocations -> 25 ADMIT, others = []
+   last reservation lines      : [('own', '1'), ('row', '1')]
+   journal balance own:167bd52b.. calls/term = 25
+   journal balance row:01e50923.. calls/term = 25
+== variant B (`mail/send` from Alice's mailbox; root cap 10 messages, pool 10 messages)
+   control  template=2  child=2      -> ['ADMIT', 'ADMIT', 'QUOTA_EXCEEDED']
+   control  template=2  child=2^64-1 -> ['GRANT_CHILD_WIDER']
+   control  template=-  child=-      -> ['QUOTA_EXCEEDED']
+   ATTACK   template=-  child=2^64-1 -> 25/25 sends ADMITTED
+
+observed     : 25/25 child calls ADMITTED on ONE row (root cap 10, declared pool 10; ceiling taken from the child's own signed quota)
+spec-expected: REFUSE - GRANT_CHILD_WIDER ('every child quota <= the template's row cap', SPEC-06 §3.3)
+               or QUOTA_EXCEEDED (mandatory profile quota absent on the parent row, as at depth 1);
+               in no case more than the issuer-declared pool / root cap of 10.
+RESULT: VULNERABLE (reproduced)

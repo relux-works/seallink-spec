@@ -1,0 +1,33 @@
+[A ] bearer use, machine clauses not disclosed
+      observed : ('REFUSE', 'CONTRACT_CONFIG_MISMATCH')
+      spec     : REFUSE SESSION_INVALID|CONTRACT_TERMS_MISMATCH   -> DIVERGES
+      control  : use w/ clauses=('ADMIT', None); session OPEN w/o clauses=('REFUSE', 'CONTRACT_TERMS_MISMATCH')
+[B ] federation, not_after_height > issuer_name_expiry_at_issuance
+      observed : ('REFUSE', 'CHAIN_FRAME_INVALID')
+      spec     : REFUSE GRANT_WINDOW_CLOSED   -> DIVERGES
+      control  : baseline fed=('ADMIT', None); core invocation=('REFUSE', 'GRANT_WINDOW_CLOSED')
+[C1] federation, contract omitted
+      observed : ('REFUSE', 'FEDERATION_POLICY_DENIED')
+      spec     : REFUSE CONTRACT_NOT_PRESENTED   -> DIVERGES
+      control  : core invocation=('REFUSE', 'CONTRACT_NOT_PRESENTED')
+[C2] federation, different contract presented
+      observed : ('REFUSE', 'FEDERATION_POLICY_DENIED')
+      spec     : REFUSE CONTRACT_ID_MISMATCH   -> DIVERGES
+      control  : core invocation=('REFUSE', 'CONTRACT_ID_MISMATCH')
+[C3] federation, contract seal spent
+      observed : ('REFUSE', 'FEDERATION_POLICY_DENIED')
+      spec     : REFUSE SEAL_SPENT   -> DIVERGES
+      control  : core invocation=('REFUSE', 'SEAL_SPENT')
+[C4] federation, now >= contract.window.not_after_unix
+      observed : ('REFUSE', 'FEDERATION_POLICY_DENIED')
+      spec     : REFUSE GRANT_WINDOW_CLOSED   -> DIVERGES
+      control  : vector d16-bnd-federation-contract-not-after-unix-exact-eq-refuse pins FEDERATION_POLICY_DENIED
+[D1] migration activate, signed by a non-source key
+      observed : ('REFUSE', 'WIRE_SIGNATURE')
+      spec     : REFUSE SERVICE_MIGRATION_INVALID   -> DIVERGES
+      control  : correctly-signed stage=('ADMIT', None); vector stranger-signed-migration-rejected pins WIRE_SIGNATURE
+[D2] migration activate, wrong local pin + non-object export_bundle
+      observed : ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+      spec     : REFUSE GRANT_EXECUTOR_MISMATCH   -> DIVERGES
+      control  : wrong pin + well-formed bundle=('REFUSE', 'GRANT_EXECUTOR_MISMATCH')
+RESULT: REPRODUCED - 8/8 inputs return a refusal code other than the one the spec prescribes

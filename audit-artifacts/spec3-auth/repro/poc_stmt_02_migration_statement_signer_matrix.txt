@@ -1,0 +1,11 @@
+--- verify_migration (SPEC-07 §2 activate) ---
+POSITIVE  accept signed by dest service.receipt_key : ADMIT                      (SPEC-03 table: REFUSE, 'link.grant ONLY')
+CONTRA    accept signed by dest link.grant          : SERVICE_MIGRATION_INVALID  (SPEC-03 table: ADMIT)
+NEGATIVE  accept signed by unrelated key            : SERVICE_MIGRATION_INVALID  (REFUSE)
+NEGATIVE  fence  signed by source link.grant        : SERVICE_MIGRATION_INVALID  (REFUSE)
+--- verify_statement standalone (`statement` runner, no expected_policy) ---
+CONTRA    migration-fence  signed by link.grant     : ADMIT                      (SPEC-03 table: REFUSE, 'service.receipt_key ONLY')
+CONTRA    migration-fence  signed by receipt_key    : WIRE_SIGNATURE             (SPEC-03 table: ADMIT)
+          migration-accept signed by link.grant     : ADMIT                      (opposite of verify_migration above)
+          migration-accept signed by receipt_key    : WIRE_SIGNATURE             (opposite of verify_migration above)
+RESULT: CONTRADICTION REPRODUCED — signer matrix for migration-accept / migration-fence not enforced as specified

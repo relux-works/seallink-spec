@@ -1,0 +1,9 @@
+  [ok ] POSITIVE: slot 1 signed by K1, slot 2 signed by K2 (distinct keys)                   observed=ADMIT
+  [ok ] NEGATIVE: both guardians publish the SAME link.grant key and both sign with it       observed=GUARDIAN_INACTIVE
+  [ok ] NEGATIVE: distinct keys, guardian #1 link.grant 0x0b-compromised (h_c=749700)        observed=CRED_ISSUER_CLOSED
+
+DEVIATIONS (spec-mandated first refusal in both cases: GUARDIAN_INACTIVE — Pass 1, shared signer pk)
+  [DEVIATION] V1 guardian #2 signs slot 2 AND forges the slot-1 entry with his own key K2   observed=WIRE_SIGNATURE
+  [DEVIATION] V2 shared link.grant key + 0x0b break on guardian #1                            observed=CRED_ISSUER_CLOSED
+
+RESULT: DEVIATION REPRODUCED — signer-key disjointness is evaluated in Pass 2, not Pass 1

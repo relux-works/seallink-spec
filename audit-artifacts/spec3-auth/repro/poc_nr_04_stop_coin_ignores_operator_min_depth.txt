@@ -1,0 +1,7 @@
+tip=750010; stock stop coin confirmed at 749990
+  control: all seals deep, operator_min_depth=3                      -> ADMIT
+  attack : ROW STOP COIN at depth 2, operator_min_depth=3            -> ADMIT  (spec: SEAL_UNAVAILABLE)
+  control: evaluate_seal(stop coin) on the same view, floor 3        -> unavailable/SEAL_UNAVAILABLE
+  control: row stop coin unconfirmed                                 -> SEAL_UNAVAILABLE
+
+MISMATCH REPRODUCED: stop coin bypasses the operator_min_depth floor

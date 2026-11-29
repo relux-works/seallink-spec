@@ -1,0 +1,10 @@
+[positive control] in-terms grant, invocation            : ('ADMIT', None)
+[positive control] in-terms grant, federation screening   : ('ADMIT', None)
+[negative control] federation, contract omitted          : ('REFUSE', 'FEDERATION_POLICY_DENIED')
+[negative control] 100x-wider grant, invocation (Step 8) : ('REFUSE', 'CONTRACT_TERMS_MISMATCH')
+[ATTACK B] 100x-wider grant, federation screening         : ('ADMIT', None)
+           spec-expected: REFUSE CONTRACT_TERMS_MISMATCH (SPEC-07 §3 'disclosed machine_clause_indices')
+[negative control] un-assented contract, invocation      : ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+[ATTACK C] un-assented/undisclosed contract, federation  : ('ADMIT', None)
+           spec-expected: REFUSE (CONTRACT_ASSENT_INVALID / CONTRACT_TERMS_MISMATCH per SPEC-06 §4 Step 8)
+RESULT: VULNERABLE - federation admitted a grant exceeding the contract's machine terms and an un-assented contract

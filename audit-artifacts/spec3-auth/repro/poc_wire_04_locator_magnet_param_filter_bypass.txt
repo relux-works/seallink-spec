@@ -1,0 +1,19 @@
+POSITIVE CONTROL  magnet:?xt=urn:btmh:1220abababababababab…                         -> ADMIT
+NEGATIVE CONTROL  …&tr=http://127.0.0.1:2375/v1…  -> WIRE_STRING (want WIRE_STRING)
+NEGATIVE CONTROL  …&TR=http://127.0.0.1:2375/v1…  -> WIRE_STRING (want WIRE_STRING)
+NEGATIVE CONTROL  …&ws=http://127.0.0.1:2375/v1…  -> WIRE_STRING (want WIRE_STRING)
+NEGATIVE CONTROL  …&xs=http://127.0.0.1:2375/v1…  -> WIRE_STRING (want WIRE_STRING)
+NEGATIVE CONTROL  …&as=http://127.0.0.1:2375/v1…  -> WIRE_STRING (want WIRE_STRING)
+NEGATIVE CONTROL  …&x.pe=http://127.0.0.1:2375/v1…  -> WIRE_STRING (want WIRE_STRING)
+
+[VULN] percent-encoded name  %74r=      -> ADMIT       client-effective forbidden params: ['tr']   spec: WIRE_STRING
+[VULN] percent-encoded name  t%72=      -> ADMIT       client-effective forbidden params: ['tr']   spec: WIRE_STRING
+[VULN] percent-encoded name  %77s=      -> ADMIT       client-effective forbidden params: ['ws']   spec: WIRE_STRING
+[VULN] percent-encoded name  %78s=      -> ADMIT       client-effective forbidden params: ['xs']   spec: WIRE_STRING
+[VULN] percent-encoded name  x%2Epe=    -> ADMIT       client-effective forbidden params: ['x.pe']   spec: WIRE_STRING
+[VULN] numbered parameter    tr.1=      -> ADMIT       client-effective forbidden params: ['tr']   spec: WIRE_STRING
+[VULN] numbered parameter    ws.1=      -> ADMIT       client-effective forbidden params: ['ws']   spec: WIRE_STRING
+[VULN] numbered parameter    x.pe.1=    -> ADMIT       client-effective forbidden params: ['x.pe']   spec: WIRE_STRING
+[VULN] ';' pair separator    dn=x;tr=   -> ADMIT       client-effective forbidden params: ['tr']   spec: WIRE_STRING
+
+RESULT: VULNERABLE - forbidden magnet tracker/webseed/source/peer parameters are wire-valid when re-spelled
