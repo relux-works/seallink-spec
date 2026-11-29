@@ -1,0 +1,165 @@
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_01_fido2_cross_rp_confused_deputy.py
+================================================================================
+[1] admit_and_reserve (rp_id=game.evil.com -> executor id/mail-a): ADMIT (refusal=None)
+[2] verify_session_open (rp_id=game.evil.com -> executor id/mail-a): ADMIT (refusal=None)
+[3] verify_owner_command L2 keyholder-halt (rp_id=dev-ui.untrusted.example -> target prod-host.example.com): ADMIT (refusal=None)
+[4] verify_statement L2 config-section (rp_id=dev-ui.untrusted.example -> host prod-host.example.com): ADMIT (refusal=None)
+
+CONFIRMED BLOCKER: Cross-RP WebAuthn assertions accepted across all 4 non-auth-challenge entrypoints.
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_02_guardian_origin_ward_ended_bypass.py
+================================================================================
+
+[ward] Direct check on id/parent-a origin: capacity=ward, err=None, effective_name=id/parent-a
+[ward] verify_ward_approvals (Non-emancipated WARD (capacity='ward') acting as guardian): ok=True, err=None, details={'derived_event_class': 'routine_read', 'verified_slots': [1], 'verified_guardians': ['id/parent-a'], 'verified_revision': 1}
+
+[ended] Direct check on id/parent-a origin: capacity=None, err=SUBJECT_ENDED, effective_name=None
+[ended] verify_ward_approvals (SUBJECT_ENDED actor (seallink-end/1 spent status_seal) acting as guardian): ok=True, err=None, details={'derived_event_class': 'routine_read', 'verified_slots': [1], 'verified_guardians': ['id/parent-a'], 'verified_revision': 1}
+
+[recovered_0x0c] Direct check on id/parent-a origin: capacity=autonomous, err=None, effective_name=id/parent-a-new
+[recovered_0x0c] verify_ward_approvals (Compromised old registration superseded by 0x0c recovery acting as guardian): ok=True, err=None, details={'derived_event_class': 'routine_read', 'verified_slots': [1], 'verified_guardians': ['id/parent-a'], 'verified_revision': 1}
+
+CONFIRMED HIGH: Ward, SUBJECT_ENDED, and 0x0c-superseded guardians all bypass _verify_guardian_incoming_assent() & verify_ward_approvals()!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_03_named_recipient_origin_bypass.py
+================================================================================
+
+[ended] Control verify_auth_challenge: verdict=REFUSE, refusal=SUBJECT_ENDED
+[ended] EXPLOIT admit_and_reserve (named recipient): verdict=ADMIT, refusal=None
+
+[ward] Control verify_auth_challenge: verdict=REFUSE, refusal=WARD_AUTONOMOUS_FORBIDDEN
+[ward] EXPLOIT admit_and_reserve (named recipient): verdict=ADMIT, refusal=None
+
+CONFIRMED HIGH: SUBJECT_ENDED and non-emancipated WARD named recipients bypass _verify_named_recipient_auth()!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_04_fido2_origin_rpid_bypass.py
+================================================================================
+[1] verify_auth_challenge (rp_id='localhost', origin='http://evil.localhost'): ADMIT (refusal=None)
+[2] verify_auth_challenge (rp_id='0.1', origin='https://127.0.0.1', service_id='https://10.0.0.1'): ADMIT (refusal=None)
+
+CONFIRMED HIGH: Both http://evil.localhost and cross-IP partial suffix rp_id='0.1' ADMITTED!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_05_cbor_duplicate_keys_noncanonical.py
+================================================================================
+[1] {"a": true, "a": false} (duplicate text key via ai=1 vs ai=24)
+    hex=a26161f5780161f4 -> verify_wire_bytes=OK, verify_auth_challenge=ADMIT
+[2] {1: true, 1: false} (duplicate integer key via ai=1 vs ai=24)
+    hex=a201f51801f4 -> verify_wire_bytes=OK, verify_auth_challenge=ADMIT
+[3] {{1:2, 3:4}: "x", {3:4, 1:2}: "y"} (duplicate nested map key in different order)
+    hex=a2a2010203046178a2030401026179 -> verify_wire_bytes=OK, verify_auth_challenge=ADMIT
+[4] {0.0: true, 0.0: false} (duplicate float key float16 vs float32)
+    hex=a2f90000f5fa00000000f4 -> verify_wire_bytes=OK, verify_auth_challenge=ADMIT
+[5] {0: false} with 8-byte non-minimal map header (ai=27)
+    hex=bb000000000000000100f4 -> verify_wire_bytes=OK, verify_auth_challenge=ADMIT
+
+CONFIRMED HIGH: All 5 invalid/duplicate-key/non-canonical CBOR extension maps ADMITTED!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_06_clientdata_ijson_divergence.py
+================================================================================
+[1] Lone surrogate \uD800: parsed['x']=U+D800 -> verify_auth_challenge=ADMIT
+[2] Overflow float 1e9999: parsed['x']=inf (isinf=True) -> verify_auth_challenge=ADMIT
+[3] Depth-200 nested array (exceeds serde_json limit 128): verify_auth_challenge=ADMIT
+[4] Depth-900 clientDataJSON (1921B <= 2048B): shallow_stack=True, +120_frames=False
+
+CONFIRMED HIGH: _parse_fido2_client_data violates I-JSON on lone surrogates, 1e9999->Infinity, and unbounded nesting!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_07_sl_iden_003_dormant_pin_manifest.py
+================================================================================
+[1] resolve_name('id/colliding'): err=None
+[2] Control resolve_role_policy('grant', grant_pol): err=NAME_VALUE_INVALID (expected NAME_VALUE_INVALID)
+[3] EXPLOIT resolve_manifest('id/colliding'): err=None, admitted=True
+
+CONFIRMED MEDIUM: resolve_manifest() fails SL-IDEN-003 dormant {'p': H} disjointness check!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_08_step9a_fido2_false_positive.py
+================================================================================
+[1] Core BIP-340 seallink-grant/1 (where.authenticator_data_hex): core_only=(False, ACTION_UNSUPPORTED), with_fido2=True
+[2] Core seallink-card/1 (avatars.client_data_hex): core_only=(False, ACTION_UNSUPPORTED), with_fido2=True
+
+CONFIRMED MEDIUM: Valid Core BIP-340 grant and Core card false-trigger Step 9a ACTION_UNSUPPORTED!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_09_auth_expected_rp_id_and_vs_or.py
+================================================================================
+[1] verify_auth_challenge (service_id='id/sso-host', expected_rp_id='sso.example.org'): REFUSE (AUTH_CHALLENGE_INVALID)
+[2] verify_auth_upgrade (service_id='id/sso-host', expected_rp_id='sso.example.org'): REFUSE (AUTH_CHALLENGE_INVALID)
+
+CONFIRMED MEDIUM: Explicit expected_rp_id cannot override _rp_id_matches_service for NamePin service_id!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_10_ward_approvals_pass1_precedence.py
+================================================================================
+[A] 0x0b on Slot 1 + shared K1 across Slot 1 & 2: ok=False, err=CRED_ISSUER_CLOSED (expected GUARDIAN_INACTIVE), journal_entries=1
+[B] Policy mismatch on Slot 1 + shared K1 across Slot 1 & 2: ok=False, err=WIRE_SIGNATURE (expected GUARDIAN_INACTIVE)
+
+CONFIRMED MEDIUM: verify_ward_approvals() violates SL-ORIG-006 Pass-1 precedence for seen_signer_pks and writes spurious journal closure!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_11_jcs_lf_allowlist_and_step2_bugs.py
+================================================================================
+[1] resolve_name('id/lf-bypass') with \n in name-value.role: err=None, role='line1\nline2'
+    Control without spoofed 'type': ok=False, err=WIRE_STRING
+[2] Envelope with \n at top-level 'terms_text': ok=False, err=WIRE_MEMBER (expected Step 4d WIRE_STRING)
+[3] Dual-type object: _extract_root_type='seallink-card/1' (rejects payload.terms_text \n as WIRE_STRING), while Step 6 reads payload.type='seallink-grant/1'
+[4] Step 2 differentials: BOM+depth17=WIRE_SIZE, arr+depth17=WIRE_SIZE, {+1:2}=WIRE_NUMBER, {.5:2}=WIRE_NUMBER, {1:2}=WIRE_JSON
+
+CONFIRMED MEDIUM: JCS SL-WIRE-005 name-value LF bypass, envelope/payload path confusion, and Step 2 differentials!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/poc_12_misc_spec_code_mismatches.py
+================================================================================
+[1a] verify_auth_challenge(raw_bytes) crashed: TypeError: byte indices must be integers or slices, not str
+[1b] verify_statement(raw_bytes) crashed: TypeError: a bytes-like object is required, not 'str'
+[1c] resolve_manifest(raw_bytes) crashed: ValueError: WIRE_JSON
+[2] derive_guardian_event_class: without contract_id='custody_change', WITH contract_id='contract_assent' (downgraded!)
+[3] name-value key 'no\ufb05r': name-value.schema.json=None (VALID), resolve_name='WIRE_DUPLICATE' (DIVERGENCE)
+[4] Card with loopback/link-local/indexed-magnet locators: verify_wire_bytes=True (expected False, WIRE_STRING)
+[5] Standalone seallink_ref: spaced P256 pk accepted=True, fido2_verify_entry crashed with IndexError: index out of range
+
+CONFIRMED: All 5 concrete spec↔schema↔code mismatches & crashes reproduced!
+EXIT: 0
+
+================================================================================
+RUNNING: /opt/homebrew/bin/python3.11 audit-artifacts/spec1-crypto/harness_verified_clean_domains.py
+================================================================================
+=== [1] Core 4 MTI Algorithms + X25519 ===
+  bip340: PASS (official BIP-340 vectors + field/scalar/off-curve rejections)
+  p256: PASS (OpenSSL interop, strict low-S, DER->low-S normalization)
+  ed25519: PASS (OpenSSL interop, 8 small-order A/R, canonical R/S, cofactorless verification)
+  ssh-ed25519: PASS (103B SSHSIG preimage + live bidirectional /usr/bin/ssh-keygen interop)
+  x25519: PASS (all 12 RFC 7748 low-order points + bit-255 + u>=p rejected as WIRE_KEY)
+
+=== [2] Sparse Masked Salted Merkle (D = 16, 20, 34) ===
+  M(D, 0) empty roots (D=16,20,34): PASS
+  D=34 (>2^32 slots verified, max_slot=15784635432 > 2^32, 40/40 unique masks): PASS
+  Cross-set-kind & second-preimage rejection: PASS
+
+=== [3] Three-Hash Discipline, Guardian Replay, Step 9a Bypass, & SL-IDEN-003 Continuity ===
+  Three-hash & 39 object-types vs 17 internal tags disjoint: PASS
+  Guardian approval digest cross-slot/guardian/revision replay blocked: PASS
+  Step 9a disabled-FIDO2 gate (4 FIDO2 carrier types blocked -> ACTION_UNSUPPORTED): PASS
+  SL-IDEN-003 64-hex <-> {'p': H} continuity & A->B->A detection: PASS
+
+ALL VERIFIED-CLEAN DOMAIN CHECKS PASSED.
+EXIT: 0
+
+TOTAL_FAILED=0
