@@ -15,6 +15,7 @@ pub mod issuer;
 pub mod journal;
 pub mod json;
 pub mod merkle;
+pub mod migration;
 pub mod names;
 pub mod origin;
 pub mod origin_static;

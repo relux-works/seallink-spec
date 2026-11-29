@@ -60,7 +60,13 @@ fn name_resolve(reg: &Registry, case: &Value) -> Outcome {
             )?;
         }
         if inp.opt("check_manifest").and_then(|v| v.as_bool()) == Some(true) {
-            names::resolve_manifest(&cfg, chain_v, &res, inp.opt("manifests"), None, journal.as_mut())?;
+            let man = names::resolve_manifest(&cfg, chain_v, &res, inp.opt("manifests"), None, journal.as_mut())?;
+            // explicit head persistence (multi-step `manifest` operations)
+            if inp.opt("persist_manifest_head").and_then(|v| v.as_bool()) == Some(true) {
+                if let Some(j) = journal.as_mut() {
+                    j.record_manifest(&cfg, &res, man, &crate::hash::hex(&crate::hash::content_addr(man)))?;
+                }
+            }
         }
         Ok(())
     })();

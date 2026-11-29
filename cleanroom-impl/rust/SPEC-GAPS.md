@@ -166,3 +166,35 @@
   case ADMITs on server metadata alone. Whether an absent constrained argument fails the predicate is unspecified;
   chosen: for `mail/read` `folder` / `sender_domain` / `max_bytes`, an absent argument defers to
   `actual_message_meta`, a present argument must match too.
+- G-039 (SL-IDEN-008 "Verifiers journal `(seq, manifest_sha256, anchoring_txid)` ..." vs `commit_edge`
+  `expect_total_entries` / `expect_head_commitment` and `multi_step_journal` `kind = "manifest"`): the spec says
+  manifest heads are journaled but not WHICH entry points append `manifest-head` entries. Admission of a
+  `mailbox:` invocation resolves the holder manifest with the `FencedJournal`, yet
+  `d9-b2-crossed-order-settlements-golden-order-admit` (`expect_total_entries = 2`, golden head commitment) proves
+  `verify_invocation` appends none; `d14-b11-manifest-per-set-rollback-and-removed-sets-replay` proves the
+  multi-step `manifest` operation does persist heads and removal marks across `replay_restart`. Implemented:
+  persistence only for the explicit `manifest` operation.
+- G-040 (RUNNERS.md §4.6 `commit_edge`, `two_phase_commit`, `restart_recovery`, `multi_step_journal`,
+  `sibling_rows_replay`): the per-step and post-condition inputs are listed by name only. Undefined: which
+  sub-result becomes the top-level `(expected_verdict, expected_refusal)` when it is not `ADMIT` (`commit_edge`
+  uses the first failing commit, else `second_receipt_env`, else `post_restart_new_invocation`); the shape of
+  `extra_commits[]` (`label`, `receipt_env`, `restart_before`, `expect_pos`, `expect_zero_writes`,
+  `check_balances[]`, `want_*`); `check_balances[]` rows (`scope`, `qkey`, `bucket_id`, `expected`);
+  `expect_settlement_order` item grammar (`"<account>:<row_ordinal|''>:<kind>:<unit>"`); `multi_step_journal` step
+  kinds and their per-kind inputs (`manifest` = `resolve_name` + `resolve_manifest`; `record_closure` =
+  `{subject, cause, observed_at, observed_height}`), and `expect_entries_delta` / `expect_closures_delta`.
+- G-041 (SPEC-06 §4 Step 7a "authenticating `root_grant`'s signature against historical `link.grant` before
+  writing any durable role closure"; `d10-h4-auth-before-close-and-policy-scoped-successor-survival` step
+  `forged-zero-closures`): a grant whose `issuer.role_policy` is the historical policy A but whose
+  `signatures.policy` is a foreign key, presented after A was rotated away, must refuse `WIRE_SIGNATURE` (not
+  `NAME_ROLE_CHANGED`). The spec only says no closure may be written; the refusal code for the unauthenticated
+  case is not stated, and it contradicts the listed order (continuity `NAME_ROLE_CHANGED` before the
+  `WIRE_SIGNATURE` policy equality).
+- G-042 (SPEC-06 §2.2 item 3 Pass 1/2 vs `d8-r1-2-commit-result-receipt-reserved-mismatch-refuse`,
+  `d8-mk-commit-reserved-mismatch-settled-eq-res`, `d10-m2-...`, `d10-l12-...`): the three passes are named but not
+  defined. Derived from vectors: Pass 1 compares `receipt.settled` AND each metered `actual_quota_usage` value
+  against the DURABLE reservation amount (`QUOTA_EXCEEDED`); Pass 2 requires `receipt.reserved == reservation
+  amount`, `settled + released == reserved`, `released == 0` on `uncertain`, `settled == actual_quota_usage[qkey]`
+  on terminal outcomes, equal `settled` on the `own` and `row` lines of one quota, and no `actual_quota_usage` key
+  outside the reservation (`WIRE_MEMBER`). `actual_quota_usage` itself (a `kind|resource|unit|window -> integer`
+  map) appears only as a runner input name.

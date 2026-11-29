@@ -4,6 +4,7 @@ pub mod basic;
 pub mod contracts_r;
 pub mod grants_r;
 pub mod identity_r;
+pub mod migration_r;
 pub mod names_r;
 pub mod tier2_r;
 
@@ -23,6 +24,7 @@ pub fn registry() -> BTreeMap<&'static str, RunnerFn> {
     contracts_r::register(&mut m);
     tier2_r::register(&mut m);
     grants_r::register(&mut m);
+    migration_r::register(&mut m);
     m
 }
 

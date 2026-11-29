@@ -56,6 +56,28 @@ pub struct Journal {
     pub closure_writes: usize,
 }
 
+thread_local! {
+    /// Test-harness tap: every successfully appended `(kind, body)` while armed. Lets a
+    /// multi-step driver replay the writes of an independently constructed journal.
+    static SINK: std::cell::RefCell<Option<Vec<(String, Value)>>> = const { std::cell::RefCell::new(None) };
+}
+
+pub fn sink_start() {
+    SINK.with(|s| *s.borrow_mut() = Some(Vec::new()));
+}
+
+pub fn sink_take() -> Vec<(String, Value)> {
+    SINK.with(|s| s.borrow_mut().take().unwrap_or_default())
+}
+
+fn sink_reset() {
+    SINK.with(|s| {
+        if let Some(v) = s.borrow_mut().as_mut() {
+            v.clear();
+        }
+    });
+}
+
 fn c0(id: &str) -> H32 {
     tagged("seallink-journal/1", &unhex32(id).unwrap_or([0u8; 32]))
 }
@@ -162,6 +184,12 @@ impl Journal {
             }
             j.writes = 0;
             j.closure_writes = 0;
+            sink_reset();
+        }
+        if let Some(Value::Obj(rs)) = seed.get("receipt_store") {
+            for (k, v) in rs {
+                j.receipt_store.insert(k.clone(), v.clone());
+            }
         }
         if let Some(Value::Obj(cl)) = seed.get("closures") {
             for (k, v) in cl {
@@ -343,6 +371,11 @@ impl Journal {
         if kind == "closure" {
             self.closure_writes += 1;
         }
+        SINK.with(|s| {
+            if let Some(v) = s.borrow_mut().as_mut() {
+                v.push((kind.to_string(), self.entries.last().and_then(|e| e.get("body")).cloned().unwrap_or(Value::Null)));
+            }
+        });
         Ok(())
     }
 
@@ -444,6 +477,16 @@ impl Journal {
                     if body.bool_at("single_use_consumed") == Some(true) {
                         if let Some(g) = body.str_at("closes_grant_id") {
                             self.single_use.insert(g.to_string(), inv.to_string());
+                            // derived grant closure (no separate journal entry)
+                            let key = format!("grant:{}", g);
+                            if !self.closures.iter().any(|c| c.key == key && c.cause == "SINGLE_USE_CONSUMED") {
+                                self.closures.push(Closure {
+                                    key,
+                                    cause: "SINGLE_USE_CONSUMED".to_string(),
+                                    subject: Some(subj_id("grant", g)),
+                                    body: body.clone(),
+                                });
+                            }
                         }
                     }
                     self.settlements.insert(inv.to_string(), body.clone());
@@ -547,8 +590,25 @@ impl Journal {
 
     pub fn close(&mut self, cfg: &VCfg, subject: Value, cause: &str, observed_at: u64, observed_height: Option<u64>) -> Result<(), Code> {
         let key = subject_key(&subject);
-        if self.closures.iter().any(|c| c.key == key && c.cause == cause) {
-            return Ok(());
+        let same: Vec<&Closure> = self.closures.iter().filter(|c| c.key == key && c.cause == cause).collect();
+        if !same.is_empty() {
+            // Role closures tighten monotonically: an earlier `cutoff_height` / a later
+            // `retired_before_height` is a new durable fact; anything else is idempotent.
+            let field = match (subject.str_at("subject_kind"), cause) {
+                (Some("role"), "CRED_ISSUER_CLOSED") => Some(("cutoff_height", true)),
+                (Some("role"), "NAME_ROLE_CHANGED") => Some(("retired_before_height", false)),
+                _ => None,
+            };
+            let tighter = match field.and_then(|(f, lower)| subject.u64_at(f).map(|n| (f, lower, n))) {
+                Some((f, lower, n)) => same.iter().all(|c| match c.subject.as_ref().and_then(|s| s.u64_at(f)) {
+                    Some(old) => (lower && n < old) || (!lower && n > old),
+                    None => false,
+                }),
+                None => false,
+            };
+            if !tighter {
+                return Ok(());
+            }
         }
         let mut b = vec![("subject", subject), ("cause", Value::s(cause)), ("observed_at", Value::Int(observed_at))];
         if let Some(h) = observed_height {
@@ -622,6 +682,49 @@ impl Journal {
             }
         }
         Ok(())
+    }
+
+    /// Persist the accepted manifest head with per-set watermarks and durable removal marks
+    /// (SL-IDEN-008). Zero writes when the journaled head is already this manifest.
+    pub fn record_manifest(&mut self, cfg: &VCfg, r: &Resolved, man: &Value, sha: &str) -> Result<(), Code> {
+        let rk = r.reg_key();
+        let prev = self.manifest_heads.get(&rk).cloned();
+        if let Some(p) = &prev {
+            if p.u64_at("seq") == man.u64_at("seq") && p.str_at("sha256").or(p.str_at("manifest_sha256")) == Some(sha) {
+                return Ok(());
+            }
+        }
+        let mut removed = Map::new();
+        if let Some(p) = &prev {
+            if let Some(Value::Obj(rm)) = p.get("removed_sets") {
+                removed = rm.clone();
+            }
+            if let Some(Value::Obj(ps)) = p.get("sets") {
+                for (k, pin) in ps {
+                    if man.get("sets").and_then(|s| s.get(k)).is_none() {
+                        let hi = pin.u64_at("seq").unwrap_or(0).max(removed.get(k).and_then(|x| x.as_u64()).unwrap_or(0));
+                        removed.insert(k.clone(), Value::Int(hi));
+                    }
+                }
+            }
+        }
+        let mut b = vec![
+            ("name", Value::s(&r.name)),
+            (
+                "registration",
+                obj(vec![("txid", Value::s(&r.reg_txid)), ("vout", Value::Int(r.reg_vout))]),
+            ),
+            ("seq", man.get("seq").cloned().unwrap_or(Value::Int(0))),
+            ("manifest_sha256", Value::s(sha)),
+            ("anchoring_txid", Value::s(&r.target().txid)),
+        ];
+        if let Some(sets @ Value::Obj(_)) = man.get("sets") {
+            b.push(("sets", sets.clone()));
+        }
+        if !removed.is_empty() {
+            b.push(("removed_sets", Value::Obj(removed)));
+        }
+        self.append(cfg, "manifest-head", obj(b))
     }
 
     // ---- replay ---------------------------------------------------------------------------

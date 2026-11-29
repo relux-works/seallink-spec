@@ -301,10 +301,16 @@ pub fn role_live(
         let live: Vec<&Update> = r.updates.iter().take(r.idx + 1).collect();
         let base = live.iter().filter(|u| u.height <= rb).last().and_then(|u| role_hash(u, role));
         if let Some(dev) = live.iter().filter(|u| u.height > rb).find(|u| role_hash(u, role) != base) {
-            if base.as_deref() == Some(sig_ph.as_str()) {
-                j.close_role(cfg, r, role, &sig_ph, "NAME_ROLE_CHANGED", None, Some(dev.height))?;
-            }
-            return Err("NAME_ROLE_CHANGED");
+            // Authenticate the signature against the HISTORICAL policy before any durable
+            // closure: a forged object citing an old `recent_block` is a signature failure.
+            return match base.as_deref() {
+                Some(b) if b == sig_ph => {
+                    j.close_role(cfg, r, role, &sig_ph, "NAME_ROLE_CHANGED", None, Some(dev.height))?;
+                    Err("NAME_ROLE_CHANGED")
+                }
+                Some(_) => Err("WIRE_SIGNATURE"),
+                None => Err("NAME_ROLE_CHANGED"),
+            };
         }
     }
     let cur = cur.ok_or("NAME_ROLE_CHANGED")?;
@@ -1722,4 +1728,195 @@ pub fn verify_invocation(cfg: &VCfg, c: &Value, j: &mut Journal, req: &InvReq, n
         invocation_id: inv_id,
         grant_id: path.leaf_id().to_string(),
     })
+}
+
+// ---- Phase 2: commit_result ------------------------------------------------------------------
+
+pub struct CommitReq<'a> {
+    pub receipt_env: &'a Value,
+    pub exec: &'a Value,
+    /// Caller-side expected grant id, when the caller tracks one.
+    pub grant_id: Option<&'a str>,
+    /// Server-metered actual usage keyed by `kind|resource|unit|window`.
+    pub actual_quota_usage: Option<&'a Value>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum Commit {
+    /// ONE terminal (or `uncertain`) `settlement` entry appended.
+    Settled,
+    /// Identical receipt already settled: zero writes.
+    Idempotent,
+}
+
+type LineKey = (String, u64, String, String, String, String);
+
+fn res_key(l: &Value) -> LineKey {
+    (
+        l.str_at("account").unwrap_or("").to_string(),
+        l.u64_at("row_ordinal").unwrap_or(0),
+        l.str_at("quota_kind").unwrap_or("").to_string(),
+        l.str_at("resource").unwrap_or("").to_string(),
+        l.str_at("unit").unwrap_or("").to_string(),
+        l.str_at("window").unwrap_or("").to_string(),
+    )
+}
+
+fn set_key(l: &Value) -> LineKey {
+    (
+        l.str_at("account").unwrap_or("").to_string(),
+        l.u64_at("row_ordinal").unwrap_or(0),
+        l.str_at("kind").unwrap_or("").to_string(),
+        l.str_at("resource").unwrap_or("").to_string(),
+        l.str_at("unit").unwrap_or("").to_string(),
+        l.str_at("window").unwrap_or("").to_string(),
+    )
+}
+
+fn amt(l: &Value, k: &str) -> Option<u128> {
+    l.str_at(k).and_then(parse_u64_str).map(|x| x as u128)
+}
+
+/// Phase 2 (`commit_result`, SPEC-06 §2.2 item 3): verify the signed receipt, reconcile
+/// `settlements[]` 1-to-1 against the durable Phase-1 reservation in three passes, persist the
+/// receipt blob FIRST, then append ONE atomic `settlement` entry.
+pub fn commit_result(cfg: &VCfg, j: &mut Journal, req: &CommitReq) -> Result<Commit, Code> {
+    const M: Code = "WIRE_MEMBER";
+    let env = req.receipt_env;
+    wire_typed(cfg, env, "seallink-receipt/1")?;
+    let rp = env.get("payload").ok_or(M)?;
+    let want = names::one_of_one(req.exec.str_at("key").unwrap_or(""));
+    let ss = env.get("signatures").ok_or("WIRE_SIGNATURE")?;
+    let sctx = SigCtx {
+        allowed_fido2_origins: &cfg.allowed_fido2_origins,
+        require_uv: false,
+    };
+    if ss.get("policy").map(|p| jcs(p) != jcs(&want)).unwrap_or(true) || !verify_sigset(ss, &signing_digest(rp), &sctx) {
+        return Err("WIRE_SIGNATURE");
+    }
+    chain_pin(cfg, rp)?;
+    if rp.str_at("executor_name") != req.exec.str_at("name") {
+        return Err("GRANT_EXECUTOR_MISMATCH");
+    }
+    let inv_id = rp.str_at("invocation_id").unwrap_or("");
+    let res = j.reservations.get(inv_id).cloned().ok_or("INVOKE_REPLAY")?;
+    let receipt_sha = hex(&content_addr(env));
+    let outcome = rp.str_at("outcome").unwrap_or("");
+    let prior = j.settlements.get(inv_id).cloned();
+    if let Some(prev) = &prior {
+        if prev.str_at("receipt_sha256") == Some(receipt_sha.as_str()) {
+            return Ok(Commit::Idempotent);
+        }
+        if prev.str_at("outcome") != Some("uncertain") || outcome == "uncertain" {
+            return Err("INVOKE_REPLAY");
+        }
+    }
+    let gid = res.str_at("grant_id").unwrap_or("");
+    if rp.str_at("grant_id") != Some(gid) || req.grant_id.map(|g| g != gid).unwrap_or(false) {
+        return Err(M);
+    }
+    if rp.str_at("action") != res.str_at("action") {
+        return Err(M);
+    }
+    // Pass 0: structural 1-to-1 key pairing
+    let empty: Vec<Value> = Vec::new();
+    let rl = res.arr_at("reservations").unwrap_or(&empty);
+    let sl = rp.arr_at("settlements").unwrap_or(&empty);
+    if sl.len() != rl.len() {
+        return Err(M);
+    }
+    let mut pairs: Vec<(&Value, &Value)> = Vec::new();
+    let mut seen: Vec<LineKey> = Vec::new();
+    for s in sl {
+        let k = set_key(s);
+        if seen.contains(&k) {
+            return Err(M);
+        }
+        let r = rl.iter().find(|r| res_key(r) == k).ok_or(M)?;
+        seen.push(k);
+        pairs.push((s, r));
+    }
+    let qk = |r: &Value| {
+        format!(
+            "{}|{}|{}|{}",
+            r.str_at("quota_kind").unwrap_or(""),
+            r.str_at("resource").unwrap_or(""),
+            r.str_at("unit").unwrap_or(""),
+            r.str_at("window").unwrap_or("")
+        )
+    };
+    let actual = |r: &Value| -> Option<u128> {
+        req.actual_quota_usage.and_then(|a| a.get(&qk(r))).and_then(|v| match v {
+            Value::Int(i) => Some(*i as u128),
+            Value::Str(s) => parse_u64_str(s).map(|x| x as u128),
+            _ => None,
+        })
+    };
+    if let Some(Value::Obj(a)) = req.actual_quota_usage {
+        if a.keys().any(|k| !rl.iter().any(|r| &qk(r) == k)) {
+            return Err(M);
+        }
+    }
+    // Pass 1: global overrun
+    for (s, r) in &pairs {
+        let reserved = amt(r, "amount").ok_or(M)?;
+        if amt(s, "settled").ok_or(M)? > reserved || actual(r).map(|a| a > reserved).unwrap_or(false) {
+            return Err("QUOTA_EXCEEDED");
+        }
+    }
+    // Pass 2: exact arithmetic and meter conservation
+    for (s, r) in &pairs {
+        let reserved = amt(r, "amount").ok_or(M)?;
+        let (sr, st, rel) = (amt(s, "reserved").ok_or(M)?, amt(s, "settled").ok_or(M)?, amt(s, "released").ok_or(M)?);
+        if sr != reserved || st + rel != reserved {
+            return Err(M);
+        }
+        if outcome == "uncertain" && rel != 0 {
+            return Err(M);
+        }
+        if outcome != "uncertain" && actual(r).map(|a| a != st).unwrap_or(false) {
+            return Err(M);
+        }
+        // own / row lines of one quota meter the same effect
+        if pairs.iter().any(|(s2, r2)| qk(r2) == qk(r) && amt(s2, "settled") != Some(st)) {
+            return Err(M);
+        }
+    }
+    // receipt-first persistence, then ONE atomic settlement entry
+    j.receipt_store.insert(receipt_sha.clone(), env.clone());
+    let lines: Vec<Value> = pairs
+        .iter()
+        .map(|(s, r)| {
+            let mut v = vec![
+                ("account", r.get("account").cloned().unwrap_or(Value::Null)),
+                ("grant_id", r.get("grant_id").cloned().unwrap_or(Value::Null)),
+                ("quota_kind", r.get("quota_kind").cloned().unwrap_or(Value::Null)),
+                ("resource", r.get("resource").cloned().unwrap_or(Value::Null)),
+                ("unit", r.get("unit").cloned().unwrap_or(Value::Null)),
+                ("window", r.get("window").cloned().unwrap_or(Value::Null)),
+                ("bucket_id", r.get("bucket_id").cloned().unwrap_or(Value::Null)),
+                ("settled", s.get("settled").cloned().unwrap_or(Value::Null)),
+                ("released", s.get("released").cloned().unwrap_or(Value::Null)),
+            ];
+            if let Some(o) = r.get("row_ordinal") {
+                v.push(("row_ordinal", o.clone()));
+            }
+            obj(v)
+        })
+        .collect();
+    let mut body = vec![
+        ("invocation_id", Value::s(inv_id)),
+        ("grant_id", Value::s(gid)),
+        ("outcome", Value::s(outcome)),
+        ("receipt_sha256", Value::s(&receipt_sha)),
+        ("recorded_at", rp.get("recorded_at").cloned().unwrap_or(Value::Int(0))),
+        ("settlements", Value::Arr(lines)),
+    ];
+    if res.bool_at("single_use") == Some(true) && prior.is_none() {
+        body.push(("single_use_consumed", Value::Bool(true)));
+        body.push(("use_txid", res.get("use_txid").cloned().unwrap_or(Value::Null)));
+        body.push(("closes_grant_id", Value::s(gid)));
+    }
+    j.append(cfg, "settlement", obj(body))?;
+    Ok(Commit::Settled)
 }
