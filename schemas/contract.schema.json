@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.15/schemas/contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.16/schemas/contract.schema.json",
   "title": "SealLink v1.0 Contracts, Clauses, Assent, Termination & Violation Verdicts",
   "$defs": {
     "MachineClauseTerms": {
@@ -93,9 +93,8 @@
         "machine_clause_indices": {
           "type": "array",
           "maxItems": 64,
-          "uniqueItems": true,
-          "items": { "$ref": "common.schema.json#/$defs/Uint53" },
-          "description": "Strictly sorted zero-based indices into clause_commitments[] carrying machine-enforced terms; executors MUST require disclosure of every listed index."
+          "items": { "type": "integer", "minimum": 0, "maximum": 255 },
+          "description": "Strictly sorted zero-based indices into clause_commitments[] carrying machine-enforced terms (Step 9b enforces strict ascending order and < len(clause_commitments) -> WIRE_INTEGER); executors MUST require disclosure of every listed index."
         },
         "framework_id": { "$ref": "common.schema.json#/$defs/Hex64" },
         "seal": {
@@ -107,6 +106,10 @@
             "vout": { "$ref": "common.schema.json#/$defs/Vout" },
             "script_policy": { "$ref": "common.schema.json#/$defs/ContractSealScriptPolicy" }
           }
+        },
+        "arbiter_signing_policy": {
+          "$ref": "common.schema.json#/$defs/ThresholdPolicy",
+          "description": "Optional explicit BIP-340 threshold policy authorizing off-chain seallink-termination/1 statements with termination_branch == 'arbiter' (strictly separated from on-chain ECDSA seal.script_policy.keys.arbiter per SL-ARCH-006)."
         },
         "assent_output": {
           "$ref": "common.schema.json#/$defs/Seal",

@@ -1,13 +1,15 @@
 {
-  "$comment": "SealLink v1.0 Canonical Object Type Registry. Authoritative SSOT for object types, byte limits, signing roles, and schema targets. Signing domain tag equals the exact type string under SPEC-01.",
+  "$comment": "SealLink v1.0 Canonical Object Type Registry. Authoritative SSOT for object types, byte limits, signing roles, conformance module ownership, and schema targets. Signing domain tag equals the exact type string under SPEC-01.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.15",
+  "version": "1.0.0-draft.16",
   "reserved_internal_domains": [
     "seallink-clause/1",
     "seallink-journal/1",
     "seallink-merkle-leaf/1",
     "seallink-merkle-node/1",
     "seallink-set-mask/1",
+    "seallink-set-slot/1",
+    "seallink-guardian-approval/1",
     "seallink-artifact-id/1",
     "seallink-log-id/1",
     "seallink-log-entry/1",
@@ -23,15 +25,19 @@
     {
       "type": "seallink-manifest/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "pinned_state",
       "auth_mechanism": "name_value_sha256_pin",
       "max_bytes": 65536,
       "owning_spec": "SPEC-03",
       "schema": "schemas/manifest.schema.json",
-      "description": "Name-pinned operational manifest: off-chain set heads (card, salted sparse Merkle auth, devices, certs, and members), self-service declaration, pinned labeled providers, optional role-policy preimages (verified against on-chain link.<role> hashes), and cred/notary/release log bindings."
+      "description": "Name-pinned operational manifest: off-chain set heads (card and salted sparse Merkle auth, devices, certs, and members), self-service declaration, pinned labeled providers, optional role-policy preimages (verified against on-chain link.<role> hashes), and optional cred/notary/release discovery blocks."
     },
     {
       "type": "seallink-card/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "pinned_state",
       "auth_mechanism": "manifest_sha256_pin",
       "max_bytes": 16384,
       "owning_spec": "SPEC-03",
@@ -39,53 +45,43 @@
       "description": "Public unsigned entity metadata card (person, agent, organization, service) with optional content-addressed avatar/avatars and safe-scheme links[], authenticated solely via name -> manifest -> card SHA-256 chain."
     },
     {
-      "type": "seallink-auth-set-head/1",
+      "type": "seallink-set-head/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "pinned_state",
       "auth_mechanism": "manifest_sha256_pin",
       "max_bytes": 4096,
       "owning_spec": "SPEC-03",
-      "schema": "schemas/manifest.schema.json#/$defs/AuthSetHead",
-      "description": "Manifest-pinned depth-16 (2^16 = 65,536-slot) size-hiding salted sparse masked Merkle root head committing to an actor's foreign-service authentication keys (sets.auth; proof.steps length == 16)."
+      "schema": "schemas/manifest.schema.json#/$defs/SetHead",
+      "description": "Unified manifest-pinned size-hiding salted sparse masked Merkle root head discriminated by set_kind in {'auth' (D=16), 'devices' (D=16), 'certs' (D=20), 'members' (D=34)}, committing to domain-separated seallink-{auth,device,cert,member}-entry/1 leaves."
     },
     {
       "type": "seallink-auth-entry/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "set_leaf",
       "auth_mechanism": "merkle_inclusion_in_manifest_set",
       "max_bytes": 4096,
       "owning_spec": "SPEC-03",
       "schema": "schemas/manifest.schema.json#/$defs/AuthEntry",
-      "description": "Salted leaf entry inside sets.auth (BIP-340 H_tag domain-separated leaf digest, alg in {bip340, p256, ed25519, ssh-ed25519, fido2-es256, fido2-eddsa}, optional rp_id and presence_attestation, individual disposable fast-revocation seal)."
-    },
-    {
-      "type": "seallink-device-set-head/1",
-      "signed": false,
-      "auth_mechanism": "manifest_sha256_pin",
-      "max_bytes": 4096,
-      "owning_spec": "SPEC-03",
-      "schema": "schemas/manifest.schema.json#/$defs/DeviceSetHead",
-      "description": "Manifest-pinned depth-16 (2^16 = 65,536-slot) size-hiding salted sparse masked Merkle root head committing to an actor's owner control-plane devices (sets.devices; proof.steps length == 16)."
+      "description": "Salted leaf entry inside sets.auth (BIP-340 H_tag domain-separated leaf digest, DeviceKeySpec with canonical omitted alg for bip340 or p256/ed25519/ssh-ed25519/fido2-es256/fido2-eddsa, mandatory rp_id+presence='up'|'uv' iff fido2-*, individual disposable fast-revocation seal)."
     },
     {
       "type": "seallink-device-entry/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "set_leaf",
       "auth_mechanism": "merkle_inclusion_in_manifest_set",
       "max_bytes": 4096,
       "owning_spec": "SPEC-03",
       "schema": "schemas/manifest.schema.json#/$defs/DeviceEntry",
-      "description": "Salted leaf entry inside sets.devices (BIP-340 H_tag domain-separated leaf digest, alg in {bip340, p256, ed25519, ssh-ed25519, fido2-es256, fido2-eddsa}, optional rp_id, presence claim, optional presence_attestation, L0-L2 ceiling, individual disposable fast-revocation seal)."
-    },
-    {
-      "type": "seallink-member-set-head/1",
-      "signed": false,
-      "auth_mechanism": "manifest_sha256_pin",
-      "max_bytes": 4096,
-      "owning_spec": "SPEC-03",
-      "schema": "schemas/manifest.schema.json#/$defs/MemberSetHead",
-      "description": "Manifest-pinned depth-34 (2^34 ~ 17.18 billion slots) size-hiding salted sparse masked Merkle root head committing to managed/member actor entries (sets.members; proof.steps length == 34)."
+      "description": "Salted leaf entry inside sets.devices (BIP-340 H_tag domain-separated leaf digest, DeviceKeySpec, canonical presence enum 'none'|'declared' for non-FIDO2 or 'up'|'uv' for fido2-*, L0-L2 ceiling, individual disposable fast-revocation seal)."
     },
     {
       "type": "seallink-member-entry/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "set_leaf",
       "auth_mechanism": "merkle_inclusion_in_manifest_set",
       "max_bytes": 4096,
       "owning_spec": "SPEC-03",
@@ -93,26 +89,21 @@
       "description": "Salted leaf entry inside sets.members committing one managed/member actor pin (name, registration, owner_policy), optional free RoleTag roles[], and individual disposable fast-revocation seal."
     },
     {
-      "type": "seallink-cert-set-head/1",
-      "signed": false,
-      "auth_mechanism": "manifest_sha256_pin",
-      "max_bytes": 4096,
-      "owning_spec": "SPEC-03",
-      "schema": "schemas/manifest.schema.json#/$defs/CertSetHead",
-      "description": "Manifest-pinned depth-20 (2^20 = 1,048,576 slots) size-hiding salted sparse masked Merkle root head committing to an actor's active statement entries (sets.certs; proof.steps length == 20)."
-    },
-    {
       "type": "seallink-cert-entry/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "set_leaf",
       "auth_mechanism": "merkle_inclusion_in_manifest_set",
       "max_bytes": 4096,
       "owning_spec": "SPEC-03",
       "schema": "schemas/manifest.schema.json#/$defs/CertEntry",
-      "description": "Salted leaf entry inside sets.certs committing one active seallink-statement/1 (statement_kind, statement_id, statement_content_addr, seq) for size-hiding selective disclosure of public and private statements."
+      "description": "Salted leaf entry inside sets.certs committing one active seallink-statement/1 (owner, statement_kind, statement_id, statement_content_addr, seq) for size-hiding selective disclosure of public and private statements."
     },
     {
       "type": "seallink-statement/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["grant", "device", "receipt", "guardian_quorum"],
       "max_bytes": 32768,
       "owning_spec": "SPEC-03",
@@ -122,6 +113,8 @@
     {
       "type": "seallink-owner-command/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["device"],
       "max_bytes": 16384,
       "owning_spec": "SPEC-03",
@@ -131,24 +124,30 @@
     {
       "type": "seallink-auth-challenge/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["auth"],
-      "max_bytes": 4096,
+      "max_bytes": 16384,
       "owning_spec": "SPEC-03",
       "schema": "schemas/invocation.schema.json#/$defs/AuthChallenge",
-      "description": "Single-use foreign-service login challenge (provisional key-only or named mode via salted Merkle sets.auth; bip340/p256/ed25519; network/genesis/optional audience), TTL <= 120s."
+      "description": "Single-use foreign-service login challenge (provisional key-only or named mode via salted Merkle sets.auth; bip340/p256/ed25519/ssh-ed25519 or optional webauthn-fido2 with payload.rp_id == signatures.policy.rp_id; network/genesis/optional audience), TTL <= 120s."
     },
     {
       "type": "seallink-auth-upgrade/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["auth"],
-      "max_bytes": 4096,
+      "max_bytes": 16384,
       "owning_spec": "SPEC-03",
       "schema": "schemas/invocation.schema.json#/$defs/AuthUpgrade",
-      "description": "Atomic promotion of a provisional key-only service cell to a confirmed named SealLink identity under the same auth algorithm/key verified via salted Merkle sets.auth."
+      "description": "Atomic promotion of a provisional key-only service cell to a confirmed named SealLink identity under the same auth algorithm/key (and rp_id if fido2-*) verified via salted Merkle sets.auth."
     },
     {
       "type": "seallink-origin/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["cred"],
       "max_bytes": 65536,
       "owning_spec": "SPEC-04",
@@ -158,15 +157,19 @@
     {
       "type": "seallink-name-binding/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "anchor_preimage",
       "auth_mechanism": "binding_seal_spend_and_anchor",
       "max_bytes": 4096,
       "owning_spec": "SPEC-04",
       "schema": "schemas/guardian.schema.json#/$defs/NameBinding",
-      "description": "Single-use binding record linking an eternal Origin Certificate to a specific name registration outpoint, ScriptPolicy, and optional successor recovery seal."
+      "description": "Single-use binding record linking an eternal Origin Certificate to a specific name registration outpoint, ScriptPolicy, and optional successor recovery seal or voluntary rebind."
     },
     {
       "type": "seallink-guardian/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["cred"],
       "max_bytes": 16384,
       "owning_spec": "SPEC-04",
@@ -176,6 +179,8 @@
     {
       "type": "seallink-guardian-roster/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["cred"],
       "max_bytes": 32768,
       "owning_spec": "SPEC-04",
@@ -185,6 +190,8 @@
     {
       "type": "seallink-capacity/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["cred"],
       "max_bytes": 16384,
       "owning_spec": "SPEC-04",
@@ -194,6 +201,8 @@
     {
       "type": "seallink-end/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["cred"],
       "max_bytes": 8192,
       "owning_spec": "SPEC-04",
@@ -203,33 +212,41 @@
     {
       "type": "seallink-contract/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "anchor_preimage",
       "auth_mechanism": "all_party_assents_and_anchor",
       "max_bytes": 65536,
       "owning_spec": "SPEC-05",
       "schema": "schemas/contract.schema.json#/$defs/Contract",
-      "description": "N-party structured contract with salted per-clause selective disclosure, explicit machine_clause_indices, ward origin_id party binding, optional framework link, confirmed contract termination seal, and optional agreed configuration hash."
+      "description": "N-party structured contract (BIP-340 parties) with salted per-clause selective disclosure, explicit machine_clause_indices, ward origin_id party binding, optional framework link, confirmed contract termination seal, optional explicit BIP-340 arbiter_signing_policy, and optional agreed configuration hash."
     },
     {
       "type": "seallink-assent/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["grant", "guardian_quorum"],
       "max_bytes": 32768,
       "owning_spec": "SPEC-05",
       "schema": "schemas/contract.schema.json#/$defs/Assent",
-      "description": "Symmetric native party assent binding a signer (via signatures) or a ward's guardian quorum (via guardian_approvals[]) to a contract, guardianship appointment, or migration manifest."
+      "description": "Symmetric native BIP-340 party assent binding a signer (via signatures) or a ward's guardian quorum (via slot-bound guardian_approvals[]) to a contract, guardianship appointment, or migration manifest."
     },
     {
       "type": "seallink-termination/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["grant", "guardian_quorum", "arbiter"],
       "max_bytes": 16384,
       "owning_spec": "SPEC-05",
       "schema": "schemas/contract.schema.json#/$defs/TerminationStatement",
-      "description": "Signed termination evidence committed inside a contract-seal spend (action 0x08); signed by a contract party's grant key, ward guardian quorum, or contract arbiter (the seal spend alone terminates regardless of 0x08 validity)."
+      "description": "Signed termination evidence committed inside a contract-seal spend (action 0x08); signed by a contract party's grant key or ward guardian quorum (non-arbiter branches) or explicit BIP-340 arbiter_signing_policy / moderator_key (arbiter branch strictly separated; the seal spend alone terminates regardless of 0x08 validity)."
     },
     {
       "type": "seallink-verdict/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["moderator"],
       "max_bytes": 16384,
       "owning_spec": "SPEC-05",
@@ -239,6 +256,8 @@
     {
       "type": "seallink-credential/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["cred"],
       "max_bytes": 65536,
       "owning_spec": "SPEC-05",
@@ -248,6 +267,8 @@
     {
       "type": "seallink-credential-withdrawal/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "anchor_preimage",
       "auth_mechanism": "seal_or_stop_coin_spend",
       "max_bytes": 1024,
       "owning_spec": "SPEC-05",
@@ -257,6 +278,8 @@
     {
       "type": "seallink-credential-break/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "anchor_preimage",
       "auth_mechanism": "owner_policy_name_update_sighash_all",
       "max_bytes": 4096,
       "owning_spec": "SPEC-05",
@@ -266,24 +289,30 @@
     {
       "type": "seallink-notary/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["notary"],
       "max_bytes": 65536,
       "owning_spec": "SPEC-05",
       "schema": "schemas/credential.schema.json#/$defs/NotaryAct",
-      "description": "General notary/arbiter act (contract-notarization, certified-copy, fact-attestation, child-within-parent, artifact-notarization, or contract-ruling), supporting eternal (0x04), revocable (0x04 + seal), and log_tracked (0x14 transparency/denial log) lifecycles."
+      "description": "General notary/arbiter act (contract-notarization, certified-copy, fact-attestation, child-within-parent, artifact-notarization, or evidentiary contract-ruling), supporting eternal (0x04), revocable (0x04 + seal), and log_tracked (0x14 transparency/denial log) lifecycles."
     },
     {
       "type": "seallink-grant/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["grant", "delegation", "guardian_quorum"],
       "max_bytes": 65536,
       "owning_spec": "SPEC-06",
       "schema": "schemas/grant.schema.json",
-      "description": "Universal revocable (or root-only short-lived window_only) capability grant: unilateral by default, optionally contract-bound, optional calendar not_after_unix, device-capable key/group recipients (bip340/p256/ed25519/ssh-ed25519/fido2-*), signed via signatures or ward guardian_approvals[], with 7-predicate Constraint Algebra, separate additive quotas, and bounded depth-2 re-delegation."
+      "description": "Universal revocable (or root-only short-lived window_only) capability grant: unilateral by default, optionally contract-bound, optional calendar not_after_unix, device-capable key/group recipients and sets.auth-backed name recipients (with optional min_presence under webauthn-fido2), signed via signatures or slot-bound ward guardian_approvals[], with 7-predicate Constraint Algebra, separate additive quotas, and bounded depth-2 re-delegation."
     },
     {
       "type": "seallink-issuance/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "anchor_preimage",
       "auth_mechanism": "issuance_anchor_op_return",
       "max_bytes": 2048,
       "owning_spec": "SPEC-06",
@@ -293,7 +322,9 @@
     {
       "type": "seallink-invocation/1",
       "signed": true,
-      "signer_roles": ["recipient", "messaging_or_request"],
+      "module": "core",
+      "wire_role": "signed_envelope",
+      "signer_roles": ["recipient", "auth"],
       "max_bytes": 1048576,
       "owning_spec": "SPEC-06",
       "schema": "schemas/invocation.schema.json#/$defs/Invocation",
@@ -302,6 +333,8 @@
     {
       "type": "seallink-receipt/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["receipt"],
       "max_bytes": 65536,
       "owning_spec": "SPEC-06",
@@ -311,7 +344,9 @@
     {
       "type": "seallink-session-open/1",
       "signed": true,
-      "signer_roles": ["recipient", "messaging_or_request", "grant"],
+      "module": "bearer-sessions",
+      "wire_role": "signed_envelope",
+      "signer_roles": ["recipient", "auth", "grant"],
       "max_bytes": 16384,
       "owning_spec": "SPEC-06",
       "schema": "schemas/invocation.schema.json#/$defs/SessionOpen",
@@ -320,15 +355,19 @@
     {
       "type": "seallink-journal-entry/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "journal_record",
       "auth_mechanism": "hash_chain_and_external_cas_witness",
       "max_bytes": 65536,
       "owning_spec": "SPEC-06",
       "schema": "schemas/invocation.schema.json#/$defs/JournalEntry",
-      "description": "Canonical entry in an anti-rollback hash-chained journal (closures, atomic pending reservations, unified atomic terminal settlements including single-use consumption, nonces, manifest heads, session-state with token_sha256, durable session-use debits, migration-applied, recovery boundaries)."
+      "description": "Canonical entry in an anti-rollback hash-chained journal (closures, atomic pending reservations, unified atomic terminal settlements including single-use consumption, nonces, manifest heads, session-state with token_sha256, durable session-use debits, migration-applied, recovery boundaries, and reorg-safe log-head entries with checkpoint_state_id)."
     },
     {
       "type": "seallink-migration/1",
       "signed": true,
+      "module": "service-migration",
+      "wire_role": "signed_envelope",
       "signer_roles": ["receipt"],
       "max_bytes": 65536,
       "owning_spec": "SPEC-07",
@@ -338,6 +377,8 @@
     {
       "type": "seallink-release/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["release"],
       "max_bytes": 65536,
       "owning_spec": "SPEC-05",
@@ -347,15 +388,19 @@
     {
       "type": "seallink-log-checkpoint/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["notary", "release", "cred"],
       "max_bytes": 16384,
       "owning_spec": "SPEC-05",
       "schema": "schemas/log.schema.json#/$defs/LogCheckpoint",
-      "description": "UTXO-chained transparency and denial log checkpoint for notary, release, or cred logs anchored by OP_RETURN 0x14 committing batch_root, denials_delta_root, Fixed-Depth-256 SMT denials_root, and acyclic RFC 9162 checkpoints_root over predecessors 1..(seq-1)."
+      "description": "UTXO-chained transparency and denial log checkpoint for notary, release, or cred logs anchored by OP_RETURN 0x14 committing 3 verifiable roots: batch_root, Fixed-Depth-256 SMT denials_root, and acyclic RFC 9162 checkpoints_root over object_id(payload) predecessors 1..(seq-1)."
     },
     {
       "type": "seallink-log-revocation/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["notary", "release", "cred"],
       "max_bytes": 8192,
       "owning_spec": "SPEC-05",
@@ -365,6 +410,8 @@
     {
       "type": "seallink-log-reinstatement/1",
       "signed": true,
+      "module": "core",
+      "wire_role": "signed_envelope",
       "signer_roles": ["notary", "release", "cred"],
       "max_bytes": 8192,
       "owning_spec": "SPEC-05",
@@ -374,15 +421,19 @@
     {
       "type": "seallink-log-fraud/1",
       "signed": false,
+      "module": "core",
+      "wire_role": "fraud_proof",
       "auth_mechanism": "publicly_verifiable_fraud_proof",
-      "max_bytes": 65536,
+      "max_bytes": 262144,
       "owning_spec": "SPEC-05",
       "schema": "schemas/log.schema.json#/$defs/LogFraudProof",
-      "description": "Publicly verifiable 4-mode fraud proof (equivocation, revocation_omission, illegal_reversion, invalid_checkpoint_chain) permanently closing a compromised notary, release, or cred log_id with NOTARY_LOG_COMPROMISED."
+      "description": "Publicly verifiable 3-mode on-chain fraud proof (revocation_omission, illegal_reversion, invalid_checkpoint_chain; predecessor_chain <= 64) permanently closing a compromised notary, release, or cred log_id with LOG_COMPROMISED."
     },
     {
       "type": "seallink-ticket/1",
       "signed": false,
+      "module": "artifact-notarization",
+      "wire_role": "presentation_bundle",
       "auth_mechanism": "bundle_of_verified_anchors_and_proofs",
       "max_bytes": 524288,
       "owning_spec": "PROFILE-artifact-v1",
@@ -392,6 +443,8 @@
     {
       "type": "seallink-tier2-name-history/1",
       "signed": false,
+      "module": "artifact-notarization",
+      "wire_role": "spv_proof",
       "auth_mechanism": "spv_segwit_name_update_proofs",
       "max_bytes": 1048576,
       "owning_spec": "PROFILE-artifact-v1",

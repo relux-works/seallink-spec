@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Key Role & Custody Registry (SPEC-03). Coherent with registry/object-types.json (verified by tools/speclint.py).",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.15",
+  "version": "1.0.0-draft.16",
   "namecoin_coin_type": 7,
   "roles": [
     {
@@ -84,22 +84,22 @@
     {
       "role": "auth",
       "curve": "P-256 | Ed25519 | secp256k1",
-      "scheme": "ECDSA-P256 (low-S) | Ed25519 | BIP-340 | ssh-ed25519 (SSHSIG) | fido2-es256 | fido2-eddsa",
+      "scheme": "ECDSA-P256 (low-S) | Ed25519 | BIP-340 | ssh-ed25519 (SSHSIG) | optional webauthn-fido2 (fido2-es256 | fido2-eddsa)",
       "pubkey_encoding": "alg_tagged_hex",
       "custody_tier": "hardware_device_or_isolated_signer",
       "derivation_recommendation": "Hardware security enclave (Secure Enclave / StrongBox / TPM / YubiKey FIDO2 passkey / OpenSSH ssh-agent) or isolated hot signer seed m/84'/7'/2'/0/i (isolated from funding 0' and dynamic pool 10+)",
-      "published_in": "seallink-auth-entry/1 (salted sparse Merkle inclusion in manifest sets.auth -> seallink-auth-set-head/1)",
-      "allowed_operations": ["seallink-auth-challenge/1", "seallink-auth-upgrade/1"],
+      "published_in": "seallink-auth-entry/1 (salted sparse Merkle inclusion in manifest sets.auth -> seallink-set-head/1 [set_kind='auth'])",
+      "allowed_operations": ["seallink-auth-challenge/1", "seallink-auth-upgrade/1", "seallink-invocation/1", "seallink-session-open/1"],
       "forbidden_operations": ["seallink-grant/1", "seallink-assent/1", "seallink-owner-command/1", "chain_transactions"]
     },
     {
       "role": "recipient",
       "curve": "secp256k1 | P-256 | Ed25519",
-      "scheme": "BIP-340 Schnorr | ECDSA-P256 (low-S) | Ed25519 | ssh-ed25519 | fido2-es256 | fido2-eddsa",
+      "scheme": "BIP-340 Schnorr | ECDSA-P256 (low-S) | Ed25519 | ssh-ed25519 | optional webauthn-fido2 (fido2-es256 | fido2-eddsa)",
       "pubkey_encoding": "alg_tagged_hex",
       "custody_tier": "hot_service_or_keyholder",
-      "derivation_recommendation": "Per-task ephemeral key, hardware enclave/FIDO2/SSH key, or dedicated request key pinned in grant.recipient",
-      "published_in": "seallink-grant/1 recipient (key, name's nostr/request key, or DeviceThresholdPolicy group)",
+      "derivation_recommendation": "Per-task ephemeral key, hardware enclave/FIDO2/SSH key, or sets.auth key referenced by grant.recipient",
+      "published_in": "seallink-grant/1 recipient (key, name via presentation-bundle sets.auth AuthEntryProof, or DeviceThresholdPolicy group)",
       "allowed_operations": ["seallink-invocation/1", "seallink-session-open/1"],
       "forbidden_operations": ["seallink-grant/1", "seallink-origin/1", "seallink-credential/1"]
     },
@@ -109,10 +109,10 @@
       "scheme": "BIP-340 Schnorr",
       "pubkey_encoding": "xonly_64hex",
       "custody_tier": "hot_service_or_keyholder",
-      "derivation_recommendation": "Generated on host/keyholder (or m/44'/1237'/0'/0/i for personal Nostr)",
-      "published_in": "Name value nostr (or directly in grant recipient.key for key-only actors)",
-      "allowed_operations": ["Transport messaging (e.g. Nostr)", "seallink-invocation/1", "seallink-session-open/1"],
-      "forbidden_operations": ["seallink-grant/1", "child_grant_signing"]
+      "derivation_recommendation": "Generated on host/keyholder (or m/44'/1237'/0'/0/i for personal Nostr); strictly zero protocol authority",
+      "published_in": "Optional Name value nostr (NIP-05 / Channel 3 discovery only; zero authority)",
+      "allowed_operations": ["Transport messaging (e.g. Nostr)"],
+      "forbidden_operations": ["seallink-grant/1", "seallink-invocation/1", "seallink-session-open/1", "child_grant_signing"]
     },
     {
       "role": "delegation",
@@ -216,11 +216,11 @@
     {
       "role": "device",
       "curve": "P-256 | Ed25519 | secp256k1",
-      "scheme": "ECDSA-P256 (low-S) | Ed25519 | BIP-340 | ssh-ed25519 (SSHSIG) | fido2-es256 | fido2-eddsa",
+      "scheme": "ECDSA-P256 (low-S) | Ed25519 | BIP-340 | ssh-ed25519 (SSHSIG) | optional webauthn-fido2 (fido2-es256 | fido2-eddsa)",
       "pubkey_encoding": "alg_tagged_hex",
       "custody_tier": "hardware_device",
-      "derivation_recommendation": "Generated inside hardware enclave, FIDO2 token, or device keystore (non-exportable for L2; use fido2-es256 / fido2-eddsa with presence_attestation='up'|'uv' for cryptographically attested physical presence)",
-      "published_in": "seallink-device-entry/1 (salted sparse Merkle inclusion in manifest sets.devices -> seallink-device-set-head/1)",
+      "derivation_recommendation": "Generated inside hardware enclave, FIDO2 token, or device keystore (non-exportable for L2; use optional webauthn-fido2 fido2-es256 / fido2-eddsa with presence='up'|'uv' for authenticator-asserted physical presence)",
+      "published_in": "seallink-device-entry/1 (salted sparse Merkle inclusion in manifest sets.devices -> seallink-set-head/1 [set_kind='devices'])",
       "allowed_operations": ["seallink-owner-command/1", "seallink-statement/1"],
       "forbidden_operations": ["seallink-auth-challenge/1", "seallink-grant/1", "seallink-assent/1", "chain_transactions"]
     },
@@ -238,11 +238,11 @@
     {
       "role": "arbiter",
       "curve": "secp256k1",
-      "scheme": "ECDSA (single compressed key or native P2WSH m-of-n multisig 2<=n<=5 inside branch templates; threshold ECDSA optional per OQ-007)",
-      "pubkey_encoding": "compressed_66hex_or_branch_multisig",
+      "scheme": "ECDSA for on-chain seals (single compressed key or native P2WSH m-of-n multisig 2<=n<=5 inside branch templates; threshold ECDSA optional per OQ-007) AND separate explicit BIP-340 Schnorr policy (contract.arbiter_signing_policy / moderation.moderator_key) for off-chain seallink-termination/1",
+      "pubkey_encoding": "compressed_66hex_or_branch_multisig_and_xonly_64hex",
       "custody_tier": "isolated_signer_with_presence",
-      "derivation_recommendation": "Independent institution/court custody (never co-located with disposer)",
-      "published_in": "seallink-origin/1, seallink-guardian-roster/1, seallink-contract/1",
+      "derivation_recommendation": "Independent institution/court custody (never co-located with disposer; strictly separate on-chain ECDSA seal key from off-chain BIP-340 signing key)",
+      "published_in": "seallink-origin/1, seallink-guardian-roster/1, seallink-contract/1 (seal.script_policy + optional arbiter_signing_policy)",
       "allowed_operations": ["2-of-2 guardian appointment (0x0d)", "2-of-2 roster transition (0x0f)", "2-of-2 name recovery (0x0c)", "arbiter contract termination (0x08)", "seallink-termination/1"],
       "forbidden_operations": ["unilateral_guardian_appointment", "grant_widening", "seallink-grant/1"]
     },

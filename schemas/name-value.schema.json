@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.15/schemas/name-value.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.16/schemas/name-value.schema.json",
   "title": "SealLink v1.0 Ledger Name Value (520-Byte Budget)",
-  "description": "Formal schema for SealLink-recognized top-level members in a Namecoin name value. Unknown owner-defined top-level members are permitted and ignored by SealLink readers (SL-IDEN-002), while all 71 Unicode simple case-fold aliases of link, m, and nostr are explicitly forbidden (WIRE_DUPLICATE).",
+  "description": "Formal schema for SealLink-recognized top-level members in a Namecoin name value. Unknown owner-defined top-level members are permitted and ignored by SealLink readers (SL-IDEN-002), while all 71 Unicode simple case-fold aliases of link, m, and nostr are explicitly forbidden (WIRE_DUPLICATE in name-value parsing, WIRE_MEMBER in generic Step 8).",
   "type": "object",
   "additionalProperties": true,
   "propertyNames": {
@@ -16,8 +16,7 @@
         "nOSTR", "nOSTr", "nOStR", "nOStr", "nOsTR", "nOsTr", "nOstR", "nOstr", "nO\u017fTR", "nO\u017fTr", "nO\u017ftR", "nO\u017ftr",
         "noSTR", "noSTr", "noStR", "noStr", "nosTR", "nosTr", "nostR", "no\u017fTR", "no\u017fTr", "no\u017ftR", "no\u017ftr"
       ]
-    },
-    "x-seallink-refusal": "WIRE_DUPLICATE"
+    }
   },
   "properties": {
     "link": {
@@ -42,6 +41,7 @@
       }
     },
     "nostr": {
+      "description": "Optional non-authoritative Nostr messaging/discovery key (zero SealLink protocol authority; recipient.mode='name' authenticates via manifest.sets.auth).",
       "oneOf": [
         { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" },
         {

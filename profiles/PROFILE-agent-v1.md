@@ -1,6 +1,6 @@
 # PROFILE-agent-v1: Bounded Autonomous Agent Tasks, Tool Execution, Isolated Sessions, and Guardian Intake
 
-- **Version:** `1.0.0-draft.15`
+- **Version:** `1.0.0-draft.16`
 - **Service Type:** `agent-session` (`registry/service-types.json`)
 - **Status:** `draft` (normative profile rules `decided`)
 - **Evidence / Maturity:** `vectors` (`vectors/trace-03-delegation-pool-single-use.json`, `vectors/trace-04-agent-guardian-intake.json`, `vectors/refusal-coverage-matrix.json`)
@@ -60,25 +60,25 @@ This profile defines normative SealLink authorization for autonomous software ag
 
 | Action | Argument | Schema Type | Supported `where` Predicates |
 | --- | --- | --- | --- |
-| `agent/brief` | `task_id` | `string` | `eq`, `in`, `prefix` |
-| `agent/brief` | `brief_sha256` | `hex64` | `hash_eq` |
+| `agent/brief` | `task_id` | `string` | `eq`, `in`, `prefix`, `hash_eq` |
+| `agent/brief` | `brief_sha256` | `hex64` | `eq`, `in` |
 | `agent/brief` | `max_duration_sec` | `uint64_str` | `range` |
 | `agent/brief` | `artifact_channel` *(optional)* | `string` | `eq`, `in`, `prefix` |
 | `agent/tool` | `tool_name` | `string` | `eq`, `in`, `not_in` |
-| `agent/tool` | `input_sha256` | `hex64` | `hash_eq` |
-| `agent/tool` | `resource_path` | `string` | `eq`, `in`, `not_in`, `prefix` |
+| `agent/tool` | `input_sha256` | `hex64` | `eq`, `in` |
+| `agent/tool` | `resource_path` | `string` | `eq`, `in`, `not_in`, `prefix`, `hash_eq` |
 | `agent/tool` | `max_output_bytes` | `uint64_str` | `range` |
 | `agent/tool` | `max_tokens` *(optional)* | `uint64_str` (`tokens`) | `range` |
 | `agent/tool` | `max_cost` *(optional)* | `uint64_str` (atomic currency units matching `seallink/cost` quota `unit`) | `range` |
 | `agent/session` | `op` | `string` (`start \| checkpoint \| halt`) | `eq`, `in` |
 | `agent/session` | `session_slot` | `string` | `eq`, `in`, `prefix` |
-| `agent/session` | `config_sha256` | `hex64` | `hash_eq` |
+| `agent/session` | `config_sha256` | `hex64` | `eq`, `in` |
 | `agent/session` | `max_wall_sec` | `uint64_str` | `range` |
 | `agent/guardian-message` | `origin_id` | `hex64` | `eq` |
 | `agent/guardian-message` | `subject_ward_name` | `NameStr` | `eq` |
 | `agent/guardian-message` | `revision` | `PositiveUint53` (`uint53`) | `range` |
-| `agent/guardian-message` | `message_sha256` | `hex64` | `hash_eq` |
-| `agent/guardian-message` | `channel` | `string` | `eq`, `in`, `not_in` |
+| `agent/guardian-message` | `message_sha256` | `hex64` | `eq`, `in` |
+| `agent/guardian-message` | `channel` | `string` | `eq`, `in`, `not_in`, `hash_eq` |
 | `agent/guardian-message` | `delivery_mode` | `string` (`strict_drop \| untrusted_fallback`) | `eq` |
 
 ---
@@ -92,7 +92,7 @@ An agent host or Bridge mediating incoming guardian messages for a `ward` agent 
 3. **Full admission pipeline & ward checks:** Execute `SPEC-06 §4` on the `seallink-invocation/1` and its ward `seallink-grant/1`:
    - Confirm `status_seal` is unspent (`ORIGIN_STATUS_INCOMPLETE`, `SUBJECT_ENDED`, `GUARDIAN_TRANSFER_PENDING`) and the latest effective `roster_seal` revision matches both `grant.payload.guardian_context.revision` and `arguments.revision` (`ORIGIN_STATUS_INCOMPLETE`, `GUARDIAN_QUORUM_UNMET`).
    - Verify `grant.guardian_approvals[]` per `SL-WIRE-013` and `SL-ORIG-006`: every cited slot seal is `active` and unspent on the host's Tier 1 node (`GUARDIAN_INACTIVE`), every `guardian_approvals[i].signatures` matches that guardian's live `link.grant` policy (`WIRE_SIGNATURE`), all approving slots belong to distinct `(name, registration)` guardians, and the count meets `required("effect_grant")` against `revision_size` (`GUARDIAN_QUORUM_UNMET`).
-   - Confirm `invocation.target == "ward:" + pinned_ward_origin_id` (`GRANT_TARGET_UNAUTHORIZED`), `arguments.origin_id == pinned_ward_origin_id`, `arguments.subject_ward_name == ward_name`, AND require raw message bytes `raw_message_bytes` to be supplied and satisfy `SHA256(raw_message_bytes) == arguments.message_sha256` (plus any `where.message_sha256` `hash_eq` predicate when the grant pins one exact message) (`INVOKE_CONSTRAINT_FAILED`).
+   - Confirm `invocation.target == "ward:" + pinned_ward_origin_id` (`GRANT_TARGET_UNAUTHORIZED`), `arguments.origin_id == pinned_ward_origin_id`, `arguments.subject_ward_name == ward_name`, AND require raw message bytes `raw_message_bytes` to be supplied and satisfy `SHA256(raw_message_bytes) == arguments.message_sha256` (plus any `where.message_sha256` `eq`/`in` predicate when the grant pins one exact message digest) (`INVOKE_CONSTRAINT_FAILED`).
 4. **Normative default `delivery_mode = "strict_drop"`:** For ward agents, **`strict_drop` is the normative default** (`AgentGuardianMessageArgs.delivery_mode`): any unauthenticated, malformed, or refused external message MUST be dropped at the Bridge/host boundary before entering the model context. Hosts MAY permit `untrusted_fallback` ONLY when explicitly enabled by local administrator policy and strictly isolated outside the Authority Frame.
 5. **Canonical `AuthorityFrame` & receipt:** Only after steps 1–3 succeed MAY the host construct the canonical JCS `AuthorityFrame` (`schemas/profile-agent.schema.json#/$defs/AuthorityFrame`), compute `frame_sha256 = SHA256(canonical_JCS(AuthorityFrame))`, and emit `AgentGuardianMessageResult` (`delivered = true`, `verified_slots`, `verified_guardians`, `message_sha256`, `frame_sha256`, `recorded_at`) + signed `seallink-receipt/1` (`vectors/trace-04-agent-guardian-intake.json`).
 

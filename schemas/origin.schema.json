@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.15/schemas/origin.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.16/schemas/origin.schema.json",
   "title": "SealLink v1.0 Origin Certificate (Birth, Materialization, Incorporation)",
   "type": "object",
   "additionalProperties": false,
@@ -32,7 +32,7 @@
           "required": ["intended_name", "intended_owner_policy"],
           "properties": {
             "intended_name": { "$ref": "common.schema.json#/$defs/NameStr" },
-            "intended_owner_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+            "intended_owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
             "majority_commitment": {
               "$ref": "common.schema.json#/$defs/Hex64",
               "description": "Salted selective-disclosure commitment H_tag('seallink-clause/1', salt_32B || JCS({majority_unix: T})) with an independent 32-byte CSPRNG salt. Mandatory for minor person origins; off-chain disclosure MUST accompany guardianship verification."
@@ -40,7 +40,13 @@
             "config_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
             "identity_commitments": {
               "type": "object",
+              "minProperties": 1,
               "maxProperties": 64,
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                "not": { "pattern": "\n" }
+              },
               "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" },
               "description": "Optional per-attribute salted selective-disclosure commitments H_tag('seallink-clause/1', salt_32B || JCS(claim_obj)) using an independent 32-byte CSPRNG salt per attribute."
             }
@@ -52,7 +58,7 @@
           "required": ["revision", "revision_size", "disposer_pk", "arbiter_pk", "challenger_pk", "roster_seal", "appointment_delay_blocks", "quorums", "slots"],
           "properties": {
             "revision": { "type": "integer", "const": 1 },
-            "revision_size": { "type": "integer", "minimum": 1, "maximum": 32, "x-seallink-refusal": "WIRE_INTEGER" },
+            "revision_size": { "type": "integer", "minimum": 1, "maximum": 32 },
             "disposer_pk": {
               "$ref": "common.schema.json#/$defs/BranchKeySpec",
               "description": "Disposer ECDSA key or native P2WSH m-of-n multisig (2<=n<=5) for both_of_2/either_of_2/guardian_slot_pending seals."
@@ -69,7 +75,7 @@
               "$ref": "common.schema.json#/$defs/Seal",
               "description": "both_of_2(disposer_pk, arbiter_pk) seal spent with action 0x0f to advance guardianship revision."
             },
-            "appointment_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535, "x-seallink-refusal": "WIRE_INTEGER" },
+            "appointment_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535 },
             "quorums": { "$ref": "common.schema.json#/$defs/QuorumMap" },
             "slots": {
               "type": "array",
@@ -80,7 +86,7 @@
                 "additionalProperties": false,
                 "required": ["slot", "initial_guardian_commitment", "vacant_utxo"],
                 "properties": {
-                  "slot": { "type": "integer", "minimum": 1, "maximum": 32, "x-seallink-refusal": "WIRE_INTEGER" },
+                  "slot": { "type": "integer", "minimum": 1, "maximum": 32 },
                   "initial_guardian_commitment": {
                     "$ref": "common.schema.json#/$defs/Hex64",
                     "description": "Salted selective-disclosure commitment H_tag('seallink-clause/1', salt_i || JCS(initial_guardian_NamePin)) using an independent 32-byte CSPRNG salt."
@@ -112,7 +118,7 @@
                 "mode": { "const": "dual_party_delayed" },
                 "disposer_pk": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
                 "arbiter_pk": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
-                "delay_blocks": { "type": "integer", "minimum": 144, "maximum": 525600, "x-seallink-refusal": "WIRE_INTEGER" },
+                "delay_blocks": { "type": "integer", "minimum": 144, "maximum": 525600 },
                 "recovery_seal": { "$ref": "common.schema.json#/$defs/Seal" }
               }
             }

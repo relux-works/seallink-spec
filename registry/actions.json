@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Authoritative Action Profile Registry (SPEC-06, SPEC-07, PROFILE-mail-v1, PROFILE-agent-v1). Machine-readable SSOT for action argument/result schemas, target authority rules, mandatory quotas, allowed where-predicates, and guardian event classes. Executors MUST refuse unregistered actions unless explicitly enabled via a local SLIP profile.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.15",
+  "version": "1.0.0-draft.16",
   "actions": [
     {
       "action": "mail/list",
@@ -12,6 +12,7 @@
       "target_pattern": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$",
       "target_authority": "mailbox_owner",
       "external_mutation": false,
+      "discloses_data": true,
       "allows_executor_ref": true,
       "allows_bearer_session": true,
       "requires_contract": false,
@@ -21,8 +22,8 @@
       "quota_consuming": false,
       "required_quotas": [],
       "allowed_where_predicates": {
-        "folder": ["eq", "in", "not_in", "prefix"],
-        "sender_domain": ["eq", "in", "not_in", "suffix"],
+        "folder": ["eq", "in", "not_in", "prefix", "hash_eq"],
+        "sender_domain": ["eq", "in", "not_in", "suffix", "hash_eq"],
         "max_bytes": ["range"]
       },
       "guardian_event_class": "routine_read"
@@ -36,6 +37,7 @@
       "target_pattern": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$",
       "target_authority": "mailbox_owner",
       "external_mutation": false,
+      "discloses_data": true,
       "allows_executor_ref": true,
       "allows_bearer_session": true,
       "requires_contract": false,
@@ -45,9 +47,9 @@
       "quota_consuming": false,
       "required_quotas": [],
       "allowed_where_predicates": {
-        "folder": ["eq", "in", "not_in", "prefix"],
-        "message_id": ["eq", "in"],
-        "sender_domain": ["eq", "in", "not_in", "suffix"],
+        "folder": ["eq", "in", "not_in", "prefix", "hash_eq"],
+        "message_id": ["eq", "in", "hash_eq"],
+        "sender_domain": ["eq", "in", "not_in", "suffix", "hash_eq"],
         "max_bytes": ["range"]
       },
       "guardian_event_class": "routine_read"
@@ -61,6 +63,7 @@
       "target_pattern": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$",
       "target_authority": "mailbox_owner",
       "external_mutation": true,
+      "discloses_data": false,
       "allows_executor_ref": false,
       "allows_bearer_session": true,
       "requires_contract": false,
@@ -76,9 +79,9 @@
         }
       ],
       "allowed_where_predicates": {
-        "to": ["eq", "in", "not_in", "suffix"],
-        "subject": ["eq", "prefix"],
-        "body_sha256": ["hash_eq"],
+        "to": ["eq", "in", "not_in", "suffix", "hash_eq"],
+        "subject": ["eq", "prefix", "hash_eq"],
+        "body_sha256": ["eq", "in"],
         "size_bytes": ["range"]
       },
       "guardian_event_class": "effect_grant"
@@ -92,6 +95,7 @@
       "target_pattern": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$",
       "target_authority": "station_host",
       "external_mutation": false,
+      "discloses_data": false,
       "allows_executor_ref": false,
       "allows_bearer_session": true,
       "requires_contract": false,
@@ -107,10 +111,10 @@
         }
       ],
       "allowed_where_predicates": {
-        "task_id": ["eq", "in", "prefix"],
-        "brief_sha256": ["hash_eq"],
+        "task_id": ["eq", "in", "prefix", "hash_eq"],
+        "brief_sha256": ["eq", "in"],
         "max_duration_sec": ["range"],
-        "artifact_channel": ["eq", "in", "prefix"]
+        "artifact_channel": ["eq", "in", "prefix", "hash_eq"]
       },
       "guardian_event_class": "effect_grant"
     },
@@ -123,6 +127,7 @@
       "target_pattern": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$",
       "target_authority": "station_host",
       "external_mutation": true,
+      "discloses_data": true,
       "allows_executor_ref": false,
       "allows_bearer_session": true,
       "requires_contract": false,
@@ -139,8 +144,8 @@
       ],
       "allowed_where_predicates": {
         "tool_name": ["eq", "in", "not_in"],
-        "input_sha256": ["hash_eq"],
-        "resource_path": ["eq", "in", "not_in", "prefix"],
+        "input_sha256": ["eq", "in"],
+        "resource_path": ["eq", "in", "not_in", "prefix", "hash_eq"],
         "max_output_bytes": ["range"],
         "max_tokens": ["range"],
         "max_cost": ["range"]
@@ -156,6 +161,7 @@
       "target_pattern": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$",
       "target_authority": "station_host",
       "external_mutation": true,
+      "discloses_data": false,
       "allows_executor_ref": false,
       "allows_bearer_session": true,
       "requires_contract": true,
@@ -172,8 +178,8 @@
       ],
       "allowed_where_predicates": {
         "op": ["eq", "in"],
-        "session_slot": ["eq", "in", "prefix"],
-        "config_sha256": ["hash_eq"],
+        "session_slot": ["eq", "in", "prefix", "hash_eq"],
+        "config_sha256": ["eq", "in"],
         "max_wall_sec": ["range"]
       },
       "guardian_event_class": "effect_grant"
@@ -187,6 +193,7 @@
       "target_pattern": "^ward:([0-9a-f]{64})$",
       "target_authority": "pinned_ward",
       "external_mutation": false,
+      "discloses_data": false,
       "allows_executor_ref": false,
       "allows_bearer_session": false,
       "requires_contract": false,
@@ -199,8 +206,8 @@
         "origin_id": ["eq"],
         "subject_ward_name": ["eq"],
         "revision": ["range"],
-        "message_sha256": ["hash_eq"],
-        "channel": ["eq", "in", "not_in"],
+        "message_sha256": ["eq", "in"],
+        "channel": ["eq", "in", "not_in", "hash_eq"],
         "delivery_mode": ["eq"]
       },
       "guardian_event_class": "effect_grant"

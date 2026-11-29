@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.15/schemas/grant.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.16/schemas/grant.schema.json",
   "title": "SealLink v1.0 Universal Grant & Issuance Preparation",
   "oneOf": [
     {
@@ -46,7 +46,7 @@
       "properties": {
         "name": { "$ref": "common.schema.json#/$defs/NameStr" },
         "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
-        "owner_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+        "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
         "role_policy": { "$ref": "common.schema.json#/$defs/ThresholdPolicy" }
       }
     },
@@ -73,76 +73,26 @@
           "oneOf": [
             {
               "type": "object",
-              "additionalProperties": false,
-              "required": ["mode", "key"],
+              "allOf": [
+                { "$ref": "common.schema.json#/$defs/DeviceKeySpec" }
+              ],
+              "required": ["mode"],
               "properties": {
-                "mode": { "const": "key" },
-                "key": { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" }
-              }
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["mode", "alg", "key"],
-              "properties": {
-                "mode": { "const": "key" },
-                "alg": { "const": "p256" },
-                "key": { "$ref": "common.schema.json#/$defs/P256Pubkey66" }
-              }
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["mode", "alg", "key"],
-              "properties": {
-                "mode": { "const": "key" },
-                "alg": { "const": "ed25519" },
-                "key": { "$ref": "common.schema.json#/$defs/Ed25519Pubkey64" }
-              }
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["mode", "alg", "key"],
-              "properties": {
-                "mode": { "const": "key" },
-                "alg": { "const": "ssh-ed25519" },
-                "key": { "$ref": "common.schema.json#/$defs/Ed25519Pubkey64" }
-              }
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["mode", "alg", "key", "rp_id"],
-              "properties": {
-                "mode": { "const": "key" },
-                "alg": { "const": "fido2-es256" },
-                "key": { "$ref": "common.schema.json#/$defs/P256Pubkey66" },
-                "rp_id": { "$ref": "common.schema.json#/$defs/RpIdStr" },
-                "presence_attestation": { "$ref": "common.schema.json#/$defs/PresenceAttestation" }
-              }
-            },
-            {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["mode", "alg", "key", "rp_id"],
-              "properties": {
-                "mode": { "const": "key" },
-                "alg": { "const": "fido2-eddsa" },
-                "key": { "$ref": "common.schema.json#/$defs/Ed25519Pubkey64" },
-                "rp_id": { "$ref": "common.schema.json#/$defs/RpIdStr" },
-                "presence_attestation": { "$ref": "common.schema.json#/$defs/PresenceAttestation" }
-              }
+                "mode": { "const": "key" }
+              },
+              "unevaluatedProperties": false
             },
             {
               "type": "object",
               "additionalProperties": false,
               "required": ["mode", "name", "registration", "owner_policy"],
+              "description": "Named recipient authorized via an enrolled, unspent entry in the recipient's manifest.sets.auth (presented out-of-band as recipient_auth_proof + recipient_manifest). Optional min_presence requires an authenticator-asserted fido2-* sets.auth key under optional module webauthn-fido2.",
               "properties": {
                 "mode": { "const": "name" },
                 "name": { "$ref": "common.schema.json#/$defs/NameStr" },
                 "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
-                "owner_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
+                "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
+                "min_presence": { "$ref": "common.schema.json#/$defs/Fido2Presence" }
               }
             },
             {
@@ -152,19 +102,23 @@
               "properties": {
                 "mode": { "const": "group" },
                 "threshold": { "$ref": "common.schema.json#/$defs/DeviceThresholdPolicy" },
-                "presence_attestation": { "$ref": "common.schema.json#/$defs/PresenceAttestation" }
+                "presence": { "$ref": "common.schema.json#/$defs/Fido2Presence" }
               },
               "allOf": [
                 {
-                  "if": { "required": ["presence_attestation"], "properties": { "presence_attestation": { "enum": ["up", "uv"] } } },
-                  "then": {
+                  "if": {
+                    "type": "object",
+                    "required": ["threshold"],
                     "properties": {
                       "threshold": {
+                        "type": "object",
                         "required": ["alg"],
                         "properties": { "alg": { "enum": ["fido2-es256", "fido2-eddsa"] } }
                       }
                     }
-                  }
+                  },
+                  "then": { "required": ["presence"] },
+                  "else": { "not": { "required": ["presence"] } }
                 }
               ]
             }
@@ -210,7 +164,6 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 1440,
-          "x-seallink-refusal": "WIRE_INTEGER",
           "description": "Optional issuer-requested minimum confirmation depth for anchor/seal (omitted defaults to 1)."
         },
         "revocation": {
@@ -330,7 +283,7 @@
                       "properties": {
                         "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
                         "first": { "$ref": "common.schema.json#/$defs/Vout" },
-                        "count": { "type": "integer", "minimum": 1, "maximum": 2048, "x-seallink-refusal": "WIRE_INTEGER" },
+                        "count": { "type": "integer", "minimum": 1, "maximum": 2048 },
                         "script_policy": { "$ref": "common.schema.json#/$defs/P2wpkhScriptPolicy" },
                         "stop_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
                         "stop_first": { "$ref": "common.schema.json#/$defs/Vout" },
@@ -448,66 +401,14 @@
       "oneOf": [
         {
           "type": "object",
-          "additionalProperties": false,
-          "required": ["mode", "key"],
+          "allOf": [
+            { "$ref": "common.schema.json#/$defs/DeviceKeySpec" }
+          ],
+          "required": ["mode"],
           "properties": {
-            "mode": { "const": "exact_key" },
-            "key": { "$ref": "common.schema.json#/$defs/XOnlyPubkey64" }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["mode", "alg", "key"],
-          "properties": {
-            "mode": { "const": "exact_key" },
-            "alg": { "const": "p256" },
-            "key": { "$ref": "common.schema.json#/$defs/P256Pubkey66" }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["mode", "alg", "key"],
-          "properties": {
-            "mode": { "const": "exact_key" },
-            "alg": { "const": "ed25519" },
-            "key": { "$ref": "common.schema.json#/$defs/Ed25519Pubkey64" }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["mode", "alg", "key"],
-          "properties": {
-            "mode": { "const": "exact_key" },
-            "alg": { "const": "ssh-ed25519" },
-            "key": { "$ref": "common.schema.json#/$defs/Ed25519Pubkey64" }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["mode", "alg", "key", "rp_id"],
-          "properties": {
-            "mode": { "const": "exact_key" },
-            "alg": { "const": "fido2-es256" },
-            "key": { "$ref": "common.schema.json#/$defs/P256Pubkey66" },
-            "rp_id": { "$ref": "common.schema.json#/$defs/RpIdStr" },
-            "presence_attestation": { "$ref": "common.schema.json#/$defs/PresenceAttestation" }
-          }
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["mode", "alg", "key", "rp_id"],
-          "properties": {
-            "mode": { "const": "exact_key" },
-            "alg": { "const": "fido2-eddsa" },
-            "key": { "$ref": "common.schema.json#/$defs/Ed25519Pubkey64" },
-            "rp_id": { "$ref": "common.schema.json#/$defs/RpIdStr" },
-            "presence_attestation": { "$ref": "common.schema.json#/$defs/PresenceAttestation" }
-          }
+            "mode": { "const": "exact_key" }
+          },
+          "unevaluatedProperties": false
         },
         {
           "type": "object",
@@ -517,7 +418,8 @@
             "mode": { "const": "exact_name" },
             "name": { "$ref": "common.schema.json#/$defs/NameStr" },
             "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
-            "owner_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
+            "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
+            "min_presence": { "$ref": "common.schema.json#/$defs/Fido2Presence" }
           }
         },
         {
@@ -531,7 +433,8 @@
               "minItems": 1,
               "maxItems": 16,
               "items": { "$ref": "common.schema.json#/$defs/NamePin" }
-            }
+            },
+            "min_presence": { "$ref": "common.schema.json#/$defs/Fido2Presence" }
           }
         }
       ]

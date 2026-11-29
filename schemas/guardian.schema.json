@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.15/schemas/guardian.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.16/schemas/guardian.schema.json",
   "title": "SealLink v1.0 Name Binding, Guardianship, Roster Transition, Capacity & Subject End",
   "$defs": {
     "NameBinding": {
@@ -14,11 +14,11 @@
             "network": { "$ref": "common.schema.json#/$defs/Network" },
             "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
             "origin_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "seq": { "type": "integer", "const": 1, "x-seallink-refusal": "WIRE_INTEGER" },
+            "seq": { "type": "integer", "const": 1 },
             "binding_mode": { "const": "initial" },
             "name": { "$ref": "common.schema.json#/$defs/NameStr" },
             "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
-            "owner_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
+            "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" }
           }
         },
         {
@@ -30,11 +30,11 @@
             "network": { "$ref": "common.schema.json#/$defs/Network" },
             "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
             "origin_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "seq": { "type": "integer", "minimum": 2, "maximum": 9007199254740991, "x-seallink-refusal": "WIRE_INTEGER" },
+            "seq": { "type": "integer", "minimum": 2, "maximum": 9007199254740991 },
             "binding_mode": { "const": "recovery" },
             "name": { "$ref": "common.schema.json#/$defs/NameStr" },
             "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
-            "owner_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+            "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
             "supersedes_binding_id": { "$ref": "common.schema.json#/$defs/Hex64" },
             "next_recovery_vout": {
               "$ref": "common.schema.json#/$defs/Vout",
@@ -52,11 +52,11 @@
             "network": { "$ref": "common.schema.json#/$defs/Network" },
             "genesis": { "$ref": "common.schema.json#/$defs/Hex64" },
             "origin_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "seq": { "type": "integer", "minimum": 2, "maximum": 9007199254740991, "x-seallink-refusal": "WIRE_INTEGER" },
+            "seq": { "type": "integer", "minimum": 2, "maximum": 9007199254740991 },
             "binding_mode": { "const": "voluntary" },
             "name": { "$ref": "common.schema.json#/$defs/NameStr" },
             "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
-            "owner_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+            "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
             "supersedes_binding_id": { "$ref": "common.schema.json#/$defs/Hex64" },
             "consent_outpoint": {
               "$ref": "common.schema.json#/$defs/Outpoint",
@@ -65,8 +65,8 @@
             "delay_blocks": {
               "type": "integer",
               "minimum": 144,
-              "maximum": 35000,
-              "x-seallink-refusal": "WIRE_INTEGER"
+              "maximum": 525600,
+              "description": "Voluntary rebind quiet-window blocks; LedgerBindingProfile additionally caps delay_blocks <= voluntary_rebind_max_delay_blocks (35,000 on Namecoin where D = 36,000)."
             }
           }
         }
@@ -113,7 +113,7 @@
                 "activation_mode": { "const": "initial" },
                 "origin_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
-                "slot": { "type": "integer", "minimum": 1, "maximum": 32, "x-seallink-refusal": "WIRE_INTEGER" },
+                "slot": { "type": "integer", "minimum": 1, "maximum": 32 },
                 "revision": { "type": "integer", "const": 1 },
                 "guardian": { "$ref": "common.schema.json#/$defs/NamePin" },
                 "prev_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
@@ -143,7 +143,7 @@
                 "activation_mode": { "const": "appointed" },
                 "origin_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
-                "slot": { "type": "integer", "minimum": 1, "maximum": 32, "x-seallink-refusal": "WIRE_INTEGER" },
+                "slot": { "type": "integer", "minimum": 1, "maximum": 32 },
                 "revision": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
                 "guardian": { "$ref": "common.schema.json#/$defs/NamePin" },
                 "prev_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
@@ -160,7 +160,7 @@
                   "description": "MUST be either_of_2(guardian_seal_pk, disposer_pk) created at vout 0 by Stage 2 activation (0x0e)."
                 },
                 "term": { "$ref": "#/$defs/GuardianTerm" },
-                "effective_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535, "x-seallink-refusal": "WIRE_INTEGER" }
+                "effective_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535 }
               }
             }
           ]
@@ -189,15 +189,15 @@
             "origin_id": { "$ref": "common.schema.json#/$defs/Hex64" },
             "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
             "prev_revision": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
-            "revision": { "type": "integer", "minimum": 2, "maximum": 9007199254740991, "x-seallink-refusal": "WIRE_INTEGER" },
-            "revision_size": { "type": "integer", "minimum": 1, "maximum": 32, "x-seallink-refusal": "WIRE_INTEGER" },
+            "revision": { "type": "integer", "minimum": 2, "maximum": 9007199254740991 },
+            "revision_size": { "type": "integer", "minimum": 1, "maximum": 32 },
             "disposer_pk": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
             "arbiter_pk": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
             "challenger_pk": { "$ref": "common.schema.json#/$defs/BranchKeySpec" },
             "prev_roster_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
             "next_roster_vout": { "$ref": "common.schema.json#/$defs/Vout" },
             "next_roster_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
-            "effective_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535, "x-seallink-refusal": "WIRE_INTEGER" },
+            "effective_delay_blocks": { "type": "integer", "minimum": 1, "maximum": 65535 },
             "quorums": { "$ref": "common.schema.json#/$defs/QuorumMap" },
             "slots": {
               "type": "array",
@@ -211,7 +211,7 @@
                     "additionalProperties": false,
                     "required": ["slot", "action", "active_outpoint", "guardian_id"],
                     "properties": {
-                      "slot": { "type": "integer", "minimum": 1, "maximum": 32, "x-seallink-refusal": "WIRE_INTEGER" },
+                      "slot": { "type": "integer", "minimum": 1, "maximum": 32 },
                       "action": { "const": "retain_active" },
                       "active_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
                       "guardian_id": { "$ref": "common.schema.json#/$defs/Hex64" }
@@ -222,7 +222,7 @@
                     "additionalProperties": false,
                     "required": ["slot", "action", "vacant_outpoint"],
                     "properties": {
-                      "slot": { "type": "integer", "minimum": 1, "maximum": 32, "x-seallink-refusal": "WIRE_INTEGER" },
+                      "slot": { "type": "integer", "minimum": 1, "maximum": 32 },
                       "action": { "const": "retain_vacant" },
                       "vacant_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" }
                     }
@@ -232,7 +232,7 @@
                     "additionalProperties": false,
                     "required": ["slot", "action", "new_vacant_vout", "new_vacant_policy"],
                     "properties": {
-                      "slot": { "type": "integer", "minimum": 1, "maximum": 32, "x-seallink-refusal": "WIRE_INTEGER" },
+                      "slot": { "type": "integer", "minimum": 1, "maximum": 32 },
                       "action": { "const": "new_vacant" },
                       "new_vacant_vout": { "$ref": "common.schema.json#/$defs/Vout" },
                       "new_vacant_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
@@ -268,7 +268,7 @@
             "status_prev_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
             "next_status_vout": { "$ref": "common.schema.json#/$defs/Vout" },
             "next_status_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
-            "subject_new_owner_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+            "subject_new_owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
             "basis_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
             "issued_at": { "$ref": "common.schema.json#/$defs/Uint53" }
           }
