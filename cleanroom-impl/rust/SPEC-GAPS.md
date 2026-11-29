@@ -114,3 +114,55 @@
   branch and off-chain BIP-340 signing, which SL-ARCH-006 ("on-chain ECDSA keys NEVER sign off-chain BIP-340
   objects") and SPEC-05 §2.3 ("NEVER slice 02/03 from ECDSA keys") forbid in spirit. No rule says whether a
   verifier must refuse such key reuse. The same vector also carries no `spend_txid` at all and admits.
+- G-029 (SPEC-06 §4 Step 9 vs Step 10c; `bnd-delegation-same-action-wrong-target-refuse`,
+  `bnd-delegation-child-not-before-earlier-than-root-refuse`): Step 9 lists "ordinal row coin spend on `0x01`
+  alongside child's own `(child_seal_txid, child_seal_vout + 1)` (`GRANT_ROW_INVALID` / `CHAIN_TX_CONSTRUCTION`)"
+  BEFORE "mechanical child narrowing (`GRANT_CHILD_WIDER`)". In both vectors the child's `0x01` anchor spends only
+  the row coin (no child linkage input) and the expected refusal is `GRANT_CHILD_WIDER`, so the child-linkage
+  `CHAIN_TX_CONSTRUCTION` can only be a Step 10c check. Implemented that way (`d8-r3-b1-...-missing-seal-linkage`
+  still refuses `CHAIN_TX_CONSTRUCTION` at 10c).
+- G-030 (SPEC-06 §4 Step 11a; `d16-mut-named-recipient-2of2-sig-policy-refuse`): Step 11a lists the `sets.auth`
+  entry seal (`SEAL_SPENT` / `SEAL_UNAVAILABLE`) before "verify `invocation.signatures.policy` equals the enrolled
+  `AuthEntry` key (`WIRE_SIGNATURE`)". The vector spends the auth-entry seal AND presents a 2-of-2 policy and
+  expects `WIRE_SIGNATURE` ("before auth-entry seal check"). Chosen: inclusion proof -> policy equality -> entry
+  seal -> presence / authenticator flags. Whether a wrong 1-of-1 key with a spent seal is `WIRE_SIGNATURE` or
+  `SEAL_SPENT` is not determined by any vector.
+- G-031 (SPEC-06 §4 Step 3a vs Step 4b; `d7-grant-chain-mismatch-refuse`): the presented grant carries a foreign
+  `genesis` while `proof_path[0].grant_id` still names the original grant id, so a Step-3a lookup by id fails first
+  (`WIRE_MEMBER`, as in `branch-inv-missing-grant-in-bundle`). The vector expects `CHAIN_MISMATCH`, i.e. the
+  `(network, genesis)` pin of every PRESENTED grant is checked at presentation, before proof-path lookup and before
+  Step 3b/4a. The spec places the pin at Step 4b only.
+- G-032 (SPEC-05 §2.1 item 3(b) vs `d8-r2-01-machine-clause-config-sha256-mismatch-refuse`): the spec says a
+  disclosed `machine_terms.config_sha256 != contract.config_sha256` refuses `CONTRACT_TERMS_MISMATCH`; the vector
+  expects `CONTRACT_CONFIG_MISMATCH`.
+- G-033 (SPEC-05 §2.2 "Assent freshness anchored at conclusion/issuance" vs every contract-bound invocation ADMIT
+  vector without `contract_anchor_txid`, e.g. `d7-bnd-r3b5-machine-clause-exact-window-admit`): the spec demands
+  freshness against the confirmed `block_time` of the `0x01` grant anchor for unanchored contracts and
+  `CHAIN_FRAME_INVALID` when that `block_time` is missing, "NEVER silently falling back to local wall-clock `now`".
+  The `0x01` issuance transactions in those vectors carry no `block_time` and the cases ADMIT; only a presented
+  `contract_anchor_txid` without `block_time` refuses (`d8-r2-02-...`). Implemented: anchor-time evaluation only when
+  `bundle.contract_anchor_txid` is presented, otherwise the live decision clock.
+- G-034 (RUNNERS.md §4.6 `invocation` "`write_race` CAS fault injection"; `d8-mk-write-race-cas-fenced`,
+  `-cas-lost`, `-value-error-wire-size`): the three `write_race` modes (`"fence"`, `"drift"`, `"value_err"`), the
+  `external_witness` object (`journal_id`, `pos`, `commitment`, `active_write_token`) and `write_token` are not
+  defined in RUNNERS.md or any schema. `value_err` expects `WIRE_SIZE` for "an unregistered ValueError raised during
+  journal.append" — an implementation-internal exception class with no normative counterpart.
+- G-035 (extends G-018; matrix `INVOKE_REPLAY`, `JOURNAL_FENCED`, `QUOTA_CLOCK_REGRESSION`, security
+  `branch-inv-journal-*`, `d7-b08-agent-session-checkpoint-zero-debit-admit`): further private journal-seed keys:
+  `nonces` (`{nonce: invocation_id}`), `write_token_active`, `quota_watermarks` (keyed by bare
+  `kind|resource|unit|window`, no account scope), `quotas_used` (`{scope: "own:<grant_id>", quota_key, bucket_id,
+  used}`), `closures` keyed by ad-hoc strings (`"<txid>:<vout>"` meaning a seal for `SEAL_SPENT` but a row
+  `(grant_id, ordinal)` for `GRANT_ROW_STOPPED`; `cause` or `reason`).
+- G-036 (SPEC-06 §4 Step 7a vs `d13-m8-role-a-to-b-to-a-plus-0x0b-refuses-cred-issuer-closed`): Step 7a orders
+  `link.grant` continuity (`NAME_ROLE_CHANGED`) before the live `0x0b` status (`CRED_ISSUER_CLOSED`); the vector
+  (rotation A->B->A after `recent_block` plus a `0x0b` on A) expects `CRED_ISSUER_CLOSED`. Step 6c states the
+  opposite precedence only for DURABLE closures. Implemented `0x0b` first.
+- G-037 (RUNNERS.md §4.6 `invocation` optional input `actual_quota_usage`; `bnd-inv-now-eq-iat-and-settle-eq-0-admit`):
+  key grammar (`"seallink/count|mail/read|calls|term"` for a grant without quotas) and effect on the verdict are
+  undefined; `verify_invocation` is specified as Phase-1 admission only. Ignored.
+- G-038 (SL-GRNT-006 "evaluate every `where` predicate against `payload.arguments`" + `registry/constraints.json`
+  `match_rule` vs PROFILE-mail-v1 §4.1; `d10-h15-mail-read-exact-max-bytes-admit`): the grant constrains
+  `sender_domain` and `max_bytes`, the invocation supplies neither argument (both optional in `MailReadArgs`) and the
+  case ADMITs on server metadata alone. Whether an absent constrained argument fails the predicate is unspecified;
+  chosen: for `mail/read` `folder` / `sender_domain` / `max_bytes`, an absent argument defers to
+  `actual_message_meta`, a present argument must match too.

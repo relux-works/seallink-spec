@@ -6,6 +6,7 @@
 pub mod chain;
 pub mod constraints;
 pub mod contracts;
+pub mod grants;
 pub mod crypto;
 pub mod guardian;
 pub mod hash;

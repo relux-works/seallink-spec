@@ -34,8 +34,9 @@ pub struct Journal {
     pub witness_commitment: H32,
     pub active_token: u64,
     pub write_token: u64,
-    /// Fault injection: the next CAS advance loses the race.
-    pub write_race: bool,
+    /// Fault injection between continuity check and CAS advance: `fence` (another replica took
+    /// the write token), `drift` (witness head moved), `value_err` (local store write fault).
+    pub write_race: Option<String>,
     // derived state
     pub closures: Vec<Closure>,
     pub nonces: BTreeMap<(String, String), Value>,
@@ -128,7 +129,7 @@ impl Journal {
             witness_commitment: c,
             active_token: 1,
             write_token: 1,
-            write_race: false,
+            write_race: None,
             closures: vec![],
             nonces: BTreeMap::new(),
             auth_nonces: BTreeMap::new(),
@@ -217,6 +218,23 @@ impl Journal {
                 j.quotas_used.insert(k, used);
             }
         }
+        if let Some(Value::Obj(ns)) = seed.get("nonces") {
+            for (n, inv) in ns {
+                let mut b = Value::obj();
+                b.set("scope", Value::s("invocation"));
+                b.set("nonce", Value::s(n));
+                b.set("invocation_id", inv.clone());
+                j.nonces.insert(("invocation".to_string(), n.clone()), b);
+            }
+        }
+        if let Some(Value::Obj(ws)) = seed.get("quota_watermarks") {
+            for (k, v) in ws {
+                j.quota_watermarks.insert(k.clone(), v.as_u64().unwrap_or(0));
+            }
+        }
+        if seed.bool_at("write_token_active") == Some(false) {
+            j.active_token = j.write_token + 1;
+        }
         if let Some(w) = seed.str_at("witness_journal_id") {
             j.witness_id = w.to_string();
         }
@@ -303,10 +321,16 @@ impl Journal {
         self.check_continuity()?;
         let e = self.make_entry(kind, body);
         Self::validate_entry(cfg, &e)?;
-        if self.write_race {
-            // another replica advanced the shared witness between our read and our CAS
-            self.active_token += 1;
-            return Err("JOURNAL_FENCED");
+        match self.write_race.as_deref() {
+            Some("drift") => return Err("JOURNAL_LOST"),
+            // an unclassified local write fault fails closed with a registered wire code
+            Some("value_err") => return Err("WIRE_SIZE"),
+            Some(_) => {
+                // another replica advanced the shared witness between our read and our CAS
+                self.active_token += 1;
+                return Err("JOURNAL_FENCED");
+            }
+            None => {}
         }
         let c = tagged_parts("seallink-journal/1", &[&self.commitment, &jcs(&e)]);
         self.apply(&e);
@@ -394,8 +418,7 @@ impl Journal {
                     if let Some(rs) = body.arr_at("reservations") {
                         for line in rs {
                             if line.str_at("window").map(|w| w.starts_with("seconds:")).unwrap_or(false) {
-                                let (scope, qk, _b) = line_key(line, None);
-                                let k = format!("{}|{}", scope, qk);
+                                let (_scope, k, _b) = line_key(line, None);
                                 let cur = self.quota_watermarks.get(&k).cloned().unwrap_or(0);
                                 self.quota_watermarks.insert(k, cur.max(rec));
                             }
