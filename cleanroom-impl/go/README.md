@@ -40,4 +40,4 @@ The harness locates the repository root by walking up to `vectors/RUNNERS.md`. Y
 | `internal/contracts`, `internal/logs`, `internal/identity`, `internal/services`, `internal/sessions` | SPEC-05 contracts/credentials/notary/releases/`0x14` logs; SPEC-03 identity; SPEC-07 federation/migration; bearer sessions. |
 | `internal/runner`, `cmd/slconform` | RUNNERS.md runner contracts (every runner the vectors dispatch: 42 security + 3 matrix-only), direct Phase-A executors, trace executors. |
 
-Each package directory also has a `SPEC-GAPS-notes.md` with working notes, merged into `SPEC-GAPS.md`.
+Nine package directories also have a `SPEC-GAPS-notes.md` with the working notes made during implementation. These are merged, verified and ranked in `SPEC-GAPS.md`.

@@ -31,7 +31,8 @@ func deepCopy(v any) any {
 }
 
 // applyPatch deep-merges a trace chain_patch into the chain view (SPEC-GAP: trace patch
-// semantics are undocumented; vectors patch nested tx outputs, e.g. trace-01 step 3).
+// semantics are undocumented; trace-04 step downgraded_routine_read_event_class_refused adds
+// nested txs entries, which a shallow replace would drop).
 func applyPatch(ch map[string]any, patch map[string]any) {
 	for k, v := range patch {
 		if pm, ok := v.(map[string]any); ok {
