@@ -24,6 +24,7 @@ type tally struct {
 }
 
 func (t *tally) check(group, id string, ok bool, detail string) {
+	t.res.Records = append(t.res.Records, Record{Suite: t.res.Suite, Group: group, ID: id, Pass: ok})
 	t.res.Total++
 	br := t.res.ByRunner[group]
 	br[1]++

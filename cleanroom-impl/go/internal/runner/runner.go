@@ -144,6 +144,19 @@ type Result struct {
 	Passed   int
 	Failures []string
 	ByRunner map[string][2]int // runner -> {passed, total}
+	Records  []Record          // per-case / per-check outcomes (for cross-implementation diffs)
+}
+
+// Record is one executed case or check.
+type Record struct {
+	Suite      string `json:"suite"`
+	Group      string `json:"group"` // runner (dispatched suites) or section (direct / trace)
+	ID         string `json:"id"`
+	Pass       bool   `json:"pass"`
+	ExpVerdict string `json:"expected_verdict,omitempty"`
+	ExpRefusal string `json:"expected_refusal,omitempty"`
+	Verdict    string `json:"verdict,omitempty"`
+	Refusal    string `json:"refusal,omitempty"`
 }
 
 // RunSuite executes all cases of a runner-dispatched suite.
@@ -155,6 +168,7 @@ func RunSuite(rel string, filter func(*Case) bool) Result {
 		}
 		out := Run(c)
 		ok := Pass(c, out)
+		res.Records = append(res.Records, Record{Suite: rel, Group: c.Runner, ID: c.ID, Pass: ok, ExpVerdict: c.ExpVerdict, ExpRefusal: c.ExpRefusal, Verdict: out.Verdict, Refusal: out.Refusal})
 		res.Total++
 		br := res.ByRunner[c.Runner]
 		br[1]++

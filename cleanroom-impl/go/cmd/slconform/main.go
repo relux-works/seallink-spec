@@ -2,6 +2,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -16,8 +17,19 @@ func main() {
 	run := flag.String("runner", "", "only this runner")
 	fails := flag.Int("fails", 20, "max failures to print per suite")
 	perRunner := flag.Bool("runners", false, "print per-runner pass counts for runner-dispatched suites")
+	jsonOut := flag.String("json", "", "write one JSON line per executed case/check to this file")
 	flag.Parse()
 	total, passed := 0, 0
+	var jf *os.File
+	if *jsonOut != "" {
+		f, err := os.Create(*jsonOut)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		defer f.Close()
+		jf = f
+	}
 	for _, s := range runner.AllSuites() {
 		if *suite != "" && !strings.Contains(s.Name, *suite) {
 			continue
@@ -30,6 +42,12 @@ func main() {
 		}
 		total += res.Total
 		passed += res.Passed
+		if jf != nil {
+			enc := json.NewEncoder(jf)
+			for _, r := range res.Records {
+				_ = enc.Encode(r)
+			}
+		}
 		fmt.Printf("%-42s %5d / %5d  %s\n", s.Name, res.Passed, res.Total, status(res))
 		if *run != "" || *fails > 0 {
 			keys := make([]string, 0, len(res.ByRunner))
