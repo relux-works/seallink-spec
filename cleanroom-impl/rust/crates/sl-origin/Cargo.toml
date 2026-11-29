@@ -1,0 +1,7 @@
+[package]
+name = "sl-origin"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]

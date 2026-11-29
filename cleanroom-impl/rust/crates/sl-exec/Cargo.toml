@@ -1,0 +1,7 @@
+[package]
+name = "sl-exec"
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+
+[dependencies]
