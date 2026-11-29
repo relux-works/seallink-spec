@@ -517,47 +517,158 @@ func (c *Ctx) isVacantRecreate(sp chain.Spend) bool {
 	return ok && hex.EncodeToString(spk) == hex.EncodeToString(want)
 }
 
+type promotion struct {
+	binding map[string]any
+	hRec    int64
+	hPromo  int64
+}
+
+// triggered reports whether an emancipation trigger (capacity anchor or calendar majority)
+// holds at height h / block time bt.
+func (c *Ctx) postTrigger(h int64, bt int64, hasBT bool) bool {
+	if c.CapH != 0 && h >= c.CapH {
+		return true
+	}
+	if T, ok := c.majorityT(); ok && hasBT && bt >= T {
+		return true
+	}
+	return false
+}
+
+// preTriggerKeys collects x-coordinates of every pre-trigger custody key (SL-ORIG-011).
+func (c *Ctx) preTriggerKeys() map[string]bool {
+	out := map[string]bool{}
+	add := func(p any) {
+		for _, k := range names.OwnerKeys(p) {
+			out[k] = true
+		}
+	}
+	add(chain.Mp(chain.Mp(c.P, "claims"), "intended_owner_policy"))
+	bindings := []map[string]any{chain.Mp(c.Bundle, "name_binding")}
+	for _, p := range c.promotions {
+		bt, hasBT := c.blockTimeAt(p.hPromo)
+		if !c.postTrigger(p.hPromo, bt, hasBT) {
+			add(p.binding["owner_policy"])
+			bindings = append(bindings, p.binding)
+		}
+	}
+	for _, b := range bindings {
+		res, _ := names.Resolve(c.V, chain.S(b, "name"), names.Opts{ExpectedRegistration: chain.Mp(b, "registration"), Profile: c.profile(), HasOriginBundle: true})
+		if res == nil {
+			continue
+		}
+		for _, u := range res.All {
+			if !u.Confirmed {
+				continue
+			}
+			if !c.postTrigger(u.Height, u.BlockTime, u.HasBlockTime) {
+				add(u.OwnerPolicy)
+			}
+		}
+	}
+	return out
+}
+
+func (c *Ctx) blockTimeAt(h int64) (int64, bool) {
+	return chain.I(chain.Mp(c.V.M, "block_times"), strconv.FormatInt(h, 10))
+}
+
+// emancipationHeight returns the height of the subject-authored SIGHASH_ALL self-update that
+// completes State-4 emancipation of binding b (cooperative handover or post-trigger 0x0c).
+func (c *Ctx) emancipationHeight(b map[string]any) (int64, bool) {
+	if b == nil {
+		return 0, false
+	}
+	var promo *promotion
+	for i := range c.promotions {
+		if idOf(c.promotions[i].binding) == idOf(b) {
+			promo = &c.promotions[i]
+		}
+	}
+	res, _ := names.Resolve(c.V, chain.S(b, "name"), names.Opts{ExpectedRegistration: chain.Mp(b, "registration"), Profile: c.profile(), HasOriginBundle: true})
+	if res == nil {
+		return 0, false
+	}
+	pre := c.preTriggerKeys()
+	disjoint := func(p any) bool {
+		for _, k := range names.OwnerKeys(p) {
+			if pre[k] {
+				return false
+			}
+		}
+		return true
+	}
+	// Path 2: governed 0x0c recovery promoted post-trigger, then subject self-update
+	if promo != nil {
+		bt, hasBT := c.blockTimeAt(promo.hPromo)
+		if c.postTrigger(promo.hPromo, bt, hasBT) {
+			for _, u := range res.All {
+				if u.Confirmed && u.Height <= c.EvalH && u.Op == "NAME_UPDATE" && u.Authored && u.SelfUpdate && disjoint(u.OwnerPolicy) {
+					return u.Height, true
+				}
+			}
+		}
+	}
+	// Path 1: capacity/1 handover to subject_new_owner_policy, then subject self-update
+	if c.CapH != 0 {
+		snp := chain.Mp(c.CapRecord, "subject_new_owner_policy")
+		transferred := false
+		for _, u := range res.All {
+			if !u.Confirmed || u.Height > c.EvalH {
+				continue
+			}
+			if !transferred {
+				if u.Height >= c.CapH && names.SamePolicy(u.OwnerPolicy, snp) {
+					transferred = true
+				}
+				continue
+			}
+			if u.Authored && u.SelfUpdate && names.SamePolicy(u.OwnerPolicy, snp) && disjoint(snp) {
+				return u.Height, true
+			}
+		}
+	}
+	return 0, false
+}
+
 // capacityState resolves the ward admission state (SL-ORIG-011) at evaluation time.
 func (c *Ctx) capacityState() string {
 	v := c.V
 	T, hasT := c.majorityT()
 	isPerson := c.St.Class == "person" && hasT
-	// Path B / A emancipation via capacity/1
-	if c.CapH != 0 {
-		if c.handoverComplete() {
+	inState3 := c.CapH != 0
+	var tLow, tHigh int64
+	if isPerson {
+		now := v.Now()
+		tLow, tHigh = now, now
+		cu := chain.A(v.M, "credible_utc_interval")
+		if at, ok := c.atTime(); ok {
+			tLow, tHigh = at, at
+		} else if len(cu) == 2 {
+			tLow, _ = num(cu[0])
+			tHigh, _ = num(cu[1])
+		} else {
+			return "GUARDIAN_TIME_BOUNDARY"
+		}
+		if tLow >= T {
+			inState3 = true
+		}
+	}
+	if inState3 {
+		if _, ok := c.emancipationHeight(c.ActiveBinding); ok {
 			c.St.Ward = false
+			c.St.EffectiveOwnerPolicy, _ = c.ActiveBinding["owner_policy"].(map[string]any)
+			if res, _ := names.Resolve(v, chain.S(c.ActiveBinding, "name"), names.Opts{ExpectedRegistration: chain.Mp(c.ActiveBinding, "registration"), Profile: c.profile(), HasOriginBundle: true, AtHeight: c.O.AtHeight}); res != nil && res.Current != nil {
+				c.St.EffectiveOwnerPolicy = res.Current.OwnerPolicy
+			}
 			return ""
 		}
 		return "GUARDIAN_TRANSFER_PENDING"
 	}
 	if isPerson {
-		now := v.Now()
-		tLow, tHigh := now, now
-		cu := chain.A(v.M, "credible_utc_interval")
-		if c.O.AtHeight != nil {
-			if at, ok := c.atTime(); ok {
-				tLow, tHigh = at, at
-				cu = []any{}
-			}
-		}
-		if cu != nil && len(cu) == 2 {
-			tLow, _ = num(cu[0])
-			tHigh, _ = num(cu[1])
-		} else if cu == nil {
-			return "GUARDIAN_TIME_BOUNDARY"
-		}
-		if tLow >= T {
-			if c.recoveryPromotedAfter(T) {
-				c.St.Ward = false
-				return ""
-			}
-			return "GUARDIAN_TRANSFER_PENDING"
-		}
 		mtp, ok := chain.I(v.M, "tip_median_time_past")
-		if c.O.AtHeight != nil {
-			if at, ok2 := c.atTime(); ok2 {
-				mtp, ok = at-1, true
-			}
+		if at, ok2 := c.atTime(); ok2 {
+			mtp, ok = at-1, true
 		}
 		if !ok {
 			return "GUARDIAN_TIME_BOUNDARY"
@@ -572,40 +683,4 @@ func (c *Ctx) capacityState() string {
 
 func (c *Ctx) atTime() (int64, bool) {
 	return c.O.AtTime, c.O.AtTime != 0
-}
-
-// handoverComplete checks the cooperative handover (capacity/1): the active binding's
-// registration transferred to subject_new_owner_policy at u_xfer >= h_cap and a subsequent
-// subject-authored SIGHASH_ALL self-update under that policy.
-func (c *Ctx) handoverComplete() bool {
-	snp := chain.Mp(c.CapRecord, "subject_new_owner_policy")
-	res, _ := names.Resolve(c.V, chain.S(c.ActiveBinding, "name"), names.Opts{ExpectedRegistration: chain.Mp(c.ActiveBinding, "registration"), Profile: c.profile(), HasOriginBundle: true, AtHeight: c.O.AtHeight})
-	if res == nil {
-		return false
-	}
-	transferred := false
-	for _, u := range res.All {
-		if !u.Confirmed || u.Height > c.EvalH {
-			continue
-		}
-		if !transferred {
-			if u.Height >= c.CapH && names.SamePolicy(u.OwnerPolicy, snp) {
-				transferred = true
-			}
-			continue
-		}
-		if u.Authored && u.SelfUpdate && names.SamePolicy(u.OwnerPolicy, snp) {
-			c.St.EffectiveOwnerPolicy = snp
-			return true
-		}
-	}
-	return false
-}
-
-// recoveryPromotedAfter reports a post-trigger 0x0c promotion (deadline block time >= T).
-func (c *Ctx) recoveryPromotedAfter(T int64) bool {
-	if c.RecoveryOutcome != "promoted" {
-		return false
-	}
-	return false
 }

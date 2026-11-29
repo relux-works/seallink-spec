@@ -111,7 +111,10 @@ func (e *Env) VerifyStatement(r *StatementReq) string {
 			// that cannot be authorized (SL-ARCH-006).
 			return "DEVICE_UNAUTHORIZED"
 		}
-		if kind == "migration-fence" {
+		// SPEC-GAP G-MIG-ACCEPT-SIGNER (internal/services/SPEC-GAPS-notes.md): every
+		// migration vector signs migration-accept with the destination's confirmed manifest
+		// service.receipt_key (SPEC-03 §3.1 matrix says link.grant ONLY).
+		if kind == "migration-fence" || kind == "migration-accept" {
 			if c := e.receiptKeySigner(res, pol); c != "" {
 				return c
 			}
@@ -168,8 +171,8 @@ func (e *Env) grantSigner(res *names.Resolution, presented map[string]any) strin
 	return ""
 }
 
-// receiptKeySigner verifies a migration-fence signer against the source manifest's
-// service.receipt_key (SPEC-03 §3.1 matrix, SPEC-07 §2).
+// receiptKeySigner verifies a migration-fence (source) / migration-accept (destination)
+// signer against the issuer's confirmed manifest service.receipt_key (SPEC-07 §2.2).
 func (e *Env) receiptKeySigner(res *names.Resolution, presented map[string]any) string {
 	man, code := e.manifest(res, nil)
 	if code != "" {

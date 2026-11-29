@@ -6,6 +6,7 @@ package services
 
 import (
 	"encoding/hex"
+	"sync"
 
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/contracts"
@@ -103,23 +104,37 @@ func VerifyFederationDisclosure(r *FedReq) string {
 		r.Exec.Cfg = le
 		br.SkipExecutorBinding = false
 	}
-	back, code := exec.VerifyBacking(br)
-	if code == "CONTRACT_NOT_PRESENTED" {
-		// SPEC-GAP G-FED-CONTRACT-CODES
-		return fpd
+	if phase == "pii_disclosure" {
+		// Phase-2 pii_disclosure is defined for autonomous holders only in v1.0; a
+		// ward-represented (guardian-quorum) grant is refused before any chain admission.
+		if _, ok := g["guardian_context"]; ok {
+			return "WARD_AUTONOMOUS_FORBIDDEN"
+		}
 	}
+	back, code := r.backing(br, g)
 	if code != "" {
 		return code
-	}
-	if chain.S(g, "contract_id") != "" {
-		if c := r.contract(g); c != "" {
-			return c
-		}
 	}
 	if phase == "screening" {
 		return r.screening(g)
 	}
 	return r.disclosure(g, grantID, back)
+}
+
+// contractHookMu serializes the Step 8 hook override below.
+var contractHookMu sync.Mutex
+
+// backing runs the shared SPEC-06 §4 backing-grant admission with the federation-specific
+// Step 8 contract/framework verification (SPEC-07 §3; see SPEC-GAP G-FED-CONTRACT).
+//
+// exec.VerifyBacking offers no per-call Step 8 override, so the package-level
+// exec.ContractCheck hook is swapped for the duration of the call (runners are sequential).
+func (r *FedReq) backing(br *exec.BackingRequest, g map[string]any) (*exec.Backing, string) {
+	contractHookMu.Lock()
+	prev := exec.ContractCheck
+	exec.ContractCheck = func(*chain.View, *exec.Request, map[string]any, map[string]any) string { return r.contract(g) }
+	defer func() { exec.ContractCheck = prev; contractHookMu.Unlock() }()
+	return exec.VerifyBacking(br)
 }
 
 // unrelatedOriginBundle: an origin_bundle presented for a non-origin-bound issuer must still

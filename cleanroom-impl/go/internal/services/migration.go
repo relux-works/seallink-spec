@@ -17,6 +17,8 @@ import (
 
 const smi = "SERVICE_MIGRATION_INVALID"
 
+var Debug = func(string, ...any) {}
+
 // MigReq is one verify_migration call (SPEC-07 §2).
 type MigReq struct {
 	Id             *identity.Env // chain, journal, modules, manifests, origin bundles, operator depth
@@ -170,7 +172,8 @@ func (r *MigReq) activate(mp, eb map[string]any) string {
 	if fs == nil {
 		return smi
 	}
-	if e.VerifyStatement(&identity.StatementReq{Statement: fs}) != "" {
+	if c := e.VerifyStatement(&identity.StatementReq{Statement: fs}); c != "" {
+		Debug("fence stmt %s", c)
 		return smi
 	}
 	fp := chain.Mp(fs, "payload")
@@ -226,7 +229,8 @@ func (r *MigReq) activate(mp, eb map[string]any) string {
 	if da == nil {
 		return smi
 	}
-	if e.VerifyStatement(&identity.StatementReq{Statement: da}) != "" {
+	if c := e.VerifyStatement(&identity.StatementReq{Statement: da}); c != "" {
+		Debug("accept stmt %s", c)
 		return smi
 	}
 	dp := chain.Mp(da, "payload")

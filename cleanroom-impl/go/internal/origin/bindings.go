@@ -224,6 +224,7 @@ func (c *Ctx) recovery() string {
 			return "RECOVERY_FORBIDDEN"
 		}
 		c.RecoveryOutcome = "promoted"
+		c.promotions = append(c.promotions, promotion{binding: cand, hRec: hRec, hPromo: hRec + delay})
 		cur = cand
 		c.ActiveBinding = cand
 		c.ActiveBindingID = idOf(cand)
@@ -273,15 +274,22 @@ func (c *Ctx) cancelOn(b map[string]any, commit string, hRec, delay int64) bool 
 	return false
 }
 
-// lockedOut reports State-3 lockout at the cancel's own (height, block_time).
+// lockedOut reports State-3 lockout at the cancel's own (height, block_time), unless the
+// origin had already completed authenticated State-4 emancipation strictly before h_cancel.
 func (c *Ctx) lockedOut(u *names.Update) bool {
+	locked := false
 	if T, ok := c.majorityT(); ok {
 		if !u.HasBlockTime || u.BlockTime >= T {
-			return true
+			locked = true
 		}
 	}
 	if c.CapH != 0 && u.Height >= c.CapH {
-		return true
+		locked = true
 	}
-	return false
+	if locked {
+		if h, ok := c.emancipationHeight(c.ActiveBinding); ok && h < u.Height {
+			return false
+		}
+	}
+	return locked
 }

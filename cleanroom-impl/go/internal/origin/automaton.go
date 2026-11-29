@@ -44,6 +44,7 @@ type Ctx struct {
 	effRev          *RosterRev
 	Slots           map[int64]*SlotState
 	traceRev        *RosterRev
+	promotions      []promotion
 }
 
 func idOf(obj map[string]any) string { return hex.EncodeToString(wire.ObjectID(obj)) }
@@ -231,6 +232,9 @@ func (c *Ctx) run() string {
 	if code := c.checkMajorityOpening(); code != "" {
 		return code
 	}
+	// status spine first (capacity trigger height feeds recovery lockout / emancipation),
+	// reported after binding errors.
+	statusCode := c.statusSpine()
 	// name binding (initial + recovery + voluntary automaton)
 	if code := c.bindings(); code != "" {
 		return code
@@ -245,9 +249,8 @@ func (c *Ctx) run() string {
 			return "ORIGIN_UNVERIFIED"
 		}
 	}
-	// status spine
-	if code := c.statusSpine(); code != "" {
-		return code
+	if statusCode != "" {
+		return statusCode
 	}
 	gp := chain.Mp(c.P, "guardian_policy")
 	if gp == nil {
