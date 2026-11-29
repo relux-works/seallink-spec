@@ -5,6 +5,7 @@
 
 pub mod chain;
 pub mod constraints;
+pub mod contracts;
 pub mod crypto;
 pub mod guardian;
 pub mod hash;
@@ -23,5 +24,6 @@ pub mod script;
 pub mod sets;
 pub mod spv;
 pub mod suites;
+pub mod tier2;
 pub mod verifier;
 pub mod wire;

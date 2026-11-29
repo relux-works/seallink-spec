@@ -100,3 +100,17 @@
   `d7-h08-replay-fenced-write-token-refuses-journal-fenced`): the two suites disagree on the commitment preimage.
   Security vectors chain `c(1) = H_tag(journal/1, c0 || JCS(full entry incl. type, journal_id, pos,
   prev_commitment))` (matches SPEC-06 §6), the direct vector chains over `{body, kind, pos}` only (see G-006).
+- G-026 (SPEC-05 §2.3 item 3 vs `d7-obj-termination-party-signed-0x08-admit`,
+  `d13-m10-termination-by-contract-arbiter-admit`): "signed termination evidence committed inside a contract-seal
+  spend (action 0x08)". The ADMIT vectors supply a `spend_txid` transaction with NO `inputs` (and the seal output
+  carries no `spent_by_txid`), so a verifier that requires the 0x08 transaction to actually spend `contract.seal`
+  refuses them. Whether seal-spend linkage is part of `verify_termination` is unstated; vectors require it not be.
+- G-027 (RUNNERS §4.4 `verdict`, SPEC-05 §3 item 3): `anchor_txid` is optional evidence ("MAY include 0x03") —
+  `d7-obj-verdict-ordinal2-chained-admit` omits it, `d7-vt-bad-0x03-anchor-refuse` presents a bad one. The spec does
+  not say an absent anchor admits.
+- G-028 (`d13-m10-termination-by-contract-arbiter-admit` vs SL-ARCH-006 / key-roles `arbiter`): the ADMIT vector's
+  `contract.arbiter_signing_policy.pks[0]` (`bbedf6b3…`) is the x-coordinate of the on-chain ECDSA
+  `seal.script_policy.keys.arbiter` (`03bbedf6b3…`), i.e. the same secp256k1 key used for both the on-chain seal
+  branch and off-chain BIP-340 signing, which SL-ARCH-006 ("on-chain ECDSA keys NEVER sign off-chain BIP-340
+  objects") and SPEC-05 §2.3 ("NEVER slice 02/03 from ECDSA keys") forbid in spirit. No rule says whether a
+  verifier must refuse such key reuse. The same vector also carries no `spend_txid` at all and admits.
