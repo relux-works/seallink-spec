@@ -213,7 +213,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     }
     fx_rr["chain"]["txs"][use_su_tx] = {
         "confirmed_height": 749999,
-        "inputs": [{"prev_txid": su_seal_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["3044" + ("02" * 68) + "01", "", su_ws.hex()]}],
+        "inputs": [{"prev_txid": su_seal_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["30440220" + ("11" * 32) + "0220" + ("22" * 32) + "01", "", su_ws.hex()]}],
         "opreturn_hex": sl.encode_opreturn(0x11, sl.content_addr(inv_su_1)).hex(),
         "outputs": {},
     }

@@ -93,17 +93,17 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "id/alice",
         [
             {"alg": "ssh-ed25519", "key": ed_pk, "label": "ssh-key", "seal": aseal},
-            {"alg": "fido2-es256", "key": p256_pk, "label": "yk-p256", "presence_attestation": "uv", "rp_id": "example.org", "seal": aseal},
-            {"alg": "fido2-eddsa", "key": ed_pk, "label": "yk-ed", "presence_attestation": "up", "rp_id": "example.org", "seal": aseal},
+            {"alg": "fido2-es256", "key": p256_pk, "label": "yk-p256", "presence": "uv", "rp_id": "example.org", "seal": aseal},
+            {"alg": "fido2-eddsa", "key": ed_pk, "label": "yk-ed", "presence": "up", "rp_id": "example.org", "seal": aseal},
         ],
         salt_prefix="d15-auth",
     )
     dh_hw, dps_hw = rm.make_salted_device_set(
         "id/alice",
         [
-            {"alg": "ssh-ed25519", "ceiling": 1, "key": ed_pk, "label": "ssh-dev", "presence": False, "seal": dseal},
-            {"alg": "fido2-es256", "ceiling": 2, "key": p256_pk, "label": "yk-dev-uv", "presence": True, "presence_attestation": "uv", "rp_id": "seallink.local", "seal": dseal},
-            {"alg": "fido2-eddsa", "ceiling": 2, "key": ed_pk, "label": "yk-dev-up", "presence": True, "presence_attestation": "up", "rp_id": "seallink.local", "seal": dseal},
+            {"alg": "ssh-ed25519", "ceiling": 1, "key": ed_pk, "label": "ssh-dev", "presence": "none", "seal": dseal},
+            {"alg": "fido2-es256", "ceiling": 2, "key": p256_pk, "label": "yk-dev-uv", "presence": "uv", "rp_id": "seallink.local", "seal": dseal},
+            {"alg": "fido2-eddsa", "ceiling": 2, "key": ed_pk, "label": "yk-dev-up", "presence": "up", "rp_id": "seallink.local", "seal": dseal},
         ],
         salt_prefix="d15-dev",
     )
@@ -145,7 +145,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     ac_f2es_p = {
         "auth_alg": "fido2-es256", "auth_pubkey": p256_pk, "expires_at": now_hw + 60,
         "genesis": GENESIS_MAIN, "issued_at": now_hw, "name": "id/alice", "network": "main",
-        "nonce": n_f2es, "service_id": "sso.example.org", "type": "seallink-auth-challenge/1",
+        "nonce": n_f2es, "rp_id": "example.org", "service_id": "sso.example.org", "type": "seallink-auth-challenge/1",
     }
     ac_f2es_uv = sl.sign_envelope(ac_f2es_p, [p256_sk], alg="fido2-es256", rp_id="example.org", origin="https://sso.example.org", fido2_flags=0x05)
     add(
@@ -156,6 +156,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "ADMIT",
         None,
         "draft.15 OQ-005 closed: AuthChallenge signed with fido2-es256 (UP|UV=0x05, rp_id='example.org' matching 'sso.example.org') admits.",
+        module="webauthn-fido2",
     )
     ac_f2es_up_only = sl.sign_envelope(ac_f2es_p, [p256_sk], alg="fido2-es256", rp_id="example.org", origin="https://sso.example.org", fido2_flags=0x01)
     add(
@@ -164,10 +165,11 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "auth_challenge",
         {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_up_only, "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
         "REFUSE",
-        "AUTH_CHALLENGE_INVALID",
-        "draft.15: fido2-es256 AuthEntry requiring presence_attestation='uv' MUST refuse AUTH_CHALLENGE_INVALID when UV flag is 0.",
+        "WIRE_SIGNATURE",
+        "draft.16 (H-06): fido2-es256 AuthEntry requiring presence='uv' MUST refuse WIRE_SIGNATURE when UV flag is 0.",
+        module="webauthn-fido2",
     )
-    ac_f2es_bad_rpid = sl.sign_envelope(ac_f2es_p, [p256_sk], alg="fido2-es256", rp_id="evil.org", origin="https://evil.org", fido2_flags=0x05)
+    ac_f2es_bad_rpid = sl.sign_envelope({**ac_f2es_p, "rp_id": "evil.org"}, [p256_sk], alg="fido2-es256", rp_id="evil.org", origin="https://evil.org", fido2_flags=0x05)
     add(
         "d15-hw-auth-challenge-fido2-rpid-service-mismatch-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
@@ -176,9 +178,10 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "AUTH_CHALLENGE_INVALID",
         "draft.15: fido2-es256 AuthChallenge whose rp_id does not match service_id MUST refuse AUTH_CHALLENGE_INVALID.",
+        module="webauthn-fido2",
     )
     # rp_id matches service_id ("https://sso.example.org") but disagrees with AuthEntry.rp_id ("example.org") -> AUTH_KEY_UNPINNED
-    ac_f2es_sub_rpid = sl.sign_envelope(ac_f2es_p, [p256_sk], alg="fido2-es256", rp_id="sso.example.org", origin="https://sso.example.org", fido2_flags=0x05)
+    ac_f2es_sub_rpid = sl.sign_envelope({**ac_f2es_p, "rp_id": "sso.example.org"}, [p256_sk], alg="fido2-es256", rp_id="sso.example.org", origin="https://sso.example.org", fido2_flags=0x05)
     add(
         "d15-hw-auth-challenge-fido2-entry-rpid-mismatch-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
@@ -187,13 +190,14 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "AUTH_KEY_UNPINNED",
         "draft.15: fido2-es256 AuthEntry pinned to rp_id='example.org' MUST refuse AUTH_KEY_UNPINNED for rp_id='sso.example.org'.",
+        module="webauthn-fido2",
     )
 
     n_f2ed = _h32("ac-f2ed")
     ac_f2ed = sl.sign_envelope({
         "auth_alg": "fido2-eddsa", "auth_pubkey": ed_pk, "expires_at": now_hw + 60,
         "genesis": GENESIS_MAIN, "issued_at": now_hw, "name": "id/alice", "network": "main",
-        "nonce": n_f2ed, "service_id": "https://sso.example.org", "type": "seallink-auth-challenge/1",
+        "nonce": n_f2ed, "rp_id": "example.org", "service_id": "https://sso.example.org", "type": "seallink-auth-challenge/1",
     }, [ed_seed], alg="fido2-eddsa", rp_id="example.org", origin="https://sso.example.org", fido2_flags=0x01)
     add(
         "d15-hw-auth-challenge-fido2-eddsa-up-admit",
@@ -203,6 +207,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "ADMIT",
         None,
         "draft.15 OQ-005 closed: AuthChallenge signed with fido2-eddsa (UP=0x01) against https:// service_id admits.",
+        module="webauthn-fido2",
     )
 
     # 1.2 AuthUpgrade with fido2-es256 (admit, bad rp_id, UV unmet)
@@ -211,7 +216,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "account_id": "acct-f2-1", "auth_alg": "fido2-es256", "auth_pubkey": p256_pk,
         "expires_at": now_hw + 60, "firstupdate_txid": fx_hw["_alice_reg"]["txid"],
         "genesis": GENESIS_MAIN, "issued_at": now_hw, "name": "id/alice", "network": "main",
-        "nonce": n_up_f2, "service_id": "sso.example.org", "type": "seallink-auth-upgrade/1",
+        "nonce": n_up_f2, "rp_id": "example.org", "service_id": "sso.example.org", "type": "seallink-auth-upgrade/1",
     }
     au_f2_ok = sl.sign_envelope(au_f2_p, [p256_sk], alg="fido2-es256", rp_id="example.org", origin="https://sso.example.org", fido2_flags=0x05)
     add(
@@ -222,8 +227,9 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "ADMIT",
         None,
         "draft.15: AuthUpgrade signed with fido2-es256 (UP|UV) admits.",
+        module="webauthn-fido2",
     )
-    au_f2_bad_rp = sl.sign_envelope(au_f2_p, [p256_sk], alg="fido2-es256", rp_id="evil.org", origin="https://evil.org", fido2_flags=0x05)
+    au_f2_bad_rp = sl.sign_envelope({**au_f2_p, "rp_id": "evil.org"}, [p256_sk], alg="fido2-es256", rp_id="evil.org", origin="https://evil.org", fido2_flags=0x05)
     add(
         "d15-hw-auth-upgrade-fido2-bad-rpid-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
@@ -232,6 +238,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "AUTH_CHALLENGE_INVALID",
         "draft.15: AuthUpgrade with fido2 rp_id mismatching service_id MUST refuse AUTH_CHALLENGE_INVALID.",
+        module="webauthn-fido2",
     )
     au_f2_no_uv = sl.sign_envelope(au_f2_p, [p256_sk], alg="fido2-es256", rp_id="example.org", origin="https://sso.example.org", fido2_flags=0x01)
     add(
@@ -240,8 +247,9 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "auth_upgrade",
         {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_no_uv},
         "REFUSE",
-        "AUTH_CHALLENGE_INVALID",
-        "draft.15: AuthUpgrade failing AuthEntry.presence_attestation='uv' MUST refuse AUTH_CHALLENGE_INVALID.",
+        "WIRE_SIGNATURE",
+        "draft.16 (H-06): AuthUpgrade failing AuthEntry.presence='uv' MUST refuse WIRE_SIGNATURE.",
+        module="webauthn-fido2",
     )
 
     # 1.3 OwnerCommand & device-signed Statement with ssh-ed25519 & fido2 (UP/UV)
@@ -274,7 +282,8 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         {"chain": fx_hw["chain"], "command": cmd_f2_ok, "device_proof": dps_hw[1], "is_foreign_service": False, "owner_manifest": man_hw},
         "ADMIT",
         None,
-        "draft.15: L2 OwnerCommand signed with fido2-es256 (UP|UV=0x05) satisfying presence_attestation='uv' admits.",
+        "draft.15: L2 OwnerCommand signed with fido2-es256 (UP|UV=0x05) satisfying presence='uv' admits.",
+        module="webauthn-fido2",
     )
     cmd_f2_nouv = sl.sign_envelope(cmd_l2_p, [p256_sk], alg="fido2-es256", rp_id="seallink.local", fido2_flags=0x01)
     add(
@@ -283,8 +292,9 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "owner_command",
         {"chain": fx_hw["chain"], "command": cmd_f2_nouv, "device_proof": dps_hw[1], "is_foreign_service": False, "owner_manifest": man_hw},
         "REFUSE",
-        "DEVICE_UNAUTHORIZED",
-        "draft.15: L2 OwnerCommand with UV=0 MUST refuse DEVICE_UNAUTHORIZED when DeviceEntry sets presence_attestation='uv'.",
+        "WIRE_SIGNATURE",
+        "draft.16 (H-06): L2 OwnerCommand with UV=0 MUST refuse WIRE_SIGNATURE when DeviceEntry sets presence='uv'.",
+        module="webauthn-fido2",
     )
     st_cfg_p = {
         "body_sha256": _h32("d15-cfg-body"), "genesis": GENESIS_MAIN,
@@ -301,7 +311,8 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "owner_manifest": man_hw, "statement": st_cfg_ok},
         "ADMIT",
         None,
-        "draft.15: Device-signed config-section statement via fido2-eddsa (UP=1) satisfying presence_attestation='up' admits.",
+        "draft.15: Device-signed config-section statement via fido2-eddsa (UP=1) satisfying presence='up' admits.",
+        module="webauthn-fido2",
     )
     st_cfg_noup = sl.sign_envelope(st_cfg_p, [ed_seed], alg="fido2-eddsa", rp_id="seallink.local", fido2_flags=0x00)
     add(
@@ -310,8 +321,9 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "statement",
         {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "owner_manifest": man_hw, "statement": st_cfg_noup},
         "REFUSE",
-        "DEVICE_UNAUTHORIZED",
-        "draft.15: Device-signed statement with UP=0 MUST refuse DEVICE_UNAUTHORIZED when DeviceEntry requires presence_attestation='up'.",
+        "WIRE_SIGNATURE",
+        "draft.16 (H-06): Device-signed statement with UP=0 MUST refuse WIRE_SIGNATURE when DeviceEntry requires presence='up'.",
+        module="webauthn-fido2",
     )
 
     # 1.4 DeviceSignatureSet on grant.recipient (key/group), invocation/1, session-open/1, & exact_key child rule
@@ -350,19 +362,21 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-grant-recipient-fido2-uv-invocation-admit",
         ["SL-WIRE-012", "SL-GRNT-001"],
         "invocation",
-        _hw_grant_inv_fx({"alg": "fido2-es256", "key": p256_pk, "mode": "key", "presence_attestation": "uv", "rp_id": "seallink.local"}, [p256_sk], alg="fido2-es256", rp_id="seallink.local", flags=0x05),
+        _hw_grant_inv_fx({"alg": "fido2-es256", "key": p256_pk, "mode": "key", "presence": "uv", "rp_id": "seallink.local"}, [p256_sk], alg="fido2-es256", rp_id="seallink.local", flags=0x05),
         "ADMIT",
         None,
-        "draft.15: Grant with recipient(mode='key', alg='fido2-es256', presence_attestation='uv') invoked with UP|UV admits.",
+        "draft.15: Grant with recipient(mode='key', alg='fido2-es256', presence='uv') invoked with UP|UV admits.",
+        module="webauthn-fido2",
     )
     add(
         "d15-hw-grant-recipient-fido2-uv-unmet-refuse",
         ["SL-WIRE-012", "SL-GRNT-001"],
         "invocation",
-        _hw_grant_inv_fx({"alg": "fido2-es256", "key": p256_pk, "mode": "key", "presence_attestation": "uv", "rp_id": "seallink.local"}, [p256_sk], alg="fido2-es256", rp_id="seallink.local", flags=0x01),
+        _hw_grant_inv_fx({"alg": "fido2-es256", "key": p256_pk, "mode": "key", "presence": "uv", "rp_id": "seallink.local"}, [p256_sk], alg="fido2-es256", rp_id="seallink.local", flags=0x01),
         "REFUSE",
         "WIRE_SIGNATURE",
-        "draft.15: Grant recipient requiring fido2 presence_attestation='uv' MUST refuse WIRE_SIGNATURE when UV=0.",
+        "draft.15: Grant recipient requiring fido2 presence='uv' MUST refuse WIRE_SIGNATURE when UV=0.",
+        module="webauthn-fido2",
     )
     add(
         "d15-hw-grant-recipient-group-ed25519-admit",
@@ -475,13 +489,13 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
             },
         },
         "REFUSE",
-        "CRED_REVOKED_FOR_CAUSE",
-        "draft.15: log_tracked credential revoked via cred:<id>|* in role='cred' 0x14 SMT MUST refuse CRED_REVOKED_FOR_CAUSE.",
+        "LOG_ENTRY_REVOKED",
+        "draft.16 (Q7f): log_tracked credential revoked via cred:<id>|* in role='cred' 0x14 SMT MUST refuse LOG_ENTRY_REVOKED.",
     )
     # Reinstated at cp4 -> ADMIT (allow_reinstatement=True) and REFUSE (allow_reinstatement=False)
     for cid_r, allow_r, exp_v, exp_c in [
         ("d15-cred-log-tracked-reinstated-admit", True, "ADMIT", None),
-        ("d15-cred-log-tracked-reinstated-disallowed-refuse", False, "REFUSE", "CRED_REVOKED_FOR_CAUSE"),
+        ("d15-cred-log-tracked-reinstated-disallowed-refuse", False, "REFUSE", "LOG_ENTRY_REVOKED"),
     ]:
         add(
             cid_r,
@@ -506,22 +520,26 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
             exp_c,
             f"draft.15: log_tracked credential reinstated at state_seq=2 with allow_reinstatement={allow_r}.",
         )
-    # Fraud proof (equivocation) on role="cred" log permanently closes log_id!
-    cp2_fork_p = {**copy.deepcopy(eco_cred["cp2_env"]["payload"]), "batch_root": _h32("d15-cred-fork-br")}
-    cp2_fork_env = sl.sign_envelope(cp2_fork_p, [eco_cred["iss_role"]["sk"]])
+    # Fraud proof (revocation_omission) on role="cred" log permanently closes log_id!
+    ch_cred_om = copy.deepcopy(eco_cred["chain_at_cp3"])
+    cp3_cred_om_p = {**copy.deepcopy(eco_cred["cp3_env"]["payload"]), "denials_root": sl.SMT_EMPTY_ROOT}
+    cp3_cred_om_env = sl.sign_envelope(cp3_cred_om_p, [eco_cred["iss_role"]["sk"]])
+    ch_cred_om["txs"][eco_cred["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp3_cred_om_env)).hex()
     fraud_cred = {
-        "cp_a": eco_cred["cp2_env"], "cp_b": cp2_fork_env, "fraud_mode": "equivocation",
+        "batch_proof": eco_cred["b3_proof"], "cp_a": cp3_cred_om_env, "cp_a_txid": eco_cred["cp3_tx"],
+        "cp_b": cp3_cred_om_env, "cp_b_txid": eco_cred["cp3_tx"], "fraud_mode": "revocation_omission",
         "genesis": GENESIS_MAIN, "genesis_seal_outpoint": eco_cred["gen_op"],
-        "log_id": eco_cred["log_id"], "network": "main", "role": "cred", "type": "seallink-log-fraud/1",
+        "log_id": eco_cred["log_id"], "network": "main", "revocation": eco_cred["rev1_env"],
+        "role": "cred", "smt_proof": sl.smt_prove({}, eco_cred["denial_key"]), "type": "seallink-log-fraud/1",
     }
     add(
-        "d15-cred-log-fraud-equivocation-admit",
+        "d15-cred-log-fraud-revocation-omission-admit",
         ["SL-CONT-012"],
         "log_fraud",
-        {"chain": eco_cred["chain_at_cp2"], "fraud": fraud_cred, "journal": {"journal_id": _h32("d15-cf-j")}},
+        {"chain": ch_cred_om, "fraud": fraud_cred, "journal": {"journal_id": _h32("d15-cf-j")}},
         "ADMIT",
         None,
-        "draft.15: seallink-log-fraud/1 equivocation proof for role='cred' 0x14 log admits and records permanent log closure.",
+        "draft.16 (Q2): seallink-log-fraud/1 revocation_omission proof for role='cred' 0x14 log admits and records permanent log closure.",
     )
     # Role-scoped denial_key: role="cred" with act: prefix MUST refuse WIRE_MEMBER!
     bad_cred_rev = copy.deepcopy(eco_cred["rev1_env"]["payload"])
@@ -550,7 +568,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     add("d15-manifest-cred-log-hb-525600-admit", ["SL-IDEN-006", "SL-CONT-012"], "raw_wire", {"object": man_cred_525600}, "ADMIT", None, "draft.15: manifest.cred.log with heartbeat_max_blocks=525600 admits.")
     man_cred_525601 = copy.deepcopy(man_cred_525600)
     man_cred_525601["cred"]["log"]["heartbeat_max_blocks"] = 525601
-    add("d15-manifest-cred-log-hb-525601-refuse", ["SL-WIRE-008"], "raw_wire", {"object": man_cred_525601}, "REFUSE", "WIRE_INTEGER", "draft.15: manifest.cred.log with heartbeat_max_blocks=525601 (> 525600) MUST refuse WIRE_INTEGER.")
+    add("d15-manifest-cred-log-hb-525601-refuse", ["SL-WIRE-008"], "raw_wire", {"object": man_cred_525601}, "REFUSE", "WIRE_MEMBER", "draft.16 (Q3): manifest.cred.log with heartbeat_max_blocks=525601 (> 525600) MUST refuse WIRE_MEMBER at Step 8.")
 
     # ========================================================================
     # SECTION 3: Depth-20 sets.certs & Depth-34 sets.members (100% Mutation Kill)
@@ -564,16 +582,20 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     }
     stmt_env15 = sl.sign_envelope(stmt_p15, [fx_hw["_keys"]["alice_gr"]["sk"]])
     chead15, cproofs15 = rm.make_salted_cert_set("id/alice", [stmt_env15], salt_prefix="d15-cs")
-    man_cs15 = {**copy.deepcopy(man_hw), "sets": {"certs": {"seq": 1, "sha256": sl.content_addr(chead15)}}}
-    add("d15-cert-entry-proof-depth20-admit", ["SL-IDEN-006"], "cert_entry_proof", {"cert_proof": cproofs15[0], "owner_manifest": man_cs15, "statement": stmt_env15}, "ADMIT", None, "draft.15: Depth-20 salted sparse Merkle CertEntryProof admits private payment profile-section.")
+    ch_cs15 = copy.deepcopy(fx_hw["chain"])
+    man_cs15 = rm.bind_sets_manifest(
+        ch_cs15, "id/alice", fx_hw["_alice_owner_pol"], fx_hw["_alice_reg"],
+        extra_sets={"certs": {"seq": 1, "sha256": sl.content_addr(chead15)}}, extra_link={"grant": fx_hw["_keys"]["alice_gr"]["xonly"]},
+    )
+    add("d15-cert-entry-proof-depth20-admit", ["SL-IDEN-006"], "cert_entry_proof", {"cert_proof": cproofs15[0], "chain": ch_cs15, "owner_manifest": man_cs15, "statement": stmt_env15}, "ADMIT", None, "draft.15: Depth-20 salted sparse Merkle CertEntryProof admits private payment profile-section.")
     card_cross = {"contact": "x@e.org", "display": "X", "kind": "person", "name": "id/alice", "network": "main", "relays": [], "replaces": 0, "role": "x", "seq": 1, "transports": [], "type": "seallink-card/1"}
-    add("d15-cert-entry-proof-bad-stmt-wire-refuse", ["SL-WIRE-009"], "cert_entry_proof", {"cert_proof": cproofs15[0], "owner_manifest": man_cs15, "statement": card_cross}, "REFUSE", "WIRE_TYPE", "draft.15: verify_cert_entry_proof refuses wrong statement type.")
-    add("d15-cert-entry-proof-bad-keys-refuse", ["SL-WIRE-010"], "cert_entry_proof", {"cert_proof": {"extra": 1, **cproofs15[0]}, "owner_manifest": man_cs15, "statement": stmt_env15}, "REFUSE", "WIRE_MEMBER", "draft.15: verify_cert_entry_proof refuses unknown wrapper key.")
-    add("d15-cert-entry-proof-bad-head-refuse", ["SL-WIRE-009"], "cert_entry_proof", {"cert_proof": {**cproofs15[0], "head": aps_hw[0]["head"]}, "owner_manifest": man_cs15, "statement": stmt_env15}, "REFUSE", "WIRE_TYPE", "draft.15: verify_cert_entry_proof refuses cross-set head type.")
-    add("d15-cert-entry-proof-bad-entry-refuse", ["SL-WIRE-009"], "cert_entry_proof", {"cert_proof": {**cproofs15[0], "entry": aps_hw[0]["entry"]}, "owner_manifest": man_cs15, "statement": stmt_env15}, "REFUSE", "WIRE_TYPE", "draft.15: verify_cert_entry_proof refuses cross-set entry type.")
+    add("d15-cert-entry-proof-bad-stmt-wire-refuse", ["SL-WIRE-009"], "cert_entry_proof", {"cert_proof": cproofs15[0], "chain": ch_cs15, "owner_manifest": man_cs15, "statement": card_cross}, "REFUSE", "WIRE_TYPE", "draft.15: verify_cert_entry_proof refuses wrong statement type.")
+    add("d15-cert-entry-proof-bad-keys-refuse", ["SL-WIRE-010"], "cert_entry_proof", {"cert_proof": {"extra": 1, **cproofs15[0]}, "chain": ch_cs15, "owner_manifest": man_cs15, "statement": stmt_env15}, "REFUSE", "WIRE_MEMBER", "draft.15: verify_cert_entry_proof refuses unknown wrapper key.")
+    add("d15-cert-entry-proof-bad-head-refuse", ["SL-WIRE-009"], "cert_entry_proof", {"cert_proof": {**cproofs15[0], "head": aps_hw[0]["head"]}, "chain": ch_cs15, "owner_manifest": man_cs15, "statement": stmt_env15}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: verify_cert_entry_proof refuses cross-set seallink-set-head/1 (set_kind='auth') with MANIFEST_MISMATCH.")
+    add("d15-cert-entry-proof-bad-entry-refuse", ["SL-WIRE-009"], "cert_entry_proof", {"cert_proof": {**cproofs15[0], "entry": aps_hw[0]["entry"]}, "chain": ch_cs15, "owner_manifest": man_cs15, "statement": stmt_env15}, "REFUSE", "WIRE_TYPE", "draft.15: verify_cert_entry_proof refuses cross-set entry type.")
     cp_19 = copy.deepcopy(cproofs15[0])
     cp_19["proof"]["steps"] = cp_19["proof"]["steps"][:19]
-    add("d15-cert-entry-proof-19-steps-refuse", ["SL-WIRE-010"], "cert_entry_proof", {"cert_proof": cp_19, "owner_manifest": man_cs15, "statement": stmt_env15}, "REFUSE", "WIRE_MEMBER", "draft.15: CertEntryProof with 19 (< 20) steps MUST refuse WIRE_MEMBER.")
+    add("d15-cert-entry-proof-19-steps-refuse", ["SL-WIRE-010"], "cert_entry_proof", {"cert_proof": cp_19, "chain": ch_cs15, "owner_manifest": man_cs15, "statement": stmt_env15}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: CertEntryProof with 19 (!= exact 20) steps MUST refuse MANIFEST_MISMATCH under unified SetEntryMerkleProof (16..34).")
 
     # Depth-34 MemberEntryProof standalone verification (admit + every refusal path)
     mem_own = _kp("d15-mem-own")
@@ -585,26 +607,30 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         [{"name": "id/eng-bob", "owner_policy": mem_opol, "registration": mem_reg, "roles": ["sre", "ssh.prod"], "seal": aseal}],
         salt_prefix="d15-ms",
     )
-    man_ms15 = {**copy.deepcopy(man_hw), "sets": {"members": {"seq": 1, "sha256": sl.content_addr(mhead15)}}}
-    add("d15-member-entry-proof-depth34-admit", ["SL-IDEN-006"], "member_entry_proof", {"chain": fx_hw["chain"], "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "ADMIT", None, "draft.15: Depth-34 salted sparse Merkle MemberEntryProof with roles[] and live seal admits.")
+    ch_ms15 = copy.deepcopy(fx_hw["chain"])
+    man_ms15 = rm.bind_sets_manifest(
+        ch_ms15, "id/alice", fx_hw["_alice_owner_pol"], fx_hw["_alice_reg"],
+        extra_sets={"members": {"seq": 1, "sha256": sl.content_addr(mhead15)}}, extra_link={"grant": fx_hw["_keys"]["alice_gr"]["xonly"]},
+    )
+    add("d15-member-entry-proof-depth34-admit", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_ms15, "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "ADMIT", None, "draft.15: Depth-34 salted sparse Merkle MemberEntryProof with roles[] and live seal admits.")
     add("d15-member-entry-proof-missing-pin-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": fx_hw["chain"], "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_hw, "operator_name": "id/alice"}, "REFUSE", "MANIFEST_MISMATCH", "draft.15: MemberEntryProof when manifest lacks sets.members pin refuses MANIFEST_MISMATCH.")
-    add("d15-member-entry-proof-bad-keys-refuse", ["SL-WIRE-010"], "member_entry_proof", {"chain": fx_hw["chain"], "member_pin": mem_pin, "member_proof": {"extra": 1, **mproofs15[0]}, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "WIRE_MEMBER", "draft.15: MemberEntryProof with extra wrapper key refuses WIRE_MEMBER.")
-    add("d15-member-entry-proof-bad-head-refuse", ["SL-WIRE-009"], "member_entry_proof", {"chain": fx_hw["chain"], "member_pin": mem_pin, "member_proof": {**mproofs15[0], "head": chead15}, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "WIRE_TYPE", "draft.15: MemberEntryProof with cross-set head refuses WIRE_TYPE.")
-    add("d15-member-entry-proof-bad-entry-refuse", ["SL-WIRE-009"], "member_entry_proof", {"chain": fx_hw["chain"], "member_pin": mem_pin, "member_proof": {**mproofs15[0], "entry": aps_hw[0]["entry"]}, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "WIRE_TYPE", "draft.15: MemberEntryProof with cross-set entry refuses WIRE_TYPE.")
+    add("d15-member-entry-proof-bad-keys-refuse", ["SL-WIRE-010"], "member_entry_proof", {"chain": ch_ms15, "member_pin": mem_pin, "member_proof": {"extra": 1, **mproofs15[0]}, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "WIRE_MEMBER", "draft.15: MemberEntryProof with extra wrapper key refuses WIRE_MEMBER.")
+    add("d15-member-entry-proof-bad-head-refuse", ["SL-WIRE-009"], "member_entry_proof", {"chain": ch_ms15, "member_pin": mem_pin, "member_proof": {**mproofs15[0], "head": chead15}, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: MemberEntryProof with cross-set seallink-set-head/1 (set_kind='certs') refuses MANIFEST_MISMATCH.")
+    add("d15-member-entry-proof-bad-entry-refuse", ["SL-WIRE-009"], "member_entry_proof", {"chain": ch_ms15, "member_pin": mem_pin, "member_proof": {**mproofs15[0], "entry": aps_hw[0]["entry"]}, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "WIRE_TYPE", "draft.15: MemberEntryProof with cross-set entry refuses WIRE_TYPE.")
     mp_33 = copy.deepcopy(mproofs15[0])
     mp_33["proof"]["steps"] = mp_33["proof"]["steps"][:33]
-    add("d15-member-entry-proof-33-steps-refuse", ["SL-WIRE-010"], "member_entry_proof", {"chain": fx_hw["chain"], "member_pin": mem_pin, "member_proof": mp_33, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "WIRE_MEMBER", "draft.15: MemberEntryProof with 33 (< 34) steps refuses WIRE_MEMBER.")
+    add("d15-member-entry-proof-33-steps-refuse", ["SL-WIRE-010"], "member_entry_proof", {"chain": ch_ms15, "member_pin": mem_pin, "member_proof": mp_33, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: MemberEntryProof with 33 (!= exact 34) steps refuses MANIFEST_MISMATCH under unified SetEntryMerkleProof (16..34).")
     mp_tamp = copy.deepcopy(mproofs15[0])
     mp_tamp["proof"]["steps"][0]["hash"] = _h32("d15-tamp-msib")
-    add("d15-member-entry-proof-tampered-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": fx_hw["chain"], "member_pin": mem_pin, "member_proof": mp_tamp, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "MANIFEST_MISMATCH", "draft.15: MemberEntryProof with tampered sibling refuses MANIFEST_MISMATCH.")
-    add("d15-member-entry-proof-wrong-member-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": fx_hw["chain"], "member_pin": {**mem_pin, "name": "id/other"}, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "MANIFEST_MISMATCH", "draft.15: MemberEntryProof mismatching requested member_pin refuses MANIFEST_MISMATCH.")
-    ch_mspent = copy.deepcopy(fx_hw["chain"])
+    add("d15-member-entry-proof-tampered-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_ms15, "member_pin": mem_pin, "member_proof": mp_tamp, "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "MANIFEST_MISMATCH", "draft.15: MemberEntryProof with tampered sibling refuses MANIFEST_MISMATCH.")
+    add("d15-member-entry-proof-wrong-member-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_ms15, "member_pin": {**mem_pin, "name": "id/other"}, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "MANIFEST_MISMATCH", "draft.15: MemberEntryProof mismatching requested member_pin refuses MANIFEST_MISMATCH.")
+    ch_mspent = copy.deepcopy(ch_ms15)
     ch_mspent["txs"][aseal_tx]["outputs"]["0"]["spent_by_txid"] = _h32("d15-mspend")
     ch_mspent["txs"][_h32("d15-mspend")] = {"confirmed_height": 750000, "inputs": [sv.make_segwit_input(aseal_tx, 0)]}
     add("d15-member-entry-proof-seal-spent-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_mspent, "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "SEAL_SPENT", "draft.15: MemberEntryProof with spent revocation seal refuses SEAL_SPENT.")
     j_mcl = sv.FencedJournal(_h32("d15-j-mcl"))
     j_mcl.record_closure({"outpoint": {"txid": aseal_tx, "vout": 0}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=now_hw)
-    add("d15-member-entry-proof-journal-closed-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": fx_hw["chain"], "journal": {"closures": j_mcl.closures, "journal_id": j_mcl.journal_id}, "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "SEAL_SPENT", "draft.15: MemberEntryProof with durably journaled member seal closure refuses SEAL_SPENT.")
+    add("d15-member-entry-proof-journal-closed-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_ms15, "journal": {"closures": j_mcl.closures, "journal_id": j_mcl.journal_id}, "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "SEAL_SPENT", "draft.15: MemberEntryProof with durably journaled member seal closure refuses SEAL_SPENT.")
 
     # ========================================================================
     # SECTION 4: Core Symmetry (contract-ruling, not_after_unix, identity_commitments, transports, Multi-Chain & IPv4)
@@ -679,7 +705,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     # Bearer session verify_bearer_session with leaf & parent not_after_unix expiry
     fx_su_l = _grant_unix_fx(now_hw + 50, now_hw)
     so_l = sl.sign_envelope({
-        "executor": fx_su_l["invocation"]["payload"]["executor"], "exp": now_hw + 600, "genesis": GENESIS_MAIN, "iat": now_hw,
+        "executor": fx_su_l["invocation"]["payload"]["executor"], "exp": now_hw + 50, "genesis": GENESIS_MAIN, "iat": now_hw,
         "network": "main", "nonce": _h32("d15-su-l"), "op": "open", "proof_path": fx_su_l["invocation"]["payload"]["proof_path"],
         "quotas": [], "slot_binding": "slot:nau-leaf", "type": "seallink-session-open/1",
     }, [fx_su_l["_keys"]["agent_req"]["sk"]])
@@ -705,7 +731,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     # Parent grant not_after_unix expiry in verify_bearer_session (child has wider/same boundary; check parent check!)
     fx_su_p = _child_unix_fx(now_hw + 50, now_hw + 50)
     so_p = sl.sign_envelope({
-        "executor": fx_su_p["invocation"]["payload"]["executor"], "exp": now_hw + 600, "genesis": GENESIS_MAIN, "iat": now_hw,
+        "executor": fx_su_p["invocation"]["payload"]["executor"], "exp": now_hw + 50, "genesis": GENESIS_MAIN, "iat": now_hw,
         "network": "main", "nonce": _h32("d15-su-p"), "op": "open", "proof_path": fx_su_p["invocation"]["payload"]["proof_path"],
         "quotas": [{"kind": "seallink/count", "max": "2", "resource": "station:id/station-a:tools", "unit": "calls", "window": "term"}],
         "slot_binding": "slot:nau-parent", "type": "seallink-session-open/1",
@@ -806,10 +832,10 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     )
     orig_bad_nr = copy.deepcopy(orig_ic_p)
     orig_bad_nr["name_recovery"]["delay_blocks"] = 525601
-    add("d15-origin-name-recovery-525601-refuse", ["SL-WIRE-008"], "raw_wire", {"object": sl.sign_envelope(orig_bad_nr, [of_ic["_keys"]["reg_cred"]["sk"]])}, "REFUSE", "WIRE_INTEGER", "draft.15: name_recovery.delay_blocks=525601 (> 525600) MUST refuse WIRE_INTEGER.")
+    add("d15-origin-name-recovery-525601-refuse", ["SL-WIRE-008"], "raw_wire", {"object": sl.sign_envelope(orig_bad_nr, [of_ic["_keys"]["reg_cred"]["sk"]])}, "REFUSE", "WIRE_MEMBER", "draft.16 (Q3): name_recovery.delay_blocks=525601 (> 525600) MUST refuse WIRE_MEMBER at Step 8.")
     orig_bad_ap = copy.deepcopy(orig_ic_p)
     orig_bad_ap["guardian_policy"]["appointment_delay_blocks"] = 65536
-    add("d15-origin-appointment-delay-65536-refuse", ["SL-WIRE-008"], "raw_wire", {"object": sl.sign_envelope(orig_bad_ap, [of_ic["_keys"]["reg_cred"]["sk"]])}, "REFUSE", "WIRE_INTEGER", "draft.15: appointment_delay_blocks=65536 (> 65535 BIP-68 CSV max) MUST refuse WIRE_INTEGER.")
+    add("d15-origin-appointment-delay-65536-refuse", ["SL-WIRE-008"], "raw_wire", {"object": sl.sign_envelope(orig_bad_ap, [of_ic["_keys"]["reg_cred"]["sk"]])}, "REFUSE", "WIRE_MEMBER", "draft.16 (Q3): appointment_delay_blocks=65536 (> 65535 BIP-68 CSV max) MUST refuse WIRE_MEMBER at Step 8.")
 
     # Transports: openpgp + sha256-fingerprint, age + x25519, mls + ed25519
     st_pgp = sl.sign_envelope({

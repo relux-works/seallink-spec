@@ -619,7 +619,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     fx_su["chain"]["txs"][su_seal_tx]["outputs"]["0"]["spent_by_txid"] = su_use_tx
     fx_su["chain"]["txs"][su_use_tx] = {
         "confirmed_height": 750002,
-        "inputs": [{"prev_txid": su_seal_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["3044" + ("02" * 68) + "01", "", su_ws.hex()]}],
+        "inputs": [{"prev_txid": su_seal_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["30440220" + ("11" * 32) + "0220" + ("22" * 32) + "01", "", su_ws.hex()]}],
         "opreturn_hex": sl.encode_opreturn(0x11, sl.content_addr(fx_su["invocation"])).hex(),
         "outputs": {},
     }
@@ -1051,8 +1051,8 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d9-m7-j3")},
             "steps": [
                 {"bundle": fx_mc["bundle"], "chain": fx_mc["chain"], "expect_bearer_token": True, "kind": "session_open", "label": "open-mc", "session_open": so_mc, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/session", "arguments": {"config_sha256": c_env_m7["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": fx_mc["chain"], "contract_env": c_env_m7, "grant_env": g_mc_env, "kind": "bearer_session", "label": "live-contract-seal-admit", "slot_binding": "slot-mc", "target": "station:id/station-a:slot1", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/session", "arguments": {"config_sha256": c_env_m7["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": ch_mc_spent, "contract_env": c_env_m7, "grant_env": g_mc_env, "kind": "bearer_session", "label": "spent-contract-seal-refuse", "slot_binding": "slot-mc", "target": "station:id/station-a:slot1", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"action": "agent/session", "arguments": {"config_sha256": c_env_m7["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": fx_mc["chain"], "contract_env": c_env_m7, "disclosed_clauses": fx_mc["bundle"]["disclosed_clauses"], "grant_env": g_mc_env, "kind": "bearer_session", "label": "live-contract-seal-admit", "slot_binding": "slot-mc", "target": "station:id/station-a:slot1", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "agent/session", "arguments": {"config_sha256": c_env_m7["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": ch_mc_spent, "contract_env": c_env_m7, "disclosed_clauses": fx_mc["bundle"]["disclosed_clauses"], "grant_env": g_mc_env, "kind": "bearer_session", "label": "spent-contract-seal-refuse", "slot_binding": "slot-mc", "target": "station:id/station-a:slot1", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",
@@ -1218,7 +1218,8 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     g_named = sl.sign_envelope(g_named_p, [fx_f9["_keys"]["alice_gr"]["sk"]])
     g_named_iss_tx = _h32("d9-m9-gnamed-0x01")
     fx_f9["chain"]["txs"][g_named_iss_tx] = {
-        "confirmed_height": 749991,
+        "confirmed_height": fx_f9["chain"]["txs"][g_bare_iss_tx]["confirmed_height"],
+        "inputs": [sv.make_segwit_input(g_named_p["revocation"]["seal"]["txid"], 1)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_named), "grant_id": sl.object_id(g_named_p), "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
@@ -1227,7 +1228,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "arguments": {"fields_sha256": _h32("d9-m9-f"), "grant_id": sl.object_id(g_named_p), "recipient_name": "id/peer-b", "route_mode": "direct"},
             "command": "approve-pii-disclosure", "exp": fx_f9["chain"]["now"] + 600, "genesis": GENESIS_MAIN,
             "iat": fx_f9["chain"]["now"] - 10, "level": 2, "network": "main", "nonce": _h32("d9-m9-n2"),
-            "owner": "id/alice", "target_executor": "id/station-a", "type": "seallink-owner-command/1",
+            "owner": "id/alice", "target_executor": g_named_p["executor"]["name"], "type": "seallink-owner-command/1",
         },
         [p256_f9_sk],
         alg="p256",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.15.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.16.
 
 Produces nine executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
@@ -31,7 +31,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.15"
+VERSION = "1.0.0-draft.16"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -317,11 +317,10 @@ def build_wire_vectors() -> dict[str, Any]:
         predecessor_log_id=g_log_id,
         predecessor_terminal_denials_root=g_log_pred_dr,
     )
-    # draft.15: Atomic depth-16 / depth-20 / depth-34 sparse masked salted-Merkle golden vectors
+    # draft.16 (B-03): Atomic depth-16 / depth-20 / depth-34 sparse masked salted-Merkle construction vectors (incl. empty M(D,0) & index > 2^32!)
     g_sm_auth_k = make_keypair("golden-sm16-auth")
     g_sm_seal_k = make_keypair("golden-sm16-seal")
     g_sm_entry = {
-        "alg": "bip340",
         "key": g_sm_auth_k["xonly_pk"],
         "label": "golden-login",
         "network": "main",
@@ -330,12 +329,72 @@ def build_wire_vectors() -> dict[str, Any]:
         "seal": {"script_policy": {"kind": "key", "pk": g_sm_seal_k["compressed_pk"]}, "txid": h32("golden-sm16-seal-tx"), "vout": 0},
         "type": "seallink-auth-entry/1",
     }
-    g_sm_root, g_sm_proofs = sl.build_salted_set_merkle([g_sm_entry], depth=16, mask_seed=sl.sha256(b"golden-sm16-mask"))
-    g_sm_leaf_digest = sl.signing_digest(g_sm_entry).hex()
-    g_sm_merkle_leaf = sl.tagged_hash("seallink-merkle-leaf/1", bytes.fromhex(g_sm_leaf_digest)).hex()
-    g_sm_proof_0 = g_sm_proofs[g_sm_leaf_digest]
-    assert len(g_sm_proof_0["steps"]) == sl.FIXED_SALTED_SET_PROOF_STEPS == 16
-    # D14-B01: All 6 SLNK loc_type frames (0x00..0x05) matching registry/opreturn-actions.json
+    g_sm16_seed = sl.sha256(b"golden-sm16-mask")
+    g_sm16_root, g_sm16_proofs = sl.build_salted_set_merkle([g_sm_entry], depth=16, mask_seed=g_sm16_seed)
+    g_sm16_ld = sl.signing_digest(g_sm_entry).hex()
+    assert len(g_sm16_proofs[g_sm16_ld]["steps"]) == 16
+    g_sm16_empty_seed = sl.sha256(b"golden-sm16-empty-mask")
+    g_sm16_empty_root, _ = sl.build_salted_set_merkle([], depth=16, mask_seed=g_sm16_empty_seed)
+    assert g_sm16_empty_root == sl.salted_set_empty_mask(g_sm16_empty_seed, 16, 0).hex()
+
+    g_sm20_entry = {
+        "network": "main",
+        "owner": "id/alice-golden",
+        "salt": h32("golden-sm20-salt"),
+        "seq": 1,
+        "statement_content_addr": h32("golden-sm20-ca"),
+        "statement_id": h32("golden-sm20-id"),
+        "statement_kind": "profile-section",
+        "type": "seallink-cert-entry/1",
+    }
+    g_sm20_seed = sl.sha256(b"golden-sm20-mask")
+    g_sm20_root, g_sm20_proofs = sl.build_salted_set_merkle([g_sm20_entry], depth=20, mask_seed=g_sm20_seed)
+    g_sm20_ld = sl.signing_digest(g_sm20_entry).hex()
+    assert len(g_sm20_proofs[g_sm20_ld]["steps"]) == 20
+
+    g_sm34_entry = {
+        "name": "id/member-golden",
+        "network": "main",
+        "owner": "id/org-golden",
+        "owner_policy": {"kind": "key", "pk": g_sm_auth_k["compressed_pk"]},
+        "registration": {"txid": h32("golden-sm34-reg"), "vout": 0},
+        "salt": h32("golden-sm34-salt"),
+        "seal": {"script_policy": {"kind": "key", "pk": g_sm_seal_k["compressed_pk"]}, "txid": h32("golden-sm34-seal-tx"), "vout": 0},
+        "type": "seallink-member-entry/1",
+    }
+    g_sm34_ld = sl.signing_digest(g_sm34_entry).hex()
+    # Select deterministic seed whose PRF slot for g_sm34_entry is strictly > 2^32 (tests 64-bit BigInt / uint64_be prefix in JS/Go/Rust!)
+    g_sm34_seed = sl.sha256(b"golden-sm34-mask-0")
+    for _si in range(64):
+        _cand_seed = sl.sha256(f"golden-sm34-mask-{_si}".encode("utf-8"))
+        _cand_slot = int.from_bytes(sl.tagged_hash("seallink-set-slot/1", _cand_seed + bytes.fromhex(g_sm34_ld) + struct.pack(">I", 0))[:8], "big") & ((1 << 34) - 1)
+        if _cand_slot > (1 << 32):
+            g_sm34_seed = _cand_seed
+            break
+    g_sm34_root, g_sm34_proofs = sl.build_salted_set_merkle([g_sm34_entry], depth=34, mask_seed=g_sm34_seed)
+    g_sm34_slot = int.from_bytes(sl.tagged_hash("seallink-set-slot/1", g_sm34_seed + bytes.fromhex(g_sm34_ld) + struct.pack(">I", 0))[:8], "big") & ((1 << 34) - 1)
+    assert g_sm34_slot > (1 << 32) and len(g_sm34_proofs[g_sm34_ld]["steps"]) == 34
+
+    g_salted_set_construction = [
+        {"id": "sparse-set-d16-empty", "depth": 16, "mask_seed_hex": g_sm16_empty_seed.hex(), "entries": [], "root": g_sm16_empty_root, "proofs": []},
+        {"id": "sparse-set-d16-auth", "depth": 16, "mask_seed_hex": g_sm16_seed.hex(), "entries": [g_sm_entry], "root": g_sm16_root, "proofs": [g_sm16_proofs[g_sm16_ld]]},
+        {"id": "sparse-set-d20-certs", "depth": 20, "mask_seed_hex": g_sm20_seed.hex(), "entries": [g_sm20_entry], "root": g_sm20_root, "proofs": [g_sm20_proofs[g_sm20_ld]]},
+        {"id": "sparse-set-d34-members-gt-2pow32", "depth": 34, "mask_seed_hex": g_sm34_seed.hex(), "slot_index": g_sm34_slot, "entries": [g_sm34_entry], "root": g_sm34_root, "proofs": [g_sm34_proofs[g_sm34_ld]]},
+    ]
+
+    # draft.16 (B-01): Real OpenSSH `ssh-keygen -Y sign -n seallink-v1` golden vector (103-byte PROTOCOL.sshsig preimage + real .sig)
+    g_sshsig_real = {
+        "digest_hex": "8ad0f7d1644355647c36b07813c55c92ad8d4b212cf430ad3ebfa89af61a6fee",
+        "pubkey_hex": "496edff1649fb9df18829d54802f7fb1f76eb95ef11767ead2ffe60a717ad032",
+        "preimage_hex": "5353485349470000000b7365616c6c696e6b2d76310000000000000006736861353132000000408e81e56a5a76d1d28a49b5db03f49e89d5b7a7101eb7b3c9afe738e97cad7c53dae7684adc3a5911dcf5251255c1046ba0093c44ad8053abb9dd5acc7d844b74",
+        "sig_hex": "d0d206305784e551e8d74819c7ad34c74e91064ec4b51f5f4ff96136a7a9a893ee4a373e4aa944d19c1e46605cfdddad98d5ea56fdd296d24cbcdb3ed0acc90e",
+        "armored_sig": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgSW7f8WSfud8Ygp1UgC9/sfduuV\n7xF2fq0v/mCnF60DIAAAALc2VhbGxpbmstdjEAAAAAAAAABnNoYTUxMgAAAFMAAAALc3No\nLWVkMjU1MTkAAABA0NIGMFeE5VHo10gZx600x06RBk7EtR9fT/lhNqepqJPuSjc+SqlE0Z\nweRmBc/d2tmNXqVv3SltJMvNs+0KzJDg==\n-----END SSH SIGNATURE-----\n",
+    }
+    assert sl.sshsig_preimage(bytes.fromhex(g_sshsig_real["digest_hex"])).hex() == g_sshsig_real["preimage_hex"]
+    assert len(bytes.fromhex(g_sshsig_real["preimage_hex"])) == 103
+    assert sl.ssh_ed25519_verify(bytes.fromhex(g_sshsig_real["digest_hex"]), g_sshsig_real["pubkey_hex"], g_sshsig_real["sig_hex"])
+
+    # All 6 SLNK loc_type frames (0x00..0x05) matching registry/opreturn-actions.json
     g_lt_frames = []
     for lt_name, lt_act_int, lt_byte, lt_ptr in [
         ("loc-0x00-none", 0x01, 0x00, None),
@@ -355,7 +414,7 @@ def build_wire_vectors() -> dict[str, Any]:
             "locator_hex": lt_ptr or "",
             "script_pubkey_hex": lt_spk.hex(),
         })
-    # D14-H03: X25519 RFC 7748 low-order u-coordinates rejected & mixed-order R Ed25519 rejected (strict cofactorless)
+    # X25519 RFC 7748 low-order + non-canonical (>= 2^255 - 19 / bit-255 == 1) u-coordinates rejected & mixed-order R Ed25519 rejected
     g_x25519_low_order = [
         "00" * 32,
         "01" + ("00" * 31),
@@ -365,6 +424,7 @@ def build_wire_vectors() -> dict[str, Any]:
         "edffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
         "eeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
         "0000000000000000000000000000000000000000000000000000000000000080",
+        "ff" * 32,
     ]
     assert all(not sl.is_valid_x25519_pubkey(xk) for xk in g_x25519_low_order)
     # Construct a canonical mixed-order R = r*B + T (where T has exact order 8) that passes cofactored 8[S]B==8R+8[k]A but FAILS strict cofactorless!
@@ -383,7 +443,7 @@ def build_wire_vectors() -> dict[str, Any]:
     _ed_S_mix = (_ed_r + _ed_k_mix * _ed_a) % sl._ED_L
     _ed_mix_sig = (_ed_R_mixed_b + _ed_S_mix.to_bytes(32, "little")).hex()
     assert not sl.ed25519_verify(_ed_mix_msg, _ed_A_b.hex(), _ed_mix_sig)
-    # D14-B04: Namecoin AuxPoW with Bitcoin BIP-9/BIP-320 bit-8 parent version 0x20000100 MUST be accepted
+    # B-09 (nc28.0 src/validation.cpp:1995-1998): Namecoin AuxPoW parent block with auxpow bit 0x100 MUST be rejected (!parentBlock.IsAuxpow())
     _g_aux_hdr = struct.pack("<I", 0x00010104) + (b"\x00" * 32) + (b"\x22" * 32) + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
     _g_aux_root = sl.dsha256(_g_aux_hdr)[::-1]
     _g_cb_ss = b"\x28" + _g_aux_root + struct.pack("<II", 1, 0)
@@ -392,7 +452,7 @@ def build_wire_vectors() -> dict[str, Any]:
     while int.from_bytes(sl.dsha256(_g_ph), "little") > sl.bits_to_target(0x207FFFFF):
         _g_ph = _g_ph[:-4] + struct.pack("<I", struct.unpack("<I", _g_ph[-4:])[0] + 1)
     _g_aux_obj = {"chain_branch": [], "chain_merkle_nonce": 0, "chain_merkle_size": 1, "coinbase_branch": [], "parent_coinbase_hex": _g_cb.hex(), "parent_header_hex": _g_ph.hex()}
-    assert sl.verify_namecoin_auxpow(_g_aux_hdr.hex(), _g_aux_obj, network="regtest", height=10)
+    assert not sl.verify_namecoin_auxpow(_g_aux_hdr.hex(), _g_aux_obj, network="regtest", height=10)
     g_ckpts = [sl.ckpt_leaf(i + 1, h32(f"golden-cp-{i + 1}")) for i in range(5)]
     g_mth_3 = sl.rfc9162_mth(g_ckpts[:3]).hex()
     g_peaks_3 = sl.rfc9162_peaks(g_ckpts[:3])
@@ -529,13 +589,8 @@ def build_wire_vectors() -> dict[str, Any]:
                 "predecessor_terminal_denials_root": g_log_pred_dr,
                 "log_id": g_log_id_ho,
             },
-            "salted_set_merkle_256": {
-                "entry": g_sm_entry,
-                "leaf_digest": g_sm_leaf_digest,
-                "merkle_leaf": g_sm_merkle_leaf,
-                "root": g_sm_root,
-                "proof": g_sm_proof_0,
-            },
+            "salted_set_merkle_construction": g_salted_set_construction,
+            "sshsig_real_keygen": g_sshsig_real,
             "loc_type_frames": g_lt_frames,
             "x25519_low_order_rejects": g_x25519_low_order,
             "ed25519_mixed_order_R_reject": {
@@ -543,7 +598,7 @@ def build_wire_vectors() -> dict[str, Any]:
                 "pk_hex": _ed_A_b.hex(),
                 "sig_hex": _ed_mix_sig,
             },
-            "auxpow_bip9_bit8_parent_admit": {
+            "auxpow_parent_is_auxpow_reject": {
                 "auxpow": _g_aux_obj,
                 "header_hex": _g_aux_hdr.hex(),
                 "height": 10,
@@ -694,9 +749,9 @@ def build_ledger_vectors() -> dict[str, Any]:
     for act_c, scope_lbl, payload_c in [
         (0x15, "forward_only", bytes([0x01]) + bytes.fromhex(h32("crit-15")) + bytes([0x00])),
         (0x1A, "forward_only", bytes([0x05])),  # 1-byte payload (8-byte total script, direct length prefix 0x01 0x05!)
-        (0x1B, "retroactive", bytes([0x01]) + bytes.fromhex(h32("crit-1b")) + bytes([0x00])),
-        (0x1C, "retroactive", b"\xaa" * 74),  # exact 83-byte max OP_RETURN script (6a 05 SLNK 1c 4a <74B>)!
-        (0x1F, "retroactive", bytes([0x01]) + bytes.fromhex(h32("crit-1f")) + bytes([0x00])),
+        (0x1B, "forward_only", bytes([0x01]) + bytes.fromhex(h32("crit-1b")) + bytes([0x00])),
+        (0x1C, "forward_only", b"\xaa" * 74),  # exact 83-byte max OP_RETURN script (6a 05 SLNK 1c 4a <74B>)!
+        (0x1F, "forward_only", bytes([0x01]) + bytes.fromhex(h32("crit-1f")) + bytes([0x00])),
         (0x20, "advisory", bytes([0x01]) + bytes.fromhex(h32("crit-20")) + bytes([0x00])),
         (0x2F, "advisory", bytes([0x01]) + bytes.fromhex(h32("crit-2f")) + bytes([0x00])),
     ]:
@@ -707,6 +762,26 @@ def build_ledger_vectors() -> dict[str, Any]:
         else:
             assert dec_c.get("critical_scope") == scope_lbl
         opreturn_criticality.append({"id": f"future-0x{act_c:02x}-{scope_lbl}", "script_hex": scr_c.hex(), "decoded": dec_c})
+
+    # draft.16: BIP-68 CSV CScriptNum minimal-encoding golden vectors across sign-bit & 16-bit boundaries (16..65535)
+    bip68_csv_golden = []
+    for csv_d in (16, 17, 127, 128, 32767, 32768, 65535):
+        csv_pol = {
+            "delay_blocks": csv_d,
+            "keys": {"challenger": chal["compressed_pk"], "disposer": ka["compressed_pk"], "guardian": kb["compressed_pk"]},
+            "kind": "branch",
+            "template": "guardian_slot_pending",
+        }
+        csv_spk, csv_ws = sl.compile_script_policy(csv_pol)
+        assert csv_ws is not None
+        bip68_csv_golden.append({
+            "id": f"bip68-csv-{csv_d}",
+            "delay_blocks": csv_d,
+            "script_int_hex": sl.encode_script_int(csv_d).hex(),
+            "policy": csv_pol,
+            "script_pubkey_hex": csv_spk.hex(),
+            "witness_script_hex": csv_ws.hex(),
+        })
 
     # Real Namecoin Core nc28.0 mainnet archival retarget tuples (verifying post-AuxPoW H - 2017 ancestor!)
     retarget_vectors = []
@@ -784,6 +859,7 @@ def build_ledger_vectors() -> dict[str, Any]:
             "rule": "SL-ARTF-006",
             "mainnet_archival": retarget_vectors,
         },
+        "bip68_csv_golden": bip68_csv_golden,
     }
 
 
@@ -801,8 +877,9 @@ def build_constraints_vectors() -> dict[str, Any]:
         {"id": "suffix-fail", "pred": {"suffix": "@relux.works"}, "arg": "ivan@evil.example", "expected": False},
         {"id": "range-ok", "pred": {"range": ["100", "5000"]}, "arg": "5000", "expected": True},
         {"id": "range-fail", "pred": {"range": ["100", "5000"]}, "arg": "5001", "expected": False},
-        {"id": "hash-eq-ok", "pred": {"hash_eq": h32("doc1")}, "arg": h32("doc1"), "expected": True},
-        {"id": "hash-eq-fail", "pred": {"hash_eq": h32("doc1")}, "arg": h32("doc2"), "expected": False},
+        {"id": "hash-eq-ok", "pred": {"hash_eq": sl.sha256(b"doc1").hex()}, "arg": "doc1", "expected": True},
+        {"id": "hash-eq-literal-hex-fail", "pred": {"hash_eq": sl.sha256(b"doc1").hex()}, "arg": sl.sha256(b"doc1").hex(), "expected": False},
+        {"id": "hash-eq-fail", "pred": {"hash_eq": sl.sha256(b"doc1").hex()}, "arg": "doc2", "expected": False},
     ]
     for c in pred_match_cases:
         assert sl.match_predicate(c["pred"], c["arg"]) is c["expected"], c["id"]
@@ -956,7 +1033,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {"id": "grant-neither-issuer-nor-parent", "schema": "schemas/grant.schema.json", "object": wrap(g_no_issuer), "expected_refusal": "WIRE_MEMBER"},
             {"id": "grant-both-issuer-and-parent", "schema": "schemas/grant.schema.json", "object": wrap(g_both_issuer_parent), "expected_refusal": "WIRE_MEMBER"},
             {"id": "grant-executor-ref-with-quota", "schema": "schemas/grant.schema.json", "object": wrap(g_ref_with_quota), "expected_refusal": "WIRE_MEMBER"},
-            {"id": "grant-populated-extensions", "schema": "schemas/grant.schema.json", "object": wrap(g_with_ext), "expected_refusal": "WIRE_CONSTRAINT"},
+            {"id": "grant-populated-extensions", "schema": "schemas/grant.schema.json", "object": wrap(g_with_ext), "expected_refusal": "WIRE_MEMBER"},
         ],
         "negative_semantic_fixtures": [
             {"id": "grant-window-only-exceeds-12-blocks", "schema": "schemas/grant.schema.json", "object": wrap(g_window_too_long), "expected_refusal": "WIRE_INTEGER"},
@@ -1008,7 +1085,20 @@ def build_trace_01_mail() -> dict[str, Any]:
         "link": {"grant": alice_grant["xonly_pk"]},
         "m": {"h": sl.content_addr(alice_manifest), "s": 1},
     }
-    agent_name_val = {"nostr": agent_req["xonly_pk"]}
+    agent_auth_seal_txid = h32("t1-agent-auth-seal-tx")
+    agent_auth_head, agent_auth_proofs = rm.make_salted_auth_set(
+        "id/alice-acct-agent",
+        [{"key": agent_req["xonly_pk"], "label": "agent-auth-1", "seal": {"script_policy": agent_owner_pol, "txid": agent_auth_seal_txid, "vout": 0}}],
+        salt_prefix="t1-agent-auth",
+    )
+    agent_manifest = {
+        "network": "main",
+        "owner": "id/alice-acct-agent",
+        "seq": 1,
+        "sets": {"auth": {"seq": 1, "sha256": sl.content_addr(agent_auth_head)}},
+        "type": "seallink-manifest/1",
+    }
+    agent_name_val = {"m": {"h": sl.content_addr(agent_manifest), "s": 1}}
 
     seal_txid = h32("t1-seal-tx")
     recent_blk = h32("t1-recent-block-749990")
@@ -1198,6 +1288,10 @@ def build_trace_01_mail() -> dict[str, Any]:
             ),
         },
         "txs": {
+            agent_auth_seal_txid: {
+                "confirmed_height": 749990,
+                "outputs": {"0": {"script_pubkey_hex": spk_hex(agent_owner_pol)}},
+            },
             seal_txid: {
                 "confirmed_height": 749995,
                 "inputs": [sv.make_segwit_input(h32("t1-alice-fund"), 0)],
@@ -1213,6 +1307,7 @@ def build_trace_01_mail() -> dict[str, Any]:
         "manifests": {
             sl.content_addr(alice_manifest): alice_manifest,
             sl.content_addr(host_manifest): host_manifest,
+            sl.content_addr(agent_manifest): agent_manifest,
         },
     }
     executor_config = {
@@ -1229,7 +1324,13 @@ def build_trace_01_mail() -> dict[str, Any]:
     jr = sv.FencedJournal.from_dict(initial_journal_state)
     bundle = {
         "grants": [grant_env],
-        "manifests": {sl.content_addr(alice_manifest): alice_manifest, sl.content_addr(host_manifest): host_manifest},
+        "manifests": {
+            sl.content_addr(alice_manifest): alice_manifest,
+            sl.content_addr(host_manifest): host_manifest,
+            sl.content_addr(agent_manifest): agent_manifest,
+        },
+        "recipient_auth_proof": agent_auth_proofs[0],
+        "recipient_manifest": agent_manifest,
     }
 
     r1 = v.verify_invocation(
@@ -1289,6 +1390,8 @@ def build_trace_01_mail() -> dict[str, Any]:
             "agent_name_value": unsigned_record(agent_name_val, "schemas/name-value.schema.json"),
             "alice_manifest": unsigned_record(alice_manifest, "schemas/manifest.schema.json"),
             "host_manifest": unsigned_record(host_manifest, "schemas/manifest.schema.json"),
+            "recipient_manifest": unsigned_record(agent_manifest, "schemas/manifest.schema.json"),
+            "recipient_auth_proof": agent_auth_proofs[0],
             "issuance_txid": issuance_txid,
             "issuance_opreturn_hex": issuance_opreturn_hex,
             "revoke_spend_txid": revoke_txid,
@@ -2744,7 +2847,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
                 "where": {
                     "channel": {"eq": "nostr-dm"},
                     "delivery_mode": {"eq": "strict_drop"},
-                    "message_sha256": {"hash_eq": msg_sha},
+                    "message_sha256": {"eq": msg_sha},
                     "origin_id": {"eq": origin_id},
                     "subject_ward_name": {"eq": "id/agent-nova"},
                 },

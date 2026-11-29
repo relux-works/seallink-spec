@@ -19,7 +19,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.15"
+VERSION = "1.0.0-draft.16"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -69,8 +69,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         require_jsonschema=require_jsonschema,
         max_history_steps=inp.get("max_history_steps", 4096),
         max_automaton_steps=inp.get("max_automaton_steps", 1024),
+        max_total_0x14_steps=inp.get("max_total_0x14_steps", 16384),
         require_observation_bracket=inp.get("require_observation_bracket", True),
         enabled_modules=eff_mods,
+        allowed_fido2_origins=inp.get("allowed_fido2_origins"),
     )
     if runner == "origin_status":
         chain = sv.ChainView(inp["chain"])
@@ -219,6 +221,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             issuer_origin_bundle=inp.get("issuer_origin_bundle"),
             log_ctx=inp.get("log_ctx"),
             allow_reinstatement=inp.get("allow_reinstatement", True),
+            heartbeat_max_blocks=inp.get("heartbeat_max_blocks"),
+            expected_log_id=inp.get("expected_log_id"),
         )
         return res.verdict, res.refusal_code
     if runner == "issuer_role":
@@ -353,6 +357,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_audience=inp.get("expected_audience"),
             expected_channel_binding=inp.get("expected_channel_binding"),
             expected_registration=inp.get("expected_registration"),
+            expected_rp_id=inp.get("expected_rp_id"),
             origin_bundle=inp.get("origin_bundle"),
         )
         if res.verdict == "ADMIT" and "expect_registration" in inp:
@@ -389,6 +394,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             contract_env=inp.get("contract_env"),
             framework_contract_env=inp.get("framework_contract_env"),
             origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            presented_manifests=inp.get("manifests"),
             action=inp.get("action"),
             target=inp.get("target"),
             arguments=inp.get("arguments"),
@@ -498,6 +505,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             j,
             inp.get("manifests", {}),
             expected_provisional_auth_alg=inp.get("expected_provisional_auth_alg", "bip340"),
+            expected_rp_id=inp.get("expected_rp_id"),
+            expected_provisional_rp_id=inp.get("expected_provisional_rp_id"),
             auth_proof=inp.get("auth_proof"),
             expected_audience=inp.get("expected_audience"),
             expected_account_id=inp.get("expected_account_id"),
@@ -518,6 +527,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_child_binding=inp.get("expected_child_binding"),
             log_ctx=inp.get("log_ctx"),
             allow_reinstatement=inp.get("allow_reinstatement", True),
+            heartbeat_max_blocks=inp.get("heartbeat_max_blocks"),
+            expected_log_id=inp.get("expected_log_id"),
+            contract_obj=inp.get("contract_obj"),
             origin_bundle=inp.get("origin_bundle"),
         )
         return res.verdict, res.refusal_code
@@ -588,6 +600,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             journal=j,
             allow_reinstatement=inp.get("allow_reinstatement", True),
             heartbeat_max_blocks=inp.get("heartbeat_max_blocks"),
+            expected_log_id=inp.get("expected_log_id"),
             origin_bundle=inp.get("origin_bundle"),
         )
         return res.verdict, res.refusal_code
@@ -609,6 +622,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             inp["expected_owner_policy"],
             trusted_checkpoint=inp.get("trusted_checkpoint"),
             current_time=inp.get("current_time"),
+            minimum_chainwork=int(inp.get("minimum_chainwork", 0)),
             allow_unresolved_voluntary_rebind=inp.get("allow_unresolved_voluntary_rebind", False),
         )
         if res.verdict == "ADMIT":
@@ -650,8 +664,42 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             journal=j,
         )
         return res.verdict, res.refusal_code
+    if runner == "set_entry":
+        ch = sv.ChainView(inp["chain"])
+        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        res = v.verify_set_entry(
+            inp.get("entry_proof"),
+            inp["set_kind"],
+            inp["owner_name"],
+            ch,
+            owner_manifest=inp.get("owner_manifest"),
+            presented_manifests=inp.get("manifests"),
+            journal=j,
+            expected_registration=inp.get("expected_registration"),
+            expected_owner_policy=inp.get("expected_owner_policy"),
+            origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            required_depth=inp.get("required_depth"),
+        )
+        return res.verdict, res.refusal_code
     if runner == "cert_entry_proof":
-        res = v.verify_cert_entry_proof(inp.get("cert_proof"), inp["statement"], inp["owner_manifest"])
+        ch = sv.ChainView(inp["chain"])
+        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        p_bytes = bytes.fromhex(inp["private_body_hex"]) if "private_body_hex" in inp else None
+        res = v.verify_cert_entry_proof(
+            inp.get("cert_proof"),
+            inp["statement"],
+            ch,
+            owner_manifest=inp.get("owner_manifest"),
+            presented_manifests=inp.get("manifests"),
+            journal=j,
+            origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            is_foreign_service=inp.get("is_foreign_service", False),
+            device_proof=inp.get("device_proof"),
+            private_body_bytes=p_bytes,
+            private_body_salt_hex=inp.get("private_body_salt_hex"),
+        )
         return res.verdict, res.refusal_code
     if runner == "member_entry_proof":
         ch = sv.ChainView(inp["chain"])
@@ -660,15 +708,21 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             inp.get("member_proof"),
             inp["member_pin"],
             inp["operator_name"],
-            inp["operator_manifest"],
+            inp.get("operator_manifest"),
             ch,
+            presented_manifests=inp.get("manifests"),
             journal=j,
-            required_depth=int(inp.get("required_depth", 1)),
+            required_depth=inp.get("required_depth"),
+            expected_registration=inp.get("expected_registration"),
+            expected_owner_policy=inp.get("expected_owner_policy"),
+            origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
         )
         return res.verdict, res.refusal_code
     if runner == "statement":
         ch = sv.ChainView(inp["chain"])
         j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        p_bytes = bytes.fromhex(inp["private_body_hex"]) if "private_body_hex" in inp else None
         res = v.verify_statement(
             inp["statement"],
             ch,
@@ -680,6 +734,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             journal=j,
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            private_body_bytes=p_bytes,
+            private_body_salt_hex=inp.get("private_body_salt_hex"),
         )
         return res.verdict, res.refusal_code
     if runner == "session_lifecycle":
@@ -727,6 +783,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     contract_env=step.get("contract_env"),
                     framework_contract_env=step.get("framework_contract_env"),
                     origin_bundle=step.get("origin_bundle"),
+                    origin_bundles_by_oid=step.get("origin_bundles_by_oid"),
+                    presented_manifests=step.get("manifests") or inp.get("manifests"),
                     action=step.get("action"),
                     target=step.get("target"),
                     arguments=step.get("arguments"),
@@ -1765,6 +1823,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
     fed_grant_itx = _h32("sec-fed-0x01")
     fx_fed_pos["chain"]["txs"][fed_grant_itx] = {
         "confirmed_height": 750000,
+        "inputs": [sv.make_segwit_input(fed_gp["revocation"]["seal"]["txid"], fed_gp["revocation"]["seal"]["vout"] + 1)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(fed_grant_env), "grant_id": sl.object_id(fed_gp), "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
@@ -1795,7 +1854,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
             "network": "main",
             "nonce": _h32("sec-fed-l2-p256"),
             "owner": "id/alice",
-            "target_executor": "id/station-a",
+            "target_executor": "id/mail-host-a",
             "type": "seallink-owner-command/1",
         },
         [p256_sk],
@@ -1845,6 +1904,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd14.add_draft14_conformance_cases(add)
     import build_draft15_suite as bd15
     bd15.add_draft15_conformance_cases(add)
+    import build_draft16_suite as bd16
+    bd16.add_draft16_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

@@ -43,8 +43,8 @@
     },
     {
       "assent": {
-        "canonical_jcs": "{\"guardian_approvals\":[{\"guardian_name\":\"id/parent-a\",\"revision\":2,\"signatures\":{\"policy\":{\"m\":1,\"pks\":[\"2457e24a9c2653c14b7c634703196f0214ddbd101213b003a649f3c55d8f0357\"]},\"sigs\":[{\"pk\":\"2457e24a9c2653c14b7c634703196f0214ddbd101213b003a649f3c55d8f0357\",\"sig\":\"722949f5f7f47682ae442d01714bc6419de1171804390471e6a0c804a915256f4ac4f56f3be31483ecd0f6b08590c4e99afccea18ec6e906c1fe1129e49d3d5e\"}]},\"slot\":1}],\"payload\":{\"expires_at\":1795400000,\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"guardian_context\":{\"event_class\":\"contract_assent\",\"origin_id\":\"873e33a31f122f8fee9938754250671997f9b9429a09c65151d8f0d29d5a24bc\",\"revision\":2,\"ward_name\":\"id/child-leo\"},\"issued_at\":1795220000,\"network\":\"main\",\"nonce\":\"eacbefc92f3aab0fcd0f5007c667bc2c25718641003e560ee0b9b3f7712285fd\",\"party_id\":\"student-1\",\"party_name\":\"id/child-leo\",\"party_role\":\"student_ward\",\"target_id\":\"873ec71ec21891c32ef95426dd0db5917f0e034aa5bb3458ebd64910d05b49f1\",\"target_type\":\"seallink-contract/1\",\"type\":\"seallink-assent/1\"}}",
-        "content_addr": "63172934e18378c66f0ee67b013db2242026fec83e9bc5611ef4b5115b4076e9",
+        "canonical_jcs": "{\"guardian_approvals\":[{\"guardian_name\":\"id/parent-a\",\"revision\":2,\"signatures\":{\"policy\":{\"m\":1,\"pks\":[\"2457e24a9c2653c14b7c634703196f0214ddbd101213b003a649f3c55d8f0357\"]},\"sigs\":[{\"pk\":\"2457e24a9c2653c14b7c634703196f0214ddbd101213b003a649f3c55d8f0357\",\"sig\":\"02c582b325ae7917e415eececbb239be80661ac868b2fdf18d2d4466f73ca0abb1ce0cfa5ab67a539481142b58418f5392af22c018a993d4a2f5df60e0ca5499\"}]},\"slot\":1}],\"payload\":{\"expires_at\":1795400000,\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"guardian_context\":{\"event_class\":\"contract_assent\",\"origin_id\":\"873e33a31f122f8fee9938754250671997f9b9429a09c65151d8f0d29d5a24bc\",\"revision\":2,\"ward_name\":\"id/child-leo\"},\"issued_at\":1795220000,\"network\":\"main\",\"nonce\":\"eacbefc92f3aab0fcd0f5007c667bc2c25718641003e560ee0b9b3f7712285fd\",\"party_id\":\"student-1\",\"party_name\":\"id/child-leo\",\"party_role\":\"student_ward\",\"target_id\":\"873ec71ec21891c32ef95426dd0db5917f0e034aa5bb3458ebd64910d05b49f1\",\"target_type\":\"seallink-contract/1\",\"type\":\"seallink-assent/1\"}}",
+        "content_addr": "c8d8134cd762abed283670f5dfe1eddf6aa857f060f15cd884667713e0fee397",
         "object": {
           "guardian_approvals": [
             {
@@ -60,7 +60,7 @@
                 "sigs": [
                   {
                     "pk": "2457e24a9c2653c14b7c634703196f0214ddbd101213b003a649f3c55d8f0357",
-                    "sig": "722949f5f7f47682ae442d01714bc6419de1171804390471e6a0c804a915256f4ac4f56f3be31483ecd0f6b08590c4e99afccea18ec6e906c1fe1129e49d3d5e"
+                    "sig": "02c582b325ae7917e415eececbb239be80661ac868b2fdf18d2d4466f73ca0abb1ce0cfa5ab67a539481142b58418f5392af22c018a993d4a2f5df60e0ca5499"
                   }
                 ]
               },
@@ -97,8 +97,8 @@
     },
     {
       "assent": {
-        "canonical_jcs": "{\"guardian_approvals\":[{\"guardian_name\":\"id/guardian-carol\",\"revision\":2,\"signatures\":{\"policy\":{\"m\":1,\"pks\":[\"1b398671cf66548c670f7be474cf69b834f84669dad7d668b569f3aaa1b4be9c\"]},\"sigs\":[{\"pk\":\"1b398671cf66548c670f7be474cf69b834f84669dad7d668b569f3aaa1b4be9c\",\"sig\":\"50146655208ad79ba604fe690dc57d877bc7f0a434e2ba92fe1b457e86b440c551cb845d11463d7f2073e62e540fa64066920772d4e6e21f0dfac48e2937c408\"}]},\"slot\":1}],\"payload\":{\"expires_at\":1795400000,\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"guardian_context\":{\"event_class\":\"contract_assent\",\"origin_id\":\"873e33a31f122f8fee9938754250671997f9b9429a09c65151d8f0d29d5a24bc\",\"revision\":2,\"ward_name\":\"id/child-leo\"},\"issued_at\":1795220000,\"network\":\"main\",\"nonce\":\"f860dcfcb758b57cceb45ffcfe81dfb069314715209e3577371f7187d5b2aa54\",\"party_id\":\"student-1\",\"party_name\":\"id/child-leo\",\"party_role\":\"student_ward\",\"target_id\":\"873ec71ec21891c32ef95426dd0db5917f0e034aa5bb3458ebd64910d05b49f1\",\"target_type\":\"seallink-contract/1\",\"type\":\"seallink-assent/1\"}}",
-        "content_addr": "413cbba99b7549bc06ee6ccea453b2f93a395aafa8902e2b5cbfed799dca62bb",
+        "canonical_jcs": "{\"guardian_approvals\":[{\"guardian_name\":\"id/guardian-carol\",\"revision\":2,\"signatures\":{\"policy\":{\"m\":1,\"pks\":[\"1b398671cf66548c670f7be474cf69b834f84669dad7d668b569f3aaa1b4be9c\"]},\"sigs\":[{\"pk\":\"1b398671cf66548c670f7be474cf69b834f84669dad7d668b569f3aaa1b4be9c\",\"sig\":\"d5fdb6114fd3cbbd5d7130570c49b3421a36fc37e36099a3a324cca80052793e3ebb3a99b3a62ba18e5c0133910e4bf904b3408f0698f6e1be7c8cfa72d13331\"}]},\"slot\":1}],\"payload\":{\"expires_at\":1795400000,\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"guardian_context\":{\"event_class\":\"contract_assent\",\"origin_id\":\"873e33a31f122f8fee9938754250671997f9b9429a09c65151d8f0d29d5a24bc\",\"revision\":2,\"ward_name\":\"id/child-leo\"},\"issued_at\":1795220000,\"network\":\"main\",\"nonce\":\"f860dcfcb758b57cceb45ffcfe81dfb069314715209e3577371f7187d5b2aa54\",\"party_id\":\"student-1\",\"party_name\":\"id/child-leo\",\"party_role\":\"student_ward\",\"target_id\":\"873ec71ec21891c32ef95426dd0db5917f0e034aa5bb3458ebd64910d05b49f1\",\"target_type\":\"seallink-contract/1\",\"type\":\"seallink-assent/1\"}}",
+        "content_addr": "b8a81b707e3cc9f1d0c8aa102d0efb194912773df4b0c13b4a7759acf22e5ea2",
         "object": {
           "guardian_approvals": [
             {
@@ -114,7 +114,7 @@
                 "sigs": [
                   {
                     "pk": "1b398671cf66548c670f7be474cf69b834f84669dad7d668b569f3aaa1b4be9c",
-                    "sig": "50146655208ad79ba604fe690dc57d877bc7f0a434e2ba92fe1b457e86b440c551cb845d11463d7f2073e62e540fa64066920772d4e6e21f0dfac48e2937c408"
+                    "sig": "d5fdb6114fd3cbbd5d7130570c49b3421a36fc37e36099a3a324cca80052793e3ebb3a99b3a62ba18e5c0133910e4bf904b3408f0698f6e1be7c8cfa72d13331"
                   }
                 ]
               },
@@ -485,7 +485,7 @@
             "prev_vout": 0,
             "script_sig_hex": "",
             "witness": [
-              "3044aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+              "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
               "02bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
             ]
           }
@@ -1281,7 +1281,7 @@
                 "prev_vout": 0,
                 "script_sig_hex": "",
                 "witness": [
-                  "3044aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+                  "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
                   "02bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                 ]
               }
@@ -1786,7 +1786,7 @@
                 "prev_vout": 0,
                 "script_sig_hex": "",
                 "witness": [
-                  "3044aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+                  "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
                   "02bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
                 ]
               }
@@ -2459,5 +2459,5 @@
       }
     }
   ],
-  "version": "1.0.0-draft.15"
+  "version": "1.0.0-draft.16"
 }

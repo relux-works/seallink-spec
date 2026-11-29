@@ -133,6 +133,24 @@ def content_addr(full_obj: dict[str, Any]) -> str:
     return sha256(jcs_encode(full_obj)).hex()
 
 
+def guardian_approval_digest(payload_obj: dict[str, Any], slot: int, guardian_name: str) -> bytes:
+    """Per-slot domain-separated digest for ward guardian_approvals (SPEC-01 §4.2, SPEC-04 §3)."""
+    if not isinstance(slot, int) or isinstance(slot, bool) or not (1 <= slot <= 32):
+        raise ValueError("guardian approval slot must be in 1..32")
+    if not isinstance(guardian_name, str) or not guardian_name:
+        raise ValueError("guardian_name must be a non-empty string")
+    return tagged_hash(
+        "seallink-guardian-approval/1",
+        signing_digest(payload_obj) + struct.pack(">I", slot) + guardian_name.encode("utf-8"),
+    )
+
+
+def checkpoint_state_id(cp_payload: dict[str, Any]) -> str:
+    """Semantic checkpoint state digest excluding prev_log_outpoint so honest RBF shares state_id (SPEC-05 §6)."""
+    reduced = {k: v for k, v in cp_payload.items() if k != "prev_log_outpoint"}
+    return object_id(reduced)
+
+
 def clause_commit(salt_hex: str, clause_obj: dict[str, Any]) -> str:
     salt_bytes = bytes.fromhex(salt_hex)
     if len(salt_bytes) != 32:
@@ -724,7 +742,12 @@ ALL_DEVICE_ALGS = frozenset({
     "fido2-eddsa",
 })
 FIDO2_ALGS = frozenset({"fido2-es256", "fido2-eddsa"})
-RP_ID_RE = re.compile(r"\A[a-z0-9][a-z0-9./_-]{0,254}\Z")
+RP_ID_RE = re.compile(r"\A(localhost|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+)\Z")
+
+
+def is_valid_rp_id(rp_id: Any) -> bool:
+    """Validate strict RFC-1035 lowercase multi-label WebAuthn rp_id or 'localhost' (SPEC-01 §4.1)."""
+    return isinstance(rp_id, str) and 3 <= len(rp_id) <= 253 and bool(RP_ID_RE.match(rp_id))
 
 # --- RFC 8032 Ed25519 (Twisted Edwards: -x^2 + y^2 = 1 + d*x^2*y^2 mod p) ---
 _ED_P = (1 << 255) - 19
@@ -898,14 +921,16 @@ _X25519_LOW_ORDER_U = frozenset({
 
 
 def is_valid_x25519_pubkey(hex_pk: str) -> bool:
-    """Validate 32-byte X25519 public key rejecting all RFC 7748 low-order u-coordinates (SPEC-01 §4.1, D14-H03)."""
+    """Validate strictly canonical 32-byte X25519 public key (bit 255 == 0, u < 2^255 - 19, rejecting RFC 7748 low-order points)."""
     if len(hex_pk) != 64 or hex_pk != hex_pk.lower():
         return False
     try:
         raw = bytes.fromhex(hex_pk)
     except ValueError:
         return False
-    u = (int.from_bytes(raw, "little") & ((1 << 255) - 1)) % _ED_P
+    u = int.from_bytes(raw, "little")
+    if u >= _ED_P:
+        return False
     return u not in _X25519_LOW_ORDER_U
 
 
@@ -1110,12 +1135,41 @@ def p256_verify_low_s(msg32: bytes, pubkey_hex: str, sig_hex: str) -> bool:
     return pt is not None and (pt[0] % _P256_N) == r
 
 
+def p256_der_to_raw_low_s(der_sig: bytes) -> str:
+    """Normalize WebAuthn/CTAP2 ASN.1 DER P-256 ECDSA signature to canonical 64-byte raw low-S r||s hex (SPEC-01 §4.1)."""
+    if len(der_sig) < 8 or der_sig[0] != 0x30 or der_sig[1] != len(der_sig) - 2:
+        raise ValueError("Invalid DER ECDSA sequence")
+    pos = 2
+    vals: list[int] = []
+    for _ in range(2):
+        if pos + 2 > len(der_sig) or der_sig[pos] != 0x02:
+            raise ValueError("Invalid DER INTEGER tag")
+        ln = der_sig[pos + 1]
+        pos += 2
+        if ln == 0 or pos + ln > len(der_sig):
+            raise ValueError("Invalid DER INTEGER length")
+        b = der_sig[pos : pos + ln]
+        pos += ln
+        if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+            raise ValueError("Non-canonical DER INTEGER")
+        v = int.from_bytes(b, "big")
+        if not (1 <= v < _P256_N):
+            raise ValueError("DER ECDSA component out of range")
+        vals.append(v)
+    if pos != len(der_sig):
+        raise ValueError("Trailing bytes in DER ECDSA signature")
+    r, s = vals
+    if s > _P256_HALF_N:
+        s = _P256_N - s
+    return (r.to_bytes(32, "big") + s.to_bytes(32, "big")).hex()
+
+
 def _ssh_string(b: bytes) -> bytes:
     return struct.pack(">I", len(b)) + b
 
 
 def sshsig_preimage(digest32: bytes) -> bytes:
-    """Canonical OpenSSH PROTOCOL.sshsig preimage (namespace='seallink-v1', reserved='', hash_alg='sha512') over 32-byte signing_digest."""
+    """Canonical 103-byte OpenSSH PROTOCOL.sshsig preimage (namespace='seallink-v1', reserved='', hash_alg='sha512') over 32-byte signing_digest."""
     if len(digest32) != 32:
         raise ValueError("SSHSIG requires 32-byte signing_digest")
     return (
@@ -1143,9 +1197,103 @@ def base64url_nopad(b: bytes) -> str:
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode("ascii")
 
 
-def fido2_make_authenticator_data(rp_id: str, flags: int = 0x05, sign_count: int = 1) -> bytes:
-    """Build standard 37-byte WebAuthn/CTAP2 authenticatorData: rpIdHash(32) || flags(1) || signCount(4 BE)."""
-    return sha256(rp_id.encode("utf-8")) + bytes([flags & 0xFF]) + struct.pack(">I", sign_count & 0xFFFFFFFF)
+def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
+    """Strict bounded-depth definite-length RFC 8949 CBOR item validator."""
+    if depth > 16 or pos >= len(data):
+        return None
+    ib = data[pos]
+    major = ib >> 5
+    ai = ib & 0x1F
+    pos += 1
+    if ai <= 23:
+        val = ai
+    elif ai == 24:
+        if pos + 1 > len(data):
+            return None
+        val = data[pos]
+        pos += 1
+    elif ai == 25:
+        if pos + 2 > len(data):
+            return None
+        val = int.from_bytes(data[pos : pos + 2], "big")
+        pos += 2
+    elif ai == 26:
+        if pos + 4 > len(data):
+            return None
+        val = int.from_bytes(data[pos : pos + 4], "big")
+        pos += 4
+    elif ai == 27:
+        if pos + 8 > len(data):
+            return None
+        val = int.from_bytes(data[pos : pos + 8], "big")
+        pos += 8
+    else:
+        return None  # reject indefinite-length (31) and reserved (28..30)
+    if major in (0, 1):
+        return pos
+    if major == 2:
+        if pos + val > len(data):
+            return None
+        return pos + val
+    if major == 3:
+        if pos + val > len(data):
+            return None
+        try:
+            data[pos : pos + val].decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+        return pos + val
+    if major == 4:
+        if val > len(data) - pos:
+            return None
+        for _ in range(val):
+            nxt = _cbor_consume_item(data, pos, depth + 1)
+            if nxt is None:
+                return None
+            pos = nxt
+        return pos
+    if major == 5:
+        if val * 2 > len(data) - pos:
+            return None
+        seen_keys: set[bytes] = set()
+        for _ in range(val):
+            k_start = pos
+            k_end = _cbor_consume_item(data, pos, depth + 1)
+            if k_end is None:
+                return None
+            k_raw = data[k_start:k_end]
+            if k_raw in seen_keys:
+                return None
+            seen_keys.add(k_raw)
+            v_end = _cbor_consume_item(data, k_end, depth + 1)
+            if v_end is None:
+                return None
+            pos = v_end
+        return pos
+    if major == 6:
+        return _cbor_consume_item(data, pos, depth + 1)
+    # major == 7 (simple value / IEEE 754 float)
+    if ai == 24 and val < 32:
+        return None
+    return pos
+
+
+def _is_valid_cbor_map(ext: bytes) -> bool:
+    """Validate that WebAuthn authenticatorData extension bytes are exactly one bounded-depth CBOR map with no trailing bytes."""
+    if not ext or (ext[0] >> 5) != 5:
+        return False
+    return _cbor_consume_item(ext, 0, 0) == len(ext)
+
+
+def fido2_make_authenticator_data(
+    rp_id: str,
+    flags: int = 0x05,
+    sign_count: int = 1,
+    *,
+    extensions_cbor: bytes = b"",
+) -> bytes:
+    """Build WebAuthn/CTAP2 authenticatorData: rpIdHash(32) || flags(1) || signCount(4 BE) [|| extensionsCBOR]."""
+    return sha256(rp_id.encode("utf-8")) + bytes([flags & 0xFF]) + struct.pack(">I", sign_count & 0xFFFFFFFF) + extensions_cbor
 
 
 def fido2_make_client_data(digest32: bytes, origin: str) -> bytes:
@@ -1158,16 +1306,63 @@ def fido2_make_client_data(digest32: bytes, origin: str) -> bytes:
     ).encode("utf-8")
 
 
-def _fido2_origin_matches_rp_id(origin: str, rp_id: str) -> bool:
-    """For https:// browser origins, enforce RFC-matching host == rp_id or subdomain *.<rp_id>."""
-    if not origin.startswith("https://"):
+def _fido2_origin_matches_rp_id(
+    origin: str,
+    rp_id: str,
+    *,
+    allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
+) -> bool:
+    """Validate WebAuthn clientData.origin against rp_id or explicit native-client allowed_origins (SPEC-01 §4.1)."""
+    if allowed_origins and origin in allowed_origins:
         return True
-    rest = origin[len("https://") :]
-    hostport = rest.split("/", 1)[0]
-    if "@" in hostport or not hostport:
+    if not is_valid_rp_id(rp_id):
         return False
-    host = hostport.split(":", 1)[0].lower()
+    if origin.startswith("https://"):
+        rest = origin[8:]
+    elif rp_id == "localhost" and origin.startswith("http://"):
+        rest = origin[7:]
+    else:
+        return False
+    if not rest or any(ch in rest for ch in "/?#\\@"):
+        return False
+    if ":" in rest:
+        parts = rest.split(":")
+        if len(parts) != 2:
+            return False
+        host, port_s = parts
+        if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+            return False
+        if not (1 <= int(port_s) <= 65535):
+            return False
+    else:
+        host = rest
+    if not is_valid_rp_id(host):
+        return False
     return host == rp_id or host.endswith("." + rp_id)
+
+
+def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
+    """Strict RFC 8259 / I-JSON parser for WebAuthn clientDataJSON (forbids UTF-8 BOM, duplicate keys, NaN/Infinity)."""
+    if cd.startswith(b"\xef\xbb\xbf"):
+        return None
+    try:
+        text = cd.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+    def _no_dup_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        out: dict[str, Any] = {}
+        for k, v in pairs:
+            if k in out:
+                raise ValueError("duplicate key in clientDataJSON")
+            out[k] = v
+        return out
+
+    try:
+        obj = json.loads(text, object_pairs_hook=_no_dup_pairs, parse_constant=_reject_json_constant)
+    except Exception:
+        return None
+    return obj if isinstance(obj, dict) else None
 
 
 def fido2_sign_entry(
@@ -1179,11 +1374,12 @@ def fido2_sign_entry(
     origin: str | None = None,
     flags: int = 0x05,
     sign_count: int = 1,
+    extensions_cbor: bytes = b"",
 ) -> dict[str, str]:
     """Build a canonical WebAuthn/CTAP2 DeviceSignatureEntry for fido2-es256 or fido2-eddsa."""
     if alg not in FIDO2_ALGS:
         raise ValueError(f"Unsupported FIDO2 alg: {alg}")
-    ad = fido2_make_authenticator_data(rp_id, flags=flags, sign_count=sign_count)
+    ad = fido2_make_authenticator_data(rp_id, flags=flags, sign_count=sign_count, extensions_cbor=extensions_cbor)
     cd = fido2_make_client_data(digest32, origin if origin is not None else f"https://{rp_id}")
     signed_msg = ad + sha256(cd)
     if alg == "fido2-es256":
@@ -1208,9 +1404,11 @@ def fido2_verify_entry(
     authenticator_data_hex: str,
     client_data_hex: str,
     rp_id: str,
+    *,
+    allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
 ) -> tuple[bool, int]:
-    """Verify WebAuthn/CTAP2 fido2-es256 or fido2-eddsa signature entry; returns (ok, flags_byte)."""
-    if alg not in FIDO2_ALGS or len(digest32) != 32:
+    """Verify WebAuthn/CTAP2 fido2-es256 or fido2-eddsa signature entry (optional webauthn-fido2 module); returns (ok, flags_byte)."""
+    if alg not in FIDO2_ALGS or len(digest32) != 32 or not is_valid_rp_id(rp_id):
         return False, 0
     if not (isinstance(authenticator_data_hex, str) and isinstance(client_data_hex, str)):
         return False, 0
@@ -1231,16 +1429,26 @@ def fido2_verify_entry(
     if ad[:32] != sha256(rp_id.encode("utf-8")):
         return False, 0
     flags = ad[32]
-    try:
-        cd_obj = json.loads(cd.decode("utf-8"))
-    except Exception:
+    # Unconditional User Presence (UP = 0x01) and forbidden Attested Credential Data (AT = 0x40)
+    if (flags & 0x01) == 0 or (flags & 0x40) != 0:
         return False, 0
-    if not isinstance(cd_obj, dict):
+    # Strict Extension Data (ED = 0x80) framing: exact 37B when ED==0, valid CBOR map with zero trailing bytes when ED==1
+    if (flags & 0x80) == 0:
+        if len(ad) != 37:
+            return False, 0
+    elif not _is_valid_cbor_map(ad[37:]):
+        return False, 0
+    cd_obj = _parse_fido2_client_data(cd)
+    if cd_obj is None:
         return False, 0
     if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != base64url_nopad(digest32):
         return False, 0
+    if "topOrigin" in cd_obj:
+        return False, 0
+    if "crossOrigin" in cd_obj and cd_obj["crossOrigin"] is not False:
+        return False, 0
     origin = cd_obj.get("origin")
-    if not isinstance(origin, str) or not origin or not _fido2_origin_matches_rp_id(origin, rp_id):
+    if not isinstance(origin, str) or not _fido2_origin_matches_rp_id(origin, rp_id, allowed_origins=allowed_origins):
         return False, 0
     signed_msg = ad + sha256(cd)
     if alg == "fido2-es256":
@@ -1251,10 +1459,10 @@ def fido2_verify_entry(
 
 
 def check_signature_set_presence(sigset: dict[str, Any], required_presence: str | None) -> bool:
-    """Verify hardware-attested FIDO2 presence flags (UP=0x01, UV=0x04) across all sigs[] for required_presence."""
-    if required_presence is None or required_presence == "declared":
+    """Verify authenticator-asserted FIDO2 presence flags (UP=0x01, UV=0x04) across all sigs[] for required_presence."""
+    if required_presence in (None, "none", "declared"):
         return True
-    if not isinstance(sigset, dict):
+    if required_presence not in ("up", "uv") or not isinstance(sigset, dict):
         return False
     pol = sigset.get("policy")
     sigs = sigset.get("sigs")
@@ -1285,6 +1493,7 @@ def sign_envelope(
     origin: str | None = None,
     fido2_flags: int = 0x05,
     sign_count: int = 1,
+    extensions_cbor: bytes = b"",
 ) -> dict[str, Any]:
     """Build a canonical signed SealLink envelope supporting bip340, ed25519, p256, ssh-ed25519, fido2-es256, and fido2-eddsa."""
     digest = signing_digest(payload)
@@ -1301,7 +1510,7 @@ def sign_envelope(
         pub_fn = ed25519_pubkey
         sig_fn = ssh_ed25519_sign
     elif alg in FIDO2_ALGS:
-        if not isinstance(rp_id, str) or not RP_ID_RE.match(rp_id):
+        if not is_valid_rp_id(rp_id):
             raise ValueError(f"FIDO2 alg '{alg}' requires valid rp_id")
         pub_fn = p256_compressed_pubkey if alg == "fido2-es256" else ed25519_pubkey
         sig_fn = None
@@ -1314,7 +1523,11 @@ def sign_envelope(
     for sk in sorted(signers, key=pub_fn):
         if alg in FIDO2_ALGS:
             assert rp_id is not None
-            sigs.append(fido2_sign_entry(alg, digest, sk, rp_id, origin=origin, flags=fido2_flags, sign_count=sign_count))
+            sigs.append(
+                fido2_sign_entry(
+                    alg, digest, sk, rp_id, origin=origin, flags=fido2_flags, sign_count=sign_count, extensions_cbor=extensions_cbor
+                )
+            )
         else:
             assert sig_fn is not None
             pk = pub_fn(sk)
@@ -1332,20 +1545,20 @@ def sign_guardian_envelope(
     payload: dict[str, Any],
     approvals: list[dict[str, Any]],
 ) -> dict[str, Any]:
-    """Build a canonical ward guardian-quorum envelope with independent per-slot SignatureSets.
+    """Build a canonical ward guardian-quorum envelope with slot-bound domain-separated per-slot SignatureSets (SPEC-04 §3).
 
     Each item in `approvals` has keys:
       slot (int), revision (int), guardian_name (str), signers (list[bytes]),
       optional policy_pks (list[str]), optional m (int).
     """
-    digest = signing_digest(payload)
     out_approvals: list[dict[str, Any]] = []
     for item in sorted(approvals, key=lambda a: a["slot"]):
+        slot_digest = guardian_approval_digest(payload, item["slot"], item["guardian_name"])
         signers = item["signers"]
         derived_pks = [xonly_pubkey(sk) for sk in signers]
         pks = sorted(set(item.get("policy_pks") or derived_pks))
         threshold = item.get("m") if item.get("m") is not None else len(signers)
-        sigs = [{"pk": xonly_pubkey(sk), "sig": schnorr_sign(digest, sk)} for sk in sorted(signers, key=xonly_pubkey)]
+        sigs = [{"pk": xonly_pubkey(sk), "sig": schnorr_sign(slot_digest, sk)} for sk in sorted(signers, key=xonly_pubkey)]
         out_approvals.append({
             "guardian_name": item["guardian_name"],
             "revision": item["revision"],
@@ -1362,6 +1575,7 @@ def verify_signature_set(
     obj_type: str | None = None,
     *,
     required_presence: str | None = None,
+    allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
 ) -> tuple[bool, str]:
     """Verify a SignatureSet (bip340, p256, ed25519, ssh-ed25519, fido2-es256, fido2-eddsa) over `digest`, enforcing SL-WIRE-013."""
     if not isinstance(sigset, dict) or set(sigset.keys()) != {"policy", "sigs"}:
@@ -1382,7 +1596,7 @@ def verify_signature_set(
     is_fido2 = alg in FIDO2_ALGS
     rp_id = policy.get("rp_id")
     if is_fido2:
-        if not isinstance(rp_id, str) or not RP_ID_RE.match(rp_id):
+        if not is_valid_rp_id(rp_id):
             return False, "WIRE_MEMBER"
     elif "rp_id" in policy:
         return False, "WIRE_MEMBER"
@@ -1431,8 +1645,7 @@ def verify_signature_set(
     prev_pk: str = ""
     valid = 0
     expected_entry_keys = {"pk", "sig", "authenticator_data_hex", "client_data_hex"} if is_fido2 else {"pk", "sig"}
-    need_presence_mask = 0x05 if required_presence == "uv" else (0x01 if required_presence == "up" else 0)
-    if need_presence_mask and not is_fido2:
+    if required_presence in ("up", "uv") and not is_fido2:
         return False, "WIRE_SIGNATURE"
     for entry in sigs:
         if not isinstance(entry, dict) or set(entry.keys()) != expected_entry_keys:
@@ -1447,9 +1660,16 @@ def verify_signature_set(
         if is_fido2:
             assert rp_id is not None
             ok_f, flags_f = fido2_verify_entry(
-                alg, digest, pk, entry["sig"], entry["authenticator_data_hex"], entry["client_data_hex"], rp_id
+                alg,
+                digest,
+                pk,
+                entry["sig"],
+                entry["authenticator_data_hex"],
+                entry["client_data_hex"],
+                rp_id,
+                allowed_origins=allowed_origins,
             )
-            if not ok_f or (need_presence_mask and (flags_f & need_presence_mask) != need_presence_mask):
+            if not ok_f or (required_presence == "uv" and (flags_f & 0x04) == 0):
                 return False, "WIRE_SIGNATURE"
         else:
             assert ver_fn is not None
@@ -1464,15 +1684,19 @@ def verify_signature_set(
 def verify_envelope_signatures(
     env: dict[str, Any],
     expected_policy: dict[str, Any] | None = None,
+    *,
+    allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
 ) -> tuple[bool, str]:
     """Verify either an ordinary `signatures` envelope or a ward `guardian_approvals` envelope."""
     payload = env.get("payload")
     if not isinstance(payload, dict) or "type" not in payload or not isinstance(payload["type"], str):
         return False, "WIRE_MEMBER"
     obj_type = payload["type"]
-    digest = signing_digest(payload)
     if "signatures" in env and "guardian_approvals" not in env:
-        return verify_signature_set(digest, env["signatures"], expected_policy=expected_policy, obj_type=obj_type)
+        digest = signing_digest(payload)
+        return verify_signature_set(
+            digest, env["signatures"], expected_policy=expected_policy, obj_type=obj_type, allowed_origins=allowed_origins
+        )
     if "guardian_approvals" in env and "signatures" not in env:
         if obj_type not in ("seallink-grant/1", "seallink-assent/1", "seallink-termination/1") and not (
             obj_type == "seallink-statement/1" and payload.get("statement_kind") == "identity-link"
@@ -1486,11 +1710,15 @@ def verify_envelope_signatures(
             if not isinstance(item, dict):
                 return False, "WIRE_SIGNATURE"
             slot = item.get("slot")
+            gname = item.get("guardian_name")
             if not isinstance(slot, int) or isinstance(slot, bool) or not (1 <= slot <= 32) or slot <= prev_slot:
                 return False, "WIRE_SIGNATURE"
+            if not isinstance(gname, str) or not gname:
+                return False, "WIRE_SIGNATURE"
             prev_slot = slot
-            # guardian_approvals MUST strictly use bip340 (SL-WIRE-013 item 2)
-            ok, code = verify_signature_set(digest, item.get("signatures", {}), obj_type="__guardian_approval__")
+            # guardian_approvals MUST strictly use bip340 over per-slot domain-separated digest (SPEC-01 §4.2, SPEC-04 §3)
+            slot_digest = guardian_approval_digest(payload, slot, gname)
+            ok, code = verify_signature_set(slot_digest, item.get("signatures", {}), obj_type="__guardian_approval__")
             if not ok:
                 return False, code
         return True, "OK"
@@ -1600,7 +1828,7 @@ def _push_data(data: bytes) -> bytes:
     raise ValueError("push too large")
 
 
-def _encode_script_num(n: int) -> bytes:
+def encode_script_int(n: int) -> bytes:
     if n == 0:
         return bytes([OP_0])
     if 1 <= n <= 16:
@@ -1779,7 +2007,7 @@ def compile_script_policy(policy: dict[str, Any]) -> tuple[bytes, bytes | None]:
                 + bytes([OP_ELSE, OP_IF])
                 + _compile_branch_clause(chal, verify=False)
                 + bytes([OP_ELSE])
-                + _encode_script_num(delay)
+                + encode_script_int(delay)
                 + bytes([OP_CHECKSEQUENCEVERIFY, OP_DROP])
                 + _push_data(bytes.fromhex(guard))
                 + bytes([OP_CHECKSIG, OP_ENDIF, OP_ENDIF])
@@ -2008,11 +2236,11 @@ def decode_opreturn_with_criticality(script: bytes) -> dict[str, Any]:
     1. Outer envelope checked FIRST on every SLNK output: 8 <= len <= 83, `6a 05 SLNK <action>`,
        valid minimal Bitcoin Script data push reaching end-of-script with non-empty payload -> else CHAIN_FRAME_INVALID.
     2. Known v1.0 actions (0x01..0x05, 0x07..0x14): strict `decode_opreturn` (malformed -> CHAIN_FRAME_INVALID).
-    3. Critical forward-only reserved range (0x15..0x1a): returns {'action': ..., 'critical_scope': 'forward_only'}.
-    4. Critical retroactive reserved range (0x1b..0x1f): returns {'action': ..., 'critical_scope': 'retroactive'}.
-    5. Advisory ignorable range (0x20..0x2f): validates standard 42B/74B v1 framing (malformed -> CHAIN_FRAME_INVALID)
+    3. Critical forward-only reserved range (0x15..0x1f): returns {'action': ..., 'critical_scope': 'forward_only'}
+       (strictly >= h_frame; no retroactive range exists).
+    4. Advisory ignorable range (0x20..0x2f): validates standard 42B/74B v1 framing (malformed -> CHAIN_FRAME_INVALID)
        and returns {'advisory': True, ...} so v1.0 readers safely ignore non-critical future extensions.
-    6. Reserved 0x06 or any other unknown action byte: raises ValueError('CHAIN_FRAME_INVALID').
+    5. Reserved 0x06 or any other unknown action byte: raises ValueError('CHAIN_FRAME_INVALID').
     """
     if len(script) < 8 or len(script) > 83 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
         raise ValueError("CHAIN_FRAME_INVALID")
@@ -2025,10 +2253,8 @@ def decode_opreturn_with_criticality(script: bytes) -> dict[str, Any]:
         raise ValueError("CHAIN_FRAME_INVALID")
     if action in ACTION_ALLOWED_LOCATORS:
         return decode_opreturn(script)
-    if 0x15 <= action <= 0x1A:
+    if 0x15 <= action <= 0x1F:
         return {"action": f"0x{action:02x}", "critical_scope": "forward_only"}
-    if 0x1B <= action <= 0x1F:
-        return {"action": f"0x{action:02x}", "critical_scope": "retroactive"}
     if 0x20 <= action <= 0x2F:
         if len(payload) < 34 or payload[0] != 0x01:
             raise ValueError("CHAIN_FRAME_INVALID")
@@ -2132,7 +2358,7 @@ FIXED_CERT_SET_PROOF_STEPS = 20
 FIXED_MEMBER_SET_PROOF_STEPS = 34
 
 
-def _salted_set_empty_mask(mask_seed: bytes, level: int, prefix: int) -> bytes:
+def salted_set_empty_mask(mask_seed: bytes, level: int, prefix: int) -> bytes:
     """Pseudorandomly mask an empty subtree at (level, prefix) so proofs leak zero count or occupancy information."""
     return tagged_hash("seallink-set-mask/1", mask_seed + bytes([level]) + struct.pack(">Q", prefix))
 
@@ -2141,7 +2367,7 @@ def build_salted_set_merkle(
     entries: list[dict[str, Any]],
     *,
     depth: int = FIXED_SALTED_SET_PROOF_STEPS,
-    mask_seed: bytes | None = None,
+    mask_seed: bytes,
 ) -> tuple[str, dict[str, dict[str, Any]]]:
     """Build O(N * depth) fixed-depth size-hiding salted sparse masked Merkle tree for
     sets.auth (depth=16, 65,536 slots), sets.devices (depth=16, 65,536 slots),
@@ -2150,39 +2376,42 @@ def build_salted_set_merkle(
     Each real leaf digest is domain-separated via BIP-340 double-tagged hash:
         leaf_digest = signing_digest(entry) = H_tag(entry['type'], JCS(entry))
     and committed as Merkle leaf H_tag('seallink-merkle-leaf/1', leaf_digest).
-    Empty sibling subtrees are masked with H_tag('seallink-set-mask/1', mask_seed || uint8(level) || uint64_be(prefix))
-    so every proof has exact length `depth` and indistinguishable random-looking siblings.
-    Production signers MUST pass a fresh 32-byte CSPRNG mask_seed; omitting it derives a deterministic seed
-    strictly for reproducible test vector generation.
+    Slot indices are derived via keyed PRF H_tag('seallink-set-slot/1', mask_seed || leaf_digest || uint32_be(ctr)) & mask
+    (forbidding sequential [0, N-1] placement and preventing public slot-collision inference).
+    Empty sibling subtrees are masked with H_tag('seallink-set-mask/1', mask_seed || uint8(level) || uint64_be(prefix)),
+    and an empty tree has root M(depth, 0).
+    Callers MUST supply a fresh 32-byte CSPRNG mask_seed per published set head.
     Returns (merkle_root_hex, proofs_by_real_leaf_digest).
     """
     if not isinstance(entries, list) or not (1 <= depth <= 60):
         raise ValueError("invalid salted set parameters")
+    if not isinstance(mask_seed, (bytes, bytearray)) or len(mask_seed) != 32:
+        raise ValueError("mask_seed must be exactly 32 bytes")
+    seed = bytes(mask_seed)
     max_slots = 1 << depth
     if len(entries) > max_slots:
         raise ValueError(f"salted set exceeds 2^{depth} slots")
     real_digests = [signing_digest(e).hex() for e in entries]
     if len(set(real_digests)) != len(real_digests):
         raise ValueError("duplicate salted set entry digest")
-    seed = mask_seed
-    if seed is None:
-        seed = tagged_hash(
-            "seallink-test-set-mask-seed/1",
-            bytes([depth]) + b"".join(bytes.fromhex(d) for d in sorted(real_digests)),
-        )
     if not real_digests:
-        return _salted_set_empty_mask(seed, depth, 0).hex(), {}
+        return salted_set_empty_mask(seed, depth, 0).hex(), {}
 
-    # Assign each real entry a uniform pseudo-random slot index in [0, 2^depth - 1]
+    # Assign each real entry a secret keyed-PRF slot index in [0, 2^depth - 1]
     mask_bits = max_slots - 1
     slot_for_digest: dict[str, int] = {}
     occupied: set[int] = set()
     for d_hex in sorted(real_digests):
-        pos = int.from_bytes(bytes.fromhex(d_hex)[:8], "big") & mask_bits
-        while pos in occupied:
-            pos = (pos + 1) & mask_bits
-        occupied.add(pos)
-        slot_for_digest[d_hex] = pos
+        d_bytes = bytes.fromhex(d_hex)
+        ctr = 0
+        while True:
+            slot_h = tagged_hash("seallink-set-slot/1", seed + d_bytes + struct.pack(">I", ctr))
+            pos = int.from_bytes(slot_h[:8], "big") & mask_bits
+            if pos not in occupied:
+                occupied.add(pos)
+                slot_for_digest[d_hex] = pos
+                break
+            ctr += 1
 
     # Build sparse levels bottom-up in O(N * depth) time and memory
     cur_level: dict[int, bytes] = {
@@ -2198,10 +2427,10 @@ def build_salted_set_merkle(
             right_idx = left_idx | 1
             left_h = cur_level.get(left_idx)
             if left_h is None:
-                left_h = _salted_set_empty_mask(seed, lvl, left_idx)
+                left_h = salted_set_empty_mask(seed, lvl, left_idx)
             right_h = cur_level.get(right_idx)
             if right_h is None:
-                right_h = _salted_set_empty_mask(seed, lvl, right_idx)
+                right_h = salted_set_empty_mask(seed, lvl, right_idx)
             nxt_level[p] = tagged_hash("seallink-merkle-node/1", left_h + right_h)
         cur_level = nxt_level
         levels.append(cur_level)
@@ -2215,7 +2444,7 @@ def build_salted_set_merkle(
             sib_idx = idx ^ 1
             sib_h = levels[lvl].get(sib_idx)
             if sib_h is None:
-                sib_h = _salted_set_empty_mask(seed, lvl, sib_idx)
+                sib_h = salted_set_empty_mask(seed, lvl, sib_idx)
             side = "R" if (idx & 1) == 0 else "L"
             steps.append({"hash": sib_h.hex(), "side": side})
             idx >>= 1
@@ -2280,7 +2509,7 @@ def match_predicate(pred: dict[str, Any], arg: Any) -> bool:
     if op == "hash_eq":
         if not isinstance(arg, str):
             return False
-        return arg == val or sha256(arg.encode("utf-8")).hex() == val
+        return sha256(arg.encode("utf-8")).hex() == val
     return False
 
 
@@ -2675,12 +2904,13 @@ def build_log_batch_root(entry_digests: list[str]) -> tuple[str, dict[str, dict[
 
 # --- Acyclic RFC 9162 §2.1.1 / §2.1.3 checkpoints_root (P0-CORE-1 & P0-CORE-2) ---
 
-def ckpt_leaf(seq: int, checkpoint_caddr_hex: str) -> bytes:
+def ckpt_leaf(seq: int, checkpoint_id_hex: str) -> bytes:
+    """RFC 9162 checkpoint leaf C_i = H_tag('seallink-log-ckpt-leaf/1', uint64_be(seq) || object_id(cp_payload))."""
     if seq < 1:
         raise ValueError("checkpoint seq must be >= 1")
-    b = bytes.fromhex(checkpoint_caddr_hex)
+    b = bytes.fromhex(checkpoint_id_hex)
     if len(b) != 32:
-        raise ValueError("checkpoint content_addr must be 32 bytes")
+        raise ValueError("checkpoint_id must be 32 bytes")
     return tagged_hash("seallink-log-ckpt-leaf/1", struct.pack(">Q", seq) + b)
 
 
@@ -3620,7 +3850,7 @@ def verify_namecoin_header_pow(header_hex: str, *, network: str = "main", height
 
 
 def verify_namecoin_auxpow(header_hex: str, auxpow: dict[str, Any], *, network: str = "main", height: int | None = None) -> bool:
-    """Verify Namecoin Core nc28.0 CAuxPow::check (AuxPoW start height, chain_id=1, fStrictChainId on parentBlock.GetChainId(), len(chain_branch)<=30, parent PoW, !parent_coinbase.vin.empty(), coinbase branch, fabe6d6d, GetExpectedIndex; allows Bitcoin BIP-9/BIP-320 bit-8 parent versions per nc28.0 src/auxpow.cpp, D14-B04)."""
+    """Verify Namecoin Core nc28.0 CAuxPow::check (AuxPoW start height, chain_id=1, !parentBlock.IsAuxpow(), fStrictChainId on parentBlock.GetChainId(), len(chain_branch)<=30, parent PoW, !parent_coinbase.vin.empty(), coinbase branch, fabe6d6d, GetExpectedIndex; exact nc28.0 src/validation.cpp:1995-1998)."""
     try:
         hdr = bytes.fromhex(header_hex)
         if len(hdr) != 80:
@@ -3640,6 +3870,8 @@ def verify_namecoin_auxpow(header_hex: str, auxpow: dict[str, Any], *, network: 
         if len(parent_hdr) != 80:
             return False
         parent_ver = struct.unpack("<I", parent_hdr[0:4])[0]
+        if parent_ver & 0x00000100:
+            return False  # !parentBlock.IsAuxpow() (nc28.0 src/validation.cpp:1995-1998)
         if network != "testnet" and (parent_ver >> 16) == NAMECOIN_AUX_CHAIN_ID:
             return False  # fStrictChainId: parent block cannot have Namecoin's own chain_id (nc28.0 src/auxpow.cpp)
         parent_hash_int = int.from_bytes(dsha256(parent_hdr), "little")
@@ -3891,7 +4123,7 @@ def self_test() -> None:
     _ph_same_cid = _mine_hdr(0x00010002, dsha256(_cb_ok))
     assert verify_namecoin_auxpow(_aux_hdr.hex(), {"chain_branch": [], "chain_merkle_nonce": 0, "chain_merkle_size": 1, "coinbase_branch": [], "parent_coinbase_hex": _cb_ok.hex(), "parent_header_hex": _ph_ok.hex()}, network="regtest")
     assert not verify_namecoin_auxpow(_aux_hdr.hex(), {"chain_branch": [], "chain_merkle_nonce": 0, "chain_merkle_size": 1, "coinbase_branch": [], "parent_coinbase_hex": _cb_far.hex(), "parent_header_hex": _ph_far.hex()}, network="regtest")
-    assert verify_namecoin_auxpow(_aux_hdr.hex(), {"chain_branch": [], "chain_merkle_nonce": 0, "chain_merkle_size": 1, "coinbase_branch": [], "parent_coinbase_hex": _cb_ok.hex(), "parent_header_hex": _ph_bip320_bit8.hex()}, network="regtest")
+    assert not verify_namecoin_auxpow(_aux_hdr.hex(), {"chain_branch": [], "chain_merkle_nonce": 0, "chain_merkle_size": 1, "coinbase_branch": [], "parent_coinbase_hex": _cb_ok.hex(), "parent_header_hex": _ph_bip320_bit8.hex()}, network="regtest")
     assert not verify_namecoin_auxpow(_aux_hdr.hex(), {"chain_branch": [], "chain_merkle_nonce": 0, "chain_merkle_size": 1, "coinbase_branch": [], "parent_coinbase_hex": _cb_ok.hex(), "parent_header_hex": _ph_same_cid.hex()}, network="regtest")
     assert not verify_namecoin_header_pow(_ph_ok.hex(), network="regtest", height=10)  # missing chain_id=1 on non-legacy
     _hdr_badv2 = struct.pack("<I", 0x00010002) + (b"\x00" * 32) + dsha256(_cb_ok) + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
@@ -3929,14 +4161,17 @@ def self_test() -> None:
     assert len(_f03) == 74 and decode_opreturn(_f03)["loc_type"] == "0x03"
     assert len(_f04) == 74 and decode_opreturn(_f04)["loc_type"] == "0x04"
     assert not is_slnk_opreturn(b"\x6a\x05SLSC\x01\x01\x00"), "SLSC prefix MUST be ignored by SLNK verifiers"
-    _ae = {"alg": "bip340", "key": xonly_pubkey(sk0), "label": "k1", "network": "main", "owner": "id/a", "salt": _ptr32, "seal": {"script_policy": {"kind": "key", "pk": p1}, "txid": _ptr32, "vout": 0}, "type": "seallink-auth-entry/1"}
-    _de = {**_ae, "ceiling": 1, "presence": False, "type": "seallink-device-entry/1"}
+    _ae = {"key": xonly_pubkey(sk0), "label": "k1", "network": "main", "owner": "id/a", "salt": _ptr32, "seal": {"script_policy": {"kind": "key", "pk": p1}, "txid": _ptr32, "vout": 0}, "type": "seallink-auth-entry/1"}
+    _de = {**_ae, "ceiling": 1, "presence": "none", "type": "seallink-device-entry/1"}
     _ce = {"network": "main", "owner": "id/a", "salt": _ptr32, "seq": 1, "statement_content_addr": _ptr32, "statement_id": _ptr32, "statement_kind": "profile-section", "type": "seallink-cert-entry/1"}
     _me = {"name": "id/bob", "network": "main", "owner": "id/org", "owner_policy": {"kind": "key", "pk": p1}, "registration": {"txid": _ptr32, "vout": 0}, "salt": _ptr32, "seal": {"script_policy": {"kind": "key", "pk": p2}, "txid": _ptr32, "vout": 1}, "type": "seallink-member-entry/1"}
-    _mr_a, _pr_a = build_salted_set_merkle([_ae], depth=16)
-    _mr_d, _pr_d = build_salted_set_merkle([_de], depth=16)
-    _mr_c, _pr_c = build_salted_set_merkle([_ce], depth=20)
-    _mr_m, _pr_m = build_salted_set_merkle([_me], depth=34)
+    _sm_seed = sha256(b"self-test-mask-seed")
+    _mr_a, _pr_a = build_salted_set_merkle([_ae], depth=16, mask_seed=_sm_seed)
+    _mr_d, _pr_d = build_salted_set_merkle([_de], depth=16, mask_seed=_sm_seed)
+    _mr_c, _pr_c = build_salted_set_merkle([_ce], depth=20, mask_seed=_sm_seed)
+    _mr_m, _pr_m = build_salted_set_merkle([_me], depth=34, mask_seed=_sm_seed)
+    _mr_empty, _pr_empty = build_salted_set_merkle([], depth=16, mask_seed=_sm_seed)
+    assert _mr_empty == salted_set_empty_mask(_sm_seed, 16, 0).hex() and _pr_empty == {}
     assert (
         _mr_a != _mr_d
         and len(_pr_a[signing_digest(_ae).hex()]["steps"]) == 16
@@ -3948,10 +4183,11 @@ def self_test() -> None:
         and verify_merkle_proof(_pr_c[signing_digest(_ce).hex()], max_steps=20)
         and verify_merkle_proof(_pr_m[signing_digest(_me).hex()], max_steps=34)
     )
-    # draft.15: ssh-ed25519 (SSHSIG) + fido2-es256 / fido2-eddsa + presence_attestation (UP/UV)
+    # draft.16: 103B SSHSIG + strict webauthn-fido2 (UP=1/AT=0/ED CBOR/I-JSON/origin/rp_id/DER->low-S) + canonical x25519 + strict hash_eq + 0x15..0x1f forward_only
     _ed_s = deterministic_ed25519_seed("self-test-hw-ed")
     _p256_s = deterministic_p256_privkey("self-test-hw-p256")
     _hw_payload = {"arguments": {"scope": "all"}, "command": "keyholder-halt", "exp": 200, "genesis": _ptr32, "iat": 100, "level": 2, "network": "main", "nonce": _ptr32, "owner": "id/a", "target_executor": "id/h", "type": "seallink-owner-command/1"}
+    assert len(sshsig_preimage(signing_digest(_hw_payload))) == 103
     _env_ssh = sign_envelope(_hw_payload, [_ed_s], alg="ssh-ed25519")
     assert verify_envelope_signatures(_env_ssh) == (True, "OK")
     assert not check_signature_set_presence(_env_ssh["signatures"], "up")
@@ -3962,7 +4198,33 @@ def self_test() -> None:
     assert verify_envelope_signatures(_env_f2_ed_up) == (True, "OK")
     assert check_signature_set_presence(_env_f2_ed_up["signatures"], "up")
     assert not check_signature_set_presence(_env_f2_ed_up["signatures"], "uv")
+    # Strict FIDO2 negative checks: UP=0, AT=1, ED=0 trailing bytes, ED=1 valid/bad CBOR, origin bypass
+    _env_f2_up0 = sign_envelope(_hw_payload, [_ed_s], alg="fido2-eddsa", rp_id="seallink.local", fido2_flags=0x00)
+    assert verify_envelope_signatures(_env_f2_up0) == (False, "WIRE_SIGNATURE")
+    _env_f2_at1 = sign_envelope(_hw_payload, [_ed_s], alg="fido2-eddsa", rp_id="seallink.local", fido2_flags=0x41)
+    assert verify_envelope_signatures(_env_f2_at1) == (False, "WIRE_SIGNATURE")
+    _env_f2_trail = sign_envelope(_hw_payload, [_ed_s], alg="fido2-eddsa", rp_id="seallink.local", fido2_flags=0x01, extensions_cbor=b"\xa0")
+    assert verify_envelope_signatures(_env_f2_trail) == (False, "WIRE_SIGNATURE")
+    _env_f2_ed_ok = sign_envelope(_hw_payload, [_ed_s], alg="fido2-eddsa", rp_id="seallink.local", fido2_flags=0x81, extensions_cbor=b"\xa1\x64cred\xf5")
+    assert verify_envelope_signatures(_env_f2_ed_ok) == (True, "OK")
+    _env_f2_ed_bad = sign_envelope(_hw_payload, [_ed_s], alg="fido2-eddsa", rp_id="seallink.local", fido2_flags=0x81, extensions_cbor=b"\x01")
+    assert verify_envelope_signatures(_env_f2_ed_bad) == (False, "WIRE_SIGNATURE")
+    _env_f2_http = sign_envelope(_hw_payload, [_ed_s], alg="fido2-eddsa", rp_id="seallink.local", origin="http://evil.com", fido2_flags=0x01)
+    assert verify_envelope_signatures(_env_f2_http) == (False, "WIRE_SIGNATURE")
+    # WebAuthn P-256 DER -> raw low-S normalization
+    _der_high_body = _der_u(int(rfc_r, 16)) + _der_u(int(rfc_high_s, 16))
+    _der_high_sig = b"\x30" + bytes([len(_der_high_body)]) + _der_high_body
+    assert p256_der_to_raw_low_s(_der_high_sig) == rfc_r + rfc_low_s
+    # Strict X25519 canonical check (reject bit-255 set and u == 2^255 - 19)
     assert not is_valid_x25519_pubkey("00" * 32) and is_valid_x25519_pubkey("09" + "00" * 31)
+    assert not is_valid_x25519_pubkey("09" + "00" * 30 + "80")
+    assert not is_valid_x25519_pubkey("ed" + "ff" * 30 + "7f")
+    # Strict hash_eq (preimage only, never literal hex)
+    _h_hello = sha256(b"hello").hex()
+    assert match_predicate({"hash_eq": _h_hello}, "hello")
+    assert not match_predicate({"hash_eq": _h_hello}, _h_hello)
+    # 0x15..0x1f all forward_only (Q6)
+    assert decode_opreturn_with_criticality(b"\x6a\x05SLNK\x1f\x01\x00")["critical_scope"] == "forward_only"
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity) | clause_commit={c_hash}")
 

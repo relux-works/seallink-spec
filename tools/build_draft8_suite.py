@@ -1569,7 +1569,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
             "network": "main",
             "nonce": _h32("d8-fed-n"),
             "owner": "id/alice",
-            "target_executor": "id/station-a",
+            "target_executor": fx_fd["bundle"]["grants"][0]["payload"]["executor"]["name"],
             "type": "seallink-owner-command/1",
         },
         [p256_fd_sk],
@@ -2364,7 +2364,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     p_d2bs, c_d2bs = fx_d2bs["bundle"]["grants"][0], fx_d2bs["bundle"]["grants"][1]
     p_nb_h, p_na_h = p_d2bs["payload"]["not_before_height"], p_d2bs["payload"]["not_after_height"]
     ecfg_d2bs = {**fx_d2bs["executor_cfg"], "action_profiles": {"agent/tool": {**sv.ACTION_PROFILES["agent/tool"], "allows_bearer_session": True}}}
-    so_d2bs_p = {"executor": {"key": fx_d2bs["executor_cfg"]["key"], "name": fx_d2bs["executor_cfg"]["name"]}, "exp": fx_d2bs["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_d2bs["chain"]["now"] - 10, "network": "main", "nonce": _h32("d8-mk-d2bs-n"), "op": "open", "proof_path": fx_d2bs["invocation"]["payload"]["proof_path"], "quotas": [], "slot_binding": "tls-d2bs", "type": "seallink-session-open/1"}
+    so_d2bs_p = {"executor": {"key": fx_d2bs["executor_cfg"]["key"], "name": fx_d2bs["executor_cfg"]["name"]}, "exp": fx_d2bs["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_d2bs["chain"]["now"] - 10, "network": "main", "nonce": _h32("d8-mk-d2bs-n"), "op": "open", "proof_path": fx_d2bs["invocation"]["payload"]["proof_path"], "quotas": c_d2bs["payload"]["capabilities"][0].get("quotas", []), "slot_binding": "tls-d2bs", "type": "seallink-session-open/1"}
     so_d2bs_open = sl.sign_envelope(so_d2bs_p, [fx_d2bs["_keys"]["agent_req"]["sk"]])
     tok_d2bs = _h32("d8-mk-d2bs-tok")
     ch_d2_nb = rm.sync_chain_tip(copy.deepcopy(fx_d2bs["chain"]), height=p_nb_h)
@@ -2474,8 +2474,8 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     g_wt_cons = copy.deepcopy(g_wt_base)
     g_wt_cons["payload"]["capabilities"][0]["where"] = {"folder": {"in": "not-an-array"}}
     add("d8-mk-wire-type-mismatch-in-constraint", ["SL-WIRE-007"], "raw_wire",
-        {"expected_type": "seallink-grant/1", "object": g_wt_cons}, "REFUSE", "WIRE_CONSTRAINT",
-        "Wrong JSON type inside ConstraintPredicate (in: string) MUST map validator=='type' to WIRE_CONSTRAINT.")
+        {"expected_type": "seallink-grant/1", "object": g_wt_cons}, "REFUSE", "WIRE_MEMBER",
+        "draft.16 (Q3): Wrong JSON type inside ConstraintPredicate (in: string) maps at Step 8 schema check to WIRE_MEMBER.")
 
     g_wt_uint = copy.deepcopy(g_wt_base)
     g_wt_uint["payload"]["not_before_height"] = "not-an-int"

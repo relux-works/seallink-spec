@@ -145,6 +145,18 @@
         },
         "type": "seallink-manifest/1"
       },
+      "8538e6b2d59d38425a0a8f48246628dfde8bbdeeb63f4282efa3d0cb6a2f8e4f": {
+        "network": "main",
+        "owner": "id/alice-acct-agent",
+        "seq": 1,
+        "sets": {
+          "auth": {
+            "seq": 1,
+            "sha256": "56f67d2f4ff8daa5684e66ce9d0a0ee9e467f13b35fb5122f74e2e87d7c7cc7b"
+          }
+        },
+        "type": "seallink-manifest/1"
+      },
       "8b0742005e99c5c301ab336dcb4a25c8f8f219ae9cff26b63a7311087b74c009": {
         "network": "main",
         "owner": "id/alice",
@@ -220,7 +232,7 @@
           {
             "confirmed_height": 748000,
             "op": "NAME_FIRSTUPDATE",
-            "output_script_hex": "521369642f616c6963652d616363742d6167656e74143ad80e2f99bb99be9e5a8b72c0b6523472d507524c4c7b226e6f737472223a2263313136666531323536386230346535613462306435363330383538376338333263663539346337633033653135313961326431303432346130373061353732227d6d6d0014fe88daee1ddae772f31748c670f6b85b10c5c4bc",
+            "output_script_hex": "521369642f616c6963652d616363742d6167656e74143ad80e2f99bb99be9e5a8b72c0b6523472d507524c547b226d223a7b2268223a2238353338653662326435396433383432356130613866343832343636323864666465386262646565623633663432383265666133643063623661326638653466222c2273223a317d7d6d6d0014fe88daee1ddae772f31748c670f6b85b10c5c4bc",
             "owner_policy": {
               "kind": "key",
               "pk": "022b962349449262c584142223d7b523ba719a3a1a85eb7f960bd6d2ef2686cefc"
@@ -231,7 +243,7 @@
           {
             "confirmed_height": 749000,
             "op": "NAME_UPDATE",
-            "output_script_hex": "531369642f616c6963652d616363742d6167656e744c4c7b226e6f737472223a2263313136666531323536386230346535613462306435363330383538376338333263663539346337633033653135313961326431303432346130373061353732227d6d750014fe88daee1ddae772f31748c670f6b85b10c5c4bc",
+            "output_script_hex": "531369642f616c6963652d616363742d6167656e744c547b226d223a7b2268223a2238353338653662326435396433383432356130613866343832343636323864666465386262646565623633663432383265666133643063623661326638653466222c2273223a317d7d6d750014fe88daee1ddae772f31748c670f6b85b10c5c4bc",
             "owner_policy": {
               "kind": "key",
               "pk": "022b962349449262c584142223d7b523ba719a3a1a85eb7f960bd6d2ef2686cefc"
@@ -315,6 +327,14 @@
     "tip_median_time_past": 1795219900,
     "txindex": true,
     "txs": {
+      "14488cb04142fcc0a20465bf6aac1df48266543cf1b44629b0b63503df3a901f": {
+        "confirmed_height": 749990,
+        "outputs": {
+          "0": {
+            "script_pubkey_hex": "0014fe88daee1ddae772f31748c670f6b85b10c5c4bc"
+          }
+        }
+      },
       "565ecad7166da08aef0a1c3f3c2ae693f1366e34040d7a8c908868bde0deab53": {
         "confirmed_height": 749995,
         "inputs": [
@@ -323,7 +343,7 @@
             "prev_vout": 0,
             "script_sig_hex": "",
             "witness": [
-              "3044aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+              "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
               "02bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
             ]
           }
@@ -345,7 +365,7 @@
             "prev_vout": 1,
             "script_sig_hex": "",
             "witness": [
-              "3044aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa01",
+              "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
               "02bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
             ]
           }
@@ -372,12 +392,15 @@
   },
   "ledger_state": {
     "agent_name_value": {
-      "canonical_jcs": "{\"nostr\":\"c116fe12568b04e5a4b0d56308587c832cf594c7c03e1519a2d10424a070a572\"}",
-      "content_addr": "1050bdc613913d765ff58417849bc3b831bc716e746e72909df5f91e780e27ab",
+      "canonical_jcs": "{\"m\":{\"h\":\"8538e6b2d59d38425a0a8f48246628dfde8bbdeeb63f4282efa3d0cb6a2f8e4f\",\"s\":1}}",
+      "content_addr": "2f36ea9cc5e873685c4687ad920dbabf3c0a57d10f619022eac9a164c09157a0",
       "object": {
-        "nostr": "c116fe12568b04e5a4b0d56308587c832cf594c7c03e1519a2d10424a070a572"
+        "m": {
+          "h": "8538e6b2d59d38425a0a8f48246628dfde8bbdeeb63f4282efa3d0cb6a2f8e4f",
+          "s": 1
+        }
       },
-      "object_id": "1050bdc613913d765ff58417849bc3b831bc716e746e72909df5f91e780e27ab",
+      "object_id": "2f36ea9cc5e873685c4687ad920dbabf3c0a57d10f619022eac9a164c09157a0",
       "schema": "schemas/name-value.schema.json"
     },
     "alice_manifest": {
@@ -464,6 +487,120 @@
     "issuance_txid": "c98fad2416b02739861c138b9e167cad9ef944143d553ff410905323d9b29018",
     "mime_bytes_hex": "46726f6d3a2062696c6c696e674076656e646f722e6578616d706c650d0a5375626a6563743a20496e766f6963652023310d0a0d0a546f74616c3a20313030204555520d0a",
     "network": "main",
+    "recipient_auth_proof": {
+      "entry": {
+        "key": "c116fe12568b04e5a4b0d56308587c832cf594c7c03e1519a2d10424a070a572",
+        "label": "agent-auth-1",
+        "network": "main",
+        "owner": "id/alice-acct-agent",
+        "salt": "8c0e85495aeaed5eabc0720c16cd72d932998f83b910de12fdf835ab5aa20231",
+        "seal": {
+          "script_policy": {
+            "kind": "key",
+            "pk": "022b962349449262c584142223d7b523ba719a3a1a85eb7f960bd6d2ef2686cefc"
+          },
+          "txid": "14488cb04142fcc0a20465bf6aac1df48266543cf1b44629b0b63503df3a901f",
+          "vout": 0
+        },
+        "type": "seallink-auth-entry/1"
+      },
+      "head": {
+        "merkle_root": "ca162d9ba3b3e0255613b409a3ab281828318d3c5171885ab87ff4fae0d57016",
+        "network": "main",
+        "owner": "id/alice-acct-agent",
+        "seq": 1,
+        "set_kind": "auth",
+        "type": "seallink-set-head/1"
+      },
+      "proof": {
+        "leaf_digest": "e17ad2fc82a8e97d79ecaa69cbb86b1a3cde569b8f5a861bf80fc0da90bf292d",
+        "root": "ca162d9ba3b3e0255613b409a3ab281828318d3c5171885ab87ff4fae0d57016",
+        "steps": [
+          {
+            "hash": "b923abda6da427bcb260d49388692e5491867d6ab8b852317b651c2cb43f48fc",
+            "side": "R"
+          },
+          {
+            "hash": "d7eb6ac91226c2e79fb725101647fa35a5f28cc172894f2531aa74b3c262aec8",
+            "side": "R"
+          },
+          {
+            "hash": "94b6f7a18e83a3ee0568d588afa22f27f4e470d49817f653316d0f258ea24e4f",
+            "side": "R"
+          },
+          {
+            "hash": "0beb22c85714c35c120850392fec64d1f06944af0f374b65371bb647e46aecf3",
+            "side": "L"
+          },
+          {
+            "hash": "40fe366c2e51831bd9a26c9218f08057529aedea44920e474be242e051d56cbc",
+            "side": "L"
+          },
+          {
+            "hash": "a71cbfcc27f479e4934d4f8ff1738d7c7431d2a92da52891e38a07d6fda0b2ca",
+            "side": "R"
+          },
+          {
+            "hash": "2f3327b7375ddae1f067aa9eae43cae9bbd41b257c164d80fb48f7f63234e74f",
+            "side": "L"
+          },
+          {
+            "hash": "1dff89c9bad433f7b02a855bbd61f541349b499cafd1bca21cca7c93fb3c4351",
+            "side": "R"
+          },
+          {
+            "hash": "6b2bffed57d8967d101dc69977fd9a42a809d57120e3c1baed4e2a34670c7843",
+            "side": "L"
+          },
+          {
+            "hash": "ef025956da5a253c17ec2c6ed35016dbc00663e98112034a4aec7e8447fa48b7",
+            "side": "R"
+          },
+          {
+            "hash": "3ec19e216e45f770da23fffb24fc03bfefd4881d24c89ab491147786c493ecd8",
+            "side": "L"
+          },
+          {
+            "hash": "159d93254a54cf26ae659cb8a2a9e5126aaee3227faf7fc35b8576daeb54fe75",
+            "side": "L"
+          },
+          {
+            "hash": "f6c13de084feabaca2b39793d9799590b777c193120ca8c349db7fc95ff571b4",
+            "side": "R"
+          },
+          {
+            "hash": "ba1ef051a267ad1b42c6d68055874157f9e39e45adc352008d631f7b00fd25a6",
+            "side": "L"
+          },
+          {
+            "hash": "76668fd15cc4c9c6daf280874fcddc1cc5f8068549de4059288cb119363481db",
+            "side": "L"
+          },
+          {
+            "hash": "b948a91af2d04a3900e97e35252c2224736d62f39b4c90cb51d0418b399b2c98",
+            "side": "R"
+          }
+        ]
+      }
+    },
+    "recipient_manifest": {
+      "canonical_jcs": "{\"network\":\"main\",\"owner\":\"id/alice-acct-agent\",\"seq\":1,\"sets\":{\"auth\":{\"seq\":1,\"sha256\":\"56f67d2f4ff8daa5684e66ce9d0a0ee9e467f13b35fb5122f74e2e87d7c7cc7b\"}},\"type\":\"seallink-manifest/1\"}",
+      "content_addr": "8538e6b2d59d38425a0a8f48246628dfde8bbdeeb63f4282efa3d0cb6a2f8e4f",
+      "object": {
+        "network": "main",
+        "owner": "id/alice-acct-agent",
+        "seq": 1,
+        "sets": {
+          "auth": {
+            "seq": 1,
+            "sha256": "56f67d2f4ff8daa5684e66ce9d0a0ee9e467f13b35fb5122f74e2e87d7c7cc7b"
+          }
+        },
+        "type": "seallink-manifest/1"
+      },
+      "object_id": "8538e6b2d59d38425a0a8f48246628dfde8bbdeeb63f4282efa3d0cb6a2f8e4f",
+      "schema": "schemas/manifest.schema.json"
+    },
     "revoke_spend_txid": "2b8fe055c6b40eb4865d081c83503d458657dbd992f4ad5e4ecd0771b075e7e1"
   },
   "steps": [
@@ -888,5 +1025,5 @@
     }
   ],
   "suite": "trace-01-mail-offline-revoke",
-  "version": "1.0.0-draft.15"
+  "version": "1.0.0-draft.16"
 }

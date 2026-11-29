@@ -670,7 +670,6 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
         "batch_root": b1_root,
         "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
         "cumulative_entries_count": 1,
-        "denials_delta_root": sl.EMPTY_BATCH_ROOT,
         "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": GENESIS_MAIN,
         "genesis_seal_outpoint": gen_op,
@@ -738,13 +737,12 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
     rev3_ca = sl.content_addr(rev3_env)
 
     # cp2: heartbeat/clean continuation (no revocations yet)
-    leaves_1 = [sl.ckpt_leaf(1, cp1_ca)]
+    leaves_1 = [sl.ckpt_leaf(1, cp1_oid)]
     cp2_p = {
         "batch_count": 0,
         "batch_root": sl.EMPTY_BATCH_ROOT,
         "checkpoints_root": sl.rfc9162_mth(leaves_1).hex(),
         "cumulative_entries_count": 1,
-        "denials_delta_root": sl.EMPTY_BATCH_ROOT,
         "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": GENESIS_MAIN,
         "genesis_seal_outpoint": gen_op,
@@ -753,7 +751,7 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
         "network": "main",
         "next_log_policy": seal_pol,
         "next_log_vout": 1,
-        "prev_checkpoint_id": cp1_ca,
+        "prev_checkpoint_id": cp1_oid,
         "prev_log_outpoint": {"txid": cp1_tx, "vout": 1},
         "role": role,
         "seq": 2,
@@ -829,7 +827,7 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
     if with_4_checkpoints:
         cp3_tx = _h32(f"{label}-cp3-tx")
         cp4_tx = _h32(f"{label}-cp4-tx")
-        leaves_2 = [sl.ckpt_leaf(1, cp1_ca), sl.ckpt_leaf(2, cp2_ca)]
+        leaves_2 = [sl.ckpt_leaf(1, cp1_oid), sl.ckpt_leaf(2, cp2_oid)]
         e_rev1 = sl.log_entry_digest(0x02, rev1_ca)
         b3_root, b3_proofs = sl.build_log_batch_root([e_rev1])
         kv3 = {denial_key: rev1_ca}
@@ -838,7 +836,6 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
             "batch_root": b3_root,
             "checkpoints_root": sl.rfc9162_mth(leaves_2).hex(),
             "cumulative_entries_count": 2,
-            "denials_delta_root": b3_root,
             "denials_root": sl.smt_root(kv3),
             "genesis": GENESIS_MAIN,
             "genesis_seal_outpoint": gen_op,
@@ -847,7 +844,7 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
             "network": "main",
             "next_log_policy": seal_pol,
             "next_log_vout": 1,
-            "prev_checkpoint_id": cp2_ca,
+            "prev_checkpoint_id": cp2_oid,
             "prev_log_outpoint": {"txid": cp2_tx, "vout": 1},
             "role": role,
             "seq": 3,
@@ -856,7 +853,8 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
         }
         cp3_env = sl.sign_envelope(cp3_p, [iss_role["sk"]])
         cp3_ca = sl.content_addr(cp3_env)
-        leaves_3 = leaves_2 + [sl.ckpt_leaf(3, cp3_ca)]
+        cp3_oid = sl.object_id(cp3_p)
+        leaves_3 = leaves_2 + [sl.ckpt_leaf(3, cp3_oid)]
         e_re2 = sl.log_entry_digest(0x03, reinst2_ca)
         b4_root, b4_proofs = sl.build_log_batch_root([e_re2])
         kv4 = {denial_key: reinst2_ca}
@@ -865,14 +863,13 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
             "batch_root": b4_root,
             "checkpoints_root": sl.rfc9162_mth(leaves_3).hex(),
             "cumulative_entries_count": 3,
-            "denials_delta_root": b4_root,
             "denials_root": sl.smt_root(kv4),
             "genesis": GENESIS_MAIN,
             "genesis_seal_outpoint": gen_op,
             "issuer": iss_role_pin,
             "log_id": log_id,
             "network": "main",
-            "prev_checkpoint_id": cp3_ca,
+            "prev_checkpoint_id": cp3_oid,
             "prev_log_outpoint": {"txid": cp3_tx, "vout": 1},
             "role": role,
             "seq": 4,
@@ -881,6 +878,7 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
         }
         cp4_env = sl.sign_envelope(cp4_p, [iss_role["sk"]])
         cp4_ca = sl.content_addr(cp4_env)
+        cp4_oid = sl.object_id(cp4_p)
         chain["txs"][cp2_tx]["outputs"]["1"]["spent_by_txid"] = cp3_tx
         chain["txs"][cp3_tx] = {
             "block_hash": _h32(f"{label}-blk-cp3"),
@@ -904,9 +902,11 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
             "chain_at_cp3": chain_at_cp3,
             "cp3_ca": cp3_ca,
             "cp3_env": cp3_env,
+            "cp3_oid": cp3_oid,
             "cp3_tx": cp3_tx,
             "cp4_ca": cp4_ca,
             "cp4_env": cp4_env,
+            "cp4_oid": cp4_oid,
             "cp4_tx": cp4_tx,
             "kv3": kv3,
             "kv4": kv4,
@@ -1292,8 +1292,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "raw_wire",
         {"object": dict(rb_badpre["_b2"], delay_blocks=143)},
         "REFUSE",
-        "WIRE_INTEGER",
-        "SL-ORIG-017: Voluntary NameBinding with delay_blocks=143 (< 144 schema minimum) MUST refuse WIRE_INTEGER.",
+        "WIRE_MEMBER",
+        "draft.16 (Q3): Voluntary NameBinding with delay_blocks=143 (< 144 schema minimum) MUST refuse WIRE_MEMBER at Step 8.",
     )
 
     # A13. Phase 1 H_self > H_promo emancipation for post-trigger B_rec -> enables subsequent 0x13!
@@ -1570,7 +1570,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     )
     ho_cp1_p = {
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-        "cumulative_entries_count": 0, "denials_delta_root": sl.EMPTY_BATCH_ROOT,
+        "cumulative_entries_count": 0,
         "denials_root": ho_term_p["denials_root"], "genesis": GENESIS_MAIN,
         "genesis_seal_outpoint": ho_gen_op,
         "issuer": nlog["iss_role_pin"], "log_id": ho_lid, "network": "main",
@@ -1623,6 +1623,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                     nlog["log_id"]: {
                         "block_hash": _h32("nlog1-blk-cp2"), "checkpoint_id": nlog["cp2_ca"],
                         "checkpoint_object_id": nlog["cp2_oid"],
+                        "checkpoint_state_id": sl.checkpoint_state_id(nlog["cp2_env"]["payload"]),
                         "checkpoint_txid": nlog["cp2_tx"], "checkpoints_root": nlog["cp2_env"]["payload"]["checkpoints_root"],
                         "confirmed_height": 749990, "denials_root": sl.SMT_EMPTY_ROOT,
                         "log_id": nlog["log_id"], "max_seq": 2,
@@ -1638,14 +1639,21 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "SL-CONT-012: Stale checkpoint with seq < persisted journal log_head.max_seq refuses non-closing CHAIN_FRAME_INVALID.",
     )
 
-    # B4. 4-Mode seallink-log-fraud/1 + Unified 100% CLOSE!
-    # Mode 1: equivocation (offline cp_b + post-fraud ticket immediately refuses NOTARY_LOG_COMPROMISED!)
-    cp1_fork_p = dict(nlog["cp1_env"]["payload"], batch_count=0, batch_root=sl.EMPTY_BATCH_ROOT, cumulative_entries_count=0)
-    cp1_fork_env = sl.sign_envelope(cp1_fork_p, [nlog["iss_role"]["sk"]])
-    fraud_eq = {
-        "cp_a": nlog["cp1_env"], "cp_a_txid": nlog["cp1_tx"], "cp_b": cp1_fork_env,
-        "fraud_mode": "equivocation", "genesis": GENESIS_MAIN, "genesis_seal_outpoint": nlog["gen_op"],
-        "log_id": nlog["log_id"], "network": "main", "role": "notary", "type": "seallink-log-fraud/1",
+    # B4. 3-Mode seallink-log-fraud/1 (draft.16 Q2: Mode 1 equivocation retired) + Unified 100% CLOSE!
+    # Mode 2: revocation_omission (both same-seq without checkpoints_proof AND descendant seq_b > seq_a + post-fraud unified 100% CLOSE!)
+    ch_om = copy.deepcopy(nlog["chain"])
+    cp3_om_p = dict(nlog["cp3_env"]["payload"], denials_root=sl.SMT_EMPTY_ROOT)  # omitted rev1 from denials_root!
+    cp3_om_env = sl.sign_envelope(cp3_om_p, [nlog["iss_role"]["sk"]])
+    cp3_om_ca = sl.content_addr(cp3_om_env)
+    cp3_om_oid = sl.object_id(cp3_om_p)
+    ch_om["txs"][nlog["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, cp3_om_ca).hex()
+    fraud_om_same = {
+        "batch_proof": nlog["b3_proof"], "cp_a": cp3_om_env, "cp_a_txid": nlog["cp3_tx"],
+        "cp_b": cp3_om_env, "cp_b_txid": nlog["cp3_tx"], "fraud_mode": "revocation_omission",
+        "genesis": GENESIS_MAIN, "genesis_seal_outpoint": nlog["gen_op"],
+        "log_id": nlog["log_id"], "network": "main",
+        "revocation": nlog["rev1_env"], "role": "notary",
+        "smt_proof": sl.smt_prove({}, nlog["denial_key"]), "type": "seallink-log-fraud/1",
     }
     post_tkt = {
         "artifact_identity": nlog["art"], "genesis": GENESIS_MAIN, "network": "main",
@@ -1660,43 +1668,18 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     }
     post_pol = {"allow_reinstatement": False, "mode": "standard", "quorum_m": 1, "required_claims": ["seallink.org/build-repro"], "trusted_notaries": [{"log_id": nlog["log_id"], "notary_pin": nlog["iss_pin"]}]}
     add(
-        "d11-fraud-mode1-equivocation-and-unified-100pct-close",
+        "d11-fraud-mode2-unified-100pct-close",
         ["SL-CONT-012", "SL-ARTF-003"],
         "log_fraud",
         {
-            "chain": nlog["chain_at_cp1"], "fraud": fraud_eq, "journal": {"journal_id": _h32("d11-f-eq-j")},
+            "chain": ch_om, "fraud": fraud_om_same, "journal": {"journal_id": _h32("d11-f-eq-j")},
             "post_fraud_policy": post_pol, "post_fraud_ticket": post_tkt,
         },
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "SL-CONT-012 P0-CORE-2: Proven equivocation fraud records log closure blocking 100% of subsequent tickets with NOTARY_LOG_COMPROMISED.",
+        "LOG_COMPROMISED",
+        "SL-CONT-012 P0-CORE-2 / draft.16 Q2: Proven revocation_omission fraud records log closure blocking 100% of subsequent tickets with LOG_COMPROMISED.",
         module="artifact-notarization",
     )
-    # Identical checkpoint is NOT equivocation -> REFUSE CHAIN_FRAME_INVALID
-    add(
-        "d11-fraud-mode1-identical-cp-not-fraud-refuse",
-        ["SL-CONT-012"],
-        "log_fraud",
-        {"chain": nlog["chain"], "fraud": dict(fraud_eq, cp_b=nlog["cp1_env"])},
-        "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "SL-CONT-012: Identical cp_a == cp_b is NOT equivocation and MUST refuse CHAIN_FRAME_INVALID.",
-    )
-
-    # Mode 2: revocation_omission (both same-seq without checkpoints_proof AND descendant seq_b > seq_a!)
-    ch_om = copy.deepcopy(nlog["chain"])
-    cp3_om_p = dict(nlog["cp3_env"]["payload"], denials_root=sl.SMT_EMPTY_ROOT)  # omitted rev1 from denials_root!
-    cp3_om_env = sl.sign_envelope(cp3_om_p, [nlog["iss_role"]["sk"]])
-    cp3_om_ca = sl.content_addr(cp3_om_env)
-    ch_om["txs"][nlog["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, cp3_om_ca).hex()
-    fraud_om_same = {
-        "batch_proof": nlog["b3_proof"], "cp_a": cp3_om_env, "cp_a_txid": nlog["cp3_tx"],
-        "cp_b": cp3_om_env, "cp_b_txid": nlog["cp3_tx"], "fraud_mode": "revocation_omission",
-        "genesis": GENESIS_MAIN, "genesis_seal_outpoint": nlog["gen_op"],
-        "log_id": nlog["log_id"], "network": "main",
-        "revocation": nlog["rev1_env"], "role": "notary",
-        "smt_proof": sl.smt_prove({}, nlog["denial_key"]), "type": "seallink-log-fraud/1",
-    }
     add(
         "d11-fraud-mode2-revocation-omission-same-seq-admit",
         ["SL-CONT-012"],
@@ -1706,8 +1689,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         None,
         "SL-CONT-012 P0-CORE-1: revocation_omission at seq_b == seq_a (no checkpoints_proof) proves fraud.",
     )
-    leaves_om = nlog["leaves_2"] + [sl.ckpt_leaf(3, cp3_om_ca)]
-    cp4_om_p = dict(nlog["cp4_env"]["payload"], prev_checkpoint_id=cp3_om_ca, checkpoints_root=sl.rfc9162_mth(leaves_om).hex(), denials_root=sl.SMT_EMPTY_ROOT)
+    leaves_om = nlog["leaves_2"] + [sl.ckpt_leaf(3, cp3_om_oid)]
+    cp4_om_p = dict(nlog["cp4_env"]["payload"], prev_checkpoint_id=cp3_om_oid, checkpoints_root=sl.rfc9162_mth(leaves_om).hex(), denials_root=sl.SMT_EMPTY_ROOT)
     cp4_om_env = sl.sign_envelope(cp4_om_p, [nlog["iss_role"]["sk"]])
     ch_om["txs"][nlog["cp4_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp4_om_env)).hex()
     fraud_om_desc = {
@@ -2010,8 +1993,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "release",
         {"allow_reinstatement": False, "chain": rlog["chain"], "log_ctx": rel_ctx_cp4, "release": rlog["item_env"]},
         "REFUSE",
-        "CRED_REVOKED_FOR_CAUSE",
-        "SL-CONT-012: Reinstated log_tracked release refuses CRED_REVOKED_FOR_CAUSE when allow_reinstatement=False.",
+        "LOG_ENTRY_REVOKED",
+        "draft.16 (Q7f): Reinstated log_tracked release refuses LOG_ENTRY_REVOKED when allow_reinstatement=False.",
     )
     # Heartbeat stale on non-terminal cp2 (tip 750010 - h_cp2 749990 = 20 > max 19) vs exact boundary (20 == max 20)
     add(
@@ -2095,10 +2078,9 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             entries.append(sl.log_entry_digest(0x02, sl.content_addr(t_rev_env)))
             kv[f"target:{fsv_tid}|*"] = sl.content_addr(t_rev_env)
         b_root, b_proofs = sl.build_log_batch_root(entries)
-        d_root = sl.build_log_batch_root([entries[1]])[0] if target_revoked else sl.EMPTY_BATCH_ROOT
         cp_p = {
             "batch_count": len(entries), "batch_root": b_root, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-            "cumulative_entries_count": len(entries), "denials_delta_root": d_root,
+            "cumulative_entries_count": len(entries),
             "denials_root": sl.smt_root(kv), "genesis": GENESIS_MAIN,
             "genesis_seal_outpoint": {"txid": g_tx, "vout": 0},
             "issuer": eco["iss_role_pin"],
@@ -2812,40 +2794,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "SL-CONT-012: Non-terminal 0x14 checkpoint missing next_log_vout output MUST refuse CHAIN_FRAME_INVALID.",
     )
 
-    # D7. verify_log_fraud exhaustive negative cases (all 4 modes + CHAIN_MISMATCH + _auth_cp errors)
-    fr_eq_base = {
-        "cp_a": nlog["cp2_env"], "cp_b": nlog["cp2_env"], "fraud_mode": "equivocation",
-        "genesis": GENESIS_MAIN, "genesis_seal_outpoint": nlog["gen_op"],
-        "log_id": nlog["log_id"], "network": "main", "role": "notary", "type": "seallink-log-fraud/1",
-    }
-    add(
-        "d11-mut-fraud-chain-mismatch",
-        ["SL-CONT-013"],
-        "log_fraud",
-        {"chain": nlog["chain"], "fraud": {**fr_eq_base, "genesis": _h32("wrong-gen")}},
-        "REFUSE",
-        "CHAIN_MISMATCH",
-        "SL-CONT-013: Fraud proof with wrong genesis MUST refuse CHAIN_MISMATCH.",
-    )
-    cp2_eq_mut = sl.sign_envelope({**nlog["cp2_env"]["payload"], "denials_root": _h32("alt-denials-mut")}, [nlog["iss_role"]["sk"]])
-    add(
-        "d11-mut-fraud-auth-cp-log-id-mismatch",
-        ["SL-CONT-013"],
-        "log_fraud",
-        {"chain": nlog["chain"], "fraud": {**fr_eq_base, "cp_b": cp2_eq_mut, "log_id": _h32("wrong-lid")}},
-        "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "SL-CONT-013: Fraud proof whose distinct equivocating checkpoints mismatch outer log_id refuses CHAIN_FRAME_INVALID.",
-    )
-    add(
-        "d11-mut-fraud-auth-cp-depth-insufficient",
-        ["SL-CONT-013"],
-        "log_fraud",
-        {"chain": nlog["chain"], "fraud": {**fr_eq_base, "cp_a_txid": nlog["cp2_tx"]}, "operator_min_depth": 22},
-        "REFUSE",
-        "CHAIN_DEPTH_INSUFFICIENT",
-        "SL-CONT-013: Confirmed checkpoint in fraud proof below operator_min_depth refuses CHAIN_DEPTH_INSUFFICIENT.",
-    )
+    # D7. verify_log_fraud exhaustive negative cases (all 3 active modes + CHAIN_MISMATCH + _auth_cp errors)
     fr_om_base = {
         "batch_proof": rlog["b1_proof"], "cp_a": rlog["cp1_env"], "cp_a_txid": rlog["cp1_tx"],
         "cp_b": rlog["cp2_env"], "cp_b_txid": rlog["cp2_tx"],
@@ -2854,6 +2803,33 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "log_id": rlog["log_id"], "network": "main", "revocation": rlog["rev1_env"], "role": "release",
         "smt_proof": sl.smt_prove({}, rlog["denial_key"]), "type": "seallink-log-fraud/1",
     }
+    add(
+        "d11-mut-fraud-chain-mismatch",
+        ["SL-CONT-013"],
+        "log_fraud",
+        {"chain": rlog["chain"], "fraud": {**fr_om_base, "genesis": _h32("wrong-gen")}},
+        "REFUSE",
+        "CHAIN_MISMATCH",
+        "SL-CONT-013: Fraud proof with wrong genesis MUST refuse CHAIN_MISMATCH.",
+    )
+    add(
+        "d11-mut-fraud-auth-cp-log-id-mismatch",
+        ["SL-CONT-013"],
+        "log_fraud",
+        {"chain": rlog["chain"], "fraud": {**fr_om_base, "log_id": _h32("wrong-lid")}},
+        "REFUSE",
+        "CHAIN_FRAME_INVALID",
+        "SL-CONT-013: Fraud proof whose checkpoints mismatch outer log_id refuses CHAIN_FRAME_INVALID.",
+    )
+    add(
+        "d11-mut-fraud-auth-cp-depth-insufficient",
+        ["SL-CONT-013"],
+        "log_fraud",
+        {"chain": rlog["chain"], "fraud": fr_om_base, "operator_min_depth": 22},
+        "REFUSE",
+        "CHAIN_DEPTH_INSUFFICIENT",
+        "SL-CONT-013: Confirmed checkpoint in fraud proof below operator_min_depth refuses CHAIN_DEPTH_INSUFFICIENT.",
+    )
     add(
         "d11-mut-fraud-omission-unanchored-cp-anchor-missing",
         ["SL-CONT-013"],
@@ -3025,7 +3001,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "SL-ARTF-003: Release product_id outside trusted_release_issuers.allowed_product_prefixes refuses ARTIFACT_POLICY_DENIED.",
         module="artifact-notarization",
     )
-    # Log-tracked release inside ticket (compromised log -> NOTARY_LOG_COMPROMISED; revoked -> ARTIFACT_POLICY_DENIED)
+    # Log-tracked release inside ticket (compromised log -> LOG_COMPROMISED; revoked -> ARTIFACT_POLICY_DENIED)
     tkt_lt_rel_base = {
         "artifact_identity": rlog["item_env"]["payload"]["artifact_identity"],
         "genesis": GENESIS_MAIN, "network": "main", "notarizations": [],
@@ -3053,7 +3029,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     )
     j_rel_comp_cfg = {
         "initial_entries": [{
-            "body": {"cause": "NOTARY_LOG_COMPROMISED", "observed_at": 1795219900, "observed_height": 750000, "subject": {"log_id": rlog["log_id"], "role": "release", "subject_kind": "log"}},
+            "body": {"cause": "LOG_COMPROMISED", "observed_at": 1795219900, "observed_height": 750000, "subject": {"log_id": rlog["log_id"], "role": "release", "subject_kind": "log"}},
             "kind": "closure",
         }],
         "journal_id": _h32("j-rel-comp"),
@@ -3064,8 +3040,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "artifact_ticket",
         {"chain": rlog["chain_at_cp3"], "journal": j_rel_comp_cfg, "policy": pol_lt_rel, "ticket": tkt_lt_rel_base},
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "SL-ARTF-003: Ticket release from fraud-closed log refuses NOTARY_LOG_COMPROMISED.",
+        "LOG_COMPROMISED",
+        "SL-ARTF-003: Ticket release from fraud-closed log refuses LOG_COMPROMISED.",
         module="artifact-notarization",
     )
     add(
@@ -3074,8 +3050,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "release",
         {"chain": rlog["chain"], "journal": j_rel_comp_cfg, "release": rlog["item_env"]},
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "SL-CONT-013: log_tracked release from fraud-closed log refuses NOTARY_LOG_COMPROMISED immediately even without log_ctx.",
+        "LOG_COMPROMISED",
+        "SL-CONT-013: log_tracked release from fraud-closed log refuses LOG_COMPROMISED immediately even without log_ctx.",
     )
     add(
         "d11-mut-ticket-release-eternal-unanchored-proof-invalid",
@@ -3218,7 +3194,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     # Absent-notary proof errors (compromised log, unanchored head, wrong issuer, stale heartbeat)
     j_n3_comp_cfg = {
         "initial_entries": [{
-            "body": {"cause": "NOTARY_LOG_COMPROMISED", "observed_at": 1795219900, "observed_height": 750000, "subject": {"log_id": gn3_clean["log_id"], "role": "notary", "subject_kind": "log"}},
+            "body": {"cause": "LOG_COMPROMISED", "observed_at": 1795219900, "observed_height": 750000, "subject": {"log_id": gn3_clean["log_id"], "role": "notary", "subject_kind": "log"}},
             "kind": "closure",
         }],
         "journal_id": _h32("j-n3-comp"),
@@ -3229,8 +3205,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "artifact_ticket",
         {"chain": gk_chain, "journal": j_n3_comp_cfg, "policy": gk_pol_hardened, "ticket": gk_ticket_2of3},
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "SL-ARTF-003: Absent trusted notary whose log is fraud-closed refuses NOTARY_LOG_COMPROMISED.",
+        "LOG_COMPROMISED",
+        "SL-ARTF-003: Absent trusted notary whose log is fraud-closed refuses LOG_COMPROMISED.",
         module="artifact-notarization",
     )
     tkt_abs_unanc = copy.deepcopy(gk_ticket_2of3)
@@ -3561,10 +3537,10 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "d12-m6-0x13-delay-above-35000-wire-integer",
         ["SL-ORIG-017"],
         "raw_wire",
-        {"object": dict(rb_max_d["_b2"], delay_blocks=35001)},
+        {"object": dict(rb_max_d["_b2"], delay_blocks=525601)},
         "REFUSE",
-        "WIRE_INTEGER",
-        "SL-ORIG-017 M6: Voluntary NameBinding with delay_blocks=35001 (> 35000 schema maximum) MUST refuse WIRE_INTEGER.",
+        "WIRE_MEMBER",
+        "draft.16 (H-12 / Q3): Voluntary NameBinding with delay_blocks=525601 (> 525600 profile-agnostic schema maximum) MUST refuse WIRE_MEMBER.",
     )
 
     # E4. _check_b2_step3_activated exact expiry boundary (L3080)
@@ -3836,6 +3812,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 "block_hash": nlog["chain"]["txs"][nlog["cp2_tx"]]["block_hash"],
                 "checkpoint_id": nlog["cp2_ca"],
                 "checkpoint_object_id": nlog["cp2_oid"],
+                "checkpoint_state_id": sl.checkpoint_state_id(nlog["cp2_env"]["payload"]),
                 "checkpoint_txid": nlog["cp2_tx"],
                 "checkpoints_root": nlog["cp2_env"]["payload"]["checkpoints_root"],
                 "confirmed_height": 749990, "denials_root": nlog["cp2_env"]["payload"]["denials_root"],
@@ -3859,24 +3836,19 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "SL-CONT-012: Re-verifying identical checkpoint at exact seq == max_seq admits with 0 duplicate log-head writes.",
     )
 
-    # E8. verify_log_fraud _auth_cp exact depth boundary (tip 750010 - h_cp2 749990 + 1 == 21!)
-    cp2_eq_alt = sl.sign_envelope({**nlog["cp2_env"]["payload"], "denials_root": _h32("alt-denials-eq")}, [nlog["iss_role"]["sk"]])
+    # E8. verify_log_fraud _auth_cp exact depth boundary (tip 750010 - h_cp3 749994 + 1 == 17!)
     add(
         "d11-bnd-fraud-auth-cp-exact-depth-admit",
         ["SL-CONT-013"],
         "log_fraud",
         {
-            "chain": nlog["chain"],
-            "fraud": {
-                "cp_a": nlog["cp2_env"], "cp_a_txid": nlog["cp2_tx"], "cp_b": cp2_eq_alt,
-                "fraud_mode": "equivocation", "genesis": GENESIS_MAIN, "genesis_seal_outpoint": nlog["gen_op"],
-                "log_id": nlog["log_id"], "network": "main", "role": "notary", "type": "seallink-log-fraud/1",
-            },
-            "operator_min_depth": 21,
+            "chain": ch_om,
+            "fraud": fraud_om_same,
+            "operator_min_depth": 17,
         },
         "ADMIT",
         None,
-        "SL-CONT-013: Fraud proof confirmed checkpoint at exact depth == operator_min_depth (21) admits.",
+        "SL-CONT-013: Fraud proof confirmed checkpoint at exact depth == operator_min_depth (17) admits.",
     )
 
     # E9. verify_tier2_name_history_page exact len(updates)==limit AND chained same-block updates (OP_NAME_FIRSTUPDATE -> OP_NAME_UPDATE)!
@@ -3908,7 +3880,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 "batch_proof": nlog["b1_proof"],
                 "checkpoint": nlog["cp1_env"],
                 "checkpoint_txid": nlog["cp1_tx"],
-                "checkpoints_proof": sl.rfc9162_inclusion_proof([sl.ckpt_leaf(1, nlog["cp1_ca"])], 0),
+                "checkpoints_proof": sl.rfc9162_inclusion_proof([sl.ckpt_leaf(1, nlog["cp1_oid"])], 0),
                 "head_checkpoint": nlog["cp2_env"],
                 "head_checkpoint_txid": nlog["cp2_tx"],
                 "smt_proof": sl.smt_prove({}, nlog["denial_key"]),
@@ -3968,22 +3940,6 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "CHAIN_FRAME_INVALID",
         "SL-CONT-012 B1: Attacker signing seq>=2 checkpoint claiming victim log_id MUST fail unconditional compute_log_id binding.",
     )
-    add(
-        "d12-b1-cross-issuer-equivocation-fraud-refuse",
-        ["SL-CONT-012"],
-        "log_fraud",
-        {
-            "chain": gk_chain,
-            "fraud": {
-                "cp_a": nlog["cp2_env"], "cp_a_txid": nlog["cp2_tx"], "cp_b": n2_forg_cp2,
-                "fraud_mode": "equivocation", "genesis": GENESIS_MAIN, "genesis_seal_outpoint": nlog["gen_op"],
-                "log_id": nlog["log_id"], "network": "main", "role": "notary", "type": "seallink-log-fraud/1",
-            },
-        },
-        "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "SL-CONT-012 B1: Cross-issuer equivocation fraud proof forging victim log_id MUST refuse CHAIN_FRAME_INVALID.",
-    )
     cp2_diff_oid = sl.sign_envelope({**nlog["cp2_env"]["payload"], "denials_root": _h32("d12-b1-equiv-root")}, [nlog["iss_role"]["sk"]])
     ch_b1_eq = copy.deepcopy(nlog["chain_at_cp2"])
     ch_b1_eq["txs"][nlog["cp2_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp2_diff_oid)).hex()
@@ -3993,8 +3949,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "log_checkpoint",
         {"chain": ch_b1_eq, "checkpoint": cp2_diff_oid, "checkpoint_txid": nlog["cp2_tx"], "journal": j_idem_cp2},
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "SL-CONT-012 B1: Same-seq checkpoint with different object_id(payload) against persisted log-head MUST refuse NOTARY_LOG_COMPROMISED.",
+        "LOG_COMPROMISED",
+        "SL-CONT-012 B1: Same-seq checkpoint with different object_id(payload) against persisted log-head MUST refuse LOG_COMPROMISED.",
     )
     # 2-of-3 multisig notary signing SAME cp1 payload with subset {k1,k2} vs {k1,k3}: identical object_id(payload) -> NOT equivocation!
     ms_own = _kp("d12-ms-own")
@@ -4009,7 +3965,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     ms_iss_pin = {"name": "id/d12-ms-notary", "owner_policy": ms_pol, "registration": ms_reg, "role_policy": ms_role_pol}
     ms_cp1_p = {
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-        "cumulative_entries_count": 0, "denials_delta_root": sl.EMPTY_BATCH_ROOT, "denials_root": sl.SMT_EMPTY_ROOT,
+        "cumulative_entries_count": 0, "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": GENESIS_MAIN, "genesis_seal_outpoint": {"txid": ms_gen, "vout": 0},
         "issuer": ms_iss_pin, "log_id": ms_lid, "network": "main",
         "next_log_policy": nlog["seal_pol"], "next_log_vout": 1,
@@ -4035,7 +3991,9 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 "initial_entries": [{
                     "body": {
                         "block_hash": _h32("d12-ms-blk"), "checkpoint_id": sl.content_addr(ms_cp1_ab),
-                        "checkpoint_object_id": sl.object_id(ms_cp1_p), "checkpoint_txid": ms_cp1_tx,
+                        "checkpoint_object_id": sl.object_id(ms_cp1_p),
+                        "checkpoint_state_id": sl.checkpoint_state_id(ms_cp1_p),
+                        "checkpoint_txid": ms_cp1_tx,
                         "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "confirmed_height": 749990,
                         "denials_root": sl.SMT_EMPTY_ROOT,
                         "issuer_name": nlog["iss_name"], "issuer_registration": nlog["iss_reg"],
@@ -4121,14 +4079,14 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {
                 "journal_id": _h32("d12-b2-ho-comp"),
                 "initial_entries": [{
-                    "body": {"cause": "NOTARY_LOG_COMPROMISED", "observed_at": 1795219900, "observed_height": 750000, "subject": {"log_id": nlog["log_id"], "role": "notary", "subject_kind": "log"}},
+                    "body": {"cause": "LOG_COMPROMISED", "observed_at": 1795219900, "observed_height": 750000, "subject": {"log_id": nlog["log_id"], "role": "notary", "subject_kind": "log"}},
                     "kind": "closure",
                 }],
             },
         },
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "SL-CONT-012 B2: O(1) handover from a fraud-closed predecessor log MUST refuse NOTARY_LOG_COMPROMISED.",
+        "LOG_COMPROMISED",
+        "SL-CONT-012 B2: O(1) handover from a fraud-closed predecessor log MUST refuse LOG_COMPROMISED.",
     )
 
     # F3 (B3): Namecoin Core nc28.0 consensus header checks (non-contiguous, non-retarget nBits drift, parent.IsAuxpow, parent_chain_id==1, missing chain_id)
@@ -4168,9 +4126,9 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {"expected_owner_policy": spv_p2wpkh, "page": _mk_hdr_only_page([{"auxpow": {**aux_proof_ok, "parent_header_hex": parent_hdr_bip9_bit8.hex()}, "header_hex": hdr_2016.hex(), "height": 2016}]), "pinned_network": "regtest"},
-        "ADMIT",
-        None,
-        "SL-ARTF-006 / D14-B04: AuxPoW parent header with Bitcoin BIP-9/BIP-320 bit 8 (0x100) set and chain_id != 1 MUST ADMIT (exact Namecoin Core nc28.0 CAuxPow::check parity).",
+        "REFUSE",
+        "TICKET_PROOF_INVALID",
+        "draft.16 (B-09): AuxPoW parent header with VERSION_AUXPOW bit 8 (0x100) set MUST REFUSE TICKET_PROOF_INVALID (exact Namecoin Core nc28.0 CAuxPow::check parentBlock.IsAuxpow() check).",
         module="artifact-notarization",
     )
     parent_hdr_cid1 = _mine_regtest_hdr((0x0001 << 16) | 4, b"\x00" * 32, parent_cb_txid_le, 1795000000 + 605400, 0x207FFFFF)
@@ -4371,13 +4329,14 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "txid": u_rot2, "vout": 0,
     })
     rot_iss_pin_v2 = {"name": rot_eco["iss_name"], "owner_policy": rot_p2, "registration": rot_eco["iss_reg"], "role_policy": {"m": 1, "pks": [rot_k2["xonly"]]}}
-    leaves_4_rot = rot_eco["leaves_3"] + [sl.ckpt_leaf(4, cp4_nt_ca)]
+    cp4_nt_oid = sl.object_id(cp4_nt_p)
+    leaves_4_rot = rot_eco["leaves_3"] + [sl.ckpt_leaf(4, cp4_nt_oid)]
     cp5_p = {
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.rfc9162_mth(leaves_4_rot).hex(),
-        "cumulative_entries_count": 3, "denials_delta_root": sl.EMPTY_BATCH_ROOT,
+        "cumulative_entries_count": 3,
         "denials_root": rot_eco["cp4_env"]["payload"]["denials_root"], "genesis": GENESIS_MAIN,
         "genesis_seal_outpoint": rot_eco["gen_op"], "issuer": rot_iss_pin_v2, "log_id": rot_eco["log_id"],
-        "network": "main", "prev_checkpoint_id": cp4_nt_ca, "prev_log_outpoint": {"txid": rot_eco["cp4_tx"], "vout": 1},
+        "network": "main", "prev_checkpoint_id": cp4_nt_oid, "prev_log_outpoint": {"txid": rot_eco["cp4_tx"], "vout": 1},
         "role": "notary", "seq": 5, "terminal": True, "type": "seallink-log-checkpoint/1",
     }
     cp5_env = sl.sign_envelope(cp5_p, [rot_k2["sk"]])
@@ -4675,7 +4634,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     e_rev3 = sl.log_entry_digest(0x02, nlog["rev3_ca"])
     b4_rev3_root, b4_rev3_pfs = sl.build_log_batch_root([e_rev3])
     # cp4 batches rev3 (state_seq=3) in batch_root, but keeps STALE rev1 (state_seq=1) in denials_root!
-    cp4_h4_p = {**nlog["cp4_env"]["payload"], "batch_root": b4_rev3_root, "denials_delta_root": b4_rev3_root, "denials_root": sl.smt_root(nlog["kv3"])}
+    cp4_h4_p = {**nlog["cp4_env"]["payload"], "batch_root": b4_rev3_root, "denials_root": sl.smt_root(nlog["kv3"])}
     cp4_h4_env = sl.sign_envelope(cp4_h4_p, [nlog["iss_role"]["sk"]])
     ch_h4["txs"][nlog["cp4_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp4_h4_env)).hex()
     add(
@@ -5005,7 +4964,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             "body": {
                 "block_hash": nlog["chain"]["txs"][nlog["cp4_tx"]]["block_hash"],
                 "checkpoint_id": nlog["cp4_ca"],
-                "checkpoint_object_id": sl.object_id(nlog["cp4_env"]["payload"]),
+                "checkpoint_object_id": nlog["cp4_oid"],
+                "checkpoint_state_id": sl.checkpoint_state_id(nlog["cp4_env"]["payload"]),
                 "checkpoint_txid": nlog["cp4_tx"],
                 "checkpoints_root": nlog["cp4_env"]["payload"]["checkpoints_root"],
                 "confirmed_height": 749998, "denials_root": nlog["cp4_env"]["payload"]["denials_root"],
@@ -5017,7 +4977,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     }
     j_term_cp4_closed = copy.deepcopy(j_term_cp4)
     j_term_cp4_closed["initial_entries"].append({
-        "body": {"cause": "NOTARY_LOG_COMPROMISED", "observed_at": 1795219999, "observed_height": 750000, "subject": {"log_id": nlog["log_id"], "role": "notary", "subject_kind": "log"}},
+        "body": {"cause": "LOG_COMPROMISED", "observed_at": 1795219999, "observed_height": 750000, "subject": {"log_id": nlog["log_id"], "role": "notary", "subject_kind": "log"}},
         "kind": "closure",
     })
     add(
@@ -5026,18 +4986,18 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "log_checkpoint",
         {"chain": ch_ho, "checkpoint": ho_cp1_env, "checkpoint_txid": ho_cp1_tx, "journal": j_term_cp4_closed},
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "SL-CONT-012 B2: O(1) handover relying on journal predecessor log_head that is fraud-closed refuses NOTARY_LOG_COMPROMISED.",
+        "LOG_COMPROMISED",
+        "SL-CONT-012 B2: O(1) handover relying on journal predecessor log_head that is fraud-closed refuses LOG_COMPROMISED.",
     )
     # Journal at terminal cp4 (seq=4, terminal=True): trying to advance to seq=5 refuses CHAIN_FRAME_INVALID!
     cp5_after_term_tx = _h32("d12-cp5-after-term")
     cp5_after_term_p = {
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT,
-        "checkpoints_root": sl.rfc9162_mth(nlog["leaves_3"] + [sl.ckpt_leaf(4, nlog["cp4_ca"])]).hex(),
-        "cumulative_entries_count": 3, "denials_delta_root": sl.EMPTY_BATCH_ROOT,
+        "checkpoints_root": sl.rfc9162_mth(nlog["leaves_3"] + [sl.ckpt_leaf(4, nlog["cp4_oid"])]).hex(),
+        "cumulative_entries_count": 3,
         "denials_root": nlog["cp4_env"]["payload"]["denials_root"], "genesis": GENESIS_MAIN,
         "genesis_seal_outpoint": nlog["gen_op"], "issuer": nlog["iss_role_pin"], "log_id": nlog["log_id"],
-        "network": "main", "prev_checkpoint_id": nlog["cp4_ca"],
+        "network": "main", "prev_checkpoint_id": nlog["cp4_oid"],
         "prev_log_outpoint": {"txid": nlog["cp4_tx"], "vout": 0}, "role": "notary", "seq": 5, "terminal": True,
         "type": "seallink-log-checkpoint/1",
     }
@@ -5063,11 +5023,11 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "log_checkpoint",
         {"chain": ch_g4_eq4, "checkpoint": cp4_equiv, "checkpoint_txid": nlog["cp4_tx"], "journal": j_term_cp4},
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "SL-CONT-012 B1: Same-seq equivocation at terminal max_seq=4 MUST refuse NOTARY_LOG_COMPROMISED (not CHAIN_FRAME_INVALID).",
+        "LOG_COMPROMISED",
+        "SL-CONT-012 B1: Same-seq equivocation at terminal max_seq=4 MUST refuse LOG_COMPROMISED (not CHAIN_FRAME_INVALID).",
     )
     j_bad_next_cp2 = copy.deepcopy(j_idem_cp2)
-    j_bad_next_cp2["initial_entries"][0]["body"]["checkpoint_id"] = _h32("d12-wrong-prev-cid")
+    j_bad_next_cp2["initial_entries"][0]["body"]["checkpoint_object_id"] = _h32("d12-wrong-prev-cid")
     add(
         "d12-mut-cp-seq-plus1-mismatched-ex-head-refuse",
         ["SL-CONT-012"],
@@ -5101,7 +5061,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     # G5. verify_log_fraud revocation_omission rec_b.state_seq == rev.state_seq NOT fraud (kills < -> <= boundary!)
     ch_g5_eq = copy.deepcopy(nlog["chain"])
     kv4_eq3 = {nlog["denial_key"]: nlog["rev3_ca"]}
-    cp4_eq3_env = sl.sign_envelope({**nlog["cp4_env"]["payload"], "batch_root": b4_rev3_root, "denials_delta_root": b4_rev3_root, "denials_root": sl.smt_root(kv4_eq3)}, [nlog["iss_role"]["sk"]])
+    cp4_eq3_env = sl.sign_envelope({**nlog["cp4_env"]["payload"], "batch_root": b4_rev3_root, "denials_root": sl.smt_root(kv4_eq3)}, [nlog["iss_role"]["sk"]])
     ch_g5_eq["txs"][nlog["cp4_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp4_eq3_env)).hex()
     add(
         "d12-mut-fraud-omission-rec-b-eq-seq-not-fraud",

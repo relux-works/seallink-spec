@@ -123,7 +123,7 @@ def _mk_handover_log_chain(prefix: str) -> dict[str, Any]:
     )
     l1_cp1_p = {
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-        "cumulative_entries_count": 0, "denials_delta_root": sl.EMPTY_BATCH_ROOT,
+        "cumulative_entries_count": 0,
         "denials_root": l0_dr, "genesis": GENESIS_MAIN, "genesis_seal_outpoint": l1_gen_op,
         "handover_next_policy": eco0["seal_pol"], "handover_next_vout": 1,
         "issuer": eco0["iss_role_pin"], "log_id": l1_lid, "network": "main",
@@ -144,7 +144,7 @@ def _mk_handover_log_chain(prefix: str) -> dict[str, Any]:
     )
     l2_cp1_p = {
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-        "cumulative_entries_count": 0, "denials_delta_root": sl.EMPTY_BATCH_ROOT,
+        "cumulative_entries_count": 0,
         "denials_root": l0_dr, "genesis": GENESIS_MAIN, "genesis_seal_outpoint": l2_gen_op,
         "issuer": eco0["iss_role_pin"], "log_id": l2_lid, "network": "main",
         "next_log_policy": eco0["seal_pol"], "next_log_vout": 1,
@@ -154,15 +154,16 @@ def _mk_handover_log_chain(prefix: str) -> dict[str, Any]:
     }
     l2_cp1_env = sl.sign_envelope(l2_cp1_p, [eco0["iss_role"]["sk"]])
     l2_cp1_ca = sl.content_addr(l2_cp1_env)
-    l2_ckpt_leaves_1 = [sl.ckpt_leaf(1, l2_cp1_ca)]
+    l2_cp1_oid = sl.object_id(l2_cp1_p)
+    l2_ckpt_leaves_1 = [sl.ckpt_leaf(1, l2_cp1_oid)]
     l2_cp2_p = {
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT,
         "checkpoints_root": sl.rfc9162_mth(l2_ckpt_leaves_1).hex(),
-        "cumulative_entries_count": 0, "denials_delta_root": sl.EMPTY_BATCH_ROOT,
+        "cumulative_entries_count": 0,
         "denials_root": l0_dr, "genesis": GENESIS_MAIN, "genesis_seal_outpoint": l2_gen_op,
         "issuer": eco0["iss_role_pin"], "log_id": l2_lid, "network": "main",
         "next_log_policy": eco0["seal_pol"], "next_log_vout": 1,
-        "predecessor_log_id": l1_lid, "prev_checkpoint_id": l2_cp1_ca,
+        "predecessor_log_id": l1_lid, "prev_checkpoint_id": l2_cp1_oid,
         "prev_log_outpoint": {"txid": l2_cp1_tx, "vout": 1}, "role": "notary", "seq": 2, "terminal": False,
         "type": "seallink-log-checkpoint/1",
     }
@@ -301,8 +302,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "raw_wire",
         {"object": card_http},
         "REFUSE",
-        "WIRE_MEMBER",
-        "D14-H06: Forbidden http:// LocatorUri scheme MUST refuse WIRE_MEMBER at Step 8b.",
+        "WIRE_STRING",
+        "draft.16 (Q3): Forbidden http:// LocatorUri scheme MUST refuse WIRE_STRING at Step 9b.2.",
     )
     card_mag_http = copy.deepcopy(base_card_14)
     card_mag_http["links"] = [{"label": "Mag", "url": f"magnet:?xt=urn:btmh:1220{_h32('mag14')}&tr=http://tracker.example/announce"}]
@@ -312,8 +313,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "raw_wire",
         {"object": card_mag_http},
         "REFUSE",
-        "WIRE_MEMBER",
-        "D14-H06: magnet: LocatorUri carrying cleartext http:// tracker parameter MUST refuse WIRE_MEMBER.",
+        "WIRE_STRING",
+        "draft.16 (Q3): magnet: LocatorUri carrying cleartext http:// tracker parameter MUST refuse WIRE_STRING at Step 9b.2.",
     )
     man_sso_empty = {
         "network": "main", "owner": "id/sso-d14", "seq": 1,
@@ -336,7 +337,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "issuer": {"name": "id/alice", "owner_policy": fx_s1["_alice_owner_pol"], "registration": fx_s1["_alice_reg"]},
         "network": "main", "not_after": now_s1 + 600, "not_before": now_s1, "seq": 1,
         "statement_kind": "transport-binding",
-        "subject": {"endpoint": "ssh://alice.example.org", "key_alg": "x25519", "key_hex": "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800", "transport": "ssh"},
+        "subject": {"endpoint": "signal:alice.42", "key_alg": "x25519", "key_hex": "e0eb7a7c3b41b8ae1656e3faf19fc46ada098deb9c32b1fd866205165f49b800", "transport": "signal"},
         "type": "seallink-statement/1",
     }, [fx_s1["_keys"]["alice_gr"]["sk"]])
     add(
@@ -431,7 +432,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     )
     # Keep idx_o==0 carrying link.origin, idx_o==1 non-owner-authored with fake origin, and idx_o==2 owner-authored by o0_other_pol WITHOUT link.origin!
     # So require_writer=True passes, non-owner fake origin is ignored, AND updates[0-1]==updates[-1] has o0_other_pol != o0_pol (killing idx_o > 0 -> >= 0)!
-    u0_idx0 = ch_idx0["names"]["id/idx0-test"]["updates"][0]
+    u0_idx0 = {**ch_idx0["names"]["id/idx0-test"]["updates"][0], "firstupdate_self_funded": True}
     u1_nonauth = {
         **ch_idx0["names"]["id/idx0-test"]["updates"][2],
         "prev_input": {"sighash_bytes": [0x81], "txid": o0_reg["txid"], "vout": 0, "witness_policy": o0_other_pol},
@@ -675,6 +676,21 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         {"link": {"grant": fx_s2["_keys"]["alice_gr"]["xonly"]}, "m": {"h": man_s2_h, "s": 1}},
         first_height=ch_au_d6["tip_height"] - 5, update_height=ch_au_d6["tip_height"] - 2,
     )
+    def _s2_au_j(nonce_h: str, iat_v: int, exp_v: int, lbl: str) -> dict[str, Any]:
+        return {
+            "auth_nonces": {
+                nonce_h: {
+                    "audience": "https://app.example.org/oidc",
+                    "channel_binding": _h32("s2-au-cb"),
+                    "expires_at": exp_v,
+                    "issued_at": iat_v,
+                    "service_id": "sso.example.org",
+                    "used": False,
+                }
+            },
+            "journal_id": _h32(lbl),
+        }
+
     add(
         "d14-b11-auth-upgrade-firstupdate-depth-insufficient-refuse",
         ["SL-IDEN-010"],
@@ -683,6 +699,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "auth_proof": aps_s2[0], "chain": ch_au_d5, "expected_account_id": "acct-d14-1",
             "expected_audience": "https://app.example.org/oidc", "expected_channel_binding": _h32("s2-au-cb"),
             "expected_provisional_auth_pubkey": a2_k["xonly"], "expected_service_id": "sso.example.org",
+            "journal": _s2_au_j(au_p["nonce"], now_s2, now_s2 + 60, "s2-au-jd5"),
             "manifests": {man_s2_h: man_s2}, "operator_min_depth": 6, "upgrade": au_env,
         },
         "REFUSE",
@@ -694,7 +711,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-IDEN-010"],
         "multi_step_journal",
         {
-            "journal": {"journal_id": _h32("s2-au-j")},
+            "journal": _s2_au_j(au_p["nonce"], now_s2, now_s2 + 60, "s2-au-j"),
             "operator_min_depth": 6,
             "steps": [
                 {
@@ -716,7 +733,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT",
         None,
-        "D14-B11: auth_upgrade at exact OP_NAME_FIRSTUPDATE depth == operator_min_depth (6 == 6) admits, persists nonce across restart, and refuses replay with INVOKE_REPLAY.",
+        "D14-B11: auth_upgrade at exact OP_NAME_FIRSTUPDATE depth == operator_min_depth (6 == 6) admits, persists nonce across restart, and refuses replay with AUTH_CHALLENGE_INVALID.",
     )
     au_ttl_bad = sl.sign_envelope({**au_p, "expires_at": now_s2 + 121, "nonce": _h32("s2-au-ttl")}, [a2_k["sk"]])
     add(
@@ -727,7 +744,9 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "auth_proof": aps_s2[0], "chain": ch_au_d6, "expected_account_id": "acct-d14-1",
             "expected_audience": "https://app.example.org/oidc", "expected_channel_binding": _h32("s2-au-cb"),
             "expected_provisional_auth_pubkey": a2_k["xonly"],
-            "expected_service_id": "sso.example.org", "manifests": {man_s2_h: man_s2}, "upgrade": au_ttl_bad,
+            "expected_service_id": "sso.example.org",
+            "journal": _s2_au_j(_h32("s2-au-ttl"), now_s2, now_s2 + 121, "s2-au-jttl"),
+            "manifests": {man_s2_h: man_s2}, "upgrade": au_ttl_bad,
         },
         "REFUSE",
         "AUTH_CHALLENGE_EXPIRED",
@@ -757,8 +776,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "owner_command",
         {"chain": fx_s2["chain"], "command": oc_l2_np, "device_proof": dps_s2[2], "expected_target_executor": "id/station-a", "is_foreign_service": False, "owner_manifest": man_s2},
         "REFUSE",
-        "DEVICE_UNAUTHORIZED",
-        "D14-B11: Level-2 owner_command signed by device with presence=False MUST refuse DEVICE_UNAUTHORIZED.",
+        "WIRE_MEMBER",
+        "draft.16: DeviceEntry with ceiling=2 and presence='none' is schema-invalid (WIRE_MEMBER) at Step 8.",
     )
     add(
         "d14-b11-owner-command-durable-nonce-replay-across-restart",
@@ -786,12 +805,16 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "type": "seallink-statement/1",
     }, [fx_s2["_keys"]["alice_gr"]["sk"]])
     cs_head_bad, cs_proofs_bad = rm.make_salted_cert_set("id/alice", [st_bob])
-    man_cs_bad = {**copy.deepcopy(man_s2), "sets": {"certs": {"seq": 1, "sha256": sl.content_addr(cs_head_bad)}}}
+    ch_cs_bad = copy.deepcopy(fx_s2["chain"])
+    man_cs_bad = rm.bind_sets_manifest(
+        ch_cs_bad, "id/bob", fx_s2["_alice_owner_pol"], fx_s2["_alice_reg"],
+        extra_sets={"certs": {"seq": 1, "sha256": sl.content_addr(cs_head_bad)}}, extra_link={"grant": fx_s2["_keys"]["alice_gr"]["xonly"]},
+    )
     add(
         "d14-b05-certset-head-issuer-mismatch-refuse",
         ["SL-IDEN-005"],
         "cert_entry_proof",
-        {"cert_proof": cs_proofs_bad[0], "owner_manifest": man_cs_bad, "statement": st_bob},
+        {"cert_proof": cs_proofs_bad[0], "chain": ch_cs_bad, "owner_manifest": man_cs_bad, "statement": st_bob},
         "REFUSE",
         "MANIFEST_MISMATCH",
         "D14-B05: verify_cert_entry_proof MUST refuse MANIFEST_MISMATCH when a statement's issuer.name disagrees with head.owner.",
@@ -1536,7 +1559,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     }
     ch_ra_3["txs"][act_tx_ra] = {
         "confirmed_height": 749150 + dly_ra,
-        "inputs": [{"prev_txid": app_tx_ra, "prev_vout": 0, "script_sig_hex": "", "sequence": dly_ra, "witness": ["3044" + ("aa" * 68) + "01", "", sl.compile_script_policy(pend_pol_ra)[1].hex()]}],
+        "inputs": [{"prev_txid": app_tx_ra, "prev_vout": 0, "script_sig_hex": "", "sequence": dly_ra, "witness": ["30440220" + ("11" * 32) + "0220" + ("22" * 32) + "01", "", sl.compile_script_policy(pend_pol_ra)[1].hex()]}],
         "opreturn_hex": sl.encode_opreturn(0x0E, sl.content_addr(g1_rec2)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(act_pol_ra)}},
     }
@@ -1583,24 +1606,24 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # 4.2 _authenticate_predecessor_chain cycle (kills L5902!), invalid wire pred (kills L5913!), non-terminal pred (kills L5923!)
-    # (a) 257-hop handover chain (256 in predecessor_chain + 257th L0 in journal.log_heads -> exceeds 256-hop limit -> kills L5980 on BOTH refusal-return & wrong-code!)
+    # (a) 65-hop handover chain (64 in predecessor_chain + 65th L0 in journal.log_heads -> exceeds 64-hop limit!)
     ch_17 = copy.deepcopy(ho2["chain"])
     ch_17["txs"][ho2["l0_term_tx"]]["outputs"] = {"1": {"script_pubkey_hex": _spk_hex(eco0["seal_pol"])}}
     prev_lid_17 = eco0["log_id"]
     prev_tx_17 = ho2["l0_term_tx"]
     dr_17 = ho2["l0_dr"]
     hops_17: list[dict[str, Any]] = []
-    for h_i in range(1, 258):
-        cur_tx_17 = _h32(f"d14-257hop-tx-{h_i}")
+    for h_i in range(1, 66):
+        cur_tx_17 = _h32(f"d14-65hop-tx-{h_i}")
         cur_gen_17 = {"txid": prev_tx_17, "vout": 1}
         cur_lid_17 = sl.compute_log_id(
             "main", GENESIS_MAIN, "notary", eco0["iss_name"], eco0["iss_reg"], cur_gen_17,
             predecessor_log_id=prev_lid_17, predecessor_terminal_denials_root=dr_17,
         )
-        is_last = (h_i == 257)
+        is_last = (h_i == 65)
         cp_p_17: dict[str, Any] = {
             "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-            "cumulative_entries_count": 0, "denials_delta_root": sl.EMPTY_BATCH_ROOT, "denials_root": dr_17,
+            "cumulative_entries_count": 0, "denials_root": dr_17,
             "genesis": GENESIS_MAIN, "genesis_seal_outpoint": cur_gen_17, "issuer": eco0["iss_role_pin"],
             "log_id": cur_lid_17, "network": "main", "predecessor_log_id": prev_lid_17,
             "predecessor_terminal_denials_root": dr_17, "prev_log_outpoint": cur_gen_17,
@@ -1615,7 +1638,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         cp_env_17 = sl.sign_envelope(cp_p_17, [eco0["iss_role"]["sk"]])
         ch_17["txs"][prev_tx_17]["outputs"]["1"]["spent_by_txid"] = cur_tx_17
         ch_17["txs"][cur_tx_17] = {
-            "block_hash": _h32(f"d14-257hop-blk-{h_i}"), "confirmed_height": 749994 + h_i,
+            "block_hash": _h32(f"d14-65hop-blk-{h_i}"), "confirmed_height": 749994 + h_i,
             "inputs": [sv.make_segwit_input(prev_tx_17, 1)],
             "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(cp_env_17)).hex(),
             "outputs": {"1": {"script_pubkey_hex": _spk_hex(eco0["seal_pol"])}},
@@ -1625,12 +1648,13 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         else:
             hops_17.append({"checkpoint": cp_env_17, "checkpoint_txid": cur_tx_17})
         prev_lid_17, prev_tx_17 = cur_lid_17, cur_tx_17
-    rm.sync_chain_tip(ch_17, height=750300)
+    rm.sync_chain_tip(ch_17, height=750100)
     lh_l0_17 = {
         "body": {
             "block_hash": ho2["chain"]["txs"][ho2["l0_term_tx"]]["block_hash"],
             "checkpoint_id": sl.content_addr(ho2["l0_term_env"]),
             "checkpoint_object_id": sl.object_id(ho2["l0_term_env"]["payload"]),
+            "checkpoint_state_id": sl.checkpoint_state_id(ho2["l0_term_env"]["payload"]),
             "checkpoint_txid": ho2["l0_term_tx"],
             "checkpoints_root": ho2["l0_term_env"]["payload"]["checkpoints_root"],
             "confirmed_height": 749994, "denials_root": dr_17,
@@ -1647,12 +1671,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "log_checkpoint",
         {
             "chain": ch_17, "checkpoint": cp17_env, "checkpoint_txid": cp17_tx,
-            "journal": {"initial_entries": [lh_l0_17], "journal_id": _h32("s4-257hop-j")},
+            "journal": {"initial_entries": [lh_l0_17], "journal_id": _h32("s4-65hop-j")},
             "predecessor_chain": list(reversed(hops_17)),
         },
         "REFUSE",
         "CHAIN_FRAME_INVALID",
-        "D14-B07: Handover chain exceeding 256 predecessor hops (256 presented + 257th in journal) MUST refuse CHAIN_FRAME_INVALID.",
+        "draft.16: Handover chain exceeding 64 predecessor hops (64 presented + 65th in journal) MUST refuse CHAIN_FRAME_INVALID.",
     )
     # (b) Wire-invalid checkpoint object in predecessor_chain -> CHAIN_FRAME_INVALID (kills L5913!)
     add(
@@ -1676,7 +1700,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     nt_lid = sl.compute_log_id("main", GENESIS_MAIN, "notary", eco0["iss_name"], eco0["iss_reg"], nt_gen_op, predecessor_log_id=eco0["log_id"], predecessor_terminal_denials_root=nt_dr)
     nt_cp1_env = sl.sign_envelope({
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-        "cumulative_entries_count": 0, "denials_delta_root": sl.EMPTY_BATCH_ROOT, "denials_root": nt_dr,
+        "cumulative_entries_count": 0, "denials_root": nt_dr,
         "genesis": GENESIS_MAIN, "genesis_seal_outpoint": nt_gen_op, "issuer": eco0["iss_role_pin"],
         "log_id": nt_lid, "network": "main", "next_log_policy": eco0["seal_pol"], "next_log_vout": 1,
         "predecessor_log_id": eco0["log_id"], "predecessor_terminal_denials_root": nt_dr,
@@ -1708,6 +1732,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         p = cp_env["payload"]
         body: dict[str, Any] = {
             "block_hash": bh, "checkpoint_id": sl.content_addr(cp_env), "checkpoint_object_id": sl.object_id(p),
+            "checkpoint_state_id": sl.checkpoint_state_id(p),
             "checkpoint_txid": txid, "checkpoints_root": p["checkpoints_root"], "confirmed_height": ch_h,
             "denials_root": p["denials_root"], "issuer_name": eco0["iss_name"], "issuer_registration": eco0["iss_reg"],
             "log_id": lid, "max_seq": p["seq"], "role": "notary", "terminal": term,
@@ -1735,9 +1760,9 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "CHAIN_FRAME_INVALID",
         "D14-B07: Cycle in persisted journal log-head ancestor chain MUST refuse CHAIN_FRAME_INVALID.",
     )
-    # (b) Grandparent L0 closed in journal.closures -> NOTARY_LOG_COMPROMISED (kills L5960!)
+    # (b) Grandparent L0 closed in journal.closures -> LOG_COMPROMISED (kills L5960!)
     j_gp_cl = sv.FencedJournal(_h32("s4-j-gpcl"))
-    j_gp_cl.record_closure({"log_id": eco0["log_id"], "role": "notary", "subject_kind": "log"}, "NOTARY_LOG_COMPROMISED", observed_at=ho2["chain"]["now"], observed_height=750010)
+    j_gp_cl.record_closure({"log_id": eco0["log_id"], "role": "notary", "subject_kind": "log"}, "LOG_COMPROMISED", observed_at=ho2["chain"]["now"], observed_height=750010)
     add(
         "d14-b07-journal-grandparent-closed-refuse",
         ["SL-CONT-012", "SL-CONT-013"],
@@ -1747,8 +1772,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"closures": j_gp_cl.closures, "initial_entries": [lh_l0_ok, lh_l1_ok], "journal_id": j_gp_cl.journal_id},
         },
         "REFUSE",
-        "NOTARY_LOG_COMPROMISED",
-        "D14-B07: Persisted log closure on grandparent predecessor L0 MUST refuse NOTARY_LOG_COMPROMISED during handover.",
+        "LOG_COMPROMISED",
+        "D14-B07: Persisted log closure on grandparent predecessor L0 MUST refuse LOG_COMPROMISED during handover.",
     )
     # (c) Missing grandparent L0 in journal.log_heads -> CHAIN_FRAME_INVALID (kills L5969!)
     add(
@@ -1922,29 +1947,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "CHAIN_FRAME_INVALID",
         "D14-B12: Maturing 0x14 continuation with confirmed_height=None and in_mempool=False MUST refuse CHAIN_FRAME_INVALID.",
     )
-    # RBF-identical equivocation (differing ONLY in prev_log_outpoint) -> REFUSE CHAIN_FRAME_INVALID (NOT equivocation!)
-    cp2_rbf_p = {**copy.deepcopy(eco0["cp2_env"]["payload"]), "prev_log_outpoint": {"txid": _h32("s4-rbf-prev"), "vout": 1}}
-    cp2_rbf_env = sl.sign_envelope(cp2_rbf_p, [eco0["iss_role"]["sk"]])
-    add(
-        "d14-b12-rbf-identical-equivocation-not-fraud-refuse",
-        ["SL-CONT-013"],
-        "log_fraud",
-        {
-            "chain": eco0["chain"], "expect_zero_closures": True, "expect_zero_writes": True,
-            "fraud": {
-                "cp_a": eco0["cp2_env"], "cp_b": cp2_rbf_env, "fraud_mode": "equivocation",
-                "genesis": GENESIS_MAIN, "genesis_seal_outpoint": eco0["gen_op"], "log_id": eco0["log_id"],
-                "network": "main", "role": "notary", "type": "seallink-log-fraud/1",
-            },
-            "journal": {"journal_id": _h32("s4-rbf-eq-j")},
-        },
-        "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "D14-B12: Two checkpoints differing ONLY in prev_log_outpoint (legitimate RBF fee bump) MUST NOT prove equivocation.",
-    )
-
-    # 4.7 D14-B13: verify_log_fraud hardening (kills L6591, L6611, L6782, L6789 + Mode 3d NAME_HISTORY_UNAVAILABLE zero closures!)
-    # (a) cp_b with mismatched role ("release" vs fraud role "notary") -> CHAIN_FRAME_INVALID (kills L6591!)
+    # 4.7 D14-B13: verify_log_fraud hardening (draft.16 Q2: Mode 1 equivocation retired; test role mismatch via revocation_omission!)
+    # (a) cp_b with mismatched role ("release" vs fraud role "notary") -> CHAIN_FRAME_INVALID
     cp_wrong_role = sl.sign_envelope({**eco0["cp2_env"]["payload"], "role": "release"}, [eco0["iss_role"]["sk"]])
     add(
         "d14-b13-fraud-cp-role-mismatch-refuse",
@@ -1953,9 +1957,11 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         {
             "chain": eco0["chain"], "expect_zero_closures": True,
             "fraud": {
-                "cp_a": eco0["cp2_env"], "cp_b": cp_wrong_role, "fraud_mode": "equivocation",
+                "batch_proof": eco0["b1_proof"], "cp_a": eco0["cp2_env"], "cp_a_txid": eco0["cp2_tx"],
+                "cp_b": cp_wrong_role, "cp_b_txid": eco0["cp2_tx"], "fraud_mode": "revocation_omission",
                 "genesis": GENESIS_MAIN, "genesis_seal_outpoint": eco0["gen_op"], "log_id": eco0["log_id"],
-                "network": "main", "role": "notary", "type": "seallink-log-fraud/1",
+                "network": "main", "revocation": eco0["rev1_env"], "role": "notary",
+                "smt_proof": sl.smt_prove({}, eco0["denial_key"]), "type": "seallink-log-fraud/1",
             },
             "journal": {"journal_id": _h32("s4-fr-role-j")},
         },
@@ -1979,11 +1985,11 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     eve_broot, eve_bpfs = sl.build_merkle_tree([eve_rev_ed])
     eve_cpa_p = {
         **copy.deepcopy(eco0["cp1_env"]["payload"]),
-        "batch_count": 1, "batch_root": eve_broot, "denials_delta_root": eve_broot, "issuer": eve14_pin,
+        "batch_count": 1, "batch_root": eve_broot, "issuer": eve14_pin,
     }
     eve_cpa_env = sl.sign_envelope(eve_cpa_p, [eve14_r["sk"]])
     eve_cpa_tx = _h32("s4-eve-cpa-tx")
-    eve_l0_leaves = [sl.ckpt_leaf(1, sl.content_addr(eve_cpa_env)), sl.ckpt_leaf(2, sl.content_addr(eco0["cp2_env"]))]
+    eve_l0_leaves = [sl.ckpt_leaf(1, sl.object_id(eve_cpa_p)), sl.ckpt_leaf(2, sl.object_id(eco0["cp2_env"]["payload"]))]
     l0_term_eve_p = {
         **copy.deepcopy(ho2["l0_term_env"]["payload"]),
         "checkpoints_root": sl.rfc9162_mth(eve_l0_leaves).hex(),
@@ -2041,33 +2047,32 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     dr_ir_bad = sl.smt_root(kv_ir_bad)
     # Put bad_reinst at L2.seq=2 (so seq_ib == 2, since handover L2.seq==1 MUST have empty denials_delta_root!) and keep it at L2.seq=2 (cp_b == L2.cp2)!
     l2_ir_cp1_env = ho_ir["l2_cp1_env"]
-    l2_ir_cp1_ca = sl.content_addr(l2_ir_cp1_env)
-    l2_ir_ck1 = [sl.ckpt_leaf(1, l2_ir_cp1_ca)]
+    l2_ir_cp1_oid = sl.object_id(l2_ir_cp1_env["payload"])
+    l2_ir_ck1 = [sl.ckpt_leaf(1, l2_ir_cp1_oid)]
     l2_ir_cp2_p = {
         **ho_ir["l2_cp2_env"]["payload"],
         "batch_count": 1, "batch_root": b1_ir_root,
         "checkpoints_root": sl.rfc9162_mth(l2_ir_ck1).hex(),
-        "cumulative_entries_count": 1, "denials_delta_root": b1_ir_root,
-        "denials_root": dr_ir_bad, "prev_checkpoint_id": l2_ir_cp1_ca,
+        "cumulative_entries_count": 1,
+        "denials_root": dr_ir_bad, "prev_checkpoint_id": l2_ir_cp1_oid,
     }
     l2_ir_cp2_env = sl.sign_envelope(l2_ir_cp2_p, [eco_ir["iss_role"]["sk"]])
     ch_ir = copy.deepcopy(ho_ir["chain"])
     ch_ir["txs"][ho_ir["l2_cp2_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(l2_ir_cp2_env)).hex()
     # (c1) Wrong rec_b_inclusion.checkpoint.payload.log_id (points to L0 where bad_reinst IS included in L0.cp3 batch, while cp_b is L2.cp3 seq==3!)
-    #      Deleting L6774 lets _verify_state_record_inclusion_height succeed on L0.cp3 (seq_ib==3 <= seq_b==3) and falsely ADMIT!
     ch_ir_wl = copy.deepcopy(ch_ir)
     l0_wl_broot, l0_wl_bpfs = sl.build_merkle_tree([sl.log_entry_digest(0x02, sl.content_addr(eco_ir["rev1_env"])), bad_reinst_ed])
-    l0_wl_cp3_p = {**ho_ir["l0_term_env"]["payload"], "batch_count": 2, "batch_root": l0_wl_broot, "denials_delta_root": l0_wl_broot}
+    l0_wl_cp3_p = {**ho_ir["l0_term_env"]["payload"], "batch_count": 2, "batch_root": l0_wl_broot}
     l0_wl_cp3_env = sl.sign_envelope(l0_wl_cp3_p, [eco_ir["iss_role"]["sk"]])
     ch_ir_wl["txs"][ho_ir["l0_term_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(l0_wl_cp3_env)).hex()
     # Add L2.cp3 (seq=3) so seq_b == 3 >= seq_ib (3) on L0.cp3!
     l2_ir_cp3_tx = _h32("d14-ho-ir-l2-cp3")
-    l2_ir_cp2_ca = sl.content_addr(l2_ir_cp2_env)
-    l2_ir_ck2 = l2_ir_ck1 + [sl.ckpt_leaf(2, l2_ir_cp2_ca)]
+    l2_ir_cp2_oid = sl.object_id(l2_ir_cp2_p)
+    l2_ir_ck2 = l2_ir_ck1 + [sl.ckpt_leaf(2, l2_ir_cp2_oid)]
     l2_ir_cp3_env = sl.sign_envelope({
         **l2_ir_cp2_p, "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT,
-        "checkpoints_root": sl.rfc9162_mth(l2_ir_ck2).hex(), "denials_delta_root": sl.EMPTY_BATCH_ROOT,
-        "prev_checkpoint_id": l2_ir_cp2_ca, "prev_log_outpoint": {"txid": ho_ir["l2_cp2_tx"], "vout": 1}, "seq": 3,
+        "checkpoints_root": sl.rfc9162_mth(l2_ir_ck2).hex(),
+        "prev_checkpoint_id": l2_ir_cp2_oid, "prev_log_outpoint": {"txid": ho_ir["l2_cp2_tx"], "vout": 1}, "seq": 3,
     }, [eco_ir["iss_role"]["sk"]])
     ch_ir_wl["txs"][ho_ir["l2_cp2_tx"]]["outputs"]["1"]["spent_by_txid"] = l2_ir_cp3_tx
     ch_ir_wl["txs"][l2_ir_cp3_tx] = {
@@ -2152,7 +2157,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
                 "cp_prev": eco0["cp1_env"], "cp_prev_txid": eco0["cp1_tx"],
                 "fraud_mode": "invalid_checkpoint_chain", "genesis": GENESIS_MAIN,
                 "genesis_seal_outpoint": eco0["gen_op"], "log_id": eco0["log_id"],
-                "network": "main", "peaks": [sl.ckpt_leaf(1, sl.content_addr(eco0["cp1_env"])).hex()],
+                "network": "main", "peaks": [sl.ckpt_leaf(1, sl.object_id(eco0["cp1_env"]["payload"])).hex()],
                 "role": "notary", "type": "seallink-log-fraud/1",
             },
             "journal": {"journal_id": _h32("s4-3d-unav-j")},

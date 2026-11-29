@@ -405,7 +405,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     so_ct = sl.sign_envelope(
         {
             "executor": g_ct["payload"]["executor"],
-            "exp": fx_ct["chain"]["now"] + 1200,
+            "exp": fx_ct["chain"]["now"] + 500,
             "genesis": GENESIS_MAIN,
             "iat": fx_ct["chain"]["now"] - 10,
             "network": "main",
@@ -437,9 +437,9 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d10-ct-j")},
             "steps": [
                 {"bearer_token": tok_ct, "bundle": fx_ct["bundle"], "chain": ch_ct_nb, "kind": "session_open", "label": "open-ct", "session_open": so_ct, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/session", "arguments": {"config_sha256": c_ct["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": ch_ct_nb, "contract_env": c_ct, "grant_env": g_ct, "kind": "bearer_session", "label": "exact-not-before-admit", "slot_binding": "slot-ct", "target": "station:id/station-a:slot1", "token": tok_ct, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "agent/session", "arguments": {"config_sha256": c_ct["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": ch_ct_nb, "contract_env": c_ct, "disclosed_clauses": fx_ct["bundle"]["disclosed_clauses"], "grant_env": g_ct, "kind": "bearer_session", "label": "exact-not-before-admit", "slot_binding": "slot-ct", "target": "station:id/station-a:slot1", "token": tok_ct, "want_refusal": None, "want_verdict": "ADMIT"},
                 {"action": "agent/session", "arguments": {"config_sha256": c_ct["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": ch_ct_nb, "expect_zero_writes": True, "grant_env": g_ct, "kind": "bearer_session", "label": "missing-contract-env", "slot_binding": "slot-ct", "target": "station:id/station-a:slot1", "token": tok_ct, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
-                {"action": "agent/session", "arguments": {"config_sha256": c_ct["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": ch_ct_exp_t, "contract_env": c_ct, "expect_zero_writes": True, "grant_env": g_ct, "kind": "bearer_session", "label": "exact-not-after-unix-refuse", "slot_binding": "slot-ct", "target": "station:id/station-a:slot1", "token": tok_ct, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"action": "agent/session", "arguments": {"config_sha256": c_ct["config_sha256"], "op": "start", "session_slot": "slot1"}, "chain": ch_ct_exp_t, "contract_env": c_ct, "disclosed_clauses": fx_ct["bundle"]["disclosed_clauses"], "expect_zero_writes": True, "grant_env": g_ct, "kind": "bearer_session", "label": "exact-not-after-unix-refuse", "slot_binding": "slot-ct", "target": "station:id/station-a:slot1", "token": tok_ct, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",
@@ -659,7 +659,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "H-2: verify_owner_command on node_reachable=False MUST fail closed with CHAIN_UNHEALTHY.",
     )
     st_h2 = sl.sign_envelope(
-        {"genesis": GENESIS_MAIN, "issuer": {"name": "id/alice", "owner_policy": fx_oc["_alice_owner_pol"], "registration": fx_oc["_alice_reg"]}, "network": "main", "not_after": fx_oc["chain"]["now"] + 600, "not_before": fx_oc["chain"]["now"] - 10, "seq": 1, "statement_kind": "transport-binding", "subject": {"endpoint": "https://alice.example.org", "key_alg": "bip340", "key_hex": _h32("d10-h2-tk"), "transport": "https-tls-spki"}, "type": "seallink-statement/1"},
+        {"genesis": GENESIS_MAIN, "issuer": {"name": "id/alice", "owner_policy": fx_oc["_alice_owner_pol"], "registration": fx_oc["_alice_reg"]}, "network": "main", "not_after": fx_oc["chain"]["now"] + 600, "not_before": fx_oc["chain"]["now"] - 10, "seq": 1, "statement_kind": "transport-binding", "subject": {"endpoint": "https://alice.example.org", "key_alg": "sha256-spki", "key_hex": _h32("d10-h2-tk"), "transport": "https-tls-spki"}, "type": "seallink-statement/1"},
         [fx_oc["_keys"]["alice_gr"]["sk"]],
     )
     add(
@@ -1652,7 +1652,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     fx_l11["chain"]["txs"][fx_l11["invocation"]["payload"]["proof_path"][0]["issuance_txid"]]["inputs"] = [sv.make_segwit_input(su_tx, 1)]
     su_use = _h32("d10-l11-use")
     fx_l11["chain"]["txs"][su_tx]["outputs"]["0"]["spent_by_txid"] = su_use
-    fx_l11["chain"]["txs"][su_use] = {"confirmed_height": 750002, "inputs": [{"prev_txid": su_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["3044" + ("02" * 68) + "01", "", su_ws.hex()]}], "opreturn_hex": sl.encode_opreturn(0x11, sl.content_addr(fx_l11["invocation"])).hex(), "outputs": {}}
+    fx_l11["chain"]["txs"][su_use] = {"confirmed_height": 750002, "inputs": [{"prev_txid": su_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["30440220" + ("11" * 32) + "0220" + ("22" * 32) + "01", "", su_ws.hex()]}], "opreturn_hex": sl.encode_opreturn(0x11, sl.content_addr(fx_l11["invocation"])).hex(), "outputs": {}}
     rcpt_l11_unc = sl.sign_envelope({"action": "mail/read", "executor_name": "id/mail-host-a", "genesis": GENESIS_MAIN, "grant_id": gid_l11, "invocation_id": sl.object_id(fx_l11["invocation"]["payload"]), "network": "main", "outcome": "uncertain", "recorded_at": fx_l11["chain"]["now"], "settlements": [], "tip_hash": fx_l11["chain"]["tip_hash"], "tip_height": fx_l11["chain"]["tip_height"], "type": "seallink-receipt/1"}, [fx_l11["_keys"]["host_rcpt"]["sk"]])
     rcpt_l11_exe = sl.sign_envelope({**rcpt_l11_unc["payload"], "outcome": "executed", "result_sha256": _h32("d10-l11-res")}, [fx_l11["_keys"]["host_rcpt"]["sk"]])
     add(
@@ -1781,8 +1781,8 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     gf_p["recipient"] = {"mode": "name", "name": "id/peer-b", "owner_policy": {"kind": "key", "pk": _kp("d10-fed-pb")["comp"]}, "registration": {"txid": _h32("d10-fed-pbr"), "vout": 0}}
     gf_env = sl.sign_envelope(gf_p, [fx_f10["_keys"]["alice_gr"]["sk"]])
     gf_itx = _h32("d10-fed-gf-0x01")
-    fx_f10["chain"]["txs"][gf_itx] = {"confirmed_height": 750000, "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gf_env), "grant_id": sl.object_id(gf_p), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
-    cmd_f10 = sl.sign_envelope({"arguments": {"fields_sha256": _h32("d10-fed-f"), "grant_id": sl.object_id(gf_p), "recipient_name": "id/peer-b", "route_mode": "direct"}, "command": "approve-pii-disclosure", "exp": fx_f10["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_f10["chain"]["now"] - 10, "level": 2, "network": "main", "nonce": _h32("d10-fed-n"), "owner": "id/alice", "target_executor": "id/station-a", "type": "seallink-owner-command/1"}, [p256_f10_sk], alg="p256")
+    fx_f10["chain"]["txs"][gf_itx] = {"confirmed_height": 750000, "inputs": [sv.make_segwit_input(gf_p["revocation"]["seal"]["txid"], 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gf_env), "grant_id": sl.object_id(gf_p), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    cmd_f10 = sl.sign_envelope({"arguments": {"fields_sha256": _h32("d10-fed-f"), "grant_id": sl.object_id(gf_p), "recipient_name": "id/peer-b", "route_mode": "direct"}, "command": "approve-pii-disclosure", "exp": fx_f10["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_f10["chain"]["now"] - 10, "level": 2, "network": "main", "nonce": _h32("d10-fed-n"), "owner": "id/alice", "target_executor": gf_p["executor"]["name"], "type": "seallink-owner-command/1"}, [p256_f10_sk], alg="p256")
     base_fed_ctx = {"approval_command": cmd_f10, "device_proof": dp_f10[0], "fields_sha256": _h32("d10-fed-f"), "issuance_txid": gf_itx, "manifests": {am_f10_h: am_f10}, "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
     base_fed_pol = {"require_contour_a": True, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
 
@@ -2000,7 +2000,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "L1 (SPEC-02 §5.2): Future critical_forward_only 0x13 frame at h_frame=750000 MUST refuse ORIGIN_STATUS_INCOMPLETE at at_height == h_frame.")
     add("d10-l1-slnk-0x1b-retroactive-before-hframe-refuse", ["SL-LDGR-010", "SL-CONT-008"], "credential",
         {"anchor_txid": sl_atx_before, "chain": _slnk_chain(frame_0x1b_ok), "credential": sl_cred_env},
-        "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "L1 (SPEC-02 §5.2): Future critical_retroactive 0x1b frame at h_frame=750000 MUST fail closed ORIGIN_STATUS_INCOMPLETE even at historical at_height=749999 < h_frame.")
+        "ADMIT", None, "draft.16 (Q6 / SPEC-02 §5.2): 0x15..0x1f are unified as forward_only; 0x1b at h_frame=750000 MUST NOT retroactively break historical eternal credential at at_height=749999 < h_frame.")
     add("d10-l1-slnk-0x13-malformed-outer-frame-invalid", ["SL-LDGR-010"], "credential",
         {"anchor_txid": sl_atx_at, "chain": _slnk_chain(frame_0x13_bad_outer), "credential": sl_cred_env},
         "REFUSE", "CHAIN_FRAME_INVALID", "L1 (SPEC-02 §5.2): Truncated outer push on 0x13 MUST refuse CHAIN_FRAME_INVALID at at_height >= h_frame (forward-only).")
@@ -2584,15 +2584,15 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": w_seal_pol, "txid": w_seal_tx, "vout": 0}},
         "type": "seallink-grant/1",
     }
-    w_fed_env = {
-        "guardian_approvals": [
-            {"guardian_name": "id/parent-a", "revision": 1, "signatures": sl.sign_envelope(w_fed_gp, [of_wfed["_keys"]["g1_gr"]["sk"]])["signatures"], "slot": 1},
-            {"guardian_name": "id/parent-b", "revision": 1, "signatures": sl.sign_envelope(w_fed_gp, [of_wfed["_keys"]["g2_gr"]["sk"]])["signatures"], "slot": 2},
+    w_fed_env = sl.sign_guardian_envelope(
+        w_fed_gp,
+        [
+            {"guardian_name": "id/parent-a", "revision": 1, "signers": [of_wfed["_keys"]["g1_gr"]["sk"]], "slot": 1},
+            {"guardian_name": "id/parent-b", "revision": 1, "signers": [of_wfed["_keys"]["g2_gr"]["sk"]], "slot": 2},
         ],
-        "payload": w_fed_gp,
-    }
+    )
     w_fed_itx = _h32("l1-wfed-0x01")
-    of_wfed["chain"]["txs"][w_fed_itx] = {"confirmed_height": 750096, "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(w_fed_env), "grant_id": sl.object_id(w_fed_gp), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    of_wfed["chain"]["txs"][w_fed_itx] = {"confirmed_height": 750096, "inputs": [sv.make_segwit_input(w_seal_tx, 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(w_fed_env), "grant_id": sl.object_id(w_fed_gp), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     add(
         "d10-l1-federation-ward-screening-admit",
         ["SL-SERV-004", "SL-ORIG-006"],

@@ -20,7 +20,7 @@ import seallink_ref as sl
 import seallink_verifier as sv
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "1.0.0-draft.15"
+VERSION = "1.0.0-draft.16"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 
 
@@ -82,12 +82,13 @@ def make_salted_auth_set(
     network: str = "main",
     seq: int = 1,
     salt_prefix: str = "auth-salt",
+    mask_seed: bytes | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Build a salted depth-16 selective-disclosure sets.auth Merkle tree (seallink-auth-set-head/1 + AuthEntryProof list)."""
+    """Build a salted depth-16 selective-disclosure sets.auth Merkle tree (seallink-set-head/1 [set_kind='auth'] + AuthEntryProof list)."""
     entries: list[dict[str, Any]] = []
     for idx, spec in enumerate(entries_spec):
+        alg = spec.get("alg", "bip340")
         e: dict[str, Any] = {
-            "alg": spec["alg"],
             "key": spec["key"],
             "label": spec.get("label", f"auth-{idx + 1}"),
             "network": spec.get("network", network),
@@ -96,18 +97,24 @@ def make_salted_auth_set(
             "seal": spec["seal"],
             "type": "seallink-auth-entry/1",
         }
+        if alg != "bip340":
+            e["alg"] = alg
         if "rp_id" in spec:
             e["rp_id"] = spec["rp_id"]
-        if "presence_attestation" in spec:
-            e["presence_attestation"] = spec["presence_attestation"]
+        if alg in ("fido2-es256", "fido2-eddsa"):
+            e["presence"] = spec.get("presence") if spec.get("presence") in ("up", "uv") else (spec.get("presence_attestation") or "up")
+        elif "presence" in spec and spec["presence"] is not None:
+            e["presence"] = spec["presence"]
         entries.append(e)
-    root, proofs_by_dig = sl.build_salted_set_merkle(entries, depth=sl.FIXED_SALTED_SET_PROOF_STEPS)
+    seed_b = mask_seed if mask_seed is not None else sl.sha256(f"{salt_prefix}:{owner_name}:{seq}:auth-mask".encode("utf-8"))
+    root, proofs_by_dig = sl.build_salted_set_merkle(entries, depth=sl.FIXED_SALTED_SET_PROOF_STEPS, mask_seed=seed_b)
     head: dict[str, Any] = {
         "merkle_root": root,
         "network": network,
         "owner": owner_name,
         "seq": seq,
-        "type": "seallink-auth-set-head/1",
+        "set_kind": "auth",
+        "type": "seallink-set-head/1",
     }
     entry_proofs = [
         {"entry": e, "head": head, "proof": proofs_by_dig[sl.signing_digest(e).hex()]}
@@ -123,34 +130,42 @@ def make_salted_device_set(
     network: str = "main",
     seq: int = 1,
     salt_prefix: str = "dev-salt",
+    mask_seed: bytes | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Build a salted depth-16 selective-disclosure sets.devices Merkle tree (seallink-device-set-head/1 + DeviceEntryProof list)."""
+    """Build a salted depth-16 selective-disclosure sets.devices Merkle tree (seallink-set-head/1 [set_kind='devices'] + DeviceEntryProof list)."""
     entries: list[dict[str, Any]] = []
     for idx, spec in enumerate(entries_spec):
+        alg = spec.get("alg", "bip340")
+        if alg in ("fido2-es256", "fido2-eddsa"):
+            pres = spec.get("presence") if spec.get("presence") in ("up", "uv") else (spec.get("presence_attestation") or "up")
+        else:
+            raw_p = spec.get("presence", "none")
+            pres = ("declared" if raw_p else "none") if isinstance(raw_p, bool) else str(raw_p)
         e: dict[str, Any] = {
-            "alg": spec["alg"],
             "ceiling": int(spec["ceiling"]),
             "key": spec["key"],
             "label": spec.get("label", f"dev-{idx + 1}"),
             "network": spec.get("network", network),
             "owner": spec.get("owner", owner_name),
-            "presence": bool(spec.get("presence", False)),
+            "presence": pres,
             "salt": spec.get("salt", _h32(f"{salt_prefix}:{owner_name}:{seq}:{idx}:{spec['label'] if 'label' in spec else idx}")),
             "seal": spec["seal"],
             "type": "seallink-device-entry/1",
         }
+        if alg != "bip340":
+            e["alg"] = alg
         if "rp_id" in spec:
             e["rp_id"] = spec["rp_id"]
-        if "presence_attestation" in spec:
-            e["presence_attestation"] = spec["presence_attestation"]
         entries.append(e)
-    root, proofs_by_dig = sl.build_salted_set_merkle(entries, depth=sl.FIXED_SALTED_SET_PROOF_STEPS)
+    seed_b = mask_seed if mask_seed is not None else sl.sha256(f"{salt_prefix}:{owner_name}:{seq}:devices-mask".encode("utf-8"))
+    root, proofs_by_dig = sl.build_salted_set_merkle(entries, depth=sl.FIXED_SALTED_SET_PROOF_STEPS, mask_seed=seed_b)
     head: dict[str, Any] = {
         "merkle_root": root,
         "network": network,
         "owner": owner_name,
         "seq": seq,
-        "type": "seallink-device-set-head/1",
+        "set_kind": "devices",
+        "type": "seallink-set-head/1",
     }
     entry_proofs = [
         {"entry": e, "head": head, "proof": proofs_by_dig[sl.signing_digest(e).hex()]}
@@ -166,8 +181,9 @@ def make_salted_cert_set(
     network: str = "main",
     seq: int = 1,
     salt_prefix: str = "cert-salt",
+    mask_seed: bytes | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Build a salted depth-20 selective-disclosure sets.certs Merkle tree (seallink-cert-set-head/1 + CertEntryProof list)."""
+    """Build a salted depth-20 selective-disclosure sets.certs Merkle tree (seallink-set-head/1 [set_kind='certs'] + CertEntryProof list)."""
     entries: list[dict[str, Any]] = []
     for idx, stmt in enumerate(statements):
         sp = stmt["payload"]
@@ -182,13 +198,15 @@ def make_salted_cert_set(
             "type": "seallink-cert-entry/1",
         }
         entries.append(e)
-    root, proofs_by_dig = sl.build_salted_set_merkle(entries, depth=sl.FIXED_CERT_SET_PROOF_STEPS)
+    seed_b = mask_seed if mask_seed is not None else sl.sha256(f"{salt_prefix}:{owner_name}:{seq}:certs-mask".encode("utf-8"))
+    root, proofs_by_dig = sl.build_salted_set_merkle(entries, depth=sl.FIXED_CERT_SET_PROOF_STEPS, mask_seed=seed_b)
     head: dict[str, Any] = {
         "merkle_root": root,
         "network": network,
         "owner": owner_name,
         "seq": seq,
-        "type": "seallink-cert-set-head/1",
+        "set_kind": "certs",
+        "type": "seallink-set-head/1",
     }
     entry_proofs = [
         {"entry": e, "head": head, "proof": proofs_by_dig[sl.signing_digest(e).hex()]}
@@ -204,8 +222,9 @@ def make_salted_member_set(
     network: str = "main",
     seq: int = 1,
     salt_prefix: str = "member-salt",
+    mask_seed: bytes | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Build a salted depth-34 selective-disclosure sets.members Merkle tree (seallink-member-set-head/1 + MemberEntryProof list)."""
+    """Build a salted depth-34 selective-disclosure sets.members Merkle tree (seallink-set-head/1 [set_kind='members'] + MemberEntryProof list)."""
     entries: list[dict[str, Any]] = []
     for idx, spec in enumerate(members_spec):
         e: dict[str, Any] = {
@@ -221,13 +240,15 @@ def make_salted_member_set(
         if "roles" in spec:
             e["roles"] = list(spec["roles"])
         entries.append(e)
-    root, proofs_by_dig = sl.build_salted_set_merkle(entries, depth=sl.FIXED_MEMBER_SET_PROOF_STEPS)
+    seed_b = mask_seed if mask_seed is not None else sl.sha256(f"{salt_prefix}:{owner_name}:{seq}:members-mask".encode("utf-8"))
+    root, proofs_by_dig = sl.build_salted_set_merkle(entries, depth=sl.FIXED_MEMBER_SET_PROOF_STEPS, mask_seed=seed_b)
     head: dict[str, Any] = {
         "merkle_root": root,
         "network": network,
         "owner": owner_name,
         "seq": seq,
-        "type": "seallink-member-set-head/1",
+        "set_kind": "members",
+        "type": "seallink-set-head/1",
     }
     entry_proofs = [
         {"entry": e, "head": head, "proof": proofs_by_dig[sl.signing_digest(e).hex()]}
@@ -348,9 +369,24 @@ def _build_base_invocation_fixture() -> dict[str, Any]:
         "type": "seallink-manifest/1",
     }
 
+    agent_aseal_txid = _h32("agent-auth-seal-tx")
+    agent_aseal_pol = {"kind": "key", "pk": agent_own["comp"]}
+    agent_ahead, agent_aproofs = make_salted_auth_set(
+        "id/alice-acct-agent",
+        [{"key": agent_req["xonly"], "label": "agent-auth", "seal": {"script_policy": agent_aseal_pol, "txid": agent_aseal_txid, "vout": 0}}],
+        salt_prefix="base-agent-auth",
+    )
+    agent_man = {
+        "network": "main",
+        "owner": "id/alice-acct-agent",
+        "seq": 1,
+        "sets": {"auth": {"seq": 1, "sha256": sl.content_addr(agent_ahead)}},
+        "type": "seallink-manifest/1",
+    }
+
     alice_val_obj = {"link": {"grant": alice_gr["xonly"]}, "m": {"h": sl.content_addr(alice_man), "s": 1}}
     host_val_obj = {"m": {"h": sl.content_addr(host_man), "s": 1}}
-    agent_val_obj = {"nostr": agent_req["xonly"]}
+    agent_val_obj = {"m": {"h": sl.content_addr(agent_man), "s": 1}}
 
     seal_txid = _h32("alice-seal-tx")
     iss_txid = _h32("alice-iss-tx")
@@ -437,6 +473,10 @@ def _build_base_invocation_fixture() -> dict[str, Any]:
             "id/alice-acct-agent": sv.make_name_history("id/alice-acct-agent", agent_reg, agent_owner_pol, agent_val_obj, first_height=748000, update_height=749000),
         },
         "txs": {
+            agent_aseal_txid: {
+                "confirmed_height": 749990,
+                "outputs": {"0": {"script_pubkey_hex": _spk_hex(agent_aseal_pol)}},
+            },
             seal_txid: {
                 "confirmed_height": 749995,
                 "inputs": [sv.make_segwit_input(_h32("alice-fund-tx"), 0)],
@@ -455,6 +495,7 @@ def _build_base_invocation_fixture() -> dict[str, Any]:
         "manifests": {
             sl.content_addr(alice_man): alice_man,
             sl.content_addr(host_man): host_man,
+            sl.content_addr(agent_man): agent_man,
         },
     }
     journal_state = {"journal_id": _h32("matrix-journal")}
@@ -469,7 +510,10 @@ def _build_base_invocation_fixture() -> dict[str, Any]:
         "manifests": {
             sl.content_addr(alice_man): alice_man,
             sl.content_addr(host_man): host_man,
+            sl.content_addr(agent_man): agent_man,
         },
+        "recipient_auth_proof": agent_aproofs[0],
+        "recipient_manifest": agent_man,
     }
     keys = {
         "alice_own": alice_own,
@@ -980,7 +1024,27 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
         return err
     if runner == "credential":
         chain = sv.ChainView(inp["chain"])
-        res = v.verify_credential(inp["credential"], inp.get("anchor_txid"), chain)
+        journal = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        res = v.verify_credential(
+            inp["credential"],
+            inp.get("anchor_txid"),
+            chain,
+            journal=journal,
+            log_ctx=inp.get("log_ctx"),
+            allow_reinstatement=inp.get("allow_reinstatement", True),
+        )
+        return res.refusal_code
+    if runner == "notary_act":
+        chain = sv.ChainView(inp["chain"])
+        journal = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        res = v.verify_notary_act(
+            inp["notary_act"],
+            inp.get("anchor_txid"),
+            chain,
+            journal=journal,
+            log_ctx=inp.get("log_ctx"),
+            allow_reinstatement=inp.get("allow_reinstatement", True),
+        )
         return res.refusal_code
     if runner == "auth_challenge":
         chain = sv.ChainView(inp["chain"])
@@ -2158,7 +2222,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
         "journal": {"journal_id": _h32("au-j")},
     }, module="core")
 
-    # ---- draft.11: NOTARY_LOG_COMPROMISED, TICKET_PROOF_INVALID, ARTIFACT_POLICY_DENIED ----
+    # ---- draft.11/16: LOG_COMPROMISED, LOG_ENTRY_REVOKED, TICKET_PROOF_INVALID, ARTIFACT_POLICY_DENIED ----
     not_own = _kp("mat-notary-own")
     not_role = _kp("mat-notary-role")
     not_seal = _kp("mat-notary-seal")
@@ -2193,7 +2257,6 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
         "batch_root": b_root,
         "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
         "cumulative_entries_count": 1,
-        "denials_delta_root": sl.EMPTY_BATCH_ROOT,
         "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": GENESIS_MAIN,
         "genesis_seal_outpoint": {"txid": gen_seal_tx, "vout": 0},
@@ -2221,19 +2284,70 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
         "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(cp1_env)).hex(),
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(not_seal_pol)}},
     }
-    add("NOTARY_LOG_COMPROMISED", "SL-CONT-012", "log_checkpoint", {
+    add("LOG_COMPROMISED", "SL-CONT-012", "log_checkpoint", {
         "chain": ch_log,
         "checkpoint": cp1_env,
         "checkpoint_txid": cp1_tx,
         "journal": {
             "closures": {
                 f"log:{mat_log_id}": {
-                    "cause": "NOTARY_LOG_COMPROMISED",
+                    "cause": "LOG_COMPROMISED",
                     "observed_at": 1795220000,
                     "subject": {"log_id": mat_log_id, "subject_kind": "log"},
                 }
             },
             "journal_id": _h32("mat-log-j"),
+        },
+    })
+    # LOG_ENTRY_REVOKED: non-closing reversible 0x14 SMT revocation state for a log_tracked notary act
+    mat_rev_dk = f"act:{sl.object_id(nact_p)}|*"
+    mat_rev_env = sl.sign_envelope({
+        "denial_key": mat_rev_dk,
+        "genesis": GENESIS_MAIN,
+        "issued_at": 1795220000,
+        "issuer": not_issuer,
+        "log_id": mat_log_id,
+        "network": "main",
+        "reason_code": "suspended",
+        "role": "notary",
+        "state_seq": 1,
+        "type": "seallink-log-revocation/1",
+    }, [not_role["sk"]])
+    mat_rev_b_root, mat_rev_b_proofs = sl.build_log_batch_root([
+        sl.log_entry_digest(0x01, sl.content_addr(nact_env)),
+        sl.log_entry_digest(0x02, sl.content_addr(mat_rev_env)),
+    ])
+    mat_rev_kv = {mat_rev_dk: sl.content_addr(mat_rev_env)}
+    mat_rev_d_root = sl.smt_root(mat_rev_kv)
+    cp1_rev_p = {
+        **cp1_p,
+        "batch_count": 2,
+        "batch_root": mat_rev_b_root,
+        "cumulative_entries_count": 2,
+        "denials_root": mat_rev_d_root,
+    }
+    cp1_rev_env = sl.sign_envelope(cp1_rev_p, [not_role["sk"]])
+    cp1_rev_tx = _h32("mat-log-cp1-rev-tx")
+    ch_log_rev = copy.deepcopy(ch_log)
+    ch_log_rev["txs"][gen_seal_tx]["outputs"]["0"]["spent_by_txid"] = cp1_rev_tx
+    ch_log_rev["txs"][cp1_rev_tx] = {
+        "block_hash": _h32("mat-blk-749200"),
+        "confirmed_height": 749200,
+        "inputs": [sv.make_segwit_input(gen_seal_tx, 0)],
+        "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(cp1_rev_env)).hex(),
+        "outputs": {"1": {"script_pubkey_hex": _spk_hex(not_seal_pol)}},
+    }
+    add("LOG_ENTRY_REVOKED", "SL-CONT-012", "notary_act", {
+        "chain": ch_log_rev,
+        "notary_act": nact_env,
+        "log_ctx": {
+            "batch_proof": mat_rev_b_proofs[sl.log_entry_digest(0x01, sl.content_addr(nact_env))],
+            "checkpoint": cp1_rev_env,
+            "checkpoint_txid": cp1_rev_tx,
+            "head_checkpoint": cp1_rev_env,
+            "head_checkpoint_txid": cp1_rev_tx,
+            "smt_proof": sl.smt_prove(mat_rev_kv, mat_rev_dk),
+            "state_record": mat_rev_env,
         },
     })
     act_smt_ok = sl.smt_prove({}, f"act:{sl.object_id(nact_p)}|*")
@@ -2285,7 +2399,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     return {
         "suite": "refusal-coverage-matrix",
         "version": VERSION,
-        "description": "Executable 89/89 refusal-code conformance matrix with Draft 2020-12 schema-validated semantic fixtures, explicit module selection tags, and derived ChainView evidence.",
+        "description": "Executable 90/90 refusal-code conformance matrix with Draft 2020-12 schema-validated semantic fixtures, explicit module selection tags, and derived ChainView evidence.",
         "total_registered_codes": len(reg_codes),
         "total_covered_codes": len(built_codes),
         "cases": sorted(cases, key=lambda c: c["code"]),

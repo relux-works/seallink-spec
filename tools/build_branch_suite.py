@@ -543,23 +543,23 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     gp_ext = copy.deepcopy(g_base["payload"])
     gp_ext["capabilities"][0]["extensions"] = {"x": 1}
     add("branch-wire-grant-cap-extensions", ["SL-WIRE-015"], "raw_wire",
-        {"object": sl.sign_envelope(gp_ext, [fx0["_keys"]["alice_gr"]["sk"]])}, "REFUSE", "WIRE_CONSTRAINT",
-        "Grant capability with populated extensions MUST refuse WIRE_CONSTRAINT.")
+        {"object": sl.sign_envelope(gp_ext, [fx0["_keys"]["alice_gr"]["sk"]])}, "REFUSE", "WIRE_MEMBER",
+        "Grant capability with populated extensions MUST refuse WIRE_MEMBER (SPEC-01 §7 Step 8).")
     gp_qmax = copy.deepcopy(g_base["payload"])
     gp_qmax["capabilities"][0]["quotas"] = [{"kind": "seallink/count", "max": "99999999999999999999", "resource": "r", "unit": "u", "window": "term"}]
     add("branch-wire-grant-quota-max-overflow", ["SL-WIRE-008"], "raw_wire",
-        {"object": sl.sign_envelope(gp_qmax, [fx0["_keys"]["alice_gr"]["sk"]])}, "REFUSE", "WIRE_INTEGER",
-        "Grant quota max exceeding 2^64-1 MUST refuse WIRE_INTEGER.")
+        {"object": sl.sign_envelope(gp_qmax, [fx0["_keys"]["alice_gr"]["sk"]])}, "REFUSE", "WIRE_MEMBER",
+        "Grant quota max exceeding 2^64-1 MUST refuse WIRE_MEMBER (SPEC-01 §7 Step 8 schema check).")
     dp_ext = copy.deepcopy(db["parent_env"]["payload"])
     dp_ext["delegate"]["groups"][0]["template"]["capabilities"][0]["extensions"] = {"x": 1}
     add("branch-wire-delegate-template-extensions", ["SL-WIRE-015"], "raw_wire",
-        {"object": sl.sign_envelope(dp_ext, [db["keys"]["org_gr"]["sk"]])}, "REFUSE", "WIRE_CONSTRAINT",
-        "Delegate template capability with extensions MUST refuse WIRE_CONSTRAINT.")
+        {"object": sl.sign_envelope(dp_ext, [db["keys"]["org_gr"]["sk"]])}, "REFUSE", "WIRE_MEMBER",
+        "Delegate template capability with extensions MUST refuse WIRE_MEMBER (SPEC-01 §7 Step 8).")
     dp_pred = copy.deepcopy(db["parent_env"]["payload"])
     dp_pred["delegate"]["groups"][0]["template"]["capabilities"][0]["where"] = {"tool_name": {"unknown_op": "x"}}
     add("branch-wire-delegate-template-bad-pred", ["SL-WIRE-016"], "raw_wire",
-        {"object": sl.sign_envelope(dp_pred, [db["keys"]["org_gr"]["sk"]])}, "REFUSE", "WIRE_CONSTRAINT",
-        "Delegate template capability with unknown predicate operator MUST refuse WIRE_CONSTRAINT.")
+        {"object": sl.sign_envelope(dp_pred, [db["keys"]["org_gr"]["sk"]])}, "REFUSE", "WIRE_MEMBER",
+        "Delegate template capability with unknown predicate operator MUST refuse WIRE_MEMBER (SPEC-01 §7 Step 8).")
     of_dup = rm._base_origin_fixture()
     dup_c = copy.deepcopy(of_dup["contract"])
     dup_c["parties"].append(copy.deepcopy(dup_c["parties"][0]))
@@ -787,7 +787,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     oc_l2_nopres = {**oc_base, "command": "policy-apply", "level": 2, "arguments": {"config_sha256": _h32("c"), "statement_id": _h32("s")}}
     add("branch-oc-policy-apply-requires-presence", ["SL-IDEN-011"], "owner_command",
         {"command": sl.sign_envelope(oc_l2_nopres, [dev2["sk"]]), "device_proof": dev_proofs_br[1], "owner_manifest": oc_man_br, "is_foreign_service": False, "chain": ch_oc},
-        "REFUSE", "DEVICE_UNAUTHORIZED", "L2 policy-apply from device without user-presence verification MUST refuse DEVICE_UNAUTHORIZED.")
+        "REFUSE", "WIRE_MEMBER", "draft.16: DeviceEntry with ceiling=2 and presence='none' is schema-invalid (WIRE_MEMBER) at Step 8.")
 
     # --- Group 7: Origin, Recovery, Status, Roster & Ward Approvals ---
     of = rm._base_origin_fixture()
@@ -1684,8 +1684,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         "Name-mode recipient whose ledger name is absent MUST refuse NAME_NOT_FOUND.")
     fx_nr2 = copy.deepcopy(fx_nr)
     fx_nr2["chain"]["names"]["id/bob-rcpt"] = sv.make_name_history("id/bob-rcpt", bob_reg, bob_opol, {"link": {"grant": _kp("nr-gr-only")["xonly"]}}, first_height=748000, update_height=749000)
-    add("branch-recipient-name-missing-request-key", ["SL-GRNT-002"], "invocation", fx_nr2, "REFUSE", "WIRE_SIGNATURE",
-        "Name-mode recipient lacking link.request key MUST refuse WIRE_SIGNATURE.")
+    add("branch-recipient-name-missing-request-key", ["SL-GRNT-002"], "invocation", fx_nr2, "REFUSE", "MANIFEST_UNAVAILABLE",
+        "draft.16 (Q5): Name-mode recipient lacking manifest/sets.auth pin MUST refuse MANIFEST_UNAVAILABLE.")
 
     # Action not supported by executor_cfg["actions"]
     fx_act = rm._base_invocation_fixture()
@@ -2159,5 +2159,5 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     )
     add("branch-inv-recipient-name-no-nostr", ["SL-GRNT-003"], "invocation",
         {"invocation": inv_nn, "bundle": {**fx_nn["bundle"], "grants": [g_nn]}, "chain": fx_nn["chain"], "journal": {"journal_id": _h32("j-rcpt-nonostr")}, "executor_cfg": fx_nn["executor_cfg"]},
-        "REFUSE", "WIRE_SIGNATURE",
-        "Invocation for recipient.mode=name whose Namecoin value omits nostr pubkey MUST refuse WIRE_SIGNATURE.")
+        "REFUSE", "MANIFEST_UNAVAILABLE",
+        "draft.16 (Q5): Invocation for recipient.mode=name whose Namecoin value omits manifest/sets.auth pin MUST refuse MANIFEST_UNAVAILABLE.")

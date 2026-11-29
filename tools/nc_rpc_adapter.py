@@ -209,7 +209,7 @@ def _collect_wire_hints(
         )
         and isinstance(obj.get("delay_blocks"), int)
         and not isinstance(obj.get("delay_blocks"), bool)
-        and 0 <= obj["delay_blocks"] <= 100000
+        and 0 <= obj["delay_blocks"] <= 525600
     ):
         recovery_delays.add(obj["delay_blocks"])
 
@@ -1268,7 +1268,7 @@ class ColdNamecoinObserver:
         max_mempool_log_seeds: int = 64,
         retry_on_tip_change: int = 0,
         max_hint_names: int = 64,
-        max_hint_txids: int = 256,
+        max_hint_txids: int = 512,
         max_hint_outpoints: int = 4096,
         max_hint_blocks: int = 64,
     ) -> dict[str, Any]:
@@ -1796,7 +1796,7 @@ def self_test() -> None:
 
     v1_b = sl.jcs_encode({"link": {"cred": cred1}})
     v2_b = sl.jcs_encode({"link": {"cred": cred2}})
-    fake_sig = "3044" + ("02" * 68) + "01"
+    fake_sig = "30440220" + ("11" * 32) + "0220" + ("22" * 32) + "01"
 
     txs: dict[str, dict[str, Any]] = {
         fu1_txid: {"txid": fu1_txid, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", spk1, name=b"id/school", rand=b"\x01" * 20, value=v1_b).hex()}}]},
@@ -2180,7 +2180,6 @@ def self_test() -> None:
         "batch_root": sl.EMPTY_BATCH_ROOT,
         "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
         "cumulative_entries_count": 0,
-        "denials_delta_root": sl.EMPTY_BATCH_ROOT,
         "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": gen,
         "genesis_seal_outpoint": {"txid": log_gen_txid, "vout": 0},
@@ -2196,7 +2195,8 @@ def self_test() -> None:
         "type": "seallink-log-checkpoint/1",
     }
     cp1_env = sl.sign_envelope(cp1_p, [reg_sk])
-    cp2_p = dict(cp1_p, seq=2, prev_checkpoint_id=sl.content_addr(cp1_env), prev_log_outpoint={"txid": log_cp1_txid, "vout": 1}, terminal=True, checkpoints_root=sl.rfc9162_mth([sl.ckpt_leaf(1, sl.content_addr(cp1_env))]).hex())
+    cp1_oid = sl.object_id(cp1_p)
+    cp2_p = dict(cp1_p, seq=2, prev_checkpoint_id=cp1_oid, prev_log_outpoint={"txid": log_cp1_txid, "vout": 1}, terminal=True, checkpoints_root=sl.rfc9162_mth([sl.ckpt_leaf(1, cp1_oid)]).hex())
     cp2_p.pop("next_log_vout")
     cp2_p.pop("next_log_policy")
     cp2_env = sl.sign_envelope(cp2_p, [reg_sk])

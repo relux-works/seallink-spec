@@ -516,9 +516,18 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         bob_seal_pol = {"kind": "key", "pk": _kp("d7-mc-bob-seal")["comp"]}
         bob_seal_tx = _h32("d7-mc-bob-seal-tx")
         fx_mc["chain"]["txs"][bob_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(bob_seal_pol)}}}
-        fx_mc["chain"]["names"]["id/bob-member"] = sv.make_name_history(
-            "id/bob-member", bob_reg, bob_opol, {"nostr": bob_req["xonly"]}, first_height=748000, update_height=749000
+        bob_auth_seal_pol = {"kind": "key", "pk": _kp("d7-mc-bob-aseal")["comp"]}
+        bob_auth_seal_tx = _h32("d7-mc-bob-aseal-tx")
+        fx_mc["chain"]["txs"][bob_auth_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(bob_auth_seal_pol)}}}
+        bob_ahead, bob_aproofs = rm.make_salted_auth_set(
+            "id/bob-member",
+            [{"alg": "bip340", "key": bob_req["xonly"], "label": "bob-req", "seal": {"script_policy": bob_auth_seal_pol, "txid": bob_auth_seal_tx, "vout": 0}}],
         )
+        bob_man = rm.bind_sets_manifest(
+            fx_mc["chain"], "id/bob-member", bob_opol, bob_reg, auth_head=bob_ahead, extra_link={"grant": _kp("d7-mc-bob-gr")["xonly"]}
+        )
+        fx_mc["bundle"]["recipient_manifest"] = bob_man
+        fx_mc["bundle"]["recipient_auth_proof"] = bob_aproofs[0]
         entries = []
         if include_bob:
             entries.append({"name": "id/bob-member", "owner_policy": bob_opol, "registration": bob_reg, "seal": {"script_policy": bob_seal_pol, "txid": bob_seal_tx, "vout": 0}})
@@ -953,8 +962,8 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "raw_wire",
         {"object": sl.sign_envelope(gp_b11_md, [fx_b1_ctrl["_keys"]["alice_gr"]["sk"]])},
         "REFUSE",
-        "WIRE_INTEGER",
-        "PR #1 B-11 closed: RootGrant with min_depth=1441 (> 1440) MUST refuse WIRE_INTEGER (not WIRE_MEMBER).",
+        "WIRE_MEMBER",
+        "draft.16 (Q3): RootGrant with min_depth=1441 (> 1440) MUST refuse WIRE_MEMBER at Step 8 schema check.",
     )
     gp_b11_rk = copy.deepcopy(fx_b1_ctrl["bundle"]["grants"][0]["payload"])
     gp_b11_rk["recipient"] = {"key": "ff" * 32, "mode": "key"}
@@ -975,7 +984,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "label": "bad-small-order",
         "network": "main",
         "owner": "id/alice",
-        "presence": True,
+        "presence": "declared",
         "salt": _h32("so-salt"),
         "seal": {"script_policy": {"kind": "key", "pk": fx_b1_ctrl["_keys"]["alice_own"]["comp"]}, "txid": _h32("so-seal"), "vout": 0},
         "type": "seallink-device-entry/1",
@@ -1369,7 +1378,15 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "d7-obj-auth-upgrade-valid-admit",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"upgrade": au_env, "expected_service_id": "mail.example.org", "expected_provisional_auth_pubkey": au_key["xonly"], "auth_proof": au_proofs[0], "chain": fx_au["chain"], "manifests": {au_man_h: au_man}},
+        {
+            "upgrade": au_env,
+            "expected_service_id": "mail.example.org",
+            "expected_provisional_auth_pubkey": au_key["xonly"],
+            "auth_proof": au_proofs[0],
+            "chain": fx_au["chain"],
+            "journal": {"auth_nonces": {au_env["payload"]["nonce"]: {"expires_at": au_env["payload"]["expires_at"], "issued_at": au_env["payload"]["issued_at"], "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-au-j1")},
+            "manifests": {au_man_h: au_man},
+        },
         "ADMIT",
         None,
         "H-24: seallink-auth-upgrade/1 atomically upgrades provisional cell when firstupdate_txid, salted sets.auth proof, and unspent entry seal verify.",
@@ -1379,7 +1396,15 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "d7-obj-auth-upgrade-wrong-firstupdate-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"upgrade": au_bad_reg, "expected_service_id": "mail.example.org", "expected_provisional_auth_pubkey": au_key["xonly"], "auth_proof": au_proofs[0], "chain": fx_au["chain"], "manifests": {au_man_h: au_man}},
+        {
+            "upgrade": au_bad_reg,
+            "expected_service_id": "mail.example.org",
+            "expected_provisional_auth_pubkey": au_key["xonly"],
+            "auth_proof": au_proofs[0],
+            "chain": fx_au["chain"],
+            "journal": {"auth_nonces": {au_bad_reg["payload"]["nonce"]: {"expires_at": au_bad_reg["payload"]["expires_at"], "issued_at": au_bad_reg["payload"]["issued_at"], "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-au-j2")},
+            "manifests": {au_man_h: au_man},
+        },
         "REFUSE",
         "NAME_OWNER_MISMATCH",
         "H-24 / M-7: seallink-auth-upgrade/1 with mismatched firstupdate_txid MUST refuse registered code NAME_OWNER_MISMATCH.",
@@ -1535,7 +1560,11 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     )
     stmt_exp = sl.sign_envelope({**stmt_ok["payload"], "not_after": fx_st["chain"]["now"]}, [fx_st["_keys"]["alice_gr"]["sk"]])
     csh_ok, cproofs_ok = rm.make_salted_cert_set("id/alice", [stmt_ok])
-    al_man_cs = {**copy.deepcopy(fx_st["_alice_man"]), "sets": {"certs": {"seq": 1, "sha256": sl.content_addr(csh_ok)}}}
+    ch_st_cs = copy.deepcopy(fx_st["chain"])
+    al_man_cs = rm.bind_sets_manifest(
+        ch_st_cs, "id/alice", fx_st["_alice_owner_pol"], fx_st["_alice_reg"],
+        extra_sets={"certs": {"seq": 1, "sha256": sl.content_addr(csh_ok)}}, extra_link={"grant": fx_st["_keys"]["alice_gr"]["xonly"]},
+    )
     add(
         "d7-obj-statement-transport-binding-admit",
         ["SL-IDEN-006"],
@@ -1558,10 +1587,10 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "d7-obj-certset-head-valid-admit",
         ["SL-IDEN-006"],
         "cert_entry_proof",
-        {"cert_proof": cproofs_ok[0], "statement": stmt_ok, "owner_manifest": al_man_cs},
+        {"cert_proof": cproofs_ok[0], "chain": ch_st_cs, "statement": stmt_ok, "owner_manifest": al_man_cs},
         "ADMIT",
         None,
-        "H-24 / S-19: depth-20 salted Merkle CertEntryProof matching manifest sets.certs pin and statement admits.",
+        "H-24 / S-19 / H-07: depth-20 salted Merkle CertEntryProof anchored via confirmed manifest sets.certs pin and statement admits.",
     )
     cproof_tamp = copy.deepcopy(cproofs_ok[0])
     cproof_tamp["proof"]["steps"][0]["hash"] = _h32("d7-tampered-cert-sib")
@@ -1569,7 +1598,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "d7-obj-certset-head-tampered-set-refuse",
         ["SL-IDEN-006"],
         "cert_entry_proof",
-        {"cert_proof": cproof_tamp, "statement": stmt_ok, "owner_manifest": al_man_cs},
+        {"cert_proof": cproof_tamp, "chain": ch_st_cs, "statement": stmt_ok, "owner_manifest": al_man_cs},
         "REFUSE",
         "MANIFEST_MISMATCH",
         "H-24 / S-19: CertEntryProof with tampered Merkle sibling MUST refuse MANIFEST_MISMATCH.",
@@ -2044,8 +2073,8 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "raw_wire",
         {"object": sl.sign_envelope(gp_u64, [fx_u64["_keys"]["alice_gr"]["sk"]])},
         "REFUSE",
-        "WIRE_INTEGER",
-        "Quota max > 2^64-1 MUST refuse WIRE_INTEGER.",
+        "WIRE_MEMBER",
+        "draft.16 (Q3): Quota max > 2^64-1 MUST refuse WIRE_MEMBER at Step 8 schema check.",
     )
 
     # 1d. Origin duplicate seal outpoint (G-9) -> ORIGIN_UNVERIFIED; mismatched recovery_seal script -> CHAIN_SCRIPT_UNSUPPORTED
@@ -2315,11 +2344,14 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     au2_man_h = sl.content_addr(au2_man)
     now_au = fx_au2["chain"]["now"]
     au2_base = {"account_id": "prov-2", "auth_alg": "bip340", "auth_pubkey": au2_k["xonly"], "expires_at": now_au + 120, "firstupdate_txid": fx_au2["_alice_reg"]["txid"], "genesis": GENESIS_MAIN, "issued_at": now_au, "name": "id/alice", "network": "main", "nonce": _h32("d7-au2-n1"), "service_id": "mail.example.org", "type": "seallink-auth-upgrade/1"}
+    def _au2_j(nonce_h: str, iat_v: int, exp_v: int, lbl: str) -> dict[str, Any]:
+        return {"auth_nonces": {nonce_h: {"expires_at": exp_v, "issued_at": iat_v, "service_id": "mail.example.org", "used": False}}, "journal_id": _h32(lbl)}
+
     add(
         "d7-bnd-auth-upgrade-exact-120s-now-eq-iat-admit",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope(au2_base, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(au2_base["nonce"], now_au, now_au + 120, "d7-au2-j1"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope(au2_base, [au2_k["sk"]])},
         "ADMIT",
         None,
         "Exact boundary: auth-upgrade with expires_at - issued_at == 120 and now == issued_at admits (kills > 120 -> >= and now < iat -> <=).",
@@ -2328,7 +2360,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-bnd-auth-upgrade-exp-eq-iat-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "expires_at": now_au, "nonce": _h32("d7-au2-n2")}, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n2"), now_au, now_au, "d7-au2-j2"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "expires_at": now_au, "nonce": _h32("d7-au2-n2")}, [au2_k["sk"]])},
         "REFUSE",
         "AUTH_CHALLENGE_INVALID",
         "Exact boundary: auth-upgrade with expires_at == issued_at refuses AUTH_CHALLENGE_INVALID (kills <= -> <).",
@@ -2337,7 +2369,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-bnd-auth-upgrade-now-eq-exp-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "expires_at": now_au, "issued_at": now_au - 60, "nonce": _h32("d7-au2-n3")}, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n3"), now_au - 60, now_au, "d7-au2-j3"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "expires_at": now_au, "issued_at": now_au - 60, "nonce": _h32("d7-au2-n3")}, [au2_k["sk"]])},
         "REFUSE",
         "AUTH_CHALLENGE_EXPIRED",
         "Exact boundary: auth-upgrade at now == expires_at refuses AUTH_CHALLENGE_EXPIRED (kills >= -> >).",
@@ -2347,7 +2379,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-obj-auth-upgrade-wrong-provisional-key-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": other_au_k["xonly"], "expected_service_id": "mail.example.org", "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "nonce": _h32("d7-au2-n4")}, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": other_au_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n4"), now_au, now_au + 120, "d7-au2-j4"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "nonce": _h32("d7-au2-n4")}, [au2_k["sk"]])},
         "REFUSE",
         "AUTH_KEY_UNPINNED",
         "auth-upgrade with auth_pubkey != expected_provisional_auth_pubkey refuses AUTH_KEY_UNPINNED.",
@@ -2361,7 +2393,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-obj-auth-upgrade-manifest-unpinned-auth-key-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": ch_au_no, "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "manifests": {au2_man_nh: au2_man_noauth}, "upgrade": sl.sign_envelope({**au2_base, "nonce": _h32("d7-au2-n5")}, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": ch_au_no, "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n5"), now_au, now_au + 120, "d7-au2-j5"), "manifests": {au2_man_nh: au2_man_noauth}, "upgrade": sl.sign_envelope({**au2_base, "nonce": _h32("d7-au2-n5")}, [au2_k["sk"]])},
         "REFUSE",
         "AUTH_KEY_UNPINNED",
         "auth-upgrade when confirmed manifest lacks sets.auth pin refuses AUTH_KEY_UNPINNED.",
@@ -2390,8 +2422,8 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "owner_command",
         {"chain": ch_oc_bob, "command": oc_env, "device_proof": dp_bob_ent[0], "is_foreign_service": False, "owner_manifest": man_oc_bob},
         "REFUSE",
-        "DEVICE_UNAUTHORIZED",
-        "owner-command whose disclosed DeviceEntry.owner != command.owner refuses DEVICE_UNAUTHORIZED.",
+        "MANIFEST_MISMATCH",
+        "draft.16: owner-command whose disclosed DeviceEntry.owner != command.owner refuses MANIFEST_MISMATCH via unified verify_set_entry.",
     )
     add(
         "d7-oc-unpinned-owner-manifest-refuse",
@@ -2914,7 +2946,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     st_p2 = {"body_sha256": _h32("d7-stmt-body"), "genesis": GENESIS_MAIN, "issuer": {"name": "id/alice", "owner_policy": fx_au2["_alice_owner_pol"], "registration": fx_au2["_alice_reg"]}, "network": "main", "not_after": now_au + 60, "not_before": now_au, "seq": 1, "statement_kind": "config-section", "subject": {"host_id": "id/station-a", "section": "runtime"}, "type": "seallink-statement/1"}
     stmt_c2 = sl.sign_envelope(st_p2, [fx_au2["_keys"]["alice_gr"]["sk"]])
     _csh2, cproofs2 = rm.make_salted_cert_set("id/alice", [stmt_c2])
-    add("d7-csh-missing-manifest-pin-refuse", ["SL-IDEN-006"], "cert_entry_proof", {"cert_proof": cproofs2[0], "owner_manifest": fx_au2["_alice_man"], "statement": stmt_c2}, "REFUSE", "MANIFEST_MISMATCH", "CertEntryProof when owner_manifest lacks sets.certs pin refuses MANIFEST_MISMATCH.")
+    add("d7-csh-missing-manifest-pin-refuse", ["SL-IDEN-006"], "cert_entry_proof", {"cert_proof": cproofs2[0], "chain": fx_au2["chain"], "owner_manifest": fx_au2["_alice_man"], "statement": stmt_c2}, "REFUSE", "MANIFEST_MISMATCH", "CertEntryProof when owner_manifest lacks sets.certs pin refuses MANIFEST_MISMATCH.")
 
     # statement: CHAIN_MISMATCH, not_after == not_before, not_before == now ADMIT, device_list P-256 ADMIT & unauthorized REFUSE
     add("d7-stmt-chain-mismatch-refuse", ["SL-IDEN-006"], "statement", {"chain": fx_au2["chain"], "statement": sl.sign_envelope({**st_p2, "genesis": _h32("bad-sg")}, [fx_au2["_keys"]["alice_gr"]["sk"]])}, "REFUSE", "CHAIN_MISMATCH", "statement/1 with wrong genesis refuses CHAIN_MISMATCH.")
@@ -2931,7 +2963,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         extra_link={"grant": fx_au2["_keys"]["alice_gr"]["xonly"]},
     )
     add("d7-stmt-device-list-p256-admit", ["SL-IDEN-006", "SL-WIRE-012"], "statement", {"chain": ch_st_dl, "device_proof": dp_ok[0], "owner_manifest": man_st_dl, "statement": stmt_dev_ok}, "ADMIT", None, "config-section statement signed by enrolled P-256 device (bound via confirmed manifest sets.devices salted proof) admits.")
-    add("d7-stmt-device-list-unregistered-refuse", ["SL-IDEN-006"], "statement", {"chain": ch_oc_bob, "device_proof": dp_bob_ent[0], "owner_manifest": man_oc_bob, "statement": stmt_dev_ok}, "REFUSE", "DEVICE_UNAUTHORIZED", "statement signed by device whose DeviceEntry.owner mismatches refuses DEVICE_UNAUTHORIZED.")
+    add("d7-stmt-device-list-unregistered-refuse", ["SL-IDEN-006"], "statement", {"chain": ch_oc_bob, "device_proof": dp_bob_ent[0], "owner_manifest": man_oc_bob, "statement": stmt_dev_ok}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: statement signed by device whose DeviceEntry.owner mismatches refuses MANIFEST_MISMATCH via unified verify_set_entry.")
 
     # --- Batch 5: Invocation (admit_and_reserve), commit_result, & Decision 6B Optional Modules ---
     # 5a. Invocation CHAIN_MISMATCH, iat == now ADMIT, grant CHAIN_MISMATCH, root_gp is child grant -> GRANT_NOT_DELEGABLE

@@ -54,6 +54,7 @@ REFUSAL_PREFIXES = (
     "CONTRACT_",
     "CRED_",
     "NOTARY_",
+    "LOG_",
     "GRANT_",
     "INVOKE_",
     "QUOTA_",
@@ -70,11 +71,12 @@ TYPE_RE = re.compile(r"\b(seallink-[a-z0-9-]+/\d+)\b")
 CODE_RE = re.compile(r"\b((?:" + "|".join(REFUSAL_PREFIXES) + r")[A-Z0-9_]+)\b")
 DOMAIN_ONLY_TAGS = frozenset({
     "seallink-clause/1",
+    "seallink-guardian-approval/1",
     "seallink-journal/1",
     "seallink-merkle-leaf/1",
     "seallink-merkle-node/1",
     "seallink-set-mask/1",
-    "seallink-set-dummy/1",
+    "seallink-set-slot/1",
     "seallink-artifact-id/1",
     "seallink-log-id/1",
     "seallink-log-entry/1",
@@ -255,10 +257,17 @@ def execute_traces_and_matrix(
         exec_cfg = t1["executor_config"]
         alice_man = t1["ledger_state"]["alice_manifest"]["object"]
         host_man = t1["ledger_state"]["host_manifest"]["object"]
+        manifests_t1 = {sl.content_addr(alice_man): alice_man, sl.content_addr(host_man): host_man}
         bundle = {
             "grants": [t1["grant"]["object"]],
-            "manifests": {sl.content_addr(alice_man): alice_man, sl.content_addr(host_man): host_man},
+            "manifests": manifests_t1,
         }
+        if "recipient_manifest" in t1["ledger_state"]:
+            rcpt_man = t1["ledger_state"]["recipient_manifest"]["object"]
+            bundle["recipient_manifest"] = rcpt_man
+            manifests_t1[sl.content_addr(rcpt_man)] = rcpt_man
+        if "recipient_auth_proof" in t1["ledger_state"]:
+            bundle["recipient_auth_proof"] = t1["ledger_state"]["recipient_auth_proof"]
         mime_b = bytes.fromhex(t1["ledger_state"]["mime_bytes_hex"])
         s1_res_obj = t1["steps"][0]["result_object"]["object"]
         if s1_res_obj["size_bytes"] != str(len(mime_b)) or s1_res_obj["mime_sha256"] != sl.sha256(mime_b).hex():
@@ -553,7 +562,7 @@ def execute_traces_and_matrix(
             exec_checks += 1
 
     # --- Execute refusal-coverage-matrix.json (MUST cover 100% = 89/89 refusal codes, all tagged with module!) ---
-    valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization"}
+    valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"}
     if fail_fast and errors:
         return exec_checks, len(covered_refusals), 0
     if "refusal-coverage-matrix.json" not in vectors:
@@ -716,22 +725,34 @@ def verify_all_vectors(
                 ) != lgp["log_id"]:
                     errors.append("wire log_id_with_predecessor mismatch")
                 checked += 1
-            if "salted_set_merkle_256" in alp:
-                sm256 = alp["salted_set_merkle_256"]
-                ent_s = sm256["entry"]
-                got_ld = sl.signing_digest(ent_s).hex()
-                got_ml = sl.tagged_hash("seallink-merkle-leaf/1", bytes.fromhex(got_ld)).hex()
-                pr_s = sm256["proof"]
-                if (
-                    got_ld != sm256["leaf_digest"]
-                    or got_ml != sm256["merkle_leaf"]
-                    or pr_s.get("root") != sm256["root"]
-                    or pr_s.get("leaf_digest") != got_ld
-                    or len(pr_s.get("steps", [])) != sl.FIXED_SALTED_SET_PROOF_STEPS
-                    or not sl.verify_merkle_proof(pr_s)
-                ):
-                    errors.append("wire salted_set_merkle_256 mismatch")
-                checked += 3
+            if "salted_set_merkle_construction" in alp:
+                for smc in alp["salted_set_merkle_construction"]:
+                    seed_b = bytes.fromhex(smc["mask_seed_hex"])
+                    d_val = int(smc["depth"])
+                    got_root, got_proofs = sl.build_salted_set_merkle(smc["entries"], depth=d_val, mask_seed=seed_b)
+                    if got_root != smc["root"]:
+                        errors.append(f"wire salted_set_merkle_construction '{smc['id']}' root mismatch")
+                    if smc["entries"]:
+                        if len(got_proofs) != len(smc["proofs"]):
+                            errors.append(f"wire salted_set_merkle_construction '{smc['id']}' proof count mismatch")
+                        for ep_i in smc["proofs"]:
+                            gp_i = got_proofs.get(ep_i.get("leaf_digest"))
+                            if gp_i != ep_i or len(gp_i.get("steps", [])) != d_val or not sl.verify_merkle_proof(gp_i, max_steps=d_val):
+                                errors.append(f"wire salted_set_merkle_construction '{smc['id']}' proof verification mismatch")
+                            checked += 1
+                    else:
+                        exp_empty = sl.salted_set_empty_mask(seed_b, d_val, 0).hex()
+                        if got_root != exp_empty:
+                            errors.append(f"wire salted_set_merkle_construction '{smc['id']}' empty root != M(D, 0)")
+                    checked += 2
+            if "sshsig_real_keygen" in alp:
+                skg = alp["sshsig_real_keygen"]
+                got_pre = sl.sshsig_preimage(bytes.fromhex(skg["digest_hex"]))
+                if got_pre.hex() != skg["preimage_hex"] or len(got_pre) != 103:
+                    errors.append("wire sshsig_real_keygen 103-byte preimage mismatch")
+                if not sl.ssh_ed25519_verify(bytes.fromhex(skg["digest_hex"]), skg["pubkey_hex"], skg["sig_hex"]):
+                    errors.append("wire sshsig_real_keygen signature verification failed")
+                checked += 2
             if "loc_type_frames" in alp:
                 for ltf in alp["loc_type_frames"]:
                     lt_int = int(ltf["loc_type_byte"])
@@ -756,17 +777,17 @@ def verify_all_vectors(
             if "x25519_low_order_rejects" in alp:
                 for xlo in alp["x25519_low_order_rejects"]:
                     if sl.is_valid_x25519_pubkey(xlo):
-                        errors.append(f"wire x25519_low_order_rejects accepted low-order key {xlo}")
+                        errors.append(f"wire x25519_low_order_rejects accepted invalid/low-order key {xlo}")
                     checked += 1
             if "ed25519_mixed_order_R_reject" in alp:
                 em = alp["ed25519_mixed_order_R_reject"]
                 if sl.ed25519_verify(bytes.fromhex(em["msg_hex"]), em["pk_hex"], em["sig_hex"]):
                     errors.append("wire ed25519_mixed_order_R_reject unexpectedly verified mixed-order R!")
                 checked += 1
-            if "auxpow_bip9_bit8_parent_admit" in alp:
-                ab8 = alp["auxpow_bip9_bit8_parent_admit"]
-                if not sl.verify_namecoin_auxpow(ab8["header_hex"], ab8["auxpow"], network=ab8["network"], height=int(ab8["height"])):
-                    errors.append("wire auxpow_bip9_bit8_parent_admit failed verify_namecoin_auxpow!")
+            if "auxpow_parent_is_auxpow_reject" in alp:
+                ab8 = alp["auxpow_parent_is_auxpow_reject"]
+                if sl.verify_namecoin_auxpow(ab8["header_hex"], ab8["auxpow"], network=ab8["network"], height=int(ab8["height"])):
+                    errors.append("wire auxpow_parent_is_auxpow_reject unexpectedly accepted parent block with auxpow bit 0x100!")
                 checked += 1
             led = alp.get("log_entry_digests")
             if isinstance(led, dict) and isinstance(led.get("input_content_addr"), str):
@@ -818,6 +839,12 @@ def verify_all_vectors(
             spk, ws = sl.compile_script_policy(item["policy"])
             if spk.hex() != item["script_pubkey_hex"] or (ws.hex() if ws else "") != item["witness_script_hex"]:
                 errors.append(f"ledger script_policy '{item['id']}' mismatch")
+            checked += 1
+        for item in v.get("bip68_csv_golden", []):
+            got_enc = sl.encode_script_int(int(item["delay_blocks"])).hex()
+            spk_c, ws_c = sl.compile_script_policy(item["policy"])
+            if got_enc != item["script_int_hex"] or spk_c.hex() != item["script_pubkey_hex"] or (ws_c.hex() if ws_c else "") != item["witness_script_hex"]:
+                errors.append(f"ledger bip68_csv_golden '{item['id']}' mismatch")
             checked += 1
         for item in v["namecoin_prefix_scripts"]["positive"]:
             parsed = sl.parse_name_output(bytes.fromhex(item["script_hex"]))
@@ -1013,11 +1040,17 @@ def verify_jsonschema(
 
     resources = []
     id_by_name: dict[str, str] = {}
-    for sname, sdoc in schemas.items():
+    all_schemas = dict(schemas)
+    cv_path = ROOT / "conformance" / "schemas" / "chainview.schema.json"
+    if cv_path.exists():
+        cv_doc = load_json(cv_path, errors)
+        if cv_doc is not None:
+            all_schemas["chainview.schema.json"] = cv_doc
+    for sname, sdoc in all_schemas.items():
         try:
             Draft202012Validator.check_schema(sdoc)
         except Exception as exc:
-            errors.append(f"Metaschema failure in schemas/{sname}: {exc}")
+            errors.append(f"Metaschema failure in {sname}: {exc}")
         uri = sdoc.get("$id", f"https://seallink.org/schemas/{sname}")
         id_by_name[sname] = uri
         resources.append((uri, Resource.from_contents(sdoc, default_specification=DRAFT202012)))
@@ -1081,7 +1114,7 @@ def verify_jsonschema(
                         _record_type(inst)
                     validated += 1
         # Validate trace-01..04 initial chain snapshots against closed ChainViewSnapshot schema (SL-LDGR-015)!
-        val_cvs = get_validator("schemas/common.schema.json#/$defs/ChainViewSnapshot")
+        val_cvs = get_validator("conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot")
         val_bhp = get_validator("schemas/profile-artifact.schema.json#/$defs/BlockHeaderProof")
         if vname.startswith("trace-0"):
             for ck in ("initial_chain_state", "chain_state"):
@@ -1101,7 +1134,7 @@ def verify_jsonschema(
         # Validate EVERY recognizable typed object inside non-wire-syntax security-conformance cases,
         # module tags, AND closed ChainViewSnapshot on all positive (ADMIT*) cases & positive sub-steps!
         if vname == "security-conformance.json":
-            valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization"}
+            valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"}
             for case in vdoc.get("cases", []):
                 if case.get("module") not in valid_modules:
                     errors.append(f"Security conformance case '{case.get('id')}' has missing/invalid module tag: {case.get('module')!r}")
@@ -1396,24 +1429,23 @@ def main() -> int:
                     f"registry/opreturn-actions.json has '{l_name}'"
                 )
 
-    # 5e. D14-B03: Automated parity check — SPEC-01 §7 PRECEDENCE vs common.schema.json & seallink_verifier.py
+    # 5e. Q3 Automated parity check — SPEC-01 §7 Step 9b deterministic semantic pass order vs common.schema.json
     spec01_path = ROOT / "spec" / "SPEC-01-wire-and-crypto.md"
     common_sch = schemas.get("common.schema.json", {})
-    exp_prec = [k for k, _ in sorted(sv.SCHEMA_REFUSAL_PRECEDENCE.items(), key=lambda kv: kv[1])]
-    exp_prec_arrow = " -> ".join(exp_prec)
+    exp_step9b = ["WIRE_INTEGER", "WIRE_STRING", "WIRE_KEY", "WIRE_SIGNATURE", "WIRE_CONSTRAINT", "CHAIN_SCRIPT_UNSUPPORTED"]
     if spec01_path.exists():
         spec01_txt = spec01_path.read_text(encoding="utf-8")
-        m_prec = re.search(r"Fixed refusal precedence \(`PRECEDENCE`\):[^\n]*\n\s*`([^`]+)`", spec01_txt)
-        if not m_prec:
-            errors.append("SPEC-01 §7 missing machine-checkable Fixed refusal precedence (`PRECEDENCE`) line")
-        else:
-            prose_prec = [tok.strip() for tok in re.split(r"\s*(?:->|→)\s*", m_prec.group(1).strip()) if tok.strip()]
-            if prose_prec != exp_prec:
-                errors.append(
-                    f"SPEC-01 §7 PRECEDENCE mismatch: prose={prose_prec}, seallink_verifier={exp_prec}"
-                )
-    if exp_prec_arrow not in str(common_sch.get("description", "")):
-        errors.append(f"schemas/common.schema.json description PRECEDENCE mismatch (expected '{exp_prec_arrow}')")
+        if "WIRE_MEMBER" not in spec01_txt or "Step 9a" not in spec01_txt or "Step 9b" not in spec01_txt:
+            errors.append("SPEC-01 §7 missing Q3 Step 8 (WIRE_MEMBER) / Step 9a / Step 9b specification")
+        pos_prev = -1
+        for idx_s, tok in enumerate(exp_step9b, start=1):
+            pos_cur = spec01_txt.find(f"{idx_s}. **`{tok}` pass")
+            if pos_cur < 0 or pos_cur <= pos_prev:
+                errors.append(f"SPEC-01 §7 Step 9b order mismatch at '{tok}' (expected {exp_step9b})")
+                break
+            pos_prev = pos_cur
+    if "WIRE_MEMBER" not in str(common_sch.get("description", "")):
+        errors.append("schemas/common.schema.json description missing Q3 Step 8 WIRE_MEMBER note")
 
     # 6. Check all registry files share the same protocol version string AND zero stale prior draft versions remain in normative docs/schemas
     reg_versions = {name: data.get("version") for name, data in registries.items() if "version" in data}

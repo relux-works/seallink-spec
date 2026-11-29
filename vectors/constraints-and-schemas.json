@@ -793,7 +793,7 @@
       "schema": "schemas/grant.schema.json"
     },
     {
-      "expected_refusal": "WIRE_CONSTRAINT",
+      "expected_refusal": "WIRE_MEMBER",
       "id": "grant-populated-extensions",
       "object": {
         "payload": {
@@ -1205,19 +1205,27 @@
       }
     },
     {
-      "arg": "4db5e11ff127d0d353d51dca9614024486cbb658cc1a38774640bd8bf4f77f1f",
+      "arg": "doc1",
       "expected": true,
       "id": "hash-eq-ok",
       "pred": {
-        "hash_eq": "4db5e11ff127d0d353d51dca9614024486cbb658cc1a38774640bd8bf4f77f1f"
+        "hash_eq": "c63ebdcbe00c06b7d93143056be2bb37d7edc77c5076c1dd3b1c9931f36ddb8a"
       }
     },
     {
-      "arg": "c5297e72855f39479fe5f15af4f00c6d2b0734e738a6b901a1577355be0b431f",
+      "arg": "c63ebdcbe00c06b7d93143056be2bb37d7edc77c5076c1dd3b1c9931f36ddb8a",
+      "expected": false,
+      "id": "hash-eq-literal-hex-fail",
+      "pred": {
+        "hash_eq": "c63ebdcbe00c06b7d93143056be2bb37d7edc77c5076c1dd3b1c9931f36ddb8a"
+      }
+    },
+    {
+      "arg": "doc2",
       "expected": false,
       "id": "hash-eq-fail",
       "pred": {
-        "hash_eq": "4db5e11ff127d0d353d51dca9614024486cbb658cc1a38774640bd8bf4f77f1f"
+        "hash_eq": "c63ebdcbe00c06b7d93143056be2bb37d7edc77c5076c1dd3b1c9931f36ddb8a"
       }
     }
   ],
@@ -1377,5 +1385,5 @@
     }
   ],
   "suite": "constraints-and-schemas",
-  "version": "1.0.0-draft.15"
+  "version": "1.0.0-draft.16"
 }
