@@ -34,6 +34,9 @@ func (s *state) contracts() string {
 	if cid == "" {
 		return ""
 	}
+	if s.r.ContractCheck != nil {
+		return s.r.ContractCheck(s.v, s.r, s.leaf, s.grants[len(s.grants)-1])
+	}
 	if ContractCheck != nil {
 		return ContractCheck(s.v, s.r, s.leaf, s.grants[len(s.grants)-1])
 	}

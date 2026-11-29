@@ -4,7 +4,6 @@ import (
 	"encoding/hex"
 	"math/big"
 	"strings"
-	"sync"
 
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/constraints"
@@ -160,7 +159,8 @@ func Use(req *exec.Request, in *UseInput) UseResult {
 	}
 	var b *exec.Backing
 	var code string
-	withContractHook(hook, func() { b, code = exec.VerifyBacking(br) })
+	br.V.ContractCheck = hook
+	b, code = exec.VerifyBacking(br)
 	execCode, c11 := "", ""
 	if code != "" {
 		if b != nil {
@@ -170,7 +170,7 @@ func Use(req *exec.Request, in *UseInput) UseResult {
 			cb.SkipExecutorBinding = true
 			var bb *exec.Backing
 			var c2 string
-			withContractHook(hook, func() { bb, c2 = exec.VerifyBacking(&cb) })
+			bb, c2 = exec.VerifyBacking(&cb)
 			if c2 != "" && bb == nil {
 				return UseResult{Code: chainPhase(c2), Detail: "backing: " + c2}
 			}
@@ -200,18 +200,6 @@ func Use(req *exec.Request, in *UseInput) UseResult {
 		return refuse(code)
 	}
 	return UseResult{Entry: e, Debits: lines}
-}
-
-// hookMu serializes the per-call exec.ContractCheck override (runners are sequential; the
-// override is restored before returning).
-var hookMu sync.Mutex
-
-func withContractHook(h func(*chain.View, *exec.Request, map[string]any, map[string]any) string, f func()) {
-	hookMu.Lock()
-	prev := exec.ContractCheck
-	exec.ContractCheck = h
-	defer func() { exec.ContractCheck = prev; hookMu.Unlock() }()
-	f()
 }
 
 // debitLines plans the atomic session-use debits: ONLY the session.quotas entries belonging

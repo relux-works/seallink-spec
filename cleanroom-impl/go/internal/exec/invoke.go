@@ -46,6 +46,9 @@ type Request struct {
 	UseTxid     string
 	WriteRace   string // "" | "fenced" | "lost" | "value_error"
 	DecisionNow *int64
+	// ContractCheck optionally overrides the package-level Step 8 contract hook for this
+	// request (federation / bearer-session per-use checks use narrower Step 8 rules).
+	ContractCheck func(v *chain.View, r *Request, grant map[string]any, grantEnv map[string]any) string
 }
 
 // Result of admission.
