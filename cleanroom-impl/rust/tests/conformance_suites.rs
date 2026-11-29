@@ -71,7 +71,7 @@ fn link(src: &Path, dst: &Path) {
 
 // Claim: the suite drivers detect a wrong expectation — four planted single-point corruptions of
 // the vector files (a matrix refusal code, a security ADMIT verdict, a direct-suite hash, a trace
-// journal commitment) each surface as a NEW failure of the planted case (for the sequential
+// journal commitment, a trace-02 origin refusal) each surface as a NEW failure of the planted case (for the sequential
 // trace: that step plus the steps depending on its journal state), and nothing else changes. This guards against a harness that passes vacuously (ignored expectations,
 // swallowed errors, skipped cases). Limit: one plant per driver family, not an exhaustive
 // mutation test of every assertion.
@@ -92,6 +92,7 @@ fn harness_detects_planted_violations() {
         "security-conformance.json",
         "wire-jcs-and-hashes.json",
         "trace-01-mail-offline-revoke.json",
+        "trace-02-guardian-succession-assent.json",
     ];
     for e in std::fs::read_dir(root.join("vectors")).expect("vectors") {
         let p = e.expect("entry").path();
@@ -148,6 +149,17 @@ fn harness_detects_planted_violations() {
     assert!(flip_first(&mut t, "c_after"), "no c_after member to corrupt");
     write("trace-01-mail-offline-revoke.json", &t);
 
+    // 5. trace-02: the refusal expected when asserting the cancelled recovery candidate
+    let mut t2 = parse_file(&root.join("vectors/trace-02-guardian-succession-assent.json")).expect("trace-02");
+    {
+        let Value::Obj(top) = &mut t2 else { panic!("trace-02 shape") };
+        let nr = top.get_mut("name_recovery_positive_traces").expect("name_recovery_positive_traces");
+        let Value::Obj(nr) = nr else { panic!("nr shape") };
+        let Some(br @ Value::Obj(_)) = nr.get_mut("branch_a_timely_0x10_cancel_restores_b1") else { panic!("branch a") };
+        br.set("expected_cancelled_b2_refusal", Value::s("ORIGIN_UNVERIFIED"));
+    }
+    write("trace-02-guardian-succession-assent.json", &t2);
+
     let mutated = run_all(&scratch);
     let new_fail = |suite: &str| -> BTreeSet<String> {
         let r = mutated.iter().find(|r| r.suite == suite).expect("suite");
@@ -161,6 +173,11 @@ fn harness_detects_planted_violations() {
     let trace_new = new_fail("trace-01-mail-offline-revoke.json");
     assert!(trace_new.contains("step:offline_issuer_admit_mail_read"), "trace plant not detected: {:?}", trace_new);
     assert!(trace_new.iter().all(|id| id.starts_with("step:")), "trace plant leaked outside steps: {:?}", trace_new);
+    assert_eq!(
+        new_fail("trace-02-guardian-succession-assent.json"),
+        BTreeSet::from(["name_recovery:branch_a_timely_0x10_cancel_restores_b1".to_string()]),
+        "trace-02 plant"
+    );
     // untouched suites are unaffected, and no plant made anything start passing
     for b in &baseline {
         let after = mutated.iter().find(|r| r.suite == b.suite).expect("suite");

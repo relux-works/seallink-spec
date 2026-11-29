@@ -79,6 +79,9 @@ pub struct OriginView {
     pub emancipated_height: Option<u64>,
     /// Evaluation height the view was computed for.
     pub eval_height: u64,
+    /// Live `name_recovery.recovery_seal` outpoint after the binding automaton (None once burned
+    /// or for origins without dual-control name recovery).
+    pub recovery_seal: Option<(String, u64)>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -2111,6 +2114,7 @@ pub fn verify_origin_and_status(
         superseded_binding_ids: Vec::new(),
         emancipated_height: None,
         eval_height: cx.eval_h,
+        recovery_seal: None,
     };
 
     if opts.historical_existence_only {
@@ -2377,5 +2381,6 @@ pub fn verify_origin_and_status(
     view.rebind_outcome = auto.rebind_outcome.map(|s| s.to_string());
     view.superseded_binding_ids = auto.superseded.iter().map(|i| auto.binds[*i].idhex.clone()).collect();
     view.emancipated_height = auto.emancipated;
+    view.recovery_seal = auto.rseal.clone();
     Ok(view)
 }

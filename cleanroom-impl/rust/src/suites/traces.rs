@@ -622,3 +622,290 @@ pub fn trace03(reg: &Registry) -> Report {
     );
     rep
 }
+
+// ---- trace-02 --------------------------------------------------------------------------------
+
+fn opreturn_case(rep: &mut Report, chain: &Value, label: &str, action: u8, commitment: &[u8; 32], want_hex: Option<&str>, txid: Option<&str>) {
+    let r = (|| -> Result<(), String> {
+        let enc = hex(&crate::script::encode_opreturn(action, commitment, 0x00, None));
+        eq_str(&format!("{} opreturn_hex", label), &enc, want_hex.ok_or("opreturn_hex missing")?)?;
+        if let Some(t) = txid {
+            let tx = chain.get("txs").and_then(|x| x.get(t)).ok_or_else(|| format!("anchor tx {} not in the ChainView", t))?;
+            eq_str(&format!("{} anchor tx opreturn", label), tx.str_at("opreturn_hex").unwrap_or(""), &enc)?;
+        }
+        Ok(())
+    })();
+    rep.case(&format!("anchor:{}", label), r);
+}
+
+fn salted(rep: &mut Report, label: &str, salt_hex: Option<&str>, body: &Value, want: Option<&str>) {
+    let r = (|| -> Result<(), String> {
+        let salt = salt_hex.and_then(unhex).ok_or("salt_hex")?;
+        eq_str(label, &hex(&crate::hash::clause_commit(&salt, &jcs(body))), want.ok_or("commitment_hex missing")?)
+    })();
+    rep.case(&format!("commitment:{}", label), r);
+}
+
+fn outpoint_eq(got: Option<&(String, u64)>, want: Option<&Value>) -> bool {
+    match (got, want) {
+        (Some((t, v)), Some(w)) => w.str_at("txid") == Some(t.as_str()) && w.u64_at("vout") == Some(*v),
+        _ => false,
+    }
+}
+
+pub fn trace02(reg: &Registry) -> Report {
+    use crate::contracts::{self, AssentOpts};
+    use crate::origin::{self, OriginOpts};
+    use crate::sets::Present;
+    let mut rep = Report::new("trace-02-guardian-succession-assent.json");
+    let d = match load_vectors(reg, "trace-02-guardian-succession-assent.json") {
+        Ok(d) => d,
+        Err(e) => {
+            rep.case("load", Err(e));
+            return rep;
+        }
+    };
+    walk_records(reg, &mut rep, "", &d);
+    let cfg = cfg_for(reg, d.get("trusted_origin_issuer_pins"));
+    let chain = d.get("chain_state").cloned().unwrap_or(Value::Null);
+    let rec = |k: &str| obj_of(d.get(k).unwrap_or(&NULL)).clone();
+    let st0 = d.get("stage_0_initial_activation").unwrap_or(&NULL);
+    let st1 = d.get("stage_1_appointment").unwrap_or(&NULL);
+    let st2 = d.get("stage_2_activation").unwrap_or(&NULL);
+    let rt = d.get("roster_transition").unwrap_or(&NULL);
+    let g0 = obj_of(st0.get("guardian_record").unwrap_or(&NULL));
+    let g1 = obj_of(st1.get("guardian_record").unwrap_or(&NULL));
+    let roster = obj_of(rt.get("roster_record").unwrap_or(&NULL));
+    let origin_obj = rec("origin");
+    let nb = rec("name_binding");
+
+    // on-chain frames, each committing what `registry/opreturn-actions.json` says it commits
+    opreturn_case(&mut rep, &chain, "0x09 origin", 0x09, &content_addr(&origin_obj), d.str_at("origin_opreturn_hex"), d.str_at("origin_anchor_txid"));
+    opreturn_case(&mut rep, &chain, "0x0c name_binding", 0x0c, &object_id(&nb), d.str_at("name_binding_opreturn_hex"), d.str_at("name_binding_txid"));
+    opreturn_case(&mut rep, &chain, "0x12 initial activation", 0x12, &content_addr(g0), st0.str_at("opreturn_hex"), st0.str_at("activation_txid"));
+    opreturn_case(&mut rep, &chain, "0x0d appointment", 0x0d, &content_addr(g1), st1.str_at("opreturn_hex"), st1.str_at("anchor_txid"));
+    opreturn_case(&mut rep, &chain, "0x0e activation", 0x0e, &object_id(g1), st2.str_at("opreturn_hex"), st2.str_at("activation_txid"));
+    opreturn_case(&mut rep, &chain, "0x0f roster", 0x0f, &content_addr(roster), rt.str_at("opreturn_hex"), rt.str_at("anchor_txid"));
+
+    // salted selective disclosures (SL-WIRE-014)
+    let ig = d.get("initial_guardian_1_disclosure").unwrap_or(&NULL);
+    salted(&mut rep, "initial_guardian_1", ig.str_at("salt_hex"), ig.get("name_pin").unwrap_or(&NULL), ig.str_at("commitment_hex"));
+    rep.case(
+        "commitment:initial_guardian_1 in origin",
+        (|| -> Result<(), String> {
+            let slots = origin_obj.path("payload.guardian_policy.slots").and_then(|x| x.as_arr()).ok_or("guardian_policy.slots")?;
+            ensure!(
+                slots.iter().any(|s| s.str_at("initial_guardian_commitment") == ig.str_at("commitment_hex")),
+                "no origin slot commits to the disclosed initial guardian"
+            );
+            Ok(())
+        })(),
+    );
+    let mj = d.get("majority_disclosure").unwrap_or(&NULL);
+    salted(&mut rep, "majority", mj.str_at("salt_hex"), mj.get("majority_obj").unwrap_or(&NULL), mj.str_at("commitment_hex"));
+    rep.case(
+        "commitment:majority in origin",
+        eq_str(
+            "claims.majority_commitment",
+            origin_obj.path_str("payload.claims.majority_commitment").unwrap_or(""),
+            mj.str_at("commitment_hex").unwrap_or(""),
+        ),
+    );
+    let contract = rec("contract");
+    let mc = d.get("machine_clause_0_disclosure").unwrap_or(&NULL);
+    salted(&mut rep, "machine_clause_0", mc.str_at("salt_hex"), mc.get("clause").unwrap_or(&NULL), mc.str_at("commitment_hex"));
+    rep.case(
+        "commitment:machine_clause_0 in contract",
+        (|| -> Result<(), String> {
+            let i = mc.u64_at("index").ok_or("index")? as usize;
+            let cc = contract.arr_at("clause_commitments").ok_or("clause_commitments")?;
+            eq_str("clause_commitments[index]", cc.get(i).and_then(|x| x.as_str()).unwrap_or(""), mc.str_at("commitment_hex").unwrap_or(""))
+        })(),
+    );
+
+    // the assembled origin bundle (RUNNERS.md §3.1)
+    let mut disc = Map::new();
+    if let Some(Value::Obj(slots)) = origin_obj.path("payload.guardian_policy.slots").map(|s| {
+        let mut m = Map::new();
+        for s in s.as_arr().map(|a| a.as_slice()).unwrap_or(&[]) {
+            if s.str_at("initial_guardian_commitment") == ig.str_at("commitment_hex") {
+                if let Some(n) = s.u64_at("slot") {
+                    m.insert(n.to_string(), Value::Null);
+                }
+            }
+        }
+        Value::Obj(m)
+    }) {
+        for k in slots.keys() {
+            disc.insert(k.clone(), obj(vec![("salt_hex", ig.get("salt_hex").cloned().unwrap_or(Value::Null))]));
+        }
+    }
+    let bundle = obj(vec![
+        ("origin", origin_obj.clone()),
+        ("origin_anchor_txid", d.get("origin_anchor_txid").cloned().unwrap_or(Value::Null)),
+        ("name_binding", nb.clone()),
+        ("name_binding_txid", d.get("name_binding_txid").cloned().unwrap_or(Value::Null)),
+        ("guardian_records", Value::Arr(vec![g0.clone(), g1.clone()])),
+        (
+            "guardian_assents",
+            Value::Arr(vec![
+                obj_of(st0.get("guardian_assent").unwrap_or(&NULL)).clone(),
+                obj_of(st1.get("guardian_assent").unwrap_or(&NULL)).clone(),
+            ]),
+        ),
+        ("roster_records", Value::Arr(vec![roster.clone()])),
+        ("initial_guardian_disclosures", Value::Obj(disc)),
+        ("opened_majority_unix", mj.path("majority_obj.majority_unix").cloned().unwrap_or(Value::Null)),
+        ("majority_salt_hex", mj.get("salt_hex").cloned().unwrap_or(Value::Null)),
+    ]);
+    let view_at = |c: &Value, o: &OriginOpts| origin::verify_origin_and_status(&cfg, c, &bundle, None, o);
+
+    // succession state at tip: slot 1 active under the Stage-2 outpoint at roster revision 2
+    rep.case(
+        "origin:succession_at_tip",
+        (|| -> Result<(), String> {
+            let v = view_at(&chain, &OriginOpts::default()).map_err(|e| format!("origin_and_status {}", e))?;
+            eq_str("capacity", v.capacity, "ward")?;
+            eq_str("binding_id", &v.binding_id, &hex(&object_id(&nb)))?;
+            ensure!(v.revision == roster.path_u64("payload.revision").unwrap_or(0), "revision {}", v.revision);
+            let slot = g1.path_u64("payload.slot").unwrap_or(0);
+            let s = v.slots.iter().find(|s| s.slot == slot).ok_or("slot missing")?;
+            eq_str("slot state", &s.state, "active")?;
+            ensure!(outpoint_eq(s.outpoint.as_ref(), st2.get("derived_active_outpoint")), "slot outpoint {:?}", s.outpoint);
+            ensure!(
+                s.guardian.as_ref().map(jcs) == g1.path("payload.guardian").map(jcs),
+                "active guardian is not the Stage-1 appointee"
+            );
+            let (t, vo) = s.outpoint.clone().unwrap_or_default();
+            let spk = chain.path(&format!("txs.{}.outputs.{}.script_pubkey_hex", t, vo)).and_then(|x| x.as_str()).unwrap_or("");
+            eq_str("active_script_pubkey_hex", spk, st2.str_at("active_script_pubkey_hex").unwrap_or(""))
+        })(),
+    );
+    // each intermediate slot state at the height its transaction confirmed
+    let height = |t: Option<&str>| t.and_then(|t| chain.path_u64(&format!("txs.{}.confirmed_height", t)));
+    let stages: [(&str, Option<u64>, &str, Option<&Value>); 3] = [
+        ("stage_0_active", height(st0.str_at("activation_txid")), "active", st0.get("derived_active_outpoint")),
+        ("stage_0_vacant_after_halt", height(st0.str_at("halt_txid")), "vacant", st0.get("vacant_after_halt")),
+        ("stage_1_pending", height(st1.str_at("anchor_txid")), "pending_delay", st1.get("derived_pending_outpoint")),
+    ];
+    for (label, h, state, op) in stages {
+        rep.case(
+            &format!("origin:{}", label),
+            (|| -> Result<(), String> {
+                let h = h.ok_or("stage tx height")?;
+                let v = view_at(
+                    &chain,
+                    &OriginOpts {
+                        at_height: Some(h),
+                        ..Default::default()
+                    },
+                )
+                .map_err(|e| format!("origin_and_status at {}: {}", h, e))?;
+                let slot = g0.path_u64("payload.slot").unwrap_or(0);
+                let s = v.slots.iter().find(|s| s.slot == slot).ok_or("slot missing")?;
+                eq_str("slot state", &s.state, state)?;
+                ensure!(outpoint_eq(s.outpoint.as_ref(), op), "slot outpoint {:?}", s.outpoint);
+                Ok(())
+            })(),
+        );
+    }
+
+    // ward contract assents
+    let p = Present {
+        manifests: None,
+        origin_bundle: Some(&bundle),
+        origin_bundles_by_oid: None,
+    };
+    for av in d.arr_at("assent_verdicts").map(|a| a.as_slice()).unwrap_or(&[]) {
+        let id = av.str_at("id").unwrap_or("assent");
+        let r = (|| -> Result<(), String> {
+            let assent = obj_of(av.get("assent").unwrap_or(&NULL));
+            let got = contracts::verify_assent(&cfg, &chain, &mut None, assent, &contract, &AssentOpts::default(), &p);
+            let (v, c) = match &got {
+                Ok(()) => ("ADMIT", None),
+                Err(e) => ("REFUSE", Some(*e)),
+            };
+            ensure!(
+                Some(v) == av.str_at("expected_verdict") && c == av.str_at("expected_refusal"),
+                "got {}/{:?} want {:?}/{:?}",
+                v,
+                c,
+                av.str_at("expected_verdict"),
+                av.str_at("expected_refusal")
+            );
+            if got.is_ok() {
+                if let Some(want) = av.str_at("derived_event_class") {
+                    eq_str("derived_event_class", crate::guardian::derive_event_class(reg, assent.get("payload").unwrap_or(&NULL)), want)?;
+                }
+                let view = view_at(&chain, &OriginOpts::default()).map_err(|e| e.to_string())?;
+                if let Some(rv) = av.u64_at("verified_revision") {
+                    ensure!(view.revision == rv, "verified_revision {} want {}", view.revision, rv);
+                }
+                let appr = assent.arr_at("guardian_approvals").ok_or("guardian_approvals")?;
+                let slots: Vec<Value> = appr.iter().filter_map(|a| a.get("slot").cloned()).collect();
+                let names: Vec<Value> = appr.iter().filter_map(|a| a.get("guardian_name").cloned()).collect();
+                if let Some(w) = av.get("verified_slots") {
+                    ensure!(jcs(&Value::Arr(slots)) == jcs(w), "verified_slots");
+                }
+                if let Some(w) = av.get("verified_guardians") {
+                    ensure!(jcs(&Value::Arr(names)) == jcs(w), "verified_guardians");
+                }
+            }
+            Ok(())
+        })();
+        rep.case(&format!("assent:{}", id), r);
+    }
+
+    // co-tenants sharing a legal role are covered 1-to-1 by party_id
+    rep.case(
+        "co_tenant_same_role_contract",
+        (|| -> Result<(), String> {
+            let ct = d.get("co_tenant_same_role_contract").ok_or("missing")?;
+            let k = obj_of(ct.get("contract").unwrap_or(&NULL));
+            let assents: Vec<Value> = ct.arr_at("assents").map(|a| a.iter().map(|x| obj_of(x).clone()).collect()).unwrap_or_default();
+            let got = contracts::verify_contract_assents(&cfg, &chain, &mut None, &assents, k, &AssentOpts::default(), None, &Present::default());
+            ensure!(got.is_ok() == (ct.str_at("expected_verdict") == Some("ADMIT")), "verify_contract_assents {:?}", got);
+            let covered: Vec<Value> = assents.iter().filter_map(|a| a.path("payload.party_id").cloned()).collect();
+            let parties: Vec<Value> = k.arr_at("parties").map(|a| a.iter().filter_map(|x| x.get("party_id").cloned()).collect()).unwrap_or_default();
+            if let Some(Value::Arr(w)) = ct.get("expected_covered_party_ids") {
+                let mut c = covered.clone();
+                c.sort_by(|a, b| jcs(a).cmp(&jcs(b)));
+                let mut ww = w.clone();
+                ww.sort_by(|a, b| jcs(a).cmp(&jcs(b)));
+                ensure!(jcs(&Value::Arr(c)) == jcs(&Value::Arr(ww)), "covered party_ids");
+                ensure!(parties.len() == w.len(), "every party covered");
+            }
+            Ok(())
+        })(),
+    );
+
+    // both positive name-recovery continuations
+    let nr = d.get("name_recovery_positive_traces").unwrap_or(&NULL);
+    let b2 = obj_of(nr.get("candidate_b2").unwrap_or(&NULL)).clone();
+    let b3 = obj_of(nr.get("candidate_b3").unwrap_or(&NULL)).clone();
+    let mut rb = bundle.clone();
+    rb.set("recovery_bindings", Value::Arr(vec![b2.clone(), b3.clone()]));
+    for (key, refusal_key, asserted) in [
+        ("branch_a_timely_0x10_cancel_restores_b1", "expected_cancelled_b2_refusal", hex(&object_id(&b2))),
+        ("branch_b_post_delay_recovery_promotes_b3", "expected_superseded_b1_refusal", hex(&object_id(&nb))),
+    ] {
+        let br = nr.get(key).unwrap_or(&NULL);
+        let c = br.get("chain_state").unwrap_or(&NULL);
+        rep.case(
+            &format!("name_recovery:{}", key),
+            (|| -> Result<(), String> {
+                let v = origin::verify_origin_and_status(&cfg, c, &rb, None, &OriginOpts::default()).map_err(|e| format!("origin_and_status {}", e))?;
+                eq_str("active binding_id", &v.binding_id, br.str_at("expected_active_binding_id").unwrap_or(""))?;
+                ensure!(outpoint_eq(v.recovery_seal.as_ref(), br.get("expected_active_recovery_seal")), "active recovery_seal {:?}", v.recovery_seal);
+                let o = OriginOpts {
+                    assert_binding_id: Some(asserted.clone()),
+                    ..Default::default()
+                };
+                let got = origin::verify_origin_and_status(&cfg, c, &rb, None, &o).err();
+                ensure!(got == br.str_at(refusal_key), "asserting the displaced binding: {:?} want {:?}", got, br.str_at(refusal_key));
+                Ok(())
+            })(),
+        );
+    }
+    rep
+}
