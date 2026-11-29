@@ -39,7 +39,7 @@ func (x *Ctx) VerifyLogItem(item map[string]any, itemLogID string, lc map[string
 		return nil, cCompromised
 	}
 	if lc == nil {
-		return nil, cFrame
+		return nil, frame()
 	}
 	cpEnv := mp(lc["checkpoint"])
 	cpTxid := str(lc["checkpoint_txid"])
@@ -49,14 +49,14 @@ func (x *Ctx) VerifyLogItem(item map[string]any, itemLogID string, lc map[string
 		headEnv, headTxid = cpEnv, cpTxid
 	}
 	if cpEnv == nil || cpTxid == "" || headTxid == "" {
-		return nil, cFrame
+		return nil, frame()
 	}
 	ho := CPOpts{IsHead: true, Journal: true}
 	if pc, ok := lc["predecessor_chain"]; ok {
 		ho.PredChain, _ = pc.([]any)
 		ho.HasPredChain = true
 		if ho.PredChain == nil {
-			return nil, cFrame
+			return nil, frame()
 		}
 	}
 	head, code := x.VerifyCheckpoint(headEnv, headTxid, ho)
@@ -64,7 +64,7 @@ func (x *Ctx) VerifyLogItem(item map[string]any, itemLogID string, lc map[string
 		return nil, code
 	}
 	if head.Role != o.Role {
-		return nil, cFrame
+		return nil, frame()
 	}
 	for _, l := range head.Lineage {
 		if x.logClosed(l) {
@@ -72,14 +72,14 @@ func (x *Ctx) VerifyLogItem(item map[string]any, itemLogID string, lc map[string
 		}
 	}
 	if o.ExpectedLogID != "" && !head.inLineage(o.ExpectedLogID) {
-		return nil, cFrame
+		return nil, frame()
 	}
 	inc, code := x.inclusionCP(head, cpEnv, cpTxid, mp(lc["checkpoints_proof"]))
 	if code != "" {
 		return nil, code
 	}
 	if inc.LogID != itemLogID {
-		return nil, cFrame
+		return nil, frame()
 	}
 	if code := batchIncluded(mp(lc["batch_proof"]), o.EntryKind, contentAddr(item), str(inc.P["batch_root"])); code != "" {
 		return nil, code
@@ -99,11 +99,11 @@ func (x *Ctx) inclusionCP(head *CP, cpEnv map[string]any, cpTxid string, proof m
 		return head, ""
 	}
 	if cpEnv == nil {
-		return nil, cFrame
+		return nil, frame()
 	}
 	_, p, code := x.parseCP(cpEnv)
 	if code != "" {
-		return nil, cFrame
+		return nil, frame()
 	}
 	dr := ""
 	if pl := str(p["predecessor_log_id"]); pl != "" {
@@ -117,15 +117,15 @@ func (x *Ctx) inclusionCP(head *CP, cpEnv map[string]any, cpTxid string, proof m
 		case cCompromised, cIssuerClose, "JOURNAL_LOST", "JOURNAL_FENCED":
 			return nil, code
 		}
-		return nil, cFrame
+		return nil, frame()
 	}
 	if !head.inLineage(inc.LogID) {
-		return nil, cFrame
+		return nil, frame()
 	}
 	if inc.LogID != head.LogID {
 		// ancestor in an authenticated predecessor log: bounded by that log's terminal height
 		if ph, ok := head.PredHeights[inc.LogID]; ok && inc.Height > ph {
-			return nil, cFrame
+			return nil, frame()
 		}
 		return inc, ""
 	}
@@ -133,21 +133,21 @@ func (x *Ctx) inclusionCP(head *CP, cpEnv map[string]any, cpTxid string, proof m
 		if inc.Seq == head.Seq && inc.ObjectID == head.ObjectID {
 			return inc, ""
 		}
-		return nil, cFrame
+		return nil, frame()
 	}
 	if proof == nil {
-		return nil, cFrame
+		return nil, frame()
 	}
 	pr, err := merkle.ParseCheckpointsInclusionProof(proof)
 	if err != nil || pr.LeafIndex != uint64(inc.Seq-1) || pr.TreeSize != uint64(head.Seq-1) {
-		return nil, cFrame
+		return nil, frame()
 	}
 	leaf, err := merkle.CkptLeaf(uint64(inc.Seq-1), mustHex(inc.ObjectID))
 	if err != nil {
-		return nil, cFrame
+		return nil, frame()
 	}
 	if _, err := merkle.VerifyCheckpointsInclusion(leaf, pr, mustHex(str(head.P["checkpoints_root"]))); err != nil {
-		return nil, cFrame
+		return nil, frame()
 	}
 	return inc, ""
 }
@@ -155,21 +155,21 @@ func (x *Ctx) inclusionCP(head *CP, cpEnv map[string]any, cpTxid string, proof m
 // batchIncluded verifies a BatchMerkleProof of H_tag("seallink-log-entry/1", kind || ca) under root.
 func batchIncluded(bp map[string]any, kind byte, ca, root string) string {
 	if bp == nil {
-		return cFrame
+		return frame()
 	}
 	pr, err := merkle.ParseMerkleProof(bp)
 	if err != nil {
-		return cFrame
+		return frame()
 	}
 	ld, err := merkle.LogEntryDigest(kind, mustHex(ca))
 	if err != nil || hx(pr.LeafDigest) != hx(ld) {
-		return cFrame
+		return frame()
 	}
 	if _, err := merkle.VerifyBatchProof(pr); err != nil {
-		return cFrame
+		return frame()
 	}
 	if hx(pr.Root) != root {
-		return cFrame
+		return frame()
 	}
 	return ""
 }
@@ -179,43 +179,43 @@ func batchIncluded(bp map[string]any, kind byte, ca, root string) string {
 // StateRecordInclusion.
 func (x *Ctx) CheckDenial(head *CP, key string, proof map[string]any, rec map[string]any, inc map[string]any, allowReinstate bool) DenialResult {
 	if proof == nil {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	sp, err := merkle.ParseSmtProof(proof)
 	if err != nil || sp.KeyStr != key || hx(sp.Root) != str(head.P["denials_root"]) {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	if _, err := merkle.VerifySmtProof(sp); err != nil {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	if sp.State == merkle.SmtAbsent {
 		return DenialResult{State: "absent", Allowed: true}
 	}
 	if rec == nil {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	r := wire.VerifyObject(rec, &wire.Options{Modules: x.Modules})
 	if r.Code != "" {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	rp := r.Payload
 	typ := r.Type
 	if typ != "seallink-log-revocation/1" && typ != "seallink-log-reinstatement/1" {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	if contentAddr(r.Obj) != hx(sp.Value) {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	if str(rp["denial_key"]) != key || str(rp["role"]) != head.Role || !head.inLineage(str(rp["log_id"])) {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	if str(rp["network"]) != str(head.P["network"]) || str(rp["genesis"]) != str(head.P["genesis"]) {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	hi := mp(head.P["issuer"])
 	ri := mp(rp["issuer"])
 	if !sameIssuer(str(hi["name"]), hi["registration"], str(ri["name"]), ri["registration"]) {
-		return DenialResult{Code: cFrame}
+		return DenialResult{Code: frame()}
 	}
 	// Signature height: h_intro via StateRecordInclusion, else h_head.
 	h := head.Height
@@ -243,13 +243,13 @@ func (x *Ctx) CheckDenial(head *CP, key string, proof map[string]any, rec map[st
 // stateRecordInclusion verifies a StateRecordInclusion and returns h_intro.
 func (x *Ctx) stateRecordInclusion(head *CP, rec map[string]any, typ string, inc map[string]any) (int64, string) {
 	if len(inc) < 3 || mp(inc["checkpoint"]) == nil || str(inc["checkpoint_txid"]) == "" || mp(inc["batch_proof"]) == nil {
-		return 0, cFrame
+		return 0, frame()
 	}
 	for k := range inc {
 		switch k {
 		case "checkpoint", "checkpoint_txid", "batch_proof", "checkpoints_proof":
 		default:
-			return 0, cFrame
+			return 0, frame()
 		}
 	}
 	cp, code := x.inclusionCP(head, mp(inc["checkpoint"]), str(inc["checkpoint_txid"]), mp(inc["checkpoints_proof"]))
@@ -264,7 +264,7 @@ func (x *Ctx) stateRecordInclusion(head *CP, rec map[string]any, typ string, inc
 		return 0, c
 	}
 	if cp.Height > head.Height {
-		return 0, cFrame
+		return 0, frame()
 	}
 	return cp.Height, ""
 }

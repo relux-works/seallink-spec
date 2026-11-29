@@ -42,7 +42,7 @@ func (x *Ctx) resolvePred(cp *CP, o CPOpts) (string, []string, string) {
 	need := str(cp.P["predecessor_log_id"])
 	if need == "" {
 		if len(presented) > 0 || (o.HasPredChain && o.PredChain != nil) {
-			return "", nil, cFrame
+			return "", nil, frame()
 		}
 		return "", nil, ""
 	}
@@ -53,10 +53,10 @@ func (x *Ctx) resolvePred(cp *CP, o CPOpts) (string, []string, string) {
 	childGSO := opOf(cp.P["genesis_seal_outpoint"])
 	for need != "" {
 		if len(nodes) >= MaxPredHops {
-			return "", nil, cFrame
+			return "", nil, frame()
 		}
 		if seen[need] {
-			return "", nil, cFrame
+			return "", nil, frame()
 		}
 		seen[need] = true
 		if x.logClosed(need) {
@@ -67,11 +67,11 @@ func (x *Ctx) resolvePred(cp *CP, o CPOpts) (string, []string, string) {
 			pm := mp(presented[idx])
 			idx++
 			if pm == nil || len(pm) != 2 || mp(pm["checkpoint"]) == nil || !hex64.MatchString(str(pm["checkpoint_txid"])) {
-				return "", nil, cFrame
+				return "", nil, frame()
 			}
 			_, p, code := x.parseCP(pm["checkpoint"])
 			if code != "" {
-				return "", nil, cFrame
+				return "", nil, frame()
 			}
 			n = predNode{LogID: str(p["log_id"]), Pred: str(p["predecessor_log_id"]), DR: str(p["denials_root"]),
 				IssuerName: issuerName(p), IssuerReg: mp(p["issuer"])["registration"], Env: pm["checkpoint"], Txid: str(pm["checkpoint_txid"])}
@@ -93,19 +93,19 @@ func (x *Ctx) resolvePred(cp *CP, o CPOpts) (string, []string, string) {
 			}
 			n.Height, _ = num(jh["confirmed_height"])
 		} else {
-			return "", nil, cFrame
+			return "", nil, frame()
 		}
 		if n.LogID != need || !n.Terminal {
-			return "", nil, cFrame
+			return "", nil, frame()
 		}
 		if n.IssuerName != "" && !sameIssuer(childName, childReg, n.IssuerName, n.IssuerReg) {
-			return "", nil, cFrame
+			return "", nil, frame()
 		}
 		if !n.FromJournal && !n.Handover {
-			return "", nil, cFrame
+			return "", nil, frame()
 		}
-		if n.HandoverKnown && !n.HandoverOp.eq(childGSO) {
-			return "", nil, cFrame
+		if n.HandoverKnown && childGSO.OK && !n.HandoverOp.eq(childGSO) {
+			return "", nil, frame()
 		}
 		nodes = append(nodes, n)
 		need = n.Pred
@@ -117,7 +117,7 @@ func (x *Ctx) resolvePred(cp *CP, o CPOpts) (string, []string, string) {
 		}
 	}
 	if idx < len(presented) {
-		return "", nil, cFrame
+		return "", nil, frame()
 	}
 	// Bottom-up authentication of every presented terminal predecessor checkpoint.
 	for i := len(nodes) - 1; i >= 0; i-- {
@@ -136,7 +136,7 @@ func (x *Ctx) resolvePred(cp *CP, o CPOpts) (string, []string, string) {
 			return "", nil, code
 		}
 		if code != "" {
-			return "", nil, cFrame
+			return "", nil, frame()
 		}
 		cp.PredHeights[n.LogID] = pcp.Height
 		cp.PredSeq[n.LogID] = pcp.Seq
@@ -182,7 +182,7 @@ func (x *Ctx) applyJournal(cp *CP, ex map[string]any) string {
 		ms, _ := num(ex["max_seq"])
 		switch {
 		case cp.Seq < ms:
-			return cFrame
+			return frame()
 		case cp.Seq == ms:
 			if cp.StateID != str(ex["checkpoint_state_id"]) {
 				if c := x.closeLog(cp.LogID, cp.Role); c != "" {
@@ -196,14 +196,14 @@ func (x *Ctx) applyJournal(cp *CP, ex map[string]any) string {
 			return x.persistHead(cp)
 		default:
 			if t, _ := ex["terminal"].(bool); t {
-				return cFrame
+				return frame()
 			}
 			if cp.Seq == ms+1 {
 				if str(cp.P["prev_checkpoint_id"]) != str(ex["checkpoint_object_id"]) {
-					return cFrame
+					return frame()
 				}
 				if no := opOf(ex["next_log_outpoint"]); no.OK && !opOf(cp.P["prev_log_outpoint"]).eq(no) {
-					return cFrame
+					return frame()
 				}
 			}
 			return x.persistHead(cp)

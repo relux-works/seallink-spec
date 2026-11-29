@@ -41,7 +41,9 @@ func docOpts(c *Case, g *Cfg) logs.DocOpts {
 	return o
 }
 
-func postFail(d string) Outcome { return Outcome{Verdict: "REFUSE", Refusal: "POSTCONDITION", Detail: d} }
+func postFail(d string) Outcome {
+	return Outcome{Verdict: "REFUSE", Refusal: "POSTCONDITION", Detail: d}
+}
 
 func init() {
 	Register("credential", func(c *Case) Outcome {
@@ -64,6 +66,37 @@ func init() {
 		x, g := logCtx(c)
 		return FromCode(x.VerifyTicket(c.Inputs["ticket"], logs.TicketOpts{Policy: inMap(c, "policy"),
 			Provisional: arrOf(c.Inputs["provisional_revocations"]), BundlesByOID: inMap(c, "origin_bundles_by_oid"), ObsCfg: g.Obs(0)}))
+	})
+	Register("log_fraud", func(c *Case) Outcome {
+		x, g := logCtx(c)
+		_, code := x.VerifyFraud(c.Inputs["fraud"])
+		writes, closures := 0, 0
+		if x.J != nil {
+			writes = x.J.Writes
+			for _, e := range x.J.Entries {
+				if e["kind"] == "closure" {
+					closures++
+				}
+			}
+		}
+		if inBool(c, "expect_zero_writes", false) && writes != 0 {
+			return postFail("journal writes")
+		}
+		if inBool(c, "expect_zero_closures", false) && closures != 0 {
+			return postFail("closures")
+		}
+		if code != "" {
+			return Refuse(code)
+		}
+		if t := inMap(c, "post_fraud_ticket"); t != nil {
+			return FromCode(x.VerifyTicket(t, logs.TicketOpts{Policy: inMap(c, "post_fraud_policy"), ObsCfg: g.Obs(0)}))
+		}
+		if r := inMap(c, "post_fraud_release"); r != nil {
+			o := docOpts(c, g)
+			o.LogCtx = inMap(c, "post_fraud_log_ctx")
+			return FromCode(x.VerifyRelease(r, o))
+		}
+		return Admit()
 	})
 	Register("log_checkpoint", func(c *Case) Outcome {
 		x, _ := logCtx(c)

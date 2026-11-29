@@ -61,7 +61,7 @@ func (x *Ctx) logTracked(env, p map[string]any, pin map[string]any, role, key st
 	}
 	hi := mp(res.Head.P["issuer"])
 	if !sameIssuer(str(pin["name"]), pin["registration"], str(hi["name"]), hi["registration"]) {
-		return nil, cFrame
+		return nil, frame()
 	}
 	d := x.CheckDenial(res.Head, key, mp(lc["smt_proof"]), mp(lc["state_record"]), mp(lc["state_record_inclusion"]), o.AllowReinstatement)
 	if d.Code != "" {
@@ -112,10 +112,10 @@ func (x *Ctx) revocableSeal(env, p map[string]any, seal map[string]any, causeAct
 			if doc != nil {
 				r := wire.VerifyObject(doc, &wire.Options{Modules: x.Modules, ExpectedType: "seallink-credential-withdrawal/1"})
 				if r.Code != "" {
-					return cFrame
+					return frame()
 				}
 				if str(doc["credential_id"]) != id || str(doc["genesis"]) != str(p["genesis"]) || hx(wire.Digest(doc)) != hx(f.Commitment) {
-					return cFrame
+					return frame()
 				}
 			}
 			if x.J != nil {

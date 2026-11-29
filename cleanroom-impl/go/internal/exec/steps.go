@@ -776,3 +776,23 @@ func (s *state) profileChecks(cap, args map[string]any) string {
 	}
 	return ""
 }
+
+// MechanicalTextBan applies the Step 11c text ban to a grant payload in isolation (the
+// constraints-and-schemas semantic fixture `grant-terms-text-on-mechanical-mail`).
+func MechanicalTextBan(p map[string]any) string {
+	if p == nil {
+		return ""
+	}
+	if _, ok := p["terms_text"]; !ok {
+		return ""
+	}
+	for _, c := range chain.A(p, "capabilities") {
+		cm, _ := c.(map[string]any)
+		if a := actionReg(chain.S(cm, "action")); a != nil {
+			if mech, _ := chain.B(a, "mechanical"); mech {
+				return "GRANT_TEXT_FORBIDDEN"
+			}
+		}
+	}
+	return ""
+}

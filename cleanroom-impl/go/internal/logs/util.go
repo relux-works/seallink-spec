@@ -7,6 +7,8 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"path/filepath"
+	"runtime"
 	"strconv"
 
 	"seallink-cleanroom/internal/chain"
@@ -70,8 +72,8 @@ func (x *Ctx) EffDepth() int64 {
 // ---- JSON helpers ----
 
 func mp(v any) map[string]any { m, _ := v.(map[string]any); return m }
-func arr(v any) []any          { a, _ := v.([]any); return a }
-func str(v any) string         { s, _ := v.(string); return s }
+func arr(v any) []any         { a, _ := v.([]any); return a }
+func str(v any) string        { s, _ := v.(string); return s }
 
 func num(v any) (int64, bool) {
 	n, ok := v.(json.Number)
@@ -326,4 +328,17 @@ func (x *Ctx) logClosed(logID string) bool {
 	}
 	_, ok := x.J.Closed("log", logID)
 	return ok
+}
+
+// TraceFrames, when non-nil, receives the source location of every CHAIN_FRAME_INVALID
+// produced by this package (diagnostics only).
+var TraceFrames func(loc string)
+
+// frame returns CHAIN_FRAME_INVALID, recording the caller location when tracing.
+func frame() string {
+	if TraceFrames != nil {
+		_, file, line, _ := runtime.Caller(1)
+		TraceFrames(filepath.Base(file) + ":" + strconv.Itoa(line))
+	}
+	return cFrame
 }

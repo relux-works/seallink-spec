@@ -114,24 +114,24 @@ func (x *Ctx) chainMatch(p map[string]any) string {
 func (x *Ctx) checkLayout(tx map[string]any, p map[string]any, ca string) string {
 	lay, conflict := txLayout(tx)
 	if conflict {
-		return cFrame
+		return frame()
 	}
 	o0, ok := lay[0]
 	if !ok || !ledger.IsSLNK(o0.Script) {
-		return cFrame
+		return frame()
 	}
 	f, err := ledger.DecodeOpReturn(o0.Script)
 	if err != nil || f == nil || f.Action != ledger.ActionLogCheckpoint || hx(f.Commitment) != ca {
-		return cFrame
+		return frame()
 	}
 	if o0.HasVal && o0.Value != 0 {
-		return cFrame
+		return frame()
 	}
 	// no other 0x14 frame anywhere
 	for vo, o := range lay {
 		if vo != 0 && ledger.IsOpReturn(o.Script) && ledger.IsSLNK(o.Script) {
 			if g, err := ledger.DecodeOpReturn(o.Script); err != nil || (g != nil && g.Action == ledger.ActionLogCheckpoint) {
-				return cFrame
+				return frame()
 			}
 		}
 	}
@@ -141,25 +141,25 @@ func (x *Ctx) checkLayout(tx map[string]any, p map[string]any, ca string) string
 	case !terminal:
 		spk, _, err := ledger.CompilePolicy(mp(p["next_log_policy"]))
 		if err != nil || !has1 || ledger.IsP2A(o1.Script) || !bytes.Equal(o1.Script, spk) {
-			return cFrame
+			return frame()
 		}
 	case p["handover_next_policy"] != nil:
 		spk, _, err := ledger.CompilePolicy(mp(p["handover_next_policy"]))
 		if err != nil || !has1 || ledger.IsP2A(o1.Script) || !bytes.Equal(o1.Script, spk) {
-			return cFrame
+			return frame()
 		}
 	default: // permanent EOL
 		for vo := range lay {
 			if vo >= 3 {
-				return cFrame
+				return frame()
 			}
 		}
 		if has1 {
 			if !ledger.IsP2A(o1.Script) {
-				return cFrame
+				return frame()
 			}
 		} else if _, has2 := lay[2]; has2 {
-			return cFrame
+			return frame()
 		}
 	}
 	return ""
@@ -172,46 +172,46 @@ func (x *Ctx) walk(p map[string]any, stop outpoint, stopSeq int64) string {
 	gso := opOf(p["genesis_seal_outpoint"])
 	op := opOf(p["prev_log_outpoint"])
 	if !gso.OK || !op.OK {
-		return cFrame
+		return frame()
 	}
 	hops := int64(0)
 	for {
 		if op.eq(gso) {
 			if hops != seq-1 {
-				return cFrame
+				return frame()
 			}
 			return ""
 		}
 		if stop.OK && op.eq(stop) {
 			if hops != seq-stopSeq-1 {
-				return cFrame
+				return frame()
 			}
 			return ""
 		}
 		x.Steps++
 		if x.MaxSteps > 0 && x.Steps > x.MaxSteps {
-			return cFrame
+			return frame()
 		}
 		hops++
 		if hops > seq {
-			return cFrame
+			return frame()
 		}
 		if op.Vout != 1 {
-			return cFrame
+			return frame()
 		}
 		tx := x.V.Tx(op.Txid)
 		if tx == nil {
-			return cFrame
+			return frame()
 		}
 		if _, ok := x.confirmedTx(op.Txid); !ok {
-			return cFrame
+			return frame()
 		}
 		if !is0x14Tx(tx) {
-			return cFrame
+			return frame()
 		}
 		lay, _ := txLayout(tx)
 		if o1, ok := lay[1]; !ok || ledger.IsP2A(o1.Script) {
-			return cFrame
+			return frame()
 		}
 		next := outpoint{}
 		for _, in := range chain.A(tx, "inputs") {
@@ -229,7 +229,7 @@ func (x *Ctx) walk(p map[string]any, stop outpoint, stopSeq int64) string {
 			}
 		}
 		if !next.OK {
-			return cFrame
+			return frame()
 		}
 		op = next
 	}
@@ -254,21 +254,21 @@ func (x *Ctx) headFresh(cp *CP) string {
 		return ""
 	}
 	if !sp.Known || sp.Tx == nil {
-		return cFrame
+		return frame()
 	}
 	if !is0x14Tx(sp.Tx) {
-		return cFrame
+		return frame()
 	}
 	if h, ok := x.confirmedTx(sp.Txid); ok {
 		if x.V.Depth(h) >= x.EffDepth() {
-			return cFrame
+			return frame()
 		}
 		return ""
 	}
 	if inMempool(sp.Tx) {
 		return ""
 	}
-	return cFrame
+	return frame()
 }
 
 // VerifyCheckpoint verifies one seallink-log-checkpoint/1 anchored by txid.
@@ -301,14 +301,14 @@ func (x *Ctx) VerifyCheckpoint(env any, txid string, o CPOpts) (*CP, string) {
 	if str(p["predecessor_log_id"]) != "" && cp.Seq == 1 {
 		if str(p["predecessor_terminal_denials_root"]) != predTermDR && predTermDR != "" {
 			if !o.Lenient {
-				return cp, cFrame
+				return cp, frame()
 			}
 			cp.PredRootMismatch = true
 		}
 		predTermDR = str(p["predecessor_terminal_denials_root"])
 	}
 	if id, ok := computeLogID(p, predTermDR); !ok || id != cp.LogID {
-		return cp, cFrame
+		return cp, frame()
 	}
 	if o.Journal && x.logClosed(cp.LogID) {
 		return cp, cCompromised
@@ -338,43 +338,43 @@ func (x *Ctx) VerifyCheckpoint(env any, txid string, o CPOpts) (*CP, string) {
 	bc, _ := num(p["batch_count"])
 	cum, _ := num(p["cumulative_entries_count"])
 	if bc == 0 && str(p["batch_root"]) != hx(merkle.BatchEmptyRoot()) {
-		return cp, cFrame
+		return cp, frame()
 	}
 	gso := opOf(p["genesis_seal_outpoint"])
 	prevOp := opOf(p["prev_log_outpoint"])
 	if cp.Seq == 1 {
 		if !prevOp.eq(gso) {
-			return cp, cFrame
+			return cp, frame()
 		}
 		if !o.Lenient {
 			if str(p["checkpoints_root"]) != hx(merkle.CkptEmptyRoot()) || cum != bc {
-				return cp, cFrame
+				return cp, frame()
 			}
 			if pd := str(p["predecessor_terminal_denials_root"]); pd != "" && str(p["denials_root"]) != pd {
-				return cp, cFrame
+				return cp, frame()
 			}
 		}
 	} else if cum < bc && !o.Lenient {
-		return cp, cFrame
+		return cp, frame()
 	}
 	if o.GenesisSeal != nil {
 		gs := opOf(o.GenesisSeal)
 		if !gs.eq(gso) {
-			return cp, cFrame
+			return cp, frame()
 		}
 		spk, _, err := ledger.CompilePolicy(mp(o.GenesisSeal["script_policy"]))
 		got, ok := x.V.OutputScript(gs.Txid, gs.Vout)
 		if err != nil || !ok || !bytes.Equal(spk, got) {
-			return cp, cFrame
+			return cp, frame()
 		}
 		if _, ok := x.confirmedTx(gs.Txid); !ok {
-			return cp, cFrame
+			return cp, frame()
 		}
 	}
 
 	// cp tx spends prev_log_outpoint (and no conflicting spender is observed).
 	if !spendsOutpoint(tx, prevOp) || x.spentByOther(prevOp, txid) {
-		return cp, cFrame
+		return cp, frame()
 	}
 
 	// Journal ex_head (for walk termination).
@@ -433,27 +433,27 @@ func (x *Ctx) checkPrev(cp *CP, prevEnv map[string]any, prevTxid string) string 
 	prev, code := x.VerifyCheckpoint(prevEnv, prevTxid, CPOpts{SkipPred: true, PredTermDR: x.predRootFor(cp)})
 	_ = sub
 	if code != "" {
-		return cFrame
+		return frame()
 	}
 	if prev.LogID != cp.LogID || prev.Seq != cp.Seq-1 || prev.Terminal {
-		return cFrame
+		return frame()
 	}
 	if str(cp.P["prev_checkpoint_id"]) != prev.ObjectID {
-		return cFrame
+		return frame()
 	}
 	if !opOf(cp.P["prev_log_outpoint"]).eq(outpoint{Txid: prevTxid, Vout: 1, OK: true}) {
-		return cFrame
+		return frame()
 	}
 	bc, _ := num(cp.P["batch_count"])
 	cum, _ := num(cp.P["cumulative_entries_count"])
 	pcum, _ := num(prev.P["cumulative_entries_count"])
 	if cum != pcum+bc {
-		return cFrame
+		return frame()
 	}
 	if cp.Seq == 2 {
 		leaf, err := merkle.CkptLeaf(0, mustHex(prev.ObjectID))
 		if err != nil || str(cp.P["checkpoints_root"]) != hx(merkle.MTH([][]byte{leaf})) {
-			return cFrame
+			return frame()
 		}
 	}
 	return ""
