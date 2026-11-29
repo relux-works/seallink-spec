@@ -1,0 +1,8 @@
+[control] admit_and_reserve vector d16-h04-rebracket-tip-now-reaches-not-after-unix-refuse -> ('REFUSE', 'GRANT_WINDOW_CLOSED')
+[bearer] session_open: ADMIT None; grant.not_after_unix = 1795220110
+[bearer] use, chain.now = not_after_unix - 1 (1795220109), no rebracket          : ('ADMIT', None, 0)
+[bearer] same use, rebracket_tip.now = not_after_unix + 0    (bracket check: None) : ('ADMIT', None, 0)
+[bearer] same use, rebracket_tip.now = not_after_unix + 1    (bracket check: None) : ('ADMIT', None, 0)
+[bearer] same use, rebracket_tip.now = not_after_unix + 600  (bracket check: None) : ('ADMIT', None, 0)
+
+RESULT: CONFIRMED — bearer use executes at decision clock >= not_after_unix (['ADMIT', 'ADMIT', 'ADMIT']); signed invocation under the same rule refuses ('REFUSE', 'GRANT_WINDOW_CLOSED')

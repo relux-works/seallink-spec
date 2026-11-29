@@ -1,0 +1,9 @@
+grant: action=mail/read contract_id=False recipient=name:id/alice-acct-agent issuer=id/alice
+diag: verifier's own history-based origin detection on case [3]: _historical_origin_id=abababababababababababababababababababababababababababababababab err=None
+[1] baseline non-contract named-recipient invocation              : ('ADMIT', None)
+[2] recipient registration origin-bound (registered_bindings)     : ('ADMIT', None)   <- gate never consulted
+[3] recipient carries link.origin in owner-authored history       : ('ADMIT', None)   <- gate never consulted
+[4] control: ROOT ISSUER registration origin-bound, same invocation: ('REFUSE', 'ORIGIN_UNVERIFIED')
+[5] control: CONTRACT-bound named recipient origin-bound (d16-q5) : ('REFUSE', 'ORIGIN_UNVERIFIED')  (caught only via party assent)
+
+RESULT: CONFIRMED — origin-bound named recipient admitted with zero origin verification
