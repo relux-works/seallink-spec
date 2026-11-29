@@ -1,6 +1,7 @@
 package runner
 
 import (
+	"seallink-cleanroom/internal/journal"
 	"encoding/hex"
 
 	"seallink-cleanroom/internal/chain"
@@ -26,8 +27,8 @@ func identityEnv(c *Case) *identity.Env {
 		MaxAutomatonSteps:   g.MaxAutomatonSteps,
 		MaxHistorySteps:     g.MaxHistorySteps,
 		Manifests:           inMap(c, "manifests"),
-		ManifestHeads:       JournalManifestHeads(jd),
-		Journal:             identity.LoadJournal(jd),
+		ManifestHeads:       sharedHeads(c, JournalManifestHeads(jd)),
+		Journal:             sharedOr(c, identity.LoadJournal(jd)),
 		IsForeignService:    g.IsForeignService,
 	}
 	return e
@@ -139,4 +140,19 @@ func init() {
 		g := NewCfg(c)
 		return FromCode(identity.ValidateVerifierPins(c.Inputs["trusted_origin_issuer_pins"], g.PinnedNetwork, g.PinnedGenesis))
 	})
+}
+
+// sharedOr prefers a journal injected by a multi-step runner.
+func sharedOr(c *Case, j *journal.Journal) *journal.Journal {
+	if c.J != nil {
+		return c.J
+	}
+	return j
+}
+
+func sharedHeads(c *Case, h []map[string]any) []map[string]any {
+	if c.J != nil {
+		return c.J.ManifestHeads
+	}
+	return h
 }

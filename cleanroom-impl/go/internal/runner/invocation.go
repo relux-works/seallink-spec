@@ -40,6 +40,9 @@ func NewRequest(c *Case, g *Cfg, j *journal.Journal) *exec.Request {
 }
 
 func journalFor(c *Case) *journal.Journal {
+	if c.J != nil {
+		return c.J
+	}
 	j := journal.FromDict(inMap(c, "journal"))
 	if w := inMap(c, "external_witness"); w != nil && j != nil {
 		if id := chain.S(w, "journal_id"); id != "" {

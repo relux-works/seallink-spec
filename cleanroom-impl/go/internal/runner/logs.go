@@ -60,6 +60,11 @@ func init() {
 		x, g := logCtx(c)
 		return FromCode(x.VerifyRelease(c.Inputs["release"], docOpts(c, g)))
 	})
+	Register("artifact_ticket", func(c *Case) Outcome {
+		x, g := logCtx(c)
+		return FromCode(x.VerifyTicket(c.Inputs["ticket"], logs.TicketOpts{Policy: inMap(c, "policy"),
+			Provisional: arrOf(c.Inputs["provisional_revocations"]), BundlesByOID: inMap(c, "origin_bundles_by_oid"), ObsCfg: g.Obs(0)}))
+	})
 	Register("log_checkpoint", func(c *Case) Outcome {
 		x, _ := logCtx(c)
 		if x.V == nil {

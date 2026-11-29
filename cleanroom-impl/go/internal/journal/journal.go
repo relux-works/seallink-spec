@@ -261,8 +261,15 @@ func (j *Journal) apply(e map[string]any) {
 		id := str(body["invocation_id"])
 		j.Reservations[id] = body
 		j.Nonces[str(body["nonce"])] = id
+		ra, _ := num(body["recorded_at"])
 		for _, r := range arr(body["reservations"]) {
 			rm := mapOf(r)
+			if w := str(rm["window"]); strings.HasPrefix(w, "seconds:") {
+				qk := str(rm["quota_kind"]) + "|" + str(rm["resource"]) + "|" + str(rm["unit"]) + "|" + w
+				if ra > j.QuotaWM[qk] {
+					j.QuotaWM[qk] = ra
+				}
+			}
 			k := LineKey(rm)
 			if j.Quotas[k] == nil {
 				j.Quotas[k] = &QuotaBal{}
@@ -476,6 +483,16 @@ func (j *Journal) RowStopped(grantID string, ordinal int64) bool {
 func (j *Journal) AddClosure(subject map[string]any, cause string, observedAt int64, extra map[string]any) string {
 	if j == nil {
 		return ""
+	}
+	// idempotent: an identical (subject, cause) closure is never re-journaled
+	sk, _ := jcs.CanonicalLenient(subject)
+	for _, c := range j.Closures {
+		if c.Cause != cause || c.Subject == nil {
+			continue
+		}
+		if ck, _ := jcs.CanonicalLenient(c.Subject); string(ck) == string(sk) {
+			return ""
+		}
 	}
 	body := map[string]any{"subject": subject, "cause": cause, "observed_at": json.Number(strconv.FormatInt(observedAt, 10))}
 	for k, v := range extra {

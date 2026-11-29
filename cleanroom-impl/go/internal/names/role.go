@@ -162,29 +162,8 @@ func (r *Resolution) Manifest(v *chain.View, manifests map[string]any, heads []m
 	if chain.S(cand, "owner") != r.Name || chain.S(cand, "network") != v.Network() {
 		return nil, "MANIFEST_MISMATCH"
 	}
-	seqN, _ := chain.I(cand, "seq")
-	for _, hd := range heads {
-		if chain.S(hd, "name") != r.Name || (chain.S(hd, "reg_key") != "" && chain.S(hd, "reg_key") != r.RegKey()) {
-			continue
-		}
-		ps, _ := chain.I(hd, "seq")
-		if seqN < ps || (seqN == ps && chain.S(hd, "sha256") != ca) {
-			return nil, "MANIFEST_ROLLBACK"
-		}
-		// per-set watermarks
-		for k, x := range chain.Mp(hd, "sets") {
-			xm, _ := x.(map[string]any)
-			nsets := chain.Mp(cand, "sets")
-			ns := chain.Mp(nsets, k)
-			if ns == nil {
-				continue
-			}
-			a, _ := chain.I(xm, "seq")
-			b, _ := chain.I(ns, "seq")
-			if b < a || (b == a && chain.S(xm, "sha256") != chain.S(ns, "sha256")) {
-				return nil, "MANIFEST_ROLLBACK"
-			}
-		}
+	if _, code := r.NextHead(cand, ca, heads); code != "" {
+		return nil, code
 	}
 	// role_policies preimages participate in SL-IDEN-003 disjointness
 	rp := map[string]map[string]any{}
@@ -197,4 +176,96 @@ func (r *Resolution) Manifest(v *chain.View, manifests map[string]any, heads []m
 		return nil, c
 	}
 	return cand, ""
+}
+
+func headSha(h map[string]any) string {
+	if s := chain.S(h, "sha256"); s != "" {
+		return s
+	}
+	return chain.S(h, "manifest_sha256")
+}
+
+func (r *Resolution) headMatches(h map[string]any) bool {
+	if chain.S(h, "name") != r.Name {
+		return false
+	}
+	if rk := chain.S(h, "reg_key"); rk != "" {
+		return rk == r.RegKey()
+	}
+	if reg := chain.Mp(h, "registration"); reg != nil {
+		v, _ := chain.I(reg, "vout")
+		return chain.S(reg, "txid")+":"+itoa(v) == r.RegKey()
+	}
+	return true
+}
+
+// NextHead enforces SL-IDEN-008 monotonicity / removal marks against journal heads and returns
+// the new manifest-head body (nil when the observed manifest equals the latest head).
+func (r *Resolution) NextHead(cand map[string]any, ca string, heads []map[string]any) (map[string]any, string) {
+	var prev map[string]any
+	removed := map[string]int64{}
+	for _, h := range heads {
+		if !r.headMatches(h) {
+			continue
+		}
+		prev = h
+		for k, x := range chain.Mp(h, "removed_sets") {
+			n, _ := x.(json.Number).Int64()
+			if n > removed[k] {
+				removed[k] = n
+			}
+		}
+	}
+	seqN, _ := chain.I(cand, "seq")
+	nsets := chain.Mp(cand, "sets")
+	if prev != nil {
+		ps, _ := chain.I(prev, "seq")
+		if seqN < ps || (seqN == ps && headSha(prev) != ca) {
+			return nil, "MANIFEST_ROLLBACK"
+		}
+		if seqN == ps {
+			return nil, ""
+		}
+		for k, x := range chain.Mp(prev, "sets") {
+			xm, _ := x.(map[string]any)
+			ns := chain.Mp(nsets, k)
+			if ns == nil {
+				a, _ := chain.I(xm, "seq")
+				if a > removed[k] {
+					removed[k] = a
+				}
+				continue
+			}
+			a, _ := chain.I(xm, "seq")
+			b, _ := chain.I(ns, "seq")
+			if b < a || (b == a && chain.S(xm, "sha256") != chain.S(ns, "sha256")) {
+				return nil, "MANIFEST_ROLLBACK"
+			}
+		}
+	}
+	for k, x := range nsets {
+		xm, _ := x.(map[string]any)
+		if rs, ok := removed[k]; ok {
+			b, _ := chain.I(xm, "seq")
+			if b <= rs {
+				return nil, "MANIFEST_ROLLBACK"
+			}
+			delete(removed, k)
+		}
+	}
+	body := map[string]any{"name": r.Name, "registration": r.Registration, "seq": cand["seq"], "manifest_sha256": ca}
+	if r.Current != nil {
+		body["anchoring_txid"] = r.Current.Txid
+	}
+	if len(nsets) > 0 {
+		body["sets"] = nsets
+	}
+	if len(removed) > 0 {
+		rm := map[string]any{}
+		for k, v := range removed {
+			rm[k] = jsonNum(v)
+		}
+		body["removed_sets"] = rm
+	}
+	return body, ""
 }

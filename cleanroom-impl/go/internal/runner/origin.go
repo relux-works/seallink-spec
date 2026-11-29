@@ -21,7 +21,7 @@ func init() {
 	Register("origin_status", func(c *Case) Outcome {
 		g := NewCfg(c)
 		v := chain.New(c.Inputs["chain"])
-		j := journal.FromDict(inMap(c, "journal"))
+		j := CaseJournal(c)
 		ctx, code := origin.Run(v, inMap(c, "origin_bundle"), gateOpts(c, g, j))
 		if code != "" {
 			return Refuse(code)

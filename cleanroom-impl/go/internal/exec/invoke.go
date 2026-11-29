@@ -531,9 +531,29 @@ func (s *state) issuer() string {
 	if rp := chain.Mp(iss, "role_policy"); rp != nil {
 		bs := authz.Breaks(res, s.v.Genesis(), authz.CandidatePolicies(res, rp))
 		if hc, ok := authz.MinHC(bs, "grant", names.PolicyHash(rp)); ok && s.v.TipHeight() >= hc {
+			if s.r.J != nil {
+				subj := map[string]any{"subject_kind": "role", "name": res.Name, "registration": res.Registration, "role": "grant", "policy_sha256": names.PolicyHash(rp), "cutoff_height": jnum(hc)}
+				s.r.J.AddClosure(subj, "CRED_ISSUER_CLOSED", s.now, map[string]any{"observed_height": jnum(s.v.TipHeight())})
+			}
 			return "CRED_ISSUER_CLOSED"
 		}
+	}	// authenticate root_grant against the historical link.grant (at recent_block) BEFORE any
+	// durable role closure (SPEC-06 §4 Step 7a).
+	if rhp != nil {
+		hp, hu := res.RoleAt("grant", *rhp)
+		if hu != nil && hp.Present && !hp.Bad {
+			var hist map[string]any
+			if hp.Key != "" {
+				hist = names.SingleKeyPolicy(hp.Key)
+			} else if rp := chain.Mp(iss, "role_policy"); rp != nil && names.PolicyHash(rp) == hp.PinHash {
+				hist = rp
+			}
+			if hist == nil || !names.SamePolicy(chain.Mp(chain.Mp(s.grants[0], "signatures"), "policy"), hist) {
+				return "WIRE_SIGNATURE"
+			}
+		}
 	}
+
 	code = ""
 	if rhp != nil {
 		code = res.Continuity("grant", *rhp)

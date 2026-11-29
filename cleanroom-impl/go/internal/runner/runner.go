@@ -4,6 +4,8 @@ package runner
 
 import (
 	"fmt"
+
+	"seallink-cleanroom/internal/journal"
 	"runtime/debug"
 	"sort"
 	"strings"
@@ -20,6 +22,16 @@ type Case struct {
 	ExpVerdict string // security suite; "REFUSE" for the matrix
 	ExpRefusal string // "" when null
 	Note       string
+	// J is a shared journal injected by multi-step runners (nil = build from inputs).
+	J *journal.Journal
+}
+
+// CaseJournal returns the shared journal or one rebuilt from the `journal` input dict.
+func CaseJournal(c *Case) *journal.Journal {
+	if c.J != nil {
+		return c.J
+	}
+	return journal.FromDict(inMap(c, "journal"))
 }
 
 // Outcome is a verifier verdict.
