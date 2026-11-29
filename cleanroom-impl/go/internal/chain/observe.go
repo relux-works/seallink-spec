@@ -217,13 +217,33 @@ func (v *View) CheckRebracket(c ObsConfig) string {
 		return r
 	}
 	now, haveNow := I(v.M, "now")
+	ht, fs := v.HeaderTime(), int64(0)
+	fs, _ = I(v.M, "tip_first_sight")
 	if rt != nil {
 		if n, ok := I(rt, "now"); ok {
 			now, haveNow = n, true
+		}
+		// SPEC-GAP: vectors carry rebracket_tip.header_time / first_sight although
+		// ChainViewTipRef (chainview.schema.json) only allows hash/height/now.
+		if h, ok := I(rt, "header_time"); ok {
+			ht = h
+		}
+		if f, ok := I(rt, "first_sight"); ok {
+			fs = f
 		}
 	}
 	if r := v.CheckClock(now, haveNow); r != "" {
 		return r
 	}
-	return v.CheckStale(now, c.RiskClass)
+	if ht-now > FutureBoundS {
+		return "CHAIN_CLOCK_ERROR"
+	}
+	age := now - ht
+	if a2 := now - fs; a2 > age {
+		age = a2
+	}
+	if age > Cutoff(c.RiskClass) {
+		return "CHAIN_TIP_STALE"
+	}
+	return ""
 }

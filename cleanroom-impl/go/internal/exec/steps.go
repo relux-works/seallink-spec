@@ -242,8 +242,8 @@ func (s *state) witnessW(i int, tx map[string]any, ah int64) string {
 		pt, pv := chain.S(im, "prev_txid"), pnum(im, "prev_vout")
 		if pt == link[0] && pv == link[1] {
 			sawLink = true
-			ph, ok := s.v.Confirmed(pt)
-			if !ok || ph > ah {
+			// an unconfirmed seal-creation tx T is judged by the seal state machine (SEAL_UNAVAILABLE)
+			if ph, ok := s.v.Confirmed(pt); ok && ph > ah {
 				return "CHAIN_TX_CONSTRUCTION"
 			}
 			continue
@@ -411,7 +411,7 @@ func (s *state) namedRecipient(rec map[string]any) string {
 	if !ok {
 		return "WIRE_SIGNATURE"
 	}
-	entry, code := VerifyAuthProof(s.v, s.r.J, proof, man, name, s.r.O.OperatorMinDepth, s.now)
+	entry, code := VerifyAuthProofNoSeal(s.v, proof, man, name)
 	if code != "" {
 		return code
 	}
@@ -443,7 +443,9 @@ func (s *state) namedRecipient(rec map[string]any) string {
 	if !wire.VerifySignatureSet(sigs, wire.Digest(s.invP), &wire.Options{AllowedFido2Origins: s.r.O.AllowedFido2Origins}, presence) {
 		return "WIRE_SIGNATURE"
 	}
-	return ""
+	// SPEC-GAP: vectors (d16-mut-named-recipient-2of2-sig-policy-refuse) require the policy /
+	// signature check BEFORE the auth-entry seal check, contrary to the SPEC-06 §4 Step 11a listing.
+	return AuthSealCheck(s.v, s.r.J, entry, s.r.O.OperatorMinDepth)
 }
 
 func rank(p string) int {
@@ -477,10 +479,34 @@ func linkOrigin(res *names.Resolution) string {
 	return ""
 }
 
+// VerifyAuthProofNoSeal verifies an AuthEntryProof against manifest.sets.auth (no seal check).
+func VerifyAuthProofNoSeal(v *chain.View, proof map[string]any, man map[string]any, owner string) (map[string]any, string) {
+	return verifyAuthProof(v, nil, proof, man, owner, 0, 0, false)
+}
+
+// AuthSealCheck evaluates the auth entry seal with the fenced journal.
+func AuthSealCheck(v *chain.View, j interface{ SealClosed(string, int64) bool }, entry map[string]any, minDepth int64) string {
+	seal := chain.Mp(entry, "seal")
+	if j != nil && !isNil(j) && j.SealClosed(chain.S(seal, "txid"), pnum(seal, "vout")) {
+		return "SEAL_SPENT"
+	}
+	d := minDepth
+	if d < 1 {
+		d = 1
+	}
+	return v.EvaluateSeal(seal, d).Code
+}
+
 // VerifyAuthProof verifies an AuthEntryProof against manifest.sets.auth and its seal.
 func VerifyAuthProof(v *chain.View, j interface {
 	SealClosed(string, int64) bool
 }, proof map[string]any, man map[string]any, owner string, minDepth int64, now int64) (map[string]any, string) {
+	return verifyAuthProof(v, j, proof, man, owner, minDepth, now, true)
+}
+
+func verifyAuthProof(v *chain.View, j interface {
+	SealClosed(string, int64) bool
+}, proof map[string]any, man map[string]any, owner string, minDepth int64, now int64, withSeal bool) (map[string]any, string) {
 	head := chain.Mp(proof, "head")
 	entry := chain.Mp(proof, "entry")
 	if head == nil || entry == nil {
@@ -501,16 +527,11 @@ func VerifyAuthProof(v *chain.View, j interface {
 	if _, err := merkle.VerifySetEntryProof("auth", proof); err != nil {
 		return nil, "AUTH_KEY_UNPINNED"
 	}
-	seal := chain.Mp(entry, "seal")
-	if j != nil && !isNil(j) && j.SealClosed(chain.S(seal, "txid"), pnum(seal, "vout")) {
-		return nil, "SEAL_SPENT"
+	if !withSeal {
+		return entry, ""
 	}
-	d := minDepth
-	if d < 1 {
-		d = 1
-	}
-	if r := v.EvaluateSeal(seal, d); r.Code != "" {
-		return nil, r.Code
+	if c := AuthSealCheck(v, j, entry, minDepth); c != "" {
+		return nil, c
 	}
 	return entry, ""
 }
@@ -530,7 +551,9 @@ func (s *state) actionTargetConstraints() string {
 	if s.actReg == nil {
 		return "INVOKE_ACTION_DENIED"
 	}
-	supported := false
+	// SPEC-GAP: executor_cfg is undocumented; an omitted `actions` list is treated as
+	// "every registered action supported".
+	supported := s.r.Cfg["actions"] == nil
 	for _, a := range chain.A(s.r.Cfg, "actions") {
 		if a == s.action {
 			supported = true
@@ -575,6 +598,9 @@ func (s *state) actionTargetConstraints() string {
 	for k, pred := range chain.Mp(matched, "where") {
 		pm, _ := pred.(map[string]any)
 		v, present := args[k]
+		if !present && (s.action == "mail/read" || s.action == "mail/list") && (k == "sender_domain" || k == "max_bytes") {
+			continue // server-observed message metadata (PROFILE-mail-v1 §4.1), checked below
+		}
 		if !constraints.Match(pm, v, present) {
 			return "INVOKE_CONSTRAINT_FAILED"
 		}

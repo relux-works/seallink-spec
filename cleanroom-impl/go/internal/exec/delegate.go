@@ -520,11 +520,11 @@ func (s *state) recheckAndReserve() Result {
 	}
 	if r.J != nil {
 		switch r.WriteRace {
-		case "fenced":
+		case "fence", "fenced":
 			r.J.Witness.WriteToken++
-		case "lost":
+		case "drift", "lost":
 			r.J.Witness.Pos += 2
-		case "value_error":
+		case "value_err", "value_error":
 			return refuse("WIRE_SIZE")
 		}
 		if _, code := r.J.Append("reservation", body); code != "" {

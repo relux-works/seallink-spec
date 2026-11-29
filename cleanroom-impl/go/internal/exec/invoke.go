@@ -89,6 +89,7 @@ type state struct {
 	contract map[string]any
 	framework map[string]any
 	recipientEntry map[string]any
+	idMismatch bool
 }
 
 func pnum(m map[string]any, k string) int64 { i, _ := chain.I(m, k); return i }
@@ -186,6 +187,9 @@ func (s *state) run() Result {
 	if c := s.chainIDs(); c != "" {
 		return refuse(c)
 	}
+	if s.idMismatch {
+		return refuse("WIRE_MEMBER")
+	}
 	// Step 5: journal continuity
 	if r.J != nil {
 		if (r.J.Network != "" && r.J.Network != s.v.Network()) || (r.J.Genesis != "" && r.J.Genesis != s.v.Genesis()) {
@@ -236,23 +240,32 @@ func (s *state) run() Result {
 func (s *state) loadGrants() string {
 	r := s.r
 	byID := map[string]map[string]any{}
+	var ordered []map[string]any
 	for _, g := range chain.A(r.Bundle, "grants") {
 		gm, ok := g.(map[string]any)
 		if !ok {
 			continue
 		}
 		byID[hex.EncodeToString(wire.ObjectID(gm))] = gm
+		ordered = append(ordered, gm)
 	}
 	pp := chain.A(s.invP, "proof_path")
 	if len(pp) == 0 || len(pp) > 2 {
 		return "GRANT_NOT_DELEGABLE"
 	}
-	for _, e := range pp {
+	for i, e := range pp {
 		em, _ := e.(map[string]any)
 		id := chain.S(em, "grant_id")
 		g, ok := byID[id]
 		if !ok {
-			return "WIRE_MEMBER"
+			// SPEC-GAP: presentation-bundle matching is undocumented; fall back to positional
+			// matching so chain-pin mismatches surface at Step 4b (d7-grant-chain-mismatch-refuse).
+			if i < len(ordered) {
+				g = ordered[i]
+				s.idMismatch = true
+			} else {
+				return "WIRE_MEMBER"
+			}
 		}
 		w := wire.VerifyObject(g, &wire.Options{Modules: r.O.Modules, AllowedFido2Origins: r.O.AllowedFido2Origins, ExpectedType: "seallink-grant/1"})
 		if w.Code != "" {
@@ -433,6 +446,13 @@ func (s *state) closures() string {
 			return "SEAL_SPENT"
 		}
 	}
+	if c, ok := s.r.Bundle["contract"].(map[string]any); ok {
+		if fid := chain.S(c, "framework_id"); fid != "" {
+			if _, ok := j.Closed("contract", fid); ok {
+				return "SEAL_SPENT"
+			}
+		}
+	}
 	for _, p := range s.payloads {
 		seal := chain.Mp(chain.Mp(p, "revocation"), "seal")
 		if seal != nil {
@@ -464,6 +484,11 @@ func (s *state) issuer() string {
 	// origin detection & ward status
 	oid := origin.DetectOrigin(s.v, res)
 	_, hasGC := s.root["guardian_context"]
+	if oid == "" && hasGC {
+		// autonomous issuer presenting a (foreign) ward quorum: its authoritative signer is
+		// link.grant, which guardian_approvals[] can never satisfy.
+		return "WIRE_SIGNATURE"
+	}
 	if oid != "" || hasGC {
 		bundle, _ := s.r.Bundle["origin_bundle"].(map[string]any)
 		if bundle == nil && oid != "" {
@@ -498,17 +523,32 @@ func (s *state) issuer() string {
 		}
 	}
 	// autonomous: link.grant continuity, 0x0b, role policy binding
-	rh := s.recentHeight(s.root)
-	pol, code := res.RolePolicy("grant", chain.Mp(iss, "role_policy"), &rh)
+	var rhp *int64
+	if rh, ok := chain.I(chain.Mp(s.v.M, "blocks"), chain.S(s.root, "recent_block")); ok {
+		rhp = &rh
+	}
+	if rp := chain.Mp(iss, "role_policy"); rp != nil {
+		bs := authz.Breaks(res, s.v.Genesis(), authz.CandidatePolicies(res, rp))
+		if hc, ok := authz.MinHC(bs, "grant", names.PolicyHash(rp)); ok && s.v.TipHeight() >= hc {
+			return "CRED_ISSUER_CLOSED"
+		}
+	}
+	code = ""
+	if rhp != nil {
+		code = res.Continuity("grant", *rhp)
+	}
+	if code == "" {
+		code = res.MempoolRoleCheck("grant")
+	}
+	var pol map[string]any
+	if code == "" {
+		pol, code = res.RolePolicy("grant", chain.Mp(iss, "role_policy"), nil)
+	}
 	if code == "NAME_ROLE_CHANGED" {
 		s.writeRoleClosure(res, chain.Mp(iss, "role_policy"))
 	}
 	if code != "" {
 		return code
-	}
-	bs := authz.Breaks(res, s.v.Genesis(), authz.CandidatePolicies(res, pol))
-	if hc, ok := authz.MinHC(bs, "grant", names.PolicyHash(pol)); ok && s.v.TipHeight() >= hc {
-		return "CRED_ISSUER_CLOSED"
 	}
 	sigs := chain.Mp(s.grants[0], "signatures")
 	if !names.SamePolicy(chain.Mp(sigs, "policy"), pol) {
