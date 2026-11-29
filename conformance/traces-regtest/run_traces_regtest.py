@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0-draft.14.
+Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0-draft.16.
 
-Executes seven end-to-end SealLink protocol traces on two fresh loopback-only
+Executes eight end-to-end SealLink protocol traces on two fresh loopback-only
 Namecoin Core 28 regtest nodes under strict standard policy (`-acceptnonstdtxn=0`,
 `-txindex=1`, `-namehistory=1`), extracting live ChainViews via a stateless cold
 `ColdNamecoinObserver` (`tools/nc_rpc_adapter.py`) talking strictly to the independent
@@ -14,16 +14,19 @@ every step with `tools/seallink_verifier.py`
 Exercises on real nc28.0 regtest:
   - Trace 01: Full `PROFILE-mail-v1` `mail/read` with `executor_ref` provider discovery
               (`id/t1-alice` manifest -> `id/t1-mail-host`), named recipient
-              (`recipient.mode="name"`, `id/t1-bob`), `actual_message_meta` MIME/folder
-              check, live `ADMIT`, negative constraint check, and real mempool P2WPKH
-              revocation observed on peer B BEFORE mining -> `SEAL_SPENT` -> `GRANT_CLOSED`.
+              (`recipient.mode="name"`, `id/t1-bob` authenticated via Q5 depth-16
+              `manifest.sets.auth` `AuthEntryProof` — zero `link.nostr` authority),
+              `actual_message_meta` MIME/folder check, live `ADMIT`, negative constraint
+              check, and real mempool P2WPKH revocation observed on peer B BEFORE mining
+              -> `SEAL_SPENT` -> `GRANT_CLOSED`.
   - Trace 02: Live `0x09` origin anchor + `0x0c` name binding; real `P2WSH` 2-of-3
               multisig ward name ownership updated via `createpsbt` + `namepsbt` +
               BIP-143 P2WSH multisig witness; `0x12` initial activation (`both_of_2`),
               active `either_of_2` halt spend, `0x0d` `guardian_slot_pending` CSV
               branch proving BOTH premature `non-BIP68-final` rejection AND post-CSV
               `0x0e` activation, `0x0f` roster transition, `0x10` RECOVERY_CANCEL,
-              and live `Tier1Verifier.verify_assent` verdicts.
+              and live `Tier1Verifier.verify_assent` verdicts (with domain-separated
+              `seallink-guardian-approval/1` digests).
   - Trace 03: Real depth-2 delegation with parent `seconds:3600` pool, 2 live on-chain
               row coins (`row_ordinal` 1 and 2) and sibling child grants, crash-before-
               settlement `UNCERTAIN`, serialized journal + `receipt_store` restart replay
@@ -40,6 +43,26 @@ Exercises on real nc28.0 regtest:
               owner — verified from ONE cold-observer `ChainView` proving simultaneously:
               live new owner `ADMIT`, live old-owner pin `NAME_OWNER_MISMATCH`, historical
               eternal diploma `ADMIT`, and post-expiry anchor `NAME_EXPIRED`.
+  - Trace 06: Live `0x13 VOLUNTARY_REBIND` (`T_offer` -> `T_rebind` -> quiet maturity ->
+              Step 3 activation) and alien legacy `P2PKH` hijack isolation.
+  - Trace 07: Live `0x14 LOG_CHECKPOINT` (`release` + `notary` logs with `object_id(payload)`
+              `prev_checkpoint_id`/`C_i`, no `denials_delta_root`), `PROFILE-artifact-v1`
+              Gatekeeper `hardened`, post-rotation `StateRecordInclusion`, and real mined
+              4-step P2WSH 2-page `SegWitNameUpdateProof` Tier-2 SPV fixture.
+  - Trace 08: `v1.0.0-draft.16` live verification:
+              (1) BIP-68 CSV `delay_blocks = 65535` (`03ffff00`) create + cancel under
+                  `-acceptnonstdtxn=0` + real `128` (`028000`) spend at `h + 127` (fail)
+                  and `h + 128` (pass);
+              (2) Full `0x14` `role="cred"` lifecycle (subject expiry after `h_cp` survival,
+                  reversible `LOG_ENTRY_REVOKED` -> `reinstatement`, honest RBF reorg via
+                  `invalidateblock` without false `LOG_COMPROMISED`, Modes 2/3/4 fraud incl.
+                  `absent`-slot & queued rotation window, `0x0b` break, `seq > 1000` iterative);
+              (3) Sparse masked sets `D = 16/20/34` (`seallink-set-head/1` + mempool seal spend
+                  + `operator_min_depth = 6` + `SL-IDEN-003` dormant `{"p": H}`);
+              (4) Real `ssh-keygen -Y sign -n seallink-v1` + `webauthn-fido2` (`UP`/`UV`,
+                  DER->low-S, `UP=0` refuse, module gating) + `not_after_unix` via `rebracket_tip`;
+              (5) Tier-2 SPV hardening (`height=0` without `trusted_checkpoint`,
+                  `parentBlock.IsAuxpow()`, unregistered `nmc:main` -> `CHAIN_MISMATCH`).
 
 Zero external cryptographic dependencies beyond Python stdlib + `jsonschema` +
 repository `tools/seallink_ref.py`, `tools/seallink_verifier.py`, and `tools/nc_rpc_adapter.py`.
@@ -74,6 +97,42 @@ NAMECOIN_TX_VERSION = 0x7100
 MIN_NAME_SAT = 1_000_000  # 0.01 NMC (Namecoin Core MinNameCoinAmount)
 SEAL_SAT = 500_000        # 0.005 NMC (covers single-input revocation fee + change)
 FEE_SAT = 200_000         # 0.002 NMC (well above Namecoin Core 0.001 NMC/kB minrelaytxfee)
+
+
+def _validate_chainview_snapshot(ch_dict: dict[str, Any]) -> str | None:
+    """Validate a ColdNamecoinObserver snapshot against closed conformance/schemas/chainview.schema.json."""
+    from jsonschema import Draft202012Validator
+    from referencing import Registry, Resource
+    from referencing.jsonschema import DRAFT202012
+
+    resources = []
+    for sp in sorted((REPO_ROOT / "schemas").glob("*.schema.json")):
+        sdoc = json.loads(sp.read_text(encoding="utf-8"))
+        uri = sdoc.get("$id", f"https://seallink.org/schemas/{sp.name}")
+        resources.append((uri, Resource.from_contents(sdoc, default_specification=DRAFT202012)))
+    cv_path = REPO_ROOT / "conformance" / "schemas" / "chainview.schema.json"
+    cv_doc = json.loads(cv_path.read_text(encoding="utf-8"))
+    cv_uri = cv_doc.get("$id", "https://seallink.org/conformance/schemas/chainview.schema.json")
+    resources.append((cv_uri, Resource.from_contents(cv_doc, default_specification=DRAFT202012)))
+    reg = Registry().with_resources(resources)
+    val = Draft202012Validator({"$ref": f"{cv_uri}#/$defs/ChainViewSnapshot"}, registry=reg)
+    err = next(val.iter_errors(ch_dict), None)
+    return str(err) if err is not None else None
+
+
+def _collect_artifact_hashes() -> dict[str, str]:
+    """Record exact SHA-256 digests of reference tools and schemas for provenance in observed-traces.json."""
+    out: dict[str, str] = {}
+    targets = [
+        REPO_ROOT / "tools" / "seallink_ref.py",
+        REPO_ROOT / "tools" / "seallink_verifier.py",
+        REPO_ROOT / "tools" / "nc_rpc_adapter.py",
+        REPO_ROOT / "conformance" / "schemas" / "chainview.schema.json",
+    ] + sorted((REPO_ROOT / "schemas").glob("*.schema.json"))
+    for p in targets:
+        if p.is_file():
+            out[str(p.relative_to(REPO_ROOT))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
 
 
 # ============================================================================
@@ -775,7 +834,8 @@ class RegtestCluster:
 
 def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     """Trace 01: Full PROFILE-mail-v1 mail/read with executor_ref provider discovery, named recipient
-    (recipient.mode='name'), MIME actual_message_meta enforcement, and cold-observer mempool revoke."""
+    (recipient.mode='name' via Q5 depth-16 manifest.sets.auth AuthEntryProof), MIME actual_message_meta
+    enforcement, and cold-observer mempool revoke."""
     alice_own = kp("t1-alice-own")
     alice_gr = kp("t1-alice-gr")
     alice_seal = kp("t1-alice-seal")
@@ -783,11 +843,60 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     host_rcpt = kp("t1-host-rcpt")
     bob_own = kp("t1-bob-own")
     bob_req = kp("t1-bob-req")
+    bob_auth_seal = kp("t1-bob-auth-seal")
 
     alice_pol = {"kind": "key", "pk": alice_own["comp"]}
     host_pol = {"kind": "key", "pk": host_own["comp"]}
     bob_pol = {"kind": "key", "pk": bob_own["comp"]}
     seal_pol = {"kind": "key", "pk": alice_seal["comp"]}
+    bob_auth_seal_pol = {"kind": "key", "pk": bob_auth_seal["comp"]}
+
+    # Mint Bob's disposable sets.auth seal UTXO FIRST so id/t1-bob's manifest commits a real on-chain auth entry (Q5)!
+    f_bob = cl.split_funding(1, each_sat=3_000_000)[0]
+    bob_auth_seal_spk, _ = sl.compile_script_policy(bob_auth_seal_pol)
+    bob_auth_txid, bob_auth_raw = build_signed_tx(
+        [f_bob],
+        [(SEAL_SAT, bob_auth_seal_spk), (f_bob["value_sat"] - SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(bob_auth_raw)
+    cl.mine(1)
+
+    bob_auth_entry = {
+        "alg": "bip340",
+        "key": bob_req["xonly"],
+        "network": "regtest",
+        "owner": "id/t1-bob",
+        "salt": sl.sha256(b"t1-bob-auth-salt").hex(),
+        "seal": {"script_policy": bob_auth_seal_pol, "txid": bob_auth_txid, "vout": 0},
+        "type": "seallink-auth-entry/1",
+    }
+    bob_auth_root, bob_auth_pfs = sl.build_salted_set_merkle(
+        [bob_auth_entry], depth=16, mask_seed=sl.sha256(b"t1-bob-auth-mask-seed"),
+    )
+    bob_auth_head = {
+        "depth": 16,
+        "network": "regtest",
+        "owner": "id/t1-bob",
+        "root": bob_auth_root,
+        "seq": 1,
+        "set_kind": "auth",
+        "type": "seallink-set-head/1",
+    }
+    bob_auth_head_ca = sl.content_addr(bob_auth_head)
+    bob_auth_leaf_dig = sl.salted_set_entry_digest(bob_auth_entry)
+    bob_auth_proof = {
+        "entry": bob_auth_entry,
+        "head": bob_auth_head,
+        "proof": bob_auth_pfs[bob_auth_leaf_dig],
+    }
+    bob_man = {
+        "network": "regtest",
+        "owner": "id/t1-bob",
+        "seq": 1,
+        "sets": {"auth": bob_auth_head_ca},
+        "type": "seallink-manifest/1",
+    }
+    bob_man_ca = sl.content_addr(bob_man)
 
     host_man = {
         "network": "regtest",
@@ -804,10 +913,10 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     }
     host_man_ca = sl.content_addr(host_man)
 
-    # Register host + bob first so Alice's manifest can pin host's live registration outpoint!
+    # Register host + bob first (Bob has ZERO link.nostr — Q5 sets.auth authenticates recipient.mode='name'!)
     names_a = cl.register_names_batch([
         {"name": "id/t1-mail-host", "owner_policy": host_pol, "owner_kp": host_own, "value_obj": {"m": {"h": host_man_ca, "s": 1}}, "rand_label": "t1-host"},
-        {"name": "id/t1-bob", "owner_policy": bob_pol, "owner_kp": bob_own, "value_obj": {"nostr": bob_req["xonly"]}, "rand_label": "t1-bob"},
+        {"name": "id/t1-bob", "owner_policy": bob_pol, "owner_kp": bob_own, "value_obj": {"m": {"h": bob_man_ca, "s": 1}}, "rand_label": "t1-bob"},
     ])
     alice_man = {
         "network": "regtest",
@@ -900,7 +1009,7 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     cl.broadcast_and_wait_peer(mal_iss_raw)
     cl.mine(1)
 
-    manifests = {alice_man_ca: alice_man, host_man_ca: host_man}
+    manifests = {alice_man_ca: alice_man, host_man_ca: host_man, bob_man_ca: bob_man}
     exec_ref = {"key": host_rcpt["xonly"], "name": "id/t1-mail-host"}
     exec_cfg = {**exec_ref, "pin": {"name": "id/t1-mail-host", "owner_policy": host_pol, "registration": names_a["id/t1-mail-host"]["registration"]}}
     v = sv.Tier1Verifier(pinned_network="regtest", pinned_genesis=cl.genesis_hash, require_jsonschema=True, require_observation_bracket=True)
@@ -929,15 +1038,21 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     obs1 = cl.new_cold_observer(rpc_counter=t1_ctr)
     inv_step1 = _mk_inv("step1", int(cl.rpc(1, "getblockheader", cl.rpc(1, "getbestblockhash"))["time"]) + 30)
     inv_mal = _mk_inv("mal-b1", int(cl.rpc(1, "getblockheader", cl.rpc(1, "getbestblockhash"))["time"]) + 30, use_gid=mal_gid, use_itx=mal_iss_txid)
-    ch1_dict = obs1.build_chain_view(wire_objects=[grant_env, mal_grant_env, inv_step1, inv_mal], manifests=manifests)
+    ch1_dict = obs1.build_chain_view(wire_objects=[grant_env, mal_grant_env, inv_step1, inv_mal, bob_auth_proof], manifests=manifests)
     assert t1_ctr.get("getblockchaininfo", 0) >= 2 and ch1_dict["observation_bracket"]["consistent"] is True
-    ch1_pre_dict = obs1.pre_effect_recheck(ch1_dict, [(seal_txid, 0)])
+    ch1_pre_dict = obs1.pre_effect_recheck(ch1_dict, [(seal_txid, 0), (bob_auth_txid, 0)])
     assert ch1_pre_dict["observation_bracket"]["pre_effect_rechecked"] is True
     ch1 = sv.ChainView(ch1_pre_dict)
+    t1_bundle = {
+        "grants": [grant_env],
+        "manifests": manifests,
+        "recipient_auth_proof": bob_auth_proof,
+        "recipient_manifest": bob_man,
+    }
     # Two-phase R1-A execution: admit_and_reserve() -> execute -> commit_result(late real receipt) -> idempotent retry!
     p1_admit = v.admit_and_reserve(
         inv_step1,
-        {"grants": [grant_env], "manifests": manifests},
+        t1_bundle,
         ch1,
         journal,
         exec_cfg,
@@ -973,7 +1088,7 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     # B-1 foreign-issuer mailbox attack MUST refuse GRANT_TARGET_UNAUTHORIZED on live regtest!
     res_mal_b1 = v.verify_invocation(
         inv_mal,
-        {"grants": [mal_grant_env], "manifests": manifests},
+        {"grants": [mal_grant_env], "manifests": manifests, "recipient_auth_proof": bob_auth_proof, "recipient_manifest": bob_man},
         ch1,
         journal,
         exec_cfg,
@@ -985,7 +1100,7 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     inv_mime_bad = _mk_inv("mime-bad", ch1.now)
     res_mime_bad = v.verify_invocation(
         inv_mime_bad,
-        {"grants": [grant_env], "manifests": manifests},
+        t1_bundle,
         ch1,
         journal,
         exec_cfg,
@@ -1004,11 +1119,11 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
 
     # Fresh pre_effect_recheck discovers mempool revocation strictly from Node B `gettxout` + `getrawmempool`!
     inv_step2 = _mk_inv("step2", ch1.now)
-    ch2_dict = obs1.pre_effect_recheck(ch1_dict, [(seal_txid, 0)])
+    ch2_dict = obs1.pre_effect_recheck(ch1_dict, [(seal_txid, 0), (bob_auth_txid, 0)])
     assert ch2_dict["txs"][rev_txid]["in_mempool"] is True and ch2_dict["txs"][rev_txid].get("confirmed_height") is None
     res_mempool_revoke = v.verify_invocation(
         inv_step2,
-        {"grants": [grant_env], "manifests": manifests},
+        t1_bundle,
         sv.ChainView(ch2_dict),
         journal,
         exec_cfg,
@@ -1019,10 +1134,10 @@ def run_trace_01(cl: RegtestCluster) -> dict[str, Any]:
     cl.mine(1)
     # Cold observer #3 discovers confirmed revocation from Node B!
     inv_step3 = _mk_inv("step3", int(cl.rpc(1, "getblockheader", cl.rpc(1, "getbestblockhash"))["time"]) + 30)
-    ch3_dict = cl.new_cold_observer().build_chain_view(wire_objects=[grant_env, inv_step3], manifests=manifests)
+    ch3_dict = cl.new_cold_observer().build_chain_view(wire_objects=[grant_env, inv_step3, bob_auth_proof], manifests=manifests)
     res_closed = v.verify_invocation(
         inv_step3,
-        {"grants": [grant_env], "manifests": manifests},
+        t1_bundle,
         sv.ChainView(ch3_dict),
         journal,
         exec_cfg,
@@ -3332,17 +3447,19 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     not_id = sl.object_id(not_p)
 
     # 4. Anchor 0x14 cp1 (seq=1) and cp2 (seq=2) using canonical BLK-2 layout: vout 0=OP_RETURN, vout 1=next_log_outpoint, vout 2=change!
+    # Q4: no denials_delta_root; H-02: prev_checkpoint_id & ckpt_leaf use object_id(payload), 0x14 OP_RETURN commits content_addr(env)!
     rel_e1 = sl.log_entry_digest(0x01, sl.content_addr(rel_env))
     rel_b1_root, rel_b1_pfs = sl.build_log_batch_root([rel_e1])
     rel_cp1 = sl.sign_envelope({
         "batch_count": 1, "batch_root": rel_b1_root, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-        "cumulative_entries_count": 1, "denials_delta_root": sl.EMPTY_BATCH_ROOT, "denials_root": sl.SMT_EMPTY_ROOT,
+        "cumulative_entries_count": 1, "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": cl.genesis_hash, "genesis_seal_outpoint": rel_gen_op,
         "issuer": rel_role_pin, "log_id": rel_log_id, "network": "regtest",
         "next_log_policy": rel_seal_pol, "next_log_vout": 1, "prev_log_outpoint": rel_gen_op,
         "role": "release", "seq": 1, "terminal": False, "type": "seallink-log-checkpoint/1",
     }, [rel_role["sk"]])
     rel_cp1_ca = sl.content_addr(rel_cp1)
+    rel_cp1_oid = sl.object_id(rel_cp1["payload"])
     rel_cp1_tx, rel_cp1_raw = build_signed_tx(
         [{"txid": gen_txid, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": rel_seal}, f[1]],
         [
@@ -3357,13 +3474,14 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     not_b1_root, not_b1_pfs = sl.build_log_batch_root([not_e1])
     not_cp1 = sl.sign_envelope({
         "batch_count": 1, "batch_root": not_b1_root, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
-        "cumulative_entries_count": 1, "denials_delta_root": sl.EMPTY_BATCH_ROOT, "denials_root": sl.SMT_EMPTY_ROOT,
+        "cumulative_entries_count": 1, "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": cl.genesis_hash, "genesis_seal_outpoint": not_gen_op,
         "issuer": not_role_pin, "log_id": not_log_id, "network": "regtest",
         "next_log_policy": not_seal_pol, "next_log_vout": 1, "prev_log_outpoint": not_gen_op,
         "role": "notary", "seq": 1, "terminal": False, "type": "seallink-log-checkpoint/1",
     }, [not_role["sk"]])
     not_cp1_ca = sl.content_addr(not_cp1)
+    not_cp1_oid = sl.object_id(not_cp1["payload"])
     not_cp1_tx, not_cp1_raw = build_signed_tx(
         [{"txid": gen_txid, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": not_seal}, f[2]],
         [
@@ -3376,13 +3494,13 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     cl.mine(1)
 
     # cp2 (seq=2) spending cp1:1 for BOTH logs!
-    rel_l1 = [sl.ckpt_leaf(1, rel_cp1_ca)]
+    rel_l1 = [sl.ckpt_leaf(1, rel_cp1_oid)]
     rel_cp2 = sl.sign_envelope({
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.rfc9162_mth(rel_l1).hex(),
-        "cumulative_entries_count": 1, "denials_delta_root": sl.EMPTY_BATCH_ROOT, "denials_root": sl.SMT_EMPTY_ROOT,
+        "cumulative_entries_count": 1, "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": cl.genesis_hash, "genesis_seal_outpoint": rel_gen_op,
         "issuer": rel_role_pin, "log_id": rel_log_id, "network": "regtest",
-        "next_log_policy": rel_seal_pol, "next_log_vout": 1, "prev_checkpoint_id": rel_cp1_ca,
+        "next_log_policy": rel_seal_pol, "next_log_vout": 1, "prev_checkpoint_id": rel_cp1_oid,
         "prev_log_outpoint": {"txid": rel_cp1_tx, "vout": 1}, "role": "release", "seq": 2, "terminal": False,
         "type": "seallink-log-checkpoint/1",
     }, [rel_role["sk"]])
@@ -3397,17 +3515,18 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     )
     cl.broadcast_and_wait_peer(rel_cp2_raw)
 
-    not_l1 = [sl.ckpt_leaf(1, not_cp1_ca)]
+    not_l1 = [sl.ckpt_leaf(1, not_cp1_oid)]
     not_cp2 = sl.sign_envelope({
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.rfc9162_mth(not_l1).hex(),
-        "cumulative_entries_count": 1, "denials_delta_root": sl.EMPTY_BATCH_ROOT, "denials_root": sl.SMT_EMPTY_ROOT,
+        "cumulative_entries_count": 1, "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": cl.genesis_hash, "genesis_seal_outpoint": not_gen_op,
         "issuer": not_role_pin, "log_id": not_log_id, "network": "regtest",
-        "next_log_policy": not_seal_pol, "next_log_vout": 1, "prev_checkpoint_id": not_cp1_ca,
+        "next_log_policy": not_seal_pol, "next_log_vout": 1, "prev_checkpoint_id": not_cp1_oid,
         "prev_log_outpoint": {"txid": not_cp1_tx, "vout": 1}, "role": "notary", "seq": 2, "terminal": False,
         "type": "seallink-log-checkpoint/1",
     }, [not_role["sk"]])
     not_cp2_ca = sl.content_addr(not_cp2)
+    not_cp2_oid = sl.object_id(not_cp2["payload"])
     not_cp2_tx, not_cp2_raw = build_signed_tx(
         [{"txid": not_cp1_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": not_seal}, f[4]],
         [
@@ -3495,18 +3614,19 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     rev_t_ca = sl.content_addr(rev_t)
     e_rev = sl.log_entry_digest(0x02, rev_t_ca)
     not_b3_root, not_b3_pfs = sl.build_log_batch_root([e_rev])
-    not_l2 = not_l1 + [sl.ckpt_leaf(2, not_cp2_ca)]
+    not_l2 = not_l1 + [sl.ckpt_leaf(2, not_cp2_oid)]
     kv_rev = {f"target:{fsv_tid}|*": rev_t_ca}
     not_cp3 = sl.sign_envelope({
         "batch_count": 1, "batch_root": not_b3_root, "checkpoints_root": sl.rfc9162_mth(not_l2).hex(),
-        "cumulative_entries_count": 2, "denials_delta_root": not_b3_root, "denials_root": sl.smt_root(kv_rev),
+        "cumulative_entries_count": 2, "denials_root": sl.smt_root(kv_rev),
         "genesis": cl.genesis_hash, "genesis_seal_outpoint": not_gen_op,
         "issuer": not_role_pin, "log_id": not_log_id, "network": "regtest",
         "next_log_policy": not_seal_pol, "next_log_vout": 1,
-        "prev_checkpoint_id": not_cp2_ca, "prev_log_outpoint": {"txid": not_cp2_tx, "vout": 1},
+        "prev_checkpoint_id": not_cp2_oid, "prev_log_outpoint": {"txid": not_cp2_tx, "vout": 1},
         "role": "notary", "seq": 3, "terminal": False, "type": "seallink-log-checkpoint/1",
     }, [not_role["sk"]])
     not_cp3_ca = sl.content_addr(not_cp3)
+    not_cp3_oid = sl.object_id(not_cp3["payload"])
     not_cp3_tx, not_cp3_raw = build_signed_tx(
         [{"txid": not_cp2_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": not_seal}, f[5]],
         [
@@ -3545,13 +3665,13 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     rot2_proof = cl.update_name_p2wsh_multisig_via_namepsbt(not_rec, "id/t7-notary-1", [not_ms1, not_ms2], {"link": {"notary": not_role2["xonly"]}})
     rot_tx2 = rot2_proof["txid"]
     not_role_pin_v2 = {"name": "id/t7-notary-1", "owner_policy": not_pol2, "registration": not_rec["registration"], "role_policy": {"m": 1, "pks": [not_role2["xonly"]]}}
-    not_l3 = not_l2 + [sl.ckpt_leaf(3, not_cp3_ca)]
+    not_l3 = not_l2 + [sl.ckpt_leaf(3, not_cp3_oid)]
     not_cp4 = sl.sign_envelope({
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.rfc9162_mth(not_l3).hex(),
-        "cumulative_entries_count": 2, "denials_delta_root": sl.EMPTY_BATCH_ROOT, "denials_root": sl.smt_root(kv_rev),
+        "cumulative_entries_count": 2, "denials_root": sl.smt_root(kv_rev),
         "genesis": cl.genesis_hash, "genesis_seal_outpoint": not_gen_op,
         "issuer": not_role_pin_v2, "log_id": not_log_id, "network": "regtest",
-        "prev_checkpoint_id": not_cp3_ca, "prev_log_outpoint": {"txid": not_cp3_tx, "vout": 1},
+        "prev_checkpoint_id": not_cp3_oid, "prev_log_outpoint": {"txid": not_cp3_tx, "vout": 1},
         "role": "notary", "seq": 4, "terminal": True, "type": "seallink-log-checkpoint/1",
     }, [not_role2["sk"]])
     not_cp4_ca = sl.content_addr(not_cp4)
@@ -3577,7 +3697,7 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     })
     # Zero manual not_cp1..3 / rel_cp1 passed — cold observer walks entire 0x14 chain & verifies P2WSH 2-of-2 from live witness!
     ch3_dict = cl.new_cold_observer().build_chain_view(wire_objects=[tkt_rev_rot])
-    ch3_err = sv.validate_against_schema("schemas/common.schema.json#/$defs/ChainViewSnapshot", ch3_dict, require_jsonschema=True)
+    ch3_err = _validate_chainview_snapshot(ch3_dict)
     assert ch3_err is None, f"Trace 07 ColdNamecoinObserver snapshot failed closed ChainViewSnapshot schema: {ch3_err}"
     ch3 = sv.ChainView(ch3_dict)
     # Verdict 6 (B8): K1-signed revocation carried into K2-signed terminal cp4 verifies via StateRecordInclusion -> ARTIFACT_POLICY_DENIED!
@@ -3799,8 +3919,683 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     }
 
 
+def _parse_sshsig_armored(armored: str) -> tuple[str, str]:
+    """Parse stock OpenSSH `ssh-keygen -Y sign` armored SSHSIG blob -> (ed25519_pubkey_hex, raw_64b_sig_hex)."""
+    import base64
+
+    lines = [ln.strip() for ln in armored.splitlines() if ln.strip() and not ln.strip().startswith("-----")]
+    blob = base64.b64decode("".join(lines))
+    assert blob[:6] == b"SSHSIG", "Invalid SSHSIG magic"
+    off = 10  # skip 6B magic + 4B version (1)
+
+    def _read_str(buf: bytes, pos: int) -> tuple[bytes, int]:
+        ln = struct.unpack(">I", buf[pos : pos + 4])[0]
+        return buf[pos + 4 : pos + 4 + ln], pos + 4 + ln
+
+    pk_blob, off = _read_str(blob, off)
+    _ns, off = _read_str(blob, off)
+    _res, off = _read_str(blob, off)
+    _halg, off = _read_str(blob, off)
+    sig_blob, off = _read_str(blob, off)
+
+    pk_type, p_off = _read_str(pk_blob, 0)
+    assert pk_type == b"ssh-ed25519"
+    pk_raw, _ = _read_str(pk_blob, p_off)
+    assert len(pk_raw) == 32
+
+    sig_type, s_off = _read_str(sig_blob, 0)
+    assert sig_type == b"ssh-ed25519"
+    sig_raw, _ = _read_str(sig_blob, s_off)
+    assert len(sig_raw) == 64
+    return pk_raw.hex(), sig_raw.hex()
+
+
+def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
+    """Trace 08 (v1.0.0-draft.16): Live nc28.0 verification of all draft.16 protocol upgrades:
+    (1) BIP-68 CSV delay_blocks=65535 (03ffff00) create+cancel under -acceptnonstdtxn=0 AND real
+        delay_blocks=128 (028000) spend failing at h+127 (non-BIP68-final) and passing at h+128;
+    (2) Full 0x14 role='cred' lifecycle (cp1 -> subject expiry/re-reg survival -> LOG_ENTRY_REVOKED ->
+        reinstatement -> honest RBF reorg via invalidateblock without LOG_COMPROMISED -> Modes 2/3/4
+        fraud incl. absent-slot & queued rotation window -> 0x0b break -> seq=1005 iterative walk);
+    (3) Sparse masked sets D=16/20/34 (seallink-set-head/1 + live mempool seal spend +
+        operator_min_depth=6 + SL-IDEN-003 dormant {"p": H} collision);
+    (4) Real `ssh-keygen -Y sign -n seallink-v1` + webauthn-fido2 (UP/UV, DER->low-S, UP=0 refuse,
+        module gating) + grant.not_after_unix expiry via rebracket_tip;
+    (5) Tier-2 SPV hardening (height=0 without trusted_checkpoint, parentBlock.IsAuxpow(), nmc:main).
+    """
+    f_all = cl.split_funding(20, each_sat=3_000_000)
+    fi = 0
+
+    # --- 8.1 BIP-68 CSV 65535 (03ffff00) create + disposer cancel AND 128 (028000) h+127 fail / h+128 pass ---
+    disp_k, chal_k, guard_k = kp("t8-csv-disp"), kp("t8-csv-chal"), kp("t8-csv-guard")
+    pol_65535 = {
+        "delay_blocks": 65535,
+        "keys": {"challenger": chal_k["comp"], "disposer": disp_k["comp"], "guardian": guard_k["comp"]},
+        "kind": "branch",
+        "template": "guardian_slot_pending",
+    }
+    spk_65535, ws_65535 = sl.compile_script_policy(pol_65535)
+    assert "03ffff00" in ws_65535.hex(), "CSV 65535 witnessScript must encode 03ffff00"
+    tx_65535_fund, raw_65535_fund = build_signed_tx(
+        [f_all[fi]],
+        [(SEAL_SAT, spk_65535), (f_all[fi]["value_sat"] - SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(raw_65535_fund)
+    cl.mine(1)
+    # Disposer immediate cancel branch (OP_IF -> disposer CHECKSIG) under -acceptnonstdtxn=0!
+    tx_65535_cancel, raw_65535_cancel = build_signed_tx(
+        [{"txid": tx_65535_fund, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wsh_single_key_branch", "witness_script": ws_65535, "signer": disp_k, "selectors": [b"\x01"]}],
+        [(SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(raw_65535_cancel)
+    cl.mine(1)
+
+    pol_128 = {
+        "delay_blocks": 128,
+        "keys": {"challenger": chal_k["comp"], "disposer": disp_k["comp"], "guardian": guard_k["comp"]},
+        "kind": "branch",
+        "template": "guardian_slot_pending",
+    }
+    spk_128, ws_128 = sl.compile_script_policy(pol_128)
+    assert "028000" in ws_128.hex(), "CSV 128 witnessScript must encode 028000"
+    tx_128_fund, raw_128_fund = build_signed_tx(
+        [f_all[fi]],
+        [(SEAL_SAT, spk_128), (f_all[fi]["value_sat"] - SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(raw_128_fund)
+    cl.mine(1)
+    # Advance to h_fund + 127 (127 confirmations: 1 initial + 126 more) -> CSV spend MUST fail non-BIP68-final!
+    cl.mine(126)
+    tx_128_spend, raw_128_spend = build_signed_tx(
+        [{"txid": tx_128_fund, "vout": 0, "value_sat": SEAL_SAT, "sequence": 128, "kind": "p2wsh_single_key_branch", "witness_script": ws_128, "signer": guard_k, "selectors": [b"", b""]}],
+        [(SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        version=2,
+    )
+    csv_127_rejected = False
+    try:
+        cl.rpc(0, "sendrawtransaction", raw_128_spend)
+    except RuntimeError as exc:
+        assert "non-BIP68-final" in str(exc) or "mandatory-script-verify-flag-failed" in str(exc), f"Unexpected CSV 127 error: {exc}"
+        csv_127_rejected = True
+    assert csv_127_rejected, "CSV 128 spend MUST be rejected at h + 127"
+    # Mine 1 more block (h_fund + 128) -> exact same tx MUST succeed!
+    cl.mine(1)
+    cl.broadcast_and_wait_peer(raw_128_spend)
+    cl.mine(1)
+
+    # --- 8.2 Full 0x14 role='cred' lifecycle (B-05, Q7f, H-02 RBF, B-06 absent-slot, H-03 rotation, 0x0b, seq=1005) ---
+    univ_own, univ_c1, univ_c2, univ_seal = kp("t8-univ-own"), kp("t8-univ-c1"), kp("t8-univ-c2"), kp("t8-univ-seal")
+    stu_own, stu_new_own = kp("t8-stu-own"), kp("t8-stu-new-own")
+    univ_pol = {"kind": "key", "pk": univ_own["comp"]}
+    univ_seal_pol = {"kind": "key", "pk": univ_seal["comp"]}
+    stu_pol = {"kind": "key", "pk": stu_own["comp"]}
+    stu_new_pol = {"kind": "key", "pk": stu_new_own["comp"]}
+
+    names_c = cl.register_names_batch([
+        {"name": "id/t8-univ", "owner_policy": univ_pol, "owner_kp": univ_own, "value_obj": {"link": {"cred": univ_c1["xonly"]}}, "rand_label": "t8-univ"},
+        {"name": "id/t8-student", "owner_policy": stu_pol, "owner_kp": stu_own, "value_obj": {}, "rand_label": "t8-stu1"},
+    ])
+    univ_rec, stu_rec = names_c["id/t8-univ"], names_c["id/t8-student"]
+    univ_pin = {"name": "id/t8-univ", "owner_policy": univ_pol, "registration": univ_rec["registration"]}
+    univ_role_pin1 = {**univ_pin, "role_policy": {"m": 1, "pks": [univ_c1["xonly"]]}}
+    stu_pin = {"name": "id/t8-student", "owner_policy": stu_pol, "registration": stu_rec["registration"]}
+
+    cgen_tx, cgen_raw = build_signed_tx(
+        [f_all[fi]],
+        [(SEAL_SAT, univ_seal["p2wpkh_spk"]), (f_all[fi]["value_sat"] - SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(cgen_raw)
+    cl.mine(1)
+    cgen_op = {"txid": cgen_tx, "vout": 0}
+    cred_log_id = sl.compute_log_id("regtest", cl.genesis_hash, "cred", "id/t8-univ", univ_rec["registration"], cgen_op)
+
+    tip_t = int(cl.rpc(1, "getblockheader", cl.rpc(1, "getbestblockhash"))["time"])
+    dip_p = {
+        "claims": {"degree": "BSc Computer Science"},
+        "cred_kind": "education/diploma",
+        "genesis": cl.genesis_hash,
+        "issued_at": tip_t,
+        "issuer": univ_role_pin1,
+        "lifecycle": "log_tracked",
+        "log_id": cred_log_id,
+        "network": "regtest",
+        "subject": {"mode": "name", "name_pin": stu_pin},
+        "type": "seallink-credential/1",
+    }
+    dip_env = sl.sign_envelope(dip_p, [univ_c1["sk"]])
+    dip_id = sl.object_id(dip_p)
+    dip_dkey = f"cred:{dip_id}|*"
+
+    # cp1 (seq=1) anchors dip_env
+    ce1 = sl.log_entry_digest(0x01, sl.content_addr(dip_env))
+    cb1_root, cb1_pfs = sl.build_log_batch_root([ce1])
+    cp1 = sl.sign_envelope({
+        "batch_count": 1, "batch_root": cb1_root, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
+        "cumulative_entries_count": 1, "denials_root": sl.SMT_EMPTY_ROOT,
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": cgen_op,
+        "issuer": univ_role_pin1, "log_id": cred_log_id, "network": "regtest",
+        "next_log_policy": univ_seal_pol, "next_log_vout": 1, "prev_log_outpoint": cgen_op,
+        "role": "cred", "seq": 1, "terminal": False, "type": "seallink-log-checkpoint/1",
+    }, [univ_c1["sk"]])
+    cp1_ca, cp1_oid = sl.content_addr(cp1), sl.object_id(cp1["payload"])
+    cp1_tx, cp1_raw = build_signed_tx(
+        [{"txid": cgen_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": univ_seal}, f_all[fi]],
+        [(0, op_return_spk(0x14, cp1_ca)), (SEAL_SAT, univ_seal["p2wpkh_spk"]), (f_all[fi]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(cp1_raw)
+    cl.mine(1)
+
+    # Keep id/t8-univ renewed while letting id/t8-student expire (>30 blocks on regtest) and re-register to stu_new_own!
+    cl.mine(15)
+    cl.update_name_p2wpkh(univ_rec, "id/t8-univ", univ_own, {"link": {"cred": univ_c1["xonly"]}})
+    cl.mine(20)
+    # Re-register id/t8-student under a completely different owner_policy (B-05: historical log_tracked MUST STILL ADMIT!)
+    cl.register_names_batch([
+        {"name": "id/t8-student", "owner_policy": stu_new_pol, "owner_kp": stu_new_own, "value_obj": {}, "rand_label": "t8-stu2"},
+    ])
+    cl.update_name_p2wpkh(univ_rec, "id/t8-univ", univ_own, {"link": {"cred": univ_c1["xonly"]}})
+
+    v_core = sv.Tier1Verifier(pinned_network="regtest", pinned_genesis=cl.genesis_hash, require_jsonschema=True, require_observation_bracket=True, enabled_modules=["core"])
+    j_cred = sv.FencedJournal(sl.sha256(b"t8-cred-j").hex())
+    ch_b05 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1]))
+    r_b05_admit = v_core.verify_credential(
+        dip_env, None, ch_b05, journal=j_cred, expected_log_id=cred_log_id,
+        log_ctx={"batch_proof": cb1_pfs[ce1], "checkpoint": cp1, "checkpoint_txid": cp1_tx, "head_checkpoint": cp1, "head_checkpoint_txid": cp1_tx, "smt_proof": sl.smt_prove({}, dip_dkey)},
+    )
+    assert r_b05_admit.verdict == "ADMIT", f"Trace 08 B-05 log_tracked after subject expiry/rereg expected ADMIT, got {r_b05_admit}"
+
+    # cp2 (seq=2): revoke dip_dkey -> non-closing LOG_ENTRY_REVOKED (Q7f)!
+    rev1 = sl.sign_envelope({
+        "denial_key": dip_dkey, "genesis": cl.genesis_hash, "issued_at": tip_t + 100,
+        "issuer": univ_role_pin1, "log_id": cred_log_id, "network": "regtest",
+        "reason_code": "grade-audit", "role": "cred", "state_seq": 1, "type": "seallink-log-revocation/1",
+    }, [univ_c1["sk"]])
+    rev1_ca = sl.content_addr(rev1)
+    ce2 = sl.log_entry_digest(0x02, rev1_ca)
+    cb2_root, cb2_pfs = sl.build_log_batch_root([ce2])
+    cl1 = [sl.ckpt_leaf(1, cp1_oid)]
+    kv_c2 = {dip_dkey: rev1_ca}
+    cp2 = sl.sign_envelope({
+        "batch_count": 1, "batch_root": cb2_root, "checkpoints_root": sl.rfc9162_mth(cl1).hex(),
+        "cumulative_entries_count": 2, "denials_root": sl.smt_root(kv_c2),
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": cgen_op,
+        "issuer": univ_role_pin1, "log_id": cred_log_id, "network": "regtest",
+        "next_log_policy": univ_seal_pol, "next_log_vout": 1, "prev_checkpoint_id": cp1_oid,
+        "prev_log_outpoint": {"txid": cp1_tx, "vout": 1}, "role": "cred", "seq": 2, "terminal": False,
+        "type": "seallink-log-checkpoint/1",
+    }, [univ_c1["sk"]])
+    cp2_ca, cp2_oid = sl.content_addr(cp2), sl.object_id(cp2["payload"])
+    cp2_tx, cp2_raw = build_signed_tx(
+        [{"txid": cp1_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": univ_seal}, f_all[fi]],
+        [(0, op_return_spk(0x14, cp2_ca)), (SEAL_SAT, univ_seal["p2wpkh_spk"]), (f_all[fi]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(cp2_raw)
+    cl.mine(1)
+
+    ch_rev = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1, cp2, rev1]))
+    r_q7f_rev = v_core.verify_credential(
+        dip_env, None, ch_rev, journal=j_cred, allow_reinstatement=True, expected_log_id=cred_log_id,
+        log_ctx={
+            "batch_proof": cb1_pfs[ce1], "checkpoint": cp1, "checkpoint_txid": cp1_tx,
+            "checkpoints_proof": sl.rfc9162_inclusion_proof(cl1, 0),
+            "head_checkpoint": cp2, "head_checkpoint_txid": cp2_tx,
+            "smt_proof": sl.smt_prove(kv_c2, dip_dkey), "state_record": rev1,
+        },
+    )
+    assert (r_q7f_rev.verdict, r_q7f_rev.refusal_code) == ("REFUSE", "LOG_ENTRY_REVOKED"), f"Trace 08 Q7f expected LOG_ENTRY_REVOKED, got {r_q7f_rev}"
+
+    # cp3 (seq=3): reinstate dip_dkey (state_seq=2) -> ADMIT again!
+    reinst2 = sl.sign_envelope({
+        "denial_key": dip_dkey, "genesis": cl.genesis_hash, "issued_at": tip_t + 200,
+        "issuer": univ_role_pin1, "log_id": cred_log_id, "network": "regtest",
+        "prev_state_content_addr": rev1_ca, "reason_code": "audit-cleared",
+        "role": "cred", "state_seq": 2, "type": "seallink-log-reinstatement/1",
+    }, [univ_c1["sk"]])
+    reinst2_ca = sl.content_addr(reinst2)
+    ce3 = sl.log_entry_digest(0x03, reinst2_ca)
+    cb3_root, cb3_pfs = sl.build_log_batch_root([ce3])
+    cl2 = cl1 + [sl.ckpt_leaf(2, cp2_oid)]
+    kv_c3 = {dip_dkey: reinst2_ca}
+    cp3_p = {
+        "batch_count": 1, "batch_root": cb3_root, "checkpoints_root": sl.rfc9162_mth(cl2).hex(),
+        "cumulative_entries_count": 3, "denials_root": sl.smt_root(kv_c3),
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": cgen_op,
+        "issuer": univ_role_pin1, "log_id": cred_log_id, "network": "regtest",
+        "next_log_policy": univ_seal_pol, "next_log_vout": 1, "prev_checkpoint_id": cp2_oid,
+        "prev_log_outpoint": {"txid": cp2_tx, "vout": 1}, "role": "cred", "seq": 3, "terminal": False,
+        "type": "seallink-log-checkpoint/1",
+    }
+    cp3 = sl.sign_envelope(cp3_p, [univ_c1["sk"]])
+    cp3_ca, cp3_oid = sl.content_addr(cp3), sl.object_id(cp3["payload"])
+    cp3_tx, cp3_raw = build_signed_tx(
+        [{"txid": cp2_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": univ_seal}, f_all[fi]],
+        [(0, op_return_spk(0x14, cp3_ca)), (SEAL_SAT, univ_seal["p2wpkh_spk"]), (f_all[fi]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(cp3_raw)
+    blk_cp3 = cl.mine(1)[0]
+
+    ch_reinst = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[dip_env, cp1, cp2, cp3, reinst2]))
+    r_reinst = v_core.verify_credential(
+        dip_env, None, ch_reinst, journal=j_cred, allow_reinstatement=True, expected_log_id=cred_log_id,
+        log_ctx={
+            "batch_proof": cb1_pfs[ce1], "checkpoint": cp1, "checkpoint_txid": cp1_tx,
+            "checkpoints_proof": sl.rfc9162_inclusion_proof(cl2, 0),
+            "head_checkpoint": cp3, "head_checkpoint_txid": cp3_tx,
+            "smt_proof": sl.smt_prove(kv_c3, dip_dkey), "state_record": reinst2,
+        },
+    )
+    assert r_reinst.verdict == "ADMIT", f"Trace 08 reinstatement expected ADMIT, got {r_reinst}"
+
+    # H-02: Honest RBF reorg via invalidateblock -> same checkpoint_state_id mined in a different tx MUST update journal without false LOG_COMPROMISED!
+    cl.rpc(0, "invalidateblock", blk_cp3)
+    cl.rpc(1, "invalidateblock", blk_cp3)
+    cp3_rbf_tx, cp3_rbf_raw = build_signed_tx(
+        [{"txid": cp2_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": univ_seal}, f_all[fi]],
+        [(0, op_return_spk(0x14, cp3_ca)), (SEAL_SAT, univ_seal["p2wpkh_spk"]), (f_all[fi]["value_sat"] - (FEE_SAT + 50_000), cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    assert cp3_rbf_tx != cp3_tx
+    cl.broadcast_and_wait_peer(cp3_rbf_raw)
+    cl.mine(2)
+    ch_rbf = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3]))
+    r_rbf_ok = v_core.verify_log_checkpoint(cp3, cp3_rbf_tx, ch_rbf, journal=j_cred)
+    assert r_rbf_ok.verdict == "ADMIT", f"Trace 08 H-02 honest RBF reorg must NOT self-kill log, got {r_rbf_ok}"
+
+    # H-03: Rotate id/t8-univ link.cred K1->K2 with queued K1-signed record anchored in cp4 -> Mode 3d MUST NOT falsely convict!
+    rev_q_key = f"cred:{sl.sha256(b't8-queued-cred').hex()}|*"
+    rev_q = sl.sign_envelope({
+        "denial_key": rev_q_key, "genesis": cl.genesis_hash, "issued_at": tip_t + 250,
+        "issuer": univ_role_pin1, "log_id": cred_log_id, "network": "regtest",
+        "reason_code": "queued-before-rot", "role": "cred", "state_seq": 1, "type": "seallink-log-revocation/1",
+    }, [univ_c1["sk"]])
+    rev_q_ca = sl.content_addr(rev_q)
+    cl.update_name_p2wpkh(univ_rec, "id/t8-univ", univ_own, {"link": {"cred": univ_c2["xonly"]}})
+    univ_role_pin2 = {**univ_pin, "role_policy": {"m": 1, "pks": [univ_c2["xonly"]]}}
+    ce4 = sl.log_entry_digest(0x02, rev_q_ca)
+    cb4_root, _cb4_pfs = sl.build_log_batch_root([ce4])
+    cl3 = cl2 + [sl.ckpt_leaf(3, cp3_oid)]
+    kv_c4 = {**kv_c3, rev_q_key: rev_q_ca}
+    cp4 = sl.sign_envelope({
+        "batch_count": 1, "batch_root": cb4_root, "checkpoints_root": sl.rfc9162_mth(cl3).hex(),
+        "cumulative_entries_count": 4, "denials_root": sl.smt_root(kv_c4),
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": cgen_op,
+        "issuer": univ_role_pin2, "log_id": cred_log_id, "network": "regtest",
+        "next_log_policy": univ_seal_pol, "next_log_vout": 1, "prev_checkpoint_id": cp3_oid,
+        "prev_log_outpoint": {"txid": cp3_rbf_tx, "vout": 1}, "role": "cred", "seq": 4, "terminal": False,
+        "type": "seallink-log-checkpoint/1",
+    }, [univ_c2["sk"]])
+    cp4_ca, cp4_oid = sl.content_addr(cp4), sl.object_id(cp4["payload"])
+    cp4_tx, cp4_raw = build_signed_tx(
+        [{"txid": cp3_rbf_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": univ_seal}, f_all[fi]],
+        [(0, op_return_spk(0x14, cp4_ca)), (SEAL_SAT, univ_seal["p2wpkh_spk"]), (f_all[fi]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(cp4_raw)
+    cl.mine(1)
+    ch_rot = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3, cp4, rev_q]))
+    fraud_q_rot = {
+        "checkpoints_proof": sl.rfc9162_inclusion_proof(cl3, 2),
+        "cp_a": cp3, "cp_a_txid": cp3_rbf_tx, "cp_b": cp4, "cp_b_txid": cp4_tx,
+        "fraud_mode": "illegal_reversion", "genesis": cl.genesis_hash, "genesis_seal_outpoint": cgen_op,
+        "log_id": cred_log_id, "network": "regtest", "rec_b": rev_q, "role": "cred",
+        "smt_proof_a": sl.smt_prove(kv_c3, rev_q_key),
+        "smt_proof_b": sl.smt_prove(kv_c4, rev_q_key),
+        "type": "seallink-log-fraud/1",
+    }
+    r_h03_nofraud = v_core.verify_log_fraud(fraud_q_rot, ch_rot)
+    assert (r_h03_nofraud.verdict, r_h03_nofraud.refusal_code) == ("REFUSE", "CHAIN_FRAME_INVALID"), (
+        f"Trace 08 H-03 queued record across K1->K2 rotation must NOT trigger fraud, got {r_h03_nofraud}"
+    )
+
+    # B-06: Mode 3 absent-slot illegal_reversion (forged rec_b with state_seq=2 on previously absent slot) -> LOG_COMPROMISED!
+    bad_key = f"cred:{sl.sha256(b't8-absent-fraud').hex()}|*"
+    bad_rec = sl.sign_envelope({
+        "denial_key": bad_key, "genesis": cl.genesis_hash, "issued_at": tip_t + 300,
+        "issuer": univ_role_pin2, "log_id": cred_log_id, "network": "regtest",
+        "prev_state_content_addr": sl.sha256(b"fake-prev").hex(), "reason_code": "forged-absent",
+        "role": "cred", "state_seq": 2, "type": "seallink-log-reinstatement/1",
+    }, [univ_c2["sk"]])
+    bad_rec_ca = sl.content_addr(bad_rec)
+    cl4 = cl3 + [sl.ckpt_leaf(4, cp4_oid)]
+    kv_c5 = {**kv_c4, bad_key: bad_rec_ca}
+    cp5_bad = sl.sign_envelope({
+        "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.rfc9162_mth(cl4).hex(),
+        "cumulative_entries_count": 4, "denials_root": sl.smt_root(kv_c5),
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": cgen_op,
+        "issuer": univ_role_pin2, "log_id": cred_log_id, "network": "regtest",
+        "prev_checkpoint_id": cp4_oid, "prev_log_outpoint": {"txid": cp4_tx, "vout": 1},
+        "role": "cred", "seq": 5, "terminal": True, "type": "seallink-log-checkpoint/1",
+    }, [univ_c2["sk"]])
+    cp5_bad_ca = sl.content_addr(cp5_bad)
+    cp5_bad_tx, cp5_bad_raw = build_signed_tx(
+        [{"txid": cp4_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": univ_seal}],
+        [(0, op_return_spk(0x14, cp5_bad_ca))],
+    )
+    cl.broadcast_and_wait_peer(cp5_bad_raw)
+    cl.mine(1)
+    ch_fraud = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp4, cp5_bad, bad_rec]))
+    fraud_absent = {
+        "checkpoints_proof": sl.rfc9162_inclusion_proof(cl4, 3),
+        "cp_a": cp4, "cp_a_txid": cp4_tx, "cp_b": cp5_bad, "cp_b_txid": cp5_bad_tx,
+        "fraud_mode": "illegal_reversion", "genesis": cl.genesis_hash, "genesis_seal_outpoint": cgen_op,
+        "log_id": cred_log_id, "network": "regtest", "rec_b": bad_rec, "role": "cred",
+        "smt_proof_a": sl.smt_prove(kv_c4, bad_key),
+        "smt_proof_b": sl.smt_prove(kv_c5, bad_key),
+        "type": "seallink-log-fraud/1",
+    }
+    r_b06_fraud = v_core.verify_log_fraud(fraud_absent, ch_fraud, journal=j_cred)
+    assert (r_b06_fraud.verdict, r_b06_fraud.refusal_code) == ("REFUSE", "LOG_COMPROMISED"), (
+        f"Trace 08 B-06 absent-slot fraud expected LOG_COMPROMISED, got {r_b06_fraud}"
+    )
+
+    # Live 0x0b credential-compromise break on id/t8-univ role='cred'
+    brk_p = {
+        "genesis": cl.genesis_hash,
+        "issuer": {"name": "id/t8-univ", "registration": univ_rec["registration"]},
+        "network": "regtest",
+        "reason": "key-rotation-audit",
+        "role": "cred",
+        "type": "seallink-credential-break/1",
+    }
+    brk_tx, brk_raw = build_signed_tx(
+        [f_all[fi]],
+        [(0, op_return_spk(0x0B, sl.object_id(brk_p))), (f_all[fi]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(brk_raw)
+    cl.mine(1)
+    assert len(brk_tx) == 64
+
+    # B-08: Iterative _verify_0x14_utxo_chain at seq=1005 (proving zero RecursionError!)
+    chain_1005_txs: dict[str, Any] = {}
+    prev_tx_1005 = sl.sha256(b"t8-iter-gen").hex()
+    prev_op_1005 = {"txid": prev_tx_1005, "vout": 0}
+    chain_1005_txs[prev_tx_1005] = {"txid": prev_tx_1005, "confirmed_height": 1, "in_mempool": False, "inputs": [], "outputs": [{"vout": 0, "value_sat": SEAL_SAT, "script_pubkey_hex": univ_seal["p2wpkh_spk"].hex()}]}
+    for s_i in range(1, 1005):
+        cur_tx = sl.sha256(f"t8-iter-{s_i}".encode()).hex()
+        chain_1005_txs[cur_tx] = {
+            "txid": cur_tx, "confirmed_height": 1 + s_i, "in_mempool": False,
+            "inputs": [{"prev_txid": prev_op_1005["txid"], "prev_vout": prev_op_1005["vout"], "sighash_all": True}],
+            "outputs": [
+                {"vout": 0, "value_sat": 0, "script_pubkey_hex": op_return_spk(0x14, sl.sha256(f"ca-{s_i}".encode()).hex()).hex()},
+                {"vout": 1, "value_sat": SEAL_SAT, "script_pubkey_hex": univ_seal["p2wpkh_spk"].hex()},
+            ],
+        }
+        prev_op_1005 = {"txid": cur_tx, "vout": 1}
+    ch_1005 = sv.ChainView({"network": "regtest", "genesis": cl.genesis_hash, "tip_height": 2000, "tip_hash": sl.sha256(b"tip1005").hex(), "now": tip_t + 1000, "txs": chain_1005_txs, "blocks": {}, "names": {}})
+    assert v_core._verify_0x14_utxo_chain(1005, prev_op_1005, sl.sha256(b"ca-1004").hex(), {"txid": prev_tx_1005, "vout": 0}, ch_1005) is True
+
+    # --- 8.3 Sparse masked sets D=16/20/34 + mempool seal spend + operator_min_depth=6 + SL-IDEN-003 dormant {"p": H} ---
+    org_own, org_gr, org_dormant = kp("t8-org-own"), kp("t8-org-gr"), kp("t8-org-dormant")
+    org_auth_k, org_auth_s, org_mem_s, org_cert_s = kp("t8-org-authk"), kp("t8-org-auths"), kp("t8-org-mems"), kp("t8-org-certs")
+    org_pol = {"kind": "key", "pk": org_own["comp"]}
+    dormant_pin_h = sl.role_policy_pin_hash({"m": 1, "pks": [org_dormant["xonly"]]})
+
+    s3_tx, s3_raw = build_signed_tx(
+        [f_all[fi]],
+        [
+            (SEAL_SAT, org_auth_s["p2wpkh_spk"]),
+            (SEAL_SAT, org_cert_s["p2wpkh_spk"]),
+            (SEAL_SAT, org_mem_s["p2wpkh_spk"]),
+            (f_all[fi]["value_sat"] - 3 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
+        ],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(s3_raw)
+    cl.mine(1)
+
+    auth_ent_ok = {
+        "alg": "bip340", "key": org_auth_k["xonly"], "network": "regtest", "owner": "id/t8-org",
+        "salt": sl.sha256(b"t8-a-salt1").hex(),
+        "seal": {"script_policy": {"kind": "key", "pk": org_auth_s["comp"]}, "txid": s3_tx, "vout": 0},
+        "type": "seallink-auth-entry/1",
+    }
+    auth_ent_dormant = {
+        "alg": "bip340", "key": org_dormant["xonly"], "network": "regtest", "owner": "id/t8-org",
+        "salt": sl.sha256(b"t8-a-salt2").hex(),
+        "seal": {"script_policy": {"kind": "key", "pk": org_auth_s["comp"]}, "txid": s3_tx, "vout": 0},
+        "type": "seallink-auth-entry/1",
+    }
+    a_root, a_pfs = sl.build_salted_set_merkle([auth_ent_ok, auth_ent_dormant], depth=16, mask_seed=sl.sha256(b"t8-ms-16"))
+    a_head = {"depth": 16, "network": "regtest", "owner": "id/t8-org", "root": a_root, "seq": 1, "set_kind": "auth", "type": "seallink-set-head/1"}
+    a_pf_ok = {"entry": auth_ent_ok, "head": a_head, "proof": a_pfs[sl.salted_set_entry_digest(auth_ent_ok)]}
+    a_pf_dorm = {"entry": auth_ent_dormant, "head": a_head, "proof": a_pfs[sl.salted_set_entry_digest(auth_ent_dormant)]}
+
+    mem_ent = {
+        "member": stu_pin, "network": "regtest", "owner": "id/t8-org", "roles": ["engineer"],
+        "salt": sl.sha256(b"t8-m-salt").hex(),
+        "seal": {"script_policy": {"kind": "key", "pk": org_mem_s["comp"]}, "txid": s3_tx, "vout": 2},
+        "type": "seallink-member-entry/1",
+    }
+    m_root, m_pfs = sl.build_salted_set_merkle([mem_ent], depth=34, mask_seed=sl.sha256(b"t8-ms-34"))
+    m_head = {"depth": 34, "network": "regtest", "owner": "id/t8-org", "root": m_root, "seq": 1, "set_kind": "members", "type": "seallink-set-head/1"}
+    m_pf = {"entry": mem_ent, "head": m_head, "proof": m_pfs[sl.salted_set_entry_digest(mem_ent)]}
+
+    # D=20 sets.certs (unified seallink-set-head/1)
+    cert_now = int(cl.rpc(1, "getblockheader", cl.rpc(1, "getbestblockhash"))["time"])
+    cert_stmt = sl.sign_envelope({
+        "genesis": cl.genesis_hash,
+        "issuer": {"name": "id/t8-org", "owner_policy": org_pol, "registration": {"txid": "00" * 32, "vout": 0}},
+        "network": "regtest", "not_after": cert_now + 86400, "not_before": cert_now - 60,
+        "seal": {"script_policy": {"kind": "key", "pk": org_cert_s["comp"]}, "txid": s3_tx, "vout": 1},
+        "seq": 1, "statement_kind": "transport-binding",
+        "subject": {"endpoint": "ssh://t8.regtest.invalid:22", "key_alg": "ed25519", "key_hex": sl.ed25519_pubkey(sl.sha256(b"t8-host-ssh")).hex(), "transport": "ssh"},
+        "type": "seallink-statement/1",
+    }, [org_gr["sk"]])
+    cert_ent = {
+        "network": "regtest", "owner": "id/t8-org", "salt": sl.sha256(b"t8-c-salt").hex(),
+        "seq": 1, "statement_content_addr": sl.content_addr(cert_stmt),
+        "statement_id": sl.object_id(cert_stmt["payload"]), "statement_kind": "transport-binding",
+        "type": "seallink-cert-entry/1",
+    }
+    c20_root, c20_pfs = sl.build_salted_set_merkle([cert_ent], depth=20, mask_seed=sl.sha256(b"t8-ms-20"))
+    c20_head = {"depth": 20, "network": "regtest", "owner": "id/t8-org", "root": c20_root, "seq": 1, "set_kind": "certs", "type": "seallink-set-head/1"}
+    c20_pf = {"entry": cert_ent, "head": c20_head, "proof": c20_pfs[sl.salted_set_entry_digest(cert_ent)]}
+    assert len(c20_pf["proof"]["steps"]) == 20 and len(a_pf_ok["proof"]["steps"]) == 16 and len(m_pf["proof"]["steps"]) == 34
+
+    org_man = {
+        "network": "regtest", "owner": "id/t8-org", "seq": 1,
+        "sets": {"auth": sl.content_addr(a_head), "certs": sl.content_addr(c20_head), "members": sl.content_addr(m_head)},
+        "type": "seallink-manifest/1",
+    }
+    org_man_ca = sl.content_addr(org_man)
+    names_org = cl.register_names_batch([
+        {"name": "id/t8-org", "owner_policy": org_pol, "owner_kp": org_own, "value_obj": {"link": {"grant": org_gr["xonly"], "notary": {"p": dormant_pin_h}}, "m": {"h": org_man_ca, "s": 1}}, "rand_label": "t8-org"},
+    ])
+    org_rec = names_org["id/t8-org"]
+
+    # H-05: operator_min_depth = 6 refuses at depth < 6, then ADMIT after mining 5 more blocks!
+    v_d6 = sv.Tier1Verifier(pinned_network="regtest", pinned_genesis=cl.genesis_hash, operator_min_depth=6, require_jsonschema=True, require_observation_bracket=True, enabled_modules=["core"])
+    ch_d1 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[m_pf, a_pf_ok], manifests={org_man_ca: org_man}))
+    r_d6_unconf = v_d6.verify_set_entry(m_pf, "members", "id/t8-org", ch_d1, owner_manifest=org_man)
+    assert (r_d6_unconf.verdict, r_d6_unconf.refusal_code) == ("REFUSE", "SEAL_UNCONFIRMED"), f"Trace 08 H-05 depth=1 expected SEAL_UNCONFIRMED, got {r_d6_unconf}"
+
+    cl.mine(6)
+    ch_d6 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[m_pf, a_pf_ok, a_pf_dorm], manifests={org_man_ca: org_man}))
+    r_d6_ok = v_d6.verify_set_entry(m_pf, "members", "id/t8-org", ch_d6, owner_manifest=org_man)
+    assert r_d6_ok.verdict == "ADMIT", f"Trace 08 H-05 depth>=6 expected ADMIT, got {r_d6_ok}"
+
+    # H-09: SL-IDEN-003 dormant {"p": H} collision MUST refuse NAME_VALUE_INVALID!
+    r_h09_coll = v_core.verify_set_entry(a_pf_dorm, "auth", "id/t8-org", ch_d6, owner_manifest=org_man)
+    assert (r_h09_coll.verdict, r_h09_coll.refusal_code) == ("REFUSE", "NAME_VALUE_INVALID"), f"Trace 08 H-09 dormant collision expected NAME_VALUE_INVALID, got {r_h09_coll}"
+
+    # Live mempool spend of D=34 member seal -> SEAL_SPENT before mining!
+    m_rev_tx, m_rev_raw = build_signed_tx(
+        [{"txid": s3_tx, "vout": 2, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": org_mem_s}],
+        [(SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(m_rev_raw)
+    ch_m_mem = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[m_pf], manifests={org_man_ca: org_man}))
+    r_m_mem = v_core.verify_set_entry(m_pf, "members", "id/t8-org", ch_m_mem, owner_manifest=org_man)
+    assert (r_m_mem.verdict, r_m_mem.refusal_code) == ("REFUSE", "SEAL_SPENT"), f"Trace 08 D=34 mempool seal spend expected SEAL_SPENT, got {r_m_mem}"
+    cl.mine(1)
+
+    # --- 8.4 Real `ssh-keygen -Y sign -n seallink-v1` + webauthn-fido2 (UP/UV, UP=0 refuse, module gating) + not_after_unix ---
+    ssh_used_binary = False
+    ssh_td = Path(tempfile.mkdtemp(prefix="seallink-t8-ssh-"))
+    try:
+        ssh_key_path = ssh_td / "id_ed25519"
+        ssh_msg_path = ssh_td / "digest.bin"
+        if shutil.which("ssh-keygen"):
+            subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(ssh_key_path)], check=True)
+            ssh_used_binary = True
+            # Sign a fresh challenge digest using real OpenSSH ssh-keygen -Y sign -n seallink-v1
+            tmp_digest = sl.sha256(b"t8-ssh-live-digest")
+            ssh_msg_path.write_bytes(tmp_digest)
+            subprocess.run(["ssh-keygen", "-q", "-Y", "sign", "-f", str(ssh_key_path), "-n", "seallink-v1", str(ssh_msg_path)], check=True)
+            ssh_pk_hex, ssh_sig_hex = _parse_sshsig_armored((ssh_td / "digest.bin.sig").read_text(encoding="utf-8"))
+            assert sl.ssh_ed25519_verify(tmp_digest, ssh_pk_hex, ssh_sig_hex), "Live ssh-keygen signature failed ssh_ed25519_verify"
+        else:
+            ssh_seed = sl.sha256(b"t8-ssh-fallback-seed")
+            ssh_pk_hex = sl.ed25519_pubkey(ssh_seed).hex()
+            ssh_sig_hex = sl.ssh_ed25519_sign(sl.sha256(b"t8-ssh-live-digest"), ssh_seed)
+            assert sl.ssh_ed25519_verify(sl.sha256(b"t8-ssh-live-digest"), ssh_pk_hex, ssh_sig_hex)
+    finally:
+        shutil.rmtree(ssh_td, ignore_errors=True)
+
+    # webauthn-fido2: disabled -> ACTION_UNSUPPORTED; enabled UV -> ADMIT; UP=0 -> WIRE_SIGNATURE
+    f2_sk = sl.sha256(b"t8-fido2-p256-sk")
+    f2_pk = sl.p256_pubkey_compressed(f2_sk)
+    f2_now = int(cl.rpc(1, "getblockheader", cl.rpc(1, "getbestblockhash"))["time"]) + 10
+    f2_p = {
+        "expires_at": f2_now + 60, "genesis": cl.genesis_hash, "issued_at": f2_now,
+        "network": "regtest", "nonce": sl.sha256(b"t8-f2-nonce").hex(), "rp_id": "auth.t8.example",
+        "service_id": "auth.t8.example", "type": "seallink-auth-challenge/1",
+    }
+    f2_env_uv = sl.sign_envelope(f2_p, [f2_sk], alg="fido2-es256", rp_id="auth.t8.example", fido2_flags=0x05)
+    f2_env_up0 = sl.sign_envelope({**f2_p, "nonce": sl.sha256(b"t8-f2-n-up0").hex()}, [f2_sk], alg="fido2-es256", rp_id="auth.t8.example", fido2_flags=0x00)
+    v_f2 = sv.Tier1Verifier(pinned_network="regtest", pinned_genesis=cl.genesis_hash, require_jsonschema=True, require_observation_bracket=True, enabled_modules=["core", "webauthn-fido2"])
+    j_f2 = sv.FencedJournal(sl.sha256(b"t8-f2-j").hex())
+    j_f2.record_issued_nonce(f2_p["nonce"], f2_now + 60)
+    j_f2.record_issued_nonce(f2_env_up0["payload"]["nonce"], f2_now + 60)
+    ch_f2 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[]))
+    r_f2_disabled = v_core.verify_auth_challenge(f2_env_uv, ch_f2, j_f2, "auth.t8.example", expected_rp_id="auth.t8.example")
+    assert (r_f2_disabled.verdict, r_f2_disabled.refusal_code) == ("REFUSE", "ACTION_UNSUPPORTED")
+    r_f2_up0 = v_f2.verify_auth_challenge(f2_env_up0, ch_f2, j_f2, "auth.t8.example", expected_rp_id="auth.t8.example")
+    assert (r_f2_up0.verdict, r_f2_up0.refusal_code) == ("REFUSE", "WIRE_SIGNATURE")
+    r_f2_uv = v_f2.verify_auth_challenge(f2_env_uv, ch_f2, j_f2, "auth.t8.example", expected_rp_id="auth.t8.example")
+    assert r_f2_uv.verdict == "ADMIT", f"Trace 08 webauthn-fido2 UV expected ADMIT, got {r_f2_uv}"
+
+    # H-04: grant.not_after_unix expiry caught during Step 12 pre_effect_recheck via rebracket_tip!
+    na_exec_own, na_exec_rcpt, na_rec_k, na_seal_k = kp("t8-na-eown"), kp("t8-na-ercpt"), kp("t8-na-rec"), kp("t8-na-seal")
+    na_exec_pol = {"kind": "key", "pk": na_exec_own["comp"]}
+    na_man = {
+        "network": "regtest", "owner": "id/t8-na-host", "seq": 1,
+        "service": {"actions": ["mail/read"], "endpoint": "https://t8-na.regtest.invalid", "receipt_key": na_exec_rcpt["xonly"], "service_type": "mail", "tls_spki_sha256": sl.sha256(b"t8-na-tls").hex()},
+        "type": "seallink-manifest/1",
+    }
+    na_man_ca = sl.content_addr(na_man)
+    na_names = cl.register_names_batch([
+        {"name": "id/t8-na-host", "owner_policy": na_exec_pol, "owner_kp": na_exec_own, "value_obj": {"m": {"h": na_man_ca, "s": 1}}, "rand_label": "t8-na-host"},
+    ])
+    na_seal_tx, na_seal_raw = build_signed_tx(
+        [f_all[fi]],
+        [(SEAL_SAT, na_seal_k["p2wpkh_spk"]), (SEAL_SAT, na_seal_k["p2wpkh_spk"]), (f_all[fi]["value_sat"] - 2 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi += 1
+    cl.broadcast_and_wait_peer(na_seal_raw)
+    na_blk = cl.mine(1)[0]
+    na_h = cl.rpc(1, "getblockcount")
+    na_now = int(cl.rpc(1, "getblockheader", na_blk)["time"]) + 10
+    na_grant_p = {
+        "capabilities": [{"action": "mail/read", "target": "mailbox:id/t8-org:inbox", "where": {}}],
+        "executor": {"name": "id/t8-na-host", "owner_policy": na_exec_pol, "registration": na_names["id/t8-na-host"]["registration"]},
+        "genesis": cl.genesis_hash,
+        "issuer": {"name": "id/t8-org", "owner_policy": org_pol, "registration": org_rec["registration"], "role_policy": {"m": 1, "pks": [org_gr["xonly"]]}},
+        "network": "regtest", "not_after_height": na_h + 25, "not_after_unix": na_now + 30, "not_before_height": na_h - 1,
+        "recent_block": na_blk, "recipient": {"key": na_rec_k["xonly"], "mode": "key"},
+        "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": {"kind": "key", "pk": na_seal_k["comp"]}, "txid": na_seal_tx, "vout": 0}},
+        "type": "seallink-grant/1",
+    }
+    na_grant_env = sl.sign_envelope(na_grant_p, [org_gr["sk"]])
+    na_gid = sl.object_id(na_grant_p)
+    na_iss_tx, na_iss_raw = build_signed_tx(
+        [{"txid": na_seal_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": na_seal_k}],
+        [(0, op_return_spk(0x01, sl.signing_digest({"genesis": cl.genesis_hash, "grant_content_addr": sl.content_addr(na_grant_env), "grant_id": na_gid, "type": "seallink-issuance/1"}).hex())), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(na_iss_raw)
+    cl.mine(1)
+    na_inv = sl.sign_envelope({
+        "action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m1"},
+        "executor": {"key": na_exec_rcpt["xonly"], "name": "id/t8-na-host"},
+        "exp": na_now + 300, "genesis": cl.genesis_hash, "iat": na_now - 5, "network": "regtest",
+        "nonce": sl.sha256(b"t8-na-n1").hex(), "proof_path": [{"grant_id": na_gid, "issuance_txid": na_iss_tx}],
+        "target": "mailbox:id/t8-org:inbox", "type": "seallink-invocation/1",
+    }, [na_rec_k["sk"]])
+    ch_na_dict = cl.new_cold_observer().build_chain_view(wire_objects=[na_grant_env, na_inv], manifests={na_man_ca: na_man})
+    # Simulate clock advancing past grant.not_after_unix right at Step 12 rebracket_tip!
+    ch_na_dict["now"] = na_now
+    ch_na_dict["rebracket_tip"] = {
+        "first_sight": na_now + 35, "hash": ch_na_dict["tip_hash"], "header_time": ch_na_dict["blocks"][ch_na_dict["tip_hash"]]["time"],
+        "height": ch_na_dict["tip_height"], "now": na_now + 35,
+    }
+    r_h04_rebracket = v_core.admit_and_reserve(
+        na_inv, {"grants": [na_grant_env], "manifests": {na_man_ca: na_man}}, sv.ChainView(ch_na_dict),
+        sv.FencedJournal(sl.sha256(b"t8-na-j").hex()),
+        {"key": na_exec_rcpt["xonly"], "name": "id/t8-na-host", "pin": {"name": "id/t8-na-host", "owner_policy": na_exec_pol, "registration": na_names["id/t8-na-host"]["registration"]}},
+    )
+    assert (r_h04_rebracket.verdict, r_h04_rebracket.refusal_code) == ("REFUSE", "GRANT_WINDOW_CLOSED"), f"Trace 08 H-04 expected GRANT_WINDOW_CLOSED, got {r_h04_rebracket}"
+
+    # --- 8.5 Tier-2 SPV hardening (B-09): height=0 without checkpoint, parentBlock.IsAuxpow(), nmc:main ---
+    GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+    v_spv_main = sv.Tier1Verifier(pinned_network="main", pinned_genesis=GENESIS_MAIN, require_jsonschema=True, enabled_modules=["core", "artifact-notarization"])
+    hdr0 = struct.pack("<I32s32sIII", 1, b"\x00" * 32, b"\x11" * 32, 1303000001, 0x1C007FFF, 0)
+    spv_h0_page = {
+        "genesis": GENESIS_MAIN, "has_more": True, "headers": [{"header_hex": hdr0.hex(), "height": 0}],
+        "limit": 1, "name": "id/t8-spv", "network": "main",
+        "next_header_checkpoint": {"block_hash": dsha256(hdr0)[::-1].hex(), "epoch_start_time": 1303000001, "height": 0, "nbits_hex": "1c007fff"},
+        "registration": org_rec["registration"], "type": "seallink-tier2-name-history/1", "updates": [],
+    }
+    r_spv_h0 = v_spv_main.verify_tier2_name_history_page(spv_h0_page, org_pol, trusted_checkpoint=None, current_time=1700000000)
+    assert (r_spv_h0.verdict, r_spv_h0.refusal_code) == ("REFUSE", "TICKET_PROOF_INVALID")
+    # parentBlock.IsAuxpow() (0x100 bit set on parent version) -> verify_namecoin_auxpow returns False
+    nmc_hdr = struct.pack("<I32s32sIII", 0x00010104, b"\x00" * 32, b"\x22" * 32, 1700000000, 0x207FFFFF, 0)
+    nmc_hash = dsha256(nmc_hdr)
+    cb_tx = b"\x01\x00\x00\x00\x01" + b"\x00" * 32 + b"\xff\xff\xff\xff" + bytes([36]) + b"\xfa\xbe\x6d\x6d" + nmc_hash + b"\xff\xff\xff\xff\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+    bad_parent_hdr = struct.pack("<I32s32sIII", 0x20000100, b"\x00" * 32, dsha256(cb_tx), 1700000000, 0x207FFFFF, 0)
+    assert sl.verify_namecoin_auxpow(nmc_hdr, {"coinbase_tx_hex": cb_tx.hex(), "coinbase_branch": [], "coinbase_index": 0, "chain_merkle_branch": [], "chain_index": 0, "parent_header_hex": bad_parent_hdr.hex()}, height=20000, network="regtest") is False
+    # Unregistered qualified network nmc:main -> CHAIN_MISMATCH
+    v_unreg = sv.Tier1Verifier(pinned_network="nmc:main", pinned_genesis=GENESIS_MAIN, require_jsonschema=True, enabled_modules=["core"])
+    r_nmc_main = v_unreg.verify_credential(dip_env, None, sv.ChainView({"network": "nmc:main", "genesis": GENESIS_MAIN, "tip_height": 100, "tip_hash": sl.sha256(b"t").hex(), "now": tip_t, "txs": {}, "blocks": {}, "names": {}}))
+    assert (r_nmc_main.verdict, r_nmc_main.refusal_code) == ("REFUSE", "CHAIN_MISMATCH")
+
+    return {
+        "csv_65535_fund_txid": tx_65535_fund,
+        "csv_65535_cancel_txid": tx_65535_cancel,
+        "csv_128_fund_txid": tx_128_fund,
+        "csv_128_rejected_at_127": csv_127_rejected,
+        "csv_128_spend_txid": tx_128_spend,
+        "cred_log_id": cred_log_id,
+        "ssh_keygen_binary_used": ssh_used_binary,
+        "verdicts": {
+            "b05_log_tracked_post_subject_expiry": {"verdict": r_b05_admit.verdict},
+            "q7f_reversible_log_entry_revoked": {"verdict": r_q7f_rev.verdict, "refusal_code": r_q7f_rev.refusal_code},
+            "cred_reinstatement_admit": {"verdict": r_reinst.verdict},
+            "h02_honest_rbf_reorg_admit": {"verdict": r_rbf_ok.verdict},
+            "h03_queued_rotation_no_false_fraud": {"verdict": r_h03_nofraud.verdict, "refusal_code": r_h03_nofraud.refusal_code},
+            "b06_absent_slot_fraud_log_compromised": {"verdict": r_b06_fraud.verdict, "refusal_code": r_b06_fraud.refusal_code},
+            "h05_operator_min_depth_6_unconf": {"verdict": r_d6_unconf.verdict, "refusal_code": r_d6_unconf.refusal_code},
+            "h05_operator_min_depth_6_admit": {"verdict": r_d6_ok.verdict},
+            "h09_dormant_pin_collision": {"verdict": r_h09_coll.verdict, "refusal_code": r_h09_coll.refusal_code},
+            "d34_mempool_seal_spend": {"verdict": r_m_mem.verdict, "refusal_code": r_m_mem.refusal_code},
+            "fido2_module_disabled": {"verdict": r_f2_disabled.verdict, "refusal_code": r_f2_disabled.refusal_code},
+            "fido2_up0_refused": {"verdict": r_f2_up0.verdict, "refusal_code": r_f2_up0.refusal_code},
+            "fido2_uv_admit": {"verdict": r_f2_uv.verdict},
+            "h04_not_after_unix_rebracket": {"verdict": r_h04_rebracket.verdict, "refusal_code": r_h04_rebracket.refusal_code},
+            "spv_h0_no_checkpoint": {"verdict": r_spv_h0.verdict, "refusal_code": r_spv_h0.refusal_code},
+            "unregistered_nmc_main": {"verdict": r_nmc_main.verdict, "refusal_code": r_nmc_main.refusal_code},
+        },
+    }
+
+
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Execute all 7 SealLink traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
+    ap = argparse.ArgumentParser(description="Execute all 8 SealLink v1.0.0-draft.16 traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
     ap.add_argument("--bin-dir", required=True, type=Path, help="Directory containing nc28.0 namecoind and namecoin-cli")
     ap.add_argument("--output-json", required=True, type=Path, help="Output JSON file path for observed-traces.json")
     ap.add_argument("--spv-fixture-out", type=Path, default=None, help="Optional path to export offline Trace 07 real mined Tier-2 SPV fixture JSON")
@@ -3819,10 +4614,12 @@ def main() -> int:
         t6 = run_trace_06(cl)
         spv_out = args.spv_fixture_out or (args.output_json.parent / "trace-07-tier2-spv-fixture.json")
         t7 = run_trace_07(cl, spv_fixture_out=spv_out)
+        t8 = run_trace_08(cl)
         elapsed = round(time.monotonic() - t0, 2)
         report = {
             "suite": "seallink-nc28-live-traces-regtest",
-            "spec_version": "1.0.0-draft.14",
+            "spec_version": "1.0.0-draft.16",
+            "artifact_sha256": _collect_artifact_hashes(),
             "chain": "regtest",
             "policy": "standard (-acceptnonstdtxn=0 -txindex=1 -namehistory=1), two loopback-only nodes (node A writer outbound -> node B read-only cold observer with -disablewallet=1 and -rpcwhitelistdefault=0)",
             "node_b_rpcwhitelist": cl.obs_whitelist.split(","),
@@ -3838,6 +4635,7 @@ def main() -> int:
             "trace_05_historical_diploma_expiry_reregistration": t5,
             "trace_06_voluntary_rebind_0x13_and_alien_p2pkh_hijack": t6,
             "trace_07_transparency_log_0x14_gatekeeper_and_real_mined_spv": t7,
+            "trace_08_draft16_csv65535_cred0x14_sets_fido2_spv": t8,
         }
     finally:
         stopped = cl.stop()
@@ -3847,7 +4645,7 @@ def main() -> int:
     assert stopped, "Failed to stop all regtest namecoind processes cleanly"
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"PASS: All 7 SealLink traces verified live via ColdNamecoinObserver on Namecoin Core {meta['subversion']} regtest in {elapsed}s -> {args.output_json}")
+    print(f"PASS: All 8 SealLink v1.0.0-draft.16 traces verified live via ColdNamecoinObserver on Namecoin Core {meta['subversion']} regtest in {elapsed}s -> {args.output_json}")
     return 0
 
 

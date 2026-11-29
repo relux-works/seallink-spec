@@ -1,6 +1,6 @@
 # PROFILE-wallet-v1: Grant-Gated Treasury, Coin Spending, and Multi-Account Budget Control
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.15`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.16`)
 - **Status:** `exploratory-draft (non-normative)` — Reserved `open` standard service type (`registry/service-types.json`, `OPEN-QUESTIONS.md §3`); requires full SLIP + Draft 2020-12 schema + conformance vectors per `SPEC-07 §4.1` before promotion.
 - **Service Type:** `wallet`
 
@@ -10,7 +10,7 @@
 
 Wallet executors govern irreversible asset transfers and therefore enforce SealLink's strictest operational boundaries (`SPEC-06 §2.2`, `SPEC-06 §5`):
 1. **Concrete `executor` ONLY:** `executor_ref` is strictly forbidden on all spend actions (`GRANT_EXECUTOR_REF_FORBIDDEN`).
-2. **NO Bearer Sessions (`allows_bearer_session = false`):** Unsigned bearer tokens MUST NEVER authorize financial spends (`SESSION_INVALID`). Every spend requires a fresh signed `seallink-invocation/1` (optionally requiring hardware `fido2-es256`/`fido2-eddsa` `presence_attestation: "uv"`!).
+2. **NO Bearer Sessions (`allows_bearer_session = false`):** Unsigned bearer tokens MUST NEVER authorize financial spends (`SESSION_INVALID`). Every spend requires a fresh signed `seallink-invocation/1` (optionally enabling module `webauthn-fido2` to require `fido2-es256`/`fido2-eddsa` `presence: "uv"`, or `recipient.mode = "name"` with `min_presence: "uv"`!).
 3. **Mandatory UTXO Seal (`require_seal = true`, `window_only` FORBIDDEN):** Every spend grant requires a confirmed `revocable` or `single_use` (`0x11`) UTXO seal; large one-off disbursements SHOULD use `single_use_1_of_2`.
 4. **Exact integer arithmetic (`uint64_str`) & `uncertain` retention:** Zero IEEE 754 floats; crash-in-broadcast outcomes retain the full reserved debit as `uncertain` until on-chain reconciliation confirms whether the tx was mined or double-spent.
 

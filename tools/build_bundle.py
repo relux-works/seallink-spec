@@ -19,6 +19,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+NORMATIVE_REGISTRIES: tuple[str, ...] = (
+    "actions.json",
+    "artifact-schemes.json",
+    "constraints.json",
+    "crypto-algorithms.json",
+    "key-roles.json",
+    "locator-schemes.json",
+    "object-types.json",
+    "opreturn-actions.json",
+    "refusal-codes.json",
+    "service-types.json",
+)
+
 
 def shift_headings(markdown: str, shift: int = 1) -> str:
     """Shift Markdown ATX headings outside fenced code blocks by `shift` levels (capped at 6)."""
@@ -61,10 +74,31 @@ def first_heading(path: Path) -> str:
 
 
 def github_anchor(heading: str) -> str:
+    m_custom = re.search(r"\s*\{#([A-Za-z0-9_-]+)\}\s*$", heading)
+    if m_custom:
+        return m_custom.group(1)
     s = heading.strip().lower()
     s = re.sub(r"[^\w\s-]", "", s)
     s = re.sub(r"\s+", "-", s)
     return s
+
+
+def _normative_registry_files(root: Path = ROOT) -> list[Path]:
+    reg_dir = root / "registry"
+    actual = sorted(p.name for p in reg_dir.glob("*.json"))
+    expected = sorted(NORMATIVE_REGISTRIES)
+    if actual != expected:
+        raise RuntimeError(
+            f"registry/ mismatch against 10-registry normative allowlist: actual={actual}, expected={expected}"
+        )
+    files: list[Path] = []
+    for name in expected:
+        p = reg_dir / name
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        if isinstance(doc, dict) and doc.get("status") == "exploratory-draft":
+            raise RuntimeError(f"Exploratory draft registry forbidden inside normative registry/: {name}")
+        files.append(p)
+    return files
 
 
 def build_bundle(version: str) -> str:
@@ -74,7 +108,7 @@ def build_bundle(version: str) -> str:
         p for p in (ROOT / "CONFORMANCE.md", ROOT / "OPEN-QUESTIONS.md", ROOT / "SLIP-TEMPLATE.md")
         if p.exists()
     ]
-    registry_files = sorted((ROOT / "registry").glob("*.json"))
+    registry_files = _normative_registry_files(ROOT)
     schema_files = sorted((ROOT / "schemas").glob("*.schema.json"))
     guide_files = sorted((ROOT / "guides").glob("GUIDE-*.md"))
     inventory_file = ROOT / "archive" / "rule-inventory.md"
@@ -203,7 +237,7 @@ def build_bundle(version: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build single-file SealLink specification Markdown bundle.")
-    parser.add_argument("--version", default="v1.0.0-draft.15", help="Release version label (e.g. v1.0.0-draft.15)")
+    parser.add_argument("--version", default="v1.0.0-draft.16", help="Release version label (e.g. v1.0.0-draft.16)")
     parser.add_argument("--out", help="Output path for bundled Markdown file")
     parser.add_argument("--sha256-out", help="Optional path to write SHA-256 checksum file")
     parser.add_argument("--check", action="store_true", help="Build in memory and verify non-empty deterministic output without writing")

@@ -1,6 +1,6 @@
 # PROFILE-names-v1: Delegated Update-Only Ledger Name Operations and Auto-Renewal Services
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.15`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.16`)
 - **Status:** `exploratory-draft (non-normative)` — Reserved `open` standard service type (`registry/service-types.json`, `OPEN-QUESTIONS.md §3`); requires full SLIP + Draft 2020-12 schema + conformance vectors per `SPEC-07 §4.1` before promotion.
 - **Service Type:** `names`
 
@@ -25,7 +25,7 @@ Organizations and individuals operating Namecoin `id/` and `d/` names require sa
 | `names/sponsor-fund` | `true` | `false` | `true` | `false` | `false` | `false` | `true` | Class 1 (`3600s`) |
 
 - **Target grammar:** `^names:id/[a-z0-9][a-z0-9._-]{0,63}:(id|d)/[a-z0-9][a-z0-9._-]{0,63}$`
-- **NO Bearer Sessions (`allows_bearer_session = false`) & Mandatory Seal (`require_seal = true`):** All `names/*` mutations require fresh signed `seallink-invocation/1` (optionally requiring `fido2-*` `presence_attestation: "uv"`).
+- **NO Bearer Sessions (`allows_bearer_session = false`) & Mandatory Seal (`require_seal = true`):** All `names/*` mutations require fresh signed `seallink-invocation/1` (optionally enabling module `webauthn-fido2` to require `fido2-*` `presence: "uv"`, or `recipient.mode = "name"` with `min_presence: "uv"`).
 - **Candidate `where` predicates:** `allow_owner_change` (`eq` `false`), `allow_link_change` (`eq` `false`), `max_fee_sat` (`range`), `target_name` (`eq`/`in`/`prefix`).
 - **Mechanical `terms_text` ban:** All `names/*` actions refuse `terms_text` (`GRANT_TEXT_FORBIDDEN`).
 

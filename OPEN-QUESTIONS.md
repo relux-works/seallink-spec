@@ -1,6 +1,6 @@
 # SealLink Open Questions and Provisional Parameters
 
-- **Version:** `1.0.0-draft.15`
+- **Version:** `1.0.0-draft.16`
 - **Purpose:** Authoritative registry of every unresolved design item, provisional numeric constant, deferred extension, and unprofiled standard service type. Per `SPEC-00 §5.1`, readers MUST fail closed on any unprofiled `open` construct.
 
 ---
@@ -16,7 +16,9 @@
 | `OQ-006` | `SPEC-02 §6.3` (`SL-LDGR-013`) | `open` | **Production propagation qualification for TRUC v3 / `P2A` (`51024e73`) CPFP revocation.** | Two-node Namecoin Core `nc28.0` regtest 1p1c `submitpackage` + P2P propagation + confirmation is verified both standalone (`conformance/p2a-regtest/`) and end-to-end inside live `Tier1Verifier` Trace 03 (`conformance/traces-regtest/`, covering `minrelaytxfee = 0.001 NMC/1000 vB` and `240`-sat `P2A` dust floor). Independent operator administration, fee competition, and mainnet propagation remain open before `chain-tested` maturity. |
 | `OQ-007` | `SPEC-02 §3.1` (`SL-LDGR-004`) | `open` *(non-blocking)* | **Optional threshold-ECDSA MPC qualification for single-key `P2WPKH` outputs.** | **Resolved for institutional branch roles in `v1.0.0-draft.7`:** `BranchKeySpec` natively supports BOTH single `CompressedPubkey66` AND compact native `P2WSH` `m-of-n` (`2 <= n <= 5`) multisig via offline PSBT for `disposer_pk`, `arbiter_pk`, `challenger_pk`, and `arbiter_or_both.arbiter` (verified live on `nc28.0` alongside `P2WSH` `namepsbt` name outputs). Optional external threshold-ECDSA MPC signing for single-key `P2WPKH` outputs remains an independent deployment option outside the v1.0 wire freeze. |
 
-> **Recently closed:** `OQ-005` (**Hardware device & recipient algorithms**: `ssh-ed25519` `PROTOCOL.sshsig`, `fido2-es256`, and `fido2-eddsa` WebAuthn/CTAP2 with `rp_id` & cryptographic `UP`/`UV` `presence_attestation`) was promoted to `mti_v1` in `v1.0.0-draft.15` (`SPEC-01 §4`, `SPEC-03 §5–§6`, `SPEC-06 §1.2`).
+> **Recently closed:** `OQ-005` (**Hardware device & recipient algorithms**) was closed in `v1.0.0-draft.15` and cleanly partitioned in `v1.0.0-draft.16`: deterministic 103-byte OpenSSH `ssh-ed25519` (`PROTOCOL.sshsig` `-n seallink-v1` / `sha512`) sits in Core `mti_v1`, while WebAuthn/CTAP2 `fido2-es256` & `fido2-eddsa` (`rp_id`, canonical `presence ∈ {"up", "uv"}`, strict I-JSON & origin enforcement) constitute the 5th official Optional Module **`webauthn-fido2`** (`SPEC-01 §4.1`, `CONFORMANCE.md §1.1`).
+>
+> **Pre-`v1.0.0-rc1` Blind Dual-Impl Gate:** Before freezing `v1.0.0-rc1`, an independent clean-room verifier in Rust or Go MUST be implemented strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS.md` (without reading the Python reference verifier) and pass 100% of all `vectors/*.json` suites alongside live two-node `nc28.0` regtest execution of `conformance/traces-regtest/run_traces_regtest.py` (Traces 01–08).
 
 ---
 
@@ -50,6 +52,6 @@ The following standard `service_type` names are reserved with `status = "open"` 
 
 ## 4. Institutional and Scope Boundaries Explicitly Outside v1.0
 
-- **Reversible adult legal capacity (conservatorship):** v1.0 enforces strictly one-way `ward -> autonomous`. Reversible adult capacity fits cleanly as a future Optional Module SLIP extending the `status_seal` spine and critical forward-only `0x15`–`0x1a` actions (`SPEC-02 §5.2`, `SPEC-04 §7`) addressing judicial contestation and restoration without altering v1.0 wire formats.
+- **Reversible adult legal capacity (conservatorship):** v1.0 enforces strictly one-way `ward -> autonomous`. Reversible adult capacity fits cleanly as a future Optional Module SLIP extending the `status_seal` spine and critical forward-only `0x15`–`0x1f` actions (`SPEC-02 §5.2`, `SPEC-04 §7`) addressing judicial contestation and restoration without altering v1.0 wire formats.
 - **Cross-chain bridge semantics:** v1.0 verifiers MAY mount multiple independent ledgers simultaneously via `chains[(network, genesis)] -> ChainView` (`SPEC-02 §1.2`), including future Ledger Binding Profiles using qualified `<chain-slug>:<net>` identifiers; however, every object and verification session binds strictly to one `(network, genesis)` pair with zero cross-chain bridge semantics.
 - **Zero-Knowledge / Unlinkable Credential Presentations (ZK-SNARK / BBS+):** v1.0 uses lightweight salted SHA-256 selective-disclosure commitments (`SPEC-01 §5`) for zero trusted setup and universal auditability; unlinkable ZK proof presentations are cleanly layered as a post-v1.0 Optional Module SLIP.

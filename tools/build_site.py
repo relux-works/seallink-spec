@@ -38,6 +38,18 @@ ROOT = Path(__file__).resolve().parent.parent
 CF_PAGES_HARD_MAX_FILE_BYTES = 25 * 1024 * 1024  # 25 MiB hard Cloudflare Pages per-file limit
 CF_PAGES_SAFE_MAX_FILE_BYTES = 24 * 1024 * 1024  # 24 MiB threshold for externalizing large vectors
 GITHUB_RAW_BASE = "https://raw.githubusercontent.com/relux-works/seallink-spec"
+NORMATIVE_REGISTRIES: tuple[str, ...] = (
+    "actions.json",
+    "artifact-schemes.json",
+    "constraints.json",
+    "crypto-algorithms.json",
+    "key-roles.json",
+    "locator-schemes.json",
+    "object-types.json",
+    "opreturn-actions.json",
+    "refusal-codes.json",
+    "service-types.json",
+)
 
 
 def _load_build_bundle(root: Path) -> Any:
@@ -78,13 +90,18 @@ def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
         # Escape HTML except explicit <br> tags used in spec tables
         chunk = html.escape(part).replace("&lt;br&gt;", "<br>")
 
-        # Markdown links [label](href)
+        # Markdown links [label](href) with strict URI-scheme sanitization (blocks javascript:/data:/vbscript:)
         def _link_sub(m: re.Match[str]) -> str:
             lbl = m.group(1)
-            href = m.group(2)
-            mapped = rel_link_map.get(href, href)
-            if mapped.startswith("http://") or mapped.startswith("https://"):
+            href = m.group(2).strip()
+            mapped = rel_link_map.get(href, href).strip()
+            lower_norm = re.sub(r"[\x00-\x20]+", "", html.unescape(mapped)).lower()
+            if lower_norm.startswith("http://") or lower_norm.startswith("https://"):
                 return f'<a href="{mapped}" target="_blank" rel="noopener">{lbl}</a>'
+            # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / ? #
+            head = re.split(r"[/?#]", lower_norm, maxsplit=1)[0]
+            if ":" in head:
+                return lbl
             return f'<a href="{mapped}">{lbl}</a>'
 
         chunk = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_sub, chunk)
@@ -137,18 +154,24 @@ def markdown_to_html(md_text: str, rel_link_map: dict[str, str]) -> tuple[str, l
             out.append(f"<pre><code{lang_cls}>{html.escape(chr(10).join(code_lines))}</code></pre>")
             continue
 
-        # Heading (deduplicate repeated IDs deterministically within the document)
+        # Heading (support trailing {#custom-anchor} without leaking it into visible text; deduplicate IDs)
         hm = re.match(r"^(#{1,6})\s+(.*)$", line)
         if hm:
             lvl = len(hm.group(1))
             raw_title = hm.group(2).strip()
-            base_hid = _slugify(raw_title) or "section"
+            custom_m = re.search(r"\s*\{#([A-Za-z0-9_-]+)\}\s*$", raw_title)
+            if custom_m:
+                base_hid = custom_m.group(1)
+                display_title = raw_title[: custom_m.start()].rstrip()
+            else:
+                display_title = raw_title
+                base_hid = _slugify(display_title) or "section"
             cnt = seen_ids.get(base_hid, 0) + 1
             seen_ids[base_hid] = cnt
             hid = base_hid if cnt == 1 else f"{base_hid}-{cnt}"
             if 2 <= lvl <= 3:
-                toc.append((lvl, re.sub(r"`([^`]+)`", r"\1", raw_title), hid))
-            out.append(f'<h{lvl} id="{hid}">{_render_inline(raw_title, rel_link_map)}</h{lvl}>')
+                toc.append((lvl, re.sub(r"`([^`]+)`", r"\1", display_title), hid))
+            out.append(f'<h{lvl} id="{hid}">{_render_inline(display_title, rel_link_map)}</h{lvl}>')
             i += 1
             continue
 
@@ -690,7 +713,17 @@ def build_site(
     profile_files = sorted((root / "profiles").glob("PROFILE-*.md"))
     draft_profiles_dir = root / "profiles" / "drafts"
     draft_profile_files = sorted(draft_profiles_dir.glob("PROFILE-*.md")) if draft_profiles_dir.is_dir() else []
-    registry_files = sorted((root / "registry").glob("*.json"))
+    actual_reg_names = sorted(p.name for p in (root / "registry").glob("*.json"))
+    expected_reg_names = sorted(NORMATIVE_REGISTRIES)
+    if actual_reg_names != expected_reg_names:
+        raise RuntimeError(
+            f"registry/ mismatch against 10-registry normative allowlist: actual={actual_reg_names}, expected={expected_reg_names}"
+        )
+    registry_files = [root / "registry" / name for name in expected_reg_names]
+    for rf in registry_files:
+        rdoc = json.loads(rf.read_text(encoding="utf-8"))
+        if isinstance(rdoc, dict) and rdoc.get("status") == "exploratory-draft":
+            raise RuntimeError(f"Exploratory draft registry forbidden inside normative registry/: {rf.name}")
     schema_files = sorted((root / "schemas").glob("*.schema.json"))
     vector_files = sorted((root / "vectors").glob("*.json"))
     doc_files = [
@@ -700,6 +733,7 @@ def build_site(
         (root / "CHANGELOG.md", "CHANGELOG.html"),
         (root / "guides" / "GUIDE-01-custody-and-signers.md", "GUIDE-01-custody-and-signers.html"),
         (root / "archive" / "rule-inventory.md", "rule-inventory.html"),
+        (root / "vectors" / "RUNNERS.md", "RUNNERS.html"),
     ]
 
     rel_base = out_dir / "releases" / version
@@ -861,6 +895,14 @@ def build_site(
     # 6. Build landing page `/index.html`
     reg_obj = json.loads((root / "registry" / "object-types.json").read_text(encoding="utf-8"))
     reg_ref = json.loads((root / "registry" / "refusal-codes.json").read_text(encoding="utf-8"))
+    reg_ref_codes = {c["code"] for c in reg_ref["codes"] if isinstance(c, dict) and isinstance(c.get("code"), str)}
+    matrix_path = root / "vectors" / "refusal-coverage-matrix.json"
+    executed_ref_codes: set[str] = set()
+    if matrix_path.is_file():
+        mat_doc = json.loads(matrix_path.read_text(encoding="utf-8"))
+        for mc in mat_doc.get("cases", []):
+            if isinstance(mc, dict) and mc.get("expected_refusal_code") in reg_ref_codes:
+                executed_ref_codes.add(mc["expected_refusal_code"])
     spec_rows = []
     for sf in spec_files:
         txt = sf.read_text(encoding="utf-8")
@@ -910,6 +952,12 @@ def build_site(
             '<span class="badge badge-ok">v1.0 decided &middot; vectors</span>',
         ),
         (
+            "<code>webauthn-fido2</code>",
+            '<a href="/spec/SPEC-01-wire-and-crypto.html">SPEC-01 &sect;4.1</a> &middot; <a href="/docs/CONFORMANCE.html">CONFORMANCE &sect;1.1</a>',
+            "WebAuthn / CTAP2 authenticator-asserted signatures (<code>fido2-es256</code>, <code>fido2-eddsa</code>, <code>rp_id</code>, <code>presence &isin; {&quot;up&quot;, &quot;uv&quot;}</code>) with strict I-JSON <code>clientDataJSON</code>, unconditional <code>UP = 1</code>, <code>AT = 0</code>, and <code>https://</code> origin / allowlist enforcement.",
+            '<span class="badge badge-ok">v1.0 decided &middot; vectors</span>',
+        ),
+        (
             "<code>zk-presentations</code> <em>(planned)</em>",
             '<a href="/spec/SPEC-01-wire-and-crypto.html#5-salted-selective-disclosure-commitments">SPEC-01 &sect;5</a> &middot; <a href="/docs/OPEN-QUESTIONS.html">OPEN-QUESTIONS</a>',
             "Unlinkable zero-knowledge &amp; BBS+ selective-disclosure presentations layered cleanly atop v1.0 credentials and origins (future Optional Module SLIP).",
@@ -924,7 +972,7 @@ def build_site(
         (
             "<code>reversible-capacity</code> <em>(planned)</em>",
             '<a href="/spec/SPEC-04-origin-and-guardianship.html">SPEC-04 &sect;7</a> &middot; <a href="/docs/OPEN-QUESTIONS.html">OPEN-QUESTIONS</a>',
-            "Reversible adult legal capacity (conservatorship &amp; restoration) via forward-only <code>status_seal</code> / <code>0x15..0x1a</code> extension SLIP.",
+            "Reversible adult legal capacity (conservatorship &amp; restoration) via forward-only <code>status_seal</code> / <code>0x15..0x1f</code> extension SLIP.",
             '<span class="badge badge-warn">planned SLIP</span>',
         ),
     ]
@@ -983,6 +1031,7 @@ def build_site(
   </p>
   <div class="btn-row">
     <a class="btn btn-primary" href="/spec/SPEC-00-architecture.html">Read SPEC-00 Architecture</a>
+    <a class="btn" href="/spec/SPEC-00-architecture.html#why-seallink">Why SealLink? &rarr;</a>
     <a class="btn" href="/releases/{html.escape(version)}/seallink-spec-{html.escape(version)}.html">Full Single-Page HTML / PDF</a>
     <a class="btn" href="/releases/{html.escape(version)}/{html.escape(md_name)}">Single-File Markdown</a>
     <a class="btn" href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener">Source on GitHub</a>
@@ -992,7 +1041,7 @@ def build_site(
 <section class="metrics">
   <div class="metric-card"><div class="metric-num">{len(spec_files)} + {len(profile_files)}</div><div class="metric-label">Core Specs &amp; Standard Profiles</div></div>
   <div class="metric-card"><div class="metric-num">{len(reg_obj["types"])}</div><div class="metric-label">Canonical Object Types</div></div>
-  <div class="metric-card"><div class="metric-num">{len(reg_ref["codes"])}/{len(reg_ref["codes"])}</div><div class="metric-label">Refusal Codes Executed in CI</div></div>
+  <div class="metric-card"><div class="metric-num">{len(executed_ref_codes)}/{len(reg_ref_codes)}</div><div class="metric-label">Refusal Codes Executed in CI</div></div>
   <div class="metric-card"><div class="metric-num">{len(schema_files)}</div><div class="metric-label">Draft 2020-12 JSON Schemas</div></div>
   <div class="metric-card"><div class="metric-num">{len(vector_files)}</div><div class="metric-label">Executable Vector Suites</div></div>
 </section>
@@ -1218,7 +1267,7 @@ def build_site(
     # - Emit exact per-file Content-Type: application/schema+json; charset=utf-8 ONLY for existing
     #   *.schema.json files, staying strictly within Cloudflare Pages' 100-rule limit.
     header_blocks: list[str] = [
-        "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer",
+        "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Content-Security-Policy: default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
         "/releases/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable",
         "/releases/index.html\n  Cache-Control: public, max-age=300",
         "/schemas/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300",
@@ -1304,7 +1353,7 @@ def build_site(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static website & live schema host for seallink.org.")
-    parser.add_argument("--version", default="v1.0.0-draft.15", help="Release version label (e.g. v1.0.0-draft.15)")
+    parser.add_argument("--version", default="v1.0.0-draft.16", help="Release version label (e.g. v1.0.0-draft.16)")
     parser.add_argument("--root", default=str(ROOT), help="Repository root containing spec/, schemas/, registry/, vectors/, tools/")
     parser.add_argument("--out", default=None, help="Output directory for generated static site (default: <root>/site)")
     parser.add_argument(

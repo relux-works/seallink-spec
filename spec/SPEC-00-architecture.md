@@ -9,6 +9,16 @@
 
 ---
 
+## Design Rationale {#why-seallink}
+
+**Why SealLink Exists (and Why a Decentralized Ledger):**
+SealLink began with a concrete engineering problem: how to build a safe **delegation and trust layer** between parties who do not necessarily trust each other — and between the autonomous agents acting on their behalf. We expect an agentic internet and economy where individuals and organizations do not merely use one assistant each, but orchestrate vast multi-agent systems spanning **billions to hundreds of billions of entities, credentials, and bounded permissions**. Making the internet natively safe at that scale requires rethinking foundational pillars — identity, authentication, delegated grants, contracts, and verifiable revocation — without a single central gatekeeper. Fifteen years after its invention, blockchain technology remains largely niche outside DeFi; yet **to the best of our knowledge**, globally verifiable identity, non-equivocating revocation, and cryptographic accountability across mutually untrusting actors and agents can only be grounded in cryptography paired with a decentralized ledger.
+
+**Why Namecoin for v1 (and UTXO as the Base Layer):**
+SealLink needs only two ledger primitives: **unique human-readable names** and **single-use spends (seals)**. Instead of layering a general-purpose VM and smart contracts onto a stateful account tree, SealLink treats the UTXO ledger itself as one minimal, deterministic state machine. **Namecoin** is the only live chain where name ownership and updates are **validated directly by miner consensus** (not by an external off-chain parser) while being **secured by Bitcoin merge-mining hashpower**. Even without UTXO-set commitments in block headers, consensus-validated names plus `CAuxPow` already give light clients strong SPV guarantees (Tier 2). Because Core is strictly chain-isolated (`SPEC-02 §1.2`), the exact same protocol scales transparently if Namecoin adopts **block-header UTXO commitments (Utreexo)** and larger blocks — or onto a future minimal UTXO chain that fixes the well-understood 15-year Bitcoin/Namecoin edge cases (UTXO commitments, block capacity, PQC signatures) at a fraction of an EVM node's cost.
+
+---
+
 ## 1. Abstract and Positioning
 
 SealLink is a protocol that enables intelligent actors — **people, organizations, and autonomous software agents** — to register sovereign identities, relationships, contracts, obligations, verifiable credentials, and revocable powers of attorney (grants) so that any verifier can validate them independently on its own ledger node without trusting the issuer's server, a central registry, or the message transport.

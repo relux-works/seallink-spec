@@ -1,9 +1,14 @@
 {
-  "version": "1.0.0-draft.15",
+  "version": "1.0.0-draft.16",
   "status": "exploratory-draft",
-  "description": "Non-normative extensible payment endpoint scheme registry for PROFILE-payment-v1 (updated via lightweight Registry Update without modifying frozen SealLink v1.0 Core schemas).",
+  "description": "Strictly non-normative exploratory payment endpoint scheme registry for PROFILE-payment-v1 (lives outside normative registry/ until promoted via a post-v1.0 SLIP).",
   "crypto_chain_id_standard": "CAIP-2 (without redundant symbol field)",
-  "silent_payment_script_kinds": ["p2wpkh", "p2tr"],
+  "silent_payment_protocols": [
+    {
+      "protocol": "bip352-p2tr",
+      "description": "Full BIP-352 Silent Payments over BIP-341 Taproot (Bitcoin/Taproot chains ONLY — NEVER valid on Namecoin where SegWit v1 is anyone-can-spend)."
+    }
+  ],
   "protocols": [
     {
       "protocol": "bolt12",
