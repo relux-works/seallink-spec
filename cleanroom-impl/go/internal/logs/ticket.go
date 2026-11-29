@@ -30,9 +30,9 @@ func gatekeeperMap(code string) string {
 	case cCompromised, cIssuerClose, cMismatch, "JOURNAL_LOST", "JOURNAL_FENCED":
 		return code
 	case cRevoked, cForCause, cSealSpent, cWindow:
-		return cPolicy
+		return traced(cPolicy)
 	}
-	return cTicket
+	return traced(cTicket)
 }
 
 func pinKey(p map[string]any) string {
@@ -72,7 +72,7 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 	}
 	mode := str(pol["mode"])
 	if be, ok := num(pol["bootstrap_expires_at"]); ok && mode == "standard" && x.V.Now() >= be {
-		return cPolicy
+		return traced(cPolicy)
 	}
 	var trusted []trustedNotary
 	seenTN := map[string]bool{}
@@ -81,7 +81,7 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 		pin := mp(tm["notary_pin"])
 		k := pinKey(pin)
 		if seenTN[k] {
-			return cPolicy
+			return traced(cPolicy)
 		}
 		seenTN[k] = true
 		hb, hasHB := num(tm["heartbeat_max_blocks"])
@@ -92,11 +92,11 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 	}
 	tidB, err := merkle.ArtifactTargetID(mp(t["artifact_identity"]))
 	if err != nil {
-		return cTicket
+		return traced(cTicket)
 	}
 	tid := hx(tidB)
 	if str(t["target_sha256"]) != tid {
-		return cTicket
+		return traced(cTicket)
 	}
 	allowRe, _ := pol["allow_reinstatement"].(bool)
 
@@ -152,14 +152,14 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 		}
 		if _, code := authz.VerifyIssuerRole(x.V, iss, rr.Obj, role, nil, authz.IssuerOpts{MaxHistorySteps: x.MaxHistorySteps,
 			Profile: x.Profile, RequireWriter: x.RequireWriter, VerifyEnvelope: true}); code == "" {
-			return cPolicy
+			return traced(cPolicy)
 		}
 	}
 
 	// 3. Release verification & release_floor.
 	reqRel, _ := pol["require_release"].(bool)
 	if rel == nil && reqRel {
-		return cPolicy
+		return traced(cPolicy)
 	}
 	if rel != nil {
 		if c := x.ticketRelease(t, rel, tid, pol, allowRe); c != "" {
@@ -181,7 +181,7 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 			continue // untrusted: skipped before inspecting act_kind / target
 		}
 		if used[ti] {
-			return cTicket
+			return traced(cTicket)
 		}
 		used[ti] = true
 		tn := trusted[ti]
@@ -190,19 +190,19 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 		}
 		det := mp(np["details"])
 		if str(np["act_kind"]) != "artifact-notarization" || str(np["target_sha256"]) != tid || !targetBound(mp(det["artifact_identity"]), tid) {
-			return cTicket
+			return traced(cTicket)
 		}
 		if c := x.docClosed(na); c != "" {
-			return cPolicy
+			return traced(cPolicy)
 		}
 		if tn.LogID != "" && str(np["lifecycle"]) == "log_tracked" && str(np["log_id"]) != tn.LogID {
-			return cTicket
+			return traced(cTicket)
 		}
 		do := DocOpts{AnchorTxid: str(e["anchor_txid"]), ExpectedLogID: tn.LogID, Heartbeat: tn.Heartbeat, HasHeartbeat: tn.HasHB,
 			AllowReinstatement: allowRe}
 		if str(np["lifecycle"]) == "log_tracked" {
 			if e["target_smt_proof"] == nil {
-				return cTicket
+				return traced(cTicket)
 			}
 			do.LogCtx = map[string]any{"checkpoint": e["checkpoint"], "checkpoint_txid": e["checkpoint_txid"], "batch_proof": e["batch_proof"],
 				"head_checkpoint": e["head_checkpoint"], "head_checkpoint_txid": e["head_checkpoint_txid"], "checkpoints_proof": e["checkpoints_proof"],
@@ -236,7 +236,7 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 		}
 	}
 	if fail {
-		return cPolicy
+		return traced(cPolicy)
 	}
 
 	// 5. Absent trusted notaries.
@@ -245,7 +245,7 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 		am := mp(a)
 		lid := str(am["log_id"])
 		if absent[lid] {
-			return cTicket
+			return traced(cTicket)
 		}
 		absent[lid] = true
 		ti := -1
@@ -258,7 +258,7 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 			continue
 		}
 		if used[ti] {
-			return cTicket
+			return traced(cTicket)
 		}
 		if c := x.absentProof(am, trusted[ti], tid, allowRe); c != "" {
 			return c
@@ -267,7 +267,7 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 	if mode == "hardened" {
 		for i, tn := range trusted {
 			if tn.LogID != "" && !used[i] && !absent[tn.LogID] {
-				return cTicket
+				return traced(cTicket)
 			}
 		}
 	}
@@ -278,11 +278,11 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 	if len(rc) > 0 {
 		for _, c := range rc {
 			if int64(len(passBy[str(c)])) < qm {
-				return cPolicy
+				return traced(cPolicy)
 			}
 		}
 	} else if int64(len(anyPass)) < qm {
-		return cPolicy
+		return traced(cPolicy)
 	}
 	return ""
 }
@@ -291,7 +291,7 @@ func (x *Ctx) VerifyTicket(ticketAny any, o TicketOpts) string {
 func (x *Ctx) ticketRelease(t, rel map[string]any, tid string, pol map[string]any, allowRe bool) string {
 	rp := mp(rel["payload"])
 	if str(rp["target_sha256"]) != tid {
-		return cTicket
+		return traced(cTicket)
 	}
 	var tr map[string]any
 	for _, e := range arr(pol["trusted_release_issuers"]) {
@@ -300,7 +300,7 @@ func (x *Ctx) ticketRelease(t, rel map[string]any, tid string, pol map[string]an
 		}
 	}
 	if tr == nil {
-		return cPolicy
+		return traced(cPolicy)
 	}
 	pid := str(rp["product_id"])
 	okPrefix := false
@@ -310,16 +310,16 @@ func (x *Ctx) ticketRelease(t, rel map[string]any, tid string, pol map[string]an
 		}
 	}
 	if !okPrefix {
-		return cPolicy
+		return traced(cPolicy)
 	}
 	pinned := str(tr["log_id"])
 	lc := str(rp["lifecycle"])
 	if lc == "log_tracked" && pinned == "" {
-		return cPolicy
+		return traced(cPolicy)
 	}
 	if fl, ok := num(mp(pol["release_floor"])[pid]); ok {
 		if rs, _ := num(rp["release_seq"]); rs < fl {
-			return cPolicy
+			return traced(cPolicy)
 		}
 	}
 	do := DocOpts{AnchorTxid: str(t["release_anchor_txid"]), ExpectedLogID: pinned, AllowReinstatement: allowRe}
@@ -339,7 +339,7 @@ func (x *Ctx) ticketRelease(t, rel map[string]any, tid string, pol map[string]an
 	}
 	code := x.VerifyRelease(rel, do)
 	if code == cFrame && pinned != "" && lc == "log_tracked" && str(rp["log_id"]) != pinned {
-		return cPolicy
+		return traced(cPolicy)
 	}
 	return gatekeeperMap(code)
 }
@@ -362,7 +362,7 @@ func (x *Ctx) absentProof(am map[string]any, tn trustedNotary, tid string, allow
 	hi := mp(head.P["issuer"])
 	if head.Role != "notary" || !head.inLineage(tn.LogID) || head.LogID != str(am["log_id"]) ||
 		!sameIssuer(str(hi["name"]), hi["registration"], str(tn.Pin["name"]), tn.Pin["registration"]) {
-		return cTicket
+		return traced(cTicket)
 	}
 	for _, l := range head.Lineage {
 		if x.logClosed(l) {
@@ -370,7 +370,7 @@ func (x *Ctx) absentProof(am map[string]any, tn trustedNotary, tid string, allow
 		}
 	}
 	if tn.HasHB && !(head.Terminal && !head.Handover) && x.V.TipHeight()-head.Height > tn.Heartbeat {
-		return cPolicy
+		return traced(cPolicy)
 	}
 	d := x.CheckDenial(head, "target:"+tid+"|*", mp(am["target_smt_proof"]), mp(am["target_state_record"]), mp(am["target_state_inclusion"]), allowRe)
 	return gatekeeperMap(d.Code)

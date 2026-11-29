@@ -342,3 +342,12 @@ func frame() string {
 	}
 	return cFrame
 }
+
+// traced returns code, recording the caller location when tracing.
+func traced(code string) string {
+	if TraceFrames != nil {
+		_, file, line, _ := runtime.Caller(1)
+		TraceFrames(code + "@" + filepath.Base(file) + ":" + strconv.Itoa(line))
+	}
+	return code
+}

@@ -14,6 +14,10 @@ var step8Codes = map[string]bool{"": true, "CONTRACT_NOT_PRESENTED": true, "CONT
 	"CONTRACT_ASSENT_INVALID": true, "CONTRACT_SEAL_MISSING": true, "SEAL_UNAVAILABLE": true, "CONTRACT_TERMS_MISMATCH": true,
 	"GRANT_WINDOW_CLOSED": true, "CONTRACT_CONFIG_MISMATCH": true, "CHAIN_MISMATCH": true, "CHAIN_FRAME_INVALID": true}
 
+// laterStep lists contract-bound vectors whose expected refusal belongs to a pipeline step
+// after Step 8 (here: Step 11a sets.auth entry seal).
+var laterStep = map[string]bool{"d16-q5-name-recipient-spent-auth-seal-refuse": true}
+
 // TestBundleVectors runs VerifyContractBundle over contract-bound invocation vectors whose
 // expected refusal is a Step-8 code (or admit). Diagnostic: other pipeline steps are not
 // executed, so only Step-8 expectations are compared.
@@ -64,11 +68,9 @@ func TestBundleVectors(t *testing.T) {
 				o.RequireConfig = chain.S(args, "op") == "start"
 			}
 			got := VerifyContractBundle(e, g, cb, o)
-			status := "ok  "
-			if got != want {
-				status = "DIFF"
+			if got != want && !laterStep[id] {
+				t.Errorf("%s: want %q got %q", id, want, got)
 			}
-			t.Logf("%s %-70s want=%-26s got=%s", status, id, want, got)
 		}
 	}
 }
