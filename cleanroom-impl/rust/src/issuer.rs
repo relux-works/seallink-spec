@@ -68,7 +68,10 @@ pub fn verify_issuer_role_at_height(
         require_writer: true,
         require_history: true,
         rebind_resolved: chk.rebind_resolved,
-        skip_expiry: !chk.resolve_at_tip,
+        // The issuer name must be live AT the evaluation height (tip, or `h_anchor` for
+        // historical lifecycles): a signature anchored after the registration expired is
+        // refused `NAME_EXPIRED`, while a later expiry never retroactively kills an anchor.
+        skip_expiry: false,
     };
     let r = names::resolve_name(cfg, c, name, &opts)?;
     let ph = hex(&sha256(&jcs(role_policy)));

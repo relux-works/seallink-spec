@@ -304,7 +304,10 @@ fn parse_script(u: &Value, name: &str) -> Result<RawUpd, Code> {
     })
 }
 
-fn lineage<'a>(c: &'a Value, name: &str, expected_registration: Option<&Value>) -> Result<&'a Value, Code> {
+/// Lineage selection. A LIVE lookup is about the name's current registration: a pin naming an
+/// older (expired, since re-registered) registration is simply not the live owner. Historical
+/// lookups may select any recorded registration of the name.
+fn lineage<'a>(c: &'a Value, name: &str, expected_registration: Option<&Value>, live: bool) -> Result<&'a Value, Code> {
     let primary = c.get("names").and_then(|n| n.get(name));
     let others: Vec<&Value> = c
         .get("name_registrations")
@@ -321,6 +324,9 @@ fn lineage<'a>(c: &'a Value, name: &str, expected_registration: Option<&Value>) 
             if let Some(p) = primary.filter(|p| matches(p)) {
                 return Ok(p);
             }
+            if live && primary.is_some() {
+                return Err("NAME_OWNER_MISMATCH");
+            }
             others.into_iter().find(matches).ok_or("NAME_OWNER_MISMATCH")
         }
         None => primary.or_else(|| others.into_iter().last()).ok_or("NAME_NOT_FOUND"),
@@ -333,7 +339,7 @@ pub fn resolve_name(cfg: &VCfg, c: &Value, name: &str, o: &ResolveOpts) -> Resul
     if let Some(ep) = o.expected_owner_policy {
         script::compile_policy(ep).map_err(|_| "CHAIN_SCRIPT_UNSUPPORTED")?;
     }
-    let rec = lineage(c, name, o.expected_registration)?;
+    let rec = lineage(c, name, o.expected_registration, o.at_height.is_none())?;
     let reg = rec.get("registration").ok_or(H)?;
     let (reg_txid, reg_vout) = (reg.str_at("txid").ok_or(H)?.to_string(), reg.u64_at("vout").ok_or(H)?);
     if rec.bool_at("history_truncated") == Some(true) {

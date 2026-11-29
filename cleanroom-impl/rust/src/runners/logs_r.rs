@@ -207,9 +207,12 @@ fn log_fraud(reg: &Registry, case: &Value) -> Outcome {
                 return Outcome::harness("postcondition: proven fraud without LOG_COMPROMISED closure");
             }
         }
-        if inp.opt("post_fraud_ticket").is_some() {
-            // belongs to the `artifact_ticket` work stream (Gatekeeper tickets)
-            return Outcome::harness("post_fraud_ticket requires verify_artifact_ticket (not part of the 0x14 log work stream)");
+        // a proven fraud must block every subsequent ticket relying on that log
+        if let (Some(t), Some(chain_v)) = (inp.opt("post_fraud_ticket"), chain_ok) {
+            let policy = inp.opt("post_fraud_policy").unwrap_or(&Value::Null);
+            return Outcome::from_result(
+                crate::artifact::verify_artifact_ticket(&cfg, chain_v, policy, t, journal.as_mut(), None, None).map(|_| ()),
+            );
         }
         if let (Some(rel), Some(chain_v)) = (inp.opt("post_fraud_release"), chain_ok) {
             let args = release_args(inp, inp.opt("post_fraud_log_ctx"));

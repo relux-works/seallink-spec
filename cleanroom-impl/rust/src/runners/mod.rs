@@ -1,5 +1,6 @@
 //! Runner registry: one function per runner name of `vectors/RUNNERS.md §4`.
 
+pub mod artifact_r;
 pub mod basic;
 pub mod contracts_r;
 pub mod federation_r;
@@ -33,6 +34,7 @@ pub fn registry() -> BTreeMap<&'static str, RunnerFn> {
     origin_r::register(&mut m);
     sessions_r::register(&mut m);
     federation_r::register(&mut m);
+    artifact_r::register(&mut m);
     m
 }
 
