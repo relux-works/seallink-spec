@@ -1,0 +1,32 @@
+NOTE: static/offline PoC. namecoind was NOT started; the live nc28.0 run was NOT re-executed.
+
+== 0. Positive controls: the committed fixture verifies exactly as recorded ==
+   full_page -> ADMIT  owner_authored=[False, True, False, True]  final_owner_policy ok=True
+   page_1 -> ADMIT   page_2 (cursor + next_header_checkpoint from page_1) -> ADMIT
+   [CONFIRMED] fixture is self-consistent, matches observed-traces.json (txids, block range, 11 headers, genesis) and verifies as claimed
+
+== A. Who builds the Tier-2 page? ==
+   occurrences in tools/nc_rpc_adapter.py: {'auxpow': 0, 'segwitnameupdateproof': 0, 'coinbase_merkle_branch': 0, 'wtxid_branch': 0, 'tier2': 0, 'chainmerklebranch': 0, 'parent_coinbase': 0}
+   harness-local builders present in run_traces_regtest.py: ['def _extract_header_proof(', 'def _extract_spv_proof(', 'def _btc_merkle_branches_from_hashes_le(']
+   [CONFIRMED] README attributes CAuxPow + SegWitNameUpdateProof extraction to the cold-observer adapter; the adapter has none - the harness hand-assembles the page
+
+== B. Is the TrustedHeaderCheckpoint load-bearing on the regtest-pinned verifier? ==
+   full_page, NO trusted_checkpoint                                                                   -> ADMIT
+   full_page, trusted_checkpoint.epoch_start_time := 1                                                -> ADMIT
+   full_page, NO checkpoint, minimum_chainwork := 2**255                                              -> ADMIT
+   page_2, NO trusted_checkpoint (the 'next_header_checkpoint -> trusted_checkpoint' chain dropped)   -> ADMIT
+   total chainwork of the 11 headers = 22 (vs. the ignored minimum 2**255)
+   controls: wrong checkpoint block_hash -> REFUSE/TICKET_PROOF_INVALID;  same page on a main-pinned verifier -> REFUSE/CHAIN_MISMATCH
+   Tier-2 negative controls in run_trace_07 (minimum_chainwork / current_time / missing checkpoint): none
+   [CONFIRMED] on regtest every recorded Tier-2 ADMIT is independent of the checkpoint / chainwork inputs, and the trace has no negative control for them
+
+== C. Shape of the 'real mined CAuxPow' headers ==
+   heights 651..661 (retarget boundary inside: False); distinct nBits: ['0x207fffff']; P(random hash meets target) = 0.500
+   distinct (len(chain_branch), len(coinbase_branch), chain_merkle_size, chain_merkle_nonce, parent nBits, parent prev==0, parent nTime): {(0, 0, 1, 0, 0, True, 0)}
+   [CONFIRMED] regtest-difficulty only: every AuxPoW is the branch-less initAuxPow stub; no retarget, no Merkle-branch or chain-index path is exercised by real data
+
+== D. A page fabricated without any node is admitted by the same verifier configuration ==
+   fabricated 4-step history for 'id/t7-notary-1' at heights 651..661 with a fabricated TrustedHeaderCheckpoint -> ADMIT  owner_authored=[False, True, False, True]
+   [CONFIRMED] the verifier (correctly, for regtest) admits an offline fabrication of the same shape - authenticity of the fixture rests on SHA256SUMS alone
+
+RESULT: [CONFIRMED] fixture valid but regtest-scope only; adapter claim wrong; checkpoint/chainwork not evidenced; fabrication indistinguishable

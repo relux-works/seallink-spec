@@ -1,0 +1,42 @@
+====================================================================================================
+Control A — honest single page [FU, U1, U2(0x0b), U3, U4]
+====================================================================================================
+  ADMIT/None [(101, 'NAME_FIRSTUPDATE', None), (103, 'NAME_UPDATE', None), (105, 'NAME_UPDATE', '0x0b'), (107, 'NAME_UPDATE', None), (109, 'NAME_UPDATE', None)]
+====================================================================================================
+Control B — single page that skips U2/U3 is refused (in-page continuity works)
+====================================================================================================
+  REFUSE/TICKET_PROOF_INVALID
+====================================================================================================
+Page 1 (shared by the honest and the attacking presenter) — [FU, U1], next_cursor = U1
+====================================================================================================
+  ADMIT/None [(101, 'NAME_FIRSTUPDATE', None), (103, 'NAME_UPDATE', None)]
+====================================================================================================
+Control C — honest page 2: cursor = U1 (page 1's next_cursor), updates [U2(0x0b), U3, U4]
+====================================================================================================
+  ADMIT/None [(105, 'NAME_UPDATE', '0x0b'), (107, 'NAME_UPDATE', None), (109, 'NAME_UPDATE', None)]
+====================================================================================================
+ATTACK — forged page 2: cursor jumps to U3 (NOT page 1's next_cursor), updates [U4]
+====================================================================================================
+  ADMIT/None [(109, 'NAME_UPDATE', None)]
+  page1.next_cursor      = ('2e26ec5313824980..', 103)
+  forged page2 cursor    = ('45542400bb9c290e..', 107)
+  history the verifier ADMITted across both pages: [(101, 'NAME_FIRSTUPDATE', None), (103, 'NAME_UPDATE', None), (109, 'NAME_UPDATE', None)]
+  verified_tip_height = 110 | 0x0b break seen: False
+====================================================================================================
+ATTACK variant — header-only continuation page with a cursor that does not exist on chain at all
+====================================================================================================
+  ADMIT/None verified_updates = [] final_owner_policy == expected: True
+====================================================================================================
+ATTACK 2 — cross-registration injection: a later registration's update is ADMITted as history of the pinned one
+====================================================================================================
+  page 1 (registration R1, [FIRSTUPDATE]): ADMIT/None
+  forged page 2 (registration field still R1, cursor = R2's gifted output): ADMIT/None
+    height 144 NAME_UPDATE owner_authored=True value={"link":{"grant":"96c47580e83b6fae51c26131aa672798855446cc60e159e24628ab87455b5259"}}
+  control — the same two updates in ONE page: REFUSE/TICKET_PROOF_INVALID
+====================================================================================================
+API surface — nothing lets a caller bind the continuation cursor, and details omit the verified cursor
+====================================================================================================
+  parameters: ['self', 'page_obj', 'expected_owner_policy', 'trusted_checkpoint', 'current_time', 'minimum_chainwork', 'allow_unresolved_voluntary_rebind']
+  details keys: ['final_owner_policy', 'name', 'next_header_checkpoint', 'verified_tip_height', 'verified_updates']
+
+[CONFIRMED] forged continuation cursor ADMITs: (1) U2 (SLNK 0x0b) and U3 are skipped across the page handoff; (2) an update of a DIFFERENT registration is reported as owner-authored history of the pinned one; (3) the verifier API offers no cursor binding

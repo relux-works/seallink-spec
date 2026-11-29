@@ -1,0 +1,16 @@
+====================================================================================================
+ADP-07  max_spend_hops silent truncation: 18th recovery-seal spend invisible -> superseded binding ADMITTED
+====================================================================================================
+[control a] base fixture            declarative: ADMIT capacity=ward binding=id/child-leo (0x0c rounds seen: 0, cancelled: 0)
+            via adapter (obs=None): ADMIT capacity=ward binding=id/child-leo (0x0c rounds seen: 0, cancelled: 0)
+[control b] 16 cancelled + 1 matured, presenter asserts the OLD binding
+            declarative ground truth: REFUSE/ORIGIN_BINDING_INVALID
+            via adapter (obs=None): REFUSE/ORIGIN_BINDING_INVALID
+[attack]    17 cancelled + 1 matured (18 spends of the recovery-seal chain), presenter asserts the OLD binding
+            declarative ground truth: REFUSE/ORIGIN_BINDING_INVALID        (unasserted: ADMIT capacity=ward binding=id/child-leo-final (0x0c rounds seen: 18, cancelled: 17))
+            node: gettxout(hop-17 continuation seal) = None  (spent by 18th 0x0c tx eacd2c76a79d..)
+            ChainView hop-17 output = {'script_pubkey_hex': '00202e29db98a35c51b2442a7c4ed4961610d00aef90e9fd56894e2542a9c72fe05b', 'value_sat': 10000}   18th 0x0c tx in view: False   node_reachable=True consistent=True
+            via adapter (obs=None): ADMIT capacity=ward binding=id/child-leo (0x0c rounds seen: 17, cancelled: 17)
+[control c] same 18-spend chain with max_spend_hops=32 (obs=None): REFUSE/ORIGIN_BINDING_INVALID
+
+[CONFIRMED] ADP-07: with 18 spends on the recovery-seal chain the default hop limit leaves the hop-17 seal silently 'unspent' (node: gettxout == null); Tier1Verifier admits the superseded binding id/child-leo, while ground truth and a max_spend_hops=32 observation both refuse ORIGIN_BINDING_INVALID.

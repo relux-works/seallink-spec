@@ -1,0 +1,29 @@
+NOTE: static/offline PoC. namecoind was NOT started; the live nc28.0 run was NOT re-executed.
+
+== 1. artifact_sha256 recorded in observed-traces.json vs. the files of this checkout ==
+   positive control: 18 of 19 recorded artifacts match the checkout byte-for-byte
+   STALE  tools/seallink_ref.py
+          recorded by the live run : fef182edd53deaef145e859b3530cb445399e09e7205dbf14c5edf08e7c2b069
+          shipped in this checkout  : 8a09d7095f6ffbff714d1180fcf130b442557f648c5a7900da47331394bb7672
+   [CONFIRMED] the recorded run did not use the shipped tools/seallink_ref.py
+
+== 2. SHA256SUMS ('integrity-pinned') does not cover the tools the verdicts were computed with ==
+   SHA256SUMS entries: ['run_traces_regtest.py', 'observed-traces.json', 'trace-07-tier2-spv-fixture.json']; all match: True
+   [CONFIRMED] SHA256SUMS is green although a recorded artifact digest is stale (it pins only the three files next to it)
+
+== 3. No gate reads artifact_sha256 ==
+   files other than the runner that mention artifact_sha256: none
+   runner lines mentioning it (definition + the single write into the report): [123, 4892]
+   [CONFIRMED] artifact_sha256 is write-only: recorded at run time, never compared afterwards
+
+== 4. Corroboration from history (optional, read-only git) ==
+   last commit touching observed-traces.json : 3c71ad12249c4fff427782ab0a803e4cee4811ea 2026-11-29T19:54:15+04:00 test(draft.16): record live two-node nc28.0
+   last commit touching tools/seallink_ref.py : 5a33f315939b85a7c750747fd039f48c3cbe2cb9 2026-11-29T22:12:55+04:00 fix(draft.16): eliminate .pyc stale-cache i
+   sha256(tools/seallink_ref.py @ evidence commit) == recorded digest: True
+   tools/seallink_ref.py was modified AFTER the evidence was recorded: True
+   diff --stat (evidence commit .. last seallink_ref.py commit), evidence-relevant paths:
+     tools/seallink_ref.py | 11 +++++------
+      1 file changed, 5 insertions(+), 6 deletions(-)
+   functions touched by that later edit: ['def _fido2_origin_matches_rp_id(', 'def p256_sign_low_s(msg32: bytes, privkey: bytes) -> str:', 'def self_test() -> None:']
+
+RESULT: [CONFIRMED] observed-traces.json pins a tools/seallink_ref.py that is not the shipped one, and no gate notices

@@ -1,0 +1,8 @@
+0x13 VOLUNTARY_REBIND inside a self-funded SIGHASH_ALL OP_NAME_FIRSTUPDATE (updates[0]):
+   Tier-1 resolve_name            -> ('ADMIT', None)  (breaks, voluntary_rebinds) = ([], [])
+   Tier-2 name-history page       -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')  frames surfaced = []
+0x0b KEY_COMPROMISE_BREAK inside a self-funded SIGHASH_ALL OP_NAME_FIRSTUPDATE (updates[0]):
+   Tier-1 resolve_name            -> ('ADMIT', None)  (breaks, voluntary_rebinds) = ([], [])
+   Tier-2 name-history page       -> ('ADMIT', None)  frames surfaced = ['0x0b']
+
+[CONFIRMED] Tier-1 ignores owner-authored 0x0b / 0x13 on updates[0]; Tier-2 enforces them (parity claim broken)

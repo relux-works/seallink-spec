@@ -1,0 +1,16 @@
+== (1) the threshold binds page 1 only
+  page 1 (mainnet genesis header), minimum_chainwork = W = 2**41.00        -> ADMIT/None
+  control: minimum_chainwork = W + 1                                          -> REFUSE/TICKET_PROOF_INVALID
+  control: minimum_chainwork = 0 and no checkpoint                            -> REFUSE/TICKET_PROOF_INVALID
+  hand-over object returned by page 1: ['block_hash', 'epoch_start_time', 'height', 'nbits_hex', 'recent_11_times']   (no chainwork member)
+  TrustedHeaderCheckpoint schema members: ['block_hash', 'epoch_start_time', 'height', 'nbits_hex', 'recent_11_times']; Tier2NameHistoryPage.headers.maxItems = 5000
+  continuation page under the page-1 checkpoint with minimum_chainwork = 2**200 -> ADMIT/None   (threshold silently ignored)
+
+== (2) the most chainwork any consensus-valid 5000-header page from the Namecoin genesis can carry
+  genesis nBits = 1c007fff (work/header = 2**41.00); bits after max-rate retargets: 1b07fff0
+  upper bound of page-1 chainwork            = 2**55.64
+  Namecoin Core nc28.0 nMinimumChainWork      = 2**94.15
+  => any minimum_chainwork > 2**55.64 can never ADMIT (honest sync impossible);
+     any minimum_chainwork that can ADMIT costs a forger <= 5.623e+16 hashes (~4.7 min on one 200 TH/s SHA-256d ASIC)
+
+[CONFIRMED] minimum_chainwork is enforced per page (<= 5000 headers) and is not carried by next_header_checkpoint; the genesis anchor is either unsatisfiable or forgeable for <= 2**55.6 hashes

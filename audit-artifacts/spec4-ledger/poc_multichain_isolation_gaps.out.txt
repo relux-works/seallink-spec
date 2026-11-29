@@ -1,0 +1,33 @@
+==============================================================================================================
+Part 1 — unregistered network / foreign-genesis ChainView per public entrypoint
+==============================================================================================================
+  entrypoint                             baseline           pinned=nmc:main (unregistered)     foreign-genesis ChainView
+  check_chain_observation  [control]     ('ADMIT', None)    ('REFUSE', 'CHAIN_MISMATCH')       ('REFUSE', 'CHAIN_MISMATCH')
+  evaluate_seal                          ('ADMIT', None)    ('ADMIT', None)                    ('ADMIT', None)
+  resolve_name                           ('ADMIT', None)    ('ADMIT', None)                    ('ADMIT', None)
+  verify_issuer_role_at_height           ('ADMIT', None)    ('ADMIT', None)                    ('ADMIT', None)
+  verify_verdict (0x03 anchor lookup)    ('ADMIT', None)    n/a (payload is chain-bound)       ('ADMIT', None)
+  Tier1Verifier(pinned_network='nmc:main') constructed; binding_profile = None
+  ChainView(network='nmc:main').name_expiry_blocks = 36000  (silent Namecoin-mainnet D for an unknown chain)
+==============================================================================================================
+Part 2a — control: an explicitly scoped journal refuses a verifier pinned to another chain
+==============================================================================================================
+  main verifier, journal scoped to main: pre-sec-mail-read      -> ('ADMIT', None)
+  main verifier, journal scoped to main: pre-single-use         -> ('ADMIT', None)
+  regtest-pinned verifier on the SAME in-memory journal -> CHAIN_MISMATCH   [partition works while chain_scope is set]
+  journal now holds 4 entries, nonces=2, receipts=2
+==============================================================================================================
+Part 2b — restart: replay_persisted_entries() drops the partition; a regtest verifier re-binds main's journal
+==============================================================================================================
+  replayed journal: pos=4 commitment_equal=True chain_scope=None
+  regtest verifier -> verify_bearer_session(...) on main's replayed journal: REFUSE/SESSION_INVALID   (no CHAIN_MISMATCH; got past _check_journal)
+  journal.chain_scope is now ('regtest', 'abababababababababababababababababababababababababababababababab'); it still carries main's nonces=2 receipts=2
+  rightful main verifier, same journal, vector step 'post-clock-eq-watermark' (expects ADMIT): ('REFUSE', 'CHAIN_MISMATCH')
+  control (fresh replay, main verifier touches it first): ('ADMIT', None)
+==============================================================================================================
+Part 2c — evaluate_seal() writes a permanent closure into a journal bound to another chain
+==============================================================================================================
+  regtest verifier + regtest ChainView + journal scoped ('main', '000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770'): state=revoked code=SEAL_SPENT
+  entries written into the main-scoped journal: 1; closure visible to main: True
+
+[CONFIRMED] (1) evaluate_seal / resolve_name / verify_issuer_role_at_height / verify_verdict do not fail closed on unregistered or foreign chains; (2) FencedJournal partition is lost on replay and bypassed by evaluate_seal

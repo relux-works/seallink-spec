@@ -1,0 +1,11 @@
+====================================================================================================
+ADP-03  chained mempool OP_NAME_UPDATE: revocation behind a pending update is invisible to Tier 1
+====================================================================================================
+[control] empty mempool:                         observation=None link.grant -> None  mempool_updates=[]
+[control] M2 spends confirmed output directly:   observation=None link.grant -> NAME_ROLE_CHANGED  mempool_updates=['a4f9d63d0517']
+[gap]     M1 (same value) pending, M2 (rotated link.grant) spends M1:0:
+          node mempool = [7d5c7918fd71.., 36cd030623fd..]; gettxout(M1:0, include_mempool) = None
+          observation=None link.grant -> None  mempool_updates=['7d5c7918fd71']  (M2 reported: False)
+[gap]     pre_effect_recheck on that view:       observation=None link.grant -> None  mempool_updates=['7d5c7918fd71']
+
+[CONFIRMED] ADP-03: with M1->M2 chained in the reading node's mempool the ChainView lists only M1, so resolve_role_policy() returns no NAME_ROLE_CHANGED (build_chain_view AND pre_effect_recheck), while the same rotation spending the confirmed output directly is refused.

@@ -1,0 +1,29 @@
+NOTE: static/offline PoC. namecoind was NOT started; the live nc28.0 run was NOT re-executed.
+
+== 1. What the harness actually broadcasts as the 'credential break' ==
+   L4322: inputs  = ['f_all[fi]']
+           output  = (0, sl.encode_opreturn(11, sl.object_id(brk_p), h_c=brk_p['h_c']))
+           output  = (f_all[fi]['value_sat'] - FEE_SAT, cl.fund_key['p2wpkh_spk'])
+   L4313: the break object it commits to says name_input = {'txid': univ_rec['current_txid'], 'vout': univ_rec['current_vout']}
+   [CONFIRMED] the 0x0B transaction spends only a cluster funding coin: no id/t8-univ name input, no OP_NAME_UPDATE output, not owner-signed (SPEC-05:97 requires the owner's OP_NAME_UPDATE to contain the frame)
+   every read of `brk_tx` in run_trace_08: [(4329, 'assert len(brk_tx) == 64')]
+   [CONFIRMED] the only check on the break is `assert len(brk_tx) == 64`, which can never fail for a txid
+   ColdNamecoinObserver.build_chain_view() calls after the break: 5; of them referencing the break / the credential / id/t8-univ: none
+   [CONFIRMED] no cold-observer view is ever taken that could contain the break (the only later use of the credential is the synthetic nmc:main call at L4631)
+
+== 2. Nothing of it is recorded ==
+   Trace 08 keys: ['cred_log_id', 'csv_128_fund_txid', 'csv_128_rejected_at_127', 'csv_128_spend_txid', 'csv_65535_cancel_txid', 'csv_65535_fund_txid', 'ssh_keygen_binary_used']
+   [CONFIRMED] observed-traces.json has no txid / height / verdict for the break and CRED_ISSUER_CLOSED appears nowhere in the recorded run
+
+== 3. Mutation on a scratch copy: delete the whole 0x0B block ==
+   removed runner lines 4312-4329 (18 lines: break object, tx build, broadcast, mine(1), assert)
+   baseline copy --self-check: PASS   mutated copy --self-check: PASS
+   run_trace_08 return keys identical: True; verdict keys identical: True (18 verdicts)
+   [CONFIRMED] with the 0x0B step deleted the harness still type-checks, passes the CI gate and would emit the same 18 verdict keys (only final_tip_height would drop by the one block mined for it)
+
+== 4. Reference-verifier semantics: a 0x0b frame outside the name's own update is not a break ==
+   vector bnd-0b-single-hc-eq-inclusion-refuse (frame action=0x0b, h_c=749600) inside the owner's OP_NAME_UPDATE -> 'CRED_ISSUER_CLOSED'   (expected 'CRED_ISSUER_CLOSED')
+   same frame moved into an unrelated funder-key transaction (the Trace 08 shape)                    -> None
+   [CONFIRMED] positive control refuses CRED_ISSUER_CLOSED; the harness-shaped stray frame closes nothing - so the live step cannot have exercised a break
+
+RESULT: [CONFIRMED] the 'live 0x0B break' is an unverified, non-conformant OP_RETURN guarded by a vacuous assertion

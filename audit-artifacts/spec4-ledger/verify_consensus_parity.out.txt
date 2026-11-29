@@ -1,0 +1,10 @@
+1. BIP-66 strict DER ............ 12200 signatures compared
+2. getExpectedIndex ............. 12555 (nonce, height) pairs compared
+3. compact nBits ................ 40010 values compared
+4. retarget ..................... 20040 cases compared
+5. CScriptNum 0..65535 .......... 65536 values compared
+6. IsWitnessProgram ............. 33120 scripts compared
+7. parse_raw_tx robustness ...... 8326 mutations (ValueError or exact round-trip only)
+8. Merkle branch guards ......... 8 assertions
+
+[AGREED] no divergence between tools/seallink_ref.py and the independently re-implemented upstream rules

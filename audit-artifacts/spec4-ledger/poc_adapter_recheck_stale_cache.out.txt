@@ -1,0 +1,12 @@
+====================================================================================================
+ADP-06  orphaned-block tx reported confirmed after an inconsistent pre_effect_recheck (stale 'linear advance' caches)
+====================================================================================================
+t0  tip=(202, 7f943c70833b..)  V0: M in_mempool=True confirmed_height=None
+t4  recheck closed at tip=(204, 1468cd678aab..): consistent=False -> CHAIN_OBSERVATION_VOID   (correctly voided)
+    node truth now: getblockhash(203)=6563eb2dc559..  X=f76c21ed0a64.. getblockheader(X).confirmations=-1  getrawtransaction(M).confirmations=0  M in mempool=False
+t5  SAME observer rebuild: bracket consistent=True check_chain_observation=None
+    M -> confirmed_height=203 block_hash=f76c21ed0a64.. blocks[X]=203  verifier decodes confirmed 0x07 frame: True
+t6  5 blocks later, same observer: M confirmed_height=203 apparent depth=7 check_chain_observation=None
+[control] FRESH observer on the same node state: M in view=False  blocks[X] present=False check_chain_observation=None
+
+[CONFIRMED] ADP-06: after a reorg inside pre_effect_recheck the observer keeps the orphaned block X as active at H+1 and reports M (present only in X, double-spent on the active chain) as confirmed; a fresh observer on the same node does not.

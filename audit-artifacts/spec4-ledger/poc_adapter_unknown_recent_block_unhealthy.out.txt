@@ -1,0 +1,12 @@
+====================================================================================================
+ADP-04  unknown presenter `recent_block` hash -> node_reachable=false -> CHAIN_UNHEALTHY for the whole view
+====================================================================================================
+[control: active block ] recent_block=eb350bb9b29483d0..  node_reachable=True  in blocks=True  check_chain_observation=None  honest seal -> unspent/None
+[control: stale block  ] recent_block=0d9e9b385ec35d3b..  node_reachable=True  in blocks=False  check_chain_observation=None  honest seal -> unspent/None
+[attack : unknown hash ] recent_block=abababababababab..  node_reachable=False  in blocks=False  check_chain_observation=CHAIN_UNHEALTHY  honest seal -> unavailable/CHAIN_UNHEALTHY
+[attack : non-hex 64ch ] recent_block=zzzzzzzzzzzzzzzz..  node_reachable=False  in blocks=False  check_chain_observation=CHAIN_UNHEALTHY  honest seal -> unavailable/CHAIN_UNHEALTHY
+
+registry: CHAIN_UNHEALTHY retryable=True (Reading node is in IBD, unreachable, missing txindex, or lags header tip beyond LAG.)
+registry: CHAIN_RECENCY_INVALID retryable=False (Recent block hash R is off active chain or anchor height falls outside (R, R + K].)
+
+[CONFIRMED] ADP-04: an unknown/garbage `recent_block` hint makes the adapter report the (perfectly healthy) reading node as unreachable; the verifier refuses everything in that view, including an unrelated honest unspent seal, with retryable CHAIN_UNHEALTHY instead of CHAIN_RECENCY_INVALID.

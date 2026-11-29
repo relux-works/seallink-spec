@@ -1,0 +1,68 @@
+NOTE: static/offline PoC. namecoind was NOT started; the live nc28.0 run was NOT re-executed.
+python: <repo>/.temp/spec4-ledger/venv/bin/python
+repo  : <repo>
+
+== 1. Which gate tooling references conformance/traces-regtest/ evidence files? ==
+   tools/speclint.py                      lines mentioning the evidence dir/files: none
+   tools/nc_rpc_adapter.py                lines mentioning the evidence dir/files: none
+   tools/build_bundle.py                  lines mentioning the evidence dir/files: none
+   tools/build_site.py                    lines mentioning the evidence dir/files: none
+   tools/mutation_audit.py                lines mentioning the evidence dir/files: none
+   .github/workflows/ci.yml               lines mentioning the evidence dir/files: ['L35']
+   .github/workflows/release.yml          lines mentioning the evidence dir/files: ['L35', 'L127']
+   .github/workflows/deploy-site.yml      lines mentioning the evidence dir/files: none
+   _run_offline_self_check() body references to evidence files / live traces / adapter: none
+   [CONFIRMED] the self-check body never touches observed-traces.json, the SPV fixture, SHA256SUMS, run_trace_0N or nca.*
+
+== 2. Baseline / positive control: unmodified copy passes every offline CI gate ==
+-- unmodified copy
+     PASS  speclint --require-jsonschema        (ci.yml:29)   | PASS: 0 errors.
+     PASS  nc_rpc_adapter.py self-test          (ci.yml:32)   | nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 0x13 quiet maturity MTP + first_error_height + nVersion + bracket/ret
+     PASS  run_traces_regtest.py --self-check   (ci.yml:35)   | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+     PASS  build_bundle.py --check              (ci.yml:38)   | OK: bundle check passed (962803 bytes, sha256=8b3f47c97b131d6f2598f7d0334db3e8f487021aa6388bb4e75c5efb6037fccd)
+     PASS  build_site.py smoke build            (ci.yml:42)   | Built seallink.org static site (102 files, version=poc0000, archived=0, header_rules=36, externalized_vectors=1, max_file=1,859,885 B [releases/poc000
+     evidence integrity (checked by NO gate): SHA256SUMS all match
+   [CONFIRMED] baseline green
+
+== 3. Forgery A: evidence rewritten + live trace bodies removed, SHA256SUMS left stale ==
+   applied to the COPY: 2 verdicts flipped to ADMIT, tip=123456, subversion=/NotNamecoin/, a txid zeroed, a 9th trace invented,
+   SPV fixture header[5] zeroed, bodies of run_trace_01..08 replaced by `raise` (3748 source lines removed)
+-- forged evidence + gutted live harness
+     PASS  speclint --require-jsonschema        (ci.yml:29)   | PASS: 0 errors.
+     PASS  nc_rpc_adapter.py self-test          (ci.yml:32)   | nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 0x13 quiet maturity MTP + first_error_height + nVersion + bracket/ret
+     PASS  run_traces_regtest.py --self-check   (ci.yml:35)   | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+     PASS  build_bundle.py --check              (ci.yml:38)   | OK: bundle check passed (962803 bytes, sha256=8b3f47c97b131d6f2598f7d0334db3e8f487021aa6388bb4e75c5efb6037fccd)
+     PASS  build_site.py smoke build            (ci.yml:42)   | Built seallink.org static site (102 files, version=poc0000, archived=0, header_rules=36, externalized_vectors=1, max_file=1,859,885 B [releases/poc000
+     evidence integrity (checked by NO gate): SHA256SUMS MISMATCH for run_traces_regtest.py, observed-traces.json, trace-07-tier2-spv-fixture.json
+   [CONFIRMED] every offline gate still PASSes; nothing verifies SHA256SUMS
+
+== 4. Forgery B: evidence deleted outright ==
+-- observed-traces.json + SPV fixture + SHA256SUMS + README.md removed
+     PASS  speclint --require-jsonschema        (ci.yml:29)   | PASS: 0 errors.
+     PASS  nc_rpc_adapter.py self-test          (ci.yml:32)   | nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 0x13 quiet maturity MTP + first_error_height + nVersion + bracket/ret
+     PASS  run_traces_regtest.py --self-check   (ci.yml:35)   | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+     PASS  build_bundle.py --check              (ci.yml:38)   | OK: bundle check passed (962803 bytes, sha256=8b3f47c97b131d6f2598f7d0334db3e8f487021aa6388bb4e75c5efb6037fccd)
+     PASS  build_site.py smoke build            (ci.yml:42)   | Built seallink.org static site (102 files, version=poc0000, archived=0, header_rules=36, externalized_vectors=1, max_file=1,859,885 B [releases/poc000
+     evidence integrity (checked by NO gate): SHA256SUMS absent
+   [CONFIRMED] every offline gate still PASSes with no evidence present at all
+
+== 5. One mutation of the LIVE trace code at a time vs. the only gate that parses the runner (--self-check) ==
+   [CONFIRMED] --self-check PASS (expected PASS): harness<->adapter contract broken: nca.ColdNamecoinObserver( -> nca.NoSuchObserver(, .pre_effect_recheck( -> .no_such_method(
+               | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+   [CONFIRMED] --self-check PASS (expected PASS): cold observer pointed at the WRITER node A (self.dirs[0]/ports[0], no read-only credential)
+               | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+   [CONFIRMED] --self-check PASS (expected PASS): every live-trace Tier1Verifier relaxed: require_observation_bracket=True -> False (live region only)
+               | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+   [CONFIRMED] --self-check PASS (expected PASS): Trace 01 expectation inverted: mempool revoke ("REFUSE","SEAL_SPENT") -> ("ADMIT", None)
+               | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+   [CONFIRMED] --self-check PASS (expected PASS): Trace 01 Q5 path removed: recipient_auth_proof dropped from the invocation bundle (PASS line still says 'Trace 01 Q5')
+               | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+   [CONFIRMED] --self-check PASS (expected PASS): all eight run_trace_0N bodies replaced by `raise`
+               | run_traces_regtest offline --self-check PASS (AST + refusal-code registry + Trace 01 Q5 + Trace 08.1-8.5 schema/verifier gates)
+   positive controls - what the self-check DOES catch (so the PASSes above are not a broken PoC):
+   [CONFIRMED] --self-check FAIL (expected FAIL): control: unknown reference symbol in a live trace (sl.sign_envelope -> sl.no_such_fn, first use)
+               | AssertionError: Missing seallink_ref attribute sl.no_such_fn at line 983
+   [CONFIRMED] --self-check FAIL (expected FAIL): control: unregistered refusal-code literal in a live trace ("SEAL_SPENT" -> "SEAL_SPENTT", first use)
+               | AssertionError: Unregistered refusal code literal 'SEAL_SPENTT' at line 1131
+
+RESULT: [CONFIRMED] forged / deleted evidence and a gutted or relaxed live harness pass every offline gate

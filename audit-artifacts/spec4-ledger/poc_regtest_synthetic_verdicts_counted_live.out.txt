@@ -1,0 +1,42 @@
+NOTE: static/offline PoC. namecoind was NOT started; the live nc28.0 run was NOT re-executed.
+
+== 1. Static: where does each sv.ChainView(...) of the live traces come from? ==
+   sv.ChainView(...) constructions in run_trace_01..08: 34; straight from ColdNamecoinObserver: 30
+     run_trace_03 L2263: JSON copy of observer output, hand-edited at L[2259, 2260, 2262]
+     run_trace_08 L4352: dict literal written in the harness (network='regtest')
+     run_trace_08 L4582: observer output, then hand-edited at L[4576]
+     run_trace_08 L4631: dict literal written in the harness (network='nmc:main')
+   [CONFIRMED] 4 ChainViews are NOT 'constructed by ColdNamecoinObserver' as README.md:3 states for *every* ChainView
+   [CONFIRMED] run_trace_08 never calls pre_effect_recheck(); the README says H-04 was 'caught during Step 12 `pre_effect_recheck` `rebracket_tip`'
+   [CONFIRMED] two recorded Trace 08 verdicts come from verifiers that are not pinned to regtest ("main", "nmc:main")
+   [CONFIRMED] README still presents all 18 / 70 verdicts as live and every ChainView as observer-built
+
+== 2. `spv_h0_no_checkpoint` reproduced with no node (runner L4590-4606) ==
+   offline result: {'verdict': 'REFUSE', 'refusal_code': 'TICKET_PROOF_INVALID'}   recorded: {'refusal_code': 'TICKET_PROOF_INVALID', 'verdict': 'REFUSE'}   (control with minimum_chainwork=1: {'verdict': 'ADMIT'})
+   [CONFIRMED] recorded 'live' verdict reproduced from constants only; it contains no regtest / nc28.0 input
+
+== 3. `unregistered_nmc_main` reproduced with no node, and shown to be non-discriminating (runner L4630-4632) ==
+   harness shape  : regtest credential on verifier pinned 'nmc:main' (unregistered=True) -> {'verdict': 'REFUSE', 'refusal_code': 'CHAIN_MISMATCH'}   recorded: {'refusal_code': 'CHAIN_MISMATCH', 'verdict': 'REFUSE'}
+   control A      : SAME regtest credential on verifier pinned REGISTERED 'main' (unregistered=False) -> {'verdict': 'REFUSE', 'refusal_code': 'CHAIN_MISMATCH'}
+   control B      : credential that itself says network='nmc:main' on the 'nmc:main' verifier -> {'verdict': 'REFUSE', 'refusal_code': 'CHAIN_MISMATCH'}
+   [CONFIRMED] recorded 'live' verdict reproduced on a dict-literal ChainView with an arbitrary credential
+   [CONFIRMED] the assertion cannot fail for the property it names: a registered network returns the same CHAIN_MISMATCH for the same (regtest) object
+
+== 4. `fido2_*` (3 verdicts) reproduced on an empty hand-written ChainView (runner L4512-4535) ==
+   fido2_module_disabled    offline: {'verdict': 'REFUSE', 'refusal_code': 'ACTION_UNSUPPORTED'}   recorded: {'refusal_code': 'ACTION_UNSUPPORTED', 'verdict': 'REFUSE'}
+   fido2_up0_refused        offline: {'verdict': 'REFUSE', 'refusal_code': 'WIRE_SIGNATURE'}   recorded: {'refusal_code': 'WIRE_SIGNATURE', 'verdict': 'REFUSE'}
+   fido2_uv_admit           offline: {'verdict': 'ADMIT'}   recorded: {'verdict': 'ADMIT'}
+   [CONFIRMED] all three recorded verdicts reproduced with names={} and txs={} - no ledger fact is involved; the assertion is made by sl.sign_envelope, not an authenticator
+
+== 5. `h04_not_after_unix_rebracket`: the refusal is caused by the value the harness writes, not by the node (runner L4573-4587) ==
+   same ChainView WITHOUT the hand-written rebracket_tip.now : {'verdict': 'ADMIT'}
+   same ChainView WITH    rebracket_tip.now := not_after_unix+5: {'verdict': 'REFUSE', 'refusal_code': 'GRANT_WINDOW_CLOSED'}   recorded: {'refusal_code': 'GRANT_WINDOW_CLOSED', 'verdict': 'REFUSE'}
+   [CONFIRMED] the recorded GRANT_WINDOW_CLOSED is produced by a clock value typed into the ChainView by the harness (reproduced with no node)
+
+== 6. `B-08` seq=1005 `0x14` walk is a dict of sha256-named pseudo-transactions (runner L4331-4353) ==
+   [CONFIRMED] the walk passes offline on a ChainView claiming tip_height=2000 while the recorded chain tip is 898; nothing of it was ever on the regtest chain
+
+== 7. Trace 03 `depth2_post_restart_clock_rollback` uses an edited copy of the observer output (runner L2257-2264) ==
+   [CONFIRMED] QUOTA_CLOCK_REGRESSION is obtained by overwriting `now` and `clock_watermark` in a copy (source comment calls it a 'fresh observer clock'); README.md:22 lists it under live results
+
+RESULT: [CONFIRMED] verdicts counted as live nc28.0 evidence are reproducible without a node / depend on hand-written ChainView values

@@ -1,0 +1,14 @@
+(a) ColdNamecoinObserver(clock_mode='regtest_deterministic') per network identifier
+    network='main'      -> ValueError(clock_mode='regtest_deterministic' is forbidden on network='main' (A-9))
+    network='nmc:main'  -> constructed
+    network='testnet'   -> constructed
+    network='regtest'   -> constructed
+
+(b) header version / AuxPoW-start rules for a registered non-regtest profile named 'nmc:main'
+    verifier.binding_profile.is_regtest = False (mainnet-grade checks expected)
+    base version 2 at height 400000 (BIP65 => >= 4 on main)    main -> False  'nmc:main' -> True
+    base version 3 at height 400000 (BIP65 => >= 4 on main)    main -> False  'nmc:main' -> True
+    legacy nVersion=1 at height 100 (allowed < 19200 on main)  main -> True   'nmc:main' -> False
+    AuxPoW header allowed at height 100 (start = 19200 on main) main -> False  'nmc:main' -> True
+
+[CONFIRMED] guards keyed on the literal 'main': the observer clock guard and the Tier-2 header version / AuxPoW-start rules do not apply to other registered non-regtest network identifiers

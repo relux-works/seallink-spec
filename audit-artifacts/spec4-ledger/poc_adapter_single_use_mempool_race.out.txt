@@ -1,0 +1,15 @@
+====================================================================================================
+ADP-01  stale mempool snapshot: honest single-use 0x11 spend -> absent_from_utxo -> permanent SEAL_SPENT closure
+====================================================================================================
+[control] use-tx in mempool BEFORE the bracket: seal output = {spent_by_txid: 80a40cbdd2d54e74.., absent_from_utxo: None}
+[control] check_chain_observation=None  single-use state=pending_confirm/CHAIN_DEPTH_INSUFFICIENT  closures written=0
+
+[race]    reading node's live mempool at the end of the bracket contains the use-tx: True
+[race]    bracket consistent=True  check_chain_observation=None
+[race]    ChainView seal output = {spent_by_txid: None, absent_from_utxo: True}; use-tx in ChainView.txs: False
+[race]    single-use state=revoked/SEAL_SPENT  closures written=1
+[race]    journal closure for grant: cause=SEAL_SPENT spend_txid=0000000000000000000000000000000000000000000000000000000000000000
+
+[after]   use-tx confirmed at depth 2: chain-only single-use state=ready_once/None; grant closure still in journal: True
+
+[CONFIRMED] ADP-01: an honest branch-0 0x11 spend that reaches the mempool between `getrawmempool` and `gettxout` is reported as absent_from_utxo; Tier1Verifier writes a permanent SEAL_SPENT closure (spec row: pending_confirm / CHAIN_DEPTH_INSUFFICIENT, no closure).

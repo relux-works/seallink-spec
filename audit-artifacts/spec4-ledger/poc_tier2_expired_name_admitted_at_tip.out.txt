@@ -1,0 +1,13 @@
+name_expiry_blocks D = 30; last name operation at height 103; the name is expired at every tip >= 133
+
+Controls (the one shape that does check expiry; and live tips):
+  bridging page (updates=[], next_cursor), headers ..132 (live)                  -> ADMIT/None                   tip=132 final_owner=P
+  bridging page (updates=[], next_cursor), headers ..133 (expired)               -> REFUSE/TICKET_PROOF_INVALID  tip=None final_owner=None
+  terminal page [FU, U1], headers ..132 (live)                                   -> ADMIT/None                   tip=132 final_owner=P
+
+Expired at the verified tip (143 >= 133) but ADMITted:
+  terminal page [FU, U1], headers ..143                                          -> ADMIT/None                   tip=143 final_owner=P
+  has_more page [FU, U1] + next_cursor, headers ..143                            -> ADMIT/None                   tip=143 final_owner=P
+  terminal EMPTY continuation page (cursor=U1@103), headers ..143                -> ADMIT/None                   tip=143 final_owner=P
+
+[CONFIRMED] three of four page shapes ADMIT a lineage whose last update is >= D blocks below verified_tip_height (Tier-1 would answer NAME_EXPIRED)

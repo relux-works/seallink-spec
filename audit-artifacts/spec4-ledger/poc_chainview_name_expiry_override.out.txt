@@ -1,0 +1,10 @@
+vector bnd-name-history-exact-max-steps-admit: network=main tip=750010 last name update at 749000 (profile D = 36000)
+  baseline                                              -> ('ADMIT', None)
+  tip = last_update + 36000 (expired on main)           -> ('REFUSE', 'NAME_EXPIRED')
+  same, plus ChainView.name_expiry_blocks = 10**9       -> ('ADMIT', None)
+  live name, plus ChainView.name_expiry_blocks = 1      -> ('REFUSE', 'NAME_EXPIRED')
+  chainview.schema.json on the baseline view            -> 0 error(s)
+  chainview.schema.json on the knobbed view             -> ["Additional properties are not allowed ('name_expiry_blocks' was unexpected)"]
+  conformance vectors that set chain.name_expiry_blocks -> 0
+
+[CONFIRMED] a schema-invalid, undocumented snapshot member overrides LedgerBindingProfile.name_expiry_blocks

@@ -1,0 +1,26 @@
+NOTE: static/offline PoC. namecoind was NOT started; the live nc28.0 run was NOT re-executed.
+
+== 1. What the harness does with the 65535 output (static) ==
+   witnessScript (rebuilt from the harness's deterministic keys): OP_IF <disposer> OP_CHECKSIG OP_ELSE OP_IF <challenger> OP_CHECKSIG OP_ELSE PUSH(ffff00) OP_CHECKSEQUENCEVERIFY OP_DROP <guardian> OP_CHECKSIG OP_ENDIF OP_ENDIF
+   spends of the 65535 output in the runner: 1; it is the disposer cancel: True
+   [CONFIRMED] the ONLY spend of the CSV-65535 output takes the first OP_IF branch (selector 01, disposer key)
+
+== 2. Script walk of that spend: is OP_CHECKSEQUENCEVERIFY ever executed? ==
+   as in the harness (disposer, selector 01, default nSequence): valid=True (ok); executed: ['OP_IF', 'PUSH(0256d383..)', 'OP_CHECKSIG']
+   [CONFIRMED] the cancel spend is valid and neither the `ffff00` push nor OP_CHECKSEQUENCEVERIFY is executed
+   witnessScript with a WRONG operand `02ffff` (CScriptNum -32767), same disposer cancel: valid=True (ok)
+   that wrong script through its CSV branch (guardian, nSequence=65535): valid=False (Negative locktime)   <- model control: CSV is enforced when executed
+   [CONFIRMED] a mis-encoded delay would pass the harness step unchanged: 'fund + cancel' says nothing about the 65535 CScriptNum / BIP-68 semantics
+   the path the trace does NOT take (guardian, nSequence=65535): script valid=True; executed: ['OP_IF', 'OP_IF', 'PUSH(ffff00)', 'OP_CHECKSEQUENCEVERIFY', 'OP_DROP', 'PUSH(03ab7267..)', 'OP_CHECKSIG']
+
+== 3. Control: the 128 case really runs the CSV branch (this half of the claim holds) ==
+   harness statement present: True; guardian spend nSequence=128: valid=True, executed: ['OP_IF', 'OP_IF', 'PUSH(8000)', 'OP_CHECKSEQUENCEVERIFY', 'OP_DROP', 'PUSH(03ab7267..)', 'OP_CHECKSIG']
+   same with nSequence=127: valid=False (Locktime requirement not satisfied)
+   [CONFIRMED] positive control: for delay 128 the CSV opcode is on the executed path
+
+== 4. What is asserted and recorded for the h+127 negative control ==
+   runner accepts either reject reason: True
+   everything Trace 08 records besides verdicts: {'cred_log_id': 'ecc0498e6833f22bc8c031f6b549fe33c72f9fcfe9dde929ec1b3ae67cb239a0', 'csv_128_fund_txid': 'a795d465c9bfd890e0af60689e1c33f42d39d1fb6c1627f0f6765b698b6561f6', 'csv_128_rejected_at_127': True, 'csv_128_spend_txid': '919a5efbde8c4588a52d0b02f9bc4d52711adf99bbe7fd58ceaa9bf8f1a8e810', 'csv_65535_cancel_txid': 'ca1097470f0c7eeac3ffdebfec01ae11ec7c481a92a3aaafea317262841a803f', 'csv_65535_fund_txid': 'dd1f9b1fd56821cf6ed0051dc16e04c3825f4a1d409cf878be5a1d154ab66234', 'ssh_keygen_binary_used': True}
+   [CONFIRMED] README quotes `non-BIP68-final` for h+127, but the harness also accepts a script failure and records only a boolean; no raw tx, witnessScript or reject reason exists for any Trace 08 step (README.md:39 says all are recorded)
+
+RESULT: [CONFIRMED] CSV 65535 is funded and cancelled without ever executing CSV; the 127-block reason is unrecorded

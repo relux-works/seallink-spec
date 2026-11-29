@@ -1,0 +1,15 @@
+====================================================================================================
+ADP-02  one presenter hint -> O(chain) verbose getblock calls + unbounded _block_cache (A-12 budget does not apply)
+====================================================================================================
+[control] hint = existing unspent outpoint (old_txid, 0), tip-created=1500: getblock calls=0, cached blocks=0
+          all RPCs: {'getblockchaininfo': 2, 'getblockheader': 2, 'getindexinfo': 1, 'getrawmempool': 1, 'getrawtransaction': 1, 'getblockhash': 2, 'gettxout': 1}
+[attack]  hint = (old_txid, 7) [no such output], tip-created=1500: getblock calls=1501, cached blocks=1501
+          all RPCs: {'getblockchaininfo': 2, 'getblockheader': 2, 'getindexinfo': 1, 'getrawmempool': 1, 'getrawtransaction': 1, 'getblockhash': 1501, 'gettxout': 1, 'getblock': 1501}
+[attack]  same hint, tip-created=3000:                              getblock calls=3001, cached blocks=3001
+          -> cost is exactly (tip_height - created_height + 1); no adapter parameter caps it.
+
+[attack]  hint = (frame_txid, 0) [an OP_RETURN output], tip-created=2500:  getblock calls=2501
+[control] 1 delay_blocks value  + 1 confirmed 0x0c tx: getblockhash+getblockheader calls=6
+[attack]  2000 delay_blocks values (~90 KiB of JSON) + the same tx: getblockhash+getblockheader calls=4004
+
+[CONFIRMED] ADP-02: a single outpoint hint forces a full verbose block scan from the hinted tx to the tip (1501 / 3001 getblock calls, all cached in memory), and unbounded delay_blocks hints add 2 RPCs per value; neither is limited by the A-12 hint budgets.
