@@ -411,7 +411,7 @@ fn read_name_push(s: &[u8], i: &mut usize) -> Option<Vec<u8>> {
         0x4d => {
             let l = u16::from_le_bytes([*s.get(*i)?, *s.get(*i + 1)?]) as usize;
             *i += 2;
-            (l, l >= 256 && l <= 520)
+            (l, l >= 256) // > 520 is refused later as NAME_VALUE_INVALID (SPEC-GAPS G-022)
         }
         _ => return None,
     };

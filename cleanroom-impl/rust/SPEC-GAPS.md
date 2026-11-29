@@ -84,3 +84,19 @@
 - G-021 (SPEC-02 §4 / §2.2): the internal order of `check_chain_observation` is only implied (a parenthesised
   list in PROFILE-artifact §2 item 1). Vector `d7-r1b-bracket-void-precedes-peer-disagreement-refuse` cites
   "Step 4a ... Step 4d" which do not exist in SPEC-02 §4 (numbered 1–5).
+- G-022 (SPEC-02 §3.2 item 1 vs `branch-name-value-over-520b`): spec restricts `OP_PUSHDATA2` name arguments to
+  "256..520B" under "SealLink enforces this minimal canonical encoding strictly" (=> CHAIN_SCRIPT_UNSUPPORTED), but
+  the vector pushes a 528-byte value with `4d1002` and expects NAME_VALUE_INVALID, i.e. the script grammar must
+  accept > 520 bytes and the 520-byte limit is a value-level check.
+- G-023 (SPEC-02 §3.2 "CHAIN_SCRIPT_UNSUPPORTED or NAME_HISTORY_UNAVAILABLE", SPEC-03 §1.2 "CHAIN_SCRIPT_UNSUPPORTED /
+  NAME_VALUE_INVALID"): which code applies where is only pinned by vectors — unparseable script on the evaluated
+  (target) update -> CHAIN_SCRIPT_UNSUPPORTED (`branch-name-bad-hex-script`,
+  `d7-resolve-name-target-update-unsupported-script-refuse`), on an earlier historical update ->
+  NAME_HISTORY_UNAVAILABLE (`d8-mk-resolve-name-corrupt-hist-script`), bad value anywhere -> NAME_VALUE_INVALID.
+- G-024 (RUNNERS §4.2 `name_resolve`, `manifests`): the presentation `manifests` map is keyed by manifest sha256 in
+  most cases and by owner *name* in others (`branch-manifest-hash-mismatch-only`), and `chain.manifests`
+  (ChainView) is a second source; lookup key and source precedence are unspecified.
+- G-025 (`wire-jcs-and-hashes.json#journal_commit_vectors` vs `security-conformance.json`
+  `d7-h08-replay-fenced-write-token-refuses-journal-fenced`): the two suites disagree on the commitment preimage.
+  Security vectors chain `c(1) = H_tag(journal/1, c0 || JCS(full entry incl. type, journal_id, pos,
+  prev_commitment))` (matches SPEC-06 §6), the direct vector chains over `{body, kind, pos}` only (see G-006).
