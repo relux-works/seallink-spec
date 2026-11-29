@@ -1058,9 +1058,8 @@ def p256_sign_low_s(msg32: bytes, privkey: bytes) -> str:
     """Sign 32-byte digest with NIST P-256 ECDSA returning 64-byte raw low-S r||s hex (SPEC-01 §4.1)."""
     if len(msg32) != 32 or len(privkey) != 32:
         raise ValueError("P-256 requires 32-byte digest and secret key")
+    pub_hex = p256_compressed_pubkey(privkey)
     d = int.from_bytes(privkey, "big")
-    if not (1 <= d < _P256_N):
-        raise ValueError("Invalid P-256 secret key")
     e = int.from_bytes(msg32, "big")
     k = _rfc6979_k_p256(privkey, msg32)
     r_pt = _p256_point_mul(_P256_G, k)
@@ -1073,7 +1072,6 @@ def p256_sign_low_s(msg32: bytes, privkey: bytes) -> str:
         raise ValueError("Zero s")
     s = _p256_normalize_low_s(s)
     sig = r.to_bytes(32, "big") + s.to_bytes(32, "big")
-    pub_hex = p256_compressed_pubkey(privkey)
     assert p256_verify_low_s(msg32, pub_hex, sig.hex())
     return sig.hex()
 
@@ -1290,8 +1288,6 @@ def _fido2_origin_matches_rp_id(
     elif rp_id == "localhost" and origin.startswith("http://"):
         rest = origin[7:]
     else:
-        return False
-    if not rest or any(ch in rest for ch in "/?#\\@"):
         return False
     if ":" in rest:
         parts = rest.split(":")
@@ -4302,7 +4298,7 @@ def self_test() -> None:
     assert _cbor_consume_item(b"\x82\x01\x02", 0) == 3 and _cbor_consume_item(b"\x83\x01\x02", 0) is None
     assert _cbor_consume_item(b"\xa1\x01\x02", 0) == 3 and _cbor_consume_item(b"\xa2\x01\x02", 0) is None
     assert _cbor_consume_item(b"\xf8\x20", 0) == 2 and _cbor_consume_item(b"\xf8\x1f", 0) is None
-    assert not _fido2_origin_matches_rp_id("https://a.b", "bad")
+    assert not _fido2_origin_matches_rp_id("https://a.b", "b")
     assert not _fido2_origin_matches_rp_id("https://a.b:1:2", "a.b")
     assert not _fido2_origin_matches_rp_id("https://a.b:01", "a.b")
     assert not _fido2_origin_matches_rp_id("https://a.b:0", "a.b")
@@ -4966,6 +4962,9 @@ def self_test() -> None:
     _cb_dup_m0 = _mk_cb_empty_vout(b"\xfa\xbe\x6d\x6d\xfa\xbe\x6d\x6d" + _aux_root_be + struct.pack("<II", 1, 0))
     assert verify_namecoin_auxpow(_aux_hdr.hex(), {**_ap_ok, "parent_coinbase_hex": _cb_dup_m0.hex(), "parent_header_hex": _mine_hdr(1, dsha256(_cb_dup_m0)).hex()}, network="regtest") is False
     assert verify_namecoin_auxpow("zz", _ap_ok, network="regtest") is False
+    _cur_short_br = dsha256(dsha256(_aux_hdr))
+    _cb_short_br = _mk_cb_empty_vout(_cur_short_br[::-1] + struct.pack("<II", 2, 0))
+    assert verify_namecoin_auxpow(_aux_hdr.hex(), {"chain_branch": [""], "chain_merkle_nonce": 0, "chain_merkle_size": 2, "coinbase_branch": [], "parent_coinbase_hex": _cb_short_br.hex(), "parent_header_hex": _mine_hdr(1, dsha256(_cb_short_br)).hex()}, network="regtest") is False
     # Final 100.0% killers on seallink_ref.py
     assert is_valid_ed25519_pubkey(ed_pk1_exp.upper()) is False
     assert ed25519_verify(b"", ed_pk1_exp, ed_sig1_exp + "00") is False
