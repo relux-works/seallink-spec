@@ -892,8 +892,36 @@ pub fn step9_delegation<'a>(
     // notary act
     if template.str_at("notary_mode") == Some("required_act") {
         let act = bundle.opt("notary_act").filter(|a| a.is_obj()).ok_or("NOTARY_REQUIRED")?;
-        let gate = notary.ok_or("NOTARY_REQUIRED")?;
-        gate(cfg, c, j, bundle, act, del, template.str_at("notary_name").unwrap_or(""), path.child_id.as_deref().unwrap_or(""), ordinal)?;
+        let cid = path.child_id.as_deref().unwrap_or("");
+        match notary {
+            Some(gate) => gate(cfg, c, j, bundle, act, del, template.str_at("notary_name").unwrap_or(""), cid, ordinal)?,
+            None => {
+                let binding = obj(vec![
+                    ("parent_grant_id", Value::s(&path.root_id)),
+                    ("child_grant_id", Value::s(cid)),
+                    ("ordinal", Value::Int(ordinal)),
+                ]);
+                let args = crate::credentials::NotaryArgs {
+                    anchor_txid: bundle.opt("notary_anchor_txid").and_then(|x| x.as_str()),
+                    origin_bundle: None,
+                    withdrawal_doc: bundle.opt("notary_withdrawal_doc"),
+                    log_ctx: bundle.opt("notary_log_ctx"),
+                    expected_log_id: None,
+                    heartbeat_max_blocks: None,
+                    required_depth: None,
+                    expected_notary_name: template.str_at("notary_name"),
+                    allowed_notaries: del.get("notaries"),
+                    expected_child_binding: Some(&binding),
+                    contract_obj: None,
+                };
+                match crate::credentials::verify_notary_act(cfg, c, act, &args, Some(&mut *j)) {
+                    Ok(_) => {}
+                    // revocation / log-compromise verdicts keep their own code
+                    Err(e @ ("LOG_COMPROMISED" | "LOG_ENTRY_REVOKED" | "CRED_REVOKED_FOR_CAUSE")) => return Err(e),
+                    Err(_) => return Err("NOTARY_REQUIRED"),
+                }
+            }
+        }
     }
     // child signed by the delegation key
     let want = names::one_of_one(del.str_at("key").unwrap_or(""));
