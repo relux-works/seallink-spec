@@ -430,8 +430,15 @@ impl Journal {
             }
             "session-use" => {
                 if let Some(d) = body.arr_at("debits") {
+                    let rec = body.u64_at("recorded_at").unwrap_or(0);
                     for line in d {
                         self.debit_line(line, body.str_at("session_id"));
+                        // per-quota monotonic clock watermark for `seconds:*` windows
+                        if line.str_at("window").map(|w| w.starts_with("seconds:")).unwrap_or(false) {
+                            let (_scope, k, _b) = line_key(line, None);
+                            let cur = self.quota_watermarks.get(&k).cloned().unwrap_or(0);
+                            self.quota_watermarks.insert(k, cur.max(rec));
+                        }
                     }
                 }
             }

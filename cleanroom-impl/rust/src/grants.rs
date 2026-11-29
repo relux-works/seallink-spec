@@ -1134,8 +1134,10 @@ pub fn verify_issuance(cfg: &VCfg, c: &Value, g: &Value, entry: &Value, is_child
     if !ins.iter().any(|(t, v)| t == st && *v == sv + 1) {
         return Err(X);
     }
-    if ch.tx(st).is_some() {
-        match ch.output(st, sv + 1).and_then(|o| o.str_at("script_pubkey_hex")).and_then(unhex) {
+    // A projected linkage output must be native SegWit v0. An output map that omits it is a
+    // partial adapter projection, not proof of absence (SPEC-GAPS G-048).
+    if let Some(o) = ch.output(st, sv + 1) {
+        match o.str_at("script_pubkey_hex").and_then(unhex) {
             Some(spk) if script::is_segwit_v0_spk(&spk) => {}
             _ => return Err(X),
         }

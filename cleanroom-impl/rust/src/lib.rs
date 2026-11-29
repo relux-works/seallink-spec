@@ -3,9 +3,11 @@
 //! Derived solely from `spec/`, `profiles/`, `registry/`, `schemas/`,
 //! `conformance/schemas/chainview.schema.json` and `vectors/RUNNERS.md`.
 
+pub mod artifact;
 pub mod chain;
 pub mod constraints;
 pub mod contracts;
+pub mod federation;
 pub mod grants;
 pub mod credentials;
 pub mod crypto;
@@ -25,6 +27,7 @@ pub mod registry;
 pub mod runners;
 pub mod schema;
 pub mod script;
+pub mod sessions;
 pub mod sets;
 pub mod spv;
 pub mod suites;

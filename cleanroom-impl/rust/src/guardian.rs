@@ -119,8 +119,9 @@ pub fn verify_guardian_approvals(
                         return Err("GUARDIAN_INACTIVE");
                     }
                 }
+                // `ceiling_height` is an exclusive failsafe ceiling (SPEC-GAPS G-046)
                 if let Some(ch) = term.u64_at("ceiling_height") {
-                    if eval_h > ch {
+                    if eval_h >= ch {
                         return Err("GUARDIAN_INACTIVE");
                     }
                 }
@@ -139,6 +140,10 @@ pub fn verify_guardian_approvals(
             skip_expiry: false,
         };
         let g = names::resolve_name(cfg, c, pin.str_at("name").unwrap_or(""), &opts).map_err(|_| "GUARDIAN_INACTIVE")?;
+        // a guardian whose live name carries no `link.grant` cannot approve (Pass 1)
+        if g.value().path("link.grant").is_none() {
+            return Err("GUARDIAN_INACTIVE");
+        }
         // link.grant continuity back to recent_block for live objects
         if eval == Eval::Tip {
             if let Some(rb) = recent_block_height {
@@ -149,7 +154,9 @@ pub fn verify_guardian_approvals(
                 }
             }
         }
-        let gid = (g.name.clone(), g.reg_key());
+        // pairwise-distinct guardians; a registration outpoint identifies exactly one name, so a
+        // repeated registration is the same guardian whatever name it is presented under
+        let gid = (String::new(), g.reg_key());
         if guardians.contains(&gid) {
             return Err("GUARDIAN_INACTIVE");
         }

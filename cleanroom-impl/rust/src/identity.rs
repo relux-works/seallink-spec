@@ -92,7 +92,13 @@ pub fn verify_statement(cfg: &VCfg, c: &Value, journal: &mut Option<&mut Journal
         if view.capacity != "ward" {
             return Err("GUARDIAN_QUORUM_UNMET");
         }
-        guardian::verify_guardian_approvals(cfg, c, journal, &view, st, name, Eval::Tip, None)?;
+        // RUNNERS.md §3.2: identity-link + guardian_approvals refuses only GUARDIAN_QUORUM_UNMET /
+        // GUARDIAN_INACTIVE; a guardian_context naming another ward is a quorum failure here
+        // (conflicts with SPEC-04 §3.3 item 2, SPEC-GAPS G-047)
+        guardian::verify_guardian_approvals(cfg, c, journal, &view, st, name, Eval::Tip, None).map_err(|e| match e {
+            "ORIGIN_UNVERIFIED" => "GUARDIAN_QUORUM_UNMET",
+            o => o,
+        })?;
     } else if device_signed {
         let dp = req.device_proof.unwrap();
         let se = sets::verify_set_entry(

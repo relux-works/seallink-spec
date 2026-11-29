@@ -83,6 +83,7 @@ pub fn ledger_profile(network: &str) -> Option<LedgerProfile> {
     }
 }
 
+#[derive(Clone)]
 pub struct VCfg<'a> {
     pub reg: &'a Registry,
     pub modules: Modules,

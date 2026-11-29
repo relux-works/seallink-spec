@@ -2,12 +2,14 @@
 
 pub mod basic;
 pub mod contracts_r;
+pub mod federation_r;
 pub mod grants_r;
 pub mod identity_r;
 pub mod logs_r;
 pub mod migration_r;
 pub mod origin_r;
 pub mod names_r;
+pub mod sessions_r;
 pub mod tier2_r;
 
 use crate::json::Value;
@@ -29,6 +31,8 @@ pub fn registry() -> BTreeMap<&'static str, RunnerFn> {
     logs_r::register(&mut m);
     migration_r::register(&mut m);
     origin_r::register(&mut m);
+    sessions_r::register(&mut m);
+    federation_r::register(&mut m);
     m
 }
 
