@@ -2,7 +2,6 @@ package runner
 
 import (
 	"seallink-cleanroom/internal/chain"
-	"seallink-cleanroom/internal/journal"
 	"seallink-cleanroom/internal/logs"
 )
 
@@ -10,7 +9,7 @@ import (
 func logCtx(c *Case) (*logs.Ctx, *Cfg) {
 	g := NewCfg(c)
 	v := chain.New(c.Inputs["chain"])
-	x := &logs.Ctx{V: v, J: journal.FromDict(inMap(c, "journal")), OperatorMinDepth: g.OperatorMinDepth,
+	x := &logs.Ctx{V: v, J: CaseJournal(c), OperatorMinDepth: g.OperatorMinDepth,
 		RequiredDepth: inInt(c, "required_depth", 0), MaxSteps: g.MaxTotal0x14Steps, MaxHistorySteps: g.MaxHistorySteps,
 		RequireWriter: g.RequireWriter, Profile: profileOf(v), Modules: g.Modules, PinNet: g.PinnedNetwork, PinGenesis: g.PinnedGenesis}
 	return x, g

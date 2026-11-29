@@ -4,6 +4,7 @@ import (
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/contracts"
 	"seallink-cleanroom/internal/exec"
+	"seallink-cleanroom/internal/logs"
 )
 
 // Wire the SPEC-06 §4 Step 8 contract/framework verifier (internal/contracts) into the
@@ -26,5 +27,21 @@ func init() {
 			}
 		}
 		return contracts.VerifyContractBundle(e, grant, b, o)
+	}
+}
+
+func init() {
+	// Child-within-parent notary acts required by delegation templates (SPEC-06 §3 item 4,
+	// SPEC-05 §5) are verified by the logs package (eternal / revocable / log_tracked).
+	exec.NotaryCheck = func(v *chain.View, act any, anchorTxid string, expect map[string]any, notaries []any, notaryName string) string {
+		x := &logs.Ctx{V: v, OperatorMinDepth: 1, MaxSteps: 16384, MaxHistorySteps: 4096, RequireWriter: true, Profile: profileOf(v)}
+		code := x.VerifyNotary(act, logs.DocOpts{AnchorTxid: anchorTxid, AllowReinstatement: true, ExpectedChild: expect, AllowedNotaries: notaries, HasAllowed: len(notaries) > 0, ExpectedNotaryName: notaryName})
+		if code == "CRED_REVOKED_FOR_CAUSE" || code == "SEAL_SPENT" || code == "LOG_COMPROMISED" || code == "LOG_ENTRY_REVOKED" || code == "CRED_ISSUER_CLOSED" {
+			return code
+		}
+		if code != "" {
+			return "NOTARY_REQUIRED"
+		}
+		return ""
 	}
 }

@@ -3,7 +3,6 @@ package runner
 import (
 	"seallink-cleanroom/internal/chain"
 	"seallink-cleanroom/internal/contracts"
-	"seallink-cleanroom/internal/journal"
 	"seallink-cleanroom/internal/logs"
 	"seallink-cleanroom/internal/names"
 )
@@ -15,7 +14,7 @@ func contractEnv(c *Case) *contracts.Env {
 		V:                   chain.New(c.Inputs["chain"]),
 		Modules:             g.Modules,
 		TrustedPins:         g.TrustedOriginPins,
-		Journal:             journal.FromDict(inMap(c, "journal")),
+		Journal:             CaseJournal(c),
 		OperatorMinDepth:    g.OperatorMinDepth,
 		MaxHistorySteps:     g.MaxHistorySteps,
 		MaxAutomatonSteps:   g.MaxAutomatonSteps,
@@ -106,7 +105,7 @@ func runHistoricalRereg(c *Case) Outcome {
 		return Outcome{Verdict: "REFUSE", Refusal: "POSTCONDITION", Detail: "old holder live: " + code}
 	}
 	// 3/4. historical eternal credentials
-	x := &logs.Ctx{V: v, J: journal.FromDict(inMap(c, "journal")), OperatorMinDepth: g.OperatorMinDepth, MaxSteps: g.MaxTotal0x14Steps,
+	x := &logs.Ctx{V: v, J: CaseJournal(c), OperatorMinDepth: g.OperatorMinDepth, MaxSteps: g.MaxTotal0x14Steps,
 		MaxHistorySteps: g.MaxHistorySteps, RequireWriter: g.RequireWriter, Profile: profileOf(v), Modules: g.Modules,
 		PinNet: g.PinnedNetwork, PinGenesis: g.PinnedGenesis}
 	doc := logs.DocOpts{AllowReinstatement: g.AllowReinstatement, TrustedPins: g.TrustedOriginPins, MaxAutomatonSteps: g.MaxAutomatonSteps}
