@@ -3,5 +3,13 @@ name = "sl-ledger"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 SPEC-02 ledger primitives: Namecoin name scripts, ScriptPolicy, CSV/CScriptNum, SLNK OP_RETURN frames, P2A/CPFP, Witness Profile W, transactions & BIP-143 sighash, Namecoin headers, retarget and AuxPoW."
 
 [dependencies]
+sha2 = "0.10"
+ripemd = "0.1"
+k256 = { version = "0.13", default-features = false, features = ["arithmetic", "ecdsa", "std"] }
+serde_json = "1"
+
+[dev-dependencies]
+serde_json = "1"

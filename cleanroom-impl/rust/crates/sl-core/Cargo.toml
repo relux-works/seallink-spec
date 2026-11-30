@@ -3,5 +3,8 @@ name = "sl-core"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 wire core: Restricted JCS (SPEC-01 §7 Steps 1-5), hashes/ids/digests, registry and closed Draft 2020-12 schemas."
 
 [dependencies]
+sha2 = "0.10"
+regex = "1"

@@ -3,5 +3,7 @@ name = "sl-merkle"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 Merkle / commitment constructions (batch 0x02, salted sparse sets, RFC 9162 checkpoints, SMT-256, log ids, journal chain, fs-verity, artifact ids)"
 
 [dependencies]
+sl-core = { path = "../sl-core" }

@@ -1,0 +1,278 @@
+//! Refusal code constants mirroring `registry/refusal-codes.json` (90 codes).
+//!
+//! Generated from the registry; `tests/registry_schema.rs` asserts this list equals the registry.
+
+/// `WIRE_SIZE` (category `wire`, SPEC-01).
+pub const WIRE_SIZE: &str = "WIRE_SIZE";
+/// `WIRE_JSON` (category `wire`, SPEC-01).
+pub const WIRE_JSON: &str = "WIRE_JSON";
+/// `WIRE_DUPLICATE` (category `wire`, SPEC-01).
+pub const WIRE_DUPLICATE: &str = "WIRE_DUPLICATE";
+/// `WIRE_VALUE` (category `wire`, SPEC-01).
+pub const WIRE_VALUE: &str = "WIRE_VALUE";
+/// `WIRE_NUMBER` (category `wire`, SPEC-01).
+pub const WIRE_NUMBER: &str = "WIRE_NUMBER";
+/// `WIRE_INTEGER` (category `wire`, SPEC-01).
+pub const WIRE_INTEGER: &str = "WIRE_INTEGER";
+/// `WIRE_STRING` (category `wire`, SPEC-01).
+pub const WIRE_STRING: &str = "WIRE_STRING";
+/// `WIRE_NOT_CANONICAL` (category `wire`, SPEC-01).
+pub const WIRE_NOT_CANONICAL: &str = "WIRE_NOT_CANONICAL";
+/// `WIRE_TYPE` (category `wire`, SPEC-01).
+pub const WIRE_TYPE: &str = "WIRE_TYPE";
+/// `WIRE_MEMBER` (category `wire`, SPEC-01).
+pub const WIRE_MEMBER: &str = "WIRE_MEMBER";
+/// `WIRE_KEY` (category `wire`, SPEC-01).
+pub const WIRE_KEY: &str = "WIRE_KEY";
+/// `WIRE_SIGNATURE` (category `wire`, SPEC-01).
+pub const WIRE_SIGNATURE: &str = "WIRE_SIGNATURE";
+/// `WIRE_CONSTRAINT` (category `wire`, SPEC-01).
+pub const WIRE_CONSTRAINT: &str = "WIRE_CONSTRAINT";
+/// `CHAIN_MISMATCH` (category `ledger`, SPEC-02).
+pub const CHAIN_MISMATCH: &str = "CHAIN_MISMATCH";
+/// `CHAIN_UNHEALTHY` (category `ledger`, SPEC-02).
+pub const CHAIN_UNHEALTHY: &str = "CHAIN_UNHEALTHY";
+/// `CHAIN_NODE_DISAGREEMENT` (category `ledger`, SPEC-02).
+pub const CHAIN_NODE_DISAGREEMENT: &str = "CHAIN_NODE_DISAGREEMENT";
+/// `CHAIN_CLOCK_ERROR` (category `ledger`, SPEC-02).
+pub const CHAIN_CLOCK_ERROR: &str = "CHAIN_CLOCK_ERROR";
+/// `CHAIN_TIP_STALE` (category `ledger`, SPEC-02).
+pub const CHAIN_TIP_STALE: &str = "CHAIN_TIP_STALE";
+/// `CHAIN_OBSERVATION_VOID` (category `ledger`, SPEC-02).
+pub const CHAIN_OBSERVATION_VOID: &str = "CHAIN_OBSERVATION_VOID";
+/// `CHAIN_SCRIPT_UNSUPPORTED` (category `ledger`, SPEC-02).
+pub const CHAIN_SCRIPT_UNSUPPORTED: &str = "CHAIN_SCRIPT_UNSUPPORTED";
+/// `CHAIN_TX_CONSTRUCTION` (category `ledger`, SPEC-02).
+pub const CHAIN_TX_CONSTRUCTION: &str = "CHAIN_TX_CONSTRUCTION";
+/// `CHAIN_FRAME_INVALID` (category `ledger`, SPEC-02).
+pub const CHAIN_FRAME_INVALID: &str = "CHAIN_FRAME_INVALID";
+/// `CHAIN_DEPTH_INSUFFICIENT` (category `ledger`, SPEC-02).
+pub const CHAIN_DEPTH_INSUFFICIENT: &str = "CHAIN_DEPTH_INSUFFICIENT";
+/// `CHAIN_RECENCY_INVALID` (category `ledger`, SPEC-02).
+pub const CHAIN_RECENCY_INVALID: &str = "CHAIN_RECENCY_INVALID";
+/// `SEAL_UNAVAILABLE` (category `ledger`, SPEC-02).
+pub const SEAL_UNAVAILABLE: &str = "SEAL_UNAVAILABLE";
+/// `SEAL_SPENT` (category `ledger`, SPEC-02).
+pub const SEAL_SPENT: &str = "SEAL_SPENT";
+/// `NAME_NOT_FOUND` (category `identity`, SPEC-03).
+pub const NAME_NOT_FOUND: &str = "NAME_NOT_FOUND";
+/// `NAME_EXPIRED` (category `identity`, SPEC-03).
+pub const NAME_EXPIRED: &str = "NAME_EXPIRED";
+/// `NAME_OWNER_MISMATCH` (category `identity`, SPEC-03).
+pub const NAME_OWNER_MISMATCH: &str = "NAME_OWNER_MISMATCH";
+/// `NAME_WRITER_UNVERIFIED` (category `identity`, SPEC-03).
+pub const NAME_WRITER_UNVERIFIED: &str = "NAME_WRITER_UNVERIFIED";
+/// `NAME_HISTORY_UNAVAILABLE` (category `identity`, SPEC-03).
+pub const NAME_HISTORY_UNAVAILABLE: &str = "NAME_HISTORY_UNAVAILABLE";
+/// `NAME_VALUE_INVALID` (category `identity`, SPEC-03).
+pub const NAME_VALUE_INVALID: &str = "NAME_VALUE_INVALID";
+/// `NAME_ROLE_CHANGED` (category `identity`, SPEC-03).
+pub const NAME_ROLE_CHANGED: &str = "NAME_ROLE_CHANGED";
+/// `MANIFEST_UNAVAILABLE` (category `identity`, SPEC-03).
+pub const MANIFEST_UNAVAILABLE: &str = "MANIFEST_UNAVAILABLE";
+/// `MANIFEST_MISMATCH` (category `identity`, SPEC-03).
+pub const MANIFEST_MISMATCH: &str = "MANIFEST_MISMATCH";
+/// `MANIFEST_ROLLBACK` (category `identity`, SPEC-03).
+pub const MANIFEST_ROLLBACK: &str = "MANIFEST_ROLLBACK";
+/// `AUTH_CHALLENGE_EXPIRED` (category `identity`, SPEC-03).
+pub const AUTH_CHALLENGE_EXPIRED: &str = "AUTH_CHALLENGE_EXPIRED";
+/// `AUTH_CHALLENGE_INVALID` (category `identity`, SPEC-03).
+pub const AUTH_CHALLENGE_INVALID: &str = "AUTH_CHALLENGE_INVALID";
+/// `AUTH_KEY_UNPINNED` (category `identity`, SPEC-03).
+pub const AUTH_KEY_UNPINNED: &str = "AUTH_KEY_UNPINNED";
+/// `DEVICE_UNAUTHORIZED` (category `identity`, SPEC-03).
+pub const DEVICE_UNAUTHORIZED: &str = "DEVICE_UNAUTHORIZED";
+/// `ORIGIN_UNVERIFIED` (category `origin`, SPEC-04).
+pub const ORIGIN_UNVERIFIED: &str = "ORIGIN_UNVERIFIED";
+/// `ORIGIN_BINDING_INVALID` (category `origin`, SPEC-04).
+pub const ORIGIN_BINDING_INVALID: &str = "ORIGIN_BINDING_INVALID";
+/// `ORIGIN_STATUS_INCOMPLETE` (category `origin`, SPEC-04).
+pub const ORIGIN_STATUS_INCOMPLETE: &str = "ORIGIN_STATUS_INCOMPLETE";
+/// `WARD_AUTONOMOUS_FORBIDDEN` (category `origin`, SPEC-04).
+pub const WARD_AUTONOMOUS_FORBIDDEN: &str = "WARD_AUTONOMOUS_FORBIDDEN";
+/// `GUARDIAN_INACTIVE` (category `origin`, SPEC-04).
+pub const GUARDIAN_INACTIVE: &str = "GUARDIAN_INACTIVE";
+/// `GUARDIAN_QUORUM_UNMET` (category `origin`, SPEC-04).
+pub const GUARDIAN_QUORUM_UNMET: &str = "GUARDIAN_QUORUM_UNMET";
+/// `GUARDIAN_TRANSFER_PENDING` (category `origin`, SPEC-04).
+pub const GUARDIAN_TRANSFER_PENDING: &str = "GUARDIAN_TRANSFER_PENDING";
+/// `GUARDIAN_TIME_BOUNDARY` (category `origin`, SPEC-04).
+pub const GUARDIAN_TIME_BOUNDARY: &str = "GUARDIAN_TIME_BOUNDARY";
+/// `SUBJECT_ENDED` (category `origin`, SPEC-04).
+pub const SUBJECT_ENDED: &str = "SUBJECT_ENDED";
+/// `RECOVERY_FORBIDDEN` (category `origin`, SPEC-04).
+pub const RECOVERY_FORBIDDEN: &str = "RECOVERY_FORBIDDEN";
+/// `CONTRACT_NOT_PRESENTED` (category `contract`, SPEC-05).
+pub const CONTRACT_NOT_PRESENTED: &str = "CONTRACT_NOT_PRESENTED";
+/// `CONTRACT_ID_MISMATCH` (category `contract`, SPEC-05).
+pub const CONTRACT_ID_MISMATCH: &str = "CONTRACT_ID_MISMATCH";
+/// `CONTRACT_ASSENT_INVALID` (category `contract`, SPEC-05).
+pub const CONTRACT_ASSENT_INVALID: &str = "CONTRACT_ASSENT_INVALID";
+/// `CONTRACT_SEAL_MISSING` (category `contract`, SPEC-05).
+pub const CONTRACT_SEAL_MISSING: &str = "CONTRACT_SEAL_MISSING";
+/// `CONTRACT_TERMS_MISMATCH` (category `contract`, SPEC-05).
+pub const CONTRACT_TERMS_MISMATCH: &str = "CONTRACT_TERMS_MISMATCH";
+/// `CONTRACT_CONFIG_MISMATCH` (category `contract`, SPEC-05).
+pub const CONTRACT_CONFIG_MISMATCH: &str = "CONTRACT_CONFIG_MISMATCH";
+/// `CRED_ANCHOR_MISSING` (category `credential`, SPEC-05).
+pub const CRED_ANCHOR_MISSING: &str = "CRED_ANCHOR_MISSING";
+/// `CRED_ISSUER_CLOSED` (category `credential`, SPEC-05).
+pub const CRED_ISSUER_CLOSED: &str = "CRED_ISSUER_CLOSED";
+/// `CRED_WINDOW_CLOSED` (category `credential`, SPEC-05).
+pub const CRED_WINDOW_CLOSED: &str = "CRED_WINDOW_CLOSED";
+/// `CRED_REVOKED_FOR_CAUSE` (category `credential`, SPEC-05).
+pub const CRED_REVOKED_FOR_CAUSE: &str = "CRED_REVOKED_FOR_CAUSE";
+/// `LOG_ENTRY_REVOKED` (category `credential`, SPEC-05).
+pub const LOG_ENTRY_REVOKED: &str = "LOG_ENTRY_REVOKED";
+/// `NOTARY_REQUIRED` (category `credential`, SPEC-05).
+pub const NOTARY_REQUIRED: &str = "NOTARY_REQUIRED";
+/// `LOG_COMPROMISED` (category `credential`, SPEC-05).
+pub const LOG_COMPROMISED: &str = "LOG_COMPROMISED";
+/// `TICKET_PROOF_INVALID` (category `credential`, PROFILE-artifact-v1).
+pub const TICKET_PROOF_INVALID: &str = "TICKET_PROOF_INVALID";
+/// `ARTIFACT_POLICY_DENIED` (category `credential`, PROFILE-artifact-v1).
+pub const ARTIFACT_POLICY_DENIED: &str = "ARTIFACT_POLICY_DENIED";
+/// `GRANT_CLOSED` (category `grant`, SPEC-06).
+pub const GRANT_CLOSED: &str = "GRANT_CLOSED";
+/// `GRANT_WINDOW_CLOSED` (category `grant`, SPEC-06).
+pub const GRANT_WINDOW_CLOSED: &str = "GRANT_WINDOW_CLOSED";
+/// `GRANT_SEAL_REQUIRED` (category `grant`, SPEC-06).
+pub const GRANT_SEAL_REQUIRED: &str = "GRANT_SEAL_REQUIRED";
+/// `GRANT_EXECUTOR_MISMATCH` (category `grant`, SPEC-06).
+pub const GRANT_EXECUTOR_MISMATCH: &str = "GRANT_EXECUTOR_MISMATCH";
+/// `GRANT_EXECUTOR_REF_FORBIDDEN` (category `grant`, SPEC-06).
+pub const GRANT_EXECUTOR_REF_FORBIDDEN: &str = "GRANT_EXECUTOR_REF_FORBIDDEN";
+/// `GRANT_TARGET_UNAUTHORIZED` (category `grant`, SPEC-06).
+pub const GRANT_TARGET_UNAUTHORIZED: &str = "GRANT_TARGET_UNAUTHORIZED";
+/// `GRANT_CONTRACT_REQUIRED` (category `grant`, SPEC-06).
+pub const GRANT_CONTRACT_REQUIRED: &str = "GRANT_CONTRACT_REQUIRED";
+/// `GRANT_TEXT_FORBIDDEN` (category `grant`, SPEC-06).
+pub const GRANT_TEXT_FORBIDDEN: &str = "GRANT_TEXT_FORBIDDEN";
+/// `GRANT_NOT_DELEGABLE` (category `grant`, SPEC-06).
+pub const GRANT_NOT_DELEGABLE: &str = "GRANT_NOT_DELEGABLE";
+/// `GRANT_CHILD_WIDER` (category `grant`, SPEC-06).
+pub const GRANT_CHILD_WIDER: &str = "GRANT_CHILD_WIDER";
+/// `GRANT_ROW_INVALID` (category `grant`, SPEC-06).
+pub const GRANT_ROW_INVALID: &str = "GRANT_ROW_INVALID";
+/// `GRANT_ROW_STOPPED` (category `grant`, SPEC-06).
+pub const GRANT_ROW_STOPPED: &str = "GRANT_ROW_STOPPED";
+/// `INVOKE_ACTION_DENIED` (category `invocation`, SPEC-06).
+pub const INVOKE_ACTION_DENIED: &str = "INVOKE_ACTION_DENIED";
+/// `ACTION_UNSUPPORTED` (category `invocation`, CONFORMANCE).
+pub const ACTION_UNSUPPORTED: &str = "ACTION_UNSUPPORTED";
+/// `INVOKE_CONSTRAINT_FAILED` (category `invocation`, SPEC-06).
+pub const INVOKE_CONSTRAINT_FAILED: &str = "INVOKE_CONSTRAINT_FAILED";
+/// `INVOKE_TIME_INVALID` (category `invocation`, SPEC-06).
+pub const INVOKE_TIME_INVALID: &str = "INVOKE_TIME_INVALID";
+/// `INVOKE_REPLAY` (category `invocation`, SPEC-06).
+pub const INVOKE_REPLAY: &str = "INVOKE_REPLAY";
+/// `QUOTA_EXCEEDED` (category `invocation`, SPEC-06).
+pub const QUOTA_EXCEEDED: &str = "QUOTA_EXCEEDED";
+/// `QUOTA_CLOCK_REGRESSION` (category `invocation`, SPEC-06).
+pub const QUOTA_CLOCK_REGRESSION: &str = "QUOTA_CLOCK_REGRESSION";
+/// `SESSION_INVALID` (category `invocation`, SPEC-06).
+pub const SESSION_INVALID: &str = "SESSION_INVALID";
+/// `JOURNAL_LOST` (category `journal`, SPEC-06).
+pub const JOURNAL_LOST: &str = "JOURNAL_LOST";
+/// `JOURNAL_FENCED` (category `journal`, SPEC-06).
+pub const JOURNAL_FENCED: &str = "JOURNAL_FENCED";
+/// `SERVICE_PROVIDER_UNBOUND` (category `service`, SPEC-07).
+pub const SERVICE_PROVIDER_UNBOUND: &str = "SERVICE_PROVIDER_UNBOUND";
+/// `SERVICE_MIGRATION_INVALID` (category `service`, SPEC-07).
+pub const SERVICE_MIGRATION_INVALID: &str = "SERVICE_MIGRATION_INVALID";
+/// `FEDERATION_POLICY_DENIED` (category `service`, SPEC-07).
+pub const FEDERATION_POLICY_DENIED: &str = "FEDERATION_POLICY_DENIED";
+
+/// All 90 registered refusal codes, in registry order.
+pub const ALL: &[&str] = &[
+    WIRE_SIZE,
+    WIRE_JSON,
+    WIRE_DUPLICATE,
+    WIRE_VALUE,
+    WIRE_NUMBER,
+    WIRE_INTEGER,
+    WIRE_STRING,
+    WIRE_NOT_CANONICAL,
+    WIRE_TYPE,
+    WIRE_MEMBER,
+    WIRE_KEY,
+    WIRE_SIGNATURE,
+    WIRE_CONSTRAINT,
+    CHAIN_MISMATCH,
+    CHAIN_UNHEALTHY,
+    CHAIN_NODE_DISAGREEMENT,
+    CHAIN_CLOCK_ERROR,
+    CHAIN_TIP_STALE,
+    CHAIN_OBSERVATION_VOID,
+    CHAIN_SCRIPT_UNSUPPORTED,
+    CHAIN_TX_CONSTRUCTION,
+    CHAIN_FRAME_INVALID,
+    CHAIN_DEPTH_INSUFFICIENT,
+    CHAIN_RECENCY_INVALID,
+    SEAL_UNAVAILABLE,
+    SEAL_SPENT,
+    NAME_NOT_FOUND,
+    NAME_EXPIRED,
+    NAME_OWNER_MISMATCH,
+    NAME_WRITER_UNVERIFIED,
+    NAME_HISTORY_UNAVAILABLE,
+    NAME_VALUE_INVALID,
+    NAME_ROLE_CHANGED,
+    MANIFEST_UNAVAILABLE,
+    MANIFEST_MISMATCH,
+    MANIFEST_ROLLBACK,
+    AUTH_CHALLENGE_EXPIRED,
+    AUTH_CHALLENGE_INVALID,
+    AUTH_KEY_UNPINNED,
+    DEVICE_UNAUTHORIZED,
+    ORIGIN_UNVERIFIED,
+    ORIGIN_BINDING_INVALID,
+    ORIGIN_STATUS_INCOMPLETE,
+    WARD_AUTONOMOUS_FORBIDDEN,
+    GUARDIAN_INACTIVE,
+    GUARDIAN_QUORUM_UNMET,
+    GUARDIAN_TRANSFER_PENDING,
+    GUARDIAN_TIME_BOUNDARY,
+    SUBJECT_ENDED,
+    RECOVERY_FORBIDDEN,
+    CONTRACT_NOT_PRESENTED,
+    CONTRACT_ID_MISMATCH,
+    CONTRACT_ASSENT_INVALID,
+    CONTRACT_SEAL_MISSING,
+    CONTRACT_TERMS_MISMATCH,
+    CONTRACT_CONFIG_MISMATCH,
+    CRED_ANCHOR_MISSING,
+    CRED_ISSUER_CLOSED,
+    CRED_WINDOW_CLOSED,
+    CRED_REVOKED_FOR_CAUSE,
+    LOG_ENTRY_REVOKED,
+    NOTARY_REQUIRED,
+    LOG_COMPROMISED,
+    TICKET_PROOF_INVALID,
+    ARTIFACT_POLICY_DENIED,
+    GRANT_CLOSED,
+    GRANT_WINDOW_CLOSED,
+    GRANT_SEAL_REQUIRED,
+    GRANT_EXECUTOR_MISMATCH,
+    GRANT_EXECUTOR_REF_FORBIDDEN,
+    GRANT_TARGET_UNAUTHORIZED,
+    GRANT_CONTRACT_REQUIRED,
+    GRANT_TEXT_FORBIDDEN,
+    GRANT_NOT_DELEGABLE,
+    GRANT_CHILD_WIDER,
+    GRANT_ROW_INVALID,
+    GRANT_ROW_STOPPED,
+    INVOKE_ACTION_DENIED,
+    ACTION_UNSUPPORTED,
+    INVOKE_CONSTRAINT_FAILED,
+    INVOKE_TIME_INVALID,
+    INVOKE_REPLAY,
+    QUOTA_EXCEEDED,
+    QUOTA_CLOCK_REGRESSION,
+    SESSION_INVALID,
+    JOURNAL_LOST,
+    JOURNAL_FENCED,
+    SERVICE_PROVIDER_UNBOUND,
+    SERVICE_MIGRATION_INVALID,
+    FEDERATION_POLICY_DENIED,
+];

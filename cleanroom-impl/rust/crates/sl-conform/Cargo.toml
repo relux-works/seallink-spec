@@ -3,5 +3,14 @@ name = "sl-conform"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 conformance harness (vectors/RUNNERS.md): runners, direct suites, traces, slconform binary."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "slconform"
+path = "src/bin/slconform.rs"
 
 [dependencies]
+sl-core = { path = "../sl-core" }
