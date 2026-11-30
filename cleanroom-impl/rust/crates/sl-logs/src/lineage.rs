@@ -87,6 +87,13 @@ fn parse_presented<'a>(cfg: &LogsConfig, item: &'a Value) -> RResult<(Checkpoint
 ///    recomputes under its own authenticated predecessor, whose seal chain walks back to its
 ///    genesis, and whose successor's `genesis_seal_outpoint == (T_terminal, 1)`.
 pub fn authenticate_lineage(view: &ChainView, cfg: &LogsConfig, succ: &Checkpoint, presented: &[Value], journal: Option<&FencedJournal>, budget: &mut Budget) -> RResult<Lineage> {
+    authenticate_lineage_with(view, cfg, succ, presented, journal, budget, true)
+}
+
+/// [`authenticate_lineage`]; with `strict_succ == false` the successor's own `seq == 1`
+/// `predecessor_terminal_denials_root` / `denials_root` invariants are not enforced (fraud
+/// proofs, where that very violation is what is being proven), only its genesis seal link.
+pub fn authenticate_lineage_with(view: &ChainView, cfg: &LogsConfig, succ: &Checkpoint, presented: &[Value], journal: Option<&FencedJournal>, budget: &mut Budget, strict_succ: bool) -> RResult<Lineage> {
     let Some(first) = succ.predecessor_log_id else {
         if !presented.is_empty() {
             return frame_err("predecessor_chain supplied for a log without predecessor_log_id");
@@ -166,7 +173,13 @@ pub fn authenticate_lineage(view: &ChainView, cfg: &LogsConfig, succ: &Checkpoin
     let preds: Vec<PredLink> = links_rev.into_iter().rev().collect();
     // The successor's own handover link.
     let p0 = &preds[0];
-    check_handover_link(succ, p0)?;
+    if strict_succ {
+        check_handover_link(succ, p0)?;
+    } else if let Some(t) = &p0.txid {
+        if succ.genesis_seal_outpoint != Outpoint::new(t.as_str(), 1) {
+            return frame_err("successor genesis_seal_outpoint != (predecessor terminal tx, 1)");
+        }
+    }
     Ok(Lineage { preds })
 }
 

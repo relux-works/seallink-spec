@@ -70,9 +70,13 @@ fn step_or<'a>(step: &'a Value, case: &'a Case, key: &str) -> Option<&'a Value> 
 /// debit-count and balance assertions; `ADMIT` iff every step passes.
 fn run_session_lifecycle(case: &Case) -> Outcome {
     let opts: ExecOptions = exec_options(&case.config());
-    let mut j: FencedJournal = match journal_from(case.input("journal").unwrap_or(&Value::Null), None, None) {
-        Ok(j) => j,
-        Err(r) => return refusal(r),
+    // SPEC-GAP CONF-EX-G4: `journal` is optional; a fresh journal is used when absent.
+    let mut j: FencedJournal = match case.input("journal") {
+        None | Some(Value::Null) => FencedJournal::new([0u8; 32]),
+        Some(jv) => match journal_from(jv, None, None) {
+            Ok(j) => j,
+            Err(r) => return refusal(r),
+        },
     };
     let mut last_token: Option<String> = None;
     for (i, s) in case.input_array("steps").iter().enumerate() {

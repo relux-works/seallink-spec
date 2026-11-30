@@ -13,8 +13,8 @@ use std::collections::BTreeSet;
 
 const RUNNERS: &[&str] = &["assent", "contract_assents", "termination", "verdict"];
 
-/// CONT-G16: SL-ORIG-006 Pass 1 distinct-registration rule (owned by `sl-origin`).
-const AWAITING_SL_ORIGIN: &[&str] = &["branch-ward-duplicate-guardian-registration"];
+/// Cases whose fix belongs to `sl-origin` (none outstanding; CONT-G16 was resolved there).
+const AWAITING_SL_ORIGIN: &[&str] = &[];
 
 fn modules(inputs: &Value, module: &str) -> BTreeSet<String> {
     if let Some(Value::Array(a)) = inputs.get("enabled_modules") {
@@ -46,6 +46,7 @@ fn configs(inputs: &Value, module: &str) -> (OriginConfig, WireOptions) {
         enabled_modules: mods.clone(),
         allowed_fido2_origins: inputs.arr_of("allowed_fido2_origins").iter().filter_map(|v| v.as_str().map(String::from)).collect(),
         chain,
+        ..OriginConfig::default()
     };
     let w = WireOptions { enabled_modules: mods, allowed_fido2_origins: o.allowed_fido2_origins.clone(), ..WireOptions::default() };
     (o, w)

@@ -126,6 +126,7 @@ pub fn commit_result(exec: &ExecutorConfig, opts: &ExecOptions, journal: &mut Fe
         used[i] = true;
         pairs.push((s, &res_lines[i]));
     }
+    // SPEC-GAP EXEC-G24: unknown `actual_quota_usage` keys are a Pass-0 structural defect.
     let actual = copts.actual_quota_usage.and_then(Value::as_object);
     if let Some(a) = actual {
         for (k, v) in a.iter() {

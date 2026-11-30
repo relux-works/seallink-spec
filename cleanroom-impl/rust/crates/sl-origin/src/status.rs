@@ -134,6 +134,18 @@ fn majority_reached(ctx: &Ctx<'_>, t: u64) -> RResult<bool> {
     if hi >= t {
         return Err(boundary("credible UTC interval straddles majority_unix"));
     }
+    // SPEC-GAP ORIG-G16: "tip is fresh under SPEC-02" uses the fail-safe Class-1 cutoff
+    // (3600 s); OriginConfig carries no risk_class.
+    if ctx.opts.at_time.is_none() && ctx.live {
+        let v = ctx.view;
+        let fresh = match (v.now, v.tip_header_time, v.tip_first_sight) {
+            (Some(n), Some(h), Some(f)) => sl_chain::check_freshness(n, h, f, 1).is_ok(),
+            _ => false,
+        };
+        if !fresh {
+            return Err(boundary("tip not fresh under SPEC-02 §4"));
+        }
+    }
     match mtp {
         Some(m) if m < t => Ok(false),
         Some(_) => Err(boundary("tip_median_time_past >= majority_unix while t_low < majority_unix")),

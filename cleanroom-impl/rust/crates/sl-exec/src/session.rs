@@ -72,6 +72,7 @@ pub enum SessionOutcome {
 }
 
 /// Risk class of a session: the strictest (lowest) class among its capabilities' actions.
+// SPEC-GAP EXEC-G23
 fn session_risk(chain: &GrantChain, exec: &ExecutorConfig) -> u64 {
     chain.leaf().capabilities().iter().filter_map(|c| c.str_of("action")).map(|a| crate::action::risk_class_of(a, Some(exec))).min().unwrap_or(1)
 }
@@ -156,6 +157,7 @@ pub fn verify_session_open(view: &ChainView, exec: &ExecutorConfig, opts: &ExecO
     }
     let leaf = chain.leaf().clone();
     let early = matches!(leaf.recipient_mode(), Some("key" | "group"));
+    // SPEC-GAP EXEC-G21: the "fresh session_id" minted at open is id(seallink-session-open/1).
     let session_id = match op.as_str() {
         "open" => sl_core::to_hex(&sl_core::object_id(so)),
         _ => p.str_of("session_id").unwrap_or_default().to_string(),
@@ -197,6 +199,7 @@ pub fn verify_session_open(view: &ChainView, exec: &ExecutorConfig, opts: &ExecO
     if op != "close" {
         check_session_required_quotas(&chain, exec, &quotas)?;
         check_session_quota_ceiling(&chain, &quotas)?;
+        // SPEC-GAP EXEC-G22: `exp` must lie in `(now, now + 3600]` (SESSION_INVALID).
         let exp = p.u64_of("exp").unwrap_or(0);
         if exp <= now || exp > now + MAX_SESSION_SECS {
             return invalid(format!("session exp {exp} outside (now {now}, now + {MAX_SESSION_SECS}]"));
@@ -459,6 +462,7 @@ pub fn verify_bearer_session(view: &ChainView, exec: &ExecutorConfig, opts: &Exe
 
 /// Live Steps 6–10 for a bearer use: liveness failures of Steps 6–10c refuse `SESSION_INVALID`;
 /// executor binding (10d) and contract configuration keep their codes.
+// SPEC-GAP EXEC-G17
 fn verify_live_chain(view: &ChainView, opts: &ExecOptions, exec: &ExecutorConfig, chain: &GrantChain, bundle: &Bundle, journal: &mut FencedJournal, req: &BackingRequest<'_>) -> RResult<BackingOutcome> {
     match backing::verify_backing_steps_6_to_10(view, opts, exec, chain, bundle, journal, req) {
         Ok(b) => Ok(b),

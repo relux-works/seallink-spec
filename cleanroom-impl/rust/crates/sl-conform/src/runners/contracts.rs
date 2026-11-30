@@ -2,10 +2,10 @@
 //! `contract_assents`, `termination`, `verdict`.
 
 use crate::case::Case;
-use crate::config::VerifierConfig;
 use crate::outcome::Outcome;
 use crate::registry::Registry;
-use crate::runners::chain::{chain_config, journal_input, refusal};
+use crate::runners::chain::{journal_input, refusal};
+use crate::runners::origin::origin_config;
 use crate::runners::wire::wire_options;
 use sl_chain::ChainView;
 use sl_contracts::{verify_assent, verify_contract_assents, verify_termination, verify_verdict, AssentAnchors, AssentBinding, AssentOptions, CoverageOptions, Ctx, OriginBundles};
@@ -20,18 +20,6 @@ pub fn register(reg: &mut Registry) {
     reg.register("verdict", run_verdict);
 }
 
-/// SPEC-04 configuration of a case's verifier (RUNNERS.md §2 defaults + overrides).
-pub fn contracts_origin_config(cfg: &VerifierConfig) -> OriginConfig {
-    OriginConfig {
-        chain: chain_config(cfg),
-        trusted_origin_issuer_pins: cfg.trusted_origin_issuer_pins.clone(),
-        required_depth: cfg.required_depth,
-        max_automaton_steps: cfg.max_automaton_steps,
-        enabled_modules: cfg.enabled_modules.clone(),
-        allowed_fido2_origins: cfg.allowed_fido2_origins.clone(),
-    }
-}
-
 /// Shared per-case setup: chain view, SPEC-04 configuration and wire options.
 struct Env {
     view: ChainView,
@@ -42,7 +30,7 @@ struct Env {
 impl Env {
     fn new(case: &Case) -> Env {
         let cfg = case.config();
-        Env { view: ChainView::from_value(case.input("chain").unwrap_or(&Value::Null)), origin: contracts_origin_config(&cfg), wire: wire_options(&cfg) }
+        Env { view: ChainView::from_value(case.input("chain").unwrap_or(&Value::Null)), origin: origin_config(&cfg), wire: wire_options(&cfg) }
     }
     fn ctx(&self) -> Ctx<'_> {
         Ctx::new(&self.view, &self.origin, &self.wire)

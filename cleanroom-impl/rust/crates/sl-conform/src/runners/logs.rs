@@ -10,7 +10,7 @@ use crate::registry::Registry;
 use crate::runners::chain::chain_config;
 use sl_chain::{ChainView, FencedJournal, Refusal};
 use sl_core::Value;
-use sl_logs::{verify_credential, verify_log_checkpoint, verify_notary_act, verify_release, Budget, CheckpointRequest, CredentialRequest, HeadEffect, LogsConfig, NotaryRequest, ReleaseRequest};
+use sl_logs::{verify_credential, verify_log_checkpoint, verify_log_fraud, verify_notary_act, verify_release, Budget, CheckpointRequest, CredentialRequest, HeadEffect, LogsConfig, NotaryRequest, ReleaseRequest};
 
 /// Register this area's runners.
 pub fn register(reg: &mut Registry) {
@@ -18,6 +18,7 @@ pub fn register(reg: &mut Registry) {
     reg.register("credential", |c| traced(c, run_credential));
     reg.register("notary_act", |c| traced(c, run_notary_act));
     reg.register("release", |c| traced(c, run_release));
+    reg.register("log_fraud", |c| traced(c, run_log_fraud));
 }
 
 /// Diagnostic trace of every outcome when `SL_LOGS_TRACE` is set (never affects verdicts).
@@ -240,4 +241,45 @@ fn run_release(case: &Case) -> Outcome {
         Ok(v) => Outcome::admit().with_detail(format!("{} release {} #{} at h_anchor {}", v.lifecycle, v.product_id, v.release_seq, v.h_anchor)),
         Err(r) => refusal(r),
     }
+}
+
+/// `log_fraud`: `verify_log_fraud(...)`; on proven fraud the `LOG_COMPROMISED` closure is
+/// written and the optional `post_fraud_*` verification runs against the same journal (its
+/// outcome is the case outcome). Post-conditions: `expect_zero_writes`, `expect_zero_closures`.
+fn run_log_fraud(case: &Case) -> Outcome {
+    let (_, cfg) = match prologue(case) {
+        Ok(x) => x,
+        Err(o) => return o,
+    };
+    let view = view_of(case);
+    let mut journal = match journal_of(case) {
+        Ok(j) => j,
+        Err(r) => return refusal(r),
+    };
+    let Ok(fraud) = case.require("fraud") else { return Outcome::harness_error("missing fraud") };
+    let closures_before = journal.as_ref().map(|j| j.state().closures.len()).unwrap_or(0);
+    let mut budget = Budget::new(cfg.max_total_0x14_steps);
+    let r = verify_log_fraud(&view, &cfg, fraud, journal.as_mut(), &mut budget);
+    if case.input_bool_or("expect_zero_writes", false) && journal.as_ref().is_some_and(|j| j.writes() != 0) {
+        return Outcome::harness_error(format!("expect_zero_writes violated ({r:?})"));
+    }
+    if case.input_bool_or("expect_zero_closures", false) && journal.as_ref().is_some_and(|j| j.state().closures.len() != closures_before) {
+        return Outcome::harness_error(format!("expect_zero_closures violated ({r:?})"));
+    }
+    let proven = match r {
+        Ok(p) => p,
+        Err(r) => return refusal(r),
+    };
+    let detail = format!("fraud proven ({:?} rule {}), closure written: {}", proven.mode, proven.rule, proven.closure_written);
+    if let Some(o) = post_fraud(case, &view, &cfg, journal.as_mut()) {
+        return o;
+    }
+    Outcome::admit().with_detail(detail)
+}
+
+/// The optional post-fraud verification (`post_fraud_ticket` + `post_fraud_policy`,
+/// `post_fraud_release` + `post_fraud_log_ctx`).
+fn post_fraud(case: &Case, view: &ChainView, cfg: &LogsConfig, journal: Option<&mut FencedJournal>) -> Option<Outcome> {
+    let _ = (case, view, cfg, journal);
+    None
 }

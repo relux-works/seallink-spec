@@ -146,6 +146,7 @@ pub fn check_contract_binding(ctx: &Ctx<'_>, bundles: &OriginBundles<'_>, input:
             return refuse(codes::CONTRACT_ID_MISMATCH, "id(framework_contract) != contract.framework_id");
         }
     }
+    // SPEC-GAP CONT-G14
     c.check_chain(ctx.chain())?;
     if let Some(f) = &fw {
         f.check_chain(ctx.chain()).map_err(|r| r.context("framework_contract"))?;

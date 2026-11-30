@@ -307,7 +307,14 @@ fn want_of(v: &Value) -> Option<Expected> {
     Expected::from_members(v, "want_verdict", "want_refusal")
 }
 
-/// `commit_edge`: edge cases of `admit_and_reserve()` + `commit_result()`.
+/// `commit_edge`: edge cases of `admit_and_reserve()` + `commit_result()`: Phase 1 (unless
+/// `skip_phase1`, optionally followed by a `self_contained_restart`), the primary commit, an
+/// optional `second_receipt_env`, the primary post-conditions (`admit_replay_after_p2`,
+/// `expect_total_entries`, `expect_head_commitment`, `expect_settlement_order`,
+/// `expect_settlement_recorded_at`), then `extra_commits[]` (each with its own expectation),
+/// `expect_single_use_closure_count`, and finally `post_restart_new_invocation` whose outcome is
+/// the verdict.
+// SPEC-GAP CONF-EX-G3
 fn run_commit_edge(case: &Case) -> Outcome {
     let fx = Fixture::of(case);
     let mut j = match fresh_journal(case, "journal_id") {
@@ -345,36 +352,6 @@ fn run_commit_edge(case: &Case) -> Outcome {
         }
         if matches!(r, Ok(CommitOutcome::Idempotent)) && j.writes() != w {
             return Outcome::harness_error("idempotent second commit wrote to the journal");
-        }
-    }
-    for (i, x) in case.input_array("extra_commits").iter().enumerate() {
-        if x.bool_of("restart_before") == Some(true) {
-            j = match restart(&j, false) {
-                Ok(j) => j,
-                Err(r) => return refusal(r),
-            };
-        }
-        let Some(re) = x.get("receipt_env") else { return Outcome::harness_error(format!("extra_commits[{i}] without receipt_env")) };
-        let w = j.writes();
-        let o = cmt(&fx.commit(&mut j, re, x.get("actual_quota_usage"), None));
-        let label = x.str_of("label").unwrap_or_default();
-        if let Some(want) = want_of(x) {
-            if !want.matches(&o) {
-                return Outcome::harness_error(format!("extra_commits[{i}] {label}: want {want}, got {o} ({})", o.detail));
-            }
-        } else if !is_admit(&o) {
-            return o;
-        }
-        if x.bool_of("expect_zero_writes") == Some(true) && j.writes() != w {
-            return Outcome::harness_error(format!("extra_commits[{i}] {label}: expected zero writes"));
-        }
-        if let Some(p) = x.u64_of("expect_pos") {
-            if j.pos() != p {
-                return Outcome::harness_error(format!("extra_commits[{i}] {label}: pos {} != {p}", j.pos()));
-            }
-        }
-        if let Err(e) = check_balances(&j, x.get("check_balances")) {
-            return Outcome::harness_error(format!("extra_commits[{i}] {label}: {e}"));
         }
     }
     if let Some(a) = case.input("admit_replay_after_p2") {
@@ -420,6 +397,36 @@ fn run_commit_edge(case: &Case) -> Outcome {
         let got = last_settlement.as_ref().and_then(|b| b.u64_of("recorded_at"));
         if got != Some(t) {
             return Outcome::harness_error(format!("settlement recorded_at {got:?} != {t}"));
+        }
+    }
+    for (i, x) in case.input_array("extra_commits").iter().enumerate() {
+        if x.bool_of("restart_before") == Some(true) {
+            j = match restart(&j, false) {
+                Ok(j) => j,
+                Err(r) => return refusal(r),
+            };
+        }
+        let Some(re) = x.get("receipt_env") else { return Outcome::harness_error(format!("extra_commits[{i}] without receipt_env")) };
+        let w = j.writes();
+        let o = cmt(&fx.commit(&mut j, re, x.get("actual_quota_usage"), None));
+        let label = x.str_of("label").unwrap_or_default();
+        if let Some(want) = want_of(x) {
+            if !want.matches(&o) {
+                return Outcome::harness_error(format!("extra_commits[{i}] {label}: want {want}, got {o} ({})", o.detail));
+            }
+        } else if !is_admit(&o) {
+            return o;
+        }
+        if x.bool_of("expect_zero_writes") == Some(true) && j.writes() != w {
+            return Outcome::harness_error(format!("extra_commits[{i}] {label}: expected zero writes"));
+        }
+        if let Some(p) = x.u64_of("expect_pos") {
+            if j.pos() != p {
+                return Outcome::harness_error(format!("extra_commits[{i}] {label}: pos {} != {p}", j.pos()));
+            }
+        }
+        if let Err(e) = check_balances(&j, x.get("check_balances")) {
+            return Outcome::harness_error(format!("extra_commits[{i}] {label}: {e}"));
         }
     }
     if let Some(n) = case.input_u64("expect_single_use_closure_count") {

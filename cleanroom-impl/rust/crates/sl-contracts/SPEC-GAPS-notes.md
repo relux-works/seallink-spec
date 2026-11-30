@@ -205,6 +205,7 @@ Each entry: id, citation with a short quote, exposing vector(s), the interpretat
   registration is a duplicate guardian whatever the names: Pass 1 must key distinctness on the
   registration (and, independently, on the name). This lives in `sl-origin`'s SL-ORIG-006 Pass 1
   (`verify_guardian_approvals`); `sl-contracts` cannot re-check it without breaking the Pass 1 /
-  Pass 2 precedence, so the fix is requested from `sl-origin` (it is the only vector exercising it).
+  Pass 2 precedence. **Resolved in `sl-origin`** (its `ORIG-G15`: distinct names AND distinct
+  registrations); this is the only vector exercising it.
 - **Patch:** SPEC-04 §3.1 item 4 / SPEC-01 §4.2 rule 5: "pairwise-distinct registrations (and
   names)".
