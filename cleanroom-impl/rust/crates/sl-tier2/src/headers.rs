@@ -46,9 +46,10 @@ pub struct VerifiedHeaders {
     pub hashes: Vec<[u8; 32]>,
     /// Tip state (height, hash, `nBits`, epoch start, MTP window, cumulative work of the page).
     pub state: HeaderChainState,
-    /// Work of `headers[0]` (already counted by an anchoring checkpoint when chaining pages).
+    /// Work of `headers[0]` when this page seeded the chain from it (zero for
+    /// [`HeaderAnchor::Continue`], whose cumulative work lives in `state.chainwork`).
     pub first_header_work: U256,
-    /// `true` iff `headers[0]` was anchored by a trusted checkpoint.
+    /// `true` iff `headers[0]` was anchored (checkpoint or previous page).
     pub checkpoint_anchored: bool,
 }
 
@@ -77,53 +78,97 @@ fn unanchored_epoch_start(time: u32) -> u64 {
     time as u64
 }
 
+/// What anchors `headers[0]` of a page.
+#[derive(Debug, Clone, Copy)]
+pub enum HeaderAnchor<'a> {
+    /// No anchor: `headers[0]` is the genesis (checked against the pin) or, on `regtest`, the
+    /// page's own starting point.
+    Unanchored,
+    /// Operator `trusted_checkpoint` at `headers[0]`.
+    Checkpoint(&'a TrustedHeaderCheckpoint),
+    /// The verified tip of the previous page: `headers[0]` either repeats that tip (same height
+    /// and hash) or extends it (height `+ 1`, linked). MTP window, epoch start and cumulative
+    /// chain work carry over.
+    Continue(&'a HeaderChainState),
+}
+
+impl HeaderAnchor<'_> {
+    /// `true` unless [`HeaderAnchor::Unanchored`].
+    pub fn is_anchored(&self) -> bool {
+        !matches!(self, HeaderAnchor::Unanchored)
+    }
+}
+
+fn checkpoint_seed(cp: &TrustedHeaderCheckpoint, first: &PageHeader) -> Tier2Result<HeaderChainState> {
+    if cp.height != first.height {
+        return Err(Tier2Error::proof(format!("trusted_checkpoint height {} != headers[0].height {}", cp.height, first.height)));
+    }
+    if cp.block_hash != first.header.hash() {
+        return Err(Tier2Error::proof("trusted_checkpoint.block_hash != hash(headers[0])"));
+    }
+    if cp.nbits != first.header.bits {
+        return Err(Tier2Error::proof("trusted_checkpoint.nbits_hex != headers[0].nBits"));
+    }
+    let recent = match &cp.recent_11_times {
+        Some(r) => {
+            if r.last().copied() != Some(first.header.time as u64) {
+                return Err(Tier2Error::proof("trusted_checkpoint.recent_11_times[-1] != headers[0].nTime"));
+            }
+            r.iter()
+                .map(|t| u32::try_from(*t).map_err(|_| Tier2Error::proof("recent_11_times entry exceeds uint32")))
+                .collect::<Tier2Result<Vec<u32>>>()?
+        }
+        None => vec![first.header.time],
+    };
+    Ok(HeaderChainState::seed(first.height, &first.header, cp.epoch_start_time, recent))
+}
+
 /// Verify `headers[]` of a page.
 pub fn verify_headers(
     params: &NamecoinParams,
     headers: &[Value],
-    checkpoint: Option<&TrustedHeaderCheckpoint>,
+    anchor: HeaderAnchor<'_>,
     current_time: Option<u64>,
     pinned_genesis: &[u8; 32],
 ) -> Tier2Result<VerifiedHeaders> {
     let parsed = headers.iter().map(PageHeader::from_json).collect::<Tier2Result<Vec<_>>>()?;
     let first = parsed.first().ok_or_else(|| Tier2Error::proof("page carries no headers"))?;
-    check_header_standalone(params, first.height, &first.header, first.auxpow.as_ref(), current_time, Some(pinned_genesis))
-        .map_err(|e| hdr_err(first.height, e))?;
-    let mut state = match checkpoint {
-        Some(cp) => {
-            if cp.height != first.height {
-                return Err(Tier2Error::proof(format!(
-                    "trusted_checkpoint height {} != headers[0].height {}",
-                    cp.height, first.height
-                )));
+    // (state before the next header to advance, index of that header, work of headers[0])
+    let (mut state, rest, first_header_work) = match anchor {
+        HeaderAnchor::Continue(prev) if first.height == prev.height => {
+            if first.header.hash() != prev.block_hash {
+                return Err(Tier2Error::proof("headers[0] differs from the previous page's verified tip"));
             }
-            if cp.block_hash != first.header.hash() {
-                return Err(Tier2Error::proof("trusted_checkpoint.block_hash != hash(headers[0])"));
-            }
-            if cp.nbits != first.header.bits {
-                return Err(Tier2Error::proof("trusted_checkpoint.nbits_hex != headers[0].nBits"));
-            }
-            let recent = match &cp.recent_11_times {
-                Some(r) => {
-                    if r.last().copied() != Some(first.header.time as u64) {
-                        return Err(Tier2Error::proof("trusted_checkpoint.recent_11_times[-1] != headers[0].nTime"));
-                    }
-                    r.iter()
-                        .map(|t| u32::try_from(*t).map_err(|_| Tier2Error::proof("recent_11_times entry exceeds uint32")))
-                        .collect::<Tier2Result<Vec<u32>>>()?
-                }
-                None => vec![first.header.time],
-            };
-            HeaderChainState::seed(first.height, &first.header, cp.epoch_start_time, recent)
+            (prev.clone(), 1, U256::ZERO)
         }
-        None => {
+        HeaderAnchor::Continue(prev) if first.height == prev.height + 1 => (prev.clone(), 0, U256::ZERO),
+        HeaderAnchor::Continue(prev) => {
+            return Err(Tier2Error::proof(format!(
+                "headers[0].height {} does not continue the previous page tip {}",
+                first.height, prev.height
+            )))
+        }
+        HeaderAnchor::Checkpoint(cp) => {
+            check_header_standalone(params, first.height, &first.header, first.auxpow.as_ref(), current_time, Some(pinned_genesis))
+                .map_err(|e| hdr_err(first.height, e))?;
+            let st = checkpoint_seed(cp, first)?;
+            let w = st.chainwork;
+            (st, 1, w)
+        }
+        HeaderAnchor::Unanchored => {
+            check_header_standalone(params, first.height, &first.header, first.auxpow.as_ref(), current_time, Some(pinned_genesis))
+                .map_err(|e| hdr_err(first.height, e))?;
             let epoch = unanchored_epoch_start(first.header.time);
-            HeaderChainState::seed(first.height, &first.header, epoch, vec![first.header.time])
+            let st = HeaderChainState::seed(first.height, &first.header, epoch, vec![first.header.time]);
+            let w = st.chainwork;
+            (st, 1, w)
         }
     };
-    let first_header_work = state.chainwork;
-    let mut hashes = vec![state.block_hash];
-    for h in &parsed[1..] {
+    let mut hashes = Vec::with_capacity(parsed.len());
+    if rest == 1 {
+        hashes.push(state.block_hash);
+    }
+    for h in &parsed[rest..] {
         let want = state.height + 1;
         if h.height != want {
             return Err(Tier2Error::proof(format!("header heights not contiguous: {} after {}", h.height, state.height)));
@@ -131,11 +176,5 @@ pub fn verify_headers(
         state.advance(params, &h.header, h.auxpow.as_ref(), current_time).map_err(|e| hdr_err(h.height, e))?;
         hashes.push(state.block_hash);
     }
-    Ok(VerifiedHeaders {
-        first_height: first.height,
-        hashes,
-        state,
-        first_header_work,
-        checkpoint_anchored: checkpoint.is_some(),
-    })
+    Ok(VerifiedHeaders { first_height: first.height, hashes, state, first_header_work, checkpoint_anchored: anchor.is_anchored() })
 }

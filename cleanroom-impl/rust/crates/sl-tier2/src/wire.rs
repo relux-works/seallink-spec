@@ -4,16 +4,16 @@
 //! (canonical round trip) hold by construction; the remaining steps that can apply to this
 //! closed type run in order:
 //!
-//! 1. global size of the canonical bytes (`WIRE_SIZE`);
-//! 4. whole-tree value scan (`WIRE_VALUE` / `WIRE_NUMBER` / `WIRE_STRING`);
-//! 6. registered type, which must be the page type (`WIRE_TYPE`);
-//! 7. per-type `max_bytes` (`WIRE_SIZE`);
-//! 7b. `artifact-notarization` module gate (`ACTION_UNSUPPORTED`, `SL-ARTF-001`);
-//! 8. closed Draft 2020-12 schema (`WIRE_MEMBER`);
-//! 9b.3 `WIRE_KEY` pass over every `OwnerScriptPolicy` key;
-//! 9b.6 `CHAIN_SCRIPT_UNSUPPORTED` pass (`ScriptPolicy` semantics and the Tier-2
-//!   `kind ∈ {"key", "multisig"}` restriction on `cursor_owner_policy`, `next_cursor.owner_policy`
-//!   and `final_owner_policy`).
+//! * Step 1: global size of the canonical bytes (`WIRE_SIZE`);
+//! * Step 4: whole-tree value scan (`WIRE_VALUE` / `WIRE_NUMBER` / `WIRE_STRING`);
+//! * Step 6: registered type, which must be the page type (`WIRE_TYPE`);
+//! * Step 7: per-type `max_bytes` (`WIRE_SIZE`);
+//! * Step 7b: `artifact-notarization` module gate (`ACTION_UNSUPPORTED`, `SL-ARTF-001`);
+//! * Step 8: closed Draft 2020-12 schema (`WIRE_MEMBER`);
+//! * Step 9b.3: `WIRE_KEY` pass over every `OwnerScriptPolicy` key;
+//! * Step 9b.6: `CHAIN_SCRIPT_UNSUPPORTED` pass (`ScriptPolicy` semantics and the Tier-2
+//!   `kind ∈ {"key", "multisig"}` restriction on `cursor_owner_policy`,
+//!   `next_cursor.owner_policy` and `final_owner_policy`).
 //!
 //! The page schema carries no `LocatorUri`, threshold policy, signature, constraint or FIDO2
 //! member, so Steps 9a and 9b.1/2/4/5 have nothing to check.

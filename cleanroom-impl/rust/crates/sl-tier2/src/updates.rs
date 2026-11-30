@@ -176,6 +176,7 @@ pub fn walk_updates(updates: &[Value], w: &WalkInput<'_>) -> Tier2Result<UpdateW
     for (i, u) in updates.iter().enumerate() {
         let data = SegWitProofData::from_json(u).map_err(|e| proof(i, e.detail))?;
         // Header binding: the proof's block must be a verified page header.
+        // SPEC-GAP T2-G10: updates are bound to this page's verified headers[].
         match w.headers.hash_at(data.block_height) {
             Some(h) if *h == data.block_hash => {}
             Some(_) => return Err(proof(i, "block_hash differs from the verified header at block_height")),
@@ -257,6 +258,7 @@ pub fn walk_updates(updates: &[Value], w: &WalkInput<'_>) -> Tier2Result<UpdateW
                     (owner, true, sh, false)
                 } else {
                     // Registrar / funding script (SL-LDGR-007 item 3): verify, never owner-authored.
+                    // SPEC-GAP T2-G7: only key / multisig funding scripts can be verified.
                     let funder = revealed_policy(i, &inc, &spent_spk, false)?;
                     let sh = verify_spend(i, &inc, &spent_spk, amount, &funder)?;
                     (funder, false, sh, false)
@@ -268,6 +270,10 @@ pub fn walk_updates(updates: &[Value], w: &WalkInput<'_>) -> Tier2Result<UpdateW
                 }
                 if spent_ns.name != w.name {
                     return Err(proof(i, "spent name output names a different name"));
+                }
+                // The registration outpoint is the name's OP_NAME_FIRSTUPDATE output (SPEC-04 §2.2 item 2).
+                if out.is_empty() && matches!(w.start, ChainStart::Registration { .. }) && spent_ns.op != NameOp::NameFirstUpdate {
+                    return Err(proof(i, "registration outpoint is not an OP_NAME_FIRSTUPDATE output"));
                 }
                 if spent_spk != cur_spk {
                     return Err(proof(i, "spent name output is not controlled by the current owner_policy"));
@@ -301,6 +307,7 @@ pub fn walk_updates(updates: &[Value], w: &WalkInput<'_>) -> Tier2Result<UpdateW
         let slnk_frame = evaluate_name_history_slnk(&refs, data.block_height, None, signed_by_owner && sighash_all)
             .map_err(|e| Tier2Error::from_page_ledger(e).prefixed(i))?;
         if let Some(lf) = &slnk_frame {
+            // SPEC-GAP T2-G13: `allow_unresolved_voluntary_rebind` surfaces instead of refusing.
             if lf.frame.action() == ACTION_VOLUNTARY_REBIND && !w.allow_unresolved_voluntary_rebind {
                 return Err(Tier2Error::new(
                     codes::ORIGIN_STATUS_INCOMPLETE,
@@ -312,8 +319,8 @@ pub fn walk_updates(updates: &[Value], w: &WalkInput<'_>) -> Tier2Result<UpdateW
         if transfer {
             cur_policy = None;
             cur_spk = new_spk.clone();
-        } else {
-            cur_policy = Some(signing_policy.clone()).filter(|_| signed_by_owner).or(cur_policy);
+        } else if signed_by_owner {
+            cur_policy = Some(signing_policy.clone());
         }
         out.push(VerifiedUpdate {
             op: new_ns.op,

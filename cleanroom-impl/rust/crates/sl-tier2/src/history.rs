@@ -1,10 +1,10 @@
 //! Multi-page Tier-2 name-history sync: chains `seallink-tier2-name-history/1` pages from the
-//! registration (or from genesis / an operator checkpoint) to a terminal page, carrying
-//! header state (`next_header_checkpoint` → next page's checkpoint at its `headers[0]`), the
-//! name-UTXO cursor (`next_cursor` → `cursor_*`) and the owner policy across cold rotations
+//! registration (or from genesis / an operator checkpoint) to a terminal page, carrying the
+//! verified header state (each later page's `headers[0]` repeats or extends the previous page's
+//! verified tip; MTP window, epoch start and cumulative work carry over), the name-UTXO cursor
+//! (`next_cursor` → `cursor_*`) and the owner policy across cold rotations
 //! (`next_cursor.owner_policy` → `cursor_owner_policy` / `expected_owner_policy`).
 
-use crate::checkpoint::TrustedHeaderCheckpoint;
 use crate::config::Tier2Config;
 use crate::error::{Tier2Error, Tier2Result};
 use crate::page::{verify_page, Tier2PageResult};
@@ -26,24 +26,39 @@ pub struct Tier2HistoryResult {
     pub cumulative_chainwork: U256,
 }
 
-/// Verify `pages` in order. `cfg.trusted_checkpoint` anchors the first page only; each later page
-/// is anchored on the previous page's verified `next_header_checkpoint` (so its `headers[0]` is
-/// the previous page's `headers[-1]`). `cfg.minimum_chainwork` is checked once, against the
-/// cumulative work. Every page but the last must have `has_more == true`; the last must not.
+impl Tier2HistoryResult {
+    /// The writer-verified name value at the end of the history (see
+    /// [`Tier2PageResult::current_verified_value`]; pages without updates carry the previous
+    /// state forward).
+    pub fn current_verified_value(&self) -> Option<&Value> {
+        let last = self.pages.iter().rev().find_map(|p| p.updates.last())?;
+        last.owner_authored.then_some(&last.value)
+    }
+}
+
+fn same(page: &Value, key: &str, want: &str, k: usize) -> Tier2Result<()> {
+    if page.str_of(key) == Some(want) {
+        Ok(())
+    } else {
+        Err(Tier2Error::proof(format!("page {k}: {key} differs from page 0")))
+    }
+}
+
+/// Verify `pages` in order. `cfg.trusted_checkpoint` anchors the first page only; every later
+/// page continues the previous page's verified header state. `cfg.minimum_chainwork` is checked
+/// once, against the cumulative work. Every page but the last must have `has_more == true`; the
+/// last must not. Per-page refusals keep their code, with `page <k>:` prefixed to the detail.
 pub fn verify_tier2_name_history(pages: &[Value], expected_owner_policy: &Value, cfg: &Tier2Config) -> Tier2Result<Tier2HistoryResult> {
     if pages.is_empty() {
         return Err(Tier2Error::proof("no pages"));
     }
     let mut out: Vec<Tier2PageResult> = Vec::with_capacity(pages.len());
     let mut policy_json = expected_owner_policy.clone();
-    let mut work = U256::ZERO;
     for (k, page) in pages.iter().enumerate() {
-        let mut pc = cfg.clone();
         if let Some(prev) = out.last() {
-            pc.trusted_checkpoint = Some(prev.next_header_checkpoint.to_json());
-            same(page, "name", &prev.name)?;
-            same(page, "network", &prev.network)?;
-            same(page, "genesis", &prev.genesis)?;
+            same(page, "name", &prev.name, k)?;
+            same(page, "network", &prev.network, k)?;
+            same(page, "genesis", &prev.genesis, k)?;
             let reg = page.get("registration");
             if reg.and_then(|r| r.str_of("txid")) != Some(prev.registration_txid.as_str())
                 || reg.and_then(|r| r.u64_of("vout")) != Some(prev.registration_vout as u64)
@@ -67,21 +82,26 @@ pub fn verify_tier2_name_history(pages: &[Value], expected_owner_policy: &Value,
                 }
             }
         }
-        let r = verify_page(page, &policy_json, &pc, false).map_err(|e| Tier2Error::new(e.code, format!("page {k}: {}", e.detail)))?;
+        let anchor = out.last().map(|p| &p.header_state);
+        let r = verify_page(page, &policy_json, cfg, anchor, false).map_err(|e| Tier2Error::new(e.code, format!("page {k}: {}", e.detail)))?;
         let last = k + 1 == pages.len();
         if r.has_more == last {
             return Err(Tier2Error::proof(format!("page {k}: has_more must be {}", !last)));
         }
-        work = if out.is_empty() { r.chainwork } else { work.saturating_add(&r.chainwork.wrapping_sub(&r.first_header_work)) };
         out.push(r);
     }
+    let last = out.last().expect("non-empty");
+    let work = last.header_state.chainwork;
     if cfg.minimum_chainwork > 0 {
         let min = U256::from_decimal(&cfg.minimum_chainwork.to_string()).unwrap_or(U256::ZERO);
         if work < min {
-            return Err(Tier2Error::proof("cumulative chain work below minimum_chainwork"));
+            return Err(Tier2Error::proof(format!(
+                "cumulative chain work {} < minimum_chainwork {}",
+                work.to_decimal(),
+                cfg.minimum_chainwork
+            )));
         }
     }
-    let last = out.last().expect("non-empty");
     Ok(Tier2HistoryResult {
         owner_authored: out.iter().flat_map(|p| p.owner_authored.iter().copied()).collect(),
         final_owner_policy: last.final_owner_policy.clone(),
@@ -89,17 +109,4 @@ pub fn verify_tier2_name_history(pages: &[Value], expected_owner_policy: &Value,
         cumulative_chainwork: work,
         pages: out,
     })
-}
-
-fn same(page: &Value, key: &str, want: &str) -> Tier2Result<()> {
-    if page.str_of(key) == Some(want) {
-        Ok(())
-    } else {
-        Err(Tier2Error::proof(format!("page.{key} differs from page 0")))
-    }
-}
-
-/// The checkpoint a caller should pin to verify the page following `r`.
-pub fn checkpoint_after(r: &Tier2PageResult) -> TrustedHeaderCheckpoint {
-    r.next_header_checkpoint.clone()
 }

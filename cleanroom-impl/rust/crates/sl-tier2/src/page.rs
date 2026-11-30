@@ -17,12 +17,12 @@
 use crate::checkpoint::TrustedHeaderCheckpoint;
 use crate::config::Tier2Config;
 use crate::error::{Tier2Error, Tier2Result};
-use crate::headers::{verify_headers, VerifiedHeaders};
+use crate::headers::{verify_headers, HeaderAnchor, VerifiedHeaders};
 use crate::updates::{compromise_breaks, voluntary_rebinds, walk_updates, ChainStart, VerifiedUpdate, WalkInput};
 use crate::wire::check_page_wire;
 use sl_core::{codes, Value};
 use sl_ledger::hashes::{hash_from_display_hex, hash_to_display_hex};
-use sl_ledger::{namecoin_binding_profile, NamecoinParams, ScriptPolicy, U256};
+use sl_ledger::{namecoin_binding_profile, HeaderChainState, NamecoinParams, ScriptPolicy, U256};
 
 /// A `next_cursor` (or the page's own cursor).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -69,10 +69,11 @@ pub struct Tier2PageResult {
     pub verified_tip_height: u64,
     /// Hash of the last verified header (display hex).
     pub verified_tip_hash: String,
-    /// Work of every header on the page (including `headers[0]`).
+    /// Verified chain work: of every header on the page (including `headers[0]`), or cumulative
+    /// across pages when the page continued a previous page's [`HeaderChainState`].
     pub chainwork: U256,
-    /// Work of `headers[0]` (subtract when the page is anchored on a previous page's checkpoint).
-    pub first_header_work: U256,
+    /// Verified header-chain state at `headers[-1]` (continue the next page from it).
+    pub header_state: HeaderChainState,
     /// Verified header state at `headers[-1]` (always computed; equals a supplied
     /// `next_header_checkpoint`).
     pub next_header_checkpoint: TrustedHeaderCheckpoint,
@@ -100,6 +101,16 @@ pub struct Tier2PageResult {
     /// Heights of surfaced owner-authored `0x13 VOLUNTARY_REBIND` frames (only with
     /// `allow_unresolved_voluntary_rebind`).
     pub voluntary_rebinds: Vec<u64>,
+}
+
+impl Tier2PageResult {
+    /// The name value in effect after this page when it is writer-verified: the last update's
+    /// value iff that update is `owner_authored` (`SL-LDGR-007`: a registrar-funded registration,
+    /// a non-`SIGHASH_ALL` update or a transfer leaves the value unverified until the owner's next
+    /// clean self-update). `None` when the page has no update or the value is unverified.
+    pub fn current_verified_value(&self) -> Option<&Value> {
+        self.updates.last().filter(|u| u.owner_authored).map(|u| &u.value)
+    }
 }
 
 /// Parse and validate the operator's expected owner policy (`OwnerScriptPolicy`, Tier-2 scope).
@@ -156,18 +167,21 @@ fn page_cursor(page: &Value) -> Tier2Result<Option<(String, u32, u64)>> {
 /// `expected_owner_policy` (the policy pinned for the starting name output: the registration's
 /// owner on the first page, the previous page's `next_cursor.owner_policy` on a continuation page).
 pub fn verify_tier2_name_history_page(page: &Value, expected_owner_policy: &Value, cfg: &Tier2Config) -> Tier2Result<Tier2PageResult> {
-    verify_page(page, expected_owner_policy, cfg, true)
+    verify_page(page, expected_owner_policy, cfg, None, true)
 }
 
-/// [`verify_tier2_name_history_page`]; `enforce_min_work == false` defers the
-/// `minimum_chainwork` comparison to a multi-page caller (the threshold still satisfies the
-/// genesis-sync anchoring rule).
+/// [`verify_tier2_name_history_page`] for multi-page callers: `continue_from` anchors
+/// `headers[0]` on the previous page's verified tip (instead of `cfg.trusted_checkpoint`), and
+/// `enforce_min_work == false` defers the `minimum_chainwork` comparison (the threshold still
+/// satisfies the genesis-sync anchoring rule).
 pub(crate) fn verify_page(
     page: &Value,
     expected_owner_policy: &Value,
     cfg: &Tier2Config,
+    continue_from: Option<&HeaderChainState>,
     enforce_min_work: bool,
 ) -> Tier2Result<Tier2PageResult> {
+    // SPEC-GAP T2-G12: refusal precedence wire -> network -> expected policy -> proof checks.
     check_page_wire(page, &cfg.enabled_modules)?;
     let (params, pinned_genesis) = bind_network(page, cfg)?;
     let expected = parse_expected_owner_policy(expected_owner_policy)?;
@@ -180,13 +194,14 @@ pub(crate) fn verify_page(
             return Err(Tier2Error::proof("current_time is mandatory on non-regtest networks"));
         }
         let genesis_sync = first_height == 0 && cfg.minimum_chainwork > 0;
-        if checkpoint.is_none() && !genesis_sync {
+        if checkpoint.is_none() && continue_from.is_none() && !genesis_sync {
             return Err(Tier2Error::proof(
                 "non-regtest Tier-2 SPV needs a trusted_checkpoint (or a non-zero minimum_chainwork from genesis)",
             ));
         }
     }
     let updates = page.arr_of("updates");
+    // SPEC-GAP T2-G11: `limit` bounds len(updates).
     let limit = page.u64_of("limit").unwrap_or(0);
     if updates.len() as u64 > limit {
         return Err(Tier2Error::proof(format!("len(updates) {} > limit {limit}", updates.len())));
@@ -203,7 +218,12 @@ pub(crate) fn verify_page(
         }
         None => expected.clone(),
     };
-    let vh: VerifiedHeaders = verify_headers(&params, headers, checkpoint.as_ref(), cfg.current_time, &pinned_genesis)?;
+    let anchor = match (continue_from, &checkpoint) {
+        (Some(st), _) => HeaderAnchor::Continue(st),
+        (None, Some(cp)) => HeaderAnchor::Checkpoint(cp),
+        (None, None) => HeaderAnchor::Unanchored,
+    };
+    let vh: VerifiedHeaders = verify_headers(&params, headers, anchor, cfg.current_time, &pinned_genesis)?;
     let start = match &cursor {
         Some((t, v, h)) => ChainStart::Cursor {
             txid: hash_from_display_hex(t).ok_or_else(|| Tier2Error::proof("cursor_txid"))?,
@@ -231,6 +251,7 @@ pub(crate) fn verify_page(
         },
     )?;
     // Liveness at the verified tip (SPEC-02 §2.1: live at H iff H < h + D).
+    // SPEC-GAP T2-G1: the name must be live at headers[-1] (also on header-only pages).
     let last_name_op_height = walk.updates.last().map(|u| u.block_height).or(cursor.as_ref().map(|c| c.2));
     let expires_at_height = last_name_op_height.map(|h| h.saturating_add(params.name_expiry_blocks));
     if let Some(exp) = expires_at_height {
@@ -245,6 +266,7 @@ pub(crate) fn verify_page(
     // next_cursor / final_owner_policy.
     let has_more = page.bool_of("has_more").unwrap_or(false);
     let cur_spk = walk.current_script_pubkey.clone();
+    // SPEC-GAP T2-G9: result owner-policy fields (next_cursor / final_owner_policy / None).
     let (next_cursor, final_owner_policy) = if has_more {
         let nc = match page.get("next_cursor") {
             None => None,
@@ -314,7 +336,7 @@ pub(crate) fn verify_page(
         verified_tip_height: vh.tip_height(),
         verified_tip_hash: hash_to_display_hex(&vh.state.block_hash),
         chainwork: vh.state.chainwork,
-        first_header_work: vh.first_header_work,
+        header_state: vh.state.clone(),
         next_header_checkpoint: computed,
         owner_authored: walk.updates.iter().map(|u| u.owner_authored).collect(),
         compromise_breaks: compromise_breaks(&walk.updates),
