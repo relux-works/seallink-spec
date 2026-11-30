@@ -3,5 +3,11 @@ name = "sl-journal"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 SPEC-06 §6 FencedJournal: (network, genesis)-partitioned hash-chained journal, external CAS witness fencing, witness-verified replay and derived state (closures, nonces, reservations, settlements, receipts, quotas, sessions, manifest and log heads)."
 
 [dependencies]
+sl-core = { path = "../sl-core" }
+sl-merkle = { path = "../sl-merkle" }
+sl-ledger = { path = "../sl-ledger" }
+sl-crypto = { path = "../sl-crypto" }
+sl-wire = { path = "../sl-wire" }

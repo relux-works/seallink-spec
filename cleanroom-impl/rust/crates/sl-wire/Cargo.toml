@@ -3,5 +3,9 @@ name = "sl-wire"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 SPEC-01 §7 wire pipeline Steps 6-9b (type, max_bytes, module gate, closed schemas, cross-field invariants, FIDO2 gate, semantic passes) and the SPEC-01 §6 Constraint Algebra."
 
 [dependencies]
+sl-core = { path = "../sl-core" }
+sl-crypto = { path = "../sl-crypto" }
+sl-ledger = { path = "../sl-ledger" }

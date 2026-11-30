@@ -69,3 +69,43 @@ Cross-reference: the meaning of the `wire_raw` `max_bytes` override is logged as
 - **Ambiguity:** a harness or ChainView adapter that validated `chain` up front would refuse these cases with a different code than the one each case expects.
 - **Interpretation:** the harness passes `inputs` verbatim and validates only the runner-contract key allowlist. Each ChainView consumer must handle missing or malformed members and refuse with the domain code the case expects.
 - **Patch:** RUNNERS.md §2: "`chain` is not schema-validated by the harness. Absent or malformed ChainView members are verifier input faults, refused by the consuming check with its own code (e.g. `CHAIN_UNHEALTHY`, `CHAIN_OBSERVATION_VOID`, or the domain code)."
+
+---
+
+# Wire / ledger runners and Phase A direct suites
+
+Files: `src/direct/wire_suite.rs`, `src/direct/ledger_suite.rs`, `src/direct/constraints_suite.rs`, `src/runners/wire.rs`, `src/runners/ledger.rs`. Pipeline gaps are logged in `crates/sl-wire/SPEC-GAPS-notes.md` (`WIRE-G*`).
+
+## CONF-W1: `cpfp_anchor.regtest_evidence_dir` points into a non-normative tree
+
+- **Citation:** `vectors/ledger-scripts-and-opreturn.json` `cpfp_anchor.regtest_evidence_dir = "conformance/p2a-regtest"`. RUNNERS.md header names `conformance/schemas/chainview.schema.json` as the only `conformance/` input.
+- **Vectors:** `cpfp_anchor/regtest_evidence_dir`.
+- **Ambiguity:** the item is a pointer to out-of-band regtest evidence, not to a checkable value. Every item must be checked, but the target is not a normative input of a vector-only verifier.
+- **Interpretation:** only the form of the value is checked: a non-empty, relative, `..`-free path. The directory is never read.
+- **Patch:** move `regtest_evidence_dir` under a `$comment`, or a key that RUNNERS.md §1 declares informative.
+
+## CONF-W2: How metadata items of the direct suites are checked
+
+- **Citation:** RUNNERS.md §1 defines the direct suites only by "Format". CONF-G3 requires every top-level section to report checks.
+- **Vectors:** `rule` / `rules[]` members (`artifact_and_log_primitives.rules`, `clause_commitment.rule`, `device_signature_algorithms.rule`, `three_hashes_and_signatureset.rule`, `cpfp_anchor.rule`, `merkle_batch_0x02.rule`, `namecoin_consensus_retargets.rule`, guardian fixture `rule`s), plus `invariance_note`, `journal_id`, `salt_hex`, `input_content_addr`, `kv`, `checkpoint_content_addrs`.
+- **Ambiguity:** these members carry no expected computation.
+- **Interpretation:** every member is still a reported check:
+  - A rule id must be cited, as an exact token, by `spec/*.md`, `profiles/*.md` or `CONFORMANCE.md`.
+  - Notes and inputs are checked for the property they state. Examples: subsets share `object_id` and `signing_digest` but differ in `content_addr`; a hex field is `Hex64`; `kv` builds the stated tree.
+- **Patch:** RUNNERS.md §1: list, per direct suite, which members are assertions and which are inputs or annotations.
+
+## CONF-W3: `jcs_positive` "VALID" means Steps 1–5
+
+- **Citation:** `wire-jcs-and-hashes.json` `jcs_positive[].expected = "VALID"`. The inputs (`{"a":1,...}`, `{"amount":...}`, the depth-16 nest) carry no registered `type`.
+- **Vectors:** all 5 `jcs_positive` items.
+- **Ambiguity:** the full SPEC-01 §7 pipeline would refuse them `WIRE_TYPE` at Step 6.
+- **Interpretation:** positives must pass Steps 1–5 (`sl_core::parse_wire`) and round-trip byte for byte. Each `jcs_negative` must refuse its code both under Steps 1–5 and under the full pipeline (`sl_wire::verify_wire_bytes`). `negative_signaturesets` must refuse their code both under the full core-only pipeline and under the `sl_crypto::verify_signature_set` primitive.
+- **Patch:** `jcs_positive`: rename `expected: "VALID"` to `"VALID_JCS"`, or state "Steps 1–5 only".
+
+## CONF-W4: `script_parse` / `opreturn_decode` success outcome
+
+- **Citation:** RUNNERS.md §4.1: "Calls `parse_name_output(...)`; error string is refusal code" (same wording for `decode_opreturn`).
+- **Vectors:** matrix `CHAIN_SCRIPT_UNSUPPORTED` (`script_parse`) and `CHAIN_FRAME_INVALID` (`opreturn_decode`). Both are REFUSE cases.
+- **Ambiguity:** the verdict for a successful parse is not stated.
+- **Interpretation:** success → `ADMIT`; error → `REFUSE <LedgerError.code>`. An ignored `SLSC` sibling or a non-SLNK `OP_RETURN` also decodes successfully, so it is `ADMIT`.
+- **Patch:** RUNNERS.md §4.1: "... returns `ADMIT` on success, else `REFUSE` with the error string as refusal code."

@@ -14,3 +14,13 @@ path = "src/bin/slconform.rs"
 
 [dependencies]
 sl-core = { path = "../sl-core" }
+# sl-wire implementer (wire/ledger runners, wire/ledger/constraints direct suites)
+sl-wire = { path = "../sl-wire" }
+sl-crypto = { path = "../sl-crypto" }
+sl-ledger = { path = "../sl-ledger" }
+sl-merkle = { path = "../sl-merkle" }
+# sl-chain / sl-journal implementer (chain + journal runners)
+sl-chain = { path = "../sl-chain" }
+sl-journal = { path = "../sl-journal" }
+# sl-tier2 implementer (tier2 runner)
+sl-tier2 = { path = "../sl-tier2" }

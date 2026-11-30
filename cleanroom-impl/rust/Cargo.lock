@@ -484,12 +484,27 @@ dependencies = [
 [[package]]
 name = "sl-chain"
 version = "0.1.0"
+dependencies = [
+ "sl-core",
+ "sl-crypto",
+ "sl-journal",
+ "sl-ledger",
+ "sl-merkle",
+ "sl-wire",
+]
 
 [[package]]
 name = "sl-conform"
 version = "0.1.0"
 dependencies = [
+ "sl-chain",
  "sl-core",
+ "sl-crypto",
+ "sl-journal",
+ "sl-ledger",
+ "sl-merkle",
+ "sl-tier2",
+ "sl-wire",
 ]
 
 [[package]]
@@ -528,6 +543,13 @@ version = "0.1.0"
 [[package]]
 name = "sl-journal"
 version = "0.1.0"
+dependencies = [
+ "sl-core",
+ "sl-crypto",
+ "sl-ledger",
+ "sl-merkle",
+ "sl-wire",
+]
 
 [[package]]
 name = "sl-ledger"
@@ -562,10 +584,19 @@ version = "0.1.0"
 [[package]]
 name = "sl-tier2"
 version = "0.1.0"
+dependencies = [
+ "sl-core",
+ "sl-ledger",
+]
 
 [[package]]
 name = "sl-wire"
 version = "0.1.0"
+dependencies = [
+ "sl-core",
+ "sl-crypto",
+ "sl-ledger",
+]
 
 [[package]]
 name = "spki"
