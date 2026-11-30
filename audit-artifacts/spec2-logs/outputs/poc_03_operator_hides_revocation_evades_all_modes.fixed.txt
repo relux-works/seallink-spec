@@ -1,5 +1,5 @@
 ====================================================================================================
-F-03: operator hides a revocation via forged prev_checkpoint_id + rewritten checkpoints_root; Modes 2/3/4 all fail   [S2L_APPLY_FIXES=1: running against proposed fixes]
+F-03: operator hides a revocation via forged prev_checkpoint_id + rewritten checkpoints_root; Modes 2/3/4 all fail   [S2L_TARGET=fixed: this branch's tools/]
 ====================================================================================================
 
 [control] honest head cp3 carries the revocation
@@ -23,4 +23,4 @@ F-03: operator hides a revocation via forged prev_checkpoint_id + rewritten chec
 [isolating control] truthful prev_checkpoint_id + rewritten checkpoints_root IS caught by Mode 4
   [OK ] Mode 4 proves fraud when prev_checkpoint_id is truthful: got=('ADMIT', None) want=('ADMIT', None)
 ----------------------------------------------------------------------------------------------------
-poc_03_operator_hides_revocation_evades_all_modes: FIX VALIDATED (every exploit expectation is gone, every control still holds)
+poc_03_operator_hides_revocation_evades_all_modes: FIX VALIDATED on this branch (every exploit expectation is gone, every control still holds)

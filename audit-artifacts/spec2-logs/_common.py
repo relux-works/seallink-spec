@@ -1,13 +1,15 @@
 """Shared harness for the SealLink draft.16 spec2-logs audit PoCs.
 
-Every PoC imports the UNMODIFIED reference implementation from ``tools/`` and drives it
-through the same ``Tier1Verifier`` configuration the security conformance runner uses
-(``tools/build_security_suite.py::execute_security_case``): enforce_schemas=True,
-require_jsonschema=True, operator_min_depth=1, max_total_0x14_steps=16384.
+Tree selection (see `_trees.py`):
+  * default / `S2L_TARGET=base`: the AUDITED base 7b52364 (tree 98b54a1), materialised from git -> the PoCs
+    reproduce every vulnerability;
+  * `S2L_TARGET=fixed`: this branch's fixed `tools/` -> expectations tagged `exploit=True` must NOT hold any more
+    (exploit closed) while every control must still hold.
 
-Fixtures come from the repository's own conformance builders
-(``build_draft11_suite._build_log_ecosystem`` and ``build_draft14_suite._mk_handover_log_chain``)
-so the honest baseline is exactly the one the 100% mutation-audited suite trusts.
+Every PoC drives `Tier1Verifier` with the same configuration as the security conformance runner
+(`tools/build_security_suite.py::execute_security_case`): enforce_schemas=True, require_jsonschema=True,
+operator_min_depth=1, max_total_0x14_steps=16384. Fixtures come from the repository's own conformance builders
+(`build_draft11_suite._build_log_ecosystem`, `build_draft14_suite._mk_handover_log_chain`).
 """
 from __future__ import annotations
 
@@ -18,12 +20,15 @@ import sys
 from typing import Any
 
 sys.dont_write_bytecode = True
-HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
-TOOLS = os.path.join(REPO, "tools")
-if TOOLS not in sys.path:
-    sys.path.insert(0, TOOLS)
-os.chdir(REPO)  # schema loader resolves "schemas/..." relative to the repo root
+import _trees  # noqa: E402
+
+TARGET = _trees.target()
+FIX_MODE = TARGET == "fixed"
+REPO = _trees.REPO
+TREE = _trees.tree_for(TARGET)  # root of the implementation under test (base tree or this checkout)
+TOOLS = os.path.join(TREE, "tools")
+sys.path.insert(0, TOOLS)
+os.chdir(TREE)  # schema loader resolves "schemas/..." relative to the tree root
 
 import build_draft11_suite as bd11  # noqa: E402
 import build_draft14_suite as bd14  # noqa: E402
@@ -31,15 +36,8 @@ import build_refusal_matrix as rm  # noqa: E402
 import seallink_ref as sl  # noqa: E402
 import seallink_verifier as sv  # noqa: E402
 
+assert os.path.dirname(os.path.abspath(sv.__file__)) == TOOLS, (sv.__file__, TOOLS)
 GENESIS_MAIN = rm.GENESIS_MAIN
-
-# S2L_APPLY_FIXES=1 re-runs every PoC against the proposed fixes (audit-artifacts/spec2-logs/_fixes.py):
-# expectations tagged exploit=True must then NOT hold (exploit closed) while all controls must still hold.
-FIX_MODE = os.environ.get("S2L_APPLY_FIXES") == "1"
-if FIX_MODE:
-    import _fixes  # noqa: E402
-
-    _fixes.apply_fixes()
 
 _FAILS: list[str] = []
 
@@ -104,7 +102,7 @@ def check(label: str, got: Any, want: Any, *, exploit: bool = False) -> None:
 
 def banner(title: str) -> None:
     print("=" * 100)
-    print(title + ("   [S2L_APPLY_FIXES=1: running against proposed fixes]" if FIX_MODE else ""))
+    print(title + ("   [S2L_TARGET=fixed: this branch's tools/]" if FIX_MODE else f"   [S2L_TARGET=base: audited tree {_trees.AUDITED_BASE_TREE[:12]}]"))
     print("=" * 100)
 
 
@@ -114,7 +112,7 @@ def finish(name: str, ok_msg: str = "exploit reproduced, controls behave as stat
         print(f"{name}: {len(_FAILS)} expectation(s) NOT met: {_FAILS}")
         sys.exit(1)
     if FIX_MODE:
-        print(f"{name}: FIX VALIDATED (every exploit expectation is gone, every control still holds)")
+        print(f"{name}: FIX VALIDATED on this branch (every exploit expectation is gone, every control still holds)")
     else:
         print(f"{name}: ALL EXPECTATIONS MET ({ok_msg})")
 

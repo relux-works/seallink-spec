@@ -13,21 +13,19 @@ SPEC-05 §6 item 2 only promises no false closure for RBF of T_{seq-1}.
 
 Controls:
   * RBF of T_{seq-1} only (the spec-covered case) re-anchors cleanly: head updated, no closure;
-  * a re-anchored cp3' that DROPS the revocation (different denials_root) still gets LOG_COMPROMISED, before
-    and after the proposed fix (`_fixes.py` F-06: when the journaled head is orphaned, a same-seq checkpoint
-    with unchanged denials_root/terminal is a re-anchor, not equivocation; journal format unchanged);
-  * under the fix the cascade case re-anchors cleanly and the log_checkpoint + log_fraud vectors still match.
+  * a re-anchored cp3' that DROPS the revocation (different denials_root) still gets LOG_COMPROMISED on both trees
+    (fix F-06 in this branch: when the journaled head is orphaned, a same-seq checkpoint with unchanged
+    denials_root/terminal is a re-anchor, not equivocation; journal format unchanged);
+  * with S2L_TARGET=fixed the cascade case re-anchors cleanly (vectors: a16s2-f06-*).
 Limitation: requires a reorg at least `required_depth` deep that also covers T_{k-2}; with the conformance
 default operator_min_depth = 1 and chained checkpoint txs in one block this is a 1-block reorg.
 """
 from __future__ import annotations
 
 import copy
-import json
-import os
 
 from _common import (
-    REPO, banner, bd11, chain_view, check, finish, h32, log_closed, mk_journal, mk_verifier,
+    banner, bd11, chain_view, check, finish, h32, log_closed, mk_journal, mk_verifier,
     res_tuple, sl, spk_hex, sv,
 )
 
@@ -96,21 +94,5 @@ print("\n[control] re-anchored cp3' that DROPS the revocation is still LOG_COMPR
 r, closed, _ = scenario(True, mk_verifier(), drop_revocation=True)
 check("reorg used to drop a revocation => refused", r, ("REFUSE", "LOG_COMPROMISED"))
 check("reorg used to drop a revocation => closure", closed, True)
-
-print("\n[proposed fix _fixes.py F-06, applied in-process now]")
-import _fixes  # noqa: E402
-
-_fixes.apply_fixes()
-r, closed, moved = scenario(True, mk_verifier())
-check("fixed: re-anchored honest cp3' admitted", r, ("ADMIT", None))
-check("fixed: no closure", closed, False)
-check("fixed: journal head moved to the re-anchored tx", moved, True)
-r, closed, _ = scenario(True, mk_verifier(), drop_revocation=True)
-check("fixed: revocation-dropping re-anchor still LOG_COMPROMISED", (r, closed), (("REFUSE", "LOG_COMPROMISED"), True))
-import build_security_suite as bss  # noqa: E402
-
-cases = [c for c in json.load(open(os.path.join(REPO, "vectors", "security-conformance.json")))["cases"] if c["runner"] in ("log_checkpoint", "log_fraud")]
-bad = [c["id"] for c in cases if tuple(bss.execute_security_case(c)) != (c["expected_verdict"], c.get("expected_refusal"))]
-check(f"fixed: all {len(cases)} log_checkpoint/log_fraud vectors still match", bad, [])
 
 finish("poc_07_rbf_cascade_false_log_compromised")

@@ -1,5 +1,5 @@
 ====================================================================================================
-F-04: hardened Gatekeeper admits an artifact vetoed by its trusted notary via that notary's eternal act
+F-04: hardened Gatekeeper admits an artifact vetoed by its trusted notary via that notary's eternal act   [S2L_TARGET=base: audited tree 98b54a18e3d9]
 ====================================================================================================
 
 [controls]

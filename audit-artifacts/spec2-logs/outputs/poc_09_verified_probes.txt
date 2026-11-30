@@ -1,5 +1,5 @@
 ====================================================================================================
-Probes for VERIFIED areas (attack + positive control each)
+Probes for VERIFIED areas (attack + positive control each)   [S2L_TARGET=base: audited tree 98b54a18e3d9]
 ====================================================================================================
 
 [P1] predecessor_chain shape

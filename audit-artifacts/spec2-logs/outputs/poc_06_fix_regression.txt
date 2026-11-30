@@ -1,6 +1,27 @@
-replaying 1399 security-conformance cases (baseline, unmodified verifier) ...
-  baseline mismatches vs expected: 0
-replaying again with the proposed fixes applied ...
-  cases whose outcome changed under the fixes: 0 {}
-  mismatches vs expected with fixes: 0
-RESULT: all 1399 security-conformance cases unchanged and matching expected values under the fixes
+corpora: base=1399 cases, fixed=1416 cases
+  [OK ] A base tools x base corpus: all match: 1399/1399
+  [OK ] B fixed tools x base corpus: outcome changes only on the F-08 vector: changed=['d16-h13-contract-ruling-clause-index-oob-refuse']
+  [OK ] C fixed tools x fixed corpus: all match: 1416/1416 []
+  [OK ] D base tools x fixed corpus: all 12 regression vectors FAIL on the audited base: unexpectedly passing=[]
+  [OK ] D base tools x fixed corpus: all 6 controls pass on the audited base: failing=[]
+  per-vector (base -> fixed):
+    regress  a16s2-f01-mode2-offchain-self-referential-hotkey-refuse: base=('REFUSE', 'UNEXPECTED_FRAUD_CLOSURES:1') fixed=('REFUSE', 'CHAIN_FRAME_INVALID')
+    regress  a16s2-f01-mode3-genesis-offchain-hotkey-refuse: base=('REFUSE', 'UNEXPECTED_FRAUD_CLOSURES:1') fixed=('REFUSE', 'CHAIN_FRAME_INVALID')
+    regress  a16s2-f01-mode4-offchain-anchored-seq1-hotkey-refuse: base=('REFUSE', 'UNEXPECTED_FRAUD_CLOSURES:1') fixed=('REFUSE', 'CHAIN_FRAME_INVALID')
+    regress  a16s2-f02-absent-slot-nonadjacent-honest-reinstatement-refuse: base=('REFUSE', 'UNEXPECTED_FRAUD_CLOSURES:1') fixed=('REFUSE', 'CHAIN_FRAME_INVALID')
+    regress  a16s2-f03-mode4-forged-prev-checkpoint-id-hides-revocation-admit: base=('REFUSE', 'CHAIN_FRAME_INVALID') fixed=('ADMIT', None)
+    regress  a16s2-f04-eternal-act-plus-absent-proof-target-veto-refuse: base=('REFUSE', 'TICKET_PROOF_INVALID') fixed=('REFUSE', 'ARTIFACT_POLICY_DENIED')
+    regress  a16s2-f04-eternal-act-plus-clean-absent-proof-admit: base=('REFUSE', 'TICKET_PROOF_INVALID') fixed=('ADMIT', None)
+    regress  a16s2-f04-hardened-eternal-act-of-log-pinned-notary-needs-absent-proof-refuse: base=('ADMIT', None) fixed=('REFUSE', 'TICKET_PROOF_INVALID')
+    regress  a16s2-f05-cumulative-walk-budget-2-refuse: base=('ADMIT', None) fixed=('REFUSE', 'CHAIN_FRAME_INVALID')
+    regress  a16s2-f06-reorg-rbf-cascade-same-denial-state-reanchor-admit: base=('REFUSE', 'LOG_COMPROMISED') fixed=('ADMIT', None)
+    regress  a16s2-f07-expected-log-id-authenticated-predecessor-accepted: base=('REFUSE', 'CHAIN_FRAME_INVALID') fixed=('REFUSE', 'LOG_ENTRY_REVOKED')
+    regress  d16-h13-contract-ruling-clause-index-oob-refuse: base=('REFUSE', 'WIRE_INTEGER') fixed=('REFUSE', 'CONTRACT_TERMS_MISMATCH')
+    control  a16s2-f01-mode2-predecessor-cp-foreign-issuer-refuse: base=('REFUSE', 'CHAIN_FRAME_INVALID') fixed=('REFUSE', 'CHAIN_FRAME_INVALID')
+    control  a16s2-f01-mode4-attacker-owned-genesis-seal-refuse: base=('REFUSE', 'CHAIN_FRAME_INVALID') fixed=('REFUSE', 'CHAIN_FRAME_INVALID')
+    control  a16s2-f02-absent-slot-adjacent-illegal-initial-state-seq-admit: base=('ADMIT', None) fixed=('ADMIT', None)
+    control  a16s2-f05-cumulative-walk-budget-3-admit: base=('ADMIT', None) fixed=('ADMIT', None)
+    control  a16s2-f06-reorg-reanchor-dropping-revocation-log-compromised: base=('REFUSE', 'LOG_COMPROMISED') fixed=('REFUSE', 'LOG_COMPROMISED')
+    control  a16s2-f07-expected-log-id-outside-authenticated-lineage-refuse: base=('REFUSE', 'CHAIN_FRAME_INVALID') fixed=('REFUSE', 'CHAIN_FRAME_INVALID')
+----------------------------------------------------------------------------------------------------
+RESULT: base corpus unchanged except F-08; 1416/1416 pass on the fixed branch; 12 regression vectors fail on the audited base; 6 controls hold on both

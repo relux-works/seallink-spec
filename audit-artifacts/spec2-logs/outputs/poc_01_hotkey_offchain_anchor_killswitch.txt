@@ -1,5 +1,5 @@
 ====================================================================================================
-F-01: hot link.cred key + self-funded off-seal-chain 0x14 anchor => permanent LOG_COMPROMISED
+F-01: hot link.cred key + self-funded off-seal-chain 0x14 anchor => permanent LOG_COMPROMISED   [S2L_TARGET=base: audited tree 98b54a18e3d9]
 ====================================================================================================
 
 [baseline] honest log

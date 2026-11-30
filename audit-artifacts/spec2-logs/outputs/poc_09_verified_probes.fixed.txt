@@ -1,5 +1,5 @@
 ====================================================================================================
-Probes for VERIFIED areas (attack + positive control each)   [S2L_APPLY_FIXES=1: running against proposed fixes]
+Probes for VERIFIED areas (attack + positive control each)   [S2L_TARGET=fixed: this branch's tools/]
 ====================================================================================================
 
 [P1] predecessor_chain shape
@@ -49,4 +49,4 @@ Probes for VERIFIED areas (attack + positive control each)   [S2L_APPLY_FIXES=1:
   [OK ] 0x20 advisory malformed @750005 (> h_head): forward-only, admits: got=('ADMIT', None) want=('ADMIT', None)
   [OK ] 0x06 reserved @749200: CHAIN_FRAME_INVALID: got=('REFUSE', 'CHAIN_FRAME_INVALID') want=('REFUSE', 'CHAIN_FRAME_INVALID')
 ----------------------------------------------------------------------------------------------------
-poc_09_verified_probes: FIX VALIDATED (every exploit expectation is gone, every control still holds)
+poc_09_verified_probes: FIX VALIDATED on this branch (every exploit expectation is gone, every control still holds)

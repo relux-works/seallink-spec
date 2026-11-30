@@ -1,5 +1,5 @@
 ====================================================================================================
-F-01: hot link.cred key + self-funded off-seal-chain 0x14 anchor => permanent LOG_COMPROMISED   [S2L_APPLY_FIXES=1: running against proposed fixes]
+F-01: hot link.cred key + self-funded off-seal-chain 0x14 anchor => permanent LOG_COMPROMISED   [S2L_TARGET=fixed: this branch's tools/]
 ====================================================================================================
 
 [baseline] honest log
@@ -31,4 +31,4 @@ F-01: hot link.cred key + self-funded off-seal-chain 0x14 anchor => permanent LO
   [OK ] (fixed) [C-mode3] after: honest historical credential now refused: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
   [OK ] (fixed) [C-mode3] after: honest head checkpoint refused: got=('ADMIT', None) vulnerable_value=('REFUSE', 'LOG_COMPROMISED')
 ----------------------------------------------------------------------------------------------------
-poc_01_hotkey_offchain_anchor_killswitch: FIX VALIDATED (every exploit expectation is gone, every control still holds)
+poc_01_hotkey_offchain_anchor_killswitch: FIX VALIDATED on this branch (every exploit expectation is gone, every control still holds)

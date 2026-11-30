@@ -1,6 +1,7 @@
 # SealLink `v1.0.0-draft.16` — Adversarial Audit of the `0x14` Log / Fraud-Proof / Credential / Notary / Release / Gatekeeper / `0x15..0x1f` Domain
 
-- **Branch:** `audit/draft16-spec2-logs`
+- **Branch:** `audit/draft16-spec2-logs`. It holds the audit (`audit-artifacts/spec2-logs/`) **and** the fixes for
+  every finding (code, spec text, regression vectors), on top of the audited tree. Nothing is applied to `main`.
 - **Audited tree:** `98b54a18e3d9f612a8268389e43eb93611cdb230`. The requested base commit
   `5a33f315939b85a7c750747fd039f48c3cbe2cb9` and the current `origin/draft16-audit-unsigned` tip
   `7b5236449cb53394e60ce0643bd79f3cc3486078` are sibling commits with the same parent (`3c71ad1`), the same message
@@ -8,12 +9,15 @@
   tip of `draft16-audit-unsigned`, so it fast-forwards from it.
 - **Scope:** SPEC-05 §4–§6 (+§7, §8), SPEC-02 §5.2–§5.3, PROFILE-artifact-v1, `registry/{opreturn-actions,refusal-codes,artifact-schemes}.json`,
   `schemas/{log,credential,profile-artifact}.schema.json`, `tools/seallink_ref.py`, `tools/seallink_verifier.py`.
-- **Method:** I read the spec and code by hand, then wrote PoCs that drive the **unmodified** reference verifier (`Tier1Verifier`,
+- **Method:** I read the spec and code by hand, then wrote PoCs that drive the reference verifier (`Tier1Verifier`,
   configured like `build_security_suite.execute_security_case`: `enforce_schemas=True`, `require_jsonschema=True`) over
   fixtures built by the repo's own conformance builders (`build_draft11_suite._build_log_ecosystem`,
-  `build_draft14_suite._mk_handover_log_chain`). Every PoC has positive and negative controls. The same scripts are
-  re-run against the proposed fixes, applied in memory as exact source patches (`_fixes.py`). No repository file outside
-  `audit-artifacts/spec2-logs/` is changed.
+  `build_draft14_suite._mk_handover_log_chain`). Every PoC has positive and negative controls and runs on two trees:
+  - `S2L_TARGET=base` (default): the **audited** tree, materialised read-only from git (`7b52364`, tree hash checked).
+    The exploits reproduce here.
+  - `S2L_TARGET=fixed`: this branch's fixed `tools/`. Every expectation tagged `exploit=True` must disappear and every
+    control must still hold.
+- **Line citations** in the findings refer to the **audited** tree. The "Fix" paragraphs cite lines in this branch.
 - **Locked design choices were not re-litigated.** The retired Mode 1, the deleted `denials_delta_root`, the split
   `LOG_ENTRY_REVOKED` and the unified `critical_forward_only` are accepted. F-01 and F-03 show the gaps these choices
   left open. They do not argue for undoing them.
@@ -25,19 +29,22 @@ python3 -m pip install "jsonschema>=4.23"            # same requirement as .gith
 ./audit-artifacts/spec2-logs/run_all.sh              # or: PYTHON=/path/to/python3 ./audit-artifacts/spec2-logs/run_all.sh
 ```
 
-`run_all.sh` runs every PoC twice: once against the unmodified code, and once with `S2L_APPLY_FIXES=1` against the
-proposed fixes. It also runs the full conformance regression. Captured outputs are in `outputs/`. Run a single PoC with
-`python3 audit-artifacts/spec2-logs/poc_0N_*.py`.
+`run_all.sh` needs `git` (to materialise the audited tree into the system temp dir). It runs every PoC with
+`S2L_TARGET=base` and again with `S2L_TARGET=fixed`, then the cross-tree conformance regression, and writes the
+captured outputs to `outputs/`. Run a single PoC with `python3 audit-artifacts/spec2-logs/poc_0N_*.py`, adding
+`S2L_TARGET=fixed` for the fixed tree.
 
 | Check | Result (this run) |
 | --- | --- |
-| PoCs reproduce on unmodified code | 7/7 findings scripts + probe script: **ALL EXPECTATIONS MET** |
-| Same PoCs with proposed fixes | every `exploit=True` expectation gone, every control still holds (**FIX VALIDATED** ×7) |
-| `vectors/security-conformance.json` replay, baseline vs fixed (`poc_06_fix_regression.py`) | **1399/1399 unchanged**, 0 mismatches vs expected |
+| PoCs on the audited tree | 8/8 scripts: **ALL EXPECTATIONS MET** (exploits reproduce) |
+| Same PoCs on this branch | 8/8: **FIX VALIDATED** (every `exploit=True` expectation gone, every control holds) |
+| `poc_06_fix_regression.py` A: base tools × base corpus | 1399/1399 match |
+| B: fixed tools × base corpus | identical outcomes except the one vector the F-08 fix changes on purpose |
+| C: fixed tools × fixed corpus | **1416/1416** match (1399 + 17 new `a16s2-*` vectors) |
+| D: base tools × fixed corpus | all **12** regression vectors (11 `a16s2-*` + F-08) **fail** on the audited base; the 6 controls pass on both |
 
-The fixes leave all 1399 published vectors unchanged. The corollary is that the conformance corpus has **no** negative
-vector for F-01…F-04, which explains why the 100% mutation score did not catch them. Each finding below lists the
-vectors to add.
+The audited tree passes all 1399 published vectors, and the fixes changed only the F-08 vector. So before this
+branch the corpus had **no** negative vector for F-01…F-07, which is why the 100% mutation score did not catch them.
 
 ## Summary
 
@@ -51,6 +58,47 @@ vectors to add.
 | F-06 | **LOW** | An honest RBF of `T_{k-2}` resurrected by a reorg cascades into new `checkpoint_state_id`s, and a false durable `LOG_COMPROMISED` follows. | `poc_07_rbf_cascade_false_log_compromised.py` |
 | F-07 | **LOW** | `expected_log_id` is compared to the head's log only. The spec also allows an authenticated predecessor (fails closed). | `poc_08_low_spec_code_mismatches.py` |
 | F-08 | **LOW** | `contract-ruling` with an out-of-range `disclosed_clause_indices` value returns `WIRE_INTEGER`, but the spec says `CONTRACT_TERMS_MISMATCH`. The vector locks in the non-spec code. | `poc_08_low_spec_code_mismatches.py` |
+
+
+## Fixes in this branch
+
+All findings are fixed in this branch. Nothing is applied to `main`.
+
+| Finding | Code (`tools/seallink_verifier.py`, this branch) | Spec text | Regression vectors (`tools/build_audit_spec2_logs_suite.py`) |
+| --- | --- | --- | --- |
+| F-01 | `_fraud_cp_on_seal_chain` L6593-6605, called from `_auth_cp` L7020 | SPEC-05 §6 item 4 (L165) | `a16s2-f01-mode4-…`, `a16s2-f01-mode2-…`, `a16s2-f01-mode3-…` (refuse, zero closures); bypass controls `a16s2-f01-mode4-attacker-owned-genesis-seal-refuse` (attacker-owned "genesis" UTXO) and `a16s2-f01-mode2-predecessor-cp-foreign-issuer-refuse` |
+| F-02 | absent-slot adjacency L7274-7281 | SPEC-05 §6 item 4.2 (L169) + operator rule | `a16s2-f02-absent-slot-nonadjacent-…-refuse`, control `…-adjacent-…-admit` |
+| F-03 | Mode 4 binds `cp_prev` by seal; forged `prev_checkpoint_id` is a violation, L7376-7384 | SPEC-05 §6 item 4.3 (L172) | `a16s2-f03-mode4-forged-prev-checkpoint-id-…-admit` |
+| F-04 | L7856 (only `log_tracked` discharges the veto), L7972 | PROFILE-artifact-v1 §2.4 (L31, L35) | `a16s2-f04-…-needs-absent-proof-refuse`, `…-target-veto-refuse`, control `…-clean-absent-proof-admit` |
+| F-05 | `_cumulative_0x14_walk_budget` decorator L1274-1291 on the 6 entry points; walk draws from it, L6510 | already normative in SPEC-05 §6 item 2 | `a16s2-f05-cumulative-walk-budget-2-refuse`, control `…-3-admit` |
+| F-06 | `reorg_same_state` L6848-6857 | SPEC-05 §6 item 2 (L158), §8 (L189) | `a16s2-f06-reorg-rbf-cascade-…-admit`, control `…-dropping-revocation-log-compromised` |
+| F-07 | pin checked against the authenticated lineage, L7550 | already normative in SPEC-05 §6 item 1 | `a16s2-f07-…-predecessor-accepted`, control `…-outside-…-refuse` |
+| F-08 | `CONTRACT_TERMS_MISMATCH` L6128 | already normative in SPEC-05 §5 item 1 | updated `d16-h13-contract-ruling-clause-index-oob-refuse` (`build_draft16_suite.py`) |
+
+Other changes: `tools/build_security_suite.py` registers the new builder; `vectors/security-conformance.json` is
+regenerated with `tools/gen_vectors.py`, which is deterministic (a base re-run produced an empty diff); README /
+`vectors/RUNNERS.md` counts are updated; there is a `CHANGELOG.md` `[Unreleased]` entry. `tools/seallink_ref.py` is unchanged.
+
+Local CI-equivalent gates on this branch (`.github/workflows/ci.yml`; logs not committed):
+
+| Gate | Result |
+| --- | --- |
+| `python3 tools/speclint.py --require-jsonschema` | PASS, 0 errors (90/90 refusal codes, 1533 live verifier checks, 10/10 verifier mutations, 10045 schema checks) |
+| `python3 tools/nc_rpc_adapter.py` | PASS |
+| `python3 conformance/traces-regtest/run_traces_regtest.py --self-check` | PASS |
+| `python3 tools/build_bundle.py --version <sha> --check` | PASS |
+| `python3 tools/build_site.py … --archive-tags none` (smoke) | PASS (102 files) |
+| `python3 tools/gen_vectors.py` | deterministic; only `security-conformance.json` changes (F-08 vector + 17 `a16s2-*` cases) |
+| `mutation_audit.py --target verifier --mode refusal-return` | **575/575** (100.0%) |
+| `mutation_audit.py --target verifier --mode wrong-code` | **575/575** (100.0%, 0 exceptions) |
+| `mutation_audit.py --target verifier --mode boundary` | **279/279** (100.0%) |
+| `mutation_audit.py --target ref` | not re-run: `tools/seallink_ref.py` is unchanged (`640/640` on the base), and new vectors can only add kills |
+
+The first full refusal-return run on this branch found **2 survivors** in `_auth_cp`: the `genesis_seal_outpoint`/`log_id`
+and predecessor-issuer refusals. After the F-01 fix, the earlier vectors no longer told them apart from the new
+seal-chain refusal. Two bypass controls now pin them: `a16s2-f01-mode4-attacker-owned-genesis-seal-refuse` (a hot-key
+attacker roots a fake chain at its own UTXO, so the genesis check is load-bearing for F-01) and
+`a16s2-f01-mode2-predecessor-cp-foreign-issuer-refuse`. The full re-run above is on the final 1416-case corpus.
 
 ---
 
@@ -73,7 +121,7 @@ unrelated UTXO. Three independent variants pass:
 - **B, Mode 2:** a self-referential `cp_a == cp_b`, whose batch includes a forged revocation while its SMT is empty.
 - **C, Mode 3 genesis:** `seq = 1`, whose SMT holds a `state_seq = 2` record.
 
-`poc_01` output (unmodified code):
+`poc_01` output (audited tree, `S2L_TARGET=base`):
 
 ```text
 [A-mode4] control: forged cp (seq=1) is NOT a valid log checkpoint: got=('REFUSE', 'CHAIN_FRAME_INVALID')
@@ -88,7 +136,7 @@ releases, historical ones included, on every verifier that processes the proof. 
 it neither undoes a closure that is already journaled nor invalidates forged checkpoints anchored below `h_c`. Those
 remain a replayable kill switch for every future fresh verifier.
 
-**Minimal fix.** In `_auth_cp`, after the anchor/depth check, require seal-chain membership (`_fixes.py` F-01):
+**Fix (in this branch, L6593-6605 / L7020).** In `_auth_cp`, after the anchor/depth check, require seal-chain membership:
 
 ```diff
              assert tx is not None
@@ -143,7 +191,7 @@ cp_a=cp2(absent), cp_b=cp5(revocation ss=3): honest log 'proven' fraudulent: got
 **Impact.** Any third party can permanently close every log that ever used the reinstatement feature or re-revoked an
 entry, from public data only. This defeats the purpose of the split, reversible `LOG_ENTRY_REVOKED`.
 
-**Minimal fix** (`_fixes.py` F-02). Gate the initial-entry predicates on same-log adjacency. The domain predicates
+**Fix (in this branch, L7274-7281).** Gate the initial-entry predicates on same-log adjacency. The domain predicates
 (network, genesis, role, log lineage, `denial_key`, issuer) stay unconditional:
 
 ```diff
@@ -200,7 +248,7 @@ isolating control: truthful prev_checkpoint_id + rewritten root -> Mode 4 ADMIT 
 a credential, act or release. With Mode 1 and `denials_delta_root` gone, no remaining mechanism can prove it. Only
 stateful verifiers whose journal head is exactly `seq - 1` notice, and they refuse without closing the log.
 
-**Minimal fix** (`_fixes.py` F-03, together with F-01). Bind `cp_prev` through `prev_log_outpoint`, which F-01 has
+**Fix (in this branch, L7376-7384, together with F-01).** Bind `cp_prev` through `prev_log_outpoint`, which F-01 has
 authenticated, and turn the `prev_checkpoint_id` mismatch into a violation:
 
 ```diff
@@ -250,7 +298,7 @@ hardened mode: eternal 'pass' act alone     => ADMIT                            
 **Impact.** A known-bad artifact is admitted in the profile's strongest mode. A trusted notary's veto counts for less
 than its silence: an absent notary's veto is mandatory, but a present notary's veto is ignored.
 
-**Minimal fix** (`_fixes.py` F-04). Only a *verified log_tracked* notarization discharges the notary's log veto.
+**Fix (in this branch, L7856 / L7972).** Only a *verified log_tracked* notarization discharges the notary's log veto.
 Otherwise the absent-notary proof rules apply:
 
 ```diff
@@ -291,13 +339,13 @@ inclusion adds a full budget, and a Gatekeeper ticket repeats this for up to 32 
 fixed set of on-chain transactions therefore drives verifier work, and RPC load against a real node, far past the
 normative 16384-step bound on every submission, at no extra on-chain cost.
 
-**Minimal fix** (`_fixes.py` F-05). Draw every walk from one budget object created at the outermost public entry point
+**Fix (in this branch, L1274-1291 / L6510).** Draw every walk from one budget object created at the outermost public entry point
 (`verify_log_checkpoint`, `verify_log_fraud`, `verify_credential`, `verify_notary_act`, `verify_release`,
 `verify_artifact_ticket`):
 
 ```diff
 -        steps_left = self.max_total_0x14_steps
-+        budget = self._call_walk_budget if self._call_walk_budget is not None else [self.max_total_0x14_steps]
++        budget = self._walk_budget if self._walk_budget is not None else [self.max_total_0x14_steps]
  ...
 -                if steps_left <= 0:
 +                if budget[0] <= 0:
@@ -306,9 +354,10 @@ normative 16384-step bound on every submission, at no extra on-chain cost.
 +                budget[0] -= 1
 ```
 
-The PoC uses an instance attribute for brevity. Production code should pass an explicit budget object down the call
-chain, which is re-entrancy-safe. Also memoize `_authenticate_predecessor_chain` per call instead of re-walking it for
-every `StateRecordInclusion`.
+The branch implements this as a `_cumulative_0x14_walk_budget` decorator on the six public entry points. The outermost
+call opens one budget and every nested call draws from it, so a `Tier1Verifier` instance must not be shared across
+threads mid-call (it already holds per-call state). A further optimisation is left for later: memoize
+`_authenticate_predecessor_chain` per call instead of re-walking it for every `StateRecordInclusion`.
 
 ---
 
@@ -333,7 +382,7 @@ control: re-anchor that DROPS rev1 -> LOG_COMPROMISED (before and after the fix)
 This needs a reorg at least `required_depth` deep that covers `T_{k-2}`. With the conformance default
 `operator_min_depth = 1` and chained checkpoint txs in one block, a 1-block reorg is enough.
 
-**Minimal fix** (`_fixes.py` F-06; journal format unchanged; all 113 `log_checkpoint`/`log_fraud` vectors still match).
+**Fix (in this branch, L6848-6857; journal format unchanged).**
 When the journaled head is **orphaned**, a same-`seq` checkpoint with an unchanged denial state is a re-anchor, not equivocation:
 
 ```diff
@@ -361,15 +410,16 @@ match". PoC (handover fixture, an L0 act under head L2): pinning L2 reaches the 
 L0, the item's own and authenticated log (`L0 ∈ valid_log_ids`), stops at `CHAIN_FRAME_INVALID`. This fails closed:
 after every honest handover, verifiers pinned to the old log lose availability.
 
-**Minimal fix.** Drop the early check and, after head verification, require `expected_log_id in valid_lids`. Only a log
-whose terminal handover seal was really spent by the successor can appear in that set, so shadow logs still fail (probe P6).
+**Fix (in this branch, L7550).** The early check is dropped. After head verification the branch requires
+`expected_log_id in valid_lids`. Only a log whose terminal handover seal was really spent by the successor can appear in
+that set, so shadow logs still fail (probe P6, vector `a16s2-f07-…-outside-…-refuse`).
 
 ## F-08 — LOW: `contract-ruling` cross-check refusal code (spec ↔ code ↔ vector)
 
 **Where.** `tools/seallink_verifier.py:6102-6104` returns `WIRE_INTEGER` when an index in `disclosed_clause_indices` is
 `>= len(contract_obj.clause_commitments)`. `SPEC-05:125` prescribes `CONTRACT_ID_MISMATCH` / `CONTRACT_TERMS_MISMATCH`.
 Vector `d16-h13-contract-ruling-clause-index-oob-refuse` asserts `WIRE_INTEGER`, which locks in the divergence.
-**Fix:** return `CONTRACT_TERMS_MISMATCH` and update that vector, or amend SPEC-05 §5 to `WIRE_INTEGER`.
+**Fix (in this branch, L6128):** return `CONTRACT_TERMS_MISMATCH`, following the spec, and update that vector.
 
 ---
 
@@ -411,10 +461,11 @@ them hold both before and after the fixes. The remaining items were checked by c
 | File | Purpose |
 | --- | --- |
 | `REPORT.md` | This report |
-| `_common.py` | Shared harness: imports unmodified `tools/`, verifier config identical to the security runner, `exploit=True` tagging for fix mode |
-| `_fixes.py` | The proposed fixes F-01…F-06 as exact in-memory source patches (each anchor must match exactly once) |
+| `_trees.py` | Picks the tree under test: audited base (materialised from git, tree hash checked) or this branch |
+| `_common.py` | Shared harness: verifier config identical to the security runner, `exploit=True` tagging for the fixed tree |
 | `poc_01`…`poc_05`, `poc_07`, `poc_08` | Finding PoCs (see the summary table) |
-| `poc_06_fix_regression.py` | Replays all 1399 `security-conformance` vectors before and after the fixes |
+| `poc_06_fix_regression.py` | Cross-tree replay of the security-conformance corpus (combinations A–D) |
 | `poc_09_verified_probes.py` | Attack and control probes behind the VERIFIED table |
-| `run_all.sh` | Runs everything (unmodified and fixed) and writes `outputs/*.txt` |
+| `run_all.sh` | Runs everything on both trees and writes `outputs/*.txt` |
 | `outputs/` | Captured reproduction outputs of the run reported here |
+| `../../tools/build_audit_spec2_logs_suite.py` | The 17 audit vectors (`a16s2-*`) added to `vectors/security-conformance.json` |

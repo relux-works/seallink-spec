@@ -1,5 +1,5 @@
 ====================================================================================================
-F-05: cold-walk step budget resets per walk / per hop instead of being cumulative per call
+F-05: cold-walk step budget resets per walk / per hop instead of being cumulative per call   [S2L_TARGET=base: audited tree 98b54a18e3d9]
 ====================================================================================================
 
 [calibration] longest single walk in the fixture

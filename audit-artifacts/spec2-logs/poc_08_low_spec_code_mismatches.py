@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import os
 
-from _common import REPO, banner, bd14, chain_view, check, finish, mk_verifier, res_tuple, sl
+from _common import TREE, banner, bd14, chain_view, check, finish, mk_verifier, res_tuple, sl
 
 banner("F-07/F-08: expected_log_id ignores authenticated predecessors; contract-ruling OOB refusal code")
 
@@ -41,18 +41,18 @@ def run(pin):
 
 check("no pin: full evaluation (act revoked in L0)", run(None), ("REFUSE", "LOG_ENTRY_REVOKED"))
 check("pin = head log L2: full evaluation", run(ho["l2_lid"]), ("REFUSE", "LOG_ENTRY_REVOKED"))
-check("pin = authenticated predecessor L0 (item's own log): refused before authentication", run(eco0["log_id"]), ("REFUSE", "CHAIN_FRAME_INVALID"))
+check("pin = authenticated predecessor L0 (item's own log): refused before authentication", run(eco0["log_id"]), ("REFUSE", "CHAIN_FRAME_INVALID"), exploit=True)
 check("L0 is in the head's authenticated lineage (valid_log_ids)",
       eco0["log_id"] in v.verify_log_checkpoint(ho["l2_cp2_env"], ho["l2_cp2_tx"], chain_view(ho["chain"]), predecessor_chain=ho["pred_chain_for_l2"]).details["valid_log_ids"], True)
 
 print("\n[F-08] contract-ruling disclosed_clause_indices out of range of the supplied contract_obj")
 import build_security_suite as bss  # noqa: E402
 
-case = next(c for c in json.load(open(os.path.join(REPO, "vectors", "security-conformance.json")))["cases"] if c["id"] == "d16-h13-contract-ruling-clause-index-oob-refuse")
+case = next(c for c in json.load(open(os.path.join(TREE, "vectors", "security-conformance.json")))["cases"] if c["id"] == "d16-h13-contract-ruling-clause-index-oob-refuse")
 got = tuple(bss.execute_security_case(case))
-check("verifier refusal code for OOB clause index", got, ("REFUSE", "WIRE_INTEGER"))
-check("conformance vector locks the same non-spec code", (case["expected_verdict"], case.get("expected_refusal")), ("REFUSE", "WIRE_INTEGER"))
-spec = open(os.path.join(REPO, "spec", "SPEC-05-contracts-and-credentials.md"), encoding="utf-8").read()
+check("verifier refusal code for OOB clause index", got, ("REFUSE", "WIRE_INTEGER"), exploit=True)
+check("conformance vector locks the same non-spec code", (case["expected_verdict"], case.get("expected_refusal")), ("REFUSE", "WIRE_INTEGER"), exploit=True)
+spec = open(os.path.join(TREE, "spec", "SPEC-05-contracts-and-credentials.md"), encoding="utf-8").read()
 check("SPEC-05 §5 prescribes CONTRACT_ID_MISMATCH / CONTRACT_TERMS_MISMATCH for this cross-check",
       "idx < len(contract_obj.clause_commitments)` (`CONTRACT_ID_MISMATCH` / `CONTRACT_TERMS_MISMATCH`)" in spec, True)
 

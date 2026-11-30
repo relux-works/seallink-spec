@@ -1,0 +1,16 @@
+====================================================================================================
+F-07/F-08: expected_log_id ignores authenticated predecessors; contract-ruling OOB refusal code   [S2L_TARGET=fixed: this branch's tools/]
+====================================================================================================
+
+[F-07] expected_log_id pinned to an authenticated predecessor log
+  [OK ] no pin: full evaluation (act revoked in L0): got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+  [OK ] pin = head log L2: full evaluation: got=('REFUSE', 'LOG_ENTRY_REVOKED') want=('REFUSE', 'LOG_ENTRY_REVOKED')
+  [OK ] (fixed) pin = authenticated predecessor L0 (item's own log): refused before authentication: got=('REFUSE', 'LOG_ENTRY_REVOKED') vulnerable_value=('REFUSE', 'CHAIN_FRAME_INVALID')
+  [OK ] L0 is in the head's authenticated lineage (valid_log_ids): got=True want=True
+
+[F-08] contract-ruling disclosed_clause_indices out of range of the supplied contract_obj
+  [OK ] (fixed) verifier refusal code for OOB clause index: got=('REFUSE', 'CONTRACT_TERMS_MISMATCH') vulnerable_value=('REFUSE', 'WIRE_INTEGER')
+  [OK ] (fixed) conformance vector locks the same non-spec code: got=('REFUSE', 'CONTRACT_TERMS_MISMATCH') vulnerable_value=('REFUSE', 'WIRE_INTEGER')
+  [OK ] SPEC-05 §5 prescribes CONTRACT_ID_MISMATCH / CONTRACT_TERMS_MISMATCH for this cross-check: got=True want=True
+----------------------------------------------------------------------------------------------------
+poc_08_low_spec_code_mismatches: FIX VALIDATED on this branch (every exploit expectation is gone, every control still holds)

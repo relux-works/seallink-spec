@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Reproduce every PoC of the spec2-logs audit and capture outputs under audit-artifacts/spec2-logs/outputs/.
 #   PYTHON=/path/to/python3 ./audit-artifacts/spec2-logs/run_all.sh
-# Requires Python >= 3.10 with jsonschema >= 4.23 (same as .github CI). Nothing outside outputs/ is written;
-# PYTHONDONTWRITEBYTECODE keeps tools/ free of __pycache__.
+# Requires git (the audited base 7b52364 is materialised read-only from git into the system temp dir) and
+# Python >= 3.10 with jsonschema >= 4.23 (same as .github CI). Every PoC runs twice:
+#   S2L_TARGET=base   -> the audited draft16-audit-unsigned tree: exploits reproduce
+#   S2L_TARGET=fixed  -> this branch's fixed tools/: exploit expectations are gone, controls still hold
+# Nothing outside outputs/ (and the temp cache) is written; PYTHONDONTWRITEBYTECODE keeps tools/ free of __pycache__.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd -P)"
 PY="${PYTHON:-python3}"
@@ -22,12 +25,13 @@ run() {  # run <log-name> <script> [env...]
   fi
 }
 
+rm -f "$OUT"/*.txt
 for s in poc_01_hotkey_offchain_anchor_killswitch poc_02_keyless_false_fraud_absent_slot \
          poc_03_operator_hides_revocation_evades_all_modes poc_04_gatekeeper_eternal_act_bypasses_target_veto \
-         poc_05_cold_walk_budget_not_cumulative poc_07_rbf_cascade_false_log_compromised poc_09_verified_probes; do
-  run "$s" "$s.py" S2L_APPLY_FIXES=0
-  run "$s.fixed" "$s.py" S2L_APPLY_FIXES=1
+         poc_05_cold_walk_budget_not_cumulative poc_07_rbf_cascade_false_log_compromised \
+         poc_08_low_spec_code_mismatches poc_09_verified_probes; do
+  run "$s" "$s.py" S2L_TARGET=base
+  run "$s.fixed" "$s.py" S2L_TARGET=fixed
 done
-run poc_08_low_spec_code_mismatches poc_08_low_spec_code_mismatches.py S2L_APPLY_FIXES=0
-run poc_06_fix_regression poc_06_fix_regression.py S2L_APPLY_FIXES=0
+run poc_06_fix_regression poc_06_fix_regression.py
 exit $rc
