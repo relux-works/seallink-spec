@@ -271,17 +271,10 @@ crates; the items below are harness-level readings only.
 
 - Not a spec gap: RUNNERS.md defines no CLI.
 - `slconform --runner X` used to print `FAIL 0/0` for a suite with no `X` cases. Such a suite now prints `not selected (no X cases)` and does not count against the run (`SuiteReport::not_selected` / `gate_ok`); exit code 2 if nothing at all is selected.
+- `--json <path>` (output only) writes one JSON object per executed case and per tallied direct / trace check, with members `suite` (vector file name), `group`, `id`, `pass`, `expected_verdict`, `expected_refusal`, `verdict`, `refusal`. Absent values are `""`, and the four verdict members are `""` for checks (`harness::json_lines`, `SuiteReport::records`).
 - `SuiteReport::ok` is unchanged and strict, so an unfiltered run, and the 100% gate in `tests/conformance.rs`, still fail on a suite that executes zero cases (`harness_selftest::empty_filtered_selection_is_not_selected`).
 
-### Open failures outside sl-conform
+### Divergences found in finished crates (since fixed by their owners)
 
-- **`d10-h4-auth-before-close-and-policy-scoped-successor-survival`** (sl-exec), step 0 `forged-zero-closures`.
-  - Expected `REFUSE / WIRE_SIGNATURE` with zero entries and zero closures.
-  - Got `NAME_ROLE_CHANGED` (`step 7a: id/alice: link.grant changed at height 749998 after recent_block 749900`). No closure is written; only the refusal code is wrong.
-  - Cause: `sl_exec::issuer::verify_autonomous_role` computes `authenticated = false` (`signatures.policy` ≠ `issuer.role_policy`) but still runs `resolve_role_policy`, refusing `NAME_ROLE_CHANGED` before its `WIRE_SIGNATURE` checks.
-  - SPEC-06 §4 Step 7a requires "authenticating `root_grant`'s signature against historical `link.grant` before writing any durable role closure"; the vector expects the forged grant to refuse `WIRE_SIGNATURE`.
-  - Steps 1–5 of the case pass.
-- **`d10-l1-role-closure-idempotency-and-monotonic-tightening`** (sl-journal), steps 2 `hc-earlier-tighten` and 5 `rbh-later-tighten`.
-  - Expected entries delta 1; got 0.
-  - `FencedJournal::record_closure` returns `Ok(false)` whenever the canonical (cause-scoped) key exists, so a tighter `cutoff_height` (749400 → 749300) or later `retired_before_height` (749995 → 750000) is never persisted.
-  - The idempotent steps 1 and 4 pass.
+- **`d10-h4-auth-before-close-and-policy-scoped-successor-survival`**, step 0 `forged-zero-closures`: sl-exec refused `NAME_ROLE_CHANGED` instead of `WIRE_SIGNATURE` for a grant whose `signatures.policy` is not `issuer.role_policy`. The sl-exec-owned `invocation` runner gave the same result on that step. Fixed in `sl_exec::issuer::verify_autonomous_role` (EXEC-G27).
+- **`d10-l1-role-closure-idempotency-and-monotonic-tightening`**, steps 2 and 5: `FencedJournal::record_closure` never persisted a tighter `cutoff_height` / `retired_before_height`. Fixed in sl-journal (`ClosureRecord::tightened_by`).
