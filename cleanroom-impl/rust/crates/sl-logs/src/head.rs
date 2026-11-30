@@ -162,6 +162,7 @@ pub fn log_closed(journal: Option<&FencedJournal>, log_id_hex: &str) -> bool {
 ///   chain (reorg / honest RBF): atomically re-anchor the head;
 /// * `seq > max_seq` (linkage already proven by the walk) or no head: persist (a missing
 ///   `block_hash` refuses `CHAIN_UNHEALTHY`).
+// SPEC-GAP LOGS-G16
 pub fn apply_head(journal: &mut FencedJournal, view: &ChainView, cp: &Checkpoint, a: &Anchored, persist: bool) -> RResult<HeadEffect> {
     let lid = cp.log_id_hex();
     let ex = LogHead::lookup(Some(journal), &lid);
@@ -178,6 +179,7 @@ pub fn apply_head(journal: &mut FencedJournal, view: &ChainView, cp: &Checkpoint
             if h.checkpoint_txid.as_deref() == Some(a.txid.as_str()) {
                 return Ok(HeadEffect::Unchanged);
             }
+            // SPEC-GAP LOGS-G11
             let orphaned = h.checkpoint_txid.as_deref().is_none_or(|t| view.tx(t).is_none_or(|tx| !on_chain(view, tx)));
             if !orphaned {
                 return Ok(HeadEffect::Unchanged);

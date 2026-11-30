@@ -29,6 +29,7 @@ impl<'a> LogCtx<'a> {
     /// Read the members of a `log_ctx` object (or a `NotarizationTicketEntry` / ticket release
     /// prefix via `prefix`, e.g. `"release_"`). Missing `checkpoint` / `checkpoint_txid`, or a
     /// `head_checkpoint` without its txid, refuses `CHAIN_FRAME_INVALID`.
+    // SPEC-GAP LOGS-G2
     pub fn from_value(v: &'a Value, prefix: &str) -> RResult<LogCtx<'a>> {
         let k = |s: &str| format!("{prefix}{s}");
         let checkpoint = v.get(&k("checkpoint")).ok_or_else(|| frame_invalid("log context without checkpoint"))?;

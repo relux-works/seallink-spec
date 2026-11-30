@@ -78,6 +78,7 @@ fn run_log_checkpoint(case: &Case) -> Outcome {
         Ok(j) => j,
         Err(r) => return refusal(r),
     };
+    // SPEC-GAP LOGS-G5
     let mut chain: Vec<Value> = case.input_array("predecessor_chain").to_vec();
     if chain.is_empty() {
         if let Some(p) = case.input("predecessor_terminal_checkpoint") {
@@ -85,6 +86,7 @@ fn run_log_checkpoint(case: &Case) -> Outcome {
         }
     }
     let req = CheckpointRequest {
+        // SPEC-GAP LOGS-G14
         is_head: case.input_bool_or("is_head", true),
         genesis_seal: case.input("genesis_seal"),
         prev_checkpoint: case.input("prev_checkpoint"),
@@ -343,6 +345,7 @@ fn run_historical_rereg(case: &Case) -> Outcome {
     if let Err(r) = sl_chain::resolve_name(&view, &cc, name, &new) {
         return refusal(r.context("new holder"));
     }
+    // SPEC-GAP LOGS-G15
     let old = sl_chain::ResolveOptions { expected_owner_policy: case.input("old_owner_policy").cloned(), ..Default::default() };
     match sl_chain::resolve_name(&view, &cc, name, &old) {
         Err(r) if r.code == sl_core::codes::NAME_OWNER_MISMATCH => {}

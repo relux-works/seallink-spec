@@ -161,6 +161,7 @@ pub fn verify_subject(view: &ChainView, cfg: &LogsConfig, subject: &Value, at: O
                 ..Default::default()
             };
             let resolved = resolve_name(view, &cfg.chain, name, &ropts)?;
+            // SPEC-GAP LOGS-G12
             // A name subject is verified at `at` with its full origin status (SPEC-04 §6.1 item 4:
             // exact NamePin equality with the effective binding); existence-only applies to
             // `subject.mode = "origin"`.
@@ -178,6 +179,7 @@ pub fn verify_subject(view: &ChainView, cfg: &LogsConfig, subject: &Value, at: O
 
 /// Height window `not_before_height <= tip < not_after_height` and calendar window
 /// `now < not_after_unix` (`CRED_WINDOW_CLOSED`).
+// SPEC-GAP LOGS-G13
 pub fn check_windows(view: &ChainView, payload: &Value) -> RResult<()> {
     let tip = view.tip_height.unwrap_or(0);
     if let Some(nb) = payload.u64_of("not_before_height") {

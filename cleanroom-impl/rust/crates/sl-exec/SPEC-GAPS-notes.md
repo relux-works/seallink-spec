@@ -148,6 +148,18 @@ live in `crates/sl-exec`, `CONF-EX-*` gaps in `crates/sl-conform/src/runners/{ex
 - **Interpretation:** a metered key that is not reserved is a Pass-0 structural defect (`WIRE_MEMBER`). Meter mismatch is Pass 2, and own/row settled disagreement on one quota is Pass 2.
 - **Patch:** list `actual_quota_usage` keys under Pass 0.
 
+## EXEC-G25: refusal code of an unusable `required_act` notary act
+- **Spec:** SPEC-06 §4 Step 9: "optional notary act (propagating `notary_log_ctx` -> `NOTARY_REQUIRED` / `LOG_COMPROMISED` / `LOG_ENTRY_REVOKED`)"; SPEC-05 §5 item 3 lists the act's own verification codes (`WIRE_*`, `CRED_ANCHOR_MISSING`, ...).
+- **Vectors:** `d7-b04-required-act-junk-object-refuse` (`{}`), `d7-b04-required-act-string-refuse`, `d7-b04-required-act-wrong-child-refuse`, `d7-b04-required-act-missing-notary-act-refuse` (all `NOTARY_REQUIRED`), `d7-b04-revoked-notary-act-0x05-refuse` (`CRED_REVOKED_FOR_CAUSE`).
+- **Interpretation:** under `required_act`, a missing, non-object or unverifiable act refuses `NOTARY_REQUIRED` (incl. its wire / anchor / signer failures). `CRED_REVOKED_FOR_CAUSE`, `LOG_COMPROMISED` and `LOG_ENTRY_REVOKED` propagate.
+- **Patch:** "Any failure of the presented act other than revocation / log status refuses `NOTARY_REQUIRED`".
+
+## EXEC-G26: named recipient whose name carries no `m` pin
+- **Spec:** SPEC-06 §4 Step 11a: "verify chain-anchored `recipient_manifest` + `recipient_auth_proof` (... -> `MANIFEST_UNAVAILABLE` / `MANIFEST_MISMATCH` / `AUTH_KEY_UNPINNED` / ...)"; SPEC-03 §4: "Missing bytes refuse `MANIFEST_UNAVAILABLE`".
+- **Vectors:** `branch-recipient-name-missing-request-key`, `branch-inv-recipient-name-no-nostr` (a `recipient_manifest` is presented, the name has no `m`: `MANIFEST_UNAVAILABLE`).
+- **Interpretation:** with no confirmed `m` pin there is no chain-anchored manifest, so Step 11a refuses `MANIFEST_UNAVAILABLE` before `sl_identity::verify_set_entry`. That function reports `MANIFEST_MISMATCH` for a presented manifest without a pin (its IDEN-G3).
+- **Patch:** "a presented manifest for a name without `m` refuses `MANIFEST_UNAVAILABLE`".
+
 ## CONF-EX-G1: `external_witness` / `write_token` inputs
 - **Spec:** RUNNERS.md §4.6 `invocation` (optional `external_witness`, `write_token`; no shape given).
 - **Vectors:** `d8-mk-append-journal-fenced`, `d8-mk-append-journal-lost`, `d8-mk-write-race-*`.

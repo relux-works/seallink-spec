@@ -143,6 +143,30 @@ impl ExecOptions {
             allowed_fido2_origins: self.allowed_fido2_origins.clone(),
         }
     }
+    /// SPEC-03 configuration for `sl-identity` (seal depth = `operator_min_depth`).
+    pub fn identity_config(&self) -> sl_identity::IdentityConfig {
+        sl_identity::IdentityConfig {
+            chain: self.chain.clone(),
+            enabled_modules: self.enabled_modules.clone(),
+            allowed_fido2_origins: self.allowed_fido2_origins.clone(),
+            trusted_origin_issuer_pins: self.trusted_origin_issuer_pins.clone(),
+            max_automaton_steps: self.max_automaton_steps,
+            ..Default::default()
+        }
+    }
+    /// SPEC-05 §4–§6 configuration for `sl-logs`.
+    pub fn logs_config(&self) -> sl_logs::LogsConfig {
+        sl_logs::LogsConfig {
+            chain: self.chain.clone(),
+            max_total_0x14_steps: self.max_total_0x14_steps,
+            max_automaton_steps: self.max_automaton_steps,
+            allow_reinstatement: self.allow_reinstatement,
+            enabled_modules: self.enabled_modules.clone(),
+            trusted_origin_issuer_pins: self.trusted_origin_issuer_pins.clone(),
+            allowed_fido2_origins: self.allowed_fido2_origins.clone(),
+            ..Default::default()
+        }
+    }
     /// `max(required_depth, operator_min_depth)`.
     pub fn effective_depth(&self, required_depth: u64) -> u64 {
         self.chain.effective_depth(required_depth)

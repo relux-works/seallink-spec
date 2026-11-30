@@ -2,44 +2,52 @@
 //! calendar recheck), shared by invocation admission ([`crate::invoke`]), bearer sessions
 //! ([`crate::session`]) and SPEC-07 services (federation / migration).
 //!
-//! # Using it from another verifier
+//! # Using it from another verifier (SPEC-07 federation / migration)
+//!
+//! One call, Steps 3a–10 (plus optional 11b–11d):
 //!
 //! ```ignore
-//! use sl_exec::{backing, chain, Bundle, ExecOptions, ExecutorConfig};
-//! let bundle = Bundle::new(bundle_value);
-//! let ch = chain::locate_chain(&bundle, proof_path, &opts)?;          // Step 3a (WIRE_MEMBER, WIRE_*)
-//! chain::check_root_shape(&ch)?;                                      // GRANT_NOT_DELEGABLE
-//! let now = sl_exec::invoke::observe(&view, &opts, risk_class, &[&ch.root().env])?; // Step 4
-//! let out = backing::verify_backing_chain(&view, &opts, &exec, &ch, &bundle, &mut journal,
-//!     &backing::BackingRequest { action: Some("mail/read"), profile: None, now, single_use: None,
-//!                                signed_request: None, arguments: None })?;   // Steps 6–10
-//! // out.issuer / out.status / out.row / out.anchors / out.use_txid
+//! use sl_exec::backing::{verify_grant_chain, GrantChainRequest};
+//! let v = verify_grant_chain(&view, &opts, &exec, &mut journal, &GrantChainRequest {
+//!     bundle: &bundle_value,              // {grants[], contract?, manifests?, origin_bundle?, ...}
+//!     proof_path: &proof_path,            // [{grant_id, issuance_txid?, batch_proof?}, ...]
+//!     action: Some("mail/read"),          // authorized action (None: chain only)
+//!     arguments: None,
+//!     single_use: None,                   // Some(SingleUseCtx{..}) to admit a single-use grant
+//!     observe: true,                      // run SPEC-02 §4 (Step 4) at the action's risk class
+//!     check_journal: true,                // Step 5
+//!     check_action: true,                 // Steps 11b–11d for `action` / every capability
+//! })?;
+//! // v.chain (root first), v.backing.{issuer, status, row, anchors, use_txid}, v.now
 //! ```
 //!
-//! [`verify_backing_chain`] runs, in the exact SPEC-06 §4 order and returning the first
-//! failure: Step 6 durable closures, Step 7 issuer identity / origin / guardianship, Step 8
-//! contract & framework, Step 9 depth-2 re-delegation, Step 10 windows, `window_only`, issuance
-//! anchors and seals, and executor binding. It writes durable closures (`SEAL_SPENT`,
-//! `NAME_ROLE_CHANGED`, `CRED_ISSUER_CLOSED`, `GRANT_ROW_STOPPED`) into the journal before
-//! refusing, exactly as the invocation pipeline does. Single-use grants need a
-//! [`SingleUseCtx`]; without one they refuse `SEAL_UNAVAILABLE` (callers that forbid single-use,
-//! e.g. sessions, check that first).
-
+//! or step by step:
+//!
+//! ```ignore
+//! use sl_exec::{backing, chain, invoke, Bundle};
+//! let bundle = Bundle::new(&bundle_value);
+//! chain::wire_check_presented(&bundle, &opts)?;                       // Step 3a: wire + chain pins
+//! let ch = chain::locate_chain(&bundle, &proof_path, &opts)?;         // Step 3a: WIRE_MEMBER
+//! chain::check_root_shape(&ch)?;                                      // GRANT_NOT_DELEGABLE
+//! let now = invoke::observe(&view, &opts, risk_class, &[&ch.root().env])?; // Step 4
+//! invoke::check_journal(&mut journal, &opts)?;                        // Step 5
+//! let out = backing::verify_backing_chain(&view, &opts, &exec, &ch, &bundle, &mut journal,
+//!     &backing::BackingRequest { now, ..Default::default() })?;       // Steps 6–10
+//! ```
+//!
 use crate::action::ActionProfile;
 use crate::binding::{check_target_authority, resolve_pin, verify_executor_binding, WardFacts};
 use crate::bundle::Bundle;
 use crate::chain::{check_delegation_rights, GrantChain};
 use crate::closures::{check_durable_closures, ClosureScope};
 use crate::config::{ExecOptions, ExecutorConfig};
-use crate::delegation::{self, presence_rank, RowBinding};
+use crate::delegation::{self, RowBinding};
 use crate::deps::{self, IssuerStatus};
 use crate::grant::Grant;
-use crate::invoke::{presence_of, verify_signer};
 use crate::issuer::{resolve_root_issuer, verify_autonomous_role, RootIssuer};
 use crate::revocation::{self, IssuanceAnchor, SingleUseCtx};
 use sl_chain::ChainView;
 use sl_core::{codes, Value};
-use sl_crypto::Policy;
 use sl_journal::{refuse, FencedJournal, RResult, Refusal};
 
 /// What is being authorized through the backing chain.
@@ -81,6 +89,108 @@ pub struct BackingOutcome {
     pub anchors: Vec<IssuanceAnchor>,
     /// Attributed `use_txid` of a single-use grant.
     pub use_txid: Option<String>,
+}
+
+/// Inputs of [`verify_grant_chain`].
+#[derive(Clone, Copy, Debug)]
+pub struct GrantChainRequest<'a> {
+    /// Presentation bundle (`grants[]`, `contract`, `framework_contract`, `contract_assents`,
+    /// `disclosed_clauses`, `manifests`, `origin_bundle(s_by_oid)`, `notary_act`, `member_proofs`, ...).
+    pub bundle: &'a Value,
+    /// `proof_path` (`ProofPathEntry[1..2]`, root first).
+    pub proof_path: &'a [Value],
+    /// Action being authorized (`None`: the chain itself; every capability is then checked when
+    /// `check_action`).
+    pub action: Option<&'a str>,
+    /// Request arguments (runtime configuration of `agent/session` `op = "start"`).
+    pub arguments: Option<&'a Value>,
+    /// Single-use evaluation context; `None` refuses single-use grants (`SEAL_UNAVAILABLE`).
+    pub single_use: Option<SingleUseCtx<'a>>,
+    /// Run Step 4 (consistent observation) at the action's risk class (else `now = view.now`).
+    pub observe: bool,
+    /// Run Step 5 (journal partition / continuity).
+    pub check_journal: bool,
+    /// Run Steps 11b–11d (action registered / supported / granted, text ban, target authority).
+    pub check_action: bool,
+}
+
+/// Result of [`verify_grant_chain`].
+#[derive(Clone, Debug)]
+pub struct VerifiedGrantChain {
+    pub chain: GrantChain,
+    pub backing: BackingOutcome,
+    /// Decision clock of the observation.
+    pub now: u64,
+}
+
+/// One-call backing-grant verification for other verifiers (SPEC-07 federation / migration):
+/// Step 3a (wire + chain pins of the presented objects, `proof_path` location, root shape),
+/// optional Step 4 / Step 5, Steps 6–10 ([`verify_backing_chain`]) and optional Steps 11b–11d.
+pub fn verify_grant_chain(view: &ChainView, opts: &ExecOptions, exec: &ExecutorConfig, journal: &mut FencedJournal, req: &GrantChainRequest<'_>) -> RResult<VerifiedGrantChain> {
+    let bundle = Bundle::new(req.bundle);
+    crate::chain::wire_check_presented(&bundle, opts)?;
+    let chain = crate::chain::locate_chain(&bundle, req.proof_path, opts)?;
+    crate::chain::check_root_shape(&chain)?;
+    let profile = req.action.and_then(|a| ActionProfile::resolve(a, Some(exec)));
+    let caps: Vec<ActionProfile> = chain.leaf().capabilities().iter().filter_map(|c| c.str_of("action")).filter_map(|a| ActionProfile::resolve(a, Some(exec))).collect();
+    let risk = match &profile {
+        Some(p) => p.risk_class(),
+        None if req.action.is_some() => 1,
+        None => caps.iter().map(ActionProfile::risk_class).min().unwrap_or(1),
+    };
+    let now = if req.observe {
+        let mut objs: Vec<&Value> = chain.grants.iter().map(|g| &g.env).collect();
+        objs.extend([bundle.contract(), bundle.framework_contract()].into_iter().flatten());
+        crate::invoke::observe(view, opts, risk, &objs)?
+    } else {
+        view.now.unwrap_or(0)
+    };
+    if req.check_journal {
+        crate::invoke::check_journal(journal, opts)?;
+    }
+    let require_contract = match &profile {
+        Some(p) => p.flag("requires_contract"),
+        None => req.action.is_none() && caps.iter().any(|p| p.flag("requires_contract")),
+    };
+    let breq = BackingRequest {
+        action: req.action,
+        profile: profile.as_ref(),
+        now,
+        single_use: req.single_use,
+        signed_request: None,
+        arguments: req.arguments,
+        require_contract,
+        runtime_config: req.action == Some("agent/session") && req.arguments.and_then(|a| a.str_of("op")) == Some("start"),
+        live_contract: false,
+        skip_anchors: false,
+    };
+    let backing = verify_backing_chain(view, opts, exec, &chain, &bundle, journal, &breq)?;
+    if req.check_action {
+        let ward = match &backing.status {
+            IssuerStatus::Ward { origin_id, .. } => WardFacts { is_ward: true, origin_id: Some(origin_id.clone()) },
+            IssuerStatus::Autonomous => WardFacts::default(),
+        };
+        let leaf = chain.leaf();
+        for c in leaf.capabilities() {
+            let a = c.str_of("action").unwrap_or_default();
+            if req.action.is_some_and(|x| x != a) {
+                continue;
+            }
+            let Some(p) = ActionProfile::resolve(a, Some(exec)).filter(|_| exec.supports(a)) else {
+                return refuse(codes::INVOKE_ACTION_DENIED, format!("action {a:?} not registered or not supported by this executor"));
+            };
+            if p.mechanical() && chain.grants.iter().any(Grant::has_terms_text) {
+                return refuse(codes::GRANT_TEXT_FORBIDDEN, "mechanical effect executor refuses grants carrying terms_text");
+            }
+            check_target_authority(view, exec, &p, c.str_of("target").unwrap_or_default(), chain.root(), &backing.issuer, &ward, &bundle, journal)?;
+        }
+        if let Some(a) = req.action {
+            if !leaf.capabilities().iter().any(|c| c.str_of("action") == Some(a)) {
+                return refuse(codes::INVOKE_ACTION_DENIED, format!("{a:?} not present in grant.capabilities"));
+            }
+        }
+    }
+    Ok(VerifiedGrantChain { chain, backing, now })
 }
 
 /// Steps 6–10 (see the module docs).
@@ -192,14 +302,12 @@ pub fn authenticate_named_recipient(view: &ChainView, opts: &ExecOptions, leaf: 
     if !bundle.get("recipient_auth_proof").is_some_and(Value::is_object) {
         return refuse(codes::WIRE_SIGNATURE, "named recipient without recipient_auth_proof");
     }
-    let entry = deps::verify_recipient_auth_entry(view, opts, &resolved, bundle, journal)?;
-    let pol = Policy::single_key(entry.str_of("alg"), entry.str_of("key").unwrap_or_default(), entry.str_of("rp_id"));
-    let min = rec.str_of("min_presence");
-    if presence_rank(entry.str_of("presence")) < presence_rank(min) {
-        return refuse(codes::WIRE_SIGNATURE, "enrolled auth key presence below recipient.min_presence");
+    // SPEC-GAP EXEC-G26: a recipient name without a confirmed `m` pin has no chain-anchored
+    // manifest at all (`MANIFEST_UNAVAILABLE`), whatever `recipient_manifest` was presented.
+    if resolved.value().manifest.is_none() {
+        return refuse(codes::MANIFEST_UNAVAILABLE, format!("{}: recipient name value carries no m pin (no chain-anchored manifest)", resolved.name));
     }
-    let req = presence_of(entry.str_of("presence")).max(presence_of(min));
-    verify_signer(signed, &pol, req, opts)?;
+    let entry = deps::verify_recipient_auth_entry(view, opts, leaf, bundle, signed, journal).map_err(|r| r.context("step 11a"))?;
     Ok(entry)
 }
 
@@ -391,4 +499,24 @@ pub fn recheck_calendar(chain: &GrantChain, bundle: &Bundle, decision_now: u64) 
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn j(s: &str) -> Value {
+        sl_core::parse_json_str(s).unwrap()
+    }
+
+    #[test]
+    fn mail_meta() {
+        let w = j(r#"{"folder":{"eq":"Invoices"},"max_bytes":{"range":["0","1024"]}}"#);
+        assert_eq!(check_mail_meta(Some(&w), None).unwrap_err().code, "INVOKE_CONSTRAINT_FAILED");
+        assert!(check_mail_meta(Some(&w), Some(&j(r#"{"folder":"Invoices","size_bytes":"1024"}"#))).is_ok());
+        assert!(check_mail_meta(Some(&w), Some(&j(r#"{"folder":"Invoices","size_bytes":"1025"}"#))).is_err());
+        assert!(check_mail_meta(Some(&j(r#"{"message_id":{"eq":"m"}}"#)), None).is_ok());
+        let stripped = strip_mail_server_keys(&w, &j(r#"{"folder":"Spam"}"#));
+        assert!(stripped.has("folder") && !stripped.has("max_bytes"));
+    }
 }

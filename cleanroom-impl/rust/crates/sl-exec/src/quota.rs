@@ -219,3 +219,45 @@ pub fn check_balances(journal: &FencedJournal, lines: &[QuotaLine], session_id: 
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn j(s: &str) -> Value {
+        sl_core::parse_json_str(s).unwrap()
+    }
+
+    #[test]
+    fn buckets() {
+        assert_eq!(bucket_id("term", 100, 250, 0).unwrap(), "term");
+        assert_eq!(bucket_id("blocks:144", 1000, 1000, 0).unwrap(), "blk:1000");
+        assert_eq!(bucket_id("blocks:144", 1000, 1287, 0).unwrap(), "blk:1144");
+        assert_eq!(bucket_id("blocks:144", 1000, 1288, 0).unwrap(), "blk:1288");
+        assert_eq!(bucket_id("seconds:3600", 0, 0, 1795220070).unwrap(), "sec:1795219200");
+        assert!(bucket_id("weeks:1", 0, 0, 0).is_err());
+    }
+
+    #[test]
+    fn debits() {
+        let args = j(r#"{"op":"checkpoint","max_cost":"80","max_tokens":"500","size_bytes":"12"}"#);
+        assert_eq!(debit_amount("seallink/count", "starts", "agent/session", &args).unwrap(), 0);
+        assert_eq!(debit_amount("seallink/count", "calls", "agent/tool", &args).unwrap(), 1);
+        assert_eq!(debit_amount("seallink/cost", "usd/2", "agent/tool", &args).unwrap(), 80);
+        assert_eq!(debit_amount("seallink/tokens", "input-token", "agent/tool", &args).unwrap(), 500);
+        assert_eq!(debit_amount("seallink/bytes", "bytes", "mail/send", &args).unwrap(), 12);
+        assert_eq!(debit_amount("seallink/duration", "seconds", "agent/brief", &j("{}")).unwrap(), 1);
+        assert_eq!(debit_amount("seallink/coins", "atomic", "x/y", &j("{}")).unwrap_err().code, "QUOTA_EXCEEDED");
+        assert_eq!(debit_amount("seallink/cost", "usd/2", "x/y", &j(r#"{"max_cost":"1.5"}"#)).unwrap_err().code, "QUOTA_EXCEEDED");
+        assert_eq!(debit_amount("com.example/widgets", "w", "x/y", &j("{}")).unwrap_err().code, "QUOTA_EXCEEDED");
+    }
+
+    #[test]
+    fn required_quotas() {
+        let p = crate::action::ActionProfile::resolve("mail/send", None).unwrap();
+        let ok = j(r#"[{"kind":"seallink/count","max":"5","resource":"mailbox:id/a:w","unit":"messages","window":"term"}]"#);
+        let wrong = j(r#"[{"kind":"seallink/count","max":"5","resource":"mailbox:id/a:x","unit":"messages","window":"term"}]"#);
+        assert!(check_required_quotas(Some(&p), ok.as_array().unwrap(), "mailbox:id/a:w").is_ok());
+        assert_eq!(check_required_quotas(Some(&p), wrong.as_array().unwrap(), "mailbox:id/a:w").unwrap_err().code, "QUOTA_EXCEEDED");
+    }
+}

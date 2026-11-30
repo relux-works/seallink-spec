@@ -92,6 +92,7 @@ impl Ctx<'_> {
 
     /// Anchor (`CRED_ANCHOR_MISSING`), depth (`CHAIN_DEPTH_INSUFFICIENT`), signer at its own
     /// height (refusals propagate; zero journal writes).
+    // SPEC-GAP LOGS-G7
     fn anchor(&self, cp: Checkpoint, txid: &str) -> RResult<FraudCp> {
         let a = anchor_checkpoint(self.view, self.cfg, &cp, txid, codes::CRED_ANCHOR_MISSING).map_err(|r| if r.code == codes::CHAIN_FRAME_INVALID { Refusal::new(codes::CRED_ANCHOR_MISSING, r.detail) } else { r })?;
         verify_log_signer(self.view, self.cfg, &cp.issuer, &cp.env, &cp.role, a.height, None)?;
@@ -354,6 +355,7 @@ fn omission(ctx: &Ctx<'_>, f: &Value, scope: &LogScope<'_>, a: &FraudCp, b: &Fra
     let st = smt_of(f.get("smt_proof"), "smt_proof", &rev.denial_key, &b.cp.denials_root)?;
     let SmtState::Included(v) = st else { return Ok("2a") };
     let rec_b = record_of(ctx.cfg, f.get("rec_b"), "rec_b", Some(&v))?;
+    // SPEC-GAP LOGS-G8
     let inc = match f.get("rec_b_inclusion") {
         Some(i) => {
             let ic = verify_rec_b_inclusion(ctx, scope, &rec_b, i)?;

@@ -4,7 +4,7 @@
 //! | Step | Owner | Function here |
 //! | --- | --- | --- |
 //! | 7b origin / guardianship (`SL-ORIG-003`, `SL-ORIG-006`) | `sl-origin` | [`issuer_origin_status`] |
-//! | 8 contract / framework (`SPEC-05 §2`) | `sl-contracts` | [`verify_contract_binding`] |
+//! | 8 contract / framework (`SPEC-05 §2`) | `sl-contracts` | [`verify_contract_binding`], [`verify_contract_live`] (bearer use) |
 //! | 9 `required_act` notary act (`SPEC-05 §5`) | `sl-logs` | [`verify_child_notary_act`] |
 //! | 9 `member_class` membership (`MemberEntryProof`) | `sl-identity` | [`verify_member_class`] |
 //! | 11a named recipient `sets.auth` (`AuthEntryProof`) | `sl-identity` | [`verify_recipient_auth_entry`] |
@@ -16,13 +16,9 @@ use crate::config::{ExecOptions, ExecutorConfig};
 use crate::delegation::RowBinding;
 use crate::grant::Grant;
 use crate::issuer::RootIssuer;
-use sl_chain::{ChainView, ResolvedName};
+use sl_chain::ChainView;
 use sl_core::{codes, Value};
-use sl_journal::{refuse, FencedJournal, RResult};
-
-/// Code returned while an owning crate's API is not yet integrated (never a registered code,
-/// so the harness reports it as a failure rather than a silent pass).
-pub const PENDING: &str = "EXEC_DEPENDENCY_PENDING";
+use sl_journal::{refuse, FencedJournal, RResult, Refusal};
 
 /// Result of Step 7b for the root issuer.
 #[derive(Clone, Debug, PartialEq)]
@@ -194,21 +190,103 @@ pub fn verify_contract_live(view: &ChainView, opts: &ExecOptions, exec: &Executo
     Ok(())
 }
 
-/// Step 9 `notary_mode = "required_act"`: a verified `child-within-parent` notary act.
-pub fn verify_child_notary_act(_view: &ChainView, _opts: &ExecOptions, _root: &Grant, _child: &Grant, _row: &RowBinding, bundle: &Bundle, _journal: &mut FencedJournal) -> RResult<()> {
-    if !bundle.get("notary_act").is_some_and(Value::is_object) {
+/// Step 9 `notary_mode = "required_act"`: a verified `child-within-parent` notary act
+/// (`sl_logs::verify_notary_act` with the exact `(parent_grant_id, child_grant_id, ordinal)`
+/// binding, `parent.delegate.notaries[]` membership and `template.notary_name`). A missing, non-
+/// object or otherwise unverifiable act refuses `NOTARY_REQUIRED`; the act's own revocation /
+/// log codes (`CRED_REVOKED_FOR_CAUSE`, `LOG_COMPROMISED`, `LOG_ENTRY_REVOKED`) propagate.
+// SPEC-GAP EXEC-G25
+pub fn verify_child_notary_act(view: &ChainView, opts: &ExecOptions, root: &Grant, child: &Grant, row: &RowBinding, bundle: &Bundle, journal: &mut FencedJournal) -> RResult<()> {
+    let Some(act) = bundle.get("notary_act").filter(|v| v.is_object()) else {
         return refuse(codes::NOTARY_REQUIRED, "required_act delegation without a notary_act object");
+    };
+    let binding = sl_core::obj! { "parent_grant_id" => root.id.as_str(), "child_grant_id" => child.id.as_str(), "ordinal" => row.ordinal };
+    let notaries: Vec<Value> = root.delegate().map(|d| d.arr_of("notaries").to_vec()).unwrap_or_default();
+    let req = sl_logs::NotaryRequest {
+        notary: Some(act),
+        anchor_txid: bundle.get("notary_anchor_txid").and_then(Value::as_str),
+        log_ctx: bundle.get("notary_log_ctx"),
+        expected_child_binding: Some(&binding),
+        expected_notary_name: row.template.str_of("notary_name"),
+        allowed_notaries: Some(&notaries),
+        ..Default::default()
+    };
+    let cfg = opts.logs_config();
+    let mut budget = sl_logs::Budget::new(opts.max_total_0x14_steps);
+    match sl_logs::verify_notary_act(view, &cfg, &req, Some(journal), &mut budget) {
+        Ok(_) => Ok(()),
+        Err(r) if [codes::NOTARY_REQUIRED, codes::CRED_REVOKED_FOR_CAUSE, codes::LOG_COMPROMISED, codes::LOG_ENTRY_REVOKED].contains(&r.code) => Err(r),
+        Err(r) => Err(Refusal::new(codes::NOTARY_REQUIRED, format!("notary act does not satisfy required_act: {r}"))),
     }
-    refuse(PENDING, "sl-logs integration pending (verify_notary_act)")
 }
 
-/// Step 9 `recipient_rule.mode = "member_class"`: live membership of the child recipient.
-pub fn verify_member_class(_view: &ChainView, _opts: &ExecOptions, _child: &Grant, _row: &RowBinding, _bundle: &Bundle, _journal: &mut FencedJournal) -> RResult<()> {
-    refuse(PENDING, "sl-identity integration pending (verify_member_entry_proof)")
+/// Step 9 `recipient_rule.mode = "member_class"`: live unspent membership of the child
+/// recipient's `NamePin` under at least one pinned operator's confirmed `manifest.sets.members`
+/// (`sl_identity::verify_member_entry_proof`, any presented `member_proofs` entry); every
+/// failure refuses `GRANT_CHILD_WIDER`.
+pub fn verify_member_class(view: &ChainView, opts: &ExecOptions, child: &Grant, row: &RowBinding, bundle: &Bundle, journal: &mut FencedJournal) -> RResult<()> {
+    let rec = child.recipient().cloned().unwrap_or(Value::Null);
+    let pin = sl_core::obj! {
+        "name" => rec.get("name").cloned().unwrap_or(Value::Null),
+        "registration" => rec.get("registration").cloned().unwrap_or(Value::Null),
+        "owner_policy" => rec.get("owner_policy").cloned().unwrap_or(Value::Null)
+    };
+    let proofs: Vec<&Value> = match bundle.get("member_proofs") {
+        Some(Value::Object(m)) => m.values().collect(),
+        Some(Value::Array(a)) => a.iter().collect(),
+        _ => Vec::new(),
+    };
+    let icfg = opts.identity_config();
+    let mut last = String::from("no member_proofs presented");
+    for op in row.template.get("recipient_rule").map(|r| r.arr_of("operators")).unwrap_or(&[]) {
+        let Some(oname) = op.str_of("name") else { continue };
+        for p in &proofs {
+            let so = sl_identity::SetEntryOptions {
+                owner: sl_identity::OwnerOptions {
+                    expected_registration: op.get("registration").and_then(sl_chain::Outpoint::from_value),
+                    expected_owner_policy: op.get("owner_policy").cloned(),
+                    manifests: bundle.manifests(),
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            match sl_identity::verify_member_entry_proof(view, &icfg, p, &pin, oname, Some(journal), &so) {
+                Ok(_) => return Ok(()),
+                Err(r) => last = r.to_string(),
+            }
+        }
+    }
+    refuse(codes::GRANT_CHILD_WIDER, format!("child recipient has no live membership under recipient_rule.operators: {last}"))
 }
 
 /// Step 11a: verify `recipient_manifest` + `recipient_auth_proof` against the recipient's
-/// confirmed `manifest.sets.auth`; returns the enrolled `seallink-auth-entry/1`.
-pub fn verify_recipient_auth_entry(_view: &ChainView, _opts: &ExecOptions, _recipient: &ResolvedName, _bundle: &Bundle, _journal: &mut FencedJournal) -> RResult<Value> {
-    refuse(PENDING, "sl-identity integration pending (verify_set_entry auth)")
+/// confirmed `manifest.sets.auth` (`sl_identity::verify_set_entry`, `MANIFEST_*` /
+/// `AUTH_KEY_UNPINNED` / origin codes), then the request signer against the enrolled key and
+/// `max(entry.presence, recipient.min_presence)` (`WIRE_SIGNATURE`), and only then the entry's
+/// revocation seal at `>= operator_min_depth` (`SEAL_SPENT` / `SEAL_UNAVAILABLE`). Returns the
+/// enrolled `seallink-auth-entry/1`.
+pub fn verify_recipient_auth_entry(view: &ChainView, opts: &ExecOptions, leaf: &Grant, bundle: &Bundle, signed: &Value, journal: &mut FencedJournal) -> RResult<Value> {
+    let rec = leaf.recipient().cloned().unwrap_or(Value::Null);
+    let name = rec.str_of("name").unwrap_or_default();
+    let proof = bundle.get("recipient_auth_proof").cloned().unwrap_or(Value::Null);
+    let icfg = opts.identity_config();
+    let so = sl_identity::SetEntryOptions {
+        owner: sl_identity::OwnerOptions {
+            expected_registration: rec.get("registration").and_then(sl_chain::Outpoint::from_value),
+            expected_owner_policy: rec.get("owner_policy").cloned(),
+            owner_manifest: bundle.get("recipient_manifest").filter(|m| m.is_object()),
+            manifests: bundle.manifests(),
+            record_manifest_head: false,
+            origin: sl_identity::OriginInputs { origin_bundle: bundle.get("origin_bundle"), origin_bundles_by_oid: bundle.get("origin_bundles_by_oid") },
+        },
+        skip_seal: true,
+        ..Default::default()
+    };
+    let se = sl_identity::verify_set_entry(view, &icfg, &proof, sl_identity::SetKind::Auth, name, Some(journal), &so)?;
+    let min = rec.str_of("min_presence").and_then(sl_crypto::Presence::from_name);
+    sl_identity::verify_entry_signer(signed, &se.entry, min, &icfg)?;
+    if let Some(seal) = se.entry.get("seal") {
+        sl_identity::check_seal(view, &icfg, seal, Some(journal))?;
+    }
+    Ok(se.entry)
 }

@@ -328,6 +328,7 @@ pub fn walk_seal_chain(view: &ChainView, cp: &Checkpoint, txid: &str, ex_head: O
                 }
                 // seq == max_seq + 1: prev_checkpoint_id = object_id(cp_{seq-1}.payload) is the
                 // persisted head's checkpoint_object_id.
+                // SPEC-GAP LOGS-G3
                 if hops == 0 && cp.prev_checkpoint_id.map(|p| sl_core::to_hex(&p)) != h.checkpoint_object_id {
                     return frame_err("prev_checkpoint_id != persisted head checkpoint_object_id");
                 }

@@ -2,7 +2,7 @@
 //!
 //! | Module | Scope |
 //! | --- | --- |
-//! | [`env`] | [`LogsConfig`], cumulative `0x14` walk [`Budget`], chain helpers. |
+//! | [`mod@env`] | [`LogsConfig`], cumulative `0x14` walk [`Budget`], chain helpers. |
 //! | [`checkpoint`] | `seallink-log-checkpoint/1` parsing, `0x14` anchors and layout, roots, `log_seal` walk, head freshness. |
 //! | [`head`] | Persisted `log-head` entries: equivocation, honest RBF / reorg, persistence, log closures. |
 //! | [`lineage`] | Authenticated handover (`predecessor_chain`, persisted terminal heads). |
@@ -12,6 +12,23 @@
 //! | [`signer`] | `link.<role>` signer binding with `0x0b` cutoffs. |
 //! | [`record`] | Signed-form anchors, persisted closures, revocable seals, subjects, windows. |
 //! | [`credential`] / [`notary`] / [`release`] | [`verify_credential`], [`verify_notary_act`], [`verify_release`]. |
+//! | [`fraud`] | [`verify_log_fraud`]: `revocation_omission`, `illegal_reversion`, `invalid_checkpoint_chain`, durable `LOG_COMPROMISED`. |
+//! | [`ticket`] | [`verify_artifact_ticket`]: PROFILE-artifact-v1 Gatekeeper (`seallink-ticket/1` x `GatekeeperPolicy`). |
+//!
+//! Every refusal is an [`sl_chain::Refusal`] carrying the exact registry code. Functions that
+//! may write durable state take `Option<&mut FencedJournal>`: `log-head` entries for verified
+//! heads, `LOG_COMPROMISED` log closures (equivocation, proven fraud), `CRED_REVOKED_FOR_CAUSE` /
+//! `SEAL_SPENT` closures for withdrawn records, and `0x0b` role closures
+//! ([`LogsConfig::write_issuer_closures`]). One [`Budget`] bounds every `0x14` walk of a call.
+//!
+//! ```ignore
+//! let cfg = LogsConfig { chain: chain_cfg, required_depth, ..Default::default() };
+//! let mut budget = Budget::new(cfg.max_total_0x14_steps);
+//! let cred = verify_credential(&view, &cfg, &CredentialRequest { credential: Some(env), anchor_txid, ..Default::default() }, journal.as_mut(), &mut budget)?;
+//! let head = verify_log_checkpoint(&view, &cfg, &CheckpointRequest::head(cp, txid), journal.as_mut(), &mut budget)?;
+//! let fraud = verify_log_fraud(&view, &cfg, fraud_proof, journal.as_mut(), &mut budget)?;   // closes the log
+//! let ok = verify_artifact_ticket(&view, &cfg, policy, ticket, &gossip, journal.as_mut(), &mut budget)?;
+//! ```
 
 pub mod checkpoint;
 pub mod credential;

@@ -40,6 +40,7 @@ fn proof_invalid(d: impl Into<String>) -> Refusal {
 /// `CHAIN_MISMATCH` and journal codes propagate; active revocation / withdrawal / closure /
 /// stale heartbeat deny (`ARTIFACT_POLICY_DENIED`); every other proof defect refuses
 /// `TICKET_PROOF_INVALID`.
+// SPEC-GAP LOGS-G9
 pub fn map_gatekeeper(r: Refusal) -> Refusal {
     match r.code {
         codes::LOG_COMPROMISED | codes::CRED_ISSUER_CLOSED | codes::CHAIN_MISMATCH | codes::JOURNAL_LOST | codes::JOURNAL_FENCED => r,
@@ -106,6 +107,7 @@ pub fn verify_artifact_ticket(view: &ChainView, cfg: &LogsConfig, policy: &Value
     if let Some(j) = journal.as_deref() {
         j.check_continuity()?;
     }
+    // SPEC-GAP LOGS-G10
     check_chain_observation(view, &cfg.chain, cfg.risk_class)?;
     sl_wire::verify_wire_value(ticket, &cfg.wire_options().expect_type(TICKET_TYPE)).map_err(Refusal::from)?;
     sl_core::schemas().validate("schemas/profile-artifact.schema.json#/$defs/GatekeeperPolicy", policy).map_err(|e| Refusal::new(codes::WIRE_MEMBER, format!("GatekeeperPolicy: {e}")))?;

@@ -15,5 +15,7 @@ sl-chain = { path = "../sl-chain" }
 sl-journal = { path = "../sl-journal" }
 sl-origin = { path = "../sl-origin" }
 sl-contracts = { path = "../sl-contracts" }
+sl-identity = { path = "../sl-identity" }
+sl-logs = { path = "../sl-logs" }
 regex = "1"
 getrandom = "0.2"

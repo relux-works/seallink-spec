@@ -40,7 +40,7 @@ pub mod revocation;
 pub mod session;
 
 pub use action::ActionProfile;
-pub use backing::{verify_backing_chain, BackingOutcome, BackingRequest};
+pub use backing::{verify_backing_chain, verify_grant_chain, BackingOutcome, BackingRequest, GrantChainRequest, VerifiedGrantChain};
 pub use bundle::Bundle;
 pub use chain::{GrantChain, PathEntry};
 pub use commit::{commit_result, CommitOptions, CommitOutcome};
@@ -48,5 +48,7 @@ pub use config::{ExecOptions, ExecutorConfig};
 pub use deps::IssuerStatus;
 pub use grant::Grant;
 pub use invoke::{admit_and_reserve, Admission, InvocationRequest, Reservation, WriteFault};
+pub use revocation::SingleUseCtx;
+pub use session::{verify_bearer_session, verify_session_open, BearerRequest, BearerUse, SessionOpenRequest, SessionOutcome};
 pub use quota::QuotaLine;
 pub use sl_journal::{FencedJournal, RResult, Refusal};

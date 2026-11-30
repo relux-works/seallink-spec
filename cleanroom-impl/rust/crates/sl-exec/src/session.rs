@@ -10,7 +10,7 @@ use crate::chain::{check_root_shape, locate_chain, wire_check_presented, GrantCh
 use crate::config::{ExecOptions, ExecutorConfig};
 use crate::delegation::quota_tuple;
 use crate::deps::IssuerStatus;
-use crate::grant::{jcs_eq, Grant};
+use crate::grant::Grant;
 use crate::invoke::{observe, recipient_policy, verify_signer};
 use crate::quota::{self, QuotaLine};
 use sl_chain::ChainView;
@@ -452,7 +452,7 @@ pub fn verify_bearer_session(view: &ChainView, exec: &ExecutorConfig, opts: &Exe
     let squotas = session.arr_of("quotas").to_vec();
     quota::check_required_quotas(profile.as_ref(), cap.arr_of("quotas"), target)?;
     quota::check_required_quotas(profile.as_ref(), &squotas, target)?;
-    let lines = session_debits(&cap, &squotas, &session_id, &chain, &backed, action, args, view.tip_height.unwrap_or(0), now)?;
+    let lines = session_debits(&cap, &squotas, &chain, &backed, action, args, view.tip_height.unwrap_or(0), now)?;
     quota::check_quota_clock(journal, &lines, now)?;
     quota::check_balances(journal, &lines, Some(&session_id))?;
     let mut body = sl_core::Map::new();
@@ -473,8 +473,7 @@ fn verify_live_chain(view: &ChainView, opts: &ExecOptions, exec: &ExecutorConfig
         Ok(b) => Ok(b),
         Err(r) => {
             let keep = r.detail.starts_with("step 10d")
-                || [codes::CONTRACT_CONFIG_MISMATCH, codes::CONTRACT_TERMS_MISMATCH, codes::CHAIN_UNHEALTHY, codes::JOURNAL_FENCED, codes::JOURNAL_LOST, codes::ACTION_UNSUPPORTED].contains(&r.code)
-                || r.code == crate::deps::PENDING;
+                || [codes::CONTRACT_CONFIG_MISMATCH, codes::CONTRACT_TERMS_MISMATCH, codes::CHAIN_UNHEALTHY, codes::JOURNAL_FENCED, codes::JOURNAL_LOST, codes::ACTION_UNSUPPORTED].contains(&r.code);
             if keep {
                 Err(r)
             } else {
@@ -487,7 +486,7 @@ fn verify_live_chain(view: &ChainView, opts: &ExecOptions, exec: &ExecutorConfig
 /// Debit lines of one bearer use: ONLY `session.quotas` entries belonging to the matched
 /// capability, per quota in `session -> own -> [row]` order.
 #[allow(clippy::too_many_arguments)]
-fn session_debits(cap: &Value, squotas: &[Value], session_id: &str, chain: &GrantChain, backed: &BackingOutcome, action: &str, args: &Value, tip: u64, now: u64) -> RResult<Vec<QuotaLine>> {
+fn session_debits(cap: &Value, squotas: &[Value], chain: &GrantChain, backed: &BackingOutcome, action: &str, args: &Value, tip: u64, now: u64) -> RResult<Vec<QuotaLine>> {
     let leaf = chain.leaf();
     let plan = quota::plan_lines(cap, leaf, chain.root(), backed.row.as_ref(), action, args, tip, now)?;
     let mut out = Vec::new();
@@ -497,7 +496,6 @@ fn session_debits(cap: &Value, squotas: &[Value], session_id: &str, chain: &Gran
         let Some(first) = own.first() else { continue };
         let smax = sq.str_of("max").and_then(sl_core::parse_uint64_str).map(u128::from).unwrap_or(0);
         out.push(QuotaLine { account: "session", row_ordinal: None, grant_id: leaf.id.clone(), max: smax, ..(*first).clone() });
-        let _ = session_id;
         for l in own {
             out.push(l.clone());
         }
@@ -505,7 +503,17 @@ fn session_debits(cap: &Value, squotas: &[Value], session_id: &str, chain: &Gran
     Ok(out)
 }
 
-/// `true` iff two quota arrays are canonically equal.
-pub fn quotas_eq(a: &[Value], b: &[Value]) -> bool {
-    a.len() == b.len() && a.iter().zip(b).all(|(x, y)| jcs_eq(x, y))
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tokens() {
+        let t = mint_token().unwrap();
+        assert!(is_token(&t));
+        assert!(!is_token(&t.to_uppercase()));
+        assert!(!is_token("not-64-hex"));
+        assert_eq!(token_sha256("abc"), sl_core::to_hex(&sl_core::sha256(b"abc")));
+        assert!(ct_eq(b"abc", b"abc") && !ct_eq(b"abc", b"abd") && !ct_eq(b"ab", b"abc"));
+    }
 }
