@@ -23,7 +23,7 @@ pub fn from_hex_lower(s: &str) -> Option<Vec<u8>> {
 
 fn decode(s: &str, allow_upper: bool) -> Option<Vec<u8>> {
     let b = s.as_bytes();
-    if b.len() % 2 != 0 {
+    if !b.len().is_multiple_of(2) {
         return None;
     }
     let nib = |c: u8| -> Option<u8> {

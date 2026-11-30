@@ -10,7 +10,7 @@ use crate::error::{LedgerError, LedgerResult};
 use crate::hashes::{hash160, sha256, to_hex};
 use crate::keys::PubKey;
 use crate::script::{cast_to_bool, decode_op_n, encode_csv_delay, op, op_n, push_data};
-use serde_json::{Map, Value};
+use sl_core::{Map, Value};
 
 /// Maximum `n` for a `multisig` policy (SPEC-02 §3.1: `1 <= k <= n <= 15`).
 pub const MULTISIG_MAX_KEYS: usize = 15;
@@ -36,8 +36,8 @@ impl BranchKeySpec {
             Value::String(s) => Ok(BranchKeySpec::Key(PubKey::from_hex(s)?)),
             Value::Object(o) => {
                 closed(o, &["m", "pks"], &["m", "pks"])?;
-                let m = small_uint(&o["m"], "m")?;
-                let pks = key_array(&o["pks"])?;
+                let m = small_uint(f(o, "m"), "m")?;
+                let pks = key_array(f(o, "pks"))?;
                 Ok(BranchKeySpec::Multi { m, pks })
             }
             _ => Err(LedgerError::script("BranchKeySpec must be a key string or {m, pks} object")),
@@ -50,8 +50,8 @@ impl BranchKeySpec {
             BranchKeySpec::Key(k) => Value::String(k.to_hex()),
             BranchKeySpec::Multi { m, pks } => {
                 let mut o = Map::new();
-                o.insert("m".into(), Value::from(*m as u64));
-                o.insert("pks".into(), Value::Array(pks.iter().map(|k| Value::String(k.to_hex())).collect()));
+                o.insert("m", Value::from(*m as u64));
+                o.insert("pks", Value::Array(pks.iter().map(|k| Value::String(k.to_hex())).collect()));
                 Value::Object(o)
             }
         }
@@ -59,18 +59,7 @@ impl BranchKeySpec {
 
     /// Canonical JCS bytes of this spec (used for the `a < b` ordering rule).
     pub fn canonical_jcs(&self) -> Vec<u8> {
-        let mut s = String::new();
-        match self {
-            BranchKeySpec::Key(k) => push_jcs_str(&mut s, &k.to_hex()),
-            BranchKeySpec::Multi { m, pks } => {
-                s.push_str("{\"m\":");
-                s.push_str(&m.to_string());
-                s.push_str(",\"pks\":");
-                push_jcs_key_array(&mut s, pks);
-                s.push('}');
-            }
-        }
-        s.into_bytes()
+        self.to_json().to_jcs()
     }
 
     /// All keys of this spec, in order.
@@ -218,12 +207,12 @@ impl ScriptPolicy {
         match kind {
             "key" => {
                 closed(o, &["kind", "pk"], &["kind", "pk"])?;
-                let pk = key_str(&o["pk"])?;
+                let pk = key_str(f(o, "pk"))?;
                 Ok(ScriptPolicy::Key { pk })
             }
             "multisig" => {
                 closed(o, &["kind", "m", "pks"], &["kind", "m", "pks"])?;
-                Ok(ScriptPolicy::Multisig { m: small_uint(&o["m"], "m")?, pks: key_array(&o["pks"])? })
+                Ok(ScriptPolicy::Multisig { m: small_uint(f(o, "m"), "m")?, pks: key_array(f(o, "pks"))? })
             }
             "branch" => {
                 let template = o.get("template").and_then(Value::as_str).ok_or_else(|| LedgerError::script("branch template missing"))?;
@@ -232,36 +221,36 @@ impl ScriptPolicy {
                 } else {
                     closed(o, &["kind", "template", "keys"], &["kind", "template", "keys"])?;
                 }
-                let keys = o["keys"].as_object().ok_or_else(|| LedgerError::script("branch keys must be an object"))?;
+                let keys = f(o, "keys").as_object().ok_or_else(|| LedgerError::script("branch keys must be an object"))?;
                 match template {
                     "either_of_2" | "both_of_2" => {
                         closed(keys, &["a", "b"], &["a", "b"])?;
-                        let a = BranchKeySpec::from_json(&keys["a"])?;
-                        let b = BranchKeySpec::from_json(&keys["b"])?;
+                        let a = BranchKeySpec::from_json(f(keys, "a"))?;
+                        let b = BranchKeySpec::from_json(f(keys, "b"))?;
                         Ok(if template == "either_of_2" { ScriptPolicy::EitherOf2 { a, b } } else { ScriptPolicy::BothOf2 { a, b } })
                     }
                     "arbiter_or_both" => {
                         closed(keys, &["a", "b", "arbiter"], &["a", "b", "arbiter"])?;
                         Ok(ScriptPolicy::ArbiterOrBoth {
-                            a: key_str(&keys["a"])?,
-                            b: key_str(&keys["b"])?,
-                            arbiter: BranchKeySpec::from_json(&keys["arbiter"])?,
+                            a: key_str(f(keys, "a"))?,
+                            b: key_str(f(keys, "b"))?,
+                            arbiter: BranchKeySpec::from_json(f(keys, "arbiter"))?,
                         })
                     }
                     "single_use_1_of_2" => {
                         closed(keys, &["issuer", "grantee"], &["issuer", "grantee"])?;
-                        Ok(ScriptPolicy::SingleUse1of2 { issuer: key_str(&keys["issuer"])?, grantee: key_str(&keys["grantee"])? })
+                        Ok(ScriptPolicy::SingleUse1of2 { issuer: key_str(f(keys, "issuer"))?, grantee: key_str(f(keys, "grantee"))? })
                     }
                     "guardian_slot_pending" => {
                         closed(keys, &["disposer", "challenger", "guardian"], &["disposer", "challenger", "guardian"])?;
-                        let d = o["delay_blocks"].as_u64().ok_or_else(|| LedgerError::script("delay_blocks must be an integer"))?;
+                        let d = f(o, "delay_blocks").as_u64().ok_or_else(|| LedgerError::script("delay_blocks must be an integer"))?;
                         if d > u32::MAX as u64 {
                             return Err(LedgerError::script("delay_blocks out of range"));
                         }
                         Ok(ScriptPolicy::GuardianSlotPending {
-                            disposer: BranchKeySpec::from_json(&keys["disposer"])?,
-                            challenger: BranchKeySpec::from_json(&keys["challenger"])?,
-                            guardian: key_str(&keys["guardian"])?,
+                            disposer: BranchKeySpec::from_json(f(keys, "disposer"))?,
+                            challenger: BranchKeySpec::from_json(f(keys, "challenger"))?,
+                            guardian: key_str(f(keys, "guardian"))?,
                             delay_blocks: d as u32,
                         })
                     }
@@ -468,103 +457,47 @@ impl ScriptPolicy {
     /// JSON value with canonical member names (inverse of [`ScriptPolicy::parse_structure`]).
     pub fn to_json(&self) -> Value {
         let mut o = Map::new();
-        o.insert("kind".into(), Value::String(self.kind().into()));
+        o.insert("kind", Value::String(self.kind().into()));
         let mut keys = Map::new();
         match self {
             ScriptPolicy::Key { pk } => {
-                o.insert("pk".into(), Value::String(pk.to_hex()));
+                o.insert("pk", Value::String(pk.to_hex()));
                 return Value::Object(o);
             }
             ScriptPolicy::Multisig { m, pks } => {
-                o.insert("m".into(), Value::from(*m as u64));
-                o.insert("pks".into(), Value::Array(pks.iter().map(|k| Value::String(k.to_hex())).collect()));
+                o.insert("m", Value::from(*m as u64));
+                o.insert("pks", Value::Array(pks.iter().map(|k| Value::String(k.to_hex())).collect()));
                 return Value::Object(o);
             }
             ScriptPolicy::EitherOf2 { a, b } | ScriptPolicy::BothOf2 { a, b } => {
-                keys.insert("a".into(), a.to_json());
-                keys.insert("b".into(), b.to_json());
+                keys.insert("a", a.to_json());
+                keys.insert("b", b.to_json());
             }
             ScriptPolicy::ArbiterOrBoth { a, b, arbiter } => {
-                keys.insert("a".into(), Value::String(a.to_hex()));
-                keys.insert("b".into(), Value::String(b.to_hex()));
-                keys.insert("arbiter".into(), arbiter.to_json());
+                keys.insert("a", Value::String(a.to_hex()));
+                keys.insert("b", Value::String(b.to_hex()));
+                keys.insert("arbiter", arbiter.to_json());
             }
             ScriptPolicy::SingleUse1of2 { issuer, grantee } => {
-                keys.insert("issuer".into(), Value::String(issuer.to_hex()));
-                keys.insert("grantee".into(), Value::String(grantee.to_hex()));
+                keys.insert("issuer", Value::String(issuer.to_hex()));
+                keys.insert("grantee", Value::String(grantee.to_hex()));
             }
             ScriptPolicy::GuardianSlotPending { disposer, challenger, guardian, delay_blocks } => {
-                keys.insert("disposer".into(), disposer.to_json());
-                keys.insert("challenger".into(), challenger.to_json());
-                keys.insert("guardian".into(), Value::String(guardian.to_hex()));
-                o.insert("delay_blocks".into(), Value::from(*delay_blocks as u64));
+                keys.insert("disposer", disposer.to_json());
+                keys.insert("challenger", challenger.to_json());
+                keys.insert("guardian", Value::String(guardian.to_hex()));
+                o.insert("delay_blocks", Value::from(*delay_blocks as u64));
             }
         }
-        o.insert("template".into(), Value::String(self.template().unwrap_or_default().into()));
-        o.insert("keys".into(), Value::Object(keys));
+        o.insert("template", Value::String(self.template().unwrap_or_default().into()));
+        o.insert("keys", Value::Object(keys));
         Value::Object(o)
     }
 
-    /// Canonical JCS bytes (RFC 8785 member ordering; all members are ASCII) used for
-    /// off-chain policy equality (SPEC-02 §3.1 "On-chain vs. off-chain policy identity").
+    /// Canonical JCS bytes (`sl_core::to_jcs` of [`ScriptPolicy::to_json`]) used for off-chain
+    /// policy equality (SPEC-02 §3.1 "On-chain vs. off-chain policy identity").
     pub fn canonical_jcs(&self) -> Vec<u8> {
-        let mut s = String::new();
-        match self {
-            ScriptPolicy::Key { pk } => {
-                s.push_str("{\"kind\":\"key\",\"pk\":");
-                push_jcs_str(&mut s, &pk.to_hex());
-                s.push('}');
-            }
-            ScriptPolicy::Multisig { m, pks } => {
-                s.push_str("{\"kind\":\"multisig\",\"m\":");
-                s.push_str(&m.to_string());
-                s.push_str(",\"pks\":");
-                push_jcs_key_array(&mut s, pks);
-                s.push('}');
-            }
-            _ => {
-                s.push('{');
-                if let ScriptPolicy::GuardianSlotPending { delay_blocks, .. } = self {
-                    s.push_str("\"delay_blocks\":");
-                    s.push_str(&delay_blocks.to_string());
-                    s.push(',');
-                }
-                s.push_str("\"keys\":{");
-                let mut entries: Vec<(&str, Vec<u8>)> = match self {
-                    ScriptPolicy::EitherOf2 { a, b } | ScriptPolicy::BothOf2 { a, b } => {
-                        vec![("a", a.canonical_jcs()), ("b", b.canonical_jcs())]
-                    }
-                    ScriptPolicy::ArbiterOrBoth { a, b, arbiter } => vec![
-                        ("a", BranchKeySpec::Key(*a).canonical_jcs()),
-                        ("arbiter", arbiter.canonical_jcs()),
-                        ("b", BranchKeySpec::Key(*b).canonical_jcs()),
-                    ],
-                    ScriptPolicy::SingleUse1of2 { issuer, grantee } => vec![
-                        ("grantee", BranchKeySpec::Key(*grantee).canonical_jcs()),
-                        ("issuer", BranchKeySpec::Key(*issuer).canonical_jcs()),
-                    ],
-                    ScriptPolicy::GuardianSlotPending { disposer, challenger, guardian, .. } => vec![
-                        ("challenger", challenger.canonical_jcs()),
-                        ("disposer", disposer.canonical_jcs()),
-                        ("guardian", BranchKeySpec::Key(*guardian).canonical_jcs()),
-                    ],
-                    _ => unreachable!(),
-                };
-                entries.sort_by(|x, y| x.0.cmp(y.0));
-                for (i, (k, v)) in entries.iter().enumerate() {
-                    if i > 0 {
-                        s.push(',');
-                    }
-                    push_jcs_str(&mut s, k);
-                    s.push(':');
-                    s.push_str(std::str::from_utf8(v).expect("ascii"));
-                }
-                s.push_str("},\"kind\":\"branch\",\"template\":");
-                push_jcs_str(&mut s, self.template().unwrap_or_default());
-                s.push('}');
-            }
-        }
-        s.into_bytes()
+        self.to_json().to_jcs()
     }
 
     /// `ScriptPolicy` revealed by a P2WPKH spend (`{"kind":"key","pk"}`).
@@ -796,7 +729,12 @@ fn canonical_pair(a: &BranchKeySpec, b: &BranchKeySpec) -> LedgerResult<()> {
     }
 }
 
-fn closed(o: &Map<String, Value>, allowed: &[&str], required: &[&str]) -> LedgerResult<()> {
+fn f<'a>(o: &'a Map, k: &str) -> &'a Value {
+    static NULL: Value = Value::Null;
+    o.get(k).unwrap_or(&NULL)
+}
+
+fn closed(o: &Map, allowed: &[&str], required: &[&str]) -> LedgerResult<()> {
     for k in o.keys() {
         if !allowed.contains(&k.as_str()) {
             return Err(LedgerError::script(format!("unexpected ScriptPolicy member {k:?}")));
@@ -825,24 +763,6 @@ fn key_array(v: &Value) -> LedgerResult<Vec<PubKey>> {
 fn small_uint(v: &Value, name: &str) -> LedgerResult<u8> {
     let n = v.as_u64().ok_or_else(|| LedgerError::script(format!("{name} must be a non-negative integer")))?;
     u8::try_from(n).map_err(|_| LedgerError::script(format!("{name} out of range")))
-}
-
-fn push_jcs_str(s: &mut String, v: &str) {
-    // Only ASCII hex / identifiers reach this helper; no escaping needed beyond quotes.
-    s.push('"');
-    s.push_str(v);
-    s.push('"');
-}
-
-fn push_jcs_key_array(s: &mut String, pks: &[PubKey]) {
-    s.push('[');
-    for (i, k) in pks.iter().enumerate() {
-        if i > 0 {
-            s.push(',');
-        }
-        push_jcs_str(s, &k.to_hex());
-    }
-    s.push(']');
 }
 
 /// Lowercase hex of a compiled policy's `scriptPubKey` (convenience).

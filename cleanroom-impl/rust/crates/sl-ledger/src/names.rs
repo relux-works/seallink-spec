@@ -6,7 +6,7 @@ use crate::error::{LedgerError, LedgerResult};
 use crate::hashes::{hash160, to_hex};
 use crate::policy::{is_native_segwit_v0, is_p2wpkh, is_p2wsh};
 use crate::script::{op, push_data, Instruction, ScriptReader, MAX_SCRIPT_ELEMENT_SIZE};
-use serde_json::{Map, Value};
+use sl_core::{Map, Value};
 
 /// Namecoin name transactions use `nVersion = 0x7100` (`NAMECOIN_TX_VERSION`, SPEC-02 §2.1).
 pub const NAMECOIN_TX_VERSION: u32 = 0x7100;
@@ -83,17 +83,17 @@ impl NameScript {
     /// `value` is not valid UTF-8.
     pub fn to_json(&self) -> Option<Value> {
         let mut o = Map::new();
-        o.insert("op".into(), Value::String(self.op.as_str().into()));
-        o.insert("trailing_script_pubkey".into(), Value::String(to_hex(&self.trailing_script_pubkey)));
+        o.insert("op", Value::String(self.op.as_str().into()));
+        o.insert("trailing_script_pubkey", Value::String(to_hex(&self.trailing_script_pubkey)));
         match self.op {
             NameOp::NameNew => {
-                o.insert("hash20".into(), Value::String(to_hex(&self.hash20?)));
+                o.insert("hash20", Value::String(to_hex(&self.hash20?)));
             }
             NameOp::NameFirstUpdate | NameOp::NameUpdate => {
-                o.insert("name".into(), Value::String(String::from_utf8(self.name.clone()).ok()?));
-                o.insert("value".into(), Value::String(String::from_utf8(self.value.clone()).ok()?));
+                o.insert("name", Value::String(String::from_utf8(self.name.clone()).ok()?));
+                o.insert("value", Value::String(String::from_utf8(self.value.clone()).ok()?));
                 if self.op == NameOp::NameFirstUpdate {
-                    o.insert("rand".into(), Value::String(to_hex(&self.rand)));
+                    o.insert("rand", Value::String(to_hex(&self.rand)));
                 }
             }
         }

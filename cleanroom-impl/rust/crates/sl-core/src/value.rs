@@ -409,7 +409,7 @@ impl<'a> IntoIterator for &'a Map {
     type Item = (&'a String, &'a Value);
     type IntoIter = std::iter::Map<std::slice::Iter<'a, (String, Value)>, fn(&'a (String, Value)) -> (&'a String, &'a Value)>;
     fn into_iter(self) -> Self::IntoIter {
-        fn f<'b>(e: &'b (String, Value)) -> (&'b String, &'b Value) {
+        fn f(e: &(String, Value)) -> (&String, &Value) {
             (&e.0, &e.1)
         }
         self.entries.iter().map(f as fn(&'a (String, Value)) -> (&'a String, &'a Value))

@@ -109,9 +109,24 @@ pub struct Expected {
 }
 
 impl Expected {
+    pub fn new(verdict: Verdict, refusal: Option<&str>) -> Expected {
+        Expected { verdict, refusal: refusal.map(String::from) }
+    }
+
     /// The pass rule: verdict and refusal must both match exactly.
     pub fn matches(&self, o: &Outcome) -> bool {
         o.verdict == self.verdict && o.refusal == self.refusal
+    }
+
+    /// Read an expectation from an object's members, e.g. a multi-step sub-step's
+    /// `(want_verdict, want_refusal)`; a missing or `null` refusal is `None`.
+    pub fn from_members(obj: &sl_core::Value, verdict_key: &str, refusal_key: &str) -> Option<Expected> {
+        let verdict = Verdict::parse(obj.str_of(verdict_key)?)?;
+        let refusal = match obj.get(refusal_key) {
+            None | Some(sl_core::Value::Null) => None,
+            Some(v) => Some(v.as_str()?.to_string()),
+        };
+        Some(Expected { verdict, refusal })
     }
 }
 

@@ -124,6 +124,7 @@ pub fn check_profile_w_input(input: &WitnessInput<'_>) -> LedgerResult<()> {
 
 /// Profile `W` check for a whole transaction's inputs (`CHAIN_TX_CONSTRUCTION` if there are no
 /// inputs or any input fails [`check_profile_w_input`]).
+// SPEC-GAP SL-LEDGER-G4: "non-empty" read as >= 1 input and a non-empty witness per input.
 pub fn check_profile_w(inputs: &[WitnessInput<'_>]) -> LedgerResult<()> {
     if inputs.is_empty() {
         return Err(LedgerError::tx_construction("Profile W transaction must have at least one input"));

@@ -16,6 +16,7 @@
 //! | [`witness`] | Witness Profile `W` (§5.1), strict BIP-66 DER, `SIGHASH_ALL` checks. |
 //! | [`tx`] | Transaction codec, txid/wtxid, coinbase / witness-commitment helpers, Merkle branches. |
 //! | [`sighash`] | BIP-143 sighash, stripped `scriptCode`, consensus ECDSA verification (high-S accepted). |
+//! | [`spv`] | Tier-2 SegWit inclusion checks 1–5 (64-byte rule, coinbase depth, txid/wtxid branches, BIP-141 commitment). |
 //! | [`header`] | Namecoin headers, `nBits`, PoW, chain work, params, retarget, MTP, header-chain state. |
 //! | [`auxpow`] | Namecoin `CAuxPow::check`. |
 //! | [`u256`] | 256-bit integer for targets and chain work. |
@@ -38,6 +39,7 @@ pub mod opreturn;
 pub mod policy;
 pub mod script;
 pub mod sighash;
+pub mod spv;
 pub mod tx;
 pub mod u256;
 pub mod witness;
@@ -70,3 +72,4 @@ pub use witness::{
     check_construction_profile, check_profile_w, check_profile_w_input, is_strict_der_sighash_all,
     is_strict_der_signature, WitnessInput,
 };
+pub use spv::{verify_segwit_inclusion, SegWitProofData, VerifiedInclusion};

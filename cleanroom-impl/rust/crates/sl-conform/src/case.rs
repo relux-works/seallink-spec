@@ -53,7 +53,9 @@ pub struct Case {
     pub runner: String,
     /// `case.module` (`core` or an optional module tag).
     pub module: String,
-    /// `case.inputs` (always an object).
+    /// `case.inputs` (always an object), passed verbatim: the harness validates only the
+    /// runner-contract key allowlist, never nested ABIs such as `chain`.
+    // SPEC-GAP CONF-G5
     pub inputs: Value,
     pub expected: Expected,
     /// Security: `note`. Matrix: empty.

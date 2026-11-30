@@ -348,6 +348,7 @@ pub fn fold_merkle_branch(leaf: [u8; 32], branch: &[[u8; 32]], mut index: u64) -
 /// [`fold_merkle_branch`] with the CVE-2012-2459 guard (a right-child node whose left sibling
 /// equals itself is a duplicated phantom position) and `index < 2^len(branch)`; `None` on
 /// violation.
+// SPEC-GAP SL-LEDGER-G9: "odd-position duplicate siblings" and the tx_index range.
 pub fn fold_merkle_branch_strict(leaf: [u8; 32], branch: &[[u8; 32]], index: u64) -> Option<[u8; 32]> {
     if branch.len() < 64 && index >> branch.len() != 0 {
         return None;

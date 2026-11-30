@@ -772,10 +772,10 @@ pub fn container_depth(v: &Value) -> usize {
     max
 }
 
-/// SPEC-01 Step 4 on an in-memory value: object root (`WIRE_JSON`), depth
-/// (`WIRE_SIZE`), `null` (`WIRE_VALUE`) > non-`uint53` numbers (`WIRE_NUMBER`)
-/// > forbidden code points / LF outside the allowlist (`WIRE_STRING`).
-/// (Duplicates cannot exist in a [`Map`].)
+/// SPEC-01 Step 4 on an in-memory value, in precedence order: object root
+/// (`WIRE_JSON`), depth (`WIRE_SIZE`), `null` (`WIRE_VALUE`), non-`uint53` numbers
+/// (`WIRE_NUMBER`), forbidden code points / LF outside the allowlist (`WIRE_STRING`).
+/// Duplicates cannot exist in a [`Map`].
 // SPEC-GAP CORE-G6
 pub fn check_value(v: &Value, lf: LfContext) -> Result<(), WireError> {
     let Value::Object(root) = v else {

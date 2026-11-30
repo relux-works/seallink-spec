@@ -5,7 +5,7 @@ use crate::error::{LedgerError, LedgerResult};
 use crate::hashes::{from_hex, hash_from_display_hex};
 use crate::header::{BlockHeader, NamecoinParams, VERSION_AUXPOW};
 use crate::tx::{fold_merkle_branch, Transaction};
-use serde_json::Value;
+use sl_core::Value;
 use std::fmt;
 
 /// Merged-mining header magic `fa be 6d 6d`.

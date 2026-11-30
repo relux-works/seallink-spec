@@ -16,6 +16,7 @@ impl std::fmt::Debug for PubKey {
 
 impl PubKey {
     /// Parse `^0[23][0-9a-f]{64}$`; any other string refuses `CHAIN_SCRIPT_UNSUPPORTED`.
+    // SPEC-GAP SL-LEDGER-G7: malformed key strings refuse CHAIN_SCRIPT_UNSUPPORTED (off-curve -> WIRE_KEY).
     pub fn from_hex(s: &str) -> LedgerResult<PubKey> {
         if s.len() != 66 || !(s.starts_with("02") || s.starts_with("03")) {
             return Err(LedgerError::script(format!("not a CompressedPubkey66: {s:?}")));

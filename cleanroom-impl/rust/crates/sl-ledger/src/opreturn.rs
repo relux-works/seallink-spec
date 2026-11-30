@@ -5,7 +5,7 @@
 use crate::error::{codes, LedgerError, LedgerResult};
 use crate::hashes::to_hex;
 use crate::script::op;
-use serde_json::{Map, Value};
+use sl_core::{Map, Value};
 
 /// `SLNK` magic.
 pub const SLNK_MAGIC: [u8; 4] = *b"SLNK";
@@ -227,27 +227,27 @@ impl SlnkFrame {
     /// `critical_scope`, `advisory`).
     pub fn to_decoded_json(&self) -> Value {
         let mut o = Map::new();
-        o.insert("action".into(), Value::String(format!("0x{:02x}", self.action())));
+        o.insert("action", Value::String(format!("0x{:02x}", self.action())));
         match self {
             SlnkFrame::Standard { commitment, loc_type, pointer, .. } | SlnkFrame::Advisory { commitment, loc_type, pointer, .. } => {
-                o.insert("version".into(), Value::from(1u64));
-                o.insert("commitment".into(), Value::String(to_hex(commitment)));
-                o.insert("loc_type".into(), Value::String(format!("0x{loc_type:02x}")));
+                o.insert("version", Value::from(1u64));
+                o.insert("commitment", Value::String(to_hex(commitment)));
+                o.insert("loc_type", Value::String(format!("0x{loc_type:02x}")));
                 if let Some(p) = pointer {
-                    o.insert("pointer".into(), Value::String(to_hex(p)));
+                    o.insert("pointer", Value::String(to_hex(p)));
                 }
                 if matches!(self, SlnkFrame::Advisory { .. }) {
-                    o.insert("advisory".into(), Value::Bool(true));
+                    o.insert("advisory", Value::Bool(true));
                 }
             }
             SlnkFrame::CompromiseBreak { typed_digest, h_c } => {
-                o.insert("version".into(), Value::from(1u64));
-                o.insert("commitment".into(), Value::String(to_hex(typed_digest)));
-                o.insert("loc_type".into(), Value::String("0x00".into()));
-                o.insert("h_c".into(), Value::from(*h_c));
+                o.insert("version", Value::from(1u64));
+                o.insert("commitment", Value::String(to_hex(typed_digest)));
+                o.insert("loc_type", Value::String("0x00".into()));
+                o.insert("h_c", Value::from(*h_c));
             }
             SlnkFrame::ForwardOnly { .. } => {
-                o.insert("critical_scope".into(), Value::String("forward_only".into()));
+                o.insert("critical_scope", Value::String("forward_only".into()));
             }
         }
         Value::Object(o)
@@ -333,6 +333,7 @@ pub enum OpReturnDecode {
 /// strict body). Refuses `CHAIN_FRAME_INVALID` for non-`OP_RETURN` scripts and for any malformed
 /// `SLNK` frame; `SLSC`/foreign `OP_RETURN`s decode to [`OpReturnDecode::Ignored`].
 /// Context checks (`0x0b` `h_c`) need [`SlnkFrame::check_confirmed_height`].
+// SPEC-GAP SL-LEDGER-G6: non-OP_RETURN input refuses; foreign OP_RETURN magics are ignored.
 pub fn decode_opreturn(script: &[u8]) -> LedgerResult<OpReturnDecode> {
     if script.first() != Some(&op::OP_RETURN) {
         return Err(LedgerError::frame("not an OP_RETURN script"));
@@ -445,6 +446,7 @@ pub struct LocatedFrame {
 /// Scan a transaction's outputs (SPEC-02 §5.2 item 1): ignore non-SLNK outputs (including
 /// `SLSC`), refuse `CHAIN_FRAME_INVALID` on more than one SLNK output, on a non-zero or
 /// unreported value, or on any malformed frame. `Ok(None)` when the tx carries no SLNK frame.
+// SPEC-GAP SL-LEDGER-G6: an unreported value fails closed.
 pub fn scan_slnk_outputs(outputs: &[OutputRef<'_>]) -> LedgerResult<Option<LocatedFrame>> {
     let mut found: Option<&OutputRef<'_>> = None;
     for o in outputs {
