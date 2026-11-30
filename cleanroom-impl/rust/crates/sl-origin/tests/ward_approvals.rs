@@ -28,8 +28,7 @@ fn run_assent(inputs: &Value) -> Result<(), String> {
     let cfg = config(inputs);
     let view = ChainView::from_value(inputs.get("chain").unwrap_or(&Value::Null));
     let assent = inputs.get("assent").ok_or("no assent")?;
-    let mut o = sl_wire::WireOptions::default();
-    o.expected_type = Some("seallink-assent/1".into());
+    let o = sl_wire::WireOptions::default().expect_type("seallink-assent/1");
     sl_wire::verify_wire_value(assent, &o).map_err(|e| e.code.to_string())?;
     let bundle = match inputs.get("origin_bundle") {
         Some(b) if !b.is_null() => b,

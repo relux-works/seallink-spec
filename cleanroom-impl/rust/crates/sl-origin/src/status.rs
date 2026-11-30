@@ -48,6 +48,7 @@ pub fn verify_origin_and_status(view: &ChainView, cfg: &OriginConfig, bundle: &V
 }
 
 /// `historical_existence_only`: certificate + seals at `<= eval_h` + optional binding claims.
+// SPEC-GAP ORIG-G23: no 0x0c anchor / status / roster / automaton evaluation in this mode.
 fn existence_only(ctx: &mut Ctx<'_>) -> RResult<OriginStatus> {
     let mut binding = None;
     if let Some(v) = ctx.bundle.get("name_binding").filter(|v| v.is_object()) {
@@ -63,7 +64,11 @@ fn existence_only(ctx: &mut Ctx<'_>) -> RResult<OriginStatus> {
         }
         binding = Some(effective(&b, b.policy().clone(), ctx.h_origin));
     }
-    Ok(status(ctx, if ctx.gp.is_some() { Capacity::Ward } else { Capacity::Autonomous }, binding, None, false, None, None))
+    let capacity = if ctx.gp.is_some() { Capacity::Ward } else { Capacity::Autonomous };
+    if ctx.opts.forbid_ward && capacity == Capacity::Ward {
+        return refuse(codes::WARD_AUTONOMOUS_FORBIDDEN, "ward cannot act autonomously at this entry point");
+    }
+    Ok(status(ctx, capacity, binding, None, false, None, None))
 }
 
 fn effective(b: &Bind, owner_policy: sl_ledger::ScriptPolicy, since: u64) -> EffectiveBinding {
@@ -158,7 +163,9 @@ fn finalize(ctx: &mut Ctx<'_>, spine: &Spine, roster: Option<RosterOutcome>, aut
         return Err(r.clone());
     }
     let b = &auto.binds[auto.active];
-    // assert_binding_id (before the admission state: a cancelled candidate stays forbidden).
+    // SPEC-GAP ORIG-G20: assert_binding_id must be the effective binding; superseded ->
+    // ORIGIN_BINDING_INVALID, pending / cancelled candidate or burned line -> RECOVERY_FORBIDDEN;
+    // checked before the admission state (a cancelled candidate stays forbidden after T).
     if let Some(a) = &ctx.opts.assert_binding_id {
         if a != &b.id {
             if auto.superseded.contains(a) {
@@ -205,6 +212,9 @@ fn finalize(ctx: &mut Ctx<'_>, spine: &Spine, roster: Option<RosterOutcome>, aut
         if card_p.str_of("kind") != Some(ctx.class.as_str()) || card_p.str_of("name") != Some(binding.name.as_str()) {
             return refuse(codes::ORIGIN_UNVERIFIED, "card kind / name != origin_class / bound name");
         }
+    }
+    if ctx.opts.forbid_ward && capacity == Capacity::Ward {
+        return refuse(codes::WARD_AUTONOMOUS_FORBIDDEN, format!("ward {} cannot act autonomously at this entry point", binding.name));
     }
     let majority = ctx.majority;
     Ok(status(ctx, capacity, Some(binding), roster, emancipated, Some(&auto), majority))

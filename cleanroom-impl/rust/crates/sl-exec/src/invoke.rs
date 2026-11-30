@@ -236,6 +236,8 @@ pub fn admit_and_reserve(view: &ChainView, exec: &ExecutorConfig, opts: &ExecOpt
         signed_request: Some(inv),
         arguments: Some(&args),
         require_contract: profile.as_ref().is_some_and(|p| p.flag("requires_contract")),
+        runtime_config: action == "agent/session" && args.str_of("op") == Some("start"),
+        live_contract: false,
         skip_anchors: false,
     };
     let backed: BackingOutcome = backing::verify_backing_steps_6_to_10(view, opts, exec, &chain, &bundle, journal, &breq)?;

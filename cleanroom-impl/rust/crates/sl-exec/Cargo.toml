@@ -13,5 +13,7 @@ sl-merkle = { path = "../sl-merkle" }
 sl-wire = { path = "../sl-wire" }
 sl-chain = { path = "../sl-chain" }
 sl-journal = { path = "../sl-journal" }
+sl-origin = { path = "../sl-origin" }
+sl-contracts = { path = "../sl-contracts" }
 regex = "1"
 getrandom = "0.2"

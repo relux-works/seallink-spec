@@ -132,6 +132,17 @@ impl ExecOptions {
     pub fn wire_typed(&self, t: &str) -> WireOptions {
         self.wire().expect_type(t)
     }
+    /// SPEC-04 configuration for `sl-origin` / `sl-contracts`.
+    pub fn origin_config(&self) -> sl_origin::OriginConfig {
+        sl_origin::OriginConfig {
+            chain: self.chain.clone(),
+            trusted_origin_issuer_pins: self.trusted_origin_issuer_pins.clone(),
+            required_depth: 1,
+            max_automaton_steps: self.max_automaton_steps,
+            enabled_modules: self.enabled_modules.clone(),
+            allowed_fido2_origins: self.allowed_fido2_origins.clone(),
+        }
+    }
     /// `max(required_depth, operator_min_depth)`.
     pub fn effective_depth(&self, required_depth: u64) -> u64 {
         self.chain.effective_depth(required_depth)

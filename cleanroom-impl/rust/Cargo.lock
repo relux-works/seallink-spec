@@ -554,11 +554,13 @@ dependencies = [
  "getrandom",
  "regex",
  "sl-chain",
+ "sl-contracts",
  "sl-core",
  "sl-crypto",
  "sl-journal",
  "sl-ledger",
  "sl-merkle",
+ "sl-origin",
  "sl-wire",
 ]
 

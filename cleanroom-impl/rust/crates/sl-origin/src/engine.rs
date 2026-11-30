@@ -219,6 +219,30 @@ pub(crate) fn verify_seals(ctx: &Ctx<'_>) -> RResult<()> {
     if let Some(s) = ctx.nr.get("recovery_seal") {
         seals.push(("recovery_seal", s, codes::ORIGIN_STATUS_INCOMPLETE));
     }
+    // Declared slot vacant UTXOs: `both_of_2(disposer_pk, arbiter_pk)` (SPEC-04 §2.1 item 4,
+    // §3.1 item 1). SPEC-GAP ORIG-G25: an unconfirmed / unknown vacant_utxo leaves that slot
+    // without authority (its walk never activates) instead of refusing the whole origin; a
+    // confirmed vacant_utxo with another script refuses CHAIN_SCRIPT_UNSUPPORTED.
+    if let Some(gp) = ctx.gp {
+        let vacant = sl_core::obj! {
+            "kind" => "branch",
+            "template" => "both_of_2",
+            "keys" => sl_core::obj! { "a" => gp.get("disposer_pk").cloned().unwrap_or(Value::Null), "b" => gp.get("arbiter_pk").cloned().unwrap_or(Value::Null) }
+        };
+        let swapped = sl_core::obj! {
+            "kind" => "branch",
+            "template" => "both_of_2",
+            "keys" => sl_core::obj! { "a" => gp.get("arbiter_pk").cloned().unwrap_or(Value::Null), "b" => gp.get("disposer_pk").cloned().unwrap_or(Value::Null) }
+        };
+        if let Ok(pol) = ScriptPolicy::from_json(&vacant).or_else(|_| ScriptPolicy::from_json(&swapped)) {
+            for s in gp.arr_of("slots") {
+                let Some(op) = util::outpoint_of(s, "vacant_utxo") else { continue };
+                if let Creation::ScriptMismatch(d) = seal_creation(ctx.view, &op, &pol, ctx.eval_h) {
+                    return refuse(codes::CHAIN_SCRIPT_UNSUPPORTED, format!("slot {} vacant_utxo: {d}", s.u64_of("slot").unwrap_or(0)));
+                }
+            }
+        }
+    }
     for (what, s, missing) in seals {
         let (Some(op), Some(pol)) = (Outpoint::from_value(s), util::policy_of(s, "script_policy")) else {
             return refuse(codes::CHAIN_SCRIPT_UNSUPPORTED, format!("{what} malformed"));
@@ -310,6 +334,8 @@ pub(crate) fn verify_initial_binding(ctx: &Ctx<'_>) -> RResult<(Bind, u64)> {
     if h_fu <= ctx.h_origin {
         return Err(bad(format!("{}: NAME_FIRSTUPDATE at {h_fu} <= h_origin {}", b.name, ctx.h_origin)));
     }
+    // SPEC-GAP ORIG-G7: a registration already bound to another origin (registered_bindings)
+    // refuses ORIGIN_BINDING_INVALID (SL-ORIG-003 item 4), not ORIGIN_UNVERIFIED (§2.1 item 3).
     if let Some(o) = ctx.view.registered_binding(&reg) {
         if o != ctx.origin_id {
             return Err(bad(format!("registration {reg} already bound to origin {o}")));

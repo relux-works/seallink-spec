@@ -49,8 +49,9 @@ pub fn credential_denial_key(credential_id: &Hash32) -> String {
 
 /// `verify_credential(...)` in the SPEC-05 §4.2 order:
 ///
-/// 1. wire pipeline (`WIRE_*`); 2. `supported_kinds` (`WIRE_TYPE`); 3. `(network, genesis)`
-/// (`CHAIN_MISMATCH`);
+/// 1. wire pipeline (`WIRE_*`);
+/// 2. `supported_kinds` (`WIRE_TYPE`);
+/// 3. `(network, genesis)` (`CHAIN_MISMATCH`);
 /// 4. `eternal` / `revocable`: confirmed `0x09` anchor (`CRED_ANCHOR_MISSING`,
 ///    `CHAIN_DEPTH_INSUFFICIENT`); `log_tracked`: durable log closure (`LOG_COMPROMISED`), then
 ///    `log_ctx` (`CHAIN_FRAME_INVALID` if absent), `0x14` inclusion at `h_anchor = h_cp`, head,
@@ -80,7 +81,8 @@ pub fn verify_credential(view: &ChainView, cfg: &LogsConfig, req: &CredentialReq
     let (h_anchor, log) = match lifecycle.as_str() {
         "log_tracked" => {
             let log_id = hex32_of(p, "log_id").ok_or_else(|| Refusal::new(codes::WIRE_MEMBER, "log_id missing"))?;
-            let v = verify_tracked(view, cfg, "cred", env, issuer, &ca, &log_id, credential_denial_key(&id), req.log_ctx, req.expected_log_id, req.heartbeat_max_blocks, journal.as_deref_mut(), budget)?;
+            let topts = TrackedOptions { expected_log_id: req.expected_log_id, heartbeat_max_blocks: req.heartbeat_max_blocks, ..Default::default() };
+            let v = verify_tracked(view, cfg, "cred", issuer, &ca, &log_id, credential_denial_key(&id), req.log_ctx, &topts, journal.as_deref_mut(), budget)?;
             (v.h_cp, Some(v))
         }
         _ => (anchor_record(view, cfg, req.anchor_txid, ACTION_ANCHOR, &ca)?.height, None),
@@ -101,12 +103,23 @@ pub fn verify_credential(view: &ChainView, cfg: &LogsConfig, req: &CredentialReq
     Ok(VerifiedCredential { credential_id: id, lifecycle, h_anchor, log })
 }
 
+/// Options of [`verify_tracked`].
+#[derive(Clone, Debug, Default)]
+pub struct TrackedOptions<'a> {
+    pub expected_log_id: Option<Hash32>,
+    pub heartbeat_max_blocks: Option<u64>,
+    /// Additional denial keys (e.g. the notary `target:<target_id>|*` veto).
+    pub extra_denials: Vec<DenialCheck<'a>>,
+    /// Override of `allow_reinstatement` (e.g. `GatekeeperPolicy.allow_reinstatement`).
+    pub allow_reinstatement: Option<bool>,
+}
+
 /// The `log_tracked` placement shared by credentials, notary acts and releases: durable log
 /// closure of `payload.log_id` first (`LOG_COMPROMISED`, even without `log_ctx`), then
 /// `log_ctx` (`CHAIN_FRAME_INVALID` when absent), [`verify_log_item`], and the primary denial key
 /// (`LOG_ENTRY_REVOKED`).
 #[allow(clippy::too_many_arguments)]
-pub fn verify_tracked(view: &ChainView, cfg: &LogsConfig, role: &str, _env: &Value, issuer: &Value, ca: &Hash32, log_id: &Hash32, key: String, log_ctx: Option<&Value>, expected_log_id: Option<Hash32>, heartbeat_max_blocks: Option<u64>, mut journal: Option<&mut FencedJournal>, budget: &mut Budget) -> RResult<VerifiedItem> {
+pub fn verify_tracked(view: &ChainView, cfg: &LogsConfig, role: &str, issuer: &Value, ca: &Hash32, log_id: &Hash32, key: String, log_ctx: Option<&Value>, opts: &TrackedOptions<'_>, mut journal: Option<&mut FencedJournal>, budget: &mut Budget) -> RResult<VerifiedItem> {
     if log_closed(journal.as_deref(), &sl_core::to_hex(log_id)) {
         return refuse(codes::LOG_COMPROMISED, format!("log {} is closed (LOG_COMPROMISED)", sl_core::to_hex(log_id)));
     }
@@ -119,9 +132,10 @@ pub fn verify_tracked(view: &ChainView, cfg: &LogsConfig, role: &str, _env: &Val
         issuer_name: issuer.str_of("name").unwrap_or_default().to_string(),
         issuer_registration: issuer.get("registration").and_then(Outpoint::from_value).ok_or_else(|| Refusal::new(codes::WIRE_MEMBER, "issuer.registration"))?,
     };
-    let opts = LogItemOptions { expected_log_id, heartbeat_max_blocks };
-    let v = verify_log_item(view, cfg, &item, &ctx, &opts, journal.as_deref_mut(), budget)?;
-    let d = DenialCheck { key, proof: lc.get("smt_proof"), record: lc.get("state_record"), inclusion: lc.get("state_record_inclusion"), required: true };
-    check_item_denials(view, cfg, &v, &[d], cfg.allow_reinstatement, journal)?;
+    let iopts = LogItemOptions { expected_log_id: opts.expected_log_id, heartbeat_max_blocks: opts.heartbeat_max_blocks };
+    let v = verify_log_item(view, cfg, &item, &ctx, &iopts, journal.as_deref_mut(), budget)?;
+    let mut ds = vec![DenialCheck { key, proof: lc.get("smt_proof"), record: lc.get("state_record"), inclusion: lc.get("state_record_inclusion"), required: true }];
+    ds.extend(opts.extra_denials.iter().cloned());
+    check_item_denials(view, cfg, &v, &ds, opts.allow_reinstatement.unwrap_or(cfg.allow_reinstatement), journal)?;
     Ok(v)
 }

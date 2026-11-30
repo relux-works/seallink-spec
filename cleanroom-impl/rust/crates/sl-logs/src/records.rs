@@ -213,6 +213,7 @@ pub struct VerifiedRecord {
 /// binding to the key, role, issuer and a log in scope (`CHAIN_FRAME_INVALID`), its optional
 /// inclusion, and its `link.<role>` signature / `0x0b` at `h_intro` (else `h_head`), whose
 /// refusals propagate.
+#[allow(clippy::too_many_arguments)]
 pub fn verify_leaf_record(view: &ChainView, cfg: &LogsConfig, scope: &LogScope<'_>, env: Option<&Value>, inclusion: Option<&Value>, key_str: &str, value: &Hash32, journal: Option<&mut FencedJournal>) -> RResult<VerifiedRecord> {
     let env = env.ok_or_else(|| frame_invalid("included SMT leaf without its state record"))?;
     let rec = StateRecord::verify_wire(env, cfg).map_err(|r| frame_invalid(format!("state record: {r}")))?;

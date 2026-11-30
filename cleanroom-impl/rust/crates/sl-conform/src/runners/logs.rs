@@ -10,7 +10,7 @@ use crate::registry::Registry;
 use crate::runners::chain::chain_config;
 use sl_chain::{ChainView, FencedJournal, Refusal};
 use sl_core::Value;
-use sl_logs::{verify_credential, verify_log_checkpoint, verify_log_fraud, verify_notary_act, verify_release, Budget, CheckpointRequest, CredentialRequest, HeadEffect, LogsConfig, NotaryRequest, ReleaseRequest};
+use sl_logs::{verify_artifact_ticket, verify_credential, verify_log_checkpoint, verify_log_fraud, verify_notary_act, verify_release, Budget, CheckpointRequest, CredentialRequest, HeadEffect, LogsConfig, NotaryRequest, ReleaseRequest};
 
 /// Register this area's runners.
 pub fn register(reg: &mut Registry) {
@@ -19,6 +19,8 @@ pub fn register(reg: &mut Registry) {
     reg.register("notary_act", |c| traced(c, run_notary_act));
     reg.register("release", |c| traced(c, run_release));
     reg.register("log_fraud", |c| traced(c, run_log_fraud));
+    reg.register("artifact_ticket", |c| traced(c, run_artifact_ticket));
+    reg.register("historical_rereg", |c| traced(c, run_historical_rereg));
 }
 
 /// Diagnostic trace of every outcome when `SL_LOGS_TRACE` is set (never affects verdicts).
@@ -41,7 +43,8 @@ pub fn logs_config(cfg: &VerifierConfig) -> LogsConfig {
         enabled_modules: cfg.enabled_modules.clone(),
         trusted_origin_issuer_pins: cfg.trusted_origin_issuer_pins.clone(),
         allowed_fido2_origins: cfg.allowed_fido2_origins.clone(),
-        write_issuer_closures: false,
+        write_issuer_closures: true,
+        risk_class: cfg.risk_class,
     }
 }
 
@@ -212,6 +215,7 @@ fn run_notary_act(case: &Case) -> Outcome {
         expected_notary_name: case.input_str("expected_notary_name"),
         allowed_notaries: allowed,
         withdrawal_doc: opt_obj(case, "withdrawal_doc"),
+        ..Default::default()
     };
     let mut budget = Budget::new(cfg.max_total_0x14_steps);
     match verify_notary_act(&view, &cfg, &req, journal.as_mut(), &mut budget) {
@@ -235,7 +239,7 @@ fn run_release(case: &Case) -> Outcome {
         (Ok(e), hb) => (e, hb),
         (Err(e), _) => return Outcome::harness_error(e),
     };
-    let req = ReleaseRequest { release: case.input("release"), anchor_txid: case.input_str("anchor_txid"), log_ctx: opt_obj(case, "log_ctx"), expected_log_id, heartbeat_max_blocks: hb };
+    let req = ReleaseRequest { release: case.input("release"), anchor_txid: case.input_str("anchor_txid"), log_ctx: opt_obj(case, "log_ctx"), expected_log_id, heartbeat_max_blocks: hb, ..Default::default() };
     let mut budget = Budget::new(cfg.max_total_0x14_steps);
     match verify_release(&view, &cfg, &req, journal.as_mut(), &mut budget) {
         Ok(v) => Outcome::admit().with_detail(format!("{} release {} #{} at h_anchor {}", v.lifecycle, v.product_id, v.release_seq, v.h_anchor)),
@@ -277,9 +281,83 @@ fn run_log_fraud(case: &Case) -> Outcome {
     Outcome::admit().with_detail(detail)
 }
 
-/// The optional post-fraud verification (`post_fraud_ticket` + `post_fraud_policy`,
-/// `post_fraud_release` + `post_fraud_log_ctx`).
+/// The optional post-fraud verification (`post_fraud_ticket` + `post_fraud_policy`, or
+/// `post_fraud_release` + `post_fraud_log_ctx`) against the journal holding the new closure.
 fn post_fraud(case: &Case, view: &ChainView, cfg: &LogsConfig, journal: Option<&mut FencedJournal>) -> Option<Outcome> {
-    let _ = (case, view, cfg, journal);
+    let mut budget = Budget::new(cfg.max_total_0x14_steps);
+    if let Some(t) = opt_obj(case, "post_fraud_ticket") {
+        let Some(p) = opt_obj(case, "post_fraud_policy") else { return Some(Outcome::harness_error("post_fraud_ticket without post_fraud_policy")) };
+        let mut c = cfg.clone();
+        c.enabled_modules.insert(sl_logs::ARTIFACT_MODULE.to_string());
+        return Some(match verify_artifact_ticket(view, &c, p, t, &[], journal, &mut budget) {
+            Ok(_) => Outcome::admit().with_detail("post-fraud ticket admitted"),
+            Err(r) => refusal(r),
+        });
+    }
+    if let Some(r) = opt_obj(case, "post_fraud_release") {
+        let req = ReleaseRequest { release: Some(r), log_ctx: opt_obj(case, "post_fraud_log_ctx"), ..Default::default() };
+        return Some(match verify_release(view, cfg, &req, journal, &mut budget) {
+            Ok(_) => Outcome::admit().with_detail("post-fraud release admitted"),
+            Err(r) => refusal(r),
+        });
+    }
     None
+}
+
+/// `artifact_ticket`: `verify_artifact_ticket(policy, ticket, ...)` (module
+/// `artifact-notarization`; `provisional_revocations` gossip).
+fn run_artifact_ticket(case: &Case) -> Outcome {
+    let (_, cfg) = match prologue(case) {
+        Ok(x) => x,
+        Err(o) => return o,
+    };
+    let view = view_of(case);
+    let mut journal = match journal_of(case) {
+        Ok(j) => j,
+        Err(r) => return refusal(r),
+    };
+    let (Ok(policy), Ok(ticket)) = (case.require("policy"), case.require("ticket")) else { return Outcome::harness_error("missing policy / ticket") };
+    let gossip = case.input_array("provisional_revocations");
+    let mut budget = Budget::new(cfg.max_total_0x14_steps);
+    match verify_artifact_ticket(&view, &cfg, policy, ticket, gossip, journal.as_mut(), &mut budget) {
+        Ok(t) => Outcome::admit().with_detail(format!("ticket admitted (voters {:?}, release_seq {:?})", t.voters, t.release_seq)),
+        Err(r) => refusal(r),
+    }
+}
+
+/// `historical_rereg` (RUNNERS.md §4.4): from ONE `ChainView`, (1) the new holder resolves live
+/// (`resolve_name` pinned to `new_registration` / `new_owner_policy`), (2) the old holder's live
+/// lookup refuses `NAME_OWNER_MISMATCH`, (3) the historical `eternal` credential anchored while
+/// registration #1 was live admits, (4) the post-expiry credential refuses `NAME_EXPIRED`.
+/// `ADMIT` iff all four hold; otherwise the first divergent sub-result is returned.
+fn run_historical_rereg(case: &Case) -> Outcome {
+    let (vc, cfg) = match prologue(case) {
+        Ok(x) => x,
+        Err(o) => return o,
+    };
+    let view = view_of(case);
+    let cc = chain_config(&vc);
+    let Some(name) = case.input_str("name") else { return Outcome::harness_error("missing name") };
+    let reg = |k: &str| case.input(k).and_then(sl_chain::Outpoint::from_value);
+    let new = sl_chain::ResolveOptions { expected_registration: reg("new_registration"), expected_owner_policy: case.input("new_owner_policy").cloned(), ..Default::default() };
+    if let Err(r) = sl_chain::resolve_name(&view, &cc, name, &new) {
+        return refusal(r.context("new holder"));
+    }
+    let old = sl_chain::ResolveOptions { expected_owner_policy: case.input("old_owner_policy").cloned(), ..Default::default() };
+    match sl_chain::resolve_name(&view, &cc, name, &old) {
+        Err(r) if r.code == sl_core::codes::NAME_OWNER_MISMATCH => {}
+        Err(r) => return refusal(r.context("old holder live lookup")),
+        Ok(_) => return Outcome::harness_error("old holder live lookup unexpectedly resolved"),
+    }
+    let mut budget = Budget::new(cfg.max_total_0x14_steps);
+    let req = CredentialRequest { credential: case.input("old_credential"), anchor_txid: case.input_str("old_anchor_txid"), ..Default::default() };
+    if let Err(r) = verify_credential(&view, &cfg, &req, None, &mut budget) {
+        return refusal(r.context("historical credential"));
+    }
+    let req = CredentialRequest { credential: case.input("post_expiry_credential"), anchor_txid: case.input_str("post_expiry_anchor_txid"), ..Default::default() };
+    match verify_credential(&view, &cfg, &req, None, &mut budget) {
+        Err(r) if r.code == sl_core::codes::NAME_EXPIRED => Outcome::admit().with_detail("new holder live, old holder NAME_OWNER_MISMATCH, historical ADMIT, post-expiry NAME_EXPIRED"),
+        Err(r) => refusal(r.context("post-expiry credential")),
+        Ok(_) => Outcome::harness_error("post-expiry credential unexpectedly admitted"),
+    }
 }

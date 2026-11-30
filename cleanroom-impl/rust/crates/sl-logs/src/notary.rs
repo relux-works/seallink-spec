@@ -1,6 +1,7 @@
 //! `verify_notary_act` (SPEC-05 §5, `SL-CONT-011`; RUNNERS.md §4.5 `notary_act`).
 
-use crate::credential::verify_tracked;
+use crate::credential::{verify_tracked, TrackedOptions};
+use crate::item::DenialCheck;
 use crate::env::{check_object_chain, hex32_of, Budget, LogsConfig};
 use crate::item::VerifiedItem;
 use crate::record::{anchor_record, check_record_closure, check_revocable_seal, ACTION_NOTARY_ANCHOR, ACTION_NOTARY_WITHDRAW};
@@ -33,6 +34,10 @@ pub struct NotaryRequest<'a> {
     pub allowed_notaries: Option<&'a [Value]>,
     /// Optional `seallink-credential-withdrawal/1` for a `0x05` spend.
     pub withdrawal_doc: Option<&'a Value>,
+    /// Additional `log_tracked` denial keys (the Gatekeeper `target:<target_id>|*` veto).
+    pub extra_denials: Vec<DenialCheck<'a>>,
+    /// Override of `allow_reinstatement`.
+    pub allow_reinstatement: Option<bool>,
 }
 
 /// A verified notary act.
@@ -126,7 +131,8 @@ pub fn verify_notary_act(view: &ChainView, cfg: &LogsConfig, req: &NotaryRequest
     let (h_anchor, log) = match lifecycle.as_str() {
         "log_tracked" => {
             let log_id = hex32_of(p, "log_id").ok_or_else(|| Refusal::new(codes::WIRE_MEMBER, "log_id missing"))?;
-            let v = verify_tracked(view, cfg, "notary", env, notary, &ca, &log_id, act_denial_key(&act_id), req.log_ctx, req.expected_log_id, req.heartbeat_max_blocks, journal.as_deref_mut(), budget)?;
+            let topts = TrackedOptions { expected_log_id: req.expected_log_id, heartbeat_max_blocks: req.heartbeat_max_blocks, extra_denials: req.extra_denials.clone(), allow_reinstatement: req.allow_reinstatement };
+            let v = verify_tracked(view, cfg, "notary", notary, &ca, &log_id, act_denial_key(&act_id), req.log_ctx, &topts, journal.as_deref_mut(), budget)?;
             (v.h_cp, Some(v))
         }
         _ => (anchor_record(view, cfg, req.anchor_txid, ACTION_NOTARY_ANCHOR, &ca)?.height, None),

@@ -183,7 +183,7 @@ pub fn verify_log_item(view: &ChainView, cfg: &LogsConfig, item: &LogItem<'_>, c
         head.anchor.height
     } else {
         let a = anchor_checkpoint(view, cfg, &item_cp, ctx.checkpoint_txid, codes::CRED_ANCHOR_MISSING)?;
-        verify_log_signer(view, cfg, &item_cp.issuer, &item_cp.env, &item_cp.role, a.height, journal.as_deref_mut())?;
+        verify_log_signer(view, cfg, &item_cp.issuer, &item_cp.env, &item_cp.role, a.height, journal)?;
         LogScope::new(&head).prove_member(&item_cp, ctx.checkpoints_proof)?;
         if a.height > head.anchor.height {
             return frame_err("confirming checkpoint confirmed after the head");

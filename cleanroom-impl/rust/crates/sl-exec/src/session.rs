@@ -189,7 +189,8 @@ pub fn verify_session_open(view: &ChainView, exec: &ExecutorConfig, opts: &ExecO
     let now = observe(view, opts, risk, &objs)?;
     crate::invoke::check_journal(journal, opts)?;
     let require_contract = leaf.capabilities().iter().filter_map(|c| c.str_of("action")).filter_map(|a| ActionProfile::resolve(a, Some(exec))).any(|p| p.flag("requires_contract"));
-    let breq = BackingRequest { action: None, profile: None, now, single_use: None, signed_request: Some(so), arguments: None, require_contract, skip_anchors: false };
+    let runtime_config = leaf.capabilities().iter().any(|c| c.str_of("action") == Some("agent/session"));
+    let breq = BackingRequest { action: None, profile: None, now, single_use: None, signed_request: Some(so), arguments: None, require_contract, runtime_config, live_contract: false, skip_anchors: false };
     let backed = backing::verify_backing_steps_6_to_10(view, opts, exec, &chain, &bundle, journal, &breq)?;
     if !early && !issuer_signed {
         backing::authenticate_named_recipient(view, opts, &leaf, &bundle, so, journal)?;
@@ -435,6 +436,10 @@ pub fn verify_bearer_session(view: &ChainView, exec: &ExecutorConfig, opts: &Exe
         signed_request: None,
         arguments: Some(args),
         require_contract: profile.as_ref().is_some_and(|p| p.flag("requires_contract")),
+        // SPEC-06 §5 item 2: "Whenever `contract_id` is present ... verify
+        // `runtime_config_sha256 == contract.config_sha256`".
+        runtime_config: true,
+        live_contract: true,
         skip_anchors: persisted.is_empty(),
     };
     let backed = verify_live_chain(view, opts, exec, &chain, &bundle, journal, &breq)?;

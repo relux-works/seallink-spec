@@ -28,8 +28,6 @@ pub(crate) struct Revision {
     /// `guardian_policy` (revision 1) or the roster payload.
     pub def: Value,
     pub delay: u64,
-    /// Confirmed `0x0f` height (`h_origin` for revision 1).
-    pub h_roster: u64,
     /// `h_roster + effective_delay_blocks` (`h_origin` for revision 1).
     pub eff_h: u64,
     pub record: Option<Value>,
@@ -87,7 +85,6 @@ pub(crate) fn walk(ctx: &mut Ctx<'_>) -> RResult<Option<RosterOutcome>> {
         revision_size: gp.u64_of("revision_size").unwrap_or(0),
         def: gp.clone(),
         delay: gp.u64_of("appointment_delay_blocks").unwrap_or(0),
-        h_roster: ctx.h_origin,
         eff_h: ctx.h_origin,
         record: None,
         slots: gp.arr_of("slots").iter().filter_map(|s| Some((s.u64_of("slot")?, SlotStart::InitialVacant(util::outpoint_of(s, "vacant_utxo")?)))).collect(),
@@ -102,6 +99,7 @@ pub(crate) fn walk(ctx: &mut Ctx<'_>) -> RResult<Option<RosterOutcome>> {
         steps += 1;
         match observe_spend(ctx.view, &cur, ctx.eval_h, ctx.live) {
             SpendObs::Unspent => break,
+            // SPEC-GAP ORIG-G28: an unconfirmed / unattributed roster_seal spend fails closed.
             SpendObs::Pending { detail } => return Err(incomplete(format!("roster_seal: {detail}"))),
             SpendObs::Confirmed { tx, height, .. } => {
                 ctx.check_depth(tx, "roster_seal spend")?;
@@ -203,7 +201,6 @@ fn verify_roster(ctx: &mut Ctx<'_>, rec: &Value, prev: &Revision, spent: &Outpoi
         revision_size: rp.u64_of("revision_size").unwrap_or(0),
         def: rp.clone(),
         delay,
-        h_roster: h,
         eff_h: h.saturating_add(delay),
         record: Some(rec.clone()),
         slots,
@@ -336,6 +333,8 @@ fn trace_slot(ctx: &mut Ctx<'_>, rev: &Revision, slot: u64, init: SlotState, unt
                 }
             }
             SlotPhase::Active => {
+                // SPEC-GAP ORIG-G26: a for-cause 0x0a halt is not distinguished (no ruling object
+                // is defined to lift its re-appointment bar).
                 if vacant_output(tx, rev) {
                     st = SlotState { slot, phase: SlotPhase::Vacant, outpoint: Some(Outpoint::new(tx.txid.clone(), 0)), guardian: None, detail: "halted to vacant".into() };
                 } else {
@@ -402,6 +401,9 @@ fn find_record(ctx: &Ctx<'_>, ca: &[u8; 32]) -> Option<Value> {
 }
 
 /// Shared `seallink-guardian/1` checks.
+// SPEC-GAP ORIG-G27: a transition whose record violates SL-ORIG-016 (pending / active policy
+// keys, delay) is invalid: the slot is contested_burned (GUARDIAN_INACTIVE on use) rather than
+// the origin refusing CHAIN_SCRIPT_UNSUPPORTED.
 fn verify_record_common(ctx: &mut Ctx<'_>, rev: &Revision, slot: u64, cur: &Outpoint, g: &Value, mode: &str, h: u64) -> Result<(), String> {
     util::wire(ctx.cfg, g, "seallink-guardian/1").map_err(|r| r.to_string())?;
     let gp = sl_core::payload_of(g);
@@ -551,7 +553,7 @@ fn verify_appointed(ctx: &mut Ctx<'_>, rev: &Revision, slot: u64, cur: &Outpoint
 }
 
 /// `0x0e` Stage 2 activation (SPEC-04 §3.4 item 3).
-fn verify_activation(ctx: &Ctx<'_>, _rev: &Revision, cur: &Outpoint, app: &PendingApp, tx: &Tx, h: u64) -> Result<GuardianInfo, String> {
+fn verify_activation(_ctx: &Ctx<'_>, _rev: &Revision, cur: &Outpoint, app: &PendingApp, tx: &Tx, h: u64) -> Result<GuardianInfo, String> {
     let gp = sl_core::payload_of(&app.record);
     let pending = util::policy_of(gp, "pending_policy").ok_or("pending_policy invalid")?;
     let ScriptPolicy::GuardianSlotPending { delay_blocks, .. } = &pending else { return Err("pending_policy".into()) };

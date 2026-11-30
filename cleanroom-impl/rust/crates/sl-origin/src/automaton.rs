@@ -207,6 +207,8 @@ pub(crate) fn run(ctx: &Ctx<'_>, spine: &Spine, initial: Bind, h_bind: u64) -> R
             }
         }
     }
+    // SPEC-GAP ORIG-G17: presenting recovery candidates under mode = "none" is an attempted
+    // recovery (RECOVERY_FORBIDDEN).
     if !ctx.dual && !ctx.bundle.arr_of("recovery_bindings").is_empty() {
         return refuse(codes::RECOVERY_FORBIDDEN, "recovery bindings presented under name_recovery.mode = none");
     }
@@ -245,6 +247,8 @@ pub(crate) fn run(ctx: &Ctx<'_>, spine: &Spine, initial: Bind, h_bind: u64) -> R
     };
     a.seed_heights(h_bind);
     a.schedule_rec_seal()?;
+    // SPEC-GAP ORIG-G24: one automaton step = one event height at which >= 1 transition
+    // applies (heights with no relevant transition are free).
     let budget = ctx.cfg.max_automaton_steps;
     let mut steps = 0u64;
     let mut from = h_bind;
@@ -343,7 +347,9 @@ impl<'c, 'a> Auto<'c, 'a> {
     /// Emancipation completed at or before `h` (Path 1 cooperative handover, or Path 2 governed
     /// recovery promoted post-trigger with a subject self-update).
     fn try_emancipate(&self, h: u64) -> Option<u64> {
-        // Path 2.
+        // Path 2. SPEC-GAP ORIG-G19: any confirmed subject self-update under B_rec.owner_policy
+        // at <= h qualifies (also one confirmed before h_rec / h_promo); emancipation takes
+        // effect at max(h_promo, H_self).
         if let Some((idx, trig)) = self.post_trigger_rec {
             if idx == self.active {
                 let b = &self.binds[idx];
@@ -378,7 +384,9 @@ impl<'c, 'a> Auto<'c, 'a> {
             pre.push(p);
         }
         pre.extend(self.childhood.iter().cloned());
-        // Pre-trigger updates on every binding the ward held.
+        // SPEC-GAP ORIG-G6: "pre-trigger guardian update" = every update on a binding the ward
+        // held (initial, superseded, current) confirmed before the trigger (`h < h_cap`, or
+        // block_time missing / `< T`), excluding the post-trigger B_rec being emancipated.
         let mut held: Vec<usize> = vec![0];
         held.extend(self.superseded_indices());
         held.push(self.active);
@@ -390,7 +398,7 @@ impl<'c, 'a> Auto<'c, 'a> {
             for u in &lin.upds {
                 let pre_trigger = match trig {
                     Trigger::Capacity(hc) => u.height < hc,
-                    // SPEC-GAP ORIG-G6: a missing block_time counts as pre-majority.
+                    // A missing block_time counts as pre-majority (SL-ORIG-011).
                     Trigger::Majority(t) => u.block_time.is_none_or(|bt| bt < t),
                 };
                 if pre_trigger {
@@ -531,7 +539,7 @@ impl<'c, 'a> Auto<'c, 'a> {
             return false;
         }
         if let Some(t) = self.ctx.majority {
-            // SPEC-GAP ORIG-G7: a missing cancel block_time fails closed as locked out.
+            // SL-ORIG-014: a missing cancel block_time fails closed as locked out.
             if bt.is_none_or(|bt| bt >= t) {
                 return true;
             }
@@ -573,12 +581,10 @@ impl<'c, 'a> Auto<'c, 'a> {
                     changed = true;
                 }
             }
-            Rebind::Unknown { cid, h_13, deadline, b1 } if opened(h_13) && h < deadline => {
-                if !self.cancel_frames(b1, h, &cid).is_empty() {
-                    self.rebind = Rebind::None;
-                    self.rebind_outcome = Some(RebindOutcome::CancelledRestored);
-                    changed = true;
-                }
+            Rebind::Unknown { cid, h_13, deadline, b1 } if opened(h_13) && h < deadline && !self.cancel_frames(b1, h, &cid).is_empty() => {
+                self.rebind = Rebind::None;
+                self.rebind_outcome = Some(RebindOutcome::CancelledRestored);
+                changed = true;
             }
             _ => {}
         }
@@ -601,12 +607,16 @@ impl<'c, 'a> Auto<'c, 'a> {
         if height != h {
             return Ok(false);
         }
-        if self.rec.is_some() {
-            // SPEC-GAP ORIG-G8: a recovery-seal spend while a recovery is pending is ignored
-            // until the pending recovery resolves.
-            return Ok(false);
-        }
         self.ctx.check_depth(tx, "recovery_seal spend")?;
+        if self.rec.is_some() {
+            // SPEC-GAP ORIG-G8: no 0x0c can be valid while a recovery is pending (it could
+            // supersede neither B_k nor the not-yet-active B_{k+1}): a confirmed spend of the
+            // continued recovery seal during the window is a provably malformed spend and burns
+            // the recovery line; the pending recovery itself is unaffected.
+            self.rec_burned = true;
+            self.rec_seal = None;
+            return Ok(true);
+        }
         match self.classify_recovery(tx, &seal, h)? {
             Err(_burn) => {
                 self.rec_burned = true;
@@ -725,7 +735,8 @@ impl<'c, 'a> Auto<'c, 'a> {
                 continue;
             }
             if self.rec.is_some() {
-                // Same-block 0x0c beats 0x13 (processed first in Phase 4): the 0x13 is rejected.
+                // SPEC-GAP ORIG-G18: same-block 0x0c beats 0x13 (processed first in Phase 4): the
+                // 0x13 is rejected (an earlier-opened 0x13 is `intercepted_by_0x0c`).
                 self.rebind_outcome = Some(RebindOutcome::Rejected);
                 changed = true;
                 continue;
@@ -749,7 +760,8 @@ impl<'c, 'a> Auto<'c, 'a> {
                 None => {
                     let min_d = if self.ctx.dual { MIN_REBIND_DELAY.max(self.rec_delay()) } else { MIN_REBIND_DELAY };
                     if min_d > VOLUNTARY_REBIND_MAX_DELAY {
-                        // The unknown preimage cannot satisfy the voluntary delay bounds: ignored.
+                        // SPEC-GAP ORIG-G21: the unknown preimage cannot satisfy the voluntary delay
+                        // bounds: ignored, reported as outcome `rejected`.
                         self.rebind_outcome = Some(RebindOutcome::Rejected);
                         changed = true;
                         continue;
@@ -766,6 +778,8 @@ impl<'c, 'a> Auto<'c, 'a> {
                             self.forbidden.insert(self.binds[c].id.clone());
                             self.add_height(h + d);
                         }
+                        // SPEC-GAP ORIG-G22: an incomplete B_2 history at proposal fails closed
+                        // (not a deterministic rejection).
                         Err(Tri::Incomplete(d)) => {
                             self.fail = Some(Refusal::new(codes::ORIGIN_STATUS_INCOMPLETE, format!("0x13 at {h}: B_2 history {d}")));
                             return Ok(true);
@@ -966,10 +980,11 @@ impl<'c, 'a> Auto<'c, 'a> {
     }
 }
 
-/// Three-valued status.
+/// Three-valued status (the strings are diagnostics).
 #[derive(Debug)]
 pub(crate) enum Tri {
     Valid,
+    #[allow(dead_code)]
     Invalid(String),
     Incomplete(String),
 }

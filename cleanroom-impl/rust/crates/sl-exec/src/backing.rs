@@ -59,6 +59,10 @@ pub struct BackingRequest<'a> {
     pub arguments: Option<&'a Value>,
     /// Step 8: the authorized action(s) require a contract-bound grant (`GRANT_CONTRACT_REQUIRED`).
     pub require_contract: bool,
+    /// Step 8 runtime `config_sha256` check (the executor launches a configured agent).
+    pub runtime_config: bool,
+    /// Bearer-use live contract re-verification instead of the full Step 8 (no assents).
+    pub live_contract: bool,
     /// Skip Step 10c issuance-anchor re-verification (the anchors of the authority path are not
     /// known, e.g. a bearer session whose `proof_path` was not persisted at open).
     pub skip_anchors: bool,
@@ -114,7 +118,11 @@ pub fn verify_backing_steps_6_to_10(view: &ChainView, opts: &ExecOptions, exec: 
         return refuse(codes::GRANT_CONTRACT_REQUIRED, "action requires a contract-bound grant");
     }
     if chain.grants.iter().any(|g| g.contract_id().is_some()) {
-        deps::verify_contract_binding(view, opts, exec, chain, bundle, req.now, journal).map_err(|r| r.context("step 8"))?;
+        if req.live_contract {
+            deps::verify_contract_live(view, opts, exec, chain, bundle, req, journal).map_err(|r| r.context("step 8"))?;
+        } else {
+            deps::verify_contract_binding(view, opts, exec, chain, bundle, req, journal).map_err(|r| r.context("step 8"))?;
+        }
     }
     // Step 9.
     let row = verify_delegation(view, opts, chain, bundle, journal).map_err(|r| r.context("step 9"))?;

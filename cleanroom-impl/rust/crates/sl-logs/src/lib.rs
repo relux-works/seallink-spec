@@ -26,9 +26,10 @@ pub mod record;
 pub mod records;
 pub mod release;
 pub mod signer;
+pub mod ticket;
 
 pub use checkpoint::{anchor_checkpoint, check_head_fresh, check_layout, walk_seal_chain, Anchored, Checkpoint, WalkEnd, ACTION_LOG_CHECKPOINT, CHECKPOINT_TYPE};
-pub use credential::{credential_denial_key, verify_credential, CredentialRequest, VerifiedCredential, CREDENTIAL_TYPE};
+pub use credential::{credential_denial_key, verify_credential, verify_tracked, CredentialRequest, TrackedOptions, VerifiedCredential, CREDENTIAL_TYPE};
 pub use env::{Budget, LogsConfig};
 pub use fraud::{verify_log_fraud, FraudMode, ProvenFraud, FRAUD_TYPE};
 pub use head::{apply_head, close_log, log_closed, HeadEffect, LogHead};
@@ -39,3 +40,4 @@ pub use notary::{act_denial_key, check_artifact_target, target_denial_key, verif
 pub use records::{LogScope, RecordKind, StateRecord, VerifiedRecord};
 pub use release::{release_denial_key, verify_release, ReleaseRequest, VerifiedRelease, RELEASE_TYPE};
 pub use signer::{verify_signer, SignerCheck};
+pub use ticket::{map_gatekeeper, verify_artifact_ticket, AdmittedTicket, ARTIFACT_MODULE, TICKET_TYPE};

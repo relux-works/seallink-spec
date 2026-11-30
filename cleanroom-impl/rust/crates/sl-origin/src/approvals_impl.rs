@@ -27,7 +27,8 @@ pub(crate) fn verify(view: &ChainView, cfg: &OriginConfig, status: &OriginStatus
         return refuse(codes::WARD_AUTONOMOUS_FORBIDDEN, "ward carrier must carry guardian_approvals[] instead of top-level signatures");
     }
     let approvals = envelope.arr_of("guardian_approvals");
-    // 2. origin / ward name.
+    // 2. origin / ward name. SPEC-GAP ORIG-G29: ORIGIN_UNVERIFIED per SL-ORIG-006 step 2 (the
+    // identity-link statement vectors expect GUARDIAN_QUORUM_UNMET; callers pre-check).
     if gc.str_of("origin_id") != Some(status.origin_id.as_str()) || gc.str_of("ward_name") != Some(status.active_name()) {
         return refuse(codes::ORIGIN_UNVERIFIED, "guardian_context origin_id / ward_name != verified ward");
     }

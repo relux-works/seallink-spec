@@ -2,7 +2,7 @@
 //! output script checks, policy / `NamePin` comparisons.
 
 use crate::types::OriginConfig;
-use sl_chain::{refuse, ChainView, Outpoint, RResult, Refusal, Tx, TxInput};
+use sl_chain::{refuse, ChainView, Outpoint, RResult, Refusal, Tx};
 use sl_core::{codes, Value};
 use sl_ledger::{BranchKeySpec, ScriptPolicy};
 
@@ -28,11 +28,6 @@ pub(crate) fn hex(h: &[u8; 32]) -> String {
 /// `id(obj)` hex.
 pub(crate) fn id_hex(v: &Value) -> String {
     hex(&sl_core::object_id(v))
-}
-
-/// `content_addr(obj)` hex.
-pub(crate) fn ca_hex(v: &Value) -> String {
-    hex(&sl_core::content_addr(v))
 }
 
 /// SPEC-01 §7 pipeline on an embedded object with an expected type.
@@ -71,11 +66,6 @@ pub(crate) fn spec_jcs(v: &Value) -> Option<Vec<u8>> {
     BranchKeySpec::from_json(v).ok().map(|s| s.canonical_jcs())
 }
 
-/// `true` iff two `BranchKeySpec` values are canonically equal.
-pub(crate) fn same_spec(a: &Value, b: &Value) -> bool {
-    matches!((spec_jcs(a), spec_jcs(b)), (Some(x), Some(y)) if x == y)
-}
-
 /// `true` iff `policy` is `both_of_2(x, y)` (unordered pair).
 pub(crate) fn is_both_of_2(policy: &ScriptPolicy, x: &Value, y: &Value) -> bool {
     let ScriptPolicy::BothOf2 { a, b } = policy else { return false };
@@ -110,7 +100,7 @@ pub(crate) fn same_name_pin(a: &Value, b: &Value) -> bool {
 }
 
 /// The output `(txid, vout)` script bytes, if reported and well-formed.
-pub(crate) fn output_script<'a>(tx: &'a Tx, vout: u64) -> Option<&'a [u8]> {
+pub(crate) fn output_script(tx: &Tx, vout: u64) -> Option<&[u8]> {
     tx.outputs.get(&vout).and_then(|o| o.script_pubkey.bytes())
 }
 
@@ -125,7 +115,7 @@ pub(crate) enum SpendObs<'a> {
     /// No spend at or below the evaluation height (and none pending for live evaluation).
     Unspent,
     /// Confirmed on the active chain at `height <= eval_h`.
-    Confirmed { tx: &'a Tx, height: u64, input: Option<&'a TxInput> },
+    Confirmed { tx: &'a Tx, height: u64 },
     /// Spent in the mempool, absent from the UTXO set with an unknown spender, or spent by an
     /// unknown transaction: inconclusive.
     Pending { detail: String },
@@ -162,8 +152,7 @@ pub(crate) fn observe_spend<'a>(view: &'a ChainView, op: &Outpoint, eval_h: u64,
         }
     }
     if let Some((tx, height)) = best {
-        let input = tx.input_spending(op).map(|(_, i)| i);
-        return SpendObs::Confirmed { tx, height, input };
+        return SpendObs::Confirmed { tx, height };
     }
     if let Some(d) = pending {
         return SpendObs::Pending { detail: d };

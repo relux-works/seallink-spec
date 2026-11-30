@@ -25,8 +25,11 @@ pub struct LogsConfig {
     pub trusted_origin_issuer_pins: Vec<Value>,
     /// Native FIDO2 origins (`allowed_fido2_origins`).
     pub allowed_fido2_origins: Vec<String>,
-    /// `0x0b` / role closures are durably journaled before refusing.
+    /// `0x0b` / role closures are durably journaled before refusing (when a journal is
+    /// supplied; default `true`).
     pub write_issuer_closures: bool,
+    /// `risk_class` for chain observation (default 1).
+    pub risk_class: u64,
 }
 
 impl Default for LogsConfig {
@@ -40,7 +43,8 @@ impl Default for LogsConfig {
             enabled_modules: std::iter::once("core".to_string()).collect(),
             trusted_origin_issuer_pins: Vec::new(),
             allowed_fido2_origins: Vec::new(),
-            write_issuer_closures: false,
+            write_issuer_closures: true,
+            risk_class: 1,
         }
     }
 }
@@ -171,4 +175,38 @@ pub fn remap_except_propagated(r: Refusal, code: &'static str) -> Refusal {
 /// The codes that propagate unconditionally through nested log verification.
 pub fn is_propagated(code: &str) -> bool {
     matches!(code, codes::LOG_COMPROMISED | codes::CRED_ISSUER_CLOSED | codes::JOURNAL_LOST | codes::JOURNAL_FENCED)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn budget_exhausts() {
+        let mut b = Budget::new(2);
+        assert!(b.step().is_ok() && b.step().is_ok());
+        assert_eq!(b.step().unwrap_err().code, codes::CHAIN_FRAME_INVALID);
+    }
+
+    #[test]
+    fn confirmation_and_depth() {
+        let v = sl_core::parse_json(br#"{"tip_height":100,"blocks":{"bb":90},"txs":{
+            "a":{"confirmed_height":91},
+            "b":{"confirmed_height":90,"block_hash":"bb"},
+            "c":{"confirmed_height":91,"block_hash":"bb"},
+            "d":{"confirmed_height":101},
+            "e":{"in_mempool":true}}}"#)
+        .unwrap();
+        let view = ChainView::from_value(&v);
+        let d = |t: &str| depth(&view, view.tx(t).unwrap());
+        assert_eq!((d("a"), d("b"), d("c"), d("d"), d("e")), (10, 11, 0, 0, 0));
+    }
+
+    #[test]
+    fn propagated_codes_survive_remap() {
+        let r = remap_except_propagated(Refusal::new(codes::LOG_COMPROMISED, "x"), codes::CHAIN_FRAME_INVALID);
+        assert_eq!(r.code, codes::LOG_COMPROMISED);
+        let r = remap_except_propagated(Refusal::new(codes::CHAIN_DEPTH_INSUFFICIENT, "x"), codes::CHAIN_FRAME_INVALID);
+        assert_eq!(r.code, codes::CHAIN_FRAME_INVALID);
+    }
 }

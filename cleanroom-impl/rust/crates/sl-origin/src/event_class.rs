@@ -95,3 +95,45 @@ pub fn derive_event_class(doc: &Value) -> EventClass {
 pub fn required_slots(quorums: &Value, class: EventClass, revision_size: u64) -> Option<u64> {
     sl_wire::required_slots(quorums.get(class.as_str())?, revision_size)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn grant(extra: Value) -> Value {
+        let mut p = sl_core::parse_json(br#"{"type":"seallink-grant/1","capabilities":[{"action":"mail/read"}]}"#).unwrap();
+        if let (Some(m), Some(e)) = (p.as_object_mut(), extra.as_object()) {
+            for (k, v) in e.iter() {
+                m.insert(k.clone(), v.clone());
+            }
+        }
+        sl_core::obj! { "payload" => p }
+    }
+
+    #[test]
+    fn derived_classes() {
+        let j = |s: &str| sl_core::parse_json(s.as_bytes()).unwrap();
+        assert_eq!(derive_event_class(&grant(j("{}"))), EventClass::RoutineRead);
+        assert_eq!(derive_event_class(&grant(j(r#"{"revocation":{"kind":"single_use"}}"#))), EventClass::EffectGrant);
+        assert_eq!(derive_event_class(&grant(j(r#"{"capabilities":[{"action":"mail/read","quotas":[]}]}"#))), EventClass::EffectGrant);
+        assert_eq!(derive_event_class(&grant(j(r#"{"capabilities":[{"action":"mail/send"}]}"#))), EventClass::EffectGrant);
+        assert_eq!(derive_event_class(&grant(j(r#"{"contract_id":"00"}"#))), EventClass::ContractAssent);
+        assert_eq!(derive_event_class(&grant(j(r#"{"capabilities":[{"action":"x/custom"}]}"#))), EventClass::ContractAssent);
+        assert_eq!(derive_event_class(&grant(j(r#"{"delegate":{},"capabilities":[{"action":"x/custom"}]}"#))), EventClass::CustodyChange);
+        assert_eq!(derive_event_class(&grant(j(r#"{"delegate":{}}"#))), EventClass::CustodyChange);
+        let assent = |t: &str| sl_core::obj! { "payload" => sl_core::obj! { "type" => "seallink-assent/1", "target_type" => t } };
+        assert_eq!(derive_event_class(&assent("seallink-contract/1")), EventClass::ContractAssent);
+        assert_eq!(derive_event_class(&assent("seallink-migration/1")), EventClass::CustodyChange);
+        assert_eq!(derive_event_class(&sl_core::obj! { "payload" => sl_core::obj! { "type" => "seallink-termination/1" } }), EventClass::ContractAssent);
+    }
+
+    #[test]
+    fn required_threshold() {
+        let q = sl_core::parse_json(br#"{"routine_read":{"num":1,"den":2,"min":1},"contract_assent":{"num":1,"den":1,"min":2}}"#).unwrap();
+        assert_eq!(required_slots(&q, EventClass::RoutineRead, 3), Some(2));
+        assert_eq!(required_slots(&q, EventClass::RoutineRead, 1), Some(1));
+        assert_eq!(required_slots(&q, EventClass::ContractAssent, 2), Some(2));
+        assert_eq!(required_slots(&q, EventClass::EffectGrant, 2), None);
+        assert!(EventClass::RoutineRead < EventClass::CustodyChange);
+    }
+}

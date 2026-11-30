@@ -1,6 +1,6 @@
 //! `verify_release` (SPEC-05 §7, `SL-CONT-013`; RUNNERS.md §4.5 `release`).
 
-use crate::credential::verify_tracked;
+use crate::credential::{verify_tracked, TrackedOptions};
 use crate::env::{check_object_chain, hex32_of, Budget, LogsConfig};
 use crate::item::VerifiedItem;
 use crate::notary::check_artifact_target;
@@ -24,6 +24,8 @@ pub struct ReleaseRequest<'a> {
     pub log_ctx: Option<&'a Value>,
     pub expected_log_id: Option<Hash32>,
     pub heartbeat_max_blocks: Option<u64>,
+    /// Override of `allow_reinstatement`.
+    pub allow_reinstatement: Option<bool>,
 }
 
 /// A verified release record.
@@ -68,7 +70,8 @@ pub fn verify_release(view: &ChainView, cfg: &LogsConfig, req: &ReleaseRequest<'
     let (h_anchor, log) = match lifecycle.as_str() {
         "log_tracked" => {
             let log_id = hex32_of(p, "log_id").ok_or_else(|| Refusal::new(codes::WIRE_MEMBER, "log_id missing"))?;
-            let v = verify_tracked(view, cfg, "release", env, issuer, &ca, &log_id, release_denial_key(&release_id), req.log_ctx, req.expected_log_id, req.heartbeat_max_blocks, journal.as_deref_mut(), budget)?;
+            let topts = TrackedOptions { expected_log_id: req.expected_log_id, heartbeat_max_blocks: req.heartbeat_max_blocks, allow_reinstatement: req.allow_reinstatement, ..Default::default() };
+            let v = verify_tracked(view, cfg, "release", issuer, &ca, &log_id, release_denial_key(&release_id), req.log_ctx, &topts, journal.as_deref_mut(), budget)?;
             (v.h_cp, Some(v))
         }
         _ => (anchor_record(view, cfg, req.anchor_txid, ACTION_ANCHOR, &ca)?.height, None),
