@@ -1,0 +1,112 @@
+### sig restart_recovery accept-restart-recovery-quota-free-guardian-message-receipt#sig
+  site=post_restart_steps/0/bundle/grants/0/guardian_approvals/0/signatures/sigs/0/sig
+  GO  : FAIL accept-restart-recovery-quota-free-guardian-message-receipt#sig [restart_recovery/core] want (ADMIT,) got (REFUSE,STEP_MISMATCH) post-gm-cached-retry: got REFUSE POSTCONDITION cached receipt
+  RUST: 
+### sig session_lifecycle d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#sig
+  site=steps/0/bundle/grants/0/signatures/sigs/0/sig
+  GO  : 
+  RUST: d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#sig [session_lifecycle]: expected ADMIT got REFUSE/HARNESS_ERROR — step 0 session_open cm: want REFUSE/CHAIN_MISMATCH, got REFUSE/WIRE_SIGNATURE (bundle.grants[0]: root envelope signatures)
+### sig session_lifecycle d8-mk-2a-session-open-single-use-grant-refuse#sig
+  site=steps/0/bundle/grants/0/signatures/sigs/0/sig
+  GO  : 
+  RUST: d8-mk-2a-session-open-single-use-grant-refuse#sig [session_lifecycle]: expected ADMIT got REFUSE/HARNESS_ERROR — step 0 session_open su-refuse: want REFUSE/SESSION_INVALID, got REFUSE/WIRE_SIGNATURE (bundle.grants[0]: root envelope signatures)
+### sig log_checkpoint d13-h7b-log-head-reorg-same-payload-new-txid-updates-head#sig
+  site=checkpoint/signatures/sigs/0/sig
+  GO  : FAIL d13-h7b-log-head-reorg-same-payload-new-txid-updates-head#sig [log_checkpoint/core] want (ADMIT,) got (REFUSE,POSTCONDITION) journal writes
+  RUST: d13-h7b-log-head-reorg-same-payload-new-txid-updates-head#sig [log_checkpoint]: expected ADMIT got REFUSE/WIRE_SIGNATURE — root envelope signatures
+### hplus session_lifecycle d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#hplus
+  site=steps/0/bundle/grants/0/payload/not_after_height
+  GO  : 
+  RUST: d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#hplus [session_lifecycle]: expected ADMIT got REFUSE/HARNESS_ERROR — step 0 session_open cm: want REFUSE/CHAIN_MISMATCH, got REFUSE/WIRE_SIGNATURE (bundle.grants[0]: root envelope signatures)
+### hplus session_lifecycle d8-mk-2a-session-open-single-use-grant-refuse#hplus
+  site=steps/0/bundle/grants/0/payload/not_after_height
+  GO  : 
+  RUST: d8-mk-2a-session-open-single-use-grant-refuse#hplus [session_lifecycle]: expected ADMIT got REFUSE/HARNESS_ERROR — step 0 session_open su-refuse: want REFUSE/SESSION_INVALID, got REFUSE/WIRE_SIGNATURE (bundle.grants[0]: root envelope signatures)
+### hplus assent d14-h08-historical-ward-assent-output-spent-by-0x07-admit#hplus
+  site=anchor_height
+  GO  : 
+  RUST: d14-h08-historical-ward-assent-output-spent-by-0x07-admit#hplus [assent]: expected ADMIT got REFUSE/CHAIN_FRAME_INVALID — 0x07 anchor 74a1fbcb5a85c3f54c48ce254c5b60091c7d07d317e7b11ae61a13bf4043b43e confirmed at 749999 != anchor_height 750000
+### hminus session_lifecycle d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#hminus
+  site=steps/0/bundle/grants/0/payload/not_after_height
+  GO  : 
+  RUST: d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#hminus [session_lifecycle]: expected ADMIT got REFUSE/HARNESS_ERROR — step 0 session_open cm: want REFUSE/CHAIN_MISMATCH, got REFUSE/WIRE_SIGNATURE (bundle.grants[0]: root envelope signatures)
+### hminus session_lifecycle d8-mk-2a-session-open-single-use-grant-refuse#hminus
+  site=steps/0/bundle/grants/0/payload/not_after_height
+  GO  : 
+  RUST: d8-mk-2a-session-open-single-use-grant-refuse#hminus [session_lifecycle]: expected ADMIT got REFUSE/HARNESS_ERROR — step 0 session_open su-refuse: want REFUSE/SESSION_INVALID, got REFUSE/WIRE_SIGNATURE (bundle.grants[0]: root envelope signatures)
+### tplus chain_obs bnd-rebracket-rc1-tip-age-exact-3600-admit#tplus
+  site=chain/now
+  GO  : 
+  RUST: bnd-rebracket-rc1-tip-age-exact-3600-admit#tplus [chain_obs]: expected ADMIT got REFUSE/CHAIN_CLOCK_ERROR — recheck clock precedes the initial decision clock
+### tplus chain_obs bnd-rebracket-rc2-tip-age-exact-5400-admit#tplus
+  site=chain/now
+  GO  : 
+  RUST: bnd-rebracket-rc2-tip-age-exact-5400-admit#tplus [chain_obs]: expected ADMIT got REFUSE/CHAIN_CLOCK_ERROR — recheck clock precedes the initial decision clock
+### tplus invocation d16-bnd-rebracket-future-bound-exact-600-admit#tplus
+  site=chain/now
+  GO  : 
+  RUST: d16-bnd-rebracket-future-bound-exact-600-admit#tplus [invocation]: expected ADMIT got REFUSE/CHAIN_CLOCK_ERROR — recheck clock precedes the initial decision clock
+### tminus session_lifecycle d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) cm: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d7-6b-session-open-closed-grant-refuse#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d7-6b-session-open-closed-grant-refuse#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) closed: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d7-6b-session-open-named-recipient-missing-refuse#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d7-6b-session-open-named-recipient-missing-refuse#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) ghost: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d10-l1-bearer-reorged-anchor-and-missing-target-refuse#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d10-l1-bearer-reorged-anchor-and-missing-target-refuse#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) open: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d10-l1-bearer-0x02-batch-anchor-recheck#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d10-l1-bearer-0x02-batch-anchor-recheck#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) open-0x02: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d10-l1-bearer-same-block-aba-exact-rbh-admit#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d10-l1-bearer-same-block-aba-exact-rbh-admit#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) open-at-exact-rbh: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d10-l1-bearer-anchor-exact-boundaries#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d10-l1-bearer-anchor-exact-boundaries#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) open-d3: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d12-h5-bearer-session-recent-block-reorg-refuse#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d12-h5-bearer-session-recent-block-reorg-refuse#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) open-h5: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d15-hw-session-open-ed25519-admit#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d15-hw-session-open-ed25519-admit#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) open-ed25519: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus session_lifecycle d16-mut-session-executor-ref-all-refusal-paths#tminus
+  site=steps/0/chain/now
+  GO  : FAIL d16-mut-session-executor-ref-all-refusal-paths#tminus [session_lifecycle/bearer-sessions] want (ADMIT,) got (REFUSE,STEP_MISMATCH) open-er: got REFUSE SESSION_INVALID open.go:128
+  RUST: 
+### tminus federation d16-bnd-federation-contract-not-after-unix-exact-eq-refuse#tminus
+  site=chain/now
+  GO  : FAIL d16-bnd-federation-contract-not-after-unix-exact-eq-refuse#tminus [federation/federated-screening] want (REFUSE,FEDERATION_POLICY_DENIED) got (ADMIT,)
+  RUST: d16-bnd-federation-contract-not-after-unix-exact-eq-refuse#tminus [federation]: expected REFUSE/FEDERATION_POLICY_DENIED got REFUSE/CONTRACT_TERMS_MISMATCH — machine clause 0: not disclosed
+### dropopt origin_status bnd-emancipation-exact-3-updates-handover-autonomous#dropopt
+  site=chain/names/id/child-leo/updates/1/prev_input/sighash_bytes
+  GO  : 
+  RUST: bnd-emancipation-exact-3-updates-handover-autonomous#dropopt [origin_status]: expected ADMIT_AUTONOMOUS got REFUSE/GUARDIAN_TRANSFER_PENDING — capacity/1 confirmed; authenticated handover incomplete
+### dropopt session_lifecycle d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#dropopt
+  site=steps/0/bundle/grants/0/payload/recent_block
+  GO  : 
+  RUST: d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#dropopt [session_lifecycle]: expected ADMIT got REFUSE/HARNESS_ERROR — step 0 session_open cm: want REFUSE/CHAIN_MISMATCH, got REFUSE/WIRE_MEMBER (bundle.grants[0]: schemas/grant.schema.json: at "": no oneOf branch matches ([0] /payload: missing required member "recent_block"; [1] : missing required member "guardian_approvals") [https://seallink.org/releases/v1.0.0-draft.16/schemas/grant.schema.json#/oneOf])
+### dropopt session_lifecycle d8-mk-2a-session-open-single-use-grant-refuse#dropopt
+  site=steps/0/bundle/grants/0/payload/recent_block
+  GO  : 
+  RUST: d8-mk-2a-session-open-single-use-grant-refuse#dropopt [session_lifecycle]: expected ADMIT got REFUSE/HARNESS_ERROR — step 0 session_open su-refuse: want REFUSE/SESSION_INVALID, got REFUSE/WIRE_MEMBER (bundle.grants[0]: schemas/grant.schema.json: at "": no oneOf branch matches ([0] /payload: missing required member "recent_block"; [1] : missing required member "guardian_approvals") [https://seallink.org/releases/v1.0.0-draft.16/schemas/grant.schema.json#/oneOf])
+### dropopt credential d12-mut-rebound-pin-superseded-b1-cred-refuse#dropopt
+  site=chain/names/id/alice-v1/updates/1/prev_input/sighash_bytes
+  GO  : FAIL d12-mut-rebound-pin-superseded-b1-cred-refuse#dropopt [credential/core] want (REFUSE,ORIGIN_BINDING_INVALID) got (ADMIT,)
+  RUST: 
+### dropopt credential d13-mk-rebound-pin-at-exact-h13-boundary-refuse#dropopt
+  site=chain/names/id/alice-v1/updates/1/prev_input/sighash_bytes
+  GO  : FAIL d13-mk-rebound-pin-at-exact-h13-boundary-refuse#dropopt [credential/core] want (REFUSE,ORIGIN_BINDING_INVALID) got (ADMIT,)
+  RUST: 

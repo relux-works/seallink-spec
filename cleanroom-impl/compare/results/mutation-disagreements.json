@@ -1,0 +1,3399 @@
+{
+ "table": [
+  {
+   "op": "sig",
+   "mutated": 1115,
+   "raw_disagree": 149,
+   "disagree": 88,
+   "verdict": 4,
+   "code": 84
+  },
+  {
+   "op": "hplus",
+   "mutated": 1309,
+   "raw_disagree": 61,
+   "disagree": 9,
+   "verdict": 3,
+   "code": 6
+  },
+  {
+   "op": "hminus",
+   "mutated": 1309,
+   "raw_disagree": 62,
+   "disagree": 9,
+   "verdict": 2,
+   "code": 7
+  },
+  {
+   "op": "tplus",
+   "mutated": 1222,
+   "raw_disagree": 57,
+   "disagree": 41,
+   "verdict": 3,
+   "code": 38
+  },
+  {
+   "op": "tminus",
+   "mutated": 1222,
+   "raw_disagree": 69,
+   "disagree": 50,
+   "verdict": 11,
+   "code": 39
+  },
+  {
+   "op": "dropopt",
+   "mutated": 1292,
+   "raw_disagree": 91,
+   "disagree": 26,
+   "verdict": 5,
+   "code": 21
+  }
+ ],
+ "disagreements": [
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "stranger-signed-guardian-initial-rejected#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "missing-guardian-assent-blocks-activation#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-gc-wrong-ward-name#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-old-revision-halted-after-roster-transition#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-approval-item-revision-mismatch#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-guardian-term-exceeds-majority#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-guardian-term-expired#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-duplicate-guardian-registration#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-guardian-history-unavailable#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-assent-ward-missing-origin-bundle#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-assent-ward-bad-origin-bundle#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-assent-ward-origin-id-mismatch#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "contract_assents",
+   "id": "branch-contract-assents-duplicate-party#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "contract_assents",
+   "id": "branch-contract-assents-missing-party#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-approval-item-revision-mismatch-1of2#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "branch-ward-approval-guardian-owner-changed-at-tip#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "bnd-guardian-incoming-assent-exp-eq-iat-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "bnd-guardian-calendar-term-exact-ceil-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "bnd-guardian-calendar-term-exact-unix-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "restart_recovery",
+   "id": "accept-restart-recovery-quota-free-guardian-message-receipt#sig",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "post_restart_steps/0/bundle/grants/0/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "sig",
+   "runner": "contract_assents",
+   "id": "d7-b10-assent-freshness-past-72h-at-anchor-time-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d7-b15-pre-effective-0x0d-on-new-vacant-burns-slot#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d7-r3h4-0x0e-without-bip68-csv-sequence-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "origin_status",
+   "id": "d7-bnd-status-spend-depth-1-lt-2-refuse#sig",
+   "go": [
+    "REFUSE",
+    "ORIGIN_STATUS_INCOMPLETE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CHAIN_DEPTH_INSUFFICIENT"
+   ],
+   "site": "origin_bundle/end_record/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d7-bnd-slot-0x0e-depth-1-lt-2-inactive#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d7-assent-ward-party-name-pin-mismatch-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_BINDING_INVALID"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "session_lifecycle",
+   "id": "d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#sig",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "MISMATCH",
+    ""
+   ],
+   "site": "steps/0/bundle/grants/0/signatures/sigs/0/sig",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d7-bnd-slot-0x12-depth-1-lt-2-inactive#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d8-r1-1-historical-ward-contract-retroactive-0x0b-at-anchor-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d8-h32-ward-contract-assent-wrong-party-name-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d8-r2l02-0x0e-spoofed-truthy-selector-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d8-mk-ward-approvals-persisted-slot-closure#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d8-mk-ward-approvals-guardian-missing-grant-role#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d8-mk-slot-spend-at-exact-eval-h#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "session_lifecycle",
+   "id": "d8-mk-2a-session-open-single-use-grant-refuse#sig",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "MISMATCH",
+    ""
+   ],
+   "site": "steps/0/bundle/grants/0/signatures/sigs/0/sig",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d9-b1-ward-assent-0x0b-grant-hc-exact-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d9-b1-ward-assent-0x0b-grant-hc-plus-1-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "migration",
+   "id": "d9-m8-migration-activate-missing-local-pin-refuse#sig",
+   "go": [
+    "REFUSE",
+    "GRANT_EXECUTOR_MISMATCH"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "site": "migration/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d10-m6-ward-approvals-pass1-inactive-beats-pass2-0x0b#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d10-a17-live-ward-assent-0x0b-compromised-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "federation",
+   "id": "d10-l1-federation-ward-missing-origin-bundle-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "grant/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode2-unified-100pct-close#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode2-revocation-omission-same-seq-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode2-revocation-omission-descendant-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode3a-illegal-deletion-to-empty-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode3b-state-seq-rollback-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode3c-adjacent-broken-prev-record-id-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode3-lawful-revoke1-reinstate2-revoke3-not-fraud-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode4-seq1-bad-checkpoints-root-admit#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_next/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode4-seq1-honest-not-fraud-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_next/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode4-seq4-peaks-bad-append-admit#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_next/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-fraud-mode4-seq4-honest-not-fraud-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_next/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-mut-fraud-auth-cp-depth-insufficient#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_DEPTH_INSUFFICIENT"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-mut-fraud-omission-unanchored-cp-anchor-missing#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-mut-fraud-omission-not-proven-frame-invalid#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-mut-fraud-illegal-reversion-valid-transition-frame-invalid#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-mut-fraud-chain-seq1-honest-frame-invalid#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_next/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-mut-fraud-chain-seq2-missing-prev-frame-invalid#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_next/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-mut-fraud-chain-seq2-honest-frame-invalid#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_next/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "artifact_ticket",
+   "id": "d11-mut-ticket-absent-notary-log-compromised#sig",
+   "go": [
+    "REFUSE",
+    "LOG_COMPROMISED"
+   ],
+   "rust": [
+    "REFUSE",
+    "TICKET_PROOF_INVALID"
+   ],
+   "site": "ticket/absent_notary_proofs/0/head_checkpoint/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d11-bnd-fraud-auth-cp-exact-depth-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "notary_act",
+   "id": "d11-bnd-log-stale-head-cp1-refused-when-journal-at-cp2#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "site": "log_ctx/checkpoint/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d12-b8-unchanged-rec-after-rotation-not-fraud-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d12-h4-revocation-omission-stale-rec-b-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d12-mut-fraud-omission-rec-b-eq-seq-not-fraud#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d13-blk1-invalid-rec-b-inclusion-refuse-zero-writes#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d13-blk1-non-adjacent-rotated-key-without-rec-b-inclusion-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d13-blk1-adjacent-forged-rec-b-admit-fraud#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d13-blk1-non-adjacent-forged-rec-b-with-valid-inclusion-admit-fraud#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_checkpoint",
+   "id": "d13-h7b-log-head-reorg-same-payload-new-txid-updates-head#sig",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "site": "checkpoint/signatures/sigs/0/sig",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d13-mk-fraud-rec-b-inclusion-seq-eq-seq-b-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d13-mk-fraud-rec-b-inclusion-seq-eq-seq-a-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "statement",
+   "id": "d13-c2-stmt-ward-identity-link-missing-origin-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "statement/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d14-h08-ward-guardian-persisted-closure-exact-cutoff-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d14-b10-ward-assent-party-name-mismatch-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d14-b13-fraud-illegal-reversion-inc-b-wrong-log-id-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d14-b13-fraud-cross-handover-illegal-reversion-seq2-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d14-b13-fraud-mode-3d-history-unavailable-zero-closures#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_next/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d15-cred-log-fraud-revocation-omission-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d16-h03-mode2-forged-rec-b-higher-seq-admit-fraud#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d16-h03-mode3-absent-slot-illegal-seq2-admit-fraud#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d16-h03-mode3-queued-rotation-window-honest-not-fraud-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "assent",
+   "id": "d16-mut-ward-duplicate-guardian-signer-pk-across-slots-refuse#sig",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/guardian_approvals/0/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d16-bnd-log-fraud-m2-rec-b-inc-seq-eq-seq-a-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d16-bnd-log-fraud-m2-rec-b-inc-seq-eq-seq-b-admit#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d16-mut-log-fraud-rec-b-inc-wrong-log-id-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d16-mut-log-fraud-rec-b-inc-bad-proof-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "sig",
+   "runner": "log_fraud",
+   "id": "d16-bnd-log-fraud-m3-rec-b-inc-seq-eq-seq-a-refuse#sig",
+   "go": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ANCHOR_MISSING"
+   ],
+   "site": "fraud/cp_a/signatures/sigs/0/sig",
+   "kind": "CODE"
+  },
+  {
+   "op": "hplus",
+   "runner": "invocation",
+   "id": "branch-agm-wrong-ward-target#hplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hplus",
+   "runner": "invocation",
+   "id": "branch-agm-wrong-args-revision#hplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hplus",
+   "runner": "invocation",
+   "id": "branch-agm-raw-message-hash-mismatch#hplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hplus",
+   "runner": "invocation",
+   "id": "d7-b02-autonomous-issuer-foreign-ward-bundle-refuse#hplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hplus",
+   "runner": "invocation",
+   "id": "d7-b03-guardians-of-ward-x-into-pinned-ward-y-refuse#hplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hplus",
+   "runner": "invocation",
+   "id": "d7-b03-guardian-msg-args-origin-mismatch-refuse#hplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hplus",
+   "runner": "session_lifecycle",
+   "id": "d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#hplus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "MISMATCH",
+    ""
+   ],
+   "site": "steps/0/bundle/grants/0/payload/not_after_height",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "hplus",
+   "runner": "session_lifecycle",
+   "id": "d8-mk-2a-session-open-single-use-grant-refuse#hplus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "MISMATCH",
+    ""
+   ],
+   "site": "steps/0/bundle/grants/0/payload/not_after_height",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "hplus",
+   "runner": "assent",
+   "id": "d14-h08-historical-ward-assent-output-spent-by-0x07-admit#hplus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "site": "anchor_height",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "hminus",
+   "runner": "invocation",
+   "id": "branch-agm-wrong-ward-target#hminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hminus",
+   "runner": "invocation",
+   "id": "branch-agm-wrong-args-revision#hminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hminus",
+   "runner": "invocation",
+   "id": "branch-agm-raw-message-hash-mismatch#hminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hminus",
+   "runner": "invocation",
+   "id": "d7-b02-autonomous-issuer-foreign-ward-bundle-refuse#hminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hminus",
+   "runner": "invocation",
+   "id": "d7-b03-guardians-of-ward-x-into-pinned-ward-y-refuse#hminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hminus",
+   "runner": "invocation",
+   "id": "d7-b03-guardian-msg-args-origin-mismatch-refuse#hminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "site": "bundle/grants/0/payload/not_after_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "hminus",
+   "runner": "session_lifecycle",
+   "id": "d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#hminus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "MISMATCH",
+    ""
+   ],
+   "site": "steps/0/bundle/grants/0/payload/not_after_height",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "hminus",
+   "runner": "session_lifecycle",
+   "id": "d8-mk-2a-session-open-single-use-grant-refuse#hminus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "MISMATCH",
+    ""
+   ],
+   "site": "steps/0/bundle/grants/0/payload/not_after_height",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "hminus",
+   "runner": "assent",
+   "id": "d14-h08-historical-ward-assent-output-spent-by-0x07-admit#hminus",
+   "go": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "CHAIN_FRAME_INVALID"
+   ],
+   "site": "anchor_height",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "stranger-signed-guardian-initial-rejected#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "missing-guardian-assent-blocks-activation#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-gc-wrong-ward-name#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-old-revision-halted-after-roster-transition#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-approval-item-revision-mismatch#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-guardian-term-exceeds-majority#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-guardian-term-expired#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-duplicate-guardian-registration#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-guardian-history-unavailable#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-assent-ward-missing-origin-bundle#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-assent-ward-bad-origin-bundle#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-assent-ward-origin-id-mismatch#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "contract_assents",
+   "id": "branch-contract-assents-duplicate-party#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "contract_assents",
+   "id": "branch-contract-assents-missing-party#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-approval-item-revision-mismatch-1of2#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "branch-ward-approval-guardian-owner-changed-at-tip#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "chain_obs",
+   "id": "bnd-rebracket-rc1-tip-age-exact-3600-admit#tplus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "CHAIN_CLOCK_ERROR"
+   ],
+   "site": "chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tplus",
+   "runner": "chain_obs",
+   "id": "bnd-rebracket-rc2-tip-age-exact-5400-admit#tplus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "CHAIN_CLOCK_ERROR"
+   ],
+   "site": "chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "bnd-guardian-incoming-assent-exp-eq-iat-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "bnd-guardian-calendar-term-exact-ceil-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "bnd-guardian-calendar-term-exact-unix-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "contract_assents",
+   "id": "d7-b10-assent-freshness-past-72h-at-anchor-time-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d7-b15-pre-effective-0x0d-on-new-vacant-burns-slot#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d7-r3h4-0x0e-without-bip68-csv-sequence-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d7-bnd-slot-0x0e-depth-1-lt-2-inactive#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d7-assent-ward-party-name-pin-mismatch-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_BINDING_INVALID"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d7-bnd-slot-0x12-depth-1-lt-2-inactive#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d8-r1-1-historical-ward-contract-retroactive-0x0b-at-anchor-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d8-h32-ward-contract-assent-wrong-party-name-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d8-r2l02-0x0e-spoofed-truthy-selector-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d8-mk-ward-approvals-persisted-slot-closure#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d8-mk-ward-approvals-guardian-missing-grant-role#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d8-mk-slot-spend-at-exact-eval-h#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d9-b1-ward-assent-0x0b-grant-hc-exact-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d9-b1-ward-assent-0x0b-grant-hc-plus-1-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d10-m6-ward-approvals-pass1-inactive-beats-pass2-0x0b#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d10-a17-live-ward-assent-0x0b-compromised-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d14-h08-ward-guardian-persisted-closure-exact-cutoff-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d14-b10-ward-assent-party-name-mismatch-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tplus",
+   "runner": "invocation",
+   "id": "d16-bnd-rebracket-future-bound-exact-600-admit#tplus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "CHAIN_CLOCK_ERROR"
+   ],
+   "site": "chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tplus",
+   "runner": "assent",
+   "id": "d16-mut-ward-duplicate-guardian-signer-pk-across-slots-refuse#tplus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "stranger-signed-guardian-initial-rejected#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "missing-guardian-assent-blocks-activation#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-gc-wrong-ward-name#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-old-revision-halted-after-roster-transition#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-approval-item-revision-mismatch#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-guardian-term-exceeds-majority#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-guardian-term-expired#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-duplicate-guardian-registration#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-guardian-history-unavailable#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-assent-ward-missing-origin-bundle#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-assent-ward-bad-origin-bundle#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-assent-ward-origin-id-mismatch#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "contract_assents",
+   "id": "branch-contract-assents-duplicate-party#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "contract_assents",
+   "id": "branch-contract-assents-missing-party#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-approval-item-revision-mismatch-1of2#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_QUORUM_UNMET"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "branch-ward-approval-guardian-owner-changed-at-tip#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "bnd-guardian-incoming-assent-exp-eq-iat-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "bnd-guardian-calendar-term-exact-ceil-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "bnd-guardian-calendar-term-exact-unix-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "contract_assents",
+   "id": "d7-b10-assent-freshness-past-72h-at-anchor-time-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d7-b15-pre-effective-0x0d-on-new-vacant-burns-slot#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d7-r3h4-0x0e-without-bip68-csv-sequence-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d7-bnd-slot-0x0e-depth-1-lt-2-inactive#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d7-assent-ward-party-name-pin-mismatch-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_BINDING_INVALID"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d7-6b-session-open-closed-grant-refuse#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d7-6b-session-open-named-recipient-missing-refuse#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d7-bnd-slot-0x12-depth-1-lt-2-inactive#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d8-r1-1-historical-ward-contract-retroactive-0x0b-at-anchor-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d8-h32-ward-contract-assent-wrong-party-name-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d8-r2l02-0x0e-spoofed-truthy-selector-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d8-mk-ward-approvals-persisted-slot-closure#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d8-mk-ward-approvals-guardian-missing-grant-role#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d8-mk-slot-spend-at-exact-eval-h#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d9-b1-ward-assent-0x0b-grant-hc-exact-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d9-b1-ward-assent-0x0b-grant-hc-plus-1-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d10-m6-ward-approvals-pass1-inactive-beats-pass2-0x0b#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d10-a17-live-ward-assent-0x0b-compromised-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d10-l1-bearer-reorged-anchor-and-missing-target-refuse#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d10-l1-bearer-0x02-batch-anchor-recheck#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d10-l1-bearer-same-block-aba-exact-rbh-admit#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d10-l1-bearer-anchor-exact-boundaries#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d12-h5-bearer-session-recent-block-reorg-refuse#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "owner_command",
+   "id": "d14-b11-owner-command-wrong-target-executor-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "DEVICE_UNAUTHORIZED"
+   ],
+   "rust": [
+    "REFUSE",
+    "INVOKE_TIME_INVALID"
+   ],
+   "site": "chain/now",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d14-h08-ward-guardian-persisted-closure-exact-cutoff-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CRED_ISSUER_CLOSED"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d14-b10-ward-assent-party-name-mismatch-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d15-hw-session-open-ed25519-admit#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "assent",
+   "id": "d16-mut-ward-duplicate-guardian-signer-pk-across-slots-refuse#tminus",
+   "go": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_INACTIVE"
+   ],
+   "site": "assent/payload/expires_at",
+   "kind": "CODE"
+  },
+  {
+   "op": "tminus",
+   "runner": "session_lifecycle",
+   "id": "d16-mut-session-executor-ref-all-refusal-paths#tminus",
+   "go": [
+    "MISMATCH",
+    ""
+   ],
+   "rust": [
+    "ADMIT",
+    ""
+   ],
+   "site": "steps/0/chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "tminus",
+   "runner": "federation",
+   "id": "d16-bnd-federation-contract-not-after-unix-exact-eq-refuse#tminus",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_TERMS_MISMATCH"
+   ],
+   "site": "chain/now",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "dropopt",
+   "runner": "name_resolve",
+   "id": "branch-name-duplicate-role-key#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_VALUE_INVALID"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "owner_command",
+   "id": "branch-oc-multisig-disallowed#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "DEVICE_UNAUTHORIZED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "contract_assents",
+   "id": "branch-contract-assents-duplicate-party#dropopt",
+   "go": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/payload/nonce",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "contract_assents",
+   "id": "branch-contract-assents-missing-party#dropopt",
+   "go": [
+    "REFUSE",
+    "WIRE_MEMBER"
+   ],
+   "rust": [
+    "REFUSE",
+    "CONTRACT_ASSENT_INVALID"
+   ],
+   "site": "assents/0/payload/nonce",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "migration",
+   "id": "branch-mig-duplicate-migration-id#dropopt",
+   "go": [
+    "REFUSE",
+    "SERVICE_MIGRATION_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "origin_status",
+   "id": "bnd-emancipation-exact-3-updates-handover-autonomous#dropopt",
+   "go": [
+    "ADMIT_AUTONOMOUS",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "GUARDIAN_TRANSFER_PENDING"
+   ],
+   "site": "chain/names/id/child-leo/updates/1/prev_input/sighash_bytes",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "dropopt",
+   "runner": "origin_status",
+   "id": "d7-bnd-origin-depth-eq-2-then-bind-eq-origin-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "ORIGIN_BINDING_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "chain/names/id/civil-registry/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "session_lifecycle",
+   "id": "d7-bnd-6b-session-open-and-bearer-all-boundaries-admit#dropopt",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "MISMATCH",
+    ""
+   ],
+   "site": "steps/0/bundle/grants/0/payload/recent_block",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "dropopt",
+   "runner": "migration",
+   "id": "d7-6b-migration-bad-dest-accept-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "SERVICE_MIGRATION_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "name_resolve",
+   "id": "d8-h19-cross-role-duplicate-policy-hash-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_VALUE_INVALID"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "migration",
+   "id": "d8-2a-migration-activate-missing-holder-assent-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "SERVICE_MIGRATION_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "origin_status",
+   "id": "d8-mk-origin-binding-name-missing#dropopt",
+   "go": [
+    "REFUSE",
+    "ORIGIN_BINDING_INVALID"
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_UNVERIFIED"
+   ],
+   "site": "chain/names/id/civil-registry/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "session_lifecycle",
+   "id": "d8-mk-2a-session-open-single-use-grant-refuse#dropopt",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "MISMATCH",
+    ""
+   ],
+   "site": "steps/0/bundle/grants/0/payload/recent_block",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "dropopt",
+   "runner": "federation",
+   "id": "d10-h12-federation-pii-window-only-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "FEDERATION_POLICY_DENIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "federation",
+   "id": "d10-l1-federation-screening-window-only-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "FEDERATION_POLICY_DENIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "federation",
+   "id": "d10-l1-federation-ward-pii-deferred-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "WARD_AUTONOMOUS_FORBIDDEN"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "site": "chain/names/id/child-leo/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "federation",
+   "id": "d12-h5-federation-single-use-grant-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "FEDERATION_POLICY_DENIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "credential",
+   "id": "d12-mut-rebound-pin-superseded-b1-cred-refuse#dropopt",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_BINDING_INVALID"
+   ],
+   "site": "chain/names/id/alice-v1/updates/1/prev_input/sighash_bytes",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "dropopt",
+   "runner": "name_resolve",
+   "id": "d13-h9-manifest-release-key-collides-with-grant-key-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_VALUE_INVALID"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "credential",
+   "id": "d13-mk-rebound-pin-at-exact-h13-boundary-refuse#dropopt",
+   "go": [
+    "ADMIT",
+    ""
+   ],
+   "rust": [
+    "REFUSE",
+    "ORIGIN_BINDING_INVALID"
+   ],
+   "site": "chain/names/id/alice-v1/updates/1/prev_input/sighash_bytes",
+   "kind": "VERDICT"
+  },
+  {
+   "op": "dropopt",
+   "runner": "name_resolve",
+   "id": "d13-c2-manifest-role-policy-preimage-collides-with-release-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "NAME_VALUE_INVALID"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "statement",
+   "id": "d14-b06-statement-privileged-root-rotate-device-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "DEVICE_UNAUTHORIZED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "statement",
+   "id": "d14-b06-statement-config-section-foreign-service-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "DEVICE_UNAUTHORIZED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "statement",
+   "id": "d16-h01-foreign-service-refuses-device-signed-statement#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "DEVICE_UNAUTHORIZED"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "statement",
+   "id": "d16-h13-statement-private-salted-body-tampered-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "MANIFEST_MISMATCH"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  },
+  {
+   "op": "dropopt",
+   "runner": "federation",
+   "id": "d16-mut-federation-local-executor-mismatch-refuse#dropopt",
+   "go": [
+    "REFUSE",
+    "NAME_WRITER_UNVERIFIED"
+   ],
+   "rust": [
+    "REFUSE",
+    "GRANT_EXECUTOR_MISMATCH"
+   ],
+   "site": "chain/names/id/alice/updates/1/prev_input/sighash_bytes",
+   "kind": "CODE"
+  }
+ ]
+}
