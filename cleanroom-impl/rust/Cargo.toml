@@ -1,0 +1,22 @@
+[package]
+name = "seallink-cleanroom"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+jsonschema = { version = "0.61", default-features = false }
+sha2 = "0.10"
+ripemd = "0.1"
+k256 = { version = "0.13", features = ["schnorr", "ecdsa", "arithmetic"] }
+p256 = { version = "0.13", features = ["ecdsa", "arithmetic"] }
+curve25519-dalek = "4.1"
+hex = "0.4"
+base64 = "0.22"
+regex = "1.11"
+num-bigint = "0.4"
+num-traits = "0.2"
+num-integer = "0.1"
+once_cell = "1.21"
+getrandom = "0.2"
