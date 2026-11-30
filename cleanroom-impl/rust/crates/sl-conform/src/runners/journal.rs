@@ -70,6 +70,7 @@ fn run_replay_journal_tamper(case: &Case) -> Outcome {
         Ok(c) => c,
         Err(e) => return Outcome::harness_error(e),
     };
+    // SPEC-GAP CONF-CJ-G3
     let witness = match (case.input_u64("witness_pos"), wc) {
         (Some(pos), Some(commitment)) => Some(ReplayWitness { pos, commitment, write_token_active: cfg.write_token_active }),
         _ => None,
@@ -83,6 +84,7 @@ fn run_replay_journal_tamper(case: &Case) -> Outcome {
 
 /// `journal_cas_fence`: replicas A and B share one external CAS witness; B fences
 /// (`write_token` 1 -> 2) and the stale replica A attempts `append()`.
+// SPEC-GAP CONF-CJ-G1
 fn run_journal_cas_fence(case: &Case) -> Outcome {
     let jid = match hex32_input(case, "journal_id") {
         Ok(Some(j)) => j,
@@ -152,6 +154,7 @@ fn run_journal_entry_wire(case: &Case) -> Outcome {
             if case.input_bool_or("expect_gt_16384", false) && a.bytes.len() <= 16384 {
                 return Outcome::harness_error(format!("expected > 16384 bytes, got {}", a.bytes.len()));
             }
+            // SPEC-GAP CONF-CJ-G2
             match case.input("expect_exact_bytes") {
                 None => {}
                 Some(Value::Number(n)) if n.as_u64() == Some(a.bytes.len() as u64) => {}

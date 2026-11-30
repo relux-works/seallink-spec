@@ -206,6 +206,7 @@ pub fn check_rebracket(view: &ChainView, cfg: &ChainConfig, risk_class: u64) -> 
     let profile = check_binding(view, cfg)?;
     check_node_health(view, cfg)?;
     check_peers(view)?;
+    // SPEC-GAP CHAIN-G14
     let TipRef { now, header_time, first_sight, .. } = rt;
     let now_r = now.or(view.now);
     if let (Some(n0), Some(n1)) = (view.now, now_r) {

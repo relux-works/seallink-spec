@@ -32,44 +32,35 @@ impl ResolvedManifest {
     }
 }
 
-/// Look up manifest bytes for a pin from the non-exclusive channels: the inline `manifests`
-/// input (keyed by `content_addr` or by name) then the adapter cache `chain.manifests`. A
-/// candidate keyed by the pin hash or the owner name whose content does not hash to the pin is
-/// returned as `Err(MANIFEST_MISMATCH)`; nothing found => `MANIFEST_UNAVAILABLE`.
+/// Look up manifest bytes for a pin from the non-exclusive channels (SPEC-03 §4): channel 0,
+/// the inline `manifests` input (keyed by `content_addr` or by owner name), then the adapter
+/// cache `chain.manifests`. An inline manifest presented for this name (keyed by the pin hash or
+/// the name, or whose `owner` is the name) that does not hash to the pin refuses
+/// `MANIFEST_MISMATCH` without falling back to other channels; nothing found =>
+/// `MANIFEST_UNAVAILABLE`.
+// SPEC-GAP CHAIN-G5
 pub fn lookup_manifest<'a>(view: &'a ChainView, inline: Option<&'a Value>, name: &str, h: &str) -> RResult<&'a Value> {
     let hashes = |v: &Value| sl_core::to_hex(&sl_core::content_addr(v)) == h;
-    let mut keyed_mismatch = false;
-    let chain_map: Option<&BTreeMap<String, Value>> = Some(view.manifests());
+    let mismatch = || refuse(codes::MANIFEST_MISMATCH, format!("{name}: presented manifest does not hash to the confirmed pin {h}"));
     if let Some(m) = inline.and_then(Value::as_object) {
         if let Some(v) = m.get(h) {
-            if hashes(v) {
-                return Ok(v);
-            }
-            keyed_mismatch = true;
+            return if hashes(v) { Ok(v) } else { mismatch() };
         }
         if let Some(v) = m.values().find(|v| hashes(v)) {
             return Ok(v);
         }
-        if m.get(name).is_some() {
-            keyed_mismatch = true;
+        if m.get(name).is_some() || m.values().any(|v| v.str_of("owner") == Some(name)) {
+            return mismatch();
         }
     }
-    if let Some(m) = chain_map {
-        if let Some(v) = m.get(h) {
-            if hashes(v) {
-                return Ok(v);
-            }
-            keyed_mismatch = true;
-        }
-        if let Some(v) = m.values().find(|v| hashes(v)) {
-            return Ok(v);
-        }
+    let cache = view.manifests();
+    if let Some(v) = cache.get(h) {
+        return if hashes(v) { Ok(v) } else { mismatch() };
     }
-    if keyed_mismatch {
-        refuse(codes::MANIFEST_MISMATCH, format!("{name}: presented manifest does not hash to the confirmed pin {h}"))
-    } else {
-        refuse(codes::MANIFEST_UNAVAILABLE, format!("{name}: manifest {h} unavailable"))
+    if let Some(v) = cache.values().find(|v| hashes(v)) {
+        return Ok(v);
     }
+    refuse(codes::MANIFEST_UNAVAILABLE, format!("{name}: manifest {h} unavailable"))
 }
 
 /// `resolve_manifest(...)`: verify the manifest pinned by the resolved name's current `m`.

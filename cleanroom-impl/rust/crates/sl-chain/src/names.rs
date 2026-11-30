@@ -144,7 +144,15 @@ fn parse_update(name: &str, u: &NameUpdate) -> Result<(ScriptPolicy, Vec<u8>), S
         HexField::NotString => return Err("output_script_hex is not a string".into()),
         HexField::BadHex => return Err("output_script_hex is not hex".into()),
     };
-    let ns = parse_name_output(spk).map_err(|e| e.to_string())?;
+    let ns = match parse_name_output(spk) {
+        Ok(ns) => ns,
+        Err(e) => match parse_long_value_update(spk) {
+            // A value longer than the 520-byte push grammar but within Namecoin consensus
+            // MAX_VALUE_LENGTH is a name *value* defect (NAME_VALUE_INVALID), not a script one.
+            Some(ns) => ns,
+            None => return Err(e.to_string()),
+        },
+    };
     if ns.op == NameOp::NameNew {
         return Err("OP_NAME_NEW output carries no name value".into());
     }
@@ -163,6 +171,65 @@ fn parse_update(name: &str, u: &NameUpdate) -> Result<(ScriptPolicy, Vec<u8>), S
     }
     pol.check_matches_script_pubkey(&ns.trailing_script_pubkey).map_err(|e| e.to_string())?;
     Ok((pol, ns.value))
+}
+
+/// Namecoin consensus value ceiling (`nc28.0` `MAX_VALUE_LENGTH`).
+pub const NAMECOIN_MAX_VALUE_LENGTH: usize = 1023;
+
+/// Re-parse a `NAME_FIRSTUPDATE` / `NAME_UPDATE` script whose *value* push is a minimal
+/// `OP_PUSHDATA2` of `521..=1023` bytes (valid under Namecoin consensus, beyond the SealLink
+/// 520-byte grammar). Every other byte must follow the exact SPEC-02 §3.2 grammar; the result
+/// is then refused by the 520-byte name value rule (`NAME_VALUE_INVALID`).
+// SPEC-GAP CHAIN-G4
+fn parse_long_value_update(spk: &[u8]) -> Option<sl_ledger::NameScript> {
+    let op = *spk.first()?;
+    let nargs = match op {
+        0x52 => 3,
+        0x53 => 2,
+        _ => return None,
+    };
+    let mut pos = 1usize;
+    let mut args: Vec<&[u8]> = Vec::new();
+    for i in 0..nargs {
+        let b = *spk.get(pos)?;
+        let (len, hdr) = match b {
+            0x00 => (0usize, 1usize),
+            0x01..=0x4b => (b as usize, 1),
+            0x4c => (*spk.get(pos + 1)? as usize, 2),
+            0x4d => (u16::from_le_bytes([*spk.get(pos + 1)?, *spk.get(pos + 2)?]) as usize, 3),
+            _ => return None,
+        };
+        let data = spk.get(pos + hdr..pos + hdr + len)?;
+        let is_value = i == nargs - 1;
+        // Only the value may exceed 520 bytes, and then only as a minimal OP_PUSHDATA2.
+        let long = len > 520;
+        if long && !(is_value && b == 0x4d && len <= NAMECOIN_MAX_VALUE_LENGTH) {
+            return None;
+        }
+        if !long && sl_ledger::script::push_data(data) != spk[pos..pos + hdr + len] {
+            return None;
+        }
+        args.push(data);
+        pos += hdr + len;
+    }
+    let cleanup: &[u8] = if op == 0x52 { &[0x6d, 0x6d] } else { &[0x6d, 0x75] };
+    if spk.get(pos..pos + 2)? != cleanup {
+        return None;
+    }
+    let trailing = &spk[pos + 2..];
+    if !(sl_ledger::policy::is_p2wpkh(trailing) || sl_ledger::policy::is_p2wsh(trailing)) {
+        return None;
+    }
+    let (name, rand, value) = if op == 0x52 { (args[0], args[1], args[2]) } else { (args[0], &[][..], args[1]) };
+    Some(sl_ledger::NameScript {
+        op: if op == 0x52 { NameOp::NameFirstUpdate } else { NameOp::NameUpdate },
+        hash20: None,
+        name: name.to_vec(),
+        rand: rand.to_vec(),
+        value: value.to_vec(),
+        trailing_script_pubkey: trailing.to_vec(),
+        prefix_len: pos + 2,
+    })
 }
 
 /// Select the lineage: by `expected_registration` among every registration of `name`
@@ -253,10 +320,12 @@ pub fn resolve_name(view: &ChainView, cfg: &ChainConfig, name: &str, opts: &Reso
     for (i, u) in walk.iter().enumerate() {
         let (owner_policy, value_bytes) = match parse_update(name, u) {
             Ok(x) => x,
+            // SPEC-GAP CHAIN-G7
             Err(d) if i == last => return refuse(codes::CHAIN_SCRIPT_UNSUPPORTED, format!("{name} updates[{}]: {d}", u.index)),
             Err(d) => return Err(unavailable(format!("unparseable historical update {}: {d}", u.index))),
         };
         let value = NameValue::parse(&value_bytes).map_err(|r| r.context(format!("{name} updates[{}]", u.index)))?;
+        // SPEC-GAP CHAIN-G8
         let (owner_authored, self_update) = if i == 0 {
             let a = u.firstupdate_self_funded == Some(true);
             (a, a)
@@ -307,6 +376,7 @@ pub fn resolve_name(view: &ChainView, cfg: &ChainConfig, name: &str, opts: &Reso
             origin_ids.push(o.to_string());
         }
     }
+    // SPEC-GAP CHAIN-G9
     if origin_ids.len() > 1 {
         return refuse(codes::ORIGIN_UNVERIFIED, format!("{name}: registration history carries {} distinct origin ids", origin_ids.len()));
     }

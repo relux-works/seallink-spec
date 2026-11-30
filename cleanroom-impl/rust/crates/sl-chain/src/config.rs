@@ -64,3 +64,34 @@ pub fn max_tip_age_secs(risk_class: u64) -> u64 {
         3600
     }
 }
+
+/// Verifier constructor validation (RUNNERS.md §4.2 `init_verifier`, SPEC-02 §1.2, SPEC-04 §2.1):
+/// the pinned network must have a registered `LedgerBindingProfile` and a 64-hex genesis equal to
+/// the profile's fixed genesis (`CHAIN_MISMATCH`); every `trusted_origin_issuer_pins` entry must
+/// be a closed `NamePin` with a valid `OwnerScriptPolicy` — bare strings or any other shape
+/// refuse `ORIGIN_UNVERIFIED`.
+// SPEC-GAP CHAIN-G15
+pub fn validate_verifier_config(cfg: &ChainConfig, trusted_origin_issuer_pins: &[sl_core::Value]) -> sl_journal::RResult<()> {
+    use sl_core::codes;
+    let Some(profile) = cfg.profile() else {
+        return sl_journal::refuse(codes::CHAIN_MISMATCH, format!("no registered LedgerBindingProfile for {:?}", cfg.pinned_network));
+    };
+    if !sl_core::is_lower_hex(&cfg.pinned_genesis, 64) || profile.genesis_hex.is_some_and(|g| g != cfg.pinned_genesis) {
+        return sl_journal::refuse(codes::CHAIN_MISMATCH, "pinned genesis invalid for the pinned network profile");
+    }
+    for (i, p) in trusted_origin_issuer_pins.iter().enumerate() {
+        validate_name_pin(p).map_err(|d| sl_journal::Refusal::new(codes::ORIGIN_UNVERIFIED, format!("trusted_origin_issuer_pins[{i}]: {d}")))?;
+    }
+    Ok(())
+}
+
+/// `true` iff `v` is a closed `NamePin` `{name, registration, owner_policy: OwnerScriptPolicy}`
+/// whose owner policy compiles (`Err` describes the defect).
+pub fn validate_name_pin(v: &sl_core::Value) -> Result<(), String> {
+    sl_core::schemas().validate("schemas/common.schema.json#/$defs/NamePin", v).map_err(|e| e.to_string())?;
+    let p = sl_ledger::ScriptPolicy::from_json(v.get("owner_policy").unwrap_or(&sl_core::Value::Null)).map_err(|e| e.to_string())?;
+    if !p.is_owner_policy() {
+        return Err("owner_policy is not an OwnerScriptPolicy".into());
+    }
+    Ok(())
+}

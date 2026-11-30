@@ -120,6 +120,7 @@ pub fn evaluate_parsed_seal(view: &ChainView, cfg: &ChainConfig, seal: &Seal, re
     if !spends.is_empty() || absent {
         return SealState::Revoked(spend_info(view, &spends));
     }
+    // SPEC-GAP CHAIN-G12
     let eff = cfg.effective_depth(required_depth);
     if depth < eff {
         return SealState::Unavailable(Refusal::new(codes::SEAL_UNAVAILABLE, format!("seal depth {depth} < effective depth {eff}")));
@@ -233,6 +234,7 @@ pub fn evaluate_single_use_seal(view: &ChainView, cfg: &ChainConfig, seal: &Valu
         return closing(info);
     };
     let spend = SealSpend { spend_txid: Some(tx.txid.clone()), confirmed: view.is_confirmed(tx), depth: view.depth(tx), frame: None };
+    // SPEC-GAP CHAIN-G13
     if use_txid.is_some_and(|u| u != tx.txid) || &commitment != invocation_content_addr {
         return Ok(SingleUseState::Revoked { closing: false, spend });
     }

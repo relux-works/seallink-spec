@@ -109,3 +109,38 @@ Files: `src/direct/wire_suite.rs`, `src/direct/ledger_suite.rs`, `src/direct/con
 - **Ambiguity:** the verdict for a successful parse is not stated.
 - **Interpretation:** success → `ADMIT`; error → `REFUSE <LedgerError.code>`. An ignored `SLSC` sibling or a non-SLNK `OP_RETURN` also decodes successfully, so it is `ADMIT`.
 - **Patch:** RUNNERS.md §4.1: "... returns `ADMIT` on success, else `REFUSE` with the error string as refusal code."
+
+---
+
+## Chain and journal runners (`src/runners/chain.rs`, `src/runners/journal.rs`)
+
+Runner semantics live in `crates/sl-chain/SPEC-GAPS-notes.md` (CHAIN-G*) and
+`crates/sl-journal/SPEC-GAPS-notes.md` (JOURNAL-G*). Harness-only items:
+
+### CONF-CJ-G1: `journal_cas_fence` simulation
+
+- **Citation:** RUNNERS.md §4.6 `journal_cas_fence`: "Simulates two replicas sharing an external CAS witness where Replica B bumps `active_write_token = 2` and stale Replica A (`write_token = 1`) attempts `append()` -> MUST fail `JOURNAL_FENCED`." Only `journal_id` is supplied.
+- **Vectors:** `d8-g7-11-concurrent-writer-cas-fenced-journal-fenced`.
+- **Interpretation:** replica A appends one `nonce` entry; B is a replica of A on the same witness and fences with a `recovery` entry (`write_token` 1 -> 2); A's next `append` is the outcome. The runner also asserts A is unchanged by the refusal and that B can still append (harness error otherwise).
+- **Patch:** RUNNERS.md §4.6: specify the entries appended before and after fencing.
+
+### CONF-CJ-G2: `journal_entry_wire` `expect_exact_bytes`
+
+- **Citation:** RUNNERS.md §4.6 `journal_entry_wire`: optional `expect_exact_bytes`; its type is not defined.
+- **Vectors:** none use it.
+- **Interpretation:** an integer is compared with the emitted entry length; a string with the emitted bytes (UTF-8 or hex).
+- **Patch:** runner-contract.schema.json: type `expect_exact_bytes`.
+
+### CONF-CJ-G3: Partial witness heads in `replay_journal_tamper`
+
+- **Citation:** RUNNERS.md §4.6 `replay_journal_tamper`: optional `witness_commitment`, `witness_pos`.
+- **Vectors:** `d8-g7-11-replay-without-witness-fails-closed-journal-lost` (neither supplied).
+- **Interpretation:** the witness head exists only when both are supplied; otherwise it is missing (`JOURNAL_LOST` under `require_witness`).
+- **Patch:** RUNNERS.md §4.6: "`witness_pos` and `witness_commitment` are supplied together."
+
+### CONF-CJ-G4: Journal writes in `name_resolve`
+
+- **Citation:** RUNNERS.md §4.2 `name_resolve`: optional `journal`; durable effects are not specified for this runner.
+- **Vectors:** `bnd-manifest-seq-eq-prev-same-sha-admit` (the only case with a `journal`).
+- **Interpretation:** with a `journal`, detected role retirements (`NAME_ROLE_CHANGED`) and new manifest heads are journaled, as a stateful verifier would; without one, nothing is written. The seal runners never write closures (no journal input).
+- **Patch:** RUNNERS.md §4.2: state the journal effects of `name_resolve`.

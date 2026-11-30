@@ -150,6 +150,7 @@ pub struct JournalState {
 }
 
 /// Quota scope of a reservation / settlement / debit line.
+// SPEC-GAP JOURNAL-G4
 pub fn line_scope(line: &Value, session_id: Option<&str>) -> String {
     let gid = line.str_of("grant_id").unwrap_or_default();
     match line.str_of("account") {

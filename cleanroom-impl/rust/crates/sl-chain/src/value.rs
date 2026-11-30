@@ -110,9 +110,14 @@ impl NameValue {
     /// Parse name value bytes: `<= 520` bytes, Restricted JCS (`WIRE_DUPLICATE` on duplicate
     /// members; any other failure `NAME_VALUE_INVALID`), top-level case-fold aliases of
     /// `link` / `m` / `nostr` (`WIRE_DUPLICATE`), then `schemas/name-value.schema.json`
-    /// (`NAME_VALUE_INVALID`).
+    /// (`NAME_VALUE_INVALID`). An empty value (`OP_0` push, the Namecoin default) carries no
+    /// SealLink members and reads as `{}`.
     pub fn parse(bytes: &[u8]) -> RResult<NameValue> {
         let invalid = |d: String| Refusal::new(codes::NAME_VALUE_INVALID, d);
+        if bytes.is_empty() {
+            // SPEC-GAP CHAIN-G6
+            return Ok(NameValue { raw: Value::Object(Default::default()), roles: BTreeMap::new(), origin: None, manifest: None, nostr: None });
+        }
         if bytes.len() > MAX_NAME_VALUE_BYTES {
             return Err(invalid(format!("name value is {} bytes > 520", bytes.len())));
         }

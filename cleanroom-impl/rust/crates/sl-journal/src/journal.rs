@@ -289,7 +289,7 @@ impl FencedJournal {
 
     /// Bind the journal to `(network, genesis)` if unbound, else require equality
     /// (`CHAIN_MISMATCH` on cross-chain reuse, SPEC-06 §6 item 1).
-    // SPEC-GAP JOURNAL-G3
+    // SPEC-GAP JOURNAL-G2
     pub fn check_partition(&mut self, network: &str, genesis: &str) -> RResult<()> {
         match &self.partition {
             None => {
@@ -402,6 +402,7 @@ impl FencedJournal {
     /// (any violation `JOURNAL_LOST`) before it mutates the reconstructed state; then the local
     /// head is checked against the external witness: missing head with `require_witness`
     /// (`JOURNAL_LOST`), inactive write token (`JOURNAL_FENCED`), divergent head (`JOURNAL_LOST`).
+    // SPEC-GAP JOURNAL-G3
     pub fn replay_persisted_entries(journal_id: Hash32, entries: &[Value], opts: &ReplayOptions) -> RResult<FencedJournal> {
         let mut j = FencedJournal::new(journal_id);
         j.partition = opts.partition.clone();

@@ -53,6 +53,7 @@ fn pin_hash(v: &NameValue, role: &str) -> Option<String> {
 /// (SPEC-02 §3.3 item 4). `unparseable: true` => `NAME_HISTORY_UNAVAILABLE`; an owner-authored
 /// spend with a bad script / foreign name => `CHAIN_SCRIPT_UNSUPPORTED`; a bad value =>
 /// `NAME_VALUE_INVALID` / `WIRE_DUPLICATE`. Non-authored or unrelated spends are ignored.
+// SPEC-GAP CHAIN-G11
 pub fn mempool_value(view: &ChainView, resolved: &ResolvedName) -> RResult<Option<NameValue>> {
     let Some(lineage) = view.lineage_by_registration(&resolved.name, &resolved.registration) else { return Ok(None) };
     let tgt = resolved.target();
@@ -127,6 +128,7 @@ pub fn role_continuity(view: &ChainView, resolved: &ResolvedName, role: &str, op
 /// (`closure(role, NAME_ROLE_CHANGED, retired_before_height)`) before refusing.
 pub fn resolve_role_policy(view: &ChainView, resolved: &ResolvedName, role: &str, opts: &RoleOptions, journal: Option<&mut FencedJournal>, write_closure: bool) -> RResult<ResolvedRole> {
     let name = &resolved.name;
+    // SPEC-GAP CHAIN-G10
     let Some(pin) = resolved.value().role(role).cloned() else {
         return refuse(codes::NAME_ROLE_CHANGED, format!("{name}: link.{role} absent"));
     };

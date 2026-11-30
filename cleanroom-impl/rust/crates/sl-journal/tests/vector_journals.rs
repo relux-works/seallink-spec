@@ -78,3 +78,15 @@ fn append_replay_roundtrip_and_fencing() {
     b.append("nonce", body2).unwrap();
     assert_eq!(b.pos(), 3);
 }
+
+#[test]
+fn journal_entry_wire_cases() {
+    let doc = sl_core::load_vector("security-conformance").unwrap();
+    for c in doc.arr_of("cases").iter().filter(|c| c.str_of("runner") == Some("journal_entry_wire")) {
+        let i = c.get("inputs").unwrap();
+        let mut j = FencedJournal::new(sl_core::hex32(i.str_of("journal_id").unwrap()).unwrap());
+        let got = j.append(i.str_of("kind").unwrap(), i.get("body").unwrap().clone());
+        println!("{:<70} {:?}", c.str_of("id").unwrap(), got.as_ref().map(|a| a.bytes.len()).map_err(|r| r.to_string()));
+        assert_eq!(got.err().map(|r| r.code), c.str_of("expected_refusal"));
+    }
+}

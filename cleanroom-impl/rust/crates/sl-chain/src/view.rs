@@ -347,7 +347,7 @@ impl NameUpdate {
 /// A `ChainViewMempoolUpdate`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum MempoolUpdate {
-    Update(NameUpdate),
+    Update(Box<NameUpdate>),
     /// `{unparseable: true}`: an unparseable or unfetchable mempool spend.
     Unparseable { txid: Option<String> },
 }
@@ -379,7 +379,7 @@ impl Lineage {
                 if u.bool_of("unparseable") == Some(true) || !u.has("op") {
                     MempoolUpdate::Unparseable { txid: u.str_of("txid").map(String::from) }
                 } else {
-                    MempoolUpdate::Update(NameUpdate::parse(i, u))
+                    MempoolUpdate::Update(Box::new(NameUpdate::parse(i, u)))
                 }
             })
             .collect();
