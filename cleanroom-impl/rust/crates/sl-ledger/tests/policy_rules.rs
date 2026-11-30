@@ -30,7 +30,10 @@ fn negate(k: &str) -> String {
 fn ordering_distinctness_thresholds() {
     const U: Option<&str> = Some("CHAIN_SCRIPT_UNSUPPORTED");
     // multisig
-    assert_eq!(code(json!({"kind":"multisig","m":2,"pks":[K1,K2,K3]})), None);
+    assert_eq!(
+        code(json!({"kind":"multisig","m":2,"pks":[K1,K2,K3]})),
+        None
+    );
     assert_eq!(code(json!({"kind":"multisig","m":2,"pks":[K2,K1,K3]})), U);
     assert_eq!(code(json!({"kind":"multisig","m":4,"pks":[K1,K2,K3]})), U);
     assert_eq!(code(json!({"kind":"multisig","m":0,"pks":[K1,K2]})), U);
@@ -43,18 +46,48 @@ fn ordering_distinctness_thresholds() {
     pair.sort();
     assert_eq!(code(json!({"kind":"multisig","m":1,"pks":pair})), U);
     // either/both: a < b, and canonical JCS order when a BranchKeySpec object is involved
-    assert_eq!(code(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":K2}})), None);
-    assert_eq!(code(json!({"kind":"branch","template":"both_of_2","keys":{"a":K2,"b":K1}})), U);
-    assert_eq!(code(json!({"kind":"branch","template":"both_of_2","keys":{"a":K1,"b":K1}})), U);
+    assert_eq!(
+        code(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":K2}})),
+        None
+    );
+    assert_eq!(
+        code(json!({"kind":"branch","template":"both_of_2","keys":{"a":K2,"b":K1}})),
+        U
+    );
+    assert_eq!(
+        code(json!({"kind":"branch","template":"both_of_2","keys":{"a":K1,"b":K1}})),
+        U
+    );
     let obj = json!({"m":2,"pks":[K2,K5,K3]});
-    assert_eq!(code(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":obj}})), U, "unsorted inner pks");
+    assert_eq!(
+        code(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":obj}})),
+        U,
+        "unsorted inner pks"
+    );
     let obj = json!({"m":2,"pks":[K5,K2]});
-    assert_eq!(code(json!({"kind":"branch","template":"either_of_2","keys":{"a":obj,"b":K1}})), U, "string sorts before object");
+    assert_eq!(
+        code(json!({"kind":"branch","template":"either_of_2","keys":{"a":obj,"b":K1}})),
+        U,
+        "string sorts before object"
+    );
     let good = json!({"m":2,"pks":[K5,K2]});
-    assert_eq!(code(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":good}})), None);
+    assert_eq!(
+        code(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":good}})),
+        None
+    );
     // BranchKeySpec forms: 1-of-1 object forbidden, n <= 5, m <= n
-    assert_eq!(code(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":{"m":1,"pks":[K2]}}})), U);
-    assert_eq!(code(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":{"m":3,"pks":[K5,K2]}}})), U);
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":{"m":1,"pks":[K2]}}})
+        ),
+        U
+    );
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":{"m":3,"pks":[K5,K2]}}})
+        ),
+        U
+    );
     let mut six = vec![
         K5,
         "02513c0df2541b9bcd92e786b23e515ed45926ebab0641caa38965f1e5ae757076",
@@ -65,17 +98,57 @@ fn ordering_distinctness_thresholds() {
     ];
     six.sort();
     let a6 = "0249f1b247757bfa314ce4e5afdf883fe47228b183bb37efd9f33d60dcbbea44a1";
-    assert_eq!(code(json!({"kind":"branch","template":"both_of_2","keys":{"a":a6,"b":{"m":2,"pks":six.clone()}}})), U, "n=6");
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"both_of_2","keys":{"a":a6,"b":{"m":2,"pks":six.clone()}}})
+        ),
+        U,
+        "n=6"
+    );
     six.pop();
-    assert_eq!(code(json!({"kind":"branch","template":"both_of_2","keys":{"a":a6,"b":{"m":5,"pks":six}}})), None, "n=5");
+    assert_eq!(
+        code(json!({"kind":"branch","template":"both_of_2","keys":{"a":a6,"b":{"m":5,"pks":six}}})),
+        None,
+        "n=5"
+    );
     // arbiter_or_both: a < b and x-coordinates disjoint from the arbiter
-    assert_eq!(code(json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K1,"b":K2,"arbiter":K3}})), None);
-    assert_eq!(code(json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K2,"b":K1,"arbiter":K3}})), U);
-    assert_eq!(code(json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K1,"b":K2,"arbiter":negate(K2)}})), U);
-    assert_eq!(code(json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K1,"b":K2,"arbiter":{"m":2,"pks":[K5, K1]}}})), U);
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K1,"b":K2,"arbiter":K3}})
+        ),
+        None
+    );
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K2,"b":K1,"arbiter":K3}})
+        ),
+        U
+    );
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K1,"b":K2,"arbiter":negate(K2)}})
+        ),
+        U
+    );
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K1,"b":K2,"arbiter":{"m":2,"pks":[K5, K1]}}})
+        ),
+        U
+    );
     // single use: no ordering requirement, distinct x
-    assert_eq!(code(json!({"kind":"branch","template":"single_use_1_of_2","keys":{"issuer":K2,"grantee":K1}})), None);
-    assert_eq!(code(json!({"kind":"branch","template":"single_use_1_of_2","keys":{"issuer":K2,"grantee":negate(K2)}})), U);
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"single_use_1_of_2","keys":{"issuer":K2,"grantee":K1}})
+        ),
+        None
+    );
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"single_use_1_of_2","keys":{"issuer":K2,"grantee":negate(K2)}})
+        ),
+        U
+    );
     // guardian_slot_pending: delay bounds
     let g = |d: serde_json::Value| json!({"kind":"branch","template":"guardian_slot_pending","delay_blocks":d,"keys":{"disposer":K2,"challenger":K4,"guardian":K1}});
     assert_eq!(code(g(json!(1))), None);
@@ -87,7 +160,10 @@ fn ordering_distinctness_thresholds() {
     assert_eq!(code(json!({"kind":"bad_kind","pk":"00"})), U);
     assert_eq!(code(json!({"kind":"key","pk":K1,"extra":1})), U);
     assert_eq!(code(json!({"kind":"key"})), U);
-    assert_eq!(code(json!({"kind":"branch","template":"nope","keys":{}})), U);
+    assert_eq!(
+        code(json!({"kind":"branch","template":"nope","keys":{}})),
+        U
+    );
     assert_eq!(code(json!({"kind":"key","pk":K1.to_uppercase()})), U);
     assert_eq!(code(json!("key")), U);
 }
@@ -98,7 +174,12 @@ fn wire_key_precedes_semantics() {
     assert_eq!(code(json!({"kind":"key","pk":OFF})), k);
     // Off-curve key AND unsorted order: WIRE_KEY wins (Step 9 precedence).
     assert_eq!(code(json!({"kind":"multisig","m":3,"pks":[K2,OFF]})), k);
-    assert_eq!(code(json!({"kind":"branch","template":"guardian_slot_pending","delay_blocks":0,"keys":{"disposer":OFF,"challenger":K4,"guardian":K1}})), k);
+    assert_eq!(
+        code(
+            json!({"kind":"branch","template":"guardian_slot_pending","delay_blocks":0,"keys":{"disposer":OFF,"challenger":K4,"guardian":K1}})
+        ),
+        k
+    );
     // parse_structure succeeds, then validate reports WIRE_KEY.
     let p = ScriptPolicy::parse_structure(&sv(json!({"kind":"key","pk":OFF}))).unwrap();
     assert_eq!(p.validate().unwrap_err().code, "WIRE_KEY");
@@ -107,23 +188,42 @@ fn wire_key_precedes_semantics() {
 
 #[test]
 fn owner_policy_and_tier2_scope() {
-    let su = ScriptPolicy::from_json(&sv(json!({"kind":"branch","template":"single_use_1_of_2","keys":{"issuer":K2,"grantee":K1}}))).unwrap();
+    let su = ScriptPolicy::from_json(&sv(
+        json!({"kind":"branch","template":"single_use_1_of_2","keys":{"issuer":K2,"grantee":K1}}),
+    ))
+    .unwrap();
     assert!(!su.is_owner_policy());
     let gp = ScriptPolicy::from_json(&sv(json!({"kind":"branch","template":"guardian_slot_pending","delay_blocks":5,"keys":{"disposer":K2,"challenger":K4,"guardian":K1}}))).unwrap();
     assert!(!gp.is_owner_policy());
-    let e2 = ScriptPolicy::from_json(&sv(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":K2}}))).unwrap();
+    let e2 = ScriptPolicy::from_json(&sv(
+        json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":K2}}),
+    ))
+    .unwrap();
     assert!(e2.is_owner_policy() && !e2.is_tier2_supported());
-    let ms = ScriptPolicy::from_json(&sv(json!({"kind":"multisig","m":2,"pks":[K1,K2,K3]}))).unwrap();
+    let ms =
+        ScriptPolicy::from_json(&sv(json!({"kind":"multisig","m":2,"pks":[K1,K2,K3]}))).unwrap();
     assert!(ms.is_tier2_supported());
     // Reverse parse of the multisig witnessScript and spend-witness recovery.
     let ws = ms.witness_script().unwrap();
-    assert_eq!(ScriptPolicy::from_multisig_witness_script(&ws), Some(ms.clone()));
+    assert_eq!(
+        ScriptPolicy::from_multisig_witness_script(&ws),
+        Some(ms.clone())
+    );
     let spk = ms.script_pubkey();
-    assert_eq!(ScriptPolicy::from_spend_witness(&spk, &[vec![], vec![1], vec![2], ws.clone()]), Some(ms.clone()));
-    assert_eq!(ScriptPolicy::from_spend_witness(&spk, &[vec![], ws[1..].to_vec()]), None);
+    assert_eq!(
+        ScriptPolicy::from_spend_witness(&spk, &[vec![], vec![1], vec![2], ws.clone()]),
+        Some(ms.clone())
+    );
+    assert_eq!(
+        ScriptPolicy::from_spend_witness(&spk, &[vec![], ws[1..].to_vec()]),
+        None
+    );
     let key = ScriptPolicy::from_json(&sv(json!({"kind":"key","pk":K1}))).unwrap();
     let pk = from_hex(K1).unwrap();
-    assert_eq!(ScriptPolicy::from_spend_witness(&key.script_pubkey(), &[vec![1], pk]), Some(key));
+    assert_eq!(
+        ScriptPolicy::from_spend_witness(&key.script_pubkey(), &[vec![1], pk]),
+        Some(key)
+    );
 }
 
 fn sig() -> Vec<u8> {
@@ -135,59 +235,181 @@ fn witness_layouts() {
     let s = sig();
     let e = Vec::<u8>::new();
     let one = vec![0x01u8];
-    let m = |p: &ScriptPolicy, w: Vec<Vec<u8>>| p.match_witness(&w).map(|x| (x.path, x.signature_indices));
+    let m = |p: &ScriptPolicy, w: Vec<Vec<u8>>| {
+        p.match_witness(&w).map(|x| (x.path, x.signature_indices))
+    };
     let pol = |v: serde_json::Value| ScriptPolicy::from_json(&sv(v)).unwrap();
 
     let key = pol(json!({"kind":"key","pk":K1}));
-    assert_eq!(m(&key, vec![s.clone(), from_hex(K1).unwrap()]), Some((SpendPath::Key, vec![0])));
+    assert_eq!(
+        m(&key, vec![s.clone(), from_hex(K1).unwrap()]),
+        Some((SpendPath::Key, vec![0]))
+    );
     assert_eq!(m(&key, vec![s.clone(), from_hex(K2).unwrap()]), None);
 
     let ms = pol(json!({"kind":"multisig","m":2,"pks":[K1,K2,K3]}));
     let ws = ms.witness_script().unwrap();
-    assert_eq!(m(&ms, vec![e.clone(), s.clone(), s.clone(), ws.clone()]), Some((SpendPath::Multisig, vec![1, 2])));
-    assert_eq!(m(&ms, vec![one.clone(), s.clone(), s.clone(), ws.clone()]), None, "NULLDUMMY");
-    assert_eq!(m(&ms, vec![e.clone(), s.clone(), ws.clone()]), None, "count");
+    assert_eq!(
+        m(&ms, vec![e.clone(), s.clone(), s.clone(), ws.clone()]),
+        Some((SpendPath::Multisig, vec![1, 2]))
+    );
+    assert_eq!(
+        m(&ms, vec![one.clone(), s.clone(), s.clone(), ws.clone()]),
+        None,
+        "NULLDUMMY"
+    );
+    assert_eq!(
+        m(&ms, vec![e.clone(), s.clone(), ws.clone()]),
+        None,
+        "count"
+    );
 
     let e2s = pol(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":K2}}));
-    assert_eq!(m(&e2s, vec![e.clone(), s.clone(), e2s.witness_script().unwrap()]).unwrap().0, SpendPath::EitherOf2Single);
+    assert_eq!(
+        m(
+            &e2s,
+            vec![e.clone(), s.clone(), e2s.witness_script().unwrap()]
+        )
+        .unwrap()
+        .0,
+        SpendPath::EitherOf2Single
+    );
 
-    let e2 = pol(json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":{"m":2,"pks":[K5,K2,K3]}}}));
+    let e2 = pol(
+        json!({"kind":"branch","template":"either_of_2","keys":{"a":K1,"b":{"m":2,"pks":[K5,K2,K3]}}}),
+    );
     let ws = e2.witness_script().unwrap();
-    assert_eq!(m(&e2, vec![s.clone(), one.clone(), ws.clone()]), Some((SpendPath::EitherA, vec![0])));
-    assert_eq!(m(&e2, vec![e.clone(), s.clone(), s.clone(), e.clone(), ws.clone()]), Some((SpendPath::EitherB, vec![1, 2])));
+    assert_eq!(
+        m(&e2, vec![s.clone(), one.clone(), ws.clone()]),
+        Some((SpendPath::EitherA, vec![0]))
+    );
+    assert_eq!(
+        m(
+            &e2,
+            vec![e.clone(), s.clone(), s.clone(), e.clone(), ws.clone()]
+        ),
+        Some((SpendPath::EitherB, vec![1, 2]))
+    );
     // CastToBool: any non-zero selector is true.
-    assert_eq!(m(&e2, vec![s.clone(), vec![0x02], ws.clone()]).unwrap().0, SpendPath::EitherA);
+    assert_eq!(
+        m(&e2, vec![s.clone(), vec![0x02], ws.clone()]).unwrap().0,
+        SpendPath::EitherA
+    );
 
-    let b2 = pol(json!({"kind":"branch","template":"both_of_2","keys":{"a":{"m":1,"pks":[K4,K1]},"b":{"m":2,"pks":[K5,K2,K3]}}}));
+    let b2 = pol(
+        json!({"kind":"branch","template":"both_of_2","keys":{"a":{"m":1,"pks":[K4,K1]},"b":{"m":2,"pks":[K5,K2,K3]}}}),
+    );
     let ws = b2.witness_script().unwrap();
     // [...sigs_of(b), ...sigs_of(a), ws]
-    assert_eq!(m(&b2, vec![e.clone(), s.clone(), s.clone(), e.clone(), s.clone(), ws.clone()]), Some((SpendPath::Both, vec![1, 2, 4])));
-    assert_eq!(m(&b2, vec![e.clone(), s.clone(), e.clone(), s.clone(), s.clone(), ws.clone()]), None, "dummy position");
+    assert_eq!(
+        m(
+            &b2,
+            vec![
+                e.clone(),
+                s.clone(),
+                s.clone(),
+                e.clone(),
+                s.clone(),
+                ws.clone()
+            ]
+        ),
+        Some((SpendPath::Both, vec![1, 2, 4]))
+    );
+    assert_eq!(
+        m(
+            &b2,
+            vec![
+                e.clone(),
+                s.clone(),
+                e.clone(),
+                s.clone(),
+                s.clone(),
+                ws.clone()
+            ]
+        ),
+        None,
+        "dummy position"
+    );
 
-    let ab = pol(json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K1,"b":K2,"arbiter":K3}}));
+    let ab = pol(
+        json!({"kind":"branch","template":"arbiter_or_both","keys":{"a":K1,"b":K2,"arbiter":K3}}),
+    );
     let ws = ab.witness_script().unwrap();
-    assert_eq!(m(&ab, vec![e.clone(), s.clone(), s.clone(), one.clone(), ws.clone()]).unwrap().0, SpendPath::ArbiterOrBothParties);
-    assert_eq!(m(&ab, vec![s.clone(), e.clone(), ws.clone()]).unwrap().0, SpendPath::Arbiter);
+    assert_eq!(
+        m(
+            &ab,
+            vec![e.clone(), s.clone(), s.clone(), one.clone(), ws.clone()]
+        )
+        .unwrap()
+        .0,
+        SpendPath::ArbiterOrBothParties
+    );
+    assert_eq!(
+        m(&ab, vec![s.clone(), e.clone(), ws.clone()]).unwrap().0,
+        SpendPath::Arbiter
+    );
 
-    let su = pol(json!({"kind":"branch","template":"single_use_1_of_2","keys":{"issuer":K2,"grantee":K1}}));
+    let su = pol(
+        json!({"kind":"branch","template":"single_use_1_of_2","keys":{"issuer":K2,"grantee":K1}}),
+    );
     let ws = su.witness_script().unwrap();
-    assert_eq!(m(&su, vec![s.clone(), one.clone(), ws.clone()]).unwrap().0, SpendPath::Issuer);
-    assert_eq!(m(&su, vec![s.clone(), e.clone(), ws.clone()]).unwrap().0, SpendPath::Grantee);
-    assert_eq!(m(&su, vec![s.clone(), vec![0x80], ws.clone()]).unwrap().0, SpendPath::Grantee, "negative zero is false");
+    assert_eq!(
+        m(&su, vec![s.clone(), one.clone(), ws.clone()]).unwrap().0,
+        SpendPath::Issuer
+    );
+    assert_eq!(
+        m(&su, vec![s.clone(), e.clone(), ws.clone()]).unwrap().0,
+        SpendPath::Grantee
+    );
+    assert_eq!(
+        m(&su, vec![s.clone(), vec![0x80], ws.clone()]).unwrap().0,
+        SpendPath::Grantee,
+        "negative zero is false"
+    );
 
-    let gp = pol(json!({"kind":"branch","template":"guardian_slot_pending","delay_blocks":144,"keys":{"disposer":K2,"challenger":{"m":1,"pks":[K4,K3]},"guardian":K1}}));
+    let gp = pol(
+        json!({"kind":"branch","template":"guardian_slot_pending","delay_blocks":144,"keys":{"disposer":K2,"challenger":{"m":1,"pks":[K4,K3]},"guardian":K1}}),
+    );
     let ws = gp.witness_script().unwrap();
-    assert_eq!(m(&gp, vec![s.clone(), one.clone(), ws.clone()]).unwrap().0, SpendPath::Disposer);
-    assert_eq!(m(&gp, vec![e.clone(), s.clone(), one.clone(), e.clone(), ws.clone()]).unwrap().0, SpendPath::Challenger);
-    assert_eq!(m(&gp, vec![s.clone(), e.clone(), e.clone(), ws.clone()]), Some((SpendPath::CsvGuardian, vec![0])));
-    assert_eq!(m(&gp, vec![s.clone(), s.clone(), e.clone(), e.clone(), ws.clone()]), None, "exact 4 items");
-    assert_eq!(m(&gp, vec![s.clone(), e.clone(), e.clone(), ws[1..].to_vec()]), None, "wit[-1] == witnessScript");
+    assert_eq!(
+        m(&gp, vec![s.clone(), one.clone(), ws.clone()]).unwrap().0,
+        SpendPath::Disposer
+    );
+    assert_eq!(
+        m(
+            &gp,
+            vec![e.clone(), s.clone(), one.clone(), e.clone(), ws.clone()]
+        )
+        .unwrap()
+        .0,
+        SpendPath::Challenger
+    );
+    assert_eq!(
+        m(&gp, vec![s.clone(), e.clone(), e.clone(), ws.clone()]),
+        Some((SpendPath::CsvGuardian, vec![0]))
+    );
+    assert_eq!(
+        m(
+            &gp,
+            vec![s.clone(), s.clone(), e.clone(), e.clone(), ws.clone()]
+        ),
+        None,
+        "exact 4 items"
+    );
+    assert_eq!(
+        m(&gp, vec![s.clone(), e.clone(), e.clone(), ws[1..].to_vec()]),
+        None,
+        "wit[-1] == witnessScript"
+    );
 }
 
 fn walk<'a>(v: &'a Value, out: &mut Vec<&'a Value>) {
     match v {
         Value::Object(o) => {
-            if matches!(o.get("kind").and_then(Value::as_str), Some("key" | "multisig" | "branch")) {
+            if matches!(
+                o.get("kind").and_then(Value::as_str),
+                Some("key" | "multisig" | "branch")
+            ) {
                 out.push(v);
             }
             o.values().for_each(|x| walk(x, out));
@@ -213,13 +435,21 @@ fn security_conformance_policy_objects() {
     let cases = arr(&v["cases"]);
     // Wire cases whose refusal is a ScriptPolicy rule: some embedded policy must fail with it.
     let mut t = Tally::new("security-conformance ScriptPolicy refusals");
-    for id in ["d8-r3-b4-unsorted-both-of-2-refuse", "d8-r3-b4-shared-xcoord-across-roles-refuse", "d7-wire-branch-key-spec-invalid-m-refuse"] {
+    for id in [
+        "d8-r3-b4-unsorted-both-of-2-refuse",
+        "d8-r3-b4-shared-xcoord-across-roles-refuse",
+        "d7-wire-branch-key-spec-invalid-m-refuse",
+    ] {
         let c = cases.iter().find(|c| s(&c["id"]) == id).unwrap();
         let inp = case_inputs(c);
         let mut pols = Vec::new();
         walk(&inp, &mut pols);
         let want = s(&c["expected_refusal"]);
-        assert!(pols.iter().any(|p| ScriptPolicy::from_json(p).err().map(|e| e.code) == Some(want)), "{id}");
+        assert!(
+            pols.iter()
+                .any(|p| ScriptPolicy::from_json(p).err().map(|e| e.code) == Some(want)),
+            "{id}"
+        );
         t.ok();
     }
     // Every policy-shaped object in an ADMIT-family case compiles (excluding ChainView

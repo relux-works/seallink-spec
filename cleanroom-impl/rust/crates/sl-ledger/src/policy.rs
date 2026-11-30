@@ -40,7 +40,9 @@ impl BranchKeySpec {
                 let pks = key_array(f(o, "pks"))?;
                 Ok(BranchKeySpec::Multi { m, pks })
             }
-            _ => Err(LedgerError::script("BranchKeySpec must be a key string or {m, pks} object")),
+            _ => Err(LedgerError::script(
+                "BranchKeySpec must be a key string or {m, pks} object",
+            )),
         }
     }
 
@@ -51,7 +53,10 @@ impl BranchKeySpec {
             BranchKeySpec::Multi { m, pks } => {
                 let mut o = Map::new();
                 o.insert("m", Value::from(*m as u64));
-                o.insert("pks", Value::Array(pks.iter().map(|k| Value::String(k.to_hex())).collect()));
+                o.insert(
+                    "pks",
+                    Value::Array(pks.iter().map(|k| Value::String(k.to_hex())).collect()),
+                );
                 Value::Object(o)
             }
         }
@@ -97,12 +102,22 @@ impl BranchKeySpec {
         match self {
             BranchKeySpec::Key(k) => {
                 let mut v = push_data(&k.0);
-                v.push(if verify { op::OP_CHECKSIGVERIFY } else { op::OP_CHECKSIG });
+                v.push(if verify {
+                    op::OP_CHECKSIGVERIFY
+                } else {
+                    op::OP_CHECKSIG
+                });
                 v
             }
-            BranchKeySpec::Multi { m, pks } => {
-                multisig_fragment(*m, pks, if verify { op::OP_CHECKMULTISIGVERIFY } else { op::OP_CHECKMULTISIG })
-            }
+            BranchKeySpec::Multi { m, pks } => multisig_fragment(
+                *m,
+                pks,
+                if verify {
+                    op::OP_CHECKMULTISIGVERIFY
+                } else {
+                    op::OP_CHECKMULTISIG
+                },
+            ),
         }
     }
 
@@ -110,10 +125,14 @@ impl BranchKeySpec {
         if let BranchKeySpec::Multi { m, pks } = self {
             let n = pks.len();
             if !(BRANCH_MULTI_MIN_KEYS..=BRANCH_MULTI_MAX_KEYS).contains(&n) {
-                return Err(LedgerError::script(format!("{role}: m-of-n BranchKeySpec needs 2 <= n <= 5 (got {n})")));
+                return Err(LedgerError::script(format!(
+                    "{role}: m-of-n BranchKeySpec needs 2 <= n <= 5 (got {n})"
+                )));
             }
             if *m == 0 || *m as usize > n {
-                return Err(LedgerError::script(format!("{role}: BranchKeySpec needs 1 <= m <= n")));
+                return Err(LedgerError::script(format!(
+                    "{role}: BranchKeySpec needs 1 <= m <= n"
+                )));
             }
             strictly_ascending(pks, role)?;
         }
@@ -134,11 +153,20 @@ pub enum ScriptPolicy {
     /// `branch` / `both_of_2` with keys `{a, b}`.
     BothOf2 { a: BranchKeySpec, b: BranchKeySpec },
     /// `branch` / `arbiter_or_both` with keys `{a, b, arbiter}`.
-    ArbiterOrBoth { a: PubKey, b: PubKey, arbiter: BranchKeySpec },
+    ArbiterOrBoth {
+        a: PubKey,
+        b: PubKey,
+        arbiter: BranchKeySpec,
+    },
     /// `branch` / `single_use_1_of_2` with keys `{issuer, grantee}`.
     SingleUse1of2 { issuer: PubKey, grantee: PubKey },
     /// `branch` / `guardian_slot_pending` with keys `{disposer, challenger, guardian}` + `delay_blocks`.
-    GuardianSlotPending { disposer: BranchKeySpec, challenger: BranchKeySpec, guardian: PubKey, delay_blocks: u32 },
+    GuardianSlotPending {
+        disposer: BranchKeySpec,
+        challenger: BranchKeySpec,
+        guardian: PubKey,
+        delay_blocks: u32,
+    },
 }
 
 /// Compiled output of a `ScriptPolicy`.
@@ -202,8 +230,13 @@ impl ScriptPolicy {
     /// Structural parse only (closed members, types, known kind/template, key hex shape);
     /// every failure refuses `CHAIN_SCRIPT_UNSUPPORTED`. Call [`ScriptPolicy::validate`] after.
     pub fn parse_structure(v: &Value) -> LedgerResult<ScriptPolicy> {
-        let o = v.as_object().ok_or_else(|| LedgerError::script("ScriptPolicy must be an object"))?;
-        let kind = o.get("kind").and_then(Value::as_str).ok_or_else(|| LedgerError::script("ScriptPolicy.kind missing"))?;
+        let o = v
+            .as_object()
+            .ok_or_else(|| LedgerError::script("ScriptPolicy must be an object"))?;
+        let kind = o
+            .get("kind")
+            .and_then(Value::as_str)
+            .ok_or_else(|| LedgerError::script("ScriptPolicy.kind missing"))?;
         match kind {
             "key" => {
                 closed(o, &["kind", "pk"], &["kind", "pk"])?;
@@ -212,22 +245,42 @@ impl ScriptPolicy {
             }
             "multisig" => {
                 closed(o, &["kind", "m", "pks"], &["kind", "m", "pks"])?;
-                Ok(ScriptPolicy::Multisig { m: small_uint(f(o, "m"), "m")?, pks: key_array(f(o, "pks"))? })
+                Ok(ScriptPolicy::Multisig {
+                    m: small_uint(f(o, "m"), "m")?,
+                    pks: key_array(f(o, "pks"))?,
+                })
             }
             "branch" => {
-                let template = o.get("template").and_then(Value::as_str).ok_or_else(|| LedgerError::script("branch template missing"))?;
+                let template = o
+                    .get("template")
+                    .and_then(Value::as_str)
+                    .ok_or_else(|| LedgerError::script("branch template missing"))?;
                 if template == "guardian_slot_pending" {
-                    closed(o, &["kind", "template", "keys", "delay_blocks"], &["kind", "template", "keys", "delay_blocks"])?;
+                    closed(
+                        o,
+                        &["kind", "template", "keys", "delay_blocks"],
+                        &["kind", "template", "keys", "delay_blocks"],
+                    )?;
                 } else {
-                    closed(o, &["kind", "template", "keys"], &["kind", "template", "keys"])?;
+                    closed(
+                        o,
+                        &["kind", "template", "keys"],
+                        &["kind", "template", "keys"],
+                    )?;
                 }
-                let keys = f(o, "keys").as_object().ok_or_else(|| LedgerError::script("branch keys must be an object"))?;
+                let keys = f(o, "keys")
+                    .as_object()
+                    .ok_or_else(|| LedgerError::script("branch keys must be an object"))?;
                 match template {
                     "either_of_2" | "both_of_2" => {
                         closed(keys, &["a", "b"], &["a", "b"])?;
                         let a = BranchKeySpec::from_json(f(keys, "a"))?;
                         let b = BranchKeySpec::from_json(f(keys, "b"))?;
-                        Ok(if template == "either_of_2" { ScriptPolicy::EitherOf2 { a, b } } else { ScriptPolicy::BothOf2 { a, b } })
+                        Ok(if template == "either_of_2" {
+                            ScriptPolicy::EitherOf2 { a, b }
+                        } else {
+                            ScriptPolicy::BothOf2 { a, b }
+                        })
                     }
                     "arbiter_or_both" => {
                         closed(keys, &["a", "b", "arbiter"], &["a", "b", "arbiter"])?;
@@ -239,11 +292,20 @@ impl ScriptPolicy {
                     }
                     "single_use_1_of_2" => {
                         closed(keys, &["issuer", "grantee"], &["issuer", "grantee"])?;
-                        Ok(ScriptPolicy::SingleUse1of2 { issuer: key_str(f(keys, "issuer"))?, grantee: key_str(f(keys, "grantee"))? })
+                        Ok(ScriptPolicy::SingleUse1of2 {
+                            issuer: key_str(f(keys, "issuer"))?,
+                            grantee: key_str(f(keys, "grantee"))?,
+                        })
                     }
                     "guardian_slot_pending" => {
-                        closed(keys, &["disposer", "challenger", "guardian"], &["disposer", "challenger", "guardian"])?;
-                        let d = f(o, "delay_blocks").as_u64().ok_or_else(|| LedgerError::script("delay_blocks must be an integer"))?;
+                        closed(
+                            keys,
+                            &["disposer", "challenger", "guardian"],
+                            &["disposer", "challenger", "guardian"],
+                        )?;
+                        let d = f(o, "delay_blocks").as_u64().ok_or_else(|| {
+                            LedgerError::script("delay_blocks must be an integer")
+                        })?;
                         if d > u32::MAX as u64 {
                             return Err(LedgerError::script("delay_blocks out of range"));
                         }
@@ -254,10 +316,14 @@ impl ScriptPolicy {
                             delay_blocks: d as u32,
                         })
                     }
-                    other => Err(LedgerError::script(format!("unknown branch template {other:?}"))),
+                    other => Err(LedgerError::script(format!(
+                        "unknown branch template {other:?}"
+                    ))),
                 }
             }
-            other => Err(LedgerError::script(format!("unknown ScriptPolicy kind {other:?}"))),
+            other => Err(LedgerError::script(format!(
+                "unknown ScriptPolicy kind {other:?}"
+            ))),
         }
     }
 
@@ -283,7 +349,9 @@ impl ScriptPolicy {
             ScriptPolicy::Multisig { m, pks } => {
                 let n = pks.len();
                 if n == 0 || n > MULTISIG_MAX_KEYS || *m == 0 || *m as usize > n {
-                    return Err(LedgerError::script(format!("multisig needs 1 <= m <= n <= 15 (m={m}, n={n})")));
+                    return Err(LedgerError::script(format!(
+                        "multisig needs 1 <= m <= n <= 15 (m={m}, n={n})"
+                    )));
                 }
                 strictly_ascending(pks, "multisig.pks")?;
             }
@@ -299,7 +367,12 @@ impl ScriptPolicy {
                 }
             }
             ScriptPolicy::SingleUse1of2 { .. } => {}
-            ScriptPolicy::GuardianSlotPending { disposer, challenger, delay_blocks, .. } => {
+            ScriptPolicy::GuardianSlotPending {
+                disposer,
+                challenger,
+                delay_blocks,
+                ..
+            } => {
                 disposer.check_semantics("disposer")?;
                 challenger.check_semantics("challenger")?;
                 encode_csv_delay(*delay_blocks)?;
@@ -308,7 +381,9 @@ impl ScriptPolicy {
         let mut xs: Vec<[u8; 32]> = self.all_keys().iter().map(PubKey::x_only).collect();
         xs.sort_unstable();
         if xs.windows(2).any(|w| w[0] == w[1]) {
-            return Err(LedgerError::script("keys within one ScriptPolicy must have pairwise distinct x-coordinates"));
+            return Err(LedgerError::script(
+                "keys within one ScriptPolicy must have pairwise distinct x-coordinates",
+            ));
         }
         Ok(())
     }
@@ -329,7 +404,12 @@ impl ScriptPolicy {
                 v
             }
             ScriptPolicy::SingleUse1of2 { issuer, grantee } => vec![*issuer, *grantee],
-            ScriptPolicy::GuardianSlotPending { disposer, challenger, guardian, .. } => {
+            ScriptPolicy::GuardianSlotPending {
+                disposer,
+                challenger,
+                guardian,
+                ..
+            } => {
                 let mut v = disposer.keys();
                 v.extend(challenger.keys());
                 v.push(*guardian);
@@ -362,12 +442,18 @@ impl ScriptPolicy {
     /// True iff allowed as `OwnerScriptPolicy` (name ownership / contract seal): not
     /// `single_use_1_of_2` and not `guardian_slot_pending` (SPEC-02 §3.1).
     pub fn is_owner_policy(&self) -> bool {
-        !matches!(self, ScriptPolicy::SingleUse1of2 { .. } | ScriptPolicy::GuardianSlotPending { .. })
+        !matches!(
+            self,
+            ScriptPolicy::SingleUse1of2 { .. } | ScriptPolicy::GuardianSlotPending { .. }
+        )
     }
 
     /// True iff in the Tier-2 SPV scope `kind ∈ {"key", "multisig"}` (PROFILE-artifact §3).
     pub fn is_tier2_supported(&self) -> bool {
-        matches!(self, ScriptPolicy::Key { .. } | ScriptPolicy::Multisig { .. })
+        matches!(
+            self,
+            ScriptPolicy::Key { .. } | ScriptPolicy::Multisig { .. }
+        )
     }
 
     /// P2WSH `witnessScript` (`None` for `key`). Assumes a validated policy.
@@ -375,7 +461,9 @@ impl ScriptPolicy {
         let mut s = Vec::new();
         match self {
             ScriptPolicy::Key { .. } => return None,
-            ScriptPolicy::Multisig { m, pks } => s = multisig_fragment(*m, pks, op::OP_CHECKMULTISIG),
+            ScriptPolicy::Multisig { m, pks } => {
+                s = multisig_fragment(*m, pks, op::OP_CHECKMULTISIG)
+            }
             ScriptPolicy::EitherOf2 { a, b } => match (a, b) {
                 (BranchKeySpec::Key(ka), BranchKeySpec::Key(kb)) => {
                     s = multisig_fragment(1, &[*ka, *kb], op::OP_CHECKMULTISIG);
@@ -411,7 +499,12 @@ impl ScriptPolicy {
                 s.extend(BranchKeySpec::Key(*grantee).clause());
                 s.push(op::OP_ENDIF);
             }
-            ScriptPolicy::GuardianSlotPending { disposer, challenger, guardian, delay_blocks } => {
+            ScriptPolicy::GuardianSlotPending {
+                disposer,
+                challenger,
+                guardian,
+                delay_blocks,
+            } => {
                 s.push(op::OP_IF);
                 s.extend(disposer.clause());
                 s.push(op::OP_ELSE);
@@ -440,7 +533,10 @@ impl ScriptPolicy {
     /// Validate and compile (`WIRE_KEY` / `CHAIN_SCRIPT_UNSUPPORTED` on failure).
     pub fn compile(&self) -> LedgerResult<CompiledPolicy> {
         self.validate()?;
-        Ok(CompiledPolicy { script_pubkey: self.script_pubkey(), witness_script: self.witness_script() })
+        Ok(CompiledPolicy {
+            script_pubkey: self.script_pubkey(),
+            witness_script: self.witness_script(),
+        })
     }
 
     /// Pre-spend verification (SPEC-02 §3.2 item 2): compiled trailing `scriptPubKey` must equal
@@ -450,7 +546,9 @@ impl ScriptPolicy {
         if c.script_pubkey == trailing_spk {
             Ok(())
         } else {
-            Err(LedgerError::script("compiled ScriptPolicy does not match on-chain trailing scriptPubKey"))
+            Err(LedgerError::script(
+                "compiled ScriptPolicy does not match on-chain trailing scriptPubKey",
+            ))
         }
     }
 
@@ -466,7 +564,10 @@ impl ScriptPolicy {
             }
             ScriptPolicy::Multisig { m, pks } => {
                 o.insert("m", Value::from(*m as u64));
-                o.insert("pks", Value::Array(pks.iter().map(|k| Value::String(k.to_hex())).collect()));
+                o.insert(
+                    "pks",
+                    Value::Array(pks.iter().map(|k| Value::String(k.to_hex())).collect()),
+                );
                 return Value::Object(o);
             }
             ScriptPolicy::EitherOf2 { a, b } | ScriptPolicy::BothOf2 { a, b } => {
@@ -482,14 +583,22 @@ impl ScriptPolicy {
                 keys.insert("issuer", Value::String(issuer.to_hex()));
                 keys.insert("grantee", Value::String(grantee.to_hex()));
             }
-            ScriptPolicy::GuardianSlotPending { disposer, challenger, guardian, delay_blocks } => {
+            ScriptPolicy::GuardianSlotPending {
+                disposer,
+                challenger,
+                guardian,
+                delay_blocks,
+            } => {
                 keys.insert("disposer", disposer.to_json());
                 keys.insert("challenger", challenger.to_json());
                 keys.insert("guardian", Value::String(guardian.to_hex()));
                 o.insert("delay_blocks", Value::from(*delay_blocks as u64));
             }
         }
-        o.insert("template", Value::String(self.template().unwrap_or_default().into()));
+        o.insert(
+            "template",
+            Value::String(self.template().unwrap_or_default().into()),
+        );
         o.insert("keys", Value::Object(keys));
         Value::Object(o)
     }
@@ -517,7 +626,10 @@ impl ScriptPolicy {
             pos += 34;
         }
         let n = decode_op_n(*ws.get(pos)?)?;
-        if n as usize != pks.len() || ws.get(pos + 1) != Some(&op::OP_CHECKMULTISIG) || pos + 2 != ws.len() {
+        if n as usize != pks.len()
+            || ws.get(pos + 1) != Some(&op::OP_CHECKMULTISIG)
+            || pos + 2 != ws.len()
+        {
             return None;
         }
         Some(ScriptPolicy::Multisig { m, pks })
@@ -551,8 +663,12 @@ impl ScriptPolicy {
     pub fn match_witness(&self, witness: &[Vec<u8>]) -> Option<WitnessMatch> {
         let w = witness;
         if let ScriptPolicy::Key { pk } = self {
-            return (w.len() == 2 && w[1][..] == pk.0[..] && !w[0].is_empty())
-                .then(|| WitnessMatch { path: SpendPath::Key, signature_indices: vec![0] });
+            return (w.len() == 2 && w[1][..] == pk.0[..] && !w[0].is_empty()).then(|| {
+                WitnessMatch {
+                    path: SpendPath::Key,
+                    signature_indices: vec![0],
+                }
+            });
         }
         let ws = self.witness_script()?;
         if w.last()? != &ws {
@@ -581,7 +697,12 @@ impl ScriptPolicy {
             }
             Some(idx)
         }
-        let done = |path, sig: Option<Vec<usize>>| sig.map(|signature_indices| WitnessMatch { path, signature_indices });
+        let done = |path, sig: Option<Vec<usize>>| {
+            sig.map(|signature_indices| WitnessMatch {
+                path,
+                signature_indices,
+            })
+        };
         match self {
             ScriptPolicy::Key { .. } => None,
             ScriptPolicy::Multisig { m, .. } => {
@@ -599,7 +720,11 @@ impl ScriptPolicy {
                 }
                 _ => {
                     let (sel, rest) = body.split_last()?;
-                    let (spec, path) = if cast_to_bool(sel) { (a, SpendPath::EitherA) } else { (b, SpendPath::EitherB) };
+                    let (spec, path) = if cast_to_bool(sel) {
+                        (a, SpendPath::EitherA)
+                    } else {
+                        (b, SpendPath::EitherB)
+                    };
                     if rest.len() != spec.sigs_of_len() {
                         return None;
                     }
@@ -641,10 +766,18 @@ impl ScriptPolicy {
                 if body.len() != 2 || body[0].is_empty() {
                     return None;
                 }
-                let path = if cast_to_bool(&body[1]) { SpendPath::Issuer } else { SpendPath::Grantee };
+                let path = if cast_to_bool(&body[1]) {
+                    SpendPath::Issuer
+                } else {
+                    SpendPath::Grantee
+                };
                 done(path, Some(vec![0]))
             }
-            ScriptPolicy::GuardianSlotPending { disposer, challenger, .. } => {
+            ScriptPolicy::GuardianSlotPending {
+                disposer,
+                challenger,
+                ..
+            } => {
                 let (sel1, rest) = body.split_last()?;
                 if cast_to_bool(sel1) {
                     if rest.len() != disposer.sigs_of_len() {
@@ -713,7 +846,9 @@ fn strictly_ascending(pks: &[PubKey], role: &str) -> LedgerResult<()> {
     if pks.windows(2).all(|w| w[0].0 < w[1].0) {
         Ok(())
     } else {
-        Err(LedgerError::script(format!("{role}: keys must be strictly ascending")))
+        Err(LedgerError::script(format!(
+            "{role}: keys must be strictly ascending"
+        )))
     }
 }
 
@@ -725,7 +860,9 @@ fn canonical_pair(a: &BranchKeySpec, b: &BranchKeySpec) -> LedgerResult<()> {
     if ok {
         Ok(())
     } else {
-        Err(LedgerError::script("unordered key pair requires a < b (hex or canonical JCS)"))
+        Err(LedgerError::script(
+            "unordered key pair requires a < b (hex or canonical JCS)",
+        ))
     }
 }
 
@@ -737,19 +874,26 @@ fn f<'a>(o: &'a Map, k: &str) -> &'a Value {
 fn closed(o: &Map, allowed: &[&str], required: &[&str]) -> LedgerResult<()> {
     for k in o.keys() {
         if !allowed.contains(&k.as_str()) {
-            return Err(LedgerError::script(format!("unexpected ScriptPolicy member {k:?}")));
+            return Err(LedgerError::script(format!(
+                "unexpected ScriptPolicy member {k:?}"
+            )));
         }
     }
     for r in required {
-        if !o.contains_key(*r) {
-            return Err(LedgerError::script(format!("missing ScriptPolicy member {r:?}")));
+        if !o.contains_key(r) {
+            return Err(LedgerError::script(format!(
+                "missing ScriptPolicy member {r:?}"
+            )));
         }
     }
     Ok(())
 }
 
 fn key_str(v: &Value) -> LedgerResult<PubKey> {
-    PubKey::from_hex(v.as_str().ok_or_else(|| LedgerError::script("key must be a string"))?)
+    PubKey::from_hex(
+        v.as_str()
+            .ok_or_else(|| LedgerError::script("key must be a string"))?,
+    )
 }
 
 fn key_array(v: &Value) -> LedgerResult<Vec<PubKey>> {
@@ -761,7 +905,9 @@ fn key_array(v: &Value) -> LedgerResult<Vec<PubKey>> {
 }
 
 fn small_uint(v: &Value, name: &str) -> LedgerResult<u8> {
-    let n = v.as_u64().ok_or_else(|| LedgerError::script(format!("{name} must be a non-negative integer")))?;
+    let n = v
+        .as_u64()
+        .ok_or_else(|| LedgerError::script(format!("{name} must be a non-negative integer")))?;
     u8::try_from(n).map_err(|_| LedgerError::script(format!("{name} out of range")))
 }
 

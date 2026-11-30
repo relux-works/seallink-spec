@@ -143,7 +143,11 @@ pub struct ScriptReader<'a> {
 impl<'a> ScriptReader<'a> {
     /// Start reading `script` from offset 0.
     pub fn new(script: &'a [u8]) -> Self {
-        ScriptReader { script, pos: 0, failed: false }
+        ScriptReader {
+            script,
+            pos: 0,
+            failed: false,
+        }
     }
     /// Current byte offset.
     pub fn position(&self) -> usize {
@@ -179,7 +183,10 @@ impl<'a> Iterator for ScriptReader<'a> {
                     self.failed = true;
                     return Some(Err(LedgerError::script("truncated OP_PUSHDATA2")));
                 }
-                (3, u16::from_le_bytes([s[self.pos + 1], s[self.pos + 2]]) as usize)
+                (
+                    3,
+                    u16::from_le_bytes([s[self.pos + 1], s[self.pos + 2]]) as usize,
+                )
             }
             op::OP_PUSHDATA4 => {
                 if self.pos + 5 > s.len() {
@@ -204,7 +211,10 @@ impl<'a> Iterator for ScriptReader<'a> {
             }
         };
         self.pos = end;
-        Some(Ok(Instruction::Push { opcode, data: &s[start..end] }))
+        Some(Ok(Instruction::Push {
+            opcode,
+            data: &s[start..end],
+        }))
     }
 }
 
@@ -287,7 +297,9 @@ pub fn encode_csv_delay(delay_blocks: u32) -> LedgerResult<Vec<u8>> {
 /// Decode a `<D>` push produced by [`encode_csv_delay`] (strictly minimal; `1..=65535`).
 /// Returns the delay and the encoded length consumed.
 pub fn decode_csv_delay(script: &[u8]) -> LedgerResult<(u32, usize)> {
-    let first = *script.first().ok_or_else(|| LedgerError::script("empty CSV push"))?;
+    let first = *script
+        .first()
+        .ok_or_else(|| LedgerError::script("empty CSV push"))?;
     if let Some(n) = decode_op_n(first) {
         return Ok((n as u32, 1));
     }
@@ -296,7 +308,9 @@ pub fn decode_csv_delay(script: &[u8]) -> LedgerResult<(u32, usize)> {
         Some(Ok(Instruction::Push { opcode, data })) if (1..=0x4b).contains(&opcode) => {
             let v = script_num_decode(data, true, 3)?;
             if !(17..=CSV_DELAY_MAX as i64).contains(&v) {
-                return Err(LedgerError::script("CSV delay outside 17..=65535 for a data push"));
+                return Err(LedgerError::script(
+                    "CSV delay outside 17..=65535 for a data push",
+                ));
             }
             Ok((v as u32, 1 + data.len()))
         }
@@ -338,7 +352,23 @@ mod tests {
 
     #[test]
     fn script_num_roundtrip() {
-        for v in [0i64, 1, -1, 16, 17, 127, 128, 255, 256, 32767, 32768, 65535, -128, -32768, 1 << 40] {
+        for v in [
+            0i64,
+            1,
+            -1,
+            16,
+            17,
+            127,
+            128,
+            255,
+            256,
+            32767,
+            32768,
+            65535,
+            -128,
+            -32768,
+            1 << 40,
+        ] {
             let e = script_num_encode(v);
             assert_eq!(script_num_decode(&e, true, 8).unwrap(), v, "{v}");
         }
@@ -354,7 +384,10 @@ mod tests {
         assert!(encode_csv_delay(0).is_err());
         assert!(encode_csv_delay(65536).is_err());
         assert_eq!(encode_csv_delay(1).unwrap(), vec![0x51]);
-        assert_eq!(decode_csv_delay(&[0x01, 0x10]).unwrap_err().code, "CHAIN_SCRIPT_UNSUPPORTED");
+        assert_eq!(
+            decode_csv_delay(&[0x01, 0x10]).unwrap_err().code,
+            "CHAIN_SCRIPT_UNSUPPORTED"
+        );
         assert_eq!(decode_csv_delay(&[0x02, 0x80, 0x00]).unwrap(), (128, 3));
     }
 
@@ -372,8 +405,16 @@ mod tests {
         assert!(bip68_csv_satisfied(2, 144, 144));
         assert!(!bip68_csv_satisfied(1, 144, 144));
         assert!(!bip68_csv_satisfied(2, 143, 144));
-        assert!(!bip68_csv_satisfied(2, 144 | SEQUENCE_LOCKTIME_TYPE_FLAG, 144));
-        assert!(!bip68_csv_satisfied(2, 144 | SEQUENCE_LOCKTIME_DISABLE_FLAG, 144));
+        assert!(!bip68_csv_satisfied(
+            2,
+            144 | SEQUENCE_LOCKTIME_TYPE_FLAG,
+            144
+        ));
+        assert!(!bip68_csv_satisfied(
+            2,
+            144 | SEQUENCE_LOCKTIME_DISABLE_FLAG,
+            144
+        ));
         assert!(bip68_csv_satisfied(0x7100, 0x0001_ffff, 65535));
     }
 

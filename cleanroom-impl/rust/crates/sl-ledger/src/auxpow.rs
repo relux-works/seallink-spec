@@ -94,14 +94,24 @@ impl AuxPow {
     /// Parse a JSON `AuxPowProof` (hex fields; branch hashes in display order). Structural
     /// failures refuse `TICKET_PROOF_INVALID`.
     pub fn from_json(v: &Value) -> LedgerResult<AuxPow> {
-        let o = v.as_object().ok_or_else(|| LedgerError::proof("auxpow must be an object"))?;
-        let s = |k: &str| o.get(k).and_then(Value::as_str).ok_or_else(|| LedgerError::proof(format!("auxpow.{k} missing")));
+        let o = v
+            .as_object()
+            .ok_or_else(|| LedgerError::proof("auxpow must be an object"))?;
+        let s = |k: &str| {
+            o.get(k)
+                .and_then(Value::as_str)
+                .ok_or_else(|| LedgerError::proof(format!("auxpow.{k} missing")))
+        };
         let branch = |k: &str| -> LedgerResult<Vec<[u8; 32]>> {
             o.get(k)
                 .and_then(Value::as_array)
                 .ok_or_else(|| LedgerError::proof(format!("auxpow.{k} missing")))?
                 .iter()
-                .map(|x| x.as_str().and_then(hash_from_display_hex).ok_or_else(|| LedgerError::proof(format!("auxpow.{k} item"))))
+                .map(|x| {
+                    x.as_str()
+                        .and_then(hash_from_display_hex)
+                        .ok_or_else(|| LedgerError::proof(format!("auxpow.{k} item")))
+                })
                 .collect()
         };
         let u = |k: &str| -> LedgerResult<u32> {
@@ -112,7 +122,8 @@ impl AuxPow {
         };
         Ok(AuxPow {
             parent_header: BlockHeader::from_hex(s("parent_header_hex")?)?,
-            parent_coinbase: from_hex(s("parent_coinbase_hex")?).ok_or_else(|| LedgerError::proof("parent_coinbase_hex"))?,
+            parent_coinbase: from_hex(s("parent_coinbase_hex")?)
+                .ok_or_else(|| LedgerError::proof("parent_coinbase_hex"))?,
             coinbase_branch: branch("coinbase_branch")?,
             chain_branch: branch("chain_branch")?,
             chain_merkle_nonce: u("chain_merkle_nonce")?,
@@ -123,7 +134,12 @@ impl AuxPow {
     /// `CAuxPow::check(aux_block_hash, chain_id)` (PROFILE-artifact §3.1), excluding the parent
     /// PoW (checked by [`crate::header::check_header_standalone`]). `aux_block_hash` is the
     /// merged-mined Namecoin header hash (internal order).
-    pub fn check(&self, aux_block_hash: &[u8; 32], chain_id: u32, params: &NamecoinParams) -> Result<(), AuxPowError> {
+    pub fn check(
+        &self,
+        aux_block_hash: &[u8; 32],
+        chain_id: u32,
+        params: &NamecoinParams,
+    ) -> Result<(), AuxPowError> {
         if self.parent_header.version & VERSION_AUXPOW != 0 {
             return Err(AuxPowError::ParentIsAuxpow);
         }
@@ -140,10 +156,15 @@ impl AuxPow {
         let coinbase = Transaction::parse(&self.parent_coinbase)
             .or_else(|_| Transaction::parse_legacy(&self.parent_coinbase))
             .map_err(|_| AuxPowError::BadCoinbase)?;
-        if fold_merkle_branch(coinbase.txid(), &self.coinbase_branch, 0) != self.parent_header.merkle_root {
+        if fold_merkle_branch(coinbase.txid(), &self.coinbase_branch, 0)
+            != self.parent_header.merkle_root
+        {
             return Err(AuxPowError::CoinbaseNotInParent);
         }
-        let first = coinbase.inputs.first().ok_or(AuxPowError::CoinbaseNoInputs)?;
+        let first = coinbase
+            .inputs
+            .first()
+            .ok_or(AuxPowError::CoinbaseNoInputs)?;
         let script = &first.script_sig;
         let pc = find(script, &root).ok_or(AuxPowError::MissingChainRoot)?;
         match find(script, &MERGED_MINING_MAGIC) {

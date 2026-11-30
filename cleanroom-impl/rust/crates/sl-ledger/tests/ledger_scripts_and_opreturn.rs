@@ -48,10 +48,22 @@ fn namecoin_prefix_scripts_positive() {
         let ns = parse_name_output(&script).unwrap_or_else(|e| panic!("{id}: {e}"));
         assert_eq!(ns.to_json().unwrap(), item["parsed"], "{id}");
         // Classification for adapters agrees, and building from the parsed fields round-trips.
-        assert_eq!(classify_output(&script).unwrap(), OutputClass::Name(ns.clone()), "{id}");
+        assert_eq!(
+            classify_output(&script).unwrap(),
+            OutputClass::Name(ns.clone()),
+            "{id}"
+        );
         assert_eq!(ns.to_script().unwrap(), script, "{id} rebuild");
-        assert_eq!(&script[ns.prefix_len..], &ns.trailing_script_pubkey[..], "{id}");
-        assert_eq!(trailing_script_pubkey(&script).unwrap(), ns.trailing_script_pubkey, "{id}");
+        assert_eq!(
+            &script[ns.prefix_len..],
+            &ns.trailing_script_pubkey[..],
+            "{id}"
+        );
+        assert_eq!(
+            trailing_script_pubkey(&script).unwrap(),
+            ns.trailing_script_pubkey,
+            "{id}"
+        );
         t.ok();
     }
     assert_eq!(t.passed, 4);
@@ -65,7 +77,11 @@ fn namecoin_prefix_scripts_negative() {
         let id = s(&item["id"]);
         let err = parse_name_output(&hex(&item["script_hex"])).expect_err(id);
         assert_eq!(err.code, s(&item["expected_refusal"]), "{id}");
-        assert_eq!(classify_output(&hex(&item["script_hex"])).unwrap_err().code, err.code, "{id}");
+        assert_eq!(
+            classify_output(&hex(&item["script_hex"])).unwrap_err().code,
+            err.code,
+            "{id}"
+        );
         t.ok();
     }
     assert_eq!(t.passed, 2);
@@ -79,9 +95,21 @@ fn script_policies() {
         let id = s(&item["id"]);
         let p = ScriptPolicy::from_json(&item["policy"]).unwrap_or_else(|e| panic!("{id}: {e}"));
         let c = p.compile().unwrap();
-        assert_eq!(to_hex(&c.script_pubkey), s(&item["script_pubkey_hex"]), "{id} spk");
-        assert_eq!(c.script_pubkey.len() as u64, item["script_pubkey_bytes"].as_u64().unwrap(), "{id} len");
-        assert_eq!(to_hex(&c.witness_script.clone().unwrap_or_default()), s(&item["witness_script_hex"]), "{id} ws");
+        assert_eq!(
+            to_hex(&c.script_pubkey),
+            s(&item["script_pubkey_hex"]),
+            "{id} spk"
+        );
+        assert_eq!(
+            c.script_pubkey.len() as u64,
+            item["script_pubkey_bytes"].as_u64().unwrap(),
+            "{id} len"
+        );
+        assert_eq!(
+            to_hex(&c.witness_script.clone().unwrap_or_default()),
+            s(&item["witness_script_hex"]),
+            "{id} ws"
+        );
         // JSON round trip and canonical JCS equal to the canonical serialization of the input.
         assert_eq!(p.to_json(), item["policy"], "{id} json");
         assert_eq!(p.canonical_jcs(), item["policy"].to_jcs(), "{id} jcs");
@@ -98,19 +126,34 @@ fn bip68_csv_golden() {
     for item in arr(&v["bip68_csv_golden"]) {
         let id = s(&item["id"]);
         let d = item["delay_blocks"].as_u64().unwrap() as u32;
-        assert_eq!(item["policy"]["delay_blocks"].as_u64().unwrap() as u32, d, "{id}");
+        assert_eq!(
+            item["policy"]["delay_blocks"].as_u64().unwrap() as u32,
+            d,
+            "{id}"
+        );
         let push = encode_csv_delay(d).unwrap();
         assert_eq!(to_hex(&push), s(&item["script_int_hex"]), "{id} push");
-        assert_eq!(sl_ledger::script::decode_csv_delay(&push).unwrap(), (d, push.len()), "{id} decode");
+        assert_eq!(
+            sl_ledger::script::decode_csv_delay(&push).unwrap(),
+            (d, push.len()),
+            "{id} decode"
+        );
         let p = ScriptPolicy::from_json(&item["policy"]).unwrap();
         let c = p.compile().unwrap();
         let ws = c.witness_script.unwrap();
         assert_eq!(to_hex(&ws), s(&item["witness_script_hex"]), "{id} ws");
-        assert_eq!(to_hex(&c.script_pubkey), s(&item["script_pubkey_hex"]), "{id} spk");
+        assert_eq!(
+            to_hex(&c.script_pubkey),
+            s(&item["script_pubkey_hex"]),
+            "{id} spk"
+        );
         // The <D> push sits immediately before OP_CHECKSEQUENCEVERIFY OP_DROP.
         let mut needle = push.clone();
         needle.extend_from_slice(&[0xb2, 0x75]);
-        assert!(ws.windows(needle.len()).any(|w| w == needle), "{id} CSV position");
+        assert!(
+            ws.windows(needle.len()).any(|w| w == needle),
+            "{id} CSV position"
+        );
         // BIP-68 input sequence boundary for this delay.
         assert!(bip68_csv_satisfied(2, d, d), "{id}");
         assert!(!bip68_csv_satisfied(2, d - 1, d), "{id}");
@@ -130,18 +173,29 @@ fn cpfp_anchor() {
     assert_eq!(hex(&a["p2a_script_pubkey_hex"]), P2A_SCRIPT_PUBKEY.to_vec());
     assert!(is_p2a(&hex(&a["p2a_script_pubkey_hex"])));
     assert_eq!(a["p2a_bytes"].as_u64().unwrap() as usize, anchor::P2A_BYTES);
-    assert_eq!(a["p2a_dust_floor_base_units"].as_u64().unwrap(), P2A_DUST_FLOOR);
+    assert_eq!(
+        a["p2a_dust_floor_base_units"].as_u64().unwrap(),
+        P2A_DUST_FLOOR
+    );
     assert_eq!(a["truc_version"].as_u64().unwrap() as u32, TRUC_VERSION);
-    assert_eq!(a["nc28_minrelaytxfee_base_units_per_kvb"].as_u64().unwrap(), anchor::NC28_MIN_RELAY_FEE_PER_KVB);
+    assert_eq!(
+        a["nc28_minrelaytxfee_base_units_per_kvb"].as_u64().unwrap(),
+        anchor::NC28_MIN_RELAY_FEE_PER_KVB
+    );
     let op_true = hex(&a["forbidden_bare_op_true_hex"]);
     assert_eq!(op_true, anchor::FORBIDDEN_BARE_OP_TRUE.to_vec());
     // Rules applied: P2A is a standard witness program, never a NAME_NEW; bare OP_TRUE forbidden.
     assert!(is_standard_witness_program(&P2A_SCRIPT_PUBKEY));
-    assert_eq!(classify_output(&P2A_SCRIPT_PUBKEY).unwrap(), OutputClass::P2a);
+    assert_eq!(
+        classify_output(&P2A_SCRIPT_PUBKEY).unwrap(),
+        OutputClass::P2a
+    );
     let burn = [0u8; 22];
     let dust = a["p2a_dust_floor_base_units"].as_u64().unwrap();
     assert!(check_tx_revoke_shape(3, &[(&burn, 1000), (&P2A_SCRIPT_PUBKEY, dust)], false).is_ok());
-    assert!(check_tx_revoke_shape(3, &[(&burn, 1000), (&P2A_SCRIPT_PUBKEY, dust - 1)], false).is_err());
+    assert!(
+        check_tx_revoke_shape(3, &[(&burn, 1000), (&P2A_SCRIPT_PUBKEY, dust - 1)], false).is_err()
+    );
     assert!(check_tx_revoke_shape(3, &[(&burn, 1000), (&op_true, dust)], false).is_err());
     assert!(check_tx_revoke_shape(2, &[(&burn, 1000), (&P2A_SCRIPT_PUBKEY, dust)], false).is_err());
     t.ok();
@@ -154,7 +208,11 @@ fn opreturn_frames() {
     for item in arr(&v["opreturn_frames"]) {
         let id = s(&item["id"]);
         let script = hex(&item["script_hex"]);
-        assert_eq!(script.len() as u64, item["script_bytes"].as_u64().unwrap(), "{id}");
+        assert_eq!(
+            script.len() as u64,
+            item["script_bytes"].as_u64().unwrap(),
+            "{id}"
+        );
         let frame = match decode_opreturn(&script).unwrap_or_else(|e| panic!("{id}: {e}")) {
             OpReturnDecode::Slnk(f) => f,
             other => panic!("{id}: {other:?}"),
@@ -164,14 +222,29 @@ fn opreturn_frames() {
         assert_eq!(frame.to_decoded_json(), item["decoded"], "{id} decoded");
         assert_eq!(frame.encode().unwrap(), script, "{id} encode");
         // A known frame at a sufficient confirmed height passes context checks.
-        let h = item["decoded"].get("h_c").and_then(Value::as_u64).unwrap_or(0);
+        let h = item["decoded"]
+            .get("h_c")
+            .and_then(Value::as_u64)
+            .unwrap_or(0);
         frame.check_confirmed_height(h).unwrap();
         if let Some(hc) = item["decoded"].get("h_c").and_then(Value::as_u64) {
-            assert_eq!(frame.check_confirmed_height(hc - 1).unwrap_err().code, codes::CHAIN_FRAME_INVALID, "{id}");
+            assert_eq!(
+                frame.check_confirmed_height(hc - 1).unwrap_err().code,
+                codes::CHAIN_FRAME_INVALID,
+                "{id}"
+            );
         }
         // Single-frame transaction scan.
-        let outs = [OutputRef { vout: 0, script_pubkey: &script, value_sat: Some(0) }];
-        assert_eq!(require_single_slnk_frame(&outs).unwrap().frame, frame, "{id}");
+        let outs = [OutputRef {
+            vout: 0,
+            script_pubkey: &script,
+            value_sat: Some(0),
+        }];
+        assert_eq!(
+            require_single_slnk_frame(&outs).unwrap().frame,
+            frame,
+            "{id}"
+        );
         t.ok();
     }
     assert_eq!(t.passed, 19);
@@ -190,22 +263,49 @@ fn opreturn_criticality() {
         };
         assert_eq!(frame.to_decoded_json(), item["decoded"], "{id}");
         assert_eq!(frame.encode().unwrap(), script, "{id} encode");
-        let outs = [OutputRef { vout: 1, script_pubkey: &script, value_sat: Some(0) }];
+        let outs = [OutputRef {
+            vout: 1,
+            script_pubkey: &script,
+            value_sat: Some(0),
+        }];
         let critical = item["decoded"].get("critical_scope").is_some();
         if critical {
-            assert_eq!(action_class(frame.action()), ActionClass::CriticalForwardOnly, "{id}");
+            assert_eq!(
+                action_class(frame.action()),
+                ActionClass::CriticalForwardOnly,
+                "{id}"
+            );
             // Forward-only: in effect live and at/after the frame height; inert before it.
             for at in [None, Some(500), Some(501)] {
                 let e = evaluate_name_history_slnk(&outs, 500, at, true).expect_err(id);
                 assert_eq!(e.code, codes::ORIGIN_STATUS_INCOMPLETE, "{id}");
             }
-            assert!(evaluate_name_history_slnk(&outs, 500, Some(499), true).unwrap().is_none(), "{id}");
-            assert!(evaluate_name_history_slnk(&outs, 500, None, false).unwrap().is_none(), "{id} inert");
+            assert!(
+                evaluate_name_history_slnk(&outs, 500, Some(499), true)
+                    .unwrap()
+                    .is_none(),
+                "{id}"
+            );
+            assert!(
+                evaluate_name_history_slnk(&outs, 500, None, false)
+                    .unwrap()
+                    .is_none(),
+                "{id} inert"
+            );
         } else {
             assert_eq!(item["decoded"]["advisory"], Value::Bool(true), "{id}");
-            assert_eq!(action_class(frame.action()), ActionClass::AdvisoryIgnorable, "{id}");
+            assert_eq!(
+                action_class(frame.action()),
+                ActionClass::AdvisoryIgnorable,
+                "{id}"
+            );
             for at in [None, Some(499), Some(500)] {
-                assert!(evaluate_name_history_slnk(&outs, 500, at, true).unwrap().is_none(), "{id}");
+                assert!(
+                    evaluate_name_history_slnk(&outs, 500, at, true)
+                        .unwrap()
+                        .is_none(),
+                    "{id}"
+                );
             }
         }
         t.ok();
@@ -228,12 +328,25 @@ fn opreturn_ignored() {
         // Not counted as a duplicate next to a real SLNK frame, and alone yields no frame.
         let slnk = encode_standard_frame(0x01, &[0x11; 32], 0x00, None).unwrap();
         let outs = [
-            OutputRef { vout: 0, script_pubkey: &script, value_sat: Some(0) },
-            OutputRef { vout: 1, script_pubkey: &slnk, value_sat: Some(0) },
+            OutputRef {
+                vout: 0,
+                script_pubkey: &script,
+                value_sat: Some(0),
+            },
+            OutputRef {
+                vout: 1,
+                script_pubkey: &slnk,
+                value_sat: Some(0),
+            },
         ];
         assert_eq!(scan_slnk_outputs(&outs).unwrap().unwrap().vout, 1, "{id}");
         assert!(scan_slnk_outputs(&outs[..1]).unwrap().is_none(), "{id}");
-        assert!(evaluate_name_history_slnk(&outs[..1], 10, None, true).unwrap().is_none(), "{id}");
+        assert!(
+            evaluate_name_history_slnk(&outs[..1], 10, None, true)
+                .unwrap()
+                .is_none(),
+            "{id}"
+        );
         t.ok();
     }
     assert_eq!(t.passed, 1);
@@ -248,12 +361,36 @@ fn opreturn_negative() {
         let script = hex(&item["script_hex"]);
         let e = decode_opreturn(&script).expect_err(id);
         assert_eq!(e.code, s(&item["expected_refusal"]), "{id}");
-        let outs = [OutputRef { vout: 0, script_pubkey: &script, value_sat: Some(0) }];
-        assert_eq!(scan_slnk_outputs(&outs).unwrap_err().code, e.code, "{id} scan");
+        let outs = [OutputRef {
+            vout: 0,
+            script_pubkey: &script,
+            value_sat: Some(0),
+        }];
+        assert_eq!(
+            scan_slnk_outputs(&outs).unwrap_err().code,
+            e.code,
+            "{id} scan"
+        );
         // Owner-authored name history: malformed frames refuse forward-only, inert otherwise.
-        assert_eq!(evaluate_name_history_slnk(&outs, 77, Some(77), true).unwrap_err().code, e.code, "{id}");
-        assert!(evaluate_name_history_slnk(&outs, 77, Some(76), true).unwrap().is_none(), "{id}");
-        assert!(evaluate_name_history_slnk(&outs, 77, None, false).unwrap().is_none(), "{id}");
+        assert_eq!(
+            evaluate_name_history_slnk(&outs, 77, Some(77), true)
+                .unwrap_err()
+                .code,
+            e.code,
+            "{id}"
+        );
+        assert!(
+            evaluate_name_history_slnk(&outs, 77, Some(76), true)
+                .unwrap()
+                .is_none(),
+            "{id}"
+        );
+        assert!(
+            evaluate_name_history_slnk(&outs, 77, None, false)
+                .unwrap()
+                .is_none(),
+            "{id}"
+        );
         t.ok();
     }
     assert_eq!(t.passed, 6);
@@ -291,7 +428,11 @@ fn build_root(mut digests: Vec<Vec<u8>>) -> [u8; 32] {
     while level.len() > 1 {
         let mut next = Vec::new();
         for pair in level.chunks(2) {
-            next.push(if pair.len() == 2 { node(&pair[0], &pair[1]) } else { pair[0] });
+            next.push(if pair.len() == 2 {
+                node(&pair[0], &pair[1])
+            } else {
+                pair[0]
+            });
         }
         level = next;
     }
@@ -317,7 +458,10 @@ fn merkle_batch_0x02() {
     unsorted.sort();
     assert_eq!(unsorted, sorted);
     t.ok();
-    assert_eq!(build_root(arr(&m["unsorted_input_digests"]).iter().map(hex).collect()).to_vec(), root);
+    assert_eq!(
+        build_root(arr(&m["unsorted_input_digests"]).iter().map(hex).collect()).to_vec(),
+        root
+    );
     t.ok();
     // Every proof folds to proof.root == op_return.commitment.
     for p in arr(&m["proofs"]) {
@@ -343,7 +487,11 @@ fn namecoin_consensus_retargets() {
     for item in arr(&r["mainnet_archival"]) {
         let h = item["height"].as_u64().unwrap();
         assert!(header::is_retarget_height(h));
-        assert_eq!(retarget_first_height(&main, h), item["ancestor_height"].as_u64().unwrap(), "H={h}");
+        assert_eq!(
+            retarget_first_height(&main, h),
+            item["ancestor_height"].as_u64().unwrap(),
+            "H={h}"
+        );
         let prev_bits = u32::from_str_radix(s(&item["prev_bits_hex"]), 16).unwrap();
         let expected = u32::from_str_radix(s(&item["expected_next_bits_hex"]), 16).unwrap();
         let got = calculate_next_bits(
@@ -355,7 +503,10 @@ fn namecoin_consensus_retargets() {
         .unwrap();
         assert_eq!(got, expected, "H={h}: got {got:08x}");
         // Regtest never retargets.
-        assert_eq!(calculate_next_bits(&NamecoinParams::regtest(), prev_bits, 0, 0).unwrap(), prev_bits);
+        assert_eq!(
+            calculate_next_bits(&NamecoinParams::regtest(), prev_bits, 0, 0).unwrap(),
+            prev_bits
+        );
         t.ok();
     }
     assert_eq!(t.passed, 3);
@@ -366,9 +517,21 @@ fn namecoin_consensus_retargets() {
 fn registry_tables_match() {
     let r = load_json("registry/opreturn-actions.json");
     assert_eq!(s(&r["magic_hex"]), to_hex(&opreturn::SLNK_MAGIC));
-    assert_eq!(r["max_relay_script_bytes"].as_u64().unwrap() as usize, opreturn::MAX_RELAY_SCRIPT_BYTES);
-    let sib: Vec<Vec<u8>> = arr(&r["reserved_sibling_prefixes"]).iter().map(|x| from_hex(s(&x["magic_hex"])).unwrap()).collect();
-    assert_eq!(sib, opreturn::IGNORED_SIBLING_MAGICS.iter().map(|m| m.to_vec()).collect::<Vec<_>>());
+    assert_eq!(
+        r["max_relay_script_bytes"].as_u64().unwrap() as usize,
+        opreturn::MAX_RELAY_SCRIPT_BYTES
+    );
+    let sib: Vec<Vec<u8>> = arr(&r["reserved_sibling_prefixes"])
+        .iter()
+        .map(|x| from_hex(s(&x["magic_hex"])).unwrap())
+        .collect();
+    assert_eq!(
+        sib,
+        opreturn::IGNORED_SIBLING_MAGICS
+            .iter()
+            .map(|m| m.to_vec())
+            .collect::<Vec<_>>()
+    );
     let locs = arr(&r["locator_types"]);
     assert_eq!(locs.len(), opreturn::LOCATOR_TYPES.len());
     for (l, (code, name, plen)) in locs.iter().zip(opreturn::LOCATOR_TYPES) {
@@ -381,7 +544,10 @@ fn registry_tables_match() {
     for (a, info) in acts.iter().zip(opreturn::ACTIONS.iter()) {
         assert_eq!(parse_action(&a["code"]), info.code);
         assert_eq!(s(&a["name"]), info.name);
-        let allowed: Vec<u8> = arr(&a["allowed_locators"]).iter().map(parse_action).collect();
+        let allowed: Vec<u8> = arr(&a["allowed_locators"])
+            .iter()
+            .map(parse_action)
+            .collect();
         assert_eq!(allowed, info.allowed_locators.to_vec(), "{}", info.name);
     }
     assert_eq!(s(&r["critical_forward_only_reserved_range"]), "0x15..0x1f");

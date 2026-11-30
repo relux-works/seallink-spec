@@ -19,7 +19,9 @@ impl PubKey {
     // SPEC-GAP SL-LEDGER-G7: malformed key strings refuse CHAIN_SCRIPT_UNSUPPORTED (off-curve -> WIRE_KEY).
     pub fn from_hex(s: &str) -> LedgerResult<PubKey> {
         if s.len() != 66 || !(s.starts_with("02") || s.starts_with("03")) {
-            return Err(LedgerError::script(format!("not a CompressedPubkey66: {s:?}")));
+            return Err(LedgerError::script(format!(
+                "not a CompressedPubkey66: {s:?}"
+            )));
         }
         from_hex_array::<33>(s)
             .map(PubKey)
@@ -58,7 +60,10 @@ impl PubKey {
         if self.is_on_curve() {
             Ok(())
         } else {
-            Err(LedgerError::key(format!("off-curve secp256k1 key {}", self.to_hex())))
+            Err(LedgerError::key(format!(
+                "off-curve secp256k1 key {}",
+                self.to_hex()
+            )))
         }
     }
 }
@@ -76,8 +81,9 @@ mod tests {
 
     #[test]
     fn curve_checks() {
-        let g = PubKey::from_hex("0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798")
-            .unwrap();
+        let g =
+            PubKey::from_hex("0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798")
+                .unwrap();
         assert!(g.is_on_curve());
         // x = 5: 5^3 + 7 = 132 is a quadratic non-residue mod p, so no point exists.
         let mut bad = [0u8; 33];

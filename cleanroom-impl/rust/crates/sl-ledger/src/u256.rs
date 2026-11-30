@@ -60,9 +60,9 @@ impl U256 {
     /// To 32 big-endian bytes.
     pub fn to_be_bytes(&self) -> [u8; 32] {
         let mut b = [0u8; 32];
-        for i in 0..4 {
+        for (i, limb) in self.0.iter().enumerate() {
             let off = 32 - 8 * (i + 1);
-            b[off..off + 8].copy_from_slice(&self.0[i].to_be_bytes());
+            b[off..off + 8].copy_from_slice(&limb.to_be_bytes());
         }
         b
     }
@@ -240,8 +240,14 @@ mod tests {
         let a = U256::from_u64(1).shl(200);
         assert_eq!(a.bits(), 201);
         assert_eq!(a.shr(200), U256::ONE);
-        assert_eq!(a.div(&U256::from_u64(1).shl(100)), U256::from_u64(1).shl(100));
-        assert_eq!(U256::from_decimal("2199090366464").unwrap().to_decimal(), "2199090366464");
+        assert_eq!(
+            a.div(&U256::from_u64(1).shl(100)),
+            U256::from_u64(1).shl(100)
+        );
+        assert_eq!(
+            U256::from_decimal("2199090366464").unwrap().to_decimal(),
+            "2199090366464"
+        );
         let (p, hi) = U256::MAX.mul_u64(2);
         assert_eq!(hi, 1);
         assert_eq!(U256::div320_u64(&p, hi, 2), U256::MAX);

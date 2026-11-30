@@ -35,9 +35,13 @@ pub fn bip143_script_code(trailing_spk: &[u8], witness: &[Vec<u8>]) -> LedgerRes
         let pkh: [u8; 20] = trailing_spk[2..22].try_into().unwrap();
         Ok(p2wpkh_script_code(&pkh))
     } else if is_p2wsh(trailing_spk) {
-        let ws = witness.last().ok_or_else(|| LedgerError::proof("P2WSH witness missing witnessScript"))?;
+        let ws = witness
+            .last()
+            .ok_or_else(|| LedgerError::proof("P2WSH witness missing witnessScript"))?;
         if sha256(ws)[..] != trailing_spk[2..34] {
-            return Err(LedgerError::proof("witnessScript does not hash to the P2WSH program"));
+            return Err(LedgerError::proof(
+                "witnessScript does not hash to the P2WSH program",
+            ));
         }
         Ok(ws.clone())
     } else {
@@ -48,8 +52,17 @@ pub fn bip143_script_code(trailing_spk: &[u8], witness: &[Vec<u8>]) -> LedgerRes
 /// BIP-143 signature hash of input `input_index` spending `amount` base units under
 /// `script_code` (raw script, the CompactSize length prefix is added here) with the 32-bit
 /// `sighash_type` (`ALL`/`NONE`/`SINGLE`, optionally `| ANYONECANPAY`).
-pub fn bip143_sighash(tx: &Transaction, input_index: usize, script_code: &[u8], amount: u64, sighash_type: u32) -> LedgerResult<[u8; 32]> {
-    let inp = tx.inputs.get(input_index).ok_or_else(|| LedgerError::proof("sighash input index out of range"))?;
+pub fn bip143_sighash(
+    tx: &Transaction,
+    input_index: usize,
+    script_code: &[u8],
+    amount: u64,
+    sighash_type: u32,
+) -> LedgerResult<[u8; 32]> {
+    let inp = tx
+        .inputs
+        .get(input_index)
+        .ok_or_else(|| LedgerError::proof("sighash input index out of range"))?;
     let anyone = sighash_type & SIGHASH_ANYONECANPAY != 0;
     let base = sighash_type & 0x1f;
     let zero = [0u8; 32];
@@ -112,9 +125,15 @@ pub fn bip143_sighash(tx: &Transaction, input_index: usize, script_code: &[u8], 
 pub fn verify_ecdsa(pubkey: &[u8], der_sig: &[u8], sighash: &[u8; 32]) -> bool {
     use k256::ecdsa::signature::hazmat::PrehashVerifier;
     use k256::ecdsa::{Signature, VerifyingKey};
-    let Ok(vk) = VerifyingKey::from_sec1_bytes(pubkey) else { return false };
-    let Some(rs) = der_to_compact(der_sig) else { return false };
-    let Ok(sig) = Signature::from_slice(&rs) else { return false };
+    let Ok(vk) = VerifyingKey::from_sec1_bytes(pubkey) else {
+        return false;
+    };
+    let Some(rs) = der_to_compact(der_sig) else {
+        return false;
+    };
+    let Ok(sig) = Signature::from_slice(&rs) else {
+        return false;
+    };
     let sig = sig.normalize_s().unwrap_or(sig);
     vk.verify_prehash(sighash, &sig).is_ok()
 }
@@ -196,7 +215,9 @@ pub fn verify_checkmultisig(
             }
         }
         if !matched {
-            return Err(LedgerError::proof("multisig signature does not verify against remaining keys"));
+            return Err(LedgerError::proof(
+                "multisig signature does not verify against remaining keys",
+            ));
         }
     }
     Ok(out)
@@ -211,14 +232,22 @@ mod tests {
     #[test]
     fn bip143_p2wpkh_vector() {
         let tx = Transaction::parse(&from_hex("0100000002fff7f7881a8099afa6940d42d1e7f6362bec38171ea3edf433541db4e4ad969f0000000000eeffffffef51e1b804cc89d182d279655c3aa89e815b1b309fe287d9b2b55d57b90ec68a0100000000ffffffff02202cb206000000001976a9148280b37df378db99f66f85c95a783a76ac7a6d5988ac9093510d000000001976a9143bde42dbee7e4dbe6a21b2d50ce2f0167faa815988ac11000000").unwrap()).unwrap();
-        let pkh: [u8; 20] = from_hex("1d0f172a0ecb48aee1be1f2687d2963ae33f71a1").unwrap().try_into().unwrap();
-        let h = bip143_sighash(&tx, 1, &p2wpkh_script_code(&pkh), 600_000_000, SIGHASH_ALL).unwrap();
-        assert_eq!(to_hex(&h), "c37af31116d1b27caf68aae9e3ac82f1477929014d5b917657d0eb49478cb670");
+        let pkh: [u8; 20] = from_hex("1d0f172a0ecb48aee1be1f2687d2963ae33f71a1")
+            .unwrap()
+            .try_into()
+            .unwrap();
+        let h =
+            bip143_sighash(&tx, 1, &p2wpkh_script_code(&pkh), 600_000_000, SIGHASH_ALL).unwrap();
+        assert_eq!(
+            to_hex(&h),
+            "c37af31116d1b27caf68aae9e3ac82f1477929014d5b917657d0eb49478cb670"
+        );
     }
 
     #[test]
     fn ecdsa_rejects_garbage() {
-        let g = from_hex("0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798").unwrap();
+        let g =
+            from_hex("0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798").unwrap();
         assert!(!verify_ecdsa(&g, &[0x30, 0x00], &[0u8; 32]));
     }
 }

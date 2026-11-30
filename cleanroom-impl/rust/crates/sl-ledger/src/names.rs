@@ -84,14 +84,23 @@ impl NameScript {
     pub fn to_json(&self) -> Option<Value> {
         let mut o = Map::new();
         o.insert("op", Value::String(self.op.as_str().into()));
-        o.insert("trailing_script_pubkey", Value::String(to_hex(&self.trailing_script_pubkey)));
+        o.insert(
+            "trailing_script_pubkey",
+            Value::String(to_hex(&self.trailing_script_pubkey)),
+        );
         match self.op {
             NameOp::NameNew => {
                 o.insert("hash20", Value::String(to_hex(&self.hash20?)));
             }
             NameOp::NameFirstUpdate | NameOp::NameUpdate => {
-                o.insert("name", Value::String(String::from_utf8(self.name.clone()).ok()?));
-                o.insert("value", Value::String(String::from_utf8(self.value.clone()).ok()?));
+                o.insert(
+                    "name",
+                    Value::String(String::from_utf8(self.name.clone()).ok()?),
+                );
+                o.insert(
+                    "value",
+                    Value::String(String::from_utf8(self.value.clone()).ok()?),
+                );
                 if self.op == NameOp::NameFirstUpdate {
                     o.insert("rand", Value::String(to_hex(&self.rand)));
                 }
@@ -103,9 +112,21 @@ impl NameScript {
     /// Re-encode this name script (inverse of [`parse_name_output`]).
     pub fn to_script(&self) -> LedgerResult<Vec<u8>> {
         match self.op {
-            NameOp::NameNew => build_name_new(&self.hash20.ok_or_else(|| LedgerError::script("NAME_NEW without hash20"))?, &self.trailing_script_pubkey),
-            NameOp::NameFirstUpdate => build_name_firstupdate(&self.name, &self.rand, &self.value, &self.trailing_script_pubkey),
-            NameOp::NameUpdate => build_name_update(&self.name, &self.value, &self.trailing_script_pubkey),
+            NameOp::NameNew => build_name_new(
+                &self
+                    .hash20
+                    .ok_or_else(|| LedgerError::script("NAME_NEW without hash20"))?,
+                &self.trailing_script_pubkey,
+            ),
+            NameOp::NameFirstUpdate => build_name_firstupdate(
+                &self.name,
+                &self.rand,
+                &self.value,
+                &self.trailing_script_pubkey,
+            ),
+            NameOp::NameUpdate => {
+                build_name_update(&self.name, &self.value, &self.trailing_script_pubkey)
+            }
         }
     }
 }
@@ -131,7 +152,9 @@ pub fn is_standard_witness_program(spk: &[u8]) -> bool {
 /// minimal direct / `OP_PUSHDATA1` / `OP_PUSHDATA2`, at most 520 bytes).
 pub fn name_push(data: &[u8]) -> LedgerResult<Vec<u8>> {
     if data.len() > MAX_SCRIPT_ELEMENT_SIZE {
-        return Err(LedgerError::script("name script argument exceeds 520 bytes"));
+        return Err(LedgerError::script(
+            "name script argument exceeds 520 bytes",
+        ));
     }
     Ok(push_data(data))
 }
@@ -140,7 +163,9 @@ fn trailing_ok(spk: &[u8]) -> LedgerResult<()> {
     if is_native_segwit_v0(spk) {
         Ok(())
     } else {
-        Err(LedgerError::script("name output must end in a native P2WPKH (22B) or P2WSH (34B) scriptPubKey"))
+        Err(LedgerError::script(
+            "name output must end in a native P2WPKH (22B) or P2WSH (34B) scriptPubKey",
+        ))
     }
 }
 
@@ -155,7 +180,12 @@ pub fn build_name_new(hash20: &[u8; 20], trailing_spk: &[u8]) -> LedgerResult<Ve
 }
 
 /// Build `OP_NAME_FIRSTUPDATE <name> <rand> <value> OP_2DROP OP_2DROP <scriptPubKey>`.
-pub fn build_name_firstupdate(name: &[u8], rand: &[u8], value: &[u8], trailing_spk: &[u8]) -> LedgerResult<Vec<u8>> {
+pub fn build_name_firstupdate(
+    name: &[u8],
+    rand: &[u8],
+    value: &[u8],
+    trailing_spk: &[u8],
+) -> LedgerResult<Vec<u8>> {
     trailing_ok(trailing_spk)?;
     let mut s = vec![op::OP_NAME_FIRSTUPDATE];
     s.extend(name_push(name)?);
@@ -185,9 +215,13 @@ pub fn build_name_update(name: &[u8], value: &[u8], trailing_spk: &[u8]) -> Ledg
 /// refuses `CHAIN_SCRIPT_UNSUPPORTED`.
 pub fn parse_name_output(spk: &[u8]) -> LedgerResult<NameScript> {
     if is_standard_witness_program(spk) {
-        return Err(LedgerError::script("standard witness program is not a name output"));
+        return Err(LedgerError::script(
+            "standard witness program is not a name output",
+        ));
     }
-    let first = *spk.first().ok_or_else(|| LedgerError::script("empty script"))?;
+    let first = *spk
+        .first()
+        .ok_or_else(|| LedgerError::script("empty script"))?;
     let (name_op, nargs, cleanup): (NameOp, usize, &[u8]) = match first {
         op::OP_NAME_NEW => (NameOp::NameNew, 1, &[op::OP_2DROP]),
         op::OP_NAME_FIRSTUPDATE => (NameOp::NameFirstUpdate, 3, &[op::OP_2DROP, op::OP_2DROP]),
@@ -201,7 +235,9 @@ pub fn parse_name_output(spk: &[u8]) -> LedgerResult<NameScript> {
         match rd.next() {
             Some(Ok(ins @ Instruction::Push { data, .. })) => {
                 if data.len() > MAX_SCRIPT_ELEMENT_SIZE {
-                    return Err(LedgerError::script("name script argument exceeds 520 bytes"));
+                    return Err(LedgerError::script(
+                        "name script argument exceeds 520 bytes",
+                    ));
                 }
                 // Canonical CNameScript encoding: re-encode and compare byte-for-byte.
                 let consumed = ins.encoded_len();
@@ -212,7 +248,11 @@ pub fn parse_name_output(spk: &[u8]) -> LedgerResult<NameScript> {
                 args.push(data);
             }
             Some(Err(e)) => return Err(e),
-            _ => return Err(LedgerError::script("name prefix argument must be a data push")),
+            _ => {
+                return Err(LedgerError::script(
+                    "name prefix argument must be a data push",
+                ))
+            }
         }
     }
     let pos = rd.position();
@@ -222,7 +262,9 @@ pub fn parse_name_output(spk: &[u8]) -> LedgerResult<NameScript> {
     }
     let trailing = &after[cleanup.len()..];
     if !(is_p2wpkh(trailing) || is_p2wsh(trailing)) {
-        return Err(LedgerError::script("name output must end in a native P2WPKH (22B) or P2WSH (34B) scriptPubKey"));
+        return Err(LedgerError::script(
+            "name output must end in a native P2WPKH (22B) or P2WSH (34B) scriptPubKey",
+        ));
     }
     let prefix_len = 1 + pos + cleanup.len();
     let mut ns = NameScript {
@@ -236,7 +278,9 @@ pub fn parse_name_output(spk: &[u8]) -> LedgerResult<NameScript> {
     };
     match name_op {
         NameOp::NameNew => {
-            let h: [u8; 20] = args[0].try_into().map_err(|_| LedgerError::script("OP_NAME_NEW hash must be 20 bytes"))?;
+            let h: [u8; 20] = args[0]
+                .try_into()
+                .map_err(|_| LedgerError::script("OP_NAME_NEW hash must be 20 bytes"))?;
             ns.hash20 = Some(h);
         }
         NameOp::NameFirstUpdate => {
@@ -292,11 +336,16 @@ pub fn classify_output(spk: &[u8]) -> LedgerResult<OutputClass> {
     }
     if is_standard_witness_program(spk) {
         let version = if spk[0] == 0 { 0 } else { spk[0] - 0x50 };
-        return Ok(OutputClass::WitnessProgram { version, program_len: spk[1] as usize });
+        return Ok(OutputClass::WitnessProgram {
+            version,
+            program_len: spk[1] as usize,
+        });
     }
     match spk.first() {
         Some(&op::OP_RETURN) => Ok(OutputClass::OpReturn),
-        Some(&(op::OP_NAME_NEW..=op::OP_NAME_UPDATE)) => parse_name_output(spk).map(OutputClass::Name),
+        Some(&(op::OP_NAME_NEW..=op::OP_NAME_UPDATE)) => {
+            parse_name_output(spk).map(OutputClass::Name)
+        }
         _ => Ok(OutputClass::Other),
     }
 }
@@ -342,7 +391,10 @@ mod tests {
         // OP_NAME_UPDATE "a" OP_1 (value 0x01 encoded as OP_1 instead of 01 01)
         let mut s = vec![0x53, 0x01, b'a', 0x51, 0x6d, 0x75];
         s.extend(&tail);
-        assert_eq!(parse_name_output(&s).unwrap_err().code, "CHAIN_SCRIPT_UNSUPPORTED");
+        assert_eq!(
+            parse_name_output(&s).unwrap_err().code,
+            "CHAIN_SCRIPT_UNSUPPORTED"
+        );
         // value pushed via OP_PUSHDATA1 with length 2
         let mut s = vec![0x53, 0x01, b'a', 0x4c, 0x02, b'{', b'}', 0x6d, 0x75];
         s.extend(&tail);
@@ -358,11 +410,19 @@ mod tests {
     #[test]
     fn witness_program_exclusion() {
         assert!(is_standard_witness_program(&from_hex("51024e73").unwrap()));
-        assert!(is_standard_witness_program(&[&[0x51u8, 0x20][..], &[0u8; 32]].concat()));
-        assert_eq!(classify_output(&from_hex("51024e73").unwrap()).unwrap(), OutputClass::P2a);
+        assert!(is_standard_witness_program(
+            &[&[0x51u8, 0x20][..], &[0u8; 32]].concat()
+        ));
+        assert_eq!(
+            classify_output(&from_hex("51024e73").unwrap()).unwrap(),
+            OutputClass::P2a
+        );
         assert_eq!(
             classify_output(&[&[0x51u8, 0x20][..], &[0u8; 32]].concat()).unwrap(),
-            OutputClass::WitnessProgram { version: 1, program_len: 32 }
+            OutputClass::WitnessProgram {
+                version: 1,
+                program_len: 32
+            }
         );
         // 0x51-prefixed, not a witness program, not a valid NAME_NEW -> refuse.
         assert!(classify_output(&[0x51, 0x14, 1, 2]).is_err());

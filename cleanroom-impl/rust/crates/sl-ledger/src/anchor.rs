@@ -39,24 +39,38 @@ pub enum RevokeFunding {
 ///
 /// Violations refuse `CHAIN_TX_CONSTRUCTION`. Signature (`SIGHASH_ALL`) checks are done with
 /// [`crate::witness::check_profile_w_input`].
-pub fn check_tx_revoke_shape(version: u32, outputs: &[(&[u8], u64)], prefunded_fee_ok: bool) -> LedgerResult<RevokeFunding> {
+pub fn check_tx_revoke_shape(
+    version: u32,
+    outputs: &[(&[u8], u64)],
+    prefunded_fee_ok: bool,
+) -> LedgerResult<RevokeFunding> {
     if outputs.iter().any(|(s, _)| *s == FORBIDDEN_BARE_OP_TRUE) {
-        return Err(LedgerError::tx_construction("bare OP_TRUE output is forbidden; use P2A 51024e73"));
+        return Err(LedgerError::tx_construction(
+            "bare OP_TRUE output is forbidden; use P2A 51024e73",
+        ));
     }
     match version {
         TRUC_VERSION => {
             let anchors: Vec<_> = outputs.iter().filter(|(s, _)| is_p2a(s)).collect();
             if anchors.len() != 1 {
-                return Err(LedgerError::tx_construction("TRUC tx_revoke needs exactly one P2A output"));
+                return Err(LedgerError::tx_construction(
+                    "TRUC tx_revoke needs exactly one P2A output",
+                ));
             }
             if anchors[0].1 < P2A_DUST_FLOOR {
-                return Err(LedgerError::tx_construction("P2A output below 240 base-unit dust floor"));
+                return Err(LedgerError::tx_construction(
+                    "P2A output below 240 base-unit dust floor",
+                ));
             }
             Ok(RevokeFunding::ZeroFeeTruc)
         }
         2 if prefunded_fee_ok => Ok(RevokeFunding::PrefundedV2),
-        2 => Err(LedgerError::tx_construction("nVersion=2 tx_revoke must be pre-funded with fee >= minrelaytxfee")),
-        _ => Err(LedgerError::tx_construction("tx_revoke must use nVersion 3 (TRUC) or pre-funded nVersion 2")),
+        2 => Err(LedgerError::tx_construction(
+            "nVersion=2 tx_revoke must be pre-funded with fee >= minrelaytxfee",
+        )),
+        _ => Err(LedgerError::tx_construction(
+            "tx_revoke must use nVersion 3 (TRUC) or pre-funded nVersion 2",
+        )),
     }
 }
 
@@ -66,14 +80,34 @@ mod tests {
 
     #[test]
     fn revoke_shapes() {
-        let burn: &[u8] = &[0x00, 0x14, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
-        assert_eq!(check_tx_revoke_shape(3, &[(burn, 1000), (&P2A_SCRIPT_PUBKEY, 240)], false).unwrap(), RevokeFunding::ZeroFeeTruc);
-        assert!(check_tx_revoke_shape(3, &[(burn, 1000), (&P2A_SCRIPT_PUBKEY, 239)], false).is_err());
+        let burn: &[u8] = &[
+            0x00, 0x14, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
+        ];
+        assert_eq!(
+            check_tx_revoke_shape(3, &[(burn, 1000), (&P2A_SCRIPT_PUBKEY, 240)], false).unwrap(),
+            RevokeFunding::ZeroFeeTruc
+        );
+        assert!(
+            check_tx_revoke_shape(3, &[(burn, 1000), (&P2A_SCRIPT_PUBKEY, 239)], false).is_err()
+        );
         assert!(check_tx_revoke_shape(3, &[(burn, 1000)], false).is_err());
-        assert!(check_tx_revoke_shape(3, &[(&P2A_SCRIPT_PUBKEY, 240), (&P2A_SCRIPT_PUBKEY, 240)], false).is_err());
+        assert!(check_tx_revoke_shape(
+            3,
+            &[(&P2A_SCRIPT_PUBKEY, 240), (&P2A_SCRIPT_PUBKEY, 240)],
+            false
+        )
+        .is_err());
         assert!(check_tx_revoke_shape(3, &[(&FORBIDDEN_BARE_OP_TRUE, 240)], false).is_err());
         assert!(check_tx_revoke_shape(2, &[(burn, 1000)], false).is_err());
-        assert_eq!(check_tx_revoke_shape(2, &[(burn, 1000)], true).unwrap(), RevokeFunding::PrefundedV2);
-        assert_eq!(check_tx_revoke_shape(1, &[(burn, 1000)], true).unwrap_err().code, "CHAIN_TX_CONSTRUCTION");
+        assert_eq!(
+            check_tx_revoke_shape(2, &[(burn, 1000)], true).unwrap(),
+            RevokeFunding::PrefundedV2
+        );
+        assert_eq!(
+            check_tx_revoke_shape(1, &[(burn, 1000)], true)
+                .unwrap_err()
+                .code,
+            "CHAIN_TX_CONSTRUCTION"
+        );
     }
 }

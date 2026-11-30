@@ -22,7 +22,8 @@ pub const MAX_FUTURE_BLOCK_TIME: u64 = 7200;
 /// Number of previous headers in the median-time-past window.
 pub const MEDIAN_TIME_SPAN: usize = 11;
 /// Namecoin mainnet genesis block hash (display order).
-pub const MAINNET_GENESIS_HEX: &str = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770";
+pub const MAINNET_GENESIS_HEX: &str =
+    "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770";
 
 /// Namecoin consensus parameters relevant to header verification.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -195,7 +196,8 @@ impl BlockHeader {
     }
     /// Parse a 160-hex `header_hex`.
     pub fn from_hex(s: &str) -> LedgerResult<BlockHeader> {
-        let b = crate::hashes::from_hex(s).ok_or_else(|| LedgerError::proof("header_hex is not lowercase hex"))?;
+        let b = crate::hashes::from_hex(s)
+            .ok_or_else(|| LedgerError::proof("header_hex is not lowercase hex"))?;
         Self::parse(&b)
     }
     /// Serialize to 80 bytes.
@@ -301,7 +303,8 @@ pub fn compact_to_target_raw(bits: u32) -> (U256, bool, bool) {
         U256::from_u64(word as u64).shl(8 * (size - 3))
     };
     let negative = word != 0 && bits & 0x0080_0000 != 0;
-    let overflow = word != 0 && (size > 34 || (word > 0xff && size > 33) || (word > 0xffff && size > 32));
+    let overflow =
+        word != 0 && (size > 34 || (word > 0xff && size > 33) || (word > 0xffff && size > 32));
     (target, negative, overflow)
 }
 
@@ -327,7 +330,11 @@ pub fn target_to_compact(t: &U256) -> u32 {
 }
 
 /// `CheckProofOfWork(hash, nBits, powLimit)`; `hash` in internal order.
-pub fn check_proof_of_work(hash: &[u8; 32], bits: u32, pow_limit: &U256) -> Result<(), HeaderError> {
+pub fn check_proof_of_work(
+    hash: &[u8; 32],
+    bits: u32,
+    pow_limit: &U256,
+) -> Result<(), HeaderError> {
     let (t, neg, ovf) = compact_to_target_raw(bits);
     if neg || ovf || t.is_zero() || t > *pow_limit {
         return Err(HeaderError::BadBits);
@@ -345,7 +352,9 @@ pub fn block_work(bits: u32) -> U256 {
         return U256::ZERO;
     }
     // (~t / (t + 1)) + 1
-    t.not().div(&t.saturating_add(&U256::ONE)).saturating_add(&U256::ONE)
+    t.not()
+        .div(&t.saturating_add(&U256::ONE))
+        .saturating_add(&U256::ONE)
 }
 
 /// Median of a timestamp window (`sorted[len / 2]`), as `GetMedianTimePast`.
@@ -360,7 +369,7 @@ pub fn median_time_past(times: &[u32]) -> Option<u32> {
 
 /// Is `height` a retarget boundary (`H % 2016 == 0`, `H > 0`)?
 pub fn is_retarget_height(height: u64) -> bool {
-    height > 0 && height % DIFFICULTY_ADJUSTMENT_INTERVAL == 0
+    height > 0 && height.is_multiple_of(DIFFICULTY_ADJUSTMENT_INTERVAL)
 }
 
 /// `nHeightFirst` for the retarget at boundary `height` (`nc28.0 src/pow.cpp`):
@@ -368,14 +377,23 @@ pub fn is_retarget_height(height: u64) -> bool {
 /// `nHeightFirst = (H - 1) - nBlocksBack`.
 pub fn retarget_first_height(params: &NamecoinParams, height: u64) -> u64 {
     let last = height - 1;
-    let back = if last >= params.auxpow_start_height && height > DIFFICULTY_ADJUSTMENT_INTERVAL { 2016 } else { 2015 };
+    let back = if last >= params.auxpow_start_height && height > DIFFICULTY_ADJUSTMENT_INTERVAL {
+        2016
+    } else {
+        2015
+    };
     last - back
 }
 
 /// `CalculateNextWorkRequired`: clamp `actual = prev_block_time - epoch_start_time` to
 /// `[302400, 4838400]`, `new = min(powLimit, target(prev_bits) * actual / 1209600)`.
 /// Returns the compact `nBits` (or `prev_bits` when `fPowNoRetargeting`).
-pub fn calculate_next_bits(params: &NamecoinParams, prev_bits: u32, prev_block_time: u64, epoch_start_time: u64) -> Result<u32, HeaderError> {
+pub fn calculate_next_bits(
+    params: &NamecoinParams,
+    prev_bits: u32,
+    prev_block_time: u64,
+    epoch_start_time: u64,
+) -> Result<u32, HeaderError> {
     if params.pow_no_retargeting {
         return Ok(prev_bits);
     }
@@ -408,8 +426,15 @@ pub fn check_header_standalone(
         }
     }
     if height == 0 {
-        let pin = pinned_genesis.copied().or(params.genesis_hash).ok_or(HeaderError::GenesisMismatch)?;
-        return if header.hash() == pin { Ok(()) } else { Err(HeaderError::GenesisMismatch) };
+        let pin = pinned_genesis
+            .copied()
+            .or(params.genesis_hash)
+            .ok_or(HeaderError::GenesisMismatch)?;
+        return if header.hash() == pin {
+            Ok(())
+        } else {
+            Err(HeaderError::GenesisMismatch)
+        };
     }
     if height >= params.legacy_blocks_before {
         if header.is_legacy() {
@@ -420,7 +445,9 @@ pub fn check_header_standalone(
         }
     }
     let base = header.base_version();
-    if (height >= params.bip65_height && base < 4) || (height >= params.bip34_bip66_height && base < 3) {
+    if (height >= params.bip65_height && base < 4)
+        || (height >= params.bip34_bip66_height && base < 3)
+    {
         return Err(HeaderError::BadBaseVersion);
     }
     match (header.is_auxpow(), auxpow) {
@@ -434,7 +461,8 @@ pub fn check_header_standalone(
             if header.chain_id() != NAMECOIN_CHAIN_ID {
                 return Err(HeaderError::BadChainId);
             }
-            ap.check(&header.hash(), header.chain_id(), params).map_err(|e| HeaderError::Auxpow(e.to_string()))?;
+            ap.check(&header.hash(), header.chain_id(), params)
+                .map_err(|e| HeaderError::Auxpow(e.to_string()))?;
             check_proof_of_work(&ap.parent_header.hash(), header.bits, &params.pow_limit)
         }
     }
@@ -463,7 +491,12 @@ impl HeaderChainState {
     /// `trusted_checkpoint`, or a verified genesis). `recent_times` (oldest first, `<= 11`, last
     /// equal to `header.time`) seeds MTP(11); pass `vec![header.time]` when unknown. The seed
     /// header's own work is included in `chainwork`.
-    pub fn seed(height: u64, header: &BlockHeader, epoch_start_time: u64, recent_times: Vec<u32>) -> HeaderChainState {
+    pub fn seed(
+        height: u64,
+        header: &BlockHeader,
+        epoch_start_time: u64,
+        recent_times: Vec<u32>,
+    ) -> HeaderChainState {
         let mut rt = recent_times;
         if rt.len() > MEDIAN_TIME_SPAN {
             rt.drain(..rt.len() - MEDIAN_TIME_SPAN);
@@ -495,7 +528,9 @@ impl HeaderChainState {
         }
         check_header_standalone(params, h, header, auxpow, current_time, None)?;
         if self.recent_times.len() >= MEDIAN_TIME_SPAN {
-            let mtp = median_time_past(&self.recent_times[self.recent_times.len() - MEDIAN_TIME_SPAN..]).unwrap();
+            let mtp =
+                median_time_past(&self.recent_times[self.recent_times.len() - MEDIAN_TIME_SPAN..])
+                    .unwrap();
             if header.time <= mtp {
                 return Err(HeaderError::TimeTooOld);
             }
@@ -507,11 +542,18 @@ impl HeaderChainState {
             self.bits
         };
         if header.bits != expected {
-            return Err(HeaderError::BadDifficulty { expected, got: header.bits });
+            return Err(HeaderError::BadDifficulty {
+                expected,
+                got: header.bits,
+            });
         }
         if is_retarget_height(h) {
             let first = retarget_first_height(params, h + DIFFICULTY_ADJUSTMENT_INTERVAL);
-            self.epoch_start_time = if first == h { header.time as u64 } else { prev_time as u64 };
+            self.epoch_start_time = if first == h {
+                header.time as u64
+            } else {
+                prev_time as u64
+            };
         }
         self.height = h;
         self.block_hash = header.hash();
@@ -537,10 +579,17 @@ mod tests {
     #[test]
     fn compact_roundtrip() {
         for bits in [0x1d00ffffu32, 0x207fffff, 0x1b00b269, 0x17058e00] {
-            assert_eq!(target_to_compact(&compact_to_target(bits).unwrap()), bits, "{bits:08x}");
+            assert_eq!(
+                target_to_compact(&compact_to_target(bits).unwrap()),
+                bits,
+                "{bits:08x}"
+            );
         }
         // Non-normalized mantissa (Namecoin genesis) re-encodes canonically.
-        assert_eq!(target_to_compact(&compact_to_target(0x1c007fff).unwrap()), 0x1b7fff00);
+        assert_eq!(
+            target_to_compact(&compact_to_target(0x1c007fff).unwrap()),
+            0x1b7fff00
+        );
         assert!(compact_to_target(0x04923456).is_none()); // negative
         assert!(compact_to_target(0xff123456).is_none()); // overflow
         assert!(compact_to_target(0).is_none());
@@ -559,5 +608,92 @@ mod tests {
     fn mtp() {
         assert_eq!(median_time_past(&[5, 1, 3]), Some(3));
         assert_eq!(median_time_past(&[1, 2, 3, 4]), Some(3));
+    }
+
+    fn mine(mut h: BlockHeader, limit: &U256) -> BlockHeader {
+        while check_proof_of_work(&h.hash(), h.bits, limit).is_err() {
+            h.nonce += 1;
+        }
+        h
+    }
+
+    /// Retargeting header chain on a toy network (regtest powLimit, retargeting on): the boundary
+    /// at 2016 must use `calculate_next_bits(time(2015) - time(nHeightFirst))`, equality holds
+    /// elsewhere, MTP(11) and linkage are enforced, and `epoch_start_time` advances.
+    #[test]
+    fn header_chain_retarget_path() {
+        let params = NamecoinParams {
+            network: "toy",
+            pow_no_retargeting: false,
+            ..NamecoinParams::regtest()
+        };
+        let bits = 0x207fffffu32;
+        let mk = |prev: [u8; 32], time: u32, bits: u32| {
+            mine(
+                BlockHeader {
+                    version: 0x0001_0004,
+                    prev_block: prev,
+                    merkle_root: [7; 32],
+                    time,
+                    bits,
+                    nonce: 0,
+                },
+                &params.pow_limit,
+            )
+        };
+        let t0 = 1_700_000_000u32;
+        let g = mk([0; 32], t0, bits);
+        let mut st = HeaderChainState::seed(0, &g, t0 as u64, vec![t0]);
+        assert_eq!(retarget_first_height(&params, 2016), 0);
+        for h in 1..2016u64 {
+            let hdr = mk(st.block_hash, t0 + 300 * h as u32, bits);
+            st.advance(&params, &hdr, None, None).unwrap();
+        }
+        assert_eq!(st.height, 2015);
+        // A non-retarget height with drifting bits is refused (checked on a clone).
+        let mut probe = st.clone();
+        let want = calculate_next_bits(&params, bits, (t0 + 300 * 2015) as u64, t0 as u64).unwrap();
+        assert_ne!(want, bits);
+        let bad = mk(st.block_hash, t0 + 300 * 2016, bits);
+        assert!(matches!(
+            probe.advance(&params, &bad, None, None),
+            Err(HeaderError::BadDifficulty { .. })
+        ));
+        let good = mk(st.block_hash, t0 + 300 * 2016, want);
+        st.advance(&params, &good, None, None).unwrap();
+        // nHeightFirst(4032) = 4031 - 2016 = 2015 -> epoch start is time(2015).
+        assert_eq!(st.epoch_start_time, (t0 + 300 * 2015) as u64);
+        // Next non-retarget header must keep `want`.
+        let drift = mk(st.block_hash, t0 + 300 * 2017, bits);
+        assert!(matches!(
+            st.clone().advance(&params, &drift, None, None),
+            Err(HeaderError::BadDifficulty { .. })
+        ));
+        // MTP(11): timestamp equal to the median of the last 11 is refused.
+        let mtp = median_time_past(&st.recent_times).unwrap();
+        let old = mk(st.block_hash, mtp, want);
+        assert_eq!(
+            st.clone().advance(&params, &old, None, None),
+            Err(HeaderError::TimeTooOld)
+        );
+        // Future bound and linkage.
+        let fut = mk(st.block_hash, t0 + 300 * 2017, want);
+        assert_eq!(
+            st.clone()
+                .advance(&params, &fut, None, Some((t0 + 300 * 2017 - 7201) as u64)),
+            Err(HeaderError::TimeTooNew)
+        );
+        assert!(st
+            .clone()
+            .advance(&params, &fut, None, Some((t0 + 300 * 2017 - 7200) as u64))
+            .is_ok());
+        let unlinked = mk([9; 32], t0 + 300 * 2017, want);
+        assert_eq!(
+            st.clone().advance(&params, &unlinked, None, None),
+            Err(HeaderError::PrevHashMismatch)
+        );
+        let before = st.chainwork;
+        st.advance(&params, &fut, None, None).unwrap();
+        assert_eq!(st.chainwork, before.saturating_add(&block_work(want)));
     }
 }

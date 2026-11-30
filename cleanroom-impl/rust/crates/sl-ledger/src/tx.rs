@@ -72,7 +72,11 @@ struct Reader<'a> {
 
 impl<'a> Reader<'a> {
     fn take(&mut self, n: usize) -> LedgerResult<&'a [u8]> {
-        let end = self.p.checked_add(n).filter(|e| *e <= self.b.len()).ok_or_else(|| LedgerError::proof("truncated transaction"))?;
+        let end = self
+            .p
+            .checked_add(n)
+            .filter(|e| *e <= self.b.len())
+            .ok_or_else(|| LedgerError::proof("truncated transaction"))?;
         let s = &self.b[self.p..end];
         self.p = end;
         Ok(s)
@@ -191,7 +195,13 @@ impl Transaction {
         if r.remaining() != 0 {
             return Err(LedgerError::proof("trailing bytes after transaction"));
         }
-        Ok(Transaction { version, inputs, outputs, lock_time, has_witness_flag })
+        Ok(Transaction {
+            version,
+            inputs,
+            outputs,
+            lock_time,
+            has_witness_flag,
+        })
     }
 
     /// Parse with the legacy (non-witness) serialization only (an empty input list is literal).
@@ -204,7 +214,13 @@ impl Transaction {
         if r.remaining() != 0 {
             return Err(LedgerError::proof("trailing bytes after transaction"));
         }
-        Ok(Transaction { version, inputs, outputs, lock_time, has_witness_flag: false })
+        Ok(Transaction {
+            version,
+            inputs,
+            outputs,
+            lock_time,
+            has_witness_flag: false,
+        })
     }
 
     fn read_inputs(r: &mut Reader<'_>) -> LedgerResult<Vec<TxIn>> {
@@ -215,7 +231,12 @@ impl Transaction {
             let vout = r.u32()?;
             let script_sig = r.bytes()?;
             let sequence = r.u32()?;
-            v.push(TxIn { prevout: OutPoint { txid, vout }, script_sig, sequence, witness: Vec::new() });
+            v.push(TxIn {
+                prevout: OutPoint { txid, vout },
+                script_sig,
+                sequence,
+                witness: Vec::new(),
+            });
         }
         Ok(v)
     }
@@ -226,7 +247,10 @@ impl Transaction {
         for _ in 0..n {
             let value = r.u64()?;
             let script_pubkey = r.bytes()?;
-            v.push(TxOut { value, script_pubkey });
+            v.push(TxOut {
+                value,
+                script_pubkey,
+            });
         }
         Ok(v)
     }
@@ -349,7 +373,11 @@ pub fn fold_merkle_branch(leaf: [u8; 32], branch: &[[u8; 32]], mut index: u64) -
 /// equals itself is a duplicated phantom position) and `index < 2^len(branch)`; `None` on
 /// violation.
 // SPEC-GAP SL-LEDGER-G9: "odd-position duplicate siblings" and the tx_index range.
-pub fn fold_merkle_branch_strict(leaf: [u8; 32], branch: &[[u8; 32]], index: u64) -> Option<[u8; 32]> {
+pub fn fold_merkle_branch_strict(
+    leaf: [u8; 32],
+    branch: &[[u8; 32]],
+    index: u64,
+) -> Option<[u8; 32]> {
     if branch.len() < 64 && index >> branch.len() != 0 {
         return None;
     }
@@ -367,7 +395,10 @@ pub fn fold_merkle_branch_strict(leaf: [u8; 32], branch: &[[u8; 32]], index: u64
 
 /// Parse a list of display-order 64-hex hashes into internal order.
 pub fn parse_display_hashes(items: &[&str]) -> Option<Vec<[u8; 32]>> {
-    items.iter().map(|s| crate::hashes::hash_from_display_hex(s)).collect()
+    items
+        .iter()
+        .map(|s| crate::hashes::hash_from_display_hex(s))
+        .collect()
 }
 
 #[cfg(test)]
@@ -383,7 +414,10 @@ mod tests {
         assert_eq!(tx.version, 0x7100);
         assert!(tx.has_witness_flag);
         assert_eq!(tx.serialize(), b);
-        assert_eq!(tx.txid_hex(), "7f5ea16c3e37409b6d945b9fed83d9a9454504b4521ccb3265eb2eb8e74e0ef1");
+        assert_eq!(
+            tx.txid_hex(),
+            "7f5ea16c3e37409b6d945b9fed83d9a9454504b4521ccb3265eb2eb8e74e0ef1"
+        );
         assert_eq!(tx.non_witness_size(), 133);
         let mut extra = b.clone();
         extra.push(0);

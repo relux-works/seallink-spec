@@ -47,7 +47,10 @@ impl Tally {
 impl Drop for Tally {
     fn drop(&mut self) {
         if !std::thread::panicking() {
-            println!("[sl-ledger vectors] {}: {} passed", self.section, self.passed);
+            println!(
+                "[sl-ledger vectors] {}: {} passed",
+                self.section, self.passed
+            );
         }
     }
 }

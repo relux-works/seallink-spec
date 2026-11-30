@@ -44,32 +44,40 @@ pub mod tx;
 pub mod u256;
 pub mod witness;
 
-pub use anchor::{check_tx_revoke_shape, is_p2a, RevokeFunding, P2A_DUST_FLOOR, P2A_SCRIPT_PUBKEY, TRUC_VERSION};
+pub use anchor::{
+    check_tx_revoke_shape, is_p2a, RevokeFunding, P2A_DUST_FLOOR, P2A_SCRIPT_PUBKEY, TRUC_VERSION,
+};
 pub use auxpow::{expected_chain_index, AuxPow, AuxPowError};
 pub use error::{codes, LedgerError, LedgerResult};
 pub use header::{
-    block_work, calculate_next_bits, check_header_standalone, check_proof_of_work, compact_to_target,
-    namecoin_binding_profile, retarget_first_height, target_to_compact, BlockHeader, HeaderChainState, HeaderError,
-    LedgerBindingProfile, NamecoinParams,
+    block_work, calculate_next_bits, check_header_standalone, check_proof_of_work,
+    compact_to_target, namecoin_binding_profile, retarget_first_height, target_to_compact,
+    BlockHeader, HeaderChainState, HeaderError, LedgerBindingProfile, NamecoinParams,
 };
 pub use keys::PubKey;
 pub use names::{
-    build_name_firstupdate, build_name_new, build_name_update, classify_output, is_standard_witness_program,
-    name_is_live, name_new_commitment, parse_name_output, trailing_script_pubkey, NameOp, NameScript, OutputClass,
-    NAMECOIN_TX_VERSION,
+    build_name_firstupdate, build_name_new, build_name_update, classify_output,
+    is_standard_witness_program, name_is_live, name_new_commitment, parse_name_output,
+    trailing_script_pubkey, NameOp, NameScript, OutputClass, NAMECOIN_TX_VERSION,
 };
 pub use opreturn::{
-    action_class, decode_opreturn, decode_slnk_frame, encode_standard_frame, evaluate_name_history_slnk,
-    forward_only_in_effect, require_single_slnk_frame, scan_slnk_outputs, ActionClass, LocatedFrame, OpReturnDecode,
-    OpReturnMagic, OutputRef, SlnkFrame,
+    action_class, decode_opreturn, decode_slnk_frame, encode_standard_frame,
+    evaluate_name_history_slnk, forward_only_in_effect, require_single_slnk_frame,
+    scan_slnk_outputs, ActionClass, LocatedFrame, OpReturnDecode, OpReturnMagic, OutputRef,
+    SlnkFrame,
 };
 pub use policy::{BranchKeySpec, CompiledPolicy, ScriptPolicy, SpendPath, WitnessMatch};
-pub use script::{bip68_csv_satisfied, cast_to_bool, encode_csv_delay, script_num_decode, script_num_encode};
-pub use sighash::{bip143_script_code, bip143_sighash, verify_checkmultisig, verify_ecdsa, verify_witness_signature};
+pub use script::{
+    bip68_csv_satisfied, cast_to_bool, encode_csv_delay, script_num_decode, script_num_encode,
+};
+pub use sighash::{
+    bip143_script_code, bip143_sighash, verify_checkmultisig, verify_ecdsa,
+    verify_witness_signature,
+};
+pub use spv::{verify_segwit_inclusion, SegWitProofData, VerifiedInclusion};
 pub use tx::{fold_merkle_branch, fold_merkle_branch_strict, OutPoint, Transaction, TxIn, TxOut};
 pub use u256::U256;
 pub use witness::{
-    check_construction_profile, check_profile_w, check_profile_w_input, is_strict_der_sighash_all,
-    is_strict_der_signature, WitnessInput,
+    check_construction_profile, check_profile_w, check_profile_w_input, check_w_linkage,
+    is_strict_der_sighash_all, is_strict_der_signature, AnchorInput, AnchoredSeal, WitnessInput,
 };
-pub use spv::{verify_segwit_inclusion, SegWitProofData, VerifiedInclusion};

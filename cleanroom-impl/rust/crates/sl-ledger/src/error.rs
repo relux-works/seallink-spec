@@ -32,7 +32,10 @@ pub struct LedgerError {
 impl LedgerError {
     /// Build an error from a code and a detail message.
     pub fn new(code: &'static str, detail: impl Into<String>) -> Self {
-        LedgerError { code, detail: detail.into() }
+        LedgerError {
+            code,
+            detail: detail.into(),
+        }
     }
     /// `CHAIN_SCRIPT_UNSUPPORTED` shorthand.
     pub fn script(detail: impl Into<String>) -> Self {

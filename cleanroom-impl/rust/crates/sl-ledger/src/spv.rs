@@ -41,21 +41,39 @@ pub struct SegWitProofData {
 impl SegWitProofData {
     /// Decode the JSON object (`TICKET_PROOF_INVALID` on malformed fields).
     pub fn from_json(v: &Value) -> LedgerResult<SegWitProofData> {
-        let o = v.as_object().ok_or_else(|| LedgerError::proof("SegWitNameUpdateProof must be an object"))?;
-        let st = |k: &str| o.get(k).and_then(Value::as_str).ok_or_else(|| LedgerError::proof(format!("{k} missing")));
-        let raw = |k: &str| -> LedgerResult<Vec<u8>> { crate::hashes::from_hex(st(k)?).ok_or_else(|| LedgerError::proof(format!("{k} not hex"))) };
-        let u = |k: &str| o.get(k).and_then(Value::as_u64).ok_or_else(|| LedgerError::proof(format!("{k} missing")));
+        let o = v
+            .as_object()
+            .ok_or_else(|| LedgerError::proof("SegWitNameUpdateProof must be an object"))?;
+        let st = |k: &str| {
+            o.get(k)
+                .and_then(Value::as_str)
+                .ok_or_else(|| LedgerError::proof(format!("{k} missing")))
+        };
+        let raw = |k: &str| -> LedgerResult<Vec<u8>> {
+            crate::hashes::from_hex(st(k)?)
+                .ok_or_else(|| LedgerError::proof(format!("{k} not hex")))
+        };
+        let u = |k: &str| {
+            o.get(k)
+                .and_then(Value::as_u64)
+                .ok_or_else(|| LedgerError::proof(format!("{k} missing")))
+        };
         let br = |k: &str| -> LedgerResult<Vec<[u8; 32]>> {
             o.get(k)
                 .and_then(Value::as_array)
                 .ok_or_else(|| LedgerError::proof(format!("{k} missing")))?
                 .iter()
-                .map(|x| x.as_str().and_then(hash_from_display_hex).ok_or_else(|| LedgerError::proof(format!("{k} item"))))
+                .map(|x| {
+                    x.as_str()
+                        .and_then(hash_from_display_hex)
+                        .ok_or_else(|| LedgerError::proof(format!("{k} item")))
+                })
                 .collect()
         };
         Ok(SegWitProofData {
             block_height: u("block_height")?,
-            block_hash: hash_from_display_hex(st("block_hash")?).ok_or_else(|| LedgerError::proof("block_hash"))?,
+            block_hash: hash_from_display_hex(st("block_hash")?)
+                .ok_or_else(|| LedgerError::proof("block_hash"))?,
             block_header: BlockHeader::from_hex(st("block_header_hex")?)?,
             tx_index: u("tx_index")?,
             tx: raw("tx_hex")?,
@@ -99,7 +117,14 @@ pub fn verify_segwit_inclusion(p: &SegWitProofData) -> LedgerResult<VerifiedIncl
     let tx = Transaction::parse(&p.tx)?;
     let prevout_tx = Transaction::parse(&p.prevout_tx)?;
     let coinbase = Transaction::parse(&p.coinbase_tx)?;
-    if [tx.non_witness_size(), prevout_tx.non_witness_size(), coinbase.non_witness_size(), p.tx.len()].contains(&64) {
+    if [
+        tx.non_witness_size(),
+        prevout_tx.non_witness_size(),
+        coinbase.non_witness_size(),
+        p.tx.len(),
+    ]
+    .contains(&64)
+    {
         return bad("64-byte transaction serialization");
     }
     if !tx.has_witness_flag {
@@ -114,8 +139,14 @@ pub fn verify_segwit_inclusion(p: &SegWitProofData) -> LedgerResult<VerifiedIncl
         if inp.prevout.txid != prev_txid {
             continue;
         }
-        let out = prevout_tx.outputs.get(inp.prevout.vout as usize).ok_or_else(|| LedgerError::proof("prevout index out of range"))?;
-        if matches!(classify_output(&out.script_pubkey), Ok(OutputClass::Name(_)) | Err(_)) {
+        let out = prevout_tx
+            .outputs
+            .get(inp.prevout.vout as usize)
+            .ok_or_else(|| LedgerError::proof("prevout index out of range"))?;
+        if matches!(
+            classify_output(&out.script_pubkey),
+            Ok(OutputClass::Name(_)) | Err(_)
+        ) {
             name_inputs.push(i);
         }
     }
@@ -134,26 +165,39 @@ pub fn verify_segwit_inclusion(p: &SegWitProofData) -> LedgerResult<VerifiedIncl
     if depth < 1 {
         return bad("coinbase_merkle_branch must be non-empty");
     }
-    if fold_merkle_branch_strict(coinbase.txid(), &p.coinbase_merkle_branch, 0) != Some(p.block_header.merkle_root) {
+    if fold_merkle_branch_strict(coinbase.txid(), &p.coinbase_merkle_branch, 0)
+        != Some(p.block_header.merkle_root)
+    {
         return bad("coinbase not committed at index 0 of hashMerkleRoot");
     }
     // 3. Depth equality, tx_index >= 1, CVE-2012-2459 guard, txid inclusion.
     if p.tx_index < 1 {
         return bad("tx_index must be >= 1");
     }
-    if p.txid_branch.len() != depth || p.wtxid_branch.len() != depth || p.wtxid_coinbase_branch.len() != depth {
+    if p.txid_branch.len() != depth
+        || p.wtxid_branch.len() != depth
+        || p.wtxid_coinbase_branch.len() != depth
+    {
         return bad("branch lengths must all equal D_tree");
     }
     let txid = tx.txid();
-    if fold_merkle_branch_strict(txid, &p.txid_branch, p.tx_index) != Some(p.block_header.merkle_root) {
+    if fold_merkle_branch_strict(txid, &p.txid_branch, p.tx_index)
+        != Some(p.block_header.merkle_root)
+    {
         return bad("txid_branch does not prove tx at tx_index");
     }
     // 4. BIP-141 witness commitment.
-    let commitment = coinbase.witness_commitment().ok_or_else(|| LedgerError::proof("coinbase lacks witness commitment"))?;
-    let reserved = coinbase.witness_reserved_value().ok_or_else(|| LedgerError::proof("coinbase witness must be one 32-byte reserved value"))?;
+    let commitment = coinbase
+        .witness_commitment()
+        .ok_or_else(|| LedgerError::proof("coinbase lacks witness commitment"))?;
+    let reserved = coinbase
+        .witness_reserved_value()
+        .ok_or_else(|| LedgerError::proof("coinbase witness must be one 32-byte reserved value"))?;
     // 5. Witness tree binding.
-    let wroot = fold_merkle_branch_strict(tx.wtxid(), &p.wtxid_branch, p.tx_index).ok_or_else(|| LedgerError::proof("bad wtxid_branch"))?;
-    let wroot_cb = fold_merkle_branch_strict([0u8; 32], &p.wtxid_coinbase_branch, 0).ok_or_else(|| LedgerError::proof("bad wtxid_coinbase_branch"))?;
+    let wroot = fold_merkle_branch_strict(tx.wtxid(), &p.wtxid_branch, p.tx_index)
+        .ok_or_else(|| LedgerError::proof("bad wtxid_branch"))?;
+    let wroot_cb = fold_merkle_branch_strict([0u8; 32], &p.wtxid_coinbase_branch, 0)
+        .ok_or_else(|| LedgerError::proof("bad wtxid_coinbase_branch"))?;
     if wroot != wroot_cb {
         return bad("wtxid branches disagree on witness root");
     }
@@ -163,5 +207,13 @@ pub fn verify_segwit_inclusion(p: &SegWitProofData) -> LedgerResult<VerifiedIncl
         return bad("witness commitment mismatch");
     }
     let spent_vout = tx.inputs[ni].prevout.vout;
-    Ok(VerifiedInclusion { tx, prevout_tx, coinbase, txid, name_input_index: ni, spent_vout, depth })
+    Ok(VerifiedInclusion {
+        tx,
+        prevout_tx,
+        coinbase,
+        txid,
+        name_input_index: ni,
+        spent_vout,
+        depth,
+    })
 }
