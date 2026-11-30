@@ -1207,7 +1207,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "draft.16 (H-13 #8): Private profile-section with tampered body MUST refuse MANIFEST_MISMATCH.",
     )
 
-    # H-13 #9: contract-ruling contract_obj cross-check (out-of-range index -> WIRE_INTEGER; wrong contract_id -> CONTRACT_ID_MISMATCH)
+    # H-13 #9: contract-ruling contract_obj cross-check (out-of-range index -> CONTRACT_TERMS_MISMATCH per SPEC-05 §5; wrong contract_id -> CONTRACT_ID_MISMATCH)
     eco_nr = bd11._build_log_ecosystem("d16-ruling-cc", role="notary", with_4_checkpoints=False)
     c_rul = copy.deepcopy(fx_tm["bundle"]["contract"])
     c_rul_id = sl.object_id(c_rul)
@@ -1229,8 +1229,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "notary_act",
         {"anchor_txid": r_tx_oob, "chain": ch_roob, "contract_obj": c_rul, "notary": r_env_oob},
         "REFUSE",
-        "WIRE_INTEGER",
-        "draft.16 (H-13 #9): contract-ruling with disclosed_clause_indices >= len(contract.clause_commitments) MUST refuse WIRE_INTEGER.",
+        "CONTRACT_TERMS_MISMATCH",
+        "draft.16 (H-13 #9, audit spec2-logs F-08): contract-ruling with disclosed_clause_indices >= len(contract.clause_commitments) MUST refuse CONTRACT_TERMS_MISMATCH (SPEC-05 §5 item 1).",
     )
     r_env_ok = sl.sign_envelope(r_p_ok, [eco_nr["iss_role"]["sk"]])
     ch_roob["txs"][r_tx_oob]["opreturn_hex"] = sl.encode_opreturn(0x04, sl.content_addr(r_env_ok)).hex()

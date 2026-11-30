@@ -1906,6 +1906,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd15.add_draft15_conformance_cases(add)
     import build_draft16_suite as bd16
     bd16.add_draft16_conformance_cases(add)
+    import build_audit_spec2_logs_suite as ba_s2l
+    ba_s2l.add_audit_spec2_logs_cases(add)
 
     return {
         "suite": "security-conformance",

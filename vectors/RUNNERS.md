@@ -21,7 +21,7 @@ This document specifies the **complete, language-independent execution contract*
 | `trace-03-delegation-pool-single-use.json` | Sequential trace | Depth-2 delegation R8.5/R8.6, atomic dual-account (`own` + `row`) reservation/settlement & rollback, `0x11` single-use consumption, crash `UNCERTAIN` + witness-verified journal restart recovery, replay idempotency, issuer revocation. |
 | `trace-04-agent-guardian-intake.json` | Sequential trace | `PROFILE-agent-v1` `agent/guardian-message` (`strict_drop`, inactive slot, downgraded `event_class`, 2-of-2 `ADMIT` Authority Frame). |
 | `refusal-coverage-matrix.json` | Runner-dispatched cases (`90` cases) | Executable `90/90` refusal-code coverage across all registered codes in `registry/refusal-codes.json` (15 runners; validated by `schemas/runner-contract.schema.json#/$defs/RefusalMatrixDocument`). |
-| `security-conformance.json` | Runner-dispatched cases (`1399` cases) | Exhaustive adversarial, acceptance, boundary, multi-step, and regression suite across all 5 optional modules (42 runners; validated by `schemas/runner-contract.schema.json#/$defs/SecurityConformanceDocument`). |
+| `security-conformance.json` | Runner-dispatched cases (`1416` cases) | Exhaustive adversarial, acceptance, boundary, multi-step, and regression suite across all 5 optional modules (42 runners; validated by `schemas/runner-contract.schema.json#/$defs/SecurityConformanceDocument`). |
 
 ---
 

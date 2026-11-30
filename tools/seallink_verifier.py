@@ -22,6 +22,7 @@ CRITICAL DESIGN PROPERTIES:
 from __future__ import annotations
 
 import copy
+import functools
 import hmac
 import json
 import re
@@ -1270,6 +1271,26 @@ ALL_OPTIONAL_MODULES: frozenset[str] = frozenset({
 })
 
 
+def _cumulative_0x14_walk_budget(fn: Any) -> Any:
+    """SPEC-05 §6: ONE cumulative max_total_0x14_steps cold-walk budget per top-level verification call.
+
+    The outermost decorated entry point opens the budget; every nested call (predecessor hops, item/head
+    checkpoints, StateRecordInclusion re-verification, fraud-proof seal-chain membership) draws from it.
+    """
+
+    @functools.wraps(fn)
+    def wrapper(self: "Tier1Verifier", *args: Any, **kwargs: Any) -> Any:
+        if self._walk_budget is not None:
+            return fn(self, *args, **kwargs)
+        self._walk_budget = [self.max_total_0x14_steps]
+        try:
+            return fn(self, *args, **kwargs)
+        finally:
+            self._walk_budget = None
+
+    return wrapper
+
+
 class Tier1Verifier:
     """Reference Verifier Core implementing SPEC-01 through SPEC-07."""
 
@@ -1332,6 +1353,7 @@ class Tier1Verifier:
         self.max_history_steps = max_history_steps
         self.max_automaton_steps = int(max_automaton_steps)
         self.max_total_0x14_steps = int(max_total_0x14_steps)
+        self._walk_budget: list[int] | None = None  # cumulative per-call 0x14 cold-walk budget (SPEC-05 §6)
         self.allowed_fido2_origins: frozenset[str] = frozenset(allowed_fido2_origins) if allowed_fido2_origins else frozenset()
         self.require_observation_bracket = require_observation_bracket
         self.lag_limit = int(lag_limit)
@@ -5908,6 +5930,7 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", "CONTRACT_ASSENT_INVALID")
         return VerifierResult("ADMIT", None, outcome="executed", details={"covered_party_ids": sorted(covered)})
 
+    @_cumulative_0x14_walk_budget
     def verify_credential(
         self,
         cred_env: dict[str, Any],
@@ -6059,6 +6082,7 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", serr)
         return VerifierResult("ADMIT", None, outcome="executed", details=lt_det)
 
+    @_cumulative_0x14_walk_budget
     def verify_notary_act(
         self,
         notary_env: dict[str, Any],
@@ -6101,7 +6125,7 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "CONTRACT_ID_MISMATCH")
             dci = np["details"].get("disclosed_clause_indices", [])
             if any(i >= len(co_res["clause_commitments"]) for i in dci):
-                return VerifierResult("REFUSE", "WIRE_INTEGER")
+                return VerifierResult("REFUSE", "CONTRACT_TERMS_MISMATCH")
         notary_pin = np["notary"]
         if expected_notary_name is not None and notary_pin["name"] != expected_notary_name:
             return VerifierResult("REFUSE", "NOTARY_REQUIRED")
@@ -6482,15 +6506,16 @@ class Tier1Verifier:
     ) -> bool:
         """Iteratively walk confirmed 0x14 single-use-seal UTXO chain backwards along canonical non-P2A vout=1 to ex_head or genesis_seal_outpoint with explicit step budget (SPEC-05 §6)."""
         failed_states: set[tuple[str, int]] = set()
-        steps_left = self.max_total_0x14_steps
+        # Cumulative per-call budget shared across ALL walks of one verification call (SPEC-05 §6, incl. predecessor hops)
+        budget = self._walk_budget if self._walk_budget is not None else [self.max_total_0x14_steps]
         stack: list[list[Any]] = [[prev_op, seq - 1, prev_cp_oid, frozenset(), None, 0]]
         while stack:
             frame = stack[-1]
             cur_op, rem, exp_oid, path_txids, cands, next_idx = frame
             if cands is None:
-                if steps_left <= 0:
+                if budget[0] <= 0:
                     return False
-                steps_left -= 1
+                budget[0] -= 1
                 if rem < 1 or cur_op.get("vout") != 1:
                     stack.pop()
                     continue
@@ -6565,6 +6590,21 @@ class Tier1Verifier:
                 stack.pop()
         return False
 
+    def _fraud_cp_on_seal_chain(self, cp_p: dict[str, Any], txid: str, tx: dict[str, Any], chain: ChainView) -> bool:
+        """Fraud-proof checkpoint membership in its log's single-use-seal chain (SPEC-05 §6 item 4): the anchoring tx
+        spends prev_log_outpoint and the iterative walk reaches genesis_seal_outpoint. Invariants (empty seq-1
+        checkpoints_root, cumulative counts, ...) are deliberately NOT re-checked so Mode 4 can prove them broken."""
+        prev_op = cp_p["prev_log_outpoint"]
+        prev_out = chain.get_output(prev_op["txid"], prev_op["vout"])
+        if not prev_out or (prev_out.get("spent_by_txid") and prev_out["spent_by_txid"] != txid):
+            return False
+        if not (prev_out.get("spent_by_txid") == txid or self._tx_spends_outpoint(tx, prev_op)):
+            return False
+        if cp_p["seq"] == 1:
+            return prev_op == cp_p["genesis_seal_outpoint"]
+        return self._verify_0x14_utxo_chain(cp_p["seq"], prev_op, cp_p["prev_checkpoint_id"], cp_p["genesis_seal_outpoint"], chain, ex_head=None)
+
+    @_cumulative_0x14_walk_budget
     def verify_log_checkpoint(
         self,
         cp_env: dict[str, Any],
@@ -6803,8 +6843,17 @@ class Tier1Verifier:
                 )
             )
             ex_state_id = ex_head.get("checkpoint_state_id", ex_head.get("checkpoint_object_id")) if ex_head is not None else None
+            # Orphaned journaled head + same seq + unchanged denial state = reorg re-anchor (e.g. RBF of T_{seq-2} forced
+            # re-signing cp_{seq-1}/cp_seq, changing prev_checkpoint_id/checkpoints_root), NOT equivocation (SPEC-05 §6).
+            reorg_same_state = (
+                ex_head is not None
+                and ex_head_orphaned_j
+                and p["seq"] == ex_head["max_seq"]
+                and p["denials_root"] == ex_head["denials_root"]
+                and p["terminal"] == ex_head["terminal"]
+            )
             if ex_head is not None:
-                if p["seq"] == ex_head["max_seq"] and cp_state_id != ex_state_id:
+                if p["seq"] == ex_head["max_seq"] and cp_state_id != ex_state_id and not reorg_same_state:
                     journal.record_closure(
                         {"log_id": log_id, "role": p["role"], "subject_kind": "log"},
                         "LOG_COMPROMISED",
@@ -6819,7 +6868,7 @@ class Tier1Verifier:
                 or p["seq"] > ex_head["max_seq"]
                 or (
                     p["seq"] == ex_head["max_seq"]
-                    and cp_state_id == ex_state_id
+                    and (cp_state_id == ex_state_id or reorg_same_state)
                     and ex_head_orphaned_j
                     and (cp_txid != ex_head["checkpoint_txid"] or cp_tx.get("block_hash") != ex_head.get("block_hash"))
                 )
@@ -6881,6 +6930,7 @@ class Tier1Verifier:
         "NAME_VALUE_INVALID",
     })
 
+    @_cumulative_0x14_walk_budget
     def verify_log_fraud(
         self,
         fraud_obj: dict[str, Any],
@@ -6965,6 +7015,10 @@ class Tier1Verifier:
             if self._decode_opreturn_tx(tx, expected_action="0x14", expected_commitment=sl.content_addr(cp_e)) is None:
                 return None, "CRED_ANCHOR_MISSING"
             assert tx is not None
+            # A fraud proof may only cite checkpoints on the log's own single-use-seal chain: an off-chain anchor signed by a
+            # leaked hot link.<role> key alone MUST NOT be able to close the log (SPEC-05 §6 item 4).
+            if not self._fraud_cp_on_seal_chain(cp_p, txid, tx, chain):
+                return None, "CHAIN_FRAME_INVALID"
             h_c = int(tx["confirmed_height"])
             if chain.tip_height - h_c + 1 < self.operator_min_depth:
                 return None, "CHAIN_DEPTH_INSUFFICIENT"
@@ -7217,8 +7271,13 @@ class Tier1Verifier:
                             or rbp["log_id"] not in valid_lids
                             or rbp["denial_key"] != spa["key_str"]
                             or not _same_actor_reg(rbp["issuer"], cp_a["payload"]["issuer"])
-                            or rbp["type"] != "seallink-log-revocation/1"
-                            or rbp["state_seq"] != 1
+                            or (
+                                # Initial-entry invariants only bind the DIRECT successor of the absent slot: across
+                                # intermediate checkpoints an honest key may legitimately reach state_seq >= 2.
+                                cp_a_lid == log_id
+                                and seq_b == seq_a + 1
+                                and (rbp["type"] != "seallink-log-revocation/1" or rbp["state_seq"] != 1)
+                            )
                         )
                         if struct_bad_abs:
                             rev_ok = True
@@ -7312,12 +7371,15 @@ class Tier1Verifier:
                 prev_oid = sl.object_id(pp_c)
                 k = np_c["seq"]
                 peaks = f_res["peaks"]
+                # cp_prev is bound by the single-use seal (cp_next spends (cp_prev_txid, 1)), NOT by cp_next's own claim:
+                # a forged prev_checkpoint_id is itself a Mode 4 violation (SPEC-05 §6 item 4.3).
                 chain_proven = (
                     pp_c["seq"] == k - 1
-                    and np_c.get("prev_checkpoint_id") == prev_oid
+                    and np_c["prev_log_outpoint"] == {"txid": f_res["cp_prev_txid"], "vout": 1}
                     and sl.rfc9162_root_from_peaks(peaks, k - 2) == pp_c["checkpoints_root"]
                     and (
-                        np_c["checkpoints_root"] != sl.rfc9162_append_leaf_to_peaks(peaks, k - 2, sl.ckpt_leaf(k - 1, prev_oid))
+                        np_c["prev_checkpoint_id"] != prev_oid
+                        or np_c["checkpoints_root"] != sl.rfc9162_append_leaf_to_peaks(peaks, k - 2, sl.ckpt_leaf(k - 1, prev_oid))
                         or np_c["cumulative_entries_count"] != pp_c["cumulative_entries_count"] + np_c["batch_count"]
                     )
                 )
@@ -7378,10 +7440,6 @@ class Tier1Verifier:
         head_cp = log_ctx.get("head_checkpoint", cp)
         head_cp_txid = log_ctx.get("head_checkpoint_txid", cp_txid)
         is_cp_head = head_cp is cp and head_cp_txid == cp_txid
-        if expected_log_id is not None:
-            head_lid_chk = head_cp.get("payload", {}).get("log_id") if isinstance(head_cp, dict) and isinstance(head_cp.get("payload"), dict) else None
-            if head_lid_chk != expected_log_id:
-                return False, proof_err, {}
         _PROP_CP_ERRS = (
             "LOG_COMPROMISED",
             "CHAIN_DEPTH_INSUFFICIENT",
@@ -7489,6 +7547,8 @@ class Tier1Verifier:
                 ):
                     return False, proof_err, {}
             h_head = int(hc_res.details["confirmed_height"])
+        if expected_log_id is not None and expected_log_id not in valid_lids:
+            return False, proof_err, {}
         hp_final = head_cp["payload"]
         if heartbeat_max_blocks is not None and not hp_final["terminal"] and (chain.tip_height - h_head) > heartbeat_max_blocks:
             return False, heartbeat_err, {}
@@ -7522,6 +7582,7 @@ class Tier1Verifier:
             "valid_log_ids": sorted(valid_lids),
         }
 
+    @_cumulative_0x14_walk_budget
     def verify_release(
         self,
         rel_env: dict[str, Any],
@@ -7591,6 +7652,7 @@ class Tier1Verifier:
     # PROFILE-artifact-v1 Gatekeeper & Tier-2 SPV Name History (Optional Module)
     # ------------------------------------------------------------------
 
+    @_cumulative_0x14_walk_budget
     def verify_artifact_ticket(
         self,
         ticket_obj: dict[str, Any],
@@ -7789,7 +7851,9 @@ class Tier1Verifier:
                     first_non_veto_err = "TICKET_PROOF_INVALID"
                 continue
             seen_trusted_notaries.add(n_key)
-            if tn_match.get("log_id") is not None:
+            # Only a verified log_tracked notarization discharges the notary's pinned-log target: veto; an eternal or
+            # revocable act of the same notary still requires the absent-notary proof (PROFILE-artifact-v1 §2.4).
+            if tn_match.get("log_id") is not None and np["lifecycle"] == "log_tracked":
                 seen_trusted_log_ids.add(tn_match["log_id"])
             act_id = sl.object_id(np)
             if journal is not None:
@@ -7904,9 +7968,8 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             absent_by_log[ap_lid] = ap_item
         for tn in trusted_notaries:
-            tn_key = f"{tn['notary_pin']['name']}:{_outpoint_key(tn['notary_pin']['registration'])}"
             tn_lid = tn.get("log_id")
-            if tn_key in seen_trusted_notaries or tn_lid is None:
+            if tn_lid is None or tn_lid in seen_trusted_log_ids:
                 continue
             ap_item = absent_by_log.get(tn_lid)
             if ap_item is None:
