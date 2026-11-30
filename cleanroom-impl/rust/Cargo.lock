@@ -498,11 +498,16 @@ name = "sl-conform"
 version = "0.1.0"
 dependencies = [
  "sl-chain",
+ "sl-contracts",
  "sl-core",
  "sl-crypto",
+ "sl-exec",
+ "sl-identity",
  "sl-journal",
  "sl-ledger",
+ "sl-logs",
  "sl-merkle",
+ "sl-origin",
  "sl-tier2",
  "sl-wire",
 ]
@@ -510,6 +515,16 @@ dependencies = [
 [[package]]
 name = "sl-contracts"
 version = "0.1.0"
+dependencies = [
+ "sl-chain",
+ "sl-core",
+ "sl-crypto",
+ "sl-journal",
+ "sl-ledger",
+ "sl-merkle",
+ "sl-origin",
+ "sl-wire",
+]
 
 [[package]]
 name = "sl-core"
@@ -535,10 +550,31 @@ dependencies = [
 [[package]]
 name = "sl-exec"
 version = "0.1.0"
+dependencies = [
+ "getrandom",
+ "regex",
+ "sl-chain",
+ "sl-core",
+ "sl-crypto",
+ "sl-journal",
+ "sl-ledger",
+ "sl-merkle",
+ "sl-wire",
+]
 
 [[package]]
 name = "sl-identity"
 version = "0.1.0"
+dependencies = [
+ "sl-chain",
+ "sl-core",
+ "sl-crypto",
+ "sl-journal",
+ "sl-ledger",
+ "sl-merkle",
+ "sl-origin",
+ "sl-wire",
+]
 
 [[package]]
 name = "sl-journal"
@@ -565,6 +601,16 @@ dependencies = [
 [[package]]
 name = "sl-logs"
 version = "0.1.0"
+dependencies = [
+ "sl-chain",
+ "sl-core",
+ "sl-crypto",
+ "sl-journal",
+ "sl-ledger",
+ "sl-merkle",
+ "sl-origin",
+ "sl-wire",
+]
 
 [[package]]
 name = "sl-merkle"
@@ -576,6 +622,14 @@ dependencies = [
 [[package]]
 name = "sl-origin"
 version = "0.1.0"
+dependencies = [
+ "sl-chain",
+ "sl-core",
+ "sl-crypto",
+ "sl-journal",
+ "sl-ledger",
+ "sl-wire",
+]
 
 [[package]]
 name = "sl-services"

@@ -24,3 +24,13 @@ sl-chain = { path = "../sl-chain" }
 sl-journal = { path = "../sl-journal" }
 # sl-tier2 implementer (tier2 runner)
 sl-tier2 = { path = "../sl-tier2" }
+# sl-origin implementer (origin_status runner)
+sl-origin = { path = "../sl-origin" }
+# sl-logs implementer (credential / notary_act / release / log_checkpoint / log_fraud / artifact_ticket / historical_rereg runners)
+sl-logs = { path = "../sl-logs" }
+# sl-identity implementer (set_entry / cert_entry_proof / member_entry_proof / statement / auth_challenge / auth_upgrade / owner_command runners)
+sl-identity = { path = "../sl-identity" }
+# sl-contracts implementer (assent / contract_assents / termination / verdict runners)
+sl-contracts = { path = "../sl-contracts" }
+# sl-exec implementer (exec + sessions runners)
+sl-exec = { path = "../sl-exec" }

@@ -3,5 +3,12 @@ name = "sl-origin"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 SPEC-04 origin certificates, status spine, name bindings (initial / dual_party_delayed recovery / 0x13 voluntary rebind), guardian rosters and slots, emancipation, ward guardian approvals and the origin gate."
 
 [dependencies]
+sl-core = { path = "../sl-core" }
+sl-crypto = { path = "../sl-crypto" }
+sl-ledger = { path = "../sl-ledger" }
+sl-wire = { path = "../sl-wire" }
+sl-chain = { path = "../sl-chain" }
+sl-journal = { path = "../sl-journal" }

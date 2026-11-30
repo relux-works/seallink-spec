@@ -3,5 +3,14 @@ name = "sl-contracts"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 SPEC-05 §1-§3 contracts: contract model, clause disclosure and machine terms, symmetric assent (autonomous and ward parties), assent coverage, termination, violation verdicts, and the SPEC-06 §4 Step 8 contract/framework check."
 
 [dependencies]
+sl-core = { path = "../sl-core" }
+sl-crypto = { path = "../sl-crypto" }
+sl-ledger = { path = "../sl-ledger" }
+sl-merkle = { path = "../sl-merkle" }
+sl-wire = { path = "../sl-wire" }
+sl-chain = { path = "../sl-chain" }
+sl-journal = { path = "../sl-journal" }
+sl-origin = { path = "../sl-origin" }

@@ -3,5 +3,14 @@ name = "sl-logs"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 SPEC-05 §4-§7 credentials, notary acts, releases, 0x14 transparency/denial logs and fraud proofs; PROFILE-artifact-v1 Gatekeeper tickets."
 
 [dependencies]
+sl-core = { path = "../sl-core" }
+sl-crypto = { path = "../sl-crypto" }
+sl-ledger = { path = "../sl-ledger" }
+sl-merkle = { path = "../sl-merkle" }
+sl-wire = { path = "../sl-wire" }
+sl-chain = { path = "../sl-chain" }
+sl-journal = { path = "../sl-journal" }
+sl-origin = { path = "../sl-origin" }
