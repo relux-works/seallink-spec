@@ -40,7 +40,7 @@ pub struct TicketVerdict {
     pub absent_notaries: Vec<String>,
 }
 
-/// Map a core refusal raised while checking a ticket proof onto the Gatekeeper codes (AT-03).
+/// Map a core refusal raised while checking a ticket proof onto the Gatekeeper codes (AT-01).
 /// Log compromise, `0x0b` issuer closure and chain mismatch propagate unconditionally; journal
 /// faults and transient / incomplete observations keep their own code; an active denial, a
 /// durable closure or a stale log head is a policy denial; everything else is an invalid proof.
@@ -102,7 +102,7 @@ const RELEASE_CTX: [(&str, &str); 10] = [
     ("state_record_inclusion", "release_state_inclusion"),
 ];
 
-/// The origin bundle (if any) whose active or candidate binding names `name` (AT-12).
+/// The origin bundle (if any) whose active or candidate binding names `name` (AT-02).
 fn bundle_for<'a>(bundles: Option<&'a Value>, name: Option<&str>) -> Option<&'a Value> {
     let name = name?;
     let binds = |b: &Value, key: &str| -> bool {
