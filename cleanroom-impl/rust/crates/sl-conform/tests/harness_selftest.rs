@@ -163,3 +163,24 @@ fn direct_coverage_rule() {
     assert_eq!(DIRECT_SUITES.len(), 7);
     assert_eq!(suite_names().len(), 9);
 }
+
+#[test]
+fn empty_filtered_selection_is_not_selected() {
+    let mut reg = Registry::new();
+    reg.register("wire_raw", refuse_member);
+    // `multi_step_journal` has no matrix case: under a runner filter the matrix is "not selected"
+    // (neither OK nor FAIL) and does not fail the gate of the filtered run.
+    let rep = run_case_suite(CaseSuite::RefusalMatrix, &reg, Some("multi_step_journal"));
+    assert_eq!((rep.expected_count, rep.total), (0, 0));
+    assert!(rep.not_selected() && rep.gate_ok() && !rep.ok());
+    let table = sl_conform::harness::render(std::slice::from_ref(&rep), &reg, true, 5);
+    assert!(table.contains("not selected") && !table.contains("FAIL"), "{table}");
+    // A filter that does select cases keeps the strict gate.
+    let rep = run_case_suite(CaseSuite::RefusalMatrix, &reg, Some("wire_raw"));
+    assert!(rep.expected_count > 0 && !rep.not_selected());
+    // Unfiltered: zero executed cases (no runner registered for most) still fail.
+    let empty = Registry::new();
+    let rep = run_case_suite(CaseSuite::RefusalMatrix, &empty, None);
+    assert!(!rep.not_selected() && !rep.ok() && !rep.gate_ok());
+    assert_eq!(rep.executed, 0);
+}

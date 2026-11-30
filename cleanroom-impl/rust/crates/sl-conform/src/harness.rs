@@ -139,6 +139,8 @@ pub struct SuiteReport {
     pub failures: Vec<Failure>,
     /// Suite could not be loaded / executor panicked.
     pub error: Option<String>,
+    /// Case suites: the `--runner` filter this report was produced under (`None` = all cases).
+    pub runner_filter: Option<String>,
 }
 
 impl SuiteReport {
@@ -153,12 +155,27 @@ impl SuiteReport {
             groups: BTreeMap::new(),
             failures: Vec::new(),
             error: None,
+            runner_filter: None,
         }
     }
 
     /// 100% gate: no load error, at least one item, all pass, and every selected case executed.
+    /// Strict: a suite that executes zero items never passes (see [`SuiteReport::gate_ok`] for
+    /// filtered runs).
     pub fn ok(&self) -> bool {
         self.error.is_none() && self.total > 0 && self.passed == self.total && self.executed == self.expected_count
+    }
+
+    /// `true` iff a `--runner` filter selected zero cases of this (loadable) case suite: the
+    /// suite was not selected, which is neither a pass nor a failure. Never true for an
+    /// unfiltered run, so the full run still fails on a suite that executes zero cases.
+    pub fn not_selected(&self) -> bool {
+        self.runner_filter.is_some() && self.expected_count == 0 && self.error.is_none()
+    }
+
+    /// Gate of a (possibly filtered) run: [`SuiteReport::ok`], or [`SuiteReport::not_selected`].
+    pub fn gate_ok(&self) -> bool {
+        self.not_selected() || self.ok()
     }
 
     fn tally(&mut self, group: &str, pass: bool) {
@@ -175,6 +192,7 @@ impl SuiteReport {
 /// Run a case suite (optionally only cases of one runner).
 pub fn run_case_suite(suite: CaseSuite, reg: &Registry, runner: Option<&str>) -> SuiteReport {
     let mut rep = SuiteReport::new(suite.name(), ReportKind::Cases(suite));
+    rep.runner_filter = runner.map(String::from);
     let cases = match load_cases(suite) {
         Ok(c) => c,
         Err(e) => {
@@ -305,6 +323,11 @@ pub fn render(reports: &[SuiteReport], reg: &Registry, show_groups: bool, fails:
     let (mut p, mut t) = (0, 0);
     s.push_str(&format!("{:<44} {:>6} / {:<6} {}\n", "suite", "pass", "total", "status"));
     for r in reports {
+        if r.not_selected() {
+            let what = r.runner_filter.as_deref().unwrap_or_default();
+            s.push_str(&format!("{:<44} {:>6}   {:<6} not selected (no {what} cases)\n", r.name, "-", "-"));
+            continue;
+        }
         p += r.passed;
         t += r.total;
         let mut status = if r.ok() { "OK".to_string() } else { "FAIL".to_string() };
@@ -328,7 +351,15 @@ pub fn render(reports: &[SuiteReport], reg: &Registry, show_groups: bool, fails:
             }
         }
     }
-    s.push_str(&format!("{:<44} {:>6} / {:<6} {}\n", "TOTAL", p, t, if reports.iter().all(SuiteReport::ok) { "OK" } else { "FAIL" }));
+    let selected = reports.iter().filter(|r| !r.not_selected()).count();
+    let total_status = if selected == 0 {
+        "NONE SELECTED"
+    } else if reports.iter().all(SuiteReport::gate_ok) {
+        "OK"
+    } else {
+        "FAIL"
+    };
+    s.push_str(&format!("{:<44} {:>6} / {:<6} {}\n", "TOTAL", p, t, total_status));
     if fails > 0 {
         for r in reports {
             if r.failures.is_empty() {

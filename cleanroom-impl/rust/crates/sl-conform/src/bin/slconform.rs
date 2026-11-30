@@ -3,7 +3,9 @@
 //! ```text
 //! slconform [--suite <substr>] [--runner <name>] [--fails <n>] [--runners]
 //! ```
-//! Exit status 1 if any selected suite is below 100% (or a case suite did not execute every case).
+//! Exit status 1 if any selected suite is below 100% (or a case suite did not execute every case);
+//! 2 on usage errors or when the filters select nothing. A case suite in which `--runner`
+//! selects zero cases is reported as "not selected" and does not fail the run.
 
 use sl_conform::harness::render;
 use sl_conform::{run_all, Filter, Registry};
@@ -41,6 +43,12 @@ fn main() {
         std::process::exit(2);
     }
     print!("{}", render(&reports, &reg, groups, fails));
-    let ok = reports.iter().all(|r| r.ok());
+    // A suite in which a `--runner` filter selected zero cases is "not selected", not a failure;
+    // an unfiltered run keeps the strict gate (zero executed cases fail).
+    if reports.iter().all(|r| r.not_selected()) {
+        eprintln!("slconform: the filter selected no case");
+        std::process::exit(2);
+    }
+    let ok = reports.iter().all(|r| r.gate_ok());
     std::process::exit(if ok { 0 } else { 1 });
 }

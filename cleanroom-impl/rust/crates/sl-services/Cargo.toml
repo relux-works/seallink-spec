@@ -3,5 +3,17 @@ name = "sl-services"
 edition.workspace = true
 version.workspace = true
 license.workspace = true
+description = "SealLink v1.0.0-draft.16 SPEC-07: replaceable service migration (stage / activate cut-over) and federated screening with progressive PII disclosure."
 
 [dependencies]
+sl-core = { path = "../sl-core" }
+sl-crypto = { path = "../sl-crypto" }
+sl-ledger = { path = "../sl-ledger" }
+sl-merkle = { path = "../sl-merkle" }
+sl-wire = { path = "../sl-wire" }
+sl-chain = { path = "../sl-chain" }
+sl-journal = { path = "../sl-journal" }
+sl-origin = { path = "../sl-origin" }
+sl-identity = { path = "../sl-identity" }
+sl-contracts = { path = "../sl-contracts" }
+sl-exec = { path = "../sl-exec" }

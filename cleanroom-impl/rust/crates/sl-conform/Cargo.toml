@@ -34,3 +34,5 @@ sl-identity = { path = "../sl-identity" }
 sl-contracts = { path = "../sl-contracts" }
 # sl-exec implementer (exec + sessions runners)
 sl-exec = { path = "../sl-exec" }
+# sl-services implementer (migration / federation runners)
+sl-services = { path = "../sl-services" }

@@ -508,6 +508,7 @@ dependencies = [
  "sl-logs",
  "sl-merkle",
  "sl-origin",
+ "sl-services",
  "sl-tier2",
  "sl-wire",
 ]
@@ -638,6 +639,19 @@ dependencies = [
 [[package]]
 name = "sl-services"
 version = "0.1.0"
+dependencies = [
+ "sl-chain",
+ "sl-contracts",
+ "sl-core",
+ "sl-crypto",
+ "sl-exec",
+ "sl-identity",
+ "sl-journal",
+ "sl-ledger",
+ "sl-merkle",
+ "sl-origin",
+ "sl-wire",
+]
 
 [[package]]
 name = "sl-tier2"
