@@ -186,7 +186,14 @@ impl JournalState {
         match kind {
             EntryKind::Closure => {
                 if let Some(rec) = ClosureRecord::from_body(body) {
-                    self.closures.insert(rec.key.clone(), rec);
+                    // A repeated key only ever tightens (replay reproduces the same merge).
+                    let merged = match self.closures.get(&rec.key) {
+                        Some(old) => old.tightened_by(&rec),
+                        None => Some(rec),
+                    };
+                    if let Some(m) = merged {
+                        self.closures.insert(m.key.clone(), m);
+                    }
                 }
             }
             EntryKind::Reservation => {

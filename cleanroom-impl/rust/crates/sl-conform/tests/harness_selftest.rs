@@ -184,3 +184,25 @@ fn empty_filtered_selection_is_not_selected() {
     assert!(!rep.not_selected() && !rep.ok() && !rep.gate_ok());
     assert_eq!(rep.executed, 0);
 }
+
+#[test]
+fn json_records_match_tallies() {
+    let mut reg = Registry::new();
+    reg.register("wire_raw", refuse_member);
+    let cases = run_case_suite(CaseSuite::RefusalMatrix, &reg, None);
+    // One record per executed case (unregistered runners are not executed).
+    assert_eq!(cases.records.len(), cases.executed);
+    assert!(cases.records.iter().all(|r| r.group == "wire_raw" && r.verdict == "REFUSE" && r.refusal == "WIRE_MEMBER" && r.expected_verdict == "REFUSE"));
+    let direct = run_direct_suite(&DirectSuite { name: "wire-jcs-and-hashes", kind: DirectKind::Direct, run: covers_one });
+    // One record per tallied check, including the coverage-rule failures.
+    assert_eq!(direct.records.len(), direct.total);
+    let text = sl_conform::harness::json_lines(&[cases, direct]);
+    let lines: Vec<&str> = text.lines().collect();
+    assert_eq!(lines.len(), text.matches('\n').count());
+    for l in &lines {
+        let v = sl_core::parse_json(l.as_bytes()).expect("json line");
+        let keys: BTreeSet<&str> = v.as_object().unwrap().keys().map(String::as_str).collect();
+        assert_eq!(keys, ["expected_refusal", "expected_verdict", "group", "id", "pass", "refusal", "suite", "verdict"].into_iter().collect());
+        assert!(v.str_of("suite").unwrap().ends_with(".json"));
+    }
+}

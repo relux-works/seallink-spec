@@ -63,12 +63,13 @@ pub fn resolve_root_issuer(view: &ChainView, opts: &ExecOptions, root: &Grant) -
     Ok(RootIssuer { resolved, role: None, recent_block_height })
 }
 
-/// Step 7a part 2 for an ordinary (autonomous) envelope carrying `issuer.role_policy`: live
+/// Step 7a part 2 for an ordinary (autonomous) envelope carrying `issuer.role_policy`:
+/// `root.signatures.policy == issuer.role_policy` (`WIRE_SIGNATURE`, checked first so an
+/// unauthenticated grant never reaches the closure-writing checks), live
 /// `0x0b` compromise of that policy at tip (`CRED_ISSUER_CLOSED`, which takes precedence over a
 /// concurrent rotation, SL-CONT-009 M-8), canonical `link.grant` continuity since
 /// `recent_block` incl. owner-authored mempool updates (`NAME_ROLE_CHANGED` /
-/// `NAME_OWNER_MISMATCH`), `issuer.role_policy` matching `link.grant` (`WIRE_SIGNATURE`), and
-/// `root.signatures.policy == issuer.role_policy` (`WIRE_SIGNATURE`).
+/// `NAME_OWNER_MISMATCH`), and `issuer.role_policy` matching `link.grant` (`WIRE_SIGNATURE`).
 ///
 /// Durable role closures (`NAME_ROLE_CHANGED`, `CRED_ISSUER_CLOSED`) are written only after the
 /// root grant's signature is authenticated against the historical `link.grant` at its
@@ -86,6 +87,11 @@ pub fn verify_autonomous_role(view: &ChainView, opts: &ExecOptions, root: &Grant
         .and_then(|s| s.value.role("grant").cloned())
         .is_some_and(|pin| pin.resolve(Some(&role_policy)).is_ok());
     let authenticated = sig_ok && hist_ok;
+    // SPEC-GAP EXEC-G27: an envelope not signed under `issuer.role_policy` is unauthenticated and
+    // refuses `WIRE_SIGNATURE` before any `0x0b` / continuity evaluation (never `NAME_ROLE_CHANGED`).
+    if !sig_ok {
+        return refuse(codes::WIRE_SIGNATURE, "root grant signatures.policy != issuer.role_policy (unauthenticated grant)");
+    }
     let tip = resolved.eval_height;
     let lineage = select_lineage(view, &resolved.name, Some(&resolved.registration))?;
     let genesis = view.genesis.clone().unwrap_or_else(|| opts.chain.pinned_genesis.clone());
@@ -94,9 +100,6 @@ pub fn verify_autonomous_role(view: &ChainView, opts: &ExecOptions, root: &Grant
     let role = resolve_role_policy(view, resolved, "grant", &ropts, Some(journal), authenticated)?;
     if !jcs_eq(&role.policy, &role_policy) {
         return refuse(codes::WIRE_SIGNATURE, "issuer.role_policy != link.grant policy");
-    }
-    if !sig_ok {
-        return refuse(codes::WIRE_SIGNATURE, "root grant signatures.policy != issuer.role_policy");
     }
     issuer.role = Some(role);
     Ok(())

@@ -469,13 +469,13 @@ impl FencedJournal {
     // Typed writers
     // ------------------------------------------------------------------
 
-    /// Write a durable closure (idempotent: an existing closure with the same canonical key is
-    /// not re-written). Returns `Ok(true)` iff an entry was appended.
+    /// Write a durable closure. Idempotent: an existing closure with the same canonical key
+    /// (cause-scoped for role closures) is not re-written, except that a role closure is
+    /// re-journaled when the new bound is strictly tighter (`CRED_ISSUER_CLOSED`: lower
+    /// `cutoff_height`; `NAME_ROLE_CHANGED`: higher `retired_before_height`), see
+    /// [`ClosureRecord::tightened_by`]. Returns `Ok(true)` iff an entry was appended.
     pub fn record_closure(&mut self, subject: ClosureSubject, cause: &str, observed_at: u64, observed_height: Option<u64>, spend_txid: Option<&str>) -> RResult<bool> {
         let key = ClosureRecord::canonical_key(&subject, cause);
-        if self.state.closures.contains_key(&key) {
-            return Ok(false);
-        }
         let rec = ClosureRecord {
             key,
             subject: Some(subject),
@@ -483,6 +483,13 @@ impl FencedJournal {
             observed_at: Some(observed_at),
             observed_height,
             spend_txid: spend_txid.map(String::from),
+        };
+        let rec = match self.state.closures.get(&rec.key) {
+            None => rec,
+            Some(old) => match old.tightened_by(&rec) {
+                Some(merged) => merged,
+                None => return Ok(false),
+            },
         };
         let body = rec.to_body().ok_or_else(|| Refusal::new(codes::WIRE_MEMBER, "closure subject cannot be journaled"))?;
         self.append("closure", body)?;

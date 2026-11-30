@@ -160,6 +160,12 @@ live in `crates/sl-exec`, `CONF-EX-*` gaps in `crates/sl-conform/src/runners/{ex
 - **Interpretation:** with no confirmed `m` pin there is no chain-anchored manifest, so Step 11a refuses `MANIFEST_UNAVAILABLE` before `sl_identity::verify_set_entry`. That function reports `MANIFEST_MISMATCH` for a presented manifest without a pin (its IDEN-G3).
 - **Patch:** "a presented manifest for a name without `m` refuses `MANIFEST_UNAVAILABLE`".
 
+## EXEC-G27: Step 7a order of the signature-policy binding vs continuity
+- **Spec:** SPEC-06 §4 Step 7a: "check canonical `link.grant` policy hash continuity (`NAME_ROLE_CHANGED`, authenticating `root_grant`'s signature against historical `link.grant` before writing any durable role closure), verify live `0x0b` compromise status (`CRED_ISSUER_CLOSED`), and verify `issuer.role_policy` matches `link.grant` and equals `root_grant.signatures.policy` (`WIRE_SIGNATURE`)". The text orders authentication before closure *writes*, not before the continuity *refusal*.
+- **Vectors:** `d10-h4-auth-before-close-and-policy-scoped-successor-survival` step `forged-zero-closures` (signed under a policy other than `issuer.role_policy`, old `recent_block`, `link.grant` rotated since; expects `WIRE_SIGNATURE` with zero entries / closures). Its step `authentic-old-closes-policy-a` expects `NAME_ROLE_CHANGED` plus a policy-scoped closure.
+- **Interpretation:** `root.signatures.policy == issuer.role_policy` is checked first in 7a part 2 (`WIRE_SIGNATURE`), before `0x0b` and continuity. An authentic grant then follows the EXEC-G3 order. A rotation of an authentic grant writes its closure only if `issuer.role_policy` was the `link.grant` pin in effect at `recent_block`.
+- **Patch:** 7a: "first require `root_grant.signatures.policy == issuer.role_policy` (`WIRE_SIGNATURE`); then `0x0b`; then continuity; then `issuer.role_policy` vs `link.grant`".
+
 ## CONF-EX-G1: `external_witness` / `write_token` inputs
 - **Spec:** RUNNERS.md §4.6 `invocation` (optional `external_witness`, `write_token`; no shape given).
 - **Vectors:** `d8-mk-append-journal-fenced`, `d8-mk-append-journal-lost`, `d8-mk-write-race-*`.

@@ -114,6 +114,29 @@ pub struct Failure {
     pub detail: String,
 }
 
+/// One machine-readable result (one `--json` line): an executed case, or a direct-suite /
+/// trace check. Output only; never consulted by the gate.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ResultRecord {
+    /// Runner (case suites) or section / check group (direct suites and traces).
+    pub group: String,
+    /// Case id, or check id.
+    pub id: String,
+    pub pass: bool,
+    /// Case suites: the expected and returned `(verdict, refusal)` (`""` when absent).
+    /// Direct suites and traces: all `""`.
+    pub expected_verdict: String,
+    pub expected_refusal: String,
+    pub verdict: String,
+    pub refusal: String,
+}
+
+impl ResultRecord {
+    fn check(group: &str, id: &str, pass: bool) -> ResultRecord {
+        ResultRecord { group: group.to_string(), id: id.to_string(), pass, expected_verdict: String::new(), expected_refusal: String::new(), verdict: String::new(), refusal: String::new() }
+    }
+}
+
 /// What a suite report describes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReportKind {
@@ -141,6 +164,8 @@ pub struct SuiteReport {
     pub error: Option<String>,
     /// Case suites: the `--runner` filter this report was produced under (`None` = all cases).
     pub runner_filter: Option<String>,
+    /// Every executed case (case suites) or tallied check (direct suites / traces), in order.
+    pub records: Vec<ResultRecord>,
 }
 
 impl SuiteReport {
@@ -156,6 +181,7 @@ impl SuiteReport {
             failures: Vec::new(),
             error: None,
             runner_filter: None,
+            records: Vec::new(),
         }
     }
 
@@ -207,6 +233,17 @@ pub fn run_case_suite(suite: CaseSuite, reg: &Registry, runner: Option<&str>) ->
             rep.executed += 1;
         }
         rep.tally(&case.runner, r.pass);
+        if r.status != CaseStatus::Unregistered {
+            rep.records.push(ResultRecord {
+                group: r.runner.clone(),
+                id: r.id.clone(),
+                pass: r.pass,
+                expected_verdict: r.expected.verdict.as_str().to_string(),
+                expected_refusal: r.expected.refusal.clone().unwrap_or_default(),
+                verdict: r.got.as_ref().map(|o| o.verdict.as_str().to_string()).unwrap_or_default(),
+                refusal: r.got.as_ref().and_then(|o| o.refusal.clone()).unwrap_or_default(),
+            });
+        }
         if !r.pass {
             rep.failures.push(Failure {
                 id: r.id,
@@ -248,6 +285,7 @@ pub fn run_direct_suite(s: &DirectSuite) -> SuiteReport {
     };
     for c in &res.checks {
         rep.tally(&c.section, c.pass);
+        rep.records.push(ResultRecord::check(&c.section, &c.id, c.pass));
         if !c.pass {
             rep.failures.push(Failure { id: c.id.clone(), group: c.section.clone(), expected: "pass".into(), got: "fail".into(), detail: c.detail.clone() });
         }
@@ -256,6 +294,7 @@ pub fn run_direct_suite(s: &DirectSuite) -> SuiteReport {
     for sec in required_sections(&doc, s.kind) {
         if !rep.groups.contains_key(&sec) {
             rep.tally(&sec, false);
+            rep.records.push(ResultRecord::check(&sec, &format!("<section {sec}>"), false));
             rep.failures.push(Failure {
                 id: format!("<section {sec}>"),
                 group: sec.clone(),
@@ -267,6 +306,7 @@ pub fn run_direct_suite(s: &DirectSuite) -> SuiteReport {
     }
     if rep.total == 0 {
         rep.tally("<none>", false);
+        rep.records.push(ResultRecord::check("<none>", "<suite>", false));
         rep.failures.push(Failure { id: "<suite>".into(), group: "<none>".into(), expected: "at least one check".into(), got: "no checks".into(), detail: "executor reported nothing".into() });
     }
     rep.executed = rep.total;
@@ -312,6 +352,30 @@ pub fn run_all(reg: &Registry, filter: &Filter) -> Vec<SuiteReport> {
         }
         if let Some(r) = run_suite(name, reg, filter.runner.as_deref()) {
             out.push(r);
+        }
+    }
+    out
+}
+
+/// The `--json` dump: one JSON object per line for every record of every report, with exactly
+/// the members `suite` (vector file name, e.g. `security-conformance.json`), `group`, `id`,
+/// `pass`, `expected_verdict`, `expected_refusal`, `verdict`, `refusal`.
+pub fn json_lines(reports: &[SuiteReport]) -> String {
+    let mut out = String::new();
+    for r in reports {
+        let suite = format!("{}.json", r.name);
+        for x in &r.records {
+            let mut m = sl_core::Map::new();
+            m.insert("suite", sl_core::Value::from(suite.as_str()));
+            m.insert("group", sl_core::Value::from(x.group.as_str()));
+            m.insert("id", sl_core::Value::from(x.id.as_str()));
+            m.insert("pass", sl_core::Value::Bool(x.pass));
+            m.insert("expected_verdict", sl_core::Value::from(x.expected_verdict.as_str()));
+            m.insert("expected_refusal", sl_core::Value::from(x.expected_refusal.as_str()));
+            m.insert("verdict", sl_core::Value::from(x.verdict.as_str()));
+            m.insert("refusal", sl_core::Value::from(x.refusal.as_str()));
+            out.push_str(&sl_core::Value::Object(m).to_jcs_string());
+            out.push('\n');
         }
     }
     out

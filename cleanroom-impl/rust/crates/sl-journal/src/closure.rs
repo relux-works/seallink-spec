@@ -256,6 +256,44 @@ impl ClosureRecord {
         Some(Value::Object(m))
     }
 
+    /// Monotonic tightening of a cause-scoped role closure (SPEC-05 §4.1 item 4, SPEC-03 §1.2
+    /// `SL-IDEN-004`): a `CRED_ISSUER_CLOSED` closure narrows to `min(cutoff_height)` (a lower
+    /// cutoff closes more anchors); a `NAME_ROLE_CHANGED` closure widens to
+    /// `max(retired_before_height)` (a later retirement closes more grants). An absent bound is
+    /// unconditional and already the tightest. Returns the merged record if `newer` is strictly
+    /// tighter than `self` (same key), else `None` (idempotent). Non-role closures never tighten.
+    // SPEC-GAP JOURNAL-G5
+    pub fn tightened_by(&self, newer: &ClosureRecord) -> Option<ClosureRecord> {
+        let (Some(ClosureSubject::Role { cutoff_height: c0, retired_before_height: r0, .. }), Some(ClosureSubject::Role { cutoff_height: c1, retired_before_height: r1, .. })) =
+            (&self.subject, &newer.subject)
+        else {
+            return None;
+        };
+        let cutoff = match (c0, c1) {
+            (Some(a), Some(b)) if b < a => Some(*b),
+            _ => None,
+        };
+        let retired = match (r0, r1) {
+            (Some(a), Some(b)) if b > a => Some(*b),
+            _ => None,
+        };
+        if cutoff.is_none() && retired.is_none() {
+            return None;
+        }
+        let mut merged = newer.clone();
+        if let Some(ClosureSubject::Role { cutoff_height, retired_before_height, .. }) = &mut merged.subject {
+            *cutoff_height = match (c0, c1) {
+                (Some(a), Some(b)) => Some((*a).min(*b)),
+                _ => None,
+            };
+            *retired_before_height = match (r0, r1) {
+                (Some(a), Some(b)) => Some((*a).max(*b)),
+                _ => None,
+            };
+        }
+        Some(merged)
+    }
+
     /// `true` iff the cause equals `cause`.
     pub fn cause_is(&self, cause: &str) -> bool {
         self.cause.as_deref() == Some(cause)

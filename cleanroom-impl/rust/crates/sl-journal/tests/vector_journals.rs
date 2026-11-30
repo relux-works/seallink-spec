@@ -90,3 +90,44 @@ fn journal_entry_wire_cases() {
         assert_eq!(got.err().map(|r| r.code), c.str_of("expected_refusal"));
     }
 }
+
+#[test]
+fn role_closure_idempotency_and_tightening() {
+    use sl_journal::ClosureSubject;
+    let role = |c: Option<u64>, r: Option<u64>| ClosureSubject::Role {
+        name: "id/alice".into(),
+        reg_txid: "aa".repeat(32),
+        reg_vout: 0,
+        role: "grant".into(),
+        policy_sha256: "bb".repeat(32),
+        cutoff_height: c,
+        retired_before_height: r,
+    };
+    let mut j = FencedJournal::new([5; 32]);
+    assert!(j.record_closure(role(Some(749400), None), "CRED_ISSUER_CLOSED", 1, None, None).unwrap());
+    assert!(!j.record_closure(role(Some(749400), None), "CRED_ISSUER_CLOSED", 2, None, None).unwrap());
+    assert!(!j.record_closure(role(Some(749500), None), "CRED_ISSUER_CLOSED", 2, None, None).unwrap(), "looser cutoff is idempotent");
+    assert!(j.record_closure(role(Some(749300), None), "CRED_ISSUER_CLOSED", 3, None, None).unwrap(), "lower cutoff tightens");
+    assert!(j.record_closure(role(None, Some(749995)), "NAME_ROLE_CHANGED", 4, None, None).unwrap());
+    assert!(!j.record_closure(role(None, Some(749995)), "NAME_ROLE_CHANGED", 5, None, None).unwrap());
+    assert!(!j.record_closure(role(None, Some(749990)), "NAME_ROLE_CHANGED", 5, None, None).unwrap(), "earlier retirement is idempotent");
+    assert!(j.record_closure(role(None, Some(750000)), "NAME_ROLE_CHANGED", 6, None, None).unwrap(), "later retirement tightens");
+    assert_eq!(j.writes(), 4);
+    assert_eq!(j.state().closures.len(), 2);
+    let bounds: Vec<_> = j
+        .state()
+        .closures
+        .values()
+        .map(|c| match &c.subject {
+            Some(ClosureSubject::Role { cutoff_height, retired_before_height, .. }) => (*cutoff_height, *retired_before_height),
+            _ => unreachable!(),
+        })
+        .collect();
+    assert!(bounds.contains(&(Some(749300), None)) && bounds.contains(&(None, Some(750000))));
+    let back = FencedJournal::restore(&j.export(), true).unwrap();
+    assert_eq!(back.state(), j.state(), "replay reproduces the merged bounds");
+    // Non-role closures never re-write.
+    let seal = ClosureSubject::Seal { txid: "cc".repeat(32), vout: 1 };
+    assert!(j.record_closure(seal.clone(), "SEAL_SPENT", 7, None, None).unwrap());
+    assert!(!j.record_closure(seal, "SEAL_SPENT", 8, None, None).unwrap());
+}
