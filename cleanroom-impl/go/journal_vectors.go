@@ -1,0 +1,213 @@
+package seallink
+
+import (
+	"encoding/json"
+	"fmt"
+	"slices"
+)
+
+func journalVerdict(code string) Result {
+	if code != "" {
+		return refused(code)
+	}
+	return Result{Verdict: "ADMIT"}
+}
+
+func JournalDirect(section string, value any, root string) ([]Result, bool) {
+	if section != "journal_commit_vectors" {
+		return nil, false
+	}
+	doc := Obj(value)
+	j, code := NewFencedJournal(Str(doc["journal_id"]), ChainScope{Str(doc["network"]), Str(doc["genesis"])})
+	if code != "" {
+		return []Result{{ID: section, Verdict: "FAIL", Detail: code}}, true
+	}
+	golden := func(id, got, want string) Result {
+		if got == want {
+			return Result{ID: id, Verdict: "PASS"}
+		}
+		return Result{ID: id, Verdict: "FAIL", Detail: fmt.Sprintf("actual %s, expected %s", got, want)}
+	}
+	rs := []Result{golden("c0", j.head.Commitment, Str(doc["c0"]))}
+	for _, v := range Arr(doc["steps"]) {
+		step := Obj(v)
+		raw, err := Canonical(step["entry"])
+		id := Str(step["id"])
+		if err != nil {
+			rs = append(rs, Result{ID: id, Verdict: "FAIL", Detail: err.Error()})
+			continue
+		}
+		if code := j.applyEntry(raw, root, true); code != "" {
+			rs = append(rs, Result{ID: id, Verdict: "FAIL", Detail: "sequential append: " + code})
+			continue
+		}
+		rs = append(rs, golden(id, j.head.Commitment, Str(step["c_after"])))
+	}
+	return rs, true
+}
+
+func JournalRun(runner string, in M, modules []string, root string) (Result, bool) {
+	scope := journalRunnerScope(in)
+	switch runner {
+	case "continuity":
+		_, code := JournalFromSeed(Obj(in["journal"]), scope, root)
+		return journalVerdict(code), true
+	case "journal_entry_wire", "journal_cas_fence":
+		j, code := NewFencedJournal(Str(in["journal_id"]), scope)
+		if code != "" {
+			return journalVerdict(code), true
+		}
+		if runner == "journal_cas_fence" {
+			if mode := Str(in["mode"]); mode != "" {
+				return incomplete("RUNNERS §4.6 gives no operations or journal inputs for CAS mode " + mode), true
+			}
+			j.witness.(*CASWitness).Fence()
+			code = j.Append(scope, "nonce", M{"scope": "invocation", "nonce": j.head.JournalID, "invocation_id": j.head.JournalID, "expires_at": 1}, root)
+			return journalVerdict(code), true
+		}
+		code = j.Append(scope, Str(in["kind"]), Obj(in["body"]), root)
+		if code == "" {
+			size := int64(len(j.entries[0]))
+			if n, ok := in["expect_exact_bytes"]; ok && size != Int(n) || in["expect_gt_16384"] == true && size <= 16384 {
+				return Result{Verdict: "FAIL", Detail: fmt.Sprintf("journal entry has %d bytes", size)}, true
+			}
+		}
+		return journalVerdict(code), true
+	case "replay_journal_tamper":
+		id := Str(in["journal_id"])
+		s := ChainScope{Str(in["network"]), Str(in["genesis"])}
+		// A persisted scope is mandatory. Only JournalSeed has the explicit
+		// verifier pin defaults in RUNNERS §2.2.
+		entries := []json.RawMessage{}
+		for _, v := range Arr(in["entries"]) {
+			b, err := Canonical(v)
+			if err != nil {
+				return refused("JOURNAL_LOST"), true
+			}
+			entries = append(entries, b)
+		}
+		snapshot := journalSnapshot{Scope: s, ID: id, Token: 1, Entries: entries, Receipts: Obj(in["receipt_store"])}
+		raw, err := json.Marshal(snapshot)
+		if err != nil {
+			return refused("JOURNAL_LOST"), true
+		}
+		var w JournalWitness
+		if in["witness_pos"] != nil && in["witness_commitment"] != nil {
+			w = &CASWitness{head: JournalCoordinate{id, s, Int(in["witness_pos"]), Str(in["witness_commitment"]), 1}}
+			if in["write_token_active"] == false {
+				w.(*CASWitness).Fence()
+			}
+		}
+		_, code := RestoreJournal(raw, scope, w, root)
+		return journalVerdict(code), true
+	case "two_phase_commit", "commit_edge":
+		return journalTwoPhase(runner, in, modules, root), true
+	case "restart_recovery", "sibling_rows_replay", "single_use_anti_dos":
+		return journalInvocations(runner, in, modules, root), true
+	case "multi_step_journal":
+		return journalSteps(in, modules, root), true
+	default:
+		return Result{}, false
+	}
+}
+
+func journalSteps(in M, modules []string, root string) Result {
+	scope := journalRunnerScope(in)
+	j, code := JournalFromSeed(Obj(in["journal"]), scope, root)
+	if code != "" {
+		return refused(code)
+	}
+	for i, v := range Arr(in["steps"]) {
+		step := journalClone(Obj(v))
+		kind := Str(step["kind"])
+		for _, key := range []string{"pinned_genesis", "pinned_network", "operator_min_depth", "trusted_origin_issuer_pins"} {
+			if _, ok := step[key]; !ok && in[key] != nil {
+				step[key] = in[key]
+			}
+		}
+		start := j.head.Pos
+		closures := len(j.closures)
+		got := Result{Verdict: "ADMIT"}
+		switch kind {
+		case "record_closure":
+			body := M{}
+			for _, key := range []string{"cause", "subject", "spend_txid", "observed_height", "observed_at"} {
+				if val, ok := step[key]; ok {
+					body[key] = val
+				}
+			}
+			got = journalVerdict(j.RecordClosure(scope, body, root))
+		case "replay_restart":
+			s, err := j.Snapshot()
+			if err != nil {
+				return incomplete(err.Error())
+			}
+			restored, code := RestoreJournal(s, scope, j.witness, root)
+			if code != "" {
+				got = refused(code)
+			} else {
+				j = restored
+			}
+		case "log_checkpoint":
+			var ok bool
+			got, ok = VerifyLogCheckpoint(step, modules, root, j)
+			if !ok {
+				return incomplete("multi-step log_checkpoint")
+			}
+		case "manifest":
+			step["check_manifest"] = true
+			var ok bool
+			got, ok = ResolveName(step, modules, root, j)
+			if !ok {
+				return incomplete("multi-step manifest")
+			}
+		case "invocation":
+			got = invocation(step, modules, root, j)
+		case "origin_status":
+			got, _ = VerifyOriginJournal(step, modules, root, j)
+		case "credential":
+			got = logDocumentRun(logDocuments["credential"], step, modules, root, j)
+		case "owner_command", "statement":
+			got = identityEnvelope(kind, step, modules, root, j)
+		case "migration", "federation":
+			mod := "service-migration"
+			if kind == "federation" {
+				mod = "federated-screening"
+			}
+			if !slices.Contains(modules, mod) {
+				got = refused("ACTION_UNSUPPORTED")
+				break
+			}
+			v := moduleView{inputs: step, chain: Obj(step["chain"]), modules: modules, root: root, journal: j, scope: scope}
+			if kind == "migration" {
+				got = v.migration()
+			} else {
+				got = v.federation()
+			}
+		case "auth_challenge", "auth_upgrade":
+			got = authWithJournal(kind, step, modules, root, j)
+		default:
+			return incomplete("multi-step operation " + kind)
+		}
+		if got.Verdict == "UNIMPLEMENTED" {
+			return got
+		}
+		want := Str(step["want_verdict"])
+		if want == "" {
+			want = "ADMIT"
+		}
+		if got.Verdict != want || got.Refusal != Str(step["want_refusal"]) {
+			return Result{Verdict: "FAIL", Detail: fmt.Sprintf("step %d (%s): actual %s %s; expected %s %s", i+1, kind, got.Verdict, got.Refusal, want, Str(step["want_refusal"]))}
+		}
+		if n, ok := step["expect_entries_delta"]; ok && j.head.Pos-start != Int(n) {
+			return Result{Verdict: "FAIL", Detail: fmt.Sprintf("step %d: journal advanced by %d", i+1, j.head.Pos-start)}
+		}
+		if n, ok := step["expect_closures_delta"]; ok && int64(len(j.closures)-closures) != Int(n) {
+			return Result{Verdict: "FAIL", Detail: fmt.Sprintf("step %d: closure count changed by %d", i+1, len(j.closures)-closures)}
+		}
+	}
+	if want, ok := in["expect_head_commitment"]; ok && j.head.Commitment != Str(want) {
+		return Result{Verdict: "FAIL", Detail: "final commitment mismatch: " + j.head.Commitment}
+	}
+	return Result{Verdict: "ADMIT"}
+}

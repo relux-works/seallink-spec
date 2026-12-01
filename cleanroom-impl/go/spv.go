@@ -1,0 +1,300 @@
+package seallink
+
+import (
+	"bytes"
+	"encoding/binary"
+	"slices"
+)
+
+type spvHistory struct {
+	cursor        M
+	owner         M
+	spk           []byte
+	height, index int64
+	authors       []any
+}
+
+func spvOwner(p M) ([]byte, string) {
+	if p["kind"] == "branch" {
+		return nil, "CHAIN_SCRIPT_UNSUPPORTED"
+	}
+	spk, _, c := CompilePolicy(p)
+	if c != "" {
+		return nil, badSPV
+	}
+	return spk, ""
+}
+func (p *spvHistory) start(page, in M) string {
+	p.cursor = Obj(in["expected_cursor"])
+	p.index = -1
+	p.owner = Obj(in["expected_owner_policy"])
+	if _, c := spvOwner(p.owner); c != "" {
+		return c
+	}
+	if p.cursor == nil {
+		for _, k := range []string{"cursor_height", "cursor_vout", "cursor_txid", "cursor_owner_policy"} {
+			if _, ok := page[k]; ok {
+				return badSPV
+			}
+		}
+		if len(Arr(page["updates"])) == 0 {
+			return badSPV
+		}
+	} else {
+		for _, k := range []string{"height", "vout", "txid"} {
+			if !lEqual(p.cursor[k], page["cursor_"+k]) {
+				return badSPV
+			}
+		}
+		p.height = Int(p.cursor["height"])
+		p.owner = Obj(p.cursor["owner_policy"])
+	}
+	var c string
+	p.spk, c = spvOwner(p.owner)
+	if c != "" {
+		return c
+	}
+	if v, ok := page["cursor_owner_policy"]; ok {
+		other, c := spvOwner(Obj(v))
+		if c != "" || !bytes.Equal(other, p.spk) {
+			return badSPV
+		}
+	}
+	return ""
+}
+func spvUpdateFrames(tx *spvTx, height int64, all, rotated, allow bool) string {
+	if !all {
+		return ""
+	}
+	count := 0
+	for _, o := range tx.out {
+		frame, c := DecodeFrame(o.script)
+		if c != "" {
+			return badSPV
+		}
+		if frame == nil {
+			continue
+		}
+		count++
+		if count > 1 || binaryValueNonzero(o.value) {
+			return badSPV
+		}
+		if frame["action"] == "0x0b" && Int(frame["h_c"]) > height {
+			return badSPV
+		}
+		if !rotated && (frame["critical_scope"] == "forward_only" || frame["action"] == "0x13" && !allow) {
+			return "ORIGIN_STATUS_INCOMPLETE"
+		}
+	}
+	return ""
+}
+func binaryValueNonzero(v []byte) bool {
+	for _, b := range v {
+		if b != 0 {
+			return true
+		}
+	}
+	return false
+}
+func (p *spvHistory) update(page, proof M, hdr []byte, expiry int64, allow bool, root string) string {
+	if len(hdr) != 80 || proof["block_hash"] != displayHash(doubleSHA(hdr)) || proof["block_header_hex"] != lHex(hdr) {
+		return badSPV
+	}
+	h, idx := Int(proof["block_height"]), Int(proof["tx_index"])
+	if p.cursor != nil && (h < p.height || h >= p.height+expiry || h == p.height && idx <= p.index) {
+		return badSPV
+	}
+	tx, prev, ok := parseUpdateProof(proof, hdr)
+	if !ok {
+		return badSPV
+	}
+	var newName M
+	vout := -1
+	for i, o := range tx.out {
+		m, e := ParseNameScript(o.script)
+		if e == "" {
+			if vout != -1 {
+				return badSPV
+			}
+			newName = m
+			vout = i
+		}
+	}
+	if vout < 0 || newName["name"] != page["name"] {
+		return badSPV
+	}
+	var old M
+	inIndex := -1
+	prevIndex := uint32(0)
+	for i, o := range tx.in {
+		if bytes.Equal(o.out[:32], prev.txid) {
+			j := binary.LittleEndian.Uint32(o.out[32:])
+			if uint64(j) >= uint64(len(prev.out)) {
+				return badSPV
+			}
+			name, c := ParseNameScript(prev.out[j].script)
+			if c != "" {
+				continue
+			}
+			if inIndex != -1 {
+				return badSPV
+			}
+			inIndex, prevIndex, old = i, j, name
+		}
+	}
+	if inIndex < 0 {
+		return badSPV
+	}
+	oldSpk := strictHex(Str(old["trailing_script_pubkey"]), -1)
+	newSpk := strictHex(Str(newName["trailing_script_pubkey"]), -1)
+	first := p.cursor == nil
+	if first {
+		reg := Obj(page["registration"])
+		if reg["txid"] != displayHash(tx.txid) || Int(reg["vout"]) != int64(vout) || newName["op"] != "NAME_FIRSTUPDATE" || old["op"] != "NAME_NEW" || !bytes.Equal(newSpk, p.spk) {
+			return badSPV
+		}
+		rand := strictHex(Str(newName["rand"]), -1)
+		if rand == nil || !cryptEq(lHash160(append(rand, []byte(Str(page["name"]))...)), old["hash20"]) {
+			return badSPV
+		}
+	} else if newName["op"] != "NAME_UPDATE" || (old["op"] != "NAME_UPDATE" && old["op"] != "NAME_FIRSTUPDATE") || old["name"] != page["name"] || p.cursor["txid"] != displayHash(prev.txid) || Int(p.cursor["vout"]) != int64(prevIndex) || !bytes.Equal(oldSpk, p.spk) {
+		return badSPV
+	}
+	signer, all, ok := verifyUpdateWitness(tx, inIndex, prev.out[prevIndex], oldSpk)
+	if !ok {
+		return badSPV
+	}
+	rotated := !bytes.Equal(oldSpk, newSpk)
+	authored := all && !rotated
+	if authored {
+		if _, c := parseNameValue(Str(newName["value"]), signer, root); c != "" {
+			if c == "SCHEMA_UNAVAILABLE" {
+				return c
+			}
+			return badSPV
+		}
+	}
+	if c := spvUpdateFrames(tx, h, all && (!first || authored), rotated, allow); c != "" {
+		return c
+	}
+	p.authors = append(p.authors, authored)
+	registrationPolicy := p.owner
+	p.owner = signer
+	if rotated {
+		p.owner = nil
+		if first {
+			p.owner = registrationPolicy
+		}
+	}
+	p.spk = newSpk
+	p.cursor = M{"height": h, "txid": displayHash(tx.txid), "vout": vout}
+	p.height = h
+	p.index = idx
+	return ""
+}
+func (p *spvHistory) finish(page M, tip, expiry int64) string {
+	if tip < p.height {
+		return badSPV
+	}
+	if tip >= p.height+expiry {
+		return "NAME_EXPIRED"
+	}
+	if next, ok := page["next_cursor"]; ok {
+		n := Obj(next)
+		for _, k := range []string{"height", "vout", "txid"} {
+			if !lEqual(n[k], p.cursor[k]) {
+				return badSPV
+			}
+		}
+		spk, c := spvOwner(Obj(n["owner_policy"]))
+		if c != "" || !bytes.Equal(spk, p.spk) {
+			return badSPV
+		}
+		p.owner = Obj(n["owner_policy"])
+	} else if page["has_more"] == true {
+		return badSPV
+	}
+	if v, ok := page["final_owner_policy"]; ok {
+		spk, c := spvOwner(Obj(v))
+		if c != "" || !bytes.Equal(spk, p.spk) {
+			return badSPV
+		}
+		p.owner = Obj(v)
+	}
+	// Never mutate the caller's trusted cursor.
+	latest := M{}
+	for k, v := range p.cursor {
+		latest[k] = v
+	}
+	latest["owner_policy"] = p.owner
+	p.cursor = latest
+	return ""
+}
+func SPVRun(runner string, in M, modules []string, root string) (Result, bool) {
+	if runner != "tier2_name_history" {
+		return Result{}, false
+	}
+	page := Obj(in["page"])
+	bad := func(c string) (Result, bool) {
+		if c == "SCHEMA_UNAVAILABLE" {
+			return incomplete("required SPV schema unavailable"), true
+		}
+		return refused(c), true
+	}
+	serialized, e := Canonical(page)
+	if e != nil {
+		return bad("WIRE_MEMBER")
+	}
+	if len(serialized) > 1<<20 {
+		return bad("WIRE_SIZE")
+	}
+	if c := ValidateSchema(root, "schemas/profile-artifact.schema.json#/$defs/Tier2NameHistoryPage", page); c != "" {
+		return bad(c)
+	}
+	if !slices.Contains(modules, "artifact-notarization") {
+		return bad("ACTION_UNSUPPORTED")
+	}
+	network, genesis := Str(in["pinned_network"]), Str(in["pinned_genesis"])
+	if network == "" {
+		network = "main"
+	}
+	if genesis == "" {
+		genesis = mainGenesis
+	}
+	if network != "main" && network != "regtest" || network != Str(page["network"]) || genesis != Str(page["genesis"]) || network == "main" && genesis != mainGenesis {
+		return bad("CHAIN_MISMATCH")
+	}
+	updates := Arr(page["updates"])
+	if int64(len(updates)) > Int(page["limit"]) {
+		return bad(badSPV)
+	}
+	hdrs, c := verifyHeaders(page, in, root)
+	if c != "" {
+		return bad(c)
+	}
+	var p spvHistory
+	if c = p.start(page, in); c != "" {
+		return bad(c)
+	}
+	expiry := int64(36000)
+	if network == "regtest" {
+		expiry = 30
+	}
+	for _, u := range updates {
+		u := Obj(u)
+		if c = p.update(page, u, hdrs.byHeight[Int(u["block_height"])], expiry, in["allow_unresolved_voluntary_rebind"] == true, root); c != "" {
+			return bad(c)
+		}
+
+	}
+	if c = p.finish(page, hdrs.tip, expiry); c != "" {
+		return bad(c)
+	}
+	checks := map[string]any{"expect_owner_authored": p.authors, "expect_next_header_checkpoint": hdrs.checkpoint, "expect_next_cursor": p.cursor, "expect_next_cursor_owner_policy": p.owner, "expect_final_owner_policy_is_none": p.owner == nil}
+	for _, k := range orderedKeys(checks) {
+		if want, ok := in[k]; ok && !lEqual(want, checks[k]) {
+			return Result{Verdict: "FAIL", Detail: k + " disagrees with verified output"}, true
+		}
+	}
+	return Result{Verdict: "ADMIT"}, true
+}

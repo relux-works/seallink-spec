@@ -1,0 +1,109 @@
+package seallink
+
+import (
+	"encoding/hex"
+	"math/bits"
+)
+
+// AnchoredCheckpoint pairs a signed envelope with the concrete transaction
+// that commits its content address. A complete cold proof supplies the ordered
+// path from seq 1. The verifier computes all historic semantic IDs itself.
+type AnchoredCheckpoint struct {
+	Envelope M
+	TxID     string
+}
+
+// VerifyCheckpointPath authenticates a complete path in a single log. The
+// chain adapter supplies indexed transaction outputs, amounts and prevouts.
+func VerifyCheckpointPath(chain M, path []AnchoredCheckpoint, options M, modules []string, root string, j *FencedJournal) Result {
+	options = logWithBudget(options)
+	if n := len(path); n == 0 || !logCharge(options, int64(n-1)) {
+		return refused(logBadFrame)
+	}
+	if c := ObserveChain(chain, options); c != "" {
+		return refused(c)
+	}
+	if j != nil {
+		if c := j.Check(ChainScope{Str(chain["network"]), Str(chain["genesis"])}); c != "" {
+			return refused(c)
+		}
+	}
+	depth := max(int64(1), defaultNum(options, "required_depth", 1), defaultNum(options, "operator_min_depth", 1))
+	var peaks [][]byte
+	var prev logCandidate
+	var journalSeq int64
+	var ancestor *logCandidate
+	var lid string
+	for i, proof := range path {
+		env := proof.Envelope
+		p := Obj(env["payload"])
+		if c := logWire(env, "seallink-log-checkpoint/1", modules, root); c != "" {
+			return refused(c)
+		}
+		if p["network"] != chain["network"] || p["genesis"] != chain["genesis"] {
+			return refused("CHAIN_MISMATCH")
+		}
+		if p["predecessor_log_id"] != nil {
+			return incomplete("checkpoint predecessor handover proof")
+		}
+		cp, code := logAnchor(chain, env, proof.TxID, depth)
+		if code != "" {
+			return refused(code)
+		}
+		id, err := logScopedID(p, "")
+		if err != nil || id != p["log_id"] || Int(p["seq"]) != int64(i+1) {
+			return refused(logBadFrame)
+		}
+		if i == 0 {
+			lid = id
+			if pin, ok := options["expected_log_id"]; ok && pin != lid {
+				return refused(logBadFrame)
+			}
+			if !logGenesis(p) || !logPinnedGenesis(chain, p, Obj(options["genesis_seal"])) {
+				return refused(logBadFrame)
+			}
+			if j != nil {
+				journalSeq = Int(j.LogHead(lid)["max_seq"])
+			}
+		} else if lid != id || cp.height < prev.height || !logCheckLink(prev, cp) {
+			return refused(logBadFrame)
+		}
+		if Int(p["batch_count"]) == 0 && Str(p["batch_root"]) != hex.EncodeToString(taggedBytes("seallink-batch-empty/1")) {
+			return refused(logBadFrame)
+		}
+		currentRoot := taggedBytes("seallink-log-ckpt-empty/1")
+		if n := len(peaks); n > 0 {
+			currentRoot = peaks[n-1]
+			for k := n - 2; k >= 0; k-- {
+				currentRoot = ckNode(peaks[k], currentRoot)
+			}
+		}
+		if hex.EncodeToString(currentRoot) != Str(p["checkpoints_root"]) {
+			return refused(logBadFrame)
+		}
+		if res := logAuthRole(chain, cp, options, modules, root); res.Verdict != "ADMIT" {
+			return res
+		}
+		if int64(i+1) == journalSeq {
+			v := cp
+			ancestor = &v
+		}
+		leaf := ckLeaf(uint64(i), strictHex(cp.state, 32))
+		for k := bits.TrailingZeros(^uint(i)); k > 0; k-- {
+			leaf = ckNode(peaks[len(peaks)-1], leaf)
+			peaks = peaks[:len(peaks)-1]
+		}
+		peaks = append(peaks, leaf)
+		prev = cp
+	}
+	if j != nil && j.Closure("LOG_COMPROMISED", logSub(prev.payload)) != nil {
+		return refused("LOG_COMPROMISED")
+	}
+	if options["is_head"] == false {
+		return Result{Verdict: "ADMIT"}
+	}
+	if c := logFresh(chain, prev, depth); c != "" {
+		return refused(c)
+	}
+	return logResult(logCommit(j, chain, prev, ancestor, root))
+}

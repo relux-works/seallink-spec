@@ -1,0 +1,266 @@
+package seallink
+
+import (
+	"reflect"
+)
+
+func (v *moduleView) verifyLiveGrant(env, ctx M, recordedWithoutAnchor ...bool) Result {
+	p := Obj(env["payload"])
+	ch := v.chain
+	issuer := Obj(p["issuer"])
+	gid := objectSHA(p)
+	grantSub := M{"subject_kind": "grant", "subject_id": gid}
+	for _, cause := range []string{"SEAL_SPENT", "GRANT_CLOSED"} {
+		if v.journal.Closure(cause, grantSub) != nil {
+			return refused("GRANT_CLOSED")
+		}
+	}
+	seal := Obj(Obj(p["revocation"])["seal"])
+	sealSub := M{"subject_kind": "seal", "outpoint": M{"txid": seal["txid"], "vout": seal["vout"]}}
+	if v.journal.Closure("SEAL_SPENT", sealSub) != nil {
+		return refused("SEAL_SPENT")
+	}
+	s := moduleInputs(v.inputs)
+	s["issuer_pin"] = issuer
+	s["role"] = "grant"
+	s["envelope"] = env
+	s["anchor_height"] = ch["tip_height"]
+	s["resolve_at_tip"] = true
+	name := Str(issuer["name"])
+	s["name"] = name
+	s["expected_owner_policy"] = issuer["owner_policy"]
+	s["expected_registration"] = issuer["registration"]
+	if r := VerifyHistoricalIssuer(s, v.modules, v.root, v.journal); r.Verdict != "ADMIT" {
+		return r
+	}
+	recent, exists := Obj(ch["blocks"])[Str(p["recent_block"])]
+	if !exists {
+		return refused("CHAIN_RECENCY_INVALID")
+	}
+	s["recent_block_height"] = recent
+	s["check_role"] = "grant"
+	s["presented_role_policy"] = issuer["role_policy"]
+	if r := resolveNameCode(s, v.modules, v.root, v.journal); r != "" {
+		return refused(r)
+	}
+	rec := Obj(p["recipient"])
+	if rec["mode"] == "name" {
+		_, _, r := v.participant(rec, false)
+		if r.Verdict != "" {
+			return r
+		}
+	}
+	if p["contract_id"] != nil {
+		bundle := moduleInputs(ctx)
+		if bundle["contract"] == nil {
+			bundle["contract"] = ctx["contract_env"]
+		}
+		if bundle["framework_contract"] == nil {
+			bundle["framework_contract"] = ctx["framework_contract_env"]
+		}
+		for _, k := range []string{"contract", "framework_contract"} {
+			if obj := bundle[k]; obj != nil {
+				m, c := checkedDoc(v.root, obj, "seallink-contract/1", v.modules, v.inputs)
+				if c != "" {
+					return refused(c)
+				}
+				bundle[k] = m
+			}
+		}
+		if v.inputs["token"] != nil {
+			if r := v.sessionContract(p, bundle); r.Verdict != "ADMIT" {
+				return r
+			}
+		} else {
+			if ctx["runtime_config_sha256"] != nil {
+				s["executor_cfg"] = moduleInputs(Obj(s["executor_cfg"]))
+				Obj(s["executor_cfg"])["runtime_config_sha256"] = ctx["runtime_config_sha256"]
+			}
+			if r := invocationContract(s, bundle, p, ctx, v.modules, v.root, v.journal); r.Verdict != "ADMIT" {
+				return r
+			}
+		}
+	}
+	if len(recordedWithoutAnchor) == 1 && recordedWithoutAnchor[0] {
+		// SPEC-06 §5 rechecks the live seal and current window on every use.
+		// A session opened by a previous version may lack its optional proof path.
+		tip, now := Int(ch["tip_height"]), sessionNow(ch)
+		if tip < Int(p["not_before_height"]) || tip >= Int(p["not_after_height"]) || p["not_after_unix"] != nil && now >= Int(p["not_after_unix"]) {
+			return refused("GRANT_WINDOW_CLOSED")
+		}
+		if Int(recent) > Int(p["not_before_height"]) {
+			return refused("GRANT_WINDOW_CLOSED")
+		}
+		opt := moduleInputs(s)
+		opt["seal"] = seal
+		opt["required_depth"] = max(int64(1), Int(p["min_depth"]))
+		return ledgerVerdict(sealCode(opt, false))
+	}
+	if ctx["issuance_txid"] == nil {
+		return refused("CHAIN_FRAME_INVALID")
+	}
+	line := Obj(Obj(ch["names"])[name])
+	return issuanceChecks(s, env, ctx, line, false)
+}
+func (v *moduleView) federation() Result {
+	in := v.inputs
+	ch, seed := v.chain, Obj(in["journal"])
+	if ch == nil || seed == nil {
+		return refused(policyDenied)
+	}
+	policy, ctx := Obj(in["policy"]), Obj(in["peer_ctx"])
+	phase := Str(ctx["phase"])
+	if phase != "screening" && phase != "pii_disclosure" {
+		return refused(policyDenied)
+	}
+	env := Obj(in["grant"])
+	p := Obj(env["payload"])
+	if c := moduleWire(env, "seallink-grant/1", v.modules, v.root); c != "" {
+		return refused(c)
+	}
+	if p["network"] != ch["network"] || p["genesis"] != ch["genesis"] {
+		return refused("CHAIN_MISMATCH")
+	}
+	if c := ObserveChain(ch, in); c != "" {
+		return refused(c)
+	}
+	if c := v.journalCheck(); c != "" {
+		return refused(c)
+	}
+	executor := Obj(p["executor"])
+	rev := Obj(p["revocation"])
+	rec := Obj(p["recipient"])
+	if executor == nil || p["issuer"] == nil || rev["mode"] != "seal" || rev["kind"] != "revocable" {
+		return refused(policyDenied)
+	}
+	if local := Obj(policy["local_executor"]); local != nil && !sameDoc(local, executor) {
+		return refused("GRANT_EXECUTOR_MISMATCH")
+	}
+	if local := policy["local_executor_name"]; local != nil && local != executor["name"] {
+		return refused("GRANT_EXECUTOR_MISMATCH")
+	}
+	for _, k := range []string{"manifests", "origin_bundle", "origin_bundles_by_oid"} {
+		if x, ok := ctx[k]; ok {
+			v.inputs = moduleInputs(v.inputs)
+			v.inputs[k] = x
+		}
+	}
+	if phase == "screening" {
+		if _, ok := env["signatures"]; ok && !sameDoc(Obj(env["signatures"])["policy"], Obj(p["issuer"])["role_policy"]) {
+			return refused("WIRE_SIGNATURE")
+		}
+		subject := M{"subject_kind": "grant", "subject_id": objectSHA(p)}
+		for _, c := range []string{"GRANT_CLOSED", "SEAL_SPENT"} {
+			if v.journal.Closure(c, subject) != nil {
+				return refused("GRANT_CLOSED")
+			}
+		}
+		now, tip := Int(ch["now"]), Int(ch["tip_height"])
+		if tip < Int(p["not_before_height"]) || tip >= Int(p["not_after_height"]) || p["not_after_unix"] != nil && now >= Int(p["not_after_unix"]) {
+			return refused("GRANT_WINDOW_CLOSED")
+		}
+
+		peer := Str(ctx["peer_id"])
+		if !containsString(Arr(policy["trusted_peers"]), peer) {
+			return refused(policyDenied)
+		}
+		switch rec["mode"] {
+		case "name":
+			if rec["name"] != peer {
+				return refused(policyDenied)
+			}
+		case "key", "group":
+			bound := Obj(Obj(policy["trusted_peer_keys"])[peer])
+			rp := Obj(rec["threshold"])
+			if rec["mode"] == "key" {
+				rp = expectedSigner(defaultString(rec["alg"], "bip340"), Str(rec["key"]), Str(rec["rp_id"]))
+			}
+			if bound == nil || !sameDoc(rp, bound) {
+				return refused(policyDenied)
+			}
+		default:
+			return refused(policyDenied)
+		}
+		w, e := loadWire(v.root)
+		if e != nil {
+			return incomplete(e.Error())
+		}
+		caps := Arr(p["capabilities"])
+		if len(caps) == 0 {
+			return refused(policyDenied)
+		}
+		for _, item := range caps {
+			cap := Obj(item)
+			act := w.actions[Str(cap["action"])]
+			if act["external_mutation"] != false || len(Arr(cap["quotas"])) == 0 {
+				return refused(policyDenied)
+			}
+		}
+		r := v.verifyLiveGrant(env, ctx)
+		if r.Verdict != "ADMIT" {
+			return r
+		}
+		if credential := Obj(ctx["credential"]); credential != nil {
+			proof := moduleInputs(v.inputs)
+			proof["credential"] = credential
+			if context := ctx["log_ctx"]; context != nil {
+				proof["log_ctx"] = context
+			}
+			cp := Obj(credential["payload"])
+			subject := Obj(cp["subject"])
+			switch subject["mode"] {
+			case "name":
+				pin := Obj(subject["name_pin"])
+				if pin["name"] != peer || rec["mode"] == "name" && !sameNamePolicy(pin, rec) {
+					return refused(policyDenied)
+				}
+			case "key":
+				if rec["mode"] != "key" || rec["alg"] != nil || subject["key"] != rec["key"] {
+					return refused(policyDenied)
+				}
+			default:
+				return incomplete("federation credential subject-to-peer binding is unspecified")
+			}
+			digest := objectSHA(credential)
+			for _, txid := range orderedKeys(Obj(ch["txs"])) {
+				tx := Obj(Obj(ch["txs"])[txid])
+				if !activeRecord(ch, tx) {
+					continue
+				}
+				frame, code := txFrame(tx)
+				if code == "" && frame["action"] == "0x09" && frame["commitment"] == digest {
+					proof["anchor_txid"] = txid
+					break
+				}
+			}
+			return logDocumentRun(logDocuments["credential"], proof, v.modules, v.root, v.journal)
+		}
+		return r
+	}
+	if rec["mode"] != "name" {
+		return refused(policyDenied)
+	}
+	hop := Arr(ctx["route_hops"])
+	cmd := Obj(ctx["approval_command"])
+	q := Obj(cmd["payload"])
+	args := Obj(q["arguments"])
+	if len(hop) != 1 || Obj(hop[0])["actor"] != rec["name"] || Obj(hop[0])["role"] != "counterparty" || q["command"] != "approve-pii-disclosure" || Int(q["level"]) != 2 || args["route_mode"] != "direct" || args["recipient_name"] != rec["name"] || args["grant_id"] != objectSHA(p) || args["fields_sha256"] != ctx["fields_sha256"] || !hex32(ctx["fields_sha256"]) {
+		return refused(policyDenied)
+	}
+	if ctx["expected_target_executor"] != nil && ctx["expected_target_executor"] != executor["name"] || q["target_executor"] != executor["name"] {
+		return refused("DEVICE_UNAUTHORIZED")
+	}
+	if r := v.verifyLiveGrant(env, ctx); r.Verdict != "ADMIT" {
+		return r
+	}
+	argsIn := moduleInputs(v.inputs)
+	argsIn["command"] = cmd
+	argsIn["owner_command"] = cmd
+	argsIn["device_proof"] = ctx["device_proof"]
+	argsIn["expected_target_executor"] = executor["name"]
+	argsIn["trust_root_pin"] = p["issuer"]
+	if !reflect.DeepEqual(q["owner"], Obj(p["issuer"])["name"]) {
+		return refused("DEVICE_UNAUTHORIZED")
+	}
+	return identityRun("owner_command", argsIn, v.modules, v.root)
+}
