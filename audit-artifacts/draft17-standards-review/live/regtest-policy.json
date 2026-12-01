@@ -1,0 +1,93 @@
+{
+  "help_defaults": {
+    "datacarrier": "-datacarrier Relay and mine data carrier transactions (default: 1)",
+    "datacarriersize": "-datacarriersize Relay and mine transactions whose data-carrying raw scriptPubKey is of this size or less (default: 83)",
+    "datacarriersize_default": 83,
+    "namehistory": "-namehistory Keep track of the full name history (default: 0)",
+    "prune": "-prune=<n> Reduce storage requirements by enabling pruning (deleting) of old blocks. This allows the pruneblockchain RPC to be called to delete specific blocks and enables automatic pruning of old blocks if a target size in MiB is provided. This mode is incompatible with -txindex. Warning: Reverting this setting requires re-downloading the entire blockchain. (default: 0 = disable pruning blocks, 1 = allow manual pruning via RPC, >=550 = automatically prune block files to stay under the specified target size in MiB)",
+    "txindex": "-txindex Maintain a full transaction index, used by the getrawtransaction rpc call (default: 0)",
+    "version": "Namecoin Core version v28.0.0"
+  },
+  "opreturn_relay": {
+    "node_flags": [
+      "-acceptnonstdtxn=0",
+      "-txindex=1"
+    ],
+    "results": [
+      {
+        "allowed": true,
+        "opreturn_script_bytes": 42,
+        "reject_reason": null,
+        "signed": true
+      },
+      {
+        "allowed": true,
+        "opreturn_script_bytes": 50,
+        "reject_reason": null,
+        "signed": true
+      },
+      {
+        "allowed": true,
+        "opreturn_script_bytes": 80,
+        "reject_reason": null,
+        "signed": true
+      },
+      {
+        "allowed": true,
+        "opreturn_script_bytes": 83,
+        "reject_reason": null,
+        "signed": true
+      },
+      {
+        "allowed": false,
+        "opreturn_script_bytes": 84,
+        "reject_reason": "scriptpubkey",
+        "signed": true
+      }
+    ],
+    "stopped": true
+  },
+  "prune_txindex": {
+    "adapter_chainview_txindex": false,
+    "adapter_check_txindex": false,
+    "cases": [
+      {
+        "error": "Error: Prune mode is incompatible with -txindex.",
+        "exit_code": 1,
+        "flags": [
+          "-prune=1",
+          "-txindex=1"
+        ],
+        "started": false
+      },
+      {
+        "error": "Error: Prune mode is incompatible with -txindex.",
+        "exit_code": 1,
+        "flags": [
+          "-prune=550",
+          "-txindex=1"
+        ],
+        "started": false
+      },
+      {
+        "error": null,
+        "exit_code": null,
+        "flags": [
+          "-prune=1",
+          "-namehistory=1"
+        ],
+        "started": true
+      }
+    ],
+    "prune1_alone_started": true,
+    "prune1_getblockchaininfo": {
+      "automatic_pruning": false,
+      "prune_target_size": null,
+      "pruned": true
+    },
+    "prune1_getindexinfo": {},
+    "prune1_getrawtransaction_without_blockhash": "error code: -5\nerror message:\nNo such mempool transaction. Use -txindex or provide a block hash to enable blockchain transaction queries. Use gettransaction for wallet transactions.",
+    "stopped": true,
+    "verifier_check_chain_observation": "CHAIN_UNHEALTHY"
+  }
+}

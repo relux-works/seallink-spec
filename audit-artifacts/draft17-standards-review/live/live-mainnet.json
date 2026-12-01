@@ -1,0 +1,770 @@
+{
+  "chainwork_parity": {
+    "cumulative_equal": true,
+    "heights": 3235,
+    "independent_mismatches": [],
+    "reference_mismatches": []
+  },
+  "genesis_fixture": {
+    "fixture_fields_compared": [
+      "hex",
+      "hash",
+      "time",
+      "bits",
+      "mediantime",
+      "chainwork"
+    ],
+    "fixture_heights": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      4999,
+      5000
+    ],
+    "genesis_matches_pin": true,
+    "getblockhash_0": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+    "mismatches": [],
+    "spec02_pin": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+  },
+  "header_sweep": {
+    "all_genuine_accepted_by_reference": true,
+    "all_negative_controls_rejected": true,
+    "auxpow": 3535,
+    "auxpow_header_json_bytes": {
+      "headers_per_1MiB_page_at_mean": 440,
+      "max": 12784,
+      "mean": 2380
+    },
+    "first_auxpow_height_in_sample": 19200,
+    "headers": 3549,
+    "indep_false": [],
+    "indep_true": 3549,
+    "legacy": 14,
+    "max_chain_branch": 8,
+    "max_coinbase_branch": 14,
+    "negative_controls": [
+      {
+        "at_height_19199": false,
+        "chain_merkle_nonce_plus1": false,
+        "coinbase_branch_0_flip": false,
+        "genuine": true,
+        "header_time_plus1": false,
+        "height": 853971,
+        "parent_nonce_bitflip": false
+      },
+      {
+        "at_height_19199": false,
+        "chain_merkle_nonce_plus1": false,
+        "coinbase_branch_0_flip": false,
+        "genuine": true,
+        "header_time_plus1": false,
+        "height": 853972,
+        "parent_nonce_bitflip": false
+      },
+      {
+        "at_height_19199": false,
+        "chain_merkle_nonce_plus1": false,
+        "coinbase_branch_0_flip": false,
+        "genuine": true,
+        "header_time_plus1": false,
+        "height": 853973,
+        "parent_nonce_bitflip": false
+      },
+      {
+        "at_height_19199": false,
+        "chain_merkle_nonce_plus1": false,
+        "coinbase_branch_0_flip": false,
+        "genuine": true,
+        "header_time_plus1": false,
+        "height": 853974,
+        "parent_nonce_bitflip": false
+      },
+      {
+        "at_height_19199": false,
+        "chain_merkle_nonce_plus1": false,
+        "coinbase_branch_0_flip": false,
+        "genuine": true,
+        "header_time_plus1": false,
+        "height": 853975,
+        "parent_nonce_bitflip": false
+      }
+    ],
+    "non_auxpow_after_19200": 1,
+    "parent_version_high_words": {
+      "distinct": 1426,
+      "equal_0x0001_namecoin_chain_id": 0
+    },
+    "parser_vs_core_getblock_auxpow": {
+      "compared": 30,
+      "mismatches": []
+    },
+    "ranges": {
+      "contiguous": [
+        850740,
+        853975
+      ],
+      "era_boundaries": [
+        1,
+        2015,
+        2016,
+        2017,
+        19199,
+        19200,
+        19201,
+        249999,
+        250000,
+        250001,
+        474999,
+        475000,
+        475001
+      ],
+      "random_sample": 300
+    },
+    "ref_false": [],
+    "ref_true": 3549
+  },
+  "mtp_parity": {
+    "contiguous_checked": 3224,
+    "contiguous_time_gt_parent_mtp_violations": [],
+    "heights_compared": 3550,
+    "mismatches": [],
+    "short_window_heights_exact": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "name_expiry": {
+    "D": 36000,
+    "by_tip_minus_h_minus_D": {},
+    "closest_offsets_present": [
+      -117,
+      -116,
+      62,
+      68,
+      225,
+      237
+    ],
+    "expired_true": 14,
+    "mismatches": [],
+    "names_compared": 19854,
+    "tip": 853975,
+    "window_conf": [
+      34500,
+      37500
+    ]
+  },
+  "node": {
+    "bestblockhash": "3d03f32bcaafcc9f242c0c63bf376d0df937c7590e1b766088714e6e59ed626c",
+    "blocks": 853975,
+    "chain": "main",
+    "chainwork": "0000000000000000000000000000000000000000d1ed32d2ac156499d3c2cb08",
+    "headers": 853975,
+    "initialblockdownload": false,
+    "observed_at_unix": 1796139476,
+    "pruned": false,
+    "subversion": "/Satoshi:28.0.0/",
+    "tip_age_seconds": 1969,
+    "txindex": {
+      "best_block_height": 853975,
+      "synced": true
+    },
+    "verificationprogress": 0.9999934153547373,
+    "version": 280000
+  },
+  "observed_at_unix": 1796139476,
+  "retarget_parity": {
+    "ancestor_rule_differs_from_independent": [],
+    "boundaries": 423,
+    "control_bitcoin_style_ancestor_H_minus_2016_mismatches": 412,
+    "first": 2016,
+    "independent_mismatches": [],
+    "last": 852768,
+    "pre_auxpow_boundaries_nBlocksBack_2015": [
+      2016,
+      4032,
+      6048,
+      8064,
+      10080,
+      12096,
+      14112,
+      16128,
+      18144
+    ],
+    "reference_mismatches": []
+  },
+  "rpc_calls": 83551,
+  "seed": 17,
+  "segwit_proofs": {
+    "all_ok": true,
+    "all_tamper_rejected": true,
+    "owner_authored_true": 9,
+    "proofs": 40,
+    "results": [
+      {
+        "height": 853966,
+        "name": "d/herold",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "6826b76113a68264ed4731311d2b13b5a87b363e62da0e86465f16f649f5a909",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853966,
+        "name": "d/patrizia",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "83996f22e4a5013c4c5aaa5f322415ec04dffeef013ad575033ade1c6c95c797",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853965,
+        "name": "d/kingsbread",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "b9e568874a4459b580eed9cd10b1dd3ffae7f4cee4c76f4300d67abbd3036312",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853965,
+        "name": "d/germination",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "208ea2170924fb3fd7227695c8c402eb30c0476a1097eca7dd324c87f52e3438",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853965,
+        "name": "id/ice",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "b597c520f27521a7ad708dcfc1e93f6b3e51c65b7879591d42d36b0004dac85f",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853965,
+        "name": "d/bags",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "eedb12bccbc281ed7156b4042b77be6de6f05c9edf4de016059ee5f8ce6e80a5",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853965,
+        "name": "d/babe",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "1e0648e480bba1c877cd4a82859fef818cf82a8a34b6c727af80bbaaa31153f4",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853965,
+        "name": "d/banco",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "98c2b8933c9a7758bf7413468eae2b11f8f48489bb8dfb945c3141cf08d68585",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853965,
+        "name": "d/brazil",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": true,
+        "tampered_txid_branch_rejected": true,
+        "txid": "362e6445d33be4c10c1f5b2bf7c2d112b623c32b7fe2fe60f89fd67fde8de874",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/zerorelaychat",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "2ca9dd7a226d716367063b9ed79c44bd95c7a50fbf597fc32fef653d999a8b49",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/yeahyeahyeahs",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "9e3fb72c1927bb741c9951d5d34b2de7aabf717ffe81962555a39c4068c543ba",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/z7z",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "7bcfab402f1073e5fae8483fb0dad136b22d781fa636d0b32146f43ca0edeb1b",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/yuk",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "d4e69d9b34cab7d9243739f3557ce646f935e4312780eeed2aa306882444aa87",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/317",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "936ecd8472fd40d01aa03830679a89ef86867404b95226363a8b857dac5e2bbe",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/heidischepis",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "8780dfdbbe1e67f9ceec6cfcc8e3dacd6c19d2a56adad0c9a097f381d09a5bf8",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/328",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "e2c3ffb623277e8da4e6c9dcf235f4c7a64aeaa5a8c614fe572e818c9023e127",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/michael",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "6f060adf1be5bab89f82ad1341631f4a545a7ce11f665e4b22504150307940c3",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/zpool",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "75c07449b6dacf0298fd3940d026edd567e7084f5b98bbf0b5f526e069c534b5",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/coloredcoins",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "6bc8f3d3d05bba9e14f764d22492fdca0647a8032a94d19f4f7f4fb87998235c",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/327",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "e2a85352cad978214b7c656594536675ab06168cf3e29ffeb7a56aab6233bbfa",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/link",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "a0ffaf8508e71b649dc659479b6b297b136254dffa1bc3c5b06d6feb280ec3d3",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/mendax",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "691ad362cf9b828037a8d4cee794c3260ee88a4f7604a667510244a115eee745",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/xn-u2uy07c",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "84583d5b1e4304430a983ceeafadeee81bdf3f59f6fcfe701f4577fdd7b0edaf",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/329",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "9a4de388251b3d67894a523c64bc1b471e08e6d68eda8edb9205b5ce539c92ef",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/331",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "c44a2205559ff946693026e28a169588ab9db13146ae365dfc1848b8d8648cf4",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/paris-hilton",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "828f578f826a0743af2dd6f4c47a4257b414de1d0bc87bd050302d836fc448bc",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/parishilton",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "5d31bbcdee5a51aa53228ed917ae7fb3cebdcef648bb2f0c0b0fda6a159a0fe3",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/shipbuilding",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "9faa4163c84129d909e81a79c4ec55631c30712d297925efc1c592e6a7582352",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/shitcoinbitcoin",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "0d54e4b58463a9f91007cf39aae4488088639c739766e40283a2dc4dff5cdd2e",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/shitcoinpumps",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "3fe96af127f26452a9717a720ad64b808bc4a91da1b91418b1c5f8c99714a9cb",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/1a4",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "e2b15807947db993e09654ab04a5b8a6253074cf42417c6e6ef162713b0f140e",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/297",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "7ee62e8b097ef8629299c1d06f1c1e2a91e85662a05936ec100ed490165c7810",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/308",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "b144109ac2ea92a7de61f4fdce476db4ba85242b2c157d117267a48dd3fc8a13",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "d/xnet",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "966bfd652381706a48cbe2f79da15efc40645a29a4e5cf51d82c647b82742fea",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/332",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "0922db151b67f4976d7a38afaae2df760703f5fe5ea58271d9ed36d87edcf328",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/318",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "66bfc8c6fd9b40e296d2fd64fb3d634bc0519ddc6d2c4b1ab6dd7cb9607b535d",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/326",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "4c1378a4fc5d08294b65c5dce6b8ba1696afb67f57dfa2812747156f0e8b8771",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/028",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "9254fc6f6687622a0fc5334a16a00d0b546ccdd1721c5516c68685f97d4b6e7f",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/402",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "d7c0280b25567c555e01d5878ca66ce38e45de41ecb581b3ace417af73caa87f",
+        "wrong_policy_rejected": true
+      },
+      {
+        "height": 853954,
+        "name": "id/316",
+        "ok": true,
+        "op": "NAME_UPDATE",
+        "owner_authored": false,
+        "tampered_txid_branch_rejected": true,
+        "txid": "0cf127df4e93083c0793ad153e389805f19cab1818b84da4b4fd8f7c8fcf1285",
+        "wrong_policy_rejected": true
+      }
+    ]
+  },
+  "tier2_e2e": {
+    "d/jk1": {
+      "all_pages_admit": true,
+      "controls": {
+        "pre_registration_bridging": {
+          "admit_final_owner_policy_is_unverified_expected_policy": true,
+          "carried_checkpoint_equals_independent_h0_checkpoint": true,
+          "checkpoint_height": 826727,
+          "firstupdate_height": 827727,
+          "firstupdate_page_after_bridge": "ADMIT",
+          "header_only_pages_with_null_cursor": 3,
+          "header_only_verdicts": [
+            "ADMIT"
+          ],
+          "max_prose_compliant_distance_blocks_approx": 279,
+          "prose_PROFILE_artifact_v1_57_expects": "REFUSE:TICKET_PROOF_INVALID"
+        },
+        "recent_11_times_len_10": "REFUSE:TICKET_PROOF_INVALID",
+        "wrong_expected_owner_policy": "REFUSE:TICKET_PROOF_INVALID"
+      },
+      "final_owner_policy": null,
+      "final_policy_known": false,
+      "header_range": [
+        827727,
+        828006
+      ],
+      "headers": 280,
+      "history_heights": [
+        827727,
+        828001,
+        828006
+      ],
+      "ops": [
+        "NAME_FIRSTUPDATE",
+        "NAME_UPDATE",
+        "NAME_UPDATE"
+      ],
+      "page_jcs_bytes_max": 697802,
+      "page_jcs_bytes_total": 697802,
+      "pages": 1,
+      "seconds": 1.7,
+      "updates_per_page": [
+        3
+      ],
+      "verdicts_summary": [
+        "ADMIT"
+      ],
+      "verified_tip_height": 828006,
+      "verified_updates": [
+        {
+          "block_height": 827727,
+          "op": "NAME_FIRSTUPDATE",
+          "owner_authored": false,
+          "owner_rotated": false,
+          "txid": "62c0728170a07623072110652b70f687128faa3f4d5cbf0f07acc28cded8fb26"
+        },
+        {
+          "block_height": 828001,
+          "op": "NAME_UPDATE",
+          "owner_authored": false,
+          "owner_rotated": true,
+          "txid": "c74ef02cbe773901443868af9fb6a8a068689e72cdc90fbce8af71301473c4dd"
+        },
+        {
+          "block_height": 828006,
+          "op": "NAME_UPDATE",
+          "owner_authored": false,
+          "owner_rotated": true,
+          "txid": "06f0307bbdd971ba59b584fd3b4d4801ab289f428feda859b0458e210b8fbebb"
+        }
+      ]
+    },
+    "u/jonaldomo": {
+      "all_pages_admit": true,
+      "controls": {
+        "auxpow_parent_bitflip": "REFUSE:TICKET_PROOF_INVALID",
+        "boundary_heights": [
+          820512
+        ],
+        "boundary_page": 2,
+        "carried_epoch_start_time_equals_nTime_B_minus_2017": true,
+        "epoch_start_naive_H_minus_2016": "REFUSE:TICKET_PROOF_INVALID",
+        "genuine": "ADMIT",
+        "header_gap": "REFUSE:TICKET_PROOF_INVALID",
+        "pre_registration_bridging": {
+          "admit_final_owner_policy_is_unverified_expected_policy": true,
+          "carried_checkpoint_equals_independent_h0_checkpoint": true,
+          "checkpoint_height": 818373,
+          "firstupdate_height": 819373,
+          "firstupdate_page_after_bridge": "ADMIT",
+          "header_only_pages_with_null_cursor": 3,
+          "header_only_verdicts": [
+            "ADMIT"
+          ],
+          "max_prose_compliant_distance_blocks_approx": 407,
+          "prose_PROFILE_artifact_v1_57_expects": "REFUSE:TICKET_PROOF_INVALID"
+        },
+        "recent_11_times_len_10": "REFUSE:TICKET_PROOF_INVALID",
+        "wrong_expected_owner_policy": "REFUSE:TICKET_PROOF_INVALID"
+      },
+      "final_owner_policy": null,
+      "final_policy_known": false,
+      "header_range": [
+        819373,
+        853819
+      ],
+      "headers": 34447,
+      "history_heights": [
+        819373,
+        853819
+      ],
+      "ops": [
+        "NAME_FIRSTUPDATE",
+        "NAME_UPDATE"
+      ],
+      "page_jcs_bytes_max": 996325,
+      "page_jcs_bytes_total": 84805745,
+      "pages": 86,
+      "seconds": 31.2,
+      "updates_per_page": [
+        1,
+        1
+      ],
+      "verdicts_summary": [
+        "ADMIT"
+      ],
+      "verified_tip_height": 853819,
+      "verified_updates": [
+        {
+          "block_height": 819373,
+          "op": "NAME_FIRSTUPDATE",
+          "owner_authored": false,
+          "owner_rotated": false,
+          "txid": "d8bad2d5e0a72ee46b1e07156a62e988f805d30fe3944bc9e7211d6d892554bc"
+        },
+        {
+          "block_height": 853819,
+          "op": "NAME_UPDATE",
+          "owner_authored": false,
+          "owner_rotated": true,
+          "txid": "441d09557a304437bab08eabdbaa0f7228aba501249ba7edbc7d7f5b0299b221"
+        }
+      ]
+    }
+  },
+  "tip_hash": "3d03f32bcaafcc9f242c0c63bf376d0df937c7590e1b766088714e6e59ed626c",
+  "tip_height": 853975
+}

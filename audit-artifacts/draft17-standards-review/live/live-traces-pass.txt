@@ -1,0 +1,1 @@
+PASS: All 8 SealLink v1.0.0-draft.17 traces verified live via ColdNamecoinObserver on Namecoin Core /Satoshi:28.0.0/ regtest in 875.06s -> <scratch>/live/out/observed-traces.live.json

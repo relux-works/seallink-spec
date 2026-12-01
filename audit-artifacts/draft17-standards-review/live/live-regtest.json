@@ -1,0 +1,129 @@
+{
+  "broadcasts": {
+    "accepted": 242,
+    "rejected_as_expected_by_harness": 2,
+    "rejected_reasons": {
+      "non-BIP68-final": 1,
+      "server returned HTTP error 403": 1
+    },
+    "testmempoolaccept": [
+      {
+        "allowed": false,
+        "reject_reason": "non-BIP68-final"
+      },
+      {
+        "allowed": false,
+        "reject_reason": "min relay fee not met"
+      }
+    ]
+  },
+  "frame_0x0b_in_name_update": [
+    {
+      "confirmed_height": 890,
+      "core_type": "nulldata",
+      "h_c": 888,
+      "loc_type": 0,
+      "name": "id/t8-univ",
+      "name_input_sighash": "0x1",
+      "non_transfer_new_spk_eq_prev": true,
+      "reg_h_le_h_c_le_confirmed": true,
+      "registration_height": 825,
+      "script_len": 50,
+      "tx_version": "0x7100",
+      "txid": "26a887d7892579a14889c2864988b068f7cf00464dfbdcee16563d48866619c0",
+      "value": 0,
+      "version": 1
+    }
+  ],
+  "frame_0x13": [
+    {
+      "b2_name": "id/t6-alice-v2",
+      "b2_reg_txid_is_broadcast_firstupdate_at_vout": true,
+      "confirmed_height": 474,
+      "core_type": "nulldata",
+      "delay_blocks": 144,
+      "loc_type": 0,
+      "script_len": 80,
+      "tx_version": "0x7100",
+      "txid": "0ca30d2d5832149ec1b4bd4b7cd346182b65897d0c833c41493b4f5d4ce53722",
+      "updates_B1": [
+        [
+          "id/t6-alice-v1",
+          "{}"
+        ]
+      ],
+      "value": 0,
+      "version": 1
+    }
+  ],
+  "harness": {
+    "final_tip_height_live": 916,
+    "final_tip_height_recorded": 916,
+    "node": {
+      "initial_tip_height": 175,
+      "regtest_genesis_hash": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+      "subversion": "/Satoshi:28.0.0/",
+      "version": 280000
+    },
+    "pass_line_elapsed": 875.06,
+    "rc": 0,
+    "stopped_all_owned_processes": true,
+    "wall_seconds": 875.1
+  },
+  "name_ops_independent_vs_core": {
+    "NAME_FIRSTUPDATE|name_firstupdate": 29,
+    "NAME_NEW|name_new": 29,
+    "NAME_UPDATE|name_update": 60
+  },
+  "slnk_frames": {
+    "all_core_nulldata": true,
+    "all_push_len_match": true,
+    "all_zero_value": true,
+    "by_action": {
+      "0x01": 12,
+      "0x07": 1,
+      "0x09": 8,
+      "0x0b": 1,
+      "0x0c": 4,
+      "0x0d": 1,
+      "0x0e": 1,
+      "0x0f": 1,
+      "0x10": 1,
+      "0x11": 1,
+      "0x12": 3,
+      "0x13": 1,
+      "0x14": 12
+    },
+    "script_lengths": {
+      "0x01:42": 12,
+      "0x07:42": 1,
+      "0x09:42": 8,
+      "0x0b:50": 1,
+      "0x0c:42": 4,
+      "0x0d:42": 1,
+      "0x0e:42": 1,
+      "0x0f:42": 1,
+      "0x10:42": 1,
+      "0x11:42": 1,
+      "0x12:42": 3,
+      "0x13:80": 1,
+      "0x14:42": 12
+    },
+    "total": 47
+  },
+  "tx_versions": {
+    "0x2": 122,
+    "0x3": 2,
+    "0x7100": 118
+  },
+  "txid_threeway_mismatches": [],
+  "verdicts_vs_recorded": {
+    "differing_after_normalisation": [],
+    "leaf_paths_live": 351,
+    "leaf_paths_recorded": 351,
+    "n_differing": 0,
+    "same_path_set": true,
+    "verdict_like_differences": [],
+    "verdict_like_leaves": 115
+  }
+}
