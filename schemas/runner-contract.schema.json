@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.16/schemas/runner-contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.17/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
   "description": "Closed Draft 2020-12 schema validating case envelopes and per-runner input key allowlists for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
   "oneOf": [

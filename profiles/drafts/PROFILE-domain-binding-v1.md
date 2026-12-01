@@ -1,6 +1,6 @@
 # PROFILE-domain-binding-v1: Channel 2 HTTPS `.well-known`, `.bit` (`d/`), and DNSSEC Domain Binding
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.16`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.17`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate profile for **`OQ-004`** (`OPEN-QUESTIONS.md`, `SPEC-03 §4` `SL-IDEN-009`; `OQ-004` remains `open` until a formal SLIP passes review).
 - **Core Primitives Used:** `SPEC-03 §4` (4-channel non-exclusive cascade, `registry/locator-schemes.json` SSOT SSRF & `well_known_max_redirects = 0` protection), `SPEC-03 §3.1` (unified `seallink-set-head/1` depth-20 `sets.certs`, `link.grant`-signed `transport-binding` `https-tls-spki`), `SPEC-02` (Namecoin `d/` namespace).
 
@@ -34,8 +34,8 @@ A verifier MUST treat a domain binding as **verified** ONLY when BOTH directions
    Verifiers validating DNSSEC MUST require `AD` (Authenticated Data) from a local validating resolver and confirm exact `(network, name, registration.txid, registration.vout)` equality.
 
 ### 2.3 HTTPS `.well-known` Mutual Discovery & Blob Layout
-When DNSSEC is unavailable, HTTPS `.well-known/seallink/identity.json` provides WebPKI-level reverse correlation alongside content-addressed Channel 2 blob serving:
-- **`/.well-known/seallink/identity.json`:**
+When DNSSEC is unavailable, HTTPS `.well-known/seallink/identity.json` provides a **WebPKI-only mutable discovery hint** (distinct from immutable content-addressed Channel 2 blobs below) that MUST be cross-verified against the actor's confirmed forward `transport-binding` (`sets.certs` / `manifest.service`) on Namecoin:
+- **`/.well-known/seallink/identity.json` (unhashed mutable reverse-correlation pointer; strict `<= 4 KiB` JCS cap, never trusted as a signed SealLink object):**
   ```json
   {
     "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
@@ -47,4 +47,4 @@ When DNSSEC is unavailable, HTTPS `.well-known/seallink/identity.json` provides 
 - **Content-addressed immutable object endpoints (`Cache-Control: public, max-age=31536000, immutable`, `Access-Control-Allow-Origin: *`):**
   - `/.well-known/seallink/manifest/<sha256>`
   - `/.well-known/seallink/blobs/<sha256>` (cards, set heads, proofs, public profile sections, tickets)
-- **Mandatory SSRF & zero-redirect hardening (`SPEC-03 §4`, SSOT `registry/locator-schemes.json`):** Clients fetching Channel 2 `.well-known` URLs MUST unmap IPv4-mapped IPv6 (`::ffff:0:0/96`), block ALL non-global RFC 6890 / NAT64 / 6to4 / Teredo addresses, pin resolved socket IPs against DNS rebinding, enforce **`well_known_max_redirects = 0`** (rejecting ALL HTTP 3xx redirects on `.well-known` endpoints to prevent redirect-based SSRF or cross-domain hijacking!), enforce `max_bytes` (`<= 1 MiB`), and verify `SHA256(bytes) == expected_sha256` before JSON parsing!
+- **Mandatory SSRF & zero-redirect hardening (`SPEC-03 §4`, SSOT `registry/locator-schemes.json`):** Clients fetching Channel 2 `.well-known` URLs MUST unmap IPv4-mapped IPv6 (`::ffff:0:0/96`), block ALL non-global RFC 6890 / NAT64 / 6to4 / Teredo addresses, pin resolved socket IPs against DNS rebinding, enforce **`well_known_max_redirects = 0`** (rejecting ALL HTTP 3xx redirects on `.well-known` endpoints to prevent redirect-based SSRF or cross-domain hijacking!), enforce `max_bytes` (`<= 1 MiB` for content-addressed blobs; `<= 4 KiB` for `identity.json`), and for all content-addressed `/manifest/<sha256>` and `/blobs/<sha256>` endpoints verify `SHA256(bytes) == expected_sha256` before JSON parsing!

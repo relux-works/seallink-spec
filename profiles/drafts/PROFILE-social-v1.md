@@ -1,6 +1,6 @@
 # PROFILE-social-v1: SealLink Social (`SLSC`), Sovereign Profiles, Nostr Relays as Organizations, and L1 Anchoring
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.16`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.17`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate for a post-v1.0 Standard Profile SLIP + companion Nostr NIPs (`NIP-XX`, `NIP-YY`).
 - **Reserved Sibling `OP_RETURN` Prefix:** `SLSC` (`534c5343`, officially reserved in `registry/opreturn-actions.json` & ignored by `SLNK` Core verifiers per `SPEC-02 §5.2`, using versioned typed framing `SLSC <ver:1B=0x01> <kind:1B> <payload>` so sub-profiles never collide)
 - **Core Primitives Used:** `SPEC-03` (`seallink-card/1` avatars & links, unified `seallink-set-head/1` depth-20 `sets.certs` salted `profile-section` & `identity-link`, depth-34 `sets.members` `MemberEntryProof`, strictly zero-authority top-level `nostr` field), `SPEC-05` (`seallink-credential/1` `log_tracked` with `LOG_COMPROMISED` / `LOG_ENTRY_REVOKED`, `seallink-release/1`).
@@ -19,7 +19,7 @@ SealLink already provides every cryptographic building block required for full-f
    - **Strict Unilateral vs. Bilateral Distinction:** A single actor's `identity-link` statement is **unilateral** (a self-claim only) and MUST be labeled as unverified unless the named `peer` publishes a **reciprocal** `identity-link` (or `seallink-member-entry/1`) verified against the peer's own confirmed ledger history!
    - **Multi-persona proof (`same-controller`):** An actor can maintain separate `id/alice-dating` and `id/alice-pro` names, keeping them unlinkable publicly while proving common control selectively to one trusted peer via **reciprocal** `identity-link (relation = "same-controller")` + depth-20 `SetEntryMerkleProof` from both names!
    - **Verified employment & membership (`member-of`):** Organization `id/acme` includes `NamePin(id/alice)` with `roles: ["staff-engineer"]` and disposable `seal` in depth-34 `sets.members` (`seallink-set-head/1` + `seallink-member-entry/1`), while `id/alice` publishes a reciprocal `identity-link (relation = "member-of", peer = NamePin(id/acme), roles = ["staff-engineer"])`. Relying parties treat the **intersection of mutually attested `roles[]`** as verified active membership.
-   - **Work-history / diploma attestations (`seallink-credential/1`):** Universities and former employers issue `eternal` or `log_tracked` (`0x14`, `role = "cred"`, distinguishing permanent `LOG_COMPROMISED` / `CRED_REVOKED_FOR_CAUSE` from reversible `LOG_ENTRY_REVOKED`) credentials; the holder references chosen credentials from their `career/resume` `profile-section`.
+   - **Work-history / diploma attestations (`seallink-credential/1`):** Universities and former employers issue `eternal` or `log_tracked` (`0x14`, `role = "cred"`, distinguishing permanent `LOG_COMPROMISED` / `CRED_REVOKED_FOR_CAUSE` from reversible `LOG_ENTRY_REVOKED`) credentials; the holder references chosen credentials from their `org.seallink.career/resume` `profile-section`.
 
 ---
 

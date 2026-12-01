@@ -1,6 +1,6 @@
 # PROFILE-mail-v1: Sovereign Email Hosting and Delegated Mailbox Access
 
-- **Version:** `1.0.0-draft.16`
+- **Version:** `1.0.0-draft.17`
 - **Service Type:** `mail` (`registry/service-types.json`)
 - **Status:** `draft` (normative profile rules `decided`)
 - **Evidence / Maturity:** `vectors` (`vectors/trace-01-mail-offline-revoke.json`, `vectors/refusal-coverage-matrix.json`)
@@ -59,7 +59,9 @@ All three actions are mechanical effects and MUST refuse grants carrying `terms_
 ## 4. Target, Closed Argument/Result Schemas, and `result_sha256` (`SL-MAIL-003`, `decided`)
 
 - **Target grammar and target authority:** `mailbox:<owner_name>:<label>` (e.g., `mailbox:id/alice:work`).
-  The provider MUST verify that the root grant's `issuer.name == <owner_name>` (for a ward, via its satisfied guardian quorum for `<owner_name>` -> **`GRANT_TARGET_UNAUTHORIZED`** if any foreign actor issues a grant targeting `<owner_name>`'s mailbox) AND — for **both `executor_ref` and concrete `executor` grants** — that `<owner_name>`'s confirmed `seallink-manifest/1` binds this provider's exact `NamePin` for `("mail", <label>)` (`SERVICE_PROVIDER_UNBOUND` if missing or mismatched).
+  The provider MUST verify that the root grant's `issuer` is authorized for `mailbox:<owner_name>:<label>` under fail-closed local host binding (**`GRANT_TARGET_UNAUTHORIZED`** on mismatch):
+  1. **Hosted mailbox binding (`mailbox_bindings`, zero bare-name re-registration takeover):** Whenever the mail host operates hosted mailboxes (`executor_cfg.mailbox_bindings` configured), `mailbox_bindings[target]` MUST exist and pin either the provisioned holder's `origin_id` (matching the verified issuer `origin_id`) OR the provisioned `(name, registration)` pair (matching `issuer.name == <owner_name>` AND `issuer.registration == mailbox_bindings[target].registration`). If `mailbox_bindings` is absent, ONLY self-hosted ownership (`issuer` equals the executor's own full `NamePin` AND `issuer.name == <owner_name>`) is permitted; any other issuer MUST refuse **`GRANT_TARGET_UNAUTHORIZED`**.
+  2. **Provider manifest binding:** For **both `executor_ref` and concrete `executor` grants**, `<owner_name>`'s confirmed `seallink-manifest/1` MUST bind this provider's exact `NamePin` for `("mail", <label>)` (`SERVICE_PROVIDER_UNBOUND` if missing or mismatched; for `executor_ref`, `executor_ref.label` MUST also equal `<label>`).
 - **Closed argument and result schemas:** All `invocation.arguments` and returned result objects MUST validate strictly against `schemas/profile-mail.schema.json`:
   - `mail/list`: `MailListArgs` -> `MailListResult`
   - `mail/read`: `MailReadArgs` -> `MailReadResult`
@@ -72,15 +74,15 @@ All three actions are mechanical effects and MUST refuse grants carrying `terms_
 | Action | Argument | Schema Type | Supported `where` Predicates |
 | --- | --- | --- | --- |
 | `mail/list`, `mail/read` | `folder` | `string` | `eq`, `in`, `not_in`, `prefix`, `hash_eq` |
-| `mail/list`, `mail/read` | `sender_domain` | `string` (lowercase ASCII) | `eq`, `in`, `not_in`, `suffix` |
-| `mail/read` | `message_id` | `string` | `eq`, `in` |
+| `mail/list`, `mail/read` | `sender_domain` | `string` (lowercase ASCII) | `eq`, `in`, `not_in`, `suffix`, `hash_eq` |
+| `mail/read` | `message_id` | `string` | `eq`, `in`, `hash_eq` |
 | `mail/list`, `mail/read` | `max_bytes` | `uint64_str` | `range` |
 | `mail/send` | `to` | `string` | `eq`, `in`, `not_in`, `suffix`, `hash_eq` |
 | `mail/send` | `subject` | `string` | `eq`, `prefix`, `hash_eq` |
 | `mail/send` | `body_sha256` | `hex64` | `eq`, `in` *(pre-hashed digest; use `eq`/`in`, never `hash_eq`)* |
 | `mail/send` | `size_bytes` | `uint64_str` | `range` |
 
-- **Server-side verification for `mail/read`:** If the grant constrains `folder`, `sender_domain`, or `max_bytes`, the provider MUST load `actual_message_meta` from its own message store and verify the actual stored message's folder, `From` domain, and byte length satisfy every `where` predicate before returning bytes (`INVOKE_CONSTRAINT_FAILED` if `actual_message_meta` is missing or violates any predicate). A caller MUST NOT bypass a `folder` predicate by passing a `message_id` belonging to another folder or supplying a forged `arguments.folder`.
+- **Server-side verification for `mail/read` (`SPEC-01 §6.2` server-observed exemption):** Because `MailReadArgs` carries `{folder, message_id}` without client-claimed `sender_domain` or `max_bytes`, for `mail/read` the constraint keys `sender_domain` and `max_bytes` are **server-observed** and exempt from `SPEC-01 §6.2`'s missing-argument rule in `invocation.arguments`: instead, whenever the grant constrains `folder`, `sender_domain`, or `max_bytes`, the provider MUST load `actual_message_meta` from its own message store and evaluate `folder` against `actual_message_meta.folder` (in addition to `arguments.folder`), `sender_domain` against `actual_message_meta.sender_domain`, and `max_bytes` against **`actual_message_meta.size_bytes`** before returning bytes (`INVOKE_CONSTRAINT_FAILED` if `actual_message_meta` is missing, lacks the constrained metadata field, or violates any predicate). A caller MUST NOT bypass a `folder` predicate by passing a `message_id` belonging to another folder or supplying a forged `arguments.folder`.
 - **Mandatory quota reservation for `mail/send`:** Every `mail/send` capability MUST carry a matching `{"kind":"seallink/count","resource":"mailbox:<owner>:<label>","unit":"messages"}` quota (refusing `QUOTA_EXCEEDED` if omitted); the provider MUST reserve `1` unit atomically in the fenced journal (`SPEC-06 §6`) before SMTP submission, retaining the reservation if handoff outcome is `uncertain`.
 
 ---

@@ -1559,6 +1559,89 @@ def main() -> int:
     for sname_c, sdoc_c in schemas.items():
         _audit_closed_objects(sdoc_c, sname_c)
 
+    # (d) L5-L13: Automated parity check — PROFILE-{mail,agent}-v1.md `Supported where Predicates` tables vs registry/actions.json
+    if "actions.json" in registries:
+        reg_actions_by_name = {
+            a["action"]: a for a in registries["actions.json"].get("actions", []) if isinstance(a, dict) and "action" in a
+        }
+        prose_preds: dict[tuple[str, str], set[str]] = {}
+        for prof_rel in ("profiles/PROFILE-mail-v1.md", "profiles/PROFILE-agent-v1.md"):
+            pp = ROOT / prof_rel
+            if not pp.exists():
+                continue
+            for line in pp.read_text(encoding="utf-8").splitlines():
+                if not line.lstrip().startswith("|"):
+                    continue
+                cols = [c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+                if len(cols) < 4:
+                    continue
+                acts_in_row = re.findall(r"`([a-z]+/[a-z-]+)`", cols[0])
+                if not acts_in_row:
+                    continue
+                m_arg = re.match(r"^`([^`]+)`", cols[1])
+                if not m_arg:
+                    continue
+                arg_name = m_arg.group(1).strip()
+                # Strip parenthetical notes like `*(pre-hashed digest; use eq/in, never hash_eq)*`
+                pred_cell = re.sub(r"\*\([^)]*\)\*", "", cols[3])
+                preds = set(re.findall(r"`(eq|in|not_in|prefix|suffix|range|hash_eq)`", pred_cell))
+                for act_n in acts_in_row:
+                    if act_n in reg_actions_by_name:
+                        prose_preds[(act_n, arg_name)] = preds
+        for act_n, act_obj in sorted(reg_actions_by_name.items()):
+            for arg_n, reg_p_list in sorted(act_obj.get("allowed_where_predicates", {}).items()):
+                got_p = prose_preds.get((act_n, arg_n))
+                want_p = set(reg_p_list)
+                if got_p != want_p:
+                    errors.append(
+                        f"SL-ARCH-010: {act_obj.get('profile')} where-predicate table mismatch for {act_n}.{arg_n}: "
+                        f"prose={sorted(got_p) if got_p is not None else None}, registry/actions.json={sorted(want_p)}"
+                    )
+
+    # (e) L4-32: Automated hygiene & Core-invariant check over exploratory profiles/drafts/
+    drafts_dir = ROOT / "profiles" / "drafts"
+    if drafts_dir.is_dir():
+        ps_reg = drafts_dir / "registry" / "payment-schemes.json"
+        if ps_reg.is_file():
+            load_json(ps_reg, errors)
+        for dp in sorted(drafts_dir.glob("PROFILE-*.md")):
+            drel = str(dp.relative_to(ROOT))
+            dtxt = dp.read_text(encoding="utf-8")
+            # Validate concrete JSON code blocks (without <placeholder> markers) for JSON syntax & ScriptPolicy compilation
+            for blk_idx, m_jb in enumerate(re.finditer(r"```json\n(.*?)```", dtxt, re.S), 1):
+                raw_jb = m_jb.group(1)
+                if "<" in raw_jb and ">" in raw_jb:
+                    # Still verify any concrete multisig/key ScriptPolicy arrays inside templated examples
+                    for m_ms in re.finditer(r'\{\s*"kind"\s*:\s*"multisig"\s*,\s*"m"\s*:\s*(\d+)\s*,\s*"pks"\s*:\s*\[([^\]]+)\]\s*\}', raw_jb, re.S):
+                        pks_found = re.findall(r'"([0-9a-f]{66})"', m_ms.group(2))
+                        if pks_found:
+                            try:
+                                sl.compile_script_policy({"kind": "multisig", "m": int(m_ms.group(1)), "pks": pks_found})
+                            except ValueError as exc:
+                                errors.append(f"L4-32: {drel} json block #{blk_idx} invalid multisig ScriptPolicy: {exc}")
+                    continue
+                try:
+                    parsed_jb = json.loads(raw_jb)
+                except json.JSONDecodeError as exc:
+                    errors.append(f"L4-32: {drel} json block #{blk_idx} invalid JSON: {exc}")
+                    continue
+                def _check_draft_policies(node: Any) -> None:
+                    if isinstance(node, dict):
+                        if node.get("kind") in ("key", "multisig") and ("pk" in node or "pks" in node):
+                            try:
+                                sl.compile_script_policy(node)
+                            except ValueError as exc:
+                                errors.append(f"L4-32: {drel} json block #{blk_idx} invalid ScriptPolicy: {exc}")
+                        for vv in node.values():
+                            _check_draft_policies(vv)
+                    elif isinstance(node, list):
+                        for vv in node:
+                            _check_draft_policies(vv)
+                _check_draft_policies(parsed_jb)
+            for bad_tok in ("contract.termination.seal", "subject.body_sha256", "memo_sha256` (`hash_eq`)"):
+                if bad_tok in dtxt:
+                    errors.append(f"L4-32: {drel} contains Core-contradictory token '{bad_tok}'")
+
     # 6. Check all registry files share the same protocol version string AND zero stale prior draft versions remain in normative docs/schemas
     reg_versions = {name: data.get("version") for name, data in registries.items() if "version" in data}
     if len(set(reg_versions.values())) > 1:

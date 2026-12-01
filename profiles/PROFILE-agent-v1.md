@@ -1,6 +1,6 @@
 # PROFILE-agent-v1: Bounded Autonomous Agent Tasks, Tool Execution, Isolated Sessions, and Guardian Intake
 
-- **Version:** `1.0.0-draft.16`
+- **Version:** `1.0.0-draft.17`
 - **Service Type:** `agent-session` (`registry/service-types.json`)
 - **Status:** `draft` (normative profile rules `decided`)
 - **Evidence / Maturity:** `vectors` (`vectors/trace-03-delegation-pool-single-use.json`, `vectors/trace-04-agent-guardian-intake.json`, `vectors/refusal-coverage-matrix.json`)
@@ -63,7 +63,7 @@ This profile defines normative SealLink authorization for autonomous software ag
 | `agent/brief` | `task_id` | `string` | `eq`, `in`, `prefix`, `hash_eq` |
 | `agent/brief` | `brief_sha256` | `hex64` | `eq`, `in` |
 | `agent/brief` | `max_duration_sec` | `uint64_str` | `range` |
-| `agent/brief` | `artifact_channel` *(optional)* | `string` | `eq`, `in`, `prefix` |
+| `agent/brief` | `artifact_channel` *(optional)* | `string` | `eq`, `in`, `prefix`, `hash_eq` |
 | `agent/tool` | `tool_name` | `string` | `eq`, `in`, `not_in` |
 | `agent/tool` | `input_sha256` | `hex64` | `eq`, `in` |
 | `agent/tool` | `resource_path` | `string` | `eq`, `in`, `not_in`, `prefix`, `hash_eq` |
@@ -71,7 +71,7 @@ This profile defines normative SealLink authorization for autonomous software ag
 | `agent/tool` | `max_tokens` *(optional)* | `uint64_str` (`tokens`) | `range` |
 | `agent/tool` | `max_cost` *(optional)* | `uint64_str` (atomic currency units matching `seallink/cost` quota `unit`) | `range` |
 | `agent/session` | `op` | `string` (`start \| checkpoint \| halt`) | `eq`, `in` |
-| `agent/session` | `session_slot` | `string` | `eq`, `in`, `prefix` |
+| `agent/session` | `session_slot` | `string` | `eq`, `in`, `prefix`, `hash_eq` |
 | `agent/session` | `config_sha256` | `hex64` | `eq`, `in` |
 | `agent/session` | `max_wall_sec` | `uint64_str` | `range` |
 | `agent/guardian-message` | `origin_id` | `hex64` | `eq` |

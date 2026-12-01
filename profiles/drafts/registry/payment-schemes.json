@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0-draft.16",
+  "version": "1.0.0-draft.17",
   "status": "exploratory-draft",
   "description": "Strictly non-normative exploratory payment endpoint scheme registry for PROFILE-payment-v1 (lives outside normative registry/ until promoted via a post-v1.0 SLIP).",
   "crypto_chain_id_standard": "CAIP-2 (without redundant symbol field)",

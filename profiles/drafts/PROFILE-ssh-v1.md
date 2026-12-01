@@ -1,6 +1,6 @@
 # PROFILE-ssh-v1: Sovereign SSH Host Authentication (Zero-MITM) and Grant-Gated Access Control
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.16`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.17`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate for a post-v1.0 Standard Profile SLIP (`SPEC-07 §4`).
 - **Service Type (proposed):** `org.seallink/ssh` *(reverse-domain extension prior to a formal `Registry Update` registering `ssh` in `registry/service-types.json`)*
 - **Core Primitives Used:** `SPEC-01` (`mti_v1` `ssh-ed25519` 103B `PROTOCOL.sshsig` `-n seallink-v1` / `sha512` / `SHA512(digest32)`, plus optional module `webauthn-fido2` for `fido2-es256` / `fido2-eddsa` `presence: "up" | "uv"`), `SPEC-02` (`ChainView`, mempool `SEAL_SPENT`), `SPEC-03` (unified `seallink-set-head/1` for `sets.auth` depth-16, `sets.devices` depth-16, `sets.certs` depth-20 `transport-binding` / `config-section`, `sets.members` depth-34 `MemberEntryProof`), `SPEC-06` (`seallink-grant/1` with `not_after_unix`, `single_use_1_of_2` break-glass, `recipient.mode = "key" | "name"` with optional `min_presence`).
@@ -40,9 +40,9 @@ Each managed SSH host (e.g., `id/prod-eu-01`) holds a ledger registration `(name
         "kind": "multisig",
         "m": 2,
         "pks": [
-          "020101010101010101010101010101010101010101010101010101010101010101",
-          "020202020202020202020202020202020202020202020202020202020202020202",
-          "030101010101010101010101010101010101010101010101010101010101010101"
+          "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+          "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+          "02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
         ]
       },
       "registration": { "txid": "<64hex>", "vout": 0 }
@@ -90,10 +90,10 @@ Host *.sl
 ```
 
 **Execution flow of `seallink-ssh-knownhosts`:**
-1. Maps host target (`%H`, e.g., `prod-eu-01.sl` -> `id/prod-eu-01`) against local pin configuration (`network`, `genesis`, optional `registration`/`owner_policy` pin).
-2. Resolves `id/prod-eu-01` via local Tier-1 verifier (or Tier-2 SPV client with `seallink-tier2-name-history/1`), verifying `m.h` -> `seallink-manifest/1` -> `sets.certs` depth-20 `SetEntryMerkleProof` via chain-anchored `verify_set_entry`.
+1. Maps host target (`%H`, e.g., `prod-eu-01.sl` -> `id/prod-eu-01`) against local pin configuration (`network`, `genesis`, and mandatory `NamePin` `(name, registration, owner_policy)` pin — never authorizing host identities by bare mutable name string alone, per `SL-ARCH-001`).
+2. Resolves `id/prod-eu-01` via a local **Tier-1 full-node verifier** (required to prove live unspent `statement.seal` freshness; note that Tier-2 SPV `seallink-tier2-name-history/1` proves only name-history prefix authenticity up to `verified_tip_height` and requires `k >= 2` independent providers or a Tier-1 node for tail/UTXO freshness per `SPEC-02 §1.1` and `PROFILE-artifact-v1.md §3.1`), verifying `m.h` -> `seallink-manifest/1` -> `sets.certs` depth-20 `SetEntryMerkleProof` via chain-anchored `verify_set_entry`.
 3. Validates the `link.grant`-signed `seallink-statement/1 (transport-binding, transport="ssh")`: signature, `not_before <= now < not_after`, monotonic `seq` per subject, matching `endpoint`, and **unspent `statement.seal`** (`SEAL_SPENT` -> exit non-zero, aborting connection immediately!).
-4. Emits the verified OpenSSH `known_hosts` line (`<host> ssh-ed25519 <base64_wire_pubkey>`) to stdout. OpenSSH performs standard cryptographic handshake verification against that exact key with **zero TOFU prompts and zero possibility of MITM**.
+4. Emits the verified OpenSSH `known_hosts` line (`<host> ssh-ed25519 <base64_wire_pubkey>`) to stdout. OpenSSH performs standard cryptographic handshake verification against that exact key with **zero TOFU prompts and zero MITM** (under Tier-1 full-node seal observation).
 
 ---
 
@@ -109,9 +109,9 @@ Ideal for personal servers, sovereign infrastructure, and small teams where one 
 
 ### 3.2 Model B — Organization / Fleet RBAC (`sets.members` Depth-34 + `sets.auth` / `seallink-grant/1`)
 Ideal for fleets of 10 to 100,000 servers managed by an organization `id/acme`:
-1. **Strict Separation of Role Discovery vs. Execution Authorization:** `sets.members.roles[]` is strictly a **group-membership claim** (`seallink-member-entry/1`), NEVER a standalone authorization token for `root`! Every host pins `org = NamePin(id/acme)` in its `link.grant`/`policy-apply`-authorized `ssh-host-policy/1`, and requires:
-   - for routine role-mapped principals (`sre`, `audit`): verified depth-34 `MemberEntryProof` from `id/acme` + reciprocal `identity-link` + verified depth-16 `AuthEntryProof` from the engineer's `sets.auth` (binding their `ssh-ed25519` or `fido2-*` key), AND
-   - for privileged **`root`** access: an explicit time-bounded **`seallink-grant/1`** (`ssh/session`, `not_after_unix`, optional `single_use_1_of_2` `0x11` break-glass, `recipient.mode = "name"` + `min_presence = "uv"` when `webauthn-fido2` is enabled) — never granting `root` from `sets.members.roles[]` alone!
+1. **Strict Separation of Role Discovery vs. Execution Authorization (`SPEC-03 §3.1`, `SPEC-06 §3`):** `sets.members.roles[]` is strictly a **group-membership attribute** (`seallink-member-entry/1`) and confers **ZERO standalone execution authorization** for ANY OS principal (`sre`, `deploy`, `audit`, OR `root`)! Every host pins `org = NamePin(id/acme)` in its `link.grant`/`policy-apply`-authorized `ssh-host-policy/1`, and routes ALL fleet SSH access strictly through explicit **`seallink-grant/1`** authorization:
+   - for routine role-mapped fleet principals (`sre`, `deploy`, `audit`): a **depth-2 delegated `seallink-grant/1`** whose parent grant specifies `RecipientRule(mode = "member_class", operator = NamePin(id/acme), required_roles = ["ssh.prod.sre"])`, presented with a verified depth-34 `MemberEntryProof` (plus optional reciprocal `identity-link`) and the engineer's verified depth-16 `AuthEntryProof` (`recipient.mode = "name"`, optional `min_presence: "up" | "uv"`); AND
+   - for privileged **`root`** access: an explicit time-bounded root-issued **`seallink-grant/1`** (`ssh/session`, `not_after_unix`, optional `single_use_1_of_2` `0x11` break-glass, `recipient.mode = "name"` + `min_presence = "uv"` when `webauthn-fido2` is enabled) — never granting any shell principal from `sets.members.roles[]` without a verified `seallink-grant/1`!
    ```json
    {
      "policy_version": 1,
@@ -124,22 +124,41 @@ Ideal for fleets of 10 to 100,000 servers managed by an organization `id/acme`:
              "kind": "multisig",
              "m": 2,
              "pks": [
-               "020101010101010101010101010101010101010101010101010101010101010101",
-               "020202020202020202020202020202020202020202020202020202020202020202",
-               "030101010101010101010101010101010101010101010101010101010101010101"
+               "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+               "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+               "02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
              ]
            },
            "registration": { "txid": "<64hex>", "vout": 0 }
          },
          "require_reciprocal_identity_link": true,
          "role_mappings": {
-           "ssh.prod.sre": { "principals": ["sre", "deploy"], "min_presence": "up", "options": ["no-port-forwarding"] },
-           "ssh.prod.ro":  { "principals": ["audit"], "options": ["restrict", "command=\"/usr/local/bin/audit-shell\""] }
+           "ssh.prod.sre": { "principals": ["sre", "deploy"], "requires_grant": true, "min_presence": "up", "options": ["no-port-forwarding"] },
+           "ssh.prod.ro":  { "principals": ["audit"], "requires_grant": true, "options": ["restrict", "command=\"/usr/local/bin/audit-shell\""] }
          }
        }
      ],
      "root_requires_grant": true,
-     "allow_grants_from": ["id/acme", "id/acme-oncall-lead"]
+     "allow_grants_from": [
+       {
+         "name": "id/acme",
+         "owner_policy": {
+           "kind": "multisig",
+           "m": 2,
+           "pks": [
+             "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798",
+             "02c6047f9441ed7d6d3045406e95c07cd85c778e4b8cef3ca7abac09b95c709ee5",
+             "02f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
+           ]
+         },
+         "registration": { "txid": "<64hex>", "vout": 0 }
+       },
+       {
+         "name": "id/acme-oncall-lead",
+         "owner_policy": { "kind": "key", "pk": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798" },
+         "registration": { "txid": "<64hex_lead>", "vout": 0 }
+       }
+     ]
    }
    ```
 2. **Selective-disclosure fleet authentication:** Because `id/acme`'s `sets.members` is a depth-34 sparse masked salted Merkle tree (`seallink-set-head/1` with `set_kind = "members"` + `seallink-member-entry/1`, `SPEC-03 §3.1`), proving that `id/bob` holds role `"ssh.prod.sre"` takes **`~3.1–3.9 KiB`** (`SetEntryMerkleProof` + wrapper) without revealing any other employee or total headcount.
@@ -186,7 +205,7 @@ AuthorizedKeysCommandUser seallink-auth
 1. **Out-of-band pre-auth staging (for grants & `webauthn-fido2`):** Before initiating the SSH handshake (e.g., inside `ProxyCommand` or a companion HTTPS pre-auth endpoint on the bastion), the client submits its signed `seallink-invocation/1` (or `seallink-auth-challenge/1` signed by `webauthn-fido2` or `ssh-ed25519` + `AuthEntryProof`/`MemberEntryProof`) to a local staging daemon (`seallink-ssh-stager`), which runs the **full Tier-1 SealLink verification pipeline** against its read-only `nc28.0` node (+ `>= 1` comparison peer) and `FencedJournal` (Step 1–12 `admit_and_reserve`, deducting quota **once** per invocation `nonce`, never twice on OpenSSH's double `AuthorizedKeysCommand` call!).
 2. On `ADMIT`, `seallink-ssh-stager` writes a short-lived (`<= 30s`), single-session capability ticket indexed by `(principal, ssh_pubkey_fingerprint)` (bound to an ephemeral or enrolled `ssh-ed25519` / OpenSSH `sk-*` transport key) into a root-readable memory-only cache.
 3. `seallink-sshd-auth` checks that the ticket is still valid, re-verifies no closure (`SEAL_SPENT` / `GRANT_WINDOW_CLOSED`) arrived in `FencedJournal`, and outputs a single locked-down OpenSSH `authorized_keys` line with synthesized restrictions (`restrict,no-port-forwarding,command="..."`, plus `verify-required` when transport uses OpenSSH `sk-*` keys) so `sshd` enforces the exact admitted capabilities at OS level — idempotently across OpenSSH's offer + verify calls.
-4. For direct owner/member `ssh-ed25519` logins without a quota-consuming grant, `seallink-sshd-auth` MAY look up cached verified `DeviceEntryProof` / `AuthEntryProof` + `MemberEntryProof` directly against the local Tier-1 verifier without double-debiting any quota.
+4. For direct owner `sets.devices` (`ssh-ed25519`) logins on a host pinned to the owner's Trust-Root (`Model A`), `seallink-sshd-auth` MAY look up a verified `DeviceEntryProof` directly against the local Tier-1 verifier; fleet member access (`Model B`) ALWAYS requires a verified `seallink-grant/1` (depth-2 `member_class` grant + `MemberEntryProof` + `AuthEntryProof`) staged via `seallink-ssh-stager`.
 5. On ANY refusal (`SEAL_SPENT`, `GRANT_WINDOW_CLOSED`, `DEVICE_UNAUTHORIZED`, `CHAIN_UNHEALTHY`), emits **zero output** and logs the structured SealLink refusal code to the host audit log.
 
 ---

@@ -1,6 +1,6 @@
 # PROFILE-wallet-v1: Grant-Gated Treasury, Coin Spending, and Multi-Account Budget Control
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.16`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.17`)
 - **Status:** `exploratory-draft (non-normative)` — Reserved `open` standard service type (`registry/service-types.json`, `OPEN-QUESTIONS.md §3`); requires full SLIP + Draft 2020-12 schema + conformance vectors per `SPEC-07 §4.1` before promotion.
 - **Service Type:** `wallet`
 
@@ -20,13 +20,13 @@ Wallet executors govern irreversible asset transfers and therefore enforce SealL
 
 | Action | `external_mutation` | `discloses_data` | `quota_consuming` | `allows_executor_ref` | `allows_bearer_session` | `requires_contract` | `require_seal` | Risk Class |
 | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| `wallet/balance` | `false` | `true` | `false` | `true` | `true` | `false` | `false` | Class 2 (`5400s`) |
+| `wallet/balance` | `false` | `true` | `false` | `false` | `false` | `false` | `true` | Class 2 (`5400s`) |
 | `wallet/spend` | `true` | `false` | `true` | `false` | `false` | `false` | `true` | Class 1 (`3600s`) |
 | `wallet/psbt-cosign` | `true` | `false` | `true` | `false` | `false` | `false` | `true` | Class 1 (`3600s`) |
 
 - **Target grammar:** `^wallet:id/[a-z0-9][a-z0-9._-]{0,63}:[a-z0-9._-]{1,64}$` (e.g., `wallet:id/acme:ops-btc`).
-- **Required quotas (`wallet/spend`, `wallet/psbt-cosign`):** `seallink/coins` (`sat` / `nmc_sat` / CAIP-2 atomic unit, `resource == target`, `window ∈ {"term", "blocks:<N>", "seconds:<S>"}`).
-- **Candidate `where` predicates:** `asset_id` (`eq`/`in`), `destination` (`eq`/`in`/`prefix`), `amount_atomic` (`range`), `max_fee_atomic` (`range`), `memo_sha256` (`hash_eq`).
+- **Required quotas (`wallet/spend`, `wallet/psbt-cosign`):** `seallink/coins` (strict unit `"atomic"` per `registry/constraints.json`, with asset denominated via `resource` / `asset_id`, `resource == target`, `window ∈ {"term", "blocks:<N>", "seconds:<S>"}`).
+- **Candidate `where` predicates:** `asset_id` (`eq`/`in`), `destination` (`eq`/`in`/`prefix`), `amount` (`range`, in atomic units matching `seallink/coins` debit argument), `max_fee_atomic` (`range`), `memo_sha256` (`eq`/`in` — pre-hashed digest; never `hash_eq` per `registry/constraints.json`).
 - **Mechanical `terms_text` ban:** All `wallet/*` actions refuse `terms_text` (`GRANT_TEXT_FORBIDDEN`).
 
 ---
