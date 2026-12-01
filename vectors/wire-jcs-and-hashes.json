@@ -57,9 +57,18 @@
       },
       {
         "data_len": 4196,
+        "data_segments": [
+          {
+            "byte": 65,
+            "length": 4096
+          },
+          {
+            "byte": 66,
+            "length": 100
+          }
+        ],
         "digest": "4e2221e1db56ca4bae771f804438ce398b5262152b118ca490cc57369f9d6164",
-        "id": "fsverity-4196b-2blocks",
-        "pattern": "4096*0x41 || 100*0x42"
+        "id": "fsverity-4196b-2blocks"
       },
       {
         "data_len": 524289,
@@ -133,13 +142,13 @@
         "txid": "3c9c7e88fab44247cc683f2184100f8f8e3ab49425d7ef9056426d3fece20461",
         "vout": 2
       },
-      "log_id": "a3a5759d342ad4f0158230d9751764585719d0c1e91beecd93514ee9d271bb26",
-      "name": "id/notary-golden",
-      "network": "main",
-      "registration": {
+      "issuer_name": "id/notary-golden",
+      "issuer_registration": {
         "txid": "36744f0f6bf29ed053433475060718cf79d2fc517281688d74d9e0748cea9cbd",
         "vout": 0
       },
+      "log_id": "a3a5759d342ad4f0158230d9751764585719d0c1e91beecd93514ee9d271bb26",
+      "network": "main",
       "role": "notary"
     },
     "log_id_with_predecessor": {
@@ -148,19 +157,19 @@
         "txid": "dacbb14c28eb8094c40222c7288f47592bb1e8e7791ef91088bfeae4a0762c63",
         "vout": 1
       },
-      "log_id": "0ddd5ef8952917d91ceff305f9244df912bcac445a8097c2d703778d692bc36e",
-      "name": "id/notary-golden",
-      "network": "main",
-      "predecessor_log_id": "a3a5759d342ad4f0158230d9751764585719d0c1e91beecd93514ee9d271bb26",
-      "predecessor_terminal_denials_root": "c7a237ee21dc9a9b1db3313a2f6503671963b89b1b55df76f41f25a5aeb976ce",
-      "registration": {
+      "issuer_name": "id/notary-golden",
+      "issuer_registration": {
         "txid": "36744f0f6bf29ed053433475060718cf79d2fc517281688d74d9e0748cea9cbd",
         "vout": 0
       },
+      "log_id": "0ddd5ef8952917d91ceff305f9244df912bcac445a8097c2d703778d692bc36e",
+      "network": "main",
+      "predecessor_log_id": "a3a5759d342ad4f0158230d9751764585719d0c1e91beecd93514ee9d271bb26",
+      "predecessor_terminal_denials_root": "c7a237ee21dc9a9b1db3313a2f6503671963b89b1b55df76f41f25a5aeb976ce",
       "role": "notary"
     },
     "rfc9162_checkpoints_tree": {
-      "checkpoint_content_addrs": [
+      "checkpoint_state_ids": [
         "10f1018b342a58905eaa42a61e1f1630dd60711adb855a2213d615674408bc16",
         "95286f3f19319afc444426dc91608aa6c66294208e7bdd3e66b54898b01eb422",
         "1578cf05bd0b7afbdcf082b07e537463eb4b4c8dfb0c53ebc712a75e5ebe49d9",
@@ -722,6 +731,7 @@
     "owner_command_fido2_eddsa": {
       "canonical_jcs": "{\"payload\":{\"arguments\":{\"scope\":\"all\"},\"command\":\"keyholder-halt\",\"exp\":1795220300,\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"iat\":1795220000,\"level\":2,\"network\":\"main\",\"nonce\":\"f16a58575890c51981b86587f682a5d6256dd04d939072a18699cd5388c67f29\",\"owner\":\"id/alice\",\"target_executor\":\"id/station-a\",\"type\":\"seallink-owner-command/1\"},\"signatures\":{\"policy\":{\"alg\":\"fido2-eddsa\",\"m\":1,\"pks\":[\"b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187\"],\"rp_id\":\"seallink.local\"},\"sigs\":[{\"authenticator_data_hex\":\"1f27299f221254a51a39d1f8b526087dc3e409175b2a409d3edf76a062c65f540100000001\",\"client_data_hex\":\"7b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a2246453030363633794f555f534c6f4c6c3239374c79657a3670786555632d6f3639386e747756764f774945222c226f726967696e223a2268747470733a2f2f7365616c6c696e6b2e6c6f63616c227d\",\"pk\":\"b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187\",\"sig\":\"ee9d5e49b1821eac754d24d30b33cfb6391e78ce65389e893d8c95e7a0e5eb015dda978c926875bc1b50aac8ad4b5a6e1f69bad53a905e5d48540b00a4d31f01\"}]}}",
       "content_addr": "f0daf90b2ee10ba2cb038af231597fd3ba156041657d317f11d5c2a5eeb103bd",
+      "module": "webauthn-fido2",
       "object": {
         "payload": {
           "arguments": {
@@ -764,6 +774,7 @@
     "owner_command_fido2_es256": {
       "canonical_jcs": "{\"payload\":{\"arguments\":{\"scope\":\"all\"},\"command\":\"keyholder-halt\",\"exp\":1795220300,\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"iat\":1795220000,\"level\":2,\"network\":\"main\",\"nonce\":\"87ce812ec9c78bb6e1f0b4b41c0591918becb519cbee2d337dba88fd2c7f5afb\",\"owner\":\"id/alice\",\"target_executor\":\"id/station-a\",\"type\":\"seallink-owner-command/1\"},\"signatures\":{\"policy\":{\"alg\":\"fido2-es256\",\"m\":1,\"pks\":[\"02f3e69444b0a0f56bee14e5b325957cc05ebbceb0238103e81ba534d3a37bbbba\"],\"rp_id\":\"seallink.local\"},\"sigs\":[{\"authenticator_data_hex\":\"1f27299f221254a51a39d1f8b526087dc3e409175b2a409d3edf76a062c65f540500000001\",\"client_data_hex\":\"7b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a22614968467a344b37536972756d506e47306d537a67583541314844725858465a436b6237784a6433677645222c226f726967696e223a2268747470733a2f2f7365616c6c696e6b2e6c6f63616c227d\",\"pk\":\"02f3e69444b0a0f56bee14e5b325957cc05ebbceb0238103e81ba534d3a37bbbba\",\"sig\":\"1332b34965d04b138b7ca7a6601b7dbf6120cb6bfbabe7363ca85c8922a5cc6412e239912cb227ce0259d0ccbd26d5bb116044764c43bcafab346cb6c169fd43\"}]}}",
       "content_addr": "423652cac3e775514c29b3a1aad341542d84f966d313b73872d2fe872e59ba36",
+      "module": "webauthn-fido2",
       "object": {
         "payload": {
           "arguments": {
@@ -1113,11 +1124,13 @@
     }
   ],
   "journal_commit_vectors": {
-    "c0": "d1599880e83a8c2e1c2318397e5d917afd755d43d69e6c8c1baed3e0ff948fc6",
+    "c0": "9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d",
+    "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
     "journal_id": "ab0e8304b890288c416d8c7d781f24470dc2a90fdb1e69181d326d62d9d12f5f",
+    "network": "main",
     "steps": [
       {
-        "c_after": "043d3971b50b0eed924521f48b7f5623cf488817a6010c7a254c72d0eef6e9c3",
+        "c_after": "a6716d2e4e45c43f6d5399481cae271430f4782e4e7f8eb6635b151bac9d55ff",
         "entry": {
           "body": {
             "cause": "SEAL_SPENT",
@@ -1127,13 +1140,16 @@
               "subject_kind": "grant"
             }
           },
+          "journal_id": "ab0e8304b890288c416d8c7d781f24470dc2a90fdb1e69181d326d62d9d12f5f",
           "kind": "closure",
-          "pos": 1
+          "pos": 1,
+          "prev_commitment": "9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d",
+          "type": "seallink-journal-entry/1"
         },
         "id": "step-1-closure"
       },
       {
-        "c_after": "11100ef39f731d8b381266f089b0b5fdebbea20aba6a98f23a71cb89ef21a351",
+        "c_after": "b6e3e13a34419a0ec824583a486005b5bd2f5ea165a2fefe68bfe8c8fddb0f72",
         "entry": {
           "body": {
             "expires_at": 1795220300,
@@ -1141,8 +1157,11 @@
             "nonce": "408b32787fb95afe61d6fb73236c04ce9d678742dcc643baec1a1aea4e94d98f",
             "scope": "invocation"
           },
+          "journal_id": "ab0e8304b890288c416d8c7d781f24470dc2a90fdb1e69181d326d62d9d12f5f",
           "kind": "nonce",
-          "pos": 2
+          "pos": 2,
+          "prev_commitment": "a6716d2e4e45c43f6d5399481cae271430f4782e4e7f8eb6635b151bac9d55ff",
+          "type": "seallink-journal-entry/1"
         },
         "id": "step-2-nonce"
       }
@@ -1988,5 +2007,5 @@
     ],
     "rule": "SL-WIRE-011"
   },
-  "version": "1.0.0-draft.16"
+  "version": "1.0.0-draft.17"
 }

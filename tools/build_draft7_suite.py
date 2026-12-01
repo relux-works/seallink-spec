@@ -181,7 +181,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     gm_itx = _h32("d7-b3-itx")
     gm_rblk = _h32("d7-b3-rblk")
     of_b3["chain"].setdefault("blocks", {})[gm_rblk] = 749950
-    of_b3["chain"]["txs"][gm_sl_tx] = {"confirmed_height": 749960, "outputs": {"0": {"script_pubkey_hex": _spk_hex(gm_sl_pol)}, "1": {"script_pubkey_hex": _spk_hex(gm_sl_pol)}}}
+    of_b3["chain"]["txs"][gm_sl_tx] = {"confirmed_height": 749960, "inputs": [sv.make_segwit_input(_h32("d7-b3-sf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(gm_sl_pol)}, "1": {"script_pubkey_hex": _spk_hex(gm_sl_pol)}}}
     raw_m_b3 = b"Ward instruction"
     # Autonomous single-guardian plain grant with NO guardian_context for agent/guardian-message -> WARD_AUTONOMOUS_FORBIDDEN
     gp_b3_auto = {
@@ -191,7 +191,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "issuer": {"name": "id/child-leo", "owner_policy": of_b3["origin_bundle"]["name_binding"]["owner_policy"], "registration": of_b3["origin_bundle"]["name_binding"]["registration"], "role_policy": {"m": 1, "pks": [of_b3["_keys"]["ward_gr"]["xonly"]]}},
         "network": "main",
         "not_after_height": 760000,
-        "not_before_height": 749900,
+        "not_before_height": 749950,
         "recent_block": gm_rblk,
         "recipient": {"key": gm_br["xonly"], "mode": "key"},
         "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": gm_sl_pol, "txid": gm_sl_tx, "vout": 0}},
@@ -201,7 +201,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     gid_b3_auto = sl.object_id(gp_b3_auto)
     of_b3["chain"]["txs"][gm_itx] = {
         "confirmed_height": 749970,
-        "inputs": [sv.make_segwit_input(gm_sl_tx, 1)],
+        "inputs": [rm.make_policy_input(gm_sl_tx, 1, gm_sl_pol)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_b3_auto), "grant_id": gid_b3_auto, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
@@ -267,7 +267,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "issuer": {"name": "id/child-leo", "owner_policy": of_b3_xy["origin_bundle"]["name_binding"]["owner_policy"], "registration": of_b3_xy["origin_bundle"]["name_binding"]["registration"]},
         "network": "main",
         "not_after_height": 760000,
-        "not_before_height": 749900,
+        "not_before_height": 749950,
         "recent_block": gm_rblk,
         "recipient": {"key": gm_br["xonly"], "mode": "key"},
         "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": gm_sl_pol, "txid": gm_sl_tx, "vout": 0}},
@@ -278,7 +278,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     itx_xy = _h32("d7-b3-xy-itx")
     of_b3_xy["chain"]["txs"][itx_xy] = {
         "confirmed_height": 749970,
-        "inputs": [sv.make_segwit_input(gm_sl_tx, 1)],
+        "inputs": [rm.make_policy_input(gm_sl_tx, 1, gm_sl_pol)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_xy), "grant_id": gid_xy, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
@@ -706,7 +706,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "PR #1 B-7 closed: reusing a nonce across two distinct invocations on a quota-bearing grant MUST refuse INVOKE_REPLAY.",
     )
     # H-8: Witness-verified replay refuses tampered log (JOURNAL_LOST) and fenced write token (JOURNAL_FENCED) without AssertionError!
-    j_tmp = sv.FencedJournal(_h32("d7-h8-j"))
+    j_tmp = sv.FencedJournal(_h32("d7-h8-j"), chain_scope=("main", GENESIS_MAIN))
     j_tmp.append("nonce", {"expires_at": 1795220300, "invocation_id": _h32("i1"), "nonce": _h32("n1"), "scope": "invocation"})
     tampered_entries = copy.deepcopy(j_tmp.entries)
     tampered_entries[0]["prev_commitment"] = _h32("corrupted-prev")
@@ -871,7 +871,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     ch_mw["txs"][w2_v1_tx] = {"confirmed_height": 748990, "outputs": {"0": {"script_pubkey_hex": _spk_hex(op_w2["guardian_policy"]["roster_seal"]["script_policy"]), "spent_by_txid": w2_g1_tx}}}
     ch_mw["txs"][w2_v2_tx] = {"confirmed_height": 748990, "outputs": {"0": {"script_pubkey_hex": _spk_hex(op_w2["guardian_policy"]["roster_seal"]["script_policy"])}}}
     ch_mw["txs"][w2_o_tx] = {"confirmed_height": 749000, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(o_w2)).hex(), "outputs": {}}
-    ch_mw["txs"][w2_nb_tx] = {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(w2_bseal_tx, 0)], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(nb_w2)).hex(), "outputs": {}}
+    ch_mw["txs"][w2_nb_tx] = {"confirmed_height": 749010, "inputs": [rm.make_policy_input(w2_bseal_tx, 0, op_w2["binding_seal"]["script_policy"])], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(nb_w2)).hex(), "outputs": {}}
     ch_mw["txs"][w2_g1_tx] = {"confirmed_height": 749100, "inputs": [sv.make_segwit_input(w2_v1_tx, 0)], "opreturn_hex": sl.encode_opreturn(0x12, sl.content_addr(g1_w2)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(g1_w2_p["active_policy"])}}}
     ob_w2 = {
         "guardian_assents": [ga1_w2],
@@ -1384,7 +1384,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
             "expected_provisional_auth_pubkey": au_key["xonly"],
             "auth_proof": au_proofs[0],
             "chain": fx_au["chain"],
-            "journal": {"auth_nonces": {au_env["payload"]["nonce"]: {"expires_at": au_env["payload"]["expires_at"], "issued_at": au_env["payload"]["issued_at"], "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-au-j1")},
+            "journal": {"auth_nonces": {au_env["payload"]["nonce"]: {"expires_at": au_env["payload"]["expires_at"], "issued_at": au_env["payload"]["issued_at"], "purpose": "auth-upgrade", "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-au-j1")},
             "manifests": {au_man_h: au_man},
         },
         "ADMIT",
@@ -1402,7 +1402,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
             "expected_provisional_auth_pubkey": au_key["xonly"],
             "auth_proof": au_proofs[0],
             "chain": fx_au["chain"],
-            "journal": {"auth_nonces": {au_bad_reg["payload"]["nonce"]: {"expires_at": au_bad_reg["payload"]["expires_at"], "issued_at": au_bad_reg["payload"]["issued_at"], "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-au-j2")},
+            "journal": {"auth_nonces": {au_bad_reg["payload"]["nonce"]: {"expires_at": au_bad_reg["payload"]["expires_at"], "issued_at": au_bad_reg["payload"]["issued_at"], "purpose": "auth-upgrade", "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-au-j2")},
             "manifests": {au_man_h: au_man},
         },
         "REFUSE",
@@ -1521,13 +1521,21 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     }
     term_ok = sl.sign_envelope(term_p, [fx_vt["_keys"]["alice_gr"]["sk"]])
     term_tx = _h32("d7-term-0x08-tx")
-    fx_vt["chain"]["txs"][term_tx] = {"confirmed_height": 750008, "opreturn_hex": sl.encode_opreturn(0x08, sl.signing_digest(term_p).hex()).hex(), "outputs": {}}
+    ch_term = copy.deepcopy(fx_vt["chain"])
+    c_mod_seal = c_mod["seal"]
+    ch_term["txs"][c_mod_seal["txid"]]["outputs"][str(c_mod_seal["vout"])]["spent_by_txid"] = term_tx
+    ch_term["txs"][term_tx] = {
+        "confirmed_height": 750008,
+        "inputs": [rm.make_policy_input(c_mod_seal["txid"], c_mod_seal["vout"], c_mod_seal["script_policy"])],
+        "opreturn_hex": sl.encode_opreturn(0x08, sl.signing_digest(term_p).hex()).hex(),
+        "outputs": {},
+    }
     term_bad = sl.sign_envelope(term_p, [_kp("d7-stranger-term")["sk"]])
     add(
         "d7-obj-termination-party-signed-0x08-admit",
         ["SL-CONT-005"],
         "termination",
-        {"termination": term_ok, "contract": c_mod, "chain": fx_vt["chain"], "spend_txid": term_tx},
+        {"termination": term_ok, "contract": c_mod, "chain": ch_term, "spend_txid": term_tx},
         "ADMIT",
         None,
         "H-24: seallink-termination/1 signed by contract party with matching 0x08 frame admits.",
@@ -2229,6 +2237,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "owner_policy": fx_mp["_alice_owner_pol"],
         "prev_input": {"sighash_bytes": [0x01], "txid": al_u_last["txid"], "vout": 0, "witness_policy": fx_mp["_alice_owner_pol"]},
         "txid": _h32("d7-mp-role"),
+        "vout": 0,
     }]
     add(
         "d7-a05-mempool-role-change-refuse",
@@ -2296,13 +2305,13 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-h19-manifest-auth-key-collides-with-grant-role-refuse",
         ["SL-IDEN-003", "SL-IDEN-005"],
         "auth_challenge",
-        {"auth_proof": mk_aproofs[0], "chain": fx_mk["chain"], "challenge": mk_ac, "journal": {"auth_nonces": {_h32("d7-mk-acn"): {"expires_at": mk_now + 60, "issued_at": mk_now, "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-mk-j")}, "manifests": {bad_man_h: bad_man}, "service_id": "mail.example.org"},
+        {"auth_proof": mk_aproofs[0], "chain": fx_mk["chain"], "challenge": mk_ac, "journal": {"auth_nonces": {_h32("d7-mk-acn"): {"expires_at": mk_now + 60, "issued_at": mk_now, "purpose": "auth-challenge", "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-mk-j")}, "manifests": {bad_man_h: bad_man}, "service_id": "mail.example.org"},
         "REFUSE",
         "NAME_VALUE_INVALID",
         "H-19 / SL-IDEN-003: disclosed sets.auth BIP-340 key reusing link.grant key MUST refuse NAME_VALUE_INVALID.",
     )
 
-    # 2d. verify_auth_challenge exact boundaries (expires_at == issued_at -> EXPIRED; now == issued_at -> ADMIT)
+    # 2d. verify_auth_challenge exact boundaries (expires_at == issued_at -> INVALID; now == issued_at -> ADMIT)
     fx_ac = rm._base_invocation_fixture()
     ac_k = _kp("d7-ac-k")
     now_ac = fx_ac["chain"]["now"]
@@ -2311,17 +2320,17 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-bnd-auth-challenge-exp-eq-iat-refuse",
         ["SL-IDEN-010"],
         "auth_challenge",
-        {"chain": fx_ac["chain"], "challenge": sl.sign_envelope(ac_eq_p, [ac_k["sk"]]), "journal": {"auth_nonces": {ac_eq_p["nonce"]: {"expires_at": now_ac, "issued_at": now_ac, "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-ac-j1")}, "service_id": "mail.example.org"},
+        {"chain": fx_ac["chain"], "challenge": sl.sign_envelope(ac_eq_p, [ac_k["sk"]]), "journal": {"auth_nonces": {ac_eq_p["nonce"]: {"expires_at": now_ac, "issued_at": now_ac, "purpose": "auth-challenge", "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-ac-j1")}, "service_id": "mail.example.org"},
         "REFUSE",
-        "AUTH_CHALLENGE_EXPIRED",
-        "Exact boundary: auth challenge with expires_at == issued_at MUST refuse AUTH_CHALLENGE_EXPIRED (kills <= -> <).",
+        "AUTH_CHALLENGE_INVALID",
+        "Exact boundary: auth challenge with expires_at == issued_at MUST refuse AUTH_CHALLENGE_INVALID (kills <= -> <).",
     )
     ac_ok_p = {**ac_eq_p, "expires_at": now_ac + 120, "nonce": _h32("d7-ac-n2")}
     add(
         "d7-bnd-auth-challenge-now-eq-iat-admit",
         ["SL-IDEN-010"],
         "auth_challenge",
-        {"chain": fx_ac["chain"], "challenge": sl.sign_envelope(ac_ok_p, [ac_k["sk"]]), "journal": {"auth_nonces": {ac_ok_p["nonce"]: {"expires_at": now_ac + 120, "issued_at": now_ac, "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-ac-j2")}, "service_id": "mail.example.org"},
+        {"chain": fx_ac["chain"], "challenge": sl.sign_envelope(ac_ok_p, [ac_k["sk"]]), "journal": {"auth_nonces": {ac_ok_p["nonce"]: {"expires_at": now_ac + 120, "issued_at": now_ac, "purpose": "auth-challenge", "service_id": "mail.example.org", "used": False}}, "journal_id": _h32("d7-ac-j2")}, "service_id": "mail.example.org"},
         "ADMIT",
         None,
         "Exact boundary: auth challenge at chain.now == issued_at admits (kills < -> <=).",
@@ -2345,7 +2354,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     now_au = fx_au2["chain"]["now"]
     au2_base = {"account_id": "prov-2", "auth_alg": "bip340", "auth_pubkey": au2_k["xonly"], "expires_at": now_au + 120, "firstupdate_txid": fx_au2["_alice_reg"]["txid"], "genesis": GENESIS_MAIN, "issued_at": now_au, "name": "id/alice", "network": "main", "nonce": _h32("d7-au2-n1"), "service_id": "mail.example.org", "type": "seallink-auth-upgrade/1"}
     def _au2_j(nonce_h: str, iat_v: int, exp_v: int, lbl: str) -> dict[str, Any]:
-        return {"auth_nonces": {nonce_h: {"expires_at": exp_v, "issued_at": iat_v, "service_id": "mail.example.org", "used": False}}, "journal_id": _h32(lbl)}
+        return {"auth_nonces": {nonce_h: {"expires_at": exp_v, "issued_at": iat_v, "purpose": "auth-upgrade", "service_id": "mail.example.org", "used": False}}, "journal_id": _h32(lbl)}
 
     add(
         "d7-bnd-auth-upgrade-exact-120s-now-eq-iat-admit",
@@ -2415,12 +2424,13 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         ch_oc_bob, "id/alice", fx_au2["_alice_owner_pol"], fx_au2["_alice_reg"],
         device_head=dh_bob_ent, extra_link={"grant": fx_au2["_keys"]["alice_gr"]["xonly"]},
     )
+    oc_pin_d7 = {"name": "id/alice", "owner_policy": fx_au2["_alice_owner_pol"], "registration": fx_au2["_alice_reg"]}
     oc_env = sl.sign_envelope({"arguments": {"scope": "all"}, "command": "keyholder-halt", "exp": now_au + 300, "genesis": GENESIS_MAIN, "iat": now_au, "level": 2, "network": "main", "nonce": _h32("d7-oc-n1"), "owner": "id/alice", "target_executor": "id/station-a", "type": "seallink-owner-command/1"}, [p256_s2], alg="p256")
     add(
         "d7-oc-wrong-device-list-owner-refuse",
         ["SL-IDEN-011"],
         "owner_command",
-        {"chain": ch_oc_bob, "command": oc_env, "device_proof": dp_bob_ent[0], "is_foreign_service": False, "owner_manifest": man_oc_bob},
+        {"chain": ch_oc_bob, "command": oc_env, "device_proof": dp_bob_ent[0], "expected_target_executor": "id/station-a", "is_foreign_service": False, "journal": {"journal_id": _h32("d7-oc-j1")}, "owner_manifest": man_oc_bob, "trust_root_pin": oc_pin_d7},
         "REFUSE",
         "MANIFEST_MISMATCH",
         "draft.16: owner-command whose disclosed DeviceEntry.owner != command.owner refuses MANIFEST_MISMATCH via unified verify_set_entry.",
@@ -2429,7 +2439,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-oc-unpinned-owner-manifest-refuse",
         ["SL-IDEN-011"],
         "owner_command",
-        {"chain": fx_au2["chain"], "command": oc_env, "device_proof": dp_ok[0], "is_foreign_service": False, "owner_manifest": fx_au2["_alice_man"]},
+        {"chain": fx_au2["chain"], "command": oc_env, "device_proof": dp_ok[0], "expected_target_executor": "id/station-a", "is_foreign_service": False, "journal": {"journal_id": _h32("d7-oc-j2")}, "owner_manifest": fx_au2["_alice_man"], "trust_root_pin": oc_pin_d7},
         "REFUSE",
         "MANIFEST_MISMATCH",
         "owner-command when owner_manifest fails confirmed m.h pin refuses MANIFEST_MISMATCH.",
@@ -2771,7 +2781,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     }
     rec_tx_eh = _h32("d7-eh2-rec-tx")
     of_eh2["chain"]["txs"][rec_s_eh["txid"]]["outputs"]["0"]["spent_by_txid"] = rec_tx_eh
-    of_eh2["chain"]["txs"][rec_tx_eh] = {"confirmed_height": tip_md - 200, "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(cand_eh)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s_eh["script_policy"])}}}
+    of_eh2["chain"]["txs"][rec_tx_eh] = {"confirmed_height": tip_md - 200, "inputs": [rm.make_policy_input(rec_s_eh["txid"], rec_s_eh["vout"], rec_s_eh["script_policy"])], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(cand_eh)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s_eh["script_policy"])}}}
     of_eh2["chain"].setdefault("block_times", {})[str((tip_md - 200) + 144)] = of_eh2["_maj_unix"] + 10
     of_eh2["origin_bundle"]["recovery_bindings"] = [cand_eh]
     of_eh2["chain"]["credible_utc_interval"] = [of_eh2["_maj_unix"] + 100, of_eh2["_maj_unix"] + 200]
@@ -3186,13 +3196,13 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     fx_gm["chain"]["txs"].update(of_gm["chain"]["txs"])
     fx_gm["chain"]["names"].update(of_gm["chain"]["names"])
     fx_gm["chain"]["credible_utc_interval"] = of_gm["chain"]["credible_utc_interval"]
-    fx_gm["chain"]["txs"][gm_seal_tx] = {"confirmed_height": 749990, "outputs": {"0": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}}}
+    fx_gm["chain"]["txs"][gm_seal_tx] = {"confirmed_height": 749990, "inputs": [sv.make_segwit_input(_h32("d7-gm-sf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}}}
     gm_gp_auto = {
         "capabilities": [{"action": "agent/guardian-message", "target": f"ward:{gm_oid}", "where": {}}],
         "executor": fx_gm["invocation"]["payload"]["executor"],
         "genesis": GENESIS_MAIN,
         "issuer": {"name": "id/alice", "owner_policy": fx_gm["_alice_owner_pol"], "registration": fx_gm["_alice_reg"], "role_policy": {"m": 1, "pks": [fx_gm["_keys"]["alice_gr"]["xonly"]]}},
-        "network": "main", "not_after_height": 755000, "not_before_height": 749000,
+        "network": "main", "not_after_height": 755000, "not_before_height": 749990,
         "recent_block": fx_gm["bundle"]["grants"][0]["payload"]["recent_block"],
         "recipient": {"key": fx_gm["_keys"]["agent_req"]["xonly"], "mode": "key"},
         "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": gm_seal_pol, "txid": gm_seal_tx, "vout": 0}},
@@ -3200,7 +3210,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     }
     gm_g_auto = sl.sign_envelope(gm_gp_auto, [fx_gm["_keys"]["alice_gr"]["sk"]])
     gm_gid_auto = sl.object_id(gm_gp_auto)
-    fx_gm["chain"]["txs"][gm_itx] = {"confirmed_height": 749995, "inputs": [sv.make_segwit_input(gm_seal_tx, 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gm_g_auto), "grant_id": gm_gid_auto, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    fx_gm["chain"]["txs"][gm_itx] = {"confirmed_height": 749995, "inputs": [rm.make_policy_input(gm_seal_tx, 1, gm_seal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gm_g_auto), "grant_id": gm_gid_auto, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     gm_inv_p = {"action": "agent/guardian-message", "arguments": {"channel": "nostr", "delivery_mode": "strict_drop", "message_sha256": _h32("gm-m"), "origin_id": gm_oid, "revision": 1, "subject_ward_name": "id/child-leo"}, "executor": fx_gm["invocation"]["payload"]["executor"], "exp": fx_gm["chain"]["now"] + 300, "genesis": GENESIS_MAIN, "iat": fx_gm["chain"]["now"] - 10, "network": "main", "nonce": _h32("d7-gm-n1"), "proof_path": [{"grant_id": gm_gid_auto, "issuance_txid": gm_itx}], "target": f"ward:{gm_oid}", "type": "seallink-invocation/1"}
     fx_gm["bundle"]["grants"] = [gm_g_auto]
     fx_gm["invocation"] = sl.sign_envelope(gm_inv_p, [fx_gm["_keys"]["agent_req"]["sk"]])
@@ -3416,9 +3426,15 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     ch_m5_o = copy.deepcopy(fx_m5["chain"])
     ch_m5_o["names"]["id/alice"] = sv.make_name_history("id/alice", fx_m5["_alice_reg"], fx_m5["_alice_owner_pol"], {"link": {"grant": fx_m5["_keys"]["alice_gr"]["xonly"], "origin": _h32("m5-oid")}})
     add("d7-6b-migration-origin-holder-missing-bundle-refuse", ["SL-SERV-002", "SL-ORIG-002"], "migration", {"chain": ch_m5_o, "export_bundle": eb5, "holder_assent": ha5_ok, "journal": {"journal_id": _h32("d7-m5-j3")}, "local_executor_pin": dest_pin5, "manifests": fx_m5["bundle"]["manifests"], "migration": mig5_env}, "REFUSE", "ORIGIN_UNVERIFIED", "Decision 6B: migration for origin-bearing holder without origin_bundle refuses ORIGIN_UNVERIFIED.")
-    # Bad dest_accept_stmt -> SERVICE_MIGRATION_INVALID
+    # Bad dest_accept_stmt -> SERVICE_MIGRATION_INVALID (bind dest_pin5 in Alice's manifest & supply valid holder_assent so Proof (d) is actually reached!)
+    ch_m5_da = copy.deepcopy(fx_m5["chain"])
+    al_man5_da = copy.deepcopy(fx_m5["_alice_man"])
+    al_man5_da["providers"] = [{**al_man5_da["providers"][0], "provider": dest_pin5}]
+    al_man5_da_h = sl.content_addr(al_man5_da)
+    ch_m5_da["names"]["id/alice"] = sv.make_name_history("id/alice", fx_m5["_alice_reg"], fx_m5["_alice_owner_pol"], {"link": {"grant": fx_m5["_keys"]["alice_gr"]["xonly"]}, "m": {"h": al_man5_da_h, "s": 1}}, first_height=748000, update_height=749000)
+    mans_m5_da = {**fx_m5["bundle"]["manifests"], al_man5_da_h: al_man5_da}
     da5_bad = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": dest_pin5, "network": "main", "not_after": fx_m5["chain"]["now"] + 3600, "not_before": fx_m5["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h_pin5, "inventory_sha256": _h32("wrong-inv"), "migration_id": mig5_id, "source_executor": s_pin5}, "type": "seallink-statement/1"}, [dest_rcpt5["sk"]])
-    add("d7-6b-migration-bad-dest-accept-refuse", ["SL-SERV-002"], "migration", {"chain": fx_m5["chain"], "dest_accept_stmt": da5_bad, "export_bundle": eb5, "journal": {"journal_id": _h32("d7-m5-j4")}, "local_executor_pin": dest_pin5, "manifests": fx_m5["bundle"]["manifests"], "migration": mig5_env}, "REFUSE", "SERVICE_MIGRATION_INVALID", "Decision 6B: migration with mismatched dest migration-accept statement refuses SERVICE_MIGRATION_INVALID.")
+    add("d7-6b-migration-bad-dest-accept-refuse", ["SL-SERV-002"], "migration", {"chain": ch_m5_da, "dest_accept_stmt": da5_bad, "export_bundle": eb5, "holder_assent": ha5_ok, "journal": {"journal_id": _h32("d7-m5-j4")}, "local_executor_pin": dest_pin5, "manifests": mans_m5_da, "migration": mig5_env}, "REFUSE", "SERVICE_MIGRATION_INVALID", "Decision 6B: migration with mismatched dest migration-accept statement refuses SERVICE_MIGRATION_INVALID.")
 
     # --- Final 8 Precision Precedence & Boundary Kill Vectors ---
     # F1 (L1110): Observation bracket void MUST precede peer disagreement (SPEC-02 §4 Step 4a before 4d)

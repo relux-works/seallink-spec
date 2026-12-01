@@ -204,10 +204,10 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         [fx_rr["_keys"]["agent_req"]["sk"]],
     )
     use_su_tx = _h32("rr-su-use-tx")
-    fx_rr["chain"]["txs"][su_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": su_spk.hex(), "spent_by_txid": use_su_tx}, "1": {"script_pubkey_hex": _spk_hex(fx_rr["_alice_owner_pol"])}}}
+    fx_rr["chain"]["txs"][su_seal_tx] = {"confirmed_height": 749900, "inputs": [sv.make_segwit_input(_h32("rr-su-f"), 0)], "outputs": {"0": {"script_pubkey_hex": su_spk.hex(), "spent_by_txid": use_su_tx}, "1": {"script_pubkey_hex": _spk_hex(fx_rr["_alice_owner_pol"])}}}
     fx_rr["chain"]["txs"][itx_su] = {
         "confirmed_height": orig_itx_h,
-        "inputs": [sv.make_segwit_input(su_seal_tx, 1)],
+        "inputs": [rm.make_policy_input(su_seal_tx, 1, fx_rr["_alice_owner_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_su), "grant_id": gid_su, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
@@ -452,16 +452,16 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     ch_ac120 = copy.deepcopy(fx0["chain"])
     ch_ac120["now"] = 1795220050
     add("bnd-auth-challenge-ttl-exact-120-admit", ["SL-IDEN-010"], "auth_challenge",
-        {"challenge": ac_ttl120, "service_id": "svc.example", "journal": {"journal_id": _h32("bnd-acj1"), "auth_nonces": {_h32("bnd-ac-120"): {"service_id": "svc.example", "used": False, "issued_at": 1795220000, "expires_at": 1795220120}}}, "chain": ch_ac120},
+        {"challenge": ac_ttl120, "service_id": "svc.example", "journal": {"journal_id": _h32("bnd-acj1"), "auth_nonces": {_h32("bnd-ac-120"): {"purpose": "auth-challenge", "service_id": "svc.example", "used": False, "issued_at": 1795220000, "expires_at": 1795220120}}}, "chain": ch_ac120},
         "ADMIT", None, "AuthChallenge with exact 120s TTL MUST admit.")
     ac_eq_iat = sl.sign_envelope({"auth_alg": "bip340", "auth_pubkey": ac_k["xonly"], "expires_at": 1795220060, "genesis": GENESIS_MAIN, "issued_at": 1795220060, "network": "main", "nonce": _h32("bnd-ac-eqiat"), "service_id": "svc.example", "type": "seallink-auth-challenge/1"}, [ac_k["sk"]])
     add("bnd-auth-challenge-exp-eq-iat-refuse", ["SL-IDEN-010"], "auth_challenge",
-        {"challenge": ac_eq_iat, "service_id": "svc.example", "journal": {"journal_id": _h32("bnd-acj2"), "auth_nonces": {_h32("bnd-ac-eqiat"): {"service_id": "svc.example", "used": False, "issued_at": 1795220060, "expires_at": 1795220060}}}, "chain": ch_ac120},
-        "REFUSE", "AUTH_CHALLENGE_EXPIRED", "AuthChallenge with expires_at == issued_at MUST refuse AUTH_CHALLENGE_EXPIRED.")
+        {"challenge": ac_eq_iat, "service_id": "svc.example", "journal": {"journal_id": _h32("bnd-acj2"), "auth_nonces": {_h32("bnd-ac-eqiat"): {"purpose": "auth-challenge", "service_id": "svc.example", "used": False, "issued_at": 1795220060, "expires_at": 1795220060}}}, "chain": ch_ac120},
+        "REFUSE", "AUTH_CHALLENGE_INVALID", "AuthChallenge with expires_at == issued_at MUST refuse AUTH_CHALLENGE_INVALID.")
     ch_ac_exp = copy.deepcopy(fx0["chain"])
     ch_ac_exp["now"] = 1795220120
     add("bnd-auth-challenge-now-eq-exp-refuse", ["SL-IDEN-010"], "auth_challenge",
-        {"challenge": ac_ttl120, "service_id": "svc.example", "journal": {"journal_id": _h32("bnd-acj3"), "auth_nonces": {_h32("bnd-ac-120"): {"service_id": "svc.example", "used": False, "issued_at": 1795220000, "expires_at": 1795220120}}}, "chain": ch_ac_exp},
+        {"challenge": ac_ttl120, "service_id": "svc.example", "journal": {"journal_id": _h32("bnd-acj3"), "auth_nonces": {_h32("bnd-ac-120"): {"purpose": "auth-challenge", "service_id": "svc.example", "used": False, "issued_at": 1795220000, "expires_at": 1795220120}}}, "chain": ch_ac_exp},
         "REFUSE", "AUTH_CHALLENGE_EXPIRED", "AuthChallenge at exact now == expires_at MUST refuse AUTH_CHALLENGE_EXPIRED.")
     # Named auth challenge with valid sets.auth entry/seal present in manifest, ONLY entry key mismatched!
     ac_seal_pol = {"kind": "key", "pk": _kp("bnd-ac-seal")["comp"]}
@@ -479,7 +479,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     ac_named = sl.sign_envelope({"auth_alg": "bip340", "auth_pubkey": ac_k["xonly"], "expires_at": 1795220120, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "name": "id/alice", "network": "main", "nonce": _h32("bnd-ac-named"), "service_id": "svc.example", "type": "seallink-auth-challenge/1"}, [ac_k["sk"]])
     add("bnd-auth-named-wrong-key-with-valid-seal-refuse", ["SL-IDEN-010"], "auth_challenge",
         {"challenge": ac_named, "service_id": "svc.example", "manifests": {sl.content_addr(man_ac_wrong): man_ac_wrong}, "auth_proof": ac_other_proofs[0],
-         "journal": {"journal_id": _h32("bnd-acj4"), "auth_nonces": {_h32("bnd-ac-named"): {"service_id": "svc.example", "used": False, "issued_at": 1795220000, "expires_at": 1795220120}}}, "chain": ch_ac_named},
+         "journal": {"journal_id": _h32("bnd-acj4"), "auth_nonces": {_h32("bnd-ac-named"): {"purpose": "auth-challenge", "service_id": "svc.example", "used": False, "issued_at": 1795220000, "expires_at": 1795220120}}}, "chain": ch_ac_named},
         "REFUSE", "AUTH_KEY_UNPINNED", "Named auth challenge with valid sets.auth proof for a different key MUST refuse AUTH_KEY_UNPINNED.")
 
     # 3i. OwnerCommand exact iat == now (ADMIT) and exp == now (REFUSE)
@@ -492,14 +492,17 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "id/alice",
         [{"alg": "bip340", "ceiling": 1, "key": oc_dev["xonly"], "label": "d1", "presence": False, "seal": {"script_policy": oc_seal_pol, "txid": oc_seal_tx, "vout": 0}}],
     )
-    oc_man_bnd = rm.bind_sets_manifest(ch_oc_b, "id/alice", ch_oc_b["names"]["id/alice"]["updates"][-1]["owner_policy"], ch_oc_b["names"]["id/alice"]["registration"], device_head=dhead_b)
+    oc_b_pol = ch_oc_b["names"]["id/alice"]["updates"][-1]["owner_policy"]
+    oc_b_reg = ch_oc_b["names"]["id/alice"]["registration"]
+    oc_b_pin = {"name": "id/alice", "owner_policy": oc_b_pol, "registration": oc_b_reg}
+    oc_man_bnd = rm.bind_sets_manifest(ch_oc_b, "id/alice", oc_b_pol, oc_b_reg, device_head=dhead_b)
     oc_now_iat = sl.sign_envelope({"arguments": {"brief_sha256": _h32("b"), "run_id": "r1"}, "command": "agent-dispatch", "exp": ch_oc_b["now"] + 60, "genesis": GENESIS_MAIN, "iat": ch_oc_b["now"], "level": 1, "network": "main", "nonce": _h32("bnd-oc-iat"), "owner": "id/alice", "target_executor": "id/st", "type": "seallink-owner-command/1"}, [oc_dev["sk"]])
     add("bnd-owner-cmd-now-eq-iat-admit", ["SL-IDEN-011"], "owner_command",
-        {"command": oc_now_iat, "device_proof": dproofs_b[0], "owner_manifest": oc_man_bnd, "is_foreign_service": False, "chain": ch_oc_b}, "ADMIT", None,
+        {"command": oc_now_iat, "device_proof": dproofs_b[0], "owner_manifest": oc_man_bnd, "is_foreign_service": False, "trust_root_pin": oc_b_pin, "expected_target_executor": "id/st", "journal": {"journal_id": _h32("bnd-ocj1")}, "chain": ch_oc_b}, "ADMIT", None,
         "Owner command at exact now == iat MUST admit.")
     oc_now_exp = sl.sign_envelope({"arguments": {"brief_sha256": _h32("b"), "run_id": "r2"}, "command": "agent-dispatch", "exp": ch_oc_b["now"], "genesis": GENESIS_MAIN, "iat": ch_oc_b["now"] - 60, "level": 1, "network": "main", "nonce": _h32("bnd-oc-exp"), "owner": "id/alice", "target_executor": "id/st", "type": "seallink-owner-command/1"}, [oc_dev["sk"]])
     add("bnd-owner-cmd-now-eq-exp-refuse", ["SL-IDEN-011"], "owner_command",
-        {"command": oc_now_exp, "device_proof": dproofs_b[0], "owner_manifest": oc_man_bnd, "is_foreign_service": False, "chain": ch_oc_b}, "REFUSE", "INVOKE_TIME_INVALID",
+        {"command": oc_now_exp, "device_proof": dproofs_b[0], "owner_manifest": oc_man_bnd, "is_foreign_service": False, "trust_root_pin": oc_b_pin, "expected_target_executor": "id/st", "journal": {"journal_id": _h32("bnd-ocj2")}, "chain": ch_oc_b}, "REFUSE", "INVOKE_TIME_INVALID",
         "Owner command at exact now == exp MUST refuse INVOKE_TIME_INVALID.")
 
     # 3j. Assent exact TTL == 259200 (72h ADMIT), expires_at == issued_at (REFUSE), now == expires_at (REFUSE) (kills all 3 shifts on L2123!)
@@ -563,7 +566,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         {"link": {"origin": of_rec["_origin_id"]}}, first_height=749750, update_height=749760,
     )
     of_rec["chain"]["txs"][rec_tx_id]["outputs"]["0"]["spent_by_txid"] = rspend_tx
-    of_rec["chain"]["txs"][rspend_tx] = {"confirmed_height": h_rec_start, "opreturn_hex": sl.encode_opreturn(0x0C, cand_b2_id).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}}}
+    of_rec["chain"]["txs"][rspend_tx] = {"confirmed_height": h_rec_start, "inputs": [rm.make_policy_input(rec_tx_id, 0, rec_pol)], "opreturn_hex": sl.encode_opreturn(0x0C, cand_b2_id).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}}}
     # Put 0x10 cancel at EXACT deadline_r (NOT < deadline_r -> MUST NOT cancel!) and set tip_height == deadline_r!
     leo_u_r = of_rec["chain"]["names"]["id/child-leo"]["updates"]
     prev_lr = leo_u_r[-1]
@@ -575,8 +578,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "txid": _h32("bnd-late-0x10"), "vout": 0,
     })
     of_rec["chain"]["tip_height"] = deadline_r
-    of_rec["chain"]["best_header_height"] = deadline_r
-    of_rec["chain"]["comparison_peers"][0]["height"] = deadline_r
+    rm.sync_chain_tip(of_rec["chain"])
     of_rec["origin_bundle"]["recovery_bindings"] = [cand_b2]
     # Assert B_2 IS promoted (would refuse RECOVERY_FORBIDDEN if L1593 cancelled at == deadline OR if L1604 rejected tip == deadline!)
     add("bnd-recovery-cancel-at-exact-deadline-not-cancelled-and-tip-eq-deadline-promotes", ["SL-ORIG-013"], "origin_status",
@@ -818,7 +820,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     row_tx = _h32("bd-row-tx")
     cseal_tx = _h32("bd-cseal-tx")
     pg_p = copy.deepcopy(fx_d["bundle"]["grants"][0]["payload"])
-    pg_p["not_before_height"] = 749000
+    pg_p["not_before_height"] = 749991
     pg_p["not_after_height"] = 760000
     pg_p["delegate"] = {
         "child_seal_key": cseal_k["comp"],
@@ -839,7 +841,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mail/read", "unit": "calls", "window": "term"}], "target": "mailbox:id/alice:work", "where": {}}],
         "executor": exec_wire_d, "genesis": GENESIS_MAIN, "network": "main",
         "not_after_height": 760000,   # == root.not_after_height!
-        "not_before_height": 749000,  # == root.not_before_height!
+        "not_before_height": 749991,  # == root.not_before_height!
         "parent": {"grant_id": pg_id, "ordinal": 2},  # == cur_ord + count (upper endpoint of range)!
         "recent_block": pg_p["recent_block"],
         "recipient": {"key": child_rcpt["xonly"], "mode": "key"},
@@ -850,9 +852,9 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     cg_id = sl.object_id(cg_p)
     citx = _h32("bd-citx")
     fx_d["chain"]["txs"][row_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(row_pol)}, "1": {"script_pubkey_hex": _spk_hex(row_pol), "spent_by_txid": citx}}}
-    fx_d["chain"]["txs"][cseal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}, "1": {"script_pubkey_hex": _spk_hex(cseal_pol)}}}
-    fx_d["chain"]["txs"][pitx] = {"confirmed_height": orig_itx_h, "inputs": [sv.make_segwit_input(pg_p["revocation"]["seal"]["txid"], 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(pg_env), "grant_id": pg_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
-    fx_d["chain"]["txs"][citx] = {"confirmed_height": orig_itx_h, "inputs": [sv.make_segwit_input(row_tx, 1), sv.make_segwit_input(cseal_tx, 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_env), "grant_id": cg_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    fx_d["chain"]["txs"][cseal_tx] = {"confirmed_height": 749900, "inputs": [sv.make_segwit_input(_h32("bd-csf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}, "1": {"script_pubkey_hex": _spk_hex(cseal_pol)}}}
+    fx_d["chain"]["txs"][pitx] = {"confirmed_height": orig_itx_h, "inputs": [rm.make_policy_input(pg_p["revocation"]["seal"]["txid"], 1, fx_d["_alice_owner_pol"])], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(pg_env), "grant_id": pg_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    fx_d["chain"]["txs"][citx] = {"confirmed_height": orig_itx_h, "inputs": [rm.make_policy_input(row_tx, 1, row_pol), rm.make_policy_input(cseal_tx, 1, cseal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_env), "grant_id": cg_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     inv_d = sl.sign_envelope({**fx_d["invocation"]["payload"], "nonce": _h32("bd-inv"), "proof_path": [{"grant_id": pg_id, "issuance_txid": pitx}, {"grant_id": cg_id, "issuance_txid": citx}]}, [child_rcpt["sk"]])
     add("bnd-delegation-exact-ordinal-upper-and-window-bounds-admit", ["SL-GRNT-005", "SL-GRNT-006"], "invocation",
         {"invocation": inv_d, "bundle": {**fx_d["bundle"], "grants": [pg_env, cg_env]}, "chain": fx_d["chain"], "journal": {"journal_id": _h32("bd-j")}, "executor_cfg": fx_d["executor_cfg"]},
@@ -873,7 +875,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "REFUSE", "GRANT_CHILD_WIDER", "Child grant matching parent template action but mismatching target MUST refuse GRANT_CHILD_WIDER.")
 
     # 3o. Bearer session exact now == exp -> SESSION_INVALID (kills L2953 >= -> >!)
-    tok_eq = "sl_tok_exact_exp"
+    tok_eq = _h32("sl_tok_exact_exp")
     add("bnd-bearer-session-now-eq-exp-refuse", ["SL-GRNT-013"], "bearer_session",
         {"token": tok_eq, "slot_binding": "slot:1", "chain": fx0["chain"],
          "journal": {"journal_id": _h32("bsj-eq"), "sessions": {sl.sha256(tok_eq.encode()).hex(): {"closed": False, "exp": fx0["chain"]["now"], "grant_id": _h32("bg-eq"), "slot_binding": "slot:1"}}}},
@@ -1075,12 +1077,12 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "Emancipation handover completing in exact minimum 3 name updates (FIRSTUPDATE, transfer, subject update) MUST admit autonomous capacity.")
 
     #     - L3015 isolated bearer session refusals (`closed` only, wrong `slot_binding` only)
-    tok_cl = "sl_tok_closed_only"
+    tok_cl = _h32("sl_tok_closed_only")
     add("bnd-bearer-session-closed-only-refuse", ["SL-GRNT-013"], "bearer_session",
         {"token": tok_cl, "slot_binding": "slot:1", "chain": fx0["chain"],
          "journal": {"journal_id": _h32("bsj-cl"), "sessions": {sl.sha256(tok_cl.encode()).hex(): {"closed": True, "exp": fx0["chain"]["now"] + 600, "grant_id": _h32("bg-cl"), "slot_binding": "slot:1"}}}},
         "REFUSE", "SESSION_INVALID", "Closed bearer session with valid slot_binding and unexpired exp MUST refuse SESSION_INVALID.")
-    tok_sl = "sl_tok_wrong_slot_only"
+    tok_sl = _h32("sl_tok_wrong_slot_only")
     add("bnd-bearer-session-wrong-slot-only-refuse", ["SL-GRNT-013"], "bearer_session",
         {"token": tok_sl, "slot_binding": "slot:2", "chain": fx0["chain"],
          "journal": {"journal_id": _h32("bsj-sl"), "sessions": {sl.sha256(tok_sl.encode()).hex(): {"closed": False, "exp": fx0["chain"]["now"] + 600, "grant_id": _h32("bg-sl"), "slot_binding": "slot:1"}}}},
@@ -1153,7 +1155,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     gm_itx = _h32("bnd-gm-itx")
     gm_rblk = _h32("bnd-gm-rblk")
     of_gm["chain"].setdefault("blocks", {})[gm_rblk] = 749950
-    of_gm["chain"]["txs"][gm_seal_tx] = {"confirmed_height": 749960, "outputs": {"0": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}}}
+    of_gm["chain"]["txs"][gm_seal_tx] = {"confirmed_height": 749960, "inputs": [sv.make_segwit_input(_h32("gm-sf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}}}
     gm_exec_cfg = {"key": gm_station["xonly"], "name": "id/station-gm", "pinned_ward_origin_id": of_gm["_origin_id"]}
     gm_gp = {
         "capabilities": [{"action": "agent/guardian-message", "target": f"ward:{of_gm['_origin_id']}", "where": {}}],
@@ -1161,7 +1163,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "genesis": GENESIS_MAIN,
         "guardian_context": {"event_class": "effect_grant", "origin_id": of_gm["_origin_id"], "revision": 1, "ward_name": "id/child-leo"},
         "issuer": {"name": "id/child-leo", "owner_policy": of_gm["origin_bundle"]["name_binding"]["owner_policy"], "registration": of_gm["origin_bundle"]["name_binding"]["registration"]},
-        "network": "main", "not_after_height": 760000, "not_before_height": 749900, "recent_block": gm_rblk,
+        "network": "main", "not_after_height": 760000, "not_before_height": 749950, "recent_block": gm_rblk,
         "recipient": {"key": gm_bridge["xonly"], "mode": "key"},
         "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": gm_seal_pol, "txid": gm_seal_tx, "vout": 0}},
         "type": "seallink-grant/1",
@@ -1176,7 +1178,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     gm_gid = sl.object_id(gm_gp)
     of_gm["chain"]["txs"][gm_itx] = {
         "confirmed_height": 749970,
-        "inputs": [sv.make_segwit_input(gm_seal_tx, 1)],
+        "inputs": [rm.make_policy_input(gm_seal_tx, 1, gm_seal_pol)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gm_grant), "grant_id": gm_gid, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }

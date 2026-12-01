@@ -154,8 +154,8 @@ def _mk_handover_log_chain(prefix: str) -> dict[str, Any]:
     }
     l2_cp1_env = sl.sign_envelope(l2_cp1_p, [eco0["iss_role"]["sk"]])
     l2_cp1_ca = sl.content_addr(l2_cp1_env)
-    l2_cp1_oid = sl.object_id(l2_cp1_p)
-    l2_ckpt_leaves_1 = [sl.ckpt_leaf(1, l2_cp1_oid)]
+    l2_cp1_sid = sl.checkpoint_state_id(l2_cp1_p)
+    l2_ckpt_leaves_1 = [sl.ckpt_leaf(1, l2_cp1_sid)]
     l2_cp2_p = {
         "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT,
         "checkpoints_root": sl.rfc9162_mth(l2_ckpt_leaves_1).hex(),
@@ -163,7 +163,7 @@ def _mk_handover_log_chain(prefix: str) -> dict[str, Any]:
         "denials_root": l0_dr, "genesis": GENESIS_MAIN, "genesis_seal_outpoint": l2_gen_op,
         "issuer": eco0["iss_role_pin"], "log_id": l2_lid, "network": "main",
         "next_log_policy": eco0["seal_pol"], "next_log_vout": 1,
-        "predecessor_log_id": l1_lid, "prev_checkpoint_id": l2_cp1_oid,
+        "predecessor_log_id": l1_lid, "prev_checkpoint_id": l2_cp1_sid,
         "prev_log_outpoint": {"txid": l2_cp1_tx, "vout": 1}, "role": "notary", "seq": 2, "terminal": False,
         "type": "seallink-log-checkpoint/1",
     }
@@ -173,19 +173,19 @@ def _mk_handover_log_chain(prefix: str) -> dict[str, Any]:
     ch["txs"][l0_term_tx]["outputs"] = {"1": {"script_pubkey_hex": _spk_hex(eco0["seal_pol"]), "spent_by_txid": l1_cp1_tx}}
     ch["txs"][l1_cp1_tx] = {
         "block_hash": _h32(f"{prefix}-blk-l1"), "confirmed_height": 749996,
-        "inputs": [sv.make_segwit_input(l0_term_tx, 1)],
+        "inputs": [rm.make_policy_input(l0_term_tx, 1, eco0["seal_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(l1_cp1_env)).hex(),
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(eco0["seal_pol"]), "spent_by_txid": l2_cp1_tx}},
     }
     ch["txs"][l2_cp1_tx] = {
         "block_hash": _h32(f"{prefix}-blk-l2-1"), "confirmed_height": 749998,
-        "inputs": [sv.make_segwit_input(l1_cp1_tx, 1)],
+        "inputs": [rm.make_policy_input(l1_cp1_tx, 1, eco0["seal_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x14, l2_cp1_ca).hex(),
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(eco0["seal_pol"]), "spent_by_txid": l2_cp2_tx}},
     }
     ch["txs"][l2_cp2_tx] = {
         "block_hash": _h32(f"{prefix}-blk-l2-2"), "confirmed_height": 750000,
-        "inputs": [sv.make_segwit_input(l2_cp1_tx, 1)],
+        "inputs": [rm.make_policy_input(l2_cp1_tx, 1, eco0["seal_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(l2_cp2_env)).hex(),
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(eco0["seal_pol"])}},
     }
@@ -269,7 +269,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "auth_challenge",
         {
             "auth_proof": pf_15_steps, "chain": fx_s1["chain"], "challenge": ac1_env,
-            "journal": {"auth_nonces": {ac1_n: {"expires_at": now_s1 + 60, "issued_at": now_s1, "service_id": "sso.example.org", "used": False}}, "journal_id": _h32("s1-j1")},
+            "journal": {"auth_nonces": {ac1_n: {"expires_at": now_s1 + 60, "issued_at": now_s1, "purpose": "auth-challenge", "service_id": "sso.example.org", "used": False}}, "journal_id": _h32("s1-j1")},
             "manifests": {man_s1_h: man_s1}, "service_id": "sso.example.org",
         },
         "REFUSE",
@@ -525,9 +525,9 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     s2_st_seal_tx = _h32("s2-st-seal-tx")
     fx_s2["chain"]["txs"][s2_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(s2_seal_pol)}}}
     fx_s2["chain"]["txs"][s2_seal_sp_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(s2_seal_pol), "spent_by_txid": _h32("s2-dseal-spend")}}}
-    fx_s2["chain"]["txs"][_h32("s2-dseal-spend")] = {"confirmed_height": 749950, "inputs": [sv.make_segwit_input(s2_seal_sp_tx, 0)], "outputs": {}}
+    fx_s2["chain"]["txs"][_h32("s2-dseal-spend")] = {"confirmed_height": 749950, "inputs": [rm.make_policy_input(s2_seal_sp_tx, 0, s2_seal_pol)], "outputs": {}}
     fx_s2["chain"]["txs"][s2_st_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(s2_seal_pol), "spent_by_txid": _h32("s2-st-spend")}}}
-    fx_s2["chain"]["txs"][_h32("s2-st-spend")] = {"confirmed_height": 749955, "inputs": [sv.make_segwit_input(s2_st_seal_tx, 0)], "outputs": {}}
+    fx_s2["chain"]["txs"][_h32("s2-st-spend")] = {"confirmed_height": 749955, "inputs": [rm.make_policy_input(s2_st_seal_tx, 0, s2_seal_pol)], "outputs": {}}
 
     dh_s2, dps_s2 = rm.make_salted_device_set(
         "id/alice",
@@ -636,6 +636,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     }, [d_rev_k["sk"]])
     ch_s2_evicted = copy.deepcopy(fx_s2["chain"])
     ch_s2_evicted["txs"][s2_seal_sp_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(s2_seal_pol)}}}
+    s2_alice_pin = {"name": "id/alice", "owner_policy": fx_s2["_alice_owner_pol"], "registration": fx_s2["_alice_reg"]}
     add(
         "d14-b11-salted-device-seal-closure-survives-eviction",
         ["SL-IDEN-011", "SL-LDGR-011"],
@@ -643,9 +644,9 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         {
             "journal": {"journal_id": _h32("s2-dseal-cl-j")},
             "steps": [
-                {"chain": fx_s2["chain"], "command": oc_rev, "device_proof": dps_s2[4], "expect_closures_delta": 1, "is_foreign_service": False, "kind": "owner_command", "label": "observe-spent-seal", "owner_manifest": man_s2, "want_refusal": "SEAL_SPENT", "want_verdict": "REFUSE"},
+                {"chain": fx_s2["chain"], "command": oc_rev, "device_proof": dps_s2[4], "expect_closures_delta": 1, "expected_target_executor": "id/station-a", "is_foreign_service": False, "kind": "owner_command", "label": "observe-spent-seal", "owner_manifest": man_s2, "trust_root_pin": s2_alice_pin, "want_refusal": "SEAL_SPENT", "want_verdict": "REFUSE"},
                 {"kind": "replay_restart", "label": "restart-after-seal-closure"},
-                {"chain": ch_s2_evicted, "command": oc_rev, "device_proof": dps_s2[4], "expect_closures_delta": 0, "is_foreign_service": False, "kind": "owner_command", "label": "evicted-still-refuses-seal-spent", "owner_manifest": man_s2, "want_refusal": "SEAL_SPENT", "want_verdict": "REFUSE"},
+                {"chain": ch_s2_evicted, "command": oc_rev, "device_proof": dps_s2[4], "expect_closures_delta": 0, "expected_target_executor": "id/station-a", "is_foreign_service": False, "kind": "owner_command", "label": "evicted-still-refuses-seal-spent", "owner_manifest": man_s2, "trust_root_pin": s2_alice_pin, "want_refusal": "SEAL_SPENT", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",
@@ -684,6 +685,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
                     "channel_binding": _h32("s2-au-cb"),
                     "expires_at": exp_v,
                     "issued_at": iat_v,
+                    "purpose": "auth-upgrade",
                     "service_id": "sso.example.org",
                     "used": False,
                 }
@@ -715,7 +717,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "operator_min_depth": 6,
             "steps": [
                 {
-                    "auth_proof": aps_s2[0], "chain": ch_au_d6, "expect_entries_delta": 1,
+                    "auth_proof": aps_s2[0], "chain": ch_au_d6, "expect_entries_delta": 2,
                     "expected_account_id": "acct-d14-1", "expected_audience": "https://app.example.org/oidc",
                     "expected_channel_binding": _h32("s2-au-cb"), "expected_provisional_auth_pubkey": a2_k["xonly"],
                     "expected_service_id": "sso.example.org", "kind": "auth_upgrade", "label": "au-exact-depth-6-admit",
@@ -764,7 +766,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "d14-b11-owner-command-wrong-target-executor-refuse",
         ["SL-IDEN-011"],
         "owner_command",
-        {"chain": fx_s2["chain"], "command": oc_ok, "device_proof": dps_s2[3], "expected_target_executor": "id/station-other", "is_foreign_service": False, "owner_manifest": man_s2},
+        {"chain": fx_s2["chain"], "command": oc_ok, "device_proof": dps_s2[3], "expected_target_executor": "id/station-other", "is_foreign_service": False, "journal": {"journal_id": _h32("s2-oc-wte-j")}, "owner_manifest": man_s2, "trust_root_pin": s2_alice_pin},
         "REFUSE",
         "DEVICE_UNAUTHORIZED",
         "D14-B11: owner_command with target_executor != expected_target_executor MUST refuse DEVICE_UNAUTHORIZED.",
@@ -774,7 +776,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "d14-b11-owner-command-l2-missing-presence-refuse",
         ["SL-IDEN-011"],
         "owner_command",
-        {"chain": fx_s2["chain"], "command": oc_l2_np, "device_proof": dps_s2[2], "expected_target_executor": "id/station-a", "is_foreign_service": False, "owner_manifest": man_s2},
+        {"chain": fx_s2["chain"], "command": oc_l2_np, "device_proof": dps_s2[2], "expected_target_executor": "id/station-a", "is_foreign_service": False, "journal": {"journal_id": _h32("s2-oc-np-j")}, "owner_manifest": man_s2, "trust_root_pin": s2_alice_pin},
         "REFUSE",
         "WIRE_MEMBER",
         "draft.16: DeviceEntry with ceiling=2 and presence='none' is schema-invalid (WIRE_MEMBER) at Step 8.",
@@ -786,9 +788,9 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         {
             "journal": {"journal_id": _h32("s2-oc-rep-j")},
             "steps": [
-                {"chain": fx_s2["chain"], "command": oc_ok, "device_proof": dps_s2[3], "expect_entries_delta": 1, "expected_target_executor": "id/station-a", "is_foreign_service": False, "kind": "owner_command", "label": "oc-first-admit", "owner_manifest": man_s2, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"chain": fx_s2["chain"], "command": oc_ok, "device_proof": dps_s2[3], "expect_entries_delta": 2, "expected_target_executor": "id/station-a", "is_foreign_service": False, "kind": "owner_command", "label": "oc-first-admit", "owner_manifest": man_s2, "trust_root_pin": s2_alice_pin, "want_refusal": None, "want_verdict": "ADMIT"},
                 {"kind": "replay_restart", "label": "oc-restart"},
-                {"chain": fx_s2["chain"], "command": oc_ok, "device_proof": dps_s2[3], "expect_entries_delta": 0, "expected_target_executor": "id/station-a", "is_foreign_service": False, "kind": "owner_command", "label": "oc-replay-refuse", "owner_manifest": man_s2, "want_refusal": "INVOKE_REPLAY", "want_verdict": "REFUSE"},
+                {"chain": fx_s2["chain"], "command": oc_ok, "device_proof": dps_s2[3], "expect_entries_delta": 0, "expected_target_executor": "id/station-a", "is_foreign_service": False, "kind": "owner_command", "label": "oc-replay-refuse", "owner_manifest": man_s2, "trust_root_pin": s2_alice_pin, "want_refusal": "INVOKE_REPLAY", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",
@@ -984,7 +986,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
 
     # 3.2 _try_open_0x0c: exact cfu_h == h_r ADMIT vs cfu_h == h_r + 1 burned (kills L4097 > -> >=!) + missing cand_nrec -> ORIGIN_STATUS_INCOMPLETE
     rb_0c_eq = copy.deepcopy(rb_pw)
-    rb_0c_eq["chain"]["txs"][rtx_pw]["inputs"] = [sv.make_segwit_input(rb_0c_eq["_rec_seal_tx"], 0, sighash=0x01)]
+    rb_0c_eq["chain"]["txs"][rtx_pw]["inputs"] = [rm.make_policy_input(rb_0c_eq["_rec_seal_tx"], 0, rb_0c_eq["_rec_pol"], sighash=0x01)]
     rb_0c_eq["chain"]["names"]["id/d14-pw-rec"] = sv.make_name_history(
         "id/d14-pw-rec", b_pw["registration"], b_pw_pol, {"link": {"origin": rb_0c_eq["_oid"]}},
         first_height=749610, update_height=749610,  # exact cfu_h == h_r == 749610!
@@ -1056,7 +1058,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     }, [of_ec["_keys"]["reg_cred"]["sk"]])
     of_ec["chain"]["txs"][ec_st_seal["txid"]]["outputs"]["0"]["spent_by_txid"] = ec_cap_tx
     of_ec["chain"]["txs"][ec_cap_tx] = {
-        "confirmed_height": ec_cap_h, "inputs": [sv.make_segwit_input(ec_st_seal["txid"], 0)],
+        "confirmed_height": ec_cap_h, "inputs": [rm.make_policy_input(ec_st_seal["txid"], 0, ec_st_seal["script_policy"])],
         "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(ec_cap_obj)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(ec_st_seal["script_policy"])}},
     }
@@ -1071,7 +1073,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     ec_rtx = _h32("s3-ec-0x0c")
     of_ec["chain"]["txs"][of_ec["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = ec_rtx
     of_ec["chain"]["txs"][ec_rtx] = {
-        "confirmed_height": 749100, "inputs": [sv.make_segwit_input(of_ec["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"], 0)],
+        "confirmed_height": 749100, "inputs": [rm.make_policy_input(of_ec["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"], 0, of_ec["_rec_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(ec_rec_b2)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_ec["_rec_pol"])}},
     }
@@ -1124,12 +1126,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     em_rtx2 = _h32("s3-em-0x0c-2")
     of_em["chain"]["txs"][of_em["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = em_rtx1
     of_em["chain"]["txs"][em_rtx1] = {
-        "confirmed_height": 749100, "inputs": [sv.make_segwit_input(of_em["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"], 0)],
+        "confirmed_height": 749100, "inputs": [rm.make_policy_input(of_em["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"], 0, of_em["_rec_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(em_b2)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_em["_rec_pol"]), "spent_by_txid": em_rtx2}},
     }
     of_em["chain"]["txs"][em_rtx2] = {
-        "confirmed_height": 749620, "inputs": [sv.make_segwit_input(em_rtx1, 0)],
+        "confirmed_height": 749620, "inputs": [rm.make_policy_input(em_rtx1, 0, of_em["_rec_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(em_b3)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_em["_rec_pol"])}},
     }
@@ -1193,14 +1195,19 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "D14-B09: Updates at exact confirmed_height == first_error_height on truncated B_1 history are excluded (returns ORIGIN_STATUS_INCOMPLETE, not CHAIN_FRAME_INVALID).",
     )
 
-    # 3.5 D14-B09: Second 0x13 during unknown_preimage -> immediate stall; dual_party_delayed 0x0c rescue; min_d_u == 35000 vs 35001 (kills L4598!)
+    # 3.5 D14-B09 / #2 (80B self-describing 0x13): Second 0x13 during pending 0x13 is rejected on-chain (B_1 stays live, zero stall!);
+    #     after h_13 + delay, 0x13 deterministically promotes (b2_id, seq=2, b2_reg) even without B_2 JSON, so 0x0c(supersedes=b2_id, seq=3) rescues!
     rb_decoy = bd11._build_autonomous_origin_rebind_fixture("d14-decoy", h_offer=749450, h_13=749500, h_act=None, tip_h=749550)
     rb_decoy["origin_bundle"].pop("voluntary_rebind_bindings", None)
     b1_dn = rb_decoy["_b1"]["name"]
     b1_dprev = rb_decoy["chain"]["names"][b1_dn]["updates"][-1]
-    # Emit a second 0x13 at 749510 (well before 749500 + 144 = 749644!) -> MUST immediately enter unknown_rebind_stalled!
+    # Emit a second 80B 0x13 at 749510 while first 0x13 (749500, delay=144) is pending -> rejected on-chain, B_1 stays live at 749550!
     rb_decoy["chain"]["names"][b1_dn]["updates"].append(
-        bd13._mk_upd(b1_dn, rb_decoy["_b1_pol"], b"{}", _h32("s3-decoy-13b"), 749510, b1_dprev["txid"], rb_decoy["_b1_pol"], prev_vout=b1_dprev["vout"], opreturn_hex=sl.encode_opreturn(0x13, _h32("s3-decoy-cid2")).hex())
+        bd13._mk_upd(
+            b1_dn, rb_decoy["_b1_pol"], b"{}", _h32("s3-decoy-13b"), 749510,
+            b1_dprev["txid"], rb_decoy["_b1_pol"], prev_vout=b1_dprev["vout"],
+            opreturn_hex=sl.encode_opreturn(0x13, _h32("s3-decoy-cid2"), b2_reg_txid_hex=_h32("s3-decoy-b2reg"), b2_reg_vout=0, delay_blocks=144).hex(),
+        )
     )
     add(
         "d14-b09-second-0x13-during-unknown-preimage-stalls-immediately",
@@ -1209,9 +1216,10 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         {"chain": rb_decoy["chain"], "origin_bundle": rb_decoy["origin_bundle"], "trusted_origin_issuer_pins": rb_decoy["trusted_origin_issuer_pins"]},
         "REFUSE",
         "ORIGIN_STATUS_INCOMPLETE",
-        "D14-B09: A second 0x13 during unknown_preimage immediately enters unknown_rebind_stalled (refusing ORIGIN_STATUS_INCOMPLETE even before h_13 + min_d).",
+        "D14-B09 / draft.17 (#2): Pending 80B 0x13 without off-chain B_2 JSON refuses ORIGIN_STATUS_INCOMPLETE while a second 0x13 is rejected on-chain.",
     )
-    # Rescue out of unknown_rebind_stalled via dual_party_delayed 0x0c (supersedes == id(B_1))!
+    # After 749500 + 144 = 749644, 80B 0x13 deterministically promoted (b2_id, seq=2, b2_reg) even without off-chain B_2 JSON;
+    # dual_party_delayed 0x0c (supersedes == b2_id, seq=3) cleanly rescues and promotes B_3!
     rb_resc = copy.deepcopy(rb_decoy)
     rm.sync_chain_tip(rb_resc["chain"], height=749900)
     b3_resc_pol = {"kind": "key", "pk": _kp("s3-resc-b3")["comp"]}
@@ -1219,12 +1227,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "binding_mode": "recovery", "genesis": GENESIS_MAIN, "name": "id/d14-resc-b3", "network": "main",
         "next_recovery_policy": rb_resc["_rec_pol"], "next_recovery_vout": 0, "origin_id": rb_resc["_oid"],
         "owner_policy": b3_resc_pol, "registration": {"txid": _h32("s3-resc-reg"), "vout": 0},
-        "seq": 2, "supersedes_binding_id": rb_resc["_b1_id"], "type": "seallink-name-binding/1",
+        "seq": 3, "supersedes_binding_id": rb_resc["_b2_id"], "type": "seallink-name-binding/1",
     }
     rtx_resc = _h32("s3-resc-0x0c")
     rb_resc["chain"]["txs"][rb_resc["_rec_seal_tx"]]["outputs"]["0"]["spent_by_txid"] = rtx_resc
     rb_resc["chain"]["txs"][rtx_resc] = {
-        "confirmed_height": 749660, "inputs": [sv.make_segwit_input(rb_resc["_rec_seal_tx"], 0)],
+        "confirmed_height": 749660, "inputs": [rm.make_policy_input(rb_resc["_rec_seal_tx"], 0, rb_resc["_rec_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b3_resc)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rb_resc["_rec_pol"])}},
     }
@@ -1243,15 +1251,15 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT_AUTONOMOUS",
         None,
-        "D14-B09: dual_party_delayed 0x0c (supersedes == id(B_1)) cleanly rescues out of unknown_rebind_stalled and promotes B_3.",
+        "D14-B09 / draft.17 (#2): After 80B 0x13 deterministically advances to (b2_id, seq=2) without off-chain B_2 JSON, dual_party_delayed 0x0c (supersedes=b2_id, seq=3) cleanly rescues and promotes B_3.",
     )
-    # min_d_u == 35000 (accepted into unknown_preimage -> stalls at h_13 + 35000!) vs min_d_u == 35001 (rejected immediately!)
+    # delay_blocks == 35000 (accepted on-chain, promotes at h_13 + 35000, missing B_2 JSON -> ORIGIN_STATUS_INCOMPLETE) vs 35001 (rejected immediately!)
     for d_blk, lbl_d, want_v_d, want_c_d, extra_d in [
         (35000, "exact-35000-stalls", "REFUSE", "ORIGIN_STATUS_INCOMPLETE", {}),
         (35001, "over-35000-rejected", "ADMIT_AUTONOMOUS", None, {"expect_rebind_outcome": "rejected"}),
     ]:
         rb_md = bd11._build_autonomous_origin_rebind_fixture(
-            f"d14-mind-{d_blk}", rec_delay_blocks=d_blk, delay_blocks=144,
+            f"d14-mind-{d_blk}", rec_delay_blocks=min(d_blk, 35000), delay_blocks=d_blk,
             h_offer=749450, h_13=749500, h_act=None, tip_h=749500 + 35010,
         )
         rb_md["origin_bundle"].pop("voluntary_rebind_bindings", None)
@@ -1307,7 +1315,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "policy_sha256": sl.sha256(sl.jcs_encode(g1_pol_cl)).hex(),
         "registration": g1_pin_cl["registration"], "role": "grant", "subject_kind": "role",
     }
-    j_gcl = sv.FencedJournal(_h32("s3-gcl-j"))
+    j_gcl = sv.FencedJournal(_h32("s3-gcl-j"), chain_scope=("main", GENESIS_MAIN))
     j_gcl.record_closure(g1_cl_subj, "CRED_ISSUER_CLOSED", observed_at=of_gcl["chain"]["now"], observed_height=of_gcl["chain"]["tip_height"])
     wa_gcl = sl.sign_guardian_envelope(
         {
@@ -1412,7 +1420,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "CONTRACT_ASSENT_INVALID",
         "D14-B10: Live ward assent with valid guardian approvals whose party_name != effective binding name MUST refuse CONTRACT_ASSENT_INVALID.",
     )
-    # (b) D14-H08: Historical ward assent WITHOUT assent_output or 0x01/0x02 anchor -> REFUSE CONTRACT_ASSENT_INVALID (kills L5517!)
+    # (b) D14-H08: Historical ward assent WITHOUT confirmed 0x01/0x02 anchor -> REFUSE CONTRACT_ASSENT_INVALID!
     add(
         "d14-h08-historical-ward-assent-unanchored-backdating-refuse",
         ["SL-ORIG-006", "SL-CONT-004"],
@@ -1424,15 +1432,13 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         },
         "REFUSE",
         "CONTRACT_ASSENT_INVALID",
-        "D14-H08: Historical ward assent lacking both contract.assent_output spend and confirmed 0x01/0x02 anchor MUST refuse CONTRACT_ASSENT_INVALID.",
+        "D14-H08 / draft.17 (#6b): Historical ward assent lacking confirmed 0x01/0x02 anchor MUST refuse CONTRACT_ASSENT_INVALID.",
     )
-    # (c) D14-H08 positive: Historical ward assent bound via contract.assent_output spent by 0x07 contract_anchor_txid -> ADMIT!
+    # (c) D14-H08 / #6b positive: Historical ward assent bound via confirmed 0x01 assent_anchor_txid -> ADMIT!
     of_ao = rm._base_origin_fixture()
     _activate_slot2(of_ao, "ao")
-    ao_pol = {"kind": "key", "pk": _kp("s3-ao-pol")["comp"]}
-    ao_utxo_tx = _h32("s3-ao-utxo")
-    ao_0x07_tx = _h32("s3-ao-0x07")
-    c_ao = {**copy.deepcopy(of_ao["contract"]), "assent_output": {"script_policy": ao_pol, "txid": ao_utxo_tx, "vout": 0}}
+    ao_0x01_tx = _h32("s3-ao-0x01")
+    c_ao = copy.deepcopy(of_ao["contract"])
     wa_ao = sl.sign_guardian_envelope(
         {
             "expires_at": 1795400000, "genesis": GENESIS_MAIN,
@@ -1446,10 +1452,10 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             {"guardian_name": "id/parent-b", "revision": 1, "signers": [of_ao["_keys"]["g2_gr"]["sk"]], "slot": 2},
         ],
     )
-    of_ao["chain"]["txs"][ao_utxo_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(ao_pol), "spent_by_txid": ao_0x07_tx}}}
-    of_ao["chain"]["txs"][ao_0x07_tx] = {
-        "confirmed_height": 749999, "inputs": [sv.make_segwit_input(ao_utxo_tx, 0)],
-        "opreturn_hex": sl.encode_opreturn(0x07, sl.content_addr(c_ao)).hex(), "outputs": {},
+    of_ao["chain"]["txs"][ao_0x01_tx] = {
+        "confirmed_height": 749999,
+        "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(wa_ao)).hex(),
+        "outputs": {},
     }
     add(
         "d14-h08-historical-ward-assent-output-spent-by-0x07-admit",
@@ -1457,18 +1463,31 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "assent",
         {
             "anchor_height": 749999, "anchor_time": of_ao["chain"]["now"],
-            "assent": wa_ao, "chain": of_ao["chain"], "contract": c_ao, "contract_anchor_txid": ao_0x07_tx,
+            "assent": wa_ao, "assent_anchor_txid": ao_0x01_tx, "chain": of_ao["chain"], "contract": c_ao,
             "origin_bundle": of_ao["origin_bundle"], "trusted_origin_issuer_pins": of_ao["trusted_origin_issuer_pins"],
         },
         "ADMIT",
         None,
-        "D14-H08: Historical ward assent bound via contract.assent_output spent by confirmed 0x07 anchor tx admits cleanly.",
+        "D14-H08 / draft.17 (#6b): Historical ward assent bound via confirmed 0x01 assent_anchor_txid admits cleanly.",
     )
 
-    # 3.8 D14-H08: verify_termination ward arbiter branch banned (kills L7815!) & federation missing issuance_txid (kills L10775!)
+    # 3.8 D14-H08: verify_termination ward arbiter branch banned & federation missing issuance_txid
+    c_ward_arb = copy.deepcopy(of_ao["contract"])
+    w_arb_k = _kp("s3-ward-arb-k")
+    w_arb_seal_k = _kp("s3-ward-arb-seal-k")
+    c_ward_arb["parties"].append({"party_id": "arb-1", "role": "arbiter", "signing_policy": {"m": 1, "pks": [w_arb_k["xonly"]]}})
+    c_ward_arb["seal"]["script_policy"] = {
+        "keys": {
+            "a": c_ward_arb["seal"]["script_policy"]["keys"]["a"],
+            "arbiter": w_arb_seal_k["comp"],
+            "b": c_ward_arb["seal"]["script_policy"]["keys"]["b"],
+        },
+        "kind": "branch",
+        "template": "arbiter_or_both",
+    }
     term_ward_arb = sl.sign_guardian_envelope(
         {
-            "contract_id": sl.object_id(of_ao["contract"]), "genesis": GENESIS_MAIN,
+            "contract_id": sl.object_id(c_ward_arb), "genesis": GENESIS_MAIN,
             "guardian_context": {"event_class": "contract_assent", "origin_id": of_ao["_origin_id"], "revision": 1, "ward_name": "id/child-leo"},
             "issued_at": 1795220000, "network": "main", "reason": "arbiter-ruling", "termination_branch": "arbiter",
             "type": "seallink-termination/1",
@@ -1480,7 +1499,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ORIG-006", "SL-CONT-005"],
         "termination",
         {
-            "chain": of_ao["chain"], "contract": of_ao["contract"],
+            "chain": of_ao["chain"], "contract": c_ward_arb,
             "origin_bundle": of_ao["origin_bundle"], "termination": term_ward_arb,
             "trusted_origin_issuer_pins": of_ao["trusted_origin_issuer_pins"],
         },
@@ -1761,7 +1780,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "D14-B07: Cycle in persisted journal log-head ancestor chain MUST refuse CHAIN_FRAME_INVALID.",
     )
     # (b) Grandparent L0 closed in journal.closures -> LOG_COMPROMISED (kills L5960!)
-    j_gp_cl = sv.FencedJournal(_h32("s4-j-gpcl"))
+    j_gp_cl = sv.FencedJournal(_h32("s4-j-gpcl"), chain_scope=("main", GENESIS_MAIN))
     j_gp_cl.record_closure({"log_id": eco0["log_id"], "role": "notary", "subject_kind": "log"}, "LOG_COMPROMISED", observed_at=ho2["chain"]["now"], observed_height=750010)
     add(
         "d14-b07-journal-grandparent-closed-refuse",
@@ -1866,7 +1885,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     # 4.6 D14-B12: 0x14 vout 0 OP_RETURN enforcement (kills L6273 & L6278!), handover missing vout 1 (kills L6429!),
     # EOL P2A + change ADMIT (kills L6439 <= -> <!) & EOL P2A + change + vout 3 REFUSE!
     ch_v0_op = copy.deepcopy(eco0["chain_at_cp1"])
-    ch_v0_op["txs"][eco0["cp1_tx"]]["opreturns"] = [{"script_pubkey_hex": ch_v0_op["txs"][eco0["cp1_tx"]]["opreturn_hex"], "vout": 1}]
+    ch_v0_op["txs"][eco0["cp1_tx"]]["opreturns"] = [{"script_pubkey_hex": ch_v0_op["txs"][eco0["cp1_tx"]]["opreturn_hex"], "value_sat": 0, "vout": 1}]
     add(
         "d14-b12-0x14-opreturn-at-vout1-refuse",
         ["SL-CONT-012"],
@@ -1937,7 +1956,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     # Maturing 0x14 with in_mempool=False -> REFUSE CHAIN_FRAME_INVALID!
     ch_mat_ev = copy.deepcopy(eco0["chain_at_cp1"])
     ch_mat_ev["txs"][eco0["cp1_tx"]]["outputs"]["1"]["spent_by_txid"] = _h32("s4-mat-unconf")
-    ch_mat_ev["txs"][_h32("s4-mat-unconf")] = {"confirmed_height": None, "in_mempool": False, "inputs": [sv.make_segwit_input(eco0["cp1_tx"], 1)], "outputs": {}}
+    ch_mat_ev["txs"][_h32("s4-mat-unconf")] = {"in_mempool": False, "inputs": [rm.make_policy_input(eco0["cp1_tx"], 1, eco0["seal_pol"])], "outputs": {}}
     add(
         "d14-b12-maturing-0x14-not-in-mempool-refuse",
         ["SL-CONT-012"],
@@ -1989,7 +2008,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     }
     eve_cpa_env = sl.sign_envelope(eve_cpa_p, [eve14_r["sk"]])
     eve_cpa_tx = _h32("s4-eve-cpa-tx")
-    eve_l0_leaves = [sl.ckpt_leaf(1, sl.object_id(eve_cpa_p)), sl.ckpt_leaf(2, sl.object_id(eco0["cp2_env"]["payload"]))]
+    eve_l0_leaves = [sl.ckpt_leaf(1, sl.checkpoint_state_id(eve_cpa_p)), sl.ckpt_leaf(2, sl.checkpoint_state_id(eco0["cp2_env"]["payload"]))]
     l0_term_eve_p = {
         **copy.deepcopy(ho2["l0_term_env"]["payload"]),
         "checkpoints_root": sl.rfc9162_mth(eve_l0_leaves).hex(),
@@ -2047,14 +2066,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     dr_ir_bad = sl.smt_root(kv_ir_bad)
     # Put bad_reinst at L2.seq=2 (so seq_ib == 2 after handover L2.seq==1 carries predecessor_terminal_denials_root) and keep it at L2.seq=2 (cp_b == L2.cp2)!
     l2_ir_cp1_env = ho_ir["l2_cp1_env"]
-    l2_ir_cp1_oid = sl.object_id(l2_ir_cp1_env["payload"])
-    l2_ir_ck1 = [sl.ckpt_leaf(1, l2_ir_cp1_oid)]
+    l2_ir_cp1_sid = sl.checkpoint_state_id(l2_ir_cp1_env["payload"])
+    l2_ir_ck1 = [sl.ckpt_leaf(1, l2_ir_cp1_sid)]
     l2_ir_cp2_p = {
         **ho_ir["l2_cp2_env"]["payload"],
         "batch_count": 1, "batch_root": b1_ir_root,
         "checkpoints_root": sl.rfc9162_mth(l2_ir_ck1).hex(),
         "cumulative_entries_count": 1,
-        "denials_root": dr_ir_bad, "prev_checkpoint_id": l2_ir_cp1_oid,
+        "denials_root": dr_ir_bad, "prev_checkpoint_id": l2_ir_cp1_sid,
     }
     l2_ir_cp2_env = sl.sign_envelope(l2_ir_cp2_p, [eco_ir["iss_role"]["sk"]])
     ch_ir = copy.deepcopy(ho_ir["chain"])
@@ -2067,17 +2086,17 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     ch_ir_wl["txs"][ho_ir["l0_term_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(l0_wl_cp3_env)).hex()
     # Add L2.cp3 (seq=3) so seq_b == 3 >= seq_ib (3) on L0.cp3!
     l2_ir_cp3_tx = _h32("d14-ho-ir-l2-cp3")
-    l2_ir_cp2_oid = sl.object_id(l2_ir_cp2_p)
-    l2_ir_ck2 = l2_ir_ck1 + [sl.ckpt_leaf(2, l2_ir_cp2_oid)]
+    l2_ir_cp2_sid = sl.checkpoint_state_id(l2_ir_cp2_p)
+    l2_ir_ck2 = l2_ir_ck1 + [sl.ckpt_leaf(2, l2_ir_cp2_sid)]
     l2_ir_cp3_env = sl.sign_envelope({
         **l2_ir_cp2_p, "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT,
         "checkpoints_root": sl.rfc9162_mth(l2_ir_ck2).hex(),
-        "prev_checkpoint_id": l2_ir_cp2_oid, "prev_log_outpoint": {"txid": ho_ir["l2_cp2_tx"], "vout": 1}, "seq": 3,
+        "prev_checkpoint_id": l2_ir_cp2_sid, "prev_log_outpoint": {"txid": ho_ir["l2_cp2_tx"], "vout": 1}, "seq": 3,
     }, [eco_ir["iss_role"]["sk"]])
     ch_ir_wl["txs"][ho_ir["l2_cp2_tx"]]["outputs"]["1"]["spent_by_txid"] = l2_ir_cp3_tx
     ch_ir_wl["txs"][l2_ir_cp3_tx] = {
         "block_hash": _h32("d14-ho-ir-blk-l2-3"), "confirmed_height": 750002,
-        "inputs": [sv.make_segwit_input(ho_ir["l2_cp2_tx"], 1)],
+        "inputs": [rm.make_policy_input(ho_ir["l2_cp2_tx"], 1, eco_ir["seal_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(l2_ir_cp3_env)).hex(),
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(eco_ir["seal_pol"])}},
     }
@@ -2157,7 +2176,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
                 "cp_prev": eco0["cp1_env"], "cp_prev_txid": eco0["cp1_tx"],
                 "fraud_mode": "invalid_checkpoint_chain", "genesis": GENESIS_MAIN,
                 "genesis_seal_outpoint": eco0["gen_op"], "log_id": eco0["log_id"],
-                "network": "main", "peaks": [sl.ckpt_leaf(1, sl.object_id(eco0["cp1_env"]["payload"])).hex()],
+                "network": "main", "peaks": [sl.ckpt_leaf(1, sl.checkpoint_state_id(eco0["cp1_env"]["payload"])).hex()],
                 "role": "notary", "type": "seallink-log-fraud/1",
             },
             "journal": {"journal_id": _h32("s4-3d-unav-j")},
@@ -2336,15 +2355,16 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         module="artifact-notarization",
     )
 
-    # 5.6 Post-FIRSTUPDATE header-only bridging page: exact expiry boundary (kills L7710 >= -> > & L7715!) + next_cursor.owner_policy mismatch (kills L7718!)
+    # 5.6 Post-FIRSTUPDATE header-only bridging page: exact expiry boundary & next_cursor.owner_policy mismatch
     br_cur_tx = _h32("s5-br-cur")
     # regtest name_expiry == 30: prev_h=750011 -> cursor_height=749982 gives 750011 < 749982+30=750012 (ADMIT!),
-    # while cursor_height=749981 gives EXACT 750011 == 749981+30 (REFUSE!)
+    # while cursor_height=749981 gives EXACT 750011 == 749981+30 (NAME_EXPIRED!)
     add(
         "d14-b08-tier2-post-fu-bridging-before-expiry-admit",
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
+            "expected_cursor": {"height": 749982, "owner_policy": t2_pol1, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
@@ -2365,6 +2385,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
+            "expected_cursor": {"height": 749981, "owner_policy": t2_pol1, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
@@ -2376,8 +2397,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
         },
         "REFUSE",
-        "TICKET_PROOF_INVALID",
-        "D14-B08: Post-FIRSTUPDATE header-only bridging page reaching exact expiry (prev_h == cursor_height + name_expiry) MUST refuse TICKET_PROOF_INVALID.",
+        "NAME_EXPIRED",
+        "D14-B08 / draft.17 (L4-03): Post-FIRSTUPDATE header-only bridging page reaching exact expiry (prev_h == cursor_height + name_expiry) MUST refuse NAME_EXPIRED.",
         module="artifact-notarization",
     )
     add(
@@ -2385,6 +2406,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
+            "expected_cursor": {"height": 749982, "owner_policy": t2_pol1, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
@@ -2401,18 +2423,24 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         module="artifact-notarization",
     )
 
-    # 5.7 Terminal page final_owner_policy on trailing rotation (matching, omitted->None, wrong -> kills L7724!) & non-rotation (wrong -> kills L7731!)
+    # 5.7 Terminal page final_owner_policy on trailing rotation (matching, omitted->None, wrong) & non-rotation (wrong)
     pr_tr, hdr_tr = bd11._build_synthetic_spv_proof(
         "d14-t2-tr", t2_pol1, [t2_o1["sk"]], "id/t2-tr", "{}",
         block_height=750010, block_time=1795220000, new_owner_pol=t2_pol2,
     )
-    pg_tr_base = bd13._mk_t2_page("id/t2-tr", [pr_tr], headers=[{"header_hex": hdr_tr.hex(), "height": 750010}], has_more=False)
+    tr_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_tr["prevout_tx_hex"]))["txid"]
+    tr_exp_cur = {"height": 750009, "owner_policy": t2_pol1, "txid": tr_prev_txid, "vout": 0}
+    pg_tr_base = bd13._mk_t2_page(
+        "id/t2-tr", [pr_tr], headers=[{"header_hex": hdr_tr.hex(), "height": 750010}],
+        cursor_height=750009, cursor_txid=tr_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
+        has_more=False,
+    )
     add(
         "d14-b08-tier2-terminal-trailing-rotation-final-policy-admit",
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expect_next_cursor_owner_policy": t2_pol2, "expected_owner_policy": t2_pol1,
+            "expect_next_cursor_owner_policy": t2_pol2, "expected_cursor": tr_exp_cur, "expected_owner_policy": t2_pol1,
             "page": {**pg_tr_base, "final_owner_policy": t2_pol2}, "pinned_network": "regtest",
         },
         "ADMIT",
@@ -2425,7 +2453,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expect_final_owner_policy_is_none": True, "expected_owner_policy": t2_pol1,
+            "expect_final_owner_policy_is_none": True, "expected_cursor": tr_exp_cur, "expected_owner_policy": t2_pol1,
             "page": pg_tr_base, "pinned_network": "regtest",
         },
         "ADMIT",
@@ -2438,7 +2466,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_owner_policy": t2_pol1,
+            "expected_cursor": tr_exp_cur, "expected_owner_policy": t2_pol1,
             "page": {**pg_tr_base, "final_owner_policy": t2_pol1}, "pinned_network": "regtest",
         },
         "REFUSE",
@@ -2446,13 +2474,19 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "D14-B08: Terminal page ending on trailing rotation P1->P2 with stale final_owner_policy=P1 MUST refuse TICKET_PROOF_INVALID.",
         module="artifact-notarization",
     )
-    pg_norot = bd13._mk_t2_page("id/t2-main-chk", [pr_m], headers=[{"header_hex": hdr_m.hex(), "height": 750010}], has_more=False)
+    m_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_m["prevout_tx_hex"]))["txid"]
+    m_exp_cur = {"height": 750009, "owner_policy": t2_pol1, "txid": m_prev_txid, "vout": 0}
+    pg_norot = bd13._mk_t2_page(
+        "id/t2-main-chk", [pr_m], headers=[{"header_hex": hdr_m.hex(), "height": 750010}],
+        cursor_height=750009, cursor_txid=m_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
+        has_more=False,
+    )
     add(
         "d14-b08-tier2-terminal-non-rotation-wrong-final-policy-refuse",
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_owner_policy": t2_pol1,
+            "expected_cursor": m_exp_cur, "expected_owner_policy": t2_pol1,
             "page": {**pg_norot, "final_owner_policy": t2_pol2}, "pinned_network": "regtest",
         },
         "REFUSE",

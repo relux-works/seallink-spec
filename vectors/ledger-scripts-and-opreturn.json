@@ -121,12 +121,12 @@
     }
   ],
   "cpfp_anchor": {
+    "$comment": "Informative regtest evidence directory: conformance/p2a-regtest",
     "forbidden_bare_op_true_hex": "51",
     "nc28_minrelaytxfee_base_units_per_kvb": 100000,
     "p2a_bytes": 4,
     "p2a_dust_floor_base_units": 240,
     "p2a_script_pubkey_hex": "51024e73",
-    "regtest_evidence_dir": "conformance/p2a-regtest",
     "rule": "SL-LDGR-013",
     "truc_version": 3
   },
@@ -615,13 +615,16 @@
       "action": "0x13",
       "decoded": {
         "action": "0x13",
+        "b2_reg_txid": "8367471b85813967b99e8787b03670332eba0260b56e8f2b6447c96cf272aa80",
+        "b2_reg_vout": 0,
         "commitment": "0ac3a3006af42073e8a03fbe4ae200e02b42ef403adcf5d5d8d403e396b54257",
+        "delay_blocks": 144,
         "loc_type": "0x00",
         "version": 1
       },
       "id": "VOLUNTARY_REBIND",
-      "script_bytes": 42,
-      "script_hex": "6a05534c4e4b1322010ac3a3006af42073e8a03fbe4ae200e02b42ef403adcf5d5d8d403e396b5425700"
+      "script_bytes": 80,
+      "script_hex": "6a05534c4e4b1348010ac3a3006af42073e8a03fbe4ae200e02b42ef403adcf5d5d8d403e396b542578367471b85813967b99e8787b03670332eba0260b56e8f2b6447c96cf272aa8000009000000000"
     },
     {
       "action": "0x14",
@@ -876,5 +879,5 @@
     }
   ],
   "suite": "ledger-scripts-and-opreturn",
-  "version": "1.0.0-draft.16"
+  "version": "1.0.0-draft.17"
 }

@@ -17,25 +17,25 @@
     "wire-jcs-and-hashes.json"
   ],
   "min_matrix_cases": 90,
-  "min_security_cases": 1399,
-  "min_security_refuse_cases": 1000,
-  "min_vector_checks": 300,
-  "min_exec_checks": 1516,
-  "min_schema_checks": 9900,
+  "min_security_cases": 1742,
+  "min_security_refuse_cases": 1280,
+  "min_vector_checks": 309,
+  "min_exec_checks": 1859,
+  "min_schema_checks": 11900,
   "mutation_min_sites": {
     "ref": {
-      "refusal-return": 250,
-      "wrong-code": 140,
-      "boundary": 200
+      "refusal-return": 270,
+      "wrong-code": 150,
+      "boundary": 255
     },
     "verifier": {
-      "refusal-return": 600,
-      "wrong-code": 550,
-      "boundary": 260
+      "refusal-return": 730,
+      "wrong-code": 640,
+      "boundary": 310
     },
     "adapter": {
-      "refusal-return": 10,
-      "boundary": 10
+      "refusal-return": 12,
+      "boundary": 55
     }
   }
 }

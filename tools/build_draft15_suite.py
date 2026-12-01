@@ -118,9 +118,9 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     )
     man_hw_h = sl.content_addr(man_hw)
 
-    def _auth_j(nonce: str, svc: str = "sso.example.org") -> dict[str, Any]:
+    def _auth_j(nonce: str, svc: str = "sso.example.org", *, purpose: str = "auth-challenge") -> dict[str, Any]:
         return {
-            "auth_nonces": {nonce: {"expires_at": now_hw + 60, "issued_at": now_hw, "service_id": svc, "used": False}},
+            "auth_nonces": {nonce: {"expires_at": now_hw + 60, "issued_at": now_hw, "purpose": purpose, "service_id": svc, "used": False}},
             "journal_id": _h32(f"j-{nonce}"),
         }
 
@@ -152,7 +152,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-challenge-fido2-es256-uv-admit",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_challenge",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_uv, "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_uv, "expected_origin_hosts": ["sso.example.org"], "expected_rp_id": "example.org", "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
         "ADMIT",
         None,
         "draft.15 OQ-005 closed: AuthChallenge signed with fido2-es256 (UP|UV=0x05, rp_id='example.org' matching 'sso.example.org') admits.",
@@ -163,7 +163,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-challenge-fido2-uv-unmet-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_challenge",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_up_only, "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_up_only, "expected_origin_hosts": ["sso.example.org"], "expected_rp_id": "example.org", "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
         "REFUSE",
         "WIRE_SIGNATURE",
         "draft.16 (H-06): fido2-es256 AuthEntry requiring presence='uv' MUST refuse WIRE_SIGNATURE when UV flag is 0.",
@@ -174,7 +174,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-challenge-fido2-rpid-service-mismatch-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_challenge",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_bad_rpid, "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_bad_rpid, "expected_origin_hosts": ["sso.example.org"], "expected_rp_id": "example.org", "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
         "REFUSE",
         "AUTH_CHALLENGE_INVALID",
         "draft.15: fido2-es256 AuthChallenge whose rp_id does not match service_id MUST refuse AUTH_CHALLENGE_INVALID.",
@@ -186,7 +186,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-challenge-fido2-entry-rpid-mismatch-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_challenge",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_sub_rpid, "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "challenge": ac_f2es_sub_rpid, "expected_origin_hosts": ["sso.example.org"], "expected_rp_id": "sso.example.org", "journal": _auth_j(n_f2es), "manifests": {man_hw_h: man_hw}, "service_id": "sso.example.org"},
         "REFUSE",
         "AUTH_KEY_UNPINNED",
         "draft.15: fido2-es256 AuthEntry pinned to rp_id='example.org' MUST refuse AUTH_KEY_UNPINNED for rp_id='sso.example.org'.",
@@ -203,7 +203,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-challenge-fido2-eddsa-up-admit",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_challenge",
-        {"auth_proof": aps_hw[2], "chain": fx_hw["chain"], "challenge": ac_f2ed, "journal": _auth_j(n_f2ed, "https://sso.example.org"), "manifests": {man_hw_h: man_hw}, "service_id": "https://sso.example.org"},
+        {"auth_proof": aps_hw[2], "chain": fx_hw["chain"], "challenge": ac_f2ed, "expected_origin_hosts": ["sso.example.org"], "expected_rp_id": "example.org", "journal": _auth_j(n_f2ed, "https://sso.example.org"), "manifests": {man_hw_h: man_hw}, "service_id": "https://sso.example.org"},
         "ADMIT",
         None,
         "draft.15 OQ-005 closed: AuthChallenge signed with fido2-eddsa (UP=0x01) against https:// service_id admits.",
@@ -223,7 +223,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-upgrade-fido2-es256-admit",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_ok},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "example.org", "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_ok},
         "ADMIT",
         None,
         "draft.15: AuthUpgrade signed with fido2-es256 (UP|UV) admits.",
@@ -234,7 +234,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-upgrade-fido2-bad-rpid-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_bad_rp},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_bad_rp},
         "REFUSE",
         "AUTH_CHALLENGE_INVALID",
         "draft.15: AuthUpgrade with fido2 rp_id mismatching service_id MUST refuse AUTH_CHALLENGE_INVALID.",
@@ -245,7 +245,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-upgrade-fido2-uv-unmet-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_no_uv},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "example.org", "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_no_uv},
         "REFUSE",
         "WIRE_SIGNATURE",
         "draft.16 (H-06): AuthUpgrade failing AuthEntry.presence='uv' MUST refuse WIRE_SIGNATURE.",
@@ -253,6 +253,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # 1.3 OwnerCommand & device-signed Statement with ssh-ed25519 & fido2 (UP/UV)
+    hw_alice_pin = {"name": "id/alice", "owner_policy": fx_hw["_alice_owner_pol"], "registration": fx_hw["_alice_reg"]}
     cmd_ssh = sl.sign_envelope({
         "arguments": {"brief_sha256": _h32("b-ssh"), "run_id": "run-ssh-1"},
         "command": "agent-dispatch", "exp": now_hw + 120, "genesis": GENESIS_MAIN, "iat": now_hw,
@@ -263,7 +264,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-owner-command-ssh-ed25519-admit",
         ["SL-WIRE-012", "SL-IDEN-011"],
         "owner_command",
-        {"chain": fx_hw["chain"], "command": cmd_ssh, "device_proof": dps_hw[0], "is_foreign_service": False, "owner_manifest": man_hw},
+        {"chain": fx_hw["chain"], "command": cmd_ssh, "device_proof": dps_hw[0], "expected_target_executor": "id/station-a", "is_foreign_service": False, "journal": {"journal_id": _h32("d15-oc-ssh")}, "owner_manifest": man_hw, "trust_root_pin": hw_alice_pin},
         "ADMIT",
         None,
         "draft.15: L1 OwnerCommand signed via ssh-ed25519 (SSHSIG) admits.",
@@ -279,7 +280,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-owner-command-fido2-uv-admit",
         ["SL-WIRE-012", "SL-IDEN-011"],
         "owner_command",
-        {"chain": fx_hw["chain"], "command": cmd_f2_ok, "device_proof": dps_hw[1], "is_foreign_service": False, "owner_manifest": man_hw},
+        {"chain": fx_hw["chain"], "command": cmd_f2_ok, "device_proof": dps_hw[1], "expected_rp_id": "seallink.local", "expected_target_executor": "id/station-a", "is_foreign_service": False, "journal": {"journal_id": _h32("d15-oc-f2ok")}, "owner_manifest": man_hw, "trust_root_pin": hw_alice_pin},
         "ADMIT",
         None,
         "draft.15: L2 OwnerCommand signed with fido2-es256 (UP|UV=0x05) satisfying presence='uv' admits.",
@@ -290,7 +291,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-owner-command-fido2-uv-unmet-refuse",
         ["SL-WIRE-012", "SL-IDEN-011"],
         "owner_command",
-        {"chain": fx_hw["chain"], "command": cmd_f2_nouv, "device_proof": dps_hw[1], "is_foreign_service": False, "owner_manifest": man_hw},
+        {"chain": fx_hw["chain"], "command": cmd_f2_nouv, "device_proof": dps_hw[1], "expected_rp_id": "seallink.local", "expected_target_executor": "id/station-a", "is_foreign_service": False, "journal": {"journal_id": _h32("d15-oc-f2no")}, "owner_manifest": man_hw, "trust_root_pin": hw_alice_pin},
         "REFUSE",
         "WIRE_SIGNATURE",
         "draft.16 (H-06): L2 OwnerCommand with UV=0 MUST refuse WIRE_SIGNATURE when DeviceEntry sets presence='uv'.",
@@ -308,7 +309,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-statement-fido2-up-admit",
         ["SL-WIRE-012", "SL-IDEN-006"],
         "statement",
-        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "owner_manifest": man_hw, "statement": st_cfg_ok},
+        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "owner_manifest": man_hw, "statement": st_cfg_ok},
         "ADMIT",
         None,
         "draft.15: Device-signed config-section statement via fido2-eddsa (UP=1) satisfying presence='up' admits.",
@@ -319,7 +320,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-statement-fido2-up-unmet-refuse",
         ["SL-WIRE-012", "SL-IDEN-006"],
         "statement",
-        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "owner_manifest": man_hw, "statement": st_cfg_noup},
+        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "owner_manifest": man_hw, "statement": st_cfg_noup},
         "REFUSE",
         "WIRE_SIGNATURE",
         "draft.16 (H-06): Device-signed statement with UP=0 MUST refuse WIRE_SIGNATURE when DeviceEntry requires presence='up'.",
@@ -338,6 +339,8 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         inv_p = copy.deepcopy(fx_g["invocation"]["payload"])
         inv_p["proof_path"][0]["grant_id"] = gid
         fx_g["invocation"] = sl.sign_envelope(inv_p, sign_algs, policy_pks=pks_override, m=m_override, alg=alg, rp_id=rp_id, fido2_flags=flags)
+        if rp_id is not None:
+            fx_g["executor_cfg"]["expected_rp_id"] = rp_id
         return fx_g
 
     add(
@@ -628,7 +631,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     ch_mspent["txs"][aseal_tx]["outputs"]["0"]["spent_by_txid"] = _h32("d15-mspend")
     ch_mspent["txs"][_h32("d15-mspend")] = {"confirmed_height": 750000, "inputs": [sv.make_segwit_input(aseal_tx, 0)]}
     add("d15-member-entry-proof-seal-spent-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_mspent, "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "SEAL_SPENT", "draft.15: MemberEntryProof with spent revocation seal refuses SEAL_SPENT.")
-    j_mcl = sv.FencedJournal(_h32("d15-j-mcl"))
+    j_mcl = sv.FencedJournal(_h32("d15-j-mcl"), chain_scope=("main", GENESIS_MAIN))
     j_mcl.record_closure({"outpoint": {"txid": aseal_tx, "vout": 0}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=now_hw)
     add("d15-member-entry-proof-journal-closed-refuse", ["SL-IDEN-006"], "member_entry_proof", {"chain": ch_ms15, "journal": {"closures": j_mcl.closures, "journal_id": j_mcl.journal_id}, "member_pin": mem_pin, "member_proof": mproofs15[0], "operator_manifest": man_ms15, "operator_name": "id/alice"}, "REFUSE", "SEAL_SPENT", "draft.15: MemberEntryProof with durably journaled member seal closure refuses SEAL_SPENT.")
 

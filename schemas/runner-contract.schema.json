@@ -175,6 +175,7 @@
                   "challenge": {},
                   "enabled_modules": {},
                   "expected_audience": {},
+                  "expected_origin_hosts": {},
                   "expected_rp_id": {},
                   "journal": {},
                   "manifests": {},
@@ -537,7 +538,8 @@
                   "manifests": {},
                   "origin_bundle": {},
                   "owner_manifest": {},
-                  "owner_pin": {}
+                  "owner_pin": {},
+                  "trust_root_pin": {}
                 },
                 "required": [
                   "chain",
@@ -654,6 +656,7 @@
             "multi_step_journal",
             "name_resolve",
             "notary_act",
+            "opreturn_decode",
             "origin_status",
             "owner_command",
             "raw_wire",
@@ -808,6 +811,7 @@
                   "expect_registration": {},
                   "expected_audience": {},
                   "expected_channel_binding": {},
+                  "expected_origin_hosts": {},
                   "expected_registration": {},
                   "expected_rp_id": {},
                   "journal": {},
@@ -848,6 +852,7 @@
                   "expected_account_id": {},
                   "expected_audience": {},
                   "expected_channel_binding": {},
+                  "expected_origin_hosts": {},
                   "expected_provisional_auth_alg": {},
                   "expected_provisional_auth_pubkey": {},
                   "expected_provisional_rp_id": {},
@@ -1242,14 +1247,13 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
+                  "binding_profile": {},
                   "enabled_modules": {},
                   "pinned_genesis": {},
                   "pinned_network": {},
                   "trusted_origin_issuer_pins": {}
                 },
-                "required": [
-                  "trusted_origin_issuer_pins"
-                ]
+                "required": []
               }
             }
           }
@@ -1325,6 +1329,7 @@
                   "issuer_pin": {},
                   "journal": {},
                   "origin_bundle": {},
+                  "require_custody_chain": {},
                   "resolve_at_tip": {},
                   "role": {}
                 },
@@ -1356,7 +1361,8 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
-                  "journal_id": {}
+                  "journal_id": {},
+                  "mode": {}
                 },
                 "required": [
                   "journal_id"
@@ -1420,6 +1426,7 @@
                   "expect_closure_written": {},
                   "expect_journal_writes": {},
                   "expect_log_head_txid": {},
+                  "expected_log_id": {},
                   "genesis_seal": {},
                   "is_head": {},
                   "journal": {},
@@ -1431,6 +1438,7 @@
                   "prev_checkpoint": {},
                   "prev_checkpoint_txid": {},
                   "reorg_prev_checkpoint": {},
+                  "reorg_prev_checkpoint_txid": {},
                   "reorg_prev_checkpoints_proof": {},
                   "replay_restart_check": {},
                   "required_depth": {}
@@ -1626,6 +1634,7 @@
                   "name": {},
                   "presented_role_policy": {},
                   "recent_block_height": {},
+                  "record_head": {},
                   "require_history": {},
                   "require_writer": {}
                 },
@@ -1682,6 +1691,32 @@
           "if": {
             "properties": {
               "runner": {
+                "const": "opreturn_decode"
+              }
+            },
+            "required": [
+              "runner"
+            ]
+          },
+          "then": {
+            "properties": {
+              "inputs": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "script_pubkey_hex": {}
+                },
+                "required": [
+                  "script_pubkey_hex"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "runner": {
                 "const": "origin_status"
               }
             },
@@ -1703,6 +1738,7 @@
                   "expect_rebind_outcome": {},
                   "expect_recovery_burned": {},
                   "expect_recovery_outcome": {},
+                  "expect_slot_states": {},
                   "historical_existence_only": {},
                   "journal": {},
                   "max_automaton_steps": {},
@@ -1748,7 +1784,8 @@
                   "manifests": {},
                   "origin_bundle": {},
                   "owner_manifest": {},
-                  "owner_pin": {}
+                  "owner_pin": {},
+                  "trust_root_pin": {}
                 },
                 "required": [
                   "chain",

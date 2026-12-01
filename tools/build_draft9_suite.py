@@ -255,7 +255,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     )
     # Pre-compute golden journal commitment by running reference verifier once cleanly
     _v_tmp = sv.Tier1Verifier(require_jsonschema=True)
-    _j_tmp = sv.FencedJournal(_h32("d9-co-j"))
+    _j_tmp = sv.FencedJournal(_h32("d9-co-j"), chain_scope=("main", GENESIS_MAIN))
     _p1_tmp = _v_tmp.admit_and_reserve(fx_co["invocation"], fx_co["bundle"], sv.ChainView(fx_co["chain"]), _j_tmp, fx_co["executor_cfg"])
     assert _p1_tmp.verdict == "ADMIT", _p1_tmp
     _p2_tmp = _v_tmp.commit_result(rcpt_co, _j_tmp, fx_co["executor_cfg"], invocation_id=inv_co_id, grant_id=cid_co)
@@ -642,7 +642,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "bundle": fx_su["bundle"],
             "chain": fx_su["chain"],
             "executor_cfg": fx_su["executor_cfg"],
-            "expect_total_entries": 2,
+            "expect_total_entries": 3,
             "invocation": fx_su["invocation"],
             "journal_id": _h32("d9-m3-j1"),
             "post_restart_new_invocation": inv_su_new,
@@ -683,7 +683,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "bundle": fx_su["bundle"],
             "chain": fx_su["chain"],
             "executor_cfg": fx_su["executor_cfg"],
-            "expect_total_entries": 2,
+            "expect_total_entries": 3,
             "invocation": fx_su["invocation"],
             "journal_id": _h32("d9-m3-j3"),
             "post_restart_new_invocation": inv_su_new,
@@ -805,7 +805,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         of_x["chain"]["txs"][rs_op["txid"]]["outputs"]["0"]["spent_by_txid"] = rtx
         of_x["chain"]["txs"][rtx] = {
             "confirmed_height": h_rec,
-            "inputs": [sv.make_segwit_input(rs_op["txid"], rs_op["vout"])],
+            "inputs": [rm.make_policy_input(rs_op["txid"], rs_op["vout"], rec_pol)],
             "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b2)).hex(),
             "outputs": {"0": {"script_pubkey_hex": rec_spk}},
         }
@@ -855,6 +855,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ORIG-014", "SL-ORIG-011"],
         "origin_status",
         {
+            "_preserve_missing_block_time_txids": [_h32("d9-m5-cancel-no-bt")],
             "chain": of_nbt["chain"],
             "expect_recovery_outcome": "promoted",
             "origin_bundle": of_nbt["origin_bundle"],
@@ -1213,8 +1214,13 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # Grant 2: named recipient id/peer-b, omitting fields_sha256 in peer_ctx -> FEDERATION_POLICY_DENIED!
+    pb9_pol = {"kind": "key", "pk": _kp("d9-m9-pb")["comp"]}
+    pb9_reg = {"txid": _h32("d9-m9-pbr"), "vout": 0}
+    fx_f9["chain"]["names"]["id/peer-b"] = sv.make_name_history(
+        "id/peer-b", pb9_reg, pb9_pol, {"link": {"grant": _kp("d9-m9-pb-gr")["xonly"]}}, first_height=748000, update_height=749000
+    )
     g_named_p = copy.deepcopy(g_bare["payload"])
-    g_named_p["recipient"] = {"mode": "name", "name": "id/peer-b", "owner_policy": {"kind": "key", "pk": _kp("d9-m9-pb")["comp"]}, "registration": {"txid": _h32("d9-m9-pbr"), "vout": 0}}
+    g_named_p["recipient"] = {"mode": "name", "name": "id/peer-b", "owner_policy": pb9_pol, "registration": pb9_reg}
     g_named = sl.sign_envelope(g_named_p, [fx_f9["_keys"]["alice_gr"]["sk"]])
     g_named_iss_tx = _h32("d9-m9-gnamed-0x01")
     fx_f9["chain"]["txs"][g_named_iss_tx] = {

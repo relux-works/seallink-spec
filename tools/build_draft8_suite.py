@@ -413,7 +413,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
             "bundle": fx_su["bundle"],
             "chain": fx_su["chain"],
             "executor_cfg": fx_su["executor_cfg"],
-            "expect_total_entries": 2,
+            "expect_total_entries": 3,
             "invocation": inv_su,
             "journal_id": _h32("d8-su-j1"),
             "post_restart_new_invocation": inv_su_new_nonce,
@@ -422,7 +422,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         },
         "REFUSE",
         "INVOKE_REPLAY",
-        "R3 Blocker #2: Single-use grant commits atomically in 1 terminal settlement entry (2 total journal entries) and blocks a new-nonce invocation after witness-verified restart replay (INVOKE_REPLAY).",
+        "R3 Blocker #2: Single-use grant commits atomically in 1 terminal settlement entry (3 total journal entries including manifest-head) and blocks a new-nonce invocation after witness-verified restart replay (INVOKE_REPLAY).",
     )
 
     # R1 #3: Maximal 32-quota / 64-line JournalEntry exceeds old 16384B cap and succeeds within 65536B!
@@ -455,7 +455,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # G7-11: Replay without witness head fails closed with JOURNAL_LOST; CAS concurrent writer fails with JOURNAL_FENCED!
-    j_nw = sv.FencedJournal(_h32("d8-nw-jid"))
+    j_nw = sv.FencedJournal(_h32("d8-nw-jid"), chain_scope=("main", GENESIS_MAIN))
     j_nw.append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
     add(
         "d8-g7-11-replay-without-witness-fails-closed-journal-lost",
@@ -500,6 +500,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     of_r2["chain"]["txs"][rec_s2["txid"]]["outputs"]["0"]["spent_by_txid"] = withheld_rec_tx
     of_r2["chain"]["txs"][withheld_rec_tx] = {
         "confirmed_height": 749600,
+        "inputs": [rm.make_policy_input(rec_s2["txid"], rec_s2["vout"], rec_s2["script_policy"])],
         "opreturn_hex": sl.encode_opreturn(0x0C, _h32("d8-r2g01-withheld-b2")).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s2["script_policy"])}},
     }
@@ -655,6 +656,11 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         fx_s4["bundle"]["manifests"][leo_man_h] = leo_man
         fx_s4["bundle"]["origin_bundle"] = of_s4["origin_bundle"]
         fx_s4["trusted_origin_issuer_pins"] = of_s4["trusted_origin_issuer_pins"]
+        fx_s4["executor_cfg"].setdefault("mailbox_bindings", {})["mailbox:id/child-leo:work"] = {
+            "name": "id/child-leo",
+            "owner_policy": active_pol,
+            "registration": of_s4["origin_bundle"]["name_binding"]["registration"],
+        }
 
         gp_s4 = copy.deepcopy(fx_s4["bundle"]["grants"][0]["payload"])
         gp_s4["issuer"] = {
@@ -1176,8 +1182,8 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         "invocation",
         fx_mc,
         "REFUSE",
-        "CONTRACT_CONFIG_MISMATCH",
-        "R2-01: Disclosed MachineClauseTerms.config_sha256 mismatching contract.config_sha256 MUST refuse CONTRACT_CONFIG_MISMATCH.",
+        "CONTRACT_TERMS_MISMATCH",
+        "R2-01 / L3-20: Disclosed MachineClauseTerms.config_sha256 mismatching contract.config_sha256 MUST refuse CONTRACT_TERMS_MISMATCH.",
     )
 
     # R2-02: 0x07 contract anchor missing block_time -> fail closed CHAIN_FRAME_INVALID (no silent wall-clock fallback!)
@@ -1190,6 +1196,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         "outputs": {},
         # intentionally omits block_time!
     }
+    fx_r202["_preserve_missing_block_time_txids"] = [c_anch_tx]
     add(
         "d8-r2-02-contract-anchor-missing-block-time-refuse",
         ["SL-CONT-004"],
@@ -1538,12 +1545,17 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     # 6c. Federated Screening & PII Disclosure (module="federated-screening"): mandatory holder manifest + strict direct hop!
     fx_fd = rm._base_invocation_fixture()
     ag1_own = _kp("d8-fed-ag1-own")
+    ag1_pol = {"kind": "key", "pk": ag1_own["comp"]}
+    ag1_reg = {"txid": _h32("d8-fed-ag1-reg"), "vout": 0}
+    fx_fd["chain"]["names"]["id/agent-1"] = sv.make_name_history(
+        "id/agent-1", ag1_reg, ag1_pol, {"link": {"grant": _kp("d8-fed-ag1-gr")["xonly"]}}, first_height=748000, update_height=749000
+    )
     fd_gp = copy.deepcopy(fx_fd["bundle"]["grants"][0]["payload"])
     fd_gp["recipient"] = {
         "mode": "name",
         "name": "id/agent-1",
-        "owner_policy": {"kind": "key", "pk": ag1_own["comp"]},
-        "registration": {"txid": _h32("d8-fed-ag1-reg"), "vout": 0},
+        "owner_policy": ag1_pol,
+        "registration": ag1_reg,
     }
     _reanchor(fx_fd, fd_gp)
     p256_fd_sk = sl.deterministic_p256_privkey("d8-fed-p256-l2")
@@ -1682,7 +1694,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     fx_jf = rm._base_invocation_fixture()
     jid_jf = _h32("d8-mk-jf")
     fx_jf["journal"] = {"journal_id": jid_jf}
-    fx_jf["external_witness"] = {"active_write_token": 2, "commitment": sl.journal_commit_init(jid_jf), "journal_id": jid_jf, "pos": 0}
+    fx_jf["external_witness"] = {"active_write_token": 2, "commitment": sl.journal_commit_init(jid_jf, "main", GENESIS_MAIN), "journal_id": jid_jf, "pos": 0}
     fx_jf["write_token"] = 1
     add("d8-mk-append-journal-fenced", ["SL-GRNT-014"], "invocation", fx_jf, "REFUSE", "JOURNAL_FENCED",
         "Stale write_token against external CAS witness during admit_and_reserve MUST refuse JOURNAL_FENCED.")
@@ -1690,7 +1702,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     fx_jl = rm._base_invocation_fixture()
     jid_jl = _h32("d8-mk-jl")
     fx_jl["journal"] = {"journal_id": jid_jl}
-    fx_jl["external_witness"] = {"active_write_token": 1, "commitment": sl.journal_commit_init(jid_jl), "journal_id": _h32("wrong-jid-jl"), "pos": 0}
+    fx_jl["external_witness"] = {"active_write_token": 1, "commitment": sl.journal_commit_init(jid_jl, "main", GENESIS_MAIN), "journal_id": _h32("wrong-jid-jl"), "pos": 0}
     fx_jl["write_token"] = 1
     add("d8-mk-append-journal-lost", ["SL-GRNT-014"], "invocation", fx_jl, "REFUSE", "JOURNAL_LOST",
         "External CAS witness journal_id mismatch during admit_and_reserve MUST refuse JOURNAL_LOST.")
@@ -1705,7 +1717,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         "recorded_at": 1795220050,
         "reservations": [{"account": "own", "amount": "1", "bucket_id": "term", "grant_id": _h32("d8-sz-g"), "quota_kind": "seallink/count", "resource": "X", "unit": "reads", "window": "term"}],
     }
-    probe_sz_entry = {"body": base_sz_body, "journal_id": jid_sz, "kind": "reservation", "pos": 1, "prev_commitment": sl.journal_commit_init(jid_sz), "type": "seallink-journal-entry/1"}
+    probe_sz_entry = {"body": base_sz_body, "journal_id": jid_sz, "kind": "reservation", "pos": 1, "prev_commitment": sl.journal_commit_init(jid_sz, "main", GENESIS_MAIN), "type": "seallink-journal-entry/1"}
     pad_exact = 65536 - len(sl.jcs_encode(probe_sz_entry)) + 1
     body_65536 = copy.deepcopy(base_sz_body)
     body_65536["reservations"][0]["resource"] = "X" * pad_exact
@@ -1722,8 +1734,9 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     fx_w0 = rm._base_invocation_fixture()
     exec_pin_w0 = {"key": fx_w0["executor_cfg"]["key"], "name": fx_w0["executor_cfg"]["name"]}
     q_dup = {"kind": "seallink/count", "max": "1", "resource": "mailbox:id/alice:work", "unit": "reads", "window": "term"}
+    q_dup2 = {**q_dup, "max": "2"}
     so_dup_env = sl.sign_envelope(
-        {"executor": exec_pin_w0, "exp": fx_w0["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_w0["chain"]["now"] - 10, "network": "main", "nonce": _h32("d8-mk-sodup"), "op": "open", "proof_path": fx_w0["invocation"]["payload"]["proof_path"], "quotas": [q_dup, copy.deepcopy(q_dup)], "slot_binding": "tls-dup", "type": "seallink-session-open/1"},
+        {"executor": exec_pin_w0, "exp": fx_w0["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_w0["chain"]["now"] - 10, "network": "main", "nonce": _h32("d8-mk-sodup"), "op": "open", "proof_path": fx_w0["invocation"]["payload"]["proof_path"], "quotas": [q_dup, q_dup2], "slot_binding": "tls-dup", "type": "seallink-session-open/1"},
         [fx_w0["_keys"]["agent_req"]["sk"]],
     )
     add("d8-mk-session-open-dup-quota-wire-constraint", ["SL-WIRE-010", "SL-GRNT-013"], "raw_wire",
@@ -1786,7 +1799,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         {"at_height": h_bind_0 - 1, "chain": of0["chain"], "origin_bundle": of0["origin_bundle"], "trusted_origin_issuer_pins": of0["trusted_origin_issuer_pins"]},
         "REFUSE", "ORIGIN_BINDING_INVALID", "Initial NameBinding anchored strictly after historical eval_h MUST refuse ORIGIN_BINDING_INVALID.")
 
-    j_ocl = sv.FencedJournal(_h32("d8-mk-ocl"))
+    j_ocl = sv.FencedJournal(_h32("d8-mk-ocl"), chain_scope=("main", GENESIS_MAIN))
     j_ocl.record_closure({"subject_id": of0["_origin_id"], "subject_kind": "origin"}, "SUBJECT_ENDED", observed_at=of0["chain"]["now"], observed_height=of0["chain"]["tip_height"])
     add("d8-mk-origin-persisted-closure", ["SL-ORIG-012"], "origin_status",
         {"chain": of0["chain"], "journal": {"closures": j_ocl.closures, "journal_id": j_ocl.journal_id}, "origin_bundle": of0["origin_bundle"], "trusted_origin_issuer_pins": of0["trusted_origin_issuer_pins"]},
@@ -1952,7 +1965,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         b2_id = sl.object_id(b2)
         t_rc = _h32(f"d8-mk-trc-{h_rec}-{h_cancel}-{cancel_bt}-{cap_h}-{trunc_old}")
         of_rc["chain"]["txs"][rec_s["txid"]]["outputs"]["0"]["spent_by_txid"] = t_rc
-        of_rc["chain"]["txs"][t_rc] = {"confirmed_height": h_rec, "opreturn_hex": sl.encode_opreturn(0x0C, b2_id).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s["script_policy"])}}}
+        of_rc["chain"]["txs"][t_rc] = {"confirmed_height": h_rec, "inputs": [rm.make_policy_input(rec_s["txid"], rec_s["vout"], rec_s["script_policy"])], "opreturn_hex": sl.encode_opreturn(0x0C, b2_id).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s["script_policy"])}}}
         of_rc["origin_bundle"]["recovery_bindings"] = [b2]
         of_rc["chain"]["names"]["id/child-leo-rec-mk"] = sv.make_name_history("id/child-leo-rec-mk", b2["registration"], b2["owner_policy"], {"link": {"origin": of_rc["_origin_id"]}}, first_height=h_rec - 20, update_height=h_rec - 10)
         if cap_h is not None:
@@ -2087,7 +2100,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "Cyclic post-0x0f new_vacant slot spend MUST exhaust trace_slot and refuse ORIGIN_STATUS_INCOMPLETE.")
 
     # verify_ward_approvals: persisted guardian_slot closure & guardian missing link.grant (kills L3567, L3593!)
-    j_gcl = sv.FencedJournal(_h32("d8-mk-gcl"))
+    j_gcl = sv.FencedJournal(_h32("d8-mk-gcl"), chain_scope=("main", GENESIS_MAIN))
     j_gcl.record_closure({"origin_id": oid_sl, "outpoint": {"txid": rm._h32("og1-init-0x12"), "vout": 0}, "slot": 1, "subject_kind": "guardian_slot"}, "SEAL_SPENT", observed_at=of_sl_eq["chain"]["now"], observed_height=of_sl_eq["chain"]["tip_height"])
     add("d8-mk-ward-approvals-persisted-slot-closure", ["SL-ORIG-006"], "assent",
         {"assent": wa_sl, "chain": of_sl_eq["chain"], "contract": of_sl_eq["contract"], "journal": {"closures": j_gcl.closures, "journal_id": j_gcl.journal_id}, "origin_bundle": of_sl_eq["origin_bundle"], "trusted_origin_issuer_pins": of_sl_eq["trusted_origin_issuer_pins"]},
@@ -2175,13 +2188,13 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     ch_crcl["names"]["id/notary-mk"] = sv.make_name_history("id/notary-mk", c_iss_reg, c_iss_pol, {"link": {"notary": c_iss_k["xonly"]}}, first_height=748000, update_height=748500)
     ch_crcl["txs"][cr_atx] = {"confirmed_height": 749100, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(cr_env)).hex(), "outputs": {}}
     ch_crcl["txs"][not_atx] = {"confirmed_height": 749100, "opreturn_hex": sl.encode_opreturn(0x04, sl.content_addr(not_env)).hex(), "outputs": {}}
-    j_crcl = sv.FencedJournal(_h32("d8-mk-crcl"))
+    j_crcl = sv.FencedJournal(_h32("d8-mk-crcl"), chain_scope=("main", GENESIS_MAIN))
     j_crcl.record_closure({"subject_id": cr_id, "subject_kind": "credential"}, "CRED_REVOKED_FOR_CAUSE", observed_at=fx_w0["chain"]["now"], observed_height=fx_w0["chain"]["tip_height"])
     add("d8-mk-credential-persisted-closure", ["SL-CONT-008"], "credential",
         {"anchor_txid": cr_atx, "chain": ch_crcl, "credential": cr_env, "journal": {"closures": j_crcl.closures, "journal_id": j_crcl.journal_id}},
         "REFUSE", "CRED_REVOKED_FOR_CAUSE", "Persisted credential closure in FencedJournal MUST refuse CRED_REVOKED_FOR_CAUSE at Step 8 (SPEC-05 §4.2).")
 
-    j_ncl = sv.FencedJournal(_h32("d8-mk-ncl"))
+    j_ncl = sv.FencedJournal(_h32("d8-mk-ncl"), chain_scope=("main", GENESIS_MAIN))
     j_ncl.record_closure({"subject_id": not_id, "subject_kind": "credential"}, "CRED_REVOKED_FOR_CAUSE", observed_at=fx_w0["chain"]["now"], observed_height=fx_w0["chain"]["tip_height"])
     add("d8-mk-notary-persisted-closure", ["SL-CONT-011"], "notary_act",
         {"anchor_txid": not_atx, "chain": ch_crcl, "journal": {"closures": j_ncl.closures, "journal_id": j_ncl.journal_id}, "notary": not_env},
@@ -2210,7 +2223,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     ]
     gp_fwcl = {**copy.deepcopy(fx_fwcl["bundle"]["grants"][0]["payload"]), "contract_id": cid_fwcl}
     _reanchor(fx_fwcl, gp_fwcl)
-    j_fw = sv.FencedJournal(_h32("d8-mk-jfw"))
+    j_fw = sv.FencedJournal(_h32("d8-mk-jfw"), chain_scope=("main", GENESIS_MAIN))
     j_fw.record_closure({"subject_id": fw_id_cl, "subject_kind": "contract"}, "SEAL_SPENT", observed_at=fx_fwcl["chain"]["now"], observed_height=fx_fwcl["chain"]["tip_height"])
     fx_fwcl["journal"] = {"closures": j_fw.closures, "journal_id": j_fw.journal_id}
     add("d8-mk-framework-persisted-closure", ["SL-CONT-005"], "invocation", fx_fwcl, "REFUSE", "SEAL_SPENT",
@@ -2453,7 +2466,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         {"chain": fx_fd2["chain"], "grant": g_fd2_wnet, "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peers": ["id/peer-b"]}},
         "REFUSE", "CHAIN_MISMATCH", "Federation disclosure with wrong-network grant MUST refuse CHAIN_MISMATCH.")
 
-    j_fdcl = sv.FencedJournal(_h32("d8-mk-fdcl"))
+    j_fdcl = sv.FencedJournal(_h32("d8-mk-fdcl"), chain_scope=("main", GENESIS_MAIN))
     j_fdcl.record_closure({"subject_id": gid_fd2, "subject_kind": "grant"}, "GRANT_CLOSED", observed_at=fx_fd2["chain"]["now"], observed_height=fx_fd2["chain"]["tip_height"])
     add("d8-mk-2a-federation-persisted-grant-closure", ["SL-SERV-004"], "federation",
         {"chain": fx_fd2["chain"], "grant": g_fd2, "journal": {"closures": j_fdcl.closures, "journal_id": j_fdcl.journal_id}, "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peers": ["id/peer-b"]}},
@@ -2463,7 +2476,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     ch_fd_na = rm.sync_chain_tip(copy.deepcopy(fx_fd2["chain"]), height=gp_fd2["not_after_height"])
     fd2_iss_txid = fx_fd2["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     add("d8-mk-2a-federation-screening-exact-nb-admit", ["SL-SERV-004"], "federation",
-        {"chain": ch_fd_nb, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdnb-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peers": ["id/peer-b"]}},
+        {"chain": ch_fd_nb, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdnb-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peer_keys": {"id/peer-b": {"m": 1, "pks": [fx_fd2["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-b"]}},
         "ADMIT", None, "Federation screening at exact tip_height == not_before_height MUST admit.")
     add("d8-mk-2a-federation-screening-exact-na-refuse", ["SL-SERV-004"], "federation",
         {"chain": ch_fd_na, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdna-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peers": ["id/peer-b"]}},
@@ -2491,7 +2504,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     ):
         fx_wr = rm._base_invocation_fixture()
         j_wr_id = _h32(f"d8-mk-wr-{r_mode}")
-        j_wr_0 = sv.FencedJournal(j_wr_id)
+        j_wr_0 = sv.FencedJournal(j_wr_id, chain_scope=("main", GENESIS_MAIN))
         fx_wr["journal"] = {"journal_id": j_wr_id}
         fx_wr["external_witness"] = {"active_write_token": 1, "commitment": j_wr_0.commitment, "journal_id": j_wr_id, "pos": 0}
         fx_wr["write_token"] = 1

@@ -35,9 +35,12 @@ import ast
 import concurrent.futures
 import io
 import json
+import multiprocessing
 import os
 import re
+import select
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -54,7 +57,14 @@ TARGET_FILES = {
     "ref": "tools/seallink_ref.py",
     "adapter": "tools/nc_rpc_adapter.py",
 }
-SKIP_FUNCTIONS = frozenset({"run_verifier_mutation_tests", "self_test", "main"})
+SKIP_FUNCTIONS = frozenset({
+    "run_verifier_mutation_tests",
+    "self_test",
+    "main",
+    "make_segwit_input",
+    "make_single_use_spend_input",
+    "make_name_history",
+})
 
 
 def _load_registered_refusal_codes() -> set[str]:
@@ -243,7 +253,10 @@ def _apply_mutation(orig_lines: list[str], site: dict[str, Any]) -> str:
     mut_lines = list(orig_lines)
     if site["op"] == "refusal-return":
         indent = orig_line[: len(orig_line) - len(orig_line.lstrip())]
-        mut_lines[lidx] = indent + "pass  # MUTANT"
+        if site.get("code") == "return False":
+            mut_lines[lidx] = indent + "return True  # MUTANT"
+        else:
+            mut_lines[lidx] = indent + "pass  # MUTANT"
     else:
         mut_lines[lidx] = orig_line[: site["c0"]] + site["new"] + orig_line[site["c1"] :]
     return "\n".join(mut_lines) + "\n"
@@ -288,6 +301,282 @@ def _run_baseline(target_keys: list[str], py_exe: str) -> tuple[bool, str]:
     return True, ""
 
 
+def _preload_schema_store(repo_copy: Path) -> dict[str, Any] | None:
+    """Pre-compile Draft 2020-12 schema Registry + every schemas/*.schema.json & $defs validator once per worker for COW sharing."""
+    try:
+        from jsonschema import Draft202012Validator
+        from referencing import Registry, Resource
+        from referencing.jsonschema import DRAFT202012
+    except ImportError:
+        return None
+    schemas_dir = repo_copy / "schemas"
+    resources = []
+    id_by_name: dict[str, str] = {}
+    docs_by_name: dict[str, dict[str, Any]] = {}
+    for p in sorted(schemas_dir.glob("*.schema.json")):
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        uri = doc.get("$id", f"https://seallink.org/schemas/{p.name}")
+        id_by_name[p.name] = uri
+        docs_by_name[p.name] = doc
+        resources.append((uri, Resource.from_contents(doc, default_specification=DRAFT202012)))
+    reg = Registry().with_resources(resources)
+    validators: dict[str, Any] = {}
+    for sname, uri in id_by_name.items():
+        v_top = Draft202012Validator({"$ref": uri}, registry=reg)
+        next(v_top.iter_errors(None), None)
+        validators[sname] = v_top
+        validators[f"schemas/{sname}"] = v_top
+        for dname in docs_by_name[sname].get("$defs", {}):
+            v_def = Draft202012Validator({"$ref": f"{uri}#/$defs/{dname}"}, registry=reg)
+            next(v_def.iter_errors(None), None)
+            validators[f"schemas/{sname}#/$defs/{dname}"] = v_def
+    return {
+        "available": True,
+        "registry": reg,
+        "validator_cls": Draft202012Validator,
+        "id_by_name": id_by_name,
+        "validators": validators,
+    }
+
+
+_SHARED_FORK_STATE: dict[str, Any] = {}
+
+
+def _collect_verifier_line_hints(
+    preloaded_vectors: dict[str, dict[str, Any]],
+    preloaded_schema_store: dict[str, Any],
+) -> dict[int, list[tuple[str, int]]]:
+    """Run one isolated forked pass with Python sys.monitoring to map each verifier line to its most targeted covering cases.
+
+    Pure ordering hint: every non-killed mutant STILL runs the 100% full unmodified oracle before any 'survived'.
+    Running in a forked child keeps `seallink_verifier` strictly unimported in the parent process.
+    """
+    if not hasattr(os, "fork") or not hasattr(sys, "monitoring"):
+        return {}
+    r_fd, w_fd = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(r_fd)
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, 1)
+        os.dup2(devnull, 2)
+        os.close(devnull)
+        line_hits: dict[int, list[tuple[int, str, int]]] = {}
+        try:
+            os.chdir(str(ROOT))
+            sys.dont_write_bytecode = True
+            if str(ROOT / "tools") not in sys.path:
+                sys.path.insert(0, str(ROOT / "tools"))
+            import seallink_verifier as sv  # type: ignore[import-not-found]
+            if hasattr(sv, "_SCHEMA_REGISTRY_STATE"):
+                sv._SCHEMA_REGISTRY_STATE = {
+                    **preloaded_schema_store,
+                    "validators": dict(preloaded_schema_store["validators"]),
+                }
+            import build_refusal_matrix as rm  # type: ignore[import-not-found]
+            import build_security_suite as bss  # type: ignore[import-not-found]
+            sv_file = os.path.realpath(sv.__file__ or "")
+            tool_id = sys.monitoring.PROFILER_ID
+            sys.monitoring.use_tool_id(tool_id, "seallink_mut_hints")
+            cur_lines: set[int] = set()
+            _disable = sys.monitoring.DISABLE
+
+            def _on_line(code: Any, lineno: int) -> Any:
+                if code.co_filename == sv_file or os.path.realpath(code.co_filename) == sv_file:
+                    cur_lines.add(lineno)
+                    return None
+                return _disable
+
+            sys.monitoring.register_callback(tool_id, sys.monitoring.events.LINE, _on_line)
+            sys.monitoring.set_events(tool_id, sys.monitoring.events.LINE)
+
+            for idx, case in enumerate(preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", [])):
+                run_case = case
+                if case.get("module") == "core" and "enabled_modules" not in case.get("inputs", {}):
+                    run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
+                cur_lines.clear()
+                rm.execute_matrix_case(run_case, require_jsonschema=True)
+                n_cov = len(cur_lines)
+                for ln in cur_lines:
+                    line_hits.setdefault(ln, []).append((n_cov, "mat", idx))
+
+            for idx, case in enumerate(preloaded_vectors.get("security-conformance.json", {}).get("cases", [])):
+                run_case = case
+                if case.get("module") == "core" and "enabled_modules" not in case.get("inputs", {}):
+                    run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
+                cur_lines.clear()
+                bss.execute_security_case(run_case, require_jsonschema=True)
+                n_cov = len(cur_lines)
+                for ln in cur_lines:
+                    line_hits.setdefault(ln, []).append((n_cov, "sec", idx))
+
+            sys.monitoring.set_events(tool_id, 0)
+            sys.monitoring.free_tool_id(tool_id)
+            compact: dict[str, list[list[Any]]] = {}
+            for ln, entries in line_hits.items():
+                entries.sort(key=lambda t: (t[0], t[1], t[2]))
+                compact[str(ln)] = [[kind, idx] for _, kind, idx in entries[:24]]
+            payload = json.dumps(compact).encode("utf-8")
+        except BaseException:
+            payload = b"{}"
+        try:
+            view = memoryview(payload)
+            off = 0
+            while off < len(view):
+                off += os.write(w_fd, view[off : off + 65536])
+        finally:
+            os.close(w_fd)
+            os._exit(0)
+    os.close(w_fd)
+    buf: list[bytes] = []
+    while True:
+        b = os.read(r_fd, 65536)
+        if not b:
+            break
+        buf.append(b)
+    os.close(r_fd)
+    os.waitpid(pid, 0)
+    try:
+        raw = json.loads(b"".join(buf).decode("utf-8"))
+        return {int(k): [(it[0], int(it[1])) for it in v] for k, v in raw.items()}
+    except Exception:
+        return {}
+
+
+def _run_forked_oracle(
+    repo_copy: Path,
+    target_key: str,
+    preloaded_vectors: dict[str, dict[str, Any]] | None,
+    reg_codes: set[str],
+    preloaded_schema_store: dict[str, Any] | None = None,
+    hint_cases: list[tuple[str, dict[str, Any]]] | None = None,
+    timeout_s: float = 120.0,
+) -> tuple[str, str]:
+    """Run the exact oracle in an isolated COW-forked child inheriting pre-parsed vectors & compiled schemas."""
+    r_fd, w_fd = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        os.close(r_fd)
+        devnull = os.open(os.devnull, os.O_WRONLY)
+        os.dup2(devnull, 1)
+        os.dup2(devnull, 2)
+        os.close(devnull)
+        outcome, tail = "survived", ""
+        try:
+            os.chdir(str(repo_copy))
+            sys.dont_write_bytecode = True
+            if str(repo_copy / "tools") not in sys.path:
+                sys.path.insert(0, str(repo_copy / "tools"))
+            if target_key == "adapter":
+                import nc_rpc_adapter as nca  # type: ignore[import-not-found]
+                nca.self_test()
+            elif target_key == "verifier":
+                import seallink_verifier as sv  # type: ignore[import-not-found]
+                if preloaded_schema_store is not None and hasattr(sv, "_SCHEMA_REGISTRY_STATE"):
+                    sv._SCHEMA_REGISTRY_STATE = {
+                        **preloaded_schema_store,
+                        "validators": dict(preloaded_schema_store["validators"]),
+                    }
+                import seallink_ref as sl  # type: ignore[import-not-found]
+                import build_refusal_matrix as rm  # type: ignore[import-not-found]
+                import build_security_suite as bss  # type: ignore[import-not-found]
+                import speclint as sp  # type: ignore[import-not-found]
+                assert preloaded_vectors is not None
+                errs: list[str] = []
+                # Coverage-guided fast-kill hint probe (pure ordering hint; full oracle ALWAYS runs if hints pass!)
+                if hint_cases:
+                    for hkind, hcase in hint_cases:
+                        run_hc = hcase
+                        if hcase.get("module") == "core" and "enabled_modules" not in hcase.get("inputs", {}):
+                            run_hc = {**hcase, "inputs": {**hcase["inputs"], "enabled_modules": ["core"]}}
+                        if hkind == "mat":
+                            got_m = rm.execute_matrix_case(run_hc, require_jsonschema=True)
+                            if got_m != hcase["expected_refusal"]:
+                                errs.append(f"refusal-coverage-matrix '{hcase['code']}': expected {hcase['expected_refusal']}, got {got_m!r}")
+                                break
+                        else:
+                            gv, gc = bss.execute_security_case(run_hc, require_jsonschema=True)
+                            if gv != hcase["expected_verdict"] or gc != hcase.get("expected_refusal"):
+                                errs.append(f"security-conformance '{hcase['id']}': expected {(hcase['expected_verdict'], hcase.get('expected_refusal'))}, got {(gv, gc)}")
+                                break
+                # Run verifier-exercising constraints fixtures next (fast!)
+                if not errs and "constraints-and-schemas.json" in preloaded_vectors:
+                    t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
+                    for neg in preloaded_vectors["constraints-and-schemas.json"].get("negative_semantic_fixtures", []):
+                        ok_w, code_w = t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
+                        if neg["expected_refusal"] == "GRANT_TEXT_FORBIDDEN":
+                            if not ok_w or "terms_text" not in neg["object"]["payload"]:
+                                errs.append(f"semantic fixture '{neg['id']}' unexpected wire failure {code_w}")
+                                break
+                        elif ok_w or code_w != neg["expected_refusal"]:
+                            errs.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
+                            break
+                if not errs:
+                    sp.execute_traces_and_matrix(preloaded_vectors, reg_codes, True, errs, fail_fast=True)
+                if errs:
+                    outcome, tail = "semantic_fail", str(errs[0])[:140]
+            else:
+                import seallink_ref as sl  # type: ignore[import-not-found]
+                sl.self_test()
+                import seallink_verifier as sv  # type: ignore[import-not-found]
+                if preloaded_schema_store is not None and hasattr(sv, "_SCHEMA_REGISTRY_STATE"):
+                    sv._SCHEMA_REGISTRY_STATE = {
+                        **preloaded_schema_store,
+                        "validators": dict(preloaded_schema_store["validators"]),
+                    }
+                import speclint as sp  # type: ignore[import-not-found]
+                assert preloaded_vectors is not None
+                errs = []
+                sp.verify_all_vectors(preloaded_vectors, reg_codes, True, errs, fail_fast=True)
+                if errs:
+                    outcome, tail = "semantic_fail", str(errs[0])[:140]
+        except AssertionError as exc:
+            outcome, tail = "semantic_fail", f"AssertionError: {exc}"[:140]
+        except BaseException as exc:
+            outcome, tail = "exception", f"{type(exc).__name__}: {exc}"[:140]
+        try:
+            os.write(w_fd, json.dumps([outcome, tail]).encode("utf-8"))
+        finally:
+            os.close(w_fd)
+            os._exit(0)
+    os.close(w_fd)
+    chunks: list[bytes] = []
+    deadline = time.monotonic() + timeout_s
+    timed_out = False
+    try:
+        while True:
+            rem = deadline - time.monotonic()
+            if rem <= 0:
+                timed_out = True
+                break
+            rlist, _, _ = select.select([r_fd], [], [], min(rem, 0.5))
+            if rlist:
+                chunk = os.read(r_fd, 4096)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+    finally:
+        os.close(r_fd)
+    if timed_out:
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        os.waitpid(pid, 0)
+        return "timeout", "timeout"
+    _, status = os.waitpid(pid, 0)
+    raw = b"".join(chunks).decode("utf-8", errors="replace").strip()
+    if raw:
+        try:
+            res = json.loads(raw)
+            return str(res[0]), str(res[1])
+        except Exception:
+            pass
+    if status != 0:
+        return "exception", f"child exited with status {status}"
+    return "survived", ""
+
+
 def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[str, Any]]:
     wid, chunk, py_exe, strict_semantic = args
     if not chunk:
@@ -300,6 +589,29 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[
             repo_copy,
             ignore=shutil.ignore_patterns(".git", "site", "__pycache__", "*.pyc", "dist", ".temp"),
         )
+        use_fork = hasattr(os, "fork")
+        preloaded_vectors: dict[str, dict[str, Any]] | None = _SHARED_FORK_STATE.get("preloaded_vectors")
+        preloaded_schema_store: dict[str, Any] | None = _SHARED_FORK_STATE.get("preloaded_schema_store")
+        reg_codes: set[str] = _SHARED_FORK_STATE.get("reg_codes", set())
+        line_hints: dict[int, list[tuple[str, int]]] = _SHARED_FORK_STATE.get("line_hints", {})
+        sec_cases: list[dict[str, Any]] = []
+        mat_cases: list[dict[str, Any]] = []
+        sec_by_id: dict[str, dict[str, Any]] = {}
+        if use_fork and any(s["target"] != "adapter" for s in chunk):
+            if preloaded_vectors is None:
+                reg_codes = _load_registered_refusal_codes()
+                preloaded_vectors = {
+                    p.name: json.loads(p.read_text(encoding="utf-8"))
+                    for p in sorted((repo_copy / "vectors").glob("*.json"))
+                }
+            if preloaded_schema_store is None:
+                preloaded_schema_store = _preload_schema_store(repo_copy)
+            sec_cases = preloaded_vectors.get("security-conformance.json", {}).get("cases", [])
+            mat_cases = preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", [])
+            for sc in sec_cases:
+                if isinstance(sc, dict) and isinstance(sc.get("id"), str):
+                    sec_by_id[sc["id"]] = sc
+        func_hints: dict[str, list[str]] = {}
         orig_by_file: dict[str, list[str]] = {}
         results: list[dict[str, Any]] = []
         last_rel: str | None = None
@@ -312,18 +624,55 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[
             last_rel = rel
             tf = repo_copy / rel
             tf.write_text(_apply_mutation(orig_by_file[rel], s), encoding="utf-8")
-            try:
-                proc = subprocess.run(
-                    _oracle_cmd(py_exe, s["target"]),
-                    cwd=str(repo_copy),
-                    env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
-                    capture_output=True,
-                    text=True,
-                    timeout=120,
+            if use_fork:
+                hint_objs: list[tuple[str, dict[str, Any]]] | None = None
+                if s["target"] == "verifier":
+                    h_list: list[tuple[str, dict[str, Any]]] = []
+                    seen_h: set[tuple[str, int]] = set()
+                    # Exact line coverage hints first (and adjacent lines for multi-line conditionals)
+                    for probe_ln in (s["line"], s["line"] - 1, s["line"] + 1):
+                        for hkind, hidx in line_hints.get(probe_ln, ()):
+                            if (hkind, hidx) in seen_h:
+                                continue
+                            seen_h.add((hkind, hidx))
+                            if hkind == "mat" and 0 <= hidx < len(mat_cases):
+                                h_list.append(("mat", mat_cases[hidx]))
+                            elif hkind == "sec" and 0 <= hidx < len(sec_cases):
+                                h_list.append(("sec", sec_cases[hidx]))
+                            if len(h_list) >= 20:
+                                break
+                        if len(h_list) >= 20:
+                            break
+                    for cid in func_hints.get(s["function"], ()):
+                        if cid in sec_by_id:
+                            h_list.append(("sec", sec_by_id[cid]))
+                    if h_list:
+                        hint_objs = h_list
+                outcome, tail = _run_forked_oracle(
+                    repo_copy, s["target"], preloaded_vectors, reg_codes, preloaded_schema_store, hint_objs, timeout_s=120.0
                 )
-                outcome, tail = _classify_outcome(proc)
-            except subprocess.TimeoutExpired:
-                outcome, tail = "timeout", "timeout"
+                if outcome == "semantic_fail" and tail.startswith("security-conformance '"):
+                    cid_hit = tail.split("'", 2)[1]
+                    if cid_hit in sec_by_id:
+                        hl = func_hints.setdefault(s["function"], [])
+                        if cid_hit in hl:
+                            hl.remove(cid_hit)
+                        hl.insert(0, cid_hit)
+                        if len(hl) > 8:
+                            del hl[8:]
+            else:
+                try:
+                    proc = subprocess.run(
+                        _oracle_cmd(py_exe, s["target"]),
+                        cwd=str(repo_copy),
+                        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                        capture_output=True,
+                        text=True,
+                        timeout=120,
+                    )
+                    outcome, tail = _classify_outcome(proc)
+                except subprocess.TimeoutExpired:
+                    outcome, tail = "timeout", "timeout"
             killed = (outcome == "semantic_fail") if strict_semantic else (outcome != "survived")
             results.append({**s, "outcome": outcome, "killed": killed, "tail": tail})
         if last_rel is not None:
@@ -354,14 +703,18 @@ def main() -> int:
     parser.add_argument("--min-sites", type=int, default=0, help="Explicit minimum site count override (0 = use conformance/floor.json)")
     parser.add_argument("--strict-semantic", action="store_true", help="Count only semantic_fail (not uncaught exception/timeout) as killed")
     parser.add_argument("--list-sites", action="store_true", help="Print enumerated site counts/summary without running mutants")
+    parser.add_argument("--functions", help="Optional comma-separated function names filter (development spot-check only)")
     parser.add_argument("--json-out", help="Optional path to write full JSON mutation report")
     args = parser.parse_args()
 
+    fn_filter = {f.strip() for f in args.functions.split(",") if f.strip()} if args.functions else None
     target_keys = ["verifier", "ref", "adapter"] if args.target == "all" else [args.target]
     sites: list[dict[str, Any]] = []
     counts_by_tm: dict[tuple[str, str], int] = {}
     for tk in target_keys:
         tk_sites = enumerate_sites(ROOT / TARGET_FILES[tk], mode=args.mode, target_key=tk)
+        if fn_filter is not None:
+            tk_sites = [s for s in tk_sites if s["function"] in fn_filter]
         sites.extend(tk_sites)
         for s in tk_sites:
             k_tm = (s["target"], s["op"])
@@ -374,18 +727,19 @@ def main() -> int:
     if args.min_sites and len(sites) < args.min_sites:
         print(f"ERROR: enumerated {len(sites)} sites < --min-sites {args.min_sites}.", file=sys.stderr)
         return 1
-    floors = _load_min_sites_floor()
-    modes_req = ["refusal-return", "wrong-code", "boundary", "logic"] if args.mode == "all" else [args.mode]
-    for tk in target_keys:
-        for m_op in modes_req:
-            fl_min = floors.get(tk, {}).get(m_op)
-            if isinstance(fl_min, int) and counts_by_tm.get((tk, m_op), 0) < fl_min:
-                print(
-                    f"ERROR: conformance/floor.json mutation site floor violated for ({tk}, {m_op}): "
-                    f"actual={counts_by_tm.get((tk, m_op), 0)} < min={fl_min}.",
-                    file=sys.stderr,
-                )
-                return 1
+    if fn_filter is None:
+        floors = _load_min_sites_floor()
+        modes_req = ["refusal-return", "wrong-code", "boundary", "logic"] if args.mode == "all" else [args.mode]
+        for tk in target_keys:
+            for m_op in modes_req:
+                fl_min = floors.get(tk, {}).get(m_op)
+                if isinstance(fl_min, int) and counts_by_tm.get((tk, m_op), 0) < fl_min:
+                    print(
+                        f"ERROR: conformance/floor.json mutation site floor violated for ({tk}, {m_op}): "
+                        f"actual={counts_by_tm.get((tk, m_op), 0)} < min={fl_min}.",
+                        file=sys.stderr,
+                    )
+                    return 1
 
     if args.list_sites:
         print(f"Enumerated {len(sites)} mutation sites [target={args.target}, mode={args.mode}]:")
@@ -400,9 +754,36 @@ def main() -> int:
         return 1
 
     t0 = time.monotonic()
+    # Pre-load immutable vectors, compiled schemas, and coverage-guided line hints ONCE in parent before fork()!
+    use_fork_pool = hasattr(os, "fork") and "fork" in multiprocessing.get_all_start_methods()
+    if use_fork_pool and any(tk != "adapter" for tk in target_keys):
+        reg_codes_p = _load_registered_refusal_codes()
+        pre_vecs_p = {
+            p.name: json.loads(p.read_text(encoding="utf-8"))
+            for p in sorted((ROOT / "vectors").glob("*.json"))
+        }
+        pre_store_p = _preload_schema_store(ROOT)
+        line_hints_p = (
+            _collect_verifier_line_hints(pre_vecs_p, pre_store_p)
+            if "verifier" in target_keys
+            else {}
+        )
+        if target_keys == ["verifier"]:
+            sys.dont_write_bytecode = True
+            if str(ROOT / "tools") not in sys.path:
+                sys.path.insert(0, str(ROOT / "tools"))
+            import seallink_ref as _pre_sl  # noqa: F401  # type: ignore[import-not-found]
+        _SHARED_FORK_STATE["reg_codes"] = reg_codes_p
+        _SHARED_FORK_STATE["preloaded_vectors"] = pre_vecs_p
+        _SHARED_FORK_STATE["preloaded_schema_store"] = pre_store_p
+        _SHARED_FORK_STATE["line_hints"] = line_hints_p
+    # Balanced round-robin across workers prevents any single large function from creating a straggler core.
     chunks = [sites[i :: args.workers] for i in range(args.workers)]
     all_results: list[dict[str, Any]] = []
-    with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as pool:
+    pool_kw: dict[str, Any] = {"max_workers": args.workers}
+    if use_fork_pool:
+        pool_kw["mp_context"] = multiprocessing.get_context("fork")
+    with concurrent.futures.ProcessPoolExecutor(**pool_kw) as pool:
         futs = [pool.submit(_worker_run, (wid, ch, sys.executable, args.strict_semantic)) for wid, ch in enumerate(chunks) if ch]
         for f in concurrent.futures.as_completed(futs):
             all_results.extend(f.result())

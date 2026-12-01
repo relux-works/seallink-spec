@@ -653,7 +653,15 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "d10-h2-owner-command-node-unreachable-chain-unhealthy",
         ["SL-LDGR-001", "SL-IDEN-011"],
         "owner_command",
-        {"chain": ch_unreach, "command": oc_env, "device_proof": dp_h2[0], "is_foreign_service": False},
+        {
+            "chain": ch_unreach,
+            "command": oc_env,
+            "device_proof": dp_h2[0],
+            "expected_target_executor": "id/mail-host-a",
+            "is_foreign_service": False,
+            "journal": {"journal_id": _h32("d10-h2-oc-j")},
+            "trust_root_pin": {"name": "id/alice", "owner_policy": fx_oc["_alice_owner_pol"], "registration": fx_oc["_alice_reg"]},
+        },
         "REFUSE",
         "CHAIN_UNHEALTHY",
         "H-2: verify_owner_command on node_reachable=False MUST fail closed with CHAIN_UNHEALTHY.",
@@ -742,7 +750,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         ("d10-h3-name-history-malformed-0x0b-frame-invalid", _raw_slnk_frame(0x0B, b"\x01" + b"\x00" * 10), "REFUSE", "CHAIN_FRAME_INVALID", "H-3: Truncated/malformed 0x0b in name history MUST refuse CHAIN_FRAME_INVALID."),
         ("d10-h3-name-history-bad-loc-type-frame-invalid", _raw_slnk_frame(0x07, b"\x01" + bytes.fromhex(_h32("c07")) + b"\x09"), "REFUSE", "CHAIN_FRAME_INVALID", "H-3: Invalid loc_type in name history SLNK frame MUST refuse CHAIN_FRAME_INVALID."),
         ("d10-l8-name-history-0x0b-hc-gt-inclusion-height-frame-invalid", sl.encode_opreturn(0x0B, _h32("cb-fut"), h_c=749011).hex(), "REFUSE", "CHAIN_FRAME_INVALID", "L-8: 0x0b with h_c > inclusion_height MUST refuse CHAIN_FRAME_INVALID."),
-        ("d10-f3-name-history-0x13-critical-reserved-incomplete", _raw_slnk_frame(0x13, valid_34b_payload), "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "F3/H-3: Unresolved 0x13 VOLUNTARY_REBIND in name history MUST fail closed ORIGIN_STATUS_INCOMPLETE without origin_bundle."),
+        ("d10-f3-name-history-0x13-critical-reserved-incomplete", sl.encode_opreturn(0x13, _h32("slnk-comm"), b2_reg_txid_hex=_h32("f3-b2-reg"), b2_reg_vout=0, delay_blocks=144).hex(), "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "F3/H-3: Unresolved 80B 0x13 VOLUNTARY_REBIND in name history MUST fail closed ORIGIN_STATUS_INCOMPLETE without origin_bundle."),
         ("d10-f3-name-history-0x15-critical-reserved-incomplete", _raw_slnk_frame(0x15, valid_34b_payload), "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "F3/H-3: Critical reserved 0x15 in name history MUST fail closed ORIGIN_STATUS_INCOMPLETE on v1.0 readers."),
         ("d10-f3-name-history-0x20-advisory-ignorable-admit", _raw_slnk_frame(0x20, valid_34b_payload), "ADMIT", None, "F3/H-3: Well-formed advisory 0x20 in name history MUST be safely ignored by v1.0 readers (ADMIT)."),
         ("d10-f3-name-history-0x20-malformed-frame-invalid", _raw_slnk_frame(0x20, b"\x01" + b"\x00" * 16), "REFUSE", "CHAIN_FRAME_INVALID", "F3/H-3: Malformed advisory 0x20 in name history MUST refuse CHAIN_FRAME_INVALID."),
@@ -1085,7 +1093,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         of_x["chain"]["txs"][rs_op["txid"]]["outputs"]["0"]["spent_by_txid"] = rtx
         of_x["chain"]["txs"][rtx] = {
             "confirmed_height": h_rec,
-            "inputs": [sv.make_segwit_input(rs_op["txid"], rs_op["vout"])],
+            "inputs": [rm.make_policy_input(rs_op["txid"], rs_op["vout"], rec_pol)],
             "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b2)).hex(),
             "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}},
         }
@@ -1272,7 +1280,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     of_h6_s4["chain"]["txs"][b2_rtx]["outputs"]["0"]["spent_by_txid"] = rtx_rogue
     of_h6_s4["chain"]["txs"][rtx_rogue] = {
         "confirmed_height": 749800,
-        "inputs": [sv.make_segwit_input(b2_rtx, 0)],
+        "inputs": [rm.make_policy_input(b2_rtx, 0, of_h6_s4["_rec_pol"])],
         "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b3_rogue)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_h6_s4["_rec_pol"])}},
     }
@@ -1676,7 +1684,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # L-9: Replay journal with tampered uncertain settlement having released != "0" -> JOURNAL_LOST!
-    j_l9 = sv.FencedJournal(_h32("d10-l9-j"))
+    j_l9 = sv.FencedJournal(_h32("d10-l9-j"), chain_scope=("main", GENESIS_MAIN))
     j_l9.append(
         "reservation",
         {
@@ -1742,11 +1750,12 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     ]
     _, gid_h8 = _reanchor(fx_h8, gp_h8)
     _v_h8 = sv.Tier1Verifier(require_jsonschema=True)
-    _j_h8 = sv.FencedJournal(_h32("d10-h8-j"))
+    _j_h8 = sv.FencedJournal(_h32("d10-h8-j"), chain_scope=("main", GENESIS_MAIN))
     _r_h8 = _v_h8.verify_invocation(fx_h8["invocation"], fx_h8["bundle"], sv.ChainView(fx_h8["chain"]), _j_h8, fx_h8["executor_cfg"], actual_message_meta={"folder": "Invoices"})
     assert _r_h8.verdict == "ADMIT", _r_h8
-    assert _j_h8.entries[0]["body"]["reservations"][0]["bucket_id"] == f"blk:{(fx_h8['chain']['tip_height'] // 10) * 10}"
-    assert _j_h8.entries[0]["body"]["reservations"][1]["bucket_id"] == f"sec:{(fx_h8['chain']['now'] // 3600) * 3600}"
+    _res_ent_h8 = [e for e in _j_h8.entries if e["kind"] == "reservation"][0]
+    assert _res_ent_h8["body"]["reservations"][0]["bucket_id"] == f"blk:{(fx_h8['chain']['tip_height'] // 10) * 10}"
+    assert _res_ent_h8["body"]["reservations"][1]["bucket_id"] == f"sec:{(fx_h8['chain']['now'] // 3600) * 3600}"
     add(
         "d10-h8-window-blk-and-sec-golden-bucket-commitments",
         ["SL-GRNT-007", "SL-GRNT-008"],
@@ -1777,8 +1786,13 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     am_f10 = {**copy.deepcopy(fx_f10["_alice_man"]), "sets": {"devices": {"seq": 1, "sha256": sl.content_addr(dh_f10)}}}
     am_f10_h = sl.content_addr(am_f10)
     fx_f10["chain"]["names"]["id/alice"] = sv.make_name_history("id/alice", fx_f10["_alice_reg"], fx_f10["_alice_owner_pol"], {"link": {"grant": fx_f10["_keys"]["alice_gr"]["xonly"]}, "m": {"h": am_f10_h, "s": 1}}, first_height=748000, update_height=749000)
+    pb10_pol = {"kind": "key", "pk": _kp("d10-fed-pb")["comp"]}
+    pb10_reg = {"txid": _h32("d10-fed-pbr"), "vout": 0}
+    fx_f10["chain"]["names"]["id/peer-b"] = sv.make_name_history(
+        "id/peer-b", pb10_reg, pb10_pol, {"link": {"grant": _kp("d10-fed-pb-gr")["xonly"]}}, first_height=748000, update_height=749000
+    )
     gf_p = copy.deepcopy(fx_f10["bundle"]["grants"][0]["payload"])
-    gf_p["recipient"] = {"mode": "name", "name": "id/peer-b", "owner_policy": {"kind": "key", "pk": _kp("d10-fed-pb")["comp"]}, "registration": {"txid": _h32("d10-fed-pbr"), "vout": 0}}
+    gf_p["recipient"] = {"mode": "name", "name": "id/peer-b", "owner_policy": pb10_pol, "registration": pb10_reg}
     gf_env = sl.sign_envelope(gf_p, [fx_f10["_keys"]["alice_gr"]["sk"]])
     gf_itx = _h32("d10-fed-gf-0x01")
     fx_f10["chain"]["txs"][gf_itx] = {"confirmed_height": 750000, "inputs": [sv.make_segwit_input(gf_p["revocation"]["seal"]["txid"], 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gf_env), "grant_id": sl.object_id(gf_p), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
@@ -2030,6 +2044,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     seal_pol_aba = g_aba_old["payload"]["revocation"]["seal"]["script_policy"]
     gp_aba_new = copy.deepcopy(g_aba_old["payload"])
     gp_aba_new["recent_block"] = blk_750002
+    gp_aba_new["not_before_height"] = 750002
     gp_aba_new["revocation"] = {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": seal_pol_aba, "txid": seal_tx_new, "vout": 0}}
     g_aba_new = sl.sign_envelope(gp_aba_new, [k_a["sk"]])
     gid_aba_new = sl.object_id(gp_aba_new)
@@ -2242,7 +2257,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # L1-7: SPEC-05 §4.2 & §5 anchor check runs BEFORE persisted journal closure!
-    j_cr_l1 = sv.FencedJournal(_h32("l1-cr-j"))
+    j_cr_l1 = sv.FencedJournal(_h32("l1-cr-j"), chain_scope=("main", GENESIS_MAIN))
     j_cr_l1.record_closure({"subject_id": sl.object_id(sl_cred_p), "subject_kind": "credential"}, "CRED_REVOKED_FOR_CAUSE", observed_at=fx_h15["chain"]["now"], observed_height=fx_h15["chain"]["tip_height"])
     add(
         "d10-l1-credential-missing-anchor-before-persisted-closure",
@@ -2519,7 +2534,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         {
             "journal": {"journal_id": _h32("l1-fed-j7")},
             "steps": [
-                {"chain": fx_f10["chain"], "expect_entries_delta": 1, "grant": gf_env, "kind": "federation", "label": "first-pii-admit", "peer_ctx": base_fed_ctx, "policy": base_fed_pol, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"chain": fx_f10["chain"], "expect_entries_delta": 2, "grant": gf_env, "kind": "federation", "label": "first-pii-admit", "peer_ctx": base_fed_ctx, "policy": base_fed_pol, "want_refusal": None, "want_verdict": "ADMIT"},
                 {"chain": fx_f10["chain"], "expect_entries_delta": 0, "grant": gf_env, "kind": "federation", "label": "replay-pii-refuse", "peer_ctx": base_fed_ctx, "policy": base_fed_pol, "want_refusal": "INVOKE_REPLAY", "want_verdict": "REFUSE"},
             ],
         },
@@ -2568,7 +2583,10 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     w_seal_tx = _h32("l1-wfed-stx")
     w_recent_blk = _h32("l1-wfed-rblk")
     of_wfed["chain"]["blocks"][w_recent_blk] = 750090
-    of_wfed["chain"]["txs"][w_seal_tx] = {"confirmed_height": 750095, "outputs": {"0": {"script_pubkey_hex": _spk_hex(w_seal_pol)}}}
+    of_wfed["chain"]["names"]["id/peer-b"] = sv.make_name_history(
+        "id/peer-b", fx_f10["_host_reg"], fx_f10["_host_owner_pol"], {"link": {"grant": _kp("l1-wfed-pb-gr")["xonly"]}}, first_height=748000, update_height=749000
+    )
+    of_wfed["chain"]["txs"][w_seal_tx] = {"confirmed_height": 750095, "inputs": [sv.make_segwit_input(_h32("l1-wfed-sf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(w_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(w_seal_pol)}}}
     w_fed_gp = {
         "capabilities": [{"action": "mail/list", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/child-leo:inbox", "unit": "lists", "window": "term"}], "target": "mailbox:id/child-leo:inbox"}],
         "executor": {"key": fx_f10["_keys"]["host_rcpt"]["xonly"], "name": "id/mail-host-a"},
@@ -2578,7 +2596,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "min_depth": 1,
         "network": "main",
         "not_after_height": 751000,
-        "not_before_height": 750000,
+        "not_before_height": 750090,
         "recent_block": w_recent_blk,
         "recipient": {"mode": "name", "name": "id/peer-b", "owner_policy": fx_f10["_host_owner_pol"], "registration": fx_f10["_host_reg"]},
         "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": w_seal_pol, "txid": w_seal_tx, "vout": 0}},
@@ -2592,7 +2610,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         ],
     )
     w_fed_itx = _h32("l1-wfed-0x01")
-    of_wfed["chain"]["txs"][w_fed_itx] = {"confirmed_height": 750096, "inputs": [sv.make_segwit_input(w_seal_tx, 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(w_fed_env), "grant_id": sl.object_id(w_fed_gp), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    of_wfed["chain"]["txs"][w_fed_itx] = {"confirmed_height": 750096, "inputs": [rm.make_policy_input(w_seal_tx, 1, w_seal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(w_fed_env), "grant_id": sl.object_id(w_fed_gp), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     add(
         "d10-l1-federation-ward-screening-admit",
         ["SL-SERV-004", "SL-ORIG-006"],
@@ -2740,7 +2758,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         None,
         "L1: Same-block A->B->A at height 749995 admits new-epoch grant at exact recent_block_height == retired_before_height == 749995.",
     )
-    j_sb_bs = sv.FencedJournal(_h32("l1-sb-bs-j"))
+    j_sb_bs = sv.FencedJournal(_h32("l1-sb-bs-j"), chain_scope=("main", GENESIS_MAIN))
     j_sb_bs.record_closure({**rc_base_subj, "retired_before_height": 749995}, "NAME_ROLE_CHANGED", observed_at=ch_aba_sb["now"], observed_height=ch_aba_sb["tip_height"])
     so_aba_sb = sl.sign_envelope(
         {"executor": inv_aba_sb["payload"]["executor"], "exp": ch_aba_sb["now"] + 600, "genesis": GENESIS_MAIN, "iat": ch_aba_sb["now"], "network": "main", "nonce": _h32("l1-sb-so-n"), "op": "open", "proof_path": [{"grant_id": gid_aba_sb, "issuance_txid": sb_iss_tx}], "quotas": [], "slot_binding": "slot-sb-bs", "type": "seallink-session-open/1"},
@@ -2798,7 +2816,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT",
         None,
-        "L1: Bearer session _verify_issuance_anchor_live enforces exact (r_h, r_h + 432] recency and depth >= max(min_depth, operator_min_depth).",
+        "L1: Bearer session issuance-anchor live check enforces exact (r_h, r_h + 432] recency and depth >= max(min_depth, operator_min_depth).",
         module="bearer-sessions",
     )
 

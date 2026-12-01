@@ -200,11 +200,11 @@ def _build_delegation_base(
                 },
             },
             p_seal_tx: {"confirmed_height": 750002, "inputs": [sv.make_segwit_input(_h32("pf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(p_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
-            p_iss_tx: {"confirmed_height": 750005, "inputs": [sv.make_segwit_input(p_seal_tx, 1)], "opreturn_hex": p_iss_opret, "outputs": {}},
+            p_iss_tx: {"confirmed_height": 750005, "inputs": [rm.make_policy_input(p_seal_tx, 1, org_owner_pol)], "opreturn_hex": p_iss_opret, "outputs": {}},
             c1_stx: {"confirmed_height": 750101, "inputs": [sv.make_segwit_input(_h32("c1f"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(c1_spol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
-            c1_itx: {"confirmed_height": 750102, "inputs": [sv.make_segwit_input(rows_tx, 0), sv.make_segwit_input(c1_stx, 1)], "opreturn_hex": c1_iss_opret, "outputs": {}},
+            c1_itx: {"confirmed_height": 750102, "inputs": [rm.make_policy_input(rows_tx, 0, row_coin_pol), rm.make_policy_input(c1_stx, 1, org_owner_pol)], "opreturn_hex": c1_iss_opret, "outputs": {}},
             c2_stx: {"confirmed_height": 750101, "inputs": [sv.make_segwit_input(_h32("c2f"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(c2_spol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
-            c2_itx: {"confirmed_height": 750102, "inputs": [sv.make_segwit_input(rows_tx, 1), sv.make_segwit_input(c2_stx, 1)], "opreturn_hex": c2_iss_opret, "outputs": {}},
+            c2_itx: {"confirmed_height": 750102, "inputs": [rm.make_policy_input(rows_tx, 1, row_coin_pol), rm.make_policy_input(c2_stx, 1, org_owner_pol)], "opreturn_hex": c2_iss_opret, "outputs": {}},
         },
     })
     return {
@@ -676,7 +676,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "Invalid expected_owner_policy MUST refuse CHAIN_SCRIPT_UNSUPPORTED.")
 
     # Role policy branches
-    ch_rp_bad = _name_chain(lambda n: n["updates"][0].__setitem__("output_script_hex", bad_jcs_scr))
+    bad_first_jcs_scr = sl.encode_name_output("NAME_FIRSTUPDATE", sl.compile_script_policy(fx0["_alice_owner_pol"])[0], name=b"id/alice", rand=b"\x11" * 20, value=b"{ invalid").hex()
+    ch_rp_bad = _name_chain(lambda n: n["updates"][0].__setitem__("output_script_hex", bad_first_jcs_scr))
     add("branch-role-bad-history-value", ["SL-IDEN-004"], "name_resolve",
         {"name": "id/alice", "check_role": "grant", "recent_block_height": 749000, "chain": ch_rp_bad},
         "REFUSE", "NAME_VALUE_INVALID", "Corrupted update value encountered during role continuity walk MUST refuse NAME_VALUE_INVALID.")
@@ -766,27 +767,28 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     oc_alice_pol = ch_oc["names"]["id/alice"]["updates"][-1]["owner_policy"]
     oc_alice_reg = ch_oc["names"]["id/alice"]["registration"]
     oc_man_br = rm.bind_sets_manifest(ch_oc, "id/alice", oc_alice_pol, oc_alice_reg, device_head=dev_head_br)
+    oc_pin = {"name": "id/alice", "owner_policy": oc_alice_pol, "registration": oc_alice_reg}
     add("branch-oc-foreign-service-refused", ["SL-IDEN-011"], "owner_command",
-        {"command": sl.sign_envelope(oc_base, [dev1["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": True, "chain": ch_oc},
+        {"command": sl.sign_envelope(oc_base, [dev1["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": True, "trust_root_pin": oc_pin, "expected_target_executor": "id/station-a", "journal": {"journal_id": _h32("oc-j-for")}, "chain": ch_oc},
         "REFUSE", "DEVICE_UNAUTHORIZED", "Valid L0 owner command presented to foreign service MUST refuse DEVICE_UNAUTHORIZED.")
     add("branch-oc-chain-mismatch", ["SL-IDEN-011"], "owner_command",
-        {"command": sl.sign_envelope({**oc_base, "genesis": _h32("wrong-gen")}, [dev1["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "chain": ch_oc},
+        {"command": sl.sign_envelope({**oc_base, "genesis": _h32("wrong-gen")}, [dev1["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "trust_root_pin": oc_pin, "expected_target_executor": "id/station-a", "journal": {"journal_id": _h32("oc-j-gen")}, "chain": ch_oc},
         "REFUSE", "CHAIN_MISMATCH", "Owner command for wrong genesis MUST refuse CHAIN_MISMATCH.")
     add("branch-oc-expired", ["SL-IDEN-011"], "owner_command",
-        {"command": sl.sign_envelope({**oc_base, "iat": 1795210000, "exp": 1795210100}, [dev1["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "chain": ch_oc},
+        {"command": sl.sign_envelope({**oc_base, "iat": 1795210000, "exp": 1795210100}, [dev1["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "trust_root_pin": oc_pin, "expected_target_executor": "id/station-a", "journal": {"journal_id": _h32("oc-j-exp")}, "chain": ch_oc},
         "REFUSE", "INVOKE_TIME_INVALID", "Expired owner command MUST refuse INVOKE_TIME_INVALID.")
     add("branch-oc-multisig-disallowed", ["SL-IDEN-011"], "owner_command",
-        {"command": sl.sign_envelope(oc_base, [dev1["sk"], dev2["sk"]], m=2), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "chain": ch_oc},
+        {"command": sl.sign_envelope(oc_base, [dev1["sk"], dev2["sk"]], m=2), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "trust_root_pin": oc_pin, "expected_target_executor": "id/station-a", "journal": {"journal_id": _h32("oc-j-ms")}, "chain": ch_oc},
         "REFUSE", "DEVICE_UNAUTHORIZED", "Owner command signed by 2-of-2 instead of 1 enrolled device key MUST refuse DEVICE_UNAUTHORIZED.")
     add("branch-oc-unknown-device", ["SL-IDEN-011"], "owner_command",
-        {"command": sl.sign_envelope(oc_base, [_kp("oc-stranger")["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "chain": ch_oc},
+        {"command": sl.sign_envelope(oc_base, [_kp("oc-stranger")["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "trust_root_pin": oc_pin, "expected_target_executor": "id/station-a", "journal": {"journal_id": _h32("oc-j-unk")}, "chain": ch_oc},
         "REFUSE", "DEVICE_UNAUTHORIZED", "Owner command from unenrolled device key MUST refuse DEVICE_UNAUTHORIZED.")
     add("branch-oc-level-exceeds-ceiling", ["SL-IDEN-011"], "owner_command",
-        {"command": sl.sign_envelope({**oc_base, "level": 2}, [dev1["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "chain": ch_oc},
+        {"command": sl.sign_envelope({**oc_base, "level": 2}, [dev1["sk"]]), "device_proof": dev_proofs_br[0], "owner_manifest": oc_man_br, "is_foreign_service": False, "trust_root_pin": oc_pin, "expected_target_executor": "id/station-a", "journal": {"journal_id": _h32("oc-j-lvl")}, "chain": ch_oc},
         "REFUSE", "DEVICE_UNAUTHORIZED", "Owner command level exceeding device ceiling MUST refuse DEVICE_UNAUTHORIZED.")
     oc_l2_nopres = {**oc_base, "command": "policy-apply", "level": 2, "arguments": {"config_sha256": _h32("c"), "statement_id": _h32("s")}}
     add("branch-oc-policy-apply-requires-presence", ["SL-IDEN-011"], "owner_command",
-        {"command": sl.sign_envelope(oc_l2_nopres, [dev2["sk"]]), "device_proof": dev_proofs_br[1], "owner_manifest": oc_man_br, "is_foreign_service": False, "chain": ch_oc},
+        {"command": sl.sign_envelope(oc_l2_nopres, [dev2["sk"]]), "device_proof": dev_proofs_br[1], "owner_manifest": oc_man_br, "is_foreign_service": False, "trust_root_pin": oc_pin, "expected_target_executor": "id/station-a", "journal": {"journal_id": _h32("oc-j-prs")}, "chain": ch_oc},
         "REFUSE", "WIRE_MEMBER", "draft.16: DeviceEntry with ceiling=2 and presence='none' is schema-invalid (WIRE_MEMBER) at Step 8.")
 
     # --- Group 7: Origin, Recovery, Status, Roster & Ward Approvals ---
@@ -900,14 +902,16 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             cand["name"], cand["registration"], cand["owner_policy"],
             {"link": {"origin": o2["_origin_id"]}}, first_height=749950, update_height=749960,
         )
-        o2["chain"]["txs"][o2["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = rtx_id
+        rec_seal = o2["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]
+        o2["chain"]["txs"][rec_seal["txid"]]["outputs"]["0"]["spent_by_txid"] = rtx_id
         o2["chain"]["txs"][rtx_id] = {
             "confirmed_height": 750000,
+            "inputs": [rm.make_policy_input(rec_seal["txid"], rec_seal["vout"], rec_pol)],
             "opreturn_hex": sl.encode_opreturn(0x09, sl.object_id(cand)).hex() if bad_opret else sl.encode_opreturn(0x0C, sl.object_id(cand)).hex(),
             "outputs": {} if miss_next_out else {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}},
         }
         o2["chain"]["tip_height"] = tip_h
-        o2["chain"]["comparison_peers"] = [{"id": "peer-1", "healthy": True, "height": tip_h, "hash_at_tip": o2["chain"]["tip_hash"]}]
+        rm.sync_chain_tip(o2["chain"])
         o2["origin_bundle"]["recovery_bindings"] = [cand]
         return o2
 
@@ -1713,7 +1717,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "issuer": {"name": "id/child-leo", "owner_policy": ow["origin_bundle"]["name_binding"]["owner_policy"], "registration": ow["origin_bundle"]["name_binding"]["registration"]},
             "network": "main",
             "not_after_height": 760000,
-            "not_before_height": 749000,
+            "not_before_height": 749900,
             "recent_block": recent_blk,
             "recipient": {"key": rcpt_k["xonly"], "mode": "key"},
             "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": gseal_pol, "txid": gseal_tx, "vout": 0}},
@@ -1745,7 +1749,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         itx = _h32(f"agm-itx-{wrong_target}-{wrong_rev}-{wrong_raw_msg}")
         ow["chain"]["blocks"] = {recent_blk: 749900}
         ow["chain"]["txs"][gseal_tx] = {"confirmed_height": 749902, "inputs": [sv.make_segwit_input(_h32("agm-f"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(gseal_pol)}, "1": {"script_pubkey_hex": _spk_hex(gseal_pol)}}}
-        ow["chain"]["txs"][itx] = {"confirmed_height": 749905, "inputs": [sv.make_segwit_input(gseal_tx, 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_env), "grant_id": gid, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+        ow["chain"]["txs"][itx] = {"confirmed_height": 749905, "inputs": [rm.make_policy_input(gseal_tx, 1, gseal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_env), "grant_id": gid, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
         inv = sl.sign_envelope(
             {
                 "action": "agent/guardian-message",
@@ -1789,7 +1793,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         "agent/guardian-message raw bytes not matching args.message_sha256 MUST refuse INVOKE_CONSTRAINT_FAILED.")
 
     # Bearer session closed grant in journal
-    tok = "sl_tok_closed_grant"
+    tok = _h32("sl_tok_closed_grant")
     add("branch-bearer-session-grant-closed", ["SL-GRNT-013"], "bearer_session",
         {"token": tok, "slot_binding": "slot:1", "chain": fx0["chain"],
          "journal": {"journal_id": _h32("bsj"), "closures": {_h32("closed-g"): {"cause": "SEAL_SPENT"}},
@@ -1871,7 +1875,63 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             )
             eb["fencing_statement"] = f_stmt
         j = {"journal_id": _h32("mig-j"), "migrations_applied": [mid] if dup_mid else []}
-        return {"migration": menv, "export_bundle": eb, "journal": j, "chain": ch_m, "manifests": mans, "local_executor_pin": dest_pin}
+        out_m: dict[str, Any] = {"migration": menv, "export_bundle": eb, "journal": j, "chain": ch_m, "manifests": mans, "local_executor_pin": dest_pin}
+        if dup_mid and ch_m is not None:
+            dst_rcpt = _kp("mig-dup-dst-rcpt")
+            dst_man = {
+                "network": "main",
+                "owner": "id/mail-svc-2",
+                "providers": [],
+                "seq": 1,
+                "service": {"actions": ["mail/read"], "endpoint": "https://mail2.example.org/seallink", "receipt_key": dst_rcpt["xonly"], "service_type": "mail"},
+                "type": "seallink-manifest/1",
+            }
+            dst_man_h = sl.content_addr(dst_man)
+            ch_m["names"]["id/mail-svc-2"] = sv.make_name_history(
+                "id/mail-svc-2", dest_pin["registration"], dest_pin["owner_policy"],
+                {"m": {"h": dst_man_h, "s": 1}}, first_height=748000, update_height=749000,
+            )
+            al_man_d = copy.deepcopy(fx["_alice_man"])
+            al_man_d["providers"] = [{"label": "dest-mail", "provider": dest_pin, "service_type": "mail"}]
+            al_man_d_h = sl.content_addr(al_man_d)
+            ch_m["names"]["id/alice"] = sv.make_name_history(
+                "id/alice", fx["_alice_reg"], fx["_alice_owner_pol"],
+                {"link": {"grant": fx["_keys"]["alice_gr"]["xonly"]}, "m": {"h": al_man_d_h, "s": 1}},
+                first_height=748000, update_height=749000,
+            )
+            mans[dst_man_h] = dst_man
+            mans[al_man_d_h] = al_man_d
+            out_m["holder_assent"] = sl.sign_envelope(
+                {
+                    "expires_at": ch_m["now"] + 600,
+                    "genesis": GENESIS_MAIN,
+                    "issued_at": ch_m["now"] - 10,
+                    "network": "main",
+                    "nonce": _h32("mig-dup-ha"),
+                    "party_id": "holder-1",
+                    "party_name": "id/alice",
+                    "party_role": "holder",
+                    "target_id": sl.object_id(mp),
+                    "target_type": "seallink-migration/1",
+                    "type": "seallink-assent/1",
+                },
+                [fx["_keys"]["alice_gr"]["sk"]],
+            )
+            out_m["dest_accept_stmt"] = sl.sign_envelope(
+                {
+                    "genesis": GENESIS_MAIN,
+                    "issuer": dest_pin,
+                    "network": "main",
+                    "not_after": ch_m["now"] + 600,
+                    "not_before": ch_m["now"] - 10,
+                    "seq": 1,
+                    "statement_kind": "migration-accept",
+                    "subject": {"holder": holder_pin, "inventory_sha256": inv_sha, "migration_id": mid, "source_executor": src_pin},
+                    "type": "seallink-statement/1",
+                },
+                [dst_rcpt["sk"]],
+            )
+        return out_m
 
     for cid_m, kw_m, want_m, note_m in [
         ("branch-mig-chain-mismatch", {"wrong_gen": True}, "CHAIN_MISMATCH", "Migration manifest with wrong genesis MUST refuse CHAIN_MISMATCH."),

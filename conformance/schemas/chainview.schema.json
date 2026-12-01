@@ -98,6 +98,7 @@
         "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Hex64" },
         "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Vout" },
         "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Uint53" },
+        "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Hex64" },
         "block_time": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Uint53" },
         "version": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
         "output_script_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "maxLength": 20000, "not": { "pattern": "\n" } },

@@ -447,6 +447,7 @@ def execute_traces_and_matrix(
         jr_restarted = sv.FencedJournal.replay_persisted_entries(
             t3["station_a_crash_journal_id"],
             [w["entry"] for w in rb1.journal_writes],
+            chain_scope=(t3["initial_chain_state"]["network"], t3["initial_chain_state"]["genesis"]),
             witness_pos=jr_crash.pos,
             witness_commitment=jr_crash.commitment,
         )
@@ -476,7 +477,7 @@ def execute_traces_and_matrix(
                 _assert_journal_write(got_jw, exp_jw, f"trace-03/step_c[{idx}]", errors)
             for bal_k, exp_bal in exp_c["expected_settled_balances"].items():
                 sc, qk = bal_k.split("|", 1)
-                got_bal = jr_a.quotas_used.get((sc, qk, "term"))
+                got_bal = jr_a.quotas_used.get((sc, sv._normalize_qkey(qk), "term"))
                 if got_bal != exp_bal:
                     errors.append(f"trace-03 step_c balance {bal_k}: expected {exp_bal}, got {got_bal}")
         exec_checks += 1
@@ -699,7 +700,7 @@ def verify_all_vectors(
                 checked += 1
         if "journal_commit_vectors" in v:
             jcv = v["journal_commit_vectors"]
-            c0 = sl.journal_commit_init(jcv["journal_id"])
+            c0 = sl.journal_commit_init(jcv["journal_id"], jcv["network"], jcv["genesis"])
             if c0 != jcv["c0"]:
                 errors.append(f"wire journal_commit_init mismatch: {c0} != {jcv['c0']}")
             cur_c = c0
@@ -714,6 +715,8 @@ def verify_all_vectors(
             for fv in alp["fsverity_sha256_linux"]:
                 if "data_hex" in fv:
                     raw_b = bytes.fromhex(fv["data_hex"])
+                elif "data_segments" in fv:
+                    raw_b = b"".join(bytes([int(seg["byte"])]) * int(seg["length"]) for seg in fv["data_segments"])
                 elif "data_pattern" in fv:
                     dp = fv["data_pattern"]
                     raw_b = bytes([int(dp["byte"])]) * int(dp["length"])
@@ -727,17 +730,21 @@ def verify_all_vectors(
                     errors.append(f"wire artifact_target_id '{tv['id']}' mismatch")
                 checked += 1
             lg = alp["log_id_golden"]
-            if sl.compute_log_id(lg["network"], lg["genesis"], lg["role"], lg["name"], lg["registration"], lg["genesis_seal_outpoint"]) != lg["log_id"]:
+            lg_name = lg.get("issuer_name", lg.get("name"))
+            lg_reg = lg.get("issuer_registration", lg.get("registration"))
+            if sl.compute_log_id(lg["network"], lg["genesis"], lg["role"], lg_name, lg_reg, lg["genesis_seal_outpoint"]) != lg["log_id"]:
                 errors.append("wire log_id_golden mismatch")
             checked += 1
             if "log_id_with_predecessor" in alp:
                 lgp = alp["log_id_with_predecessor"]
+                lgp_name = lgp.get("issuer_name", lgp.get("name"))
+                lgp_reg = lgp.get("issuer_registration", lgp.get("registration"))
                 if not lgp.get("predecessor_terminal_denials_root") or sl.compute_log_id(
                     lgp["network"],
                     lgp["genesis"],
                     lgp["role"],
-                    lgp["name"],
-                    lgp["registration"],
+                    lgp_name,
+                    lgp_reg,
                     lgp["genesis_seal_outpoint"],
                     predecessor_log_id=lgp["predecessor_log_id"],
                     predecessor_terminal_denials_root=lgp["predecessor_terminal_denials_root"],
@@ -818,7 +825,7 @@ def verify_all_vectors(
                             errors.append(f"wire log_entry_digests.{k_le} mismatch: {got_le} != {led[k_le]}")
                         checked += 1
             rt = alp["rfc9162_checkpoints_tree"]
-            ck_leaves = [sl.ckpt_leaf(i + 1, ca) for i, ca in enumerate(rt["checkpoint_content_addrs"])]
+            ck_leaves = [sl.ckpt_leaf(i + 1, ca) for i, ca in enumerate(rt.get("checkpoint_state_ids", rt.get("checkpoint_object_ids", rt.get("checkpoint_content_addrs", []))))]
             if (
                 sl.rfc9162_mth(ck_leaves[:3]).hex() != rt["mth_3"]
                 or sl.rfc9162_peaks(ck_leaves[:3]) != rt["peaks_3"]

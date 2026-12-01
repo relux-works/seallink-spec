@@ -75,6 +75,169 @@ def _spk_hex(policy: dict[str, Any]) -> str:
     return sl.compile_script_policy(policy)[0].hex()
 
 
+def _policy_witness_for_spk(policy: dict[str, Any], *, sighash: int = 0x01) -> list[str] | None:
+    """Build a valid prevout-bound Profile W witness stack for a known ScriptPolicy."""
+    sig_hex = "30440220" + ("11" * 32) + "0220" + ("22" * 32) + f"{sighash:02x}"
+    kind = policy.get("kind")
+    if kind == "key" and isinstance(policy.get("pk"), str):
+        return [sig_hex, policy["pk"]]
+    if kind == "multisig":
+        _, ws = sl.compile_script_policy(policy)
+        if ws is None:
+            return None
+        m = int(policy["m"])
+        return [""] + ([sig_hex] * m) + [ws.hex()]
+    if kind == "branch":
+        _, ws = sl.compile_script_policy(policy)
+        if ws is None:
+            return None
+        tmpl = policy.get("template")
+        if tmpl in ("either_of_2", "arbiter_or_both", "single_use_1_of_2", "guardian_slot_pending"):
+            return [sig_hex, "01", ws.hex()]
+        if tmpl == "both_of_2":
+            return [sig_hex, sig_hex, ws.hex()]
+    return None
+
+
+def normalize_chain_fixture(
+    chain: dict[str, Any],
+    *,
+    preserve_orphan_txids: set[str] | tuple[str, ...] = (),
+    preserve_missing_block_time_txids: set[str] | tuple[str, ...] = (),
+    preserve_bad_witness_txids: set[str] | tuple[str, ...] = (),
+    extra_policies: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Deterministically ensure active-chain blocks[block_hash] == confirmed_height,
+    block_time on confirmed txs/updates, and prevout-bound witness consistency without
+    disturbing intentional orphan, missing-block_time, or bad-witness negative fixtures.
+    """
+    if not isinstance(chain, dict):
+        return chain
+    chain.pop("registered_bindings", None)
+    orphans = set(preserve_orphan_txids)
+    no_bt = set(preserve_missing_block_time_txids)
+    bad_wit = set(preserve_bad_witness_txids)
+
+    blocks = chain.get("blocks")
+    if not isinstance(blocks, dict):
+        blocks = {}
+        chain["blocks"] = blocks
+    height_to_bh: dict[int, str] = {}
+    for bh_k, bh_v in list(blocks.items()):
+        if isinstance(bh_k, str) and isinstance(bh_v, int) and not isinstance(bh_v, bool):
+            height_to_bh.setdefault(bh_v, bh_k)
+
+    tip_h = int(chain.get("tip_height", 750010)) if isinstance(chain.get("tip_height"), int) else 750010
+    tip_t = (
+        int(chain["tip_header_time"])
+        if isinstance(chain.get("tip_header_time"), int)
+        else (int(chain["now"]) if isinstance(chain.get("now"), int) else 1795220000)
+    )
+
+    def _bind_block(rec: dict[str, Any], txid_key: str) -> None:
+        ch = rec.get("confirmed_height")
+        if not isinstance(ch, int) or isinstance(ch, bool) or ch < 0:
+            return
+        if txid_key not in orphans:
+            bh = rec.get("block_hash")
+            is_stale_auto = (
+                isinstance(bh, str)
+                and bh in blocks
+                and blocks[bh] != ch
+                and bh == _h32(f"fixture-blk-h-{blocks[bh]}")
+            )
+            if isinstance(bh, str) and len(bh) == 64 and not is_stale_auto:
+                if bh not in blocks:
+                    blocks[bh] = ch
+                    height_to_bh.setdefault(ch, bh)
+            else:
+                bh_new = height_to_bh.get(ch)
+                if bh_new is None:
+                    bh_new = _h32(f"fixture-blk-h-{ch}")
+                    height_to_bh[ch] = bh_new
+                    blocks[bh_new] = ch
+                rec["block_hash"] = bh_new
+        if txid_key not in no_bt and "block_time" not in rec:
+            rec["block_time"] = max(1, tip_t)
+
+    pol_by_spk: dict[str, dict[str, Any]] = {}
+
+    def _reg_pol(pol: Any) -> None:
+        if isinstance(pol, dict) and pol.get("kind") in ("key", "multisig", "branch"):
+            try:
+                pol_by_spk[_spk_hex(pol)] = pol
+            except Exception:
+                pass
+
+    for ep in (extra_policies or []):
+        _reg_pol(ep)
+
+    names = chain.get("names")
+    if isinstance(names, dict):
+        for nrec in names.values():
+            if not isinstance(nrec, dict):
+                continue
+            _reg_pol(nrec.get("owner_policy"))
+            for u in nrec.get("updates", []):
+                if isinstance(u, dict):
+                    _reg_pol(u.get("owner_policy"))
+                    _bind_block(u, str(u.get("txid", "")))
+
+    nregs = chain.get("name_registrations")
+    if isinstance(nregs, dict):
+        for lin_list in nregs.values():
+            if not isinstance(lin_list, list):
+                continue
+            for nrec in lin_list:
+                if not isinstance(nrec, dict):
+                    continue
+                _reg_pol(nrec.get("owner_policy"))
+                for u in nrec.get("updates", []):
+                    if isinstance(u, dict):
+                        _reg_pol(u.get("owner_policy"))
+                        _bind_block(u, str(u.get("txid", "")))
+
+    txs = chain.get("txs")
+    if isinstance(txs, dict):
+        for txid_k, tx in txs.items():
+            if not isinstance(tx, dict):
+                continue
+            _bind_block(tx, str(txid_k))
+        default_pk = sv._DEFAULT_SEGWIT_PK_HEX
+        for txid_k, tx in txs.items():
+            if str(txid_k) in bad_wit or not isinstance(tx, dict):
+                continue
+            inps = tx.get("inputs")
+            if not isinstance(inps, list):
+                continue
+            for inp in inps:
+                if not isinstance(inp, dict):
+                    continue
+                wit = inp.get("witness")
+                if not (isinstance(wit, list) and len(wit) == 2 and wit[1] == default_pk and isinstance(wit[0], str) and len(wit[0]) >= 2):
+                    continue
+                ptx = txs.get(inp.get("prev_txid"))
+                if not isinstance(ptx, dict):
+                    continue
+                pout = (ptx.get("outputs") or {}).get(str(inp.get("prev_vout")))
+                if not isinstance(pout, dict):
+                    continue
+                pspk = pout.get("script_pubkey_hex")
+                if not isinstance(pspk, str) or pspk == inp.get("prevout_script_pubkey_hex"):
+                    continue
+                known_pol = pol_by_spk.get(pspk)
+                if known_pol is not None:
+                    try:
+                        sh_byte = int(wit[0][-2:], 16)
+                    except ValueError:
+                        sh_byte = 0x01
+                    new_wit = _policy_witness_for_spk(known_pol, sighash=sh_byte)
+                    if new_wit is not None:
+                        inp["witness"] = new_wit
+                        inp["prevout_script_pubkey_hex"] = pspk
+    return chain
+
+
 def make_salted_auth_set(
     owner_name: str,
     entries_spec: list[dict[str, Any]],
@@ -474,7 +637,7 @@ def _build_base_invocation_fixture() -> dict[str, Any]:
         },
         "txs": {
             agent_aseal_txid: {
-                "confirmed_height": 749990,
+                "confirmed_height": 749991,
                 "outputs": {"0": {"script_pubkey_hex": _spk_hex(agent_aseal_pol)}},
             },
             seal_txid: {
@@ -487,7 +650,7 @@ def _build_base_invocation_fixture() -> dict[str, Any]:
             },
             iss_txid: {
                 "confirmed_height": 749998,
-                "inputs": [sv.make_segwit_input(seal_txid, 1)],
+                "inputs": [sv.make_segwit_input(seal_txid, 1, witness_extra=[alice_own["comp"]])],
                 "opreturn_hex": iss_opret,
                 "outputs": {},
             },
@@ -498,11 +661,15 @@ def _build_base_invocation_fixture() -> dict[str, Any]:
             sl.content_addr(agent_man): agent_man,
         },
     }
+    normalize_chain_fixture(chain_state)
     journal_state = {"journal_id": _h32("matrix-journal")}
     executor_cfg = {
         "name": "id/mail-host-a",
         "key": host_rcpt["xonly"],
         "pin": {"name": "id/mail-host-a", "owner_policy": host_owner_pol, "registration": host_reg},
+        "mailbox_bindings": {
+            "mailbox:id/alice:work": {"name": "id/alice", "owner_policy": alice_owner_pol, "registration": alice_reg},
+        },
         "actions": ["mail/list", "mail/read", "mail/send", "agent/tool", "agent/session", "agent/brief", "agent/guardian-message"],
     }
     bundle = {
@@ -748,13 +915,13 @@ def _build_base_origin_fixture() -> dict[str, Any]:
                 "id/parent-a", g1_pin["registration"], g1_pin["owner_policy"], {"link": {"grant": g1_gr["xonly"]}}, first_height=748000, update_height=748600
             ),
             "id/child-leo": sv.make_name_history(
-                "id/child-leo", binding["registration"], ward_owner_pol, {"link": {"origin": origin_id}}, first_height=749005, update_height=749015
+                "id/child-leo", binding["registration"], ward_owner_pol, {"link": {"origin": origin_id}}, first_height=749005, update_height=749015, firstupdate_self_funded=True
             ),
         },
         "txs": {
             origin_txid: {"confirmed_height": 749000, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(origin_env)).hex(), "outputs": {}},
             _h32("obind-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex({"kind": "key", "pk": bind_seal["comp"]}), "spent_by_txid": bind_txid}}},
-            bind_txid: {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(_h32("obind-tx"), 0)], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(binding)).hex(), "outputs": {}},
+            bind_txid: {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(_h32("obind-tx"), 0, witness_extra=[bind_seal["comp"]])], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(binding)).hex(), "outputs": {}},
             _h32("ostat-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(stat_pol)}}},
             _h32("oroster-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(vac_pol)}}},
             _h32("orecov-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}}},
@@ -767,6 +934,7 @@ def _build_base_origin_fixture() -> dict[str, Any]:
             },
         },
     }
+    normalize_chain_fixture(chain)
     origin_bundle = {
         "origin": origin_env,
         "origin_anchor_txid": origin_txid,
@@ -849,6 +1017,7 @@ def _contract_fx() -> dict[str, Any]:
     f["bundle"]["disclosed_clauses"] = {"0": {"salt_hex": c_salt, "clause": c0}}
     f["chain"]["txs"][_h32("cseal-tx")] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}}}
     f["executor_cfg"]["runtime_config_sha256"] = _h32("cfg-agreed")
+    normalize_chain_fixture(f["chain"])
     return f
 
 
@@ -918,13 +1087,16 @@ def _delegation_fx(notary_mode: str = "none", with_stop: bool = False) -> dict[s
     c_itx = _h32("c-iss-tx")
     f["chain"]["txs"][p_itx] = {
         "confirmed_height": 749998,
-        "inputs": [sv.make_segwit_input(_h32("alice-seal-tx"), 1)],
+        "inputs": [sv.make_segwit_input(_h32("alice-seal-tx"), 1, witness_extra=[f["_keys"]["alice_own"]["comp"]])],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(parent_env), "grant_id": pid, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
     f["chain"]["txs"][c_itx] = {
         "confirmed_height": 749999,
-        "inputs": [sv.make_segwit_input(_h32("row-tx"), 0), sv.make_segwit_input(_h32("child-seal-tx"), 1)],
+        "inputs": [
+            sv.make_segwit_input(_h32("row-tx"), 0, witness_extra=[row_k["comp"]]),
+            sv.make_segwit_input(_h32("child-seal-tx"), 1, witness_extra=[cseal_iss["comp"]]),
+        ],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(child_env), "grant_id": cid, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
@@ -943,6 +1115,7 @@ def _delegation_fx(notary_mode: str = "none", with_stop: bool = False) -> dict[s
     }
     if with_stop:
         f["chain"]["txs"][_h32("stop-tx")] = {"confirmed_height": 749990, "outputs": {"0": {"script_pubkey_hex": _spk_hex({"kind": "key", "pk": stop_k["comp"]})}}}
+    normalize_chain_fixture(f["chain"])
     inv_p = copy.deepcopy(f["invocation"]["payload"])
     inv_p["action"] = "agent/tool"
     inv_p["executor"] = parent_p["executor"]
@@ -953,6 +1126,33 @@ def _delegation_fx(notary_mode: str = "none", with_stop: bool = False) -> dict[s
     f["bundle"]["grants"] = [parent_env, child_env]
     f["_del_k"] = del_k
     return f
+
+
+def make_policy_input(
+    prev_txid: str,
+    prev_vout: int,
+    policy: dict[str, Any],
+    *,
+    sighash: int = 0x01,
+) -> dict[str, Any]:
+    """Construct a Profile-W SegWit v0 input whose trailing witness item matches compile_script_policy(policy)."""
+    spk, ws = sl.compile_script_policy(policy)
+    if ws is None:
+        return sv.make_segwit_input(
+            prev_txid,
+            prev_vout,
+            sighash=sighash,
+            witness_extra=[policy["pk"]],
+            prevout_script_pubkey_hex=spk.hex(),
+        )
+    sig_hex = "30440220" + ("11" * 32) + "0220" + ("22" * 32) + f"{sighash:02x}"
+    return {
+        "prev_txid": prev_txid,
+        "prev_vout": prev_vout,
+        "script_sig_hex": "",
+        "prevout_script_pubkey_hex": spk.hex(),
+        "witness": ["", sig_hex, sig_hex, ws.hex()],
+    }
 
 
 def _strip_private(obj: Any) -> Any:
@@ -1057,16 +1257,23 @@ def execute_matrix_case(case: dict[str, Any], *, require_jsonschema: bool = True
             inp.get("manifests"),
             auth_proof=inp.get("auth_proof"),
             expected_audience=inp.get("expected_audience"),
+            expected_rp_id=inp.get("expected_rp_id"),
+            expected_origin_hosts=inp.get("expected_origin_hosts") or inp.get("expected_hosts"),
             origin_bundle=inp.get("origin_bundle"),
         )
         return res.refusal_code
     if runner == "owner_command":
         chain = sv.ChainView(inp["chain"])
+        journal = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
         res = v.verify_owner_command(
             inp["command"],
             inp.get("device_proof"),
             inp["is_foreign_service"],
             chain,
+            journal=journal,
+            trust_root_pin=inp.get("trust_root_pin"),
+            expected_target_executor=inp.get("expected_target_executor"),
+            expected_rp_id=inp.get("expected_rp_id"),
             owner_manifest=inp.get("owner_manifest"),
             presented_manifests=inp.get("manifests"),
             origin_bundle=inp.get("origin_bundle"),
@@ -1148,6 +1355,8 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
 
     def add(code: str, rule: str, runner: str, inputs: dict[str, Any], *, module: str | None = None) -> None:
         clean_inputs = _strip_private(inputs)
+        if "chain" in clean_inputs and isinstance(clean_inputs["chain"], dict):
+            normalize_chain_fixture(clean_inputs["chain"])
         mod = module if module is not None else MODULE_BY_CODE.get(code, "core")
         case = {"code": code, "module": mod, "rule": rule, "runner": runner, "inputs": clean_inputs, "expected_refusal": code}
         got = execute_matrix_case(case)
@@ -1248,7 +1457,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     add("CHAIN_RECENCY_INVALID", "SL-LDGR-008", "invocation", fx)
 
     fx = _base_invocation_fixture()
-    fx["chain"]["txs"][_h32("alice-seal-tx")]["confirmed_height"] = None
+    del fx["chain"]["txs"][_h32("alice-seal-tx")]["outputs"]["0"]
     add("SEAL_UNAVAILABLE", "SL-LDGR-011", "invocation", fx)
 
     fx = _base_invocation_fixture()
@@ -1379,7 +1588,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     add("AUTH_CHALLENGE_EXPIRED", "SL-IDEN-010", "auth_challenge", {
         "challenge": auth_chal,
         "chain": fx_a["chain"],
-        "journal": {"journal_id": _h32("aj"), "auth_nonces": {_h32("auth-n1"): {"used": False, "service_id": "id/mail-host-a", "issued_at": 1795219950, "expires_at": 1795220005}}},
+        "journal": {"journal_id": _h32("aj"), "auth_nonces": {_h32("auth-n1"): {"purpose": "auth-challenge", "used": False, "service_id": "id/mail-host-a", "issued_at": 1795219950, "expires_at": 1795220005}}},
         "service_id": "id/mail-host-a",
         "manifests": fx_a["bundle"]["manifests"],
     })
@@ -1389,7 +1598,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     add("AUTH_CHALLENGE_INVALID", "SL-IDEN-010", "auth_challenge", {
         "challenge": auth_chal2,
         "chain": fx_a["chain"],
-        "journal": {"journal_id": _h32("aj2"), "auth_nonces": {_h32("auth-n1"): {"used": True, "service_id": "id/mail-host-a", "issued_at": 1795220000, "expires_at": 1795220100}}},
+        "journal": {"journal_id": _h32("aj2"), "auth_nonces": {_h32("auth-n1"): {"purpose": "auth-challenge", "used": True, "service_id": "id/mail-host-a", "issued_at": 1795220000, "expires_at": 1795220100}}},
         "service_id": "id/mail-host-a",
         "manifests": fx_a["bundle"]["manifests"],
     })
@@ -1397,7 +1606,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     add("AUTH_KEY_UNPINNED", "SL-IDEN-010", "auth_challenge", {
         "challenge": auth_chal2,
         "chain": fx_a["chain"],
-        "journal": {"journal_id": _h32("aj3"), "auth_nonces": {_h32("auth-n1"): {"used": False, "service_id": "id/mail-host-a", "issued_at": 1795220000, "expires_at": 1795220100}}},
+        "journal": {"journal_id": _h32("aj3"), "auth_nonces": {_h32("auth-n1"): {"purpose": "auth-challenge", "used": False, "service_id": "id/mail-host-a", "issued_at": 1795220000, "expires_at": 1795220100}}},
         "service_id": "id/mail-host-a",
         "manifests": fx_a["bundle"]["manifests"],
     })
@@ -1450,7 +1659,17 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     })
 
     of = _base_origin_fixture()
-    of["chain"]["registered_bindings"] = {f"{_h32('oleo-reg')}:0": _h32("other-origin")}
+    nb_old = of["origin_bundle"]["name_binding"]
+    of["chain"]["names"]["id/child-leo"] = sv.make_name_history(
+        "id/child-leo",
+        nb_old["registration"],
+        nb_old["owner_policy"],
+        {"link": {"origin": _h32("other-origin")}},
+        first_height=749005,
+        update_height=749015,
+        firstupdate_self_funded=True,
+    )
+    normalize_chain_fixture(of["chain"])
     add("ORIGIN_BINDING_INVALID", "SL-ORIG-003", "origin_status", {
         "origin_bundle": of["origin_bundle"],
         "chain": of["chain"],
@@ -1460,6 +1679,7 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     of = _base_origin_fixture()
     of["chain"]["txs"][_h32("ostat-tx")]["outputs"]["0"]["spent_by_txid"] = _h32("unpresented-status-spend")
     of["chain"]["txs"][_h32("unpresented-status-spend")] = {"confirmed_height": 750050, "opreturn_hex": sl.encode_opreturn(0x09, _h32("unknown-doc")).hex(), "outputs": {}}
+    normalize_chain_fixture(of["chain"])
     add("ORIGIN_STATUS_INCOMPLETE", "SL-ORIG-002", "origin_status", {
         "origin_bundle": of["origin_bundle"],
         "chain": of["chain"],

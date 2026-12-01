@@ -152,8 +152,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     )
     man16_h = sl.content_addr(man16)
 
-    def _aj(nonce: str, svc: str = "sso.example.org") -> dict[str, Any]:
-        return {"auth_nonces": {nonce: {"expires_at": now0 + 60, "issued_at": now0, "service_id": svc, "used": False}}, "journal_id": _h32(f"j-{nonce}")}
+    def _aj(nonce: str, svc: str = "sso.example.org", purpose: str = "auth-challenge") -> dict[str, Any]:
+        return {"auth_nonces": {nonce: {"expires_at": now0 + 60, "issued_at": now0, "purpose": purpose, "service_id": svc, "used": False}}, "journal_id": _h32(f"j-{nonce}")}
 
     # ========================================================================
     # SECTION 1: Q1 / B-02 / B-04 / H-06 — webauthn-fido2 Module & Hardening
@@ -187,7 +187,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-q1-fido2-disabled-auth-upgrade-action-unsupported",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps16[0], "chain": ch16, "enabled_modules": ["core"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_service_id": "sso.example.org", "journal": _aj(au_f2_p["nonce"]), "manifests": {man16_h: man16}, "upgrade": au_f2_ok},
+        {"auth_proof": aps16[0], "chain": ch16, "enabled_modules": ["core"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_service_id": "sso.example.org", "journal": _aj(au_f2_p["nonce"], purpose="auth-upgrade"), "manifests": {man16_h: man16}, "upgrade": au_f2_ok},
         "REFUSE",
         "ACTION_UNSUPPORTED",
         "draft.16 (Q1): Core-only verifier without 'webauthn-fido2' MUST refuse FIDO2 AuthUpgrade with ACTION_UNSUPPORTED.",
@@ -287,7 +287,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-b04-fido2-expected-provisional-rp-id-mismatch-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps16[0], "chain": ch16, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_service_id": "sso.example.org", "journal": _aj(au_f2_p["nonce"]), "manifests": {man16_h: man16}, "upgrade": au_f2_ok},
+        {"auth_proof": aps16[0], "chain": ch16, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_service_id": "sso.example.org", "journal": _aj(au_f2_p["nonce"], purpose="auth-upgrade"), "manifests": {man16_h: man16}, "upgrade": au_f2_ok},
         "REFUSE",
         "AUTH_KEY_UNPINNED",
         "draft.16 (B-04): AuthUpgrade rp_id != expected_provisional_rp_id MUST refuse AUTH_KEY_UNPINNED.",
@@ -355,6 +355,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     fx_q5["bundle"]["grants"] = [g_q5]
     fx_q5["bundle"]["recipient_manifest"] = ag_man_q5
     fx_q5["bundle"]["recipient_auth_proof"] = ag_aps[0]
+    fx_q5["executor_cfg"]["expected_rp_id"] = "seallink.local"
     inv_q5_p = copy.deepcopy(fx_q5["invocation"]["payload"])
     inv_q5_p["proof_path"][0]["grant_id"] = gid_q5
     fx_q5["invocation"] = sl.sign_envelope(inv_q5_p, [p256_sk], alg="fido2-es256", rp_id="seallink.local", fido2_flags=0x05)
@@ -368,7 +369,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "draft.16 (Q5/Q8): Contract-bound grant with recipient.mode='name', min_presence='uv' authenticated via sets.auth fido2-es256 admits.",
         module="webauthn-fido2",
     )
-    # Missing recipient_auth_proof -> WIRE_SIGNATURE
+    # Missing recipient_auth_proof -> AUTH_KEY_UNPINNED
     fx_q5_nopf = copy.deepcopy(fx_q5)
     fx_q5_nopf["bundle"].pop("recipient_auth_proof", None)
     add(
@@ -377,8 +378,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "invocation",
         fx_q5_nopf,
         "REFUSE",
-        "WIRE_SIGNATURE",
-        "draft.16 (Q5): recipient.mode='name' omitting bundle.recipient_auth_proof MUST refuse WIRE_SIGNATURE.",
+        "AUTH_KEY_UNPINNED",
+        "draft.16 (Q5): recipient.mode='name' omitting bundle.recipient_auth_proof MUST refuse AUTH_KEY_UNPINNED.",
         module="webauthn-fido2",
     )
     # Unmet min_presence='uv' using ssh-ed25519 (declared < uv) -> WIRE_SIGNATURE
@@ -457,11 +458,27 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         fx_m["invocation"] = sl.sign_envelope(ip, [fx_m["_keys"]["agent_req"]["sk"]])
         return fx_m
 
+    fx_d2_wider = _d2_mono_fx(parent_mp="uv", child_mp="up")
+    ag_w_tx = _h32("d16-d2-w-aseal")
+    ag_w_spol = {"kind": "key", "pk": _kp("d16-d2-w-s")["comp"]}
+    fx_d2_wider["chain"]["txs"][ag_w_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(ag_w_spol)}}}
+    ag_w_ah, ag_w_aps = rm.make_salted_auth_set(
+        "id/alice-acct-agent",
+        [{"alg": "fido2-es256", "key": p256_pk, "label": "ag-w-up", "presence": "up", "rp_id": "seallink.local", "seal": {"script_policy": ag_w_spol, "txid": ag_w_tx, "vout": 0}}],
+        salt_prefix="d16-d2-w",
+    )
+    ag_w_reg = fx_d2_wider["chain"]["names"]["id/alice-acct-agent"]["registration"]
+    ag_w_pol = fx_d2_wider["chain"]["names"]["id/alice-acct-agent"]["updates"][-1]["owner_policy"]
+    ag_w_man = rm.bind_sets_manifest(fx_d2_wider["chain"], "id/alice-acct-agent", ag_w_pol, ag_w_reg, auth_head=ag_w_ah)
+    fx_d2_wider["bundle"]["recipient_manifest"] = ag_w_man
+    fx_d2_wider["bundle"]["recipient_auth_proof"] = ag_w_aps[0]
+    fx_d2_wider["executor_cfg"]["expected_rp_id"] = "seallink.local"
+    fx_d2_wider["invocation"] = sl.sign_envelope(fx_d2_wider["invocation"]["payload"], [p256_sk], alg="fido2-es256", rp_id="seallink.local", fido2_flags=0x01)
     add(
         "d16-q8-child-min-presence-wider-than-parent-refuse",
         ["SL-GRNT-010"],
         "invocation",
-        _d2_mono_fx(parent_mp="uv", child_mp="up"),
+        fx_d2_wider,
         "REFUSE",
         "GRANT_CHILD_WIDER",
         "draft.16 (Q8): Child grant relaxing parent recipient_rule.min_presence ('uv' -> 'up') MUST refuse GRANT_CHILD_WIDER.",
@@ -511,9 +528,9 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     b_b05_r, b_b05_pfs = sl.build_log_batch_root([e_b05])
     cp1_b05_p = {**eco_c["cp1_env"]["payload"], "batch_root": b_b05_r}
     cp1_b05_env = sl.sign_envelope(cp1_b05_p, [eco_c["iss_role"]["sk"]])
-    cp1_b05_oid = sl.object_id(cp1_b05_p)
-    lv1_b05 = [sl.ckpt_leaf(1, cp1_b05_oid)]
-    cp2_b05_p = {**eco_c["cp2_env"]["payload"], "checkpoints_root": sl.rfc9162_mth(lv1_b05).hex(), "prev_checkpoint_id": cp1_b05_oid}
+    cp1_b05_sid = sl.checkpoint_state_id(cp1_b05_p)
+    lv1_b05 = [sl.ckpt_leaf(1, cp1_b05_sid)]
+    cp2_b05_p = {**eco_c["cp2_env"]["payload"], "checkpoints_root": sl.rfc9162_mth(lv1_b05).hex(), "prev_checkpoint_id": cp1_b05_sid}
     cp2_b05_env = sl.sign_envelope(cp2_b05_p, [eco_c["iss_role"]["sk"]])
     ch_subj_exp["txs"][eco_c["cp1_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp1_b05_env)).hex()
     ch_subj_exp["txs"][eco_c["cp2_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp2_b05_env)).hex()
@@ -790,15 +807,23 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     )
     assert sl.dsha256(spv_hdr_main)[::-1].hex() == GENESIS_MAIN
     gen_main_work = (1 << 256) // (sl.bits_to_target(0x1C007FFF) + 1)
+    gen_main_ckpt = {
+        "block_hash": GENESIS_MAIN,
+        "epoch_start_time": 1303000001,
+        "height": 0,
+        "nbits_hex": "1c007fff",
+        "recent_11_times": [1303000001],
+    }
+    gen_main_cur = {"height": 0, "owner_policy": fx0["_alice_owner_pol"], "txid": _h32("d16-spv-main-cur"), "vout": 0}
     spv_page_main = {
+        "cursor_height": 0,
+        "cursor_owner_policy": fx0["_alice_owner_pol"],
+        "cursor_txid": gen_main_cur["txid"],
+        "cursor_vout": 0,
         "genesis": GENESIS_MAIN, "has_more": True, "headers": [{"header_hex": spv_hdr_main.hex(), "height": 0}],
         "limit": 1, "name": "id/spv-main", "network": "main",
-        "next_header_checkpoint": {
-            "block_hash": GENESIS_MAIN,
-            "epoch_start_time": 1303000001,
-            "height": 0,
-            "nbits_hex": "1c007fff",
-        },
+        "next_cursor": gen_main_cur,
+        "next_header_checkpoint": gen_main_ckpt,
         "registration": fx0["_alice_reg"],
         "type": "seallink-tier2-name-history/1", "updates": [],
     }
@@ -806,27 +831,27 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-b09-tier2-mainnet-height0-exact-work-admit",
         ["SL-ARTF-006"],
         "tier2_name_history",
-        {"current_time": 1303001000, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work, "page": spv_page_main, "pinned_network": "main"},
+        {"current_time": 1303001000, "expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
         "ADMIT",
         None,
-        "draft.16 (B-09): Mainnet Tier-2 SPV at real height==0 genesis with current_time and exact minimum_chainwork admits.",
+        "draft.16 (B-09): Mainnet Tier-2 SPV at real height==0 genesis with trusted_checkpoint, current_time, and exact minimum_chainwork admits.",
         module="artifact-notarization",
     )
     add(
         "d16-b09-tier2-mainnet-height0-no-checkpoint-or-work-refuse",
         ["SL-ARTF-006"],
         "tier2_name_history",
-        {"current_time": 1303001000, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": 0, "page": spv_page_main, "pinned_network": "main"},
+        {"current_time": 1303001000, "expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": 0, "page": spv_page_main, "pinned_network": "main"},
         "REFUSE",
         "TICKET_PROOF_INVALID",
-        "draft.16 (B-09): Mainnet Tier-2 SPV at height==0 without trusted_checkpoint and minimum_chainwork==0 MUST refuse TICKET_PROOF_INVALID.",
+        "draft.16 (B-09): Mainnet Tier-2 SPV at height==0 without trusted_checkpoint MUST refuse TICKET_PROOF_INVALID.",
         module="artifact-notarization",
     )
     add(
         "d16-b09-tier2-mainnet-height0-insufficient-work-refuse",
         ["SL-ARTF-006"],
         "tier2_name_history",
-        {"current_time": 1303001000, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work + 1, "page": spv_page_main, "pinned_network": "main"},
+        {"current_time": 1303001000, "expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work + 1, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
         "REFUSE",
         "TICKET_PROOF_INVALID",
         "draft.16 (B-09): Mainnet Tier-2 SPV with total_chainwork < minimum_chainwork MUST refuse TICKET_PROOF_INVALID.",
@@ -836,7 +861,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-b09-tier2-mainnet-missing-current-time-refuse",
         ["SL-ARTF-006"],
         "tier2_name_history",
-        {"expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work, "page": spv_page_main, "pinned_network": "main"},
+        {"expected_cursor": gen_main_cur, "expected_owner_policy": fx0["_alice_owner_pol"], "minimum_chainwork": gen_main_work, "page": spv_page_main, "pinned_network": "main", "trusted_checkpoint": gen_main_ckpt},
         "REFUSE",
         "TICKET_PROOF_INVALID",
         "draft.16 (B-09): Mainnet Tier-2 SPV omitting current_time MUST refuse TICKET_PROOF_INVALID (cannot verify header timestamp <= now + 7200).",
@@ -1104,7 +1129,9 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     unk_0c_tx = _h32("d16-unk-0x0c-tx")
     of_r0["chain"]["txs"][rec_s0["txid"]]["outputs"]["0"]["spent_by_txid"] = unk_0c_tx
     of_r0["chain"]["txs"][unk_0c_tx] = {
-        "confirmed_height": 749900, "opreturn_hex": sl.encode_opreturn(0x0C, unk_bid).hex(),
+        "confirmed_height": 749900,
+        "inputs": [rm.make_policy_input(rec_s0["txid"], rec_s0["vout"], rec_s0["script_policy"])],
+        "opreturn_hex": sl.encode_opreturn(0x0C, unk_bid).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s0["script_policy"])}},
     }
     cancel_10_u = {
@@ -1129,6 +1156,18 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     # H-13 #3: verify_termination forbids ordinary party signing termination_branch='arbiter'
     fx_tm = rm._contract_fx()
     c_tm = copy.deepcopy(fx_tm["bundle"]["contract"])
+    arb_k_tm = _kp("d16-tm-arb")
+    arb_seal_tm = _kp("d16-tm-arb-seal")
+    c_tm["parties"].append({"party_id": "arb-1", "role": "arbiter", "signing_policy": {"m": 1, "pks": [arb_k_tm["xonly"]]}})
+    c_tm["seal"]["script_policy"] = {
+        "keys": {
+            "a": c_tm["seal"]["script_policy"]["keys"]["a"],
+            "arbiter": arb_seal_tm["comp"],
+            "b": c_tm["seal"]["script_policy"]["keys"]["b"],
+        },
+        "kind": "branch",
+        "template": "arbiter_or_both",
+    }
     c_tm_id = sl.object_id(c_tm)
     tm_party_as_arb = sl.sign_envelope({
         "contract_id": c_tm_id, "genesis": GENESIS_MAIN, "issued_at": now0,
@@ -1229,8 +1268,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "notary_act",
         {"anchor_txid": r_tx_oob, "chain": ch_roob, "contract_obj": c_rul, "notary": r_env_oob},
         "REFUSE",
-        "WIRE_INTEGER",
-        "draft.16 (H-13 #9): contract-ruling with disclosed_clause_indices >= len(contract.clause_commitments) MUST refuse WIRE_INTEGER.",
+        "CONTRACT_TERMS_MISMATCH",
+        "draft.16 (H-13 #9): contract-ruling with disclosed_clause_indices >= len(contract.clause_commitments) MUST refuse CONTRACT_TERMS_MISMATCH.",
     )
     r_env_ok = sl.sign_envelope(r_p_ok, [eco_nr["iss_role"]["sk"]])
     ch_roob["txs"][r_tx_oob]["opreturn_hex"] = sl.encode_opreturn(0x04, sl.content_addr(r_env_ok)).hex()
@@ -1459,7 +1498,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-mut-raw-wire-journal-uncertain-settlement-released-nonzero-refuse",
         ["SL-GRNT-007"],
         "raw_wire",
-        {"object": {"body": unc_body, "journal_id": unc_jid, "kind": "settlement", "pos": 1, "prev_commitment": sl.journal_commit_init(unc_jid), "type": "seallink-journal-entry/1"}},
+        {"object": {"body": unc_body, "journal_id": unc_jid, "kind": "settlement", "pos": 1, "prev_commitment": sl.journal_commit_init(unc_jid, "main", GENESIS_MAIN), "type": "seallink-journal-entry/1"}},
         "REFUSE",
         "WIRE_MEMBER",
         "draft.16: Standalone verify_wire_bytes MUST refuse WIRE_MEMBER for outcome='uncertain' JournalEntry with released != 0.",
@@ -1753,8 +1792,9 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     )
     cp3_bad_gen_p = {**eco_f["cp3_env"]["payload"], "genesis_seal_outpoint": {"txid": _h32("wrong-gen"), "vout": 0}}
     cp3_bad_gen = sl.sign_envelope(cp3_bad_gen_p, [eco_f["iss_role"]["sk"]])
-    lvs3_bg = eco_f["leaves_2"] + [sl.ckpt_leaf(3, sl.object_id(cp3_bad_gen_p))]
-    cp4_bg_p = {**cp4_f2_env["payload"], "checkpoints_root": sl.rfc9162_mth(lvs3_bg).hex(), "prev_checkpoint_id": sl.object_id(cp3_bad_gen_p)}
+    cp3_bg_sid = sl.checkpoint_state_id(cp3_bad_gen_p)
+    lvs3_bg = eco_f["leaves_2"] + [sl.ckpt_leaf(3, cp3_bg_sid)]
+    cp4_bg_p = {**cp4_f2_env["payload"], "checkpoints_root": sl.rfc9162_mth(lvs3_bg).hex(), "prev_checkpoint_id": cp3_bg_sid}
     cp4_bg = sl.sign_envelope(cp4_bg_p, [eco_f["iss_role"]["sk"]])
     ch_f2_bg = copy.deepcopy(ch_f2)
     ch_f2_bg["txs"][eco_f["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp3_bad_gen)).hex()
@@ -1779,9 +1819,9 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     kv4_rb = {eco_rb["denial_key"]: fr_rb_ca}
     cp3_rb_p = {**eco_rb["cp3_env"]["payload"], "batch_count": 2, "batch_root": b3_r, "cumulative_entries_count": 3}
     cp3_rb = sl.sign_envelope(cp3_rb_p, [eco_rb["iss_role"]["sk"]])
-    cp3_rb_oid = sl.object_id(cp3_rb_p)
-    lvs3_rb = eco_rb["leaves_2"] + [sl.ckpt_leaf(3, cp3_rb_oid)]
-    cp4_rb_p = {**eco_rb["cp4_env"]["payload"], "batch_count": 1, "batch_root": b4_r, "checkpoints_root": sl.rfc9162_mth(lvs3_rb).hex(), "cumulative_entries_count": 4, "denials_root": sl.smt_root(kv4_rb), "prev_checkpoint_id": cp3_rb_oid}
+    cp3_rb_sid = sl.checkpoint_state_id(cp3_rb_p)
+    lvs3_rb = eco_rb["leaves_2"] + [sl.ckpt_leaf(3, cp3_rb_sid)]
+    cp4_rb_p = {**eco_rb["cp4_env"]["payload"], "batch_count": 1, "batch_root": b4_r, "checkpoints_root": sl.rfc9162_mth(lvs3_rb).hex(), "cumulative_entries_count": 4, "denials_root": sl.smt_root(kv4_rb), "prev_checkpoint_id": cp3_rb_sid}
     cp4_rb = sl.sign_envelope(cp4_rb_p, [eco_rb["iss_role"]["sk"]])
     ch_rb_inc = copy.deepcopy(eco_rb["chain"])
     ch_rb_inc["txs"][eco_rb["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp3_rb)).hex()
@@ -2033,6 +2073,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     ag_eq_man = rm.bind_sets_manifest(fx_d2_eq_mp["chain"], "id/alice-acct-agent", ag_eq_pol, ag_eq_reg, auth_head=ag_eq_ah)
     fx_d2_eq_mp["bundle"]["recipient_manifest"] = ag_eq_man
     fx_d2_eq_mp["bundle"]["recipient_auth_proof"] = ag_eq_aps[0]
+    fx_d2_eq_mp["executor_cfg"]["expected_rp_id"] = "seallink.local"
     fx_d2_eq_mp["invocation"] = sl.sign_envelope(fx_d2_eq_mp["invocation"]["payload"], [p256_sk], alg="fido2-es256", rp_id="seallink.local", fido2_flags=0x01)
     add(
         "d16-bnd-d2-exact-name-min-presence-equal-up-admit",
@@ -2116,16 +2157,17 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "draft.16: Bearer session MUST refuse SESSION_INVALID at exact chain.now == contract.window.not_after_unix.",
         module="bearer-sessions",
     )
-    # (c) _verify_issuance_anchor_live exact boundaries: depth == req_d (L10565), linkage ph_i == a_h ADMIT vs non-linkage fee ph_i == a_h REFUSE (L10584), issuer update at == a_h & not_after_height == a_h + 36000 ADMIT (L10590, L10592)
+    # (c) Issuance anchor liveness exact boundaries: depth == req_d, linkage ph_i == a_h ADMIT vs non-linkage fee ph_i == a_h REFUSE, issuer update at == a_h & not_after_height == a_h + 36000 ADMIT
     fx_ial = rm._base_invocation_fixture()
     itx_ial = fx_ial["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     a_h_ial = fx_ial["chain"]["txs"][itx_ial]["confirmed_height"]  # 749996
     seal_tx_ial = fx_ial["bundle"]["grants"][0]["payload"]["revocation"]["seal"]["txid"]
     # Move seal_tx confirmed_height to exact == a_h_ial (same-block linkage parent!) and issuer's latest update to exact == a_h_ial!
     fx_ial["chain"]["txs"][seal_tx_ial]["confirmed_height"] = a_h_ial
+    fx_ial["chain"]["txs"][seal_tx_ial]["block_hash"] = fx_ial["chain"]["txs"][itx_ial]["block_hash"]
     fee_tx_ial = _h32("d16-ial-fee-tx")
     fx_ial["chain"]["txs"][fee_tx_ial] = {"confirmed_height": a_h_ial - 1, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fx_ial["_alice_owner_pol"])}}}
-    fx_ial["chain"]["txs"][itx_ial]["inputs"].append(sv.make_segwit_input(fee_tx_ial, 0))
+    fx_ial["chain"]["txs"][itx_ial]["inputs"].append(rm.make_policy_input(fee_tx_ial, 0, fx_ial["_alice_owner_pol"]))
     u_ial_prev = fx_ial["chain"]["names"]["id/alice"]["updates"][-1]
     fx_ial["chain"]["names"]["id/alice"]["updates"].append({
         "block_time": now0 - 120, "confirmed_height": a_h_ial, "op": "NAME_UPDATE",
@@ -2238,10 +2280,10 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
                 {**er_base_use, "label": "use-ok", "want_verdict": "ADMIT"},
                 {**er_base_use, "executor_cfg": None, "label": "use-no-exec-cfg", "want_refusal": "GRANT_EXECUTOR_MISMATCH", "want_verdict": "REFUSE"},
                 {**er_base_use, "label": "use-no-holder-man", "manifests": {}, "want_refusal": "MANIFEST_UNAVAILABLE", "want_verdict": "REFUSE"},
-                {**er_base_use, "chain": ch_er_unb, "label": "use-provider-unbound", "manifests": {al_man_unbound_h: al_man_unbound, prov_man_er_h: prov_man_er}, "want_refusal": "SERVICE_PROVIDER_UNBOUND", "want_verdict": "REFUSE"},
                 {**er_base_use, "chain": ch_er_noprov, "label": "use-provider-name-missing", "want_refusal": "NAME_NOT_FOUND", "want_verdict": "REFUSE"},
                 {**er_base_use, "label": "use-no-prov-man", "manifests": {al_man_er_h: al_man_er}, "want_refusal": "MANIFEST_UNAVAILABLE", "want_verdict": "REFUSE"},
                 {**er_base_use, "executor_cfg": {**fx_er["executor_cfg"], "key": _h32("wrong-rkey")}, "label": "use-wrong-rkey", "want_refusal": "GRANT_EXECUTOR_MISMATCH", "want_verdict": "REFUSE"},
+                {**er_base_use, "chain": ch_er_unb, "label": "use-provider-unbound", "manifests": {al_man_unbound_h: al_man_unbound, prov_man_er_h: prov_man_er}, "want_refusal": "SERVICE_PROVIDER_UNBOUND", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",
@@ -2325,8 +2367,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
             "policy": fed_base_pol,
         },
         "REFUSE",
-        "FEDERATION_POLICY_DENIED",
-        "draft.16: verify_federation_disclosure MUST refuse FEDERATION_POLICY_DENIED when grant binds contract_id but contract is omitted.",
+        "CONTRACT_NOT_PRESENTED",
+        "draft.16: verify_federation_disclosure MUST refuse CONTRACT_NOT_PRESENTED when grant binds contract_id but contract is omitted.",
         module="federated-screening",
     )
     add(
@@ -2340,17 +2382,25 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
             "policy": fed_base_pol,
         },
         "REFUSE",
-        "FEDERATION_POLICY_DENIED",
-        "draft.16: verify_federation_disclosure MUST refuse FEDERATION_POLICY_DENIED when contract binds framework_id but framework_contract is omitted.",
+        "CONTRACT_NOT_PRESENTED",
+        "draft.16: verify_federation_disclosure MUST refuse CONTRACT_NOT_PRESENTED when contract binds framework_id but framework_contract is omitted.",
         module="federated-screening",
     )
-    # Exact chain.now == contract.window.not_after_unix in verify_federation_disclosure -> kills _validate_session_contract_env L10517 >= -> >!
+    # Exact chain.now == contract.window.not_after_unix in verify_federation_disclosure -> GRANT_WINDOW_CLOSED!
     c_fc_eq = {**c_fc, "window": {"not_after_height": 770000, "not_after_unix": fw_now, "not_before_height": 749000}}
     cid_fc_eq = sl.object_id(c_fc_eq)
     gp_fc_eq = {**gp_fc, "contract_id": cid_fc_eq}
     g_fc_eq = sl.sign_envelope(gp_fc_eq, [fx_fed_c["_keys"]["alice_gr"]["sk"]])
     ch_fed_eq = copy.deepcopy(fx_fed_c["chain"])
     ch_fed_eq["txs"][itx_fc]["opreturn_hex"] = sl.encode_opreturn(0x01, _issuance_digest(g_fc_eq)).hex()
+    fc_eq_assents = [
+        sl.sign_envelope({**a["payload"], "target_id": cid_fc_eq}, [fx_fed_c["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_fed_c["_keys"]["agent_req"]["sk"]])
+        for a in fx_fed_c["bundle"]["contract_assents"]
+    ]
+    fw_fc_assents = [
+        sl.sign_envelope({**a["payload"], "target_id": fw_id_fc}, [fx_fed_c["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_fed_c["_keys"]["agent_req"]["sk"]])
+        for a in fx_fed_c["bundle"]["contract_assents"]
+    ]
     add(
         "d16-bnd-federation-contract-not-after-unix-exact-eq-refuse",
         ["SL-CONT-004", "SL-GRNT-004"],
@@ -2358,15 +2408,24 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         {
             "chain": ch_fed_eq, "grant": g_fc_eq,
             "journal": {"journal_id": _h32("d16-fed-j4")},
-            "peer_ctx": {"contract": c_fc_eq, "framework_contract": fx_fed_c["bundle"]["framework_contract"], "issuance_txid": itx_fc, "peer_id": "id/peer-hosp", "phase": "screening"},
+            "peer_ctx": {
+                "contract": c_fc_eq,
+                "contract_assents": fc_eq_assents,
+                "disclosed_clauses": fx_fed_c["bundle"]["disclosed_clauses"],
+                "framework_assents": fw_fc_assents,
+                "framework_contract": fx_fed_c["bundle"]["framework_contract"],
+                "issuance_txid": itx_fc,
+                "peer_id": "id/peer-hosp",
+                "phase": "screening",
+            },
             "policy": fed_base_pol,
         },
         "REFUSE",
-        "FEDERATION_POLICY_DENIED",
-        "draft.16: verify_federation_disclosure MUST refuse FEDERATION_POLICY_DENIED at exact chain.now == contract.window.not_after_unix.",
+        "GRANT_WINDOW_CLOSED",
+        "draft.16: verify_federation_disclosure MUST refuse GRANT_WINDOW_CLOSED at exact chain.now == contract.window.not_after_unix.",
         module="federated-screening",
     )
-    # Exact recent_block height == issuance anchor height in _verify_issuance_anchor_live -> kills L10562 r_h < a_h -> <=!
+    # Exact recent_block height == issuance anchor height in issuance anchor liveness -> CHAIN_RECENCY_INVALID!
     ch_fed_rh_eq = copy.deepcopy(fx_fed_c["chain"])
     ch_fed_rh_eq["blocks"][gp_fc["recent_block"]] = ch_fed_rh_eq["txs"][itx_fc]["confirmed_height"]
     add(
@@ -2380,7 +2439,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
             "policy": fed_base_pol,
         },
         "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "draft.16: _verify_issuance_anchor_live MUST refuse when recent_block height == issuance anchor height (requires strictly r_h < a_h).",
+        "CHAIN_RECENCY_INVALID",
+        "draft.16: Issuance anchor verification MUST refuse CHAIN_RECENCY_INVALID when recent_block height == issuance anchor height (requires strictly r_h < a_h).",
         module="federated-screening",
     )

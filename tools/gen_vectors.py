@@ -488,12 +488,26 @@ def build_wire_vectors() -> dict[str, Any]:
     ]
     assert all(sl.smt_verify_proof(p) and p["root"] == g_smt4_root for p in g_smt4_proofs)
 
-    # Atomic journal_commit_init / journal_commit_step & strict cofactorless Ed25519 vectors (L-2)
+    # Atomic chain-bound journal_commit_init / journal_commit_step over full 6-field seallink-journal-entry/1 (D17-B11, B1-10)
     g_jid = h32("golden-journal-id")
-    g_c0 = sl.journal_commit_init(g_jid)
-    g_je1 = {"body": {"cause": "SEAL_SPENT", "observed_at": 1795220000, "subject": {"subject_id": h32("g-sub"), "subject_kind": "grant"}}, "kind": "closure", "pos": 1}
+    g_c0 = sl.journal_commit_init(g_jid, "main", GENESIS_MAIN)
+    g_je1 = {
+        "body": {"cause": "SEAL_SPENT", "observed_at": 1795220000, "subject": {"subject_id": h32("g-sub"), "subject_kind": "grant"}},
+        "journal_id": g_jid,
+        "kind": "closure",
+        "pos": 1,
+        "prev_commitment": g_c0,
+        "type": "seallink-journal-entry/1",
+    }
     g_c1 = sl.journal_commit_step(g_c0, g_je1)
-    g_je2 = {"body": {"expires_at": 1795220300, "invocation_id": h32("g-inv"), "nonce": h32("g-nonce"), "scope": "invocation"}, "kind": "nonce", "pos": 2}
+    g_je2 = {
+        "body": {"expires_at": 1795220300, "invocation_id": h32("g-inv"), "nonce": h32("g-nonce"), "scope": "invocation"},
+        "journal_id": g_jid,
+        "kind": "nonce",
+        "pos": 2,
+        "prev_commitment": g_c1,
+        "type": "seallink-journal-entry/1",
+    }
     g_c2 = sl.journal_commit_step(g_c1, g_je2)
 
     ed_msg = b"SealLink-Ed25519-SpecCheck-v1"
@@ -545,11 +559,13 @@ def build_wire_vectors() -> dict[str, Any]:
             "owner_command_ed25519": envelope_record(env_cmd_ed25519, "schemas/invocation.schema.json#/$defs/OwnerCommand"),
             "owner_command_p256_low_s": envelope_record(env_cmd_p256, "schemas/invocation.schema.json#/$defs/OwnerCommand"),
             "owner_command_ssh_ed25519": envelope_record(env_cmd_ssh, "schemas/invocation.schema.json#/$defs/OwnerCommand"),
-            "owner_command_fido2_es256": envelope_record(env_cmd_fido2_es, "schemas/invocation.schema.json#/$defs/OwnerCommand"),
-            "owner_command_fido2_eddsa": envelope_record(env_cmd_fido2_ed, "schemas/invocation.schema.json#/$defs/OwnerCommand"),
+            "owner_command_fido2_es256": {**envelope_record(env_cmd_fido2_es, "schemas/invocation.schema.json#/$defs/OwnerCommand"), "module": "webauthn-fido2"},
+            "owner_command_fido2_eddsa": {**envelope_record(env_cmd_fido2_ed, "schemas/invocation.schema.json#/$defs/OwnerCommand"), "module": "webauthn-fido2"},
         },
         "ed25519_speccheck": ed_speccheck,
         "journal_commit_vectors": {
+            "network": "main",
+            "genesis": GENESIS_MAIN,
             "journal_id": g_jid,
             "c0": g_c0,
             "steps": [
@@ -562,7 +578,7 @@ def build_wire_vectors() -> dict[str, Any]:
             "fsverity_sha256_linux": [
                 {"id": "fsverity-empty", "data_hex": "", "data_len": 0, "digest": fsv_empty},
                 {"id": "fsverity-13b", "data_hex": fsv_small_data.hex(), "data_len": len(fsv_small_data), "digest": fsv_small},
-                {"id": "fsverity-4196b-2blocks", "pattern": "4096*0x41 || 100*0x42", "data_len": len(fsv_multi_data), "digest": fsv_multi},
+                {"id": "fsverity-4196b-2blocks", "data_segments": [{"byte": 0x41, "length": 4096}, {"byte": 0x42, "length": 100}], "data_len": len(fsv_multi_data), "digest": fsv_multi},
                 {"id": "fsverity-524289b-3levels", "data_pattern": {"byte": 0x5A, "length": 524289}, "data_len": 524289, "digest": fsv_3level_digest},
             ],
             "artifact_target_ids": [
@@ -573,8 +589,8 @@ def build_wire_vectors() -> dict[str, Any]:
                 "network": "main",
                 "genesis": GENESIS_MAIN,
                 "role": "notary",
-                "name": "id/notary-golden",
-                "registration": g_log_reg,
+                "issuer_name": "id/notary-golden",
+                "issuer_registration": g_log_reg,
                 "genesis_seal_outpoint": g_log_gen,
                 "log_id": g_log_id,
             },
@@ -582,8 +598,8 @@ def build_wire_vectors() -> dict[str, Any]:
                 "network": "main",
                 "genesis": GENESIS_MAIN,
                 "role": "notary",
-                "name": "id/notary-golden",
-                "registration": g_log_reg,
+                "issuer_name": "id/notary-golden",
+                "issuer_registration": g_log_reg,
                 "genesis_seal_outpoint": g_log_gen_next,
                 "predecessor_log_id": g_log_id,
                 "predecessor_terminal_denials_root": g_log_pred_dr,
@@ -612,7 +628,7 @@ def build_wire_vectors() -> dict[str, Any]:
             },
             "rfc9162_checkpoints_tree": {
                 "empty_root": sl.EMPTY_CHECKPOINTS_ROOT,
-                "checkpoint_content_addrs": [h32(f"golden-cp-{i + 1}") for i in range(5)],
+                "checkpoint_state_ids": [h32(f"golden-cp-{i + 1}") for i in range(5)],
                 "mth_3": g_mth_3,
                 "peaks_3": g_peaks_3,
                 "mth_4": g_mth_4,
@@ -726,7 +742,17 @@ def build_ledger_vectors() -> dict[str, Any]:
         (0x14, "LOG_CHECKPOINT", 0x00, None, None),
     ]:
         comm = root_hex if act == 0x02 else h32(f"comm-{label}")
-        scr = sl.encode_opreturn(act, comm, loc_type=loc, pointer_hex=ptr, h_c=hc)
+        if act == 0x13:
+            scr = sl.encode_opreturn(
+                act,
+                comm,
+                loc_type=loc,
+                b2_reg_txid_hex=h32("b2-reg-voluntary-rebind"),
+                b2_reg_vout=0,
+                delay_blocks=144,
+            )
+        else:
+            scr = sl.encode_opreturn(act, comm, loc_type=loc, pointer_hex=ptr, h_c=hc)
         dec = sl.decode_opreturn(scr)
         opreturn_frames.append({
             "id": label,
@@ -827,7 +853,7 @@ def build_ledger_vectors() -> dict[str, Any]:
             "p2a_dust_floor_base_units": 240,
             "nc28_minrelaytxfee_base_units_per_kvb": 100000,
             "forbidden_bare_op_true_hex": "51",
-            "regtest_evidence_dir": "conformance/p2a-regtest",
+            "$comment": "Informative regtest evidence directory: conformance/p2a-regtest",
         },
         "opreturn_frames": opreturn_frames,
         "opreturn_criticality": opreturn_criticality,
@@ -1038,7 +1064,7 @@ def build_constraints_vectors() -> dict[str, Any]:
         "negative_semantic_fixtures": [
             {"id": "grant-window-only-exceeds-12-blocks", "schema": "schemas/grant.schema.json", "object": wrap(g_window_too_long), "expected_refusal": "WIRE_INTEGER"},
             {"id": "grant-unsorted-in-predicate", "schema": "schemas/grant.schema.json", "object": wrap(g_unsorted_in), "expected_refusal": "WIRE_CONSTRAINT"},
-            {"id": "grant-terms-text-on-mechanical-mail", "schema": "schemas/grant.schema.json", "object": wrap(g_mech_text), "expected_refusal": "GRANT_TEXT_FORBIDDEN"},
+            {"id": "grant-terms-text-on-mechanical-mail", "schema": "schemas/grant.schema.json", "stage": "post_wire_mechanical_check", "object": wrap(g_mech_text), "expected_refusal": "GRANT_TEXT_FORBIDDEN"},
         ],
         "negative_guardian_consistency_fixtures": guardian_consistency_negative,
     }
@@ -1299,7 +1325,7 @@ def build_trace_01_mail() -> dict[str, Any]:
             },
             issuance_txid: {
                 "confirmed_height": 749998,
-                "inputs": [sv.make_segwit_input(seal_txid, 1)],
+                "inputs": [sv.make_segwit_input(seal_txid, 1, witness_extra=[alice_owner["compressed_pk"]])],
                 "opreturn_hex": issuance_opreturn_hex,
                 "outputs": {},
             },
@@ -1310,10 +1336,14 @@ def build_trace_01_mail() -> dict[str, Any]:
             sl.content_addr(agent_manifest): agent_manifest,
         },
     }
+    rm.normalize_chain_fixture(initial_chain_state)
     executor_config = {
         "name": "id/mail-host-a",
         "key": host_receipt["xonly_pk"],
         "pin": make_name_pin("id/mail-host-a", "t1-host-reg", host_owner_pol),
+        "mailbox_bindings": {
+            "mailbox:id/alice:work": make_name_pin("id/alice", "t1-alice-reg", alice_owner_pol),
+        },
         "actions": ["mail/list", "mail/read", "mail/send"],
     }
     initial_journal_state = {"journal_id": jid}
@@ -1364,7 +1394,10 @@ def build_trace_01_mail() -> dict[str, Any]:
         "tip_first_sight": 1795220490,
         "now": 1795220500,
         "comparison_peers": [{"id": "observer-1", "healthy": True, "height": 750011, "hash_at_tip": h32("t1-tip-750011")}],
-        "txs": {seal_txid: {"outputs": {"0": {"script_pubkey_hex": spk_hex(seal_pol), "spent_by_txid": revoke_txid, "spend_in_mempool": True}}}},
+        "txs": {
+            seal_txid: {"outputs": {"0": {"script_pubkey_hex": spk_hex(seal_pol), "spent_by_txid": revoke_txid}}},
+            revoke_txid: {"in_mempool": True},
+        },
     }
     ch.apply_patch(step3_patch)
     _, serr3, jw2 = v.evaluate_seal(grant_payload["revocation"]["seal"], ch, required_depth=1, journal=jr, subject_id=grant_id, subject_kind="grant")
@@ -1831,13 +1864,13 @@ def build_trace_02_guardian() -> dict[str, Any]:
             ),
             "id/child-leo": sv.make_name_history(
                 "id/child-leo", binding["registration"], ward_owner_policy,
-                {"link": {"origin": origin_id}}, first_height=749005, update_height=749015,
+                {"link": {"origin": origin_id}}, first_height=749005, update_height=749015, firstupdate_self_funded=True,
             ),
         },
         "txs": {
             origin_txid: {"confirmed_height": 749000, "opreturn_hex": origin_opreturn_hex, "outputs": {}},
             h32("t2-bind-seal-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex({"kind": "key", "pk": bind_seal["compressed_pk"]}), "spent_by_txid": binding_txid}}},
-            binding_txid: {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(h32("t2-bind-seal-tx"), 0)], "opreturn_hex": binding_opreturn_hex, "outputs": {}},
+            binding_txid: {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(h32("t2-bind-seal-tx"), 0, witness_extra=[bind_seal["compressed_pk"]])], "opreturn_hex": binding_opreturn_hex, "outputs": {}},
             h32("t2-status-seal-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(status_policy)}}},
             h32("t2-recov-seal-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(recovery_policy)}}},
             h32("t2-roster-seal-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy), "spent_by_txid": roster_txid}}},
@@ -1850,6 +1883,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
             roster_txid: {"confirmed_height": 749300, "opreturn_hex": roster_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy)}}},
         },
     }
+    rm.normalize_chain_fixture(chain_state)
 
     origin_bundle = {
         "origin": origin_env,
@@ -1946,11 +1980,14 @@ def build_trace_02_guardian() -> dict[str, Any]:
     ch_rec_a_raw = copy.deepcopy(chain_state)
     ch_rec_a_raw["names"][b2["name"]] = sv.make_name_history(
         b2["name"], b2["registration"], b2["owner_policy"],
-        {"link": {"origin": origin_id}}, first_height=750350, update_height=750360,
+        {"link": {"origin": origin_id}}, first_height=750350, update_height=750360, firstupdate_self_funded=True,
     )
+    rec_wit = rm._policy_witness_for_spk(recovery_policy)
+    assert rec_wit is not None
     ch_rec_a_raw["txs"][h32("t2-recov-seal-tx")]["outputs"]["0"]["spent_by_txid"] = t_rec1
     ch_rec_a_raw["txs"][t_rec1] = {
         "confirmed_height": 750400,
+        "inputs": [{"prev_txid": h32("t2-recov-seal-tx"), "prev_vout": 0, "script_sig_hex": "", "witness": rec_wit, "prevout_script_pubkey_hex": spk_hex(recovery_policy)}],
         "opreturn_hex": sl.encode_opreturn(0x0C, b2_id).hex(),
         "outputs": {"0": {"script_pubkey_hex": spk_hex(recovery_policy)}},
     }
@@ -1968,6 +2005,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
         "prev_input": {"txid": prev_lu["txid"], "vout": prev_lu["vout"], "witness_policy": ward_owner_policy, "sighash_bytes": [0x01]},
         "opreturn_hex": sl.encode_opreturn(0x10, b2_id).hex(),
     })
+    rm.normalize_chain_fixture(ch_rec_a_raw)
     ob_rec_a = {**origin_bundle, "recovery_bindings": [b2]}
     st_a, err_a = v.verify_origin_and_status(ob_rec_a, sv.ChainView(ch_rec_a_raw))
     assert err_a is None and st_a is not None and sl.object_id(st_a["binding"]) == sl.object_id(binding), (st_a, err_a)
@@ -1988,14 +2026,16 @@ def build_trace_02_guardian() -> dict[str, Any]:
     ch_rec_b_raw["comparison_peers"] = [{"id": "observer-1", "healthy": True, "height": 752100, "hash_at_tip": h32("t2-tip-752100")}]
     ch_rec_b_raw["names"]["id/child-leo-recovered-final"] = sv.make_name_history(
         "id/child-leo-recovered-final", b3["registration"], b3_owner_pol,
-        {"link": {"origin": origin_id}}, first_height=750900, update_height=750950,
+        {"link": {"origin": origin_id}}, first_height=750900, update_height=750950, firstupdate_self_funded=True,
     )
     ch_rec_b_raw["txs"][t_rec1]["outputs"]["0"]["spent_by_txid"] = t_rec2
     ch_rec_b_raw["txs"][t_rec2] = {
         "confirmed_height": 751000,
+        "inputs": [{"prev_txid": t_rec1, "prev_vout": 0, "script_sig_hex": "", "witness": rec_wit, "prevout_script_pubkey_hex": spk_hex(recovery_policy)}],
         "opreturn_hex": sl.encode_opreturn(0x0C, b3_id).hex(),
         "outputs": {"0": {"script_pubkey_hex": spk_hex(recovery_policy)}},
     }
+    rm.normalize_chain_fixture(ch_rec_b_raw)
     ob_rec_b = {**origin_bundle, "recovery_bindings": [b2, b3]}
     st_b, err_b = v.verify_origin_and_status(ob_rec_b, sv.ChainView(ch_rec_b_raw))
     assert err_b is None and st_b is not None and sl.object_id(st_b["binding"]) == b3_id, (st_b, err_b)
@@ -2459,7 +2499,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
             },
             parent_issuance_txid: {
                 "confirmed_height": 750005,
-                "inputs": [sv.make_segwit_input(parent_seal_tx, 1)],
+                "inputs": [sv.make_segwit_input(parent_seal_tx, 1, witness_extra=[org_owner_pol["pk"]])],
                 "opreturn_hex": parent_iss_opret,
                 "outputs": {},
             },
@@ -2473,7 +2513,10 @@ def build_trace_03_delegation() -> dict[str, Any]:
             },
             c1_issuance_txid: {
                 "confirmed_height": 750102,
-                "inputs": [sv.make_segwit_input(rows_a_tx, 0), sv.make_segwit_input(c1_seal_tx, 1)],
+                "inputs": [
+                    sv.make_segwit_input(rows_a_tx, 0, witness_extra=[row_coin_k["compressed_pk"]]),
+                    sv.make_segwit_input(c1_seal_tx, 1, witness_extra=[org_owner_pol["pk"]]),
+                ],
                 "opreturn_hex": c1_iss_opret,
                 "outputs": {},
             },
@@ -2498,7 +2541,10 @@ def build_trace_03_delegation() -> dict[str, Any]:
             },
             c2_issuance_txid: {
                 "confirmed_height": 750102,
-                "inputs": [sv.make_segwit_input(rows_b_tx, 0), sv.make_segwit_input(c2_seal_tx, 1)],
+                "inputs": [
+                    sv.make_segwit_input(rows_b_tx, 0, witness_extra=[row_coin_k["compressed_pk"]]),
+                    sv.make_segwit_input(c2_seal_tx, 1, witness_extra=[org_owner_pol["pk"]]),
+                ],
                 "opreturn_hex": c2_iss_opret,
                 "outputs": {},
             },
@@ -2509,12 +2555,16 @@ def build_trace_03_delegation() -> dict[str, Any]:
             },
             c3_issuance_txid: {
                 "confirmed_height": 750102,
-                "inputs": [sv.make_segwit_input(rows_a_tx, 1), sv.make_segwit_input(c3_seal_tx, 1)],
+                "inputs": [
+                    sv.make_segwit_input(rows_a_tx, 1, witness_extra=[row_coin_k["compressed_pk"]]),
+                    sv.make_segwit_input(c3_seal_tx, 1, witness_extra=[org_owner_pol["pk"]]),
+                ],
                 "opreturn_hex": c3_iss_opret,
                 "outputs": {},
             },
         },
     }
+    rm.normalize_chain_fixture(base_chain)
     org_pin = make_name_pin("id/org-treasury", "t3-org-reg", org_owner_pol)
     exec_a = {
         "name": "id/station-a",
@@ -2545,7 +2595,11 @@ def build_trace_03_delegation() -> dict[str, Any]:
     assert ra.verdict == "REFUSE" and ra.refusal_code == "CHAIN_DEPTH_INSUFFICIENT", ra
 
     # Confirm use_txid at height 750110
-    confirm_patch = {"txs": {use_txid: {"confirmed_height": 750110, "mempool": False}}}
+    confirm_blk_750110 = h32("t3-blk-750110")
+    confirm_patch = {
+        "blocks": {confirm_blk_750110: 750110},
+        "txs": {use_txid: {"block_hash": confirm_blk_750110, "block_time": 1795220000, "confirmed_height": 750110, "mempool": False}},
+    }
     ch_a.apply_patch(confirm_patch)
 
     # Step B (crash-in-effect-window with FULL atomic dual-account multi-quota replay from persisted entries!):
@@ -2558,6 +2612,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
     jr_restarted = sv.FencedJournal.replay_persisted_entries(
         jid_crash,
         [w["entry"] for w in rb1.journal_writes],
+        chain_scope=("main", GENESIS_MAIN),
         witness_pos=jr_crash.pos,
         witness_commitment=jr_crash.commitment,
     )
@@ -2570,10 +2625,10 @@ def build_trace_03_delegation() -> dict[str, Any]:
     # Verify BOTH own(c1_id) and row(parent_id, row_ordinal=1) settled to exact (1 call, 1240 bytes)!
     q_calls_k = "seallink/count|station:id/station-a:tools|calls|term"
     q_bytes_k = "seallink/bytes|station:fleet:tools|bytes|term"
-    assert jr_a.quotas_used[(f"own:{c1_id}", q_calls_k, "term")] == 1
-    assert jr_a.quotas_used[(f"row:{parent_id}:1", q_calls_k, "term")] == 1
-    assert jr_a.quotas_used[(f"own:{c1_id}", q_bytes_k, "term")] == 1240
-    assert jr_a.quotas_used[(f"row:{parent_id}:1", q_bytes_k, "term")] == 1240
+    assert jr_a.quotas_used[(f"own:{c1_id}", sv._normalize_qkey(q_calls_k), "term")] == 1
+    assert jr_a.quotas_used[(f"row:{parent_id}:1", sv._normalize_qkey(q_calls_k), "term")] == 1
+    assert jr_a.quotas_used[(f"own:{c1_id}", sv._normalize_qkey(q_bytes_k), "term")] == 1240
+    assert jr_a.quotas_used[(f"row:{parent_id}:1", sv._normalize_qkey(q_bytes_k), "term")] == 1240
 
     # Step D: unauthenticated forged replay of same invocation_id -> WIRE_SIGNATURE (Step 3b BEFORE Step 3c!)
     rd = v.verify_invocation(inv1_forged, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
@@ -3009,7 +3064,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
             ),
             "id/agent-nova": sv.make_name_history(
                 "id/agent-nova", binding["registration"], ward_owner_pol,
-                {"link": {"origin": origin_id}}, first_height=749005, update_height=749015,
+                {"link": {"origin": origin_id}}, first_height=749005, update_height=749015, firstupdate_self_funded=True,
             ),
             "id/guardian-a": sv.make_name_history(
                 "id/guardian-a", ga_pin["registration"], ga_pin["owner_policy"],
@@ -3023,7 +3078,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         "txs": {
             origin_txid: {"confirmed_height": 749000, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(origin_env)).hex(), "outputs": {}},
             h32("t4-bind-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex({"kind": "key", "pk": bind_seal["compressed_pk"]}), "spent_by_txid": binding_txid}}},
-            binding_txid: {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(h32("t4-bind-seal"), 0)], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(binding)).hex(), "outputs": {}},
+            binding_txid: {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(h32("t4-bind-seal"), 0, witness_extra=[bind_seal["compressed_pk"]])], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(binding)).hex(), "outputs": {}},
             h32("t4-stat-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(stat_pol)}}},
             h32("t4-recov-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(rec_pol)}}},
             h32("t4-roster-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol)}}},
@@ -3035,14 +3090,17 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
                 "inputs": [sv.make_segwit_input(h32("t4-gseal-fund"), 0)],
                 "outputs": {"0": {"script_pubkey_hex": spk_hex(grant_seal_pol)}, "1": {"script_pubkey_hex": spk_hex(grant_seal_pol)}},
             },
-            iss_ok_tx: {"confirmed_height": 749998, "inputs": [sv.make_segwit_input(grant_seal_tx, 1)], "opreturn_hex": iss_ok_opret, "outputs": {}},
-            iss_down_tx: {"confirmed_height": 749998, "inputs": [sv.make_segwit_input(grant_seal_tx, 1)], "opreturn_hex": iss_down_opret, "outputs": {}},
+            iss_ok_tx: {"confirmed_height": 749998, "inputs": [sv.make_segwit_input(grant_seal_tx, 1, witness_extra=[grant_seal_pol["pk"]])], "opreturn_hex": iss_ok_opret, "outputs": {}},
+            iss_down_tx: {"confirmed_height": 749998, "inputs": [sv.make_segwit_input(grant_seal_tx, 1, witness_extra=[grant_seal_pol["pk"]])], "opreturn_hex": iss_down_opret, "outputs": {}},
         },
     }
+    rm.normalize_chain_fixture(initial_chain)
+    t4_blk_749025 = h32("t4-blk-749025")
     activate_s2_patch = {
+        "blocks": {t4_blk_749025: 749025},
         "txs": {
             h32("t4-s2-vac"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol), "spent_by_txid": gb_init_tx}}},
-            gb_init_tx: {"confirmed_height": 749025, "opreturn_hex": sl.encode_opreturn(0x12, sl.content_addr(gb_rec)).hex(), "outputs": {"0": {"script_pubkey_hex": spk_hex(act_pol_b)}}},
+            gb_init_tx: {"block_hash": t4_blk_749025, "block_time": 1795220000, "confirmed_height": 749025, "opreturn_hex": sl.encode_opreturn(0x12, sl.content_addr(gb_rec)).hex(), "outputs": {"0": {"script_pubkey_hex": spk_hex(act_pol_b)}}},
         }
     }
     exec_cfg = {
