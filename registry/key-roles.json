@@ -133,7 +133,7 @@
       "custody_tier": "isolated_signer",
       "derivation_recommendation": "Dedicated moderation verdict signing key pinned in contract.moderation.moderator_key",
       "published_in": "seallink-contract/1 moderation.moderator_key",
-      "allowed_operations": ["seallink-verdict/1"],
+      "allowed_operations": ["seallink-verdict/1", "seallink-termination/1"],
       "forbidden_operations": ["seallink-grant/1", "seallink-assent/1", "chain_transactions"]
     },
     {

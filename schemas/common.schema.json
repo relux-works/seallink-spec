@@ -41,7 +41,7 @@
       "type": "string",
       "pattern": "^[0-9a-f]{64}$",
       "not": { "pattern": "\n" },
-      "description": "Valid canonical X25519 Curve25519 u-coordinate public key (RFC 7748; Step 9b enforces bit 255 == 0, u < 2^255 - 19, and rejects all 12 low-order u-coordinates with WIRE_KEY)."
+      "description": "Valid canonical X25519 Curve25519 u-coordinate public key (RFC 7748; Step 9b enforces bit 255 == 0, u < 2^255 - 19, and rejects all 5 canonical low-order u-coordinates — plus the 7 non-canonical low-order representations via u < 2^255 - 19 — with WIRE_KEY)."
     },
     "Sig128": {
       "type": "string",

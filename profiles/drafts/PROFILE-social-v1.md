@@ -42,3 +42,16 @@ A Nostr relay operates as a standard sovereign SealLink actor (`id/relay-relux`)
 2. **`NIP-YY` — L1 Merkle Anchoring for Nostr Relays & Authors (`SLSC` `OP_RETURN`):**
    - Relays or authors periodically commit Merkle roots of Nostr event IDs into standalone Namecoin `OP_RETURN` transactions using the reserved **`SLSC` (`534c5343`)** prefix with explicit sub-version/kind bytes (`SLSC 0x01 0x01 <merkle_root_32B>` for Nostr event archives; `SLSC 0x01 0x02 <statement_sha256_32B>` for ceremonial social attestations — keeping sub-kinds disjoint and strictly separate from `SLNK` transactions so Namecoin's 1-`OP_RETURN` standard relay policy is never violated!).
    - **Honest availability & completeness boundary:** Archived event bundles distributed over Blossom (`loc_type = 0x01`), BitTorrent v2 (`0x02`/`0x04`), or IPFS (`0x03`) are verified by set-union over `event.id` against confirmed `SLSC` Merkle anchors. An `SLSC` anchor proves *existence and integrity* of the archived event set as of block height `h` — it does **NOT** guarantee that off-chain mirrors remain online (availability depends on at least one surviving copy) and does **NOT** prove that the author/relay omitted no unanchored events outside that set!
+
+---
+
+## 4. Stateless `SLSC` L1 Anchoring vs. Stateful Relay Execution Boundary
+
+| Dimension | Stateless `SLSC` L1 Anchoring (`NIP-YY`) | Stateful Relay Execution (`id/relay-relux`) |
+| --- | --- | --- |
+| **Primary Primitive** | Standalone `OP_RETURN SLSC 0x01 <kind> <32B>` commitment | `seallink-grant/1` / `seallink-invocation/1` + `sets.members` (`D=34`) |
+| **`FencedJournal` Required?** | **NO** — purely stateless chain-anchor verification | **YES** — mandatory `(network, genesis)`-partitioned CAS journal (`SPEC-06 §6`) |
+| **Replay & Quota Enforcement** | None (anchoring is idempotent timestamping) | Atomic `reservation` / `settlement` debits, nonce replay, & durable closures |
+| **Revocation / Ban Mechanism** | Immutable historical archive anchor (no revocation state) | Live UTXO spend of disposable member `seal` (`SEAL_SPENT`) & grant seals |
+| **Chain Observation Requirement** | Confirmed `SLSC` inclusion at block height `h` | Live `ChainView` observation bracket + comparison peer + `pre_effect_recheck` |
+| **Core v1.0 Conformance Scope** | Ignored by `SLNK` Core verifiers (`SPEC-02 §5.2`, non-normative draft) | Reuses Core `SPEC-03` / `SPEC-06` verification rules verbatim |

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://seallink.org/releases/v1.0.0-draft.17/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
-  "description": "Closed Draft 2020-12 schema validating case envelopes and per-runner input key allowlists for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
+  "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
   "oneOf": [
     {
       "$ref": "#/$defs/RefusalMatrixDocument"
@@ -30,6 +30,1492 @@
     "RefusalCodeStr": {
       "type": "string",
       "pattern": "^[A-Z][A-Z0-9_]{3,63}$"
+    },
+    "ChainScope": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "$ref": "common.schema.json#/$defs/Network"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2,
+          "items": false
+        }
+      ]
+    },
+    "ExternalWitness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "journal_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "network": {
+          "type": "string"
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "pos": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "active_write_token": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "witness_pos": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "witness_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "QuotaUsedEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "quota_key",
+        "bucket_id",
+        "used"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quota_key": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "bucket_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "used": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        }
+      }
+    },
+    "QuotaWatermarkEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qkey",
+        "watermark"
+      ],
+      "properties": {
+        "qkey": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "watermark": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        }
+      }
+    },
+    "ManifestHeadSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "reg_key",
+        "seq",
+        "sha256"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "reg_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "anchoring_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "anchoring_txid_active": {
+          "type": "boolean"
+        },
+        "sets": {
+          "type": "object"
+        },
+        "removed_sets": {
+          "type": "object"
+        }
+      }
+    },
+    "JournalSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed declarative harness seed ABI for FencedJournal initialization across refusal-coverage-matrix, security-conformance, and traces.",
+      "properties": {
+        "journal_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "network": {
+          "type": "string"
+        },
+        "genesis": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "chain_scope": {
+          "$ref": "#/$defs/ChainScope"
+        },
+        "pos": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "write_token": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "write_token_active": {
+          "type": "boolean"
+        },
+        "witness_readable": {
+          "type": "boolean"
+        },
+        "witness_pos": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "witness_journal_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "witness_commitment": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "external_witness": {
+          "$ref": "#/$defs/ExternalWitness"
+        },
+        "closures": {
+          "type": "object"
+        },
+        "nonces": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "auth_nonces": {
+          "type": "object"
+        },
+        "quotas_used": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/QuotaUsedEntry"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "quota_watermarks": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/QuotaWatermarkEntry"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "sessions": {
+          "type": "object"
+        },
+        "manifest_heads": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ManifestHeadSeed"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "log_heads": {
+          "type": "object"
+        },
+        "statement_heads": {
+          "type": "object"
+        },
+        "migrations_applied": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "receipt_store": {
+          "type": "object"
+        },
+        "initial_entries": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "OriginBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed presentation-layer origin bundle ABI (RUNNERS.md \u00a73.1).",
+      "properties": {
+        "origin": {
+          "type": "object"
+        },
+        "origin_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "name_binding": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "name_binding_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "guardian_records": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "guardian_assents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "roster_records": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "recovery_bindings": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "voluntary_rebind_bindings": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "capacity_record": {
+          "type": "object"
+        },
+        "end_record": {
+          "type": "object"
+        },
+        "card": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "initial_guardian_disclosures": {
+          "type": "object"
+        },
+        "opened_majority_unix": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "majority_salt_hex": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "Bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed invocation/session supporting evidence bundle ABI (RUNNERS.md \u00a72.2).",
+      "properties": {
+        "grants": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "contract": {
+          "type": "object"
+        },
+        "contract_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "contract_assents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "framework_contract": {
+          "type": "object"
+        },
+        "framework_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "framework_assents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "disclosed_clauses": {
+          "type": "object"
+        },
+        "framework_disclosed_clauses": {
+          "type": "object"
+        },
+        "manifests": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "recipient_manifest": {
+          "type": "object"
+        },
+        "recipient_auth_proof": {
+          "type": "object"
+        },
+        "member_proof": {
+          "type": "object"
+        },
+        "member_proofs": {
+          "type": "object"
+        },
+        "notary_act": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "notary_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "notary_log_ctx": {
+          "$ref": "#/$defs/LogCtx"
+        },
+        "origin_bundle": {
+          "$ref": "#/$defs/OriginBundle"
+        },
+        "origin_bundles_by_oid": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/OriginBundle"
+          }
+        },
+        "runtime_config_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "ExecutorCfg": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed executor local configuration ABI (RUNNERS.md \u00a72.2).",
+      "properties": {
+        "name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "key": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "pin": {
+          "$ref": "common.schema.json#/$defs/NamePin"
+        },
+        "registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "owner_policy": {
+          "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+        },
+        "service_type": {
+          "$ref": "common.schema.json#/$defs/ServiceTypeStr"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "action_profiles": {
+          "type": "object"
+        },
+        "expected_rp_id": {
+          "type": "string"
+        },
+        "expected_hosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allowed_fido2_origins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mailbox_bindings": {
+          "type": "object"
+        },
+        "station_slot_bindings": {
+          "type": "object"
+        },
+        "pinned_ward_origin_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "runtime_config_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "self_hosted": {
+          "type": "boolean"
+        },
+        "allow_window_only": {
+          "type": "boolean"
+        },
+        "operator_min_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        }
+      }
+    },
+    "LogCtx": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed 0x14 transparency/denial log proof context passed alongside log_tracked credentials, notary acts, and releases.",
+      "properties": {
+        "checkpoint": {
+          "type": "object"
+        },
+        "checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "batch_proof": {
+          "type": "object"
+        },
+        "head_checkpoint": {
+          "type": "object"
+        },
+        "head_checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoints_proof": {
+          "type": "object"
+        },
+        "predecessor_chain": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "smt_proof": {
+          "type": "object"
+        },
+        "state_record": {
+          "type": "object"
+        },
+        "state_record_inclusion": {
+          "type": "object"
+        },
+        "act_smt_proof": {
+          "type": "object"
+        },
+        "target_smt_proof": {
+          "type": "object"
+        },
+        "act_state_record": {
+          "type": "object"
+        },
+        "act_state_inclusion": {
+          "type": "object"
+        },
+        "target_state_record": {
+          "type": "object"
+        },
+        "target_state_inclusion": {
+          "type": "object"
+        }
+      }
+    },
+    "FederationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed federated screening & disclosure policy ABI (SPEC-07 \u00a73).",
+      "properties": {
+        "federation_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowed_peers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trusted_peers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trusted_peer_keys": {
+          "type": "object"
+        },
+        "peer_min_tier": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "peer_policies": {
+          "type": "object"
+        },
+        "local_executor": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/NamePin"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "key"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "key": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                }
+              }
+            }
+          ]
+        },
+        "local_executor_name": {
+          "type": "string"
+        },
+        "max_screening_cap": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "pii_contour": {
+          "type": "string"
+        },
+        "require_contour_a": {
+          "type": "boolean"
+        }
+      }
+    },
+    "FederationPeerCtx": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed federated screening peer context ABI (SPEC-07 \u00a73).",
+      "properties": {
+        "phase": {
+          "type": "string",
+          "minLength": 1
+        },
+        "peer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "peer_tier": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "issuance_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "batch_proof": {
+          "type": "object"
+        },
+        "manifests": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "oneOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "origin_bundle": {
+          "$ref": "#/$defs/OriginBundle"
+        },
+        "origin_bundles_by_oid": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/OriginBundle"
+          }
+        },
+        "contract": {
+          "type": "object"
+        },
+        "contract_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "contract_assents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "disclosed_clauses": {
+          "type": "object"
+        },
+        "framework_contract": {
+          "type": "object"
+        },
+        "framework_anchor_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "framework_assents": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "framework_disclosed_clauses": {
+          "type": "object"
+        },
+        "runtime_config_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "approval_command": {
+          "type": "object"
+        },
+        "device_proof": {
+          "type": "object"
+        },
+        "fields_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "route_hops": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "owner_manifest": {
+          "type": "object"
+        }
+      }
+    },
+    "LedgerBindingProfileCfg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network",
+        "name_expiry_blocks",
+        "voluntary_rebind_max_delay_blocks",
+        "recency_window_blocks"
+      ],
+      "properties": {
+        "network": {
+          "type": "string"
+        },
+        "name_expiry_blocks": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "voluntary_rebind_max_delay_blocks": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "recency_window_blocks": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "block_time_lag_slack_seconds": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "max_name_history_entries": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "supports_namecoin_tier2_spv": {
+          "type": "boolean"
+        },
+        "is_regtest": {
+          "type": "boolean"
+        },
+        "supports_namecoin_spv": {
+          "type": "boolean"
+        }
+      }
+    },
+    "BalanceAssertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scope",
+        "qkey",
+        "bucket_id",
+        "expected"
+      ],
+      "properties": {
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qkey": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "type": "string",
+              "minLength": 1
+            }
+          ]
+        },
+        "bucket_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        }
+      }
+    },
+    "SiblingRowStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "invocation",
+        "bundle",
+        "want_verdict"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "invocation": {
+          "type": "object"
+        },
+        "bundle": {
+          "$ref": "#/$defs/Bundle"
+        },
+        "use_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "actual_message_meta": {
+          "type": "object"
+        },
+        "want_verdict": {
+          "type": "string",
+          "enum": [
+            "ADMIT",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
+        },
+        "want_refusal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RefusalCodeStr"
+            }
+          ]
+        }
+      }
+    },
+    "RestartStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "chain",
+        "invocation",
+        "bundle",
+        "want_verdict"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "chain": {
+          "type": "object"
+        },
+        "invocation": {
+          "type": "object"
+        },
+        "bundle": {
+          "$ref": "#/$defs/Bundle"
+        },
+        "use_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "receipt_env": {
+          "type": "object"
+        },
+        "raw_message_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "actual_quota_usage": {
+          "type": "object"
+        },
+        "actual_message_meta": {
+          "type": "object"
+        },
+        "want_verdict": {
+          "type": "string",
+          "enum": [
+            "ADMIT",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
+        },
+        "want_refusal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RefusalCodeStr"
+            }
+          ]
+        },
+        "expect_zero_writes": {
+          "type": "boolean"
+        },
+        "expect_cached_receipt_ca": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "SessionLifecycleStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "kind"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "session_open",
+            "bearer_session",
+            "replay_restart"
+          ]
+        },
+        "chain": {
+          "type": "object"
+        },
+        "session_open": {
+          "type": "object"
+        },
+        "bundle": {
+          "$ref": "#/$defs/Bundle"
+        },
+        "token": {
+          "type": "string"
+        },
+        "bearer_token": {
+          "type": "string"
+        },
+        "slot_binding": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "arguments": {
+          "oneOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "actual_message_meta": {
+          "type": "object"
+        },
+        "executor_cfg": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/ExecutorCfg"
+            }
+          ]
+        },
+        "grant_env": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "parent_grant_env": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "contract_env": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "framework_contract_env": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "disclosed_clauses": {
+          "type": "object"
+        },
+        "manifests": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "origin_bundle": {
+          "$ref": "#/$defs/OriginBundle"
+        },
+        "origin_bundles_by_oid": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/OriginBundle"
+          }
+        },
+        "want_verdict": {
+          "type": "string",
+          "enum": [
+            "ADMIT",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
+        },
+        "want_refusal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RefusalCodeStr"
+            }
+          ]
+        },
+        "expect_bearer_token": {
+          "type": "boolean"
+        },
+        "expect_debit_count": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expect_zero_writes": {
+          "type": "boolean"
+        },
+        "check_balances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BalanceAssertion"
+          }
+        }
+      }
+    },
+    "MultiStepJournalStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "kind"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "invocation",
+            "credential",
+            "federation",
+            "auth_challenge",
+            "auth_upgrade",
+            "owner_command",
+            "statement",
+            "origin_status",
+            "manifest",
+            "record_closure",
+            "replay_restart",
+            "log_checkpoint",
+            "migration"
+          ]
+        },
+        "chain": {
+          "type": "object"
+        },
+        "want_verdict": {
+          "type": "string",
+          "enum": [
+            "ADMIT",
+            "ADMIT_WARD",
+            "ADMIT_AUTONOMOUS",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
+        },
+        "want_refusal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RefusalCodeStr"
+            }
+          ]
+        },
+        "expect_entries_delta": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expect_closures_delta": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "invocation": {
+          "type": "object"
+        },
+        "bundle": {
+          "$ref": "#/$defs/Bundle"
+        },
+        "executor_cfg": {
+          "$ref": "#/$defs/ExecutorCfg"
+        },
+        "actual_message_meta": {
+          "type": "object"
+        },
+        "use_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "credential": {
+          "type": "object"
+        },
+        "anchor_txid": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            }
+          ]
+        },
+        "log_ctx": {
+          "$ref": "#/$defs/LogCtx"
+        },
+        "policy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FederationPolicy"
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "peer_ctx": {
+          "$ref": "#/$defs/FederationPeerCtx"
+        },
+        "grant": {
+          "type": "object"
+        },
+        "challenge": {
+          "type": "object"
+        },
+        "upgrade": {
+          "type": "object"
+        },
+        "service_id": {
+          "type": "string"
+        },
+        "auth_proof": {
+          "type": "object"
+        },
+        "expected_service_id": {
+          "type": "string"
+        },
+        "expected_provisional_auth_pubkey": {
+          "type": "string"
+        },
+        "expected_provisional_auth_alg": {
+          "type": "string"
+        },
+        "expected_provisional_rp_id": {
+          "type": "string"
+        },
+        "expected_account_id": {
+          "type": "string"
+        },
+        "expected_audience": {
+          "type": "string"
+        },
+        "expected_channel_binding": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "expected_rp_id": {
+          "type": "string"
+        },
+        "expected_origin_hosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "command": {
+          "type": "object"
+        },
+        "statement": {
+          "type": "object"
+        },
+        "device_proof": {
+          "type": "object"
+        },
+        "is_foreign_service": {
+          "type": "boolean"
+        },
+        "trust_root_pin": {
+          "$ref": "common.schema.json#/$defs/NamePin"
+        },
+        "expected_target_executor": {
+          "type": "string"
+        },
+        "owner_manifest": {
+          "type": "object"
+        },
+        "name": {
+          "type": "string"
+        },
+        "manifests": {
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "expected_owner_policy": {
+          "type": "object"
+        },
+        "expected_registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "origin_bundle": {
+          "$ref": "#/$defs/OriginBundle"
+        },
+        "origin_bundles_by_oid": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/OriginBundle"
+          }
+        },
+        "subject": {
+          "type": "object"
+        },
+        "cause": {
+          "$ref": "#/$defs/RefusalCodeStr"
+        },
+        "observed_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "observed_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "checkpoint": {
+          "type": "object"
+        },
+        "checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "prev_checkpoint": {
+          "type": "object"
+        },
+        "prev_checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "predecessor_chain": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "required_depth": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "migration": {
+          "type": "object"
+        },
+        "export_bundle": {
+          "type": "object"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "stage",
+            "activate"
+          ]
+        },
+        "holder_assent": {
+          "type": "object"
+        },
+        "dest_accept_stmt": {
+          "type": "object"
+        },
+        "local_executor_pin": {
+          "$ref": "common.schema.json#/$defs/NamePin"
+        }
+      }
+    },
+    "JournalCasFenceReplicaOp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "new_write_token",
+        "append_kind",
+        "append_body"
+      ],
+      "properties": {
+        "new_write_token": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "append_kind": {
+          "type": "string",
+          "enum": [
+            "closure",
+            "reservation",
+            "settlement",
+            "nonce",
+            "manifest-head",
+            "session-state",
+            "session-use",
+            "migration-applied",
+            "recovery",
+            "boundary",
+            "log-head"
+          ]
+        },
+        "append_body": {
+          "type": "object"
+        }
+      }
+    },
+    "ExtraCommitSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt_env"
+      ],
+      "properties": {
+        "receipt_env": {
+          "type": "object"
+        },
+        "actual_quota_usage": {
+          "type": "object"
+        },
+        "invocation_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "want_verdict": {
+          "type": "string",
+          "enum": [
+            "ADMIT",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
+        },
+        "want_refusal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RefusalCodeStr"
+            }
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expect_pos": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expect_zero_writes": {
+          "type": "boolean"
+        },
+        "restart_before": {
+          "type": "boolean"
+        },
+        "check_balances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BalanceAssertion"
+          }
+        }
+      }
     },
     "MatrixCase": {
       "type": "object",
@@ -96,19 +1582,37 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "enabled_modules": {},
-                  "journal": {},
-                  "policy": {},
-                  "provisional_revocations": {},
-                  "ticket": {}
-                },
                 "required": [
                   "chain",
                   "policy",
                   "ticket"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "policy": {
+                    "type": "object"
+                  },
+                  "provisional_revocations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "ticket": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -129,25 +1633,68 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "anchor_height": {},
-                  "anchor_time": {},
-                  "assent": {},
-                  "chain": {},
-                  "contract": {},
-                  "enabled_modules": {},
-                  "journal": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "assent",
                   "chain",
                   "contract",
                   "origin_bundle",
                   "trusted_origin_issuer_pins"
-                ]
+                ],
+                "properties": {
+                  "anchor_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "anchor_time": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "assent": {
+                    "type": "object"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "contract": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/OriginBundle"
+                      }
+                    ]
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -168,27 +1715,71 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allowed_fido2_origins": {},
-                  "auth_proof": {},
-                  "chain": {},
-                  "challenge": {},
-                  "enabled_modules": {},
-                  "expected_audience": {},
-                  "expected_origin_hosts": {},
-                  "expected_rp_id": {},
-                  "journal": {},
-                  "manifests": {},
-                  "origin_bundle": {},
-                  "service_id": {}
-                },
                 "required": [
                   "chain",
                   "challenge",
                   "journal",
                   "manifests",
                   "service_id"
-                ]
+                ],
+                "properties": {
+                  "allowed_fido2_origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "auth_proof": {
+                    "type": "object"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "challenge": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expected_audience": {
+                    "type": "string"
+                  },
+                  "expected_origin_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expected_rp_id": {
+                    "type": "string"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "service_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
               }
             }
           }
@@ -209,28 +1800,77 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "action": {},
-                  "actual_message_meta": {},
-                  "arguments": {},
-                  "chain": {},
-                  "contract_env": {},
-                  "enabled_modules": {},
-                  "executor_cfg": {},
-                  "grant_env": {},
-                  "journal": {},
-                  "manifests": {},
-                  "parent_grant_env": {},
-                  "slot_binding": {},
-                  "target": {},
-                  "token": {}
-                },
                 "required": [
                   "chain",
                   "journal",
                   "slot_binding",
                   "token"
-                ]
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "actual_message_meta": {
+                    "type": "object"
+                  },
+                  "arguments": {
+                    "oneOf": [
+                      {
+                        "type": "object"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "contract_env": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "grant_env": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "parent_grant_env": {
+                    "type": "object"
+                  },
+                  "slot_binding": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "target": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -251,20 +1891,41 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allow_reinstatement": {},
-                  "anchor_txid": {},
-                  "chain": {},
-                  "credential": {},
-                  "journal": {},
-                  "log_ctx": {},
-                  "origin_bundle": {}
-                },
                 "required": [
                   "anchor_txid",
                   "chain",
                   "credential"
-                ]
+                ],
+                "properties": {
+                  "allow_reinstatement": {
+                    "type": "boolean"
+                  },
+                  "anchor_txid": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "common.schema.json#/$defs/Hex64"
+                      }
+                    ]
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "credential": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "log_ctx": {
+                    "$ref": "#/$defs/LogCtx"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  }
+                }
               }
             }
           }
@@ -285,22 +1946,62 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "enabled_modules": {},
-                  "grant": {},
-                  "journal": {},
-                  "peer_ctx": {},
-                  "policy": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "chain",
                   "grant",
                   "journal",
                   "peer_ctx",
                   "policy"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "grant": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "peer_ctx": {
+                    "$ref": "#/$defs/FederationPeerCtx"
+                  },
+                  "policy": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/FederationPolicy"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -321,19 +2022,6 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "actual_message_meta": {},
-                  "allow_window_only": {},
-                  "bundle": {},
-                  "chain": {},
-                  "enabled_modules": {},
-                  "executor_cfg": {},
-                  "invocation": {},
-                  "journal": {},
-                  "operator_min_depth": {},
-                  "trusted_origin_issuer_pins": {},
-                  "use_txid": {}
-                },
                 "required": [
                   "actual_message_meta",
                   "bundle",
@@ -341,7 +2029,58 @@
                   "executor_cfg",
                   "invocation",
                   "journal"
-                ]
+                ],
+                "properties": {
+                  "actual_message_meta": {
+                    "type": "object"
+                  },
+                  "allow_window_only": {
+                    "type": "boolean"
+                  },
+                  "bundle": {
+                    "$ref": "#/$defs/Bundle"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "invocation": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "use_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                }
               }
             }
           }
@@ -362,22 +2101,38 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "checkpoint": {},
-                  "checkpoint_txid": {},
-                  "genesis_seal": {},
-                  "journal": {},
-                  "prev_checkpoint": {},
-                  "prev_checkpoint_txid": {},
-                  "required_depth": {}
-                },
                 "required": [
                   "chain",
                   "checkpoint",
                   "checkpoint_txid",
                   "journal"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "checkpoint": {
+                    "type": "object"
+                  },
+                  "checkpoint_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "genesis_seal": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "prev_checkpoint": {
+                    "type": "object"
+                  },
+                  "prev_checkpoint_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "required_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  }
+                }
               }
             }
           }
@@ -398,16 +2153,6 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "enabled_modules": {},
-                  "export_bundle": {},
-                  "journal": {},
-                  "local_executor_pin": {},
-                  "manifests": {},
-                  "migration": {},
-                  "mode": {}
-                },
                 "required": [
                   "chain",
                   "export_bundle",
@@ -415,7 +2160,53 @@
                   "local_executor_pin",
                   "manifests",
                   "migration"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "export_bundle": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "local_executor_pin": {
+                    "$ref": "common.schema.json#/$defs/NamePin"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "migration": {
+                    "type": "object"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "stage",
+                      "activate"
+                    ]
+                  }
+                }
               }
             }
           }
@@ -436,19 +2227,38 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allow_reinstatement": {},
-                  "anchor_txid": {},
-                  "chain": {},
-                  "journal": {},
-                  "log_ctx": {},
-                  "notary_act": {}
-                },
                 "required": [
                   "chain",
                   "log_ctx",
                   "notary_act"
-                ]
+                ],
+                "properties": {
+                  "allow_reinstatement": {
+                    "type": "boolean"
+                  },
+                  "anchor_txid": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "common.schema.json#/$defs/Hex64"
+                      }
+                    ]
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "log_ctx": {
+                    "$ref": "#/$defs/LogCtx"
+                  },
+                  "notary_act": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -469,12 +2279,15 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "script_hex": {}
-                },
                 "required": [
                   "script_hex"
-                ]
+                ],
+                "properties": {
+                  "script_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  }
+                }
               }
             }
           }
@@ -495,17 +2308,38 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "assert_binding_id": {},
-                  "chain": {},
-                  "origin_bundle": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "chain",
                   "origin_bundle",
                   "trusted_origin_issuer_pins"
-                ]
+                ],
+                "properties": {
+                  "assert_binding_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -526,27 +2360,63 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allowed_fido2_origins": {},
-                  "chain": {},
-                  "command": {},
-                  "device_proof": {},
-                  "expected_rp_id": {},
-                  "expected_target_executor": {},
-                  "is_foreign_service": {},
-                  "journal": {},
-                  "manifests": {},
-                  "origin_bundle": {},
-                  "owner_manifest": {},
-                  "owner_pin": {},
-                  "trust_root_pin": {}
-                },
                 "required": [
                   "chain",
                   "command",
                   "device_proof",
                   "is_foreign_service"
-                ]
+                ],
+                "properties": {
+                  "allowed_fido2_origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "command": {
+                    "type": "object"
+                  },
+                  "device_proof": {
+                    "type": "object"
+                  },
+                  "expected_rp_id": {
+                    "type": "string"
+                  },
+                  "expected_target_executor": {
+                    "type": "string"
+                  },
+                  "is_foreign_service": {
+                    "type": "boolean"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "owner_manifest": {
+                    "type": "object"
+                  },
+                  "trust_root_pin": {
+                    "$ref": "common.schema.json#/$defs/NamePin"
+                  }
+                }
               }
             }
           }
@@ -567,12 +2437,15 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "script_hex": {}
-                },
                 "required": [
                   "script_hex"
-                ]
+                ],
+                "properties": {
+                  "script_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  }
+                }
               }
             }
           }
@@ -593,13 +2466,18 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "max_bytes": {},
-                  "raw_hex": {}
-                },
                 "required": [
                   "raw_hex"
-                ]
+                ],
+                "properties": {
+                  "max_bytes": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "raw_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  }
+                }
               }
             }
           }
@@ -728,20 +2606,46 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "enabled_modules": {},
-                  "journal": {},
-                  "origin_bundles_by_oid": {},
-                  "policy": {},
-                  "provisional_revocations": {},
-                  "ticket": {}
-                },
                 "required": [
                   "chain",
                   "policy",
                   "ticket"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "policy": {
+                    "type": "object"
+                  },
+                  "provisional_revocations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "ticket": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -762,26 +2666,75 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "anchor_height": {},
-                  "anchor_time": {},
-                  "assent": {},
-                  "assent_anchor_txid": {},
-                  "assent_batch_proof": {},
-                  "chain": {},
-                  "contract": {},
-                  "contract_anchor_txid": {},
-                  "enabled_modules": {},
-                  "journal": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "assent",
                   "chain",
                   "contract"
-                ]
+                ],
+                "properties": {
+                  "anchor_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "anchor_time": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "assent": {
+                    "type": "object"
+                  },
+                  "assent_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "assent_batch_proof": {
+                    "type": "object"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "contract": {
+                    "type": "object"
+                  },
+                  "contract_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/OriginBundle"
+                      }
+                    ]
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -802,29 +2755,79 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allowed_fido2_origins": {},
-                  "auth_proof": {},
-                  "chain": {},
-                  "challenge": {},
-                  "enabled_modules": {},
-                  "expect_registration": {},
-                  "expected_audience": {},
-                  "expected_channel_binding": {},
-                  "expected_origin_hosts": {},
-                  "expected_registration": {},
-                  "expected_rp_id": {},
-                  "journal": {},
-                  "manifests": {},
-                  "origin_bundle": {},
-                  "service_id": {}
-                },
                 "required": [
                   "chain",
                   "challenge",
                   "journal",
                   "service_id"
-                ]
+                ],
+                "properties": {
+                  "allowed_fido2_origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "auth_proof": {
+                    "type": "object"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "challenge": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expect_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "expected_audience": {
+                    "type": "string"
+                  },
+                  "expected_channel_binding": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expected_origin_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expected_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "expected_rp_id": {
+                    "type": "string"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "service_id": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
               }
             }
           }
@@ -845,25 +2848,6 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "auth_proof": {},
-                  "chain": {},
-                  "enabled_modules": {},
-                  "expected_account_id": {},
-                  "expected_audience": {},
-                  "expected_channel_binding": {},
-                  "expected_origin_hosts": {},
-                  "expected_provisional_auth_alg": {},
-                  "expected_provisional_auth_pubkey": {},
-                  "expected_provisional_rp_id": {},
-                  "expected_rp_id": {},
-                  "expected_service_id": {},
-                  "journal": {},
-                  "manifests": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "upgrade": {}
-                },
                 "required": [
                   "auth_proof",
                   "chain",
@@ -871,7 +2855,78 @@
                   "expected_service_id",
                   "manifests",
                   "upgrade"
-                ]
+                ],
+                "properties": {
+                  "auth_proof": {
+                    "type": "object"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expected_account_id": {
+                    "type": "string"
+                  },
+                  "expected_audience": {
+                    "type": "string"
+                  },
+                  "expected_channel_binding": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expected_origin_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expected_provisional_auth_alg": {
+                    "type": "string"
+                  },
+                  "expected_provisional_auth_pubkey": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "expected_provisional_rp_id": {
+                    "type": "string"
+                  },
+                  "expected_rp_id": {
+                    "type": "string"
+                  },
+                  "expected_service_id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "upgrade": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -892,33 +2947,95 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "action": {},
-                  "actual_message_meta": {},
-                  "arguments": {},
-                  "chain": {},
-                  "contract_env": {},
-                  "disclosed_clauses": {},
-                  "enabled_modules": {},
-                  "executor_cfg": {},
-                  "expect_zero_writes": {},
-                  "framework_contract_env": {},
-                  "grant_env": {},
-                  "journal": {},
-                  "manifests": {},
-                  "origin_bundle": {},
-                  "origin_bundles_by_oid": {},
-                  "parent_grant_env": {},
-                  "slot_binding": {},
-                  "target": {},
-                  "token": {}
-                },
                 "required": [
                   "chain",
                   "journal",
                   "slot_binding",
                   "token"
-                ]
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string"
+                  },
+                  "actual_message_meta": {
+                    "type": "object"
+                  },
+                  "arguments": {
+                    "oneOf": [
+                      {
+                        "type": "object"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "contract_env": {
+                    "type": "object"
+                  },
+                  "disclosed_clauses": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "framework_contract_env": {
+                    "type": "object"
+                  },
+                  "grant_env": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "parent_grant_env": {
+                    "type": "object"
+                  },
+                  "slot_binding": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "target": {
+                    "type": "string"
+                  },
+                  "token": {
+                    "type": "string"
+                  }
+                }
               }
             }
           }
@@ -939,26 +3056,64 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "cert_proof": {},
-                  "chain": {},
-                  "device_proof": {},
-                  "is_foreign_service": {},
-                  "journal": {},
-                  "manifests": {},
-                  "origin_bundle": {},
-                  "origin_bundles_by_oid": {},
-                  "owner_manifest": {},
-                  "private_body_hex": {},
-                  "private_body_salt_hex": {},
-                  "statement": {}
-                },
                 "required": [
                   "cert_proof",
                   "chain",
                   "owner_manifest",
                   "statement"
-                ]
+                ],
+                "properties": {
+                  "cert_proof": {
+                    "type": "object"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "device_proof": {
+                    "type": "object"
+                  },
+                  "is_foreign_service": {
+                    "type": "boolean"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "owner_manifest": {
+                    "type": "object"
+                  },
+                  "private_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "private_body_salt_hex": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "statement": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -979,15 +3134,27 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "rebracket": {},
-                  "require_observation_bracket": {},
-                  "risk_class": {}
-                },
                 "required": [
                   "chain"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "rebracket": {
+                    "type": "boolean"
+                  },
+                  "require_observation_bracket": {
+                    "type": "boolean"
+                  },
+                  "risk_class": {
+                    "type": "integer",
+                    "enum": [
+                      1,
+                      2
+                    ]
+                  }
+                }
               }
             }
           }
@@ -1008,35 +3175,83 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "actual_message_meta": {},
-                  "actual_quota_usage": {},
-                  "admit_replay_after_p2": {},
-                  "bundle": {},
-                  "chain": {},
-                  "executor_cfg": {},
-                  "expect_head_commitment": {},
-                  "expect_settlement_order": {},
-                  "expect_settlement_recorded_at": {},
-                  "expect_single_use_closure_count": {},
-                  "expect_total_entries": {},
-                  "extra_commits": {},
-                  "invocation": {},
-                  "journal_id": {},
-                  "override_grant_id": {},
-                  "post_restart_new_invocation": {},
-                  "receipt_env": {},
-                  "second_receipt_env": {},
-                  "self_contained_restart": {},
-                  "skip_phase1": {},
-                  "use_txid": {}
-                },
                 "required": [
                   "chain",
                   "executor_cfg",
                   "journal_id",
                   "receipt_env"
-                ]
+                ],
+                "properties": {
+                  "actual_message_meta": {
+                    "type": "object"
+                  },
+                  "actual_quota_usage": {
+                    "type": "object"
+                  },
+                  "admit_replay_after_p2": {
+                    "type": "object"
+                  },
+                  "bundle": {
+                    "$ref": "#/$defs/Bundle"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_head_commitment": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expect_settlement_order": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "expect_settlement_recorded_at": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "expect_single_use_closure_count": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "expect_total_entries": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "extra_commits": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ExtraCommitSpec"
+                    }
+                  },
+                  "invocation": {
+                    "type": "object"
+                  },
+                  "journal_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "override_grant_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "post_restart_new_invocation": {
+                    "type": "object"
+                  },
+                  "receipt_env": {
+                    "type": "object"
+                  },
+                  "second_receipt_env": {
+                    "type": "object"
+                  },
+                  "self_contained_restart": {
+                    "type": "boolean"
+                  },
+                  "skip_phase1": {
+                    "type": "boolean"
+                  },
+                  "use_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                }
               }
             }
           }
@@ -1057,12 +3272,14 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "journal": {}
-                },
                 "required": [
                   "journal"
-                ]
+                ],
+                "properties": {
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  }
+                }
               }
             }
           }
@@ -1083,25 +3300,65 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "anchor_height": {},
-                  "anchor_time": {},
-                  "assent_anchors": {},
-                  "assents": {},
-                  "chain": {},
-                  "contract": {},
-                  "contract_anchor_txid": {},
-                  "journal": {},
-                  "origin_bundle": {},
-                  "origin_bundles": {},
-                  "origin_bundles_by_oid": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "assents",
                   "chain",
                   "contract"
-                ]
+                ],
+                "properties": {
+                  "anchor_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "anchor_time": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "assent_anchors": {
+                    "type": "object"
+                  },
+                  "assents": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "contract": {
+                    "type": "object"
+                  },
+                  "contract_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -1122,27 +3379,80 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allow_reinstatement": {},
-                  "anchor_txid": {},
-                  "chain": {},
-                  "credential": {},
-                  "expected_log_id": {},
-                  "heartbeat_max_blocks": {},
-                  "issuer_origin_bundle": {},
-                  "journal": {},
-                  "log_ctx": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "pinned_network": {},
-                  "supported_kinds": {},
-                  "trusted_origin_issuer_pins": {},
-                  "withdrawal_doc": {}
-                },
                 "required": [
                   "chain",
                   "credential"
-                ]
+                ],
+                "properties": {
+                  "allow_reinstatement": {
+                    "type": "boolean"
+                  },
+                  "anchor_txid": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "common.schema.json#/$defs/Hex64"
+                      }
+                    ]
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "credential": {
+                    "type": "object"
+                  },
+                  "expected_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "heartbeat_max_blocks": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "issuer_origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "log_ctx": {
+                    "$ref": "#/$defs/LogCtx"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "pinned_network": {
+                    "$ref": "common.schema.json#/$defs/Network"
+                  },
+                  "supported_kinds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "withdrawal_doc": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -1163,21 +3473,74 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "enabled_modules": {},
-                  "grant": {},
-                  "journal": {},
-                  "peer_ctx": {},
-                  "policy": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "chain",
                   "grant",
                   "peer_ctx",
                   "policy"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "grant": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "peer_ctx": {
+                    "$ref": "#/$defs/FederationPeerCtx"
+                  },
+                  "policy": {
+                    "oneOf": [
+                      {
+                        "$ref": "#/$defs/FederationPolicy"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -1198,20 +3561,6 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "name": {},
-                  "new_owner_policy": {},
-                  "new_registration": {},
-                  "old_anchor_txid": {},
-                  "old_credential": {},
-                  "old_owner_policy": {},
-                  "old_registration": {},
-                  "pinned_genesis": {},
-                  "pinned_network": {},
-                  "post_expiry_anchor_txid": {},
-                  "post_expiry_credential": {}
-                },
                 "required": [
                   "chain",
                   "name",
@@ -1222,10 +3571,46 @@
                   "old_owner_policy",
                   "old_registration",
                   "pinned_genesis",
-                  "pinned_network",
-                  "post_expiry_anchor_txid",
-                  "post_expiry_credential"
-                ]
+                  "pinned_network"
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "name": {
+                    "$ref": "common.schema.json#/$defs/NameStr"
+                  },
+                  "new_owner_policy": {
+                    "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+                  },
+                  "new_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "old_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "old_credential": {
+                    "type": "object"
+                  },
+                  "old_owner_policy": {
+                    "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+                  },
+                  "old_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "pinned_genesis": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "pinned_network": {
+                    "$ref": "common.schema.json#/$defs/Network"
+                  },
+                  "post_expiry_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "post_expiry_credential": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -1246,14 +3631,40 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
+                "required": [],
                 "properties": {
-                  "binding_profile": {},
-                  "enabled_modules": {},
-                  "pinned_genesis": {},
-                  "pinned_network": {},
-                  "trusted_origin_issuer_pins": {}
-                },
-                "required": []
+                  "binding_profile": {
+                    "$ref": "#/$defs/LedgerBindingProfileCfg"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "pinned_genesis": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "pinned_network": {
+                    "type": "string"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -1274,34 +3685,95 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "actual_message_meta": {},
-                  "actual_quota_usage": {},
-                  "allow_window_only": {},
-                  "bundle": {},
-                  "chain": {},
-                  "enabled_modules": {},
-                  "executor_cfg": {},
-                  "expect_zero_closures": {},
-                  "expect_zero_writes": {},
-                  "external_witness": {},
-                  "invocation": {},
-                  "journal": {},
-                  "operator_min_depth": {},
-                  "raw_message_hex": {},
-                  "require_observation_bracket": {},
-                  "trusted_origin_issuer_pins": {},
-                  "use_txid": {},
-                  "write_race": {},
-                  "write_token": {}
-                },
                 "required": [
                   "bundle",
                   "chain",
                   "executor_cfg",
                   "invocation",
                   "journal"
-                ]
+                ],
+                "properties": {
+                  "actual_message_meta": {
+                    "type": "object"
+                  },
+                  "actual_quota_usage": {
+                    "type": "object"
+                  },
+                  "allow_window_only": {
+                    "type": "boolean"
+                  },
+                  "bundle": {
+                    "$ref": "#/$defs/Bundle"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "external_witness": {
+                    "$ref": "#/$defs/ExternalWitness"
+                  },
+                  "invocation": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "raw_message_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "require_observation_bracket": {
+                    "type": "boolean"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "use_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "write_race": {
+                    "type": "string",
+                    "enum": [
+                      "fence",
+                      "drift",
+                      "oversized_entry",
+                      "value_err"
+                    ]
+                  },
+                  "write_token": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  }
+                }
               }
             }
           }
@@ -1322,24 +3794,58 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "anchor_height": {},
-                  "chain": {},
-                  "envelope": {},
-                  "issuer_pin": {},
-                  "journal": {},
-                  "origin_bundle": {},
-                  "require_custody_chain": {},
-                  "resolve_at_tip": {},
-                  "role": {}
-                },
                 "required": [
                   "anchor_height",
                   "chain",
                   "envelope",
                   "issuer_pin",
                   "role"
-                ]
+                ],
+                "properties": {
+                  "anchor_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "envelope": {
+                    "type": "object"
+                  },
+                  "issuer_pin": {
+                    "anyOf": [
+                      {
+                        "$ref": "common.schema.json#/$defs/RoleIssuerPin"
+                      },
+                      {
+                        "$ref": "common.schema.json#/$defs/NamePin"
+                      },
+                      {
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "require_custody_chain": {
+                    "type": "boolean"
+                  },
+                  "resolve_at_tip": {
+                    "type": "boolean"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "grant",
+                      "cred",
+                      "notary",
+                      "release"
+                    ]
+                  }
+                }
               }
             }
           }
@@ -1360,13 +3866,54 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "journal_id": {},
-                  "mode": {}
-                },
                 "required": [
                   "journal_id"
-                ]
+                ],
+                "properties": {
+                  "append_body": {
+                    "type": "object"
+                  },
+                  "append_kind": {
+                    "type": "string",
+                    "enum": [
+                      "closure",
+                      "reservation",
+                      "settlement",
+                      "nonce",
+                      "manifest-head",
+                      "session-state",
+                      "session-use",
+                      "migration-applied",
+                      "recovery",
+                      "boundary",
+                      "log-head"
+                    ]
+                  },
+                  "chain_scope": {
+                    "$ref": "#/$defs/ChainScope"
+                  },
+                  "external_witness": {
+                    "$ref": "#/$defs/ExternalWitness"
+                  },
+                  "initial_entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "journal_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "replica_b_advance": {
+                    "$ref": "#/$defs/JournalCasFenceReplicaOp"
+                  },
+                  "use_closure_helper": {
+                    "type": "boolean"
+                  },
+                  "write_token": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  }
+                }
               }
             }
           }
@@ -1387,18 +3934,41 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "body": {},
-                  "expect_exact_bytes": {},
-                  "expect_gt_16384": {},
-                  "journal_id": {},
-                  "kind": {}
-                },
                 "required": [
                   "body",
                   "journal_id",
                   "kind"
-                ]
+                ],
+                "properties": {
+                  "body": {
+                    "type": "object"
+                  },
+                  "expect_exact_bytes": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "expect_gt_16384": {
+                    "type": "boolean"
+                  },
+                  "journal_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "closure",
+                      "reservation",
+                      "settlement",
+                      "nonce",
+                      "manifest-head",
+                      "session-state",
+                      "session-use",
+                      "migration-applied",
+                      "recovery",
+                      "boundary",
+                      "log-head"
+                    ]
+                  }
+                }
               }
             }
           }
@@ -1419,35 +3989,88 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "checkpoint": {},
-                  "checkpoint_txid": {},
-                  "expect_closure_written": {},
-                  "expect_journal_writes": {},
-                  "expect_log_head_txid": {},
-                  "expected_log_id": {},
-                  "genesis_seal": {},
-                  "is_head": {},
-                  "journal": {},
-                  "max_total_0x14_steps": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "predecessor_chain": {},
-                  "predecessor_terminal_checkpoint": {},
-                  "prev_checkpoint": {},
-                  "prev_checkpoint_txid": {},
-                  "reorg_prev_checkpoint": {},
-                  "reorg_prev_checkpoint_txid": {},
-                  "reorg_prev_checkpoints_proof": {},
-                  "replay_restart_check": {},
-                  "required_depth": {}
-                },
                 "required": [
                   "chain",
                   "checkpoint",
                   "checkpoint_txid"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "checkpoint": {
+                    "type": "object"
+                  },
+                  "checkpoint_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expect_closure_written": {
+                    "type": "boolean"
+                  },
+                  "expect_cumulative_entries_count": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "expect_journal_writes": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "expect_log_head_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expect_peaks_len": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "expected_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "genesis_seal": {
+                    "type": "object"
+                  },
+                  "is_head": {
+                    "type": "boolean"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "max_total_0x14_steps": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "predecessor_chain": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "predecessor_terminal_checkpoint": {
+                    "type": "object"
+                  },
+                  "prev_checkpoint": {
+                    "type": "object"
+                  },
+                  "prev_checkpoint_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "reorg_prev_checkpoint": {
+                    "type": "object"
+                  },
+                  "reorg_prev_checkpoint_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "reorg_prev_checkpoints_proof": {
+                    "type": "object"
+                  },
+                  "replay_restart_check": {
+                    "type": "boolean"
+                  },
+                  "required_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  }
+                }
               }
             }
           }
@@ -1468,23 +4091,45 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "expect_zero_closures": {},
-                  "expect_zero_writes": {},
-                  "fraud": {},
-                  "journal": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "post_fraud_log_ctx": {},
-                  "post_fraud_policy": {},
-                  "post_fraud_release": {},
-                  "post_fraud_ticket": {}
-                },
                 "required": [
                   "chain",
                   "fraud"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "fraud": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "post_fraud_log_ctx": {
+                    "$ref": "#/$defs/LogCtx"
+                  },
+                  "post_fraud_policy": {
+                    "type": "object"
+                  },
+                  "post_fraud_release": {
+                    "type": "object"
+                  },
+                  "post_fraud_ticket": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -1505,27 +4150,64 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "expected_owner_policy": {},
-                  "expected_registration": {},
-                  "journal": {},
-                  "manifests": {},
-                  "member_pin": {},
-                  "member_proof": {},
-                  "operator_manifest": {},
-                  "operator_name": {},
-                  "origin_bundle": {},
-                  "origin_bundles_by_oid": {},
-                  "required_depth": {}
-                },
                 "required": [
                   "chain",
                   "member_pin",
                   "member_proof",
                   "operator_manifest",
                   "operator_name"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "expected_owner_policy": {
+                    "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+                  },
+                  "expected_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "member_pin": {
+                    "$ref": "common.schema.json#/$defs/NamePin"
+                  },
+                  "member_proof": {
+                    "type": "object"
+                  },
+                  "operator_manifest": {
+                    "type": "object"
+                  },
+                  "operator_name": {
+                    "$ref": "common.schema.json#/$defs/NameStr"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "required_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  }
+                }
               }
             }
           }
@@ -1546,30 +4228,96 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "dest_accept_stmt": {},
-                  "enabled_modules": {},
-                  "expect_zero_writes": {},
-                  "export_bundle": {},
-                  "holder_assent": {},
-                  "journal": {},
-                  "local_executor_pin": {},
-                  "manifests": {},
-                  "migration": {},
-                  "mode": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "origin_bundles_by_oid": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "chain",
                   "export_bundle",
                   "journal",
                   "manifests",
                   "migration"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "dest_accept_stmt": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "export_bundle": {
+                    "type": "object"
+                  },
+                  "holder_assent": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "local_executor_pin": {
+                    "$ref": "common.schema.json#/$defs/NamePin"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "migration": {
+                    "type": "object"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -1590,17 +4338,44 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "expect_head_commitment": {},
-                  "journal": {},
-                  "operator_min_depth": {},
-                  "steps": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "journal",
                   "steps"
-                ]
+                ],
+                "properties": {
+                  "expect_head_commitment": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/MultiStepJournalStep"
+                    }
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -1621,27 +4396,73 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "at_height": {},
-                  "chain": {},
-                  "check_manifest": {},
-                  "check_role": {},
-                  "expected_owner_policy": {},
-                  "expected_registration": {},
-                  "journal": {},
-                  "manifests": {},
-                  "max_history_steps": {},
-                  "name": {},
-                  "presented_role_policy": {},
-                  "recent_block_height": {},
-                  "record_head": {},
-                  "require_history": {},
-                  "require_writer": {}
-                },
                 "required": [
                   "chain",
                   "name"
-                ]
+                ],
+                "properties": {
+                  "at_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "check_manifest": {
+                    "type": "boolean"
+                  },
+                  "check_role": {
+                    "type": "string",
+                    "enum": [
+                      "grant",
+                      "cred",
+                      "notary",
+                      "release"
+                    ]
+                  },
+                  "expected_owner_policy": {
+                    "type": "object"
+                  },
+                  "expected_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "max_history_steps": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "presented_role_policy": {
+                    "type": "object"
+                  },
+                  "recent_block_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "record_head": {
+                    "type": "boolean"
+                  },
+                  "require_history": {
+                    "type": "boolean"
+                  },
+                  "require_writer": {
+                    "type": "boolean"
+                  }
+                }
               }
             }
           }
@@ -1662,27 +4483,88 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allow_reinstatement": {},
-                  "allowed_notaries": {},
-                  "anchor_txid": {},
-                  "chain": {},
-                  "contract_obj": {},
-                  "expected_child_binding": {},
-                  "expected_log_id": {},
-                  "expected_notary_name": {},
-                  "heartbeat_max_blocks": {},
-                  "journal": {},
-                  "log_ctx": {},
-                  "notary": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "chain",
                   "notary"
-                ]
+                ],
+                "properties": {
+                  "allow_reinstatement": {
+                    "type": "boolean"
+                  },
+                  "allowed_notaries": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "anchor_txid": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "common.schema.json#/$defs/Hex64"
+                      }
+                    ]
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "contract_obj": {
+                    "type": "object"
+                  },
+                  "expected_child_binding": {
+                    "type": "object"
+                  },
+                  "expected_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expected_notary_name": {
+                    "type": "string"
+                  },
+                  "heartbeat_max_blocks": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "log_ctx": {
+                    "$ref": "#/$defs/LogCtx"
+                  },
+                  "notary": {
+                    "type": "object"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -1703,12 +4585,15 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "script_pubkey_hex": {}
-                },
                 "required": [
                   "script_pubkey_hex"
-                ]
+                ],
+                "properties": {
+                  "script_pubkey_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  }
+                }
               }
             }
           }
@@ -1729,28 +4614,82 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "assert_binding_id": {},
-                  "at_height": {},
-                  "at_time": {},
-                  "chain": {},
-                  "expect_active_name": {},
-                  "expect_rebind_outcome": {},
-                  "expect_recovery_burned": {},
-                  "expect_recovery_outcome": {},
-                  "expect_slot_states": {},
-                  "historical_existence_only": {},
-                  "journal": {},
-                  "max_automaton_steps": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "chain",
                   "origin_bundle",
                   "trusted_origin_issuer_pins"
-                ]
+                ],
+                "properties": {
+                  "assert_binding_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "at_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "at_time": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "expect_active_name": {
+                    "type": "string"
+                  },
+                  "expect_rebind_outcome": {
+                    "type": "string",
+                    "enum": [
+                      "promoted",
+                      "cancelled_restored",
+                      "rejected",
+                      "aborted_b2_invalid",
+                      "intercepted_by_0x0c",
+                      "pending"
+                    ]
+                  },
+                  "expect_recovery_burned": {
+                    "type": "boolean"
+                  },
+                  "expect_recovery_outcome": {
+                    "type": "string"
+                  },
+                  "expect_slot_states": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "historical_existence_only": {
+                    "type": "boolean"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "max_automaton_steps": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -1771,28 +4710,69 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allowed_fido2_origins": {},
-                  "chain": {},
-                  "command": {},
-                  "device_proof": {},
-                  "enabled_modules": {},
-                  "expected_rp_id": {},
-                  "expected_target_executor": {},
-                  "is_foreign_service": {},
-                  "journal": {},
-                  "manifests": {},
-                  "origin_bundle": {},
-                  "owner_manifest": {},
-                  "owner_pin": {},
-                  "trust_root_pin": {}
-                },
                 "required": [
                   "chain",
                   "command",
                   "device_proof",
                   "is_foreign_service"
-                ]
+                ],
+                "properties": {
+                  "allowed_fido2_origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "command": {
+                    "type": "object"
+                  },
+                  "device_proof": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expected_rp_id": {
+                    "type": "string"
+                  },
+                  "expected_target_executor": {
+                    "type": "string"
+                  },
+                  "is_foreign_service": {
+                    "type": "boolean"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "owner_manifest": {
+                    "type": "object"
+                  },
+                  "trust_root_pin": {
+                    "$ref": "common.schema.json#/$defs/NamePin"
+                  }
+                }
               }
             }
           }
@@ -1813,14 +4793,36 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
+                "required": [],
                 "properties": {
-                  "enabled_modules": {},
-                  "expected_type": {},
-                  "max_bytes_override": {},
-                  "max_wire_bytes": {},
-                  "object": {},
-                  "raw_bytes_hex": {},
-                  "raw_bytes_utf8": {}
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expected_type": {
+                    "type": "string"
+                  },
+                  "max_bytes_override": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "max_wire_bytes": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "object": {
+                    "type": [
+                      "object",
+                      "array"
+                    ]
+                  },
+                  "raw_bytes_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "raw_bytes_utf8": {
+                    "type": "string"
+                  }
                 }
               }
             }
@@ -1842,22 +4844,49 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allow_reinstatement": {},
-                  "anchor_txid": {},
-                  "chain": {},
-                  "expected_log_id": {},
-                  "heartbeat_max_blocks": {},
-                  "journal": {},
-                  "log_ctx": {},
-                  "operator_min_depth": {},
-                  "origin_bundle": {},
-                  "release": {}
-                },
                 "required": [
                   "chain",
                   "release"
-                ]
+                ],
+                "properties": {
+                  "allow_reinstatement": {
+                    "type": "boolean"
+                  },
+                  "anchor_txid": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "common.schema.json#/$defs/Hex64"
+                      }
+                    ]
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "expected_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "heartbeat_max_blocks": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "log_ctx": {
+                    "$ref": "#/$defs/LogCtx"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "release": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -1878,19 +4907,45 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "entries": {},
-                  "journal_id": {},
-                  "receipt_store": {},
-                  "require_witness": {},
-                  "witness_commitment": {},
-                  "witness_pos": {},
-                  "write_token_active": {}
-                },
                 "required": [
                   "entries",
                   "journal_id"
-                ]
+                ],
+                "properties": {
+                  "chain_scope": {
+                    "$ref": "#/$defs/ChainScope"
+                  },
+                  "entries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "genesis": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "journal_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "network": {
+                    "$ref": "common.schema.json#/$defs/Network"
+                  },
+                  "receipt_store": {
+                    "type": "object"
+                  },
+                  "require_witness": {
+                    "type": "boolean"
+                  },
+                  "witness_commitment": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "witness_pos": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "write_token_active": {
+                    "type": "boolean"
+                  }
+                }
               }
             }
           }
@@ -1911,19 +4966,50 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "executor_cfg": {},
-                  "journal_id": {},
-                  "post_restart_steps": {},
-                  "pre_restart_steps": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "executor_cfg",
                   "journal_id",
                   "post_restart_steps",
                   "pre_restart_steps"
-                ]
+                ],
+                "properties": {
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "journal_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "post_restart_steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/RestartStep"
+                    }
+                  },
+                  "pre_restart_steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/RestartStep"
+                    }
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -1944,15 +5030,21 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "required_depth": {},
-                  "seal": {}
-                },
                 "required": [
                   "chain",
                   "seal"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "required_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "seal": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -1973,19 +5065,53 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allowed_fido2_origins": {},
-                  "enabled_modules": {},
-                  "executor_cfg": {},
-                  "expected_rp_id": {},
-                  "journal": {},
-                  "manifests": {},
-                  "steps": {}
-                },
                 "required": [
                   "executor_cfg",
                   "steps"
-                ]
+                ],
+                "properties": {
+                  "allowed_fido2_origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expected_rp_id": {
+                    "type": "string"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/SessionLifecycleStep"
+                    }
+                  }
+                }
               }
             }
           }
@@ -2006,27 +5132,65 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "entry_proof": {},
-                  "expected_owner_policy": {},
-                  "expected_registration": {},
-                  "journal": {},
-                  "manifests": {},
-                  "origin_bundle": {},
-                  "origin_bundles_by_oid": {},
-                  "owner_manifest": {},
-                  "owner_name": {},
-                  "required_depth": {},
-                  "set_kind": {}
-                },
                 "required": [
                   "chain",
                   "entry_proof",
                   "owner_manifest",
                   "owner_name",
                   "set_kind"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "entry_proof": {
+                    "type": "object"
+                  },
+                  "expected_owner_policy": {
+                    "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+                  },
+                  "expected_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "owner_manifest": {
+                    "type": "object"
+                  },
+                  "owner_name": {
+                    "$ref": "common.schema.json#/$defs/NameStr"
+                  },
+                  "required_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "set_kind": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
               }
             }
           }
@@ -2047,20 +5211,37 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "check_balances": {},
-                  "executor_cfg": {},
-                  "journal": {},
-                  "steps": {}
-                },
                 "required": [
                   "chain",
                   "check_balances",
                   "executor_cfg",
                   "journal",
                   "steps"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "check_balances": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/BalanceAssertion"
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "$ref": "#/$defs/SiblingRowStep"
+                    }
+                  }
+                }
               }
             }
           }
@@ -2081,17 +5262,6 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "actual_message_meta": {},
-                  "bundle": {},
-                  "chain": {},
-                  "executor_cfg": {},
-                  "foreign_invocation": {},
-                  "foreign_use_txid": {},
-                  "good_invocation": {},
-                  "good_use_txid": {},
-                  "journal_id": {}
-                },
                 "required": [
                   "actual_message_meta",
                   "bundle",
@@ -2102,7 +5272,36 @@
                   "good_invocation",
                   "good_use_txid",
                   "journal_id"
-                ]
+                ],
+                "properties": {
+                  "actual_message_meta": {
+                    "type": "object"
+                  },
+                  "bundle": {
+                    "$ref": "#/$defs/Bundle"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "foreign_invocation": {
+                    "type": "object"
+                  },
+                  "foreign_use_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "good_invocation": {
+                    "type": "object"
+                  },
+                  "good_use_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "journal_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                }
               }
             }
           }
@@ -2123,18 +5322,28 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "invocation_content_addr": {},
-                  "required_depth": {},
-                  "seal": {},
-                  "use_txid": {}
-                },
                 "required": [
                   "chain",
                   "invocation_content_addr",
                   "seal"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "invocation_content_addr": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "required_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "seal": {
+                    "type": "object"
+                  },
+                  "use_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                }
               }
             }
           }
@@ -2155,28 +5364,93 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allowed_fido2_origins": {},
-                  "chain": {},
-                  "device_proof": {},
-                  "enabled_modules": {},
-                  "expected_policy": {},
-                  "expected_rp_id": {},
-                  "is_foreign_service": {},
-                  "journal": {},
-                  "manifests": {},
-                  "origin_bundle": {},
-                  "origin_bundles_by_oid": {},
-                  "owner_manifest": {},
-                  "private_body_hex": {},
-                  "private_body_salt_hex": {},
-                  "statement": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "chain",
                   "statement"
-                ]
+                ],
+                "properties": {
+                  "allowed_fido2_origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "device_proof": {
+                    "type": "object"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expected_policy": {
+                    "type": "object"
+                  },
+                  "expected_rp_id": {
+                    "type": "string"
+                  },
+                  "is_foreign_service": {
+                    "type": "boolean"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "manifests": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "oneOf": [
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "owner_manifest": {
+                    "type": "object"
+                  },
+                  "private_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "private_body_salt_hex": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "statement": {
+                    "type": "object"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -2197,21 +5471,53 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "chain": {},
-                  "contract": {},
-                  "journal": {},
-                  "origin_bundle": {},
-                  "origin_bundles_by_oid": {},
-                  "spend_txid": {},
-                  "termination": {},
-                  "trusted_origin_issuer_pins": {}
-                },
                 "required": [
                   "chain",
                   "contract",
                   "termination"
-                ]
+                ],
+                "properties": {
+                  "chain": {
+                    "type": "object"
+                  },
+                  "contract": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "spend_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "termination": {
+                    "type": "object"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "object"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  }
+                }
               }
             }
           }
@@ -2232,28 +5538,84 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "allow_unresolved_voluntary_rebind": {},
-                  "current_time": {},
-                  "enabled_modules": {},
-                  "expect_final_owner_policy_is_none": {},
-                  "expect_next_cursor": {},
-                  "expect_next_cursor_owner_policy": {},
-                  "expect_next_header_checkpoint": {},
-                  "expect_owner_authored": {},
-                  "expected_cursor": {},
-                  "expected_owner_policy": {},
-                  "minimum_chainwork": {},
-                  "page": {},
-                  "pinned_genesis": {},
-                  "pinned_network": {},
-                  "trusted_checkpoint": {}
-                },
                 "required": [
                   "expected_owner_policy",
                   "page",
                   "pinned_network"
-                ]
+                ],
+                "properties": {
+                  "allow_unresolved_voluntary_rebind": {
+                    "type": "boolean"
+                  },
+                  "current_time": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expect_bridged_pre_registration": {
+                    "type": "boolean"
+                  },
+                  "expect_final_owner_policy_is_none": {
+                    "type": "boolean"
+                  },
+                  "expect_next_cursor": {
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "profile-artifact.schema.json#/$defs/NameHistoryCursor"
+                      }
+                    ]
+                  },
+                  "expect_next_cursor_owner_policy": {
+                    "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+                  },
+                  "expect_next_header_checkpoint": {
+                    "$ref": "profile-artifact.schema.json#/$defs/TrustedHeaderCheckpoint"
+                  },
+                  "expect_owner_authored": {
+                    "type": "array",
+                    "items": {
+                      "type": "boolean"
+                    }
+                  },
+                  "expected_cursor": {
+                    "$ref": "profile-artifact.schema.json#/$defs/NameHistoryCursor"
+                  },
+                  "expected_owner_policy": {
+                    "type": "object"
+                  },
+                  "minimum_chainwork": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "page": {
+                    "type": "object"
+                  },
+                  "pinned_genesis": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "pinned_network": {
+                    "type": "string"
+                  },
+                  "trusted_checkpoint": {
+                    "anyOf": [
+                      {
+                        "$ref": "profile-artifact.schema.json#/$defs/TrustedHeaderCheckpoint"
+                      },
+                      {
+                        "type": "object"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
               }
             }
           }
@@ -2274,21 +5636,6 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "actual_message_meta": {},
-                  "actual_quota_usage": {},
-                  "bundle": {},
-                  "chain": {},
-                  "drop_receipt_blob_on_restart": {},
-                  "executor_cfg": {},
-                  "expect_cached_receipt_ca": {},
-                  "invocation": {},
-                  "journal_id": {},
-                  "raw_message_hex": {},
-                  "receipt_env": {},
-                  "retry_before_commit": {},
-                  "use_txid": {}
-                },
                 "required": [
                   "actual_message_meta",
                   "bundle",
@@ -2296,7 +5643,49 @@
                   "executor_cfg",
                   "invocation",
                   "journal_id"
-                ]
+                ],
+                "properties": {
+                  "actual_message_meta": {
+                    "type": "object"
+                  },
+                  "actual_quota_usage": {
+                    "type": "object"
+                  },
+                  "bundle": {
+                    "$ref": "#/$defs/Bundle"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "drop_receipt_blob_on_restart": {
+                    "type": "boolean"
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_cached_receipt_ca": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "invocation": {
+                    "type": "object"
+                  },
+                  "journal_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "raw_message_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "receipt_env": {
+                    "type": "object"
+                  },
+                  "retry_before_commit": {
+                    "type": "boolean"
+                  },
+                  "use_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                }
               }
             }
           }
@@ -2317,19 +5706,31 @@
               "inputs": {
                 "type": "object",
                 "additionalProperties": false,
-                "properties": {
-                  "anchor_txid": {},
-                  "chain": {},
-                  "contract": {},
-                  "journal": {},
-                  "prev_verdict": {},
-                  "verdict": {}
-                },
                 "required": [
                   "chain",
                   "contract",
                   "verdict"
-                ]
+                ],
+                "properties": {
+                  "anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "chain": {
+                    "type": "object"
+                  },
+                  "contract": {
+                    "type": "object"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "prev_verdict": {
+                    "type": "object"
+                  },
+                  "verdict": {
+                    "type": "object"
+                  }
+                }
               }
             }
           }
@@ -2408,361 +5809,6 @@
           "items": {
             "$ref": "#/$defs/SecurityCase"
           }
-        }
-      }
-    },
-    "JournalSeed": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Closed harness seed ABI for FencedJournal initialization across direct vectors, security-conformance, and traces.",
-      "properties": {
-        "journal_id": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "network": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "genesis": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "pos": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "commitment": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "write_token": {
-          "type": "integer",
-          "minimum": 0
-        },
-        "write_token_active": {
-          "type": "boolean"
-        },
-        "external_witness": {
-          "type": "object"
-        },
-        "closures": {
-          "type": "object"
-        },
-        "nonces": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "auth_nonces": {
-          "type": "object"
-        },
-        "quotas_used": {
-          "type": "object"
-        },
-        "quota_watermarks": {
-          "type": "object"
-        },
-        "sessions": {
-          "type": "object"
-        },
-        "manifest_heads": {
-          "type": "object"
-        },
-        "log_heads": {
-          "type": "object"
-        },
-        "statement_heads": {
-          "type": "object"
-        },
-        "in_flight": {
-          "type": "object"
-        },
-        "terminal_receipts": {
-          "type": "object"
-        },
-        "receipt_blobs": {
-          "type": "object"
-        },
-        "migrations": {
-          "type": "object"
-        },
-        "initial_entries": {
-          "type": "array",
-          "items": {
-            "type": "object"
-          }
-        }
-      }
-    },
-    "Bundle": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Closed invocation/session supporting evidence bundle ABI.",
-      "properties": {
-        "grants": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            },
-            {
-              "type": "object"
-            }
-          ]
-        },
-        "contracts": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            },
-            {
-              "type": "object"
-            }
-          ]
-        },
-        "disclosed_clauses": {
-          "type": "object"
-        },
-        "manifests": {
-          "type": "object"
-        },
-        "recipient_auth_proof": {
-          "type": "object"
-        },
-        "member_proof": {
-          "type": "object"
-        },
-        "notary_acts": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            },
-            {
-              "type": "object"
-            }
-          ]
-        },
-        "credentials": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            },
-            {
-              "type": "object"
-            }
-          ]
-        },
-        "origin_bundle": {
-          "type": "object"
-        },
-        "origin_bundles_by_oid": {
-          "type": "object"
-        },
-        "issuer_origin_bundle": {
-          "type": "object"
-        },
-        "recipient_origin_bundle": {
-          "type": "object"
-        },
-        "provider_origin_bundle": {
-          "type": "object"
-        },
-        "log_ctx": {
-          "type": "object"
-        }
-      }
-    },
-    "ExecutorCfg": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Closed executor local configuration ABI including explicit expected_rp_id, mailbox_bindings, and runtime_config_sha256.",
-      "properties": {
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 255
-        },
-        "key": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "registration": {
-          "type": "object"
-        },
-        "owner_policy": {
-          "type": "object"
-        },
-        "service_type": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "actions": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "action_profiles": {
-          "type": "object"
-        },
-        "expected_rp_id": {
-          "type": "string",
-          "minLength": 3,
-          "maxLength": 253
-        },
-        "allowed_fido2_origins": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
-        },
-        "mailbox_bindings": {
-          "type": "object"
-        },
-        "station_bindings": {
-          "type": "object"
-        },
-        "runtime_config_sha256": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "allow_window_only": {
-          "type": "boolean"
-        },
-        "operator_min_depth": {
-          "type": "integer",
-          "minimum": 1
-        },
-        "require_seal": {
-          "type": "boolean"
-        }
-      }
-    },
-    "LogCtx": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Closed 0x14 transparency/denial log proof context passed alongside log_tracked credentials, notary acts, and releases.",
-      "properties": {
-        "checkpoint": {
-          "type": "object"
-        },
-        "checkpoint_txid": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "batch_proof": {
-          "type": "object"
-        },
-        "head_checkpoint": {
-          "type": "object"
-        },
-        "head_checkpoint_txid": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "checkpoints_proof": {
-          "type": "object"
-        },
-        "predecessor_chain": {
-          "type": "array",
-          "items": {
-            "type": "object"
-          }
-        },
-        "smt_proof": {
-          "type": "object"
-        },
-        "state_record": {
-          "type": "object"
-        },
-        "state_inclusion": {
-          "type": "object"
-        },
-        "act_smt_proof": {
-          "type": "object"
-        },
-        "target_smt_proof": {
-          "type": "object"
-        },
-        "act_state_record": {
-          "type": "object"
-        },
-        "act_state_inclusion": {
-          "type": "object"
-        },
-        "target_state_record": {
-          "type": "object"
-        },
-        "target_state_inclusion": {
-          "type": "object"
-        }
-      }
-    },
-    "OriginPostconditions": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Closed postcondition assertions for origin_status runner cases.",
-      "properties": {
-        "assert_binding_id": {
-          "type": "string",
-          "pattern": "^[0-9a-f]{64}$"
-        },
-        "expect_active_name": {
-          "type": "string"
-        },
-        "expect_rebind_outcome": {
-          "type": "string",
-          "enum": [
-            "promoted",
-            "cancelled_restored",
-            "rejected",
-            "aborted_b2_invalid",
-            "intercepted_by_0x0c",
-            "pending"
-          ]
-        },
-        "expect_recovery_burned": {
-          "type": "boolean"
-        },
-        "expect_recovery_outcome": {
-          "type": "string"
-        }
-      }
-    },
-    "Tier2PageResult": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "Closed postcondition assertions for tier2_name_history runner cases.",
-      "properties": {
-        "expect_owner_authored": {
-          "type": "boolean"
-        },
-        "expect_final_owner_policy_is_none": {
-          "type": "boolean"
-        },
-        "expect_next_cursor_owner_policy": {
-          "type": "object"
-        },
-        "expect_next_header_checkpoint": {
-          "type": "boolean"
-        },
-        "expect_next_cursor": {
-          "type": "object"
         }
       }
     }

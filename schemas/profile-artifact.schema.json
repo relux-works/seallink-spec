@@ -95,6 +95,19 @@
         }
       }
     },
+    "NameHistoryCursor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["height", "txid", "vout", "owner_policy", "registration_height"],
+      "description": "Verifier-carried Tier-2 SPV pagination cursor carrying the latest verified name outpoint, active owner_policy, and OP_NAME_FIRSTUPDATE registration_height (enforcing registration_height <= h_c <= block_height across all continuation pages).",
+      "properties": {
+        "height": { "$ref": "common.schema.json#/$defs/Uint53" },
+        "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "vout": { "$ref": "common.schema.json#/$defs/Vout" },
+        "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
+        "registration_height": { "$ref": "common.schema.json#/$defs/Uint53" }
+      }
+    },
     "Tier2NameHistoryPage": {
       "type": "object",
       "additionalProperties": false,
@@ -122,17 +135,7 @@
           "items": { "$ref": "#/$defs/SegWitNameUpdateProof" }
         },
         "has_more": { "type": "boolean" },
-        "next_cursor": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["height", "txid", "vout", "owner_policy"],
-          "properties": {
-            "height": { "$ref": "common.schema.json#/$defs/Uint53" },
-            "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "vout": { "$ref": "common.schema.json#/$defs/Vout" },
-            "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" }
-          }
-        },
+        "next_cursor": { "$ref": "#/$defs/NameHistoryCursor" },
         "next_header_checkpoint": {
           "$ref": "#/$defs/TrustedHeaderCheckpoint",
           "description": "Optional verified header checkpoint at headers[-1] for header-only bridging pages (updates=[]) and multi-page mainnet SPV sync under the 1 MiB page cap."

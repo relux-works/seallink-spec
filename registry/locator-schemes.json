@@ -20,7 +20,7 @@
     "block_cgnat": ["100.64.0.0/10"],
     "block_ula_ipv6": ["fc00::/7"],
     "block_unspecified": ["0.0.0.0/8", "::/128"],
-    "block_ipv4_mapped_and_translation_ipv6": ["::ffff:0:0/96", "::/96", "64:ff9b::/96", "64:ff9b:1::/48", "2002::/16", "2001::/32", "fec0::/10"],
+    "block_ipv4_mapped_and_translation_ipv6": ["::ffff:0:0/96", "::ffff:0:0:0/96", "::/96", "64:ff9b::/96", "64:ff9b:1::/48", "2002::/16", "2001::/32", "fec0::/10"],
     "block_multicast_and_broadcast": ["224.0.0.0/4", "240.0.0.0/4", "255.255.255.255/32", "ff00::/8"],
     "block_special_use_and_benchmark": ["192.0.0.0/24", "198.18.0.0/15", "100::/64"],
     "unwrap_ipv4_mapped_ipv6_before_check": true,
@@ -31,7 +31,7 @@
     "max_redirects": 3,
     "well_known_max_redirects": 0,
     "apply_ssrf_rules_to_relay_service_and_embedded_urls": true,
-    "notes": "Normative SSRF guard for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, or profile-section locators. Verifiers MUST resolve DNS, unwrap IPv4-mapped/translated IPv6 addresses, reject all RFC 6890 non-globally-reachable IP ranges, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), reject embedded magnet tr=/ws=/xs=/as=/x.pe= parameters on wire (WIRE_STRING), enforce wss:// + SSRF rules on Nostr relay hints, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
+    "notes": "Normative SSRF guard for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, or profile-section locators. Verifiers MUST resolve DNS, unwrap IPv4-mapped/SIIT/translated IPv6 addresses, reject all RFC 6890 non-globally-reachable IP ranges, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), reject embedded magnet tr=/ws=/xs=/as=/x.pe=/mt= parameters and '#' fragments on wire (WIRE_STRING), validate every magnet xt/xt.* parameter, enforce wss:// + SSRF rules on Nostr NIP-19 TLV relay hints and RelayUri fields, enforce public-host SSRF rules on HttpsUri fields, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
   },
   "allowed_schemes": [
     {
@@ -62,29 +62,29 @@
       "status": "active",
       "authority_forbids_userinfo": false,
       "abnf": "magnet:?xt=urn:(btmh:1220<64-lower-hex>|btih:<40-hex-or-32-base32>)[&<non-ssrf-param>]*",
-      "description": "BitTorrent v2 (BEP 52) magnet URI requiring xt=urn:btmh:1220<64hex> (or legacy xt=urn:btih:...); embedded tr/ws/xs/as/x.pe parameters (including indexed forms tr.0=, percent-encoded keys, and ';' delimiters) are FORBIDDEN on wire (WIRE_STRING) to prevent SSRF tracker/webseed probing."
+      "description": "BitTorrent v2 (BEP 52) magnet URI requiring at least one valid xt=urn:btmh:1220<64hex> (or legacy xt=urn:btih:...) and validating every xt/xt.* parameter; embedded tr/ws/xs/as/x.pe/mt parameters (including indexed forms tr.0=, percent-encoded keys, ';' delimiters, and '#' fragments) are FORBIDDEN on wire (WIRE_STRING) to prevent SSRF tracker/webseed/manifest probing."
     },
     {
       "scheme": "nostr",
       "status": "active",
       "authority_forbids_userinfo": false,
       "abnf": "nostr:(nevent|naddr|note|npub|nprofile)1<bech32-payload-with-valid-bip173-checksum>",
-      "description": "NIP-19 Bech32 Nostr entity URI (nevent1, naddr1, note1, npub1, nprofile1) verified with BIP-173 Bech32 polymod checksum on wire (WIRE_STRING); embedded relay hints MUST obey wss:// + SSRF rules."
+      "description": "NIP-19 Bech32 Nostr entity URI (nevent1, naddr1, note1, npub1, nprofile1) verified with BIP-173 Bech32 polymod checksum on wire (WIRE_STRING); every embedded NIP-19 TLV Type 1 relay hint MUST obey wss:// + public-host SSRF rules (WIRE_STRING)."
     },
     {
       "scheme": "sftp",
       "status": "active",
       "authority_forbids_userinfo": true,
       "port_range": "1..65535 (no leading zero)",
-      "abnf": "sftp://<host>[:<port>]/<path>",
-      "description": "SSH File Transfer Protocol locator without embedded credentials (authentication is out-of-band; NEVER auto-fetched without explicit operator configuration to prevent SSH key/username probing)."
+      "abnf": "sftp://<public-host>[:<port>]/<non-empty-path>",
+      "description": "SSH File Transfer Protocol locator without embedded credentials (requires public host, non-empty /<path>, and forbids '?' and '#'; authentication is out-of-band; NEVER auto-fetched without explicit operator configuration to prevent SSH key/username probing)."
     },
     {
       "scheme": "seallink",
       "status": "active",
       "authority_forbids_userinfo": true,
-      "abnf": "seallink://<NameStr>[/<path>]",
-      "description": "Logical SealLink identity/object reference URI (seallink://<name>[/<path>]); resolved strictly via verified local ChainView + manifest cascade (never direct network fetch)."
+      "abnf": "seallink://<ns>/<name>[/<path>]",
+      "description": "Logical SealLink identity/object reference URI requiring at least two path segments (<ns>/<name> matching NameStr, no empty/'.'/'..' segments or '@\\?#:' characters); resolved strictly via verified local ChainView + manifest cascade (never direct network fetch)."
     }
   ],
   "forbidden_schemes": [

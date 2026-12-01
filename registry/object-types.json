@@ -4,7 +4,8 @@
   "version": "1.0.0-draft.17",
   "reserved_internal_domains": [
     "seallink-clause/1",
-    "seallink-journal/1",
+    "seallink-journal-init/1",
+    "seallink-journal-step/1",
     "seallink-merkle-leaf/1",
     "seallink-merkle-node/1",
     "seallink-set-mask/1",
@@ -236,7 +237,7 @@
       "signed": true,
       "module": "core",
       "wire_role": "signed_envelope",
-      "signer_roles": ["grant", "guardian_quorum", "arbiter"],
+      "signer_roles": ["grant", "guardian_quorum", "arbiter", "moderator"],
       "max_bytes": 16384,
       "owning_spec": "SPEC-05",
       "schema": "schemas/contract.schema.json#/$defs/TerminationStatement",
@@ -394,7 +395,7 @@
       "max_bytes": 16384,
       "owning_spec": "SPEC-05",
       "schema": "schemas/log.schema.json#/$defs/LogCheckpoint",
-      "description": "UTXO-chained transparency and denial log checkpoint for notary, release, or cred logs anchored by OP_RETURN 0x14 committing 3 verifiable roots: batch_root, Fixed-Depth-256 SMT denials_root, and acyclic RFC 9162 checkpoints_root over object_id(payload) predecessors 1..(seq-1)."
+      "description": "UTXO-chained transparency and denial log checkpoint for notary, release, or cred logs anchored by OP_RETURN 0x14 committing 3 verifiable roots: batch_root, Fixed-Depth-256 SMT denials_root, and acyclic RFC 9162 checkpoints_root over checkpoint_state_id(payload) predecessors 1..(seq-1)."
     },
     {
       "type": "seallink-log-revocation/1",

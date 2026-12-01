@@ -99,7 +99,10 @@
         "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Vout" },
         "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Uint53" },
         "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Hex64" },
-        "block_time": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Uint53" },
+        "block_time": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Uint53",
+          "description": "BIP-113 median time past MTP(11) of the confirming block (never single-block header.time)."
+        },
         "version": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
         "output_script_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "maxLength": 20000, "not": { "pattern": "\n" } },
         "owner_policy": { "$ref": "#/$defs/ChainViewOwnerPolicy" },
@@ -179,11 +182,24 @@
         "in_mempool": { "type": "boolean" },
         "mempool": { "type": "boolean" },
         "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Hex64" },
-        "block_time": { "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Uint53" },
+        "block_time": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.17/schemas/common.schema.json#/$defs/Uint53",
+          "description": "BIP-113 median time past MTP(11) of the confirming block (never single-block header.time)."
+        },
         "version": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
         "inputs": { "type": "array", "items": { "$ref": "#/$defs/ChainViewInput" } },
-        "outputs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/ChainViewOutput" } },
-        "opreturn_hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 20000, "not": { "pattern": "\n" } },
+        "outputs": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/$defs/ChainViewOutput" },
+          "description": "Authoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN); positive fixtures MUST populate indexed outputs rather than bare opreturn_hex."
+        },
+        "opreturn_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$",
+          "maxLength": 20000,
+          "not": { "pattern": "\n" },
+          "description": "Deprecated bare OP_RETURN shortcut retained for negative malformed-frame test fixtures only; positive fixtures and adapters MUST use indexed outputs['0']."
+        },
         "opreturns": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ChainViewOpReturn" } }
       },
       "if": { "required": ["confirmed_height"] },

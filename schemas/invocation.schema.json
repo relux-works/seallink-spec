@@ -873,9 +873,9 @@
               "additionalProperties": false,
               "required": [
                 "log_id", "role", "issuer_name", "issuer_registration", "max_seq", "checkpoint_id", "checkpoint_object_id", "checkpoint_state_id", "checkpoint_txid",
-                "block_hash", "confirmed_height", "denials_root", "checkpoints_root", "terminal"
+                "block_hash", "confirmed_height", "denials_root", "checkpoints_root", "checkpoints_peaks", "cumulative_entries_count", "terminal"
               ],
-              "description": "Reorg-safe confirmed 0x14 transparency/denial log head persisted strictly after confirmation depth >= required_depth and full issuer/log_id authentication. checkpoint_state_id hashes payload excluding prev_log_outpoint so honest RBF re-anchoring after a reorg updates the head cleanly without false LOG_COMPROMISED.",
+              "description": "Reorg-safe confirmed 0x14 transparency/denial log head persisted strictly after confirmation depth >= required_depth and full issuer/log_id authentication. checkpoint_state_id hashes payload excluding prev_log_outpoint so honest RBF re-anchoring after a reorg updates the head cleanly without false LOG_COMPROMISED; checkpoints_peaks (len == popcount(max_seq - 1) when tracked sequentially) and cumulative_entries_count enable stateful O(log n) incremental checkpoints_root and batch_count verification on seq == max_seq + 1.",
               "properties": {
                 "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "role": { "type": "string", "enum": ["notary", "release", "cred"] },
@@ -891,6 +891,12 @@
                 "confirmed_height": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
                 "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "checkpoints_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+                "checkpoints_peaks": {
+                  "type": "array",
+                  "maxItems": 53,
+                  "items": { "$ref": "common.schema.json#/$defs/Hex64" }
+                },
+                "cumulative_entries_count": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "terminal": { "type": "boolean" },
                 "next_log_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
                 "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
@@ -921,12 +927,13 @@
     "MigrationInventory": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["migration_id", "holder_name", "service_type", "items"],
+      "required": ["migration_id", "holder_name", "service_type", "label", "items"],
       "description": "Strict allowlist portable export inventory committed by MigrationManifest.inventory_sha256 = SHA256(JCS(inventory)). No private keys, seeds, tokens, or live bearer secrets may appear.",
       "properties": {
         "migration_id": { "$ref": "common.schema.json#/$defs/Hex64" },
         "holder_name": { "$ref": "common.schema.json#/$defs/NameStr" },
         "service_type": { "$ref": "common.schema.json#/$defs/ServiceTypeStr" },
+        "label": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "not": { "pattern": "\n" } },
         "items": {
           "type": "array",
           "maxItems": 4096,
@@ -966,7 +973,7 @@
         "payload": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["type", "network", "genesis", "migration_id", "holder", "service_type", "source_executor", "dest_executor", "journal_pos", "journal_commitment", "inventory_sha256", "outstanding_exposure", "issued_at"],
+          "required": ["type", "network", "genesis", "migration_id", "holder", "service_type", "label", "source_executor", "dest_executor", "journal_pos", "journal_commitment", "inventory_sha256", "outstanding_exposure", "issued_at"],
           "properties": {
             "type": { "const": "seallink-migration/1" },
             "network": { "$ref": "common.schema.json#/$defs/Network" },
@@ -974,6 +981,7 @@
             "migration_id": { "$ref": "common.schema.json#/$defs/Hex64" },
             "holder": { "$ref": "common.schema.json#/$defs/NamePin" },
             "service_type": { "$ref": "common.schema.json#/$defs/ServiceTypeStr" },
+            "label": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$", "not": { "pattern": "\n" } },
             "source_executor": { "$ref": "common.schema.json#/$defs/NamePin" },
             "dest_executor": { "$ref": "common.schema.json#/$defs/NamePin" },
             "journal_pos": { "$ref": "common.schema.json#/$defs/Uint53" },
