@@ -17,16 +17,16 @@
     "wire-jcs-and-hashes.json"
   ],
   "min_matrix_cases": 90,
-  "min_security_cases": 1742,
-  "min_security_refuse_cases": 1280,
+  "min_security_cases": 1746,
+  "min_security_refuse_cases": 1283,
   "min_vector_checks": 309,
-  "min_exec_checks": 1859,
-  "min_schema_checks": 11900,
+  "min_exec_checks": 1863,
+  "min_schema_checks": 11950,
   "mutation_min_sites": {
     "ref": {
       "refusal-return": 270,
       "wrong-code": 150,
-      "boundary": 255
+      "boundary": 260
     },
     "verifier": {
       "refusal-return": 730,

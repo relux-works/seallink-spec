@@ -859716,6 +859716,494 @@
       "runner": "auth_challenge"
     },
     {
+      "expected_refusal": null,
+      "expected_verdict": "ADMIT",
+      "id": "d17-h12-fido2-cbor-empty-depth-16-admit",
+      "inputs": {
+        "auth_proof": {
+          "entry": {
+            "alg": "fido2-es256",
+            "key": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+            "label": "d17-yk",
+            "network": "main",
+            "owner": "id/alice",
+            "presence": "uv",
+            "rp_id": "sso.example.org",
+            "salt": "c2738e8b1ead0804bdf495d9d73709d251f30e064505b5141d9b74a35a00eb89",
+            "seal": {
+              "script_policy": {
+                "kind": "key",
+                "pk": "03bbab55cd4758393080bec25831daa19ed7d52854c757b9a81023aa6091402801"
+              },
+              "txid": "0498ba9c5f3e7fc51f865bf6fe0c957560ac08a8416726ce98a3e11caee3a049",
+              "vout": 0
+            },
+            "type": "seallink-auth-entry/1"
+          },
+          "head": {
+            "merkle_root": "ad6d1d20ec67eec7877902c5b169c42befe49189616665af0c38b0b2ac1c5bbe",
+            "network": "main",
+            "owner": "id/alice",
+            "seq": 1,
+            "set_kind": "auth",
+            "type": "seallink-set-head/1"
+          },
+          "proof": {
+            "leaf_digest": "bd03893330a3c13a8cf1b1ec34aae08aa0d87a155bb62fdc507ba839acce6234",
+            "root": "ad6d1d20ec67eec7877902c5b169c42befe49189616665af0c38b0b2ac1c5bbe",
+            "steps": [
+              {
+                "hash": "41995e71570bbf74c87b69b5c4e91e6ee729f29d41b917a8aae594ec867f4ffa",
+                "side": "L"
+              },
+              {
+                "hash": "2085dab0253d7678cb4423ce5871191550828b6beab50d4aa79afb1ce482885f",
+                "side": "L"
+              },
+              {
+                "hash": "228cbe3d57e3fee314eddf5e53f131a03228f335749392cda724af86a03081f5",
+                "side": "R"
+              },
+              {
+                "hash": "9edc8ac157a05731c399a30ece894738896061ed8b866bbb8d0c7b23aae9226c",
+                "side": "L"
+              },
+              {
+                "hash": "b8c867442e14ead3e0c4a8898659df720ee46a8c6950f7ac630d35743f65d1e1",
+                "side": "R"
+              },
+              {
+                "hash": "53579e79515c4edbb5ef57d7f7db9bb19a6e3ea3a87168236434a87a37ebb7d3",
+                "side": "R"
+              },
+              {
+                "hash": "e0b38fcd3dcb575ddb8f5efcd100bcda295a2bf3e0839023155996114703198c",
+                "side": "R"
+              },
+              {
+                "hash": "46879fe2579907f183fdea6a385476e6c9971dc6018dc391d363a14a00d6b60b",
+                "side": "L"
+              },
+              {
+                "hash": "68f229bc0e96b5143c126b9626afb95071290a56dbe96a59b9eee85d637058af",
+                "side": "R"
+              },
+              {
+                "hash": "0a712aa385cf2d0c2badd4717a98d21d70d1a3a97b6d1f2871c646bb045bbaff",
+                "side": "L"
+              },
+              {
+                "hash": "df7d9a3c48eed93fcf730dd4f4534fc355acd60c81b6e61e5ff4cc05f71d2b94",
+                "side": "R"
+              },
+              {
+                "hash": "63b0098a3ebc8222709284652ad764419c170f1f65c94671f08f35589440ff01",
+                "side": "R"
+              },
+              {
+                "hash": "edbf99733e8dd10afbe8cd635c41e12bfa4baca7a892fd56211458387278585e",
+                "side": "R"
+              },
+              {
+                "hash": "664048fa453187592f63c6ab3a5e8bbd0816b5527e99f8073f5a844e7cc7b400",
+                "side": "L"
+              },
+              {
+                "hash": "8aa25fe8983d69ff6fcccee8750180fe4095e00692f5ba4f65f6fbfdcf4fec8f",
+                "side": "L"
+              },
+              {
+                "hash": "f85ca3b9ec4b7f059668a055900743cfe475e315a25f77f6485763d1406f5a82",
+                "side": "R"
+              }
+            ]
+          }
+        },
+        "chain": {
+          "best_header_height": 750010,
+          "blocks": {
+            "1897c86d513afcf15859c69dac7131d005f4b604f314a8e70fa9fe6430394539": 749900,
+            "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722": 749000,
+            "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891": 749995,
+            "543a756ce9eaf98201ccb6afbe71c0ba8e119818fea89209ed0e6a2d80c7b564": 749990,
+            "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1": 748000,
+            "70b94a8c36556c9ab527f0d4f881be9658792a5b3028007861d1c067711e4944": 749991,
+            "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7": 749998
+          },
+          "clock_watermark": 1795219000,
+          "comparison_peers": [
+            {
+              "hash_at_tip": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "healthy": true,
+              "height": 750010,
+              "id": "peer-1"
+            }
+          ],
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "in_ibd": false,
+          "manifests": {
+            "36a46ed5146c4028fb0cfd31de03ae32285b751b9be4d560746a6c9eff80fc93": {
+              "network": "main",
+              "owner": "id/alice-acct-agent",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "ed53761b4dbf2c07a742dd5fcd97d8920295143bd820ab5b3ec52a6acea90546"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "b4387e4622fb4e59231ad7cc6871b0cc5744be1b4edd865a8a95995a5719c4cd": {
+              "network": "main",
+              "owner": "id/alice",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "cd288401d1dd366084045ab389a448960c7e675569f14acbcbc9eab388c9e51a"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "d4b1220f59889c2a09e6302c4acbaa4dc08127b2fdcd6f8db0c2a7c4cfde098f": {
+              "network": "main",
+              "owner": "id/mail-host-a",
+              "seq": 1,
+              "service": {
+                "actions": [
+                  "mail/list",
+                  "mail/read",
+                  "mail/send"
+                ],
+                "endpoint": "https://mail-a.example/seallink/v1",
+                "receipt_key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+                "service_type": "mail",
+                "tls_spki_sha256": "5d6be3856dce5c449bb5edf7ad97a36137a1f76409ad38ac2920c9bb26f1d445"
+              },
+              "type": "seallink-manifest/1"
+            },
+            "e46c81013bdfb7df483ebd1a301cd378132a5925d02bf63187fb13297a045dca": {
+              "network": "main",
+              "owner": "id/alice",
+              "providers": [
+                {
+                  "label": "work",
+                  "provider": {
+                    "name": "id/mail-host-a",
+                    "owner_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    },
+                    "registration": {
+                      "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                      "vout": 0
+                    }
+                  },
+                  "service_type": "mail"
+                }
+              ],
+              "seq": 1,
+              "type": "seallink-manifest/1"
+            }
+          },
+          "names": {
+            "id/alice": {
+              "registration": {
+                "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520869642f616c69636514d7cf29331fa142da7710e5787836c3a18af03d524ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2262343338376534363232666234653539323331616437636336383731623063633537343462653162346564643836356138613935393935613537313963346364222c2273223a317d7d6d6d00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530869642f616c6963654ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2262343338376534363232666234653539323331616437636336383731623063633537343462653162346564643836356138613935393935613537313963346364222c2273223a317d7d6d7500145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                    }
+                  },
+                  "txid": "d64a8e1b13e909ff17aa176831e51d80df991c313cb5f5da6d4d9a7ced3abb01",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/alice-acct-agent": {
+              "registration": {
+                "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "521369642f616c6963652d616363742d6167656e741478cdc8ea064148bfecd727764db0c9b78cdc0f894c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d6d0014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "531369642f616c6963652d616363742d6167656e744c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d750014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                    }
+                  },
+                  "txid": "983d44c274dc053751917132ba3c1d373605ed3ff5ac935c7648e8403f51f2d9",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/mail-host-a": {
+              "registration": {
+                "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520e69642f6d61696c2d686f73742d6114d40f221b864c45b83ad824fa2dd20e164dce0b994c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d6d001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530e69642f6d61696c2d686f73742d614c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d75001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    }
+                  },
+                  "txid": "d2ae9928874791c1fd1d1fa62b4e85ad75401075be157ab5e6c05723095677a0",
+                  "vout": 0
+                }
+              ]
+            }
+          },
+          "network": "main",
+          "node_reachable": true,
+          "now": 1795220010,
+          "observation_bracket": {
+            "consistent": true,
+            "end": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            },
+            "start": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            }
+          },
+          "tip_first_sight": 1795220005,
+          "tip_hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+          "tip_header_time": 1795220000,
+          "tip_height": 750010,
+          "tip_median_time_past": 1795219900,
+          "txindex": true,
+          "txs": {
+            "0498ba9c5f3e7fc51f865bf6fe0c957560ac08a8416726ce98a3e11caee3a049": {
+              "block_hash": "1897c86d513afcf15859c69dac7131d005f4b604f314a8e70fa9fe6430394539",
+              "block_time": 1795220000,
+              "confirmed_height": 749900,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00145579019e1ea6aaf27c8bf24f384655041d7413dd"
+                }
+              }
+            },
+            "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf": {
+              "block_hash": "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891",
+              "block_time": 1795220000,
+              "confirmed_height": 749995,
+              "inputs": [
+                {
+                  "prev_txid": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2",
+                  "prev_vout": 0,
+                  "prevout_script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "03d29d1f78894a22443ec52b919f79b360d6db65d12746d9338e079f098d238bc9"
+                  ]
+                }
+              ],
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00148bd108ec2a48baa40c1eeb83c6378336b1143922"
+                },
+                "1": {
+                  "script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"
+                }
+              }
+            },
+            "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193": {
+              "block_hash": "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7",
+              "block_time": 1795220000,
+              "confirmed_height": 749998,
+              "inputs": [
+                {
+                  "prev_txid": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+                  "prev_vout": 1,
+                  "prevout_script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  ]
+                }
+              ],
+              "opreturn_hex": "6a05534c4e4b012201b1e79e46875b9f3875824f11d46c1c9478dd73340cc5f04bdc26a9f02eb86b4f00",
+              "outputs": {}
+            },
+            "47e42d9669fc5de10a9fdcf0ae7fc153514c5b3d35ed597a063593803094b0de": {
+              "block_hash": "70b94a8c36556c9ab527f0d4f881be9658792a5b3028007861d1c067711e4944",
+              "block_time": 1795220000,
+              "confirmed_height": 749991,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "0014d0174a960143676a0bce41b924d1aeb0e626168b"
+                }
+              }
+            }
+          }
+        },
+        "challenge": {
+          "payload": {
+            "auth_alg": "fido2-es256",
+            "auth_pubkey": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+            "expires_at": 1795220070,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "issued_at": 1795220010,
+            "name": "id/alice",
+            "network": "main",
+            "nonce": "329f70947f976e741cd535fa4d637973e07106918eff43a478c21c48b3c1cffc",
+            "rp_id": "sso.example.org",
+            "service_id": "id/sso-host",
+            "type": "seallink-auth-challenge/1"
+          },
+          "signatures": {
+            "policy": {
+              "alg": "fido2-es256",
+              "m": 1,
+              "pks": [
+                "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf"
+              ],
+              "rp_id": "sso.example.org"
+            },
+            "sigs": [
+              {
+                "authenticator_data_hex": "717531020bbb9955961c2c7a81292919c7ebc5fc25bf8b98b96b9cede0052a5f8500000001a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101a0",
+                "client_data_hex": "7b226368616c6c656e6765223a22784d64485f5546396571573732677764796b324f70483649466675477a617630486c714f504951336f3941222c226f726967696e223a2268747470733a2f2f73736f2e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574227d",
+                "pk": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+                "sig": "c21cbad7e23f76d9469da526ee17e976e233bff7783ab2ee6d0208007c7bc1e744a54c79e352cc5f2bb722116f9f1e28378e0e12fb9cb6c89b3044eab36a687f"
+              }
+            ]
+          }
+        },
+        "expected_rp_id": "sso.example.org",
+        "journal": {
+          "auth_nonces": {
+            "329f70947f976e741cd535fa4d637973e07106918eff43a478c21c48b3c1cffc": {
+              "expires_at": 1795220070,
+              "issued_at": 1795220010,
+              "purpose": "auth-challenge",
+              "service_id": "id/sso-host",
+              "used": false
+            }
+          },
+          "journal_id": "27c93dd8982d6c870011eaf02ae1e4002f4e0e64d53a6f2a291eecae0648a9ce"
+        },
+        "manifests": {
+          "b4387e4622fb4e59231ad7cc6871b0cc5744be1b4edd865a8a95995a5719c4cd": {
+            "network": "main",
+            "owner": "id/alice",
+            "seq": 1,
+            "sets": {
+              "auth": {
+                "seq": 1,
+                "sha256": "cd288401d1dd366084045ab389a448960c7e675569f14acbcbc9eab388c9e51a"
+              }
+            },
+            "type": "seallink-manifest/1"
+          }
+        },
+        "service_id": "id/sso-host"
+      },
+      "module": "webauthn-fido2",
+      "note": "draft.17 (SPEC-01 §4.1): FIDO2 ED=1 canonical CBOR map nested to depth 16 with empty innermost {} admits.",
+      "rules": [
+        "SL-WIRE-012"
+      ],
+      "runner": "auth_challenge"
+    },
+    {
       "expected_refusal": "WIRE_SIGNATURE",
       "expected_verdict": "REFUSE",
       "id": "d17-h12-fido2-cbor-depth-17-refuse",
@@ -860198,6 +860686,494 @@
       },
       "module": "webauthn-fido2",
       "note": "draft.17 (D17-H12 / B2-06): FIDO2 ED=1 CBOR map nested to depth 17 (> 16) MUST refuse WIRE_SIGNATURE.",
+      "rules": [
+        "SL-WIRE-012"
+      ],
+      "runner": "auth_challenge"
+    },
+    {
+      "expected_refusal": "WIRE_SIGNATURE",
+      "expected_verdict": "REFUSE",
+      "id": "d17-h12-fido2-cbor-empty-depth-17-refuse",
+      "inputs": {
+        "auth_proof": {
+          "entry": {
+            "alg": "fido2-es256",
+            "key": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+            "label": "d17-yk",
+            "network": "main",
+            "owner": "id/alice",
+            "presence": "uv",
+            "rp_id": "sso.example.org",
+            "salt": "c2738e8b1ead0804bdf495d9d73709d251f30e064505b5141d9b74a35a00eb89",
+            "seal": {
+              "script_policy": {
+                "kind": "key",
+                "pk": "03bbab55cd4758393080bec25831daa19ed7d52854c757b9a81023aa6091402801"
+              },
+              "txid": "0498ba9c5f3e7fc51f865bf6fe0c957560ac08a8416726ce98a3e11caee3a049",
+              "vout": 0
+            },
+            "type": "seallink-auth-entry/1"
+          },
+          "head": {
+            "merkle_root": "ad6d1d20ec67eec7877902c5b169c42befe49189616665af0c38b0b2ac1c5bbe",
+            "network": "main",
+            "owner": "id/alice",
+            "seq": 1,
+            "set_kind": "auth",
+            "type": "seallink-set-head/1"
+          },
+          "proof": {
+            "leaf_digest": "bd03893330a3c13a8cf1b1ec34aae08aa0d87a155bb62fdc507ba839acce6234",
+            "root": "ad6d1d20ec67eec7877902c5b169c42befe49189616665af0c38b0b2ac1c5bbe",
+            "steps": [
+              {
+                "hash": "41995e71570bbf74c87b69b5c4e91e6ee729f29d41b917a8aae594ec867f4ffa",
+                "side": "L"
+              },
+              {
+                "hash": "2085dab0253d7678cb4423ce5871191550828b6beab50d4aa79afb1ce482885f",
+                "side": "L"
+              },
+              {
+                "hash": "228cbe3d57e3fee314eddf5e53f131a03228f335749392cda724af86a03081f5",
+                "side": "R"
+              },
+              {
+                "hash": "9edc8ac157a05731c399a30ece894738896061ed8b866bbb8d0c7b23aae9226c",
+                "side": "L"
+              },
+              {
+                "hash": "b8c867442e14ead3e0c4a8898659df720ee46a8c6950f7ac630d35743f65d1e1",
+                "side": "R"
+              },
+              {
+                "hash": "53579e79515c4edbb5ef57d7f7db9bb19a6e3ea3a87168236434a87a37ebb7d3",
+                "side": "R"
+              },
+              {
+                "hash": "e0b38fcd3dcb575ddb8f5efcd100bcda295a2bf3e0839023155996114703198c",
+                "side": "R"
+              },
+              {
+                "hash": "46879fe2579907f183fdea6a385476e6c9971dc6018dc391d363a14a00d6b60b",
+                "side": "L"
+              },
+              {
+                "hash": "68f229bc0e96b5143c126b9626afb95071290a56dbe96a59b9eee85d637058af",
+                "side": "R"
+              },
+              {
+                "hash": "0a712aa385cf2d0c2badd4717a98d21d70d1a3a97b6d1f2871c646bb045bbaff",
+                "side": "L"
+              },
+              {
+                "hash": "df7d9a3c48eed93fcf730dd4f4534fc355acd60c81b6e61e5ff4cc05f71d2b94",
+                "side": "R"
+              },
+              {
+                "hash": "63b0098a3ebc8222709284652ad764419c170f1f65c94671f08f35589440ff01",
+                "side": "R"
+              },
+              {
+                "hash": "edbf99733e8dd10afbe8cd635c41e12bfa4baca7a892fd56211458387278585e",
+                "side": "R"
+              },
+              {
+                "hash": "664048fa453187592f63c6ab3a5e8bbd0816b5527e99f8073f5a844e7cc7b400",
+                "side": "L"
+              },
+              {
+                "hash": "8aa25fe8983d69ff6fcccee8750180fe4095e00692f5ba4f65f6fbfdcf4fec8f",
+                "side": "L"
+              },
+              {
+                "hash": "f85ca3b9ec4b7f059668a055900743cfe475e315a25f77f6485763d1406f5a82",
+                "side": "R"
+              }
+            ]
+          }
+        },
+        "chain": {
+          "best_header_height": 750010,
+          "blocks": {
+            "1897c86d513afcf15859c69dac7131d005f4b604f314a8e70fa9fe6430394539": 749900,
+            "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722": 749000,
+            "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891": 749995,
+            "543a756ce9eaf98201ccb6afbe71c0ba8e119818fea89209ed0e6a2d80c7b564": 749990,
+            "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1": 748000,
+            "70b94a8c36556c9ab527f0d4f881be9658792a5b3028007861d1c067711e4944": 749991,
+            "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7": 749998
+          },
+          "clock_watermark": 1795219000,
+          "comparison_peers": [
+            {
+              "hash_at_tip": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "healthy": true,
+              "height": 750010,
+              "id": "peer-1"
+            }
+          ],
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "in_ibd": false,
+          "manifests": {
+            "36a46ed5146c4028fb0cfd31de03ae32285b751b9be4d560746a6c9eff80fc93": {
+              "network": "main",
+              "owner": "id/alice-acct-agent",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "ed53761b4dbf2c07a742dd5fcd97d8920295143bd820ab5b3ec52a6acea90546"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "b4387e4622fb4e59231ad7cc6871b0cc5744be1b4edd865a8a95995a5719c4cd": {
+              "network": "main",
+              "owner": "id/alice",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "cd288401d1dd366084045ab389a448960c7e675569f14acbcbc9eab388c9e51a"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "d4b1220f59889c2a09e6302c4acbaa4dc08127b2fdcd6f8db0c2a7c4cfde098f": {
+              "network": "main",
+              "owner": "id/mail-host-a",
+              "seq": 1,
+              "service": {
+                "actions": [
+                  "mail/list",
+                  "mail/read",
+                  "mail/send"
+                ],
+                "endpoint": "https://mail-a.example/seallink/v1",
+                "receipt_key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+                "service_type": "mail",
+                "tls_spki_sha256": "5d6be3856dce5c449bb5edf7ad97a36137a1f76409ad38ac2920c9bb26f1d445"
+              },
+              "type": "seallink-manifest/1"
+            },
+            "e46c81013bdfb7df483ebd1a301cd378132a5925d02bf63187fb13297a045dca": {
+              "network": "main",
+              "owner": "id/alice",
+              "providers": [
+                {
+                  "label": "work",
+                  "provider": {
+                    "name": "id/mail-host-a",
+                    "owner_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    },
+                    "registration": {
+                      "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                      "vout": 0
+                    }
+                  },
+                  "service_type": "mail"
+                }
+              ],
+              "seq": 1,
+              "type": "seallink-manifest/1"
+            }
+          },
+          "names": {
+            "id/alice": {
+              "registration": {
+                "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520869642f616c69636514d7cf29331fa142da7710e5787836c3a18af03d524ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2262343338376534363232666234653539323331616437636336383731623063633537343462653162346564643836356138613935393935613537313963346364222c2273223a317d7d6d6d00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530869642f616c6963654ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2262343338376534363232666234653539323331616437636336383731623063633537343462653162346564643836356138613935393935613537313963346364222c2273223a317d7d6d7500145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                    }
+                  },
+                  "txid": "d64a8e1b13e909ff17aa176831e51d80df991c313cb5f5da6d4d9a7ced3abb01",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/alice-acct-agent": {
+              "registration": {
+                "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "521369642f616c6963652d616363742d6167656e741478cdc8ea064148bfecd727764db0c9b78cdc0f894c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d6d0014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "531369642f616c6963652d616363742d6167656e744c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d750014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                    }
+                  },
+                  "txid": "983d44c274dc053751917132ba3c1d373605ed3ff5ac935c7648e8403f51f2d9",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/mail-host-a": {
+              "registration": {
+                "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520e69642f6d61696c2d686f73742d6114d40f221b864c45b83ad824fa2dd20e164dce0b994c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d6d001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530e69642f6d61696c2d686f73742d614c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d75001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    }
+                  },
+                  "txid": "d2ae9928874791c1fd1d1fa62b4e85ad75401075be157ab5e6c05723095677a0",
+                  "vout": 0
+                }
+              ]
+            }
+          },
+          "network": "main",
+          "node_reachable": true,
+          "now": 1795220010,
+          "observation_bracket": {
+            "consistent": true,
+            "end": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            },
+            "start": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            }
+          },
+          "tip_first_sight": 1795220005,
+          "tip_hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+          "tip_header_time": 1795220000,
+          "tip_height": 750010,
+          "tip_median_time_past": 1795219900,
+          "txindex": true,
+          "txs": {
+            "0498ba9c5f3e7fc51f865bf6fe0c957560ac08a8416726ce98a3e11caee3a049": {
+              "block_hash": "1897c86d513afcf15859c69dac7131d005f4b604f314a8e70fa9fe6430394539",
+              "block_time": 1795220000,
+              "confirmed_height": 749900,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00145579019e1ea6aaf27c8bf24f384655041d7413dd"
+                }
+              }
+            },
+            "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf": {
+              "block_hash": "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891",
+              "block_time": 1795220000,
+              "confirmed_height": 749995,
+              "inputs": [
+                {
+                  "prev_txid": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2",
+                  "prev_vout": 0,
+                  "prevout_script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "03d29d1f78894a22443ec52b919f79b360d6db65d12746d9338e079f098d238bc9"
+                  ]
+                }
+              ],
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00148bd108ec2a48baa40c1eeb83c6378336b1143922"
+                },
+                "1": {
+                  "script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"
+                }
+              }
+            },
+            "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193": {
+              "block_hash": "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7",
+              "block_time": 1795220000,
+              "confirmed_height": 749998,
+              "inputs": [
+                {
+                  "prev_txid": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+                  "prev_vout": 1,
+                  "prevout_script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  ]
+                }
+              ],
+              "opreturn_hex": "6a05534c4e4b012201b1e79e46875b9f3875824f11d46c1c9478dd73340cc5f04bdc26a9f02eb86b4f00",
+              "outputs": {}
+            },
+            "47e42d9669fc5de10a9fdcf0ae7fc153514c5b3d35ed597a063593803094b0de": {
+              "block_hash": "70b94a8c36556c9ab527f0d4f881be9658792a5b3028007861d1c067711e4944",
+              "block_time": 1795220000,
+              "confirmed_height": 749991,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "0014d0174a960143676a0bce41b924d1aeb0e626168b"
+                }
+              }
+            }
+          }
+        },
+        "challenge": {
+          "payload": {
+            "auth_alg": "fido2-es256",
+            "auth_pubkey": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+            "expires_at": 1795220070,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "issued_at": 1795220010,
+            "name": "id/alice",
+            "network": "main",
+            "nonce": "329f70947f976e741cd535fa4d637973e07106918eff43a478c21c48b3c1cffc",
+            "rp_id": "sso.example.org",
+            "service_id": "id/sso-host",
+            "type": "seallink-auth-challenge/1"
+          },
+          "signatures": {
+            "policy": {
+              "alg": "fido2-es256",
+              "m": 1,
+              "pks": [
+                "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf"
+              ],
+              "rp_id": "sso.example.org"
+            },
+            "sigs": [
+              {
+                "authenticator_data_hex": "717531020bbb9955961c2c7a81292919c7ebc5fc25bf8b98b96b9cede0052a5f8500000001a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101a0",
+                "client_data_hex": "7b226368616c6c656e6765223a22784d64485f5546396571573732677764796b324f70483649466675477a617630486c714f504951336f3941222c226f726967696e223a2268747470733a2f2f73736f2e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574227d",
+                "pk": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+                "sig": "1f2f50220b6c6566962041139791aab3ead4d0fe6ca24bd7eb9d219aa31547ee41dc71c10836afd427bf2c255160de3b39dd7bc6ceb8a2ebb8b92db6f7cc3f82"
+              }
+            ]
+          }
+        },
+        "expected_rp_id": "sso.example.org",
+        "journal": {
+          "auth_nonces": {
+            "329f70947f976e741cd535fa4d637973e07106918eff43a478c21c48b3c1cffc": {
+              "expires_at": 1795220070,
+              "issued_at": 1795220010,
+              "purpose": "auth-challenge",
+              "service_id": "id/sso-host",
+              "used": false
+            }
+          },
+          "journal_id": "27c93dd8982d6c870011eaf02ae1e4002f4e0e64d53a6f2a291eecae0648a9ce"
+        },
+        "manifests": {
+          "b4387e4622fb4e59231ad7cc6871b0cc5744be1b4edd865a8a95995a5719c4cd": {
+            "network": "main",
+            "owner": "id/alice",
+            "seq": 1,
+            "sets": {
+              "auth": {
+                "seq": 1,
+                "sha256": "cd288401d1dd366084045ab389a448960c7e675569f14acbcbc9eab388c9e51a"
+              }
+            },
+            "type": "seallink-manifest/1"
+          }
+        },
+        "service_id": "id/sso-host"
+      },
+      "module": "webauthn-fido2",
+      "note": "draft.17 (D17-H12 / B2-06): FIDO2 ED=1 CBOR map nested to depth 17 with empty innermost {} (a101*16+a0) MUST refuse WIRE_SIGNATURE.",
       "rules": [
         "SL-WIRE-012"
       ],
@@ -861174,6 +862150,982 @@
       },
       "module": "webauthn-fido2",
       "note": "draft.17 (D17-H12 / B2-06): FIDO2 ED=1 duplicate CBOR map key MUST refuse WIRE_SIGNATURE.",
+      "rules": [
+        "SL-WIRE-012"
+      ],
+      "runner": "auth_challenge"
+    },
+    {
+      "expected_refusal": "WIRE_SIGNATURE",
+      "expected_verdict": "REFUSE",
+      "id": "d17-h12-fido2-cbor-int-float-zero-dup-refuse",
+      "inputs": {
+        "auth_proof": {
+          "entry": {
+            "alg": "fido2-es256",
+            "key": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+            "label": "d17-yk",
+            "network": "main",
+            "owner": "id/alice",
+            "presence": "uv",
+            "rp_id": "sso.example.org",
+            "salt": "c2738e8b1ead0804bdf495d9d73709d251f30e064505b5141d9b74a35a00eb89",
+            "seal": {
+              "script_policy": {
+                "kind": "key",
+                "pk": "03bbab55cd4758393080bec25831daa19ed7d52854c757b9a81023aa6091402801"
+              },
+              "txid": "0498ba9c5f3e7fc51f865bf6fe0c957560ac08a8416726ce98a3e11caee3a049",
+              "vout": 0
+            },
+            "type": "seallink-auth-entry/1"
+          },
+          "head": {
+            "merkle_root": "ad6d1d20ec67eec7877902c5b169c42befe49189616665af0c38b0b2ac1c5bbe",
+            "network": "main",
+            "owner": "id/alice",
+            "seq": 1,
+            "set_kind": "auth",
+            "type": "seallink-set-head/1"
+          },
+          "proof": {
+            "leaf_digest": "bd03893330a3c13a8cf1b1ec34aae08aa0d87a155bb62fdc507ba839acce6234",
+            "root": "ad6d1d20ec67eec7877902c5b169c42befe49189616665af0c38b0b2ac1c5bbe",
+            "steps": [
+              {
+                "hash": "41995e71570bbf74c87b69b5c4e91e6ee729f29d41b917a8aae594ec867f4ffa",
+                "side": "L"
+              },
+              {
+                "hash": "2085dab0253d7678cb4423ce5871191550828b6beab50d4aa79afb1ce482885f",
+                "side": "L"
+              },
+              {
+                "hash": "228cbe3d57e3fee314eddf5e53f131a03228f335749392cda724af86a03081f5",
+                "side": "R"
+              },
+              {
+                "hash": "9edc8ac157a05731c399a30ece894738896061ed8b866bbb8d0c7b23aae9226c",
+                "side": "L"
+              },
+              {
+                "hash": "b8c867442e14ead3e0c4a8898659df720ee46a8c6950f7ac630d35743f65d1e1",
+                "side": "R"
+              },
+              {
+                "hash": "53579e79515c4edbb5ef57d7f7db9bb19a6e3ea3a87168236434a87a37ebb7d3",
+                "side": "R"
+              },
+              {
+                "hash": "e0b38fcd3dcb575ddb8f5efcd100bcda295a2bf3e0839023155996114703198c",
+                "side": "R"
+              },
+              {
+                "hash": "46879fe2579907f183fdea6a385476e6c9971dc6018dc391d363a14a00d6b60b",
+                "side": "L"
+              },
+              {
+                "hash": "68f229bc0e96b5143c126b9626afb95071290a56dbe96a59b9eee85d637058af",
+                "side": "R"
+              },
+              {
+                "hash": "0a712aa385cf2d0c2badd4717a98d21d70d1a3a97b6d1f2871c646bb045bbaff",
+                "side": "L"
+              },
+              {
+                "hash": "df7d9a3c48eed93fcf730dd4f4534fc355acd60c81b6e61e5ff4cc05f71d2b94",
+                "side": "R"
+              },
+              {
+                "hash": "63b0098a3ebc8222709284652ad764419c170f1f65c94671f08f35589440ff01",
+                "side": "R"
+              },
+              {
+                "hash": "edbf99733e8dd10afbe8cd635c41e12bfa4baca7a892fd56211458387278585e",
+                "side": "R"
+              },
+              {
+                "hash": "664048fa453187592f63c6ab3a5e8bbd0816b5527e99f8073f5a844e7cc7b400",
+                "side": "L"
+              },
+              {
+                "hash": "8aa25fe8983d69ff6fcccee8750180fe4095e00692f5ba4f65f6fbfdcf4fec8f",
+                "side": "L"
+              },
+              {
+                "hash": "f85ca3b9ec4b7f059668a055900743cfe475e315a25f77f6485763d1406f5a82",
+                "side": "R"
+              }
+            ]
+          }
+        },
+        "chain": {
+          "best_header_height": 750010,
+          "blocks": {
+            "1897c86d513afcf15859c69dac7131d005f4b604f314a8e70fa9fe6430394539": 749900,
+            "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722": 749000,
+            "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891": 749995,
+            "543a756ce9eaf98201ccb6afbe71c0ba8e119818fea89209ed0e6a2d80c7b564": 749990,
+            "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1": 748000,
+            "70b94a8c36556c9ab527f0d4f881be9658792a5b3028007861d1c067711e4944": 749991,
+            "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7": 749998
+          },
+          "clock_watermark": 1795219000,
+          "comparison_peers": [
+            {
+              "hash_at_tip": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "healthy": true,
+              "height": 750010,
+              "id": "peer-1"
+            }
+          ],
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "in_ibd": false,
+          "manifests": {
+            "36a46ed5146c4028fb0cfd31de03ae32285b751b9be4d560746a6c9eff80fc93": {
+              "network": "main",
+              "owner": "id/alice-acct-agent",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "ed53761b4dbf2c07a742dd5fcd97d8920295143bd820ab5b3ec52a6acea90546"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "b4387e4622fb4e59231ad7cc6871b0cc5744be1b4edd865a8a95995a5719c4cd": {
+              "network": "main",
+              "owner": "id/alice",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "cd288401d1dd366084045ab389a448960c7e675569f14acbcbc9eab388c9e51a"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "d4b1220f59889c2a09e6302c4acbaa4dc08127b2fdcd6f8db0c2a7c4cfde098f": {
+              "network": "main",
+              "owner": "id/mail-host-a",
+              "seq": 1,
+              "service": {
+                "actions": [
+                  "mail/list",
+                  "mail/read",
+                  "mail/send"
+                ],
+                "endpoint": "https://mail-a.example/seallink/v1",
+                "receipt_key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+                "service_type": "mail",
+                "tls_spki_sha256": "5d6be3856dce5c449bb5edf7ad97a36137a1f76409ad38ac2920c9bb26f1d445"
+              },
+              "type": "seallink-manifest/1"
+            },
+            "e46c81013bdfb7df483ebd1a301cd378132a5925d02bf63187fb13297a045dca": {
+              "network": "main",
+              "owner": "id/alice",
+              "providers": [
+                {
+                  "label": "work",
+                  "provider": {
+                    "name": "id/mail-host-a",
+                    "owner_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    },
+                    "registration": {
+                      "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                      "vout": 0
+                    }
+                  },
+                  "service_type": "mail"
+                }
+              ],
+              "seq": 1,
+              "type": "seallink-manifest/1"
+            }
+          },
+          "names": {
+            "id/alice": {
+              "registration": {
+                "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520869642f616c69636514d7cf29331fa142da7710e5787836c3a18af03d524ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2262343338376534363232666234653539323331616437636336383731623063633537343462653162346564643836356138613935393935613537313963346364222c2273223a317d7d6d6d00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530869642f616c6963654ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2262343338376534363232666234653539323331616437636336383731623063633537343462653162346564643836356138613935393935613537313963346364222c2273223a317d7d6d7500145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                    }
+                  },
+                  "txid": "d64a8e1b13e909ff17aa176831e51d80df991c313cb5f5da6d4d9a7ced3abb01",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/alice-acct-agent": {
+              "registration": {
+                "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "521369642f616c6963652d616363742d6167656e741478cdc8ea064148bfecd727764db0c9b78cdc0f894c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d6d0014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "531369642f616c6963652d616363742d6167656e744c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d750014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                    }
+                  },
+                  "txid": "983d44c274dc053751917132ba3c1d373605ed3ff5ac935c7648e8403f51f2d9",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/mail-host-a": {
+              "registration": {
+                "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520e69642f6d61696c2d686f73742d6114d40f221b864c45b83ad824fa2dd20e164dce0b994c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d6d001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530e69642f6d61696c2d686f73742d614c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d75001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    }
+                  },
+                  "txid": "d2ae9928874791c1fd1d1fa62b4e85ad75401075be157ab5e6c05723095677a0",
+                  "vout": 0
+                }
+              ]
+            }
+          },
+          "network": "main",
+          "node_reachable": true,
+          "now": 1795220010,
+          "observation_bracket": {
+            "consistent": true,
+            "end": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            },
+            "start": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            }
+          },
+          "tip_first_sight": 1795220005,
+          "tip_hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+          "tip_header_time": 1795220000,
+          "tip_height": 750010,
+          "tip_median_time_past": 1795219900,
+          "txindex": true,
+          "txs": {
+            "0498ba9c5f3e7fc51f865bf6fe0c957560ac08a8416726ce98a3e11caee3a049": {
+              "block_hash": "1897c86d513afcf15859c69dac7131d005f4b604f314a8e70fa9fe6430394539",
+              "block_time": 1795220000,
+              "confirmed_height": 749900,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00145579019e1ea6aaf27c8bf24f384655041d7413dd"
+                }
+              }
+            },
+            "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf": {
+              "block_hash": "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891",
+              "block_time": 1795220000,
+              "confirmed_height": 749995,
+              "inputs": [
+                {
+                  "prev_txid": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2",
+                  "prev_vout": 0,
+                  "prevout_script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "03d29d1f78894a22443ec52b919f79b360d6db65d12746d9338e079f098d238bc9"
+                  ]
+                }
+              ],
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00148bd108ec2a48baa40c1eeb83c6378336b1143922"
+                },
+                "1": {
+                  "script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"
+                }
+              }
+            },
+            "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193": {
+              "block_hash": "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7",
+              "block_time": 1795220000,
+              "confirmed_height": 749998,
+              "inputs": [
+                {
+                  "prev_txid": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+                  "prev_vout": 1,
+                  "prevout_script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  ]
+                }
+              ],
+              "opreturn_hex": "6a05534c4e4b012201b1e79e46875b9f3875824f11d46c1c9478dd73340cc5f04bdc26a9f02eb86b4f00",
+              "outputs": {}
+            },
+            "47e42d9669fc5de10a9fdcf0ae7fc153514c5b3d35ed597a063593803094b0de": {
+              "block_hash": "70b94a8c36556c9ab527f0d4f881be9658792a5b3028007861d1c067711e4944",
+              "block_time": 1795220000,
+              "confirmed_height": 749991,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "0014d0174a960143676a0bce41b924d1aeb0e626168b"
+                }
+              }
+            }
+          }
+        },
+        "challenge": {
+          "payload": {
+            "auth_alg": "fido2-es256",
+            "auth_pubkey": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+            "expires_at": 1795220070,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "issued_at": 1795220010,
+            "name": "id/alice",
+            "network": "main",
+            "nonce": "329f70947f976e741cd535fa4d637973e07106918eff43a478c21c48b3c1cffc",
+            "rp_id": "sso.example.org",
+            "service_id": "id/sso-host",
+            "type": "seallink-auth-challenge/1"
+          },
+          "signatures": {
+            "policy": {
+              "alg": "fido2-es256",
+              "m": 1,
+              "pks": [
+                "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf"
+              ],
+              "rp_id": "sso.example.org"
+            },
+            "sigs": [
+              {
+                "authenticator_data_hex": "717531020bbb9955961c2c7a81292919c7ebc5fc25bf8b98b96b9cede0052a5f8500000001a200f5f90000f4",
+                "client_data_hex": "7b226368616c6c656e6765223a22784d64485f5546396571573732677764796b324f70483649466675477a617630486c714f504951336f3941222c226f726967696e223a2268747470733a2f2f73736f2e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574227d",
+                "pk": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+                "sig": "f5da04a04578ac634e090c9a68bf87f4dd8aa1732a1987c0152b605d700f0fee1790eee85d44f1ca2592eda58a9acf027abb4398e8c169e59968a835e7f5d5f9"
+              }
+            ]
+          }
+        },
+        "expected_rp_id": "sso.example.org",
+        "journal": {
+          "auth_nonces": {
+            "329f70947f976e741cd535fa4d637973e07106918eff43a478c21c48b3c1cffc": {
+              "expires_at": 1795220070,
+              "issued_at": 1795220010,
+              "purpose": "auth-challenge",
+              "service_id": "id/sso-host",
+              "used": false
+            }
+          },
+          "journal_id": "27c93dd8982d6c870011eaf02ae1e4002f4e0e64d53a6f2a291eecae0648a9ce"
+        },
+        "manifests": {
+          "b4387e4622fb4e59231ad7cc6871b0cc5744be1b4edd865a8a95995a5719c4cd": {
+            "network": "main",
+            "owner": "id/alice",
+            "seq": 1,
+            "sets": {
+              "auth": {
+                "seq": 1,
+                "sha256": "cd288401d1dd366084045ab389a448960c7e675569f14acbcbc9eab388c9e51a"
+              }
+            },
+            "type": "seallink-manifest/1"
+          }
+        },
+        "service_id": "id/sso-host"
+      },
+      "module": "webauthn-fido2",
+      "note": "draft.17 (D17-H12 / B2-06): FIDO2 ED=1 numeric duplicate map keys across int 0 and float16 0.0 MUST refuse WIRE_SIGNATURE.",
+      "rules": [
+        "SL-WIRE-012"
+      ],
+      "runner": "auth_challenge"
+    },
+    {
+      "expected_refusal": "WIRE_SIGNATURE",
+      "expected_verdict": "REFUSE",
+      "id": "d17-h12-fido2-cbor-negint-float-dup-refuse",
+      "inputs": {
+        "auth_proof": {
+          "entry": {
+            "alg": "fido2-es256",
+            "key": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+            "label": "d17-yk",
+            "network": "main",
+            "owner": "id/alice",
+            "presence": "uv",
+            "rp_id": "sso.example.org",
+            "salt": "c2738e8b1ead0804bdf495d9d73709d251f30e064505b5141d9b74a35a00eb89",
+            "seal": {
+              "script_policy": {
+                "kind": "key",
+                "pk": "03bbab55cd4758393080bec25831daa19ed7d52854c757b9a81023aa6091402801"
+              },
+              "txid": "0498ba9c5f3e7fc51f865bf6fe0c957560ac08a8416726ce98a3e11caee3a049",
+              "vout": 0
+            },
+            "type": "seallink-auth-entry/1"
+          },
+          "head": {
+            "merkle_root": "ad6d1d20ec67eec7877902c5b169c42befe49189616665af0c38b0b2ac1c5bbe",
+            "network": "main",
+            "owner": "id/alice",
+            "seq": 1,
+            "set_kind": "auth",
+            "type": "seallink-set-head/1"
+          },
+          "proof": {
+            "leaf_digest": "bd03893330a3c13a8cf1b1ec34aae08aa0d87a155bb62fdc507ba839acce6234",
+            "root": "ad6d1d20ec67eec7877902c5b169c42befe49189616665af0c38b0b2ac1c5bbe",
+            "steps": [
+              {
+                "hash": "41995e71570bbf74c87b69b5c4e91e6ee729f29d41b917a8aae594ec867f4ffa",
+                "side": "L"
+              },
+              {
+                "hash": "2085dab0253d7678cb4423ce5871191550828b6beab50d4aa79afb1ce482885f",
+                "side": "L"
+              },
+              {
+                "hash": "228cbe3d57e3fee314eddf5e53f131a03228f335749392cda724af86a03081f5",
+                "side": "R"
+              },
+              {
+                "hash": "9edc8ac157a05731c399a30ece894738896061ed8b866bbb8d0c7b23aae9226c",
+                "side": "L"
+              },
+              {
+                "hash": "b8c867442e14ead3e0c4a8898659df720ee46a8c6950f7ac630d35743f65d1e1",
+                "side": "R"
+              },
+              {
+                "hash": "53579e79515c4edbb5ef57d7f7db9bb19a6e3ea3a87168236434a87a37ebb7d3",
+                "side": "R"
+              },
+              {
+                "hash": "e0b38fcd3dcb575ddb8f5efcd100bcda295a2bf3e0839023155996114703198c",
+                "side": "R"
+              },
+              {
+                "hash": "46879fe2579907f183fdea6a385476e6c9971dc6018dc391d363a14a00d6b60b",
+                "side": "L"
+              },
+              {
+                "hash": "68f229bc0e96b5143c126b9626afb95071290a56dbe96a59b9eee85d637058af",
+                "side": "R"
+              },
+              {
+                "hash": "0a712aa385cf2d0c2badd4717a98d21d70d1a3a97b6d1f2871c646bb045bbaff",
+                "side": "L"
+              },
+              {
+                "hash": "df7d9a3c48eed93fcf730dd4f4534fc355acd60c81b6e61e5ff4cc05f71d2b94",
+                "side": "R"
+              },
+              {
+                "hash": "63b0098a3ebc8222709284652ad764419c170f1f65c94671f08f35589440ff01",
+                "side": "R"
+              },
+              {
+                "hash": "edbf99733e8dd10afbe8cd635c41e12bfa4baca7a892fd56211458387278585e",
+                "side": "R"
+              },
+              {
+                "hash": "664048fa453187592f63c6ab3a5e8bbd0816b5527e99f8073f5a844e7cc7b400",
+                "side": "L"
+              },
+              {
+                "hash": "8aa25fe8983d69ff6fcccee8750180fe4095e00692f5ba4f65f6fbfdcf4fec8f",
+                "side": "L"
+              },
+              {
+                "hash": "f85ca3b9ec4b7f059668a055900743cfe475e315a25f77f6485763d1406f5a82",
+                "side": "R"
+              }
+            ]
+          }
+        },
+        "chain": {
+          "best_header_height": 750010,
+          "blocks": {
+            "1897c86d513afcf15859c69dac7131d005f4b604f314a8e70fa9fe6430394539": 749900,
+            "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722": 749000,
+            "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891": 749995,
+            "543a756ce9eaf98201ccb6afbe71c0ba8e119818fea89209ed0e6a2d80c7b564": 749990,
+            "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1": 748000,
+            "70b94a8c36556c9ab527f0d4f881be9658792a5b3028007861d1c067711e4944": 749991,
+            "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7": 749998
+          },
+          "clock_watermark": 1795219000,
+          "comparison_peers": [
+            {
+              "hash_at_tip": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "healthy": true,
+              "height": 750010,
+              "id": "peer-1"
+            }
+          ],
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "in_ibd": false,
+          "manifests": {
+            "36a46ed5146c4028fb0cfd31de03ae32285b751b9be4d560746a6c9eff80fc93": {
+              "network": "main",
+              "owner": "id/alice-acct-agent",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "ed53761b4dbf2c07a742dd5fcd97d8920295143bd820ab5b3ec52a6acea90546"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "b4387e4622fb4e59231ad7cc6871b0cc5744be1b4edd865a8a95995a5719c4cd": {
+              "network": "main",
+              "owner": "id/alice",
+              "seq": 1,
+              "sets": {
+                "auth": {
+                  "seq": 1,
+                  "sha256": "cd288401d1dd366084045ab389a448960c7e675569f14acbcbc9eab388c9e51a"
+                }
+              },
+              "type": "seallink-manifest/1"
+            },
+            "d4b1220f59889c2a09e6302c4acbaa4dc08127b2fdcd6f8db0c2a7c4cfde098f": {
+              "network": "main",
+              "owner": "id/mail-host-a",
+              "seq": 1,
+              "service": {
+                "actions": [
+                  "mail/list",
+                  "mail/read",
+                  "mail/send"
+                ],
+                "endpoint": "https://mail-a.example/seallink/v1",
+                "receipt_key": "a38554a5aa41c91719f6ccf24dab77079c6fd7c083d1830f65828299504a2d99",
+                "service_type": "mail",
+                "tls_spki_sha256": "5d6be3856dce5c449bb5edf7ad97a36137a1f76409ad38ac2920c9bb26f1d445"
+              },
+              "type": "seallink-manifest/1"
+            },
+            "e46c81013bdfb7df483ebd1a301cd378132a5925d02bf63187fb13297a045dca": {
+              "network": "main",
+              "owner": "id/alice",
+              "providers": [
+                {
+                  "label": "work",
+                  "provider": {
+                    "name": "id/mail-host-a",
+                    "owner_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    },
+                    "registration": {
+                      "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                      "vout": 0
+                    }
+                  },
+                  "service_type": "mail"
+                }
+              ],
+              "seq": 1,
+              "type": "seallink-manifest/1"
+            }
+          },
+          "names": {
+            "id/alice": {
+              "registration": {
+                "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520869642f616c69636514d7cf29331fa142da7710e5787836c3a18af03d524ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2262343338376534363232666234653539323331616437636336383731623063633537343462653162346564643836356138613935393935613537313963346364222c2273223a317d7d6d6d00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530869642f616c6963654ca87b226c696e6b223a7b226772616e74223a2266663364643564393264393833316466663363333561646330636662343430383135633935316539393566383435326138653762303766383639376532313337227d2c226d223a7b2268223a2262343338376534363232666234653539323331616437636336383731623063633537343462653162346564643836356138613935393935613537313963346364222c2273223a317d7d6d7500145146d95d43f56374709f6e1535b76efa260f3783",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                    }
+                  },
+                  "txid": "d64a8e1b13e909ff17aa176831e51d80df991c313cb5f5da6d4d9a7ced3abb01",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/alice-acct-agent": {
+              "registration": {
+                "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "521369642f616c6963652d616363742d6167656e741478cdc8ea064148bfecd727764db0c9b78cdc0f894c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d6d0014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "531369642f616c6963652d616363742d6167656e744c547b226d223a7b2268223a2233366134366564353134366334303238666230636664333164653033616533323238356237353162396265346435363037343661366339656666383066633933222c2273223a317d7d6d750014d0174a960143676a0bce41b924d1aeb0e626168b",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "f9e15711eaf00293092f349ea6998e6ae7522c1c48bda3c00cc9131da63f5d01",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "030650897f3a00cabff0ea0428ad1f42631cb2e88941a96c60863ee129843cacd1"
+                    }
+                  },
+                  "txid": "983d44c274dc053751917132ba3c1d373605ed3ff5ac935c7648e8403f51f2d9",
+                  "vout": 0
+                }
+              ]
+            },
+            "id/mail-host-a": {
+              "registration": {
+                "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                "vout": 0
+              },
+              "updates": [
+                {
+                  "block_hash": "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1",
+                  "block_time": 1795220000,
+                  "confirmed_height": 748000,
+                  "firstupdate_self_funded": true,
+                  "op": "NAME_FIRSTUPDATE",
+                  "output_script_hex": "520e69642f6d61696c2d686f73742d6114d40f221b864c45b83ad824fa2dd20e164dce0b994c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d6d001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                  "vout": 0
+                },
+                {
+                  "block_hash": "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722",
+                  "block_time": 1795220000,
+                  "confirmed_height": 749000,
+                  "op": "NAME_UPDATE",
+                  "output_script_hex": "530e69642f6d61696c2d686f73742d614c547b226d223a7b2268223a2264346231323230663539383839633261303965363330326334616362616134646330383132376232666463643666386462306332613763346366646530393866222c2273223a317d7d6d75001439182066c15ca099fe831d16d18edef5a42b7a37",
+                  "owner_policy": {
+                    "kind": "key",
+                    "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                  },
+                  "prev_input": {
+                    "sighash_bytes": [
+                      1
+                    ],
+                    "txid": "fb47e4cac8a09f927da99325f7be2a50afff13bfce76654464e29968b9448bc7",
+                    "vout": 0,
+                    "witness_policy": {
+                      "kind": "key",
+                      "pk": "033934a06a708f49f44071f280f1dab523ab482e5de81265a64db3cf939e357b43"
+                    }
+                  },
+                  "txid": "d2ae9928874791c1fd1d1fa62b4e85ad75401075be157ab5e6c05723095677a0",
+                  "vout": 0
+                }
+              ]
+            }
+          },
+          "network": "main",
+          "node_reachable": true,
+          "now": 1795220010,
+          "observation_bracket": {
+            "consistent": true,
+            "end": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            },
+            "start": {
+              "hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+              "height": 750010
+            }
+          },
+          "tip_first_sight": 1795220005,
+          "tip_hash": "ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823",
+          "tip_header_time": 1795220000,
+          "tip_height": 750010,
+          "tip_median_time_past": 1795219900,
+          "txindex": true,
+          "txs": {
+            "0498ba9c5f3e7fc51f865bf6fe0c957560ac08a8416726ce98a3e11caee3a049": {
+              "block_hash": "1897c86d513afcf15859c69dac7131d005f4b604f314a8e70fa9fe6430394539",
+              "block_time": 1795220000,
+              "confirmed_height": 749900,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00145579019e1ea6aaf27c8bf24f384655041d7413dd"
+                }
+              }
+            },
+            "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf": {
+              "block_hash": "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891",
+              "block_time": 1795220000,
+              "confirmed_height": 749995,
+              "inputs": [
+                {
+                  "prev_txid": "ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2",
+                  "prev_vout": 0,
+                  "prevout_script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "03d29d1f78894a22443ec52b919f79b360d6db65d12746d9338e079f098d238bc9"
+                  ]
+                }
+              ],
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "00148bd108ec2a48baa40c1eeb83c6378336b1143922"
+                },
+                "1": {
+                  "script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783"
+                }
+              }
+            },
+            "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193": {
+              "block_hash": "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7",
+              "block_time": 1795220000,
+              "confirmed_height": 749998,
+              "inputs": [
+                {
+                  "prev_txid": "13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+                  "prev_vout": 1,
+                  "prevout_script_pubkey_hex": "00145146d95d43f56374709f6e1535b76efa260f3783",
+                  "script_sig_hex": "",
+                  "witness": [
+                    "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                    "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+                  ]
+                }
+              ],
+              "opreturn_hex": "6a05534c4e4b012201b1e79e46875b9f3875824f11d46c1c9478dd73340cc5f04bdc26a9f02eb86b4f00",
+              "outputs": {}
+            },
+            "47e42d9669fc5de10a9fdcf0ae7fc153514c5b3d35ed597a063593803094b0de": {
+              "block_hash": "70b94a8c36556c9ab527f0d4f881be9658792a5b3028007861d1c067711e4944",
+              "block_time": 1795220000,
+              "confirmed_height": 749991,
+              "outputs": {
+                "0": {
+                  "script_pubkey_hex": "0014d0174a960143676a0bce41b924d1aeb0e626168b"
+                }
+              }
+            }
+          }
+        },
+        "challenge": {
+          "payload": {
+            "auth_alg": "fido2-es256",
+            "auth_pubkey": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+            "expires_at": 1795220070,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "issued_at": 1795220010,
+            "name": "id/alice",
+            "network": "main",
+            "nonce": "329f70947f976e741cd535fa4d637973e07106918eff43a478c21c48b3c1cffc",
+            "rp_id": "sso.example.org",
+            "service_id": "id/sso-host",
+            "type": "seallink-auth-challenge/1"
+          },
+          "signatures": {
+            "policy": {
+              "alg": "fido2-es256",
+              "m": 1,
+              "pks": [
+                "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf"
+              ],
+              "rp_id": "sso.example.org"
+            },
+            "sigs": [
+              {
+                "authenticator_data_hex": "717531020bbb9955961c2c7a81292919c7ebc5fc25bf8b98b96b9cede0052a5f8500000001a220f5f9bc00f4",
+                "client_data_hex": "7b226368616c6c656e6765223a22784d64485f5546396571573732677764796b324f70483649466675477a617630486c714f504951336f3941222c226f726967696e223a2268747470733a2f2f73736f2e6578616d706c652e6f7267222c2274797065223a22776562617574686e2e676574227d",
+                "pk": "02315644e831deea2a2022af21bdd687b965a8f3dcba88dcc2ed3e21283f0fddaf",
+                "sig": "bb4cd5b6019bf17a695a5c3f20c3d3cdffad8dc18dea3014a56cb1f23673e972460b70e2706183963e0b9e7cb2dab0f6bcbfa4254febc61c3246e7a628c3b22f"
+              }
+            ]
+          }
+        },
+        "expected_rp_id": "sso.example.org",
+        "journal": {
+          "auth_nonces": {
+            "329f70947f976e741cd535fa4d637973e07106918eff43a478c21c48b3c1cffc": {
+              "expires_at": 1795220070,
+              "issued_at": 1795220010,
+              "purpose": "auth-challenge",
+              "service_id": "id/sso-host",
+              "used": false
+            }
+          },
+          "journal_id": "27c93dd8982d6c870011eaf02ae1e4002f4e0e64d53a6f2a291eecae0648a9ce"
+        },
+        "manifests": {
+          "b4387e4622fb4e59231ad7cc6871b0cc5744be1b4edd865a8a95995a5719c4cd": {
+            "network": "main",
+            "owner": "id/alice",
+            "seq": 1,
+            "sets": {
+              "auth": {
+                "seq": 1,
+                "sha256": "cd288401d1dd366084045ab389a448960c7e675569f14acbcbc9eab388c9e51a"
+              }
+            },
+            "type": "seallink-manifest/1"
+          }
+        },
+        "service_id": "id/sso-host"
+      },
+      "module": "webauthn-fido2",
+      "note": "draft.17 (D17-H12 / B2-06): FIDO2 ED=1 numeric duplicate map keys across int -1 and float16 -1.0 MUST refuse WIRE_SIGNATURE.",
       "rules": [
         "SL-WIRE-012"
       ],
@@ -1013577,6 +1015529,6 @@
   ],
   "description": "Executable adversarial false-admit regression, acceptance (0x0b policy-scoped compromise, sibling-row row_ordinal quota accounting & journal replay, 32-quota/64-settlement max receipt), interoperability, and exhaustive refusal-branch suite.",
   "suite": "security-conformance",
-  "total_cases": 1742,
+  "total_cases": 1746,
   "version": "1.0.0-draft.17"
 }

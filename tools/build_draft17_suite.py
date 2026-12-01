@@ -877,8 +877,12 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     rph_f2 = sl.sha256(b"sso.example.org")
     ad_d16 = rph_f2 + bytes([0x85]) + struct.pack(">I", 1) + _nested_cbor_map(16)
     ad_d17 = rph_f2 + bytes([0x85]) + struct.pack(">I", 1) + _nested_cbor_map(17)
+    ad_empty_d16 = rph_f2 + bytes([0x85]) + struct.pack(">I", 1) + (b"\xa1\x01" * 15 + b"\xa0")
+    ad_empty_d17 = rph_f2 + bytes([0x85]) + struct.pack(">I", 1) + (b"\xa1\x01" * 16 + b"\xa0")
     ad_noncanon = rph_f2 + bytes([0x85]) + struct.pack(">I", 1) + bytes.fromhex("a11801f5")  # int 1 encoded as 2B 0x18 0x01
     ad_dupkey = rph_f2 + bytes([0x85]) + struct.pack(">I", 1) + bytes.fromhex("a201f501f4")  # duplicate key 1 in CBOR map
+    ad_dup_zero_f16 = rph_f2 + bytes([0x85]) + struct.pack(">I", 1) + bytes.fromhex("a200f5f90000f4")  # {0: true, 0.0(f16): false}
+    ad_dup_neg1_f16 = rph_f2 + bytes([0x85]) + struct.pack(">I", 1) + bytes.fromhex("a220f5f9bc00f4")  # {-1: true, -1.0(f16): false}
     add(
         "d17-h12-fido2-cbor-depth-16-admit",
         ["SL-WIRE-012"],
@@ -889,10 +893,23 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "draft.17 (D17-H12 / B2-06): FIDO2 ED=1 canonical CBOR map at exact max nesting depth 16 admits.",
         module="webauthn-fido2",
     )
+    add(
+        "d17-h12-fido2-cbor-empty-depth-16-admit",
+        ["SL-WIRE-012"],
+        "auth_challenge",
+        {"auth_proof": aps_f2[0], "chain": ch_f2, "challenge": _raw_fido2_env(ac_h19_p, p256_sk, rp_id="sso.example.org", auth_data=ad_empty_d16, client_data_bytes=cd_h19), "expected_rp_id": "sso.example.org", "journal": _f2_j(n_h19, "id/sso-host"), "manifests": {man_f2_h: man_f2}, "service_id": "id/sso-host"},
+        "ADMIT",
+        None,
+        "draft.17 (SPEC-01 §4.1): FIDO2 ED=1 canonical CBOR map nested to depth 16 with empty innermost {} admits.",
+        module="webauthn-fido2",
+    )
     for lbl_cb, ad_cb, note_cb in [
         ("depth-17", ad_d17, "CBOR map nested to depth 17 (> 16)"),
+        ("empty-depth-17", ad_empty_d17, "CBOR map nested to depth 17 with empty innermost {} (a101*16+a0)"),
         ("noncanonical-int", ad_noncanon, "non-canonical RFC 8949 integer encoding"),
         ("duplicate-map-key", ad_dupkey, "duplicate CBOR map key"),
+        ("int-float-zero-dup", ad_dup_zero_f16, "numeric duplicate map keys across int 0 and float16 0.0"),
+        ("negint-float-dup", ad_dup_neg1_f16, "numeric duplicate map keys across int -1 and float16 -1.0"),
     ]:
         add(
             f"d17-h12-fido2-cbor-{lbl_cb}-refuse",

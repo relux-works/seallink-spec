@@ -1269,9 +1269,25 @@ def base64url_nopad(b: bytes) -> str:
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode("ascii")
 
 
+def _cbor_numeric_int_key(k_raw: bytes) -> int | None:
+    """Return exact integer value for a validated canonical CBOR integer or finite integral float map key, else None."""
+    ib = k_raw[0]
+    major = ib >> 5
+    ai = ib & 0x1F
+    if major in (0, 1):
+        val = ai if ai <= 23 else int.from_bytes(k_raw[1:], "big")
+        return val if major == 0 else -1 - val
+    if major == 7 and ai in (25, 26, 27):
+        fmt = ">e" if ai == 25 else (">f" if ai == 26 else ">d")
+        f = struct.unpack(fmt, k_raw[1:])[0]
+        if math.isfinite(f) and f.is_integer():
+            return int(f)
+    return None
+
+
 def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
-    """Strict RFC 8949 §4.2.1 Core Deterministic CBOR item validator (definite lengths, shortest-form heads & floats, canonical bytewise map keys, valid UTF-8, depth <= 16)."""
-    if depth > 16 or pos >= len(data):
+    """Strict RFC 8949 §4.2.1 Core Deterministic CBOR item validator (definite lengths, shortest-form heads & floats, canonical bytewise map keys, no numeric int/float key duplicates, valid UTF-8, container depth <= 16)."""
+    if pos >= len(data):
         return None
     ib = data[pos]
     major = ib >> 5
@@ -1324,36 +1340,47 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
         except UnicodeDecodeError:
             return None
         return pos + val
-    if major == 4:
-        if val > len(data) - pos:
+    if major in (4, 5, 6):
+        # SPEC-01 §4.1: max container/tag nesting depth = 16 (root map = depth 1, checked on entry even for empty containers)
+        next_depth = depth + 1
+        if next_depth > 16:
             return None
-        for _ in range(val):
-            nxt = _cbor_consume_item(data, pos, depth + 1)
-            if nxt is None:
+        if major == 4:
+            if val > len(data) - pos:
                 return None
-            pos = nxt
-        return pos
-    if major == 5:
-        if val * 2 > len(data) - pos:
-            return None
-        prev_k_raw: bytes | None = None
-        for _ in range(val):
-            k_start = pos
-            k_end = _cbor_consume_item(data, pos, depth + 1)
-            if k_end is None:
+            for _ in range(val):
+                nxt = _cbor_consume_item(data, pos, next_depth)
+                if nxt is None:
+                    return None
+                pos = nxt
+            return pos
+        if major == 5:
+            if val * 2 > len(data) - pos:
                 return None
-            k_raw = data[k_start:k_end]
-            # RFC 8949 §4.2.1: strictly ascending bytewise lexicographic order (ensures uniqueness & canonical map keys)
-            if prev_k_raw is not None and k_raw <= prev_k_raw:
-                return None
-            prev_k_raw = k_raw
-            v_end = _cbor_consume_item(data, k_end, depth + 1)
-            if v_end is None:
-                return None
-            pos = v_end
-        return pos
-    if major == 6:
-        return _cbor_consume_item(data, pos, depth + 1)
+            prev_k_raw: bytes | None = None
+            seen_int_keys: set[int] = set()
+            for _ in range(val):
+                k_start = pos
+                k_end = _cbor_consume_item(data, pos, next_depth)
+                if k_end is None:
+                    return None
+                k_raw = data[k_start:k_end]
+                # RFC 8949 §4.2.1: strictly ascending bytewise lexicographic order (ensures uniqueness & canonical map keys)
+                if prev_k_raw is not None and k_raw <= prev_k_raw:
+                    return None
+                prev_k_raw = k_raw
+                # SPEC-01 §4.1: forbid numeric duplicates across integer and float encodings (e.g. 0 vs 0.0, -1 vs -1.0)
+                k_int = _cbor_numeric_int_key(k_raw)
+                if k_int is not None:
+                    if k_int in seen_int_keys:
+                        return None
+                    seen_int_keys.add(k_int)
+                v_end = _cbor_consume_item(data, k_end, next_depth)
+                if v_end is None:
+                    return None
+                pos = v_end
+            return pos
+        return _cbor_consume_item(data, pos, next_depth)
     # major == 7 (simple value / RFC 8949 §4.2.1 preferred IEEE 754 float)
     if ai == 24 and val < 32:
         return None
@@ -4643,7 +4670,10 @@ def self_test() -> None:
     assert not ssh_ed25519_verify(b"\x00" * 31, ed_pk1_exp, ed_sig1_exp)
 
     # 4. CBOR, FIDO2 origin/length/presence, verify_signature_set, verify_envelope_signatures
-    assert _cbor_consume_item(b"\x17", 0, 16) == 1 and _cbor_consume_item(b"\x17", 0, 17) is None
+    assert _cbor_consume_item(b"\x17", 0, 0) == 1
+    assert _cbor_consume_item(b"\xa0", 0, 15) == 1 and _cbor_consume_item(b"\xa0", 0, 16) is None
+    assert _cbor_consume_item(b"\x80", 0, 15) == 1 and _cbor_consume_item(b"\x80", 0, 16) is None
+    assert _cbor_consume_item(b"\xc0\x60", 0, 15) == 2 and _cbor_consume_item(b"\xc0\x60", 0, 16) is None
     assert _cbor_consume_item(b"", 0, 0) is None
     assert _cbor_consume_item(b"\x18\x20", 0) == 2 and _cbor_consume_item(b"\x18", 0) is None
     assert _cbor_consume_item(b"\x19\x01\x00", 0) == 3 and _cbor_consume_item(b"\x19\x01", 0) is None
@@ -5397,6 +5427,7 @@ def self_test() -> None:
     assert _is_valid_cbor_map(b"\xa2\x01\xf5\x02\xf4")  # {1: true, 2: false}
     assert not _is_valid_cbor_map(b"\xa2\x02\xf5\x01\xf4")  # unsorted map keys
     assert not _is_valid_cbor_map(bytes.fromhex("a26161f5780161f4"))  # non-canonical text len dup
+    assert not _is_valid_cbor_map(bytes.fromhex("a26161f56161f4"))  # duplicate text-string map key {"a": true, "a": false}
     assert not _is_valid_cbor_map(bytes.fromhex("a201f51801f4"))  # non-canonical int dup
     assert not _is_valid_cbor_map(bytes.fromhex("a2a2010203046178a2030401026179"))  # unsorted inner map key
     assert not _is_valid_cbor_map(bytes.fromhex("a2f90000f5fa00000000f4"))  # float16/float32 0.0 dup
@@ -5411,6 +5442,25 @@ def self_test() -> None:
     assert _is_valid_cbor_map(bytes.fromhex("a101fa47c35000"))  # canonical f32 100000.0
     assert not _is_valid_cbor_map(bytes.fromhex("a101fb40f86a0000000000"))  # non-canonical f64 100000.0
     assert _is_valid_cbor_map(bytes.fromhex("a101fb3ff199999999999a"))  # canonical f64 1.1
+    # SPEC-01 §4.1 CBOR exact container/tag depth <= 16 (incl. empty innermost containers) & numeric int/float key duplicates
+    assert _is_valid_cbor_map(b"\xa1\x01" * 16 + b"\xf5")  # 16 maps + scalar
+    assert not _is_valid_cbor_map(b"\xa1\x01" * 17 + b"\xf5")  # 17 maps + scalar
+    assert _is_valid_cbor_map(b"\xa1\x01" * 15 + b"\xa0")  # 16 maps, empty innermost {}
+    assert not _is_valid_cbor_map(b"\xa1\x01" * 16 + b"\xa0")  # 17 maps, empty innermost {}
+    assert _is_valid_cbor_map(b"\xa1\x01" + b"\x81" * 14 + b"\x80")  # 1 map + 15 arrays = 16
+    assert not _is_valid_cbor_map(b"\xa1\x01" + b"\x81" * 15 + b"\x80")  # 1 map + 16 arrays = 17
+    assert _is_valid_cbor_map(b"\xa1\x01" * 15 + b"\xc0\x60")  # 15 maps + 1 tag = 16
+    assert not _is_valid_cbor_map(b"\xa1\x01" * 16 + b"\xc0\x60")  # 16 maps + 1 tag = 17
+    assert not _is_valid_cbor_map(bytes.fromhex("a200f5f90000f4"))  # {0: true, 0.0(f16): false}
+    assert not _is_valid_cbor_map(bytes.fromhex("a200f5f98000f4"))  # {0: true, -0.0(f16): false}
+    assert not _is_valid_cbor_map(bytes.fromhex("a217f5f94dc0f4"))  # {23: true, 23.0(f16): false}
+    assert not _is_valid_cbor_map(bytes.fromhex("a220f5f9bc00f4"))  # {-1: true, -1.0(f16): false}
+    assert not _is_valid_cbor_map(bytes.fromhex("a21a000186a0f5fa47c35000f4"))  # {100000: true, 100000.0(f32): false}
+    assert not _is_valid_cbor_map(bytes.fromhex("a21a01000001f5fb4170000010000000f4"))  # {16777217: true, 16777217.0(f64): false}
+    assert not _is_valid_cbor_map(bytes.fromhex("a2f90000f5f98000f4"))  # {+0.0(f16): true, -0.0(f16): false}
+    assert _is_valid_cbor_map(bytes.fromhex("a200f5f93e00f4"))  # {0: true, 1.5(f16): false}
+    assert _is_valid_cbor_map(bytes.fromhex("a200f5f97e00f4"))  # {0: true, NaN(f16): false}
+    assert _is_valid_cbor_map(bytes.fromhex("a21a000186a0f5fa47c35040f4"))  # {100000: true, 100000.5(f32): false}
 
     # Strict I-JSON clientDataJSON & RpIdStr / exact-host origin
     assert _parse_fido2_client_data(b'{"a":1e9999}') is None
