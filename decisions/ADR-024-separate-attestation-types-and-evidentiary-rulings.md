@@ -36,4 +36,4 @@ Because `seallink-credential/1`, `seallink-notary/1`, and `seallink-release/1` a
 
 ## Reconsideration / Evolution Path (`v2` / SLIP)
 
-New domain attestation semantics use reverse-DNS `claim_kind` / `act_kind` / `scheme` fields inside these 3 types without minting new Core object types.
+New domain attestation semantics use reverse-DNS `credential_kind` / `act_kind` / `scheme` fields inside these 3 types without minting new Core object types.

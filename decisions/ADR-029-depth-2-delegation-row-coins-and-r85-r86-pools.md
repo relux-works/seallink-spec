@@ -15,7 +15,7 @@ Organizations and users often delegate a bounded budget to an orchestrator or te
 ## Decision Drivers
 
 - Guarantee mathematically that the **sum** of budgets across all sub-delegated child grants can NEVER exceed the parent's authorized pool (`R8.5` / `R8.6`), even across disjoint child grants.
-- Allow instant one-transaction revocation of an entire delegation subtree (`stop` coin) OR a single child (`child.seal`).
+- Allow instant one-transaction revocation of an entire delegation subtree (`stop` coin) OR a single child (`child.revocation.seal`).
 - Keep grant verification strictly `O(1)` in chain depth with monotonic attenuation across every axis (`SL-ARCH-005`).
 
 ## Considered Alternatives (and Why Rejected)
@@ -34,7 +34,7 @@ Freeze **strictly bounded depth-2 delegation** (`root -> child`, `SPEC-06 §3`):
 
 ## Consequences and Trade-offs
 
-- **Benefits:** `O(1)` verification, provable whole-pool budget ceilings without a global server, one-tx subtree kill via `stop` coin, and instant per-child kill via `child.seal`.
+- **Benefits:** `O(1)` verification, provable whole-pool budget ceilings without a global server, one-tx subtree kill via `stop` coin, and instant per-child kill via `child.revocation.seal`.
 - **Costs / Accepted Limits:** Depth `> 2` chains are unsupported in v1.0 (organizations needing 3+ tiers issue a separate root grant from an intermediate named department actor).
 
 ## Reconsideration / Evolution Path (`v2` / SLIP)

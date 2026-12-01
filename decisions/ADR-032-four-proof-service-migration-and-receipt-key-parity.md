@@ -28,7 +28,7 @@ Sovereign users must be able to replace a hosting provider (e.g., moving mail or
 
 1. **Separated `stage` vs. 4-proof `activate` (`SPEC-07 §2`):**
    - `mode = "stage"` verifies `seallink-migration/1` and canonical zero-secret `MigrationInventory` BEFORE source fencing with zero journal writes.
-   - `mode = "activate"` requires all 4 proofs: (a) `local_executor_pin` match, (b) source-signed `migration-fence` + exact `source_journal_pos`/`commitment` + on-chain spend of every `predecessor_grant_seals[]`, (c) `holder_assent` + confirmed holder `manifest.providers[]` re-pointed to `dest`, and (d) destination-signed `migration-accept` -> appends `migration-applied`.
+   - `mode = "activate"` requires all 4 proofs (`SPEC-07 §2.2`): (a) source & destination origin gate, `local_executor_pin` match, source signature, signed `migration-fence` (`source_journal_pos`/`commitment`), and confirmed on-chain spends of every `predecessor_grant_seals[]`; (b) verified holder `seallink-assent/1` & exact origin binding; (c) confirmed holder `manifest.providers[]` re-pointed to `dest_executor`; and (d) destination-signed `migration-accept` & uniqueness -> appends one `migration-applied` `JournalEntry`.
 2. **Unified `manifest.service.receipt_key` (`D17-H22`):** Both `migration-fence` (outgoing source) and `migration-accept` (incoming destination) MUST be signed strictly by the respective provider's BIP-340 `manifest.service.receipt_key` — both inside `verify_migration` AND in standalone `verify_statement`, with zero fallback when `service.receipt_key` is absent.
 
 ## Consequences and Trade-offs

@@ -10,7 +10,7 @@
 
 ## Context and Problem Statement
 
-Namecoin Core enforces a consensus 520-byte script push limit (`MAX_SCRIPT_ELEMENT_SIZE`) on `OP_NAME_UPDATE` values. Actors must store their active role pins (`origin`, `grant`, `cred`, `notary`, `release`), optional `nostr` messaging key, and manifest head pin `m: {"h", "s"}` inside this budget — while maintaining `NamePin` continuity across Namecoin's 36,000-block (~250-day) renewal cycle.
+Namecoin consensus allows up to `1,023` bytes (`MAX_VALUE_LENGTH`) on `OP_NAME_UPDATE` values, while Namecoin Core's wallet UI enforces `MAX_VALUE_LENGTH_UI = 520` bytes; SealLink fixes **`520` bytes** as its protocol limit (`SPEC-02 §2.1`, `SPEC-03`) for universal wallet compatibility. Actors must store their active role pins (`origin`, `grant`, `cred`, `notary`, `release`), optional `nostr` messaging key, and manifest head pin `m: {"h", "s"}` inside this budget — while maintaining `NamePin` continuity across Namecoin's 36,000-block (~250-day) renewal cycle.
 
 ## Decision Drivers
 

@@ -28,11 +28,11 @@ SealLink requires a globally verifiable, permissionless substrate providing exac
 
 ## Decision
 
-Adopt **Namecoin Core (`nc28.0`)** as **Ledger Binding Profile v1** (`network ∈ {"main", "regtest"}`) — the only live ledger whose name ownership and updates are validated directly by miner consensus while secured by Bitcoin merge-mining (`CAuxPow`). Isolate Core semantics behind an abstract `ChainView` and a strict `(network, genesis)` `LedgerBindingProfile` registry (`SPEC-02 §1.2`):
+Adopt **Namecoin** (verified against **Namecoin Core `nc28.0`** as the reference node baseline) as **Namecoin Binding Profile v1** (`network ∈ {"main", "regtest"}`) — the only live ledger whose name ownership and updates are validated directly by miner consensus while secured by Bitcoin merge-mining (`CAuxPow`). Isolate Core semantics behind an abstract `ChainView` and a strict `(network, genesis)` `LedgerBindingProfile` registry (`SPEC-02 §1.2`):
 
 1. Every signed object and `FencedJournal` chain-binding `c(0)` binds strictly to one `(network, genesis)` pair.
 2. Qualified `<chain-slug>:<net>` identifiers are syntactically reserved in `common.schema.json#/$defs/Network`, but verifiers MUST fail closed with `CHAIN_MISMATCH` unless a registered `LedgerBindingProfile` is explicitly mounted for that `(network, genesis)`.
-3. Chain-specific constants (`name_expiry_blocks`, `voluntary_rebind_max_delay_blocks`, `max_history_steps`, `supports_namecoin_spv`, `is_regtest`) live on `LedgerBindingProfile` rather than hard-coded literal `"main"` / `"regtest"` branches.
+3. Chain-specific constants (`name_expiry_blocks`, `voluntary_rebind_max_delay_blocks`, `recency_window_blocks`, `max_name_history_entries`, `supports_namecoin_tier2_spv`, `is_regtest`) live on `LedgerBindingProfile` rather than hard-coded literal `"main"` / `"regtest"` branches.
 
 ## Consequences and Trade-offs
 

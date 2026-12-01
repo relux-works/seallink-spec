@@ -27,7 +27,7 @@ Two subtle Ledger-layer threats surfaced across `draft.10`–`draft.16`: (1) how
 ## Decision
 
 1. **Opcode reservation split (`registry/opreturn-actions.json`):** Collapse `0x1b`–`0x1f` into a single strictly **`critical_forward_only`** range **`0x15`–`0x1f`**: any unknown opcode in `0x15`–`0x1f` confirmed at `h_frame` fails closed (`CHAIN_FRAME_INVALID`) for live operations and anchors at `h_anchor >= h_frame`, while preserving historical proofs anchored strictly at `h_anchor < h_frame`. Range **`0x20`–`0x2f`** remains **`advisory_ignorable`**.
-2. **Observation brackets & active-block binding (`SPEC-02 §2.2, §4`, `SL-LDGR-015`):** Require `blocks[tx.block_hash] == tx.confirmed_height` for every confirmed transaction, enforce dual tip-age (`max(now - hdr_time, now - first_sight)`), monotonic `clock_watermark`, comparison-node `LAG`, and an opening/closing observation bracket (`require_observation_bracket = True`) with unified `decision_now` in `pre_effect_recheck`.
+2. **Observation brackets & active-block binding (`SPEC-02 §2.2, §4`, `SL-LDGR-015`):** Require `blocks[tx.block_hash] == tx.confirmed_height` for every confirmed transaction, enforce dual tip-age (`max(now - tip_header_time, now - tip_first_sight)`), monotonic `clock_watermark`, comparison-node `LAG`, and an opening/closing observation bracket (`require_observation_bracket = True`) with unified `decision_now` in `pre_effect_recheck`.
 
 ## Consequences and Trade-offs
 

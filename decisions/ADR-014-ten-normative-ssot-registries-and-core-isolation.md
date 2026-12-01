@@ -4,7 +4,7 @@
 - **Chapter:** B. Wire Format, Cryptography & Schemas
 - **History:** `draft.1` (7 registries) -> `draft.15` (10 normative + accidental `payment-schemes.json` leak) -> `draft.16` (strict 10-registry allowlist, `ChainViewSnapshot` moved) -> `draft.17` (`conformance/floor.json`)
 - **Normative Anchors:** [`SPEC-00 §5.1`](../spec/SPEC-00-architecture.md), `SL-ARCH-010`, [`registry/`](../registry/), [`conformance/schemas/chainview.schema.json`](../conformance/schemas/chainview.schema.json)
-- **Related ADRs:** [ADR-010](ADR-010-three-tagged-hashes-and-closed-json-schemas.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md), [ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md), [ADR-038](ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md)
+- **Related ADRs:** [ADR-010](ADR-010-three-object-hashes-and-closed-json-schemas.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md), [ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md), [ADR-038](ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md)
 
 > **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
 

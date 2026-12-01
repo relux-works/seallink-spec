@@ -29,7 +29,7 @@ Two subtle consistency bugs surfaced during `draft.15` audits: (1) copying 6-alg
 1. **Two canonical shared `$defs` in `schemas/common.schema.json`:**
    - **`DeviceKeySpec`** (`AuthEntry`, `Grant.recipient(key)`, `RecipientRule(exact_key)`): omits `alg` for `bip340`; **forbids** `presence` on non-FIDO2 algorithms; **requires** `rp_id` + `presence ∈ {"up", "uv"}` on `fido2-*`.
    - **`DeviceEntryKeySpec`** (`DeviceEntry` in `sets.devices`): **requires** `presence ∈ {"none", "declared"}` on non-FIDO2 (with `ceiling <= 1` enforced when `presence == "none"`), and **requires** `rp_id` + `presence ∈ {"up", "uv"}` on `fido2-*`.
-   - Monotonic presence order across all narrowing checks (`exact_key`, `exact_name`, `member_class`): `none < declared < up < uv`, unified refusal code **`WIRE_SIGNATURE`**.
+   - Monotonic presence order `none (0) < declared (1) < up (2) < uv (3)` rejects delegation weakening across `exact_key` / `exact_name` / `member_class` with **`GRANT_CHILD_WIDER`** (`SPEC-06 §3`), rejects live assertion/presence violations with **`WIRE_SIGNATURE`**, and rejects unattended `presence == "none"` L2 device commands with **`DEVICE_UNAUTHORIZED`**.
 2. **Verifier-owned provisional constants (`OPEN-QUESTIONS.md §2`):** `LAG = 1` (`OQ-010`), `S = 600s` (`OQ-011`), `tip_age = 3600s/5400s` (`OQ-013`), host override `D = 1008` (`OQ-014`), and `name_recovery` min delay `144` (`OQ-015`) are strictly local verifier configuration (never input-overridable).
 
 ## Consequences and Trade-offs

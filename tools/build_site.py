@@ -1292,7 +1292,7 @@ def build_site(
   <div class="card">
     <div style="margin-bottom:6px;"><span class="badge">Chapter B &middot; ADR-009&ndash;ADR-015</span></div>
     <h3><a href="/decisions/#chapter-b-wire-format-cryptography-and-schemas">Wire Format, Cryptography &amp; Schemas</a></h3>
-    <p>Restricted JCS, 3 BIP-340 tagged hashes, 4 Core <code>mti_v1</code> algorithms + optional <code>webauthn-fido2</code>, strict key-role separation, portable 3-stage pipeline, 10 SSOT registries, and 7-predicate algebra.</p>
+    <p>Restricted JCS, 3 separated object hashes (<code>id</code>, BIP-340 tagged <code>digest</code>, <code>content_addr</code>), 4 Core <code>mti_v1</code> algorithms + optional <code>webauthn-fido2</code>, strict key-role separation, portable 3-stage pipeline, 10 SSOT registries, and 7-predicate algebra.</p>
   </div>
   <div class="card">
     <div style="margin-bottom:6px;"><span class="badge">Chapter C &middot; ADR-016&ndash;ADR-023</span></div>

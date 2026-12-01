@@ -3,8 +3,8 @@
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** B. Wire Format, Cryptography & Schemas
 - **History:** `draft.1` -> `draft.14` (CPython >4300-digit / Arabic-Indic hardening) -> `draft.17` (strict depth `<= 16` I-JSON & RFC 8949 §4.2.1 CBOR isolated to `webauthn-fido2`)
-- **Normative Anchors:** [`SPEC-01 §1–§2, §7`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-001`..`SL-WIRE-007`, [`CONFORMANCE.md §2`](../CONFORMANCE.md)
-- **Related ADRs:** [ADR-010](ADR-010-three-tagged-hashes-and-closed-json-schemas.md), [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-013](ADR-013-portable-three-stage-wire-pipeline.md), [ADR-015](ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md)
+- **Normative Anchors:** [`SPEC-01 §1–§2, §7`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-001`..`SL-WIRE-009`, [`CONFORMANCE.md §2`](../CONFORMANCE.md)
+- **Related ADRs:** [ADR-010](ADR-010-three-object-hashes-and-closed-json-schemas.md), [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-013](ADR-013-portable-three-stage-wire-pipeline.md), [ADR-015](ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md)
 
 > **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
 
@@ -29,8 +29,7 @@ Every SealLink document is hashed (`object_id`, `signing_digest`, `content_addr`
 Standardize **Restricted RFC 8785 JCS** (`SPEC-01 §1–§2`) for all 39 canonical wire types:
 
 1. Valid UTF-8 with no BOM and no trailing bytes (`WIRE_JSON`), nesting depth `<= 16`, per-type `max_bytes` (`WIRE_SIZE`).
-2. Strict prohibition of `null` (`WIRE_VALUE`), duplicate or Unicode-folded keys (`WIRE_DUPLICATE`), control characters `< U+0020` except `
-` in permitted multiline strings (`WIRE_STRING`), and all floats/exponents/negative signs/leading zeros (`WIRE_NUMBER`); integers above `2^53 - 1` use canonical decimal strings (`Uint64Str`).
+2. Strict prohibition of `null` (`WIRE_VALUE`), duplicate or Unicode-folded keys (`WIRE_DUPLICATE`), control characters `< U+0020` except `\n` (`U+000A`) in permitted multiline strings (`WIRE_STRING`), and all floats/exponents/negative signs/leading zeros (`WIRE_NUMBER`); integers above `2^53 - 1` use canonical decimal strings (`Uint64Str`).
 3. Re-encoded Restricted JCS bytes MUST equal input bytes verbatim (`WIRE_NOT_CANONICAL`) — zero silent normalization.
 4. *(Narrow exception:)* WebAuthn's external `authenticatorData` extension map in optional module `webauthn-fido2` uses strict RFC 8949 §4.2.1 deterministic CBOR (depth `<= 16`, no numeric/float duplicates) strictly because FIDO2 authenticators emit CBOR on wire.
 

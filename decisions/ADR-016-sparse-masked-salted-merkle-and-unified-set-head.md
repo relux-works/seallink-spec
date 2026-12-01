@@ -30,7 +30,7 @@ An actor's manifest commits four sets — `sets.auth`, `sets.devices`, `sets.cer
 1. **Unified head + 4 domain-separated leaf types:** Collapse the 4 identical set heads into one **`seallink-set-head/1`** (`set_kind ∈ {"auth", "devices", "certs", "members"}`, depths `16 / 16 / 20 / 34`) verified by one chain-anchored `verify_set_entry` (`resolve_name -> resolve_manifest -> SL-IDEN-008 -> Merkle proof -> seal/statement`), while preserving **4 distinct leaf types** (`seallink-{auth,device,cert,member}-entry/1`) so `H_tag(entry.type, JCS(entry))` cryptographically prevents cross-set replay.
 2. **Positional masking + keyed-PRF slots:**
    - Empty subtrees use `M(level, prefix) = H_tag("seallink-set-mask/1", mask_seed_32B || uint8(level) || uint64_be(prefix))` (empty tree root `= M(D, 0)`).
-   - Sequential `[0, N-1]` placement is **forbidden**; slot indices derive from keyed PRF `H_tag("seallink-set-slot/1", mask_seed_32B || leaf_digest || uint32_be(ctr)) & ((1 << D) - 1)` using a mandatory fresh 32-byte CSPRNG `mask_seed` per publication.
+   - Sequential `[0, N-1]` placement is **forbidden**; slot indices derive from keyed PRF `big_endian_uint64(H_tag("seallink-set-slot/1", mask_seed_32B || leaf_digest_32B || uint32_be(ctr))[0:8]) & ((1 << D) - 1)` using a mandatory fresh 32-byte CSPRNG `mask_seed` per publication.
 
 ## Consequences and Trade-offs
 

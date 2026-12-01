@@ -4,7 +4,7 @@
 - **Chapter:** A. Architecture, L1 Ledger & Threat Model
 - **History:** `draft.1` (`seallink-clause/1` for contracts & majority) -> `draft.15` (`origin.claims.identity_commitments`) -> `draft.16` (salted private `profile-section`)
 - **Normative Anchors:** [`SPEC-01 §5`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-014`, [`SPEC-04 §2.1`](../spec/SPEC-04-origin-and-guardianship.md), [`OPEN-QUESTIONS.md §4`](../OPEN-QUESTIONS.md)
-- **Related ADRs:** [ADR-010](ADR-010-three-tagged-hashes-and-closed-json-schemas.md), [ADR-016](ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md), [ADR-022](ADR-022-statement-model-foreign-devices-and-salted-profiles.md)
+- **Related ADRs:** [ADR-010](ADR-010-three-object-hashes-and-closed-json-schemas.md), [ADR-016](ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md), [ADR-022](ADR-022-statement-model-foreign-devices-and-salted-profiles.md)
 
 > **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
 
@@ -28,10 +28,10 @@ Origins (`majority_unix`, `identity_commitments`), bilateral contracts (`clause_
 Standardize **salted BIP-340 tagged SHA-256 selective disclosure** (`SL-WIRE-014`) across all v1.0 private claims:
 
 ```text
-commitment = H_tag("seallink-clause/1", salt_32B || canonical_bytes)
+commit(salt_32B, obj) = H_tag("seallink-clause/1", salt_32B || canonical_JCS(obj))
 ```
 
-where `salt_32B` is an independent 32-byte CSPRNG salt per committed field (never reused across fields). Applied uniformly to `claims.majority_commitment`, `claims.identity_commitments`, `contract.clause_commitments`, `credential.claim_commitments`, and private `profile-section.body_sha256`.
+where `salt_32B` is an independent 32-byte CSPRNG salt per committed field (never reused across fields), and raw byte bodies such as private `profile-section` payloads use `H_tag("seallink-clause/1", salt_32B || body_bytes)`. Applied uniformly to `claims.majority_commitment`, `claims.identity_commitments`, `contract.clause_commitments`, `credential.claim_commitments`, and private `profile-section.body_sha256`.
 
 ## Consequences and Trade-offs
 

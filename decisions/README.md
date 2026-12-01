@@ -48,8 +48,8 @@
 
 | ID | Decision | Status | Timeline | Key Normative Anchors |
 | --- | --- | --- | --- | --- |
-| **[ADR-009](ADR-009-restricted-jcs-canonical-wire-encoding.md)** | Restricted RFC 8785 JCS Canonical Wire Encoding (No `null`, No `float`, Depth `<= 16`) vs. CBOR/Protobuf | `Accepted (v1.0)` | `draft.1 -> draft.17` | `SPEC-01 §1–2`, `SL-WIRE-001..007` |
-| **[ADR-010](ADR-010-three-tagged-hashes-and-closed-json-schemas.md)** | Three Separated BIP-340 Tagged Hashes (`object_id`, `signing_digest`, `content_addr`) & Closed Schemas | `Accepted (v1.0)` | `draft.1 -> draft.17` | `SPEC-01 §3`, `SL-WIRE-008..010`, `schemas/` |
+| **[ADR-009](ADR-009-restricted-jcs-canonical-wire-encoding.md)** | Restricted RFC 8785 JCS Canonical Wire Encoding (No `null`, No `float`, Depth `<= 16`) vs. CBOR/Protobuf | `Accepted (v1.0)` | `draft.1 -> draft.17` | `SPEC-01 §1–2`, `SL-WIRE-001..009` |
+| **[ADR-010](ADR-010-three-object-hashes-and-closed-json-schemas.md)** | Three Separated Object Hashes (`id`, BIP-340 Tagged `digest`, `content_addr`) & Closed Schemas | `Accepted (v1.0)` | `draft.1 -> draft.17` | `SPEC-01 §3`, `SL-WIRE-010/011`, `schemas/` |
 | **[ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md)** | 4 Core `mti_v1` Algorithms (`bip340`, `p256`, `ed25519`, 103B `ssh-ed25519`) + Optional Module `webauthn-fido2` | `Accepted (v1.0)` · `Optional Module` | `draft.3 -> draft.17` | `SPEC-01 §4.1`, `CONFORMANCE §1.1`, `crypto-algorithms.json` |
 | **[ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md)** | Strict Key-Role Separation (`SL-ARCH-006`): BIP-340 Authority Layer vs. Multi-Algorithm Client Layer | `Accepted (v1.0)` | `draft.1 -> draft.16` | `SPEC-03 §1.2`, `registry/key-roles.json`, `SL-IDEN-003` |
 | **[ADR-013](ADR-013-portable-three-stage-wire-pipeline.md)** | Portable 3-Stage Wire Pipeline (`Step 8 WIRE_MEMBER` / `9a` / `9b`) vs. JSON Schema Error-Tree Mapping | `Accepted (v1.0)` | `draft.16 -> draft.17` | `SPEC-01 §7`, `SL-WIRE-018`, `CONFORMANCE §2` |

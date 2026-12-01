@@ -26,7 +26,7 @@ When a hot operational role key (`link.cred`, `link.notary`, `link.grant`, or `l
 
 ## Decision
 
-Standardize the 50-byte **`0x0b KEY_COMPROMISE_BREAK`** `OP_RETURN` frame (`version(1B) || typed_digest(seallink-credential-break/1)(32B) || h_c_le64(8B) || loc_type(1B=0x00)`), authenticated strictly by an `owner_authored` (`SIGHASH_ALL`) `OP_NAME_UPDATE`:
+Standardize the 50-byte script (42-byte payload) **`0x0b KEY_COMPROMISE_BREAK`** `OP_RETURN` frame (`version(1B) || typed_digest(seallink-credential-break/1)(32B) || h_c_le64(8B) || loc_type(1B=0x00)`), authenticated strictly by an `owner_authored` (`SIGHASH_ALL`) `OP_NAME_UPDATE`:
 
 1. **Policy & registration scoped:** `seallink-credential-break/1` commits `(genesis, issuer: {name, registration}, role, compromised_policy, h_c, name_input)`. Anchors signed by `compromised_policy` at `< h_c` survive; anchors at `>= h_c` refuse `CRED_ISSUER_CLOSED`. Neighboring policies (`K_1`, `K_3`) are unaffected, and registration binding survives cold `owner_policy` rotations.
 2. **Physical height bounds:** Verifiers accept `0x0b` strictly when **`registration_height <= h_c <= confirmed_height`** (ignoring out-of-range frames).
