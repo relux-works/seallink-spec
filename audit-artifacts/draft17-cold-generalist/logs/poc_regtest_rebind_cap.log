@@ -1,0 +1,6 @@
+SPEC-02 §1.2: `voluntary_rebind_max_delay_blocks` (capped at `<= D - 1000` so a voluntary rebind quiet window can mature within a single name renewal cycle)
+regtest profile: D=30, voluntary_rebind_max_delay_blocks=35000, cap D-1000=-970
+same parameters with is_regtest=False -> voluntary_rebind_max_delay_blocks MUST be <= name_expiry_blocks - 1000 on non-regtest
+
+CONFIRMED: normative cap is violated by the normative regtest profile; code exempts regtest silently.
+exit=1

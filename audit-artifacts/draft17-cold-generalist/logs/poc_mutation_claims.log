@@ -1,0 +1,6 @@
+operators in tool: refusal-return, wrong-code, boundary, logic (4)
+CI matrix modes: ['refusal-return, wrong-code, boundary'] | logic floor present: False
+adapter logic: killed 145/196 (73.98%), survived=51, of kills: semantic_fail=72 exception=73
+
+CONFIRMED: '6-operator ... pass in CI' is false; the 4th operator is not in CI and does not pass.
+exit=1

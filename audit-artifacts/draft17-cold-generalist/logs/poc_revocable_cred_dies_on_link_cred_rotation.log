@@ -1,0 +1,6 @@
+valid unspent revocable credential            -> ('ADMIT', None)
+same credential after routine link.cred rotation -> ('REFUSE', 'WIRE_SIGNATURE')
+control: eternal credential, same issuer, same rotation -> ('ADMIT', None)
+
+CONFIRMED: reference admits valid revocable creds, and a routine cred-key rotation revokes them all; neither is in any vector.
+exit=1

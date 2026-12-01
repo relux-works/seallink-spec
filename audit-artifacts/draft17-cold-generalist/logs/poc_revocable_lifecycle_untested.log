@@ -1,0 +1,5 @@
+revocable credential/notary vector cases: 9; ADMIT among them: 0
+sabotaged verifier (refuses all valid revocable creds/acts) -> speclint exit 0 | PASS: 0 errors.
+
+CONFIRMED: revocable credential & notary-act admission is not pinned by any conformance vector.
+exit=1

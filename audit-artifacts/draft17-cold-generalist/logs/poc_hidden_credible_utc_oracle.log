@@ -1,0 +1,7 @@
+field documented in normative prose/runner contract: {'spec/SPEC-02-ledger-and-names.md': False, 'spec/SPEC-04-origin-and-guardianship.md': False, 'vectors/RUNNERS.md': False, 'OPEN-QUESTIONS.md': False, 'CONFORMANCE.md': False}
+reference adapter fabricates [now-60, now+60] at nc_rpc_adapter.py lines: [1897, 2095]
+live person-ward origin_status WITH fabricated interval   -> ('ADMIT_WARD', None)
+same chain, spec-following adapter (no interval field)    -> ('REFUSE', 'GUARDIAN_TIME_BOUNDARY')
+
+CONFIRMED: undocumented, adapter-fabricated oracle input decides every live human-ward admission.
+exit=1

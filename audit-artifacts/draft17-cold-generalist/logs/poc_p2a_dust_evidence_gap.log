@@ -1,0 +1,7 @@
+claim (OPEN-QUESTIONS.md OQ-006): covering `minrelaytxfee = 0.001 NMC/1000 vB` and `240`-sat `P2A` dust floor)
+conformance/p2a-regtest/observed-result.json p2a_value_sat = 100000
+traces-regtest trace-03 TRUC parent P2A output value(s) = [100000]
+run_traces_regtest.py builds P2A with: ['100_000']
+
+CONFIRMED: no committed live evidence exercises the normative 240-unit P2A dust floor.
+exit=1

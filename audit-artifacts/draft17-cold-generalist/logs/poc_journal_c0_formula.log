@@ -1,0 +1,7 @@
+published vector c0 = 9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d
+  [MISMATCH] SPEC-06 §6 prose   H_tag(jid||net||0x00||gen): 5fed19ca5416a177b6557ae0eb83b523013c8c349b45f15d5e83b13ea92b1bca
+  [MISMATCH] RUNNERS.md/CHANGELOG SHA256(pfx||jid||net||gen): 07d0ad0c105bb88f1be1a0118996ce9228dda44c535b54df62ee0d09c53d2b1e
+  [MATCH] seallink_ref.py:171 H_tag(jid||gen||net): 9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d
+
+CONFIRMED: normative SPEC-06 §6 formula does NOT reproduce the golden vector; RUNNERS.md formula also does NOT; only the undocumented code formula does.
+exit=1

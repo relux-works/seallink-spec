@@ -1,0 +1,5 @@
+root depth 1 + trailing '[' x20    reference=WIRE_SIZE  root-relative/streaming reading=WIRE_JSON
+syntax error, then depth 17        reference=WIRE_SIZE  root-relative/streaming reading=WIRE_JSON
+
+CONFIRMED: reference refusal code depends on an unspecified lexical pre-scan; not pinned by vectors.
+exit=1

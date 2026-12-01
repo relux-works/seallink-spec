@@ -1,0 +1,7 @@
+issued_at=1795220000
+vector anchor_time= 1795220100 -> ('ADMIT', None)
+header-time adapter = 1795220600 -> ('ADMIT', None)
+MTP adapter (ref)   = 1795217600 -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+
+CONFIRMED: same chain, same objects -> verdict depends on undefined block_time semantics; the reference (MTP) adapter permanently refuses promptly-anchored assents.
+exit=1

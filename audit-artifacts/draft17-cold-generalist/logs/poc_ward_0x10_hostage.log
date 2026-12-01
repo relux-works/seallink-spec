@@ -1,0 +1,8 @@
+baseline branch A (1 active guardian): B1 restored | B2: RECOVERY_FORBIDDEN
+guardian slot states at tip after halt: {1: 'vacant'}
+after disposer halt (0 active guardians): B1 restored | institutional B2: RECOVERY_FORBIDDEN
+continued recovery seal: {'txid': '765cdb3ed5ec07374a533f54f28ef7130a5bac8df1e1935031e654dd368f4274', 'vout': 0, 'script_policy': {'keys': {'a': '02f4c6e44a4cf772c45b7e98b05bbb80de25092246224964800e636f9f63872311', 'b': '03bc32f6fc90cf62ecb14e3efef14e993d1cd7328dfab12e3014bdf8e8f5f906a6'}, 'kind': 'branch', 'template': 'both_of_2'}} (live -> veto repeatable)
+0x10 signer: id/child-leo name owner_policy 2-of-3 multisig, h=750500
+
+CONFIRMED: with zero active guardians, name-key holders still veto governed 0x0c recovery of a ward.
+exit=1
