@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** A. Architecture, L1 Ledger & Threat Model
-- **History:** `draft.1` -> formalized in `SPEC-00 §1.1, §2, §3.1` (`draft.3`–`draft.15`)
+- **History:** `draft.1` -> formalized in `SPEC-00 §1.1, §2, §3.1` (`draft.3`–`draft.15`) -> clarified symmetric human/agent/institution rails (`draft.18`)
 - **Normative Anchors:** [`SPEC-00 §1.1, §2, §3.1`](../spec/SPEC-00-architecture.md), `SL-ARCH-001`, `SL-ARCH-008`, `SL-ARCH-009`
 - **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-019](ADR-019-guardianship-in-core-and-one-way-capacity.md), [ADR-020](ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md), [ADR-024](ADR-024-separate-attestation-types-and-evidentiary-rulings.md)
 
@@ -31,7 +31,7 @@ SealLink enforces **strict institutional neutrality** and an **actor-agnostic Co
 
 1. **Local trust roots only:** Civil registries, universities, notaries, and arbiters are ordinary named actors. Which issuers a verifier trusts is strictly local verifier configuration (`trusted_origin_issuer_pins`, `GatekeeperPolicy`, `allowed_notaries`) — never presenter-supplied and never baked into the protocol.
 2. **Cryptographic facts, not legal truth:** SealLink proves *who* signed *what*, under *which* authority chain, and *when* it was anchored or revoked. Real-world consent and legal enforceability stay outside the wire protocol.
-3. **Two orthogonal axes:** Every actor sits independently on **Certified Class** (`person`, `agent`, `organization`, `unverified` — established solely by a verified `seallink-origin/1`, never `card.kind`) and **Legal Capacity** (`ward` vs. `autonomous`). Core mechanics treat all actors identically unless an explicit policy constrains certified class.
+3. **Two orthogonal axes & symmetric cooperation rails:** Every actor sits independently on **Certified Class** (`person`, `agent`, `organization`, `unverified` — established solely by a verified `seallink-origin/1`, never `card.kind`) and **Legal Capacity** (`ward` vs. `autonomous`). Every Core primitive — sovereign names, grants (powers of attorney), contracts, guardianship quorums, credentials (diplomas/licenses), and notarizations — works symmetrically across person-to-person, person-to-agent, agent-to-agent, and organization workflows, providing open cryptographic and ledger rails that operate alongside existing institutions rather than attempting to replace them.
 
 ## Consequences and Trade-offs
 

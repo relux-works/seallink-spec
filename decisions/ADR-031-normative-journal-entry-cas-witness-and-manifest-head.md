@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(`OQ-003` external CAS witness wire protocol: `Open`)*
 - **Chapter:** E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)
-- **History:** `draft.7`–`draft.8` (Decision 3 `JournalEntry` + CAS witness) -> `draft.16` (`(network, genesis)` partitioning) -> `draft.17` (chain-bound `c(0)`, `D17-B11` replay preservation, `D17-H10` `record_head = True` + `removed_sets` across reorgs)
+- **History:** `draft.7`–`draft.8` (Decision 3 `JournalEntry` + CAS witness) -> `draft.16` (`(network, genesis)` partitioning) -> `draft.17` (chain-bound `c(0)`, `D17-B11` replay preservation, `D17-H10` `record_head = True` + `removed_sets` across reorgs) -> `draft.18` (`D18-DEC-1` paired `seallink-journal-init/1` JCS + `seallink-journal-step/1` tags; monotonic `removed_sets` + post-auth `manifest-head` writes)
 - **Normative Anchors:** [`SPEC-06 §6`](../spec/SPEC-06-grants-and-delegation.md), [`SPEC-03 §3.2`](../spec/SPEC-03-identity-and-custody.md), [`schemas/invocation.schema.json`](../schemas/invocation.schema.json), `SL-GRNT-014`, `SL-IDEN-008`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)
 - **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-003](ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md), [ADR-030](ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md), [ADR-032](ADR-032-four-proof-service-migration-and-receipt-key-parity.md)
 
@@ -21,20 +21,23 @@ An executor's local journal enforces quota limits, `single_use` finality, durabl
 ## Considered Alternatives (and Why Rejected)
 
 - **Moving `JournalEntry` to a non-normative appendix (`S13:L8`):** Breaks cross-implementation verification of `source_journal_commitment` during `service-migration` and eliminates deterministic journal-commitment conformance vectors across clean-room ports.
-- **Unpartitioned `c(0)` and `FencedJournal` keys (`draft.15`):** Permitted outpoint closure collisions across independent chains (`S8:H9`), and `FencedJournal.replay` resetting `chain_scope = None` (`D17-B11`) allowed cross-chain journal reuse after restart!
+- **Unpartitioned `c(0)` or ad-hoc binary concatenation sharing one tag (`draft.15`–`draft.17`):** Early unpartitioned keys permitted cross-chain collisions (`S8:H9`), and manual byte concatenation under a shared `"seallink-journal/1"` tag caused a three-way formula drift across `SPEC-06`, `RUNNERS.md`, and `seallink_ref.py` in `draft.17`.
 - **Keeping `record_head = False` on all 14 domain entrypoints (`D17-H10` Variant A — rejected by CAA-1):** Silently disarmed `SL-IDEN-008` in every production executor that passed `journal` to domain entrypoints without also wiring a separate sync daemon!
 
 ## Decision
 
-1. **Normative `seallink-journal-entry/1`:** Keep `JournalEntry` in `registry/object-types.json` (`wire_role = "local_journal"`) with closed schema validation on every `append()` and `replay_persisted_entries()`, removing dead `single-use-consumed`.
-2. **Chain-bound `c(0)` & CAS witness (`OQ-003`):** Bind the genesis journal commitment `c(0)` directly to `(network, genesis, journal_id)` (preserved across `replay`), partition all journal keys per `(network, genesis)`, and require mandatory external CAS witness verification `(witness_pos, witness_commitment, write_token)` on restart (`JOURNAL_LOST` / `JOURNAL_FENCED`).
-3. **Fail-safe `record_head = True` (`D17-H10` Variant B):** Whenever `journal is not None`, `resolve_manifest` automatically records confirmed `manifest-head` updates and preserves `removed_sets` across chain reorgs so `SL-IDEN-008` is armed by default everywhere.
+1. **Normative `seallink-journal-entry/1`:** Keep `JournalEntry` in `registry/object-types.json` (`wire_role = "local_journal"`) with closed schema validation on every `append()` and `replay_persisted_entries()`, removing dead `single-use-consumed` and serializing quota keys as structured 4-element arrays.
+2. **Paired BIP-340 domain-separated commitments (`D18-DEC-1`) & CAS witness (`OQ-003`):** Compute the genesis commitment via canonical JCS (matching `seallink-log-id/1` and `seallink-artifact-id/1`, eliminating manual byte-order bugs) and separate chain steps under a distinct paired tag:
+   - `c(0) = H_tag("seallink-journal-init/1", canonical_JCS({"genesis": genesis_hex, "journal_id": journal_id_hex, "network": network}))`
+   - `c(n) = H_tag("seallink-journal-step/1", c(n-1)_32B || canonical_JCS(entry_n))`
+   Preserve `chain_scope = (network, genesis)` across `replay`, partition all journal keys per `(network, genesis)`, stage locally before CAS `advance`, and require mandatory external CAS witness verification `(witness_pos, witness_commitment, write_token)` on restart (`JOURNAL_LOST` / `JOURNAL_FENCED`).
+3. **Fail-safe post-auth `record_head = True` & monotonic `removed_sets` (`D17-H10`, `D18-B09`):** Whenever `journal is not None`, domain entrypoints authenticate the caller first (preventing unauthenticated journal advances on refused requests) and then automatically record confirmed `manifest-head` updates while keeping `removed_sets` high-water marks strictly monotonic across multi-branch reorgs (`SL-IDEN-008`).
 
 ## Consequences and Trade-offs
 
-- **Benefits:** Byte-identical journal commitments across Python, Go, and Rust; strong protection against VM snapshot rollback; automatic manifest anti-rollback in production.
-- **Costs / Accepted Limits:** Production executors need an external CAS witness service outside the local backup domain (wire transport left operator-local under `OQ-003`), and domain entrypoints emit an extra `manifest-head` journal entry whenever an observed manifest advances.
+- **Benefits:** Byte-identical journal commitments across Python, Go, and Rust with zero domain overlap between genesis and steps; strong protection against VM snapshot rollback; automatic manifest anti-rollback in production.
+- **Costs / Accepted Limits:** Production executors need an external CAS witness service outside the local backup domain (wire transport left operator-local under `OQ-003`). Because a single `journal_id` serializes mutations through one CAS register and replays from `c(0)` on restart, high-throughput services scale horizontally by sharding independent `journal_id` partitions (e.g., per account/tenant shard) and periodic journal epoch rollover.
 
 ## Reconsideration / Evolution Path (`v2` / SLIP)
 
-An interoperable network protocol for the external CAS witness (`OQ-003`, e.g., HTTP CAS / Raft) can be standardized via SLIP without altering `seallink-journal-entry/1`.
+An interoperable network protocol for the external CAS witness (`OQ-003`, e.g., HTTP CAS / Raft) and a witnessed `journal-snapshot` compaction entry (bounding restart replay latency for ultra-high-write executors doing hundreds/thousands of mutations per second) can be standardized via post-v1.0 SLIPs without altering v1.0 `seallink-journal-entry/1` records.

@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(Reversible adult conservatorship: `Deferred to v2 / SLIP`)*
 - **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
-- **History:** `draft.1` -> `draft.8` (Decision 1B unified emancipation) -> reaffirmed in Core `draft.15`–`draft.17`
+- **History:** `draft.1` -> `draft.8` (Decision 1B unified emancipation) -> reaffirmed in Core `draft.15`–`draft.17` -> `draft.18` (explicit operational separation between autonomous guardians vs. `disposer`/`arbiter` across both AI-agent and human oversight)
 - **Normative Anchors:** [`SPEC-00 §1.1, §3.1`](../spec/SPEC-00-architecture.md), [`SPEC-04 §1, §5, §7`](../spec/SPEC-04-origin-and-guardianship.md), `SL-ORIG-001`..`SL-ORIG-011`, [`OPEN-QUESTIONS.md §4`](../OPEN-QUESTIONS.md)
 - **Related ADRs:** [ADR-002](ADR-002-institutional-neutrality-and-no-global-ca.md), [ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md), [ADR-020](ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md)
 
@@ -27,6 +27,7 @@
 
 1. **Keep `SPEC-04` permanently inside Core v1.0:** Every Tier-1 verifier enforces the universal origin/ward/end/rebind gate (`enforce_origin_if_bound = True`) across all authority entrypoints (with `forbid_ward = True` on autonomous actions, named recipients, guardians, and role issuers; `forbid_ward = False` on credential subjects and `guardian_approvals`-backed ward assents). Even untrusted-certifier origins run in fail-closed constraints-only mode so an unverified ward cannot slip past guardianship.
 2. **One-way legal capacity in v1.0:** Capacity transitions at most once (`ward -> autonomous`), unifying calendar majority `T` (`person` only, automatically revoking former-guardian `0x10` veto) and `seallink-capacity/1` (`person` or `agent`) through `State 3 (GUARDIAN_TRANSFER_PENDING)` -> `State 4 (autonomous)`.
+3. **Institutional-neutral separation of everyday guardians vs. `disposer`/`arbiter` (`draft.18`):** Active guardians in slots `1..N` operate **completely autonomously** on everyday ward approvals (`guardian_approvals[]`) with zero `disposer`/`arbiter` involvement. The two-key `both_of_2(disposer_pk, arbiter_pk)` pair (`disposer` initiating administrative/custody changes; key-disjoint `arbiter` countersigning) governs strictly roster and emergency actions (`0x0c`, `0x0d`, `0x0f`), serving symmetrically for AI-agent oversight (including agent-over-agent hierarchies with `SecOps` / `Compliance` multisigs) and classical human guardianship (family multisigs, civil registries, notaries, and courts).
 
 ## Consequences and Trade-offs
 

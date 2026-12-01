@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(General Tier-2 UTXO verification for effect executors: `Deferred to v2 / SLIP`, `OQ-002`)*
 - **Chapter:** D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)
-- **History:** `draft.11` (`PROFILE-artifact-v1`) -> `draft.14` (`D14-B08`) -> `draft.16` (`!parentBlock.IsAuxpow()`) -> `draft.17` (removed height-0 mainnet mode, mandatory `recent_11_times`, `expected_cursor`)
+- **History:** `draft.11` (`PROFILE-artifact-v1`) -> `draft.14` (`D14-B08`) -> `draft.16` (`!parentBlock.IsAuxpow()`) -> `draft.17` (removed height-0 mainnet mode, mandatory `recent_11_times`, `expected_cursor`) -> `draft.18` (`D18-DEC-5` explicit non-authorizing Page-1 pre-registration header bridge + `registration_height` in `NameHistoryCursor`)
 - **Normative Anchors:** [`profiles/PROFILE-artifact-v1.md §3`](../profiles/PROFILE-artifact-v1.md), [`SPEC-02 §1.1`](../spec/SPEC-02-ledger-and-names.md), `SL-ARTF-004`..`SL-ARTF-006`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)
 - **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-028](ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.md), [ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md)
 
@@ -28,7 +28,7 @@ Light clients verifying software/content releases (`PROFILE-artifact-v1`) cannot
 ## Decision
 
 1. **Mandatory `trusted_checkpoint` + `recent_11_times` on non-regtest (`PROFILE-artifact-v1 §3`):** On `main` (and all non-regtest profiles), `trusted_checkpoint` (with mandatory `recent_11_times` of exact length `min(height + 1, 11)`) and `current_time` are **strictly required** (`height == 0` without checkpoint is `regtest`-only). Checkpoints are fed from a background header syncer, pinned release checkpoint, or `k >= 2` / BIP-157 providers.
-2. **Consensus-exact 7-check `SegWitNameUpdateProof` (`D17-B16`):** Page 1 (`expected_cursor is None`) MUST begin with `OP_NAME_FIRSTUPDATE`, subsequent pages bind strictly to verifier-carried `expected_cursor -> next_cursor`, tip `NAME_EXPIRED` is enforced unconditionally, and `verify_namecoin_auxpow` enforces `!parentBlock.IsAuxpow()` (`nc28.0 validation.cpp:1995-1998`).
+2. **Consensus-exact 7-check `SegWitNameUpdateProof`, Page-1 pre-registration header bridge, & `registration_height` cursor (`D17-B16`, `D18-DEC-5`):** When `expected_cursor is None`, a page containing `updates[]` MUST begin with `OP_NAME_FIRSTUPDATE` (recording `registration_height`); an empty `updates: []` Page 1 is permitted **strictly when `has_more == True`** as a non-authorizing **pre-registration header bridge** returning ONLY `next_header_checkpoint` (never `next_cursor` or `final_owner_policy`, while empty terminal Page 1 refuses `TICKET_PROOF_INVALID`) so mainnet names registered `> ~436` blocks after a client's `trusted_checkpoint` remain verifiable in one uniform pagination loop. Subsequent pages bind strictly to verifier-carried `expected_cursor -> next_cursor` (carrying `registration_height` so `0x0b` enforces `registration_height <= h_c <= update_height` identically to Tier-1), tip `NAME_EXPIRED` is enforced unconditionally, and `verify_namecoin_auxpow` enforces `!parentBlock.IsAuxpow()` (`nc28.0 validation.cpp:1995-1998`).
 3. **Compact Tier-1 operational pattern (`SPEC-02 §1.1`):** Tier-1 full-node verifiers run either `namecoind -txindex=1 -namehistory=1` OR compact `namecoind -prune=1` paired with a local SealLink sidecar indexer.
 
 ## Consequences and Trade-offs

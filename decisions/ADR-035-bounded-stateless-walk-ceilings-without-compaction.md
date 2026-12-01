@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(Cryptographic history compaction / ZK-rollups: `Deferred to v2 / SLIP`)*
 - **Chapter:** F. Profiles, Modularity, Operations & Conformance
-- **History:** `draft.11` (`predecessor_chain <= 16`) -> `draft.15` (`256` -> broke 64 KiB cap & hit `RecursionError`) -> `draft.16` (`64`, iterative walk, `max_total_0x14_steps = 16384`) -> `draft.17` (cumulative cross-hop budget, `max_spend_hops = 257`, `max_name_history_entries` on `LedgerBindingProfile`)
+- **History:** `draft.11` (`predecessor_chain <= 16`) -> `draft.15` (`256` -> broke 64 KiB cap & hit `RecursionError`) -> `draft.16` (`64`, iterative walk, `max_total_0x14_steps = 16384`) -> `draft.17` (cumulative cross-hop budget, `max_spend_hops = 257`, `max_name_history_entries` on `LedgerBindingProfile`) -> `draft.18` (`D18-DEC-3` unlimited $O(1)$ stateful handover resume via `FencedJournal` `log-head`, bounding `64` / `16,384` strictly to cold stateless walks)
 - **Normative Anchors:** [`SPEC-02 §1.2`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-04 §3`](../spec/SPEC-04-origin-and-guardianship.md), [`SPEC-05 §6`](../spec/SPEC-05-contracts-and-credentials.md), [`schemas/log.schema.json`](../schemas/log.schema.json)
 - **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-017](ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md)
 
@@ -28,14 +28,14 @@ Cold stateless verifiers must walk on-chain update histories, `status_seal`/rost
 
 Lock **iterative traversal** with harmonized, explicit numeric ceilings:
 
-1. **`0x14` handovers:** `predecessor_chain <= 64` (and `predecessor_logs <= 64`), `seallink-log-fraud/1.max_bytes = 262,144` (256 KiB; 64 multisig hops + proofs ≈ 165 KiB), `ColdNamecoinObserver.max_hint_txids = 1024`, strictly single-pass predecessor authentication rejecting unused trailing elements, and a **cumulative cross-hop budget `max_total_0x14_steps = 16,384`** (never reset between hops, fixing `D17-H11`).
+1. **`0x14` handovers (`D18-DEC-3`):** `predecessor_chain <= 64` (and `predecessor_logs <= 64`) and the cumulative cross-hop budget `max_total_0x14_steps = 16,384` (never reset between hops, with shared-ancestry memoization in `verify_log_fraud`) apply strictly to a **cold stateless walk** from a caller's pinned `expected_log_id` or genesis (`seallink-log-fraud/1.max_bytes = 262,144` = 256 KiB; `ColdNamecoinObserver.max_hint_txids = 1024`). **Stateful verifiers** holding a persisted `terminal == true` `JournalEntry(kind="log-head")` (carrying `checkpoints_peaks[]` + `cumulative_entries_count`, ~1–2 KiB per tracked log, `< 0.5 ms` per incremental step) authenticate successor handovers in $O(1)$ **without** counting persisted terminal heads against the `64`-hop ceiling, allowing long-lived logs to roll over indefinitely.
 2. **Spines & histories:** `256` transitions (`<= 257` seals, matching `ColdNamecoinObserver.max_spend_hops = 257`) for `status_seal`, `roster_seal`, and guardian slots; `max_name_history_entries` parameterized on `LedgerBindingProfile` (default `4096` for Namecoin v1).
 
 ## Consequences and Trade-offs
 
-- **Benefits:** Zero stack overflows, bounded worst-case cold verification latency, decades-to-centuries of log history (`64` handovers × up to `4096` checkpoints each), and guaranteed portability of fraud proofs within 256 KiB.
-- **Costs / Accepted Limits:** Logs exceeding `64` handovers or `16,384` cumulative cold steps require a stateful verifier checkpoint (`FencedJournal` `log-head`) or rolling over to a fresh root `log_id`.
+- **Benefits:** Zero stack overflows, bounded worst-case cold verification latency, **unlimited lifetime** for stateful `0x14` logs (`~2 MiB` RAM for 1,000 tracked logs), $O(1) / O(\log N)$ verification scaling even under `100 MB` L1 blocks, and guaranteed portability of fraud proofs within 256 KiB.
+- **Costs / Accepted Limits:** Fresh cold verifiers on logs older than `64` handovers or `16,384` cumulative cold steps pin a recent epoch `expected_log_id` (mirroring CT log / SPV checkpoints). Ultra-high-write executors (>100 journal mutations/sec) scale via `journal_id` sharding until post-v1.0 journal compaction ([ADR-031](ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md)).
 
 ## Reconsideration / Evolution Path (`v2` / SLIP)
 
-Cryptographic log/history compaction (e.g., recursive SNARK checkpoints) can remove cold-walk ceilings in v2 via an Optional Module SLIP.
+Cryptographic log/history compaction (e.g., recursive SNARK checkpoints) and witnessed `FencedJournal` compaction snapshots can further reduce cold-walk and restart footprints in v2 via Optional Module SLIPs.

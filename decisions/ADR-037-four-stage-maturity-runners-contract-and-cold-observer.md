@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** F. Profiles, Modularity, Operations & Conformance
-- **History:** `draft.1` (4-stage maturity) -> `draft.5` (`ColdNamecoinObserver`) -> `draft.8` (9-method `rpcwhitelist`) -> `draft.16` (`RUNNERS.md` + `runner-contract.schema.json`) -> `draft.17` (8 blind Go/Rust clean-room ports, live 8-trace `nc28.0` proof)
+- **History:** `draft.1` (4-stage maturity) -> `draft.5` (`ColdNamecoinObserver`) -> `draft.8` (9-method `rpcwhitelist`) -> `draft.16` (`RUNNERS.md` + `runner-contract.schema.json`) -> `draft.17` (blind Go/Rust clean-room ports, live 8-trace `nc28.0` proof) -> `draft.18` (closed typed per-runner schemas, declarative fixtures, 100% Profile-W positive vectors, caller-supplied `credible_utc_interval`, 19/19 live `nc28.0` action bytes + real `240`-sat P2A)
 - **Normative Anchors:** [`CONFORMANCE.md §3–§4`](../CONFORMANCE.md), [`vectors/RUNNERS.md`](../vectors/RUNNERS.md), [`schemas/runner-contract.schema.json`](../schemas/runner-contract.schema.json), [`conformance/traces-regtest/`](../conformance/traces-regtest/)
 - **Related ADRs:** [ADR-013](ADR-013-portable-three-stage-wire-pipeline.md), [ADR-014](ADR-014-ten-normative-ssot-registries-and-core-isolation.md), [ADR-038](ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md)
 
@@ -26,9 +26,9 @@ Many protocol specifications claim readiness with only a single reference implem
 
 ## Decision
 
-1. **Four-stage maturity bar (`CONFORMANCE.md §4`):** `prose -> vectors -> dual-impl -> chain-tested`. Freezing `v1.0.0-rc1` explicitly requires blind clean-room verification in Rust/Go strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS.md` + `schemas/runner-contract.schema.json` (with zero hidden defaults and `require_observation_bracket = true`).
-2. **Cold read-only observer (`tools/nc_rpc_adapter.py`):** Node B in live regtest proofs enforces a dedicated 9-method read-only `rpcwhitelist` user (`seallink_obs`, verified to return HTTP 403 on `sendrawtransaction`), validating `txindex=1` via `getindexinfo`, active-chain reorg filtering, and file-locked `clock_watermark` persistence.
-3. **Immutable live `nc28.0` evidence:** `conformance/p2a-regtest/` (2-node `P2A` 1p1c TRUC proof) is strictly preserved untouched, while `conformance/traces-regtest/run_traces_regtest.py` executes live 2-node Traces 01–08 (`71` live cold-observed verdicts + offline `--self-check` in CI).
+1. **Four-stage maturity bar (`CONFORMANCE.md §4`, `draft.18`):** `prose -> vectors -> dual-impl -> chain-tested`. Freezing `v1.0.0-rc1` explicitly requires blind clean-room verification in Rust and Go strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS.md` + fully closed typed per-runner input schemas in `schemas/runner-contract.schema.json` (zero empty `{}` subschemas, zero Python-only opaque fixture modes, 1-to-1 `blocks` height uniqueness, full Profile-W `inputs` + indexed `outputs[]` on every positive fixture, and `require_observation_bracket = true`).
+2. **Cold read-only observer (`tools/nc_rpc_adapter.py`):** Node B in live regtest proofs enforces a dedicated 9-method read-only `rpcwhitelist` user (`seallink_obs`, verified to return HTTP 403 on `sendrawtransaction`), validating `txindex=1` via `getindexinfo`, active-chain reorg filtering, bounded fixed-point multi-hop `0x13` discovery, funding prevout heights for Profile W, caller-supplied `credible_utc_interval` (never silently fabricated in production), fail-closed RPC error propagation, and file-locked `clock_watermark` persistence.
+3. **Immutable live `nc28.0` evidence:** `conformance/p2a-regtest/` (2-node `P2A` 1p1c TRUC proof) is strictly preserved untouched, while `conformance/traces-regtest/run_traces_regtest.py` executes live 2-node `nc28.0` traces covering **19/19 (100%)** v1.0 `OP_RETURN` action bytes (`0x01`–`0x14`, excluding reserved `0x06`), exact `240`-sat P2A relay/spend, `ColdNamecoinObserver` stop-coin revocation, `0x14` handover, and `service-migration`, plus offline `--self-check` in CI.
 
 ## Consequences and Trade-offs
 

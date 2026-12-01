@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(`OQ-006` mainnet propagation: `Open`; `OQ-007` MPC: `Open non-blocking`)*
 - **Chapter:** A. Architecture, L1 Ledger & Threat Model
-- **History:** `draft.2` (P2A regtest) -> `draft.7` (`BranchKeySpec` P2WSH `2..5`) -> `draft.16` (BIP-66 DER parser) -> `draft.17` (unified Profile W + `wit[-1]` prevout binding across all inputs)
+- **History:** `draft.2` (P2A regtest) -> `draft.7` (`BranchKeySpec` P2WSH `2..5`) -> `draft.16` (BIP-66 DER parser) -> `draft.17` (unified Profile W + `wit[-1]` prevout binding across all inputs) -> `draft.18` (`D18-DEC-4` strict witness allowlist, fail-closed `ph_i < a_h` funding height check, 100% Profile-W positive fixtures, real `240`-sat live P2A regtest)
 - **Normative Anchors:** [`SPEC-02 §3, §5, §6.3`](../spec/SPEC-02-ledger-and-names.md), `SL-LDGR-004`, `SL-LDGR-007`, `SL-LDGR-013`, [`conformance/p2a-regtest/`](../conformance/p2a-regtest/)
 - **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-004](ADR-004-utxo-seals-and-typed-opreturn-actions.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-025](ADR-025-script-derived-termination-and-ward-assent-anchoring.md)
 
@@ -29,9 +29,9 @@ On a UTXO chain, unauthenticated or malleable witnesses allow third parties to r
 
 Standardize three coupled Layer-1 transaction invariants:
 
-1. **Unified Witness Profile W:** Every input of a Profile-W-governed transaction (`OP_NAME_UPDATE` authorship, `0x0c`, `0x10`, `0x11`, `0x13`, `0x08`) MUST have empty `scriptSig` (native SegWit v0 `P2WPKH`/`P2WSH`), at least one strict BIP-66 DER signature with sighash byte `0x01` (`SIGHASH_ALL`), and cryptographic witness-to-prevout binding (`HASH160(wit[-1]) == spk[2:22]` for P2WPKH, `SHA256(wit[-1]) == spk[2:34]` for P2WSH).
+1. **Unified Witness Profile W (`D18-DEC-4`):** Every input of **every** seal-creation and anchoring transaction (`0x01`, `0x02`, `0x04`, `0x05`, `0x07`, `0x08`, `0x09`, `0x0a`, `0x0c`, `0x0d`, `0x0e`, `0x0f`, `0x11`, `0x12`, `0x13`, `0x14`) and `OP_NAME_UPDATE` authorship MUST have `len(inputs) >= 1`, empty `scriptSig` (native SegWit v0 `P2WPKH`/`P2WSH`), cryptographic witness-to-prevout binding (`HASH160(wit[-1]) == spk[2:22]` for P2WPKH, `SHA256(wit[-1]) == spk[2:34]` for P2WSH), strict allowlisting of `wit[:-1]` items (ONLY `""` `NULLDUMMY`/false selector, `"01"` true selector, or strict BIP-66 DER signatures ending with `0x01` `SIGHASH_ALL`, at least one signature per input), and fail-closed verified confirmation height `< anchor_height` on all non-linkage funding inputs (populated live by `ColdNamecoinObserver`). All positive conformance fixtures supply full Profile-W inputs and indexed zero-value `outputs[]` with zero test shortcuts.
 2. **`BranchKeySpec` (`OQ-007` resolved for branch roles):** Institutional branch participants (`disposer_pk`, `arbiter_pk`, `challenger_pk`, `arbiter_or_both.arbiter`) accept either a single compressed secp256k1 key or compact native `P2WSH` `m-of-n` (`2 <= n <= 5`, strictly sorted keys) via offline PSBT.
-3. **TRUC v3 + `P2A` (`51024e73`) CPFP (`OQ-006`):** Non-name revocation spends MAY use TRUC v3 (`nVersion = 3`) with a `240`-sat `P2A` anchor for 1p1c `submitpackage` fee-bumping (proved live on two-node `nc28.0` in `conformance/p2a-regtest/` and Trace 03); name transactions remain `nVersion = 0x7100` with standard RBF.
+3. **TRUC v3 + `P2A` (`51024e73`) CPFP (`OQ-006`):** Non-name revocation spends MAY use TRUC v3 (`nVersion = 3`) with a `240`-sat `P2A` anchor for 1p1c `submitpackage` fee-bumping (verified live at the exact `240`-sat dust floor plus `< 240`-sat negative control on two-node `nc28.0` in `conformance/p2a-regtest/` and `conformance/traces-regtest/`); name transactions remain `nVersion = 0x7100` with standard RBF.
 
 ## Consequences and Trade-offs
 
