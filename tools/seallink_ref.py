@@ -19,8 +19,10 @@ import base64
 import functools
 import hashlib
 import hmac
+import ipaddress
 import json
 import math
+from pathlib import Path
 import re
 import struct
 from typing import Any
@@ -160,20 +162,25 @@ def clause_commit(salt_hex: str, clause_obj: dict[str, Any]) -> str:
 
 
 def journal_commit_init(journal_id_hex: str, network: str, genesis_hex: str) -> str:
+    """Symmetric BIP-340 tagged journal initial commitment c(0) (SPEC-06 §6, D18-DEC-1)."""
     if not isinstance(journal_id_hex, str) or not HEX64_RE.match(journal_id_hex):
         raise ValueError("journal_id must be 32 bytes")
     if not isinstance(genesis_hex, str) or not HEX64_RE.match(genesis_hex):
         raise ValueError("genesis must be 32 bytes")
     if not isinstance(network, str) or not network:
         raise ValueError("network must be a non-empty string")
-    jid = bytes.fromhex(journal_id_hex)
-    gen = bytes.fromhex(genesis_hex)
-    return tagged_hash("seallink-journal/1", jid + gen + network.encode("utf-8")).hex()
+    return tagged_hash(
+        "seallink-journal-init/1",
+        jcs_encode({"genesis": genesis_hex, "journal_id": journal_id_hex, "network": network}),
+    ).hex()
 
 
 def journal_commit_step(prev_commit_hex: str, entry_obj: dict[str, Any]) -> str:
+    """Symmetric BIP-340 tagged journal step commitment c(n) (SPEC-06 §6, D18-DEC-1)."""
+    if not isinstance(prev_commit_hex, str) or not HEX64_RE.match(prev_commit_hex):
+        raise ValueError("prev_commit must be 32 bytes")
     prev_b = bytes.fromhex(prev_commit_hex)
-    return tagged_hash("seallink-journal/1", prev_b + jcs_encode(entry_obj)).hex()
+    return tagged_hash("seallink-journal-step/1", prev_b + jcs_encode(entry_obj)).hex()
 
 
 # ============================================================================
@@ -1269,14 +1276,31 @@ def base64url_nopad(b: bytes) -> str:
     return base64.urlsafe_b64encode(b).rstrip(b"=").decode("ascii")
 
 
+def _cbor_head_size(ai: int) -> int:
+    if ai <= 23:
+        return 1
+    if ai == 24:
+        return 2
+    if ai == 25:
+        return 3
+    if ai == 26:
+        return 5
+    return 9
+
+
 def _cbor_numeric_int_key(k_raw: bytes) -> int | None:
-    """Return exact integer value for a validated canonical CBOR integer or finite integral float map key, else None."""
+    """Return exact integer value for a validated canonical CBOR integer, Tag 2/3 bignum, or finite integral float map key, else None (SPEC-01 §4.1, D18-M01)."""
     ib = k_raw[0]
     major = ib >> 5
     ai = ib & 0x1F
     if major in (0, 1):
         val = ai if ai <= 23 else int.from_bytes(k_raw[1:], "big")
         return val if major == 0 else -1 - val
+    if major == 6 and ai in (2, 3):
+        b_ai = k_raw[1] & 0x1F
+        b_hdr = _cbor_head_size(b_ai)
+        n = int.from_bytes(k_raw[1 + b_hdr :], "big")
+        return n if ai == 2 else -1 - n
     if major == 7 and ai in (25, 26, 27):
         fmt = ">e" if ai == 25 else (">f" if ai == 26 else ">d")
         f = struct.unpack(fmt, k_raw[1:])[0]
@@ -1380,6 +1404,19 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
                     return None
                 pos = v_end
             return pos
+        # major == 6 (semantic tag): enforce RFC 8949 §4.2.1 canonical Tag 2/3 bignum rules (D18-M01)
+        if val in (2, 3):
+            if pos >= len(data) or (data[pos] >> 5) != 2:
+                return None
+            b_ai = data[pos] & 0x1F
+            b_end = _cbor_consume_item(data, pos, next_depth)
+            if b_end is None:
+                return None
+            b_hdr = _cbor_head_size(b_ai)
+            b_payload = data[pos + b_hdr : b_end]
+            if len(b_payload) < 9 or b_payload[0] == 0:
+                return None
+            return b_end
         return _cbor_consume_item(data, pos, next_depth)
     # major == 7 (simple value / RFC 8949 §4.2.1 preferred IEEE 754 float)
     if ai == 24 and val < 32:
@@ -1442,6 +1479,63 @@ def fido2_make_client_data(digest32: bytes, origin: str) -> bytes:
     ).encode("utf-8")
 
 
+def _parse_webauthn_origin_tuple(
+    origin: str,
+    *,
+    allow_http_localhost: bool = False,
+) -> tuple[str, str, int] | None:
+    """Parse a WebAuthn origin into canonical (scheme, host, effective_port) (SPEC-01 §4.1, D18-H01)."""
+    if origin.startswith("https://"):
+        scheme = "https"
+        rest = origin[8:]
+        default_port = 443
+    elif allow_http_localhost and origin.startswith("http://"):
+        scheme = "http"
+        rest = origin[7:]
+        default_port = 80
+    else:
+        return None
+    if ":" in rest:
+        parts = rest.split(":")
+        if len(parts) != 2:
+            return None
+        host, port_s = parts
+        if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+            return None
+        port = int(port_s)
+        if not (1 <= port <= 65535):
+            return None
+    else:
+        host = rest
+        port = default_port
+    if not is_valid_rp_id(host):
+        return None
+    if scheme == "http" and host != "localhost":
+        return None
+    return scheme, host, port
+
+
+def _expected_host_matches_origin(entry: str, scheme: str, host: str, port: int) -> bool:
+    """Compare an expected_hosts entry against WebAuthn origin (scheme, host, effective_port) (D18-H01)."""
+    if entry.startswith("https://") or entry.startswith("http://"):
+        parsed = _parse_webauthn_origin_tuple(entry, allow_http_localhost=True)
+        return parsed == (scheme, host, port)
+    if ":" in entry:
+        parts = entry.split(":")
+        if len(parts) != 2:
+            return False
+        eh_host, eh_port_s = parts
+        if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith("0"):
+            return False
+        eh_port = int(eh_port_s)
+        if not (1 <= eh_port <= 65535):
+            return False
+    else:
+        eh_host = entry
+        eh_port = 443 if scheme == "https" else 80
+    return is_valid_rp_id(eh_host) and eh_host == host and eh_port == port
+
+
 def _fido2_origin_matches_rp_id(
     origin: str,
     rp_id: str,
@@ -1449,38 +1543,27 @@ def _fido2_origin_matches_rp_id(
     allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
     expected_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
 ) -> bool:
-    """Validate WebAuthn clientData.origin against rp_id, optional exact expected_hosts, or explicit native-client allowed_origins (SPEC-01 §4.1)."""
-    if allowed_origins and origin in allowed_origins:
-        return True
+    """Validate WebAuthn clientData.origin against rp_id, optional exact expected_hosts (with effective port), or explicit native-client allowed_origins (SPEC-01 §4.1, D18-H01)."""
+    if allowed_origins:
+        if origin in allowed_origins:
+            return True
+        parsed_ao = _parse_webauthn_origin_tuple(origin, allow_http_localhost=(rp_id == "localhost"))
+        if parsed_ao is not None:
+            for ao in allowed_origins:
+                if ao.startswith("https://") or ao.startswith("http://"):
+                    if _parse_webauthn_origin_tuple(ao, allow_http_localhost=(rp_id == "localhost")) == parsed_ao:
+                        return True
     if not is_valid_rp_id(rp_id):
         return False
-    if origin.startswith("https://"):
-        scheme = "https"
-        rest = origin[8:]
-    elif rp_id == "localhost" and origin.startswith("http://"):
-        scheme = "http"
-        rest = origin[7:]
-    else:
+    parsed = _parse_webauthn_origin_tuple(origin, allow_http_localhost=(rp_id == "localhost"))
+    if parsed is None:
         return False
-    if ":" in rest:
-        parts = rest.split(":")
-        if len(parts) != 2:
+    scheme, host, port = parsed
+    if not (host == rp_id or (rp_id != "localhost" and host.endswith("." + rp_id))):
+        return False
+    if expected_hosts is not None:
+        if not any(_expected_host_matches_origin(eh, scheme, host, port) for eh in expected_hosts):
             return False
-        host, port_s = parts
-        if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
-            return False
-        if not (1 <= int(port_s) <= 65535):
-            return False
-    else:
-        host = rest
-    if not is_valid_rp_id(host):
-        return False
-    if scheme == "http" and host != "localhost":
-        return False
-    if not (host == rp_id or host.endswith("." + rp_id)):
-        return False
-    if expected_hosts is not None and host not in expected_hosts:
-        return False
     return True
 
 
@@ -1528,11 +1611,17 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
             raise ValueError("non-finite float in clientDataJSON")
         return v
 
+    def _finite_int(s: str) -> int:
+        if not math.isfinite(float(s)):
+            raise ValueError("integer out of binary64 range in clientDataJSON")
+        return int(s)
+
     try:
         obj = json.loads(
             text,
             object_pairs_hook=_no_dup_pairs,
             parse_float=_finite_float,
+            parse_int=_finite_int,
             parse_constant=_reject_json_constant,
         )
     except Exception:
@@ -2371,6 +2460,8 @@ def parse_name_output(script: bytes) -> dict[str, Any]:
             name, pos = _read_push(script, pos)
             rand, pos = _read_push(script, pos, allow_empty=True)
             val, pos = _read_push(script, pos, allow_empty=True)
+            if len(name) > 255 or len(rand) > 20 or len(val) > 1023:
+                raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
             if script[pos : pos + 2] != bytes([OP_2DROP, OP_2DROP]):
                 raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
             tail = script[pos + 2 :]
@@ -2378,6 +2469,8 @@ def parse_name_output(script: bytes) -> dict[str, Any]:
         elif op == OP_NAME_UPDATE:
             name, pos = _read_push(script, pos)
             val, pos = _read_push(script, pos, allow_empty=True)
+            if len(name) > 255 or len(val) > 1023:
+                raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
             if script[pos : pos + 2] != bytes([OP_2DROP, OP_DROP]):
                 raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
             tail = script[pos + 2 :]
@@ -4244,6 +4337,301 @@ def verify_namecoin_auxpow(header_hex: str, auxpow: dict[str, Any], *, network: 
         return False
 
 
+# ============================================================================
+# 10. Safe-by-Design LocatorUri, HttpsUri, RelayUri & NIP-19 TLV SSRF Guard
+#     (SPEC-01 §7 Step 9b.2, SPEC-03 §4, registry/locator-schemes.json, D18-H07)
+# ============================================================================
+
+_IPFS_CIDV1_RE = re.compile(r"^(?:b[a-z2-7]{50,}|z[1-9A-HJ-NP-Za-km-z]{46,}|f[0-9a-f]{64,})$")
+_IPFS_PATH_RE = re.compile(r"^(?:/[A-Za-z0-9._~:@!$&'()*+,;=%-]+)*$")
+_NOSTR_LOCATOR_RE = re.compile(r"^nostr:(nevent|naddr|note|npub|nprofile)1([02-9ac-hj-np-z]{40,})$")
+_MAGNET_XT_VAL_RE = re.compile(r"^urn:(?:btmh:1220[0-9a-f]{64}|btih:(?:[0-9a-fA-F]{40}|[A-Z2-7]{32}))$")
+_MAGNET_PARAM_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}$")
+_MAGNET_FORBIDDEN_BASE_KEYS = frozenset({"tr", "ws", "xs", "as", "mt"})
+_BLOSSOM_LOCATOR_RE = re.compile(r"^blossom://(\[[0-9a-fA-F:]+\]|[a-zA-Z0-9.-]{1,253})(?::([1-9][0-9]{0,4}))?/([0-9a-f]{64})$")
+_NAME_STR_LOC_RE = re.compile(r"^[a-z0-9][a-z0-9./_-]{0,254}$")
+_BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+_BECH32_CHARMAP = {ch: idx for idx, ch in enumerate(_BECH32_CHARSET)}
+_BECH32_GEN = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
+
+
+def _load_locator_schemes_registry() -> tuple[
+    frozenset[str],
+    frozenset[str],
+    tuple[ipaddress.IPv4Network, ...],
+    tuple[ipaddress.IPv6Network, ...],
+]:
+    reg_path = Path(__file__).resolve().parent.parent / "registry" / "locator-schemes.json"
+    raw = json.loads(reg_path.read_text(encoding="utf-8"))
+    allowed = frozenset(entry["scheme"] for entry in raw.get("allowed_schemes", []))
+    forbidden = frozenset(raw.get("forbidden_schemes", []))
+    ssrf = raw.get("ssrf_protection_rules", {})
+    v4_nets: list[ipaddress.IPv4Network] = []
+    v6_nets: list[ipaddress.IPv6Network] = []
+    for k, v in ssrf.items():
+        if k.startswith("block_") and isinstance(v, list):
+            for cidr in v:
+                net = ipaddress.ip_network(cidr, strict=False)
+                if isinstance(net, ipaddress.IPv4Network):
+                    v4_nets.append(net)
+                else:
+                    v6_nets.append(net)
+    return allowed, forbidden, tuple(v4_nets), tuple(v6_nets)
+
+
+(
+    LOCATOR_ALLOWED_SCHEMES,
+    LOCATOR_FORBIDDEN_SCHEMES,
+    LOCATOR_BLOCKED_V4_NETS,
+    LOCATOR_BLOCKED_V6_NETS,
+) = _load_locator_schemes_registry()
+
+
+def _bech32_polymod(values: list[int]) -> int:
+    chk = 1
+    for v in values:
+        b = chk >> 25
+        chk = ((chk & 0x1FFFFFF) << 5) ^ v
+        for i in range(5):
+            if (b >> i) & 1:
+                chk ^= _BECH32_GEN[i]
+    return chk
+
+
+def _bech32_convertbits(data: list[int] | bytes, frombits: int, tobits: int, *, pad: bool) -> list[int] | None:
+    acc = 0
+    bits = 0
+    out: list[int] = []
+    maxv = (1 << tobits) - 1
+    for value in data:
+        acc = (acc << frombits) | value
+        bits += frombits
+        while bits >= tobits:
+            bits -= tobits
+            out.append((acc >> bits) & maxv)
+    if pad:
+        if bits:
+            out.append((acc << (tobits - bits)) & maxv)
+    elif bits >= frombits or ((acc << (tobits - bits)) & maxv):
+        return None
+    return out
+
+
+def bech32_encode(hrp: str, payload_bytes: bytes) -> str:
+    """Encode BIP-173 Bech32 string (for NIP-19 test vectors & tooling)."""
+    data5 = _bech32_convertbits(payload_bytes, 8, 5, pad=True)
+    assert data5 is not None
+    hrp_exp = [ord(c) >> 5 for c in hrp] + [0] + [ord(c) & 31 for c in hrp]
+    polymod = _bech32_polymod(hrp_exp + data5 + [0, 0, 0, 0, 0, 0]) ^ 1
+    chk = [(polymod >> 5 * (5 - i)) & 31 for i in range(6)]
+    return f"{hrp}1" + "".join(_BECH32_CHARSET[d] for d in data5 + chk)
+
+
+def decode_bip173_bech32(hrp: str, data_str: str) -> bytes | None:
+    """Verify exact BIP-173 Bech32 checksum (polymod == 1) and decode 5-bit payload to bytes."""
+    hrp_exp = [ord(c) >> 5 for c in hrp] + [0] + [ord(c) & 31 for c in hrp]
+    data = [_BECH32_CHARMAP[c] for c in data_str]
+    if _bech32_polymod(hrp_exp + data) != 1:
+        return None
+    raw = _bech32_convertbits(data[:-6], 5, 8, pad=False)
+    return bytes(raw) if raw is not None else None
+
+
+def is_public_locator_host(host: str) -> bool:
+    """Validate public host (DNS or globally reachable RFC 6890 IP literal; blocks IPv4-mapped & SIIT ::ffff:0:0:0/96) (D18-H07)."""
+    if not host or any(ch in host for ch in "@\\?#/%\x00 \t\r\n"):
+        return False
+    if host.startswith("["):
+        if not host.endswith("]"):
+            return False
+        try:
+            ip6 = ipaddress.IPv6Address(host[1:-1])
+        except ValueError:
+            return False
+        if any(ip6 in net for net in LOCATOR_BLOCKED_V6_NETS):
+            return False
+        return ip6.is_global
+    if "]" in host or ":" in host:
+        return False
+    host_l = host.lower()
+    if host_l == "localhost" or host_l.endswith(".localhost"):
+        return False
+    try:
+        ip4 = ipaddress.IPv4Address(host_l)
+    except ValueError:
+        ip4 = None
+    if ip4 is not None:
+        if any(ip4 in net for net in LOCATOR_BLOCKED_V4_NETS):
+            return False
+        return ip4.is_global
+    return "." in host_l and is_valid_rp_id(host_l)
+
+
+def split_authority_host_port(auth: str) -> tuple[str | None, int | None]:
+    """Split authority into (host, optional_port 1..65535 without leading zero); returns (None, None) on any syntax violation."""
+    if not auth or any(ch in auth for ch in "@\\?# \t\r\n"):
+        return None, None
+    if auth.startswith("["):
+        rb = auth.find("]")
+        if rb == -1:
+            return None, None
+        host = auth[: rb + 1]
+        tail = auth[rb + 1 :]
+        if not tail:
+            return host, None
+        if not tail.startswith(":"):
+            return None, None
+        port_s = tail[1:]
+    elif ":" in auth:
+        parts = auth.split(":")
+        if len(parts) != 2:
+            return None, None
+        host, port_s = parts
+    else:
+        return auth, None
+    if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+        return None, None
+    port_n = int(port_s)
+    if not (1 <= port_n <= 65535):
+        return None, None
+    return host, port_n
+
+
+def _validate_authority_uri(uri: str, prefix: str) -> bool:
+    if not isinstance(uri, str) or not uri.startswith(prefix) or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E) for c in uri):
+        return False
+    after = uri[len(prefix) :]
+    if "\\" in after:
+        return False
+    sep_idx = min((p for ch in ("/", "?", "#") if (p := after.find(ch)) != -1), default=len(after))
+    host, _port = split_authority_host_port(after[:sep_idx])
+    return host is not None and is_public_locator_host(host)
+
+
+def validate_https_uri(uri: str) -> bool:
+    """Strict HttpsUri syntax + RFC 6890 public-host SSRF validation (SPEC-01 §7, D18-H07)."""
+    return _validate_authority_uri(uri, "https://")
+
+
+def validate_relay_uri(uri: str) -> bool:
+    """Strict RelayUri (wss://) syntax + RFC 6890 public-host SSRF validation (SPEC-01 §7, D18-H07)."""
+    return _validate_authority_uri(uri, "wss://")
+
+
+def _validate_nostr_nip19(hrp: str, data_str: str) -> bool:
+    """Validate BIP-173 Bech32 checksum, payload structure, and every embedded NIP-19 TLV relay hint via RelayUri SSRF guard (D18-H07)."""
+    raw = decode_bip173_bech32(hrp, data_str)
+    if raw is None:
+        return False
+    if hrp in ("npub", "note"):
+        return len(raw) == 32
+    pos = 0
+    seen_t0 = False
+    while pos < len(raw):
+        if pos + 2 > len(raw):
+            return False
+        tlv_t = raw[pos]
+        tlv_l = raw[pos + 1]
+        pos += 2
+        if pos + tlv_l > len(raw):
+            return False
+        tlv_v = raw[pos : pos + tlv_l]
+        pos += tlv_l
+        if tlv_t == 0:
+            seen_t0 = True
+        elif tlv_t == 1:
+            try:
+                relay_u = tlv_v.decode("utf-8")
+            except UnicodeDecodeError:
+                return False
+            if not validate_relay_uri(relay_u):
+                return False
+    return seen_t0
+
+
+def validate_locator_uri(uri: str) -> bool:
+    """Step 9b.2 runtime LocatorUri check strictly against SSOT registry/locator-schemes.json (SPEC-01 §7, SPEC-03 §4, D18-H07)."""
+    if not isinstance(uri, str) or ":" not in uri or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E) for c in uri):
+        return False
+    scheme, rest = uri.split(":", 1)
+    scheme_l = scheme.lower()
+    if scheme_l in LOCATOR_FORBIDDEN_SCHEMES:
+        return False
+    if scheme_l == "https":
+        return validate_https_uri("https:" + rest)
+    if scheme_l == "sftp":
+        if not rest.startswith("//"):
+            return False
+        after = rest[2:]
+        if "?" in after or "#" in after or "\\" in after:
+            return False
+        auth, slash, path_rest = after.partition("/")
+        if slash != "/" or not path_rest:
+            return False
+        host, _port = split_authority_host_port(auth)
+        return host is not None and is_public_locator_host(host)
+    if scheme_l == "seallink":
+        if not rest.startswith("//"):
+            return False
+        body = rest[2:]
+        if not body or any(ch in body for ch in "@\\?#:"):
+            return False
+        segs = body.split("/")
+        if len(segs) < 2 or any(s in ("", ".", "..") for s in segs):
+            return False
+        return bool(_NAME_STR_LOC_RE.match(f"{segs[0]}/{segs[1]}"))
+    if scheme_l == "blossom":
+        m = _BLOSSOM_LOCATOR_RE.match(uri)
+        if not m:
+            return False
+        host_b, port_s = m.group(1), m.group(2)
+        if port_s is not None and not (1 <= int(port_s) <= 65535):
+            return False
+        return is_public_locator_host(host_b)
+    if scheme_l == "ipfs":
+        if not rest.startswith("//"):
+            return False
+        body = rest[2:]
+        if not body or any(ch in body for ch in "@\\?#"):
+            return False
+        cid, slash, subpath = body.partition("/")
+        if cid.startswith("Qm") or not _IPFS_CIDV1_RE.match(cid):
+            return False
+        if slash:
+            if not _IPFS_PATH_RE.match("/" + subpath) or any(seg in ("", ".", "..") for seg in subpath.split("/")):
+                return False
+        return True
+    if scheme_l == "magnet":
+        if not rest.startswith("?"):
+            return False
+        query = rest[1:]
+        if not query or ";" in query or "#" in query:
+            return False
+        seen_valid_xt = False
+        for param in query.split("&"):
+            if "=" not in param:
+                return False
+            k_raw, v_raw = param.split("=", 1)
+            k_l = k_raw.lower()
+            if "%" in k_l or not _MAGNET_PARAM_KEY_RE.match(k_l):
+                return False
+            base_k = k_l.split(".", 1)[0]
+            if base_k in _MAGNET_FORBIDDEN_BASE_KEYS or k_l == "x.pe" or k_l.startswith("x.pe."):
+                return False
+            if base_k == "xt":
+                if not _MAGNET_XT_VAL_RE.match(v_raw):
+                    return False
+                seen_valid_xt = True
+        return seen_valid_xt
+    if scheme_l == "nostr":
+        m_n = _NOSTR_LOCATOR_RE.match(uri)
+        if not m_n:
+            return False
+        return _validate_nostr_nip19(m_n.group(1), m_n.group(2))
+    # Unrecognized non-forbidden future scheme: wire-valid (NEVER auto-fetched by older verifiers)
+    return True
+
+
 def self_test() -> None:
     """Verify pure-Python BIP-340, RIPEMD-160, RFC 8032 Ed25519, and low-S NIST P-256 against official vectors."""
     # Official BIP-340 Test Vector 0
@@ -5694,7 +6082,167 @@ def self_test() -> None:
     assert verify_namecoin_auxpow(_aux_hdr.hex(), {**_ap_ok, "parent_coinbase_hex": _cb_dup_magic.hex(), "parent_header_hex": _mine_hdr(1, dsha256(_cb_dup_magic)).hex()}, network="regtest") is False
     assert verify_namecoin_auxpow(_aux_hdr.hex(), {**_ap_ok, "chain_merkle_nonce": 1}, network="regtest") is False
 
-    print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity) | clause_commit={c_hash}")
+    # 11. Wave 1 (draft.18) unit tests: D18-DEC-1, D18-M01, D18-H01, D18-H07, D18-M06
+    # 11a. D18-DEC-1: Symmetric BIP-340 tagged FencedJournal commitments
+    _d18_jid = sha256(b"d18-jid").hex()
+    _d18_gen = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+    _d18_c0 = journal_commit_init(_d18_jid, "main", _d18_gen)
+    assert _d18_c0 == tagged_hash(
+        "seallink-journal-init/1",
+        jcs_encode({"genesis": _d18_gen, "journal_id": _d18_jid, "network": "main"}),
+    ).hex()
+    _d18_ent = {"type": "seallink-journal-entry/1", "journal_id": _d18_jid, "pos": 1, "prev_commitment": _d18_c0, "kind": "boundary", "body": {"block_height": 1, "block_hash": _d18_gen, "header_time": 1700000000}}
+    _d18_c1 = journal_commit_step(_d18_c0, _d18_ent)
+    assert _d18_c1 == tagged_hash("seallink-journal-step/1", bytes.fromhex(_d18_c0) + jcs_encode(_d18_ent)).hex()
+    assert _d18_c1 != tagged_hash("seallink-journal/1", bytes.fromhex(_d18_c0) + jcs_encode(_d18_ent)).hex()
+    _expect_any_ve(journal_commit_step, "zz", _d18_ent)
+    _expect_any_ve(journal_commit_step, "00" * 31, _d18_ent)
+
+    # 11b. D18-M01: RFC 8949 Tag 2/3 bignum rules + numeric-key dedup + clientDataJSON parse_int binary64 range guard
+    _bn_2p64 = b"\xc2\x49\x01" + b"\x00" * 8  # Tag 2, 9B = 2^64 (valid canonical)
+    _bn_neg_2p64 = b"\xc3\x49\x01" + b"\x00" * 8  # Tag 3, 9B = -1 - 2^64 (valid canonical)
+    _bn_2p64_pad = b"\xc2\x4a\x00\x01" + b"\x00" * 8  # leading 0x00 (INVALID)
+    _bn_small = b"\xc2\x48" + b"\xff" * 8  # 8B = 2^64 - 1 fits in major 0 (INVALID)
+    _bn_empty = b"\xc2\x40"  # empty bignum (INVALID)
+    _bn_non_bs = b"\xc2\x01"  # Tag 2 wrapping int, not byte string (INVALID)
+    _bn_trunc = b"\xc2"  # Tag 2 with no payload (INVALID)
+    assert _is_valid_cbor_map(b"\xa1\x01" + _bn_2p64)
+    assert _is_valid_cbor_map(b"\xa1\x01" + _bn_neg_2p64)
+    assert not _is_valid_cbor_map(b"\xa1\x01" + _bn_2p64_pad)
+    assert not _is_valid_cbor_map(b"\xa1\x01" + _bn_small)
+    assert not _is_valid_cbor_map(b"\xa1\x01" + _bn_empty)
+    assert not _is_valid_cbor_map(b"\xa1\x01" + _bn_non_bs)
+    assert not _is_valid_cbor_map(b"\xa1\x01" + _bn_trunc)
+    assert not _is_valid_cbor_map(b"\xa1\x01\xc2\x58\x09" + b"\x01" + b"\x00" * 8)  # non-minimal byte string inside Tag 2
+    assert _is_valid_cbor_map(b"\xa1" + _bn_2p64 + b"\xf5")  # valid Tag 2 map key
+    # 24B+ Tag 2 bignum (ai=24 -> _cbor_head_size(24) == 2) as map key
+    _bn_24 = b"\xc2\x58\x18\x01" + b"\x00" * 23
+    assert _is_valid_cbor_map(b"\xa1" + _bn_24 + b"\xf5")
+    # Tag 2 (2^64) vs canonical float32(2^64) numeric key duplicate MUST fail! (c2 49... < fa 5f 80...)
+    _f32_2p64 = b"\xfa" + struct.pack(">f", float(1 << 64))
+    assert _is_valid_cbor_map(b"\xa1" + _f32_2p64 + b"\xf4")
+    assert not _is_valid_cbor_map(b"\xa2" + _bn_2p64 + b"\xf5" + _f32_2p64 + b"\xf4")
+    # Tag 3 (-1 - (2^65 - 1) = -2^65) vs canonical float32(-2^65) numeric key duplicate MUST fail!
+    _bn_neg_2p65 = b"\xc3\x49\x01" + b"\xff" * 8  # n = 2^65 - 1 -> -1 - n = -2^65
+    _f32_neg_2p65 = b"\xfa" + struct.pack(">f", float(-(1 << 65)))
+    assert _is_valid_cbor_map(b"\xa1" + _f32_neg_2p65 + b"\xf4")
+    assert not _is_valid_cbor_map(b"\xa2" + _bn_neg_2p65 + b"\xf5" + _f32_neg_2p65 + b"\xf4")
+    # Distinct Tag 2 (2^64) and canonical float32(2^65) MUST pass!
+    _f32_2p65 = b"\xfa" + struct.pack(">f", float(1 << 65))
+    assert _is_valid_cbor_map(b"\xa2" + _bn_2p64 + b"\xf5" + _f32_2p65 + b"\xf4")
+    # Also test canonical float64 ((1<<64)+(1<<20)) vs Tag 2 bignum duplicate!
+    _bn_f64_v = (1 << 64) + (1 << 20)
+    _bn_f64 = b"\xc2\x49" + _bn_f64_v.to_bytes(9, "big")
+    _f64_exact = b"\xfb" + struct.pack(">d", float(_bn_f64_v))
+    assert _is_valid_cbor_map(b"\xa1" + _f64_exact + b"\xf4")
+    assert not _is_valid_cbor_map(b"\xa2" + _bn_f64 + b"\xf5" + _f64_exact + b"\xf4")
+    # clientDataJSON parse_int binary64 range guard
+    assert _parse_fido2_client_data(b'{"n":17976931348623157' + b"0" * 292 + b"}") is not None
+    assert _parse_fido2_client_data(b'{"n":1' + b"0" * 309 + b"}") is None
+    assert _parse_fido2_client_data(b'{"n":-1' + b"0" * 309 + b"}") is None
+
+    # 11c. D18-H01: rp_id != "localhost" suffix guard + effective port (scheme, host, port) matching
+    assert _fido2_origin_matches_rp_id("https://evil.localhost", "localhost") is False
+    assert _fido2_origin_matches_rp_id("https://localhost", "localhost") is True
+    assert _fido2_origin_matches_rp_id("https://sso.example.org:443", "example.org", expected_hosts=("sso.example.org",)) is True
+    assert _fido2_origin_matches_rp_id("https://sso.example.org:8443", "example.org", expected_hosts=("sso.example.org",)) is False
+    assert _fido2_origin_matches_rp_id("https://sso.example.org:8443", "example.org", expected_hosts=("sso.example.org:8443",)) is True
+    assert _fido2_origin_matches_rp_id("https://sso.example.org", "example.org", expected_hosts=("sso.example.org:8443",)) is False
+    assert _fido2_origin_matches_rp_id("http://localhost:8080", "localhost", expected_hosts=("http://localhost:8080",)) is True
+    assert _fido2_origin_matches_rp_id("https://localhost:8080", "localhost", expected_hosts=("http://localhost:8080",)) is False
+    assert _fido2_origin_matches_rp_id("http://localhost:80", "localhost", expected_hosts=("localhost",)) is True
+    assert _fido2_origin_matches_rp_id("http://localhost:8080", "localhost", expected_hosts=("localhost",)) is False
+    assert _fido2_origin_matches_rp_id("https://app.example.org:443", "other.org", allowed_origins=("https://app.example.org",)) is True
+    assert _fido2_origin_matches_rp_id("https://app.example.org:8443", "other.org", allowed_origins=("https://app.example.org",)) is False
+    assert _fido2_origin_matches_rp_id("https://sso.example.org", "example.org", expected_hosts=("bad:port:extra",)) is False
+    assert _fido2_origin_matches_rp_id("https://sso.example.org", "example.org", expected_hosts=("sso.example.org:0443",)) is False
+    assert _fido2_origin_matches_rp_id("https://sso.example.org", "example.org", expected_hosts=("sso.example.org:70000",)) is False
+
+    # 11d. D18-H07: LocatorUri / HttpsUri / RelayUri SSRF, SIIT ::ffff:0:0:0/96, NIP-19 TLV relay hints, magnet xt.*/mt/#, sftp path
+    assert validate_https_uri("https://api.example.org/v1") is True
+    assert validate_https_uri("https://[2606:4700:4700::1111]/v1") is True
+    assert validate_https_uri("https://1.1.1.1/v1") is True
+    assert validate_https_uri("https://[::ffff:8.8.8.8]/v1") is False  # IPv4-mapped IPv6 blocked!
+    assert validate_https_uri("https://[::ffff:127.0.0.1]/v1") is False
+    assert validate_https_uri("https://[::ffff:0:8.8.8.8]/v1") is False  # SIIT ::ffff:0:0:0/96 blocked!
+    assert validate_https_uri("https://[::ffff:0:127.0.0.1]/v1") is False
+    assert validate_https_uri("https://[64:ff9b::8.8.8.8]/v1") is False  # NAT64 blocked
+    assert validate_https_uri("https://[2001:db8::1]/v1") is False  # non-global doc IPv6 blocked
+    assert validate_https_uri("https://192.0.2.1/v1") is False  # non-global doc IPv4 blocked
+    assert validate_https_uri("https://127.0.0.1/v1") is False
+    assert validate_https_uri("https://localhost/v1") is False
+    assert validate_https_uri("https://sub.localhost/v1") is False
+    assert validate_https_uri("https://user@api.example.org/v1") is False
+    assert validate_https_uri("https://api.example.org\\evil") is False
+    assert validate_https_uri("http://api.example.org/v1") is False
+    assert validate_relay_uri("wss://relay.example.org:443/nostr") is True
+    assert validate_relay_uri("ws://relay.example.org") is False
+    assert validate_relay_uri("wss://[::ffff:0:127.0.0.1]") is False
+    assert validate_relay_uri("wss://169.254.169.254/latest") is False
+    # NIP-19 TLV relay-hint validation
+    _ev_id32 = b"\x22" * 32
+    _good_relay = b"wss://relay.example.org"
+    _bad_relay_loop = b"wss://127.0.0.1"
+    _bad_relay_siit = b"wss://[::ffff:0:127.0.0.1]"
+    _bad_relay_ws = b"ws://relay.example.org"
+    _nevent_ok = "nostr:" + bech32_encode("nevent", bytes([0, 32]) + _ev_id32 + bytes([1, len(_good_relay)]) + _good_relay)
+    _nevent_loop = "nostr:" + bech32_encode("nevent", bytes([0, 32]) + _ev_id32 + bytes([1, len(_bad_relay_loop)]) + _bad_relay_loop)
+    _nevent_siit = "nostr:" + bech32_encode("nevent", bytes([0, 32]) + _ev_id32 + bytes([1, len(_bad_relay_siit)]) + _bad_relay_siit)
+    _nevent_ws = "nostr:" + bech32_encode("nevent", bytes([0, 32]) + _ev_id32 + bytes([1, len(_bad_relay_ws)]) + _bad_relay_ws)
+    _nevent_bad_utf8 = "nostr:" + bech32_encode("nevent", bytes([0, 32]) + _ev_id32 + bytes([1, 2, 0xFF, 0xFE]))
+    _nevent_no_t0 = "nostr:" + bech32_encode("nevent", bytes([1, len(_good_relay)]) + _good_relay + bytes([1, len(_good_relay)]) + _good_relay)
+    _nevent_trunc = "nostr:" + bech32_encode("nevent", bytes([0, 32]) + _ev_id32 + bytes([1]))
+    _nevent_over = "nostr:" + bech32_encode("nevent", bytes([0, 32]) + _ev_id32 + bytes([1, 50, 0x41]))
+    _npub_ok = "nostr:" + bech32_encode("npub", _ev_id32)
+    _npub_short = "nostr:" + bech32_encode("npub", b"\x22" * 31)
+    assert validate_locator_uri(_npub_ok) is True
+    assert validate_locator_uri(_npub_short) is False
+    assert validate_locator_uri(_nevent_ok) is True
+    assert validate_locator_uri(_nevent_loop) is False
+    assert validate_locator_uri(_nevent_siit) is False
+    assert validate_locator_uri(_nevent_ws) is False
+    assert validate_locator_uri(_nevent_bad_utf8) is False
+    assert validate_locator_uri(_nevent_no_t0) is False
+    assert validate_locator_uri(_nevent_trunc) is False
+    assert validate_locator_uri(_nevent_over) is False
+    # magnet: validate ALL xt/xt.*, forbid mt & #
+    _h_mag = sha256(b"mag-d18").hex()
+    assert validate_locator_uri(f"magnet:?xt=urn:btmh:1220{_h_mag}&dn=file") is True
+    assert validate_locator_uri(f"magnet:?xt.1=urn:btmh:1220{_h_mag}&xt.2=urn:btih:{'a' * 40}") is True
+    assert validate_locator_uri(f"magnet:?xt=urn:btmh:1220{_h_mag}&xt.1=urn:sha1:deadbeef") is False  # bad xt.1!
+    assert validate_locator_uri(f"magnet:?xt=urn:btmh:1220{_h_mag}&mt=https://evil.example/m") is False  # mt forbidden!
+    assert validate_locator_uri(f"magnet:?xt=urn:btmh:1220{_h_mag}&mt.0=https://evil.example/m") is False
+    assert validate_locator_uri(f"magnet:?xt=urn:btmh:1220{_h_mag}#frag") is False  # fragment forbidden!
+    assert validate_locator_uri("magnet:?dn=only-name") is False  # missing xt!
+    # sftp: require non-empty /<path>, forbid ? and #
+    assert validate_locator_uri("sftp://files.example.org/pub/doc.bin") is True
+    assert validate_locator_uri("sftp://files.example.org:2222/pub/doc.bin") is True
+    assert validate_locator_uri("sftp://files.example.org") is False  # missing path!
+    assert validate_locator_uri("sftp://files.example.org/") is False  # empty path!
+    assert validate_locator_uri("sftp://files.example.org/a?q=1") is False  # query forbidden!
+    assert validate_locator_uri("sftp://files.example.org/a#f") is False  # fragment forbidden!
+    assert validate_locator_uri("sftp://127.0.0.1/pub/x") is False
+    # seallink://, blossom://, ipfs://, forbidden & future schemes
+    assert validate_locator_uri("seallink://id/alice/card") is True
+    assert validate_locator_uri("seallink://alice") is False
+    assert validate_locator_uri(f"blossom://blobs.example.org:443/{_h_mag}") is True
+    assert validate_locator_uri(f"blossom://[::ffff:0:8.8.8.8]/{_h_mag}") is False
+    assert validate_locator_uri("ipfs://bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi/a") is True
+    assert validate_locator_uri("ipfs://QmYwAPJzv5CZsnAzt8auVTLf1f4mB1K3L1m6p2N5r9b4hT") is False
+    assert validate_locator_uri("file:///etc/passwd") is False
+    assert validate_locator_uri("future-scheme://example.org/x") is True
+
+    # 11e. D18-M06: parse_name_output length bounds (len(name) <= 255, len(rand) <= 20, len(val) <= 1023)
+    _p2wpkh_t = b"\x00\x14" + b"\x33" * 20
+    assert parse_name_output(encode_name_output("NAME_UPDATE", _p2wpkh_t, name=b"a" * 255, value=b"x" * 1023))["name"] == "a" * 255
+    _expect_ve("CHAIN_SCRIPT_UNSUPPORTED", parse_name_output, encode_name_output("NAME_UPDATE", _p2wpkh_t, name=b"a" * 256, value=b"{}"))
+    _expect_ve("CHAIN_SCRIPT_UNSUPPORTED", parse_name_output, encode_name_output("NAME_UPDATE", _p2wpkh_t, name=b"id/ok", value=b"x" * 1024))
+    assert parse_name_output(encode_name_output("NAME_FIRSTUPDATE", _p2wpkh_t, name=b"a" * 255, rand=b"\x01" * 20, value=b"x" * 1023))["rand"] == "01" * 20
+    _expect_ve("CHAIN_SCRIPT_UNSUPPORTED", parse_name_output, encode_name_output("NAME_FIRSTUPDATE", _p2wpkh_t, name=b"a" * 256, rand=b"\x01" * 20, value=b"{}"))
+    _expect_ve("CHAIN_SCRIPT_UNSUPPORTED", parse_name_output, encode_name_output("NAME_FIRSTUPDATE", _p2wpkh_t, name=b"id/ok", rand=b"\x01" * 21, value=b"{}"))
+    _expect_ve("CHAIN_SCRIPT_UNSUPPORTED", parse_name_output, encode_name_output("NAME_FIRSTUPDATE", _p2wpkh_t, name=b"id/ok", rand=b"\x01" * 20, value=b"x" * 1024))
+
+    print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 
 
 if __name__ == "__main__":
