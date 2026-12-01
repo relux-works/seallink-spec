@@ -2871,11 +2871,8 @@ def required_guardian_slots(quorum: dict[str, int], revision_size: int) -> int:
     return max(mn, ceil_val)
 
 
-def check_guardian_policy_consistency(
-    policy: dict[str, Any],
-    prev_roster: dict[str, Any] | None = None,
-) -> tuple[bool, str]:
-    """Validate SL-ORIG-015 / SL-ORIG-016 mechanical consistency on origin.guardian_policy or GuardianRoster.payload."""
+def check_guardian_policy_integers(policy: dict[str, Any]) -> tuple[bool, str]:
+    """Validate Step 9b.1 WIRE_INTEGER / structural integer bounds on origin.guardian_policy or GuardianRoster.payload."""
     rev_size = policy.get("revision_size", 0)
     if not isinstance(rev_size, int) or isinstance(rev_size, bool) or not (1 <= rev_size <= 32):
         return False, "WIRE_INTEGER"
@@ -2901,6 +2898,18 @@ def check_guardian_policy_consistency(
     slot_nums = [s.get("slot") for s in slots if isinstance(s, dict)]
     if len(slot_nums) != rev_size or len(set(slot_nums)) != rev_size or set(slot_nums) != set(range(1, rev_size + 1)):
         return False, "WIRE_INTEGER"
+    return True, "OK"
+
+
+def check_guardian_policy_consistency(
+    policy: dict[str, Any],
+    prev_roster: dict[str, Any] | None = None,
+) -> tuple[bool, str]:
+    """Validate SL-ORIG-015 / SL-ORIG-016 mechanical consistency on origin.guardian_policy or GuardianRoster.payload."""
+    ok_int, code_int = check_guardian_policy_integers(policy)
+    if not ok_int:
+        return False, code_int
+    slots = policy["slots"]
     disp = policy.get("disposer_pk")
     arb = policy.get("arbiter_pk")
     chal = policy.get("challenger_pk")
@@ -2915,6 +2924,7 @@ def check_guardian_policy_consistency(
     expected_both = {"kind": "branch", "template": "both_of_2", "keys": canonical_branch_pair(disp, arb)}
     exp_both_spk, _ = compile_script_policy(expected_both)
     seen_outpoints: set[tuple[str, int]] = set()
+    seen_roster_vouts: set[int] = set()
     if "roster_seal" in policy:
         try:
             rs = policy["roster_seal"]
@@ -2924,6 +2934,11 @@ def check_guardian_policy_consistency(
             return False, "CHAIN_SCRIPT_UNSUPPORTED"
         if got_spk != exp_both_spk:
             return False, "CHAIN_SCRIPT_UNSUPPORTED"
+    if "next_roster_vout" in policy:
+        nrv = policy["next_roster_vout"]
+        if not isinstance(nrv, int) or isinstance(nrv, bool) or nrv < 0:
+            return False, "WIRE_INTEGER"
+        seen_roster_vouts.add(nrv)
     if "next_roster_policy" in policy:
         try:
             got_spk, _ = compile_script_policy(policy["next_roster_policy"])
@@ -2940,6 +2955,13 @@ def check_guardian_policy_consistency(
         if act in ("retain_active", "retain_vacant") and keys_rotated:
             return False, "CHAIN_SCRIPT_UNSUPPORTED"
         if act == "new_vacant":
+            if "new_vacant_vout" in s:
+                nvv = s["new_vacant_vout"]
+                if not isinstance(nvv, int) or isinstance(nvv, bool) or nvv < 0:
+                    return False, "WIRE_INTEGER"
+                if nvv in seen_roster_vouts:
+                    return False, "ORIGIN_UNVERIFIED"
+                seen_roster_vouts.add(nvv)
             try:
                 got_vac_spk, _ = compile_script_policy(s["new_vacant_policy"])
             except (ValueError, KeyError, TypeError):
@@ -4787,6 +4809,8 @@ def self_test() -> None:
     assert check_guardian_policy_consistency({**_gp_base, "slots": [{"slot": 1, "action": "new_vacant", "new_vacant_policy": {"kind": "key", "pk": p3}}]}) == (False, "CHAIN_SCRIPT_UNSUPPORTED")
     assert check_guardian_policy_consistency({**_gp_base, "slots": [{"slot": 1, "vacant_utxo": "bad"}]}) == (False, "WIRE_MEMBER")
     assert check_guardian_policy_consistency({**_gp_base, "slots": [{"slot": 1, "vacant_utxo": {"txid": _ptr32, "vout": 2, "script_policy": "bad"}}]}) == (False, "CHAIN_SCRIPT_UNSUPPORTED")
+    assert check_guardian_policy_consistency({**_gp_base, "next_roster_vout": 1, "slots": [{"slot": 1, "action": "new_vacant", "new_vacant_vout": 1, "new_vacant_policy": _both_da}]}) == (False, "ORIGIN_UNVERIFIED")
+    assert check_guardian_policy_consistency({**_gp_base, "revision_size": 2, "next_roster_vout": 1, "slots": [{"slot": 1, "action": "new_vacant", "new_vacant_vout": 2, "new_vacant_policy": _both_da}, {"slot": 2, "action": "new_vacant", "new_vacant_vout": 2, "new_vacant_policy": _both_da}]}) == (False, "ORIGIN_UNVERIFIED")
     assert check_guardian_policy_consistency({**_gp_base, "slots": [{"slot": 1, "vacant_utxo": {"txid": _ptr32, "vout": 2, "script_policy": {"kind": "key", "pk": p3}}}]}) == (False, "CHAIN_SCRIPT_UNSUPPORTED")
 
     # 7. RFC 9162, SMT-256, BIP-66, Varint, Raw TX, BTC Merkle, BIP-143, SegWitNameUpdateProof
