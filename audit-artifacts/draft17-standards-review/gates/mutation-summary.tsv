@@ -1,0 +1,10 @@
+target	mode	sites	killed	semantic_fail	exception	timeout	not_killed	wall_s
+ref	refusal-return	272	272	226	46	0	0	15.2
+ref	wrong-code	152	152	152	0	0	0	9.1
+ref	boundary	261	261	178	83	0	0	11.7
+verifier	refusal-return	738	738	639	97	2	0	153.4
+verifier	wrong-code	645	645	645	0	0	0	33.4
+verifier	boundary	313	313	309	4	0	0	124.8
+adapter	refusal-return	12	12	8	4	0	0	0.6
+adapter	boundary	56	56	47	9	0	0	3.2
+TOTAL	-	2449	2449	2204	243	2	0	-

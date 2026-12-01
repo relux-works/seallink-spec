@@ -1,0 +1,12 @@
+speclint	0	29.1
+nc_rpc_adapter	0	0.2
+traces_self_check	0	0.5
+sha256_traces	0	0.0
+sha256_p2a	0	0.0
+bundle_check	0	0.3
+bundle_out	0	0.3
+build_site	0	0.6
+tree_unchanged	0	0.0
+gen_vectors_seed1	0	39.8
+gen_vectors_seed42	0	39.8
+determinism	0	0

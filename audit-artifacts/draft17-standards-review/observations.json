@@ -1,0 +1,5143 @@
+{
+  "codes_notes": {
+    "impl_notes": {
+      "adapter__check_txindex_when_getindexinfo_empty": false,
+      "d13-c2-auth-salted-bip340-audience-admit unmodified": {
+        "code": null,
+        "verdict": "ADMIT"
+      },
+      "d13-c2-auth-salted-bip340-audience-admit with chain.txindex=false": {
+        "code": "CHAIN_UNHEALTHY",
+        "verdict": "REFUSE"
+      },
+      "nc28_source_citations": {
+        "getrawtransaction": {
+          "text": "By default, this call only returns a transaction if it is in the mempool. If -txindex is enabled and no blockhash argument is passed, it will return the transaction if it is in the mempool or any block.",
+          "url": "https://github.com/namecoin/namecoin-core/blob/nc28.0/src/rpc/rawtransaction.cpp#L268-L270"
+        },
+        "init": {
+          "help_L513_L515": "-prune=<n> ... This mode is incompatible with -txindex. (default: 0 = disable pruning blocks, 1 = allow manual pruning via RPC, >=550 = automatically prune ...)",
+          "text": "if (args.GetIntArg(\"-prune\", 0)) { if (args.GetBoolArg(\"-txindex\", DEFAULT_TXINDEX)) return InitError(_(\"Prune mode is incompatible with -txindex.\")); ... -namehashindex ... }",
+          "url": "https://github.com/namecoin/namecoin-core/blob/nc28.0/src/init.cpp#L979-L986"
+        }
+      },
+      "normative_txindex_requirements": {
+        "SPEC-02:167": [
+          {
+            "line": 167,
+            "text": "2. **Active-chain authenticity & multi-node health:** Reading node MUST be synced (`!IBD`, real `txindex=1` verified via `getindexinfo` or equivalent, `best_header - tip <= LAG`, provisional `LAG = 1`; else `CHAIN_UNHEALTHY`). Every confirm"
+          }
+        ],
+        "SPEC-02:28 (Tier 1 table)": [
+          {
+            "line": 28,
+            "text": "| **Tier 1 (Full-Node Verifier)** | Verifier reads its own locally controlled, read-only, tx-indexed full node (`txindex=1`, plus `namehistory=1` or equivalent historical registration archive), cross-checked against `>= 1` independent compa"
+          }
+        ],
+        "SPEC-02:63 (ChainView health)": [
+          {
+            "line": 63,
+            "text": "| `best_header_height`, `in_ibd`, `txindex`, `node_reachable` | `uint53`, `bool`, `bool`, `bool` | ALL four fields are REQUIRED (omitted or non-conforming type fails closed `CHAIN_UNHEALTHY`). MUST satisfy `node_reachable == true`, `in_ibd "
+          }
+        ],
+        "SPEC-06:138 (Step 4c)": [
+          {
+            "line": 138,
+            "text": "- 4c. Reading node health (`!IBD`, `txindex=1`, header lag `<= LAG`) -> `CHAIN_UNHEALTHY`"
+          }
+        ]
+      },
+      "notes": {
+        "profiles/PROFILE-artifact-v1.md:59": {
+          "bcp14_keywords": [],
+          "non_normative_label": true,
+          "text": "> **Implementation Note (non-normative):** `trusted_checkpoint` is an interface boundary, NOT server trust. A Tier-2 client supplies `trusted_checkpoint` from its own local background SPV header-syncer walking from genesis block `0`, from a software-release-pinned checkpoint, or (on resource-constrained mobile clients) via cross-checks across `k >= 2` independent header/RPC providers or BIP-157 compact block filters."
+        },
+        "spec/SPEC-02-ledger-and-names.md:31": {
+          "bcp14_keywords": [
+            "SHOULD"
+          ],
+          "non_normative_label": true,
+          "text": "> **Implementation Note (non-normative \u2014 Compact Tier-1 / OS-Gatekeeper Disk Footprint):** Stock `namecoind -prune=550` is incompatible with `-txindex=1` (Namecoin Core refuses startup when both are set). Deployments requiring a compact Tier-1 verifier or OS Gatekeeper with full historical lookup SHOULD run `namecoind -prune=1` (manual pruning) paired with a lightweight local SealLink sidecar indexer that streams validated blocks from the local node and persists `OP_NAME_*` histories, `SLNK`/`SLSC` frames, input `prevout`/`witness` tuples, and outpoint spend edges **before** invoking `pruneblockchain`."
+        }
+      },
+      "reference_adapter_getrawtransaction_calls": [
+        {
+          "line": 788,
+          "text": "txd = self.read_rpc(\"getrawtransaction\", txid, True)"
+        },
+        {
+          "line": 900,
+          "text": "stx = self.read_rpc(\"getrawtransaction\", stxid, True)"
+        }
+      ]
+    },
+    "l1_migration_modes": {
+      "case_inputs_mode": "stage",
+      "mode='Stage'": {
+        "code": "SERVICE_MIGRATION_INVALID",
+        "verdict": "REFUSE"
+      },
+      "mode='activate '": {
+        "code": "SERVICE_MIGRATION_INVALID",
+        "verdict": "REFUSE"
+      },
+      "mode='fence'": {
+        "code": "SERVICE_MIGRATION_INVALID",
+        "verdict": "REFUSE"
+      },
+      "published_stage_case": {
+        "code": null,
+        "verdict": "ADMIT"
+      },
+      "runners_md": [
+        {
+          "line": 55,
+          "text": "| Migration verification mode | `mode` | `\"activate\"` (`\"stage\"` \\| `\"activate\"`) |"
+        }
+      ],
+      "spec07": [
+        {
+          "line": 34,
+          "text": "Service providers declaring conformance to the optional v1.0 **Service Migration** module (`CONFORMANCE.md \u00a71.1`) MUST strictly separate **staging (`mode = \"stage\"`)** from **activation (`mode = \"activate\"`, normative default)** and enforce"
+        },
+        {
+          "line": 36,
+          "text": "1. **Stage (`mode = \"stage\"`, runs BEFORE source fencing; closed `MigrationExportBundle` & canonical `MigrationInventory` metadata only):** Assemble a closed `MigrationExportBundle` (`schemas/invocation.schema.json#/$defs/MigrationExportBun"
+        }
+      ],
+      "verifier_mode_gate": [
+        {
+          "line": 12966,
+          "text": "if mode not in (\"stage\", \"activate\"):"
+        }
+      ]
+    },
+    "m1_avatar_labels": {
+      "controls": {
+        "d16-q1-core-only-refuses-grant-min-presence-uv-action-unsupported": {
+          "code": "ACTION_UNSUPPORTED",
+          "verdict": "REFUSE"
+        },
+        "d16-q1-fido2-disabled-auth-challenge-action-unsupported": {
+          "code": "ACTION_UNSUPPORTED",
+          "verdict": "REFUSE"
+        },
+        "fido2_signed_invocation_core_only_wire": "ACTION_UNSUPPORTED",
+        "fido2_signed_invocation_with_module_wire": "ADMIT"
+      },
+      "detector_source_lines": {
+        "_is_opaque_user_map": [
+          491,
+          505
+        ],
+        "_uses_webauthn_fido2": [
+          508,
+          529
+        ]
+      },
+      "labels": {
+        "alg": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "auth_alg": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "authenticator_data_hex": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "client_data_hex": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "developer": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "fido2-es256": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "min_presence": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "presence": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "sigs": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "uv": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        },
+        "webauthn": {
+          "core_only_wire": "ADMIT",
+          "schema_pass": true,
+          "with_fido_module_wire": "ADMIT"
+        }
+      }
+    },
+    "m2_named_recipient_codes": {
+      "invocation_surface": {
+        "absent_manifest": {
+          "code": "MANIFEST_UNAVAILABLE",
+          "verdict": "REFUSE"
+        },
+        "bad_signature_bytes": {
+          "code": "WIRE_SIGNATURE",
+          "verdict": "REFUSE"
+        },
+        "head_wrong_set_kind": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        },
+        "min_presence_unmet (published)": {
+          "code": "WIRE_SIGNATURE",
+          "verdict": "REFUSE"
+        },
+        "missing_auth_proof": {
+          "code": "AUTH_KEY_UNPINNED",
+          "verdict": "REFUSE"
+        },
+        "policy_2of2 (published)": {
+          "code": "WIRE_SIGNATURE",
+          "verdict": "REFUSE"
+        },
+        "positive": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "precedence_2of2_and_absent_manifest": {
+          "code": "MANIFEST_UNAVAILABLE",
+          "verdict": "REFUSE"
+        },
+        "proof_17_steps": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        },
+        "proof_tampered_sibling": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        },
+        "spent_auth_seal (published)": {
+          "code": "SEAL_SPENT",
+          "verdict": "REFUSE"
+        },
+        "wrong_disclosed_key_valid_entry": {
+          "code": "AUTH_KEY_UNPINNED",
+          "verdict": "REFUSE"
+        },
+        "wrong_manifest_commitment": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        }
+      },
+      "login_surface": {
+        "absent_manifest (mutation of d13-c2-auth-salted-bip340-audience-admit)": {
+          "code": "MANIFEST_UNAVAILABLE",
+          "verdict": "REFUSE"
+        },
+        "bnd-auth-named-wrong-key-with-valid-seal-refuse": {
+          "code": "AUTH_KEY_UNPINNED",
+          "verdict": "REFUSE"
+        },
+        "d13-c2-auth-challenge-missing-proof-refuse": {
+          "code": "AUTH_KEY_UNPINNED",
+          "verdict": "REFUSE"
+        },
+        "d13-c2-auth-proof-steps-over-16-refuse": {
+          "code": "AUTH_KEY_UNPINNED",
+          "verdict": "REFUSE"
+        },
+        "d13-c2-auth-proof-tampered-sibling-refuse": {
+          "code": "AUTH_KEY_UNPINNED",
+          "verdict": "REFUSE"
+        },
+        "d13-c2-auth-proof-wrong-head-type-refuse": {
+          "code": "AUTH_KEY_UNPINNED",
+          "verdict": "REFUSE"
+        },
+        "d13-c2-auth-salted-bip340-audience-admit": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "wrong_manifest_commitment (mutation)": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        }
+      },
+      "named_helper_callers(invocation, session-open)": [
+        10534,
+        12132
+      ],
+      "named_helper_lines": [
+        10310,
+        10406
+      ],
+      "proof_core_lines": [
+        3231,
+        3283
+      ],
+      "published_text": {
+        "SPEC-03:179 (login)": "head MUST match manifest.sets.auth, entry MUST match (network, owner, auth_alg, auth_pubkey, rp_id?), proof exactly 16 steps + inclusion (AUTH_KEY_UNPINNED on mismatch)",
+        "SPEC-03:87": "domain-level set_kind or step-count mismatches map per set: auth -> AUTH_KEY_UNPINNED",
+        "SPEC-06:145 (Step 5.5)": "1-of-1 policy (WIRE_SIGNATURE) BEFORE checking entry.seal; resolve name; origin gate; manifest + recipient_auth_proof -> MANIFEST_UNAVAILABLE / MANIFEST_MISMATCH / AUTH_KEY_UNPINNED / SEAL_SPENT / SEAL_UNAVAILABLE; policy equals enrolled AuthEntry key + expected_rp_id + presence (WIRE_SIGNATURE)",
+        "SPEC-06:24": "missing or mismatched `recipient_auth_proof` refuses AUTH_KEY_UNPINNED; verifies `invocation.signatures.policy` equals the enrolled AuthEntry key (alg, key, rp_id?, WIRE_SIGNATURE)",
+        "registry AUTH_KEY_UNPINNED": "Manifest lacks sets.auth pin, required auth proof is missing, set-head/Merkle proof fails verification, or disclosed auth entry mismatches alg/key/rp_id.",
+        "registry MANIFEST_MISMATCH": "Manifest or set bytes fail SHA-256 pin, name, network, or seq equality."
+      },
+      "stale_step_11a_refs": [
+        {
+          "line": 107,
+          "text": "5. `id/mail-host-a` runs `SPEC-06 \u00a74` on its own Namecoin node (verifying `id/alice-acct-agent`'s confirmed name, `recipient_manifest`, and unspent `sets.auth` `AuthEntryProof` at Step 11a) -> **Admits**, returns `MailReadResult` (`size_byt"
+        }
+      ],
+      "verifier_error_mapping_call_sites": {
+        "10072": {
+          "pin_mismatch_err": "MANIFEST_MISMATCH",
+          "unpinned_err": "DEVICE_UNAUTHORIZED"
+        },
+        "10368": {
+          "pin_mismatch_err": "MANIFEST_MISMATCH",
+          "unpinned_err": "AUTH_KEY_UNPINNED"
+        },
+        "3410": {
+          "pin_mismatch_err": "MANIFEST_MISMATCH",
+          "unpinned_err": "MANIFEST_MISMATCH"
+        },
+        "3703": {
+          "pin_mismatch_err": "AUTH_KEY_UNPINNED",
+          "unpinned_err": "AUTH_KEY_UNPINNED"
+        },
+        "3881": {
+          "pin_mismatch_err": "AUTH_KEY_UNPINNED",
+          "unpinned_err": "AUTH_KEY_UNPINNED"
+        },
+        "4007": {
+          "pin_mismatch_err": "MANIFEST_MISMATCH",
+          "unpinned_err": "DEVICE_UNAUTHORIZED"
+        }
+      },
+      "verify_set_entry_per_set_mapping": {
+        "auth: 17 steps (step-count mismatch)": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        },
+        "auth: head.set_kind changed (set_kind mismatch)": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        },
+        "auth: unmodified": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "devices: 17 steps (step-count mismatch)": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        },
+        "devices: head.set_kind changed (set_kind mismatch)": {
+          "code": "MANIFEST_MISMATCH",
+          "verdict": "REFUSE"
+        },
+        "devices: unmodified": {
+          "code": null,
+          "verdict": "ADMIT"
+        }
+      }
+    }
+  },
+  "journal_wire": {
+    "b2_restart": {
+      "empty_journal_wrong_scope": {
+        "chain_scope": [
+          "regtest",
+          "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"
+        ],
+        "continuity": "JOURNAL_LOST",
+        "entries": 0,
+        "nonces": 0,
+        "pos": 0
+      },
+      "foreign_scope_param": {
+        "append_after": "APPENDED",
+        "chain_scope": [
+          "regtest",
+          "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"
+        ],
+        "continuity": "JOURNAL_LOST",
+        "entries": 0,
+        "nonces": 0,
+        "pos": 0
+      },
+      "foreign_witness": {
+        "append_after": "PermissionError:JOURNAL_FENCED",
+        "chain_scope": [
+          "regtest",
+          "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"
+        ],
+        "continuity": "JOURNAL_LOST",
+        "entries": 0,
+        "nonces": 0,
+        "pos": 0
+      },
+      "live": {
+        "bind": null,
+        "chain_scope": [
+          "main",
+          "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+        ],
+        "continuity": null,
+        "entries": 1,
+        "nonces": 1,
+        "pos": 1,
+        "witness": {
+          "active_write_token": 1,
+          "commitment": "25eec6eba8c9665bf0c34bf619c9f0893dbfb4082ffe945e9e8197b4dc5d1475",
+          "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+          "journal_id": "6771633c97dbf78f621aaf19b9eb3c06cc3a6b37635d34a5ffcf00f1bbfa1c9c",
+          "network": "main",
+          "pos": 1
+        }
+      },
+      "restart_explicit_scope": {
+        "chain_scope": [
+          "main",
+          "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+        ],
+        "commitment_equal": true,
+        "continuity": null,
+        "entries": 1,
+        "nonces": 1,
+        "pos": 1
+      },
+      "restart_external_witness": {
+        "chain_scope": [
+          "main",
+          "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+        ],
+        "commitment_equal": true,
+        "continuity": null,
+        "entries": 1,
+        "nonces": 1,
+        "nonces_equal": true,
+        "pos": 1
+      },
+      "scope_vs_witness_conflict": {
+        "chain_scope": [
+          "main",
+          "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+        ],
+        "continuity": "JOURNAL_LOST",
+        "entries": 1,
+        "nonces": 1,
+        "pos": 1
+      },
+      "unbound_draft16_shape": {
+        "append_after": "RuntimeError:JOURNAL_LOST",
+        "bind_after": "CHAIN_MISMATCH",
+        "chain_scope": null,
+        "continuity": "JOURNAL_LOST",
+        "entries": 0,
+        "nonces": 0,
+        "pos": 0
+      },
+      "unbound_witness_without_scope": {
+        "append_after": "RuntimeError:JOURNAL_LOST",
+        "bind_after": "CHAIN_MISMATCH",
+        "chain_scope": null,
+        "continuity": "JOURNAL_LOST",
+        "entries": 0,
+        "nonces": 0,
+        "pos": 0
+      },
+      "verifier_main_check_journal": null,
+      "verifier_regtest_check_journal": "CHAIN_MISMATCH"
+    },
+    "c0_definitions": {
+      "candidates": {
+        "reference_code_seallink_ref_171": {
+          "matches_vector": true,
+          "reproduces_steps": true,
+          "value": "9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d"
+        },
+        "runners_md_line70_210_and_changelog": {
+          "matches_vector": false,
+          "reproduces_steps": false,
+          "value": "07d0ad0c105bb88f1be1a0118996ce9228dda44c535b54df62ee0d09c53d2b1e"
+        },
+        "spec06_s6_line199": {
+          "matches_vector": false,
+          "reproduces_steps": false,
+          "value": "5fed19ca5416a177b6557ae0eb83b523013c8c349b45f15d5e83b13ea92b1bca"
+        }
+      },
+      "reference_journal_commit_init": "9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d",
+      "runners_line210_text": "- `journal_commit_vectors`: chain-bound `c(0)` (`SHA256(\"seallink/journal-init/v1\" || jid || network || genesis)`) and sequential `c(n)` over full 6-field schema-valid `seallink-journal-entry/1` records.",
+      "spec06_line199_text": "c(0) = H_tag(\"seallink-journal/1\", journal_id_32B || UTF8(network) || 0x00 || genesis_32B)",
+      "vector_c0": "9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d"
+    },
+    "cbor_boundaries": {
+      "disagree": [
+        "bignum_1_value_rfc8949_3.4.3",
+        "bignum_leading_zero_rfc8949_3.4.3",
+        "dup_key_1_vs_bignum_1"
+      ],
+      "rows": {
+        "16_map_arrays": {
+          "expected": true,
+          "reference_valid": true
+        },
+        "16_maps": {
+          "expected": true,
+          "reference_valid": true
+        },
+        "17_map_arrays": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "17_maps": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "1_and_1.5": {
+          "expected": true,
+          "reference_valid": true
+        },
+        "bignum_1_value_rfc8949_3.4.3": {
+          "expected": false,
+          "reference_valid": true
+        },
+        "bignum_leading_zero_rfc8949_3.4.3": {
+          "expected": false,
+          "reference_valid": true
+        },
+        "bytewise_order_rfc8949": {
+          "expected": true,
+          "reference_valid": true
+        },
+        "dup_-1_vs_-1.0": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "dup_0_vs_-0.0": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "dup_0_vs_0.0": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "dup_23_vs_23.0": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "dup_key_1_vs_bignum_1": {
+          "expected": false,
+          "reference_valid": true
+        },
+        "f16_nan_canonical": {
+          "expected": true,
+          "reference_valid": true
+        },
+        "f16_nan_payload": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "f32_fits_f16": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "f64_needed": {
+          "expected": true,
+          "reference_valid": true
+        },
+        "indefinite_map": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "invalid_utf8": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "len_first_order_rfc7049": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "map_15_tags": {
+          "expected": true,
+          "reference_valid": true
+        },
+        "map_16_tags": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "non_shortest_head": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "same_key_twice": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "simple_24_via_ai24": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "trailing_byte": {
+          "expected": false,
+          "reference_valid": false
+        },
+        "unsorted": {
+          "expected": false,
+          "reference_valid": false
+        }
+      }
+    },
+    "frame_0x13": {
+      "encode": [
+        {
+          "byte_equal": true,
+          "delay": 0,
+          "len": 80,
+          "ref_decode_equal": true,
+          "vout": 0
+        },
+        {
+          "byte_equal": true,
+          "delay": 144,
+          "len": 80,
+          "ref_decode_equal": true,
+          "vout": 2
+        },
+        {
+          "byte_equal": true,
+          "delay": 4294967295,
+          "len": 80,
+          "ref_decode_equal": true,
+          "vout": 65535
+        }
+      ],
+      "negatives": {
+        "legacy_34B_payload": {
+          "decode_opreturn": "CHAIN_FRAME_INVALID",
+          "with_criticality": "CHAIN_FRAME_INVALID"
+        },
+        "loc_type_01": {
+          "decode_opreturn": "CHAIN_FRAME_INVALID",
+          "with_criticality": "CHAIN_FRAME_INVALID"
+        },
+        "payload_73B_push_0x49": {
+          "decode_opreturn": "CHAIN_FRAME_INVALID",
+          "with_criticality": "CHAIN_FRAME_INVALID"
+        },
+        "pushdata1_instead_of_direct_push": {
+          "decode_opreturn": "CHAIN_FRAME_INVALID",
+          "with_criticality": "CHAIN_FRAME_INVALID"
+        },
+        "trailing_byte_81B": {
+          "decode_opreturn": "CHAIN_FRAME_INVALID",
+          "with_criticality": "CHAIN_FRAME_INVALID"
+        },
+        "truncated_79B": {
+          "decode_opreturn": "CHAIN_FRAME_INVALID",
+          "with_criticality": "CHAIN_FRAME_INVALID"
+        },
+        "version_02": {
+          "decode_opreturn": "CHAIN_FRAME_INVALID",
+          "with_criticality": "CHAIN_FRAME_INVALID"
+        }
+      },
+      "published": {
+        "distinct_frames": 89,
+        "independent_vs_reference_disagree": [],
+        "len_histogram": {
+          "10": 1,
+          "42": 1,
+          "80": 87
+        }
+      },
+      "registry": {
+        "allowed_locators": [
+          "0x00"
+        ],
+        "max_relay_script_bytes": 83,
+        "script_bytes": 80
+      }
+    },
+    "ijson_client_data": {
+      "all_agree": true,
+      "rows": {
+        "1e9999": {
+          "expected": false,
+          "parsed": false
+        },
+        "BOM": {
+          "expected": false,
+          "parsed": false
+        },
+        "NaN": {
+          "expected": false,
+          "parsed": false
+        },
+        "array_root": {
+          "expected": false,
+          "parsed": false
+        },
+        "depth16": {
+          "expected": true,
+          "parsed": true
+        },
+        "depth17": {
+          "expected": false,
+          "parsed": false
+        },
+        "dup_escaped": {
+          "expected": false,
+          "parsed": false
+        },
+        "dup_nested": {
+          "expected": false,
+          "parsed": false
+        },
+        "lone_surrogate": {
+          "expected": false,
+          "parsed": false
+        },
+        "nonchar_10FFFE": {
+          "expected": false,
+          "parsed": false
+        },
+        "nonchar_FDD0": {
+          "expected": false,
+          "parsed": false
+        },
+        "nonchar_FFFF_escaped": {
+          "expected": false,
+          "parsed": false
+        },
+        "nonchar_in_key": {
+          "expected": false,
+          "parsed": false
+        },
+        "ok": {
+          "expected": true,
+          "parsed": true
+        }
+      }
+    },
+    "regtest_evidence": {
+      "all_txids_match": true,
+      "count": 25,
+      "rows": [
+        {
+          "key": "/trace_01_mail_read_executor_ref_offline_revoke/issuance_0x01_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x01",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_01_mail_read_executor_ref_offline_revoke/name_update_alice_raw_hex",
+          "name_ops": [
+            {
+              "address_kind": "p2wpkh",
+              "name": "id/t1-alice",
+              "op": "NAME_UPDATE",
+              "value": "{\"link\":{\"grant\":\"c335d07eca20d5f62cd387291152c8ad2b08a251f43bb9374f89f75e4874cfd9\"},\"m\":{\"h\":\"3b4b706251a6b678f9f899425e464dee136d1a46b6350202250783f09e063ece\",\"s\":1}}",
+              "vout": 0
+            }
+          ],
+          "nversion_hex": "0x7100",
+          "segwit": true,
+          "slnk_frames": [],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_01_mail_read_executor_ref_offline_revoke/revoke_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_01_mail_read_executor_ref_offline_revoke/seal_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/activate_0x0e_csv_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x0e",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 1
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/binding_0x0c_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x0c",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/halt_either_of_2_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/init_0x12_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x12",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 1
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/origin_0x09_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x09",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/p2wsh_2of3_namepsbt_update/raw_hex",
+          "name_ops": [
+            {
+              "address_kind": "p2wsh",
+              "name": "id/t2-child-leo",
+              "op": "NAME_UPDATE",
+              "value": "{\"link\":{\"grant\":\"c24313346f328bf339007632273962fcf07b89cc7d0ac06a07c189774508486d\",\"origin\":\"ca27dfbf54b376acc732b99e5eaef75c6a6f184ee76f751bd0edc6662572a6b1\"}}",
+              "vout": 0
+            }
+          ],
+          "nversion_hex": "0x7100",
+          "segwit": true,
+          "slnk_frames": [],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/pending_0x0d_csv_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x0d",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/recovery_attempt_0x0c_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x0c",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 1
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/recovery_cancel_0x10_raw_hex",
+          "name_ops": [
+            {
+              "address_kind": "p2wsh",
+              "name": "id/t2-child-leo",
+              "op": "NAME_UPDATE",
+              "value": "{\"link\":{\"grant\":\"c24313346f328bf339007632273962fcf07b89cc7d0ac06a07c189774508486d\",\"origin\":\"ca27dfbf54b376acc732b99e5eaef75c6a6f184ee76f751bd0edc6662572a6b1\"}}",
+              "vout": 0
+            }
+          ],
+          "nversion_hex": "0x7100",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x10",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 1
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_02_guardian_succession_p2wsh_csv/roster_0x0f_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x0f",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 2
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_03_delegation_depth2_restart_single_use_p2a/single_use_1_branch0_0x11_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x11",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_03_delegation_depth2_restart_single_use_p2a/single_use_2_branch1_revoke_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_03_delegation_depth2_restart_single_use_p2a/truc_v3_p2a_child_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x3",
+          "segwit": true,
+          "slnk_frames": [],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_03_delegation_depth2_restart_single_use_p2a/truc_v3_p2a_parent_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x3",
+          "segwit": true,
+          "slnk_frames": [],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_04_ward_agent_intake/binding_0x0c_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x0c",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_04_ward_agent_intake/grant_2of2_0x01_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x01",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_04_ward_agent_intake/origin_0x09_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x09",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_04_ward_agent_intake/slot_1_0x12_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x12",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 1
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_04_ward_agent_intake/slot_2_0x12_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x12",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 1
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_05_historical_diploma_expiry_reregistration/diploma_ok_0x09_raw_hex",
+          "name_ops": [],
+          "nversion_hex": "0x2",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x09",
+              "script_bytes": 42,
+              "value": 0,
+              "vout": 0
+            }
+          ],
+          "txid_recomputed_matches": true
+        },
+        {
+          "key": "/trace_06_voluntary_rebind_0x13_and_alien_p2pkh_hijack/t_rebind_raw_hex",
+          "name_ops": [
+            {
+              "address_kind": "p2wpkh",
+              "name": "id/t6-alice-v1",
+              "op": "NAME_UPDATE",
+              "value": "{}",
+              "vout": 1
+            }
+          ],
+          "nversion_hex": "0x7100",
+          "segwit": true,
+          "slnk_frames": [
+            {
+              "action": "0x13",
+              "script_bytes": 80,
+              "value": 0,
+              "vout": 2
+            }
+          ],
+          "txid_recomputed_matches": true
+        }
+      ],
+      "t_rebind": {
+        "key": "/trace_06_voluntary_rebind_0x13_and_alien_p2pkh_hijack/t_rebind_raw_hex",
+        "name_ops": [
+          {
+            "address_kind": "p2wpkh",
+            "name": "id/t6-alice-v1",
+            "op": "NAME_UPDATE",
+            "value": "{}",
+            "vout": 1
+          }
+        ],
+        "nversion_hex": "0x7100",
+        "segwit": true,
+        "slnk_frames": [
+          {
+            "action": "0x13",
+            "script_bytes": 80,
+            "value": 0,
+            "vout": 2
+          }
+        ],
+        "txid_recomputed_matches": true
+      },
+      "trace08_0x0b_raw_hex_recorded": false,
+      "trace08_keys": [
+        "cred_log_id",
+        "csv_128_fund_txid",
+        "csv_128_rejected_at_127",
+        "csv_128_spend_txid",
+        "csv_65535_cancel_txid",
+        "csv_65535_fund_txid",
+        "live_0x0b_break_txid",
+        "live_0x0b_cred_0x09_txid",
+        "offline_supplementary_checks",
+        "ssh_keygen_binary_used",
+        "verdicts"
+      ]
+    },
+    "sshsig_openssh": {
+      "checked": [
+        {
+          "case": "d15-hw-auth-challenge-ssh-ed25519-admit",
+          "openssh_bitflip_exit": 255,
+          "openssh_genuine_exit": 0,
+          "preimage_bytes": 103,
+          "preimage_equals_reference": true
+        },
+        {
+          "case": "wire/device_signature_algorithms/owner_command_ssh_ed25519",
+          "openssh_bitflip_exit": 255,
+          "openssh_genuine_exit": 0,
+          "preimage_bytes": 103,
+          "preimage_equals_reference": true
+        }
+      ],
+      "openssh_version": "OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026",
+      "real_keygen_vector": {
+        "openssh_exit": 0,
+        "openssh_exit_wrong_message": 255,
+        "preimage_equals_reference": true
+      },
+      "ssh_keygen": "/usr/bin/ssh-keygen"
+    },
+    "vector_chainviews": {
+      "abi_invalid": [
+        {
+          "case": "all-unhealthy-comparison-peers-refuses-chain-unhealthy",
+          "code": "CHAIN_UNHEALTHY",
+          "file": "security-conformance.json",
+          "first_error": "oneOf at /comparison_peers/0",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "branch-name-non-str-script",
+          "code": "CHAIN_SCRIPT_UNSUPPORTED",
+          "file": "security-conformance.json",
+          "first_error": "type at /names/id/alice",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "branch-name-bad-hex-script",
+          "code": "CHAIN_SCRIPT_UNSUPPORTED",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /names/id/alice",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "bnd-chain-obs-require-bracket-missing-rebracket-refuse",
+          "code": "CHAIN_OBSERVATION_VOID",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "bnd-chain-obs-bracket-tip-mismatch-refuse",
+          "code": "CHAIN_OBSERVATION_VOID",
+          "file": "security-conformance.json",
+          "first_error": "required at /observation_bracket",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d7-r1b-rebracket-missing-with-require-bracket-refuse",
+          "code": "CHAIN_OBSERVATION_VOID",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d8-cov-duplicate-opreturn-outputs-refuse",
+          "code": "CHAIN_FRAME_INVALID",
+          "file": "security-conformance.json",
+          "first_error": "type at /txs/33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-h1-omitted-txindex-refuse",
+          "code": "CHAIN_UNHEALTHY",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-h1-omitted-in-ibd-refuse",
+          "code": "CHAIN_UNHEALTHY",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-h1-omitted-node-reachable-refuse",
+          "code": "CHAIN_UNHEALTHY",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-h1-omitted-best-header-height-refuse",
+          "code": "CHAIN_UNHEALTHY",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-h1-omitted-clock-watermark-refuse",
+          "code": "CHAIN_CLOCK_ERROR",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-h1-omitted-observation-bracket-refuse",
+          "code": "CHAIN_OBSERVATION_VOID",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-h1-comparison-peer-missing-hash-at-tip-refuse",
+          "code": "CHAIN_UNHEALTHY",
+          "file": "security-conformance.json",
+          "first_error": "oneOf at /comparison_peers/0",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-l1-missing-ob-with-rebracket-tip-void",
+          "code": "CHAIN_OBSERVATION_VOID",
+          "file": "security-conformance.json",
+          "first_error": "required at /",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-l1-nondict-ob-with-rebracket-tip-void",
+          "code": "CHAIN_OBSERVATION_VOID",
+          "file": "security-conformance.json",
+          "first_error": "type at /observation_bracket",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d10-l1-migration-mempool-only-predecessor-spend-refuse",
+          "code": "SERVICE_MIGRATION_INVALID",
+          "file": "security-conformance.json",
+          "first_error": "type at /txs/371bf5e7b64abf712f856ee7016d1bcf7ae76fb3fca312969334d50be99c55d4",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d12-h5-assent-mempool-role-rotation-without-rbh-refuse",
+          "code": "CONTRACT_ASSENT_INVALID",
+          "file": "security-conformance.json",
+          "first_error": "oneOf at /names/id/alice-v2",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d12-mut-cp-missing-block-hash-chain-unhealthy",
+          "code": "CRED_ANCHOR_MISSING",
+          "file": "security-conformance.json",
+          "first_error": "required at /txs/a5e88d3f87963c066b2837d398c1aa2ad42d83022b7f00b5f560ef70dc0d903f",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-witness-w-non-dict-input-refuse",
+          "code": "CHAIN_TX_CONSTRUCTION",
+          "file": "security-conformance.json",
+          "first_error": "type at /txs/13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-witness-w-odd-last-wit-refuse",
+          "code": "CHAIN_TX_CONSTRUCTION",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /txs/13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-witness-w-nonhex-last-wit-refuse",
+          "code": "CHAIN_TX_CONSTRUCTION",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /txs/13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-witness-w-nonhex-prev-spk-refuse",
+          "code": "CHAIN_TX_CONSTRUCTION",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /txs/13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-witness-w-odd-sig-wit-refuse",
+          "code": "CHAIN_TX_CONSTRUCTION",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /txs/13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-witness-w-nonhex-sig-wit-refuse",
+          "code": "CHAIN_TX_CONSTRUCTION",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /txs/13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-chain-obs-network-mismatch-refuse",
+          "code": "CHAIN_MISMATCH",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /network",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-rebracket-non-dict-refuse",
+          "code": "CHAIN_CLOCK_ERROR",
+          "file": "security-conformance.json",
+          "first_error": "type at /rebracket_tip",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-0x0e-csv-nonlist-inputs-refuse",
+          "code": "GUARDIAN_INACTIVE",
+          "file": "security-conformance.json",
+          "first_error": "type at /txs/61380e1443b6f2c98b2ab357586b013406091c318ccbbd7727f121d2978c9948",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-0x0e-csv-bad-sequence-str-refuse",
+          "code": "GUARDIAN_INACTIVE",
+          "file": "security-conformance.json",
+          "first_error": "type at /txs/ce73a792f212a6e5eb509bc0dfd98f4379ddf9f334151acee614694913352cff",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-0x0e-csv-odd-der-sig-refuse",
+          "code": "GUARDIAN_INACTIVE",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /txs/8fa433f437eb8bf97a8c1bda0b1975e310805bf1a534696ce8fe65665f55fbb9",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-0x0e-csv-nonhex-der-sig-refuse",
+          "code": "GUARDIAN_INACTIVE",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /txs/3cf5c4dbbff07289c99d14a287743721baa0811945314150d1d6d6a9a8a174ca",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "d17-mut-0x0e-csv-nonhex-selector-refuse",
+          "code": "GUARDIAN_INACTIVE",
+          "file": "security-conformance.json",
+          "first_error": "pattern at /txs/67c152e996f3f70e439f28dd7cba00fd3448772819523085808a539ba70d1c3e",
+          "kind": "snapshot",
+          "verdict": "REFUSE"
+        },
+        {
+          "case": "trace-04-agent-guardian-intake.json",
+          "code": null,
+          "file": "trace-04-agent-guardian-intake.json",
+          "first_error": "required at /",
+          "kind": "patch",
+          "verdict": null
+        }
+      ],
+      "abi_invalid_count": 33,
+      "abi_invalid_non_refuse": [
+        {
+          "case": "trace-04-agent-guardian-intake.json",
+          "code": null,
+          "file": "trace-04-agent-guardian-intake.json",
+          "first_error": "required at /",
+          "kind": "patch",
+          "verdict": null
+        }
+      ],
+      "block_hash_violations": [
+        {
+          "block_hash_present": false,
+          "case": "d10-l1-migration-mempool-only-predecessor-spend-refuse",
+          "code": "SERVICE_MIGRATION_INVALID",
+          "confirmed_height": null,
+          "kind": "snapshot",
+          "txid": "371bf5e7b64abf712f856ee7016d1bcf7ae76fb3fca312969334d50be99c55d4",
+          "verdict": "REFUSE"
+        },
+        {
+          "block_hash_present": false,
+          "case": "d12-mut-cp-missing-block-hash-chain-unhealthy",
+          "code": "CRED_ANCHOR_MISSING",
+          "confirmed_height": 749200,
+          "kind": "snapshot",
+          "txid": "a5e88d3f87963c066b2837d398c1aa2ad42d83022b7f00b5f560ef70dc0d903f",
+          "verdict": "REFUSE"
+        },
+        {
+          "block_hash_present": true,
+          "case": "d17-bs4-orphan-issuance-block-hash-refuse",
+          "code": "CHAIN_DEPTH_INSUFFICIENT",
+          "confirmed_height": 749998,
+          "kind": "snapshot",
+          "txid": "33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193",
+          "verdict": "REFUSE"
+        },
+        {
+          "block_hash_present": false,
+          "case": "trace-04-agent-guardian-intake.json",
+          "code": null,
+          "confirmed_height": 749000,
+          "kind": "merge_patch_fragment",
+          "txid": "7bf64331dd48de92f8115ab2bae19ee3f72a3a538ef0347e46198e29e1a580b2",
+          "verdict": null
+        }
+      ],
+      "chainviews": 1680,
+      "confirmed_txs": 10975,
+      "missing_block_hash_rule": {
+        "spec05_line162_code": "CHAIN_UNHEALTHY",
+        "vector_case": "d12-mut-cp-missing-block-hash-chain-unhealthy",
+        "vector_expected": "CRED_ANCHOR_MISSING"
+      }
+    },
+    "wire_precedence": {
+      "all_agree": true,
+      "matrix": {
+        "17_digits": {
+          "agree": true,
+          "expected_from_prose": "WIRE_NUMBER",
+          "reference": "WIRE_NUMBER"
+        },
+        "1E400": {
+          "agree": true,
+          "expected_from_prose": "WIRE_NUMBER",
+          "reference": "WIRE_NUMBER"
+        },
+        "2^53": {
+          "agree": true,
+          "expected_from_prose": "WIRE_NUMBER",
+          "reference": "WIRE_NUMBER"
+        },
+        "BOM": {
+          "agree": true,
+          "expected_from_prose": "WIRE_JSON",
+          "reference": "WIRE_JSON"
+        },
+        "NaN_plus_dup": {
+          "agree": true,
+          "expected_from_prose": "WIRE_JSON",
+          "reference": "WIRE_JSON"
+        },
+        "U+007F": {
+          "agree": true,
+          "expected_from_prose": "WIRE_STRING",
+          "reference": "WIRE_STRING"
+        },
+        "U+FDD0_noncharacter_allowed_by_step4d": {
+          "agree": true,
+          "expected_from_prose": null,
+          "reference": null
+        },
+        "arabic_indic_digit": {
+          "agree": true,
+          "expected_from_prose": "WIRE_JSON",
+          "reference": "WIRE_JSON"
+        },
+        "depth16": {
+          "agree": true,
+          "expected_from_prose": null,
+          "reference": null
+        },
+        "depth17": {
+          "agree": true,
+          "expected_from_prose": "WIRE_SIZE",
+          "reference": "WIRE_SIZE"
+        },
+        "dup_plus_null": {
+          "agree": true,
+          "expected_from_prose": "WIRE_DUPLICATE",
+          "reference": "WIRE_DUPLICATE"
+        },
+        "escaped_A": {
+          "agree": true,
+          "expected_from_prose": "WIRE_NOT_CANONICAL",
+          "reference": "WIRE_NOT_CANONICAL"
+        },
+        "float_plus_null": {
+          "agree": true,
+          "expected_from_prose": "WIRE_VALUE",
+          "reference": "WIRE_VALUE"
+        },
+        "lone_surrogate_escape": {
+          "agree": true,
+          "expected_from_prose": "WIRE_STRING",
+          "reference": "WIRE_STRING"
+        },
+        "lone_surrogate_plus_null": {
+          "agree": true,
+          "expected_from_prose": "WIRE_VALUE",
+          "reference": "WIRE_VALUE"
+        },
+        "malformed_number": {
+          "agree": true,
+          "expected_from_prose": "WIRE_NUMBER",
+          "reference": "WIRE_NUMBER"
+        },
+        "malformed_number_plus_dup": {
+          "agree": true,
+          "expected_from_prose": "WIRE_DUPLICATE",
+          "reference": "WIRE_DUPLICATE"
+        },
+        "malformed_number_plus_null": {
+          "agree": true,
+          "expected_from_prose": "WIRE_VALUE",
+          "reference": "WIRE_VALUE"
+        },
+        "negative_int": {
+          "agree": true,
+          "expected_from_prose": "WIRE_NUMBER",
+          "reference": "WIRE_NUMBER"
+        },
+        "tab_plus_null": {
+          "agree": true,
+          "expected_from_prose": "WIRE_VALUE",
+          "reference": "WIRE_VALUE"
+        },
+        "trailing_space": {
+          "agree": true,
+          "expected_from_prose": "WIRE_JSON",
+          "reference": "WIRE_JSON"
+        },
+        "unsorted": {
+          "agree": true,
+          "expected_from_prose": "WIRE_NOT_CANONICAL",
+          "reference": "WIRE_NOT_CANONICAL"
+        }
+      },
+      "step2_internal_order": {
+        "depth17_plus_NaN": "WIRE_SIZE",
+        "depth17_unclosed": "WIRE_SIZE"
+      }
+    },
+    "witness_w": {
+      "admit_and_reserve": {
+        "baseline": {
+          "code": null,
+          "journal_writes": 2,
+          "prose_requires": "ADMIT",
+          "verdict": "ADMIT"
+        },
+        "extra_02": {
+          "code": null,
+          "journal_writes": 2,
+          "prose_requires": "REFUSE CHAIN_TX_CONSTRUCTION",
+          "verdict": "ADMIT"
+        },
+        "extra_32B_preimage": {
+          "code": null,
+          "journal_writes": 2,
+          "prose_requires": "REFUSE CHAIN_TX_CONSTRUCTION",
+          "verdict": "ADMIT"
+        },
+        "extra_DER_sighash_02": {
+          "code": "CHAIN_TX_CONSTRUCTION",
+          "journal_writes": 0,
+          "prose_requires": "REFUSE CHAIN_TX_CONSTRUCTION",
+          "verdict": "REFUSE"
+        }
+      },
+      "spec02_line192_excerpt": "  - **`P2WSH` (`00 20 <32B>`):** `len(witness) >= 2`, `SHA256(witness[-1]) == prevout_spk[2:34]`.",
+      "unit": {
+        "baseline": {
+          "prose_accepts": true,
+          "reference_accepts": true
+        },
+        "extra_02": {
+          "prose_accepts": false,
+          "reference_accepts": true
+        },
+        "extra_32B_preimage": {
+          "prose_accepts": false,
+          "reference_accepts": true
+        },
+        "extra_33B_pubkey": {
+          "prose_accepts": false,
+          "reference_accepts": true
+        },
+        "extra_DER_sighash_02": {
+          "prose_accepts": false,
+          "reference_accepts": false
+        },
+        "extra_malformed_0x30": {
+          "prose_accepts": false,
+          "reference_accepts": false
+        }
+      }
+    }
+  },
+  "quotas_budget": {
+    "b1_admission": {
+      "a": {
+        "code": null,
+        "grant_and_invocation_wire_valid": true,
+        "journal_entries": 2,
+        "labels": [
+          [
+            "book|volume",
+            "pages"
+          ]
+        ],
+        "quotas_used": [
+          [
+            "own:9a75265a387d6ad51b4a842ca3a6d145e23416d0f2881427d98f9c64b9aa4325",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "reservation_lines": [
+          [
+            "own",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            "1"
+          ]
+        ],
+        "verdict": "ADMIT"
+      },
+      "ab": {
+        "code": null,
+        "grant_and_invocation_wire_valid": true,
+        "journal_entries": 2,
+        "labels": [
+          [
+            "book|volume",
+            "pages"
+          ],
+          [
+            "book",
+            "volume|pages"
+          ]
+        ],
+        "quotas_used": [
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "reservation_lines": [
+          [
+            "own",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            "1"
+          ],
+          [
+            "own",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            "1"
+          ]
+        ],
+        "verdict": "ADMIT"
+      },
+      "ab_two_distinct_counters": true,
+      "ab_two_distinct_reservation_lines": true,
+      "ac": {
+        "code": null,
+        "grant_and_invocation_wire_valid": true,
+        "journal_entries": 2,
+        "labels": [
+          [
+            "book|volume",
+            "pages"
+          ],
+          [
+            "book",
+            "illustrations"
+          ]
+        ],
+        "quotas_used": [
+          [
+            "own:d4dd2516371f5c81ba3d2d2beee4c203c305a4a905ed069124f284fcb6ef19a8",
+            "seallink/count",
+            "book",
+            "illustrations",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "own:d4dd2516371f5c81ba3d2d2beee4c203c305a4a905ed069124f284fcb6ef19a8",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "reservation_lines": [
+          [
+            "own",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            "1"
+          ],
+          [
+            "own",
+            "seallink/count",
+            "book",
+            "illustrations",
+            "term",
+            "term",
+            "1"
+          ]
+        ],
+        "verdict": "ADMIT"
+      },
+      "b": {
+        "code": null,
+        "grant_and_invocation_wire_valid": true,
+        "journal_entries": 2,
+        "labels": [
+          [
+            "book",
+            "volume|pages"
+          ]
+        ],
+        "quotas_used": [
+          [
+            "own:00bbb8174121c52aee3051f09a9a840c2fb08ae79917efd520a100e4409948a6",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "reservation_lines": [
+          [
+            "own",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            "1"
+          ]
+        ],
+        "verdict": "ADMIT"
+      }
+    },
+    "b1_bearer": {
+      "session_a_grant_ab": {
+        "counters_after_use1": [
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "session:5ba53e5a2a598e11ff2175f06b219f1b7da81efcd2d4478196c333c8c8fb5989",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "distinct_counter_accounts": 3,
+        "open": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "replay": {
+          "chain_scope": [
+            "main",
+            "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+          ],
+          "continuity": null,
+          "quotas_equal": true,
+          "watermarks_equal": true
+        },
+        "use1": {
+          "code": null,
+          "debits": [
+            [
+              "session",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "term",
+              "term",
+              "1"
+            ],
+            [
+              "own",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "term",
+              "term",
+              "1"
+            ],
+            [
+              "own",
+              "seallink/count",
+              "book",
+              "volume|pages",
+              "term",
+              "term",
+              "1"
+            ]
+          ],
+          "verdict": "ADMIT",
+          "writes": 1
+        },
+        "use2_after_replay": {
+          "code": "QUOTA_EXCEEDED",
+          "debits": [],
+          "verdict": "REFUSE",
+          "writes": 0
+        },
+        "watermarks_after_use1": []
+      },
+      "session_ab_expect_4_counters": true,
+      "session_ab_grant_ab": {
+        "counters_after_use1": [
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "session:cac5b10426e0f8a57e08c5503e5176601c7791cd5e65155a19e43954dae6f945",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "session:cac5b10426e0f8a57e08c5503e5176601c7791cd5e65155a19e43954dae6f945",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "distinct_counter_accounts": 4,
+        "open": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "replay": {
+          "chain_scope": [
+            "main",
+            "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+          ],
+          "continuity": null,
+          "quotas_equal": true,
+          "watermarks_equal": true
+        },
+        "use1": {
+          "code": null,
+          "debits": [
+            [
+              "session",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "term",
+              "term",
+              "1"
+            ],
+            [
+              "own",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "term",
+              "term",
+              "1"
+            ],
+            [
+              "session",
+              "seallink/count",
+              "book",
+              "volume|pages",
+              "term",
+              "term",
+              "1"
+            ],
+            [
+              "own",
+              "seallink/count",
+              "book",
+              "volume|pages",
+              "term",
+              "term",
+              "1"
+            ]
+          ],
+          "verdict": "ADMIT",
+          "writes": 1
+        },
+        "use2_after_replay": {
+          "code": "QUOTA_EXCEEDED",
+          "debits": [],
+          "verdict": "REFUSE",
+          "writes": 0
+        },
+        "watermarks_after_use1": []
+      }
+    },
+    "b1_journal_seed_abi": {
+      "schema_refs_to_JournalSeed": 0,
+      "security_case_journal_seeds": 633,
+      "violations_by_path": {
+        "additionalProperties": 13,
+        "manifest_heads": 4,
+        "quotas_used": 1
+      }
+    },
+    "b1_lifecycle": {
+      "ab_term": {
+        "admit": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "after_admit": [
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "after_settle": [
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "replay": {
+          "chain_scope": [
+            "main",
+            "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+          ],
+          "commitment_equal": true,
+          "continuity": null,
+          "pos": 3,
+          "quotas_used": [
+            [
+              "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+              "seallink/count",
+              "book",
+              "volume|pages",
+              "term",
+              "term",
+              1
+            ],
+            [
+              "own:b018851fa8cb66ef516eabbcf9732bc5813ccba6e725f16e36f9097f8d742c2f",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "term",
+              "term",
+              1
+            ]
+          ],
+          "quotas_used_equal": true,
+          "watermarks_equal": true
+        },
+        "second_invocation": {
+          "code": "QUOTA_EXCEEDED",
+          "verdict": "REFUSE",
+          "writes": 0
+        },
+        "settle": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "settlement_kind": "settlement",
+        "settlement_lines": [
+          [
+            "own",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            "1",
+            "0"
+          ],
+          [
+            "own",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            "1",
+            "0"
+          ]
+        ],
+        "watermarks_after_settle": []
+      },
+      "ab_term_two_distinct_settled_counters": true
+    },
+    "b1_partial_exhaustion": {
+      "A1_B2": {
+        "after_first": [
+          [
+            "own:28188ecdc3248c2d4bc5f11eca1427d670894a21ad1f377c0dea666f4ccb3366",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            1
+          ],
+          [
+            "own:28188ecdc3248c2d4bc5f11eca1427d670894a21ad1f377c0dea666f4ccb3366",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            1
+          ]
+        ],
+        "first": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "second": {
+          "code": "QUOTA_EXCEEDED",
+          "verdict": "REFUSE"
+        },
+        "second_writes": 0
+      },
+      "A2_B1": {
+        "first": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "second": {
+          "code": "QUOTA_EXCEEDED",
+          "verdict": "REFUSE"
+        },
+        "second_writes": 0
+      },
+      "A2_B2": {
+        "after_second": [
+          [
+            "own:288a55e276ef7101c5ba17e0e1ba4829e4f00f1efbbdfaef9cbd5aca4276af98",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "term",
+            "term",
+            2
+          ],
+          [
+            "own:288a55e276ef7101c5ba17e0e1ba4829e4f00f1efbbdfaef9cbd5aca4276af98",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "term",
+            "term",
+            2
+          ]
+        ],
+        "first": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "second": {
+          "code": null,
+          "verdict": "ADMIT"
+        }
+      }
+    },
+    "b1_residual_string_qkeys": {
+      "actual_quota_usage": {
+        "a_only_string_key": {
+          "code": null,
+          "verdict": "ADMIT",
+          "writes": 1
+        },
+        "ab_string_key": {
+          "code": "WIRE_MEMBER",
+          "verdict": "REFUSE",
+          "writes": 0
+        },
+        "ab_tuple_keys": {
+          "code": null,
+          "verdict": "ADMIT",
+          "writes": 1
+        },
+        "b_only_string_key": {
+          "code": null,
+          "verdict": "ADMIT",
+          "writes": 1
+        }
+      },
+      "normalize_qkey_of_list_B": [
+        "seallink/count",
+        "book",
+        "volume|pages",
+        "seconds:3600"
+      ],
+      "normalize_qkey_of_string": [
+        "seallink/count",
+        "book|volume",
+        "pages",
+        "seconds:3600"
+      ],
+      "seed_quotas_used_B_spent": {
+        "grant_with_only_A": {
+          "code": "QUOTA_EXCEEDED",
+          "seeded_counter": [
+            [
+              "own:9a75265a387d6ad51b4a842ca3a6d145e23416d0f2881427d98f9c64b9aa4325",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "term",
+              "term",
+              1
+            ]
+          ],
+          "verdict": "REFUSE"
+        },
+        "grant_with_only_B": {
+          "code": null,
+          "seeded_counter": [
+            [
+              "own:00bbb8174121c52aee3051f09a9a840c2fb08ae79917efd520a100e4409948a6",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "term",
+              "term",
+              1
+            ]
+          ],
+          "verdict": "ADMIT"
+        }
+      },
+      "seed_quotas_used_B_spent_list_form": {
+        "code": "QUOTA_EXCEEDED",
+        "verdict": "REFUSE"
+      },
+      "seed_watermark_control_C": {
+        "code": "QUOTA_CLOCK_REGRESSION",
+        "seeded_watermarks": [
+          [
+            "seallink/count",
+            "book",
+            "illustrations",
+            "seconds:3600",
+            1795220070
+          ]
+        ],
+        "verdict": "REFUSE"
+      },
+      "seed_watermark_intended_for_B": {
+        "grant_with_only_A": {
+          "code": "QUOTA_CLOCK_REGRESSION",
+          "seeded_watermarks": [
+            [
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "seconds:3600",
+              1795220070
+            ]
+          ],
+          "verdict": "REFUSE"
+        },
+        "grant_with_only_B": {
+          "code": null,
+          "seeded_watermarks": null,
+          "verdict": "ADMIT"
+        }
+      },
+      "string_form_A": "seallink/count|book|volume|pages|seconds:3600",
+      "string_form_B": "seallink/count|book|volume|pages|seconds:3600",
+      "string_forms_identical": true
+    },
+    "b1_row_accounts": {
+      "accounts": [
+        "own",
+        "row"
+      ],
+      "distinct_witness_counters": 8,
+      "quota_sites_transformed": 4,
+      "replay_continuity": null,
+      "replay_quotas_equal": true,
+      "runs": {
+        "row1-call1": {
+          "code": null,
+          "verdict": "ADMIT",
+          "writes": 1
+        },
+        "row1-call2": {
+          "code": "QUOTA_EXCEEDED",
+          "verdict": "REFUSE",
+          "writes": 0
+        },
+        "row2-call1": {
+          "code": null,
+          "verdict": "ADMIT",
+          "writes": 1
+        }
+      },
+      "witness_counters": [
+        [
+          "own:2cf7f5bc07ea55d6f0774df79bb0e37ab5a3bfbebd52397d47f908337bc2e5da",
+          "seallink/count",
+          "book",
+          "volume|pages",
+          "term",
+          "term",
+          1
+        ],
+        [
+          "own:2cf7f5bc07ea55d6f0774df79bb0e37ab5a3bfbebd52397d47f908337bc2e5da",
+          "seallink/count",
+          "book|volume",
+          "pages",
+          "term",
+          "term",
+          1
+        ],
+        [
+          "own:e2d57067fdf993f7995daa4fd77362708062ab2de83dbc14a6f0d31de0d374a4",
+          "seallink/count",
+          "book",
+          "volume|pages",
+          "term",
+          "term",
+          1
+        ],
+        [
+          "own:e2d57067fdf993f7995daa4fd77362708062ab2de83dbc14a6f0d31de0d374a4",
+          "seallink/count",
+          "book|volume",
+          "pages",
+          "term",
+          "term",
+          1
+        ],
+        [
+          "row:005fe30294145447a94a6ce830d56ac7528870df42d1983e581897b94098f6b3:1",
+          "seallink/count",
+          "book",
+          "volume|pages",
+          "term",
+          "term",
+          1
+        ],
+        [
+          "row:005fe30294145447a94a6ce830d56ac7528870df42d1983e581897b94098f6b3:1",
+          "seallink/count",
+          "book|volume",
+          "pages",
+          "term",
+          "term",
+          1
+        ],
+        [
+          "row:005fe30294145447a94a6ce830d56ac7528870df42d1983e581897b94098f6b3:2",
+          "seallink/count",
+          "book",
+          "volume|pages",
+          "term",
+          "term",
+          1
+        ],
+        [
+          "row:005fe30294145447a94a6ce830d56ac7528870df42d1983e581897b94098f6b3:2",
+          "seallink/count",
+          "book|volume",
+          "pages",
+          "term",
+          "term",
+          1
+        ]
+      ]
+    },
+    "b1_seconds_window": {
+      "bearer": {
+        "counters_after_use1": [
+          [
+            "own:c42d117ddf737a888a216eda381dcd8c285f1b9609b44c1646863aabd581a74a",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "seconds:3600",
+            "sec:1795219200",
+            1
+          ],
+          [
+            "own:c42d117ddf737a888a216eda381dcd8c285f1b9609b44c1646863aabd581a74a",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "seconds:3600",
+            "sec:1795219200",
+            1
+          ],
+          [
+            "session:b0b7d2d0b5d0d1382fd0cb62e20088180c916dc91152e12f92aa33e2d0d94037",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "seconds:3600",
+            "sec:1795219200",
+            1
+          ],
+          [
+            "session:b0b7d2d0b5d0d1382fd0cb62e20088180c916dc91152e12f92aa33e2d0d94037",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "seconds:3600",
+            "sec:1795219200",
+            1
+          ]
+        ],
+        "distinct_counter_accounts": 4,
+        "open": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "replay": {
+          "chain_scope": [
+            "main",
+            "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+          ],
+          "continuity": null,
+          "quotas_equal": true,
+          "watermarks_equal": true
+        },
+        "use1": {
+          "code": null,
+          "debits": [
+            [
+              "session",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "seconds:3600",
+              "sec:1795219200",
+              "1"
+            ],
+            [
+              "own",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "seconds:3600",
+              "sec:1795219200",
+              "1"
+            ],
+            [
+              "session",
+              "seallink/count",
+              "book",
+              "volume|pages",
+              "seconds:3600",
+              "sec:1795219200",
+              "1"
+            ],
+            [
+              "own",
+              "seallink/count",
+              "book",
+              "volume|pages",
+              "seconds:3600",
+              "sec:1795219200",
+              "1"
+            ]
+          ],
+          "verdict": "ADMIT",
+          "writes": 1
+        },
+        "use2_after_replay": {
+          "code": "QUOTA_EXCEEDED",
+          "debits": [],
+          "verdict": "REFUSE",
+          "writes": 0
+        },
+        "watermarks_after_use1": [
+          [
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "seconds:3600",
+            1795220010
+          ],
+          [
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "seconds:3600",
+            1795220010
+          ]
+        ]
+      },
+      "bearer_two_watermarks": true,
+      "lifecycle": {
+        "admit": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "after_admit": [
+          [
+            "own:c42d117ddf737a888a216eda381dcd8c285f1b9609b44c1646863aabd581a74a",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "seconds:3600",
+            "sec:1795219200",
+            1
+          ],
+          [
+            "own:c42d117ddf737a888a216eda381dcd8c285f1b9609b44c1646863aabd581a74a",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "seconds:3600",
+            "sec:1795219200",
+            1
+          ]
+        ],
+        "after_settle": [
+          [
+            "own:c42d117ddf737a888a216eda381dcd8c285f1b9609b44c1646863aabd581a74a",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "seconds:3600",
+            "sec:1795219200",
+            1
+          ],
+          [
+            "own:c42d117ddf737a888a216eda381dcd8c285f1b9609b44c1646863aabd581a74a",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "seconds:3600",
+            "sec:1795219200",
+            1
+          ]
+        ],
+        "replay": {
+          "chain_scope": [
+            "main",
+            "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+          ],
+          "commitment_equal": true,
+          "continuity": null,
+          "pos": 3,
+          "quotas_used": [
+            [
+              "own:c42d117ddf737a888a216eda381dcd8c285f1b9609b44c1646863aabd581a74a",
+              "seallink/count",
+              "book",
+              "volume|pages",
+              "seconds:3600",
+              "sec:1795219200",
+              1
+            ],
+            [
+              "own:c42d117ddf737a888a216eda381dcd8c285f1b9609b44c1646863aabd581a74a",
+              "seallink/count",
+              "book|volume",
+              "pages",
+              "seconds:3600",
+              "sec:1795219200",
+              1
+            ]
+          ],
+          "quotas_used_equal": true,
+          "watermarks_equal": true
+        },
+        "second_invocation": {
+          "code": "QUOTA_EXCEEDED",
+          "verdict": "REFUSE",
+          "writes": 0
+        },
+        "settle": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "settlement_kind": "settlement",
+        "settlement_lines": [
+          [
+            "own",
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "seconds:3600",
+            "sec:1795219200",
+            "1",
+            "0"
+          ],
+          [
+            "own",
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "seconds:3600",
+            "sec:1795219200",
+            "1",
+            "0"
+          ]
+        ],
+        "watermarks_after_settle": [
+          [
+            "seallink/count",
+            "book",
+            "volume|pages",
+            "seconds:3600",
+            1795220010
+          ],
+          [
+            "seallink/count",
+            "book|volume",
+            "pages",
+            "seconds:3600",
+            1795220010
+          ]
+        ]
+      },
+      "lifecycle_two_watermarks": true
+    },
+    "h2_budget_cutoff": {
+      "largest_single_walk": 2,
+      "runs": {
+        "16384": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "2": {
+          "code": "CHAIN_FRAME_INVALID",
+          "verdict": "REFUSE"
+        },
+        "3": {
+          "code": null,
+          "verdict": "ADMIT"
+        },
+        "4": {
+          "code": null,
+          "verdict": "ADMIT"
+        }
+      },
+      "single_walk_fits_but_total_refused": true,
+      "total_visits_at_default": 3
+    },
+    "h2_budget_trace": {
+      "case": "d14-b07-log-handover-2hop-iterative-admit",
+      "code": null,
+      "distinct_budget_objects": 1,
+      "each_walk_starts_where_previous_ended": true,
+      "total_visits": 3,
+      "verdict": "ADMIT",
+      "walks": [
+        {
+          "budget_obj": 0,
+          "end_budget": 16382,
+          "passed_budget": true,
+          "returned": true,
+          "seq": 3,
+          "start_budget": 16384,
+          "visits": 2
+        },
+        {
+          "budget_obj": 0,
+          "end_budget": 16381,
+          "passed_budget": true,
+          "returned": true,
+          "seq": 2,
+          "start_budget": 16382,
+          "visits": 1
+        }
+      ]
+    },
+    "h2_fresh_meter_callgraph": {
+      "fresh_or_unforwarded_sites": [
+        {
+          "callee": "_verify_backing_grant_chain",
+          "caller": "admit_and_reserve",
+          "line": 10574,
+          "meter_arg": null
+        },
+        {
+          "callee": "verify_notary_act",
+          "caller": "_verify_backing_grant_chain",
+          "line": 11431,
+          "meter_arg": "[self.max_total_0x14_steps]"
+        },
+        {
+          "callee": "admit_and_reserve",
+          "caller": "verify_invocation",
+          "line": 11906,
+          "meter_arg": null
+        },
+        {
+          "callee": "_verify_backing_grant_chain",
+          "caller": "verify_session_open",
+          "line": 12023,
+          "meter_arg": null
+        }
+      ],
+      "per_entry_point": {
+        "admit_and_reserve": [
+          "_verify_backing_grant_chain->verify_notary_act@11431([self.max_total_0x14_steps])",
+          "admit_and_reserve->_verify_backing_grant_chain@10574(None)"
+        ],
+        "commit_result": [],
+        "verify_bearer_session": [],
+        "verify_invocation": [
+          "_verify_backing_grant_chain->verify_notary_act@11431([self.max_total_0x14_steps])",
+          "admit_and_reserve->_verify_backing_grant_chain@10574(None)",
+          "verify_invocation->admit_and_reserve@11906(None)"
+        ],
+        "verify_session_open": [
+          "_verify_backing_grant_chain->verify_notary_act@11431([self.max_total_0x14_steps])",
+          "verify_session_open->_verify_backing_grant_chain@12023(None)"
+        ]
+      },
+      "walk_capable_methods": [
+        "_authenticate_predecessor_chain",
+        "_check_smt_denial",
+        "_verify_0x14_utxo_chain",
+        "_verify_backing_grant_chain",
+        "_verify_log_tracked_item",
+        "_verify_state_record_inclusion_height",
+        "admit_and_reserve",
+        "verify_artifact_ticket",
+        "verify_credential",
+        "verify_invocation",
+        "verify_log_checkpoint",
+        "verify_log_fraud",
+        "verify_notary_act",
+        "verify_release",
+        "verify_session_open"
+      ]
+    }
+  },
+  "reorg_b3_b4": {
+    "b3_controls": {
+      "forged_signer_same_payload": {
+        "closure_entries_delta": 0,
+        "code": "WIRE_SIGNATURE",
+        "entries_delta": 0,
+        "new_entry_kinds": [],
+        "verdict": "REFUSE"
+      },
+      "honest_after_controls": {
+        "closure_entries_delta": 0,
+        "code": null,
+        "entries_delta": 1,
+        "new_entry_kinds": [
+          "log-head"
+        ],
+        "verdict": "ADMIT"
+      },
+      "opreturn_commits_other_object": {
+        "closure_entries_delta": 0,
+        "code": "CRED_ANCHOR_MISSING",
+        "entries_delta": 0,
+        "new_entry_kinds": [],
+        "verdict": "REFUSE"
+      }
+    },
+    "b3_fraud_4c": {
+      "honest_closures": 0,
+      "honest_rbf_pair_is_not_fraud": {
+        "code": "CHAIN_FRAME_INVALID",
+        "verdict": "REFUSE"
+      },
+      "legacy_closures": 1,
+      "object_id_linkage_is_fraud_4c": {
+        "code": null,
+        "verdict": "ADMIT"
+      }
+    },
+    "b3_hash": {
+      "after_T1_fee_replacement": {
+        "seq1": {
+          "changed_fields": [],
+          "object_id_equal": true,
+          "state_id_equal": true
+        },
+        "seq2": {
+          "changed_fields": [
+            "prev_log_outpoint"
+          ],
+          "object_id_equal": false,
+          "state_id_equal": true
+        },
+        "seq3": {
+          "changed_fields": [
+            "prev_log_outpoint"
+          ],
+          "object_id_equal": false,
+          "state_id_equal": true
+        }
+      },
+      "checks": {
+        "empty_root_seq1": true,
+        "independent_sid_equals_reference": true,
+        "prev_checkpoint_id_is_state_id": true,
+        "root_seq2": true,
+        "root_seq3": true
+      },
+      "control_draft16_object_id_linkage_state_equal": {
+        "seq1": true,
+        "seq2": true,
+        "seq3": false
+      }
+    },
+    "b3_jump": {
+      "honest_head_after": {
+        "block_hash": "0243f91bac4ba774c1ac3b57826be28a0a80b0b4177203063d2ea7ebf4892d88",
+        "checkpoint_object_id": "e35ae593030a48abc4cabc7ebb4e1fab845d523e9d55ce441343394b5a6deb0d",
+        "checkpoint_state_id": "2df5bf5c904bf06e607f5f33bc37140a2a50495e6dec93406658b022b4ce92c5",
+        "checkpoint_txid": "f4cc220cbc1fbb7b7c7c05a1b6ceaa3d15250b5114d8e1a1e41911eb491d3e04",
+        "max_seq": 3
+      },
+      "honest_with_proof": {
+        "closure_entries_delta": 0,
+        "code": null,
+        "entries_delta": 1,
+        "new_entry_kinds": [
+          "log-head"
+        ],
+        "verdict": "ADMIT"
+      },
+      "honest_without_proof": {
+        "closure_entries_delta": 0,
+        "code": "CHAIN_FRAME_INVALID",
+        "entries_delta": 0,
+        "new_entry_kinds": [],
+        "verdict": "REFUSE"
+      },
+      "mutated_seq1_with_proof": {
+        "closure_entries_delta": 1,
+        "code": "LOG_COMPROMISED",
+        "entries_delta": 1,
+        "new_entry_kinds": [
+          "closure"
+        ],
+        "verdict": "REFUSE"
+      },
+      "nonreorg_jump_broken_intermediate_link": {
+        "closure_entries_delta": 0,
+        "code": null,
+        "entries_delta": 1,
+        "new_entry_kinds": [
+          "log-head"
+        ],
+        "verdict": "ADMIT"
+      },
+      "nonreorg_jump_root_omits_persisted_state": {
+        "closure_entries_delta": 0,
+        "code": null,
+        "entries_delta": 1,
+        "new_entry_kinds": [
+          "log-head"
+        ],
+        "verdict": "ADMIT"
+      }
+    },
+    "b3_same_seq": {
+      "k1": {
+        "advance_next_seq": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "head_after": {
+          "block_hash": "15bd2d4abbf7f3dd64288a0840d712ae9bdcb28bd3fd2fbe7a8d4848f06dc99e",
+          "checkpoint_object_id": "827e207059b21eb819020e252ed64e7a422bd854c8182ffd992b95a997d6ec54",
+          "checkpoint_state_id": "8df401e14a0d6a7a9fae7eef698dde1760fdec2c756803bc4eefd035fe19d6cf",
+          "checkpoint_txid": "fbd36edfa718a30a333d4735d46c5cf4b9aa3527e4e92135ea683c10b55ffe68",
+          "max_seq": 1
+        },
+        "head_before": {
+          "block_hash": "7f0c30c2a24a47d7d323c12e44f0e2b89f62cc133ddaeaf40e7300b29dcb0d32",
+          "checkpoint_object_id": "827e207059b21eb819020e252ed64e7a422bd854c8182ffd992b95a997d6ec54",
+          "checkpoint_state_id": "8df401e14a0d6a7a9fae7eef698dde1760fdec2c756803bc4eefd035fe19d6cf",
+          "checkpoint_txid": "f50229285ba378013259c2c1c2200e3a3d9bae38a36ca85687ed6ead56168b33",
+          "max_seq": 1
+        },
+        "head_moved_to_new_tx": true,
+        "persist_original": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "rbf_same_seq": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "replay_log_heads_equal": true,
+        "state_id_invariant": true
+      },
+      "k2": {
+        "advance_next_seq": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "head_after": {
+          "block_hash": "e2c66b46006f231a7ee6847cd9bc18580b4ffaf242b2a537f20854a52b19bd91",
+          "checkpoint_object_id": "8bdbd7c520ceee63a4bcd20441eca788d56f11a4d10d4b017e4562146d969731",
+          "checkpoint_state_id": "4d970e6339b805d8a510d57e7866ab13e58bdcfb0488e9161781e9f8136bb879",
+          "checkpoint_txid": "643c34145f7aa5ee41a858594197c53cea2292aad6c7bec78616d3fe794b61bb",
+          "max_seq": 2
+        },
+        "head_before": {
+          "block_hash": "e2e7a9f4a1406c98dfa96389d21801d8edac4635439e69e35533c105ac2faf78",
+          "checkpoint_object_id": "e1c12c7a6591319bfe1e32f7f68dba036ae64d6c894dec3591e7c49fa9314347",
+          "checkpoint_state_id": "4d970e6339b805d8a510d57e7866ab13e58bdcfb0488e9161781e9f8136bb879",
+          "checkpoint_txid": "dff0518be4a4573766941ee74720aaf816cd479cb26ce77b94edf21ee8637f9e",
+          "max_seq": 2
+        },
+        "head_moved_to_new_tx": true,
+        "persist_original": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "rbf_same_seq": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "replay_log_heads_equal": true,
+        "state_id_invariant": true
+      },
+      "k3": {
+        "head_after": {
+          "block_hash": "6cc59b66ebb11d581d2ace5b6a0ec2195bba10c6fddf92668b7c82a9951a43e3",
+          "checkpoint_object_id": "6ffc038a7c6335ed81bc692673d3abd18e95a9213bf1cd2f566fdb5f4de5196d",
+          "checkpoint_state_id": "2df5bf5c904bf06e607f5f33bc37140a2a50495e6dec93406658b022b4ce92c5",
+          "checkpoint_txid": "cbcc8fc2ab4f1c6fd6f7dd496b3d8619421abeaf7a65dd5f47cd6c0b4e833ac0",
+          "max_seq": 3
+        },
+        "head_before": {
+          "block_hash": "65c197dc99df3a350b086ab5578c511e11226e929cb6a8a584c60944d989556b",
+          "checkpoint_object_id": "6dcd912c6be77f85760ca13429b46bc0f3312968ec0b1f8cdd4cecf211694fd5",
+          "checkpoint_state_id": "2df5bf5c904bf06e607f5f33bc37140a2a50495e6dec93406658b022b4ce92c5",
+          "checkpoint_txid": "922dc0d1590078c600c252c4c1832a176978ee12010955fc2c7b42bb846adf22",
+          "max_seq": 3
+        },
+        "head_moved_to_new_tx": true,
+        "persist_original": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "rbf_same_seq": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "replay_log_heads_equal": true,
+        "state_id_invariant": true
+      },
+      "last_anchor_only": {
+        "k2": {
+          "head_txid_updated": true,
+          "payload_identical": true,
+          "rbf_same_seq": {
+            "closure_entries_delta": 0,
+            "code": null,
+            "entries_delta": 1,
+            "new_entry_kinds": [
+              "log-head"
+            ],
+            "verdict": "ADMIT"
+          }
+        },
+        "k3": {
+          "head_txid_updated": true,
+          "payload_identical": true,
+          "rbf_same_seq": {
+            "closure_entries_delta": 0,
+            "code": null,
+            "entries_delta": 1,
+            "new_entry_kinds": [
+              "log-head"
+            ],
+            "verdict": "ADMIT"
+          }
+        }
+      }
+    },
+    "b3_substitute": {
+      "seq2_batch_root_only_inconsistent": {
+        "closure_entries_delta": 0,
+        "code": "CHAIN_FRAME_INVALID",
+        "entries_delta": 0,
+        "new_entry_kinds": [],
+        "verdict": "REFUSE"
+      },
+      "sub-2-batch_root-full_reorg_T1_replaced": {
+        "closure_survives_replay": true,
+        "honest_after_closure": {
+          "closure_entries_delta": 0,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 0,
+          "new_entry_kinds": [],
+          "verdict": "REFUSE"
+        },
+        "only_changed_semantic_fields": [
+          "batch_count",
+          "batch_root",
+          "cumulative_entries_count"
+        ],
+        "substituted": {
+          "closure_entries_delta": 1,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "closure"
+          ],
+          "verdict": "REFUSE"
+        }
+      },
+      "sub-2-batch_root-last_block_only": {
+        "closure_survives_replay": true,
+        "honest_after_closure": {
+          "closure_entries_delta": 0,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 0,
+          "new_entry_kinds": [],
+          "verdict": "REFUSE"
+        },
+        "only_changed_semantic_fields": [
+          "batch_count",
+          "batch_root",
+          "cumulative_entries_count"
+        ],
+        "substituted": {
+          "closure_entries_delta": 1,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "closure"
+          ],
+          "verdict": "REFUSE"
+        }
+      },
+      "sub-2-denials_root-full_reorg_T1_replaced": {
+        "closure_survives_replay": true,
+        "honest_after_closure": {
+          "closure_entries_delta": 0,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 0,
+          "new_entry_kinds": [],
+          "verdict": "REFUSE"
+        },
+        "only_changed_semantic_fields": [
+          "denials_root"
+        ],
+        "substituted": {
+          "closure_entries_delta": 1,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "closure"
+          ],
+          "verdict": "REFUSE"
+        }
+      },
+      "sub-2-denials_root-last_block_only": {
+        "closure_survives_replay": true,
+        "honest_after_closure": {
+          "closure_entries_delta": 0,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 0,
+          "new_entry_kinds": [],
+          "verdict": "REFUSE"
+        },
+        "only_changed_semantic_fields": [
+          "denials_root"
+        ],
+        "substituted": {
+          "closure_entries_delta": 1,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "closure"
+          ],
+          "verdict": "REFUSE"
+        }
+      },
+      "sub-3-batch_root-full_reorg_T1_replaced": {
+        "closure_survives_replay": true,
+        "honest_after_closure": {
+          "closure_entries_delta": 0,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 0,
+          "new_entry_kinds": [],
+          "verdict": "REFUSE"
+        },
+        "only_changed_semantic_fields": [
+          "batch_root"
+        ],
+        "substituted": {
+          "closure_entries_delta": 1,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "closure"
+          ],
+          "verdict": "REFUSE"
+        }
+      },
+      "sub-3-batch_root-last_block_only": {
+        "closure_survives_replay": true,
+        "honest_after_closure": {
+          "closure_entries_delta": 0,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 0,
+          "new_entry_kinds": [],
+          "verdict": "REFUSE"
+        },
+        "only_changed_semantic_fields": [
+          "batch_root"
+        ],
+        "substituted": {
+          "closure_entries_delta": 1,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "closure"
+          ],
+          "verdict": "REFUSE"
+        }
+      },
+      "sub-3-denials_root-full_reorg_T1_replaced": {
+        "closure_survives_replay": true,
+        "honest_after_closure": {
+          "closure_entries_delta": 0,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 0,
+          "new_entry_kinds": [],
+          "verdict": "REFUSE"
+        },
+        "only_changed_semantic_fields": [
+          "denials_root"
+        ],
+        "substituted": {
+          "closure_entries_delta": 1,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "closure"
+          ],
+          "verdict": "REFUSE"
+        }
+      },
+      "sub-3-denials_root-last_block_only": {
+        "closure_survives_replay": true,
+        "honest_after_closure": {
+          "closure_entries_delta": 0,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 0,
+          "new_entry_kinds": [],
+          "verdict": "REFUSE"
+        },
+        "only_changed_semantic_fields": [
+          "denials_root"
+        ],
+        "substituted": {
+          "closure_entries_delta": 1,
+          "code": "LOG_COMPROMISED",
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "closure"
+          ],
+          "verdict": "REFUSE"
+        }
+      }
+    },
+    "b3_walk": {
+      "closures": 0,
+      "heads": {
+        "1": {
+          "head_txid_is_new": true,
+          "journal_state_id": "8df401e14a0d6a7a9fae7eef698dde1760fdec2c756803bc4eefd035fe19d6cf",
+          "max_seq": 1,
+          "original_state_id": "8df401e14a0d6a7a9fae7eef698dde1760fdec2c756803bc4eefd035fe19d6cf"
+        },
+        "2": {
+          "head_txid_is_new": true,
+          "journal_state_id": "4d970e6339b805d8a510d57e7866ab13e58bdcfb0488e9161781e9f8136bb879",
+          "max_seq": 2,
+          "original_state_id": "4d970e6339b805d8a510d57e7866ab13e58bdcfb0488e9161781e9f8136bb879"
+        },
+        "3": {
+          "head_txid_is_new": true,
+          "journal_state_id": "2df5bf5c904bf06e607f5f33bc37140a2a50495e6dec93406658b022b4ce92c5",
+          "max_seq": 3,
+          "original_state_id": "2df5bf5c904bf06e607f5f33bc37140a2a50495e6dec93406658b022b4ce92c5"
+        }
+      },
+      "steps": {
+        "persist_seq1_original": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "seq1_after_T1_replacement": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "seq2_after_T1_replacement": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        },
+        "seq3_after_T1_replacement": {
+          "closure_entries_delta": 0,
+          "code": null,
+          "entries_delta": 1,
+          "new_entry_kinds": [
+            "log-head"
+          ],
+          "verdict": "ADMIT"
+        }
+      }
+    },
+    "b4_d16_witness": {
+      "replacement_omits_auth": {
+        "accepted": true,
+        "code": null,
+        "entries_delta": 1,
+        "head": {
+          "anchoring_txid_label": "Urepl",
+          "removed_sets": {
+            "auth": 3
+          },
+          "seq": 5,
+          "sets": {
+            "card": 1
+          }
+        }
+      },
+      "replacement_readds_auth_seq3": {
+        "accepted": false,
+        "code": "MANIFEST_ROLLBACK",
+        "entries_delta": 0,
+        "head": {
+          "anchoring_txid_label": "fff85db76ed566db7925ffb7384c5c0e5fbb7fddf73515adcf645f95160064c1",
+          "removed_sets": {
+            "auth": 3
+          },
+          "seq": 4,
+          "sets": {}
+        }
+      }
+    },
+    "b4_login": {
+      "entries_before": [],
+      "entry_kinds_after": [
+        "manifest-head",
+        "nonce"
+      ],
+      "login": {
+        "code": null,
+        "verdict": "ADMIT"
+      },
+      "manifest_heads_recorded": 1,
+      "refused_login_bad_proof": {
+        "code": "AUTH_KEY_UNPINNED",
+        "entry_kinds_after": [
+          "manifest-head"
+        ],
+        "verdict": "REFUSE"
+      }
+    },
+    "b4_reorg": {
+      "1_U0_initial": {
+        "accepted": true,
+        "code": null,
+        "entries_delta": 1,
+        "head": {
+          "anchoring_txid_label": "U0",
+          "removed_sets": {},
+          "seq": 3,
+          "sets": {
+            "auth": 3,
+            "card": 1
+          }
+        }
+      },
+      "2_U1_removes_auth": {
+        "accepted": true,
+        "code": null,
+        "entries_delta": 1,
+        "head": {
+          "anchoring_txid_label": "U1",
+          "removed_sets": {
+            "auth": 3
+          },
+          "seq": 4,
+          "sets": {
+            "card": 1
+          }
+        }
+      },
+      "3_reorg_U1_orphaned_U1b_without_auth": {
+        "accepted": true,
+        "code": null,
+        "entries_delta": 1,
+        "head": {
+          "anchoring_txid_label": "U1b",
+          "removed_sets": {
+            "auth": 3
+          },
+          "seq": 4,
+          "sets": {
+            "card": 2
+          }
+        }
+      },
+      "4a_reorg_readd_auth_seq3_le_removed": {
+        "accepted": false,
+        "code": "MANIFEST_ROLLBACK",
+        "entries_delta": 0,
+        "head": {
+          "anchoring_txid_label": "U1b",
+          "removed_sets": {
+            "auth": 3
+          },
+          "seq": 4,
+          "sets": {
+            "card": 2
+          }
+        }
+      },
+      "4b_reorg_readd_auth_seq4_gt_removed": {
+        "accepted": true,
+        "code": null,
+        "entries_delta": 1,
+        "head": {
+          "anchoring_txid_label": "U1d",
+          "removed_sets": {},
+          "seq": 4,
+          "sets": {
+            "auth": 4,
+            "card": 2
+          }
+        }
+      },
+      "5_linear_after_4b_auth_back_to_3": {
+        "accepted": false,
+        "code": "MANIFEST_ROLLBACK",
+        "entries_delta": 0,
+        "head": {
+          "anchoring_txid_label": "U1d",
+          "removed_sets": {},
+          "seq": 4,
+          "sets": {
+            "auth": 4,
+            "card": 2
+          }
+        }
+      },
+      "6_reorg_U1d_orphaned_final_chain_identical_to_4a": {
+        "accepted": true,
+        "code": null,
+        "entries_delta": 1,
+        "head": {
+          "anchoring_txid_label": "U1c",
+          "removed_sets": {},
+          "seq": 4,
+          "sets": {
+            "auth": 3,
+            "card": 2
+          }
+        }
+      },
+      "7_same_manifest_reanchored_by_new_update": {
+        "accepted": true,
+        "code": null,
+        "entries_delta": 0,
+        "head": {
+          "anchoring_txid_label": "U0",
+          "removed_sets": {},
+          "seq": 3,
+          "sets": {
+            "auth": 3,
+            "card": 1
+          }
+        }
+      },
+      "order_dependent_verdict_on_identical_chain": true
+    },
+    "b4_replay": {
+      "continuity_after_replay": null,
+      "manifest_heads_equal": true,
+      "removed_sets_after_replay": {
+        "auth": 3
+      },
+      "reorg_readd_auth_seq3_after_restart": {
+        "accepted": false,
+        "code": "MANIFEST_ROLLBACK",
+        "entries_delta": 0,
+        "head": {
+          "anchoring_txid_label": "U1",
+          "removed_sets": {
+            "auth": 3
+          },
+          "seq": 4,
+          "sets": {
+            "card": 1
+          }
+        }
+      }
+    }
+  },
+  "reviewed_trees": {
+    "conformance": "28542b44bb381a4c17d9b05aaa387326ae3c99ca",
+    "profiles": "4c0867d7da5f063c300d102746489ac5fd7b93c1",
+    "registry": "2cbe72577dc5cc971e4c43ff9bfbc7276755d57b",
+    "schemas": "8919b9edb9df1758fc6af225f85e6ece93c8f622",
+    "spec": "b383dc3bced1c365cc22b9994498f17efac544b4",
+    "tools": "5ea28eae87f330367d32d0ade6ceeb2faf7cef1b",
+    "vectors": "30ce41ca0b289204147747c45fd6f1a8819ef39c"
+  },
+  "spv": {
+    "b5_mtp_context": {
+      "genesis_checkpoint_h0_page_0_12": {
+        "all_core_exact": true,
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303000001,
+            "height": 1,
+            "median": 1303000001,
+            "ntime": 1303217980,
+            "window_len": 1
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303217980,
+            "height": 2,
+            "median": 1303217980,
+            "ntime": 1303219757,
+            "window_len": 2
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303217980,
+            "height": 3,
+            "median": 1303217980,
+            "ntime": 1303220423,
+            "window_len": 3
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303219757,
+            "height": 4,
+            "median": 1303219757,
+            "ntime": 1303221632,
+            "window_len": 4
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303219757,
+            "height": 5,
+            "median": 1303219757,
+            "ntime": 1303222623,
+            "window_len": 5
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303220423,
+            "height": 6,
+            "median": 1303220423,
+            "ntime": 1303222994,
+            "window_len": 6
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303220423,
+            "height": 7,
+            "median": 1303220423,
+            "ntime": 1303225459,
+            "window_len": 7
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303221632,
+            "height": 8,
+            "median": 1303221632,
+            "ntime": 1303225555,
+            "window_len": 8
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303221632,
+            "height": 9,
+            "median": 1303221632,
+            "ntime": 1303228783,
+            "window_len": 9
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 10,
+            "median": 1303222623,
+            "ntime": 1303232397,
+            "window_len": 10
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303222623,
+            "ntime": 1303232605,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "n_mtp_checks": 12,
+        "page_heights": [
+          0,
+          12
+        ],
+        "verdict": "ADMIT",
+        "window_lens": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          11
+        ]
+      },
+      "mature_h10_10_times": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or len(r11) != min(h_num + 1, 11)",
+        "condition_line": "tools/seallink_verifier.py:9319",
+        "decided_at": "tools/seallink_verifier.py:9322",
+        "mtp_checks": [],
+        "page_heights": [
+          10,
+          12
+        ],
+        "recent_11_times_len": 10,
+        "verdict": "REFUSE"
+      },
+      "mature_h10_12_times": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "and validate_against_schema(",
+        "condition_line": "tools/seallink_verifier.py:9283",
+        "decided_at": "tools/seallink_verifier.py:9290",
+        "mtp_checks": [],
+        "page_heights": [
+          10,
+          12
+        ],
+        "recent_11_times_len": 12,
+        "verdict": "REFUSE"
+      },
+      "mature_h10_full_11": {
+        "all_core_exact": true,
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303222623,
+            "ntime": 1303232605,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "n_mtp_checks": 2,
+        "page_heights": [
+          10,
+          12
+        ],
+        "verdict": "ADMIT",
+        "window_lens": [
+          11,
+          11
+        ]
+      },
+      "mature_h10_last_time_wrong": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or r11[-1] != ntime",
+        "condition_line": "tools/seallink_verifier.py:9320",
+        "decided_at": "tools/seallink_verifier.py:9322",
+        "mtp_checks": [],
+        "page_heights": [
+          10,
+          12
+        ],
+        "recent_11_times_len": 11,
+        "verdict": "REFUSE"
+      },
+      "mature_h10_only_1_time": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or len(r11) != min(h_num + 1, 11)",
+        "condition_line": "tools/seallink_verifier.py:9319",
+        "decided_at": "tools/seallink_verifier.py:9322",
+        "mtp_checks": [],
+        "page_heights": [
+          10,
+          12
+        ],
+        "recent_11_times_len": 1,
+        "verdict": "REFUSE"
+      },
+      "mature_h11_full_11": {
+        "all_core_exact": true,
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "n_mtp_checks": 1,
+        "page_heights": [
+          11,
+          12
+        ],
+        "verdict": "ADMIT",
+        "window_lens": [
+          11
+        ]
+      },
+      "median_eq_next_time_refuse": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if ntime <= win[len(win) // 2]:",
+        "condition_line": "tools/seallink_verifier.py:9333",
+        "decided_at": "tools/seallink_verifier.py:9334",
+        "mtp_checks": [
+          {
+            "core_exact": false,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303232605,
+            "ntime": 1303232605,
+            "window_len": 11
+          }
+        ],
+        "next_header_time": 1303232605,
+        "page_heights": [
+          10,
+          12
+        ],
+        "supplied_median": 1303232605,
+        "verdict": "REFUSE"
+      },
+      "median_next_time_minus_1_admit": {
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": false,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303232604,
+            "ntime": 1303232605,
+            "window_len": 11
+          },
+          {
+            "core_exact": false,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303232604,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "next_header_time": 1303232605,
+        "page_heights": [
+          10,
+          12
+        ],
+        "supplied_median": 1303232604,
+        "verdict": "ADMIT"
+      },
+      "near_genesis_h5_exact_6": {
+        "all_core_exact": true,
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303220423,
+            "height": 6,
+            "median": 1303220423,
+            "ntime": 1303222994,
+            "window_len": 6
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303220423,
+            "height": 7,
+            "median": 1303220423,
+            "ntime": 1303225459,
+            "window_len": 7
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303221632,
+            "height": 8,
+            "median": 1303221632,
+            "ntime": 1303225555,
+            "window_len": 8
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303221632,
+            "height": 9,
+            "median": 1303221632,
+            "ntime": 1303228783,
+            "window_len": 9
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 10,
+            "median": 1303222623,
+            "ntime": 1303232397,
+            "window_len": 10
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303222623,
+            "ntime": 1303232605,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "n_mtp_checks": 7,
+        "page_heights": [
+          5,
+          12
+        ],
+        "verdict": "ADMIT",
+        "window_lens": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          11
+        ]
+      },
+      "near_genesis_h5_long_7": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or len(r11) != min(h_num + 1, 11)",
+        "condition_line": "tools/seallink_verifier.py:9319",
+        "decided_at": "tools/seallink_verifier.py:9322",
+        "mtp_checks": [],
+        "page_heights": [
+          5,
+          12
+        ],
+        "recent_11_times_len": 7,
+        "verdict": "REFUSE"
+      },
+      "near_genesis_h5_short_5": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or len(r11) != min(h_num + 1, 11)",
+        "condition_line": "tools/seallink_verifier.py:9319",
+        "decided_at": "tools/seallink_verifier.py:9322",
+        "mtp_checks": [],
+        "page_heights": [
+          5,
+          12
+        ],
+        "recent_11_times_len": 5,
+        "verdict": "REFUSE"
+      }
+    },
+    "continuation": {
+      "page_a_10_11": {
+        "all_core_exact": true,
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303222623,
+            "ntime": 1303232605,
+            "window_len": 11
+          }
+        ],
+        "n_mtp_checks": 1,
+        "page_heights": [
+          10,
+          11
+        ],
+        "verdict": "ADMIT",
+        "window_lens": [
+          11
+        ]
+      },
+      "page_a_presenter_nhc_tampered": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or (\"recent_11_times\" in nhc and [int(t) for t in nhc[\"recent_11_times\"]] != computed_nhc[\"recent_11_times\"])",
+        "condition_line": "tools/seallink_verifier.py:9377",
+        "decided_at": "tools/seallink_verifier.py:9379",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303222623,
+            "ntime": 1303232605,
+            "window_len": 11
+          }
+        ],
+        "page_heights": [
+          10,
+          11
+        ],
+        "verdict": "REFUSE"
+      },
+      "page_a_returned": {
+        "next_cursor": {
+          "height": 0,
+          "owner_policy": {
+            "kind": "key",
+            "pk": "036aad52eda3387a75b685f23e88ffa543acf425d19ee9ba6e552f5d4be59117b9"
+          },
+          "txid": "737def5d98c68edc288c8dfbaefd164decaa1ff01523276cf80e86ac37e7e11b",
+          "vout": 0
+        },
+        "next_header_checkpoint": {
+          "block_hash": "00000000003cbb66761697e4db68de4f5a9f2fd57b47ddfdc345f38526411a31",
+          "epoch_start_time": 1303000001,
+          "height": 11,
+          "nbits_hex": "1c007fff",
+          "recent_11_times": [
+            1303217980,
+            1303219757,
+            1303220423,
+            1303221632,
+            1303222623,
+            1303222994,
+            1303225459,
+            1303225555,
+            1303228783,
+            1303232397,
+            1303232605
+          ]
+        }
+      },
+      "page_b_11_12_carried": {
+        "all_core_exact": true,
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "n_mtp_checks": 1,
+        "page_heights": [
+          11,
+          12
+        ],
+        "verdict": "ADMIT",
+        "window_lens": [
+          11
+        ]
+      },
+      "page_b_checkpoint_wrong_hash": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or bhash_hex != trusted_checkpoint[\"block_hash\"]",
+        "condition_line": "tools/seallink_verifier.py:9317",
+        "decided_at": "tools/seallink_verifier.py:9322",
+        "mtp_checks": [],
+        "page_heights": [
+          11,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "page_b_expected_cursor_missing": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if has_cursor_fields:",
+        "condition_line": "tools/seallink_verifier.py:9387",
+        "decided_at": "tools/seallink_verifier.py:9388",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "page_heights": [
+          11,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "page_b_expected_cursor_wrong_height": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or int(pp[\"cursor_height\"]) != int(expected_cursor[\"height\"])",
+        "condition_line": "tools/seallink_verifier.py:9401",
+        "decided_at": "tools/seallink_verifier.py:9403",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "page_heights": [
+          11,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "page_b_expected_cursor_wrong_txid": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "or pp[\"cursor_txid\"] != expected_cursor[\"txid\"]",
+        "condition_line": "tools/seallink_verifier.py:9399",
+        "decided_at": "tools/seallink_verifier.py:9403",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "page_heights": [
+          11,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "page_b_without_checkpoint": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if current_time is None or trusted_checkpoint is None:",
+        "condition_line": "tools/seallink_verifier.py:9278",
+        "decided_at": "tools/seallink_verifier.py:9279",
+        "mtp_checks": [],
+        "page_heights": [
+          11,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "single_page_10_12": {
+        "all_core_exact": true,
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303222623,
+            "ntime": 1303232605,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "n_mtp_checks": 2,
+        "page_heights": [
+          10,
+          12
+        ],
+        "verdict": "ADMIT",
+        "window_lens": [
+          11,
+          11
+        ]
+      },
+      "two_pages_equal_single_page": true
+    },
+    "h1_work_semantics": {
+      "core_cumulative_chainwork_h2": 6597271099392,
+      "max_first_page_work_from_genesis_lt_core_cw5000": true,
+      "max_headers_per_page_schema": 5000,
+      "nhc_carries_chainwork": false,
+      "nhc_from_page_0_1": {
+        "block_hash": "000000000036cba77f97fb033dd770830614e2e4f21b61abb0a893472d0bbbb5",
+        "epoch_start_time": 1303000001,
+        "height": 1,
+        "nbits_hex": "1c007fff",
+        "recent_11_times": [
+          1303000001,
+          1303217980
+        ]
+      },
+      "page_0_1_min_0": {
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303000001,
+            "height": 1,
+            "median": 1303000001,
+            "ntime": 1303217980,
+            "window_len": 1
+          }
+        ],
+        "page_heights": [
+          0,
+          1
+        ],
+        "verdict": "ADMIT"
+      },
+      "page_0_1_min_cw2": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if total_chainwork < minimum_chainwork:",
+        "condition_line": "tools/seallink_verifier.py:9359",
+        "decided_at": "tools/seallink_verifier.py:9360",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303000001,
+            "height": 1,
+            "median": 1303000001,
+            "ntime": 1303217980,
+            "window_len": 1
+          }
+        ],
+        "page_heights": [
+          0,
+          1
+        ],
+        "verdict": "REFUSE"
+      },
+      "page_0_2_min_cw2": {
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303000001,
+            "height": 1,
+            "median": 1303000001,
+            "ntime": 1303217980,
+            "window_len": 1
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303217980,
+            "height": 2,
+            "median": 1303217980,
+            "ntime": 1303219757,
+            "window_len": 2
+          }
+        ],
+        "page_heights": [
+          0,
+          2
+        ],
+        "verdict": "ADMIT"
+      },
+      "page_1_2_from_nhc_min_0": {
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303217980,
+            "height": 2,
+            "median": 1303217980,
+            "ntime": 1303219757,
+            "window_len": 2
+          }
+        ],
+        "page_heights": [
+          1,
+          2
+        ],
+        "verdict": "ADMIT"
+      },
+      "page_1_2_from_nhc_min_cw2": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if total_chainwork < minimum_chainwork:",
+        "condition_line": "tools/seallink_verifier.py:9359",
+        "decided_at": "tools/seallink_verifier.py:9360",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303217980,
+            "height": 2,
+            "median": 1303217980,
+            "ntime": 1303219757,
+            "window_len": 2
+          }
+        ],
+        "page_heights": [
+          1,
+          2
+        ],
+        "verdict": "REFUSE"
+      }
+    },
+    "mainnet_fixture": {
+      "all_checks_pass": true,
+      "chainwork_4999": "00000000000000000000000000000000000000000000000000216947156ec7d0",
+      "chainwork_5000": "00000000000000000000000000000000000000000000000000216b94bc6764ce",
+      "checks": [
+        "dsha256(header)==hash",
+        "prev-hash linkage 0..12",
+        "hash(0)==GENESIS_MAIN==SPEC-02 pin",
+        "PoW<=target(bits)",
+        "mediantime==Core GetMedianTimePast",
+        "chainwork(h)-chainwork(h-1)==GetBlockProof(bits_h) for 0..12 and 5000"
+      ],
+      "heights_checked": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "spec02_pinned_main_genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
+    },
+    "nonregtest_genesis_mode": {
+      "main_future_time_exact_7200": {
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303222623,
+            "ntime": 1303232605,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "page_heights": [
+          10,
+          12
+        ],
+        "verdict": "ADMIT"
+      },
+      "main_future_time_plus_7201": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if current_time is not None and ntime > current_time + 7200:",
+        "condition_line": "tools/seallink_verifier.py:9335",
+        "decided_at": "tools/seallink_verifier.py:9336",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222623,
+            "height": 11,
+            "median": 1303222623,
+            "ntime": 1303232605,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303222994,
+            "height": 12,
+            "median": 1303222994,
+            "ntime": 1303234514,
+            "window_len": 11
+          }
+        ],
+        "page_heights": [
+          10,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "main_genesis_checkpoint_page_0_1_default_min_work": {
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mediantime_parent": 1303000001,
+            "height": 1,
+            "median": 1303000001,
+            "ntime": 1303217980,
+            "window_len": 1
+          }
+        ],
+        "page_heights": [
+          0,
+          1
+        ],
+        "page_work": 4398180732928,
+        "result_detail_keys": [
+          "final_owner_policy",
+          "name",
+          "next_cursor",
+          "next_header_checkpoint",
+          "verified_tip_height",
+          "verified_updates"
+        ],
+        "verdict": "ADMIT"
+      },
+      "main_missing_current_time": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if current_time is None or trusted_checkpoint is None:",
+        "condition_line": "tools/seallink_verifier.py:9278",
+        "decided_at": "tools/seallink_verifier.py:9279",
+        "mtp_checks": [],
+        "page_heights": [
+          10,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "main_page_0_12_no_checkpoint": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if current_time is None or trusted_checkpoint is None:",
+        "condition_line": "tools/seallink_verifier.py:9278",
+        "decided_at": "tools/seallink_verifier.py:9279",
+        "mtp_checks": [],
+        "page_heights": [
+          0,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "main_page_0_12_no_checkpoint_min_work_set": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if current_time is None or trusted_checkpoint is None:",
+        "condition_line": "tools/seallink_verifier.py:9278",
+        "decided_at": "tools/seallink_verifier.py:9279",
+        "mtp_checks": [],
+        "page_heights": [
+          0,
+          12
+        ],
+        "verdict": "REFUSE"
+      },
+      "published_vector_admitting_height0_checkpoint_on_main": {
+        "case": "d16-b09-tier2-mainnet-height0-exact-work-admit",
+        "expected_verdict": "ADMIT",
+        "minimum_chainwork": 2199090366464,
+        "trusted_checkpoint_height": 0
+      }
+    },
+    "regtest_trace07": {
+      "fixture": "conformance/traces-regtest/trace-07-tier2-spv-fixture.json",
+      "full_page_header_heights": [
+        651,
+        661
+      ],
+      "full_page_update_heights": [
+        651,
+        652,
+        659,
+        661
+      ],
+      "full_page_with_checkpoint": {
+        "code": null,
+        "condition": "if pp.get(\"has_more\") and prev_h_u is not None and final_owner_pol is not None:",
+        "condition_line": "tools/seallink_verifier.py:9566",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "details_summary": {
+          "final_owner_policy": {
+            "kind": "multisig",
+            "m": 2,
+            "pks": [
+              "02e9c4cefc95a78826bb60114fab1d555834dec4462218ce461c64e4c3acdde12e",
+              "02fba1e4b8f70b80a8dfa41f3da6afae63ca55d871fe5711b79bb20b29e13c48b9"
+            ]
+          },
+          "has_next_cursor": false,
+          "n_verified_updates": 4,
+          "owner_authored": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "verified_tip_height": 661
+        },
+        "matches_expected_final_owner_policy": true,
+        "matches_expected_owner_authored": true,
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 652,
+            "median": 1796118530,
+            "ntime": 1796118539,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 653,
+            "median": 1796118530,
+            "ntime": 1796118542,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 654,
+            "median": 1796118530,
+            "ntime": 1796118545,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 655,
+            "median": 1796118530,
+            "ntime": 1796118553,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118531,
+            "height": 656,
+            "median": 1796118531,
+            "ntime": 1796118560,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118536,
+            "height": 657,
+            "median": 1796118536,
+            "ntime": 1796118568,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118539,
+            "height": 658,
+            "median": 1796118539,
+            "ntime": 1796118575,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118542,
+            "height": 659,
+            "median": 1796118542,
+            "ntime": 1796118579,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118545,
+            "height": 660,
+            "median": 1796118545,
+            "ntime": 1796118589,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118553,
+            "height": 661,
+            "median": 1796118553,
+            "ntime": 1796118593,
+            "window_len": 11
+          }
+        ],
+        "verdict": "ADMIT"
+      },
+      "page_1_header_only_correct_policy": {
+        "code": null,
+        "condition": "if pp.get(\"has_more\") and prev_h_u is not None and final_owner_pol is not None:",
+        "condition_line": "tools/seallink_verifier.py:9566",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "details_summary": {
+          "final_owner_policy": {
+            "kind": "key",
+            "pk": "0309f54b29e942f33d1200c2315fe168c52ef190d3ae8752851e78fa7f1f47a13e"
+          },
+          "has_next_cursor": false,
+          "n_verified_updates": 0,
+          "owner_authored": [],
+          "verified_tip_height": 659
+        },
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 652,
+            "median": 1796118530,
+            "ntime": 1796118539,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 653,
+            "median": 1796118530,
+            "ntime": 1796118542,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 654,
+            "median": 1796118530,
+            "ntime": 1796118545,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 655,
+            "median": 1796118530,
+            "ntime": 1796118553,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118531,
+            "height": 656,
+            "median": 1796118531,
+            "ntime": 1796118560,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118536,
+            "height": 657,
+            "median": 1796118536,
+            "ntime": 1796118568,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118539,
+            "height": 658,
+            "median": 1796118539,
+            "ntime": 1796118575,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118542,
+            "height": 659,
+            "median": 1796118542,
+            "ntime": 1796118579,
+            "window_len": 11
+          }
+        ],
+        "verdict": "ADMIT"
+      },
+      "page_1_header_only_unrelated_expected_policy": {
+        "code": null,
+        "condition": "if pp.get(\"has_more\") and prev_h_u is not None and final_owner_pol is not None:",
+        "condition_line": "tools/seallink_verifier.py:9566",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "details_summary": {
+          "final_owner_policy": {
+            "kind": "key",
+            "pk": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+          },
+          "has_next_cursor": false,
+          "n_verified_updates": 0,
+          "owner_authored": [],
+          "verified_tip_height": 659
+        },
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 652,
+            "median": 1796118530,
+            "ntime": 1796118539,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 653,
+            "median": 1796118530,
+            "ntime": 1796118542,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 654,
+            "median": 1796118530,
+            "ntime": 1796118545,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 655,
+            "median": 1796118530,
+            "ntime": 1796118553,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118531,
+            "height": 656,
+            "median": 1796118531,
+            "ntime": 1796118560,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118536,
+            "height": 657,
+            "median": 1796118536,
+            "ntime": 1796118568,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118539,
+            "height": 658,
+            "median": 1796118539,
+            "ntime": 1796118575,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118542,
+            "height": 659,
+            "median": 1796118542,
+            "ntime": 1796118579,
+            "window_len": 11
+          }
+        ],
+        "unrelated_policy": {
+          "kind": "key",
+          "pk": "0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798"
+        },
+        "verdict": "ADMIT"
+      },
+      "page_1_with_checkpoint": {
+        "code": null,
+        "condition": "res_details[\"next_cursor\"] = {",
+        "condition_line": "tools/seallink_verifier.py:9567",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "details_summary": {
+          "final_owner_policy": {
+            "kind": "multisig",
+            "m": 2,
+            "pks": [
+              "02e9c4cefc95a78826bb60114fab1d555834dec4462218ce461c64e4c3acdde12e",
+              "02fba1e4b8f70b80a8dfa41f3da6afae63ca55d871fe5711b79bb20b29e13c48b9"
+            ]
+          },
+          "has_next_cursor": true,
+          "n_verified_updates": 3,
+          "owner_authored": [
+            false,
+            true,
+            false
+          ],
+          "verified_tip_height": 659
+        },
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 652,
+            "median": 1796118530,
+            "ntime": 1796118539,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 653,
+            "median": 1796118530,
+            "ntime": 1796118542,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 654,
+            "median": 1796118530,
+            "ntime": 1796118545,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 655,
+            "median": 1796118530,
+            "ntime": 1796118553,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118531,
+            "height": 656,
+            "median": 1796118531,
+            "ntime": 1796118560,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118536,
+            "height": 657,
+            "median": 1796118536,
+            "ntime": 1796118568,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118539,
+            "height": 658,
+            "median": 1796118539,
+            "ntime": 1796118575,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118542,
+            "height": 659,
+            "median": 1796118542,
+            "ntime": 1796118579,
+            "window_len": 11
+          }
+        ],
+        "verdict": "ADMIT"
+      },
+      "page_1_without_firstupdate": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if not chain_link_ok:",
+        "condition_line": "tools/seallink_verifier.py:9438",
+        "decided_at": "tools/seallink_verifier.py:9439",
+        "details_summary": null,
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 652,
+            "median": 1796118530,
+            "ntime": 1796118539,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 653,
+            "median": 1796118530,
+            "ntime": 1796118542,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 654,
+            "median": 1796118530,
+            "ntime": 1796118545,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118530,
+            "height": 655,
+            "median": 1796118530,
+            "ntime": 1796118553,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118531,
+            "height": 656,
+            "median": 1796118531,
+            "ntime": 1796118560,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118536,
+            "height": 657,
+            "median": 1796118536,
+            "ntime": 1796118568,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118539,
+            "height": 658,
+            "median": 1796118539,
+            "ntime": 1796118575,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118542,
+            "height": 659,
+            "median": 1796118542,
+            "ntime": 1796118579,
+            "window_len": 11
+          }
+        ],
+        "verdict": "REFUSE"
+      },
+      "page_2_carried": {
+        "code": null,
+        "condition": "if pp.get(\"has_more\") and prev_h_u is not None and final_owner_pol is not None:",
+        "condition_line": "tools/seallink_verifier.py:9566",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "details_summary": {
+          "final_owner_policy": {
+            "kind": "multisig",
+            "m": 2,
+            "pks": [
+              "02e9c4cefc95a78826bb60114fab1d555834dec4462218ce461c64e4c3acdde12e",
+              "02fba1e4b8f70b80a8dfa41f3da6afae63ca55d871fe5711b79bb20b29e13c48b9"
+            ]
+          },
+          "has_next_cursor": false,
+          "n_verified_updates": 1,
+          "owner_authored": [
+            true
+          ],
+          "verified_tip_height": 661
+        },
+        "final_matches_expected": true,
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118545,
+            "height": 660,
+            "median": 1796118545,
+            "ntime": 1796118589,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118553,
+            "height": 661,
+            "median": 1796118553,
+            "ntime": 1796118593,
+            "window_len": 11
+          }
+        ],
+        "verdict": "ADMIT"
+      },
+      "page_2_expected_cursor_missing": {
+        "code": "TICKET_PROOF_INVALID",
+        "condition": "if has_cursor_fields:",
+        "condition_line": "tools/seallink_verifier.py:9387",
+        "decided_at": "tools/seallink_verifier.py:9388",
+        "details_summary": null,
+        "mtp_checks": [
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118545,
+            "height": 660,
+            "median": 1796118545,
+            "ntime": 1796118589,
+            "window_len": 11
+          },
+          {
+            "core_exact": true,
+            "core_mtp_parent": 1796118553,
+            "height": 661,
+            "median": 1796118553,
+            "ntime": 1796118593,
+            "window_len": 11
+          }
+        ],
+        "verdict": "REFUSE"
+      },
+      "regtest_full_page_no_checkpoint": {
+        "code": null,
+        "condition": "if pp.get(\"has_more\") and prev_h_u is not None and final_owner_pol is not None:",
+        "condition_line": "tools/seallink_verifier.py:9566",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "details_summary": {
+          "final_owner_policy": {
+            "kind": "multisig",
+            "m": 2,
+            "pks": [
+              "02e9c4cefc95a78826bb60114fab1d555834dec4462218ce461c64e4c3acdde12e",
+              "02fba1e4b8f70b80a8dfa41f3da6afae63ca55d871fe5711b79bb20b29e13c48b9"
+            ]
+          },
+          "has_next_cursor": false,
+          "n_verified_updates": 4,
+          "owner_authored": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "verified_tip_height": 661
+        },
+        "mtp_checks": [
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118530,
+            "height": 652,
+            "median": 1796118536,
+            "ntime": 1796118539,
+            "window_len": 1
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118530,
+            "height": 653,
+            "median": 1796118539,
+            "ntime": 1796118542,
+            "window_len": 2
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118530,
+            "height": 654,
+            "median": 1796118539,
+            "ntime": 1796118545,
+            "window_len": 3
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118530,
+            "height": 655,
+            "median": 1796118542,
+            "ntime": 1796118553,
+            "window_len": 4
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118531,
+            "height": 656,
+            "median": 1796118542,
+            "ntime": 1796118560,
+            "window_len": 5
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118536,
+            "height": 657,
+            "median": 1796118545,
+            "ntime": 1796118568,
+            "window_len": 6
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118539,
+            "height": 658,
+            "median": 1796118545,
+            "ntime": 1796118575,
+            "window_len": 7
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118542,
+            "height": 659,
+            "median": 1796118553,
+            "ntime": 1796118579,
+            "window_len": 8
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118545,
+            "height": 660,
+            "median": 1796118553,
+            "ntime": 1796118589,
+            "window_len": 9
+          },
+          {
+            "core_exact": false,
+            "core_mtp_parent": 1796118553,
+            "height": 661,
+            "median": 1796118560,
+            "ntime": 1796118593,
+            "window_len": 10
+          }
+        ],
+        "mtp_window_lens": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "verdict": "ADMIT"
+      },
+      "tip_expiry_tip_690_last_update_661": {
+        "code": null,
+        "condition": "if pp.get(\"has_more\") and prev_h_u is not None and final_owner_pol is not None:",
+        "condition_line": "tools/seallink_verifier.py:9566",
+        "decided_at": "tools/seallink_verifier.py:9573",
+        "details_summary": {
+          "final_owner_policy": {
+            "kind": "multisig",
+            "m": 2,
+            "pks": [
+              "02e9c4cefc95a78826bb60114fab1d555834dec4462218ce461c64e4c3acdde12e",
+              "02fba1e4b8f70b80a8dfa41f3da6afae63ca55d871fe5711b79bb20b29e13c48b9"
+            ]
+          },
+          "has_next_cursor": false,
+          "n_verified_updates": 4,
+          "owner_authored": [
+            false,
+            true,
+            false,
+            true
+          ],
+          "verified_tip_height": 690
+        },
+        "synthetic_headers_appended": 29,
+        "verdict": "ADMIT"
+      },
+      "tip_expiry_tip_691_last_update_661": {
+        "code": "NAME_EXPIRED",
+        "condition": "if prev_h >= prev_h_u + name_expiry:",
+        "condition_line": "tools/seallink_verifier.py:9519",
+        "decided_at": "tools/seallink_verifier.py:9520",
+        "details_summary": null,
+        "synthetic_headers_appended": 30,
+        "verdict": "REFUSE"
+      }
+    }
+  }
+}
