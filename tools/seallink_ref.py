@@ -20,6 +20,7 @@ import functools
 import hashlib
 import hmac
 import json
+import math
 import re
 import struct
 from typing import Any
@@ -158,11 +159,16 @@ def clause_commit(salt_hex: str, clause_obj: dict[str, Any]) -> str:
     return tagged_hash("seallink-clause/1", salt_bytes + jcs_encode(clause_obj, allow_lf_paths=CLAUSE_LF_PATHS)).hex()
 
 
-def journal_commit_init(journal_id_hex: str) -> str:
-    jid = bytes.fromhex(journal_id_hex)
-    if len(jid) != 32:
+def journal_commit_init(journal_id_hex: str, network: str, genesis_hex: str) -> str:
+    if not isinstance(journal_id_hex, str) or not HEX64_RE.match(journal_id_hex):
         raise ValueError("journal_id must be 32 bytes")
-    return tagged_hash("seallink-journal/1", jid).hex()
+    if not isinstance(genesis_hex, str) or not HEX64_RE.match(genesis_hex):
+        raise ValueError("genesis must be 32 bytes")
+    if not isinstance(network, str) or not network:
+        raise ValueError("network must be a non-empty string")
+    jid = bytes.fromhex(journal_id_hex)
+    gen = bytes.fromhex(genesis_hex)
+    return tagged_hash("seallink-journal/1", jid + gen + network.encode("utf-8")).hex()
 
 
 def journal_commit_step(prev_commit_hex: str, entry_obj: dict[str, Any]) -> str:
@@ -175,6 +181,15 @@ def journal_commit_step(prev_commit_hex: str, entry_obj: dict[str, Any]) -> str:
 # ============================================================================
 
 # Exact schema paths annotated with "x-seallink-allow-lf": true (SPEC-01 §1 SL-WIRE-005)
+ALLOW_LF_ENVELOPE_BY_TYPE: dict[str, frozenset[tuple[str, ...]]] = {
+    "seallink-grant/1": frozenset({("payload", "terms_text")}),
+    "seallink-termination/1": frozenset({("payload", "reason")}),
+}
+ALLOW_LF_BARE_BY_TYPE: dict[str, frozenset[tuple[str, ...]]] = {
+    "seallink-grant/1": frozenset({("terms_text",)}),
+    "seallink-termination/1": frozenset({("reason",)}),
+    "seallink-card/1": frozenset({("role",)}),
+}
 ALLOW_LF_BY_TYPE: dict[str, frozenset[tuple[str, ...]]] = {
     "seallink-grant/1": frozenset({("payload", "terms_text"), ("terms_text",)}),
     "seallink-termination/1": frozenset({("reason",), ("payload", "reason")}),
@@ -186,28 +201,45 @@ MAX_UINT53_STR = "9007199254740991"
 MAX_UINT64 = 18446744073709551615
 UINT64_STR_RE = re.compile(r"\A(0|[1-9][0-9]{0,19})\Z")
 HEX64_RE = re.compile(r"\A[0-9a-f]{64}\Z")
+HEX66_COMPRESSED_RE = re.compile(r"\A0[23][0-9a-f]{64}\Z")
+HEX128_RE = re.compile(r"\A[0-9a-f]{128}\Z")
+HEX_EVEN_LOWER_RE = re.compile(r"\A(?:[0-9a-f]{2})+\Z")
+
+
+def _extract_root_type_and_shape(obj: Any) -> tuple[str | None, bool]:
+    """Extract canonical object type matching SPEC-01 Step 6 (payload.type before top-level type) and envelope flag."""
+    if not isinstance(obj, dict):
+        return None, False
+    p = obj.get("payload")
+    if isinstance(p, dict) and isinstance(p.get("type"), str):
+        return p["type"], True
+    t = obj.get("type")
+    if isinstance(t, str):
+        return t, False
+    return None, False
 
 
 def _extract_root_type(obj: Any) -> str | None:
-    if not isinstance(obj, dict):
-        return None
-    t = obj.get("type")
-    if isinstance(t, str):
-        return t
-    p = obj.get("payload")
-    if isinstance(p, dict) and isinstance(p.get("type"), str):
-        return p["type"]
-    return None
+    return _extract_root_type_and_shape(obj)[0]
 
 
 def _path_allows_lf(
     root_type: str | None,
     path: tuple[str, ...],
     extra_allow_lf: frozenset[tuple[str, ...]] | None = None,
+    *,
+    is_envelope: bool | None = None,
 ) -> bool:
     if extra_allow_lf is not None and path in extra_allow_lf:
         return True
-    allowed = ALLOW_LF_BY_TYPE.get(root_type) if root_type is not None else None
+    if root_type is None:
+        return False
+    if is_envelope is True:
+        allowed = ALLOW_LF_ENVELOPE_BY_TYPE.get(root_type)
+    elif is_envelope is False:
+        allowed = ALLOW_LF_BARE_BY_TYPE.get(root_type)
+    else:
+        allowed = ALLOW_LF_BY_TYPE.get(root_type)
     return bool(allowed and path in allowed)
 
 
@@ -250,6 +282,8 @@ def _jcs_serialize(
     path: tuple[str, ...] = (),
     depth: int = 0,
     allow_lf_paths: frozenset[tuple[str, ...]] | None = None,
+    *,
+    is_envelope: bool | None = None,
 ) -> str:
     if isinstance(val, bool):
         return "true" if val else "false"
@@ -260,7 +294,7 @@ def _jcs_serialize(
     if isinstance(val, float):
         raise ValueError("WIRE_NUMBER")
     if isinstance(val, str):
-        allow_lf = _path_allows_lf(root_type, path, allow_lf_paths)
+        allow_lf = _path_allows_lf(root_type, path, allow_lf_paths, is_envelope=is_envelope)
         if not _validate_string(val, allow_lf):
             raise ValueError("WIRE_STRING")
         return _encode_jcs_str(val)
@@ -268,7 +302,10 @@ def _jcs_serialize(
         next_depth = depth + 1
         if next_depth > 16:
             raise ValueError("WIRE_SIZE")
-        return "[" + ",".join(_jcs_serialize(x, root_type, path + ("[]",), next_depth, allow_lf_paths) for x in val) + "]"
+        return "[" + ",".join(
+            _jcs_serialize(x, root_type, path + ("[]",), next_depth, allow_lf_paths, is_envelope=is_envelope)
+            for x in val
+        ) + "]"
     if isinstance(val, dict):
         next_depth = depth + 1
         if next_depth > 16:
@@ -278,15 +315,23 @@ def _jcs_serialize(
         for k, v in items:
             if not isinstance(k, str) or not _validate_string(k, False):
                 raise ValueError("WIRE_STRING")
-            parts.append(f"{_encode_jcs_str(k)}:{_jcs_serialize(v, root_type, path + (k,), next_depth, allow_lf_paths)}")
+            parts.append(
+                f"{_encode_jcs_str(k)}:{_jcs_serialize(v, root_type, path + (k,), next_depth, allow_lf_paths, is_envelope=is_envelope)}"
+            )
         return "{" + ",".join(parts) + "}"
     raise ValueError("WIRE_VALUE")
 
 
-def jcs_encode(obj: dict[str, Any], *, allow_lf_paths: frozenset[tuple[str, ...]] | None = None) -> bytes:
+def jcs_encode(
+    obj: dict[str, Any],
+    *,
+    allow_lf_paths: frozenset[tuple[str, ...]] | None = None,
+    allow_typed_lf: bool = True,
+) -> bytes:
     if not isinstance(obj, dict):
         raise ValueError("WIRE_JSON")
-    return _jcs_serialize(obj, _extract_root_type(obj), (), 0, allow_lf_paths).encode("utf-8")
+    root_type, is_env = _extract_root_type_and_shape(obj) if allow_typed_lf else (None, False)
+    return _jcs_serialize(obj, root_type, (), 0, allow_lf_paths, is_envelope=is_env).encode("utf-8")
 
 
 def _collect_depth_and_value_errors(
@@ -296,6 +341,8 @@ def _collect_depth_and_value_errors(
     depth: int,
     errs: set[str],
     allow_lf_paths: frozenset[tuple[str, ...]] | None = None,
+    *,
+    is_envelope: bool | None = None,
 ) -> None:
     if val is None:
         errs.add("WIRE_VALUE")
@@ -308,18 +355,18 @@ def _collect_depth_and_value_errors(
     if isinstance(val, int):
         return
     if isinstance(val, str):
-        if not _validate_string(val, _path_allows_lf(root_type, path, allow_lf_paths)):
+        if not _validate_string(val, _path_allows_lf(root_type, path, allow_lf_paths, is_envelope=is_envelope)):
             errs.add("WIRE_STRING")
         return
     if isinstance(val, list):
         for item in val:
-            _collect_depth_and_value_errors(item, root_type, path + ("[]",), depth + 1, errs, allow_lf_paths)
+            _collect_depth_and_value_errors(item, root_type, path + ("[]",), depth + 1, errs, allow_lf_paths, is_envelope=is_envelope)
         return
     if isinstance(val, dict):
         for k, v in val.items():
             if not _validate_string(k, False):
                 errs.add("WIRE_STRING")
-            _collect_depth_and_value_errors(v, root_type, path + (k,), depth + 1, errs, allow_lf_paths)
+            _collect_depth_and_value_errors(v, root_type, path + (k,), depth + 1, errs, allow_lf_paths, is_envelope=is_envelope)
         return
     errs.add("WIRE_VALUE")
 
@@ -402,17 +449,20 @@ def jcs_validate(
     max_bytes: int = 1048576,
     *,
     allow_lf_paths: frozenset[tuple[str, ...]] | None = None,
+    allow_typed_lf: bool = True,
 ) -> tuple[bool, Any]:
     """Validate raw bytes against SPEC-01 §1-2 pipeline steps 1..6 (whole-tree precedence: WIRE_SIZE -> WIRE_JSON -> WIRE_DUPLICATE -> WIRE_VALUE -> WIRE_NUMBER -> WIRE_STRING -> WIRE_NOT_CANONICAL)."""
     if len(raw) > max_bytes:
         return False, "WIRE_SIZE"
+    if raw.startswith(b"\xef\xbb\xbf"):
+        return False, "WIRE_JSON"
     try:
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
         return False, "WIRE_JSON"
 
-    # SL-WIRE-002: single RFC 8259 JSON object with no leading or trailing bytes (including whitespace)
-    if not text or text[0] in " \t\r\n" or text[-1] in " \t\r\n":
+    # SL-WIRE-002: single RFC 8259 JSON object with no leading or trailing bytes (including whitespace or BOM)
+    if not text or text[0] != "{" or text[-1] in " \t\r\n":
         return False, "WIRE_JSON"
 
     # Iterative depth guard enforcing SPEC-01 §7 Step 2 (lexical depth > 16 -> immediate WIRE_SIZE; H-20, F-19)
@@ -459,7 +509,7 @@ def jcs_validate(
     except _JsonConstantError:
         return False, "WIRE_JSON"
     except json.JSONDecodeError as exc:
-        if _is_malformed_number_error(text, exc.pos):
+        if not exc.msg.startswith("Expecting property name") and _is_malformed_number_error(text, exc.pos):
             return False, "WIRE_NUMBER"
         return False, "WIRE_JSON"
 
@@ -467,9 +517,9 @@ def jcs_validate(
         return False, "WIRE_JSON"
     if dup_found:
         return False, "WIRE_DUPLICATE"
-    root_type = _extract_root_type(obj)
+    root_type, is_env = _extract_root_type_and_shape(obj) if allow_typed_lf else (None, False)
     val_errs: set[str] = set()
-    _collect_depth_and_value_errors(obj, root_type, (), 0, val_errs, allow_lf_paths)
+    _collect_depth_and_value_errors(obj, root_type, (), 0, val_errs, allow_lf_paths, is_envelope=is_env)
     if bad_num:
         val_errs.add("WIRE_NUMBER")
     # Strict whole-tree precedence (SPEC-01 §7, R3 Blocker #5): WIRE_VALUE before WIRE_NUMBER before WIRE_STRING!
@@ -477,7 +527,7 @@ def jcs_validate(
         if code in val_errs:
             return False, code
 
-    reencoded = jcs_encode(obj, allow_lf_paths=allow_lf_paths)
+    reencoded = jcs_encode(obj, allow_lf_paths=allow_lf_paths, allow_typed_lf=allow_typed_lf)
     if reencoded != raw:
         return False, "WIRE_NOT_CANONICAL"
     return True, obj
@@ -619,23 +669,15 @@ def compressed_pubkey(privkey: bytes) -> str:
 
 
 def is_valid_xonly_pubkey(hex_pk: str) -> bool:
-    if len(hex_pk) != 64 or hex_pk != hex_pk.lower():
+    if not isinstance(hex_pk, str) or not HEX64_RE.match(hex_pk):
         return False
-    try:
-        x = int(hex_pk, 16)
-    except ValueError:
-        return False
-    return _lift_x(x) is not None
+    return _lift_x(int(hex_pk, 16)) is not None
 
 
 def is_valid_compressed_pubkey(hex_pk: str) -> bool:
-    if len(hex_pk) != 66 or hex_pk != hex_pk.lower() or hex_pk[:2] not in ("02", "03"):
+    if not isinstance(hex_pk, str) or not HEX66_COMPRESSED_RE.match(hex_pk):
         return False
-    try:
-        x = int(hex_pk[2:], 16)
-    except ValueError:
-        return False
-    return _lift_x(x) is not None
+    return _lift_x(int(hex_pk[2:], 16)) is not None
 
 
 def schnorr_sign(msg32: bytes, privkey: bytes, aux_rand: bytes = b"\x00" * 32) -> str:
@@ -665,15 +707,12 @@ def schnorr_sign(msg32: bytes, privkey: bytes, aux_rand: bytes = b"\x00" * 32) -
 
 @functools.lru_cache(maxsize=16384)
 def schnorr_verify(msg32: bytes, pubkey_hex: str, sig_hex: str) -> bool:
-    if len(msg32) != 32 or len(pubkey_hex) != 64 or len(sig_hex) != 128:
+    if len(msg32) != 32 or not isinstance(pubkey_hex, str) or not isinstance(sig_hex, str):
         return False
-    if pubkey_hex != pubkey_hex.lower() or sig_hex != sig_hex.lower():
+    if not HEX64_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
         return False
-    try:
-        px_bytes = bytes.fromhex(pubkey_hex)
-        sig_bytes = bytes.fromhex(sig_hex)
-    except ValueError:
-        return False
+    px_bytes = bytes.fromhex(pubkey_hex)
+    sig_bytes = bytes.fromhex(sig_hex)
     pt = _lift_x(int.from_bytes(px_bytes, "big"))
     if pt is None:
         return False
@@ -708,11 +747,13 @@ ALL_DEVICE_ALGS = frozenset({
     "fido2-eddsa",
 })
 FIDO2_ALGS = frozenset({"fido2-es256", "fido2-eddsa"})
-RP_ID_RE = re.compile(r"\A(localhost|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+)\Z")
+RP_ID_RE = re.compile(
+    r"\A(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)\Z"
+)
 
 
 def is_valid_rp_id(rp_id: Any) -> bool:
-    """Validate strict RFC-1035 lowercase multi-label WebAuthn rp_id or 'localhost' (SPEC-01 §4.1)."""
+    """Validate strict RFC-1035 lowercase multi-label WebAuthn rp_id with alphabetic-leading final label or 'localhost' (SPEC-01 §4.1)."""
     return isinstance(rp_id, str) and 3 <= len(rp_id) <= 253 and bool(RP_ID_RE.match(rp_id))
 
 # --- RFC 8032 Ed25519 (Twisted Edwards: -x^2 + y^2 = 1 + d*x^2*y^2 mod p) ---
@@ -822,12 +863,9 @@ def ed25519_pubkey(seed32: bytes) -> str:
 
 def is_valid_ed25519_pubkey(hex_pk: str) -> bool:
     """Strict canonical non-small-order Ed25519 public key check (SPEC-01 §4.1)."""
-    if len(hex_pk) != 64 or hex_pk != hex_pk.lower():
+    if not isinstance(hex_pk, str) or not HEX64_RE.match(hex_pk):
         return False
-    try:
-        raw = bytes.fromhex(hex_pk)
-    except ValueError:
-        return False
+    raw = bytes.fromhex(hex_pk)
     pt = _ed_decode_point(raw)
     return pt is not None and not _ed_is_small_order(pt)
 
@@ -853,15 +891,12 @@ def ed25519_sign(msg: bytes, seed32: bytes) -> str:
 @functools.lru_cache(maxsize=4096)
 def ed25519_verify(msg: bytes, pubkey_hex: str, sig_hex: str) -> bool:
     """Strict canonical non-small-order cofactorless Ed25519 verification (SPEC-01 §4.1)."""
-    if len(pubkey_hex) != 64 or len(sig_hex) != 128:
+    if not isinstance(pubkey_hex, str) or not isinstance(sig_hex, str):
         return False
-    if pubkey_hex != pubkey_hex.lower() or sig_hex != sig_hex.lower():
+    if not HEX64_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
         return False
-    try:
-        pub_b = bytes.fromhex(pubkey_hex)
-        sig_b = bytes.fromhex(sig_hex)
-    except ValueError:
-        return False
+    pub_b = bytes.fromhex(pubkey_hex)
+    sig_b = bytes.fromhex(sig_hex)
     a_pt = _ed_decode_point(pub_b)
     r_pt = _ed_decode_point(sig_b[:32])
     if a_pt is None or r_pt is None or _ed_is_small_order(a_pt) or _ed_is_small_order(r_pt):
@@ -888,12 +923,9 @@ _X25519_LOW_ORDER_U = frozenset({
 
 def is_valid_x25519_pubkey(hex_pk: str) -> bool:
     """Validate strictly canonical 32-byte X25519 public key (bit 255 == 0, u < 2^255 - 19, rejecting RFC 7748 low-order points)."""
-    if len(hex_pk) != 64 or hex_pk != hex_pk.lower():
+    if not isinstance(hex_pk, str) or not HEX64_RE.match(hex_pk):
         return False
-    try:
-        raw = bytes.fromhex(hex_pk)
-    except ValueError:
-        return False
+    raw = bytes.fromhex(hex_pk)
     u = int.from_bytes(raw, "little")
     if u >= _ED_P:
         return False
@@ -991,12 +1023,9 @@ def _p256_point_add(p1: tuple[int, int] | None, p2: tuple[int, int] | None) -> t
 
 
 def _p256_decompress(hex_pk: str) -> tuple[int, int] | None:
-    if len(hex_pk) != 66 or hex_pk != hex_pk.lower() or hex_pk[:2] not in ("02", "03"):
+    if not isinstance(hex_pk, str) or not HEX66_COMPRESSED_RE.match(hex_pk):
         return None
-    try:
-        x = int(hex_pk[2:], 16)
-    except ValueError:
-        return None
+    x = int(hex_pk[2:], 16)
     if x >= _P256_P:
         return None
     y_sq = (pow(x, 3, _P256_P) + _P256_A * x + _P256_B) % _P256_P
@@ -1078,17 +1107,14 @@ def p256_sign_low_s(msg32: bytes, privkey: bytes) -> str:
 
 def p256_verify_low_s(msg32: bytes, pubkey_hex: str, sig_hex: str) -> bool:
     """Verify 64-byte raw low-S NIST P-256 ECDSA signature over 32-byte pre-hashed digest."""
-    if len(msg32) != 32 or len(pubkey_hex) != 66 or len(sig_hex) != 128:
+    if len(msg32) != 32 or not isinstance(pubkey_hex, str) or not isinstance(sig_hex, str):
         return False
-    if pubkey_hex != pubkey_hex.lower() or sig_hex != sig_hex.lower():
+    if not HEX66_COMPRESSED_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
         return False
     q_pt = _p256_decompress(pubkey_hex)
     if q_pt is None:
         return False
-    try:
-        sig_b = bytes.fromhex(sig_hex)
-    except ValueError:
-        return False
+    sig_b = bytes.fromhex(sig_hex)
     r = int.from_bytes(sig_b[:32], "big")
     s = int.from_bytes(sig_b[32:], "big")
     # Strict low-S enforcement: 1 <= r < n and 1 <= s <= n/2
@@ -1164,7 +1190,7 @@ def base64url_nopad(b: bytes) -> str:
 
 
 def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
-    """Strict bounded-depth definite-length RFC 8949 CBOR item validator."""
+    """Strict RFC 8949 §4.2.1 Core Deterministic CBOR item validator (definite lengths, shortest-form heads & floats, canonical bytewise map keys, valid UTF-8, depth <= 16)."""
     if depth > 16 or pos >= len(data):
         return None
     ib = data[pos]
@@ -1195,6 +1221,15 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
         pos += 8
     else:
         return None  # reject indefinite-length (31) and reserved (28..30)
+    if major != 7:
+        # RFC 8949 §4.2.1: shortest-form argument encoding for major types 0..6
+        if (
+            (ai == 24 and val < 24)
+            or (ai == 25 and val < 256)
+            or (ai == 26 and val < 65536)
+            or (ai == 27 and val < 4294967296)
+        ):
+            return None
     if major in (0, 1):
         return pos
     if major == 2:
@@ -1221,16 +1256,17 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
     if major == 5:
         if val * 2 > len(data) - pos:
             return None
-        seen_keys: set[bytes] = set()
+        prev_k_raw: bytes | None = None
         for _ in range(val):
             k_start = pos
             k_end = _cbor_consume_item(data, pos, depth + 1)
             if k_end is None:
                 return None
             k_raw = data[k_start:k_end]
-            if k_raw in seen_keys:
+            # RFC 8949 §4.2.1: strictly ascending bytewise lexicographic order (ensures uniqueness & canonical map keys)
+            if prev_k_raw is not None and k_raw <= prev_k_raw:
                 return None
-            seen_keys.add(k_raw)
+            prev_k_raw = k_raw
             v_end = _cbor_consume_item(data, k_end, depth + 1)
             if v_end is None:
                 return None
@@ -1238,9 +1274,36 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
         return pos
     if major == 6:
         return _cbor_consume_item(data, pos, depth + 1)
-    # major == 7 (simple value / IEEE 754 float)
+    # major == 7 (simple value / RFC 8949 §4.2.1 preferred IEEE 754 float)
     if ai == 24 and val < 32:
         return None
+    if ai == 25:
+        raw_f = data[pos - 2 : pos]
+        f16 = struct.unpack(">e", raw_f)[0]
+        if math.isnan(f16) and raw_f != b"\x7e\x00":
+            return None
+    elif ai == 26:
+        raw_f = data[pos - 4 : pos]
+        f32 = struct.unpack(">f", raw_f)[0]
+        if math.isnan(f32) or math.isinf(f32):
+            return None
+        try:
+            f16_rt = struct.unpack(">e", struct.pack(">e", f32))[0]
+            if f16_rt == f32 and math.copysign(1.0, f16_rt) == math.copysign(1.0, f32):
+                return None
+        except OverflowError:
+            pass
+    elif ai == 27:
+        raw_f = data[pos - 8 : pos]
+        f64 = struct.unpack(">d", raw_f)[0]
+        if math.isnan(f64) or math.isinf(f64):
+            return None
+        try:
+            f32_rt = struct.unpack(">f", struct.pack(">f", f64))[0]
+            if f32_rt == f64 and math.copysign(1.0, f32_rt) == math.copysign(1.0, f64):
+                return None
+        except OverflowError:
+            pass
     return pos
 
 
@@ -1277,15 +1340,18 @@ def _fido2_origin_matches_rp_id(
     rp_id: str,
     *,
     allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
+    expected_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
 ) -> bool:
-    """Validate WebAuthn clientData.origin against rp_id or explicit native-client allowed_origins (SPEC-01 §4.1)."""
+    """Validate WebAuthn clientData.origin against rp_id, optional exact expected_hosts, or explicit native-client allowed_origins (SPEC-01 §4.1)."""
     if allowed_origins and origin in allowed_origins:
         return True
     if not is_valid_rp_id(rp_id):
         return False
     if origin.startswith("https://"):
+        scheme = "https"
         rest = origin[8:]
     elif rp_id == "localhost" and origin.startswith("http://"):
+        scheme = "http"
         rest = origin[7:]
     else:
         return False
@@ -1302,16 +1368,43 @@ def _fido2_origin_matches_rp_id(
         host = rest
     if not is_valid_rp_id(host):
         return False
-    return host == rp_id or host.endswith("." + rp_id)
+    if scheme == "http" and host != "localhost":
+        return False
+    if not (host == rp_id or host.endswith("." + rp_id)):
+        return False
+    if expected_hosts is not None and host not in expected_hosts:
+        return False
+    return True
+
+
+def _ijson_str_ok(s: str) -> bool:
+    for ch in s:
+        cp = ord(ch)
+        if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+            return False
+    return True
+
+
+def _ijson_tree_ok(val: Any) -> bool:
+    if isinstance(val, str):
+        return _ijson_str_ok(val)
+    if isinstance(val, list):
+        return all(_ijson_tree_ok(item) for item in val)
+    if isinstance(val, dict):
+        return all(_ijson_str_ok(k) and _ijson_tree_ok(v) for k, v in val.items())
+    return True
 
 
 def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
-    """Strict RFC 8259 / I-JSON parser for WebAuthn clientDataJSON (forbids UTF-8 BOM, duplicate keys, NaN/Infinity)."""
+    """Strict RFC 8259 / I-JSON (RFC 7493) parser for WebAuthn clientDataJSON (depth <= 16, no BOM, no dup keys, no Inf/NaN, no surrogates/noncharacters)."""
     if cd.startswith(b"\xef\xbb\xbf"):
         return None
     try:
         text = cd.decode("utf-8")
     except UnicodeDecodeError:
+        return None
+    lex_depth, lex_bal = _scan_container_depth(text)
+    if lex_depth > 16 or not lex_bal:
         return None
 
     def _no_dup_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -1322,11 +1415,24 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
             out[k] = v
         return out
 
+    def _finite_float(s: str) -> float:
+        v = float(s)
+        if not math.isfinite(v):
+            raise ValueError("non-finite float in clientDataJSON")
+        return v
+
     try:
-        obj = json.loads(text, object_pairs_hook=_no_dup_pairs, parse_constant=_reject_json_constant)
+        obj = json.loads(
+            text,
+            object_pairs_hook=_no_dup_pairs,
+            parse_float=_finite_float,
+            parse_constant=_reject_json_constant,
+        )
     except Exception:
         return None
-    return obj if isinstance(obj, dict) else None
+    if not isinstance(obj, dict) or not _ijson_tree_ok(obj):
+        return None
+    return obj
 
 
 def fido2_sign_entry(
@@ -1370,6 +1476,7 @@ def fido2_verify_entry(
     rp_id: str,
     *,
     allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
+    expected_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
 ) -> tuple[bool, int]:
     """Verify WebAuthn/CTAP2 fido2-es256 or fido2-eddsa signature entry (optional webauthn-fido2 module); returns (ok, flags_byte)."""
     if alg not in FIDO2_ALGS or len(digest32) != 32 or not is_valid_rp_id(rp_id):
@@ -1377,20 +1484,15 @@ def fido2_verify_entry(
     if not (isinstance(authenticator_data_hex, str) and isinstance(client_data_hex, str)):
         return False, 0
     if (
-        authenticator_data_hex != authenticator_data_hex.lower()
-        or client_data_hex != client_data_hex.lower()
-        or not (74 <= len(authenticator_data_hex) <= 2048)
-        or len(authenticator_data_hex) % 2 != 0
-        or len(client_data_hex) > 4096
-        or len(client_data_hex) % 2 != 0
+        not (74 <= len(authenticator_data_hex) <= 2048)
+        or not (2 <= len(client_data_hex) <= 4096)
+        or not HEX_EVEN_LOWER_RE.match(authenticator_data_hex)
+        or not HEX_EVEN_LOWER_RE.match(client_data_hex)
     ):
         return False, 0
-    try:
-        ad = bytes.fromhex(authenticator_data_hex)
-        cd = bytes.fromhex(client_data_hex)
-    except ValueError:
-        return False, 0
-    if ad[:32] != sha256(rp_id.encode("utf-8")):
+    ad = bytes.fromhex(authenticator_data_hex)
+    cd = bytes.fromhex(client_data_hex)
+    if len(ad) < 37 or ad[:32] != sha256(rp_id.encode("utf-8")):
         return False, 0
     flags = ad[32]
     # Unconditional User Presence (UP = 0x01) and forbidden Attested Credential Data (AT = 0x40)
@@ -1412,7 +1514,9 @@ def fido2_verify_entry(
     if "crossOrigin" in cd_obj and cd_obj["crossOrigin"] is not False:
         return False, 0
     origin = cd_obj.get("origin")
-    if not isinstance(origin, str) or not _fido2_origin_matches_rp_id(origin, rp_id, allowed_origins=allowed_origins):
+    if not isinstance(origin, str) or not _fido2_origin_matches_rp_id(
+        origin, rp_id, allowed_origins=allowed_origins, expected_hosts=expected_hosts
+    ):
         return False, 0
     signed_msg = ad + sha256(cd)
     if alg == "fido2-es256":
@@ -1540,6 +1644,7 @@ def verify_signature_set(
     *,
     required_presence: str | None = None,
     allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
+    expected_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
 ) -> tuple[bool, str]:
     """Verify a SignatureSet (bip340, p256, ed25519, ssh-ed25519, fido2-es256, fido2-eddsa) over `digest`, enforcing SL-WIRE-013."""
     if not isinstance(sigset, dict) or set(sigset.keys()) != {"policy", "sigs"}:
@@ -1630,6 +1735,7 @@ def verify_signature_set(
                 entry["client_data_hex"],
                 rp_id,
                 allowed_origins=allowed_origins,
+                expected_hosts=expected_hosts,
             )
             if not ok_f or (required_presence == "uv" and (flags_f & 0x04) == 0):
                 return False, "WIRE_SIGNATURE"
@@ -1648,6 +1754,7 @@ def verify_envelope_signatures(
     expected_policy: dict[str, Any] | None = None,
     *,
     allowed_origins: frozenset[str] | set[str] | tuple[str, ...] | None = None,
+    expected_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
 ) -> tuple[bool, str]:
     """Verify either an ordinary `signatures` envelope or a ward `guardian_approvals` envelope."""
     payload = env.get("payload")
@@ -1657,7 +1764,12 @@ def verify_envelope_signatures(
     if "signatures" in env and "guardian_approvals" not in env:
         digest = signing_digest(payload)
         return verify_signature_set(
-            digest, env["signatures"], expected_policy=expected_policy, obj_type=obj_type, allowed_origins=allowed_origins
+            digest,
+            env["signatures"],
+            expected_policy=expected_policy,
+            obj_type=obj_type,
+            allowed_origins=allowed_origins,
+            expected_hosts=expected_hosts,
         )
     if "guardian_approvals" in env and "signatures" not in env:
         if obj_type not in ("seallink-grant/1", "seallink-assent/1", "seallink-termination/1") and not (
@@ -1851,6 +1963,103 @@ def parse_p2wsh_multisig_script(ws: bytes) -> dict[str, Any] | None:
     except ValueError:
         return None
     return pol
+
+
+def _parse_branch_clause(ws: bytes, pos: int, verify: bool) -> tuple[Any, int] | None:
+    """Parse one canonical BranchKeySpec clause (single pubkey or 2..5-key m-of-n multisig) at `pos`."""
+    if pos >= len(ws):
+        return None
+    op_single = OP_CHECKSIGVERIFY if verify else OP_CHECKSIG
+    op_multi = OP_CHECKMULTISIGVERIFY if verify else OP_CHECKMULTISIG
+    b0 = ws[pos]
+    if b0 == 33:
+        if pos + 35 > len(ws) or ws[pos + 34] != op_single:
+            return None
+        pk_hex = ws[pos + 1 : pos + 34].hex()
+        if not is_valid_compressed_pubkey(pk_hex):
+            return None
+        return pk_hex, pos + 35
+    if 0x51 <= b0 <= 0x55:
+        m = b0 - 0x50
+        cur = pos + 1
+        pks: list[str] = []
+        while cur < len(ws) and ws[cur] == 33 and len(pks) < 5:
+            if cur + 34 > len(ws):
+                return None
+            pk_hex = ws[cur + 1 : cur + 34].hex()
+            if not is_valid_compressed_pubkey(pk_hex):
+                return None
+            pks.append(pk_hex)
+            cur += 34
+        if cur + 2 > len(ws):
+            return None
+        n_op = ws[cur]
+        if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:
+            return None
+        spec = {"m": m, "pks": pks}
+        if not is_valid_branch_key_spec(spec):
+            return None
+        return spec, cur + 2
+    return None
+
+
+def parse_p2wsh_branch_script(ws: bytes) -> dict[str, Any] | None:
+    """Decode canonical SealLink P2WSH branch OwnerScriptPolicy witnessScript (`either_of_2`, `both_of_2`, `arbiter_or_both`) with round-trip verification (SPEC-02 §3.1, D17-B15)."""
+    if not ws:
+        return None
+    candidates: list[dict[str, Any]] = []
+    if ws[0] == OP_IF:
+        # Try arbiter_or_both: OP_IF OP_2 <a_pk> <b_pk> OP_2 OP_CHECKMULTISIG OP_ELSE <arb_clause> OP_ENDIF
+        if len(ws) >= 75 and ws[1] == 0x52 and ws[2] == 33 and ws[36] == 33 and ws[70] == 0x52 and ws[71] == OP_CHECKMULTISIG and ws[72] == OP_ELSE:
+            a_pk = ws[3:36].hex()
+            b_pk = ws[37:70].hex()
+            parsed_arb = _parse_branch_clause(ws, 73, verify=False)
+            if parsed_arb is not None:
+                arb_spec, end_pos = parsed_arb
+                if end_pos == len(ws) - 1 and ws[end_pos] == OP_ENDIF:
+                    candidates.append(
+                        {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": a_pk, "b": b_pk, "arbiter": arb_spec}}
+                    )
+        # Try either_of_2 (BranchKeySpec form): OP_IF <a_clause> OP_ELSE <b_clause> OP_ENDIF
+        parsed_a = _parse_branch_clause(ws, 1, verify=False)
+        if parsed_a is not None:
+            a_spec, mid_pos = parsed_a
+            if mid_pos < len(ws) and ws[mid_pos] == OP_ELSE:
+                parsed_b = _parse_branch_clause(ws, mid_pos + 1, verify=False)
+                if parsed_b is not None:
+                    b_spec, end_pos = parsed_b
+                    if end_pos == len(ws) - 1 and ws[end_pos] == OP_ENDIF:
+                        candidates.append(
+                            {"kind": "branch", "template": "either_of_2", "keys": {"a": a_spec, "b": b_spec}}
+                        )
+    else:
+        # Try both_of_2 (BranchKeySpec form): <a_clause_verify> <b_clause>
+        parsed_a = _parse_branch_clause(ws, 0, verify=True)
+        if parsed_a is not None:
+            a_spec, mid_pos = parsed_a
+            parsed_b = _parse_branch_clause(ws, mid_pos, verify=False)
+            if parsed_b is not None:
+                b_spec, end_pos = parsed_b
+                if end_pos == len(ws):
+                    candidates.append(
+                        {"kind": "branch", "template": "both_of_2", "keys": {"a": a_spec, "b": b_spec}}
+                    )
+    for pol in candidates:
+        try:
+            _, check_ws = compile_script_policy(pol)
+            if check_ws == ws:
+                return pol
+        except ValueError:
+            continue
+    return None
+
+
+def parse_p2wsh_owner_policy(ws: bytes) -> dict[str, Any] | None:
+    """Decode any canonical SealLink P2WSH OwnerScriptPolicy witnessScript (`multisig`, `either_of_2`, `both_of_2`, `arbiter_or_both`)."""
+    pol = parse_p2wsh_multisig_script(ws)
+    if pol is not None:
+        return pol
+    return parse_p2wsh_branch_script(ws)
 
 
 def compile_script_policy(policy: dict[str, Any]) -> tuple[bytes, bytes | None]:
@@ -2108,7 +2317,7 @@ ACTION_ALLOWED_LOCATORS: dict[int, frozenset[int]] = {
     0x10: frozenset({0x00}),
     0x11: frozenset({0x00}),
     0x12: _STD_LOCS,
-    0x13: _STD_LOCS,
+    0x13: frozenset({0x00}),
     0x14: _STD_LOCS,
 }
 
@@ -2119,34 +2328,60 @@ def encode_opreturn(
     loc_type: int = 0x00,
     pointer_hex: str | None = None,
     h_c: int | None = None,
+    *,
+    b2_reg_txid_hex: str | None = None,
+    b2_reg_vout: int | None = None,
+    delay_blocks: int | None = None,
 ) -> bytes:
     allowed = ACTION_ALLOWED_LOCATORS.get(action)
     if allowed is None or loc_type not in allowed:
         raise ValueError("CHAIN_FRAME_INVALID")
-    comm = bytes.fromhex(commitment_hex)
-    if len(comm) != 32:
+    if not isinstance(commitment_hex, str) or not HEX64_RE.match(commitment_hex):
         raise ValueError("CHAIN_FRAME_INVALID")
+    comm = bytes.fromhex(commitment_hex)
     if action == 0x0B:
-        if h_c is None or loc_type != 0x00 or pointer_hex is not None:
+        if (
+            h_c is None
+            or isinstance(h_c, bool)
+            or not isinstance(h_c, int)
+            or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)
+            or loc_type != 0x00
+            or pointer_hex is not None
+        ):
             raise ValueError("CHAIN_FRAME_INVALID")
         payload = bytes([0x01]) + comm + struct.pack("<Q", h_c) + bytes([0x00])
+    elif action == 0x13:
+        if (
+            loc_type != 0x00
+            or pointer_hex is not None
+            or h_c is not None
+            or not isinstance(b2_reg_txid_hex, str)
+            or not HEX64_RE.match(b2_reg_txid_hex)
+            or not isinstance(b2_reg_vout, int)
+            or isinstance(b2_reg_vout, bool)
+            or not (0 <= b2_reg_vout <= 0xFFFF)
+            or not isinstance(delay_blocks, int)
+            or isinstance(delay_blocks, bool)
+            or not (0 <= delay_blocks <= 0xFFFFFFFF)
+        ):
+            raise ValueError("CHAIN_FRAME_INVALID")
+        b2_tx = bytes.fromhex(b2_reg_txid_hex)
+        payload = bytes([0x01]) + comm + b2_tx + struct.pack("<HI", b2_reg_vout, delay_blocks) + bytes([0x00])
     else:
         if loc_type == 0x00:
             if pointer_hex is not None:
                 raise ValueError("CHAIN_FRAME_INVALID")
             payload = bytes([0x01]) + comm + bytes([0x00])
         else:
-            if pointer_hex is None:
+            if not isinstance(pointer_hex, str) or not HEX64_RE.match(pointer_hex):
                 raise ValueError("CHAIN_FRAME_INVALID")
             ptr = bytes.fromhex(pointer_hex)
-            if len(ptr) != 32:
-                raise ValueError("CHAIN_FRAME_INVALID")
             payload = bytes([0x01]) + comm + bytes([loc_type]) + ptr
     return bytes([0x6A, 0x05]) + SLNK_MAGIC + bytes([action]) + _push_data(payload)
 
 
 def decode_opreturn(script: bytes) -> dict[str, Any]:
-    if len(script) < 42 or len(script) > 74 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
+    if len(script) < 42 or len(script) > 83 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
         raise ValueError("CHAIN_FRAME_INVALID")
     action = script[6]
     allowed = ACTION_ALLOWED_LOCATORS.get(action)
@@ -2164,6 +2399,20 @@ def decode_opreturn(script: bytes) -> dict[str, Any]:
             raise ValueError("CHAIN_FRAME_INVALID")
         h_c = struct.unpack("<Q", payload[33:41])[0]
         return {"action": f"0x{action:02x}", "version": 1, "commitment": comm, "h_c": h_c, "loc_type": "0x00"}
+    if action == 0x13:
+        if len(payload) != 72 or payload[71] != 0x00:
+            raise ValueError("CHAIN_FRAME_INVALID")
+        b2_reg_txid = payload[33:65].hex()
+        b2_reg_vout, delay_blocks = struct.unpack("<HI", payload[65:71])
+        return {
+            "action": "0x13",
+            "version": 1,
+            "commitment": comm,
+            "b2_reg_txid": b2_reg_txid,
+            "b2_reg_vout": b2_reg_vout,
+            "delay_blocks": delay_blocks,
+            "loc_type": "0x00",
+        }
     loc = payload[33]
     if loc not in allowed:
         raise ValueError("CHAIN_FRAME_INVALID")
@@ -2522,10 +2771,12 @@ def check_whole_parent_budget_r85(
     parent_capabilities: list[dict[str, Any]] | None = None,
 ) -> tuple[bool, dict[str, int]]:
     """Verify R8.5 aggregate budget across all groups: sum_g(rows(g) * cap(g, q)) <= pool_max(q) (and <= root cap if present)."""
-    pools = {
-        (q["kind"], q["resource"], q["unit"], q["window"]): int(q["max"])
-        for q in delegate.get("pools", [])
-    }
+    pools: dict[tuple[str, str, str, str], int] = {}
+    for q in delegate.get("pools", []):
+        key = (q["kind"], q["resource"], q["unit"], q["window"])
+        if key in pools:
+            return False, {}
+        pools[key] = int(q["max"])
     if parent_capabilities is not None:
         root_caps: dict[tuple[str, str, str, str], int] = {}
         for cap in parent_capabilities:
@@ -2728,9 +2979,7 @@ def derive_guardian_event_class(payload: dict[str, Any]) -> str:
     if obj_type == "seallink-grant/1":
         if "delegate" in payload:
             return "custody_change"
-        if "contract_id" in payload:
-            return "contract_assent"
-        rank = 0
+        rank = 2 if "contract_id" in payload else 0
         rev = payload.get("revocation", {})
         if rev.get("mode") == "seal" and rev.get("kind") == "single_use":
             rank = max(rank, 1)
@@ -2855,7 +3104,7 @@ def build_log_batch_root(entry_digests: list[str]) -> tuple[str, dict[str, dict[
 # --- Acyclic RFC 9162 §2.1.1 / §2.1.3 checkpoints_root (P0-CORE-1 & P0-CORE-2) ---
 
 def ckpt_leaf(seq: int, checkpoint_id_hex: str) -> bytes:
-    """RFC 9162 checkpoint leaf C_i = H_tag('seallink-log-ckpt-leaf/1', uint64_be(seq) || object_id(cp_payload))."""
+    """RFC 9162 checkpoint leaf C_i = H_tag('seallink-log-ckpt-leaf/1', uint64_be(seq) || checkpoint_state_id(cp_payload))."""
     if seq < 1:
         raise ValueError("checkpoint seq must be >= 1")
     b = bytes.fromhex(checkpoint_id_hex)
@@ -3654,11 +3903,13 @@ def verify_segwit_name_update_proof(
 # --- Namecoin Difficulty Retarget & CAuxPow::check (P0-CONS-1, nc28.0 exact) ---
 
 def _namecoin_pow_limit(network: str) -> int:
+    if network == "main":
+        return NAMECOIN_POW_LIMIT_MAIN
     if network == "regtest":
         return NAMECOIN_POW_LIMIT_REGTEST
     if network == "testnet":
         return NAMECOIN_POW_LIMIT_TESTNET
-    return NAMECOIN_POW_LIMIT_MAIN
+    raise ValueError(f"Unsupported Namecoin network: {network!r}")
 
 
 def namecoin_retarget_ancestor_height(height: int, *, network: str = "main") -> int:
@@ -3719,6 +3970,8 @@ def auxpow_expected_index(nonce: int, chain_id: int, merkle_size: int) -> int:
 
 def _check_namecoin_version_rules(n_ver: int, *, network: str, height: int | None, is_auxpow: bool) -> bool:
     """Exact Namecoin Core nc28.0 pureheader + ContextualCheckBlockHeader version & chain_id rules (R12-H2, M04, F-09d, D12-L1)."""
+    if network not in ("main", "testnet", "regtest"):
+        return False
     if is_auxpow:
         if (n_ver & 0x00000100) == 0:
             return False
@@ -4292,7 +4545,11 @@ def self_test() -> None:
     assert _cbor_consume_item(b"\x18\x20", 0) == 2 and _cbor_consume_item(b"\x18", 0) is None
     assert _cbor_consume_item(b"\x19\x01\x00", 0) == 3 and _cbor_consume_item(b"\x19\x01", 0) is None
     assert _cbor_consume_item(b"\x1a\x00\x01\x00\x00", 0) == 5 and _cbor_consume_item(b"\x1a\x00\x01", 0) is None
-    assert _cbor_consume_item(b"\x1b" + b"\x00" * 8, 0) == 9 and _cbor_consume_item(b"\x1b" + b"\x00" * 7, 0) is None
+    assert _cbor_consume_item(b"\x1b\x00\x00\x00\x01\x00\x00\x00\x00", 0) == 9 and _cbor_consume_item(b"\x1b" + b"\x00" * 7, 0) is None
+    assert _cbor_consume_item(b"\x1b" + b"\x00" * 8, 0) is None  # non-canonical 8-byte 0
+    assert _cbor_consume_item(b"\x18\x17", 0) is None and _cbor_consume_item(b"\x18\x18", 0) == 2
+    assert _cbor_consume_item(b"\x19\x00\xff", 0) is None and _cbor_consume_item(b"\x1a\x00\x00\xff\xff", 0) is None
+    assert _cbor_consume_item(b"\x1b\x00\x00\x00\x00\xff\xff\xff\xff", 0) is None
     assert _cbor_consume_item(b"\x42ab", 0) == 3 and _cbor_consume_item(b"\x42a", 0) is None
     assert _cbor_consume_item(b"\x62ab", 0) == 3 and _cbor_consume_item(b"\x62a", 0) is None
     assert _cbor_consume_item(b"\x82\x01\x02", 0) == 3 and _cbor_consume_item(b"\x83\x01\x02", 0) is None
@@ -4978,6 +5235,111 @@ def self_test() -> None:
     assert match_predicate({"bogus": _h_hello}, "hello") is False
     assert narrows_predicate({"in": ["b", "a"]}, {"in": ["a", "b"]}) is False
     assert verify_segwit_name_update_proof({**_pf_ok, "wtxid_branch": [123]}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+
+    # Wave 1 (draft.17) primitive & security boundary tests
+    _j_id = sha256(b"w1-jid").hex()
+    _g_main = sha256(b"w1-gen-main").hex()
+    _g_reg = sha256(b"w1-gen-reg").hex()
+    assert journal_commit_init(_j_id, "main", _g_main) != journal_commit_init(_j_id, "regtest", _g_main)
+    assert journal_commit_init(_j_id, "main", _g_main) != journal_commit_init(_j_id, "main", _g_reg)
+    _expect_any_ve(journal_commit_init, "zz", "main", _g_main)
+    _expect_any_ve(journal_commit_init, _j_id, "", _g_main)
+    _expect_any_ve(journal_commit_init, _j_id, "main", "zz")
+
+    # 80B self-describing 0x13 VOLUNTARY_REBIND & strict per-action length isolation
+    _c13 = sha256(b"w1-b2-cand").hex()
+    _b2_tx = sha256(b"w1-b2-reg").hex()
+    _f13 = encode_opreturn(0x13, _c13, 0x00, b2_reg_txid_hex=_b2_tx, b2_reg_vout=2, delay_blocks=144)
+    assert len(_f13) == 80 and _f13[7] == 0x48
+    _d13 = decode_opreturn(_f13)
+    assert _d13 == {
+        "action": "0x13",
+        "version": 1,
+        "commitment": _c13,
+        "b2_reg_txid": _b2_tx,
+        "b2_reg_vout": 2,
+        "delay_blocks": 144,
+        "loc_type": "0x00",
+    }
+    assert decode_opreturn_with_criticality(_f13) == _d13
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x13, _c13, 0x01, _ptr32, b2_reg_txid_hex=_b2_tx, b2_reg_vout=0, delay_blocks=144)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x13, _c13, 0x00, b2_reg_txid_hex=_b2_tx, b2_reg_vout=0x10000, delay_blocks=144)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x13, _c13, 0x00, b2_reg_txid_hex=_b2_tx, b2_reg_vout=0, delay_blocks=-1)
+    _expect_ve("CHAIN_FRAME_INVALID", decode_opreturn, b"\x6a\x05SLNK\x13\x22\x01" + b"\x00" * 33)  # 34B rejected for 0x13
+    _expect_ve("CHAIN_FRAME_INVALID", decode_opreturn, _f13[:-1] + b"\x01")  # loc_type != 0x00 rejected
+    _expect_ve("CHAIN_FRAME_INVALID", decode_opreturn, b"\x6a\x05SLNK\x01" + _f13[7:])  # 72B rejected for 0x01
+    _expect_ve("CHAIN_FRAME_INVALID", decode_opreturn, _f13 + b"\x00\x00\x00\x00")  # > 83B
+
+    # parse_p2wsh_owner_policy / parse_p2wsh_branch_script round-trip across all OwnerScriptPolicy templates
+    _bks_ab = {"m": 2, "pks": sorted([p1, p2, p3])}
+    _bks_cd = {"m": 1, "pks": sorted([p4, p5])}
+    for _opol in (
+        {"kind": "multisig", "m": 2, "pks": sorted([p1, p2, p3])},
+        {"kind": "branch", "template": "either_of_2", "keys": canonical_branch_pair(p4, _bks_ab)},
+        {"kind": "branch", "template": "either_of_2", "keys": canonical_branch_pair(_bks_ab, _bks_cd)},
+        {"kind": "branch", "template": "both_of_2", "keys": canonical_branch_pair(p4, _bks_ab)},
+        {"kind": "branch", "template": "both_of_2", "keys": canonical_branch_pair(_bks_ab, _bks_cd)},
+        {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": min(p1, p2), "b": max(p1, p2), "arbiter": p3}},
+        {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": min(p1, p2), "b": max(p1, p2), "arbiter": _bks_cd}},
+    ):
+        _ospk, _ows = compile_script_policy(_opol)
+        assert _ows is not None
+        _parsed_opol = parse_p2wsh_owner_policy(_ows)
+        assert _parsed_opol is not None and compile_script_policy(_parsed_opol) == (_ospk, _ows), f"Round-trip failed for {_opol}: {_parsed_opol}"
+    assert parse_p2wsh_branch_script(b"") is None and parse_p2wsh_owner_policy(b"\x63\x67\x68") is None
+
+    # RFC 8949 §4.2 deterministic CBOR (floats, canonical NaN, map key ordering, no semantic duplicates)
+    assert _is_valid_cbor_map(b"\xa2\x01\xf5\x02\xf4")  # {1: true, 2: false}
+    assert not _is_valid_cbor_map(b"\xa2\x02\xf5\x01\xf4")  # unsorted map keys
+    assert not _is_valid_cbor_map(bytes.fromhex("a26161f5780161f4"))  # non-canonical text len dup
+    assert not _is_valid_cbor_map(bytes.fromhex("a201f51801f4"))  # non-canonical int dup
+    assert not _is_valid_cbor_map(bytes.fromhex("a2a2010203046178a2030401026179"))  # unsorted inner map key
+    assert not _is_valid_cbor_map(bytes.fromhex("a2f90000f5fa00000000f4"))  # float16/float32 0.0 dup
+    assert not _is_valid_cbor_map(bytes.fromhex("bb000000000000000100f4"))  # non-canonical 8B map len
+    assert _is_valid_cbor_map(bytes.fromhex("a101f90000"))  # canonical f16 0.0
+    assert _is_valid_cbor_map(bytes.fromhex("a101f98000"))  # canonical f16 -0.0
+    assert _is_valid_cbor_map(bytes.fromhex("a101f97e00"))  # canonical f16 NaN
+    assert not _is_valid_cbor_map(bytes.fromhex("a101f97e01"))  # non-canonical NaN payload
+    assert not _is_valid_cbor_map(bytes.fromhex("a101fa00000000"))  # non-canonical f32 0.0
+    assert not _is_valid_cbor_map(bytes.fromhex("a101fa80000000"))  # non-canonical f32 -0.0
+    assert not _is_valid_cbor_map(bytes.fromhex("a101fa7f800000"))  # non-canonical f32 +Inf
+    assert _is_valid_cbor_map(bytes.fromhex("a101fa47c35000"))  # canonical f32 100000.0
+    assert not _is_valid_cbor_map(bytes.fromhex("a101fb40f86a0000000000"))  # non-canonical f64 100000.0
+    assert _is_valid_cbor_map(bytes.fromhex("a101fb3ff199999999999a"))  # canonical f64 1.1
+
+    # Strict I-JSON clientDataJSON & RpIdStr / exact-host origin
+    assert _parse_fido2_client_data(b'{"a":1e9999}') is None
+    assert _parse_fido2_client_data(b'{"a":"\\ud800"}') is None
+    assert _parse_fido2_client_data(b'{"\\udfff":"x"}') is None
+    assert _parse_fido2_client_data(b'{"a":"\\ufdd0"}') is None
+    assert _parse_fido2_client_data(b'{"a":"\\uffff"}') is None
+    assert _parse_fido2_client_data(b'{"a":' + b"[" * 16 + b"]" * 16 + b"}") is None  # depth 17
+    assert _parse_fido2_client_data(b'{"a":' + b"[" * 15 + b"]" * 15 + b"}") is not None  # depth 16
+    assert not is_valid_rp_id("127.0.0.1") and not is_valid_rp_id("0.1") and not is_valid_rp_id("a.123")
+    assert is_valid_rp_id("localhost") and is_valid_rp_id("sub.xn--p1ai")
+    assert _fido2_origin_matches_rp_id("http://localhost:8080", "localhost")
+    assert not _fido2_origin_matches_rp_id("http://evil.localhost", "localhost")
+    assert _fido2_origin_matches_rp_id("https://sso.example.org", "example.org", expected_hosts=("sso.example.org",))
+    assert not _fido2_origin_matches_rp_id("https://evil.example.org", "example.org", expected_hosts=("sso.example.org",))
+
+    # JCS L1-20 fixes (allow_typed_lf, envelope vs bare, dual-type, BOM/array before depth, key errors)
+    assert jcs_validate(b'{"role":"a\\nb","type":"seallink-card/1"}', allow_typed_lf=False) == (False, "WIRE_STRING")
+    assert jcs_validate(b'{"payload":{"type":"seallink-grant/1"},"terms_text":"a\\nb"}') == (False, "WIRE_STRING")
+    assert jcs_validate(b'{"payload":{"terms_text":"a\\nb","type":"seallink-grant/1"},"type":"seallink-card/1"}')[0] is True
+    assert jcs_validate(b"\xef\xbb\xbf" + b'{"a":' * 17 + b"1" + b"}" * 17) == (False, "WIRE_JSON")
+    assert jcs_validate(b"[" * 17 + b"]" * 17) == (False, "WIRE_JSON")
+    assert jcs_validate(b"{+1:2}") == (False, "WIRE_JSON")
+    assert jcs_validate(b"{.5:2}") == (False, "WIRE_JSON")
+    assert jcs_validate(b'{"a":+1}') == (False, "WIRE_NUMBER")
+
+    # Standalone hex hygiene (L1-26), duplicate pools (L3-32), guardian event class (L1-24), unknown network (L4-13)
+    assert not is_valid_compressed_pubkey("02" + " " + p1[3:])
+    assert not is_valid_p256_compressed_pubkey("02" + " " + rfc_p256_pk_exp[3:])
+    assert not fido2_verify_entry("fido2-eddsa", _f2_d0, _f2_e0["pk"], _f2_e0["sig"], "00 " * 37, _f2_e0["client_data_hex"], "seallink.local")[0]
+    _r85_dup = {**_r85_d, "pools": [_r85_d["pools"][0], _r85_d["pools"][0]]}
+    assert check_whole_parent_budget_r85(_r85_dup)[0] is False
+    assert _check_namecoin_version_rules(0x00010004, network="bogus:net", height=10, is_auxpow=False) is False
+    _expect_any_ve(_namecoin_pow_limit, "bogus:net")
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity) | clause_commit={c_hash}")
 

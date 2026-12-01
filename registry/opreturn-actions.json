@@ -70,7 +70,7 @@
       "commitment": "typed_digest(seallink-issuance/1)",
       "allowed_locators": ["0x00", "0x01", "0x03", "0x04", "0x05"],
       "owning_spec": "SPEC-06",
-      "description": "Anchors a root or child grant issuance (unilateral or contract-bound). Mandatory for every depth-2 child grant spending a delegation row coin."
+      "description": "Anchors a root or child grant issuance (unilateral or contract-bound), or content_addr(seallink-assent/1) for historical ward contract assent at <= anchor_height (SPEC-05 §2). Mandatory for every depth-2 child grant spending a delegation row coin."
     },
     {
       "code": "0x02",
@@ -80,7 +80,7 @@
       "commitment": "seallink_merkle_root_sha256",
       "allowed_locators": ["0x00", "0x01", "0x02", "0x03", "0x04", "0x05"],
       "owning_spec": "SPEC-02",
-      "description": "Anchors a domain-separated SHA-256 Merkle root of typed_digest(seallink-issuance/1) leaves for ROOT grants ONLY (SPEC-02 §5.3: sorted unique 32B digests, tagged leaves/nodes, odd-node promotion without duplication; FORBIDDEN for depth-2 child grants spending delegation row coins)."
+      "description": "Anchors a domain-separated SHA-256 Merkle root of typed_digest(seallink-issuance/1) leaves (ROOT grants ONLY; FORBIDDEN for depth-2 child grants spending delegation row coins) or content_addr(seallink-assent/1) leaves for historical ward contract assent (SPEC-02 §5.3, SPEC-05 §2)."
     },
     {
       "code": "0x03",
@@ -250,10 +250,12 @@
       "status": "decided",
       "critical_scope": "forward_only",
       "version": "0x01",
+      "custom_payload_format": "version(1B=0x01) || cand_id(32B) || b2_reg_txid(32B) || b2_reg_vout_le16(2B) || delay_blocks_le32(4B) || loc_type(1B=0x00)",
+      "script_bytes": 80,
       "commitment": "id(seallink-name-binding/1)",
-      "allowed_locators": ["0x00", "0x01", "0x03", "0x04", "0x05"],
+      "allowed_locators": ["0x00"],
       "owning_spec": "SPEC-04",
-      "description": "Committed in a single nVersion=0x7100 PSBT (T_rebind) spending autonomous B_1's name UTXO (writing value='{}' and preserving B_1's effective owner_policy) together with B_2's consent_utxo from T_offer to initiate a delayed (D >= 144) voluntary rebind of origin_id from B_1 to B_2."
+      "description": "Self-describing 80-byte OP_RETURN (72-byte payload <= 75B direct push 0x48, <= 83B relay limit) committed in a single nVersion=0x7100 PSBT (T_rebind) spending autonomous B_1's name UTXO (writing value='{}' and preserving B_1's effective owner_policy) together with B_2's consent_utxo from T_offer. Commits cand_id, B_2 registration outpoint, and delay_blocks directly on chain so all verifiers transition deterministically without unknown_rebind_stalled."
     },
     {
       "code": "0x14",
@@ -264,7 +266,7 @@
       "commitment": "content_addr(seallink-log-checkpoint/1)",
       "allowed_locators": ["0x00", "0x01", "0x03", "0x04", "0x05"],
       "owning_spec": "SPEC-05",
-      "description": "Committed when spending the active log_seal UTXO (genesis_seal at seq=1 or previous checkpoint's next_log_vout at seq>=2) to anchor a signed notary, release, or cred transparency/denial log checkpoint (batch_root, Fixed-Depth-256 SMT denials_root, and acyclic RFC 9162 checkpoints_root over object_id(payload) predecessors)."
+      "description": "Committed when spending the active log_seal UTXO (genesis_seal at seq=1 or previous checkpoint's next_log_vout at seq>=2) to anchor a signed notary, release, or cred transparency/denial log checkpoint (batch_root, Fixed-Depth-256 SMT denials_root, and acyclic RFC 9162 checkpoints_root over checkpoint_state_id(payload) predecessors)."
     }
   ]
 }

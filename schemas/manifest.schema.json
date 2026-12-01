@@ -203,7 +203,7 @@
         "owner": { "$ref": "common.schema.json#/$defs/NameStr" },
         "salt": { "$ref": "common.schema.json#/$defs/Hex64" },
         "label": { "type": "string", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
-        "seal": { "$ref": "common.schema.json#/$defs/Seal" }
+        "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" }
       },
       "unevaluatedProperties": false
     },
@@ -211,20 +211,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["head", "entry", "proof"],
+      "description": "Salted Merkle proof for an AuthEntry. Domain verification enforces head.set_kind == 'auth' and proof.steps length == 16 (SPEC-03 §3.1).",
       "properties": {
-        "head": {
-          "allOf": [
-            { "$ref": "#/$defs/SetHead" },
-            { "properties": { "set_kind": { "const": "auth" } } }
-          ]
-        },
+        "head": { "$ref": "#/$defs/SetHead" },
         "entry": { "$ref": "#/$defs/AuthEntry" },
-        "proof": {
-          "allOf": [
-            { "$ref": "common.schema.json#/$defs/SetEntryMerkleProof" },
-            { "properties": { "steps": { "minItems": 16, "maxItems": 16 } } }
-          ]
-        }
+        "proof": { "$ref": "common.schema.json#/$defs/SetEntryMerkleProof" }
       }
     },
     "DeviceEntry": {
@@ -245,7 +236,7 @@
         "salt": { "$ref": "common.schema.json#/$defs/Hex64" },
         "label": { "type": "string", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
         "ceiling": { "type": "integer", "enum": [0, 1, 2] },
-        "seal": { "$ref": "common.schema.json#/$defs/Seal" }
+        "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" }
       },
       "unevaluatedProperties": false
     },
@@ -253,20 +244,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["head", "entry", "proof"],
+      "description": "Salted Merkle proof for a DeviceEntry. Domain verification enforces head.set_kind == 'devices' and proof.steps length == 16 (SPEC-03 §3.1).",
       "properties": {
-        "head": {
-          "allOf": [
-            { "$ref": "#/$defs/SetHead" },
-            { "properties": { "set_kind": { "const": "devices" } } }
-          ]
-        },
+        "head": { "$ref": "#/$defs/SetHead" },
         "entry": { "$ref": "#/$defs/DeviceEntry" },
-        "proof": {
-          "allOf": [
-            { "$ref": "common.schema.json#/$defs/SetEntryMerkleProof" },
-            { "properties": { "steps": { "minItems": 16, "maxItems": 16 } } }
-          ]
-        }
+        "proof": { "$ref": "common.schema.json#/$defs/SetEntryMerkleProof" }
       }
     },
     "MemberEntry": {
@@ -289,27 +271,18 @@
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/RoleTag" }
         },
-        "seal": { "$ref": "common.schema.json#/$defs/Seal" }
+        "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" }
       }
     },
     "MemberEntryProof": {
       "type": "object",
       "additionalProperties": false,
       "required": ["head", "entry", "proof"],
+      "description": "Salted Merkle proof for a MemberEntry. Domain verification enforces head.set_kind == 'members' and proof.steps length == 34 (SPEC-03 §3.1).",
       "properties": {
-        "head": {
-          "allOf": [
-            { "$ref": "#/$defs/SetHead" },
-            { "properties": { "set_kind": { "const": "members" } } }
-          ]
-        },
+        "head": { "$ref": "#/$defs/SetHead" },
         "entry": { "$ref": "#/$defs/MemberEntry" },
-        "proof": {
-          "allOf": [
-            { "$ref": "common.schema.json#/$defs/SetEntryMerkleProof" },
-            { "properties": { "steps": { "minItems": 34, "maxItems": 34 } } }
-          ]
-        }
+        "proof": { "$ref": "common.schema.json#/$defs/SetEntryMerkleProof" }
       }
     },
     "CertEntry": {
@@ -335,20 +308,11 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["head", "entry", "proof"],
+      "description": "Salted Merkle proof for a CertEntry. Domain verification enforces head.set_kind == 'certs' and proof.steps length == 20 (SPEC-03 §3.1).",
       "properties": {
-        "head": {
-          "allOf": [
-            { "$ref": "#/$defs/SetHead" },
-            { "properties": { "set_kind": { "const": "certs" } } }
-          ]
-        },
+        "head": { "$ref": "#/$defs/SetHead" },
         "entry": { "$ref": "#/$defs/CertEntry" },
-        "proof": {
-          "allOf": [
-            { "$ref": "common.schema.json#/$defs/SetEntryMerkleProof" },
-            { "properties": { "steps": { "minItems": 20, "maxItems": 20 } } }
-          ]
-        }
+        "proof": { "$ref": "common.schema.json#/$defs/SetEntryMerkleProof" }
       }
     },
     "IdentityLinkSubject": {
@@ -500,7 +464,7 @@
                     "issuer": { "$ref": "common.schema.json#/$defs/NamePin" },
                     "statement_kind": { "const": "transport-binding" },
                     "subject": { "$ref": "#/$defs/TransportBindingSubject" },
-                    "seal": { "$ref": "common.schema.json#/$defs/Seal" },
+                    "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" },
                     "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
                     "not_before": { "$ref": "common.schema.json#/$defs/Uint53" },
                     "not_after": { "$ref": "common.schema.json#/$defs/Uint53" }
@@ -517,7 +481,7 @@
                     "issuer": { "$ref": "common.schema.json#/$defs/NamePin" },
                     "statement_kind": { "const": "identity-link" },
                     "subject": { "$ref": "#/$defs/IdentityLinkSubject" },
-                    "seal": { "$ref": "common.schema.json#/$defs/Seal" },
+                    "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" },
                     "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
                     "not_before": { "$ref": "common.schema.json#/$defs/Uint53" },
                     "not_after": { "$ref": "common.schema.json#/$defs/Uint53" }
@@ -557,7 +521,7 @@
                       "uniqueItems": true,
                       "items": { "$ref": "common.schema.json#/$defs/LocatorUri" }
                     },
-                    "seal": { "$ref": "common.schema.json#/$defs/Seal" },
+                    "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" },
                     "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
                     "not_before": { "$ref": "common.schema.json#/$defs/Uint53" },
                     "not_after": { "$ref": "common.schema.json#/$defs/Uint53" }
@@ -719,7 +683,7 @@
                 "statement_kind": { "const": "identity-link" },
                 "subject": { "$ref": "#/$defs/IdentityLinkSubject" },
                 "guardian_context": { "$ref": "common.schema.json#/$defs/GuardianContext" },
-                "seal": { "$ref": "common.schema.json#/$defs/Seal" },
+                "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" },
                 "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
                 "not_before": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "not_after": { "$ref": "common.schema.json#/$defs/Uint53" }

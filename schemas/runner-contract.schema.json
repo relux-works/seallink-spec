@@ -215,8 +215,10 @@
                   "chain": {},
                   "contract_env": {},
                   "enabled_modules": {},
+                  "executor_cfg": {},
                   "grant_env": {},
                   "journal": {},
+                  "manifests": {},
                   "parent_grant_env": {},
                   "slot_binding": {},
                   "target": {},
@@ -524,13 +526,18 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
+                  "allowed_fido2_origins": {},
                   "chain": {},
                   "command": {},
                   "device_proof": {},
+                  "expected_rp_id": {},
+                  "expected_target_executor": {},
                   "is_foreign_service": {},
+                  "journal": {},
                   "manifests": {},
                   "origin_bundle": {},
-                  "owner_manifest": {}
+                  "owner_manifest": {},
+                  "owner_pin": {}
                 },
                 "required": [
                   "chain",
@@ -1423,6 +1430,8 @@
                   "predecessor_terminal_checkpoint": {},
                   "prev_checkpoint": {},
                   "prev_checkpoint_txid": {},
+                  "reorg_prev_checkpoint": {},
+                  "reorg_prev_checkpoints_proof": {},
                   "replay_restart_check": {},
                   "required_depth": {}
                 },
@@ -1727,16 +1736,19 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
+                  "allowed_fido2_origins": {},
                   "chain": {},
                   "command": {},
                   "device_proof": {},
                   "enabled_modules": {},
+                  "expected_rp_id": {},
                   "expected_target_executor": {},
                   "is_foreign_service": {},
                   "journal": {},
                   "manifests": {},
                   "origin_bundle": {},
-                  "owner_manifest": {}
+                  "owner_manifest": {},
+                  "owner_pin": {}
                 },
                 "required": [
                   "chain",
@@ -1925,8 +1937,10 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
+                  "allowed_fido2_origins": {},
                   "enabled_modules": {},
                   "executor_cfg": {},
+                  "expected_rp_id": {},
                   "journal": {},
                   "manifests": {},
                   "steps": {}
@@ -2105,10 +2119,12 @@
                 "type": "object",
                 "additionalProperties": false,
                 "properties": {
+                  "allowed_fido2_origins": {},
                   "chain": {},
                   "device_proof": {},
                   "enabled_modules": {},
                   "expected_policy": {},
+                  "expected_rp_id": {},
                   "is_foreign_service": {},
                   "journal": {},
                   "manifests": {},
@@ -2184,9 +2200,11 @@
                   "current_time": {},
                   "enabled_modules": {},
                   "expect_final_owner_policy_is_none": {},
+                  "expect_next_cursor": {},
                   "expect_next_cursor_owner_policy": {},
                   "expect_next_header_checkpoint": {},
                   "expect_owner_authored": {},
+                  "expected_cursor": {},
                   "expected_owner_policy": {},
                   "minimum_chainwork": {},
                   "page": {},
@@ -2266,6 +2284,7 @@
                   "anchor_txid": {},
                   "chain": {},
                   "contract": {},
+                  "journal": {},
                   "prev_verdict": {},
                   "verdict": {}
                 },
@@ -2352,6 +2371,361 @@
           "items": {
             "$ref": "#/$defs/SecurityCase"
           }
+        }
+      }
+    },
+    "JournalSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed harness seed ABI for FencedJournal initialization across direct vectors, security-conformance, and traces.",
+      "properties": {
+        "journal_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "network": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "genesis": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "pos": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "commitment": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "write_token": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "write_token_active": {
+          "type": "boolean"
+        },
+        "external_witness": {
+          "type": "object"
+        },
+        "closures": {
+          "type": "object"
+        },
+        "nonces": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "auth_nonces": {
+          "type": "object"
+        },
+        "quotas_used": {
+          "type": "object"
+        },
+        "quota_watermarks": {
+          "type": "object"
+        },
+        "sessions": {
+          "type": "object"
+        },
+        "manifest_heads": {
+          "type": "object"
+        },
+        "log_heads": {
+          "type": "object"
+        },
+        "statement_heads": {
+          "type": "object"
+        },
+        "in_flight": {
+          "type": "object"
+        },
+        "terminal_receipts": {
+          "type": "object"
+        },
+        "receipt_blobs": {
+          "type": "object"
+        },
+        "migrations": {
+          "type": "object"
+        },
+        "initial_entries": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "Bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed invocation/session supporting evidence bundle ABI.",
+      "properties": {
+        "grants": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "contracts": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "disclosed_clauses": {
+          "type": "object"
+        },
+        "manifests": {
+          "type": "object"
+        },
+        "recipient_auth_proof": {
+          "type": "object"
+        },
+        "member_proof": {
+          "type": "object"
+        },
+        "notary_acts": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "credentials": {
+          "oneOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "origin_bundle": {
+          "type": "object"
+        },
+        "origin_bundles_by_oid": {
+          "type": "object"
+        },
+        "issuer_origin_bundle": {
+          "type": "object"
+        },
+        "recipient_origin_bundle": {
+          "type": "object"
+        },
+        "provider_origin_bundle": {
+          "type": "object"
+        },
+        "log_ctx": {
+          "type": "object"
+        }
+      }
+    },
+    "ExecutorCfg": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed executor local configuration ABI including explicit expected_rp_id, mailbox_bindings, and runtime_config_sha256.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "registration": {
+          "type": "object"
+        },
+        "owner_policy": {
+          "type": "object"
+        },
+        "service_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "action_profiles": {
+          "type": "object"
+        },
+        "expected_rp_id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 253
+        },
+        "allowed_fido2_origins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mailbox_bindings": {
+          "type": "object"
+        },
+        "station_bindings": {
+          "type": "object"
+        },
+        "runtime_config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "allow_window_only": {
+          "type": "boolean"
+        },
+        "operator_min_depth": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "require_seal": {
+          "type": "boolean"
+        }
+      }
+    },
+    "LogCtx": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed 0x14 transparency/denial log proof context passed alongside log_tracked credentials, notary acts, and releases.",
+      "properties": {
+        "checkpoint": {
+          "type": "object"
+        },
+        "checkpoint_txid": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "batch_proof": {
+          "type": "object"
+        },
+        "head_checkpoint": {
+          "type": "object"
+        },
+        "head_checkpoint_txid": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "checkpoints_proof": {
+          "type": "object"
+        },
+        "predecessor_chain": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "smt_proof": {
+          "type": "object"
+        },
+        "state_record": {
+          "type": "object"
+        },
+        "state_inclusion": {
+          "type": "object"
+        },
+        "act_smt_proof": {
+          "type": "object"
+        },
+        "target_smt_proof": {
+          "type": "object"
+        },
+        "act_state_record": {
+          "type": "object"
+        },
+        "act_state_inclusion": {
+          "type": "object"
+        },
+        "target_state_record": {
+          "type": "object"
+        },
+        "target_state_inclusion": {
+          "type": "object"
+        }
+      }
+    },
+    "OriginPostconditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed postcondition assertions for origin_status runner cases.",
+      "properties": {
+        "assert_binding_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "expect_active_name": {
+          "type": "string"
+        },
+        "expect_rebind_outcome": {
+          "type": "string",
+          "enum": [
+            "promoted",
+            "cancelled_restored",
+            "rejected",
+            "aborted_b2_invalid",
+            "intercepted_by_0x0c",
+            "pending"
+          ]
+        },
+        "expect_recovery_burned": {
+          "type": "boolean"
+        },
+        "expect_recovery_outcome": {
+          "type": "string"
+        }
+      }
+    },
+    "Tier2PageResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed postcondition assertions for tier2_name_history runner cases.",
+      "properties": {
+        "expect_owner_authored": {
+          "type": "boolean"
+        },
+        "expect_final_owner_policy_is_none": {
+          "type": "boolean"
+        },
+        "expect_next_cursor_owner_policy": {
+          "type": "object"
+        },
+        "expect_next_header_checkpoint": {
+          "type": "boolean"
+        },
+        "expect_next_cursor": {
+          "type": "object"
         }
       }
     }

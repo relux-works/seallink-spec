@@ -38,42 +38,52 @@
       "scheme": "https",
       "status": "active",
       "authority_forbids_userinfo": true,
-      "description": "TLS-authenticated HTTPS fetch (optionally pinned with tls_spki_sha256); cleartext http:// is forbidden."
+      "port_range": "1..65535 (no leading zero)",
+      "abnf": "https://<public-host>[:<port>][/<path-abempty>][?<query>][#<fragment>]",
+      "description": "TLS-authenticated HTTPS fetch (optionally pinned with tls_spki_sha256); cleartext http://, userinfo, localhost/*.localhost, and RFC 6890 non-global IP literals (including IPv4-mapped IPv6) are forbidden on wire (WIRE_STRING)."
     },
     {
       "scheme": "blossom",
       "status": "active",
       "authority_forbids_userinfo": true,
-      "description": "Content-addressed Blossom (BUD-01) blob server URI (strictly blossom://<host>[:<port>]/<64hex>); dereferenced strictly over HTTPS/TLS (default port 443) with identical SSRF guards."
+      "port_range": "1..65535 (no leading zero)",
+      "abnf": "blossom://<public-host>[:<port>]/<64-lower-hex>",
+      "description": "Content-addressed Blossom (BUD-01) blob server URI (strictly blossom://<public-host>[:<port>]/<64hex>, port 1..65535 with no leading zero); forbids localhost/*.localhost and RFC 6890 non-global IP literals on wire; dereferenced strictly over HTTPS/TLS (default port 443) with identical SSRF guards."
     },
     {
       "scheme": "ipfs",
       "status": "active",
       "authority_forbids_userinfo": false,
-      "description": "IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>])."
+      "abnf": "ipfs://<cidv1-base32lower-or-base58>[/<path>]",
+      "description": "IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>]; forbids CIDv0 'Qm...', empty CID, or authority userinfo)."
     },
     {
       "scheme": "magnet",
       "status": "active",
       "authority_forbids_userinfo": false,
-      "description": "BitTorrent v2 (BEP 52) magnet URI requiring xt=urn:btmh:1220<64hex> (or legacy xt=urn:btih:...); embedded tr=/ws=/xs=/as=/x.pe= parameters are FORBIDDEN on wire (WIRE_STRING) to prevent SSRF tracker/webseed probing."
+      "abnf": "magnet:?xt=urn:(btmh:1220<64-lower-hex>|btih:<40-hex-or-32-base32>)[&<non-ssrf-param>]*",
+      "description": "BitTorrent v2 (BEP 52) magnet URI requiring xt=urn:btmh:1220<64hex> (or legacy xt=urn:btih:...); embedded tr/ws/xs/as/x.pe parameters (including indexed forms tr.0=, percent-encoded keys, and ';' delimiters) are FORBIDDEN on wire (WIRE_STRING) to prevent SSRF tracker/webseed probing."
     },
     {
       "scheme": "nostr",
       "status": "active",
       "authority_forbids_userinfo": false,
-      "description": "NIP-19 bech32 Nostr entity URI (nevent1, naddr1, note1, npub1, nprofile1); embedded relay hints MUST obey wss:// + SSRF rules."
+      "abnf": "nostr:(nevent|naddr|note|npub|nprofile)1<bech32-payload-with-valid-bip173-checksum>",
+      "description": "NIP-19 Bech32 Nostr entity URI (nevent1, naddr1, note1, npub1, nprofile1) verified with BIP-173 Bech32 polymod checksum on wire (WIRE_STRING); embedded relay hints MUST obey wss:// + SSRF rules."
     },
     {
       "scheme": "sftp",
       "status": "active",
       "authority_forbids_userinfo": true,
+      "port_range": "1..65535 (no leading zero)",
+      "abnf": "sftp://<host>[:<port>]/<path>",
       "description": "SSH File Transfer Protocol locator without embedded credentials (authentication is out-of-band; NEVER auto-fetched without explicit operator configuration to prevent SSH key/username probing)."
     },
     {
       "scheme": "seallink",
       "status": "active",
       "authority_forbids_userinfo": true,
+      "abnf": "seallink://<NameStr>[/<path>]",
       "description": "Logical SealLink identity/object reference URI (seallink://<name>[/<path>]); resolved strictly via verified local ChainView + manifest cascade (never direct network fetch)."
     }
   ],

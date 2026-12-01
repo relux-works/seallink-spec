@@ -176,7 +176,7 @@
                 "mode": { "const": "seal" },
                 "construction": { "type": "string", "enum": ["W", "L"] },
                 "kind": { "const": "revocable" },
-                "seal": { "$ref": "common.schema.json#/$defs/Seal" }
+                "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" }
               }
             },
             {

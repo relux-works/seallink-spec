@@ -27,8 +27,8 @@
     "TrustedHeaderCheckpoint": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["height", "block_hash", "nbits_hex", "epoch_start_time"],
-      "description": "Policy-pinned trusted Namecoin header checkpoint anchoring Tier-2 SPV header chains, retarget epoch start timestamp, and optional up-to-11 recent block timestamps ending at height for exact BIP-113 MTP(11) verification from header 0.",
+      "required": ["height", "block_hash", "nbits_hex", "epoch_start_time", "recent_11_times"],
+      "description": "Policy-pinned trusted Namecoin header checkpoint anchoring Tier-2 SPV header chains, retarget epoch start timestamp, and mandatory recent block timestamps ending at height (exact length min(height + 1, 11)) for consensus-exact BIP-113 / nc28.0 MTP verification from headers[0] onward.",
       "properties": {
         "height": { "$ref": "common.schema.json#/$defs/Uint53" },
         "block_hash": { "$ref": "common.schema.json#/$defs/Hex64" },
@@ -308,7 +308,10 @@
             "additionalProperties": false,
             "required": ["notary_pin"],
             "properties": {
-              "notary_pin": { "$ref": "common.schema.json#/$defs/NamePin" },
+              "notary_pin": {
+                "$ref": "common.schema.json#/$defs/NamePin",
+                "description": "Trusted notary identity pin; matched by (name, registration) to survive cold owner_policy rotations while historical role authority is authenticated at confirmation height h (SPEC-05 §6, PROFILE-artifact-v1 §2)."
+              },
               "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
               "heartbeat_max_blocks": { "type": "integer", "minimum": 1, "maximum": 525600 }
             }
@@ -329,7 +332,10 @@
             "additionalProperties": false,
             "required": ["issuer_pin", "allowed_product_prefixes"],
             "properties": {
-              "issuer_pin": { "$ref": "common.schema.json#/$defs/NamePin" },
+              "issuer_pin": {
+                "$ref": "common.schema.json#/$defs/NamePin",
+                "description": "Trusted release issuer identity pin; matched by (name, registration) to survive cold owner_policy rotations while historical role authority is authenticated at confirmation height h (SPEC-05 §6, PROFILE-artifact-v1 §2)."
+              },
               "allowed_product_prefixes": {
                 "type": "array",
                 "minItems": 1,

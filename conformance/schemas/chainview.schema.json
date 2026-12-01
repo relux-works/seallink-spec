@@ -149,6 +149,13 @@
           "type": "array",
           "maxItems": 100,
           "items": { "type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 20000, "not": { "pattern": "\n" } }
+        },
+        "prevout_script_pubkey_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$",
+          "maxLength": 20000,
+          "not": { "pattern": "\n" },
+          "description": "Optional prevout scriptPubKey hex when the prevout transaction itself is not materialized inside ChainView.txs, enabling deterministic Witness Profile W prevout-to-witness binding checks."
         }
       }
     },
@@ -177,7 +184,9 @@
         "outputs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/ChainViewOutput" } },
         "opreturn_hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 20000, "not": { "pattern": "\n" } },
         "opreturns": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ChainViewOpReturn" } }
-      }
+      },
+      "if": { "required": ["confirmed_height"] },
+      "then": { "required": ["block_hash"] }
     },
     "ObservationBracketInitialSnapshot": {
       "type": "object",
@@ -274,10 +283,6 @@
             "type": "array",
             "items": { "$ref": "#/$defs/ChainViewLineage" }
           }
-        },
-        "registered_bindings": {
-          "type": "object",
-          "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.16/schemas/common.schema.json#/$defs/Hex64" }
         },
         "manifests": {
           "type": "object",

@@ -71,20 +71,20 @@
   "standard_quota_kinds": [
     {
       "kind": "seallink/count",
-      "units": ["requests", "messages", "operations", "starts", "calls"],
+      "units": ["requests", "messages", "operations", "starts", "calls", "reads"],
       "reserve_formula": "0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') in ('checkpoint', 'halt')) else 1",
       "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
     },
     {
       "kind": "seallink/bytes",
       "units": ["bytes"],
-      "reserve_formula": "parse_uint64_str(arguments['size_bytes'] or arguments['max_output_bytes'] or arguments['max_bytes'] or '1')",
+      "reserve_formula": "parse_uint64_str(arguments['size_bytes'] or arguments['max_output_bytes'] or arguments['max_bytes']) — missing argument refuses fail-closed QUOTA_EXCEEDED (no default fallback)",
       "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
     },
     {
       "kind": "seallink/duration",
       "units": ["seconds"],
-      "reserve_formula": "parse_uint64_str(arguments['max_duration_sec'] or arguments['max_wall_sec'] or '1')",
+      "reserve_formula": "parse_uint64_str(arguments['max_duration_sec'] or arguments['max_wall_sec']) — missing argument refuses fail-closed QUOTA_EXCEEDED (no default fallback)",
       "settlement": "actual_release_remainder (0 <= actual <= reserve; actual > reserve refuses QUOTA_EXCEEDED)"
     },
     {

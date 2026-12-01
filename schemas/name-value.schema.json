@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://seallink.org/releases/v1.0.0-draft.16/schemas/name-value.schema.json",
   "title": "SealLink v1.0 Ledger Name Value (520-Byte Budget)",
-  "description": "Formal schema for SealLink-recognized top-level members in a Namecoin name value. Unknown owner-defined top-level members are permitted and ignored by SealLink readers (SL-IDEN-002), while all 71 Unicode simple case-fold aliases of link, m, and nostr are explicitly forbidden (WIRE_DUPLICATE in name-value parsing, WIRE_MEMBER in generic Step 8).",
+  "description": "Formal schema for SealLink-recognized top-level members in a Namecoin name value. Unknown owner-defined top-level members are permitted and ignored by SealLink readers (SL-IDEN-002), while all 87 Unicode full case-fold aliases of link, m, and nostr (including the 16 U+FB05/U+FB06 ligature forms) are explicitly forbidden (WIRE_DUPLICATE in name-value parsing, WIRE_MEMBER in generic Step 8).",
   "type": "object",
   "additionalProperties": true,
   "propertyNames": {
@@ -11,10 +11,14 @@
         "LINK", "LINk", "LIN\u212a", "LInK", "LInk", "LIn\u212a", "LiNK", "LiNk", "LiN\u212a", "LinK", "Link", "Lin\u212a",
         "M",
         "NOSTR", "NOSTr", "NOStR", "NOStr", "NOsTR", "NOsTr", "NOstR", "NOstr", "NO\u017fTR", "NO\u017fTr", "NO\u017ftR", "NO\u017ftr",
+        "NO\ufb05R", "NO\ufb05r", "NO\ufb06R", "NO\ufb06r",
         "NoSTR", "NoSTr", "NoStR", "NoStr", "NosTR", "NosTr", "NostR", "Nostr", "No\u017fTR", "No\u017fTr", "No\u017ftR", "No\u017ftr",
+        "No\ufb05R", "No\ufb05r", "No\ufb06R", "No\ufb06r",
         "lINK", "lINk", "lIN\u212a", "lInK", "lInk", "lIn\u212a", "liNK", "liNk", "liN\u212a", "linK", "lin\u212a",
         "nOSTR", "nOSTr", "nOStR", "nOStr", "nOsTR", "nOsTr", "nOstR", "nOstr", "nO\u017fTR", "nO\u017fTr", "nO\u017ftR", "nO\u017ftr",
-        "noSTR", "noSTr", "noStR", "noStr", "nosTR", "nosTr", "nostR", "no\u017fTR", "no\u017fTr", "no\u017ftR", "no\u017ftr"
+        "nO\ufb05R", "nO\ufb05r", "nO\ufb06R", "nO\ufb06r",
+        "noSTR", "noSTr", "noStR", "noStr", "nosTR", "nosTr", "nostR", "no\u017fTR", "no\u017fTr", "no\u017ftR", "no\u017ftr",
+        "no\ufb05R", "no\ufb05r", "no\ufb06R", "no\ufb06r"
       ]
     }
   },

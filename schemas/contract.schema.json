@@ -112,8 +112,8 @@
           "description": "Optional explicit BIP-340 threshold policy authorizing off-chain seallink-termination/1 statements with termination_branch == 'arbiter' (strictly separated from on-chain ECDSA seal.script_policy.keys.arbiter per SL-ARCH-006)."
         },
         "assent_output": {
-          "$ref": "common.schema.json#/$defs/Seal",
-          "description": "Optional N-of-N P2WSH assent output spent by the 0x07 contract anchor transaction. For historical verification (anchor_height != None) of contracts with a ward party, either assent_output spent by the 0x07 anchor tx OR on-chain 0x01/0x02 anchoring of each ward seallink-assent/1 at h_assent <= anchor_height is MANDATORY (prevents post-emancipation/post-halt backdating)."
+          "$ref": "common.schema.json#/$defs/RevocableSeal",
+          "description": "Optional N-of-N P2WSH assent output spent by the 0x07 contract anchor transaction for autonomous-only contracts. Strictly FORBIDDEN on contracts with any ward party; historical verification (anchor_height != None) of ward contracts MUST anchor each ward seallink-assent/1 via 0x01 or 0x02 at h_assent <= anchor_height (SL-ARCH-006, SPEC-05 §2)."
         },
         "config_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
         "moderation": {
@@ -126,7 +126,22 @@
             "moderator_kind": { "type": "string", "enum": ["person", "agent", "organization"] }
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": ["parties"],
+            "properties": {
+              "parties": {
+                "contains": { "required": ["ward_origin_id"] }
+              }
+            }
+          },
+          "then": {
+            "not": { "required": ["assent_output"] }
+          }
+        }
+      ]
     },
     "AssentPayload": {
       "type": "object",
