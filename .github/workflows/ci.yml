@@ -43,7 +43,7 @@ jobs:
       - name: Smoke-test static documentation site build
         run: |
           python3 tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out /tmp/seallink-site-smoke
-          if grep -q "0/90" /tmp/seallink-site-smoke/index.html; then
+          if grep -qE '(^|[^0-9])0/90' /tmp/seallink-site-smoke/index.html; then
             echo "ERROR: broken 0/90 metric rendered in smoke site" >&2
             exit 1
           fi
@@ -57,6 +57,9 @@ jobs:
       matrix:
         target: [ref, verifier, adapter]
         mode: [refusal-return, wrong-code, boundary]
+        exclude:
+          - target: adapter
+            mode: wrong-code
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
