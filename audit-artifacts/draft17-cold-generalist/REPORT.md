@@ -3,97 +3,151 @@
 | | |
 | --- | --- |
 | Base | `main` @ `42cffe8ab9d2e207ffaab8b6b9e406068df43995` (tree `d722b48f95dd769fd5709e415096d4db0de29c70`, verified) |
-| Branch | `audit/draft17-cold-generalist` |
-| Scope | `SPEC-00`–`SPEC-07`, `PROFILE-{mail,agent,artifact}-v1`, 10 registries, 15 schemas + `chainview.schema.json`, `vectors/*` + `RUNNERS.md`, reference code (`seallink_ref.py`, `seallink_verifier.py`, `nc_rpc_adapter.py`), CI/conformance tooling and workflows |
-| Environment | Python 3.14.4, jsonschema 4.19.2 (CI pins 3.12 / ≥4.23). Baseline `tools/speclint.py --require-jsonschema` → `PASS: 0 errors` (27.8 s). No `namecoind` binary was available, so no new live-chain claims are made. |
-| Artifacts | This report, `poc_*.py` (each exits **1** when the defect reproduces, **0** otherwise), `logs/` |
+| Branch | `audit/draft17-cold-generalist` (no existing repository file modified) |
+| Scope | `SPEC-00`–`SPEC-07`; `PROFILE-{mail,agent,artifact}-v1`; 10 registries; 15 schemas + `chainview.schema.json`; `vectors/*` + `RUNNERS.md`; reference code (`seallink_ref.py`, `seallink_verifier.py`, `nc_rpc_adapter.py`); CI/conformance tooling; the three workflows |
+| Environment | Python 3.14.4, jsonschema 4.19.2 (CI pins 3.12 / ≥ 4.23; no finding depends on the version). Baseline `tools/speclint.py --require-jsonschema` → `PASS: 0 errors` (`logs/baseline_speclint.log`). No `namecoind` binary was available, so this audit makes **no new live-chain claims**. |
+| Artifacts | This report; 18 `poc_*.py` (each exits **1** when the defect reproduces, **0** otherwise; run from the repo root); `runner_contract_tools/`; `logs/` (one log per PoC run, plus the baseline speclint log) |
 
-**Rules applied.** Every finding below was reproduced against the unmodified base commit with a runnable script in this directory. Hypotheses that could not be demonstrated were dropped (listed at the end as *not findings*). Severity reflects **how painful the issue is to fix after `v1.0.0` freezes**, not how hard it is to fix today. Several fixes are one-line prose edits, and they still have to land before a tag.
+**How findings were admitted.**
+- Every finding below was reproduced against the unmodified base commit with a runnable script in this directory.
+- Hypotheses that could not be demonstrated were dropped; they are listed at the end.
+- Three narrowly scoped sub-audits were delegated: prose↔code formula parity, CI false-assurance sabotage, and runner contract vs. vectors. Each of their results was re-executed and spot-checked by the lead auditor before inclusion, and each result is marked "(sub-audit, re-verified)".
+
+**Severity rubric** (the question is "how painful is this after `v1.0.0` freezes?", not "how hard is it to fix today"):
+- **BLOCKER** — makes the project's own pre-`rc1` freeze gate unsatisfiable, or freezes a contradiction in a normative byte-level construction that has production consequences. The gate (`OPEN-QUESTIONS.md:21`) is a blind clean-room port, built only from `spec/`, `schemas/`, `registry/` and `RUNNERS.md`, that passes 100 % of the vectors. The project's own draft.16 audits classified parity breaks (B-01) and runner-contract gaps (B-10) as blockers, and this report applies the same calibration.
+- **HIGH** — must be fixed before tagging. Either conformant implementations reach different verdicts on a core flow, or a headline assurance is void.
+- **MEDIUM** — should be fixed before `v1.0.0`. The scope is bounded or a workaround exists.
+- **LOW** — hygiene, edge cases, or overstated claims with no protocol impact.
 
 ---
 
 ## Summary
 
-| ID | Severity | Title | PoC |
+| ID | Sev | Title | PoC |
 | --- | --- | --- | --- |
-| H-1 | HIGH | `FencedJournal` `c(0)` has three incompatible definitions; only the undocumented code formula matches the golden vectors | `poc_journal_c0_formula.py` |
-| H-2 | HIGH | SL-ORIG-010 "credible UTC interval" is a hidden ChainView input that the reference adapter fabricates from the local clock (`now ± 60 s`) | `poc_hidden_credible_utc_oracle.py` |
-| H-3 | HIGH | The `revocable` lifecycle (credentials and notary acts) has **zero** positive vectors; CI passes with a verifier that refuses every valid one. Several other closed-enum wire members have no vectors at all | `poc_revocable_lifecycle_untested.py`, `poc_revocable_cred_dies_on_link_cred_rotation.py` |
-| H-4 | HIGH | The clean-room runner contract (`RUNNERS.md` + `runner-contract.schema.json`) does not describe the vectors: 172/1,836 cases change outcome when run as documented (one becomes a false ADMIT), and the schema validates nothing | `poc_runner_contract_divergence.py`, `runner_contract_tools/` |
-| M-1 | MEDIUM | Anchored-assent freshness is compared against an undefined `ChainViewTx.block_time`. The reference uses BIP-113 MTP, so assents anchored promptly are refused permanently, while a header-time adapter admits them | `poc_assent_mtp_anchor_time.py` |
-| M-2 | MEDIUM | Custody deadlock: a ward's **name-key holders** keep a perpetual `0x10` veto over governed `0x0c` recovery, even with zero active guardian slots. For agent wards this never ends | `poc_ward_0x10_hostage.py` |
+| B-1 | **BLOCKER** | Two normative byte formulas contradict the vectors. `FencedJournal` `c(0)` has 3 definitions; `0x14` `prev_checkpoint_id`/`C_i` uses `object_id` in RUNNERS/SPEC-00 but `checkpoint_state_id` in SPEC-05/code/vectors. A contract-following port fails the journal vectors and "proves" fraud against honest logs | `poc_journal_c0_formula.py`, `poc_ckpt_object_id_vs_state_id.py` |
+| B-2 | **BLOCKER** | The clean-room runner contract does not describe the vectors: 172/1,836 cases change outcome when run as documented (one becomes a false ADMIT), and `runner-contract.schema.json` validates nothing | `poc_runner_contract_divergence.py`, `runner_contract_tools/` |
+| H-1 | HIGH | SL-ORIG-010's "credible UTC interval" is a hidden ChainView input that the reference adapter fabricates from the local clock (`now ± 60 s`). Spec-following stacks refuse every live human-ward action | `poc_hidden_credible_utc_oracle.py` |
+| H-2 | HIGH | The `revocable` lifecycle has 0 positive vectors, and CI passes with a verifier that refuses every valid revocable credential or act. Several closed-enum wire members have no vectors; one "re-appointment" vector is vacuous | `poc_revocable_lifecycle_untested.py`, `poc_revocable_cred_dies_on_link_cred_rotation.py`, `poc_0x0e_vector_commits_content_addr.py` |
+| H-3 | HIGH | The CI "SL-ARCH-010 parity", "anti-loosening" and live-evidence gates pass on sabotaged trees: registry↔prose contradictions, deleted negative fixtures, an opened closed schema, and forged regtest verdicts | `poc_ci_gates_vacuous.py` |
+| M-1 | MEDIUM | Anchored-assent freshness compares against an undefined `ChainViewTx.block_time`. The reference uses MTP, so promptly anchored assents are refused forever, while a header-time adapter admits them | `poc_assent_mtp_anchor_time.py` |
+| M-2 | MEDIUM | Custody deadlock: a ward's name-key holders keep a perpetual `0x10` veto over governed `0x0c` recovery, even with zero active guardian slots. For agent wards it never ends | `poc_ward_0x10_hostage.py` |
 | M-3 | MEDIUM | The normative 240-unit P2A dust floor is claimed as live-verified, but every committed regtest artifact uses 100,000 sat. Disposable seal keys are destroyed after pre-signing | `poc_p2a_dust_evidence_gap.py` |
-| L-1 | LOW | "6-operator AST mutation audits … pass in CI" is false: the tool has 4 operators and CI runs 3. The omitted `logic` operator kills 74 % on the adapter, and exceptions count as kills | `poc_mutation_claims.py` |
-| L-2 | LOW | Step-2 `WIRE_JSON` vs `WIRE_SIZE` precedence is unpinned, and the reference counts brackets *after* the root closes as nesting depth | `poc_depth_scan_precedence.py` |
-| L-3 | LOW | The normative regtest profile violates SPEC-02's own `voluntary_rebind_max_delay_blocks <= D − 1000` cap, and the code exempts regtest without saying so | `poc_regtest_rebind_cap.py` |
+| L-1 | LOW | "6-operator mutation audits … pass in CI" is false: 4 operators exist and 3 run. The 4th (`logic`) kills 74 % on the adapter, and exceptions count as kills | `poc_mutation_claims.py` |
+| L-2 | LOW | Step-2 `WIRE_JSON` vs `WIRE_SIZE` precedence is unpinned; the reference counts brackets after the root closes as depth | `poc_depth_scan_precedence.py` |
+| L-3 | LOW | The normative regtest profile violates SPEC-02's own `voluntary_rebind_max_delay_blocks ≤ D − 1000` cap | `poc_regtest_rebind_cap.py` |
+| L-4 | LOW | The deploy-site trust anchor is the tag's own `ALLOWED_SIGNERS`, not main's as claimed; `build_bundle --check` does not check determinism | `poc_release_infra_claims.py` |
+| L-5 | LOW | The code's `subject_scope_key` hashes a different object than SPEC-03 specifies, and `root-cancel` scopes collide across `override_id`s | `poc_subject_scope_key.py` |
+| L-6 | LOW | Edge-rule drift: the wire-level FIDO2 check accepts an `https://evil.localhost` origin (SPEC-01:88 forbids it); a >1023-byte name push gives `NAME_VALUE_INVALID` instead of `CHAIN_SCRIPT_UNSUPPORTED` | `poc_fido2_localhost_subdomain.py`, `poc_name_push_gt_1023.py` |
 
-<!-- AGENT-FINDINGS-PLACEHOLDER -->
+No false-ADMIT in the shipped reference verifier, no signature bypass, and no irreversible on-chain wire-format defect was found. The 80-byte `0x13`, the 50-byte `0x0b`, the `0x14` layout and all other SLNK frames are consistent (see *Verified clean*).
 
-**BLOCKER count: 0.** No false-ADMIT, signature bypass, or irreversible on-chain wire-format defect was found. The verdict at the end is still **NO-GO** for `rc1`, because H-1 means the project's own pre-`rc1` gate cannot be met, and H-2, H-3 and M-1 leave core verdicts undetermined by the normative text.
+---
+
+## BLOCKER
+
+### B-1 — Two normative byte formulas contradict the vectors (`SL-ARCH-010`)
+
+**(a) `FencedJournal` initial commitment `c(0)` has three incompatible definitions.**
+
+| Source | Formula |
+| --- | --- |
+| `spec/SPEC-06-grants-and-delegation.md:199` (owning normative text) | `H_tag("seallink-journal/1", journal_id ‖ UTF8(network) ‖ 0x00 ‖ genesis)` |
+| `vectors/RUNNERS.md:70`, `:210`; `CHANGELOG.md:16` (the clean-room contract) | `SHA256("seallink/journal-init/v1" ‖ journal_id ‖ network ‖ genesis)` |
+| `tools/seallink_ref.py:162-171` (generated every vector) | `H_tag("seallink-journal/1", journal_id ‖ genesis ‖ UTF8(network))` |
+
+`poc_journal_c0_formula.py` recomputes `wire-jcs-and-hashes.json → journal_commit_vectors.c0` (`9131232c…`) with all three. Only the code formula matches; the prose gives `5fed19ca…` and RUNNERS gives `07d0ad0c…`. Every `c(n)` chains from it, including the `prev_commitment` values asserted in trace-01, trace-03 and trace-04 and the `expect_head_commitment`/`witness_commitment` values in `security-conformance.json`. Chain-bound `c(0)` is new in draft.17 (D17-B11), so none of the 7 draft.16 clean-room ports exercised it.
+
+**(b) `0x14` `prev_checkpoint_id` and RFC 9162 leaves `C_i` (sub-audit, re-verified).**
+- `vectors/RUNNERS.md:172` ("`object_id(payload)` `prev_checkpoint_id`/`C_i`"), `RUNNERS.md:16`/`:209` (`checkpoint_object_ids[]`) and `spec/SPEC-00-architecture.md:100` ("`prev_checkpoint_id`/`C_i` on `object_id(payload)`") all use `object_id`.
+- `SPEC-05:158-160`, `schemas/log.schema.json`, the code (`seallink_ref.py:149-152`, `:3234-3241`) and every vector use `checkpoint_state_id`.
+- This is stale draft.16 text: `CHANGELOG.md:54` H-02 describes "`object_id(payload)` `prev_checkpoint_id`/`C_i`", and draft.17 change #1 (`CHANGELOG.md:10`) switched the formula without updating RUNNERS.md or SPEC-00.
+
+`poc_ckpt_object_id_vs_state_id.py`:
+- `d11-0x14-checkpoint-seq2-chained-admit` has `prev_checkpoint_id = f504831b…`, which equals `checkpoint_state_id(prev)`. `object_id(prev) = 5a1fbb5e…`.
+- On `d11-fraud-mode4-seq4-honest-not-fraud-refuse`, the RUNNERS formula makes the honest checkpoint chain fail Mode 4 (4c/4d). A RUNNERS-following verifier therefore "proves fraud" and writes a permanent `LOG_COMPROMISED` closure. `seallink-log-fraud/1` is unsigned and anyone may submit one, so anyone can trigger this against any honest log on such an implementation.
+
+**Impact.** By its own wording (`SPEC-00:110`, "the specification release is defective"), this release fails `SL-ARCH-010`, and the pre-`rc1` blind dual-impl gate cannot be passed. After freeze, the frozen prose, the frozen runner contract and the frozen vectors disagree on byte formulas. Any erratum then breaks either spec-following or vector-following implementations, including persisted journals and CAS witness heads.
+
+**Minimal fix.**
+- Adopt the code formulas, which already produced every vector.
+- Correct `SPEC-06:199`, `RUNNERS.md:70/:172/:16/:209/:210`, `SPEC-00:100` and the CHANGELOG line.
+- Add a speclint check that recomputes `journal_commit_vectors.c0` and one `prev_checkpoint_id` from a single canonical formula string.
+
+### B-2 — The clean-room runner contract does not describe the vectors
+
+**Evidence (sub-audit, re-verified).**
+
+*Schema vacuity.* All **558** per-runner `inputs` property schemas in `schemas/runner-contract.schema.json` are `{}`. The typed `JournalSeed`, `Bundle`, `ExecutorCfg` and `LogCtx` definitions are never `$ref`'d. "Runner-contract Draft 2020-12 schema validation" therefore checks only case envelopes.
+
+*Key-name divergences* (documented names are never used; the verifier reads the undocumented ones):
+
+| Location | `RUNNERS.md` documents | Vectors and verifier use |
+| --- | --- | --- |
+| `executor_cfg` (`RUNNERS.md:75`) | `executor_pin`, `service_type` (0 uses) | `pin` (324×; read at `seallink_verifier.py:10247`/`10295`); `name`/`key` (386× each; compared at `:10436`) |
+| bundle (`RUNNERS.md:73`) | `assents[]` | `contract_assents` (48×; read at `:11004`) |
+| bundle | `member_proof` | `member_proofs` |
+| bundle | `notary_acts[]` | `notary_act` + `notary_anchor_txid` |
+| bundle | — (undocumented) | `contract_anchor_txid` (read at `:10979`) |
+| `runtime_config_sha256` | bundle-level | read only from `executor_cfg` (`:11112`) |
+
+*Hidden scenarios.* `journal_cas_fence` is documented as one scenario whose only input is `journal_id` (`RUNNERS.md:190`). In fact it dispatches **19** Python-only scenarios through an undocumented `inputs.mode` (`tools/build_security_suite.py:1272`). Some call private functions or monkey-patch `append`, so no vector data describes them.
+
+*Other undocumented inputs:*
+- Journal-seed fields `witness_readable`, `nonces` and `migrations_applied`.
+- `external_witness.{pos, commitment}` (documented as `witness_pos`/`witness_commitment`).
+- `log_checkpoint.is_head` silently defaults to `true`.
+- `log_checkpoint.expected_log_id`, `init_verifier.binding_profile`, `issuer_role.require_custody_chain` and `statement.expected_rp_id`.
+- `opreturn_decode` appears with `script_pubkey_hex` in the security suite, while RUNNERS documents it as matrix-only with `script_hex`.
+- The security suite uses 43 runners, not the documented 42.
+- The direct suites use `input_hex`/`input_utf8`, not the documented `raw_hex`/`raw_utf8` (`RUNNERS.md:203-204`).
+
+*ABI validated only on the happy path.* speclint validates `ChainViewSnapshot` only for ADMIT cases (`tools/speclint.py:1190-1196`). **18** REFUSE cases outside `chain_obs` carry top-level chains that violate `chainview.schema.json`. Examples: `branch-name-non-str-script` (`output_script_hex: 123`) and `d10-l1-migration-mempool-only-predecessor-spend-refuse` (`confirmed_height: null`, which SPEC-02 §2.2 says is never null). Their expected codes hold only for an implementation that does not validate its own declared ABI.
+
+**Reproduction.**
+- `poc_runner_contract_divergence.py` prints the schema vacuity, the key census and the 20 `mode` values. It also shows three outcome flips, including the false ADMIT `d7-contract-bad-0x07-anchor-refuse`: `REFUSE CHAIN_FRAME_INVALID` → `ADMIT` when the undocumented `contract_anchor_txid` is not supplied.
+- `runner_contract_tools/bulk.py` re-runs every case with only the documented inputs (baseline mismatch 0). **Flips: 172 / 1,836 (9.4 %)**, including 8 of the 90 matrix refusal codes, 65 `invocation`, 32 `session_lifecycle`, 17 `commit_edge`, 15 `journal_cas_fence` and 11/11 `two_phase_commit` cases (`logs/runner_contract_cleanroom_no_namekey.log`).
+
+**Impact.** The `vectors` maturity claim (CONFORMANCE §4) and the rc1 gate both assume the vectors can be executed from the documented contract. Today an implementer must reverse-engineer `tools/build_security_suite.py` to do so, which is exactly what the gate forbids. RUNNERS.md is `Status: decided`, so freezing it in this state locks the contradiction in.
+
+**Minimal fix.**
+- Generate the RUNNERS input tables and the runner-contract schema from the runners' actual readers.
+- `$ref` the typed definitions with `additionalProperties: false`, and have speclint validate every case's `inputs` and every chain.
+- Make the `journal_cas_fence` scenarios data-described, or move them out of `vectors/`.
+- Settle on one key spelling.
 
 ---
 
 ## HIGH
 
-### H-1 — `FencedJournal` `c(0)` is defined three incompatible ways; only the undocumented code formula reproduces the golden vectors
-
-**Contradiction (`SL-ARCH-010`).**
-
-| Source | Formula |
-| --- | --- |
-| `spec/SPEC-06-grants-and-delegation.md:199` (normative) | `c(0) = H_tag("seallink-journal/1", journal_id ‖ UTF8(network) ‖ 0x00 ‖ genesis)` |
-| `vectors/RUNNERS.md:70`, `:210`; `CHANGELOG.md:16` (the clean-room contract) | `c(0) = SHA256("seallink/journal-init/v1" ‖ journal_id ‖ network ‖ genesis)` |
-| `tools/seallink_ref.py:162-171` (generated every vector) | `c(0) = H_tag("seallink-journal/1", journal_id ‖ genesis ‖ UTF8(network))` |
-
-**Reproduction.** `python3 poc_journal_c0_formula.py` recomputes `vectors/wire-jcs-and-hashes.json → journal_commit_vectors.c0` (`9131232c…`) with all three formulas. Only the code formula matches. The prose gives `5fed19ca…` and RUNNERS gives `07d0ad0c…`.
-
-**Impact.**
-- Every `c(n)` chains from `c(0)`. That includes the `prev_commitment` values asserted in trace-01, trace-03 and trace-04 journal writes, and the `expect_head_commitment` / `witness_commitment` values in `security-conformance.json`.
-- A port written "strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS.md`" (`OPEN-QUESTIONS.md:21`, the pre-`rc1` blind dual-impl gate) fails all of these whichever document it trusts. The chain-bound `c(0)` is new in draft.17 (D17-B11), so none of the 7 draft.16 clean-room ports ever exercised it.
-- After freeze, the frozen prose, frozen runner contract and frozen vectors would contradict each other on a byte-level formula. Any change would break persisted journals and external CAS witness heads.
-
-**Minimal fix.** Pick one formula, preferably the code's, since it already generated every vector. Update `SPEC-06 §6`, `RUNNERS.md:70/:210` and the CHANGELOG line to match it verbatim. Then add a speclint check that recomputes `journal_commit_vectors.c0` from a formula string kept in a single place.
-
-### H-2 — SL-ORIG-010's "credible UTC interval" is a hidden normative input, fabricated by the reference adapter from the local clock
+### H-1 — SL-ORIG-010's "credible UTC interval" is a hidden normative input, fabricated by the reference adapter from the local clock
 
 **Evidence.**
-- `tools/seallink_verifier.py:4921-4938` refuses **every live** evaluation of a `person` ward that carries `majority_commitment` with `GUARDIAN_TIME_BOUNDARY` unless `ChainView.credible_utc_interval` is present.
-- The field appears nowhere in the normative ChainView field table (`spec/SPEC-02-ledger-and-names.md:54-68`), in `SPEC-04`, `RUNNERS.md`, `OPEN-QUESTIONS.md` or `CONFORMANCE.md`. It is only an undocumented property in `conformance/schemas/chainview.schema.json:223`.
-- `OPEN-QUESTIONS.md:12` (OQ-001) says the trusted time-interval oracle is **open** and implementations must "fail closed … whenever credible UTC bounds cannot be established". `SPEC-04:168` says MTP and local time are "never sufficient alone".
-- The reference cold observer nevertheless fabricates the interval unconditionally, on mainnet too: `tools/nc_rpc_adapter.py:1897` and `:2095`, `credible_utc_interval = [decision_now − 60, decision_now + 60]`.
+- `tools/seallink_verifier.py:4921-4938` refuses every **live** evaluation of a `person` ward with `majority_commitment` (`GUARDIAN_TIME_BOUNDARY`) unless `ChainView.credible_utc_interval` is present.
+- The field appears nowhere in normative prose: not in the SPEC-02 §2.2 field table (`:54-68`), SPEC-04, RUNNERS.md, OPEN-QUESTIONS or CONFORMANCE. It exists only as an undescribed schema property (`chainview.schema.json:223`).
+- `OPEN-QUESTIONS.md:12` (OQ-001) says the oracle is **open** and implementations must "fail closed … whenever credible UTC bounds cannot be established". `SPEC-04:168` says local time and MTP are "never sufficient alone".
+- The reference cold observer nevertheless sets `credible_utc_interval = [decision_now − 60, decision_now + 60]` unconditionally, mainnet included (`tools/nc_rpc_adapter.py:1897`, `:2095`).
 
-**Reproduction.** `python3 poc_hidden_credible_utc_oracle.py` takes the live person-ward vector `disposer-rotation-with-new-vacant-admits`. With the adapter-style interval it returns `ADMIT_WARD`. With the same chain, minus the undocumented field (a spec-following adapter), it returns `REFUSE GUARDIAN_TIME_BOUNDARY`.
+**Reproduction.** `poc_hidden_credible_utc_oracle.py` uses the live person-ward vector `disposer-rotation-with-new-vacant-admits`. With the adapter-style interval it returns `ADMIT_WARD`. The same chain without the undocumented field, i.e. from a spec-following adapter, returns `REFUSE GUARDIAN_TIME_BOUNDARY`.
 
-**Impact.** This is the flagship human-guardianship flow (SPEC-04 §4–§5):
-- Any implementation that follows the prose refuses every live guardian action for every human minor.
-- The reference stack admits them on local wall-clock alone.
-- Identical chains therefore yield different verdicts in production.
+**Impact.** This is the flagship human-guardianship flow. Spec-following stacks refuse every live guardian action for every human minor; the reference stack admits them on local wall-clock alone. Identical chains therefore give different verdicts.
 
-Freezing either behaviour without writing it down locks in a split.
+**Fix.** Either make the interval normative (field, source and width, e.g. "verifier-owned local UTC ± 60 s") and mark OQ-001 as resolved for v1.0, or remove the fabrication and document that human-ward admission fails closed until OQ-001 is settled.
 
-**Minimal fix.** Choose one of the following before the tag:
-- (a) Make it normative: add `credible_utc_interval` to the SPEC-02 §2.2 table and define its v1.0 source (for example, "local monotonic UTC ± `S_utc`, `S_utc = 60 s`, verifier-owned"). Mark OQ-001 as resolved for v1.0, and mention it in RUNNERS §2.
-- (b) Keep OQ-001 open and remove the fabrication from `nc_rpc_adapter.py`. This makes human-ward admission fail closed, as documented.
-
-### H-3 — The `revocable` lifecycle has zero positive conformance vectors; CI accepts a verifier that never admits one
+### H-2 — Zero positive coverage for the `revocable` lifecycle; CI accepts a verifier that never admits one
 
 **Evidence.**
-- Across all nine vector suites, every `seallink-credential/1` and `seallink-notary/1` with `lifecycle = "revocable"` (9 cases) expects `REFUSE`. There is no `ADMIT`.
-- These are two of the three lifecycles of SPEC-05 §4.1 (`:94`) and §5.2 (`:126`).
+- Every one of the 9 `revocable` `seallink-credential/1` and `seallink-notary/1` cases across all suites expects REFUSE (SPEC-05 §4.1 `:94`, §5.2 `:126`).
+- `poc_revocable_lifecycle_untested.py` patches `Tier1Verifier` in a temp copy so that it refuses every valid revocable credential or act immediately *after* the seal is verified unspent. The exact CI gate still prints `PASS: 0 errors`. No mutation operator targets false-REFUSE.
+- `poc_revocable_cred_dies_on_link_cred_rotation.py` shows two things:
+  - the unmodified reference *does* admit a valid revocable credential (derived from `d7-obj-credential-withdrawal-0x0a-refuse` by removing the spend: a ready-made missing vector);
+  - one routine, owner-authored `link.cred` rotation turns it into `REFUSE WIRE_SIGNATURE`, while an eternal credential from the same issuer on the same chain still admits (control).
 
-**Reproduction 1** (`python3 poc_revocable_lifecycle_untested.py`, about 35 s):
-- In a temp copy, `Tier1Verifier` is patched to return `REFUSE SEAL_UNAVAILABLE` immediately after a revocable credential's or revocable notary act's seal has been verified *unspent*. In other words, every valid one is refused.
-- The exact CI gate `tools/speclint.py --require-jsonschema` still prints `PASS: 0 errors`.
-- The mutation audit cannot catch this either, because none of its operators mutates toward false-REFUSE.
+  "Rotating the cred key revokes every revocable credential" appears nowhere in the text: `SPEC-03:41` only promises that eternal credentials survive.
 
-**Reproduction 2** (`python3 poc_revocable_cred_dies_on_link_cred_rotation.py`):
-- (a) The unmodified reference does admit a valid revocable credential. It is derived from `d7-obj-credential-withdrawal-0x0a-refuse` by deleting the seal spend, which gives a ready-made missing vector.
-- (b) One routine, owner-authored `SIGHASH_ALL` rotation of the issuer's `link.cred` (no compromise, no `0x0b`) turns that credential into `REFUSE WIRE_SIGNATURE`. Meanwhile an `eternal` credential from the same issuer on the same chain still admits (control case).
-- So "rotate the cred key" silently means "revoke every outstanding revocable credential". `SPEC-03:41` ("Per-role history isolation") promises survival only for eternal credentials. No text warns issuers about this, and no vector pins it either way.
+*Closed-enum wire members with no vectors at all:*
 
-**Same census, other closed-enum wire members with no vectors at all:**
-
-| Wire member | Cases |
+| Wire member | Vectors |
 | --- | --- |
 | `seallink-notary/1` `act_kind` ∈ {`contract-notarization`, `certified-copy`} | 0 |
 | `seallink-statement/1` `root-cancel` | 0 |
@@ -102,192 +156,209 @@ Freezing either behaviour without writing it down locks in a split.
 | `seallink-owner-command/1` `policy-apply` | 1 REFUSE, 0 ADMIT |
 | `seallink-termination/1` `termination_branch` ∈ {`issuer_only`, `both_together`} | 0 |
 
-Their sub-schemas are satisfiable (checked), so this is a coverage gap, not a schema bug.
+The sub-schemas are satisfiable (checked), so this is a coverage gap rather than a schema bug.
 
-**Impact.** The claim "39/39 object types exercised" is true only at the `type` level. The success-path semantics of a core lifecycle are not pinned, for example "issuer verified at tip vs. at `h_anchor`" and the subject's live-origin status. Two conformant implementations can therefore disagree on whether a licence or certificate is valid, and both will still score 100 %. Once deployed, that divergence is a compatibility break to repair.
+*Vacuous vector (sub-audit, re-verified).* `d14-h05-journaled-guardian-slot-reappointment-admit` claims "0x0d → 0x0e → active re-appointment succeeds". Its `0x0e` frame, however, commits `content_addr` where `SPEC-04:123` and `registry/opreturn-actions.json` require `id`. The reference leaves slot 1 `contested_burned`, and the case still passes as `ADMIT_WARD` (`poc_0x0e_vector_commits_content_addr.py`).
 
-**Minimal fix.**
-- Add positive vectors for revocable credentials and notary acts, covering subject modes `key`, `name` and `origin`, plus a `link.cred`-rotation vector with whichever outcome is intended.
-- Add at least one ADMIT and one REFUSE vector for each closed-enum member above.
-- Add a speclint census that fails when any closed enum in a wire schema has no ADMIT-path case.
-- State the rotation consequence in SPEC-03 §1.2 / SPEC-05 §4.1, or change the semantics.
+**Impact.** "39/39 object types exercised" holds only at the `type` level. The success-path semantics of a core lifecycle are unpinned: whether the issuer is checked at tip or at `h_anchor`, and the subject's live-origin status. Two 100 %-conformant implementations can therefore disagree on whether a licence is valid.
 
-### H-4 — The clean-room runner contract does not describe the vectors: 172 of 1,836 cases change outcome when run as documented, and the runner-contract schema validates nothing
+**Fix.**
+- Add positive vectors for revocable credentials and acts (subject modes `key`, `name`, `origin`) and a cred-key rotation vector with the intended outcome.
+- Add ADMIT and REFUSE vectors for each enum member listed above, and fix d14-h05.
+- Add a speclint census that fails when any closed wire enum has no ADMIT-path case.
+- Document the rotation semantics.
 
-**Evidence.**
+### H-3 — The parity, anti-loosening and evidence gates pass on sabotaged trees (sub-audit, re-verified)
 
-*Schema vacuity.* In `schemas/runner-contract.schema.json`, all **558** per-runner `inputs` property schemas are `{}`. The typed `JournalSeed`, `Bundle`, `ExecutorCfg` and `LogCtx` definitions exist but are never `$ref`'d. So the "runner-contract Draft 2020-12 schema validation enforced by `tools/speclint.py`" (README) only checks case envelopes.
+**Claims.**
+- `README.md:92` "`SL-ARCH-010` prose-vs-registry/schema parity" and `release.yml:147` "automated SL-ARCH-010 … parity".
+- `conformance/floor.json:2` "prevents silent suite gutting or schema loosening".
+- `tools/speclint.py:1547` "closed-schema … parity across all schemas".
+- `release.yml:148` "71 live cold-observed verdicts … with `SHA256SUMS` and `artifact_sha256` verified".
 
-*Key-name divergences* (documented names are never used; the verifier reads the undocumented ones):
+**What runs.**
+- The parity check is a few hand-picked substrings (`tools/speclint.py:1480-1606`). No code reads `creates_closure`/`retryable` or compares `max_bytes` against the prose.
+- The floors compare totals only (`speclint.py:1736-1753`; `min_schema_checks` is 11950 against an actual 11955).
+- The closed-schema audit matches only `type == "object"` (`speclint.py:1548-1567`).
+- `--self-check` hashes whatever the unsigned, same-folder `SHA256SUMS` lists and never reads verdicts (`run_traces_regtest.py:5084-5109`).
 
-| Location | `RUNNERS.md` documents | Vectors and verifier use |
-| --- | --- | --- |
-| `executor_cfg` (`RUNNERS.md:75`) | `executor_pin`, `service_type` (never used) | `pin` (324×; read at `seallink_verifier.py:10247/10295`); `name`/`key` (386× each; compared at `:10436`) |
-| bundle (`RUNNERS.md:73`) | `assents[]` | `contract_assents` (48×; read at `:11004`) |
-| bundle | `member_proof` | `member_proofs` (4×) |
-| bundle | `notary_acts[]` | `notary_act` + `notary_anchor_txid` |
-| bundle | — (undocumented) | `contract_anchor_txid` (read at `:10979`) |
-| `runtime_config_sha256` | bundle-level | read only from `executor_cfg` (`:11112`) |
+**Reproduction** (`poc_ci_gates_vacuous.py`, in temp copies):
+- **S1:**
+  - Invert `creates_closure`/`retryable` on `SEAL_SPENT`, `GRANT_CLOSED` and `LOG_ENTRY_REVOKED` (contradicting `SPEC-06:202`).
+  - Change SPEC-01's `seallink-log-fraud/1` limit from 262144 to 2621440 in prose only.
+  - Delete all 4 `negative_schema_fixtures`.
+  - Open `common.schema.json#/$defs/Outpoint` with `"type": ["object"], "additionalProperties": true`.
 
-*Hidden scenarios.* `journal_cas_fence` is documented as one scenario whose only input is `journal_id` (`RUNNERS.md:190`). In fact it dispatches **19** undocumented Python-only scenarios through `inputs.mode` (`tools/build_security_suite.py:1272`). Some of them call private functions, monkey-patch `append`, or build fixtures in Python, so no vector data describes them.
+  Result: speclint prints `PASS: 0 errors`, and the wire layer now accepts an unknown member inside an Outpoint that the baseline refuses with `WIRE_MEMBER`.
+- **S2:** null every recorded `SEAL_SPENT` verdict, delete `trace_08`, set `final_tip_height = 1`, and regenerate `SHA256SUMS`. Result: `--self-check` reports "PASS (… Trace 01/08 gates + SHA256SUMS + artifact_sha256 verified)" and `sha256sum -c` passes.
 
-*Other undocumented or misnamed inputs:*
-- Journal-seed fields that are not documented at all: `witness_readable`, `nonces` (a map), `migrations_applied`, and closures keyed only by an internal key.
-- `external_witness` uses `{pos, commitment}`, while the contract documents `{witness_pos, witness_commitment}`.
-- `log_checkpoint.is_head` silently defaults to `true`.
-- Undocumented runner inputs: `log_checkpoint.expected_log_id`, `init_verifier.binding_profile`, `issuer_role.require_custody_chain` and `statement.expected_rp_id`.
-- `opreturn_decode` appears in the security suite with `script_pubkey_hex`, but is documented as matrix-only with `script_hex`.
-- The security suite has 43 runners, not the documented 42.
-- Direct suites use `input_hex`/`input_utf8`, while `RUNNERS.md:203-204` documents `raw_hex`/`raw_utf8`.
+The sub-audit also ran all three verifier mutation modes on a tree that additionally makes the grant "exactly one of `issuer`/`parent`" rule always-true. They still killed 738/738, 645/645 and 313/313, so the schema loosening passes every release gate except the traces `artifact_sha256` staleness check, which a 2-line hash update clears.
 
-*ABI validated only on the happy path.* speclint validates `ChainViewSnapshot` only for ADMIT cases (`tools/speclint.py:1190-1196`). **18** REFUSE cases (excluding `chain_obs`) carry top-level chains that violate `chainview.schema.json`. Examples:
-- `branch-name-non-str-script`: `output_script_hex: 123` → `CHAIN_SCRIPT_UNSUPPORTED`
-- `d10-l1-migration-mempool-only-predecessor-spend-refuse`: `confirmed_height: null`, which SPEC-02 §2.2 says is never null
-- `d12-mut-cp-missing-block-hash-chain-unhealthy`: a confirmed tx without `block_hash` → `CRED_ANCHOR_MISSING`
+**Impact.** The repository's headline "100 % prose↔schema↔registry↔code↔vector parity" and "live 8-trace proof" are not enforced. Regressions of exactly the kind B-1 and H-2 describe pass CI silently.
 
-Their expected codes are reproducible only by an implementation that does *not* validate its own declared ABI.
-
-**Reproduction.**
-- `python3 poc_runner_contract_divergence.py` prints the schema vacuity, the key census, the mode list, and three outcome flips. One flip is a **false ADMIT**: `d7-contract-bad-0x07-anchor-refuse` goes from `REFUSE CHAIN_FRAME_INVALID` to `ADMIT` when the undocumented `contract_anchor_txid` is not supplied.
-- `runner_contract_tools/bulk.py` (see its README) re-runs every case after restricting inputs to exactly what RUNNERS.md documents. Baseline mismatches: 0. **Flips: 172 / 1,836 (9.4 %)**, including 8 of the 90 matrix refusal codes, 65 `invocation`, 32 `session_lifecycle`, 17 `commit_edge`, 15 `journal_cas_fence` and all 11 `two_phase_commit` cases. Log: `logs/runner_contract_cleanroom_no_namekey.log`.
-- This measurement was first produced by a delegated sub-audit and then re-executed and spot-checked by hand for this report.
-
-**Impact.**
-- The `vectors` maturity claim (CONFORMANCE §4) and the pre-`rc1` blind dual-impl gate (`OPEN-QUESTIONS.md:21`) assume an independent implementer can execute the vectors from the documented contract. They cannot. They would have to reverse-engineer `tools/build_security_suite.py`, which is exactly what the gate forbids.
-- RUNNERS.md is marked `Status: decided`. Freezing it alongside vectors that contradict it fixes the contradiction in place.
-
-**Minimal fix.**
-- Generate the RUNNERS.md input tables and `runner-contract.schema.json` from the runners' actual input readers, so there is one source of truth.
-- `$ref` the typed definitions per runner with `additionalProperties: false`, and have speclint validate every case's `inputs`.
-- Turn the `journal_cas_fence` modes into data-described cases, or move them out of `vectors/` into a Python unit-test suite.
-- Settle on one spelling per key.
+**Fix.**
+- Diff every registry field that prose restates (closure and retry flags, `max_bytes`, locator lists, action flags) against machine-extracted prose tables.
+- Pin per-file floors and per-fixture identities rather than totals.
+- Audit closed schemas semantically (no `additionalProperties: true`, and `type` lists covered).
+- Sign the evidence and re-assert the recorded verdicts and counts in `--self-check`.
 
 ---
 
 ## MEDIUM
 
-### M-1 — Anchored-assent freshness uses an undefined `block_time`; the reference's MTP choice permanently refuses promptly anchored assents
+### M-1 — Anchored-assent freshness uses an undefined `block_time`
 
 **Evidence.**
-- SPEC-05 §2.2 (`spec/SPEC-05-contracts-and-credentials.md:46-49`) evaluates `issued_at ≤ ref_time < expires_at` against "the confirmed `block_time` of that anchor transaction". The anchor is the `0x07` contract anchor, or the `0x01` grant anchor when no `0x07` exists (`tools/seallink_verifier.py:10975-11001` → `:6698`).
-- SPEC-02 §2.2 (`:67`) defines `block_times[height]` and name-update `block_time` as BIP-113 MTP, but never defines `ChainViewTx.block_time`. `chainview.schema.json:102` has no description.
-- Namecoin/Bitcoin RPC `getrawtransaction … "blocktime"` is the header `nTime`. The reference adapter instead stores `mediantime` (`tools/nc_rpc_adapter.py:756-758`, `:971-976`, `:1030-1031`).
+- SPEC-05 §2.2 (`:46-49`) evaluates `issued_at ≤ ref_time < expires_at` against the "confirmed `block_time` of that anchor transaction": the `0x07` anchor, or the `0x01` grant anchor when there is no `0x07` (`seallink_verifier.py:10975-11001` → `:6698`).
+- SPEC-02 §2.2 (`:67`) defines `block_times[h]` and name-update `block_time` as BIP-113 MTP, but never defines `ChainViewTx.block_time` (`chainview.schema.json:102` has no description).
+- Namecoin RPC `blocktime` is the header `nTime`. The reference adapter stores `mediantime` (`nc_rpc_adapter.py:756-758`, `:971-976`, `:1030-1031`).
 
-**Reproduction.** `python3 poc_assent_mtp_anchor_time.py` uses the ADMIT vector `d7-r1c-multi-ward-contract-assents-admit`. Parties sign at `issued_at = T` and anchor one block later:
-- A header-time adapter (`T + 600`) gives `ADMIT`.
-- The reference MTP adapter (≈ `T + 600 − 5·600`) gives `REFUSE CONTRACT_ASSENT_INVALID`.
+**Reproduction.** `poc_assent_mtp_anchor_time.py` uses the ADMIT vector `d7-r1c-multi-ward-contract-assents-admit` with assents signed at `T` and anchored one block later:
+- header-time adapter → `ADMIT`;
+- reference MTP adapter (`≈ T + 600 − 5·600`) → `REFUSE CONTRACT_ASSENT_INVALID`.
 
 **Impact.**
-- MTP lags wall-clock by about 5 block intervals (~50 min on Namecoin). Any wallet that sets `issued_at = now` and anchors in the next hour produces a contract whose anchor can **never** validate, because the anchor time is immutable.
-- The trap is worse for contract-bound grants without `0x07`: the grant must be reissued with a new seal.
-- Two adapters that both follow the spec disagree on contract validity.
+- MTP lags wall-clock by about 50 min on Namecoin. Wallets that set `issued_at = now` and anchor within the hour create a contract whose anchor never validates; for grant-anchored contracts the grant must be reissued.
+- Conformant adapters split on contract validity.
 
-**Minimal fix.**
-- Define `ChainViewTx.block_time` normatively. MTP is the safer choice because miners can skew it less.
-- If MTP is kept, either allow `issued_at ≤ ref_time + S_assent` with a fixed tolerance (e.g. 7200 s), or state explicitly that `issued_at` must be ≤ the anchor block's MTP, with a wallet warning.
-- Add a boundary vector.
+**Fix.** Define `ChainViewTx.block_time` normatively (MTP is the safer choice). Then either allow `issued_at ≤ ref_time + S_assent`, or require `issued_at ≤` the anchor MTP and add a wallet warning. Add a boundary vector.
 
 ### M-2 — Custody deadlock: name-key holders keep a perpetual `0x10` veto over governed recovery of a ward
 
 **Evidence.**
-- SL-ORIG-014 (`spec/SPEC-04-origin-and-guardianship.md:202`) lets "the live active registration … with its active `owner_policy`" cancel any `0x0c` with `0x10`. The only condition is "PROVIDED the origin was NOT in State 3".
-- The implementation (`tools/seallink_verifier.py:5182-5246`, `_check_0x10_at_h`) has no condition on guardian slots, rosters or halts. For a ward, the name keys are held by custodians, not by the subject.
+- SL-ORIG-014 (`SPEC-04:202`) lets "the live active registration … with its active `owner_policy`" cancel any `0x0c`. The only exclusion is State 3.
+- `_check_0x10_at_h` (`seallink_verifier.py:5182-5246`) has no slot, roster or halt condition. For a ward, the name keys belong to custodians, not to the subject.
 
-**Reproduction.** `python3 poc_ward_0x10_hostage.py`:
-1. Start from trace-02 branch A, a person ward whose name is held by a 2-of-3 multisig.
-2. Inject a disposer halt of the ward's only active guardian slot at h 750 300. The verifier reports slot state `vacant`, so nobody holds guardianship.
-3. The institution's disposer + arbiter `0x0c` at h 750 400 is still cancelled by the name-key holders' `0x10` at h 750 500. B1 is restored, the B2 candidate gets `RECOVERY_FORBIDDEN`, and the recovery seal continues, so the same veto can be replayed against every later `0x0c`.
+**Reproduction.** `poc_ward_0x10_hostage.py`:
+1. Start from trace-02 branch A (a person ward whose name is held by a 2-of-3 multisig).
+2. Inject a disposer halt of the only active slot at h 750300. The verifier reports slot 1 `vacant`, so no one holds guardianship.
+3. The disposer + arbiter `0x0c` at h 750400 is still cancelled by the name-key holders' `0x10` at 750500. B1 is restored, B2 gets `RECOVERY_FORBIDDEN`, and the recovery seal continues, so the veto can be repeated.
 
 **Impact.**
-- Custodians who have been removed from guardianship (for example by a court) but still hold the ward's name keys keep two powers:
-  - (i) unilateral control of the ward's ledger name (renewal, value updates, transfer), which is inherent to Namecoin;
-  - (ii) a veto over every institutional rebinding of the identity to a fresh name controlled by new custodians, which is the protocol's only remedy for (i).
-- For a **person** ward this lasts until calendar majority (State 3). For an **agent** ward there is no majority, so it lasts indefinitely. The institution's only exits are `capacity/1` (emancipating the agent) or `end/1` (destroying the identity).
-- SPEC-04 §7 (`:248`) acknowledges that 2-party collusion can *spend* the name, but not that it disables the recovery remedy.
-- Changing who may sign `0x10` after freeze changes how historical automaton states are evaluated.
+- Custodians removed from guardianship (for example by a court) keep two powers: unilateral control of the ward's name, and a veto over the protocol's only remedy, which is rebinding the identity to a name held by new custodians.
+- For person wards this lasts until majority. For **agent** wards (no majority) it lasts indefinitely; the institution's only exits are `capacity/1` (emancipation) or `end/1` (destroying the identity).
+- `SPEC-04:248` discusses collusion spending the name, not the disabling of recovery.
+- Changing `0x10` eligibility after freeze changes how historical automaton states are evaluated.
 
-**Minimal fix.** Choose one of the following:
-- (a) While `guardian_policy` is present and the origin is not autonomous, a `0x10` is valid only if it is also authorised by `required("custody_change")` active guardian slots at `h_cancel`, for example a guardian-approved `seallink-statement/1` whose digest the `0x10` commits to.
-- (b) Let `0x0c` proposals from the disposer + arbiter that carry a `0x0f`-anchored roster revision `> r_cancel` be non-cancellable by name holders.
+**Fix.** Choose one:
+- (a) while `guardian_policy` is present and the origin is not autonomous, require that a `0x10` is co-authorised by `required("custody_change")` active slots at `h_cancel`;
+- (b) make `0x0c` proposals backed by a newer roster revision non-cancellable by name holders.
 
-In either case, document the remaining risk in SPEC-04 §7.
+In either case, document the residual risk.
 
-### M-3 — The normative 240-unit P2A dust floor is claimed as live-verified but never exercised
+### M-3 — The P2A dust floor is claimed as live-verified but never exercised
 
 **Evidence.**
-- `spec/SPEC-02-ledger-and-names.md:158` and `:298` and `RUNNERS.md:216` fix a P2A dust floor of 240 base units.
-- `OPEN-QUESTIONS.md:16` (OQ-006) states that the live Trace 03 run is "covering `minrelaytxfee = 0.001 NMC/1000 vB` and `240`-sat `P2A` dust floor".
-- Both committed artifacts build the P2A output with **100 000 sat**: `conformance/p2a-regtest/observed-result.json` (`p2a_value_sat: 100000`) and `conformance/traces-regtest/run_traces_regtest.py:2187-2190`. Decoded from `observed-traces.json`, trace-03 has `truc_v3_p2a_parent_raw_hex` with a P2A output of `[100000]`. The child also pays a flat 500 000-sat fee, so the claimed `minrelaytxfee` boundary is not exercised either.
+- `SPEC-02:158`, `:298` and `RUNNERS.md:216` fix a 240-unit P2A dust floor.
+- `OPEN-QUESTIONS.md:16` (OQ-006) says live Trace 03 is "covering `minrelaytxfee = 0.001 NMC/1000 vB` and `240`-sat `P2A` dust floor".
+- Both committed artifacts use **100,000 sat**: `p2a-regtest/observed-result.json` and `run_traces_regtest.py:2187-2190` (decoded from the trace-03 raw parent). The child pays a flat 500,000 sat, so the `minrelaytxfee` boundary is not exercised either (`poc_p2a_dust_evidence_gap.py`).
 
-**Reproduction.** `python3 poc_p2a_dust_evidence_gap.py` decodes the committed raw transactions.
+**Impact.** Disposable fast-revocation seals pre-sign to this floor and then **destroy** the key (SPEC-02 §6.3, SPEC-03 §2.5). If nc28.0's real P2A threshold differs, every such `tx_revoke` is non-standard and the seal cannot be repaired. The slow fallback (removing the entry by a cold-key manifest update) still works. Whether 240 is actually wrong was not testable here, because no binary was available; the confirmed part is the gap between claimed and actual evidence.
 
-**Impact.**
-- Disposable fast-revocation seals for `sets.auth`, `sets.devices` and `sets.members` pre-sign `tx_revoke` to this floor and then **destroy** the seal key (SPEC-02 §6.3, SPEC-03 §2.5). If nc28.0's real P2A dust threshold differs (for example, if Namecoin scaled `dustrelayfee` the way it scaled `minrelaytxfee`), every such revocation is non-standard, and no individual seal can be fixed.
-- The slow fallback (removing the entry through a cold-key manifest update) still works, which is why this is MEDIUM rather than HIGH.
-- Whether 240 is actually wrong could not be tested here, because no binary was available. What is confirmed is the gap between the claimed evidence and the actual evidence.
-
-**Minimal fix.**
-- Add a regtest assertion that a TRUC v3 parent with a P2A output of exactly 240 is accepted in a 1p1c package and one with 239 is rejected as `dust`.
-- Assert the real `minrelaytxfee` boundary with a child fee of exactly the minimum.
-- Until then, change OQ-006 to say these constants are unverified.
+**Fix.** Add regtest assertions that a P2A output of exactly 240 is accepted in a 1p1c package and 239 is rejected as `dust`, and that a child fee of exactly `minrelaytxfee` is accepted. Until then, mark the constants as unverified.
 
 ---
 
 ## LOW
 
-### L-1 — Overstated mutation-audit assurance
-- `CONFORMANCE.md:63` (the `prose → vectors` maturity criterion) and `README.md:5` claim "6-operator AST mutation audits … pass in CI".
-- `tools/mutation_audit.py:697` has **4** operators. `.github/workflows/ci.yml:59` and `release.yml:60` run **3** (no `logic`), and `conformance/floor.json` has no `logic` floor.
-- `python3 poc_mutation_claims.py` runs the omitted operator on the smallest target. Measured result: **145/196 killed (74.0 %), 51 survived**, and 73 of the "kills" are uncaught exceptions. CI also counts exceptions as kills because it does not pass `--strict-semantic` (`mutation_audit.py:676`). Survivors include guards in active-chain confirmation (`L1703`) and chained-mempool discovery (`L1169`) of the cold observer.
-- Separately (H-3), no operator targets false-REFUSE.
-- **Fix:** correct the claims; add `logic` with a floor (or document it as advisory); run `--strict-semantic` or report exceptions separately; add a "force-refuse at ADMIT sites" operator.
-
-### L-2 — Step-2 `WIRE_JSON` / `WIRE_SIZE` precedence is unpinned and deviates from SL-WIRE-001's depth definition
-- `SPEC-01:17` defines depth relative to the root ("each *nested* object/array increments depth"), and `SPEC-01:18`/`:196` make trailing bytes `WIRE_JSON`.
-- The reference's pre-parse lexical scan returns `WIRE_SIZE` for `{"a":1}` followed by 20 `[`, which is depth 1 plus trailing garbage. It also returns `WIRE_SIZE` for a syntax error that occurs *before* a depth-17 region.
-- `jcs_negative` contains only well-formed deep documents, so no vector pins this ordering. A streaming parser legitimately returns `WIRE_JSON` here, so CONFORMANCE §2.1's "exact first refusal code" is undetermined for such inputs. `poc_depth_scan_precedence.py` shows this.
-- **Fix:** state the order explicitly ("BOM/UTF-8 → lexical container depth over the whole byte stream → syntax") or switch to root-relative depth, and add two vectors.
-
-### L-3 — The normative regtest profile violates the normative rebind cap
-- `SPEC-02:38` caps `voluntary_rebind_max_delay_blocks ≤ D − 1000` for every registered profile, with no exemption. `SPEC-02:49` registers regtest with `D = 30` and a cap of 35 000.
-- `seallink_verifier.py:1496` silently exempts regtest. On regtest, the minimum 144-block `0x13` window always outlives B1's 30-block expiry, which contradicts the stated invariant. `poc_regtest_rebind_cap.py` shows this.
-- **Fix:** add "(non-regtest profiles)" to the rule, or set regtest values consistently.
+- **L-1 — Mutation claims.**
+  - `CONFORMANCE.md:63` and `README.md:5` say "6-operator AST mutation audits … pass in CI".
+  - `mutation_audit.py:697` has **4** operators, and `ci.yml:59` and `release.yml:60` run **3**. There is no `logic` floor.
+  - Measured with `logic` on the adapter: **145/196 killed (74.0 %), 51 survived**, and 73 of the "kills" are uncaught exceptions. CI counts exceptions as kills (`:676`, no `--strict-semantic`). Survivors include active-chain confirmation (`nc_rpc_adapter.py:1703`) and chained-mempool discovery (`:1169`).
+  - Fix: correct the claim; add `logic` with a floor; use `--strict-semantic` or report exceptions separately; add a "force-refuse at ADMIT" operator (`poc_mutation_claims.py`).
+- **L-2 — Step-2 precedence.**
+  - `SPEC-01:17` defines depth relative to the root, and `:18`/`:196` make trailing bytes `WIRE_JSON`.
+  - The reference's pre-parse scan returns `WIRE_SIZE` for `{"a":1}` followed by 20 `[`, and for a syntax error that precedes a depth-17 region.
+  - `jcs_negative` pins neither case.
+  - Fix: specify the order or switch to root-relative depth, and add two vectors (`poc_depth_scan_precedence.py`).
+- **L-3 — Regtest cap.** `SPEC-02:38` caps `voluntary_rebind_max_delay_blocks ≤ D − 1000` for every profile, but `SPEC-02:49` registers regtest with `D = 30` and a cap of 35000. `seallink_verifier.py:1496` silently exempts regtest. Fix: state the exemption, or fix the values (`poc_regtest_rebind_cap.py`).
+- **L-4 — Release infrastructure.**
+  - `deploy-site.yml:35-38` copies `ALLOWED_SIGNERS` from the workflow-ref checkout (the tag itself, or any ref on `workflow_dispatch`). `:61` claims the check is "against main's ALLOWED_SIGNERS", and there is no `environment:` gate. The sub-audit also emulated an attacker-signed tag that carries its own `ALLOWED_SIGNERS`: it passes the deploy-site sequence and fails release.yml's.
+  - `build_site.py:648-656` silently drops archived releases that fail verification, which would also drop the `$id` schema URLs.
+  - `build_bundle.py:244` advertises `--check` as "deterministic", but `:251-256` only checks size; a nondeterministic bundle passes twice with different digests.
+  - Fix: fetch `ALLOWED_SIGNERS` from `origin/main` in deploy-site and add an environment gate; fail on archive-verification errors; build twice and compare digests (`poc_release_infra_claims.py`).
+- **L-5 — `subject_scope_key` (sub-audit, re-verified).**
+  - `SPEC-03:94-101` hashes the bare scope object, e.g. `SHA256(JCS({"host_id","section"}))`.
+  - `seallink_verifier.py:431-454` hashes `{"scope": obj, "statement_kind": kind}`, and for `root-cancel` drops `override_id`, so two different overrides share one `seq` scope.
+  - No vector covers it.
+  - Fix: align the code to the prose, or the prose to the code, and add a vector (`poc_subject_scope_key.py`).
+- **L-6 — Edge-rule drift (sub-audit, re-verified).**
+  - FIDO2 with `rp_id = "localhost"`: the wire-step check (`seallink_ref.py:1445-1484`, called from `seallink_verifier.py:1812` without `expected_hosts`) accepts origin `https://evil.localhost`, which `SPEC-01:88` forbids.
+  - A name-value push over 1023 bytes parses and later yields `NAME_VALUE_INVALID`, whereas `SPEC-02:130` requires `CHAIN_SCRIPT_UNSUPPORTED`. Such a script is consensus-invalid, so only adapter or presenter inputs are affected.
+  - No vectors cover either (`poc_fido2_localhost_subdomain.py`, `poc_name_push_gt_1023.py`).
 
 ---
 
 ## Verified clean / consistent domains
 
-These were checked and found consistent across prose, code and vectors; no finding is filed for them:
-- **Hash and structure constructions match prose and code:**
-  - three hashes and tagged hashing;
-  - `clause_commit`;
-  - guardian slot-bound approval digest (`seallink-guardian-approval/1`);
-  - sparse-set slot PRF and positional masks (`seallink-set-slot/1`, `seallink-set-mask/1`);
-  - `log_id`, `log_entry_digest`, `checkpoint_state_id` (excludes only `prev_log_outpoint`) and `C_i` leaves (`uint64_be(seq) ‖ state_id`);
-  - SMT empty, leaf and node tags.
-- **SLNK frames:** `0x0b` (50 B) and the new 80-byte `0x13` encode and decode exactly as specified. The layout is `cand_id ‖ b2_reg_txid (display order) ‖ vout_le16 ‖ delay_le32 ‖ 0x00`, and the per-action locator allowlists match `registry/opreturn-actions.json`. The criticality decoder enforces `9 ≤ len ≤ 83` and direct pushes only, and PUSHDATA1 for payloads of 75 bytes or less is rejected as non-minimal.
-- **Wire-pipeline precedence** among `WIRE_DUPLICATE`, `WIRE_VALUE`, `WIRE_NUMBER` and `WIRE_STRING` matches SPEC-01 §7 for all 21 edge inputs probed (malformed numerics deferred past duplicates, `null` beating numerics, `-0`, 17-digit integers, escaped duplicate keys, `NaN`, lone surrogates). The only exception is L-2.
-- **SL-IDEN-008 manifest monotonicity:**
-  - routine Namecoin renewals that republish the same `m` cause no spurious `MANIFEST_ROLLBACK`;
-  - manifest resolution is never historical, so stateful and stateless verifiers cannot diverge on it.
-- **Namecoin consensus facts relied on by the spec:**
-  - name expiry `H < h + D`, i.e. renewal must confirm by `h + D − 1`;
-  - one name input and one name output per tx, nVersion `0x7100`;
+- **Hash, commitment and signature constructions** (prose ↔ code ↔ vectors; recomputed from prose with stdlib only by sub-audit A and spot-checked):
+  - three hashes and tagged hashing (74 records, 224 BIP-340 signatures);
+  - JCS positive vectors;
+  - salted commitments, including majority, initial-guardian and machine-clause;
+  - guardian slot-bound approval digest;
+  - 103-byte SSHSIG, including the real `ssh-keygen` signature;
+  - p256 low-S; strict cofactorless ed25519; WebAuthn es256/eddsa messages; x25519 low-order rejection;
+  - fsverity, `target_id`, `log_id` (including predecessors), log entry digests, RFC 9162 trees and proofs, SMT256;
+  - salted sparse sets at depths 16/20/34, including a slot above 2^32;
+  - journal `c(n)` steps;
+  - IssuancePrep, `invocation_id`, `session_id`, `bucket_id`;
+  - ScriptPolicy and CScriptNum compilation; the `0x02` batch;
+  - Tier-2 BIP-143 sighash and Namecoin retarget/AuxPoW golden checks.
+- **SLNK framing:** all frames, the 50-byte `0x0b`, the new 80-byte `0x13` (`cand_id ‖ b2_reg_txid ‖ vout_le16 ‖ delay_le32 ‖ 0x00`) and the `0x14` vout layout match `registry/opreturn-actions.json`. The criticality decoder enforces `9 ≤ len ≤ 83` and direct pushes only.
+- **Wire precedence** among `WIRE_DUPLICATE`, `WIRE_VALUE`, `WIRE_NUMBER` and `WIRE_STRING` matches SPEC-01 §7 for all 21 edge inputs probed. The only exception is L-2.
+- **SL-IDEN-008:** renewals that republish the same `m` cause no `MANIFEST_ROLLBACK`, and manifest resolution is never historical (no stateful/stateless split).
+- **Namecoin facts relied on:**
+  - expiry `H < h + D`;
+  - one name input and one name output, nVersion `0x7100`;
   - `MIN_FIRSTUPDATE_DEPTH = 12`;
-  - `H − 2017` retarget (Art Forz fix);
-  - high-S BIP-66 accepted by consensus.
-- **`registry/actions.json` flags** are coherent with SPEC-06 §1.3, §5 and the SPEC-04 event-class derivation. `agent/session` (`requires_contract`) correctly derives `contract_assent`.
-- **`security-conformance.json` structure:** 1746 unique ids, 0 unregistered expected codes, and 0 conflicting expectations among identical inputs (there are 3 harmless duplicate-input pairs).
-- The reference verifier admits a valid revocable credential (H-3 is a vector gap, not a latent reference bug).
+  - `H − 2017` retarget;
+  - high-S BIP-66 is consensus-valid;
+  - Tier-2 MTP window `sorted(w)[len//2]` with a 2-hour future bound.
+- **`registry/actions.json` flags** are coherent with SPEC-06 §1.3/§5 and SPEC-04 event-class derivation.
+- **Suite counts:** module-tag counts match the README (matrix 85/2/1/1/1; security 1331/146/70/71/64/64). `security-conformance.json` has 1,746 unique ids, 0 unregistered codes and 0 conflicting duplicate inputs (3 benign duplicate pairs).
+- **Genuinely enforced CI** (sub-audit B):
+  - 90/90 refusal codes executed, with coverage built only from matching results;
+  - core cases run with `["core"]`;
+  - release.yml verifies tags against `origin/main:ALLOWED_SIGNERS`;
+  - metaschema validation;
+  - mutation site floors;
+  - exact-count floors catch plain deletions (but not swaps; see H-3);
+  - vector generation is deterministic under a fixed `PYTHONHASHSEED`.
 
 ## Hypotheses examined and dropped (not findings)
-- **Renewal-induced `MANIFEST_ROLLBACK`.** Refuted: an equal `seq` with an equal hash is accepted.
-- **Unsatisfiable notary `details` sub-schemas** (`contract-notarization`, `certified-copy`). Refuted: both are schema-valid and fail only at the signature.
-- **`0x13` B2 expiry inside the quiet window causing an unrecoverable brick.** Operationally avoidable: B2 renewals are permitted by the invariance rule.
-- **Two different confirmed checkpoints at the same `seq` causing a log split.** Requires a non-identical RBF by the operator, which SPEC-05 §8 already forbids.
-- **`status_seal` single point of failure.** A malformed or malicious spend permanently bricks the origin, with no recovery path. This is real, but it is explicitly documented as an accepted risk ("Institutional DoS boundary", `SPEC-04:251`), so it is noted here and not filed.
-- **Ward-name history inflation by custodians defeating `0x0c` recovery** (pushing B1 past `max_history_steps` or the automaton's iteration bound). Refuted: on trace-02 branch B with 4 injected owner-policy-alternating updates and `max_history_steps` scaled to 6 (below the 7 updates), the recovered binding B3 is still promoted. Superseded-lineage walks are isolated.
-- **Owner-policy rotation by name-key holders freezing ward status.** Not demonstrated: `verify_origin_and_status` still reports `ward` after the rotation, so no claim is made (M-2 is limited to the demonstrated veto).
-- **Tier-2 SPV MTP window.** Consistent: `sorted(window)[len//2]` matches `GetMedianTimePast`, and the 2-hour future bound and `H − 2017` retarget anchor are present.
 
-<!-- VERDICT-PLACEHOLDER -->
+- **Renewal-induced `MANIFEST_ROLLBACK`.** Refuted.
+- **Unsatisfiable notary `details` sub-schemas.** Refuted: schema-valid; they fail only at the signature.
+- **`0x13` B2 expiry inside the window bricking the origin.** Avoidable: renewals of B2 are permitted.
+- **Same-`seq` divergent checkpoints causing a log split.** Requires a non-identical RBF, which SPEC-05 §8 forbids.
+- **`status_seal` single point of failure.** Real, but explicitly accepted ("Institutional DoS boundary", `SPEC-04:251`). Not filed.
+- **Custodian history inflation defeating `0x0c` recovery.** Refuted: with 4 injected policy-alternating updates and `max_history_steps` scaled to 6, B3 is still promoted.
+- **Owner-policy rotation by name holders freezing ward status.** Not demonstrated: `verify_origin_and_status` still reports `ward`. M-2 is limited to the demonstrated veto.
+- **The reference verifier failing to admit valid revocable credentials.** Refuted: it admits them (H-2 is a vector gap).
+- **Python `ChainView.apply_patch` not implementing RFC 7396** (sub-audit C). True, but all 27 trace checks pass under both semantics, so there is no outcome impact. Noted only.
+- **Release workflow tag/commit mismatch on a force-moved tag** (sub-audit B). Not reproducible offline. Dropped.
+
+---
+
+## Executive verdict — **NO-GO for `v1.0.0-rc1`**
+
+The protocol core is in better shape than the evidence around it.
+
+**What holds up:**
+- No false-ADMIT, no signature bypass and no consensus misreading of Namecoin was found in the shipped reference.
+- Every SLNK byte layout, including the new 80-byte `0x13`, is consistent end to end.
+- The cryptographic constructions recompute from prose with no other dependency.
+
+**Why `rc1` is still NO-GO:**
+- **The freeze gate cannot be met.** The project's own pre-`rc1` gate requires a blind clean-room implementation, built only from `spec/` + `schemas/` + `registry/` + `RUNNERS.md`, to pass 100 % of the vectors. That is currently impossible:
+  - the normative text contradicts the vectors on two byte formulas (B-1, both introduced or left stale by draft.17 changes);
+  - the documented runner contract does not describe 172 of 1,836 cases, and its schema validates nothing (B-2).
+- **Core flows depend on undocumented semantics.**
+  - Human-ward guardianship depends on an undocumented, locally fabricated time oracle (H-1).
+  - Contract assent validity depends on an undefined `block_time` (M-1).
+  - The `revocable` lifecycle has no positive conformance coverage at all (H-2).
+- **The headline assurances are mostly self-assertion.** The CI gates behind "100 % parity" and "live 8-trace proof" pass on sabotaged trees (H-3, L-1).
+
+None of these is hard to fix. B-1 is a handful of prose edits. B-2 and H-2 are mechanical regeneration plus new vectors. H-1 and M-1 each need one explicit normative decision. M-2 needs one governance decision.
+
+**Path to GO:** fix B-1, B-2, H-1, H-2 and H-3; decide M-1 and M-2; rerun a blind port of *draft.17*, not draft.16, against the corrected contract; then tag `rc1`.

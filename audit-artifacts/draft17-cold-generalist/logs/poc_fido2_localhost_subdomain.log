@@ -1,0 +1,6 @@
+https://localhost          prose=accept  code=accept
+https://evil.localhost     prose=REJECT  code=accept
+http://evil.localhost      prose=REJECT  code=REJECT
+
+CONFIRMED: wire-level FIDO2 check accepts a localhost subdomain origin that SPEC-01:88 forbids.
+exit=1

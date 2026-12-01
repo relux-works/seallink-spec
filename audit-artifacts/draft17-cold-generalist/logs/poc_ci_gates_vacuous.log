@@ -1,0 +1,9 @@
+S1 sabotage (closure flags inverted, prose max_bytes x10, 4 negative fixtures deleted, Outpoint opened)
+   speclint exit=0 | PASS: 0 errors.
+   unknown member inside Outpoint: baseline wire-valid=False  sabotaged wire-valid=True
+S2 sabotage (SEAL_SPENT verdicts nulled, trace_08 deleted, final_tip_height=1, SHA256SUMS regenerated)
+   --self-check exit=0 | run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 80B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 verified)
+   sha256sum -c exit=0 | trace-07-tier2-spv-fixture.json: OK
+
+CONFIRMED: parity, anti-loosening and live-evidence gates pass on sabotaged trees.
+exit=1

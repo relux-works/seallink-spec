@@ -1,0 +1,10 @@
+[ADMIT] vector prev_checkpoint_id = f504831bed31ac048a7564c1368df6994d63d3247aa4d5627c3124d30bde9703
+        SPEC-05 state_id(prev)    = f504831bed31ac048a7564c1368df6994d63d3247aa4d5627c3124d30bde9703
+        RUNNERS object_id(prev)   = 5a1fbb5e4c2fbff2f639a7f7d37eab9e8d6951eb1ac172371041fc2803e73b8a
+        vector checkpoints_root   = 7ff0dd7ff6d38b3caeb6f5da7d2def1a7252bace08af2c710aa92806175ae003
+        SPEC-05 C_0 / RUNNERS C_0 = 7ff0dd7ff6d38b3caeb6f5da7d2def1a7252bace08af2c710aa92806175ae003 / f94b03704590ed77a4e067120c9b643a722ea7280a94f671af6f0ab9bb45002c
+[REFUSE CHAIN_FRAME_INVALID] SPEC-05 append(peaks,C_2) == cp_next.checkpoints_root ? True -> honest
+[REFUSE CHAIN_FRAME_INVALID] RUNNERS append(peaks,C_2) == cp_next.checkpoints_root ? False -> fraud
+
+CONFIRMED: RUNNERS.md:172 / SPEC-00:100 formula contradicts SPEC-05 and the vectors; it turns an honest log into proven Mode-4 fraud.
+exit=1

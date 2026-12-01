@@ -1,0 +1,10 @@
+note: D14-H05: Journaled guardian slot active -> vacant (0x0f) -> 0x0d -> 0x0e -> active re-appointment succeeds across replay_restart.
+expected: ADMIT | step4 want: ADMIT_WARD
+id(appointed guardian/1)          = 79f9bb6debfa2139af2820d069a1f9d16324f7713646ce20a8263efc138b33ce   <- required by SPEC-04/registry for 0x0e
+content_addr(appointed guardian/1) = 07f653509973b4a6f79ac6199d30d42d39ab0e77f2902586ff2fdec1330a36c3
+0x0d frame in tx 6ce540929e0157c0.. commits 07f653509973b4a6f79ac6199d30d42d39ab0e77f2902586ff2fdec1330a36c3 (= content_addr)
+0x0e frame in tx fb284353fe85c0fe.. commits 07f653509973b4a6f79ac6199d30d42d39ab0e77f2902586ff2fdec1330a36c3 (= content_addr)
+reference verifier: err = None | capacity = ward | slot 1 state = contested_burned
+
+CONFIRMED: vector claims re-appointment succeeds, but its 0x0e commits content_addr (not id); slot is contested_burned and the case still passes.
+exit=1

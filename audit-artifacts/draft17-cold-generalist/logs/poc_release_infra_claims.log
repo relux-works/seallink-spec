@@ -1,0 +1,5 @@
+(a) deploy-site.yml:38 copies ALLOWED_SIGNERS from the workflow checkout; :61 claims main's; references origin/main anywhere: False; environment gate: False
+(b) nondeterministic bundle --check: exits [0, 0], digests differ: True
+
+CONFIRMED: deploy trust anchor and bundle determinism claims are not what the code enforces.
+exit=1

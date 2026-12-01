@@ -1,0 +1,5 @@
+value push 1023B: prose=parse-ok (then NAME_VALUE_INVALID if > 520)   code=parse-ok
+value push 1024B: prose=CHAIN_SCRIPT_UNSUPPORTED                      code=parse-ok
+
+CONFIRMED: >1023-byte name value push parses (later NAME_VALUE_INVALID) instead of CHAIN_SCRIPT_UNSUPPORTED (SPEC-02:130).
+exit=1

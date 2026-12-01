@@ -1,0 +1,13 @@
+config-section    prose=bc6b16d721db914a7d434ed6d6dfdeb3cabdd9e6ad25ae682382379b74c1f0ad
+                  code =5a1f286f7ad8babfb84a5dde87f77245f4ad7429187b7193b1003b019ec2a80a  MISMATCH
+transport-binding prose=fb8c11945b3b7ac0885241025392f856e18458d8471a9915114d4c13dd803677
+                  code =ccead10d96cd1eac7a83bdae241309e2f2745df10f19dc067c00496fee1617fc  MISMATCH
+identity-link     prose=b342b981b42012a7b1476a0057a9c9edf1051c39e5bb1aea977ac3eba46a7bb7
+                  code =fa362b89ae1045a8ffbbc1a3429c21e92c0a9f0e278cd452924e348ee047ce82  MISMATCH
+profile-section   prose=7baf4fe17602c0f8e57e0539b93c31fa842a335a55e9397a358780a9d3f9a645
+                  code =3725f00ce8918fa275896a6d689736cc4d072027b063639a0bb88d2e32532401  MISMATCH
+root-cancel       prose=6ce686de6ddd08abda7b6d706869790557bf2dea940ba6afdebb0abfae24f273
+                  code =50451ae48bc5119ff1c8bf057c433fd8c657ee2768441a3c1c93d59fbb3faf63  MISMATCH
+root-cancel       prose=c1c906c1455a66af0a817830e5a22c1373197bb63fd0f801d19d117740d2a674
+                  code =50451ae48bc5119ff1c8bf057c433fd8c657ee2768441a3c1c93d59fbb3faf63  MISMATCH
+exit=1
