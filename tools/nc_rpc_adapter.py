@@ -963,6 +963,8 @@ class ColdNamecoinObserver:
         mempool_set: set[str],
         spent_map: dict[tuple[str, int], str],
         absent_outpoints: set[tuple[str, int]],
+        *,
+        known_txids: set[str] | None = None,
     ) -> dict[str, Any]:
         txid = txd["txid"]
         conf_h: int | None = None
@@ -976,14 +978,28 @@ class ColdNamecoinObserver:
         inputs_v: list[dict[str, Any]] = []
         for vin in txd.get("vin", []):
             if "txid" in vin:
+                prev_txid = vin["txid"]
+                prev_vout = int(vin["vout"])
+                wit_list = list(vin.get("txinwitness", []))
                 inp_ent: dict[str, Any] = {
-                    "prev_txid": vin["txid"],
-                    "prev_vout": int(vin["vout"]),
+                    "prev_txid": prev_txid,
+                    "prev_vout": prev_vout,
                     "script_sig_hex": vin.get("scriptSig", {}).get("hex", ""),
-                    "witness": list(vin.get("txinwitness", [])),
+                    "witness": wit_list,
                 }
                 if "sequence" in vin:
                     inp_ent["sequence"] = int(vin["sequence"])
+                if wit_list and (known_txids is None or prev_txid not in known_txids):
+                    ptx_prev = self._get_raw_tx(prev_txid, allow_mempool=True, mempool_set=mempool_set)
+                    if isinstance(ptx_prev, dict):
+                        pout_prev = next(
+                            (o for o in ptx_prev.get("vout", []) if int(o.get("n", -1)) == prev_vout),
+                            None,
+                        )
+                        if isinstance(pout_prev, dict):
+                            pspk_prev = pout_prev.get("scriptPubKey", {}).get("hex")
+                            if isinstance(pspk_prev, str) and pspk_prev:
+                                inp_ent["prevout_script_pubkey_hex"] = pspk_prev
                 inputs_v.append(inp_ent)
         outputs_v: dict[str, Any] = {}
         for vout in txd.get("vout", []):
@@ -1800,8 +1816,9 @@ class ColdNamecoinObserver:
                     names_view[b2_nm] = lineages_b2[-1]
                     name_regs_view[b2_nm] = lineages_b2
 
+            known_txids = set(collected_txs.keys())
             txs_view = {
-                txid: self._txd_to_view(txd, mempool_set, spent_map, absent_outpoints)
+                txid: self._txd_to_view(txd, mempool_set, spent_map, absent_outpoints, known_txids=known_txids)
                 for txid, txd in collected_txs.items()
             }
 
@@ -1994,7 +2011,9 @@ class ColdNamecoinObserver:
             if spender is not None:
                 stxid = spender["txid"]
                 spent_map[(op_txid, op_vout)] = stxid
-                fresh["txs"][stxid] = self._txd_to_view(spender, mempool_set, spent_map, absent_outpoints)
+                fresh["txs"][stxid] = self._txd_to_view(
+                    spender, mempool_set, spent_map, absent_outpoints, known_txids=set(fresh["txs"].keys())
+                )
                 if tx_entry and str(op_vout) in tx_entry.get("outputs", {}):
                     tx_entry["outputs"][str(op_vout)]["spent_by_txid"] = stxid
             elif absent:
@@ -2050,7 +2069,9 @@ class ColdNamecoinObserver:
         blocks_map = fresh.setdefault("blocks", {})
         block_times_map = fresh.setdefault("block_times", {})
         for r_tid, r_txd in recheck_collected_txs.items():
-            tv_r = self._txd_to_view(r_txd, mempool_set, spent_map, absent_outpoints)
+            tv_r = self._txd_to_view(
+                r_txd, mempool_set, spent_map, absent_outpoints, known_txids=set(fresh["txs"].keys())
+            )
             fresh["txs"][r_tid] = tv_r
             if tv_r.get("confirmed_height") is not None:
                 if isinstance(tv_r.get("block_hash"), str):
@@ -3322,6 +3343,26 @@ def self_test() -> None:
     # 26k. pre_effect_recheck with non-existent op_vout safely skipped (L1998)
     cv_pre_nov = obs_d17.pre_effect_recheck(cv_dict, [(seal_txid, 99)])
     assert "99" not in cv_pre_nov["txs"][seal_txid]["outputs"]
+
+    # 27. Blind Spot #1 live prevout_script_pubkey_hex binding when funding prev_txid is outside collected_txs!
+    fund_ext_txid = hashlib.sha256(b"fund-ext-tx").hexdigest()
+    seal_ext_txid = hashlib.sha256(b"seal-ext-tx").hexdigest()
+    txs[fund_ext_txid] = {
+        "txid": fund_ext_txid, "blockhash": b200, "confirmations": 5,
+        "vin": [], "vout": [{"n": 0, "value_sat": 1_000_000, "scriptPubKey": {"hex": spk1.hex()}}],
+    }
+    txs[seal_ext_txid] = {
+        "txid": seal_ext_txid, "blockhash": b200, "confirmations": 5,
+        "vin": [{"txid": fund_ext_txid, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk1]}],
+        "vout": [{"n": 0, "value_sat": 500_000, "scriptPubKey": {"hex": spk2.hex()}}],
+    }
+    cv_ext = obs_d17.build_chain_view(extra_txids=[seal_ext_txid])
+    assert fund_ext_txid not in cv_ext["txs"]
+    assert cv_ext["txs"][seal_ext_txid]["inputs"][0].get("prevout_script_pubkey_hex") == spk1.hex()
+    # When prev_txid IS already materialized inside ChainView.txs, omit duplicate prevout_script_pubkey_hex
+    cv_both = obs_d17.build_chain_view(extra_txids=[fund_ext_txid, seal_ext_txid])
+    assert fund_ext_txid in cv_both["txs"]
+    assert "prevout_script_pubkey_hex" not in cv_both["txs"][seal_ext_txid]["inputs"][0]
 
 
 if __name__ == "__main__":

@@ -2277,6 +2277,11 @@ class Tier1Verifier:
                 prev_spk = bytes.fromhex(prev_spk_hex)
             except ValueError:
                 return False
+            if not sl.is_witness_program_script(prev_spk):
+                try:
+                    prev_spk = bytes.fromhex(sl.parse_name_output(prev_spk)["trailing_script_pubkey"])
+                except ValueError:
+                    return False
             if len(prev_spk) == 22 and prev_spk[:2] == b"\x00\x14":
                 if len(wit) != 2 or len(last_b) != 33 or not sl.is_valid_compressed_pubkey(last_item) or sl.hash160(last_b) != prev_spk[2:]:
                     return False
