@@ -1,0 +1,11 @@
+(1) runner-contract input property schemas: 558/558 are empty {}; typed defs never referenced: ['JournalSeed', 'Bundle', 'ExecutorCfg', 'LogCtx']
+(2) executor_cfg keys used: {'executor_pin': 0, 'service_type': 0, 'pin': 324, 'name': 386, 'key': 386, 'runtime_config_sha256': 47}
+    bundle keys used: {'assents': 0, 'member_proof': 0, 'notary_acts': 0, 'contract_assents': 48, 'member_proofs': 4, 'notary_act': 5, 'contract_anchor_txid': 2, 'runtime_config_sha256': 0}
+(3) journal_cas_fence undocumented modes: 20 -> ['<none>', 'bind_ew_mismatch', 'bind_nonempty', 'closure_fenced', 'closure_lost', 'closure_wire_val'] ...
+(4) outcome flips (as shipped -> documented contract):
+    bundle w/o undocumented contract_anchor_txid   ('REFUSE', 'CHAIN_FRAME_INVALID') -> ('ADMIT', None)
+    executor_cfg.pin -> documented executor_pin    ('ADMIT', None) -> ('REFUSE', 'SERVICE_PROVIDER_UNBOUND')
+    journal_cas_fence w/o undocumented mode        ('ADMIT', None) -> ('REFUSE', 'JOURNAL_FENCED')
+
+CONFIRMED: vectors cannot be executed from the documented clean-room contract.
+exit=1

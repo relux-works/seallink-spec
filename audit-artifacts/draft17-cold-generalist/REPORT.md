@@ -19,6 +19,7 @@
 | H-1 | HIGH | `FencedJournal` `c(0)` has three incompatible definitions; only the undocumented code formula matches the golden vectors | `poc_journal_c0_formula.py` |
 | H-2 | HIGH | SL-ORIG-010 "credible UTC interval" is a hidden ChainView input that the reference adapter fabricates from the local clock (`now ± 60 s`) | `poc_hidden_credible_utc_oracle.py` |
 | H-3 | HIGH | The `revocable` lifecycle (credentials and notary acts) has **zero** positive vectors; CI passes with a verifier that refuses every valid one. Several other closed-enum wire members have no vectors at all | `poc_revocable_lifecycle_untested.py`, `poc_revocable_cred_dies_on_link_cred_rotation.py` |
+| H-4 | HIGH | The clean-room runner contract (`RUNNERS.md` + `runner-contract.schema.json`) does not describe the vectors: 172/1,836 cases change outcome when run as documented (one becomes a false ADMIT), and the schema validates nothing | `poc_runner_contract_divergence.py`, `runner_contract_tools/` |
 | M-1 | MEDIUM | Anchored-assent freshness is compared against an undefined `ChainViewTx.block_time`. The reference uses BIP-113 MTP, so assents anchored promptly are refused permanently, while a header-time adapter admits them | `poc_assent_mtp_anchor_time.py` |
 | M-2 | MEDIUM | Custody deadlock: a ward's **name-key holders** keep a perpetual `0x10` veto over governed `0x0c` recovery, even with zero active guardian slots. For agent wards this never ends | `poc_ward_0x10_hostage.py` |
 | M-3 | MEDIUM | The normative 240-unit P2A dust floor is claimed as live-verified, but every committed regtest artifact uses 100,000 sat. Disposable seal keys are destroyed after pre-signing | `poc_p2a_dust_evidence_gap.py` |
@@ -110,6 +111,56 @@ Their sub-schemas are satisfiable (checked), so this is a coverage gap, not a sc
 - Add at least one ADMIT and one REFUSE vector for each closed-enum member above.
 - Add a speclint census that fails when any closed enum in a wire schema has no ADMIT-path case.
 - State the rotation consequence in SPEC-03 §1.2 / SPEC-05 §4.1, or change the semantics.
+
+### H-4 — The clean-room runner contract does not describe the vectors: 172 of 1,836 cases change outcome when run as documented, and the runner-contract schema validates nothing
+
+**Evidence.**
+
+*Schema vacuity.* In `schemas/runner-contract.schema.json`, all **558** per-runner `inputs` property schemas are `{}`. The typed `JournalSeed`, `Bundle`, `ExecutorCfg` and `LogCtx` definitions exist but are never `$ref`'d. So the "runner-contract Draft 2020-12 schema validation enforced by `tools/speclint.py`" (README) only checks case envelopes.
+
+*Key-name divergences* (documented names are never used; the verifier reads the undocumented ones):
+
+| Location | `RUNNERS.md` documents | Vectors and verifier use |
+| --- | --- | --- |
+| `executor_cfg` (`RUNNERS.md:75`) | `executor_pin`, `service_type` (never used) | `pin` (324×; read at `seallink_verifier.py:10247/10295`); `name`/`key` (386× each; compared at `:10436`) |
+| bundle (`RUNNERS.md:73`) | `assents[]` | `contract_assents` (48×; read at `:11004`) |
+| bundle | `member_proof` | `member_proofs` (4×) |
+| bundle | `notary_acts[]` | `notary_act` + `notary_anchor_txid` |
+| bundle | — (undocumented) | `contract_anchor_txid` (read at `:10979`) |
+| `runtime_config_sha256` | bundle-level | read only from `executor_cfg` (`:11112`) |
+
+*Hidden scenarios.* `journal_cas_fence` is documented as one scenario whose only input is `journal_id` (`RUNNERS.md:190`). In fact it dispatches **19** undocumented Python-only scenarios through `inputs.mode` (`tools/build_security_suite.py:1272`). Some of them call private functions, monkey-patch `append`, or build fixtures in Python, so no vector data describes them.
+
+*Other undocumented or misnamed inputs:*
+- Journal-seed fields that are not documented at all: `witness_readable`, `nonces` (a map), `migrations_applied`, and closures keyed only by an internal key.
+- `external_witness` uses `{pos, commitment}`, while the contract documents `{witness_pos, witness_commitment}`.
+- `log_checkpoint.is_head` silently defaults to `true`.
+- Undocumented runner inputs: `log_checkpoint.expected_log_id`, `init_verifier.binding_profile`, `issuer_role.require_custody_chain` and `statement.expected_rp_id`.
+- `opreturn_decode` appears in the security suite with `script_pubkey_hex`, but is documented as matrix-only with `script_hex`.
+- The security suite has 43 runners, not the documented 42.
+- Direct suites use `input_hex`/`input_utf8`, while `RUNNERS.md:203-204` documents `raw_hex`/`raw_utf8`.
+
+*ABI validated only on the happy path.* speclint validates `ChainViewSnapshot` only for ADMIT cases (`tools/speclint.py:1190-1196`). **18** REFUSE cases (excluding `chain_obs`) carry top-level chains that violate `chainview.schema.json`. Examples:
+- `branch-name-non-str-script`: `output_script_hex: 123` → `CHAIN_SCRIPT_UNSUPPORTED`
+- `d10-l1-migration-mempool-only-predecessor-spend-refuse`: `confirmed_height: null`, which SPEC-02 §2.2 says is never null
+- `d12-mut-cp-missing-block-hash-chain-unhealthy`: a confirmed tx without `block_hash` → `CRED_ANCHOR_MISSING`
+
+Their expected codes are reproducible only by an implementation that does *not* validate its own declared ABI.
+
+**Reproduction.**
+- `python3 poc_runner_contract_divergence.py` prints the schema vacuity, the key census, the mode list, and three outcome flips. One flip is a **false ADMIT**: `d7-contract-bad-0x07-anchor-refuse` goes from `REFUSE CHAIN_FRAME_INVALID` to `ADMIT` when the undocumented `contract_anchor_txid` is not supplied.
+- `runner_contract_tools/bulk.py` (see its README) re-runs every case after restricting inputs to exactly what RUNNERS.md documents. Baseline mismatches: 0. **Flips: 172 / 1,836 (9.4 %)**, including 8 of the 90 matrix refusal codes, 65 `invocation`, 32 `session_lifecycle`, 17 `commit_edge`, 15 `journal_cas_fence` and all 11 `two_phase_commit` cases. Log: `logs/runner_contract_cleanroom_no_namekey.log`.
+- This measurement was first produced by a delegated sub-audit and then re-executed and spot-checked by hand for this report.
+
+**Impact.**
+- The `vectors` maturity claim (CONFORMANCE §4) and the pre-`rc1` blind dual-impl gate (`OPEN-QUESTIONS.md:21`) assume an independent implementer can execute the vectors from the documented contract. They cannot. They would have to reverse-engineer `tools/build_security_suite.py`, which is exactly what the gate forbids.
+- RUNNERS.md is marked `Status: decided`. Freezing it alongside vectors that contradict it fixes the contradiction in place.
+
+**Minimal fix.**
+- Generate the RUNNERS.md input tables and `runner-contract.schema.json` from the runners' actual input readers, so there is one source of truth.
+- `$ref` the typed definitions per runner with `additionalProperties: false`, and have speclint validate every case's `inputs`.
+- Turn the `journal_cas_fence` modes into data-described cases, or move them out of `vectors/` into a Python unit-test suite.
+- Settle on one spelling per key.
 
 ---
 
@@ -235,5 +286,8 @@ These were checked and found consistent across prose, code and vectors; no findi
 - **`0x13` B2 expiry inside the quiet window causing an unrecoverable brick.** Operationally avoidable: B2 renewals are permitted by the invariance rule.
 - **Two different confirmed checkpoints at the same `seq` causing a log split.** Requires a non-identical RBF by the operator, which SPEC-05 §8 already forbids.
 - **`status_seal` single point of failure.** A malformed or malicious spend permanently bricks the origin, with no recovery path. This is real, but it is explicitly documented as an accepted risk ("Institutional DoS boundary", `SPEC-04:251`), so it is noted here and not filed.
+- **Ward-name history inflation by custodians defeating `0x0c` recovery** (pushing B1 past `max_history_steps` or the automaton's iteration bound). Refuted: on trace-02 branch B with 4 injected owner-policy-alternating updates and `max_history_steps` scaled to 6 (below the 7 updates), the recovered binding B3 is still promoted. Superseded-lineage walks are isolated.
+- **Owner-policy rotation by name-key holders freezing ward status.** Not demonstrated: `verify_origin_and_status` still reports `ward` after the rotation, so no claim is made (M-2 is limited to the demonstrated veto).
+- **Tier-2 SPV MTP window.** Consistent: `sorted(window)[len//2]` matches `GetMedianTimePast`, and the 2-hour future bound and `H − 2017` retarget anchor are present.
 
 <!-- VERDICT-PLACEHOLDER -->
