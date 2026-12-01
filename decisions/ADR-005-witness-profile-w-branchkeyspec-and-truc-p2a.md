@@ -1,0 +1,43 @@
+# ADR-005: Witness Profile W (`SegWit v0` + `SIGHASH_ALL`), `BranchKeySpec` (`OQ-007`), and TRUC v3 / `P2A` CPFP (`OQ-006`)
+
+- **Status:** `Accepted (v1.0)` *(`OQ-006` mainnet propagation: `Open`; `OQ-007` MPC: `Open non-blocking`)*
+- **Chapter:** A. Architecture, L1 Ledger & Threat Model
+- **History:** `draft.2` (P2A regtest) -> `draft.7` (`BranchKeySpec` P2WSH `2..5`) -> `draft.16` (BIP-66 DER parser) -> `draft.17` (unified Profile W + `wit[-1]` prevout binding across all inputs)
+- **Normative Anchors:** [`SPEC-02 §3, §5, §6.3`](../spec/SPEC-02-ledger-and-names.md), `SL-LDGR-004`, `SL-LDGR-007`, `SL-LDGR-013`, [`conformance/p2a-regtest/`](../conformance/p2a-regtest/)
+- **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-004](ADR-004-utxo-seals-and-typed-opreturn-actions.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-025](ADR-025-script-derived-termination-and-ward-assent-anchoring.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+On a UTXO chain, unauthenticated or malleable witnesses allow third parties to rewrite `OP_RETURN` payloads (`SIGHASH_NONE`/`ANYONECANPAY`) or forge name-update authorship (`SL-LDGR-007`). Simultaneously, emergency revocation spends must defeat transaction pinning without forcing institutional custody (disposers, arbiters, challengers) into single-key hot wallets or experimental MPC.
+
+## Decision Drivers
+
+- Guarantee non-malleable `OP_RETURN` and `OP_NAME_UPDATE` commitment binding across every input of a protocol transaction.
+- Support native institutional `m-of-n` custody on branch scripts without exceeding P2WSH script-size or consensus limits.
+- Ensure compatibility with actual Namecoin Core `nc28.0` consensus and relay rules (no Taproot, `nVersion = 0x7100` non-TRUC name transactions, `240`-sat `P2A` dust floor, `minrelaytxfee = 0.001 NMC/1000 vB`).
+
+## Considered Alternatives (and Why Rejected)
+
+- **Legacy P2PKH / P2SH or Taproot (`P2TR`):** Legacy inputs suffer txid malleability; Taproot is **not activated** on Namecoin, meaning witness v1 outputs (`OP_1 <32B>`) are anyone-can-spend by miners!
+- **Lax Profile W checking (`startswith("30")` on single outpoint only, `draft.15`–`draft.16`):** Allowed empty witnesses or a second `SIGHASH_NONE|ANYONECANPAY` input to malleate `0x0c`/`0x13` transactions, and failed to verify that `wit[-1]` matched the spent `prevout.script_pubkey_hex` (`SPEC-GAP-CORE-10`).
+- **Mandatory threshold-ECDSA MPC for institutional roles (`OQ-007`):** High cryptographic and operational barrier for courts/registries compared to standard offline PSBT `P2WSH` multisig.
+- **TRUC v3 on Namecoin `OP_NAME_UPDATE` transactions:** Rejected by `nc28.0` consensus (`nVersion = 0x7100` conflicts with `nVersion = 3`).
+
+## Decision
+
+Standardize three coupled Layer-1 transaction invariants:
+
+1. **Unified Witness Profile W:** Every input of a Profile-W-governed transaction (`OP_NAME_UPDATE` authorship, `0x0c`, `0x10`, `0x11`, `0x13`, `0x08`) MUST have empty `scriptSig` (native SegWit v0 `P2WPKH`/`P2WSH`), at least one strict BIP-66 DER signature with sighash byte `0x01` (`SIGHASH_ALL`), and cryptographic witness-to-prevout binding (`HASH160(wit[-1]) == spk[2:22]` for P2WPKH, `SHA256(wit[-1]) == spk[2:34]` for P2WSH).
+2. **`BranchKeySpec` (`OQ-007` resolved for branch roles):** Institutional branch participants (`disposer_pk`, `arbiter_pk`, `challenger_pk`, `arbiter_or_both.arbiter`) accept either a single compressed secp256k1 key or compact native `P2WSH` `m-of-n` (`2 <= n <= 5`, strictly sorted keys) via offline PSBT.
+3. **TRUC v3 + `P2A` (`51024e73`) CPFP (`OQ-006`):** Non-name revocation spends MAY use TRUC v3 (`nVersion = 3`) with a `240`-sat `P2A` anchor for 1p1c `submitpackage` fee-bumping (proved live on two-node `nc28.0` in `conformance/p2a-regtest/` and Trace 03); name transactions remain `nVersion = 0x7100` with standard RBF.
+
+## Consequences and Trade-offs
+
+- **Benefits:** Eliminates `OP_RETURN`/name-value malleability, closes `SPEC-GAP-CORE-10`, gives institutions zero-MPC hardware PSBT multisig, and provides anti-pinning CPFP for urgent seal revocations.
+- **Costs / Accepted Limits:** Native SegWit v0 only on Namecoin v1; `BranchKeySpec` caps multisig branches at `n <= 5` (top-level `OwnerScriptPolicy` allows up to `15-of-15`); mainnet TRUC/P2A miner relay qualification remains open under `OQ-006`.
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Taproot / BIP-340 L1 witness scripts and external MPC signing (`OQ-007`) can be enabled in a future `LedgerBindingProfile` SLIP once activated on L1.

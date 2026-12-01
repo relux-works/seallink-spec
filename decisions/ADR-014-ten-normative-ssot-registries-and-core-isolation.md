@@ -1,0 +1,40 @@
+# ADR-014: Exact 10 Normative SSOT Registries, `SL-ARCH-010`, and Isolation of Exploratory Drafts & Test Schemas
+
+- **Status:** `Accepted (v1.0)`
+- **Chapter:** B. Wire Format, Cryptography & Schemas
+- **History:** `draft.1` (7 registries) -> `draft.15` (10 normative + accidental `payment-schemes.json` leak) -> `draft.16` (strict 10-registry allowlist, `ChainViewSnapshot` moved) -> `draft.17` (`conformance/floor.json`)
+- **Normative Anchors:** [`SPEC-00 §5.1`](../spec/SPEC-00-architecture.md), `SL-ARCH-010`, [`registry/`](../registry/), [`conformance/schemas/chainview.schema.json`](../conformance/schemas/chainview.schema.json)
+- **Related ADRs:** [ADR-010](ADR-010-three-tagged-hashes-and-closed-json-schemas.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md), [ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md), [ADR-038](ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+During the `draft.15` 15-reviewer audit, two systemic packaging/SSOT defects emerged: (1) prose drifted from registries/schemas in >=7 places (`SSHSIG`, `seallink-set-mask`, `CertEntry`, `rp_id`, `LocatorUri`), violating `SL-ARCH-010`; and (2) `tools/build_bundle.py`'s `registry/*.json` glob silently embedded exploratory `payment-schemes.json` into Part IV ("Normative SSOT") and published it live under `/releases/v1.0.0-draft.15/registry/`, while test-harness ABI `ChainViewSnapshot` sat inside normative `schemas/common.schema.json`.
+
+## Decision Drivers
+
+- Make machine-readable registries and closed schemas the unambiguous Single Source of Truth (`SL-ARCH-010`), verified mechanically by `speclint.py`.
+- Keep the normative release bundle (`build_bundle.py`) 100% free of exploratory drafts, vendor strings, and test-harness ABIs.
+- Preserve live `$id` availability for conformance harness schemas without inflating the normative wire schema count.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Directory globbing `registry/*.json` in `build_bundle.py` / `build_site.py`:** Automatically promotes any experimental JSON file dropped into `registry/` into the frozen normative standard.
+- **Keeping `ChainViewSnapshot` in `schemas/common.schema.json` and `runner-contract.schema.json` inside the Markdown bundle:** Blurs the boundary between on-the-wire protocol objects and test-runner presentation contracts (+63 KB bundle bloat).
+- **Keeping vendor-specific `works.relux.curator/content-v2` with `status: "decided"` inside `registry/artifact-schemes.json`:** Pollutes a neutral standard registry with one vendor's scheme (belongs in `PROFILE-artifact-v1` reverse-DNS examples).
+
+## Decision
+
+1. **Strict 10-registry normative allowlist:** `speclint.py`, `build_bundle.py`, and `build_site.py` enforce an exact allowlist of 10 files in `registry/` (`actions`, `artifact-schemes`, `constraints`, `crypto-algorithms`, `key-roles`, `locator-schemes`, `object-types`, `opreturn-actions`, `refusal-codes`, `service-types`) and hard-fail if any file inside `registry/` carries `status == "exploratory-draft"`.
+2. **Clean directory separation:** Exploratory registries live under `profiles/drafts/registry/` (e.g., `payment-schemes.json`); test-harness `ChainViewSnapshot` lives in `conformance/schemas/chainview.schema.json`; `schemas/runner-contract.schema.json` is served at its live `$id` but excluded from the embedded normative Markdown bundle (which contains strictly the 14 normative wire schemas); non-normative ADRs live in `decisions/` strictly outside `build_bundle.py`.
+3. **Mechanical `SL-ARCH-010` enforcement:** `speclint.py` cross-checks prose formulas, registry constants, closed schema fields, `wire_role`/`module` metadata, and live vectors on every commit.
+
+## Consequences and Trade-offs
+
+- **Benefits:** Clean normative perimeter, zero accidental draft leakage into immutable releases, and automated drift detection before human review.
+- **Costs / Accepted Limits:** Adding any new normative registry requires explicit updates to the allowlist and `conformance/floor.json`.
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Additional normative registries may be introduced only via an approved SLIP bumping the minor/major specification version.

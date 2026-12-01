@@ -1,0 +1,41 @@
+# ADR-023: Policy-Scoped `0x0b` (`KEY_COMPROMISE_BREAK`) and Physical Height Bounds (`registration_height <= h_c <= confirmed_height`)
+
+- **Status:** `Accepted (v1.0)`
+- **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
+- **History:** `draft.5` (`0x0b`) -> `draft.12` (`BLK-6` registration-bound across cold rotations) -> `draft.17` (`L5-M09` lower bound `registration_height`)
+- **Normative Anchors:** [`SPEC-05 §4.1`](../spec/SPEC-05-contracts-and-credentials.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-CONT-009`
+- **Related ADRs:** [ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-020](ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+When a hot operational role key (`link.cred`, `link.notary`, `link.grant`, or `link.release`) is silently compromised at height `h_c` and discovered months later at `h_brk`, the owner needs an authoritative mechanism to invalidate forged objects anchored at `>= h_c` while keeping every genuine object anchored at `< h_c` — and every object signed by earlier or successor policies — completely intact.
+
+## Decision Drivers
+
+- Survive cold `owner_policy` rotations (`P_1 -> P_2`) without losing historical `0x0b` compromise records (`BLK-6`).
+- Never allow compromising hot key `K_2` to invalidate historical documents signed under retired key `K_1`.
+- Reject physically nonsensical `h_c` values (`h_c < registration_height` or `h_c > confirmed_height`) without arbitrarily blocking delayed discovery of real-world APT breaches.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Name-wide compromise kill-switch (unscoped to `compromised_policy`):** Wipes out valid historical credentials from earlier uncompromised key epochs.
+- **Hard `MAX_BACKDATE` ceiling (e.g., `confirmed_height - h_c <= 4320` blocks / ~30 days):** Real-world key compromises frequently have dwell times of 6–18 months; an artificial cap would prevent a university or registry from declaring the true breach height `h_c` (`Fork #9` Variant B rejected).
+- **Unbounded lower limit `h_c = 0` (`draft.5`–`draft.16`):** Permitted claiming a compromise before the name registration even existed on-chain (`L5-M09`).
+
+## Decision
+
+Standardize the 50-byte **`0x0b KEY_COMPROMISE_BREAK`** `OP_RETURN` frame (`version(1B) || typed_digest(seallink-credential-break/1)(32B) || h_c_le64(8B) || loc_type(1B=0x00)`), authenticated strictly by an `owner_authored` (`SIGHASH_ALL`) `OP_NAME_UPDATE`:
+
+1. **Policy & registration scoped:** `seallink-credential-break/1` commits `(genesis, issuer: {name, registration}, role, compromised_policy, h_c, name_input)`. Anchors signed by `compromised_policy` at `< h_c` survive; anchors at `>= h_c` refuse `CRED_ISSUER_CLOSED`. Neighboring policies (`K_1`, `K_3`) are unaffected, and registration binding survives cold `owner_policy` rotations.
+2. **Physical height bounds:** Verifiers accept `0x0b` strictly when **`registration_height <= h_c <= confirmed_height`** (ignoring out-of-range frames).
+
+## Consequences and Trade-offs
+
+- **Benefits:** Surgical post-breach revocation preserving both pre-breach history and rotated key epochs, full support for realistic delayed breach discovery, and zero off-chain preimage dependency (verifiers reconstruct `seallink-credential-break/1` deterministically from on-chain data + candidate policy).
+- **Costs / Accepted Limits:** Within a *single* never-rotated role key `K`, a compromised cold `owner_policy` can backdate `h_c` to `registration_height` for `K` — reinforcing `GUIDE-01`'s recommendation to rotate hot role keys periodically.
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+The 50-byte `0x0b` wire frame and physical height bounds are frozen for v1.0.

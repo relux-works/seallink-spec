@@ -1,0 +1,41 @@
+# ADR-032: Four-Proof Exclusive Service Migration (`stage` vs. `activate`) and Unified `service.receipt_key` Signer Parity
+
+- **Status:** `Accepted (v1.0)` *(Optional module `service-migration`)*
+- **Chapter:** E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)
+- **History:** `draft.7`–`draft.8` (Decision 2A `stage`/`activate`) -> `draft.14` (`D14-B05` `migration-fence`) -> `draft.17` (`D17-H22` `migration-accept` unified on `service.receipt_key`)
+- **Normative Anchors:** [`SPEC-07 §2`](../spec/SPEC-07-services-and-portability.md), [`SPEC-03 §3.1`](../spec/SPEC-03-identity-and-custody.md), `SL-SERV-002`, `SL-SERV-003`
+- **Related ADRs:** [ADR-022](ADR-022-statement-model-foreign-devices-and-salted-profiles.md), [ADR-031](ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Sovereign users must be able to replace a hosting provider (e.g., moving mail or agent execution from Provider A to Provider B) without split-brain double-execution of grants or losing quota history. Through `draft.16`, `SPEC-03` required `link.grant` for `migration-accept` while `migration-fence`, `verify_migration`, and all 5 ADMIT vectors used `manifest.service.receipt_key` — and `verify_migration` silently fell back to `expected_policy = None` (`link.grant`) if `service.receipt_key` was absent (`D17-H22`)!
+
+## Decision Drivers
+
+- Guarantee **exclusive cut-over**: Provider B cannot activate until Provider A is fenced AND every predecessor grant seal is cryptographically spent on-chain.
+- Allow safe pre-cutover data sync (`stage`) with zero journal mutations before fencing Provider A.
+- Eliminate signer asymmetry and silent fallback between `migration-fence` and `migration-accept`.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Single-phase live cut-over without spending `predecessor_grant_seals[]`:** Leaves Provider A able to keep executing old grants simultaneously with Provider B (split-brain quotas and actions).
+- **Requiring `link.grant` for `migration-accept` (`SPEC-03:103` prose prior to `draft.17`):** Asymmetric with `migration-fence` (`D14-B05`), forced destination service providers that never issue grants to hold a `link.grant` key, and contradicted all 5 ADMIT conformance vectors.
+- **Silent fallback to `link.grant` when `service.receipt_key` is missing:** Violated least-privilege signer binding (`D17-H22`).
+
+## Decision
+
+1. **Separated `stage` vs. 4-proof `activate` (`SPEC-07 §2`):**
+   - `mode = "stage"` verifies `seallink-migration/1` and canonical zero-secret `MigrationInventory` BEFORE source fencing with zero journal writes.
+   - `mode = "activate"` requires all 4 proofs: (a) `local_executor_pin` match, (b) source-signed `migration-fence` + exact `source_journal_pos`/`commitment` + on-chain spend of every `predecessor_grant_seals[]`, (c) `holder_assent` + confirmed holder `manifest.providers[]` re-pointed to `dest`, and (d) destination-signed `migration-accept` -> appends `migration-applied`.
+2. **Unified `manifest.service.receipt_key` (`D17-H22`):** Both `migration-fence` (outgoing source) and `migration-accept` (incoming destination) MUST be signed strictly by the respective provider's BIP-340 `manifest.service.receipt_key` — both inside `verify_migration` AND in standalone `verify_statement`, with zero fallback when `service.receipt_key` is absent.
+
+## Consequences and Trade-offs
+
+- **Benefits:** Clean, zero-split-brain provider portability; symmetrical service-plane signing; zero secrets inside `MigrationInventory`.
+- **Costs / Accepted Limits:** Participating services must advertise `manifest.service.receipt_key`, and exclusive cut-over requires one on-chain confirmation cycle for predecessor grant seal spends and the holder's manifest update.
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Evolves independently within optional module `service-migration` via SLIP.

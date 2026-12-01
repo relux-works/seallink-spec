@@ -1,0 +1,40 @@
+# ADR-031: `seallink-journal-entry/1` as a Normative Wire Type, Chain-Bound `c(0)`, External CAS Witness (`OQ-003`), and Default `record_head = True` (`SL-IDEN-008`)
+
+- **Status:** `Accepted (v1.0)` *(`OQ-003` external CAS witness wire protocol: `Open`)*
+- **Chapter:** E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)
+- **History:** `draft.7`–`draft.8` (Decision 3 `JournalEntry` + CAS witness) -> `draft.16` (`(network, genesis)` partitioning) -> `draft.17` (chain-bound `c(0)`, `D17-B11` replay preservation, `D17-H10` `record_head = True` + `removed_sets` across reorgs)
+- **Normative Anchors:** [`SPEC-06 §6`](../spec/SPEC-06-grants-and-delegation.md), [`SPEC-03 §3.2`](../spec/SPEC-03-identity-and-custody.md), [`schemas/invocation.schema.json`](../schemas/invocation.schema.json), `SL-GRNT-014`, `SL-IDEN-008`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)
+- **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-003](ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md), [ADR-030](ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md), [ADR-032](ADR-032-four-proof-service-migration-and-receipt-key-parity.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+An executor's local journal enforces quota limits, `single_use` finality, durable closures (`SEAL_SPENT`, `LOG_COMPROMISED`), manifest anti-rollback (`SL-IDEN-008`), and exclusive service cut-over (`source_journal_commitment`). Auditors asked two key questions: (1) should `seallink-journal-entry/1` be a normative wire type or an implementation-private appendix; and (2) should `resolve_manifest` write `manifest-head` automatically (`record_head = True`) on domain entrypoints or remain opt-in read-only?
+
+## Decision Drivers
+
+- Make `source_journal_commitment` verifiable across heterogeneous implementations (e.g., migrating from a Go executor to a Rust executor under `SPEC-07 §2`).
+- Detect local disk/VM snapshot rollbacks that would otherwise silently reset spent quotas, nonces, and closures (`JOURNAL_LOST` / `JOURNAL_FENCED`).
+- Ensure `SL-IDEN-008` (manifest and per-set anti-rollback + non-resurrection of removed sets) is armed by default in production rather than silently disabled.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Moving `JournalEntry` to a non-normative appendix (`S13:L8`):** Breaks cross-implementation verification of `source_journal_commitment` during `service-migration` and eliminates deterministic journal-commitment conformance vectors across clean-room ports.
+- **Unpartitioned `c(0)` and `FencedJournal` keys (`draft.15`):** Permitted outpoint closure collisions across independent chains (`S8:H9`), and `FencedJournal.replay` resetting `chain_scope = None` (`D17-B11`) allowed cross-chain journal reuse after restart!
+- **Keeping `record_head = False` on all 14 domain entrypoints (`D17-H10` Variant A — rejected by CAA-1):** Silently disarmed `SL-IDEN-008` in every production executor that passed `journal` to domain entrypoints without also wiring a separate sync daemon!
+
+## Decision
+
+1. **Normative `seallink-journal-entry/1`:** Keep `JournalEntry` in `registry/object-types.json` (`wire_role = "local_journal"`) with closed schema validation on every `append()` and `replay_persisted_entries()`, removing dead `single-use-consumed`.
+2. **Chain-bound `c(0)` & CAS witness (`OQ-003`):** Bind the genesis journal commitment `c(0)` directly to `(network, genesis, journal_id)` (preserved across `replay`), partition all journal keys per `(network, genesis)`, and require mandatory external CAS witness verification `(witness_pos, witness_commitment, write_token)` on restart (`JOURNAL_LOST` / `JOURNAL_FENCED`).
+3. **Fail-safe `record_head = True` (`D17-H10` Variant B):** Whenever `journal is not None`, `resolve_manifest` automatically records confirmed `manifest-head` updates and preserves `removed_sets` across chain reorgs so `SL-IDEN-008` is armed by default everywhere.
+
+## Consequences and Trade-offs
+
+- **Benefits:** Byte-identical journal commitments across Python, Go, and Rust; strong protection against VM snapshot rollback; automatic manifest anti-rollback in production.
+- **Costs / Accepted Limits:** Production executors need an external CAS witness service outside the local backup domain (wire transport left operator-local under `OQ-003`), and domain entrypoints emit an extra `manifest-head` journal entry whenever an observed manifest advances.
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+An interoperable network protocol for the external CAS witness (`OQ-003`, e.g., HTTP CAS / Raft) can be standardized via SLIP without altering `seallink-journal-entry/1`.

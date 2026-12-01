@@ -1,0 +1,41 @@
+# ADR-021: 80-Byte Self-Describing `0x13` (`VOLUNTARY_REBIND`) and 42/74-Byte `0x0c` Recovery with Preimage-Free `0x10` Cancel & Burn Semantics
+
+- **Status:** `Accepted (v1.0)`
+- **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
+- **History:** `draft.11` (`0x13`) -> `draft.14` (`D14-B09/B10` burn recovery) -> `draft.16` (`0x10` cancel of unknown `0x0c`) -> `draft.17` (80-byte self-describing `0x13`, complete deletion of `unknown_rebind_stalled`)
+- **Normative Anchors:** [`SPEC-04 §6–§6.1`](../spec/SPEC-04-origin-and-guardianship.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-ORIG-013`, `SL-ORIG-017`
+- **Related ADRs:** [ADR-004](ADR-004-utxo-seals-and-typed-opreturn-actions.md), [ADR-005](ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md), [ADR-019](ADR-019-guardianship-in-core-and-one-way-capacity.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Autonomous identity owners need two distinct name-migration paths: unilateral **voluntary rebinding (`0x13`)** to move cleanly to a new name without arbiter involvement, and **dual-party delayed recovery (`0x0c`)** via `disposer + arbiter` when the owner loses keys. In `draft.11`–`draft.16`, because `0x13` committed only `cand_id(32B)`, withholding the off-chain `B_2` JSON triggered `unknown_rebind_stalled`, creating a severe consensus split-brain between verifiers who had `B_2` and those who did not (`D17-B01`).
+
+## Decision Drivers
+
+- Eliminate every consensus split-brain between verifiers observing the same blockchain with different off-chain preimage caches.
+- Ensure a thief who steals hot `owner_policy P_1` cannot permanently brick emergency `0x0c` recovery by broadcasting a fake `0x13` without a preimage and waiting out `min_d`.
+- Ensure a defective or hostile `0x0c` spent by a buggy arbiter cannot brick the honest owner's active binding `B_k`.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Keeping 42B `0x13` and banning `0x0c` after `h_13 + min_d` (`D17-B01` Variant A — rejected by CAA-1):** Turned theft of hot `P_1` into a permanent origin kill-switch! An attacker with `P_1` could emit a random 32B `0x13`, wait 24 hours (`144` blocks), and lock out `0x0c` recovery forever.
+- **Unconditional `0x0c` override of stalled `0x13` (Variant C):** Re-introduced split-brain — a verifier without `B_2` would accept `0x0c` while the legitimate owner vetoed it via `0x10` on `B_2`!
+- **Refusing `ORIGIN_BINDING_INVALID` on malformed `0x0c` (instead of burn recovery):** Gave a hostile arbiter a unilateral kill-switch over the owner's live identity.
+
+## Decision
+
+1. **80-byte self-describing `0x13 VOLUNTARY_REBIND` (`registry/opreturn-actions.json`):** Pack `version(1B=0x01) || cand_id(32B) || b2_reg_txid(32B) || b2_reg_vout_le16(2B) || delay_blocks_le32(4B) || loc_type(1B=0x00)` = **72-byte payload** (`<= 75B` direct push `0x48`, **80 script bytes `<= 83B`** Namecoin relay ceiling). Every verifier reads `B_2.registration` and `delay_blocks` directly from the ledger, validates `B_2` on-chain, tracks `0x10` cancellation on both `B_1` and `B_2`, and **completely eliminates `unknown_rebind_stalled`**!
+2. **42/74-byte `0x0c NAME_BINDING` preserved with hard safety rails:**
+   - Unknown `0x0c` preimage enters a pending window where the live owner's confirmed `0x10` before deadline rescues cleanly (closing `S13:H4`), with `>= 2` continuation outputs properly burning/failing closed (`D17-B03`).
+   - Any malformed `0x0c` (Profile W failure, missing continuation, `FIRSTUPDATE > h_r`, invalid preimage) **burns only `recovery_seal` (`recovery_burned = True`)** while keeping active binding `B_k` alive (`6a`).
+
+## Consequences and Trade-offs
+
+- **Benefits:** Zero consensus split-brain, zero stolen-`P_1` recovery deadlock, zero `unknown_rebind_stalled` state machine complexity, and full owner protection against defective arbiter spends.
+- **Costs / Accepted Limits:** 80-byte `0x13` leaves no space for a 32-byte off-chain locator (`loc_type` is fixed at `0x00`), and `0x13` maximum delay on Namecoin is bounded by `35,000 < D = 36,000` (so `nr.delay_blocks > 35,000` disables `0x13` on Namecoin by construction, documented explicitly in `SPEC-04 §6.1`).
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Frozen for `0x0c` and `0x13` in v1.0. Faster chains with larger expiry windows parameterize `voluntary_rebind_max_delay_blocks` via `LedgerBindingProfile`.

@@ -1,0 +1,38 @@
+# ADR-019: Guardianship (`SPEC-04`) Inside Core v1.0 and Strictly One-Way Legal Capacity (`ward -> autonomous`)
+
+- **Status:** `Accepted (v1.0)` *(Reversible adult conservatorship: `Deferred to v2 / SLIP`)*
+- **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
+- **History:** `draft.1` -> `draft.8` (Decision 1B unified emancipation) -> reaffirmed in Core `draft.15`–`draft.17`
+- **Normative Anchors:** [`SPEC-00 §1.1, §3.1`](../spec/SPEC-00-architecture.md), [`SPEC-04 §1, §5, §7`](../spec/SPEC-04-origin-and-guardianship.md), `SL-ORIG-001`..`SL-ORIG-011`, [`OPEN-QUESTIONS.md §4`](../OPEN-QUESTIONS.md)
+- **Related ADRs:** [ADR-002](ADR-002-institutional-neutrality-and-no-global-ca.md), [ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md), [ADR-020](ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+`SPEC-04` (6 object types, `status_seal` / `roster_seal` / `recovery_seal` continuation spines, guardian slot/roster automata) is one of the heaviest parts of Core. External reviewers repeatedly asked whether `SPEC-04` should be moved into an optional conformance module to lighten simple SSH/SSO verifiers — and conversely whether adult conservatorship (reversible `autonomous -> ward`) should be added in v1.0.
+
+## Decision Drivers
+
+- A ward (minor child or non-autonomous AI agent) must NEVER be able to bypass guardianship simply by presenting its identity to a verifier that opted out of a guardianship module.
+- Emancipation of a minor at calendar majority `T` must work even if guardians or civil authorities refuse to cooperate (`State 3: GUARDIAN_TRANSFER_PENDING`).
+- Keep Core state transitions finite, acyclic, and verifiable without judicial appeal loops in v1.0.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Moving `SPEC-04` into an Optional Module:** Catastrophic fail-open security bug — any verifier without the optional module would treat a ward's `link.grant` or `sets.auth` as fully autonomous, silently violating `WARD_AUTONOMOUS_FORBIDDEN` (`S7` audit conclusion).
+- **Reversible adult legal capacity (`autonomous <-> ward`) in v1.0:** Requires contested judicial revocation of previously autonomous grants, cyclic `status_seal` loops, and complex retroactivity boundaries before real-world deployment experience exists.
+
+## Decision
+
+1. **Keep `SPEC-04` permanently inside Core v1.0:** Every Tier-1 verifier enforces the universal origin/ward/end/rebind gate (`enforce_origin_if_bound = True`) across all authority entrypoints (with `forbid_ward = True` on autonomous actions, named recipients, guardians, and role issuers; `forbid_ward = False` on credential subjects and `guardian_approvals`-backed ward assents). Even untrusted-certifier origins run in fail-closed constraints-only mode so an unverified ward cannot slip past guardianship.
+2. **One-way legal capacity in v1.0:** Capacity transitions at most once (`ward -> autonomous`), unifying calendar majority `T` (`person` only, automatically revoking former-guardian `0x10` veto) and `seallink-capacity/1` (`person` or `agent`) through `State 3 (GUARDIAN_TRANSFER_PENDING)` -> `State 4 (autonomous)`.
+
+## Consequences and Trade-offs
+
+- **Benefits:** Universal protocol-level non-autonomy enforcement for minors and bounded agents; institution-free majority cutoff at `T`; acyclic, thoroughly formally audited state machine (`278,784` quorum combinations verified).
+- **Costs / Accepted Limits:** Increases baseline Tier-1 verifier implementation footprint; adult conservatorship is unavailable in Core v1.0.
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Reversible adult capacity is explicitly architected as a post-v1.0 Optional Module SLIP extending the `status_seal` spine via forward-only `0x15`–`0x1f` actions ([ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md), `OPEN-QUESTIONS.md §4`). Keeping `SPEC-04` in Core is irreversible.

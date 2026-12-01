@@ -1,0 +1,42 @@
+# ADR-020: Two-Stage Guardian Succession (`0x0d -> 0x0e` CSV `-> 0x0f`), Domain-Separated `guardian_approvals[]`, and `(name, registration)` Authority Pins
+
+- **Status:** `Accepted (v1.0)` *(`OQ-001` calendar time-interval oracle `[t_low, t_high]`: `Open`)*
+- **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
+- **History:** `draft.2` (`0x12`, `guardian_approvals`) -> `draft.8` (`1B` historical ward evaluation) -> `draft.15` (CSV `65535`) -> `draft.16` (`guardian_approval_digest` + `seen_signer_pks`) -> `draft.17` (`Step 9b.4` before Pass 1, `D17-H06` `(name, registration)` authorities)
+- **Normative Anchors:** [`SPEC-04 §2.1, §3–§5`](../spec/SPEC-04-origin-and-guardianship.md), `SL-ORIG-005`..`SL-ORIG-010`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)
+- **Related ADRs:** [ADR-005](ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md), [ADR-013](ADR-013-portable-three-stage-wire-pipeline.md), [ADR-019](ADR-019-guardianship-in-core-and-one-way-capacity.md), [ADR-025](ADR-025-script-derived-termination-and-ward-assent-anchoring.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Long-lived origins (18–80+ years for humans) must survive guardian succession, deadlocked rosters, routine institutional key rotations, and adversarial attempts to double-count one guardian key across two slots or backdate ward approvals.
+
+## Decision Drivers
+
+- Prevent instant hostile takeover of a guardian slot by a colluding `disposer + arbiter` while still enabling recovery of burned/deadlocked rosters without old-guardian cooperation.
+- Make it cryptographically impossible for one signature (even from a key shared between overlapping `1-of-2` guardian policies) to satisfy two slots.
+- Ensure routine cold `owner_policy` rotation of a civil registry or court never bricks existing eternal `seallink-origin/1` `status_seal` spines (`SL-ORIG-008`).
+
+## Considered Alternatives (and Why Rejected)
+
+- **Single-step guardian appointment:** Gives no challenge window for the `challenger_pk` to halt a rogue appointment.
+- **Signing bare `signing_digest(payload)` across all guardian slots (`draft.2`–`draft.15`):** If two guardian names shared a key inside `1-of-2` policies, a single signature satisfied two distinct slots (`S13:M2`).
+- **Frozen `owner_policy` match on `capacity`/`end`/`guardian`/`roster` authorities (`draft.1`–`draft.16`):** A single routine HSM/cold-key rotation by a civil registry permanently bricked `status_seal` on every previously issued `origin/1` (`D17-H06`).
+- **Deferring `guardian_approvals[]` crypto checks until Pass 2:** Allowed unauthenticated probes against the Step 3c receipt cache and caused 115 Go↔Rust differential mismatches (`6c`).
+
+## Decision
+
+1. **Acyclic two-stage succession:** Initial onboarding uses `0x12`; successor appointments use `0x0d` (`disposer + arbiter`) -> `guardian_slot_pending` with BIP-68 CSV delay (`<= 65535` blocks, minimal 3-byte `CScriptNum` `03ffff00`, cancellable by `challenger_pk`) -> `0x0e` activation. Roster transitions (`0x0f`) require only `disposer + arbiter` (never old guardians), recreating `new_vacant` slots whenever `disposer_pk` or `arbiter_pk` changes.
+2. **Domain-separated slot approvals + strict ordering:** Every guardian approval signs `H_tag("seallink-guardian-approval/1", signing_digest(payload) || uint32_be(slot) || UTF8(guardian_name))`, checked for cryptographic self-consistency at `Step 9b.4` (before Pass 1 and Step 3c cache), followed by Pass 1 (slot state/terms/distinct registrations) and Pass 2 (authoritative `link.grant`, `0x0b`, and `seen_signer_pks` disjointness).
+3. **Registration-bound authority continuity (`D17-H06`):** `capacity`, `end`, `guardian`, and `roster` records match their certifying authority by `(name, registration)` (`_same_actor_reg`), verifying `owner_policy` along the unbroken `owner_authored` update history up to `h_spend` / `h_anchor`.
+4. **Dual time guard at majority `T`:** Requires both credible UTC interval `[t_low, t_high]` (`OQ-001`, fail-closed `GUARDIAN_TIME_BOUNDARY`) and mandatory `tip_median_time_past < T`.
+
+## Consequences and Trade-offs
+
+- **Benefits:** Challengeable succession, zero double-counting of overlapping guardian keys, 80-year survival across civil-registry cold rotations, and 100% deterministic Go/Rust parity.
+- **Costs / Accepted Limits:** Rotating `disposer_pk` or `arbiter_pk` imposes one `appointment_delay_blocks` fail-closed gap; automated majority checks require an operator-configured UTC time oracle (`OQ-001`).
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Trusted time-interval oracle profile (`OQ-001`, e.g., multi-source Roughtime/NTS) is added cleanly via SLIP without wire changes.

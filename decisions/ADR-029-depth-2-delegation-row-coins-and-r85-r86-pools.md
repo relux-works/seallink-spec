@@ -1,0 +1,42 @@
+# ADR-029: Strictly Bounded Depth-2 Delegation with Atomic `row` Coins, `R8.5`/`R8.6` Pool Algebra, and `K = 432` (`OQ-012`)
+
+- **Status:** `Accepted (v1.0)` *(`OQ-012` `K = 432`: `decided`)*
+- **Chapter:** E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)
+- **History:** `draft.1` -> `draft.4` (`row` coins, `R8.5`/`R8.6`) -> `draft.7` (`K = 432`, `recipient_rule`) -> `draft.15`–`draft.17` (`not_after_unix`, `min_depth`, `required_quotas`)
+- **Normative Anchors:** [`SPEC-06 §1–§3`](../spec/SPEC-06-grants-and-delegation.md), `SL-ARCH-005`, `SL-GRNT-004`, `SL-GRNT-009`..`SL-GRNT-012`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)
+- **Related ADRs:** [ADR-004](ADR-004-utxo-seals-and-typed-opreturn-actions.md), [ADR-015](ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md), [ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md), [ADR-030](ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Organizations and users often delegate a bounded budget to an orchestrator or team lead who then mints narrower sub-grants to individual agents or employees. Unbounded delegation chains (Macaroons / UCAN) make global pool-cap enforcement, independent revocation, and bounded verification latency extraordinarily difficult without a centralized coordinator.
+
+## Decision Drivers
+
+- Guarantee mathematically that the **sum** of budgets across all sub-delegated child grants can NEVER exceed the parent's authorized pool (`R8.5` / `R8.6`), even across disjoint child grants.
+- Allow instant one-transaction revocation of an entire delegation subtree (`stop` coin) OR a single child (`child.seal`).
+- Keep grant verification strictly `O(1)` in chain depth with monotonic attenuation across every axis (`SL-ARCH-005`).
+
+## Considered Alternatives (and Why Rejected)
+
+- **Arbitrary-depth delegation chains (`depth = N`, Macaroons/UCAN):** Linearly growing presentation bundles, cycle/fan-out DoS, and inability for an independent executor to bound aggregate quota spend across unseen sibling sub-branches.
+- **Allowing `0x02` batch Merkle anchoring for depth-2 child grants:** Breaks atomic single-use uniqueness of the parent's pre-allocated `row` coin, enabling duplicate child issuance at the same ordinal!
+- **Optional `required_quotas` on depth-2 templates (`D17-H01`):** Allowed a delegate to omit a quota from a child grant and gain `max = 2^64 - 1`.
+
+## Decision
+
+Freeze **strictly bounded depth-2 delegation** (`root -> child`, `SPEC-06 §3`):
+
+1. **Atomic `row` coins + `stop` coin:** A delegatable root grant commits a finite pool of `row` coins (disjoint ordinal ranges under `R8.5`/`R8.6`) plus a single `stop` coin. Every depth-2 child MUST atomically spend a distinct `row` coin via **`0x01`** (batch `0x02` forbidden) and satisfy optional `required_act` notary attestation.
+2. **Total monotonic attenuation (`SL-ARCH-005`):** Child grants MUST narrow capabilities, predicates (`narrows_predicate`), quotas (enforcing `required_quotas`), whole-parent pool sums (`R8.5`/`R8.6`), `recipient_rule` (`exact_key` / `exact_name` / `member_class` with monotonic `presence`/`min_presence`), confirmation depth (`leaf.min_depth >= root.min_depth`), height window (`not_after_height <= issuer_name_expiry_at_issuance`, `SL-GRNT-004`), and calendar `not_after_unix`.
+3. **Frozen recency ceiling (`OQ-012`):** `K = 432` blocks (~72 hours) balances offline cold-signing ceremonies against bounded replay/history walks.
+
+## Consequences and Trade-offs
+
+- **Benefits:** `O(1)` verification, provable whole-pool budget ceilings without a global server, one-tx subtree kill via `stop` coin, and instant per-child kill via `child.seal`.
+- **Costs / Accepted Limits:** Depth `> 2` chains are unsupported in v1.0 (organizations needing 3+ tiers issue a separate root grant from an intermediate named department actor).
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Depth `> 2` delegation would require a new pool-accounting model in v2. `K = 432` and depth-2 `row`-coin semantics are frozen for v1.0.

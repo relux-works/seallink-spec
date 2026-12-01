@@ -1,0 +1,41 @@
+# ADR-007: Availability-Only Storage & Transport (`SL-ARCH-007`), SSRF-Safe `LocatorUri` SSOT, and Deferred Channel 2 (`OQ-004`)
+
+- **Status:** `Accepted (v1.0)` *(`OQ-004` `.well-known` / DNSSEC domain binding: `Deferred to v2 / SLIP`)*
+- **Chapter:** A. Architecture, L1 Ledger & Threat Model
+- **History:** `draft.1` (`SL-ARCH-007`) -> `draft.14` (`registry/locator-schemes.json`) -> `draft.16` (sole SSOT, `well_known_max_redirects = 0`)
+- **Normative Anchors:** [`SPEC-00 §2`](../spec/SPEC-00-architecture.md), [`SPEC-03 §4`](../spec/SPEC-03-identity-and-custody.md), [`registry/locator-schemes.json`](../registry/locator-schemes.json), `SL-ARCH-007`, `SL-IDEN-009`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)
+- **Related ADRs:** [ADR-014](ADR-014-ten-normative-ssot-registries-and-core-isolation.md), [ADR-022](ADR-022-statement-model-foreign-devices-and-salted-profiles.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Manifests, entity cards, avatars, contracts, and log batches live off-chain and must be retrievable over heterogeneous networks (inline bundles, Blossom mirrors, IPFS, BitTorrent v2, Nostr, HTTPS). Untrusted locator strings embedded in public objects are a classic SSRF, credential-exfiltration, and active-content (SVG/XSS) attack vector.
+
+## Decision Drivers
+
+- Verifiers must never trust any mirror, CDN, relay, or transport for authenticity — only availability.
+- Fetching a presenter-supplied `LocatorUri` or avatar must never reach loopback/link-local/RFC-1918 infrastructure, follow open HTTP redirect chains, leak embedded URI credentials, or execute active scripts.
+- Channel 0 (inline) and Channel 1 (local cache / configured mirrors) must operate completely offline from DNS and HTTPS CAs.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Trusting transport TLS / relay identity for document authenticity:** Violates offline verification and turns every mirror or relay into a trusted authority.
+- **Unrestricted URI schemes and HTTP redirects (`<= 3` in early `SPEC-03`):** Created 3-way prose/registry drift (`gopher`/`ldap`/`smb` vs. `ws`/`blob`/`vbscript`), allowed `magnet:?tr=https://internal.corp/...` SSRF, and permitted redirect-to-metadata-IP attacks.
+- **Allowing `image/svg+xml` in `card.avatar`:** Exposes every client rendering profile cards to embedded JavaScript and XXE payloads.
+- **Mandating HTTPS `.well-known` domain binding in Core v1.0 (`OQ-004`):** Couples Core verification to DNS/CA infrastructure before reciprocal proof semantics are finalized.
+
+## Decision
+
+1. **Availability-only 4-channel cascade (`SL-ARCH-007`):** Channel 0 (inline) -> Channel 1 (local cache / Blossom / IPFS / configured mirrors) -> optional Channel 2 (`.well-known`, hash-pinned only, `OQ-004` open) -> Channel 3 (Nostr/P2P). Every fetched object is verified strictly against its pinned `SHA-256` and cryptographic signature.
+2. **Single SSOT `registry/locator-schemes.json`:** Enforces a closed 7-scheme allowlist (`https`, `blossom`, `ipfs`, `magnet`, `nostr`, `sftp`, `seallink`), 12 explicitly forbidden schemes, ban on URI credentials (`user@`), strict `blossom://<host>/<64hex>` and tracker-free `magnet:` syntax (no `tr=/ws=/xs=/as=/x.pe=`), **`well_known_max_redirects: 0`**, and normative SSRF IP-range blocks.
+3. **Raster-only avatars:** `card.avatar` permits only `image/png`, `image/jpeg`, `image/webp`, `image/avif` (`<= 10 MiB`, SHA-256 verified before sandboxed decode, EXIF/XMP/ICC stripped; SVG strictly forbidden).
+
+## Consequences and Trade-offs
+
+- **Benefits:** Zero transport trust assumptions, deterministic Step 9b.2 `WIRE_STRING` validation across implementations, strong default SSRF/XSS hygiene.
+- **Costs / Accepted Limits:** Domain-to-name cryptographic binding (`.well-known` / DNSSEC / NIP-05) remains non-normative in v1.0 (`profiles/drafts/PROFILE-domain-binding-v1.md`, `OQ-004`).
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Domain binding (`OQ-004`) and additional content-addressed locator schemes are added cleanly via SLIP updates to `registry/locator-schemes.json`.

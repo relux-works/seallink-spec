@@ -1,0 +1,42 @@
+# ADR-036: Canonical `DeviceKeySpec` / `DeviceEntryKeySpec` (Zero Dual Encodings) and Verifier-Owned Time Constants (`OQ-010`–`OQ-015`)
+
+- **Status:** `Accepted (v1.0)` *(`OQ-010/011/013/014/015` empirical calibration before mainnet `chain-tested`: `Open provisional`)*
+- **Chapter:** F. Profiles, Modularity, Operations & Conformance
+- **History:** `draft.1` -> `draft.7` (`OQ-012 K=432` decided) -> `draft.16` (`Q7c` `DeviceKeySpec`/`DeviceEntryKeySpec`, removed `presence: bool` & explicit `"declared"`) -> `draft.17` (`SL-LDGR-015` verifier-owned `LAG`/`S`)
+- **Normative Anchors:** [`schemas/common.schema.json`](../schemas/common.schema.json), [`SPEC-02 §4`](../spec/SPEC-02-ledger-and-names.md), [`OPEN-QUESTIONS.md §2`](../OPEN-QUESTIONS.md), `SL-LDGR-008`, `SL-LDGR-015`
+- **Related ADRs:** [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-016](ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md), [ADR-029](ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Two subtle consistency bugs surfaced during `draft.15` audits: (1) copying 6-algorithm `oneOf` blocks across 7 schema locations caused asymmetric rules (`"presence_attestation": "declared"` allowed on `AuthEntry`/`mode="group"` but rejected on `mode="key"`), while overlapping `presence: bool` and `presence_attestation` permitted nonsensical `{"presence": false, "presence_attestation": "uv"}` payloads; and (2) operational safety constants (`LAG = 1`, `S = 600s`, `tip_age = 3600s/5400s`, `D = 1008`, `delay >= 144`) must never be overridable by untrusted input snapshots.
+
+## Decision Drivers
+
+- Achieve **mathematically canonical wire encoding**: every logical key/presence state has exactly ONE legal JSON representation (zero dual encodings).
+- Eliminate ~500 lines of duplicated schema `oneOf` boilerplate across `common`, `manifest`, `grant`, and `invocation`.
+- Keep operational liveness/clock constants strictly verifier-owned (`SL-LDGR-015`) while allowing empirical mainnet calibration before `chain-tested` maturity.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Keeping both `presence: bool` and `presence_attestation`:** Allowed contradictory combinations and produced 3 different refusal codes on failure (`WIRE_MEMBER` / `WIRE_SIGNATURE` / `DEVICE_UNAUTHORIZED`).
+- **Allowing `"none"` on `AuthEntry` or `Grant.recipient(key)`:** Would have re-created dual encodings (`omitted` vs. `"none"`) for non-FIDO2 keys (`draft.16` CAA-1 Guardrail #2).
+- **Allowing `ChainViewSnapshot` to carry `lag_limit` / `future_bound_s`:** Permitted a manipulated snapshot to loosen freshness checks (`SL-LDGR-015`).
+
+## Decision
+
+1. **Two canonical shared `$defs` in `schemas/common.schema.json`:**
+   - **`DeviceKeySpec`** (`AuthEntry`, `Grant.recipient(key)`, `RecipientRule(exact_key)`): omits `alg` for `bip340`; **forbids** `presence` on non-FIDO2 algorithms; **requires** `rp_id` + `presence ∈ {"up", "uv"}` on `fido2-*`.
+   - **`DeviceEntryKeySpec`** (`DeviceEntry` in `sets.devices`): **requires** `presence ∈ {"none", "declared"}` on non-FIDO2 (with `ceiling <= 1` enforced when `presence == "none"`), and **requires** `rp_id` + `presence ∈ {"up", "uv"}` on `fido2-*`.
+   - Monotonic presence order across all narrowing checks (`exact_key`, `exact_name`, `member_class`): `none < declared < up < uv`, unified refusal code **`WIRE_SIGNATURE`**.
+2. **Verifier-owned provisional constants (`OPEN-QUESTIONS.md §2`):** `LAG = 1` (`OQ-010`), `S = 600s` (`OQ-011`), `tip_age = 3600s/5400s` (`OQ-013`), host override `D = 1008` (`OQ-014`), and `name_recovery` min delay `144` (`OQ-015`) are strictly local verifier configuration (never input-overridable).
+
+## Consequences and Trade-offs
+
+- **Benefits:** Zero dual wire encodings, ~500 fewer lines of schema duplication, uniform `WIRE_SIGNATURE` refusal semantics, and safe local calibration of operational timeouts without touching wire schemas.
+- **Costs / Accepted Limits:** Two distinct `$defs` (`DeviceKeySpec` vs. `DeviceEntryKeySpec`) reflect the genuine semantic difference between unattended daemons (`DeviceEntry`) and interactive auth/grant keys.
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Key-spec schemas are frozen for v1.0. Operational numbers `OQ-010/011/013/014/015` may be empirically tuned between `rc1` and `v1.0` without any wire-format change.

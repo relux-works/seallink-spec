@@ -1,0 +1,38 @@
+# ADR-033: Two-Phase Federated Screening (Contour A 1-Hop PII) and Live-Rechecked `bearer-sessions`
+
+- **Status:** `Accepted (v1.0)` *(Optional modules `federated-screening` and `bearer-sessions`)*
+- **Chapter:** E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)
+- **History:** `draft.7`–`draft.8` (Decision 2A) -> `draft.16` (`contract_id` in federation, `not_after_unix`) -> `draft.17` (`D17-B12` full `own`/`row` quota debit on `session-use`, Step 8 contract validation in federation)
+- **Normative Anchors:** [`SPEC-06 §5`](../spec/SPEC-06-grants-and-delegation.md), [`SPEC-07 §3`](../spec/SPEC-07-services-and-portability.md), `SL-GRNT-013`, `SL-SERV-004`
+- **Related ADRs:** [ADR-030](ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md), [ADR-031](ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Two high-frequency operational patterns — (1) short-lived bearer tokens for non-signing clients (`bearer-sessions`) and (2) cross-provider screening before disclosing personally identifiable information (`federated-screening`) — are frequent sources of authorization bypasses when implemented as lightweight shortcuts around the main admission pipeline.
+
+## Decision Drivers
+
+- Never allow a bearer session to outlive its backing grant, ignore a spent seal/contract/revoked provider, or bypass `own`/`row` quotas via an empty `session.quotas: []` (`D17-B12`).
+- Never allow federated screening to disclose PII through transitive relays, unverified `executor_ref`, or terminated contracts (`H-08` / `D17-H20`).
+
+## Considered Alternatives (and Why Rejected)
+
+- **Stateless JWT bearer sessions verified only at `open`:** Fails to halt when the owner spends the grant seal or contract seal mid-session, violating `SL-ARCH-003`.
+- **Debiting ONLY `session.quotas` on `session-use` (`SPEC-06 §5:181` prose bug `D17-B12`):** Passing `session.quotas: []` completely bypassed all `own` and `row` backing-grant quotas!
+- **Multi-hop PII forwarding or skipping contract verification in `verify_federation_disclosure`:** Exposed PII to intermediate screening hubs and permitted disclosure after a contract's seal was spent (`S12:H-09`).
+
+## Decision
+
+1. **`bearer-sessions` (`SPEC-06 §5`):** `seallink-session-open/1` (`open`/`extend`/`close`, `exp <= decision_now + 3600`, `exp <= grant.not_after_unix`, 64-lowercase-hex CSPRNG token stored hashed as `SHA256(UTF8(token))`) runs the full `§4` backing-grant check on `open`. Every `use` MUST re-verify live root issuer/`0x0b`, backing leaf + depth-2 parent grant, seals, `stop` coin, `executor_ref` provider binding (fail-closed if `presented_manifests is None`), contract/framework, `where`, `required_quotas`, and `not_after_unix`, and MUST debit **every** quota of the matched capability on `own`/`row` (plus mirrored `session.quotas`).
+2. **`federated-screening` (`SPEC-07 §3`):** Requires mandatory `ChainView` & `FencedJournal`, concrete `executor` (no `executor_ref`), grant window/recency, Profile W, full Step-8 `contract_id`/`machine_clause_indices`/`config_sha256` & live seal checks in **both** phases. Phase 1 enforces `external_mutation == false` and `all()` quotas; Phase 2 (`pii_disclosure`) requires an L2 `approve-pii-disclosure` owner command (verified holder manifest + `sets.devices` + `trust_root_pin`), `fields_sha256`, and strictly one direct hop (`len(hops) == 1`, `hops[0].actor == grant.recipient.name`).
+
+## Consequences and Trade-offs
+
+- **Benefits:** Instant seal-spend termination of active sessions, zero quota bypass via empty `session.quotas`, and strict direct-hop L2-gated PII protection.
+- **Costs / Accepted Limits:** Bearer sessions save client-side signing overhead and request size, not local full-node checks on the executor.
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Evolves within the respective optional modules via SLIP.

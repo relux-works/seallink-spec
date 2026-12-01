@@ -1,0 +1,39 @@
+# ADR-006: Forward-Only Critical Reserved Opcodes (`0x15`–`0x1f`), Advisory Range (`0x20`–`0x2f`), and Strict Chain Observation Brackets
+
+- **Status:** `Accepted (v1.0)`
+- **Chapter:** A. Architecture, L1 Ledger & Threat Model
+- **History:** `draft.6` (observation brackets) -> `draft.10` (`0x15`–`0x2f` split) -> `draft.16` (removal of retroactive `0x1b`–`0x1f`) -> `draft.17` (`blocks[block_hash] == confirmed_height`)
+- **Normative Anchors:** [`SPEC-02 §2.2, §4, §5.2`](../spec/SPEC-02-ledger-and-names.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-LDGR-008`, `SL-LDGR-015`
+- **Related ADRs:** [ADR-004](ADR-004-utxo-seals-and-typed-opreturn-actions.md), [ADR-023](ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md), [ADR-036](ADR-036-canonical-device-key-specs-and-local-time-constants.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Two subtle Ledger-layer threats surfaced across `draft.10`–`draft.16`: (1) how v1.0 verifiers should react when encountering future `SLNK` opcodes without either missing critical future revocations or allowing a malicious/post-quantum name owner to destroy already-anchored historical records; and (2) ensuring that `ChainView` snapshots faithfully bind every confirmed transaction to the active chain without stale-tip or split-bracket inconsistencies.
+
+## Decision Drivers
+
+- Future soft-fork extensions (e.g., reversible adult capacity SLIP) must fail closed on un-upgraded v1.0 verifiers for *new* actions at or after `h_frame`.
+- Historical eternal diplomas and contracts anchored strictly *before* `h_frame` must remain indestructible by a future 9-byte unknown frame.
+- Every confirmed transaction in `ChainView` must cryptographically belong to the observed active chain (`blocks[block_hash] == confirmed_height`), verified inside a consistent opening/closing observation bracket.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Retroactive critical range `0x1b`–`0x1f` (`draft.10`–`draft.15`):** A current (or future post-quantum) key owner could emit a single 9-byte `6a05534c4e4b1b0100` frame and retroactively kill every historical diploma ever issued by that name (`S13:H3`).
+- **Ignoring all unknown opcodes (`0x15`–`0x2f`):** Un-upgraded v1.0 verifiers would silently return `ADMIT` after a future critical revocation opcode was mined.
+- **Unchecked `confirmed_height` without `blocks[block_hash]` cross-check (`draft.1`–`draft.16`):** Allowed inconsistent or orphaned transactions in `ChainView` (`D17-B14`, independently caught by 4 strict clean-room Go/Rust ports).
+
+## Decision
+
+1. **Opcode reservation split (`registry/opreturn-actions.json`):** Collapse `0x1b`–`0x1f` into a single strictly **`critical_forward_only`** range **`0x15`–`0x1f`**: any unknown opcode in `0x15`–`0x1f` confirmed at `h_frame` fails closed (`CHAIN_FRAME_INVALID`) for live operations and anchors at `h_anchor >= h_frame`, while preserving historical proofs anchored strictly at `h_anchor < h_frame`. Range **`0x20`–`0x2f`** remains **`advisory_ignorable`**.
+2. **Observation brackets & active-block binding (`SPEC-02 §2.2, §4`, `SL-LDGR-015`):** Require `blocks[tx.block_hash] == tx.confirmed_height` for every confirmed transaction, enforce dual tip-age (`max(now - hdr_time, now - first_sight)`), monotonic `clock_watermark`, comparison-node `LAG`, and an opening/closing observation bracket (`require_observation_bracket = True`) with unified `decision_now` in `pre_effect_recheck`.
+
+## Consequences and Trade-offs
+
+- **Benefits:** Protects historical proofs from 9-byte retroactive destruction while maintaining fail-closed forward extensibility; eliminates stale/orphaned `ChainView` split-brain across all clean-room ports.
+- **Costs / Accepted Limits:** Future retroactive opcodes cannot be added inside `SLNK` v1 (by design — policy-scoped retroactive compromise is handled strictly by `0x0b` per [ADR-023](ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md)).
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+New critical forward-only opcodes are allocated in `0x15`–`0x1f` and non-critical metadata opcodes in `0x20`–`0x2f` via SLIP. The forward-only rule is permanent for v1.0.

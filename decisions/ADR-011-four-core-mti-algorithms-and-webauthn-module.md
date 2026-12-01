@@ -1,0 +1,46 @@
+# ADR-011: Four Core `mti_v1` Algorithms (`bip340`, `p256`, `ed25519`, 103B `ssh-ed25519`) + 5th Optional Module `webauthn-fido2` (`OQ-005`)
+
+- **Status:** `Accepted (v1.0)` *(OpenSSH `sk-*` / ECDSA SSH & PQC: `Deferred to v2 / SLIP`)*
+- **Chapter:** B. Wire Format, Cryptography & Schemas
+- **History:** `draft.3` (`p256`/`ed25519`) -> `draft.15` (`OQ-005` hardware wrappers) -> `draft.16` (extracted `webauthn-fido2`) -> `draft.17` (local `expected_rp_id`, CBOR §4.2.1, I-JSON `<= 16`)
+- **Normative Anchors:** [`SPEC-01 §4.1`](../spec/SPEC-01-wire-and-crypto.md), [`CONFORMANCE.md §1.1`](../CONFORMANCE.md), [`registry/crypto-algorithms.json`](../registry/crypto-algorithms.json), `SL-WIRE-012`
+- **Related ADRs:** [ADR-009](ADR-009-restricted-jcs-canonical-wire-encoding.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md), [ADR-036](ADR-036-canonical-device-key-specs-and-local-time-constants.md)
+
+> **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
+
+## Context and Problem Statement
+
+Hardware signers (Secure Enclave, YubiKey, OpenSSH agents, WebAuthn passkeys) are vital for real-world custody (`OQ-005`). However, embedding WebAuthn/FIDO2 straight into Core `mti_v1` during `draft.15` dragged a second non-JCS JSON parser (`clientDataJSON`), CBOR `authenticatorData` parsing, and browser origin/RP-ID security policy into every minimal offline verifier — generating ~45% of all `draft.15` blockers!
+
+## Decision Drivers
+
+- Keep Core `mti_v1` purely byte-deterministic, offline-auditable, and free of browser-origin policy or secondary JSON/CBOR parsers.
+- Support real unmodified OpenSSH (`ssh-keygen -Y sign`) and standard hardware curves (`P-256`, `Ed25519`) in Core without wire incompatibility.
+- Ensure WebAuthn/FIDO2 verification, when enabled, is completely watertight against `UP=0` silent signing, cross-RP confused-deputy relay, subdomain phishing, and duplicate-key `clientDataJSON` smuggling.
+
+## Considered Alternatives (and Why Rejected)
+
+- **Keeping `fido2-es256` / `fido2-eddsa` inside Core `mti_v1` (`draft.15`):** Forced offline release/diploma verifiers to implement WebAuthn origin policies, I-JSON duplicate-key rejection, and RFC 8949 CBOR validation; caused massive spec-vs-code drift.
+- **Draft.15 prose SSHSIG (`seallink` / `sha256` / raw `digest`, 68 B):** Wire-incompatible with stock OpenSSH `ssh-keygen -Y sign`, which always hashes the message (`SHA512(digest)`).
+- **Adding OpenSSH `sk-*` (`sk-ssh-ed25519@openssh.com`) or ECDSA SSH in MTI v1.0:** `PROTOCOL.u2f` uses `"ssh:"` application strings incompatible with RFC-1035 `RpIdStr` and lacks `clientDataJSON`, expanding Core surface unnecessarily.
+- **Changing pre-hashed `p256` for browser WebCrypto (`NONEwithECDSA` unavailable):** Breaks symmetry with `bip340`/`ed25519` and standard HSM/Secure Enclave APIs; browsers instead use `fido2-es256` (or `ed25519`).
+
+## Decision
+
+Partition `OQ-005` cleanly into **4 Core `mti_v1` algorithms** and a **5th Optional Module `webauthn-fido2`**:
+
+1. **Core `mti_v1`:**
+   - `bip340` (secp256k1 Schnorr, 32B x-only),
+   - `p256` (NIST P-256 ECDSA, compressed 33B pubkey, strict low-S raw 64B `r||s` over 32B `digest`),
+   - `ed25519` (RFC 8032 strict cofactorless, rejecting small-order/non-canonical points and `S >= L`),
+   - `ssh-ed25519` (deterministic 103B `PROTOCOL.sshsig` preimage: `b"SSHSIG" || str("seallink-v1") || str("") || str("sha512") || str(SHA512(digest32))`, verified live against stock OpenSSH `ssh-keygen -Y sign -n seallink-v1`).
+2. **Optional Module `webauthn-fido2` (`fido2-es256`, `fido2-eddsa`):** Disabled by default (`ACTION_UNSUPPORTED` on Step 9a). When enabled, enforces unconditional `UP = 1`, `AT = 0`, exact 37B (`ED = 0`) or strict RFC 8949 §4.2.1 deterministic CBOR map depth `<= 16` (`ED = 1`), strict I-JSON depth `<= 16` `clientDataJSON` (no BOM, duplicates, noncharacters, `NaN`/`Infinity`, `crossOrigin != true`, no `topOrigin`), strict `https://` origin binding to IPv4-free RFC-1035 `rp_id`, client-side DER-to-raw low-S normalization, and mandatory **locally configured `expected_rp_id`** on all 4 non-auth entrypoints (closing `D17-B13` cross-RP confused deputy).
+
+## Consequences and Trade-offs
+
+- **Benefits:** Pure, tiny Core crypto surface; real `ssh-keygen` interop out of the box; WebAuthn security hardened to production standards without burdening non-web verifiers; clear `authenticator-asserted` (not overstated `hardware-attested`) terminology.
+- **Costs / Accepted Limits:** Browsers using passkeys require verifiers to opt into `webauthn-fido2`; OpenSSH `sk-*` hardware keys and PQC suites wait for post-v1.0 SLIPs (slots already reserved in `registry/crypto-algorithms.json`).
+
+## Reconsideration / Evolution Path (`v2` / SLIP)
+
+Post-quantum (`ml-dsa-65`, `bip340+ml-dsa-65`), national suites (`gost-r-34.10-2012-256`, `sm2`, `brainpoolp256r1`), and OpenSSH `sk-*` plug directly into `registry/crypto-algorithms.json` as equal-footing optional modules via SLIP.

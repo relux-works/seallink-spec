@@ -77,40 +77,65 @@ def _slugify(text: str) -> str:
 
 
 def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
-    # Split out inline code spans first so nothing inside backticks is touched
-    parts = re.split(r"(`[^`]+`)", text)
-    out: list[str] = []
-    for idx, part in enumerate(parts):
-        if idx % 2 == 1:
-            code_txt = html.escape(part[1:-1])
-            cls = ' class="rule-id"' if re.match(r"^SL-[A-Z]+-\d{3}$", part[1:-1]) else ""
-            out.append(f"<code{cls}>{code_txt}</code>")
-            continue
+    # Protect inline code spans with a collision-free sentinel so backticks inside
+    # Markdown link labels ([`SPEC-00`](...)) and bold/italic spans work cleanly
+    # while links/emphasis inside backticks are never touched.
+    sentinel = "\x01SLCODE"
+    while sentinel in text:
+        sentinel += "_"
+    code_spans: list[str] = []
 
-        # Escape HTML except explicit <br> tags used in spec tables
-        chunk = html.escape(part).replace("&lt;br&gt;", "<br>")
+    def _code_sub(m: re.Match[str]) -> str:
+        raw_code = m.group(1)
+        code_txt = html.escape(raw_code)
+        cls = ' class="rule-id"' if re.match(r"^SL-[A-Z]+-\d{3}$", raw_code) else ""
+        idx = len(code_spans)
+        code_spans.append(f"<code{cls}>{code_txt}</code>")
+        return f"{sentinel}{idx}\x02"
 
-        # Markdown links [label](href) with strict URI-scheme sanitization (blocks javascript:/data:/vbscript:)
-        def _link_sub(m: re.Match[str]) -> str:
-            lbl = m.group(1)
-            href = m.group(2).strip()
-            mapped = rel_link_map.get(href, href).strip()
-            lower_norm = re.sub(r"[\x00-\x20]+", "", html.unescape(mapped)).lower()
-            safe_href = html.escape(mapped, quote=True)
-            if lower_norm.startswith("http://") or lower_norm.startswith("https://"):
-                return f'<a href="{safe_href}" target="_blank" rel="noopener">{lbl}</a>'
-            # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / ? #
-            head = re.split(r"[/?#]", lower_norm, maxsplit=1)[0]
-            if ":" in head:
-                return lbl
-            return f'<a href="{safe_href}">{lbl}</a>'
+    protected = re.sub(r"`([^`]+)`", _code_sub, text)
 
-        chunk = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_sub, chunk)
-        # Bold and italic
-        chunk = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", chunk)
-        chunk = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", chunk)
-        out.append(chunk)
-    return "".join(out)
+    # Escape HTML except explicit <br> tags used in spec tables
+    chunk = html.escape(protected).replace("&lt;br&gt;", "<br>")
+
+    # Markdown links [label](href) with strict URI-scheme sanitization (blocks javascript:/data:/vbscript:)
+    def _link_sub(m: re.Match[str]) -> str:
+        lbl = m.group(1)
+        href = m.group(2).strip()
+        if sentinel in href:
+            return m.group(0)
+        base, frag = (href.split("#", 1) + [""])[:2]
+        mapped_base = rel_link_map.get(base)
+        if mapped_base is None and base:
+            norm = base
+            while norm.startswith("../"):
+                norm = norm[3:]
+            if norm.startswith("./"):
+                norm = norm[2:]
+            mapped_base = rel_link_map.get(norm)
+        if mapped_base is not None:
+            mapped = f"{mapped_base}#{frag}" if frag and "#" not in mapped_base else mapped_base
+        else:
+            mapped = href
+        mapped = mapped.strip()
+        lower_norm = re.sub(r"[\x00-\x20]+", "", html.unescape(mapped)).lower()
+        safe_href = html.escape(mapped, quote=True)
+        if lower_norm.startswith("http://") or lower_norm.startswith("https://"):
+            return f'<a href="{safe_href}" target="_blank" rel="noopener">{lbl}</a>'
+        # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / ? #
+        head = re.split(r"[/?#]", lower_norm, maxsplit=1)[0]
+        if ":" in head:
+            return lbl
+        return f'<a href="{safe_href}">{lbl}</a>'
+
+    chunk = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_sub, chunk)
+    # Bold and italic
+    chunk = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", chunk)
+    chunk = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", chunk)
+
+    for idx, rendered_code in enumerate(code_spans):
+        chunk = chunk.replace(f"{sentinel}{idx}\x02", rendered_code)
+    return chunk
 
 
 def markdown_to_html(md_text: str, rel_link_map: dict[str, str]) -> tuple[str, list[tuple[int, str, str]]]:
@@ -371,6 +396,28 @@ a:hover { text-decoration: underline; }
   margin: 0 0 24px;
   font-size: 0.92rem;
 }
+.adr-banner {
+  background: var(--accent-soft);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 0 0 24px;
+  font-size: 0.92rem;
+}
+.adr-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+.adr-pager a { font-weight: 600; }
 .nav {
   display: flex;
   gap: 18px;
@@ -562,6 +609,7 @@ def render_page(
     toc: list[tuple[int, str, str]] | None = None,
     description: str = "SealLink Protocol Specification — sovereign identities, revocable UTXO seals, contracts, and verifiable grants.",
     inline_css: bool = False,
+    show_decisions: bool = False,
 ) -> str:
     toc_html = ""
     if toc:
@@ -575,6 +623,7 @@ def render_page(
         main_content = body_html
 
     css_tag = f"<style>\n{STYLE_CSS}\n</style>" if inline_css else '<link rel="stylesheet" href="/assets/style.css">'
+    decisions_nav = '\n        <a href="/decisions/">Decisions</a>' if show_decisions else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -596,7 +645,7 @@ def render_page(
         <a href="/#specifications">Core Specs</a>
         <a href="/#modules">Modules</a>
         <a href="/#profiles">Profiles</a>
-        <a href="/#draft-profiles">Drafts</a>
+        <a href="/#draft-profiles">Drafts</a>{decisions_nav}
         <a href="/#schemas">Schemas</a>
         <a href="/docs/CONFORMANCE.html">Conformance</a>
         <a href="/releases/{html.escape(version)}/seallink-spec-{html.escape(version)}.html">Full HTML / PDF</a>
@@ -733,6 +782,13 @@ def build_site(
     profile_files = sorted((root / "profiles").glob("PROFILE-*.md"))
     draft_profiles_dir = root / "profiles" / "drafts"
     draft_profile_files = sorted(draft_profiles_dir.glob("PROFILE-*.md")) if draft_profiles_dir.is_dir() else []
+    decisions_dir = root / "decisions"
+    decision_readme = decisions_dir / "README.md"
+    decision_files = sorted(decisions_dir.glob("ADR-*.md")) if decisions_dir.is_dir() else []
+    has_decisions = decision_readme.is_file() or bool(decision_files)
+
+    def _page(*args: Any, **kwargs: Any) -> str:
+        return render_page(*args, show_decisions=has_decisions, **kwargs)
     actual_reg_names = sorted(p.name for p in (root / "registry").glob("*.json"))
     expected_reg_names = sorted(NORMATIVE_REGISTRIES)
     if actual_reg_names != expected_reg_names:
@@ -770,6 +826,8 @@ def build_site(
     (out_dir / "profiles").mkdir(parents=True, exist_ok=True)
     if draft_profile_files:
         (out_dir / "profiles" / "drafts").mkdir(parents=True, exist_ok=True)
+    if decision_readme.is_file() or decision_files:
+        (out_dir / "decisions").mkdir(parents=True, exist_ok=True)
     (out_dir / "docs").mkdir(parents=True, exist_ok=True)
 
     # 3. Copy schemas, registries, and vectors verbatim to both /releases/<version>/... and latest aliases.
@@ -827,8 +885,17 @@ def build_site(
         "SLIP-TEMPLATE.md": "/docs/SLIP-TEMPLATE.html",
         "CHANGELOG.md": "/docs/CHANGELOG.html",
         "LICENSE.md": "https://github.com/relux-works/seallink-spec/blob/main/LICENSE.md",
+        "ALLOWED_SIGNERS": "https://github.com/relux-works/seallink-spec/blob/main/ALLOWED_SIGNERS",
         "guides/GUIDE-01-custody-and-signers.md": "/docs/GUIDE-01-custody-and-signers.html",
         "archive/rule-inventory.md": "/docs/rule-inventory.html",
+        "vectors/RUNNERS.md": "/docs/RUNNERS.html",
+        "conformance/floor.json": "https://github.com/relux-works/seallink-spec/blob/main/conformance/floor.json",
+        "conformance/p2a-regtest/": "https://github.com/relux-works/seallink-spec/tree/main/conformance/p2a-regtest",
+        "conformance/traces-regtest/": "https://github.com/relux-works/seallink-spec/tree/main/conformance/traces-regtest",
+        "conformance/schemas/chainview.schema.json": f"/releases/{version}/conformance/schemas/chainview.schema.json",
+        "tools/mutation_audit.py": "https://github.com/relux-works/seallink-spec/blob/main/tools/mutation_audit.py",
+        "decisions/": "/decisions/",
+        "decisions/README.md": "/decisions/",
         "profiles/README.md": "/#profiles",
         "profiles/drafts/README.md": "/#draft-profiles",
         "drafts/README.md": "/#draft-profiles",
@@ -846,6 +913,9 @@ def build_site(
         link_map[f"profiles/drafts/{df.name}"] = f"/profiles/drafts/{df.stem}.html"
         link_map[f"drafts/{df.name}"] = f"/profiles/drafts/{df.stem}.html"
         link_map[df.name] = f"/profiles/drafts/{df.stem}.html"
+    for adf in decision_files:
+        link_map[f"decisions/{adf.name}"] = f"/decisions/{adf.stem}.html"
+        link_map[adf.name] = f"/decisions/{adf.stem}.html"
     for rf in registry_files:
         link_map[f"registry/{rf.name}"] = f"/releases/{version}/registry/{rf.name}"
     for sf in schema_files:
@@ -858,13 +928,13 @@ def build_site(
         title = bb.first_heading(sf)
         body, toc = markdown_to_html(sf.read_text(encoding="utf-8"), link_map)
         (out_dir / "spec" / f"{sf.stem}.html").write_text(
-            render_page(title, version, body, toc), encoding="utf-8"
+            _page(title, version, body, toc), encoding="utf-8"
         )
     for pf in profile_files:
         title = bb.first_heading(pf)
         body, toc = markdown_to_html(pf.read_text(encoding="utf-8"), link_map)
         (out_dir / "profiles" / f"{pf.stem}.html").write_text(
-            render_page(title, version, body, toc), encoding="utf-8"
+            _page(title, version, body, toc), encoding="utf-8"
         )
     draft_banner_html = (
         '<div class="draft-banner">'
@@ -878,15 +948,106 @@ def build_site(
         title = bb.first_heading(df)
         body, toc = markdown_to_html(df.read_text(encoding="utf-8"), link_map)
         (out_dir / "profiles" / "drafts" / f"{df.stem}.html").write_text(
-            render_page(title, version, draft_banner_html + body, toc), encoding="utf-8"
+            _page(title, version, draft_banner_html + body, toc), encoding="utf-8"
         )
     for src_path, out_name in doc_files:
         if src_path.exists():
             title = bb.first_heading(src_path)
             body, toc = markdown_to_html(src_path.read_text(encoding="utf-8"), link_map)
             (out_dir / "docs" / out_name).write_text(
-                render_page(title, version, body, toc), encoding="utf-8"
+                _page(title, version, body, toc), encoding="utf-8"
             )
+
+    def _check_html_ids_and_frags(page_html: str, label: str) -> set[str]:
+        all_ids = re.findall(r'\bid="([^"]+)"', page_html)
+        dup_ids = sorted({x for x in all_ids if all_ids.count(x) > 1})
+        if dup_ids:
+            raise RuntimeError(f"Duplicate HTML IDs in {label}: {dup_ids}")
+        id_set = set(all_ids)
+        broken_frags = sorted({frag for frag in re.findall(r'href="#([^"]+)"', page_html) if frag not in id_set})
+        if broken_frags:
+            raise RuntimeError(f"Broken internal fragment links in {label}: {broken_frags}")
+        return id_set
+
+    # 5b. Render non-normative Architecture Decision Records (/decisions/ + /decisions/ADR-*.html)
+    decisions_index_ids: set[str] = set()
+    if decision_readme.is_file() or decision_files:
+        adr_index_banner = (
+            '<div class="adr-banner">'
+            '<strong>Architecture Decision Records (Non-Normative):</strong> This section preserves design rationale, '
+            'rejected alternatives, accepted trade-offs, and <code>v2</code>/SLIP evolution paths. '
+            'It is <strong>not</strong> part of the normative release bundle; in any discrepancy, '
+            '<a href="/#specifications">Core Specs</a> and <a href="/#schemas">Draft 2020-12 Schemas &amp; 10 Registries</a> '
+            'prevail (<code>SL-ARCH-010</code>).'
+            "</div>\n"
+        )
+        adr_page_banner = (
+            '<div class="adr-banner no-print">'
+            '<strong>Informative ADR (Non-Normative)</strong> &middot; '
+            '<a href="/decisions/">All Architecture Decisions (Chapters A&ndash;F)</a> &middot; '
+            'Excluded from the normative release bundle (<code>SL-ARCH-010</code>).'
+            "</div>\n"
+        )
+        if decision_readme.is_file():
+            title = bb.first_heading(decision_readme)
+            body, toc = markdown_to_html(decision_readme.read_text(encoding="utf-8"), link_map)
+            dec_index_html = _page(
+                title,
+                version,
+                adr_index_banner + body,
+                toc,
+                description="SealLink Architecture Decision Records (ADRs) — non-normative design rationale, rejected alternatives, and v2/SLIP evolution paths.",
+            )
+            decisions_index_ids = _check_html_ids_and_frags(dec_index_html, "decisions/index.html")
+            (out_dir / "decisions" / "index.html").write_text(dec_index_html, encoding="utf-8")
+
+        adr_meta: list[tuple[Path, str, str]] = []
+        for adf in decision_files:
+            code = "-".join(adf.stem.split("-")[:2])
+            adr_meta.append((adf, code, bb.first_heading(adf)))
+
+        for idx, (adf, code, title) in enumerate(adr_meta):
+            body, toc = markdown_to_html(adf.read_text(encoding="utf-8"), link_map)
+            if idx > 0:
+                prev_f, prev_code, _ = adr_meta[idx - 1]
+                prev_html = f'<a href="/decisions/{html.escape(prev_f.stem, quote=True)}.html">&larr; {html.escape(prev_code)}</a>'
+            else:
+                prev_html = '<span style="color:var(--fg-muted);">Start of Registry</span>'
+            if idx + 1 < len(adr_meta):
+                next_f, next_code, _ = adr_meta[idx + 1]
+                next_html = f'<a href="/decisions/{html.escape(next_f.stem, quote=True)}.html">{html.escape(next_code)} &rarr;</a>'
+            else:
+                next_html = '<span style="color:var(--fg-muted);">End of Registry</span>'
+            pager_html = (
+                '\n<nav class="adr-pager no-print" aria-label="ADR navigation">'
+                f"<div>{prev_html}</div>"
+                '<div><a href="/decisions/">All Decisions (Chapters A&ndash;F)</a></div>'
+                f"<div>{next_html}</div>"
+                "</nav>\n"
+            )
+            adr_html = _page(
+                title,
+                version,
+                adr_page_banner + body + pager_html,
+                toc,
+                description=f"{title} — non-normative SealLink Architecture Decision Record.",
+            )
+            _check_html_ids_and_frags(adr_html, f"decisions/{adf.stem}.html")
+            (out_dir / "decisions" / f"{adf.stem}.html").write_text(adr_html, encoding="utf-8")
+
+        # Verify every /decisions/... internal link inside decisions/ resolves to a generated file
+        valid_dec_files = {p.name for p in (out_dir / "decisions").glob("*.html")}
+        for rendered_dec in sorted((out_dir / "decisions").glob("*.html")):
+            rtxt = rendered_dec.read_text(encoding="utf-8")
+            for m_href in re.findall(r'href="(/decisions/[^"]*)"', rtxt):
+                d_base, d_frag = (m_href.split("#", 1) + [""])[:2]
+                if d_base == "/decisions/":
+                    if d_frag and d_frag not in decisions_index_ids:
+                        raise RuntimeError(f"Broken /decisions/ fragment {m_href!r} in {rendered_dec.name}")
+                else:
+                    fname = d_base.removeprefix("/decisions/")
+                    if fname not in valid_dec_files:
+                        raise RuntimeError(f"Broken /decisions/ link {m_href!r} in {rendered_dec.name}")
 
     # Full single-page HTML edition (with Print-to-PDF button & canonical release checksum link)
     full_body, full_toc = markdown_to_html(bundle_md, link_map)
@@ -902,7 +1063,7 @@ def build_site(
         "</p>"
     )
     html_name = f"seallink-spec-{version}.html"
-    full_html = render_page(
+    full_html = _page(
         f"Complete Specification ({version})",
         version,
         print_banner + full_body,
@@ -910,14 +1071,7 @@ def build_site(
         inline_css=True,
     )
     # Self-check: verify zero duplicate element IDs and zero broken internal #fragment links
-    all_ids = re.findall(r'\bid="([^"]+)"', full_html)
-    dup_ids = sorted({x for x in all_ids if all_ids.count(x) > 1})
-    if dup_ids:
-        raise RuntimeError(f"Duplicate HTML IDs in {html_name}: {dup_ids}")
-    id_set = set(all_ids)
-    broken_frags = sorted({frag for frag in re.findall(r'href="#([^"]+)"', full_html) if frag not in id_set})
-    if broken_frags:
-        raise RuntimeError(f"Broken internal fragment links in {html_name}: {broken_frags}")
+    _check_html_ids_and_frags(full_html, html_name)
     full_html_bytes = full_html.encode("utf-8")
     full_html_sha = hashlib.sha256(full_html_bytes).hexdigest()
     (rel_base / html_name).write_bytes(full_html_bytes)
@@ -1070,6 +1224,7 @@ def build_site(
   <div class="btn-row">
     <a class="btn btn-primary" href="/spec/SPEC-00-architecture.html">Read SPEC-00 Architecture</a>
     <a class="btn" href="/spec/SPEC-00-architecture.html#why-seallink">Why SealLink? &rarr;</a>
+    {f'<a class="btn" href="/decisions/">Decisions ({len(decision_files)} ADRs)</a>' if decision_files else ""}
     <a class="btn" href="/releases/{html.escape(version)}/seallink-spec-{html.escape(version)}.html">Full Single-Page HTML / PDF</a>
     <a class="btn" href="/releases/{html.escape(version)}/{html.escape(md_name)}">Single-File Markdown</a>
     <a class="btn" href="https://github.com/relux-works/seallink-spec" target="_blank" rel="noopener">Source on GitHub</a>
@@ -1123,6 +1278,47 @@ def build_site(
   {"".join(draft_profile_cards)}
 </div>
 ''' if draft_profile_cards else ""}
+{f'''
+<h2 id="decisions">5. Architecture Decision Records (Non-Normative)</h2>
+<p style="color:var(--fg-muted);">
+  Permanent architectural memory across 17 drafts, 35+ adversarial audits, and 8 clean-room Go/Rust ports — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
+</p>
+<div class="grid-2">
+  <div class="card">
+    <div style="margin-bottom:6px;"><span class="badge">Chapter A &middot; ADR-001&ndash;ADR-008</span></div>
+    <h3><a href="/decisions/#chapter-a-architecture-l1-ledger-and-threat-model">Architecture, L1 Ledger &amp; Threat Model</a></h3>
+    <p>Namecoin v1 &amp; multi-chain isolation, institutional neutrality, 3-valued verdicts, UTXO seals, Witness Profile W, TRUC/P2A, forward-only opcodes, SSRF locators, and salted SHA-256 vs. ZK.</p>
+  </div>
+  <div class="card">
+    <div style="margin-bottom:6px;"><span class="badge">Chapter B &middot; ADR-009&ndash;ADR-015</span></div>
+    <h3><a href="/decisions/#chapter-b-wire-format-cryptography-and-schemas">Wire Format, Cryptography &amp; Schemas</a></h3>
+    <p>Restricted JCS, 3 BIP-340 tagged hashes, 4 Core <code>mti_v1</code> algorithms + optional <code>webauthn-fido2</code>, strict key-role separation, portable 3-stage pipeline, 10 SSOT registries, and 7-predicate algebra.</p>
+  </div>
+  <div class="card">
+    <div style="margin-bottom:6px;"><span class="badge">Chapter C &middot; ADR-016&ndash;ADR-023</span></div>
+    <h3><a href="/decisions/#chapter-c-identity-manifests-and-guardianship-spec-03-and-spec-04">Identity, Manifests &amp; Guardianship</a></h3>
+    <p>Unified sparse masked Merkle sets, 520B <code>name_value</code> budget, <code>sets.auth</code> &amp; zero-authority Nostr, Core guardianship &amp; one-way capacity, two-stage succession, 80B <code>0x13</code> rebind, and policy-scoped <code>0x0b</code>.</p>
+  </div>
+  <div class="card">
+    <div style="margin-bottom:6px;"><span class="badge">Chapter D &middot; ADR-024&ndash;ADR-028</span></div>
+    <h3><a href="/decisions/#chapter-d-contracts-attestations-0x14-logs-and-tier-2-spv-spec-05-and-artifact">Contracts, Attestations, 0x14 Logs &amp; Tier-2 SPV</a></h3>
+    <p>Separate attestation types &amp; evidentiary rulings, script-derived termination, 3-mode <code>0x14</code> fraud &amp; transitive RBF state ID, mandatory SPV checkpoint, and content-agnostic <code>release/1</code> Gatekeeper.</p>
+  </div>
+  <div class="card">
+    <div style="margin-bottom:6px;"><span class="badge">Chapter E &middot; ADR-029&ndash;ADR-033</span></div>
+    <h3><a href="/decisions/#chapter-e-grants-delegation-quotas-journal-and-services-spec-06-and-spec-07">Grants, Delegation, Quotas, Journal &amp; Services</a></h3>
+    <p>Depth-2 <code>row</code> coins &amp; <code>R8.5</code>/<code>R8.6</code> pools, two-phase execution &amp; 1-to-1 receipts, normative fenced journal &amp; <code>record_head</code>, four-proof migration, Contour A screening, and bearer sessions.</p>
+  </div>
+  <div class="card">
+    <div style="margin-bottom:6px;"><span class="badge">Chapter F &middot; ADR-034&ndash;ADR-038</span></div>
+    <h3><a href="/decisions/#chapter-f-profiles-modularity-operations-and-conformance">Profiles, Modularity, Operations &amp; Conformance</a></h3>
+    <p>5 isolated optional modules vs. 12 exploratory drafts, bounded stateless walk ceilings, canonical key specs, 4-stage maturity &amp; read-only cold observer, and triple-file 100% AST mutation audits.</p>
+  </div>
+</div>
+<div class="btn-row" style="margin-bottom:32px;">
+  <a class="btn btn-primary" href="/decisions/">Browse All {len(decision_files)} Architecture Decision Records &rarr;</a>
+</div>
+''' if decision_files else ""}
 
 <h2 id="schemas">Live JSON Schemas (Draft 2020-12) &amp; Registries</h2>
 <p style="color:var(--fg-muted);">
@@ -1143,6 +1339,7 @@ def build_site(
       <li><a href="/docs/CONFORMANCE.html">Conformance Requirements</a></li>
       <li><a href="/docs/OPEN-QUESTIONS.html">Open Questions &amp; Provisional Constants</a></li>
       <li><a href="/docs/SLIP-TEMPLATE.html">SLIP Extension Template</a></li>
+      {f'<li><a href="/decisions/">Architecture Decision Records ({len(decision_files)} ADRs, Non-Normative)</a></li>' if decision_files else ""}
       <li><a href="/docs/GUIDE-01-custody-and-signers.html">GUIDE-01: Custody, Signers &amp; Agent Runtimes</a></li>
       <li><a href="/docs/CHANGELOG.html">Changelog</a></li>
     </ul>
@@ -1178,9 +1375,13 @@ def build_site(
             '<thead><tr><th>Tag</th><th>Schemas</th><th>Registries</th><th>Release</th></tr></thead>'
             f'<tbody>{arch_rows}</tbody></table></div>\n'
         )
-    (out_dir / "index.html").write_text(
-        render_page("SealLink Protocol Specification", version, index_body), encoding="utf-8"
-    )
+    index_html = _page("SealLink Protocol Specification", version, index_body)
+    _check_html_ids_and_frags(index_html, "index.html")
+    if decisions_index_ids:
+        for d_frag in re.findall(r'href="/decisions/#([^"]+)"', index_html):
+            if d_frag not in decisions_index_ids:
+                raise RuntimeError(f"Broken /decisions/ fragment link on index.html: #{d_frag}")
+    (out_dir / "index.html").write_text(index_html, encoding="utf-8")
 
     # 6b. Emit per-release index pages (/releases/<version>/index.html, /releases/<prev_tag>/index.html, /releases/index.html)
     cur_rel_body = (
@@ -1201,7 +1402,7 @@ def build_site(
         f'<h2>Release Checksums</h2><pre><code>{bundle_sha}  {html.escape(md_name)}\n{full_html_sha}  {html.escape(html_name)}</code></pre>\n'
     )
     (rel_base / "index.html").write_text(
-        render_page(f"SealLink {version}", version, cur_rel_body), encoding="utf-8"
+        _page(f"SealLink {version}", version, cur_rel_body), encoding="utf-8"
     )
     # 6c. Emit browsable schema directory index pages (/releases/<ver>/schemas/index.html, /schemas/index.html, archived)
     schemas_idx_body = (
@@ -1217,10 +1418,10 @@ def build_site(
         + (f'<h2>Conformance Harness Schema</h2><ul>{harness_schema_links}</ul>\n' if harness_schema_links else '')
     )
     (rel_base / "schemas" / "index.html").write_text(
-        render_page(f"SealLink Schemas ({version})", version, schemas_idx_body), encoding="utf-8"
+        _page(f"SealLink Schemas ({version})", version, schemas_idx_body), encoding="utf-8"
     )
     (out_dir / "schemas" / "index.html").write_text(
-        render_page(f"SealLink Schemas ({version})", version, schemas_idx_body), encoding="utf-8"
+        _page(f"SealLink Schemas ({version})", version, schemas_idx_body), encoding="utf-8"
     )
     for prev_tag, prev_schemas, prev_ext_vectors in archived_releases:
         pdir = out_dir / "releases" / prev_tag
@@ -1241,7 +1442,7 @@ def build_site(
                 f'<ul>{ps_links}</ul>\n'
             )
             (pdir / "schemas" / "index.html").write_text(
-                render_page(f"SealLink Schemas ({prev_tag})", version, ps_idx_body), encoding="utf-8"
+                _page(f"SealLink Schemas ({prev_tag})", version, ps_idx_body), encoding="utf-8"
             )
         pr_files = sorted((pdir / "registry").glob("*.json")) if (pdir / "registry").is_dir() else []
         pr_links = "".join(
@@ -1279,7 +1480,7 @@ def build_site(
             f'<h2>Conformance Vectors ({len(pv_items)})</h2><ul>{pv_links}</ul>\n'
         )
         (pdir / "index.html").write_text(
-            render_page(f"SealLink {prev_tag}", version, prev_body), encoding="utf-8"
+            _page(f"SealLink {prev_tag}", version, prev_body), encoding="utf-8"
         )
     all_rel_rows = [
         f'<tr><td><a href="/releases/{html.escape(version)}/"><code>{html.escape(version)}</code></a> (current)</td>'
@@ -1299,7 +1500,7 @@ def build_site(
         f'<tbody>{"".join(all_rel_rows)}</tbody></table></div>\n'
     )
     (out_dir / "releases" / "index.html").write_text(
-        render_page("SealLink Releases", version, rel_idx_body), encoding="utf-8"
+        _page("SealLink Releases", version, rel_idx_body), encoding="utf-8"
     )
 
     # 7. Cloudflare Pages _headers:
@@ -1353,7 +1554,7 @@ def build_site(
         '</section>'
     )
     (out_dir / "404.html").write_text(
-        render_page("404 Not Found", version, not_found_body), encoding="utf-8"
+        _page("404 Not Found", version, not_found_body), encoding="utf-8"
     )
     redirect_lines = ["https://www.seallink.org/* https://seallink.org/:splat 301"]
     for site_path, raw_url in external_redirects:
