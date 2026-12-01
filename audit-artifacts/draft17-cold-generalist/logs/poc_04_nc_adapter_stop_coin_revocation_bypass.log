@@ -1,0 +1,13 @@
+[Part A] nc_rpc_adapter.py Test 23 fixture vs schemas/grant.schema.json -> INVALID (WIRE_MEMBER...)
+[Part A] _expand_delegate_range_outpoints for 1-based ordinals {1, 20} (first=10, stop_first=50, count=20):
+         Expected (SPEC-06 §3 1-based): (aa.., 10), (bb.., 50), (aa.., 29), (bb.., 69)
+         Actual   (nc_rpc_adapter)    : [('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 11), ('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 51)]
+
+[Part B] Stop coin (txid_pool_fund, vout=20) is CONFIRMED SPENT on-chain by 7132c409a3f72fab... at h=108.
+         Did ColdNamecoinObserver call gettxout on stop coin (vout=20)? False
+         ChainView output['20'] emitted by ColdNamecoinObserver: {'script_pubkey_hex': '0014b8cfe08a3ade7c692befbbb7f32cb4d90978aff1', 'value_sat': 10000}
+         Tier1Verifier.verify_invocation() verdict on REVOKED/STOPPED child grant: ADMIT (refusal=None)
+         With stop coin spend observed, Tier1Verifier correctly returns: REFUSE (GRANT_ROW_STOPPED)
+
+CONFIRMED HIGH-01: ColdNamecoinObserver completely bypasses stop-coin revocation on
+schema-valid delegated grants (count > 16) and has a 0-based ordinal off-by-one bug.

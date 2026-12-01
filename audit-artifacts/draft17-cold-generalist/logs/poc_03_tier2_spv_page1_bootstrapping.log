@@ -1,0 +1,11 @@
+Schema validation (schemas/profile-artifact.schema.json): VALID
+Tier1Verifier.verify_tier2_name_history_page (expected_cursor=None, updates=[]): ADMIT (refusal=None)
+  returned next_header_checkpoint.height = 3
+  returned has 'next_cursor'?            = False
+
+Mainnet capacity math: 1 MiB (1048576 B) / ~2400 B AuxPoW header ~= 436 blocks/page.
+Under PROFILE-artifact-v1.md:57,62,65 prose (forbidding Page-1 updates=[]), any name
+registered > ~436 blocks after trusted_checkpoint is UNVERIFIABLE on mainnet.
+
+CONFIRMED BLOCKER-03: PROFILE-artifact-v1.md:57,62,65 directly contradicts schema,
+reference verifier, regtest trace builder, and mainnet Tier-2 SPV bootstrapping.

@@ -1,0 +1,15 @@
+Mutation audit [target=ref, mode=logic, strict_semantic=False] complete in 34.8s (12 workers): 6/7 killed (85.7%) | semantic_fail=3, exception=3, timeout=0, not_killed=1.
+
+Surviving / unkilled sites:
+  [ref     |logic         |survived     ] L 1460 [_fido2_origin_matches_rp_id] and->or                      | elif rp_id == "localhost" and origin.startswith("http://"):
+---
+Mutation audit [target=verifier, mode=logic, strict_semantic=False] complete in 49.9s (12 workers): 3/10 killed (30.0%) | semantic_fail=3, exception=0, timeout=0, not_killed=7.
+
+Surviving / unkilled sites:
+  [verifier|logic         |survived     ] L  394 [_parse_service_host] or->and                      | if not isinstance(service_id, str) or not service_id:
+  [verifier|logic         |survived     ] L  398 [_parse_service_host] and->or                      | elif allow_http_localhost and service_id.startswith("http://"):
+  [verifier|logic         |survived     ] L  400 [_parse_service_host] or->and                      | elif "://" in service_id or any(ch in service_id for ch in "/?#\\@:"):
+  [verifier|logic         |survived     ] L  404 [_parse_service_host] or->and                      | if not authority or any(ch in authority for ch in "?#\\@"):
+  [verifier|logic         |survived     ] L  411 [_parse_service_host] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0") or not (1 <= int(port_s) <= 65535):
+  [verifier|logic         |survived     ] L  411 [_parse_service_host] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0") or not (1 <= int(port_s) <= 65535):
+  [verifier|logic         |survived     ] L  428 [_rp_id_matches_service] and->or                      | return sl.is_valid_rp_id(rp_id) and (host_l == rp_id or host_l.endswith("." + rp_id))

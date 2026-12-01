@@ -1,0 +1,17 @@
+[Baseline: Healthy RPC on withheld 0x13 (B_1 -> B_2 -> B_3)]
+  node_reachable    = True
+  discovered names  = ['id/b1', 'id/b2', 'id/registry']
+  verify_origin_and_status(B_1 bundle) -> state=None, err=ORIGIN_STATUS_INCOMPLETE
+
+[Part 1: Transient RPC timeout on getrawtransaction(b2_reg_txid) during Step 4b]
+  node_reachable    = True  (BUG: timeout swallowed, kept True!)
+  'id/b2' in names  = False  (BUG: silently omitted!)
+  verify_origin_and_status(B_1 bundle) -> err=None, capacity=autonomous, active_binding=id/b1
+
+[Part 2: Multi-hop withheld 0x13 chain B_1 -> B_2 -> B_3 (healthy RPC)]
+  'id/b2' discovered? True
+  'id/b3' discovered? False  (BUG: Step 4b runs only 1 pass!)
+  b3_reg_txid in txs? False
+
+CONFIRMED HIGH-04: Transient RPC error in _get_raw_tx causes end-to-end fail-open
+admission of superseded B_1; single-pass Step 4b drops multi-hop withheld 0x13 chains.

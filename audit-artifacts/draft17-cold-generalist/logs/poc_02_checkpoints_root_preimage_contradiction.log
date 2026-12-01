@@ -1,0 +1,17 @@
+Normative sources using checkpoint_state_id (RBF-invariant):
+  - spec/SPEC-05-contracts-and-credentials.md:156-160
+  - schemas/log.schema.json:120,192
+  - registry/opreturn-actions.json:269
+  - tools/seallink_ref.py:149-152 & tools/seallink_verifier.py:7449,7699,8386
+
+Contradicting normative sources mandating object_id(payload):
+  - spec/SPEC-00-architecture.md:100
+  - registry/object-types.json:397
+  - vectors/RUNNERS.md:172,209
+
+cp1 checkpoint_state_id         : 809f8969d670a6bb816855ec07ae5a3d0bb0da96a38cec48f00b9ce8e71bfa7b
+cp1 object_id(payload)          : 534b63118358593c583a6cb59974da82c6f32563dec97325b593cce978e3c359
+seq=2 checkpoints_root (SPEC-05): 371af6e298a3f8cab6b210d45159701de399acc278b81eb2d61e9c86f13545b1
+seq=2 checkpoints_root (SPEC-00): caeaf16ef2f8bef2063f1651635375661ab0868149e574e96f6de2ad4033a3c9
+
+CONFIRMED BLOCKER-02: Irreversible checkpoints_root & prev_checkpoint_id preimage contradiction.

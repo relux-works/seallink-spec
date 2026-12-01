@@ -1,0 +1,8 @@
+_fido2_origin_matches_rp_id('http://evil.localhost', 'localhost')       = False
+_fido2_origin_matches_rp_id('https://evil.localhost', 'localhost')      = True  <-- BYPASS!
+_fido2_origin_matches_rp_id('https://sub.evil.localhost:8443','localhost') = True  <-- BYPASS!
+_rp_id_matches_service('localhost', 'https://evil.localhost')           = True  <-- BYPASS!
+sl.verify_signature_set (origin='https://evil.localhost', rp_id='localhost') = (True, OK)
+Tier1Verifier.verify_auth_challenge (origin='https://evil.localhost', rp_id='localhost') = ADMIT (refusal=None)
+
+CONFIRMED HIGH-02: `https://evil.localhost` bypasses `rp_id == 'localhost'` exact-host restriction (SL-WIRE-012).

@@ -1,0 +1,23 @@
+=== Base commit verification ===
+42cffe8ab9d2e207ffaab8b6b9e406068df43995
+d722b48f95dd769fd5709e415096d4db0de29c70
+audit/draft17-cold-generalist
+
+=== speclint.py --require-jsonschema ===
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (309 crypto/logic checks, 1863 live verifier checks, 10/10 verifier mutations killed, 11955 Draft 2020-12 schema checks)
+PASS: 0 errors.
+
+=== nc_rpc_adapter.py ===
+nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 80B 0x13 cold maturity MTP + first_error_height + nVersion + bracket/retry + R1-B transactional clock & recheck + R3-H1 no-resurrection + A-1 absent_from_utxo + A-2 orphan filter + A-3 cache invalidation + A-4/R2-A-01/02 scoped truncated history + A-5/R2-A-03/L4-16 chained mempool name updates + A-9/L4-13 non-regtest clock guard + A-11 chain/txindex + A-13 strict gettxout + H-23 dup SLNK + D17-B15 branch P2WSH recovery + D17-H24 hop-cap fail-closed + D17-H25 mempool race recheck + L4-17/18/19/20/21/22)
+
+=== run_traces_regtest.py --self-check ===
+run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 80B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 verified)
+
+=== SHA256SUMS ===
+run_traces_regtest.py: OK
+observed-traces.json: OK
+trace-07-tier2-spv-fixture.json: OK
+
+=== build_bundle.py --check ===
+OK: bundle check passed (1023095 bytes, sha256=bd50e01a41988354c9f9b050b70c82b09c7f1cc0c1279f94d19ebb9407cc381f)

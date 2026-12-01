@@ -1,0 +1,38 @@
+[HIGH-03] Duplicate delegate.pools[]:
+          SPEC-06:105,157 + sl.check_whole_parent_budget_r85 -> ok=False (maps to GRANT_CHILD_WIDER in Step 9)
+          seallink_verifier._verify_object_wire (Step 9b.5)  -> (False, WIRE_CONSTRAINT)
+          security-conformance.json expected_refusal         -> WIRE_CONSTRAINT
+
+[MEDIUM-01] _parse_service_host('auth.example.com:8443')         = None  (BUG: rejected due to ':' in L400!)
+            _parse_service_host('https://auth.example.com:8443') = 'auth.example.com'
+            _parse_service_host('localhost:8443')                = None
+
+[MEDIUM-02] SPEC-06:179 JournalEntry(kind='nonce', scope='session') vs schemas/invocation.schema.json#/$defs/JournalEntry:
+            Schema rejects with: WIRE_MEMBER
+            verifier._verify_object_wire -> (False, WIRE_MEMBER)
+            Meanwhile schemas/invocation.schema.json:665 allows 'session-open', and seallink_verifier.py:12189-12209 writes NO 'nonce' entry (embeds nonce inside 'session-state').
+
+[MEDIUM-03] ipfs:// CIDv0 (ipfs://QmYwAPJzv5CZsnA625s3Xf2nemtYgPpHdWEz79ojWnPbdG):
+            SPEC-01:225 allows CIDv0, registry/locator-schemes.json:58 forbids it.
+            seallink_verifier._validate_locator_uri_step9b(CIDv0) = False (CIDv1 = True)
+
+[MEDIUM-04] _statement_subject_scope_key on distinct root-cancel override_ids:
+            SPEC-03:99 override 11.. : 97c099ba1bb3fefb8aef9b006f352fba09d4f5b2701731193eee16f846300512
+            SPEC-03:99 override 22.. : f141fa12c3300d3ab7127c5e60caf8ad4c60799cc660295ae75d821295ddb03a  (distinct)
+            verifier.py:448-454 11.. : d8c194472c59e56eebbddc1470892b1b3f949224ba81d0a61fc79b7f675c62a6
+            verifier.py:448-454 22.. : d8c194472c59e56eebbddc1470892b1b3f949224ba81d0a61fc79b7f675c62a6  (COLLIDES & wrapped in {scope, statement_kind}!)
+
+[MEDIUM-06] registry/key-roles.json moderator.allowed_operations = ['seallink-verdict/1'] (missing 'seallink-termination/1' allowed by SPEC-05:64 & verifier:9768).
+
+[LOW-01] ChainView.apply_patch depth-3 merge + null deletion:
+         outputs after patching only output '0': {'0': {'spent_by_txid': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'}}  (output '1' & output '0'.script_pubkey_hex wiped!)
+         'tip_hash' after patching null        : present=True, value=None (not deleted per RFC 7396)
+
+[LOW-02] build_site.py:680 extracts only ('schemas', 'registry', 'vectors'), omitting https://seallink.org/releases/v1.0.0-draft.17/conformance/schemas/chainview.schema.json.
+
+[LOW-03] profiles/PROFILE-mail-v1.md:107 references removed 'Step 11a' (moved to SPEC-06 §4 Step 5.5).
+
+[LOW-04] SPEC-01:223 says guardian-roster consistency is deferred to domain verifiers,
+         but seallink_verifier._check_wire_semantics_pre_key (Step 9b.1) returns 'WIRE_INTEGER' directly.
+
+ALL CONFIRMED CONTRADICTIONS IN POC-07 VERIFIED.

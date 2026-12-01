@@ -1,0 +1,41 @@
+=== [1] Mutation Site Inventory (--mode all) ===
+Enumerated 5025 mutation sites [target=all, mode=all]:
+  * tools/nc_rpc_adapter.py      | boundary       : 56
+  * tools/nc_rpc_adapter.py      | logic          : 196
+  * tools/nc_rpc_adapter.py      | refusal-return : 12
+  * tools/seallink_ref.py        | boundary       : 261
+  * tools/seallink_ref.py        | logic          : 419
+  * tools/seallink_ref.py        | refusal-return : 272
+  * tools/seallink_ref.py        | wrong-code     : 152
+  * tools/seallink_verifier.py   | boundary       : 313
+  * tools/seallink_verifier.py   | logic          : 1961
+  * tools/seallink_verifier.py   | refusal-return : 738
+  * tools/seallink_verifier.py   | wrong-code     : 645
+=> Untested logic sites: 2576/5025 (51.3%)
+
+=== [2] Adapter refusal-return WITH --strict-semantic ===
+Mutation audit [target=adapter, mode=refusal-return, strict_semantic=True] complete in 1.1s (12 workers): 8/12 killed (66.7%) | semantic_fail=8, exception=4, timeout=0, not_killed=4.
+
+Surviving / unkilled sites:
+  [adapter |refusal-return|exception    ] L  102 [_call] raise RuntimeError           | raise RuntimeError(f"namecoin-cli {method} timed out") from exc
+  [adapter |refusal-return|exception    ] L  171 [_is_hex64] return False                 | return False
+  [adapter |refusal-return|exception    ] L  767 [_get_block_by_height] raise RuntimeError           | raise RuntimeError(f"No active block at height {height}")
+  [adapter |refusal-return|exception    ] L  837 [_find_spender_cold] raise RuntimeError           | raise RuntimeError(f"RPC_GETTXOUT_UNAVAILABLE: {exc}") from exc
+
+=== [3] Adapter logic mode (excluded from CI) ===
+Mutation audit [target=adapter, mode=logic, strict_semantic=False] complete in 7.4s (12 workers): 145/196 killed (74.0%) | semantic_fail=72, exception=73, timeout=0, not_killed=51.
+
+Surviving / unkilled sites:
+  [adapter |logic         |survived     ] L  153 [_extract_sighash_bytes] or->and                      | if not isinstance(txinwitness, list) or len(txinwitness) < 2:
+  [adapter |logic         |survived     ] L  157 [_extract_sighash_bytes] or->and                      | if not isinstance(item, str) or len(item) < 18 or len(item) % 2 != 0:
+  [adapter |logic         |survived     ] L  256 [_collect_wire_hints] and->or                      | elif payload.get("activation_mode") == "initial" and _is_uint32(payload.get("active_vout")):
+  [adapter |logic         |survived     ] L  267 [_collect_wire_hints] and->or                      | elif ptype == "seallink-capacity/1" and _is_uint32(payload.get("next_status_vout")):
+  [adapter |logic         |survived     ] L  296 [_collect_wire_hints] and->or                      | elif obj.get("type") == "seallink-name-binding/1" and _is_uint32(obj.get("next_recovery_vout")):
+  [adapter |logic         |survived     ] L  611 [_sample_tip] or->and                      | if "blockhash" not in v or v.get("blockhash") in stale_hdrs
+  [adapter |logic         |survived     ] L  736 [_active_confirmed_height] or->and                      | or "error code: -5" in msg
+  [adapter |logic         |survived     ] L  737 [_active_confirmed_height] or->and                      | or "error code -5" in msg
+  [adapter |logic         |survived     ] L  851 [_find_spender_cold] and->or                      | and isinstance(confs, int)
+... (54 total lines)
+
+CONFIRMED MEDIUM-05: CI '100% kill bar' omits 51.3% of enumerated sites (logic mode)
+and omits --strict-semantic, masking real test gaps in nc_rpc_adapter.py.
