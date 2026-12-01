@@ -1428,7 +1428,9 @@ def main() -> int:
 
     # 5b. Check archive/rule-inventory.md Section 1 indexes 100% of declared SL-* rule IDs AND cites only registered refusal codes
     inv_path = ROOT / "archive" / "rule-inventory.md"
-    if inv_path.exists():
+    if not inv_path.exists():
+        errors.append("Missing required archive/rule-inventory.md")
+    else:
         inv_text = inv_path.read_text(encoding="utf-8")
         inv_indexed: set[str] = set()
         for line in inv_text.splitlines():
@@ -1595,14 +1597,18 @@ def main() -> int:
             if ctx.startswith("refusal-coverage-matrix.json") and isinstance(node.get("code"), str):
                 if node["code"] not in registered_codes:
                     errors.append(f"{ctx}.code: unregistered refusal code '{node['code']}'")
-            for rfk in ("rule_id", "rule_ids", "rules"):
+            for rfk in ("rule", "violated_rule", "rule_id", "rule_ids", "rules"):
                 rv_r = node.get(rfk)
-                if isinstance(rv_r, str) and re.fullmatch(r"SL-[A-Z]+-\d{3}", rv_r) and rv_r not in rule_locations:
-                    errors.append(f"{ctx}.{rfk}: undeclared rule ID '{rv_r}'")
+                if isinstance(rv_r, str):
+                    for rid_tok in RULE_ID_RE.findall(rv_r):
+                        if rid_tok not in rule_locations:
+                            errors.append(f"{ctx}.{rfk}: undeclared rule ID '{rid_tok}'")
                 elif isinstance(rv_r, list):
                     for r_item in rv_r:
-                        if isinstance(r_item, str) and re.fullmatch(r"SL-[A-Z]+-\d{3}", r_item) and r_item not in rule_locations:
-                            errors.append(f"{ctx}.{rfk}: undeclared rule ID '{r_item}'")
+                        if isinstance(r_item, str):
+                            for rid_tok in RULE_ID_RE.findall(r_item):
+                                if rid_tok not in rule_locations:
+                                    errors.append(f"{ctx}.{rfk}: undeclared rule ID '{rid_tok}'")
             for k_v, v_v in node.items():
                 _audit_vector_refusals(v_v, f"{ctx}.{k_v}")
         elif isinstance(node, list):
@@ -1620,6 +1626,41 @@ def main() -> int:
         js_ok, schema_checks = False, 0
     else:
         js_ok, schema_checks = verify_jsonschema(schemas, vectors, args.require_jsonschema, errors, warnings)
+
+    # 8b. Enforce monotonic conformance floors (conformance/floor.json — blocks silent suite gutting)
+    floor_path = ROOT / "conformance" / "floor.json"
+    if not floor_path.is_file():
+        errors.append("Missing required conformance/floor.json")
+    elif not (args.fail_fast and errors):
+        floor_cfg = load_json(floor_path, errors)
+        if isinstance(floor_cfg, dict):
+            req_suites = floor_cfg.get("required_vector_suites", [])
+            for req_s in req_suites:
+                if req_s not in vectors:
+                    errors.append(f"conformance/floor.json: missing required vector suite 'vectors/{req_s}'")
+            sec_cases = vectors.get("security-conformance.json", {}).get("cases", [])
+            sec_refuse = sum(
+                1 for c in sec_cases if isinstance(c, dict) and c.get("expected_verdict") == "REFUSE"
+            )
+            mat_cases = vectors.get("refusal-coverage-matrix.json", {}).get("cases", [])
+            floor_checks = [
+                ("min_normative_docs", len(normative_files)),
+                ("min_unique_rule_ids", len(rule_locations)),
+                ("min_object_types", len(registered_types)),
+                ("min_refusal_codes", len(registered_codes)),
+                ("min_schemas", len(schemas)),
+                ("min_matrix_cases", len(mat_cases)),
+                ("min_security_cases", len(sec_cases)),
+                ("min_security_refuse_cases", sec_refuse),
+                ("min_vector_checks", vector_checks),
+                ("min_exec_checks", exec_checks),
+            ]
+            if js_ok:
+                floor_checks.append(("min_schema_checks", schema_checks))
+            for fk, actual_v in floor_checks:
+                min_v = floor_cfg.get(fk)
+                if isinstance(min_v, int) and actual_v < min_v:
+                    errors.append(f"conformance/floor.json: {fk} violated (actual={actual_v} < min={min_v})")
 
     unused_codes = sorted(registered_codes - used_codes)
     if unused_codes:

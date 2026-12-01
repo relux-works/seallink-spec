@@ -96,13 +96,14 @@ def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
             href = m.group(2).strip()
             mapped = rel_link_map.get(href, href).strip()
             lower_norm = re.sub(r"[\x00-\x20]+", "", html.unescape(mapped)).lower()
+            safe_href = html.escape(mapped, quote=True)
             if lower_norm.startswith("http://") or lower_norm.startswith("https://"):
-                return f'<a href="{mapped}" target="_blank" rel="noopener">{lbl}</a>'
+                return f'<a href="{safe_href}" target="_blank" rel="noopener">{lbl}</a>'
             # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / ? #
             head = re.split(r"[/?#]", lower_norm, maxsplit=1)[0]
             if ":" in head:
                 return lbl
-            return f'<a href="{mapped}">{lbl}</a>'
+            return f'<a href="{safe_href}">{lbl}</a>'
 
         chunk = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_sub, chunk)
         # Bold and italic
@@ -618,7 +619,9 @@ def render_page(
 """
 
 
-def _discover_archive_tags(version: str, archive_tags: str, root: Path = ROOT) -> list[str]:
+def _discover_archive_tags(
+    version: str, archive_tags: str, root: Path = ROOT, verify_signers: str | None = None
+) -> list[str]:
     """Return prior immutable release tags (oldest -> newest) whose schemas use /releases/<tag>/schemas/."""
     mode = (archive_tags or "auto").strip()
     if mode.lower() in ("none", ""):
@@ -640,6 +643,17 @@ def _discover_archive_tags(version: str, archive_tags: str, root: Path = ROOT) -
         tag = raw.strip()
         if not tag or tag == version:
             continue
+        if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?", tag):
+            continue
+        if verify_signers:
+            vchk = subprocess.run(
+                ["git", "-c", f"gpg.ssh.allowedSignersFile={verify_signers}", "tag", "-v", tag],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+            )
+            if vchk.returncode != 0:
+                continue
         # Only archive tags that published versioned /releases/<tag>/schemas/ $ids
         chk = subprocess.run(
             ["git", "show", f"{tag}:schemas/common.schema.json"],
@@ -695,8 +709,14 @@ def _extract_archived_release(
 
 
 def build_site(
-    version: str, out_dir: Path, archive_tags: str = "auto", root: Path = ROOT
+    version: str,
+    out_dir: Path,
+    archive_tags: str = "auto",
+    root: Path = ROOT,
+    verify_signers: str | None = None,
 ) -> dict[str, Any]:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", version) or ".." in version:
+        raise ValueError(f"Invalid version label (path-traversal / unsafe characters forbidden): {version!r}")
     root = root.resolve()
     bb = _load_build_bundle(root)
 
@@ -740,9 +760,11 @@ def build_site(
 
     rel_base = out_dir / "releases" / version
     (rel_base / "schemas").mkdir(parents=True, exist_ok=True)
+    (rel_base / "conformance" / "schemas").mkdir(parents=True, exist_ok=True)
     (rel_base / "registry").mkdir(parents=True, exist_ok=True)
     (rel_base / "vectors").mkdir(parents=True, exist_ok=True)
     (out_dir / "schemas").mkdir(parents=True, exist_ok=True)
+    (out_dir / "conformance" / "schemas").mkdir(parents=True, exist_ok=True)
     (out_dir / "registry").mkdir(parents=True, exist_ok=True)
     (out_dir / "spec").mkdir(parents=True, exist_ok=True)
     (out_dir / "profiles").mkdir(parents=True, exist_ok=True)
@@ -758,6 +780,13 @@ def build_site(
     for sf in schema_files:
         shutil.copy2(sf, rel_base / "schemas" / sf.name)
         shutil.copy2(sf, out_dir / "schemas" / sf.name)
+    chainview_schema = root / "conformance" / "schemas" / "chainview.schema.json"
+    if chainview_schema.is_file():
+        shutil.copy2(chainview_schema, rel_base / "conformance" / "schemas" / chainview_schema.name)
+        shutil.copy2(chainview_schema, out_dir / "conformance" / "schemas" / chainview_schema.name)
+    runners_md = root / "vectors" / "RUNNERS.md"
+    if runners_md.is_file():
+        shutil.copy2(runners_md, rel_base / "vectors" / runners_md.name)
     for rf in registry_files:
         shutil.copy2(rf, rel_base / "registry" / rf.name)
         shutil.copy2(rf, out_dir / "registry" / rf.name)
@@ -771,7 +800,7 @@ def build_site(
 
     # 3b. Preserve immutable historical /releases/<prev_tag>/{schemas,registry,vectors}/ endpoints
     archived_releases: list[tuple[str, list[str], list[tuple[str, str]]]] = []
-    for prev_tag in _discover_archive_tags(version, archive_tags, root=root):
+    for prev_tag in _discover_archive_tags(version, archive_tags, root=root, verify_signers=verify_signers):
         prev_schemas, prev_ext_vectors = _extract_archived_release(prev_tag, out_dir, root=root)
         if prev_schemas:
             archived_releases.append((prev_tag, prev_schemas, prev_ext_vectors))
@@ -903,8 +932,10 @@ def build_site(
     if matrix_path.is_file():
         mat_doc = json.loads(matrix_path.read_text(encoding="utf-8"))
         for mc in mat_doc.get("cases", []):
-            if isinstance(mc, dict) and mc.get("expected_refusal_code") in reg_ref_codes:
-                executed_ref_codes.add(mc["expected_refusal_code"])
+            if isinstance(mc, dict):
+                mc_code = mc.get("expected_refusal") or mc.get("expected_refusal_code") or mc.get("code")
+                if mc_code in reg_ref_codes:
+                    executed_ref_codes.add(mc_code)
     spec_rows = []
     for sf in spec_files:
         txt = sf.read_text(encoding="utf-8")
@@ -913,7 +944,7 @@ def build_site(
         mat = m_mat.group(1) if m_mat else "prose"
         code_name, desc = title.split(": ", 1) if ": " in title else (sf.stem, title)
         spec_rows.append(
-            f'<tr><td><a href="/spec/{sf.stem}.html"><strong>{html.escape(code_name)}</strong></a></td>'
+            f'<tr><td><a href="/spec/{html.escape(sf.stem, quote=True)}.html"><strong>{html.escape(code_name)}</strong></a></td>'
             f'<td>{html.escape(desc)}</td>'
             f'<td><span class="badge badge-ok">{html.escape(mat)}</span></td></tr>'
         )
@@ -924,7 +955,7 @@ def build_site(
         code_name, desc = title.split(": ", 1) if ": " in title else (pf.stem, title)
         profile_cards.append(
             f'<div class="card"><div style="margin-bottom:6px;"><span class="badge badge-ok">v1.0 decided &middot; vectors</span></div>'
-            f'<h3><a href="/profiles/{pf.stem}.html">{html.escape(code_name)}</a></h3>'
+            f'<h3><a href="/profiles/{html.escape(pf.stem, quote=True)}.html">{html.escape(code_name)}</a></h3>'
             f"<p>{html.escape(desc)}</p></div>"
         )
 
@@ -989,22 +1020,22 @@ def build_site(
         code_name, desc = title.split(": ", 1) if ": " in title else (df.stem, title)
         draft_profile_cards.append(
             f'<div class="card"><div style="margin-bottom:6px;"><span class="badge badge-warn">exploratory-draft &middot; non-normative</span></div>'
-            f'<h3><a href="/profiles/drafts/{df.stem}.html">{html.escape(code_name)}</a></h3>'
+            f'<h3><a href="/profiles/drafts/{html.escape(df.stem, quote=True)}.html">{html.escape(code_name)}</a></h3>'
             f"<p>{html.escape(desc)}</p></div>"
         )
 
     schema_links = "\n".join(
-        f'<li><a href="/releases/{html.escape(version)}/schemas/{sf.name}"><code>{sf.name}</code></a> '
+        f'<li><a href="/releases/{html.escape(version, quote=True)}/schemas/{html.escape(sf.name, quote=True)}"><code>{html.escape(sf.name)}</code></a> '
         f'<span style="color:var(--fg-muted);font-size:0.84rem;">(<code>$id</code> live)</span></li>'
         for sf in wire_schema_files
     )
     harness_schema_links = "\n".join(
-        f'<li><a href="/releases/{html.escape(version)}/schemas/{sf.name}"><code>{sf.name}</code></a> '
+        f'<li><a href="/releases/{html.escape(version, quote=True)}/schemas/{html.escape(sf.name, quote=True)}"><code>{html.escape(sf.name)}</code></a> '
         f'<span style="color:var(--fg-muted);font-size:0.84rem;">(conformance harness contract, <code>$id</code> live)</span></li>'
         for sf in harness_schema_files
     )
     registry_links = "\n".join(
-        f'<li><a href="/releases/{html.escape(version)}/registry/{rf.name}"><code>{rf.name}</code></a></li>'
+        f'<li><a href="/releases/{html.escape(version, quote=True)}/registry/{html.escape(rf.name, quote=True)}"><code>{html.escape(rf.name)}</code></a></li>'
         for rf in registry_files
     )
     vector_rows = []
@@ -1014,12 +1045,12 @@ def build_site(
         sha = hashlib.sha256(raw).hexdigest()
         if vf.name in external_vector_urls:
             v_link = (
-                f'<a href="{html.escape(external_vector_urls[vf.name])}" target="_blank" rel="noopener">'
-                f'<code>{vf.name}</code></a> '
+                f'<a href="{html.escape(external_vector_urls[vf.name], quote=True)}" target="_blank" rel="noopener">'
+                f'<code>{html.escape(vf.name)}</code></a> '
                 f'<span style="color:var(--fg-muted);font-size:0.84rem;">(GitHub raw)</span>'
             )
         else:
-            v_link = f'<a href="/releases/{html.escape(version)}/vectors/{vf.name}"><code>{vf.name}</code></a>'
+            v_link = f'<a href="/releases/{html.escape(version, quote=True)}/vectors/{html.escape(vf.name, quote=True)}"><code>{html.escape(vf.name)}</code></a>'
         vector_rows.append(
             f"<tr><td>{v_link}</td>"
             f"<td>{len(raw):,} B</td>"
@@ -1371,11 +1402,22 @@ def main() -> int:
         default="auto",
         help="Historical release tags to preserve under /releases/<tag>/: 'auto', 'none', or comma-separated tags",
     )
+    parser.add_argument(
+        "--verify-signers",
+        default=None,
+        help="Optional ALLOWED_SIGNERS file used to fail-closed verify archived git tags via git tag -v",
+    )
     args = parser.parse_args()
 
     repo_root = Path(args.root).resolve()
     out_dir = Path(args.out) if args.out else (repo_root / "site")
-    info = build_site(args.version, out_dir, archive_tags=args.archive_tags, root=repo_root)
+    info = build_site(
+        args.version,
+        out_dir,
+        archive_tags=args.archive_tags,
+        root=repo_root,
+        verify_signers=args.verify_signers,
+    )
     print(
         f"Built seallink.org static site ({info['files']} files, version={info['version']}, "
         f"archived={len(info['archived_releases'])}, header_rules={info['header_rules']}, "

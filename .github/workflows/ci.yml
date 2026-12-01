@@ -15,15 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
       - name: Install JSON Schema validator
-        run: python3 -m pip install --quiet "jsonschema>=4.23"
+        run: python3 -m pip install --quiet "jsonschema>=4.23,<5"
 
       - name: Run specification consistency, schema, and vector linter
         run: python3 tools/speclint.py --require-jsonschema
@@ -34,32 +34,40 @@ jobs:
       - name: Run offline regtest trace runner AST, schema, and verifier self-check
         run: python3 conformance/traces-regtest/run_traces_regtest.py --self-check
 
+      - name: Verify regtest trace evidence SHA256SUMS
+        run: (cd conformance/traces-regtest && sha256sum -c SHA256SUMS)
+
       - name: Verify single-file Markdown bundle build
         run: python3 tools/build_bundle.py --version "${GITHUB_SHA::7}" --check
 
       - name: Smoke-test static documentation site build
         run: |
           python3 tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out /tmp/seallink-site-smoke
+          if grep -q "0/90" /tmp/seallink-site-smoke/index.html; then
+            echo "ERROR: broken 0/90 metric rendered in smoke site" >&2
+            exit 1
+          fi
           rm -rf /tmp/seallink-site-smoke
 
-  ref_mutation_audit:
-    name: Reference Primitives Mutation Audit (${{ matrix.mode }})
+  mutation_audit:
+    name: Mutation Audit (${{ matrix.target }} / ${{ matrix.mode }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
+        target: [ref, verifier, adapter]
         mode: [refusal-return, wrong-code, boundary]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
       - name: Install JSON Schema validator
-        run: python3 -m pip install --quiet "jsonschema>=4.23"
+        run: python3 -m pip install --quiet "jsonschema>=4.23,<5"
 
-      - name: Run ${{ matrix.mode }} seallink_ref.py mutation audit (100% kill bar)
-        run: python3 tools/mutation_audit.py --target ref --mode "${{ matrix.mode }}" --min-kill-pct 100
+      - name: Run ${{ matrix.target }} ${{ matrix.mode }} mutation audit (100% kill bar)
+        run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --min-kill-pct 100

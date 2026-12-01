@@ -1,0 +1,41 @@
+{
+  "description": "Minimum monotonic conformance floors enforced by tools/speclint.py and tools/mutation_audit.py (prevents silent suite gutting or schema loosening).",
+  "min_normative_docs": 11,
+  "min_unique_rule_ids": 123,
+  "min_object_types": 39,
+  "min_refusal_codes": 90,
+  "min_schemas": 15,
+  "required_vector_suites": [
+    "constraints-and-schemas.json",
+    "ledger-scripts-and-opreturn.json",
+    "refusal-coverage-matrix.json",
+    "security-conformance.json",
+    "trace-01-mail-offline-revoke.json",
+    "trace-02-guardian-succession-assent.json",
+    "trace-03-delegation-pool-single-use.json",
+    "trace-04-agent-guardian-intake.json",
+    "wire-jcs-and-hashes.json"
+  ],
+  "min_matrix_cases": 90,
+  "min_security_cases": 1399,
+  "min_security_refuse_cases": 1000,
+  "min_vector_checks": 300,
+  "min_exec_checks": 1516,
+  "min_schema_checks": 9900,
+  "mutation_min_sites": {
+    "ref": {
+      "refusal-return": 250,
+      "wrong-code": 140,
+      "boundary": 200
+    },
+    "verifier": {
+      "refusal-return": 600,
+      "wrong-code": 550,
+      "boundary": 260
+    },
+    "adapter": {
+      "refusal-return": 10,
+      "boundary": 10
+    }
+  }
+}
