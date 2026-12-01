@@ -444,6 +444,72 @@ def _is_malformed_number_error(text: str, pos: int) -> bool:
     return False
 
 
+_NUM_TOKEN_CHARS = frozenset("0123456789+-eE.")
+
+
+def _sanitize_malformed_numbers_for_scan(text: str) -> tuple[str, bool]:
+    """Replace lexically malformed ASCII numeric value tokens outside strings with `0` so
+    `jcs_validate` can still run Step 4a (`WIRE_DUPLICATE`) and Step 4b (`null -> WIRE_VALUE`)
+    strictly before emitting `WIRE_NUMBER` (`SPEC-01 §7 Step 2 & 4b`, `WIRE-07`)."""
+    out: list[str] = []
+    i = 0
+    n = len(text)
+    replaced = False
+    while i < n:
+        ch = text[i]
+        if ch == '"':
+            j = i + 1
+            esc = False
+            while j < n:
+                c = text[j]
+                if esc:
+                    esc = False
+                elif c == "\\":
+                    esc = True
+                elif c == '"':
+                    j += 1
+                    break
+                j += 1
+            out.append(text[i:j])
+            i = j
+            continue
+        prev = text[i - 1] if i > 0 else ""
+        if ch in "+-.0123456789" and prev in _VALUE_DELIMS:
+            j = i
+            while j < n and text[j] in _NUM_TOKEN_CHARS:
+                j += 1
+            tok = text[i:j]
+            nxt = text[j] if j < n else ""
+            # Check if token looks like a malformed ASCII numeric literal (not a bare '-'/'+'/'.' or valid JSON number)
+            if (nxt == "" or nxt in _END_DELIMS) and any(d in _ASCII_DIGITS for d in tok):
+                try:
+                    json.loads(tok)
+                    out.append(tok)
+                except json.JSONDecodeError:
+                    # Verify this token actually matches one of the malformed numeric patterns
+                    is_mal = (
+                        tok.startswith("+")
+                        or tok.startswith(".")
+                        or tok.startswith("-.")
+                        or (len(tok) >= 2 and tok[0] == "0" and tok[1] in _ASCII_DIGITS)
+                        or (len(tok) >= 3 and tok.startswith("-0") and tok[2] in _ASCII_DIGITS)
+                        or tok.endswith(".")
+                        or tok.endswith(("e", "E", "e+", "e-", "E+", "E-"))
+                    )
+                    if is_mal:
+                        out.append("0")
+                        replaced = True
+                    else:
+                        out.append(tok)
+            else:
+                out.append(tok)
+            i = j
+            continue
+        out.append(ch)
+        i += 1
+    return "".join(out), replaced
+
+
 def jcs_validate(
     raw: bytes,
     max_bytes: int = 1048576,
@@ -510,8 +576,25 @@ def jcs_validate(
         return False, "WIRE_JSON"
     except json.JSONDecodeError as exc:
         if not exc.msg.startswith("Expecting property name") and _is_malformed_number_error(text, exc.pos):
-            return False, "WIRE_NUMBER"
-        return False, "WIRE_JSON"
+            # WIRE-07: Continue whole-tree scan for WIRE_JSON / WIRE_DUPLICATE / WIRE_VALUE (`null`) before emitting WIRE_NUMBER!
+            sanitized, did_replace = _sanitize_malformed_numbers_for_scan(text)
+            if did_replace:
+                dup_found = False
+                bad_num = True
+                try:
+                    obj = json.loads(
+                        sanitized,
+                        object_pairs_hook=pairs_hook,
+                        parse_float=parse_float,
+                        parse_int=parse_int,
+                        parse_constant=_reject_json_constant,
+                    )
+                except (_JsonConstantError, json.JSONDecodeError):
+                    return False, "WIRE_JSON"
+            else:
+                return False, "WIRE_NUMBER"
+        else:
+            return False, "WIRE_JSON"
 
     if not isinstance(obj, dict):
         return False, "WIRE_JSON"
@@ -4044,6 +4127,8 @@ def _pow_meets_target(hash_int: int, target: int) -> bool:
 
 
 def _height_allows_auxpow(height: int | None, network: str) -> bool:
+    if network not in ("main", "testnet", "regtest"):
+        return False
     auxpow_start = NAMECOIN_AUXPOW_START_MAIN if network == "main" else 0
     return height is None or height >= auxpow_start
 
