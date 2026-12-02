@@ -169,16 +169,6 @@
         },
         {
           "if": {
-            "required": ["has_more"],
-            "not": { "required": ["cursor_txid"] },
-            "properties": {
-              "has_more": { "const": false }
-            }
-          },
-          "then": { "properties": { "updates": { "minItems": 1 } } }
-        },
-        {
-          "if": {
             "required": ["has_more", "updates"],
             "not": { "required": ["cursor_txid"] },
             "properties": {
