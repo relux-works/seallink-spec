@@ -1269,7 +1269,6 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
     if runner == "journal_cas_fence":
         jid = inp["journal_id"]
         j_scope = (v.pinned_network, v.pinned_genesis)
-        mode = inp.get("mode", "token_fenced")
         ext: dict[str, Any] = {
             "journal_id": jid,
             "network": j_scope[0],
@@ -1278,124 +1277,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             "commitment": sl.journal_commit_init(jid, j_scope[0], j_scope[1]),
             "active_write_token": 1,
         }
-        if mode == "normalize_qkey_bad":
-            try:
-                sv._normalize_qkey("bad|key")
-                return "ADMIT", None
-            except ValueError as exc:
-                return "REFUSE", str(exc)
-        if mode == "bind_nonempty":
-            j0 = sv.FencedJournal(jid, chain_scope=None)
-            j0.pos = 1
-            err_b = j0.bind_chain(j_scope[0], j_scope[1])
-            return ("REFUSE", err_b) if err_b else ("ADMIT", None)
-        if mode == "bind_ew_mismatch":
-            ext_bad = {"journal_id": jid, "network": "regtest", "pos": 0, "active_write_token": 1}
-            j0 = sv.FencedJournal(jid, external_witness=ext_bad, chain_scope=None)
-            err_b = j0.bind_chain(j_scope[0], j_scope[1])
-            return ("REFUSE", err_b) if err_b else ("ADMIT", None)
-        if mode == "cont_unbound":
-            j0 = sv.FencedJournal(jid, chain_scope=None)
-            err_c = j0.check_continuity()
-            return ("REFUSE", err_c) if err_c else ("ADMIT", None)
-        if mode == "cont_ew_net":
-            ext_bad = dict(ext, network="regtest")
-            j0 = sv.FencedJournal(jid, external_witness=ext_bad, chain_scope=j_scope)
-            err_c = j0.check_continuity()
-            return ("REFUSE", err_c) if err_c else ("ADMIT", None)
-        if mode == "cont_wrong_jid":
-            ext_bad = dict(ext, journal_id=sl.sha256(b"other-jid").hex())
-            j0 = sv.FencedJournal(jid, external_witness=ext_bad, chain_scope=j_scope)
-            err_c = j0.check_continuity()
-            return ("REFUSE", err_c) if err_c else ("ADMIT", None)
-        if mode in ("cont_recovery_fenced", "cont_recovery_eq_fenced", "cont_recovery_gt_admit"):
-            j0 = sv.FencedJournal(jid, chain_scope=j_scope)
-            j0.append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
-            if mode == "cont_recovery_eq_fenced":
-                j0.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227200})
-            elif mode == "cont_recovery_gt_admit":
-                j0.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227201})
-            err_c = j0.check_continuity()
-            return ("REFUSE", err_c) if err_c else ("ADMIT", None)
-        if mode == "unbound_append":
-            j0 = sv.FencedJournal(jid, chain_scope=None)
-            try:
-                j0.append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
-                return "ADMIT", None
-            except RuntimeError as exc:
-                return "REFUSE", str(exc)
-        if mode == "uncertain_nonzero_released":
-            j0 = sv.FencedJournal(jid, chain_scope=j_scope)
-            try:
-                j0.append("settlement", {"grant_id": _h32("g"), "invocation_id": _h32("i"), "outcome": "uncertain", "recorded_at": 1795220000, "settlements": [{"bucket_id": "term", "quota_key": "seallink/count|x|calls|term", "released": "1", "scope": "grant", "settled": "0"}]})
-                return "ADMIT", None
-            except ValueError as exc:
-                return "REFUSE", str(exc)
-        if mode in ("closure_fenced", "closure_lost", "closure_wire_val"):
-            j0 = sv.FencedJournal(jid, external_witness=ext, write_token=1, chain_scope=j_scope)
-            if mode == "closure_fenced":
-                ext["active_write_token"] = 2
-            elif mode == "closure_lost":
-                ext["journal_id"] = _h32("wrong-cl-jid")
-            else:
-                j0.append = lambda *_a, **_kw: (_ for _ in ()).throw(ValueError("not-a-code"))  # type: ignore[method-assign]
-            _, cerr = sv._record_closure_checked(j0, {"subject_id": _h32("cl-s"), "subject_kind": "grant"}, "SEAL_SPENT", observed_at=1795220000, observed_height=750000)
-            return ("REFUSE", cerr) if cerr else ("ADMIT", None)
-        if mode in ("commit_non_str_qkey", "commit_dup_norm_qkey"):
-            fx_cm = rm._base_invocation_fixture()
-            gp_cm = copy.deepcopy(fx_cm["bundle"]["grants"][0]["payload"])
-            gp_cm["capabilities"][0]["quotas"] = [{"kind": "seallink/count", "max": "10", "resource": "mailbox:id/alice:work", "unit": "calls", "window": "term"}]
-            g_cm = sl.sign_envelope(gp_cm, [fx_cm["_keys"]["alice_gr"]["sk"]])
-            gid_cm = sl.object_id(gp_cm)
-            itx_cm = fx_cm["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
-            iss_dig_cm = sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_cm), "grant_id": gid_cm, "type": "seallink-issuance/1"}).hex()
-            fx_cm["chain"]["txs"][itx_cm]["opreturn_hex"] = sl.encode_opreturn(0x01, iss_dig_cm).hex()
-            fx_cm["bundle"]["grants"] = [g_cm]
-            inv_cm_p = {**fx_cm["invocation"]["payload"], "proof_path": [{"grant_id": gid_cm, "issuance_txid": itx_cm}]}
-            inv_cm = sl.sign_envelope(inv_cm_p, [fx_cm["_keys"]["agent_req"]["sk"]])
-            rm.normalize_chain_fixture(fx_cm["chain"])
-            j_cm = sv.FencedJournal(jid, chain_scope=j_scope)
-            p1_cm = v.admit_and_reserve(
-                inv_cm, fx_cm["bundle"], sv.ChainView(fx_cm["chain"]), j_cm, fx_cm["executor_cfg"],
-                actual_message_meta={"folder": "Invoices"},
-            )
-            assert p1_cm.verdict == "ADMIT", f"commit_qkey p1 failed: {p1_cm}"
-            rcpt_cm = sl.sign_envelope({
-                "action": "mail/read", "executor_name": fx_cm["executor_cfg"]["name"], "genesis": GENESIS_MAIN,
-                "grant_id": p1_cm.details["grant_id"], "invocation_id": p1_cm.details["invocation_id"],
-                "network": "main", "outcome": "executed", "recorded_at": int(fx_cm["chain"]["now"]),
-                "result_sha256": _h32("jcf-cm-r"),
-                "settlements": [
-                    {"account": "own", "kind": "seallink/count", "released": "0", "reserved": "1", "resource": "mailbox:id/alice:work", "settled": "1", "unit": "calls", "window": "term"},
-                ],
-                "tip_hash": fx_cm["chain"]["tip_hash"], "tip_height": fx_cm["chain"]["tip_height"], "type": "seallink-receipt/1",
-            }, [fx_cm["_keys"]["host_rcpt"]["sk"]])
-            if mode == "commit_non_str_qkey":
-                aqu_m: dict[Any, Any] = {123: 1}
-            else:
-                aqu_m = {
-                    ("seallink/count", "mailbox:id/alice:work", "calls", "term"): 1,
-                    "seallink/count|mailbox:id/alice:work|calls|term": 1,
-                }
-            p2_cm = v.commit_result(
-                rcpt_cm, j_cm, fx_cm["executor_cfg"],
-                invocation_id=p1_cm.details["invocation_id"], grant_id=p1_cm.details["grant_id"],
-                actual_quota_usage=aqu_m,
-            )
-            return p2_cm.verdict, p2_cm.refusal_code
         ja = sv.FencedJournal(jid, external_witness=ext, write_token=1, chain_scope=j_scope)
-        if mode == "wrong_jid":
-            ext["journal_id"] = _h32("other-cas-jid")
-        elif mode == "pos_ahead":
-            ext["pos"] = 1
-        elif mode == "wrong_commit":
-            ext["commitment"] = _h32("bad-cas-commit")
-        else:
-            jb = sv.FencedJournal(jid, external_witness=ext, write_token=1, chain_scope=j_scope)
-            # Replica B takes over by fencing active_write_token -> 2 and writing an entry
-            ext["active_write_token"] = 2
-            jb.write_token = 2
-            jb.append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+        jb = sv.FencedJournal(jid, external_witness=ext, write_token=1, chain_scope=j_scope)
+        # Replica B takes over by fencing active_write_token -> 2 and writing an entry
+        ext["active_write_token"] = 2
+        jb.write_token = 2
+        jb.append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
         try:
             ja.append("recovery", {"fenced_at": 1795220001, "new_write_token": 1, "prev_write_token": 0})
             return "ADMIT", None
@@ -1460,7 +1347,12 @@ def build_security_conformance_suite() -> dict[str, Any]:
         preserve_orphans = inputs.get("_preserve_orphan_txids", ()) if isinstance(inputs, dict) else ()
         preserve_no_bt = inputs.get("_preserve_missing_block_time_txids", ()) if isinstance(inputs, dict) else ()
         preserve_bad_wit = inputs.get("_preserve_bad_witness_txids", ()) if isinstance(inputs, dict) else ()
+        preserve_blocks_int = bool(inputs.get("_preserve_blocks_integrity", False)) if isinstance(inputs, dict) else False
         clean_inputs = rm._strip_private(inputs)
+        is_admit_case = str(expected_verdict).startswith("ADMIT")
+        want_upgrade_w = is_admit_case or (
+            expected_refusal not in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")
+        )
         if normalize_chain and isinstance(clean_inputs, dict):
             if isinstance(clean_inputs.get("chain"), dict):
                 rm.normalize_chain_fixture(
@@ -1468,6 +1360,10 @@ def build_security_conformance_suite() -> dict[str, Any]:
                     preserve_orphan_txids=preserve_orphans,
                     preserve_missing_block_time_txids=preserve_no_bt,
                     preserve_bad_witness_txids=preserve_bad_wit,
+                    wire_context=clean_inputs,
+                    upgrade_witness_w=want_upgrade_w,
+                    strip_bare_opreturn=is_admit_case,
+                    preserve_blocks_integrity=(preserve_blocks_int or runner == "chain_obs"),
                 )
             for list_k in ("steps", "pre_restart_steps", "post_restart_steps"):
                 if isinstance(clean_inputs.get(list_k), list):
@@ -1478,6 +1374,10 @@ def build_security_conformance_suite() -> dict[str, Any]:
                                 preserve_orphan_txids=preserve_orphans,
                                 preserve_missing_block_time_txids=preserve_no_bt,
                                 preserve_bad_witness_txids=preserve_bad_wit,
+                                wire_context=clean_inputs,
+                                upgrade_witness_w=want_upgrade_w,
+                                strip_bare_opreturn=is_admit_case,
+                                preserve_blocks_integrity=(preserve_blocks_int or runner == "chain_obs"),
                             )
         case = {
             "id": cid,
@@ -1819,6 +1719,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
     ok_inv = {
         "holder_name": "id/alice",
         "items": [{"media_type": "message/rfc822", "path": "mail/msg-1.eml", "sha256": _h32("msg-blob-1"), "size_bytes": "512"}],
+        "label": "work",
         "migration_id": _h32("sec-mig-1"),
         "service_type": "mail",
     }
@@ -1830,6 +1731,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
         "issued_at": 1795220000,
         "journal_commitment": _h32("sec-jc"),
         "journal_pos": 10,
+        "label": "work",
         "migration_id": _h32("sec-mig-1"),
         "network": "main",
         "outstanding_exposure": [],
@@ -2155,6 +2057,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd16.add_draft16_conformance_cases(add)
     import build_draft17_suite as bd17
     bd17.add_draft17_conformance_cases(add)
+    import build_draft18_suite as bd18
+    bd18.add_draft18_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

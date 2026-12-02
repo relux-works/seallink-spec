@@ -1650,6 +1650,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     mig_inv = {
         "holder_name": "id/alice",
         "items": [{"media_type": "message/rfc822", "path": "mail/2026/msg1.eml", "sha256": _h32("eml1"), "size_bytes": "512"}],
+        "label": "work",
         "migration_id": mig_id,
         "service_type": "mail",
     }
@@ -1664,6 +1665,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "issued_at": fx_m4["chain"]["now"],
         "journal_commitment": _h32("d7-m4-jc"),
         "journal_pos": 42,
+        "label": "work",
         "migration_id": mig_id,
         "network": "main",
         "outstanding_exposure": [],
@@ -1991,7 +1993,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     gid_cp = sl.object_id(fx_b8_cp["bundle"]["grants"][0]["payload"])
     fx_b8_cp["journal"]["quotas_used"] = [{
         "bucket_id": "term",
-        "quota_key": "seallink/count|station:id/station-a:slot1|starts|term",
+        "quota_key": ["seallink/count", "station:id/station-a:slot1", "starts", "term"],
         "scope": f"own:{gid_cp}",
         "used": 5,  # max == 5 -> starts exhausted!
     }]
@@ -3387,11 +3389,11 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     fx_m5["bundle"]["manifests"][dest_man5_h] = dest_man5
     fx_m5["chain"]["names"]["id/mail-host-c"] = sv.make_name_history("id/mail-host-c", dest_reg5, dest_pol5, {"m": {"h": dest_man5_h, "s": 1}}, first_height=748000, update_height=749000)
     mig5_id = _h32("d7-m5-id")
-    mig5_inv = {"holder_name": "id/alice", "items": [], "migration_id": mig5_id, "service_type": "mail"}
+    mig5_inv = {"holder_name": "id/alice", "items": [], "label": "work", "migration_id": mig5_id, "service_type": "mail"}
     mig5_sha = sl.sha256(sl.jcs_encode(mig5_inv)).hex()
     h_pin5 = {"name": "id/alice", "owner_policy": fx_m5["_alice_owner_pol"], "registration": fx_m5["_alice_reg"]}
     s_pin5 = {"name": "id/mail-host-a", "owner_policy": fx_m5["_host_owner_pol"], "registration": fx_m5["_host_reg"]}
-    mig5_p = {"dest_executor": dest_pin5, "genesis": GENESIS_MAIN, "holder": h_pin5, "inventory_sha256": mig5_sha, "issued_at": fx_m5["chain"]["now"], "journal_commitment": _h32("d7-m5-jc"), "journal_pos": 10, "migration_id": mig5_id, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s_pin5, "type": "seallink-migration/1"}
+    mig5_p = {"dest_executor": dest_pin5, "genesis": GENESIS_MAIN, "holder": h_pin5, "inventory_sha256": mig5_sha, "issued_at": fx_m5["chain"]["now"], "journal_commitment": _h32("d7-m5-jc"), "journal_pos": 10, "label": "work", "migration_id": mig5_id, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s_pin5, "type": "seallink-migration/1"}
     mig5_env = sl.sign_envelope(mig5_p, [fx_m5["_keys"]["host_rcpt"]["sk"]])
     ha5_ok = sl.sign_envelope({"expires_at": fx_m5["chain"]["now"] + 3600, "genesis": GENESIS_MAIN, "issued_at": fx_m5["chain"]["now"] - 10, "network": "main", "nonce": _h32("d7-m5-ha"), "party_id": "h", "party_name": "id/alice", "party_role": "holder", "target_id": sl.object_id(mig5_p), "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [fx_m5["_keys"]["alice_gr"]["sk"]])
     f_stmt5 = sl.sign_envelope(

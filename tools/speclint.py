@@ -72,7 +72,8 @@ CODE_RE = re.compile(r"\b((?:" + "|".join(REFUSAL_PREFIXES) + r")[A-Z0-9_]+)\b")
 DOMAIN_ONLY_TAGS = frozenset({
     "seallink-clause/1",
     "seallink-guardian-approval/1",
-    "seallink-journal/1",
+    "seallink-journal-init/1",
+    "seallink-journal-step/1",
     "seallink-merkle-leaf/1",
     "seallink-merkle-node/1",
     "seallink-set-mask/1",
@@ -475,11 +476,19 @@ def execute_traces_and_matrix(
         else:
             for idx, (got_jw, exp_jw) in enumerate(zip(rc.journal_writes, exp_c["journal_chain"])):
                 _assert_journal_write(got_jw, exp_jw, f"trace-03/step_c[{idx}]", errors)
-            for bal_k, exp_bal in exp_c["expected_settled_balances"].items():
-                sc, qk = bal_k.split("|", 1)
-                got_bal = jr_a.quotas_used.get((sc, sv._normalize_qkey(qk), "term"))
-                if got_bal != exp_bal:
-                    errors.append(f"trace-03 step_c balance {bal_k}: expected {exp_bal}, got {got_bal}")
+            exp_bals = exp_c["expected_settled_balances"]
+            if isinstance(exp_bals, list):
+                for b_item in exp_bals:
+                    qk_norm = sv._normalize_qkey(b_item["quota_key"])
+                    got_bal = jr_a.quotas_used.get((b_item["account"], qk_norm, b_item["bucket_id"]))
+                    if got_bal != b_item["used"]:
+                        errors.append(f"trace-03 step_c balance {b_item['account']}|{qk_norm}: expected {b_item['used']}, got {got_bal}")
+            else:
+                for bal_k, exp_bal in exp_bals.items():
+                    sc, qk = bal_k.split("|", 1)
+                    got_bal = jr_a.quotas_used.get((sc, sv._normalize_qkey(qk), "term"))
+                    if got_bal != exp_bal:
+                        errors.append(f"trace-03 step_c balance {bal_k}: expected {exp_bal}, got {got_bal}")
         exec_checks += 1
 
         # Step D: unauthenticated forged replay -> WIRE_SIGNATURE
@@ -1240,11 +1249,18 @@ def main() -> int:
     errors: list[str] = []
     warnings: list[str] = []
 
-    # 0. Reference crypto & cold RPC adapter self-tests
+    # 0. Reference crypto, verifier, & cold RPC adapter self-tests
     try:
         sl.self_test()
     except AssertionError as exc:
         errors.append(f"seallink_ref.self_test failed: {exc}")
+    if args.fail_fast and errors:
+        print(f"ERROR: {errors[0]}")
+        return 1
+    try:
+        sv.self_test()
+    except AssertionError as exc:
+        errors.append(f"seallink_verifier.self_test failed: {exc}")
     if args.fail_fast and errors:
         print(f"ERROR: {errors[0]}")
         return 1
@@ -1566,6 +1582,41 @@ def main() -> int:
     for sname_c, sdoc_c in schemas.items():
         _audit_closed_objects(sdoc_c, sname_c)
 
+    # (c2) D18-B12 / R17-8 H-3: Verify runner-contract.schema.json has ZERO empty {} runner input stubs
+    #      AND verify object-types.json max_bytes / flags parity against schemas & prose!
+    rc_sch = schemas.get("runner-contract.schema.json", {})
+    if isinstance(rc_sch, dict):
+        for def_k, def_v in rc_sch.get("$defs", {}).items():
+            if def_k.endswith("Inputs") and isinstance(def_v, dict):
+                if def_v.get("type") != "object" or def_v.get("additionalProperties") is not False or not def_v.get("properties"):
+                    errors.append(f"D18-B12: schemas/runner-contract.schema.json#/$defs/{def_k} MUST be a closed typed object with explicit properties")
+    if "object-types.json" in registries:
+        reg_internal = set(registries["object-types.json"].get("reserved_internal_domains", []))
+        if reg_internal != set(DOMAIN_ONLY_TAGS):
+            errors.append(f"SL-ARCH-010: registry/object-types.json reserved_internal_domains mismatch with DOMAIN_ONLY_TAGS: diff={sorted(reg_internal ^ set(DOMAIN_ONLY_TAGS))}")
+        ot_by_name: dict[str, dict[str, Any]] = {}
+        for ot_e in registries["object-types.json"].get("types", []):
+            ot_n = ot_e.get("type")
+            if isinstance(ot_n, str):
+                ot_by_name[ot_n] = ot_e
+            mb = ot_e.get("max_bytes")
+            if not isinstance(mb, int) or mb <= 0 or mb > 1048576:
+                errors.append(f"R17-8 H-3: registry/object-types.json '{ot_n}' invalid max_bytes={mb!r}")
+            if ot_n == "seallink-log-checkpoint/1" and "checkpoint_object_ids" in json.dumps(ot_e):
+                errors.append("D18-B02: registry/object-types.json still references stale checkpoint_object_ids")
+        if spec01_path.exists():
+            spec01_mb_txt = spec01_path.read_text(encoding="utf-8")
+            for mb_val_s, ot_ref_s in re.findall(r"`(\d+)`\s+for\s+`(seallink-[a-z0-9-]+/\d+)`", spec01_mb_txt):
+                if ot_ref_s in ot_by_name and ot_by_name[ot_ref_s].get("max_bytes") != int(mb_val_s):
+                    errors.append(
+                        f"R17-8 H-3: SPEC-01 cites max_bytes={mb_val_s} for {ot_ref_s}, "
+                        f"but registry/object-types.json has {ot_by_name[ot_ref_s].get('max_bytes')}"
+                    )
+    if "key-roles.json" in registries:
+        kr_names = {r.get("role") for r in registries["key-roles.json"].get("roles", []) if isinstance(r, dict)}
+        if "moderator" not in kr_names:
+            errors.append("D18-M09: registry/key-roles.json missing 'moderator' role")
+
     # (d) L5-L13: Automated parity check — PROFILE-{mail,agent}-v1.md `Supported where Predicates` tables vs registry/actions.json
     if "actions.json" in registries:
         reg_actions_by_name = {
@@ -1707,6 +1758,97 @@ def main() -> int:
 
     for vname_r, vdoc_r in vectors.items():
         _audit_vector_refusals(vdoc_r, vname_r)
+
+    # 7c. D18-DEC-4 / D18-B11: Strict ChainView & Witness Profile W fixture integrity gate!
+    def _audit_chainview_integrity(
+        ch_d: dict[str, Any],
+        ctx: str,
+        *,
+        is_positive: bool,
+        allow_bad_blocks: bool = False,
+        allow_bad_prevout: bool = False,
+    ) -> None:
+        blocks = ch_d.get("blocks")
+        if not allow_bad_blocks and isinstance(blocks, dict):
+            vals = list(blocks.values())
+            if len(set(vals)) != len(vals):
+                errors.append(f"D18-DEC-4 fixture integrity ({ctx}): blocks maps two distinct hashes to the same height")
+            th = ch_d.get("tip_hash")
+            th_h = ch_d.get("tip_height")
+            if isinstance(th, str) and isinstance(th_h, int) and th in blocks and blocks[th] != th_h:
+                errors.append(f"D18-DEC-4 fixture integrity ({ctx}): blocks[tip_hash]={blocks[th]} != tip_height={th_h}")
+        txs = ch_d.get("txs")
+        if not isinstance(txs, dict):
+            return
+        for txid_k, tx_v in txs.items():
+            if not isinstance(tx_v, dict):
+                continue
+            if is_positive and "opreturn_hex" in tx_v:
+                errors.append(f"D18-DEC-4 fixture integrity ({ctx} tx {txid_k[:12]}): positive fixture MUST use indexed outputs[] instead of bare opreturn_hex")
+            if not allow_bad_prevout:
+                for inp_i, inp_v in enumerate(tx_v.get("inputs") or []):
+                    if not isinstance(inp_v, dict):
+                        continue
+                    ptx_id = inp_v.get("prev_txid")
+                    pv_i = inp_v.get("prev_vout")
+                    in_spk = inp_v.get("prevout_script_pubkey_hex")
+                    if isinstance(ptx_id, str) and ptx_id in txs and isinstance(in_spk, str):
+                        p_outs = txs[ptx_id].get("outputs") if isinstance(txs[ptx_id], dict) else None
+                        if isinstance(p_outs, dict) and str(pv_i) in p_outs:
+                            out_spk = p_outs[str(pv_i)].get("script_pubkey_hex")
+                            if isinstance(out_spk, str) and out_spk != in_spk:
+                                errors.append(f"D18-DEC-4 fixture integrity ({ctx} tx {txid_k[:12]} in[{inp_i}]): prevout_script_pubkey_hex disagrees with funding tx output")
+            if is_positive and tx_v.get("confirmed_height") is not None:
+                outs_m = tx_v.get("outputs") if isinstance(tx_v.get("outputs"), dict) else {}
+                has_slnk_out = any(
+                    isinstance(ov, dict) and isinstance(ov.get("script_pubkey_hex"), str) and ov["script_pubkey_hex"].startswith("6a05534c4e4b")
+                    for ov in outs_m.values()
+                )
+                if has_slnk_out and not (isinstance(tx_v.get("inputs"), list) and len(tx_v["inputs"]) >= 1):
+                    errors.append(f"D18-DEC-4 fixture integrity ({ctx} tx {txid_k[:12]}): positive Profile-W SLNK tx missing non-empty inputs[]")
+
+    for tname_i in (
+        "trace-01-mail-offline-revoke.json",
+        "trace-02-guardian-succession-assent.json",
+        "trace-03-delegation-pool-single-use.json",
+        "trace-04-agent-guardian-intake.json",
+    ):
+        tdoc_i = vectors.get(tname_i)
+        if isinstance(tdoc_i, dict):
+            for ck_i in ("initial_chain_state", "chain_state"):
+                if isinstance(tdoc_i.get(ck_i), dict):
+                    _audit_chainview_integrity(tdoc_i[ck_i], f"{tname_i}.{ck_i}", is_positive=True)
+    if "security-conformance.json" in vectors:
+        for sc_i in vectors["security-conformance.json"].get("cases", []):
+            cid_i = sc_i.get("id", "?")
+            run_i = sc_i.get("runner", "")
+            ev_i = str(sc_i.get("expected_verdict") or "")
+            er_i = str(sc_i.get("expected_refusal") or "")
+            is_pos_i = ev_i.startswith("ADMIT")
+            bad_blk_ok = (run_i == "chain_obs") or er_i in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")
+            bad_prev_ok = er_i in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")
+            inp_i = sc_i.get("inputs", {})
+            if isinstance(inp_i.get("chain"), dict):
+                _audit_chainview_integrity(inp_i["chain"], f"sec[{cid_i}]", is_positive=is_pos_i, allow_bad_blocks=bad_blk_ok, allow_bad_prevout=bad_prev_ok)
+            for lk_i in ("steps", "pre_restart_steps", "post_restart_steps"):
+                for st_idx_i, st_i in enumerate(inp_i.get(lk_i, []) if isinstance(inp_i.get(lk_i), list) else []):
+                    if isinstance(st_i, dict) and isinstance(st_i.get("chain"), dict):
+                        st_pos = is_pos_i and str(st_i.get("want_verdict") or "ADMIT").startswith("ADMIT")
+                        _audit_chainview_integrity(st_i["chain"], f"sec[{cid_i}].{lk_i}[{st_idx_i}]", is_positive=st_pos, allow_bad_blocks=bad_blk_ok, allow_bad_prevout=bad_prev_ok or not st_pos)
+    if "refusal-coverage-matrix.json" in vectors:
+        for mc_i in vectors["refusal-coverage-matrix.json"].get("cases", []):
+            run_m = mc_i.get("runner", "")
+            code_m = mc_i.get("code", "?")
+            inp_m = mc_i.get("inputs", {})
+            if isinstance(inp_m.get("chain"), dict):
+                _audit_chainview_integrity(
+                    inp_m["chain"],
+                    f"matrix[{code_m}]",
+                    is_positive=False,
+                    allow_bad_blocks=(run_m == "chain_obs" or code_m in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")),
+                    allow_bad_prevout=(code_m in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")),
+                )
+
     vector_checks, exec_checks, covered_cnt, mutations_killed = verify_all_vectors(
         vectors, registered_codes, args.require_jsonschema, errors, fail_fast=args.fail_fast
     )

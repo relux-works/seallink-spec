@@ -176,6 +176,9 @@ def _build_delegation_base(
         0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(c2_env), "grant_id": c2_id, "type": "seallink-issuance/1"}).hex()
     ).hex()
 
+    f_del_k = _kp("del-fund-k")
+    f_del_pol = {"kind": "key", "pk": f_del_k["comp"]}
+    f_del_tx = _h32("del-fund-tx")
     chain = rm.sync_chain_tip({
         "network": "main",
         "genesis": GENESIS_MAIN,
@@ -191,19 +194,29 @@ def _build_delegation_base(
             )
         },
         "txs": {
+            f_del_tx: {
+                "confirmed_height": 749980,
+                "outputs": {
+                    "0": {"script_pubkey_hex": _spk_hex(f_del_pol), "spent_by_txid": rows_tx},
+                    "1": {"script_pubkey_hex": _spk_hex(f_del_pol), "spent_by_txid": p_seal_tx},
+                    "2": {"script_pubkey_hex": _spk_hex(f_del_pol), "spent_by_txid": c1_stx},
+                    "3": {"script_pubkey_hex": _spk_hex(f_del_pol), "spent_by_txid": c2_stx},
+                },
+            },
             rows_tx: {
                 "confirmed_height": 749990,
+                "inputs": [rm.make_policy_input(f_del_tx, 0, f_del_pol)],
                 "outputs": {
                     "0": {"script_pubkey_hex": _spk_hex(row_coin_pol), "spent_by_txid": c1_itx},
                     "1": {"script_pubkey_hex": _spk_hex(row_coin_pol), "spent_by_txid": c2_itx},
                     "2": {"script_pubkey_hex": _spk_hex(row_coin_pol)},
                 },
             },
-            p_seal_tx: {"confirmed_height": 750002, "inputs": [sv.make_segwit_input(_h32("pf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(p_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
+            p_seal_tx: {"confirmed_height": 750002, "inputs": [rm.make_policy_input(f_del_tx, 1, f_del_pol)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(p_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
             p_iss_tx: {"confirmed_height": 750005, "inputs": [rm.make_policy_input(p_seal_tx, 1, org_owner_pol)], "opreturn_hex": p_iss_opret, "outputs": {}},
-            c1_stx: {"confirmed_height": 750101, "inputs": [sv.make_segwit_input(_h32("c1f"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(c1_spol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
+            c1_stx: {"confirmed_height": 750101, "inputs": [rm.make_policy_input(f_del_tx, 2, f_del_pol)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(c1_spol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
             c1_itx: {"confirmed_height": 750102, "inputs": [rm.make_policy_input(rows_tx, 0, row_coin_pol), rm.make_policy_input(c1_stx, 1, org_owner_pol)], "opreturn_hex": c1_iss_opret, "outputs": {}},
-            c2_stx: {"confirmed_height": 750101, "inputs": [sv.make_segwit_input(_h32("c2f"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(c2_spol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
+            c2_stx: {"confirmed_height": 750101, "inputs": [rm.make_policy_input(f_del_tx, 3, f_del_pol)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(c2_spol)}, "1": {"script_pubkey_hex": _spk_hex(org_owner_pol)}}},
             c2_itx: {"confirmed_height": 750102, "inputs": [rm.make_policy_input(rows_tx, 1, row_coin_pol), rm.make_policy_input(c2_stx, 1, org_owner_pol)], "opreturn_hex": c2_iss_opret, "outputs": {}},
         },
     })
@@ -221,6 +234,7 @@ def _build_delegation_base(
         "c2_itx": c2_itx,
         "c2_stx": c2_stx,
         "c2_spol": c2_spol,
+        "row_coin_pol": row_coin_pol,
         "make_inv": make_inv,
         "chain": chain,
         "executor_cfg": {
@@ -1808,6 +1822,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         inv_obj: Any = {
             "holder_name": "id/alice",
             "items": [{"media_type": "message/rfc822", "path": "mail/m1.eml", "sha256": _h32("m1"), "size_bytes": "128"}],
+            "label": "work",
             "migration_id": mid,
             "service_type": "mail",
         }
@@ -1823,6 +1838,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "issued_at": 1795220000,
             "journal_commitment": _h32("mig-jc"),
             "journal_pos": 10,
+            "label": "work",
             "migration_id": mid,
             "network": "main",
             "outstanding_exposure": [],
@@ -1876,7 +1892,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             eb["fencing_statement"] = f_stmt
         j = {"journal_id": _h32("mig-j"), "migrations_applied": [mid] if dup_mid else []}
         out_m: dict[str, Any] = {"migration": menv, "export_bundle": eb, "journal": j, "chain": ch_m, "manifests": mans, "local_executor_pin": dest_pin}
-        if dup_mid and ch_m is not None:
+        if ch_m is not None:
             dst_rcpt = _kp("mig-dup-dst-rcpt")
             dst_man = {
                 "network": "main",
@@ -1891,15 +1907,17 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
                 "id/mail-svc-2", dest_pin["registration"], dest_pin["owner_policy"],
                 {"m": {"h": dst_man_h, "s": 1}}, first_height=748000, update_height=749000,
             )
+            if not miss_src_man:
+                mans[dst_man_h] = dst_man
+        if dup_mid and ch_m is not None:
             al_man_d = copy.deepcopy(fx["_alice_man"])
-            al_man_d["providers"] = [{"label": "dest-mail", "provider": dest_pin, "service_type": "mail"}]
+            al_man_d["providers"] = [{"label": "work", "provider": dest_pin, "service_type": "mail"}]
             al_man_d_h = sl.content_addr(al_man_d)
             ch_m["names"]["id/alice"] = sv.make_name_history(
                 "id/alice", fx["_alice_reg"], fx["_alice_owner_pol"],
                 {"link": {"grant": fx["_keys"]["alice_gr"]["xonly"]}, "m": {"h": al_man_d_h, "s": 1}},
                 first_height=748000, update_height=749000,
             )
-            mans[dst_man_h] = dst_man
             mans[al_man_d_h] = al_man_d
             out_m["holder_assent"] = sl.sign_envelope(
                 {

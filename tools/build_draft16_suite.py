@@ -591,8 +591,11 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
                 "checkpoint_object_id": eco_rbf["cp2_oid"],
                 "checkpoint_state_id": sl.checkpoint_state_id(eco_rbf["cp2_env"]["payload"]),
                 "checkpoint_txid": eco_rbf["cp2_tx"],
+                "checkpoints_peaks": [eco_rbf["cp2_env"]["payload"]["checkpoints_root"]],
                 "checkpoints_root": eco_rbf["cp2_env"]["payload"]["checkpoints_root"],
-                "confirmed_height": 749990, "denials_root": sl.SMT_EMPTY_ROOT,
+                "confirmed_height": 749990,
+                "cumulative_entries_count": eco_rbf["cp2_env"]["payload"]["cumulative_entries_count"],
+                "denials_root": sl.SMT_EMPTY_ROOT,
                 "issuer_name": eco_rbf["iss_name"], "issuer_registration": eco_rbf["iss_reg"],
                 "log_id": eco_rbf["log_id"], "max_seq": 2,
                 "next_log_outpoint": {"txid": eco_rbf["cp2_tx"], "vout": 1},
@@ -814,7 +817,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "nbits_hex": "1c007fff",
         "recent_11_times": [1303000001],
     }
-    gen_main_cur = {"height": 0, "owner_policy": fx0["_alice_owner_pol"], "txid": _h32("d16-spv-main-cur"), "vout": 0}
+    gen_main_cur = {"height": 0, "owner_policy": fx0["_alice_owner_pol"], "registration_height": 0, "txid": _h32("d16-spv-main-cur"), "vout": 0}
     spv_page_main = {
         "cursor_height": 0,
         "cursor_owner_policy": fx0["_alice_owner_pol"],
@@ -1596,7 +1599,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-mut-wire-tier2-next-cursor-branch-refuse",
         ["SL-ARTF-005"],
         "raw_wire",
-        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"height": 0, "owner_policy": br_pol_t2, "txid": _h32("nc-tx"), "vout": 0}, "updates": []}},
+        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"height": 0, "owner_policy": br_pol_t2, "registration_height": 0, "txid": _h32("nc-tx"), "vout": 0}, "updates": []}},
         "REFUSE",
         "CHAIN_SCRIPT_UNSUPPORTED",
         "draft.16: Tier2NameHistoryPage with branch next_cursor.owner_policy MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",

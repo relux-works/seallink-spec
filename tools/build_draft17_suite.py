@@ -123,12 +123,18 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     assert sl.checkpoint_state_id(cp3_rbf_p) == sl.checkpoint_state_id(eco1["cp3_env"]["payload"])
 
     ch_rbf3 = copy.deepcopy(eco1["chain_at_cp3"])
-    # Orphan original cp1/cp2/cp3 txs cleanly and replace chain with cp1_rbf -> cp2_rbf -> cp3_rbf!
+    # Orphan original cp1/cp2/cp3 txs cleanly (removing any block hashes at their heights) and replace chain with cp1_rbf -> cp2_rbf -> cp3_rbf!
+    old_heights = set()
     for old_tx in (eco1["cp1_tx"], eco1["cp2_tx"], eco1["cp3_tx"]):
-        old_bh = ch_rbf3["txs"][old_tx].get("block_hash")
+        old_rec = ch_rbf3["txs"].get(old_tx, {})
+        old_bh = old_rec.get("block_hash")
         if old_bh:
             ch_rbf3["blocks"].pop(old_bh, None)
+        if old_rec.get("confirmed_height") is not None:
+            old_heights.add(int(old_rec["confirmed_height"]))
         ch_rbf3["txs"].pop(old_tx, None)
+    for bh_k in [k for k, v in ch_rbf3["blocks"].items() if int(v) in old_heights]:
+        ch_rbf3["blocks"].pop(bh_k, None)
     ch_rbf3["txs"][eco1["gen_op"]["txid"]]["outputs"]["0"]["spent_by_txid"] = cp1_rbf_tx
     ch_rbf3["txs"][cp1_rbf_tx] = {
         "block_hash": _h32("d17-rbf3-blk1"),
@@ -372,7 +378,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         src_rcpt = fx_m["_keys"]["host_rcpt"]
         dst_rcpt = _kp(f"d17-mig-dst-rcpt-{tag}")
         mid = _h32(f"d17-mig-id-{tag}")
-        inv_obj = {"holder_name": "id/alice", "items": items, "migration_id": mid, "service_type": "mail"}
+        inv_obj = {"holder_name": "id/alice", "items": items, "label": "work", "migration_id": mid, "service_type": "mail"}
         inv_sha = sl.sha256(sl.jcs_encode(inv_obj)).hex()
         dest_pin = {"name": "id/mail-svc-d17", "owner_policy": fx_m["_host_owner_pol"], "registration": {"txid": _h32(f"d17-dst-reg-{tag}"), "vout": 0}}
         src_pin = {"name": "id/mail-host-a", "owner_policy": fx_m["_host_owner_pol"], "registration": fx_m["_host_reg"]}
@@ -380,7 +386,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         mp = {
             "dest_executor": dest_pin, "genesis": GENESIS_MAIN, "holder": holder_pin, "inventory_sha256": inv_sha,
             "issued_at": now0, "journal_commitment": _h32(f"d17-mig-jc-{tag}"), "journal_pos": 10,
-            "migration_id": mid, "network": "main", "outstanding_exposure": [], "service_type": "mail",
+            "label": "work", "migration_id": mid, "network": "main", "outstanding_exposure": [], "service_type": "mail",
             "source_executor": src_pin, "type": "seallink-migration/1",
         }
         menv = sl.sign_envelope(mp, [src_rcpt["sk"]])
@@ -766,11 +772,15 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "opreturn_hex": sl.encode_opreturn(0x08, sl.signing_digest(t_6d_ok_p).hex()).hex(),
         "outputs": {},
     }
+    ch_6d_ok = copy.deepcopy(ch_6d)
+    ch_6d_ok["txs"][c_6d_seal["txid"]]["outputs"][str(c_6d_seal["vout"])]["spent_by_txid"] = c_6d_spend_ok
+    ch_6d_badw = copy.deepcopy(ch_6d)
+    ch_6d_badw["txs"][c_6d_seal["txid"]]["outputs"][str(c_6d_seal["vout"])]["spent_by_txid"] = c_6d_spend_badw
     add(
         "d17-dec6d-termination-0x08-seal-spend-profile-w-admit",
         ["SL-CONT-007", "SL-LDGR-008"],
         "termination",
-        {"chain": ch_6d, "contract": c_6d, "spend_txid": c_6d_spend_ok, "termination": t_6d_ok},
+        {"chain": ch_6d_ok, "contract": c_6d, "spend_txid": c_6d_spend_ok, "termination": t_6d_ok},
         "ADMIT",
         None,
         "draft.17 (#6d): 0x08 termination tx spending contract.seal under Profile W admits cleanly.",
@@ -788,7 +798,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "d17-dec6d-termination-0x08-bad-profile-w-refuse",
         ["SL-CONT-007", "SL-LDGR-008"],
         "termination",
-        {"_preserve_bad_witness_txids": [c_6d_spend_badw], "chain": ch_6d, "contract": c_6d, "spend_txid": c_6d_spend_badw, "termination": t_6d_ok},
+        {"_preserve_bad_witness_txids": [c_6d_spend_badw], "chain": ch_6d_badw, "contract": c_6d, "spend_txid": c_6d_spend_badw, "termination": t_6d_ok},
         "REFUSE",
         "CHAIN_TX_CONSTRUCTION",
         "draft.17 (#6d): 0x08 termination spend_txid violating Profile W (non-SIGHASH_ALL 0x81) MUST refuse CHAIN_TX_CONSTRUCTION.",
@@ -1361,38 +1371,9 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # ========================================================================
-    # SECTION 8 (Cluster B): FencedJournal CAS / bind_chain / check_continuity / commit_result / LedgerBindingProfile
+    # SECTION 8 (Cluster B): Wire-level journal & delegation validation
+    # (Python-internal FencedJournal CAS helper tests moved to seallink_verifier.self_test() per D18-B12.)
     # ========================================================================
-    for mode_j, want_vj, want_cj in [
-        ("normalize_qkey_bad", "REFUSE", "WIRE_MEMBER"),
-        ("bind_nonempty", "REFUSE", "CHAIN_MISMATCH"),
-        ("bind_ew_mismatch", "REFUSE", "CHAIN_MISMATCH"),
-        ("cont_unbound", "REFUSE", "JOURNAL_LOST"),
-        ("cont_ew_net", "REFUSE", "JOURNAL_LOST"),
-        ("cont_wrong_jid", "REFUSE", "JOURNAL_LOST"),
-        ("cont_recovery_fenced", "REFUSE", "JOURNAL_FENCED"),
-        ("cont_recovery_eq_fenced", "REFUSE", "JOURNAL_FENCED"),
-        ("cont_recovery_gt_admit", "ADMIT", None),
-        ("unbound_append", "REFUSE", "JOURNAL_LOST"),
-        ("uncertain_nonzero_released", "REFUSE", "WIRE_MEMBER"),
-        ("closure_fenced", "REFUSE", "JOURNAL_FENCED"),
-        ("closure_lost", "REFUSE", "JOURNAL_LOST"),
-        ("closure_wire_val", "REFUSE", "WIRE_SIZE"),
-        ("wrong_jid", "REFUSE", "JOURNAL_LOST"),
-        ("pos_ahead", "REFUSE", "JOURNAL_FENCED"),
-        ("wrong_commit", "REFUSE", "JOURNAL_LOST"),
-        ("commit_non_str_qkey", "REFUSE", "WIRE_MEMBER"),
-        ("commit_dup_norm_qkey", "REFUSE", "WIRE_MEMBER"),
-    ]:
-        add(
-            f"d17-mut-journal-{mode_j}",
-            ["SL-GRNT-014", "SL-GRNT-015"],
-            "journal_cas_fence",
-            {"journal_id": _h32(f"d17-jcas-{mode_j}"), "mode": mode_j},
-            want_vj,
-            want_cj,
-            f"draft.17 (FencedJournal CAS): mode={mode_j} -> {want_vj}/{want_cj}.",
-        )
 
     # Step 8 wire-level uncertain settlement with non-zero released -> WIRE_MEMBER (L1892)
     j_bad_unc = {
@@ -1679,7 +1660,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     ch_mra1["names"]["id/alice"] = sv.make_name_history("id/alice", fx0["_alice_reg"], fx0["_alice_owner_pol"], {"m": {"h": sl.content_addr(man_s1), "s": 2}}, first_height=748000, update_height=749000)
     ch_mra2 = copy.deepcopy(fx0["chain"])
     ch_mra2["names"]["id/alice"] = sv.make_name_history("id/alice", fx0["_alice_reg"], fx0["_alice_owner_pol"], {"m": {"h": sl.content_addr(man_s2), "s": 3}}, first_height=748000, update_height=749000)
-    j_mrem = {"journal_id": _h32("d17-j-mrem"), "manifest_heads": [{"name": "id/alice", "reg_key": f"{fx0['_alice_reg']['txid']}:{fx0['_alice_reg']['vout']}", "removed_sets": {"auth": 1}, "seq": 1, "sets": {}, "sha256": _h32("mh0")}]}
+    j_mrem = {"journal_id": _h32("d17-j-mrem"), "manifest_heads": [{"anchoring_txid": ch_mra1["names"]["id/alice"]["updates"][-1]["txid"], "name": "id/alice", "reg_key": f"{fx0['_alice_reg']['txid']}:{fx0['_alice_reg']['vout']}", "removed_sets": {"auth": 1}, "seq": 1, "sets": {}, "sha256": _h32("mh0")}]}
     add("d17-mut-manifest-readd-removed-set-eq-seq-refuse", ["SL-IDEN-008"], "name_resolve", {"chain": ch_mra1, "check_manifest": True, "journal": j_mrem, "manifests": {sl.content_addr(man_s1): man_s1}, "name": "id/alice"}, "REFUSE", "MANIFEST_ROLLBACK", "draft.17 (L3558): Re-adding removed set 'auth' at exact removed seq=1 MUST refuse MANIFEST_ROLLBACK.")
     add("d17-mut-manifest-readd-removed-set-gt-seq-admit", ["SL-IDEN-008"], "name_resolve", {"chain": ch_mra2, "check_manifest": True, "journal": j_mrem, "manifests": {sl.content_addr(man_s2): man_s2}, "name": "id/alice"}, "ADMIT", None, "draft.17 (L3558): Re-adding removed set 'auth' at strictly higher seq=2 admits.")
 
@@ -1736,7 +1717,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "anchor_txid": anc_hist_mm, "chain": of_oid_mm2["chain"], "credential": cr_hist_mm,
         "origin_bundle": of_oid_mm2["origin_bundle"],
         "trusted_origin_issuer_pins": of_oid_mm2["trusted_origin_issuer_pins"],
-    }, "REFUSE", "ORIGIN_UNVERIFIED", "draft.17 (L3116): Eternal credential with subject.mode='name' whose historical link.origin disagrees with origin_bundle MUST refuse ORIGIN_UNVERIFIED.")
+    }, "REFUSE", "ORIGIN_BINDING_INVALID", "draft.18 (D18-H03): Eternal credential with subject.mode='name' verifies full 0x0c/0x13 binding at h_anchor and refuses ORIGIN_BINDING_INVALID on mismatched link.origin.")
 
     # verify_auth_challenge & verify_auth_upgrade clock regression (L3618 & L3793 — unshadowed!)
     ch_ac_clk = copy.deepcopy(ch_f2)
@@ -1757,8 +1738,8 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     }
     up_clk_env = sl.sign_envelope(up_clk_p, [p256_sk], alg="fido2-es256", rp_id="sso.example.org", origin="https://sso.example.org", fido2_flags=0x05)
     j_up_used = {"journal_id": _h32("d17-up-used")}
-    add("d17-mut-auth-upgrade-clock-regression-refuse", ["SL-LDGR-015"], "auth_upgrade", {"auth_proof": aps_f2[0], "chain": ch_ac_clk, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_rp_id": "sso.example.org", "expected_service_id": "id/sso-host", "journal": j_up_used, "manifests": {man_f2_h: man_f2}, "upgrade": up_clk_env}, "REFUSE", "CHAIN_CLOCK_ERROR", "draft.17 (L3793): AuthUpgrade with chain.now < clock_watermark MUST refuse CHAIN_CLOCK_ERROR before challenge check.", module="webauthn-fido2")
-    add("d17-mut-auth-upgrade-clock-eq-watermark-admit", ["SL-LDGR-015"], "auth_upgrade", {"auth_proof": aps_f2[0], "chain": ch_ac_eq, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_rp_id": "sso.example.org", "expected_service_id": "id/sso-host", "journal": _f2_j(n_up_clk, "id/sso-host", purpose="auth-upgrade"), "manifests": {man_f2_h: man_f2}, "upgrade": up_clk_env}, "ADMIT", None, "draft.17 (L3792): AuthUpgrade with exact chain.now == clock_watermark admits.", module="webauthn-fido2")
+    add("d17-mut-auth-upgrade-clock-regression-refuse", ["SL-LDGR-015"], "auth_upgrade", {"auth_proof": aps_f2[0], "chain": ch_ac_clk, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_rp_id": "sso.example.org", "expected_service_id": "id/sso-host", "journal": j_up_used, "manifests": {man_f2_h: man_f2}, "upgrade": up_clk_env}, "REFUSE", "CHAIN_CLOCK_ERROR", "draft.17 (L3793): AuthUpgrade with chain.now < clock_watermark MUST refuse CHAIN_CLOCK_ERROR before challenge check.", module="webauthn-fido2")
+    add("d17-mut-auth-upgrade-clock-eq-watermark-admit", ["SL-LDGR-015"], "auth_upgrade", {"auth_proof": aps_f2[0], "chain": ch_ac_eq, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_rp_id": "sso.example.org", "expected_service_id": "id/sso-host", "journal": _f2_j(n_up_clk, "id/sso-host", purpose="auth-upgrade"), "manifests": {man_f2_h: man_f2}, "upgrade": up_clk_env}, "ADMIT", None, "draft.17 (L3792): AuthUpgrade with exact chain.now == clock_watermark admits.", module="webauthn-fido2")
 
     # verify_owner_command: journal=None (L3966), trust_root_pin mismatch (L3980/4000), FIDO2 rp_id missing/mismatch (L4043), FIDO2 presence UV unsatisfied
     dev_f2_seal_tx = _h32("d17-dev-f2-s")

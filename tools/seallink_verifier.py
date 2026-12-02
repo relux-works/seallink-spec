@@ -2644,7 +2644,10 @@ class Tier1Verifier:
             else:
                 auth_s = self._owner_authorship_status(u, updates[idx - 1])
                 if auth_s == "unavailable":
-                    return None, "NAME_HISTORY_UNAVAILABLE"
+                    slnk_u, bad_u = self._extract_slnk_bytes_strict(u)
+                    if at_height is None or int(uh_conf) <= at_height or slnk_u is not None or bad_u:
+                        return None, "NAME_HISTORY_UNAVAILABLE"
+                    continue
                 if auth_s != "yes":
                     continue
                 try:
@@ -3001,7 +3004,6 @@ class Tier1Verifier:
         origin_bundles_by_oid: dict[str, dict[str, Any]] | None = None,
         enforce_origin_if_bound: bool = True,
         forbid_ward: bool = False,
-        historical_existence_only: bool = False,
     ) -> str | None:
         """Universal origin/ward/end/rebind gate for name-resolving entrypoints (D17-B04, Blind Spot #4, L1-09/10)."""
         rebs = nrec.get("_voluntary_rebinds", [])
@@ -3021,17 +3023,12 @@ class Tier1Verifier:
             return None
         if ob is None:
             return "ORIGIN_STATUS_INCOMPLETE" if rebs else "ORIGIN_UNVERIFIED"
-        eff_hist_only = historical_existence_only and not rebs
-        wst, oerr = self.verify_origin_and_status(
-            ob, chain, journal=journal, at_height=at_height, at_time=at_time, historical_existence_only=eff_hist_only
-        )
+        wst, oerr = self.verify_origin_and_status(ob, chain, journal=journal, at_height=at_height, at_time=at_time)
         if oerr:
             return oerr
         assert wst is not None
-        if eff_hist_only:
-            if isinstance(hist_oid, str) and wst["origin_id"] != hist_oid:
-                return "ORIGIN_UNVERIFIED"
-            return None
+        if isinstance(hist_oid, str) and wst["origin_id"] != hist_oid:
+            return "ORIGIN_UNVERIFIED"
         if forbid_ward and wst["capacity"] == "ward":
             return "WARD_AUTONOMOUS_FORBIDDEN"
         eb = wst.get("effective_binding", wst["binding"])
@@ -7184,7 +7181,6 @@ class Tier1Verifier:
                     at_height=eval_s_h,
                     at_time=h_anchor_bt,
                     forbid_ward=False,
-                    historical_existence_only=False,
                 )
                 if rb_err_s:
                     return VerifierResult("REFUSE", rb_err_s)
@@ -13928,7 +13924,7 @@ class Tier1Verifier:
             ob_iss_f = self._pick_origin_bundle_for_oid(hist_oid_f, peer_ctx.get("origin_bundle"), peer_ctx.get("origin_bundles_by_oid"))
         else:
             cand_ob_f = peer_ctx.get("origin_bundle")
-            if cand_ob_f is not None and self._origin_bundle_references_reg(cand_ob_f, iss_pin["registration"]):
+            if cand_ob_f is not None:
                 ob_iss_f = cand_ob_f
             elif isinstance(peer_ctx.get("origin_bundles_by_oid"), dict):
                 for cob in peer_ctx["origin_bundles_by_oid"].values():
@@ -15038,7 +15034,154 @@ def self_test() -> None:
     r_act_ok = v.verify_migration(mig_env, eb_act, FencedJournal(_h32("j-mig-ok"), chain_scope=("main", genesis)), _clean_ch(ch_mig), {"id/src": s_man, "id/dst": d_man, "id/holder": h_man_ok}, mode="activate", local_executor_pin=dst_pin)
     assert r_act_ok.verdict == "ADMIT", r_act_ok
 
-    print("seallink_verifier self_test PASS (14 Wave-2 regression suites: D18-DEC-2..7 + D18-B06..B09 + D18-H01..H09 + D18-M02..M14)")
+    # 15. D18-B12: Python-internal FencedJournal CAS / bind_chain / check_continuity / _normalize_qkey / commit_result unit invariants
+    # (Moved out of cross-language JSON vectors so schemas/runner-contract.schema.json stays 100% closed and language-neutral.)
+    j_scope = ("main", genesis)
+    jid_u = _h32("self-jcas")
+
+    def _mk_ext() -> dict[str, Any]:
+        return {
+            "journal_id": jid_u,
+            "network": j_scope[0],
+            "genesis": j_scope[1],
+            "pos": 0,
+            "commitment": sl.journal_commit_init(jid_u, j_scope[0], j_scope[1]),
+            "active_write_token": 1,
+        }
+
+    # (a) _normalize_qkey rejects malformed string
+    try:
+        _normalize_qkey("bad|key")
+        raise AssertionError("expected ValueError")
+    except ValueError as exc:
+        assert str(exc) == "WIRE_MEMBER"
+    # (b) bind_chain on non-empty journal & mismatched external witness
+    j_bn = FencedJournal(jid_u, chain_scope=None)
+    j_bn.pos = 1
+    assert j_bn.bind_chain(*j_scope) == "CHAIN_MISMATCH"
+    j_bew = FencedJournal(jid_u, external_witness={"journal_id": jid_u, "network": "regtest", "pos": 0, "active_write_token": 1}, chain_scope=None)
+    assert j_bew.bind_chain(*j_scope) == "CHAIN_MISMATCH"
+    # (c) check_continuity unbound, network mismatch, wrong jid, recovery fence exact boundaries
+    assert FencedJournal(jid_u, chain_scope=None).check_continuity() == "JOURNAL_LOST"
+    assert FencedJournal(jid_u, external_witness=dict(_mk_ext(), network="regtest"), chain_scope=j_scope).check_continuity() == "JOURNAL_LOST"
+    assert FencedJournal(jid_u, external_witness=dict(_mk_ext(), journal_id=_h32("other-jid")), chain_scope=j_scope).check_continuity() == "JOURNAL_LOST"
+    for r_mode, want_r in [("fenced", "JOURNAL_FENCED"), ("eq", "JOURNAL_FENCED"), ("gt", None)]:
+        jr_c = FencedJournal(jid_u, chain_scope=j_scope)
+        jr_c.append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+        if r_mode == "eq":
+            jr_c.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227200})
+        elif r_mode == "gt":
+            jr_c.append("boundary", {"block_hash": _h32("rb-h"), "block_height": 750000, "header_time": 1795227201})
+        assert jr_c.check_continuity() == want_r, (r_mode, jr_c.check_continuity())
+    # (d) append on unbound journal & uncertain settlement with non-zero released
+    try:
+        FencedJournal(jid_u, chain_scope=None).append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+        raise AssertionError("expected RuntimeError")
+    except RuntimeError as exc:
+        assert str(exc) == "JOURNAL_LOST"
+    try:
+        FencedJournal(jid_u, chain_scope=j_scope).append(
+            "settlement",
+            {"grant_id": _h32("g"), "invocation_id": _h32("i"), "outcome": "uncertain", "recorded_at": 1795220000, "settlements": [{"bucket_id": "term", "quota_key": "seallink/count|x|calls|term", "released": "1", "scope": "grant", "settled": "0"}]},
+        )
+        raise AssertionError("expected ValueError")
+    except ValueError as exc:
+        assert str(exc) == "WIRE_MEMBER"
+    # (e) _record_closure_checked fenced / lost / non-code ValueError
+    for cl_mode, want_cl in [("fenced", "JOURNAL_FENCED"), ("lost", "JOURNAL_LOST"), ("val", "WIRE_SIZE")]:
+        ex_cl = _mk_ext()
+        j_cl = FencedJournal(jid_u, external_witness=ex_cl, write_token=1, chain_scope=j_scope)
+        if cl_mode == "fenced":
+            ex_cl["active_write_token"] = 2
+        elif cl_mode == "lost":
+            ex_cl["journal_id"] = _h32("wrong-cl-jid")
+        else:
+            j_cl.append = lambda *_a, **_kw: (_ for _ in ()).throw(ValueError("not-a-code"))  # type: ignore[method-assign]
+        _, cerr = _record_closure_checked(j_cl, {"subject_id": _h32("cl-s"), "subject_kind": "grant"}, "SEAL_SPENT", observed_at=1795220000, observed_height=750000)
+        assert cerr == want_cl, (cl_mode, cerr)
+    # (f) CAS append wrong_jid / pos_ahead / wrong_commit
+    for cas_m, cas_err_t, want_cas in [
+        ("wrong_jid", RuntimeError, "JOURNAL_LOST"),
+        ("pos_ahead", PermissionError, "JOURNAL_FENCED"),
+        ("wrong_commit", RuntimeError, "JOURNAL_LOST"),
+    ]:
+        ex_cas = _mk_ext()
+        ja_cas = FencedJournal(jid_u, external_witness=ex_cas, write_token=1, chain_scope=j_scope)
+        if cas_m == "wrong_jid":
+            ex_cas["journal_id"] = _h32("other-cas-jid")
+        elif cas_m == "pos_ahead":
+            ex_cas["pos"] = 1
+        else:
+            ex_cas["commitment"] = _h32("bad-cas-commit")
+        try:
+            ja_cas.append("recovery", {"fenced_at": 1795220001, "new_write_token": 1, "prev_write_token": 0})
+            raise AssertionError(f"expected {cas_err_t}")
+        except cas_err_t as exc:
+            assert str(exc) == want_cas, (cas_m, exc)
+    # (g) commit_result actual_quota_usage non-str/non-tuple key & duplicate normalized quota key -> WIRE_MEMBER
+    k_q_o, k_q_g, k_q_a, k_q_r, k_q_s = _kp("jq-o"), _kp("jq-g"), _kp("jq-a"), _kp("jq-r"), _kp("jq-s")
+    q_reg = {"txid": _h32("jq-reg"), "vout": 0}
+    ch_q = _make_chain()
+    q_hpin = {"name": "id/qhost", "owner_policy": k_q_o["owner_pol"], "registration": {"txid": _h32("jq-hreg"), "vout": 0}}
+    q_aman = {"network": "main", "owner": "id/qalice", "providers": [{"label": "work", "provider": q_hpin, "service_type": "mail"}], "seq": 1, "type": "seallink-manifest/1"}
+    q_aman_h = sl.content_addr(q_aman)
+    _add_name(ch_q, "id/qalice", q_reg, k_q_o["owner_pol"], {"link": {"grant": k_q_g["xonly"]}, "m": {"h": q_aman_h, "s": 1}})
+    q_rb = _h32("jq-rb")
+    ch_q["blocks"][q_rb] = 749990
+    q_fund, q_stx, q_itx = _h32("jq-fund"), _h32("jq-stx"), _h32("jq-itx")
+    q_seal_pol = k_q_s["owner_pol"]
+    q_g_p = {
+        "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "10", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "target": "mailbox:id/qalice:work", "where": {"folder": {"eq": "Invoices"}}}],
+        "executor": {"key": k_q_r["xonly"], "name": "id/qhost"},
+        "genesis": genesis,
+        "issuer": {"name": "id/qalice", "owner_policy": k_q_o["owner_pol"], "registration": q_reg, "role_policy": {"m": 1, "pks": [k_q_g["xonly"]]}},
+        "network": "main", "not_after_height": 755000, "not_before_height": 749990, "recent_block": q_rb,
+        "recipient": {"key": k_q_a["xonly"], "mode": "key"},
+        "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": q_seal_pol, "txid": q_stx, "vout": 0}},
+        "type": "seallink-grant/1",
+    }
+    q_g = sl.sign_envelope(q_g_p, [k_q_g["sk"]])
+    q_gid = sl.object_id(q_g_p)
+    q_iss_dig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(q_g), "grant_id": q_gid, "type": "seallink-issuance/1"}).hex()
+    q_f_spk = sl.compile_script_policy(k_q_o["owner_pol"])[0].hex()
+    q_s_spk = sl.compile_script_policy(q_seal_pol)[0].hex()
+    ch_q["txs"][q_fund] = {"block_hash": _h32("jq-bf"), "block_time": ch_q["now"] - 600, "confirmed_height": 749980, "outputs": {"0": {"script_pubkey_hex": q_f_spk, "spent_by_txid": q_stx, "value_sat": 10000}}}
+    ch_q["blocks"][_h32("jq-bf")] = 749980
+    ch_q["txs"][q_stx] = {"block_hash": _h32("jq-bs"), "block_time": ch_q["now"] - 300, "confirmed_height": 749991, "inputs": [make_segwit_input(q_fund, 0, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": q_s_spk, "value_sat": 546}, "1": {"script_pubkey_hex": q_f_spk, "spent_by_txid": q_itx, "value_sat": 546}}}
+    ch_q["blocks"][_h32("jq-bs")] = 749991
+    ch_q["txs"][q_itx] = {"block_hash": _h32("jq-bi"), "block_time": ch_q["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(q_stx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, q_iss_dig).hex(), "value_sat": 0}}}
+    ch_q["blocks"][_h32("jq-bi")] = 749992
+    q_ecfg = {
+        "actions": ["mail/read"],
+        "key": k_q_r["xonly"],
+        "mailbox_bindings": {"mailbox:id/qalice:work": {"name": "id/qalice", "owner_policy": k_q_o["owner_pol"], "registration": q_reg}},
+        "name": "id/qhost",
+        "pin": q_hpin,
+    }
+    for aqu_idx, aqu_bad in enumerate([
+        {123: 1},
+        {("seallink/count", "mailbox:id/qalice:work", "calls", "term"): 1, "seallink/count|mailbox:id/qalice:work|calls|term": 1},
+    ]):
+        q_inv = sl.sign_envelope({
+            "action": "mail/read", "arguments": {"folder": "Invoices", "message_id": "msg-1"}, "executor": {"key": k_q_r["xonly"], "name": "id/qhost"},
+            "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main",
+            "nonce": _h32(f"jq-n-{aqu_idx}"), "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}],
+            "target": "mailbox:id/qalice:work", "type": "seallink-invocation/1",
+        }, [k_q_a["sk"]])
+        j_qm = FencedJournal(_h32(f"jq-j-{aqu_idx}"), chain_scope=j_scope)
+        p1_q = v.admit_and_reserve(q_inv, {"grants": [q_g], "manifests": {q_aman_h: q_aman}}, _clean_ch(ch_q), j_qm, q_ecfg, actual_message_meta={"folder": "Invoices"})
+        assert p1_q.verdict == "ADMIT", p1_q
+        q_rcpt = sl.sign_envelope({
+            "action": "mail/read", "executor_name": "id/qhost", "genesis": genesis,
+            "grant_id": p1_q.details["grant_id"], "invocation_id": p1_q.details["invocation_id"],
+            "network": "main", "outcome": "executed", "recorded_at": int(ch_q["now"]), "result_sha256": _h32("jq-res"),
+            "settlements": [{"account": "own", "kind": "seallink/count", "released": "0", "reserved": "1", "resource": "mailbox:id/qalice:work", "settled": "1", "unit": "calls", "window": "term"}],
+            "tip_hash": ch_q["tip_hash"], "tip_height": ch_q["tip_height"], "type": "seallink-receipt/1",
+        }, [k_q_r["sk"]])
+        p2_q = v.commit_result(q_rcpt, j_qm, q_ecfg, invocation_id=p1_q.details["invocation_id"], grant_id=p1_q.details["grant_id"], actual_quota_usage=aqu_bad)
+        assert (p2_q.verdict, p2_q.refusal_code) == ("REFUSE", "WIRE_MEMBER"), (aqu_idx, p2_q)
+
+    print("seallink_verifier self_test PASS (15 Wave-2/4 regression suites: D18-DEC-2..7 + D18-B06..B12 + D18-H01..H09 + D18-M02..M14)")
 
 
 if __name__ == "__main__":

@@ -1837,10 +1837,10 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     fx_mig["chain"]["names"]["id/mail-host-b"] = sv.make_name_history("id/mail-host-b", d_reg, d_pol, {"m": {"h": d_man_h, "s": 1}}, first_height=748000, update_height=749000)
     fx_mig["chain"]["names"]["id/alice"] = sv.make_name_history("id/alice", fx_mig["_alice_reg"], fx_mig["_alice_owner_pol"], {"link": {"grant": fx_mig["_keys"]["alice_gr"]["xonly"]}, "m": {"h": al_m_man_h, "s": 2}}, first_height=748000, update_height=749000)
     mid_10 = _h32("d10-mig-id")
-    m_inv = {"holder_name": "id/alice", "items": [], "migration_id": mid_10, "service_type": "mail"}
+    m_inv = {"holder_name": "id/alice", "items": [], "label": "work", "migration_id": mid_10, "service_type": "mail"}
     m_sha = sl.sha256(sl.jcs_encode(m_inv)).hex()
     m_jc = _h32("d10-mig-jc")
-    m_p = {"dest_executor": d_pin, "genesis": GENESIS_MAIN, "holder": h_pin, "inventory_sha256": m_sha, "issued_at": fx_mig["chain"]["now"], "journal_commitment": m_jc, "journal_pos": 1, "migration_id": mid_10, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s_pin, "type": "seallink-migration/1"}
+    m_p = {"dest_executor": d_pin, "genesis": GENESIS_MAIN, "holder": h_pin, "inventory_sha256": m_sha, "issued_at": fx_mig["chain"]["now"], "journal_commitment": m_jc, "journal_pos": 1, "label": "work", "migration_id": mid_10, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s_pin, "type": "seallink-migration/1"}
     m_env = sl.sign_envelope(m_p, [fx_mig["_keys"]["host_rcpt"]["sk"]])
     m_ha = sl.sign_envelope({"expires_at": fx_mig["chain"]["now"] + 3600, "genesis": GENESIS_MAIN, "issued_at": fx_mig["chain"]["now"] - 10, "network": "main", "nonce": _h32("d10-mig-ha"), "party_id": "h", "party_name": "id/alice", "party_role": "holder", "target_id": sl.object_id(m_p), "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [fx_mig["_keys"]["alice_gr"]["sk"]])
     m_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d_pin, "network": "main", "not_after": fx_mig["chain"]["now"] + 3600, "not_before": fx_mig["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h_pin, "inventory_sha256": m_sha, "migration_id": mid_10, "source_executor": s_pin}, "type": "seallink-statement/1"}, [d_rcpt["sk"]])
@@ -1855,7 +1855,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     add("d10-h14-migration-spent-predecessor-seal-and-fence-admit", ["SL-SERV-003"], "migration", {"chain": ch_mig_ok, "dest_accept_stmt": m_acc, "export_bundle": eb_10, "holder_assent": m_ha, "journal": {"journal_id": _h32("d10-mig-j2")}, "local_executor_pin": d_pin, "manifests": fx_mig["bundle"]["manifests"], "migration": m_env, "mode": "activate"}, "ADMIT", None, "H-14: Migration activate with valid source-signed migration-fence and confirmed on-chain spend of predecessor_grant_seals[0] admits cleanly.", module="service-migration")
     add("d10-h14-migration-legacy-boolean-keys-refuse", ["SL-SERV-003"], "migration", {"chain": ch_mig_ok, "dest_accept_stmt": m_acc, "export_bundle": {**eb_10, "source_write_token_fenced": True}, "holder_assent": m_ha, "journal": {"journal_id": _h32("d10-mig-j3")}, "local_executor_pin": d_pin, "manifests": fx_mig["bundle"]["manifests"], "migration": m_env, "mode": "activate"}, "REFUSE", "SERVICE_MIGRATION_INVALID", "H-14: Closed MigrationExportBundle schema rejects legacy self-asserted source_write_token_fenced boolean.", module="service-migration")
     add("d10-h14-migration-duplicate-migration-id-refuse", ["SL-SERV-003"], "migration", {"chain": ch_mig_ok, "dest_accept_stmt": m_acc, "export_bundle": eb_10, "holder_assent": m_ha, "journal": {"journal_id": _h32("d10-mig-j4"), "migrations_applied": [mid_10]}, "local_executor_pin": d_pin, "manifests": fx_mig["bundle"]["manifests"], "migration": m_env, "mode": "activate"}, "REFUSE", "SERVICE_MIGRATION_INVALID", "H-14: Replaying an already-applied migration_id with valid fencing_statement and spent predecessor seal MUST refuse SERVICE_MIGRATION_INVALID.", module="service-migration")
-    m_inv_bad = {"holder_name": "id/alice", "items": [{"media_type": "application/octet-stream", "path": "secrets/private_key.pem", "sha256": _h32("d10-mig-sec"), "size_bytes": "32"}], "migration_id": mid_10, "service_type": "mail"}
+    m_inv_bad = {"holder_name": "id/alice", "items": [{"media_type": "application/octet-stream", "path": "secrets/private_key.pem", "sha256": _h32("d10-mig-sec"), "size_bytes": "32"}], "label": "work", "migration_id": mid_10, "service_type": "mail"}
     m_p_bad = {**m_p, "inventory_sha256": sl.sha256(sl.jcs_encode(m_inv_bad)).hex()}
     m_env_bad = sl.sign_envelope(m_p_bad, [fx_mig["_keys"]["host_rcpt"]["sk"]])
     add("d10-h14-migration-stage-forbidden-export-item-refuse", ["SL-SERV-003"], "migration", {"chain": fx_mig["chain"], "export_bundle": {"inventory": m_inv_bad, "source_journal_commitment": _h32("d10-mig-stage-jc"), "source_journal_pos": 0}, "journal": {"journal_id": _h32("d10-mig-j5")}, "local_executor_pin": d_pin, "manifests": fx_mig["bundle"]["manifests"], "migration": m_env_bad, "mode": "stage"}, "REFUSE", "SERVICE_MIGRATION_INVALID", "H-14/L-13: Migration stage mode MUST reject forbidden execution-secret export items (SERVICE_MIGRATION_INVALID).", module="service-migration")
@@ -1912,12 +1912,14 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "issued_at": 1795220000,
         "journal_commitment": _h32("l1-big-jc"),
         "journal_pos": 1,
+        "label": "work",
         "migration_id": _h32("l1-big-mid"),
         "network": "main",
         "outstanding_exposure": [
             {"kind": "seallink/count", "max": "1", "resource": ("r" * 240) + f"-{i:02d}", "unit": "calls", "window": "term"}
             for i in range(64)
         ],
+        "service_type": "mail",
         "source_executor": fx_mig["executor_cfg"]["pin"],
         "type": "seallink-migration/1",
     }
@@ -2356,7 +2358,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # L1-9: Service migration hardening (D10-2 + benign prose filename + confirmed predecessor spend + dest_accept_stmt issuer)
-    m_inv_prose = {"holder_name": "id/alice", "items": [{"media_type": "text/markdown", "path": "notes/history-of-private-keys.md", "sha256": _h32("l1-prose"), "size_bytes": "512"}], "migration_id": mid_10, "service_type": "mail"}
+    m_inv_prose = {"holder_name": "id/alice", "items": [{"media_type": "text/markdown", "path": "notes/history-of-private-keys.md", "sha256": _h32("l1-prose"), "size_bytes": "512"}], "label": "work", "migration_id": mid_10, "service_type": "mail"}
     m_p_prose = {**m_p, "inventory_sha256": sl.sha256(sl.jcs_encode(m_inv_prose)).hex()}
     m_env_prose = sl.sign_envelope(m_p_prose, [fx_mig["_keys"]["host_rcpt"]["sk"]])
     add(
@@ -2369,7 +2371,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "L1 (SPEC-07 §2.1): Structured secret blocklist MUST permit benign user prose like notes/history-of-private-keys.md (text/markdown).",
         module="service-migration",
     )
-    m_inv_pem_mt = {"holder_name": "id/alice", "items": [{"media_type": "application/x-pem-file", "path": "docs/readme.txt", "sha256": _h32("l1-pem-mt"), "size_bytes": "64"}], "migration_id": mid_10, "service_type": "mail"}
+    m_inv_pem_mt = {"holder_name": "id/alice", "items": [{"media_type": "application/x-pem-file", "path": "docs/readme.txt", "sha256": _h32("l1-pem-mt"), "size_bytes": "64"}], "label": "work", "migration_id": mid_10, "service_type": "mail"}
     m_p_pem_mt = {**m_p, "inventory_sha256": sl.sha256(sl.jcs_encode(m_inv_pem_mt)).hex()}
     m_env_pem_mt = sl.sign_envelope(m_p_pem_mt, [fx_mig["_keys"]["host_rcpt"]["sk"]])
     add(

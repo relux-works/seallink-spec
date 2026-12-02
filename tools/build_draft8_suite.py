@@ -1059,7 +1059,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
 
     # R3 Blocker #1: Depth-2 child 0x01 anchor missing (child_seal_txid, child_seal_vout + 1) linkage -> CHAIN_TX_CONSTRUCTION!
     db_r3 = bbs._build_delegation_base(pool_calls=10, row_cap_calls=2, c1_max_calls=1, c2_max_calls=2, c1_kind="revocable")
-    db_r3["chain"]["txs"][db_r3["c1_itx"]]["inputs"] = [sv.make_segwit_input(db_r3["rows_tx"], 0)]  # missing (c1_stx, 1)!
+    db_r3["chain"]["txs"][db_r3["c1_itx"]]["inputs"] = [rm.make_policy_input(db_r3["rows_tx"], 0, db_r3["row_coin_pol"])]  # missing (c1_stx, 1)!
     add(
         "d8-r3-b1-child-0x01-missing-seal-linkage-refuse",
         ["SL-LDGR-009", "SL-GRNT-009"],
@@ -1429,7 +1429,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     fx_mg["chain"]["names"]["id/mail-host-b"] = sv.make_name_history("id/mail-host-b", dest_reg, dest_own_pol, {"link": {"grant": dest_gr["xonly"]}, "m": {"h": dest_man_h, "s": 1}}, first_height=748000, update_height=749000)
     fx_mg["chain"]["names"]["id/alice"] = sv.make_name_history("id/alice", fx_mg["_alice_reg"], fx_mg["_alice_owner_pol"], {"link": {"grant": fx_mg["_keys"]["alice_gr"]["xonly"]}, "m": {"h": alice_man_b_h, "s": 2}}, first_height=748000, update_height=749000)
     mg_id = _h32("d8-mg-id")
-    inv_obj = {"holder_name": "id/alice", "items": [{"media_type": "message/rfc822", "path": "Invoices/msg1.eml", "sha256": _h32("d8-mg-m1"), "size_bytes": "128"}], "migration_id": mg_id, "service_type": "mail"}
+    inv_obj = {"holder_name": "id/alice", "items": [{"media_type": "message/rfc822", "path": "Invoices/msg1.eml", "sha256": _h32("d8-mg-m1"), "size_bytes": "128"}], "label": "work", "migration_id": mg_id, "service_type": "mail"}
     inv_h = sl.sha256(sl.jcs_encode(inv_obj)).hex()
     mg_fence = sl.sign_envelope(
         {
@@ -1467,6 +1467,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         "issued_at": fx_mg["chain"]["now"] - 10,
         "journal_commitment": _h32("d8-mg-jc"),
         "journal_pos": 5,
+        "label": "work",
         "migration_id": mg_id,
         "network": "main",
         "outstanding_exposure": [],
@@ -2408,7 +2409,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     fx_mg2["chain"]["names"]["id/mail-host-b"] = sv.make_name_history("id/mail-host-b", d2_reg, d2_pol, {"link": {"grant": d2_gr["xonly"]}, "m": {"h": d2_mh, "s": 1}}, first_height=748000, update_height=749000)
     fx_mg2["chain"]["names"]["id/alice"] = sv.make_name_history("id/alice", fx_mg2["_alice_reg"], fx_mg2["_alice_owner_pol"], {"link": {"grant": fx_mg2["_keys"]["alice_gr"]["xonly"]}, "m": {"h": a2_mh, "s": 2}}, first_height=748000, update_height=749000)
     mid2 = _h32("d8-mk-mg2-id")
-    inv2 = {"holder_name": "id/alice", "items": [{"media_type": "message/rfc822", "path": "Invoices/m.eml", "sha256": _h32("d8-mk-mg2-m"), "size_bytes": "12"}], "migration_id": mid2, "service_type": "mail"}
+    inv2 = {"holder_name": "id/alice", "items": [{"media_type": "message/rfc822", "path": "Invoices/m.eml", "sha256": _h32("d8-mk-mg2-m"), "size_bytes": "12"}], "label": "work", "migration_id": mid2, "service_type": "mail"}
     inv2_h = sl.sha256(sl.jcs_encode(inv2)).hex()
     f_stmt2 = sl.sign_envelope(
         {
@@ -2433,7 +2434,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         [fx_mg2["_keys"]["host_rcpt"]["sk"]],
     )
     exp2 = {"fencing_statement": f_stmt2, "inventory": inv2, "source_journal_commitment": _h32("d8-mk-mg2-jc"), "source_journal_pos": 5}
-    mg2_p = {"dest_executor": d2_pin, "genesis": GENESIS_MAIN, "holder": h2_pin, "inventory_sha256": inv2_h, "issued_at": fx_mg2["chain"]["now"] - 10, "journal_commitment": _h32("d8-mk-mg2-jc"), "journal_pos": 5, "migration_id": mid2, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s2_pin, "type": "seallink-migration/1"}
+    mg2_p = {"dest_executor": d2_pin, "genesis": GENESIS_MAIN, "holder": h2_pin, "inventory_sha256": inv2_h, "issued_at": fx_mg2["chain"]["now"] - 10, "journal_commitment": _h32("d8-mk-mg2-jc"), "journal_pos": 5, "label": "work", "migration_id": mid2, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s2_pin, "type": "seallink-migration/1"}
     mg2_env = sl.sign_envelope(mg2_p, [fx_mg2["_keys"]["host_rcpt"]["sk"]])
     mg2_oid = sl.object_id(mg2_p)
     mg2_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d2_pin, "network": "main", "not_after": fx_mg2["chain"]["now"] + 600, "not_before": fx_mg2["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h2_pin, "inventory_sha256": inv2_h, "migration_id": mid2, "source_executor": s2_pin}, "type": "seallink-statement/1"}, [d2_rcpt["sk"]])
@@ -2453,7 +2454,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         "REFUSE", "SERVICE_MIGRATION_INVALID", "Migration holder_assent at exact chain.now == expires_at MUST refuse SERVICE_MIGRATION_INVALID.")
     # Holder manifest rollback (journal saw seq=3 while chain pins seq=2 -> MANIFEST_ROLLBACK!)
     add("d8-mk-2a-migration-holder-manifest-rollback", ["SL-SERV-003"], "migration",
-        {"chain": fx_mg2["chain"], "dest_accept_stmt": mg2_acc, "export_bundle": exp2, "holder_assent": ha_eq_iat, "journal": {"journal_id": _h32("d8-mk-mg2-j3"), "manifest_heads": [{"anchoring_txid_active": True, "name": "id/alice", "reg_key": sv._outpoint_key(fx_mg2["_alice_reg"]), "seq": 3, "sha256": _h32("d8-mk-mrb-h")}]}, "local_executor_pin": d2_pin, "manifests": mg2_mans, "migration": mg2_env, "mode": "activate"},
+        {"chain": fx_mg2["chain"], "dest_accept_stmt": mg2_acc, "export_bundle": exp2, "holder_assent": ha_eq_iat, "journal": {"journal_id": _h32("d8-mk-mg2-j3"), "manifest_heads": [{"anchoring_txid": fx_mg2["chain"]["names"]["id/alice"]["updates"][-1]["txid"], "anchoring_txid_active": True, "name": "id/alice", "reg_key": sv._outpoint_key(fx_mg2["_alice_reg"]), "seq": 3, "sha256": _h32("d8-mk-mrb-h")}]}, "local_executor_pin": d2_pin, "manifests": mg2_mans, "migration": mg2_env, "mode": "activate"},
         "REFUSE", "MANIFEST_ROLLBACK", "Migration activate MUST propagate MANIFEST_ROLLBACK when holder manifest regresses.")
 
     # Decision 2A: Federation wrong network (CHAIN_MISMATCH), persisted closure (GRANT_CLOSED), & screening exact window boundaries!

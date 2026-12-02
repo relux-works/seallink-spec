@@ -777,8 +777,9 @@ def _build_log_ecosystem(label: str, *, role: str = "notary", with_4_checkpoints
         "opreturn_hex": sl.encode_opreturn(0x14, cp1_ca).hex(),
         "outputs": {"1": {"script_pubkey_hex": _spk_hex(seal_pol), "spent_by_txid": cp2_tx}},
     }
+    cp2_blk_h = next((bh for bh, h in chain["blocks"].items() if h == 749990), _h32(f"{label}-blk-cp2"))
     chain["txs"][cp2_tx] = {
-        "block_hash": _h32(f"{label}-blk-cp2"),
+        "block_hash": cp2_blk_h,
         "confirmed_height": 749990,
         "inputs": [rm.make_policy_input(cp1_tx, 1, seal_pol)],
         "opreturn_hex": sl.encode_opreturn(0x14, cp2_ca).hex(),
@@ -1232,6 +1233,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     # A11. On-chain T_rebind / in-delay B_2 defects reject/abort cleanly while B_1 survives;
     #      off-chain B_2 / T_offer defects on an on-chain-valid 80B 0x13 advance on-chain and refuse ORIGIN_BINDING_INVALID (draft.17 #2 anti-split-brain!).
     for cid_inv, kw_inv, want_out in [
+        ("b2-owner-changed-before-h13", {"b2_corrupt_at": 749550, "b2_corrupt_kind": "owner_policy", "h_act": None}, "rejected"),
         ("b2-owner-changed-in-delay", {"b2_corrupt_at": 749650, "b2_corrupt_kind": "owner_policy", "h_act": None}, "aborted_b2_invalid"),
         ("b2-premature-origin-in-delay", {"b2_corrupt_at": 749743, "b2_corrupt_kind": "origin", "h_act": None}, "aborted_b2_invalid"),
         ("t-rebind-changes-b1-owner-policy", {"t_rebind_changes_b1_pol": True, "h_act": None}, "rejected"),
@@ -1256,7 +1258,6 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             f"SL-ORIG-017: On-chain invalid 0x13 condition ({cid_inv}) MUST reject/abort ({want_out}) and preserve B_1 without recovery_burned.",
         )
     for cid_inv_off, kw_inv_off in [
-        ("b2-owner-changed-before-h13", {"b2_corrupt_at": 749550, "b2_corrupt_kind": "owner_policy", "h_act": None}),
         ("t-offer-bad-nversion", {"t_offer_version": 2, "h_act": None}),
     ]:
         rb_inv = _build_autonomous_origin_rebind_fixture(f"reb-inv-{cid_inv_off}", **kw_inv_off)
@@ -1542,7 +1543,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             "checkpoint": nlog["cp1_env"],
             "checkpoint_txid": nlog["cp1_tx"],
             "genesis_seal": nlog["gen_seal"],
-            "journal": {"journal_id": _h32("d11-log-j1")},
+            "journal": {"chain_scope": ["main", GENESIS_MAIN], "journal_id": _h32("d11-log-j1")},
             "replay_restart_check": True,
         },
         "ADMIT",
@@ -2116,7 +2117,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         }
         cp_env = sl.sign_envelope(cp_p, [eco["iss_role"]["sk"]])
         gk_chain["txs"][g_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(eco["seal_pol"]), "spent_by_txid": c_tx}}}
-        gk_chain["txs"][c_tx] = {"block_hash": _h32(f"gk-blk-{tag}"), "confirmed_height": 749995, "inputs": [sv.make_segwit_input(g_tx, 0)], "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(cp_env)).hex(), "outputs": {}}
+        gk_chain["txs"][c_tx] = {"block_hash": _h32(f"gk-blk-{tag}"), "confirmed_height": 749995, "inputs": [rm.make_policy_input(g_tx, 0, eco["seal_pol"])], "opreturn_hex": sl.encode_opreturn(0x14, sl.content_addr(cp_env)).hex(), "outputs": {}}
         entry = {
             "act_smt_proof": sl.smt_prove(kv, f"act:{na_id}|*"),
             "batch_proof": b_proofs[e1],
@@ -2537,7 +2538,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 2014, "owner_policy": spv_p2wpkh, "txid": _h32("spv-cur-2014"), "vout": 0},
+            "expected_cursor": {"height": 2014, "owner_policy": spv_p2wpkh, "registration_height": 2014, "txid": _h32("spv-cur-2014"), "vout": 0},
             "expected_owner_policy": spv_p2wpkh,
             "page": _mk_hdr_only_page([
                 {"header_hex": prev_hdr_2015.hex(), "height": 2015},
@@ -2557,7 +2558,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 2014, "owner_policy": spv_p2wpkh, "txid": _h32("spv-cur-2014"), "vout": 0},
+            "expected_cursor": {"height": 2014, "owner_policy": spv_p2wpkh, "registration_height": 2014, "txid": _h32("spv-cur-2014"), "vout": 0},
             "expected_owner_policy": spv_p2wpkh,
             "page": _mk_hdr_only_page([
                 {"header_hex": prev_hdr_2015.hex(), "height": 2015},
@@ -3473,16 +3474,16 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "SL-LDGR-015 H2: Truncated history MUST ALWAYS refuse NAME_HISTORY_UNAVAILABLE even at at_height < first_error_height (prevents masking retroactive 0x0b / 0x1b..0x1f).",
     )
 
-    # E2. Off-chain B_2/T_offer exact boundaries under draft.17 #2 (on-chain-valid 80B 0x13 advances unconditionally & refuses ORIGIN_BINDING_INVALID!)
+    # E2. Off-chain B_2/T_offer exact boundaries under D18-DEC-2 (on-chain T_offer consent mismatch rejects 0x13 preserving B_1; off-chain defects after valid on-chain 0x13 refuse ORIGIN_BINDING_INVALID!)
     rb_b2_at_h13 = _build_autonomous_origin_rebind_fixture("bnd-b2-h13", b2_corrupt_at=749600, b2_corrupt_kind="owner_policy", h_act=None)
     add(
         "d11-bnd-b2-corrupt-at-exact-h13-rejected",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_b2_at_h13["chain"], "origin_bundle": rb_b2_at_h13["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_at_h13["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_BINDING_INVALID",
-        "SL-ORIG-017 draft.17 (#2): B_2 policy mutation at exact confirmed_height == h_13 invalidates off-chain B_2 (ORIGIN_BINDING_INVALID, no rollback to B_1).",
+        {"chain": rb_b2_at_h13["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_b2_at_h13["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_at_h13["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "SL-ORIG-017 D18-DEC-2: B_2 policy mutation at exact confirmed_height == h_13 breaks on-chain T_offer consent spend and rejects 0x13 preserving B_1.",
     )
     rb_b2_fu_eq = _build_autonomous_origin_rebind_fixture("bnd-b2-fu-eq", h_offer=749600, h_13=749600, h_act=None)
     rb_b2_fu_eq["chain"]["names"]["id/alice-v2"]["updates"][0]["confirmed_height"] = 749600
@@ -3523,10 +3524,10 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "d11-bnd-b2-t-offer-changes-policy-rejected",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_b2_off_pol["chain"], "origin_bundle": rb_b2_off_pol["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_off_pol["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_BINDING_INVALID",
-        "SL-ORIG-017 draft.17 (#2): T_offer altering B_2 owner_policy mismatches off-chain B_2.owner_policy (ORIGIN_BINDING_INVALID).",
+        {"chain": rb_b2_off_pol["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_b2_off_pol["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_off_pol["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "SL-ORIG-017 D18-DEC-2: T_offer altering B_2 owner_policy mismatches tx13 on-chain T_offer consent spend and rejects 0x13 preserving B_1.",
     )
     rb_b2_end_exp = _build_autonomous_origin_rebind_fixture("bnd-b2-end-exp", h_offer=749500, h_13=785500, h_act=None, tip_h=785700)
     # T_offer at 749500 -> h_13 = 749500 + 36000 == 785500 (exact check_until_h == last_update + 36000!)
@@ -3847,8 +3848,11 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 "checkpoint_object_id": nlog["cp2_oid"],
                 "checkpoint_state_id": sl.checkpoint_state_id(nlog["cp2_env"]["payload"]),
                 "checkpoint_txid": nlog["cp2_tx"],
+                "checkpoints_peaks": [nlog["cp2_env"]["payload"]["checkpoints_root"]],
                 "checkpoints_root": nlog["cp2_env"]["payload"]["checkpoints_root"],
-                "confirmed_height": 749990, "denials_root": nlog["cp2_env"]["payload"]["denials_root"],
+                "confirmed_height": 749990,
+                "cumulative_entries_count": nlog["cp2_env"]["payload"]["cumulative_entries_count"],
+                "denials_root": nlog["cp2_env"]["payload"]["denials_root"],
                 "issuer_name": nlog["iss_name"], "issuer_registration": nlog["iss_reg"],
                 "log_id": nlog["log_id"], "max_seq": 2,
                 "next_log_outpoint": {"txid": nlog["cp2_tx"], "vout": 1},
@@ -4027,7 +4031,9 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                         "checkpoint_object_id": sl.object_id(ms_cp1_p),
                         "checkpoint_state_id": sl.checkpoint_state_id(ms_cp1_p),
                         "checkpoint_txid": ms_cp1_tx,
+                        "checkpoints_peaks": [],
                         "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "confirmed_height": 749990,
+                        "cumulative_entries_count": ms_cp1_p["cumulative_entries_count"],
                         "denials_root": sl.SMT_EMPTY_ROOT,
                         "issuer_name": "id/d12-ms-notary", "issuer_registration": ms_reg,
                         "log_id": ms_lid, "max_seq": 1,
@@ -4254,12 +4260,12 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 750010, "owner_policy": spv_p2wpkh, "txid": p0_txid, "vout": 0},
+            "expected_cursor": {"height": 750010, "owner_policy": spv_p2wpkh, "registration_height": 750010, "txid": p0_txid, "vout": 0},
             "expected_owner_policy": spv_p2wpkh,
             "page": _mk_page(
                 "id/spv-chained", [spv_pair_upds[1]], limit=1, registration=spv_pair_reg,
                 cursor_height=750010, cursor_txid=p0_txid, cursor_vout=0, cursor_owner_policy=spv_p2wpkh,
-                next_cursor={"height": 750010, "owner_policy": spv_p2wpkh, "txid": p1_txid, "vout": 0}, has_more=True,
+                next_cursor={"height": 750010, "owner_policy": spv_p2wpkh, "registration_height": 750010, "txid": p1_txid, "vout": 0}, has_more=True,
             ),
             "pinned_network": "regtest",
         },
@@ -5004,8 +5010,17 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                 "checkpoint_object_id": nlog["cp4_oid"],
                 "checkpoint_state_id": sl.checkpoint_state_id(nlog["cp4_env"]["payload"]),
                 "checkpoint_txid": nlog["cp4_tx"],
+                "checkpoints_peaks": [
+                    sl.rfc9162_mth([
+                        sl.ckpt_leaf(1, sl.checkpoint_state_id(nlog["cp1_env"]["payload"])),
+                        sl.ckpt_leaf(2, sl.checkpoint_state_id(nlog["cp2_env"]["payload"])),
+                    ]).hex(),
+                    sl.rfc9162_mth([sl.ckpt_leaf(3, sl.checkpoint_state_id(nlog["cp3_env"]["payload"]))]).hex(),
+                ],
                 "checkpoints_root": nlog["cp4_env"]["payload"]["checkpoints_root"],
-                "confirmed_height": 749998, "denials_root": nlog["cp4_env"]["payload"]["denials_root"],
+                "confirmed_height": 749998,
+                "cumulative_entries_count": nlog["cp4_env"]["payload"]["cumulative_entries_count"],
+                "denials_root": nlog["cp4_env"]["payload"]["denials_root"],
                 "issuer_name": nlog["iss_name"], "issuer_registration": nlog["iss_reg"],
                 "log_id": nlog["log_id"], "max_seq": 4, "role": "notary", "terminal": True,
             },
@@ -5072,8 +5087,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "log_checkpoint",
         {"chain": nlog["chain_at_cp3"], "checkpoint": nlog["cp3_env"], "checkpoint_txid": nlog["cp3_tx"], "journal": j_bad_next_cp2},
         "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "SL-CONT-012: Advancing seq == max_seq + 1 with mismatched persisted ex_head.checkpoint_state_id MUST refuse CHAIN_FRAME_INVALID.",
+        "LOG_COMPROMISED",
+        "SL-CONT-012 D18-DEC-3: Advancing seq == max_seq + 1 with mismatched persisted ex_head.checkpoint_state_id MUST refuse LOG_COMPROMISED and persist closure.",
     )
     add(
         "d12-mut-cp-eclipsed-rollback-seq-lt-max-seq",
@@ -5307,7 +5322,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [False, True],
-            "expected_cursor": {"height": 750009, "owner_policy": spv_p2wpkh, "txid": rot1_prev_txid, "vout": 0},
+            "expected_cursor": {"height": 750009, "owner_policy": spv_p2wpkh, "registration_height": 750009, "txid": rot1_prev_txid, "vout": 0},
             "expected_owner_policy": spv_p2wpkh,
             "page": _mk_page(
                 "id/spv-rot",
@@ -5334,7 +5349,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expected_owner_policy": spv_p2wpkh,
-            "page": _mk_page("id/spv-notary", [proof_low], next_cursor={"height": 750010, "owner_policy": spv_p2wpkh, "txid": _h32("wrong-nc-tx"), "vout": 0}, has_more=True),
+            "page": _mk_page("id/spv-notary", [proof_low], next_cursor={"height": 750010, "owner_policy": spv_p2wpkh, "registration_height": 750010, "txid": _h32("wrong-nc-tx"), "vout": 0}, has_more=True),
             "pinned_network": "regtest",
         },
         "REFUSE",

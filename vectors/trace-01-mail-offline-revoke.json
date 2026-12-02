@@ -130,8 +130,10 @@
       "41cdb04e485c17d19dff0a19a01fc0b5f88c63d491df10beec76971ec4db7722": 749000,
       "4a604baa1d4fe86149df40de92540ea523067704685c641297531b13c0723891": 749995,
       "59044cb10d97844accdbc952c9b6531ed36ac2333279d6e713badfbd29a9abd1": 748000,
+      "6593c8af21ba5a03d7be803ecf2ce2dcc193d9fb988c5bf2bf809488d2391276": 750010,
       "9f032fe8c14263bae135c5f027d263adc9ed989321bdb157a5257d42e2742604": 749990,
-      "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7": 749998
+      "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7": 749998,
+      "df864a6ed06435bd1660de4493add86a3ad384213736d6fd4d85d79fddd0ee51": 749980
     },
     "clock_watermark": 1795219000,
     "comparison_peers": [
@@ -363,6 +365,18 @@
         "block_hash": "9f032fe8c14263bae135c5f027d263adc9ed989321bdb157a5257d42e2742604",
         "block_time": 1795220000,
         "confirmed_height": 749990,
+        "inputs": [
+          {
+            "prev_txid": "6cf8e5e84b747b31bd385dc2b80a5641d2616704c42c8c20241c2d4b84016b16",
+            "prev_vout": 0,
+            "prevout_script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+            "script_sig_hex": "",
+            "witness": [
+              "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+              "03d29d1f78894a22443ec52b919f79b360d6db65d12746d9338e079f098d238bc9"
+            ]
+          }
+        ],
         "outputs": {
           "0": {
             "script_pubkey_hex": "0014fe88daee1ddae772f31748c670f6b85b10c5c4bc"
@@ -394,6 +408,28 @@
           }
         }
       },
+      "630f609113a850bc8830f2b4e43e754ce5f1c7850d27f273e54c4afd5b8a8525": {
+        "block_hash": "df864a6ed06435bd1660de4493add86a3ad384213736d6fd4d85d79fddd0ee51",
+        "block_time": 1795220000,
+        "confirmed_height": 749980,
+        "outputs": {
+          "0": {
+            "script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+            "value_sat": 1000000
+          }
+        }
+      },
+      "6cf8e5e84b747b31bd385dc2b80a5641d2616704c42c8c20241c2d4b84016b16": {
+        "block_hash": "df864a6ed06435bd1660de4493add86a3ad384213736d6fd4d85d79fddd0ee51",
+        "block_time": 1795220000,
+        "confirmed_height": 749980,
+        "outputs": {
+          "0": {
+            "script_pubkey_hex": "0014339643d337f9ead7b2cd3a9ea6c0030cfd2ea2c3",
+            "value_sat": 1000000
+          }
+        }
+      },
       "c98fad2416b02739861c138b9e167cad9ef944143d553ff410905323d9b29018": {
         "block_hash": "c6c05fde1ec02684ecfa297b5129998337f44205368cae91b627140a033f58b7",
         "block_time": 1795220000,
@@ -410,8 +446,12 @@
             ]
           }
         ],
-        "opreturn_hex": "6a05534c4e4b01220166548c98fe2e3ce3035d79e1bd10c29c3c27857cdebbf6158aa2795141bdc87800",
-        "outputs": {}
+        "outputs": {
+          "0": {
+            "script_pubkey_hex": "6a05534c4e4b01220166548c98fe2e3ce3035d79e1bd10c29c3c27857cdebbf6158aa2795141bdc87800",
+            "value_sat": 0
+          }
+        }
       }
     }
   },
@@ -699,11 +739,11 @@
         "signing_digest": "7b0be14c0ca5b201e27322200a7c7d5a225c67c8614f371105ba2fc5e2734535"
       },
       "journal_write": {
-        "c_after": "d491cf91d1c953a69255792118b1b0ec0303a688e25e4db58ad75c62c1845d69",
-        "c_before": "6a9e027a6b90659a0cd7bb6111b47bf8cd7e2706dbb3b650cf728e3ece95d54d",
+        "c_after": "2f644386ac20251d45e29407fd5a8e0a9d613337d541ebcc74b968c40fe7d328",
+        "c_before": "1ea5bb7ce700301df0d9ce4910e64fc03f006cda9a434dd71fc03f23fe6672e7",
         "entry": {
-          "canonical_jcs": "{\"body\":{\"action\":\"mail/read\",\"expires_at\":1795220300,\"grant_id\":\"467a3a217c087defe3372a105719ae0fd8f83eb9e72065876c535b195618921e\",\"invocation_id\":\"9f84733c573dd0fdf50fc2918913b631f5cb767bea0cbbb87153be8c1786efa8\",\"nonce\":\"e797b9e2a5b5b886b0ce80efd3952b212668cf2e6a52280737a2c3c375eec7ed\",\"recorded_at\":1795220010,\"reservations\":[]},\"journal_id\":\"93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118\",\"kind\":\"reservation\",\"pos\":4,\"prev_commitment\":\"6a9e027a6b90659a0cd7bb6111b47bf8cd7e2706dbb3b650cf728e3ece95d54d\",\"type\":\"seallink-journal-entry/1\"}",
-          "content_addr": "eca98b08390c3c240b8c0c20d6fd82e412db9c47f3c60ada9b54266a6dd60a1f",
+          "canonical_jcs": "{\"body\":{\"action\":\"mail/read\",\"expires_at\":1795220300,\"grant_id\":\"467a3a217c087defe3372a105719ae0fd8f83eb9e72065876c535b195618921e\",\"invocation_id\":\"9f84733c573dd0fdf50fc2918913b631f5cb767bea0cbbb87153be8c1786efa8\",\"nonce\":\"e797b9e2a5b5b886b0ce80efd3952b212668cf2e6a52280737a2c3c375eec7ed\",\"recorded_at\":1795220010,\"reservations\":[]},\"journal_id\":\"93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118\",\"kind\":\"reservation\",\"pos\":4,\"prev_commitment\":\"1ea5bb7ce700301df0d9ce4910e64fc03f006cda9a434dd71fc03f23fe6672e7\",\"type\":\"seallink-journal-entry/1\"}",
+          "content_addr": "a26765c04b5337e281286000f5b5ee81cf437c16e2e743a9a49f6d4011a4e0b2",
           "object": {
             "body": {
               "action": "mail/read",
@@ -717,10 +757,10 @@
             "journal_id": "93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118",
             "kind": "reservation",
             "pos": 4,
-            "prev_commitment": "6a9e027a6b90659a0cd7bb6111b47bf8cd7e2706dbb3b650cf728e3ece95d54d",
+            "prev_commitment": "1ea5bb7ce700301df0d9ce4910e64fc03f006cda9a434dd71fc03f23fe6672e7",
             "type": "seallink-journal-entry/1"
           },
-          "object_id": "eca98b08390c3c240b8c0c20d6fd82e412db9c47f3c60ada9b54266a6dd60a1f",
+          "object_id": "a26765c04b5337e281286000f5b5ee81cf437c16e2e743a9a49f6d4011a4e0b2",
           "schema": "schemas/invocation.schema.json#/$defs/JournalEntry"
         }
       },
@@ -778,11 +818,11 @@
         "schema": "schemas/profile-mail.schema.json#/$defs/MailReadResult"
       },
       "settlement_journal_write": {
-        "c_after": "0627a071c686634254531418583ff52de1e83e83143b24417b081524040b380e",
-        "c_before": "d491cf91d1c953a69255792118b1b0ec0303a688e25e4db58ad75c62c1845d69",
+        "c_after": "565ee3d7ca64564ee64c027f4657dee68e2dd73a2666e15b90a9a665c554b2a7",
+        "c_before": "2f644386ac20251d45e29407fd5a8e0a9d613337d541ebcc74b968c40fe7d328",
         "entry": {
-          "canonical_jcs": "{\"body\":{\"grant_id\":\"467a3a217c087defe3372a105719ae0fd8f83eb9e72065876c535b195618921e\",\"invocation_id\":\"9f84733c573dd0fdf50fc2918913b631f5cb767bea0cbbb87153be8c1786efa8\",\"outcome\":\"executed\",\"receipt_sha256\":\"afc1fab48e82cfc14f56fe849a0ceacb92c6b004651de2980b73a33a1a14e610\",\"recorded_at\":1795220010,\"settlements\":[]},\"journal_id\":\"93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118\",\"kind\":\"settlement\",\"pos\":5,\"prev_commitment\":\"d491cf91d1c953a69255792118b1b0ec0303a688e25e4db58ad75c62c1845d69\",\"type\":\"seallink-journal-entry/1\"}",
-          "content_addr": "f96edd633fbf8b5035c819306c907df7377f5b4ba200196dc485d017dd00c582",
+          "canonical_jcs": "{\"body\":{\"grant_id\":\"467a3a217c087defe3372a105719ae0fd8f83eb9e72065876c535b195618921e\",\"invocation_id\":\"9f84733c573dd0fdf50fc2918913b631f5cb767bea0cbbb87153be8c1786efa8\",\"outcome\":\"executed\",\"receipt_sha256\":\"afc1fab48e82cfc14f56fe849a0ceacb92c6b004651de2980b73a33a1a14e610\",\"recorded_at\":1795220010,\"settlements\":[]},\"journal_id\":\"93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118\",\"kind\":\"settlement\",\"pos\":5,\"prev_commitment\":\"2f644386ac20251d45e29407fd5a8e0a9d613337d541ebcc74b968c40fe7d328\",\"type\":\"seallink-journal-entry/1\"}",
+          "content_addr": "798d90bc1a2d30869e1d36a4dec106940faf6cbdcd175217d9470719ca43164f",
           "object": {
             "body": {
               "grant_id": "467a3a217c087defe3372a105719ae0fd8f83eb9e72065876c535b195618921e",
@@ -795,10 +835,10 @@
             "journal_id": "93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118",
             "kind": "settlement",
             "pos": 5,
-            "prev_commitment": "d491cf91d1c953a69255792118b1b0ec0303a688e25e4db58ad75c62c1845d69",
+            "prev_commitment": "2f644386ac20251d45e29407fd5a8e0a9d613337d541ebcc74b968c40fe7d328",
             "type": "seallink-journal-entry/1"
           },
-          "object_id": "f96edd633fbf8b5035c819306c907df7377f5b4ba200196dc485d017dd00c582",
+          "object_id": "798d90bc1a2d30869e1d36a4dec106940faf6cbdcd175217d9470719ca43164f",
           "schema": "schemas/invocation.schema.json#/$defs/JournalEntry"
         }
       },
@@ -901,6 +941,9 @@
     {
       "chain_patch": {
         "best_header_height": 750011,
+        "blocks": {
+          "919d63731e99fbfbb64d4bfc8e09c299173fbd2f0cb35ad7f71dd21ee26d5bbf": 750011
+        },
         "comparison_peers": [
           {
             "hash_at_tip": "919d63731e99fbfbb64d4bfc8e09c299173fbd2f0cb35ad7f71dd21ee26d5bbf",
@@ -927,7 +970,20 @@
         "tip_height": 750011,
         "txs": {
           "2b8fe055c6b40eb4865d081c83503d458657dbd992f4ad5e4ecd0771b075e7e1": {
-            "in_mempool": true
+            "in_mempool": true,
+            "inputs": [
+              {
+                "prev_txid": "565ecad7166da08aef0a1c3f3c2ae693f1366e34040d7a8c908868bde0deab53",
+                "prev_vout": 0,
+                "prevout_script_pubkey_hex": "001450c97028903986968b473ff41b45fdbe60424bd0",
+                "script_sig_hex": "",
+                "witness": [
+                  "3044022011111111111111111111111111111111111111111111111111111111111111110220222222222222222222222222222222222222222222222222222222222222222201",
+                  "0396278e2953f822103902e4e1f87f470fd2ad8a489ead99cfdbc9dc6b9afd372a"
+                ]
+              }
+            ],
+            "outputs": {}
           },
           "565ecad7166da08aef0a1c3f3c2ae693f1366e34040d7a8c908868bde0deab53": {
             "outputs": {
@@ -941,11 +997,11 @@
       },
       "expected_seal_refusal": "SEAL_SPENT",
       "journal_write": {
-        "c_after": "a0bb347b63e4d5779dcfd0b046b87cd25fecd3cdd27b3f598bd7073821c51142",
-        "c_before": "0627a071c686634254531418583ff52de1e83e83143b24417b081524040b380e",
+        "c_after": "60d3325fd9c43b268bb5653598aa6b407a6b47fd831d887f7523325cebb9318a",
+        "c_before": "565ee3d7ca64564ee64c027f4657dee68e2dd73a2666e15b90a9a665c554b2a7",
         "entry": {
-          "canonical_jcs": "{\"body\":{\"cause\":\"SEAL_SPENT\",\"observed_at\":1795220500,\"observed_height\":750011,\"spend_txid\":\"2b8fe055c6b40eb4865d081c83503d458657dbd992f4ad5e4ecd0771b075e7e1\",\"subject\":{\"subject_id\":\"467a3a217c087defe3372a105719ae0fd8f83eb9e72065876c535b195618921e\",\"subject_kind\":\"grant\"}},\"journal_id\":\"93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118\",\"kind\":\"closure\",\"pos\":6,\"prev_commitment\":\"0627a071c686634254531418583ff52de1e83e83143b24417b081524040b380e\",\"type\":\"seallink-journal-entry/1\"}",
-          "content_addr": "1b5e98110151e1b0de82a8bad22db3331fa67f8a18c2e696ca94125d87015f3a",
+          "canonical_jcs": "{\"body\":{\"cause\":\"SEAL_SPENT\",\"observed_at\":1795220500,\"observed_height\":750011,\"spend_txid\":\"2b8fe055c6b40eb4865d081c83503d458657dbd992f4ad5e4ecd0771b075e7e1\",\"subject\":{\"subject_id\":\"467a3a217c087defe3372a105719ae0fd8f83eb9e72065876c535b195618921e\",\"subject_kind\":\"grant\"}},\"journal_id\":\"93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118\",\"kind\":\"closure\",\"pos\":6,\"prev_commitment\":\"565ee3d7ca64564ee64c027f4657dee68e2dd73a2666e15b90a9a665c554b2a7\",\"type\":\"seallink-journal-entry/1\"}",
+          "content_addr": "cc8524b5bbc16534ac5fadbed3f7573dd343972d7a7b25237f0f9509ba9b9045",
           "object": {
             "body": {
               "cause": "SEAL_SPENT",
@@ -960,10 +1016,10 @@
             "journal_id": "93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118",
             "kind": "closure",
             "pos": 6,
-            "prev_commitment": "0627a071c686634254531418583ff52de1e83e83143b24417b081524040b380e",
+            "prev_commitment": "565ee3d7ca64564ee64c027f4657dee68e2dd73a2666e15b90a9a665c554b2a7",
             "type": "seallink-journal-entry/1"
           },
-          "object_id": "1b5e98110151e1b0de82a8bad22db3331fa67f8a18c2e696ca94125d87015f3a",
+          "object_id": "cc8524b5bbc16534ac5fadbed3f7573dd343972d7a7b25237f0f9509ba9b9045",
           "schema": "schemas/invocation.schema.json#/$defs/JournalEntry"
         }
       },

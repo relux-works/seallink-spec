@@ -442,7 +442,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     alice_man_ca = sl.content_addr(fx0["_alice_man"])
     add("bnd-manifest-seq-eq-prev-same-sha-admit", ["SL-IDEN-006"], "name_resolve",
         {"name": "id/alice", "check_manifest": True, "manifests": {alice_man_ca: fx0["_alice_man"]},
-         "journal": {"journal_id": _h32("bnd-mh-j"), "manifest_heads": [{"name": "id/alice", "reg_key": f"{fx0['_alice_reg']['txid']}:0", "seq": fx0["_alice_man"]["seq"], "sha256": alice_man_ca}]},
+         "journal": {"journal_id": _h32("bnd-mh-j"), "manifest_heads": [{"anchoring_txid": fx0["chain"]["names"]["id/alice"]["updates"][-1]["txid"], "name": "id/alice", "reg_key": f"{fx0['_alice_reg']['txid']}:0", "seq": fx0["_alice_man"]["seq"], "sha256": alice_man_ca}]},
          "chain": fx0["chain"]},
         "ADMIT", None, "Observing identical manifest (seq == prev.seq and sha256 == prev.sha256) MUST admit.")
 

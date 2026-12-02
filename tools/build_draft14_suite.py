@@ -1215,8 +1215,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "origin_status",
         {"chain": rb_decoy["chain"], "origin_bundle": rb_decoy["origin_bundle"], "trusted_origin_issuer_pins": rb_decoy["trusted_origin_issuer_pins"]},
         "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "D14-B09 / draft.17 (#2): Pending 80B 0x13 without off-chain B_2 JSON refuses ORIGIN_STATUS_INCOMPLETE while a second 0x13 is rejected on-chain.",
+        "RECOVERY_FORBIDDEN",
+        "D14-B09 / D18-DEC-2: Pending 80B self-describing 0x13 without off-chain B_2 JSON uniformly refuses RECOVERY_FORBIDDEN while a second 0x13 is rejected on-chain.",
     )
     # After 749500 + 144 = 749644, 80B 0x13 deterministically promoted (b2_id, seq=2, b2_reg) even without off-chain B_2 JSON;
     # dual_party_delayed 0x0c (supersedes == b2_id, seq=3) cleanly rescues and promotes B_3!
@@ -1668,34 +1668,18 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
             hops_17.append({"checkpoint": cp_env_17, "checkpoint_txid": cur_tx_17})
         prev_lid_17, prev_tx_17 = cur_lid_17, cur_tx_17
     rm.sync_chain_tip(ch_17, height=750100)
-    lh_l0_17 = {
-        "body": {
-            "block_hash": ho2["chain"]["txs"][ho2["l0_term_tx"]]["block_hash"],
-            "checkpoint_id": sl.content_addr(ho2["l0_term_env"]),
-            "checkpoint_object_id": sl.object_id(ho2["l0_term_env"]["payload"]),
-            "checkpoint_state_id": sl.checkpoint_state_id(ho2["l0_term_env"]["payload"]),
-            "checkpoint_txid": ho2["l0_term_tx"],
-            "checkpoints_root": ho2["l0_term_env"]["payload"]["checkpoints_root"],
-            "confirmed_height": 749994, "denials_root": dr_17,
-            "handover_next_outpoint": {"txid": ho2["l0_term_tx"], "vout": 1},
-            "handover_next_policy": eco0["seal_pol"],
-            "issuer_name": eco0["iss_name"], "issuer_registration": eco0["iss_reg"],
-            "log_id": eco0["log_id"], "max_seq": 3, "role": "notary", "terminal": True,
-        },
-        "kind": "log-head",
-    }
     add(
         "d14-b07-pred-chain-257-hops-refuse",
         ["SL-CONT-012"],
         "log_checkpoint",
         {
             "chain": ch_17, "checkpoint": cp17_env, "checkpoint_txid": cp17_tx,
-            "journal": {"initial_entries": [lh_l0_17], "journal_id": _h32("s4-65hop-j")},
-            "predecessor_chain": list(reversed(hops_17)),
+            "journal": {"journal_id": _h32("s4-65hop-j")},
+            "predecessor_chain": list(reversed(hops_17)) + [{"checkpoint": ho2["l0_term_env"], "checkpoint_txid": ho2["l0_term_tx"]}],
         },
         "REFUSE",
         "CHAIN_FRAME_INVALID",
-        "draft.16: Handover chain exceeding 64 predecessor hops (64 presented + 65th in journal) MUST refuse CHAIN_FRAME_INVALID.",
+        "draft.18 (D18-DEC-3): Cold stateless handover walk exceeding 64 predecessor hops (65 cold predecessors presented) MUST refuse CHAIN_FRAME_INVALID.",
     )
     # (b) Wire-invalid checkpoint object in predecessor_chain -> CHAIN_FRAME_INVALID (kills L5913!)
     add(
@@ -1749,10 +1733,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     # 4.3 Multi-hop persisted journal ancestor walk (kills L5958 cycle, L5960 grandparent closure, L5969 missing grandparent!)
     def _mk_j_lh(lid: str, cp_env: dict[str, Any], txid: str, bh: str, ch_h: int, *, pred_lid: str | None = None, ho_vout1: bool = True, term: bool = True) -> dict[str, Any]:
         p = cp_env["payload"]
+        peaks_lh = [] if p["seq"] == 1 else ([p["checkpoints_root"]] if ((p["seq"] - 1) & (p["seq"] - 2)) == 0 else [])
         body: dict[str, Any] = {
             "block_hash": bh, "checkpoint_id": sl.content_addr(cp_env), "checkpoint_object_id": sl.object_id(p),
             "checkpoint_state_id": sl.checkpoint_state_id(p),
-            "checkpoint_txid": txid, "checkpoints_root": p["checkpoints_root"], "confirmed_height": ch_h,
+            "checkpoint_txid": txid, "checkpoints_peaks": peaks_lh, "checkpoints_root": p["checkpoints_root"], "confirmed_height": ch_h,
+            "cumulative_entries_count": p["cumulative_entries_count"],
             "denials_root": p["denials_root"], "issuer_name": eco0["iss_name"], "issuer_registration": eco0["iss_reg"],
             "log_id": lid, "max_seq": p["seq"], "role": "notary", "terminal": term,
         }
@@ -2364,13 +2350,13 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749982, "owner_policy": t2_pol1, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"height": 749982, "owner_policy": t2_pol1, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749982, "owner_policy": t2_pol1, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"height": 749982, "owner_policy": t2_pol1, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2385,13 +2371,13 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749981, "owner_policy": t2_pol1, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"height": 749981, "owner_policy": t2_pol1, "registration_height": 749981, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749981, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749981, "owner_policy": t2_pol1, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"height": 749981, "owner_policy": t2_pol1, "registration_height": 749981, "txid": br_cur_tx, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2406,13 +2392,13 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749982, "owner_policy": t2_pol1, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"height": 749982, "owner_policy": t2_pol1, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749982, "owner_policy": t2_pol2, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"height": 749982, "owner_policy": t2_pol2, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2429,7 +2415,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         block_height=750010, block_time=1795220000, new_owner_pol=t2_pol2,
     )
     tr_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_tr["prevout_tx_hex"]))["txid"]
-    tr_exp_cur = {"height": 750009, "owner_policy": t2_pol1, "txid": tr_prev_txid, "vout": 0}
+    tr_exp_cur = {"height": 750009, "owner_policy": t2_pol1, "registration_height": 750009, "txid": tr_prev_txid, "vout": 0}
     pg_tr_base = bd13._mk_t2_page(
         "id/t2-tr", [pr_tr], headers=[{"header_hex": hdr_tr.hex(), "height": 750010}],
         cursor_height=750009, cursor_txid=tr_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
@@ -2475,7 +2461,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         module="artifact-notarization",
     )
     m_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_m["prevout_tx_hex"]))["txid"]
-    m_exp_cur = {"height": 750009, "owner_policy": t2_pol1, "txid": m_prev_txid, "vout": 0}
+    m_exp_cur = {"height": 750009, "owner_policy": t2_pol1, "registration_height": 750009, "txid": m_prev_txid, "vout": 0}
     pg_norot = bd13._mk_t2_page(
         "id/t2-main-chk", [pr_m], headers=[{"header_hex": hdr_m.hex(), "height": 750010}],
         cursor_height=750009, cursor_txid=m_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,

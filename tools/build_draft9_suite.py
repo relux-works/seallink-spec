@@ -427,7 +427,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         "D8-B3: Core-only verifier with bearer-sessions disabled refuses verify_bearer_session with ACTION_UNSUPPORTED and zero journal writes.",
         module="core",
     )
-    mig_b3_inv = {"holder_name": "id/alice", "items": [], "migration_id": _h32("d9-b3-mid"), "service_type": "mail"}
+    mig_b3_inv = {"holder_name": "id/alice", "items": [], "label": "work", "migration_id": _h32("d9-b3-mid"), "service_type": "mail"}
     mig_b3_env = sl.sign_envelope(
         {
             "dest_executor": {"name": "id/mail-host-b", "owner_policy": {"kind": "key", "pk": _kp("d9-b3-do")["comp"]}, "registration": {"txid": _h32("d9-b3-dr"), "vout": 0}},
@@ -437,6 +437,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "issued_at": fx_b3["chain"]["now"],
             "journal_commitment": _h32("d9-b3-jc"),
             "journal_pos": 1,
+            "label": "work",
             "migration_id": _h32("d9-b3-mid"),
             "network": "main",
             "outstanding_exposure": [],
@@ -1065,12 +1066,21 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     # =========================================================================
     # 9. D8-M8: Migration stage BEFORE fencing (0 writes) + activate mandatory local_executor_pin & fencing
     # =========================================================================
+    ch_m8_stage = copy.deepcopy(fx_b3["chain"])
+    ch_m8_stage["names"]["id/mail-host-b"] = sv.make_name_history(
+        "id/mail-host-b",
+        {"txid": _h32("d9-b3-dr"), "vout": 0},
+        {"kind": "key", "pk": _kp("d9-b3-do")["comp"]},
+        {},
+        first_height=748000,
+        update_height=749000,
+    )
     add(
         "d9-m8-migration-stage-before-fencing-admit",
         ["SL-SERV-003"],
         "migration",
         {
-            "chain": fx_b3["chain"],
+            "chain": ch_m8_stage,
             "expect_zero_writes": True,
             "export_bundle": {
                 "inventory": mig_b3_inv,
@@ -1125,11 +1135,11 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     fx_m8u["chain"]["names"]["id/mail-host-b"] = sv.make_name_history("id/mail-host-b", d8_reg, d8_pol, {"m": {"h": d8_man_h, "s": 1}}, first_height=748000, update_height=749000)
     fx_m8u["chain"]["names"]["id/alice"] = sv.make_name_history("id/alice", fx_m8u["_alice_reg"], fx_m8u["_alice_owner_pol"], {"link": {"grant": fx_m8u["_keys"]["alice_gr"]["xonly"]}, "m": {"h": al8_man_h, "s": 2}}, first_height=748000, update_height=749000)
     m8u_mid = _h32("d9-m8u-mid")
-    m8u_inv = {"holder_name": "id/alice", "items": [], "migration_id": m8u_mid, "service_type": "mail"}
+    m8u_inv = {"holder_name": "id/alice", "items": [], "label": "work", "migration_id": m8u_mid, "service_type": "mail"}
     m8u_sha = sl.sha256(sl.jcs_encode(m8u_inv)).hex()
     h8_pin = {"name": "id/alice", "owner_policy": fx_m8u["_alice_owner_pol"], "registration": fx_m8u["_alice_reg"]}
     s8_pin = {"name": "id/mail-host-a", "owner_policy": fx_m8u["_host_owner_pol"], "registration": fx_m8u["_host_reg"]}
-    m8u_p = {"dest_executor": d8_pin, "genesis": GENESIS_MAIN, "holder": h8_pin, "inventory_sha256": m8u_sha, "issued_at": fx_m8u["chain"]["now"], "journal_commitment": _h32("d9-m8u-jc"), "journal_pos": 1, "migration_id": m8u_mid, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s8_pin, "type": "seallink-migration/1"}
+    m8u_p = {"dest_executor": d8_pin, "genesis": GENESIS_MAIN, "holder": h8_pin, "inventory_sha256": m8u_sha, "issued_at": fx_m8u["chain"]["now"], "journal_commitment": _h32("d9-m8u-jc"), "journal_pos": 1, "label": "work", "migration_id": m8u_mid, "network": "main", "outstanding_exposure": [], "service_type": "mail", "source_executor": s8_pin, "type": "seallink-migration/1"}
     m8u_env = sl.sign_envelope(m8u_p, [fx_m8u["_keys"]["host_rcpt"]["sk"]])
     m8u_ha = sl.sign_envelope({"expires_at": fx_m8u["chain"]["now"] + 3600, "genesis": GENESIS_MAIN, "issued_at": fx_m8u["chain"]["now"] - 10, "network": "main", "nonce": _h32("d9-m8u-ha"), "party_id": "h", "party_name": "id/alice", "party_role": "holder", "target_id": sl.object_id(m8u_p), "target_type": "seallink-migration/1", "type": "seallink-assent/1"}, [fx_m8u["_keys"]["alice_gr"]["sk"]])
     m8u_acc = sl.sign_envelope({"genesis": GENESIS_MAIN, "issuer": d8_pin, "network": "main", "not_after": fx_m8u["chain"]["now"] + 3600, "not_before": fx_m8u["chain"]["now"] - 10, "seq": 1, "statement_kind": "migration-accept", "subject": {"holder": h8_pin, "inventory_sha256": m8u_sha, "migration_id": m8u_mid, "source_executor": s8_pin}, "type": "seallink-statement/1"}, [d8_rcpt["sk"]])

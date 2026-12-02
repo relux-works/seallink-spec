@@ -1336,7 +1336,12 @@ def build_trace_01_mail() -> dict[str, Any]:
             sl.content_addr(agent_manifest): agent_manifest,
         },
     }
-    rm.normalize_chain_fixture(initial_chain_state)
+    rm.normalize_chain_fixture(
+        initial_chain_state,
+        wire_context={"grants": [grant_env], "auth_proofs": agent_auth_proofs},
+        upgrade_witness_w=True,
+        strip_bare_opreturn=True,
+    )
     executor_config = {
         "name": "id/mail-host-a",
         "key": host_receipt["xonly_pk"],
@@ -1394,9 +1399,10 @@ def build_trace_01_mail() -> dict[str, Any]:
         "tip_first_sight": 1795220490,
         "now": 1795220500,
         "comparison_peers": [{"id": "observer-1", "healthy": True, "height": 750011, "hash_at_tip": h32("t1-tip-750011")}],
+        "blocks": {h32("t1-tip-750011"): 750011},
         "txs": {
             seal_txid: {"outputs": {"0": {"script_pubkey_hex": spk_hex(seal_pol), "spent_by_txid": revoke_txid}}},
-            revoke_txid: {"in_mempool": True},
+            revoke_txid: {"in_mempool": True, "inputs": [rm.make_policy_input(seal_txid, 0, seal_pol)], "outputs": {}},
         },
     }
     ch.apply_patch(step3_patch)
@@ -1876,14 +1882,15 @@ def build_trace_02_guardian() -> dict[str, Any]:
             h32("t2-roster-seal-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy), "spent_by_txid": roster_txid}}},
             h32("t2-slot1-vac0"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy), "spent_by_txid": init_txid}}},
             h32("t2-slot2-vac0"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy)}}},
-            init_txid: {"confirmed_height": 749020, "opreturn_hex": init_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(init_active_policy), "spent_by_txid": halt_txid}}},
-            halt_txid: {"confirmed_height": 749100, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy), "spent_by_txid": app_txid}}},
-            app_txid: {"confirmed_height": 749110, "opreturn_hex": app_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(pending_policy), "spent_by_txid": act_txid}}},
+            init_txid: {"confirmed_height": 749020, "inputs": [rm.make_policy_input(h32("t2-slot1-vac0"), 0, vacant_policy)], "opreturn_hex": init_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(init_active_policy), "spent_by_txid": halt_txid}}},
+            halt_txid: {"confirmed_height": 749100, "inputs": [rm.make_policy_input(init_txid, 0, init_active_policy)], "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy), "spent_by_txid": app_txid}}},
+            app_txid: {"confirmed_height": 749110, "inputs": [rm.make_policy_input(halt_txid, 0, vacant_policy)], "opreturn_hex": app_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(pending_policy), "spent_by_txid": act_txid}}},
             act_txid: {"confirmed_height": 749260, "inputs": [sv.make_guardian_csv_input(app_txid, 0, pending_policy, sequence=144)], "opreturn_hex": act_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(active_policy)}}},
-            roster_txid: {"confirmed_height": 749300, "opreturn_hex": roster_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy)}}},
+            roster_txid: {"confirmed_height": 749300, "inputs": [rm.make_policy_input(h32("t2-roster-seal-tx"), 0, vacant_policy)], "opreturn_hex": roster_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy)}}},
         },
     }
-    rm.normalize_chain_fixture(chain_state)
+    t2_wctx = {"origin": origin_env, "name_binding": binding, "guardian_records": [init_guardian_env, guardian_env], "roster_records": [roster_env]}
+    rm.normalize_chain_fixture(chain_state, wire_context=t2_wctx, upgrade_witness_w=True, strip_bare_opreturn=True)
 
     origin_bundle = {
         "origin": origin_env,
@@ -2005,7 +2012,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
         "prev_input": {"txid": prev_lu["txid"], "vout": prev_lu["vout"], "witness_policy": ward_owner_policy, "sighash_bytes": [0x01]},
         "opreturn_hex": sl.encode_opreturn(0x10, b2_id).hex(),
     })
-    rm.normalize_chain_fixture(ch_rec_a_raw)
+    rm.normalize_chain_fixture(ch_rec_a_raw, wire_context=t2_wctx, upgrade_witness_w=True, strip_bare_opreturn=True)
     ob_rec_a = {**origin_bundle, "recovery_bindings": [b2]}
     st_a, err_a = v.verify_origin_and_status(ob_rec_a, sv.ChainView(ch_rec_a_raw))
     assert err_a is None and st_a is not None and sl.object_id(st_a["binding"]) == sl.object_id(binding), (st_a, err_a)
@@ -2035,7 +2042,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
         "opreturn_hex": sl.encode_opreturn(0x0C, b3_id).hex(),
         "outputs": {"0": {"script_pubkey_hex": spk_hex(recovery_policy)}},
     }
-    rm.normalize_chain_fixture(ch_rec_b_raw)
+    rm.normalize_chain_fixture(ch_rec_b_raw, wire_context=t2_wctx, upgrade_witness_w=True, strip_bare_opreturn=True)
     ob_rec_b = {**origin_bundle, "recovery_bindings": [b2, b3]}
     st_b, err_b = v.verify_origin_and_status(ob_rec_b, sv.ChainView(ch_rec_b_raw))
     assert err_b is None and st_b is not None and sl.object_id(st_b["binding"]) == b3_id, (st_b, err_b)
@@ -2564,7 +2571,12 @@ def build_trace_03_delegation() -> dict[str, Any]:
             },
         },
     }
-    rm.normalize_chain_fixture(base_chain)
+    rm.normalize_chain_fixture(
+        base_chain,
+        wire_context={"grants": [parent_env, c1_env, c2_env, c3_env]},
+        upgrade_witness_w=True,
+        strip_bare_opreturn=True,
+    )
     org_pin = make_name_pin("id/org-treasury", "t3-org-reg", org_owner_pol)
     exec_a = {
         "name": "id/station-a",
@@ -2698,12 +2710,12 @@ def build_trace_03_delegation() -> dict[str, Any]:
                 "expected_verdict": "ADMIT",
                 "result_object": unsigned_record(tool_result, "schemas/profile-agent.schema.json#/$defs/AgentToolResult"),
                 "receipt": envelope_record(rcpt1, "schemas/invocation.schema.json#/$defs/Receipt"),
-                "expected_settled_balances": {
-                    f"own:{c1_id}|{q_calls_k}": 1,
-                    f"row:{parent_id}:1|{q_calls_k}": 1,
-                    f"own:{c1_id}|{q_bytes_k}": 1240,
-                    f"row:{parent_id}:1|{q_bytes_k}": 1240,
-                },
+                "expected_settled_balances": [
+                    {"account": f"own:{c1_id}", "bucket_id": "term", "quota_key": ["seallink/count", "station:id/station-a:tools", "calls", "term"], "used": 1},
+                    {"account": f"row:{parent_id}:1", "bucket_id": "term", "quota_key": ["seallink/count", "station:id/station-a:tools", "calls", "term"], "used": 1},
+                    {"account": f"own:{c1_id}", "bucket_id": "term", "quota_key": ["seallink/bytes", "station:fleet:tools", "bytes", "term"], "used": 1240},
+                    {"account": f"row:{parent_id}:1", "bucket_id": "term", "quota_key": ["seallink/bytes", "station:fleet:tools", "bytes", "term"], "used": 1240},
+                ],
                 "journal_chain": [
                     {"entry": unsigned_record(jw["entry"], "schemas/invocation.schema.json#/$defs/JournalEntry"), "c_before": jw["c_before"], "c_after": jw["c_after"]}
                     for jw in rc.journal_writes
@@ -3084,7 +3096,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
             h32("t4-roster-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol)}}},
             h32("t4-s1-vac"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol), "spent_by_txid": ga_init_tx}}},
             h32("t4-s2-vac"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol)}}},
-            ga_init_tx: {"confirmed_height": 749020, "opreturn_hex": sl.encode_opreturn(0x12, sl.content_addr(ga_rec)).hex(), "outputs": {"0": {"script_pubkey_hex": spk_hex(act_pol_a)}}},
+            ga_init_tx: {"confirmed_height": 749020, "inputs": [rm.make_policy_input(h32("t4-s1-vac"), 0, vac_pol)], "opreturn_hex": sl.encode_opreturn(0x12, sl.content_addr(ga_rec)).hex(), "outputs": {"0": {"script_pubkey_hex": spk_hex(act_pol_a)}}},
             grant_seal_tx: {
                 "confirmed_height": 749995,
                 "inputs": [sv.make_segwit_input(h32("t4-gseal-fund"), 0)],
@@ -3094,14 +3106,28 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
             iss_down_tx: {"confirmed_height": 749998, "inputs": [sv.make_segwit_input(grant_seal_tx, 1, witness_extra=[grant_seal_pol["pk"]])], "opreturn_hex": iss_down_opret, "outputs": {}},
         },
     }
-    rm.normalize_chain_fixture(initial_chain)
+    rm.normalize_chain_fixture(
+        initial_chain,
+        wire_context={"origin": origin_env, "name_binding": binding, "guardian_records": [ga_rec, gb_rec], "grants": [ward_grant_ok, ward_grant_down]},
+        upgrade_witness_w=True,
+        strip_bare_opreturn=True,
+    )
     t4_blk_749025 = h32("t4-blk-749025")
     activate_s2_patch = {
         "blocks": {t4_blk_749025: 749025},
         "txs": {
-            h32("t4-s2-vac"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol), "spent_by_txid": gb_init_tx}}},
-            gb_init_tx: {"block_hash": t4_blk_749025, "block_time": 1795220000, "confirmed_height": 749025, "opreturn_hex": sl.encode_opreturn(0x12, sl.content_addr(gb_rec)).hex(), "outputs": {"0": {"script_pubkey_hex": spk_hex(act_pol_b)}}},
-        }
+            h32("t4-s2-vac"): {"outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol), "spent_by_txid": gb_init_tx}}},
+            gb_init_tx: {
+                "block_hash": t4_blk_749025,
+                "block_time": 1795220000,
+                "confirmed_height": 749025,
+                "inputs": [rm.make_policy_input(h32("t4-s2-vac"), 0, vac_pol)],
+                "outputs": {
+                    "0": {"script_pubkey_hex": spk_hex(act_pol_b)},
+                    "1": {"script_pubkey_hex": sl.encode_opreturn(0x12, sl.content_addr(gb_rec)).hex(), "value_sat": 0},
+                },
+            },
+        },
     }
     exec_cfg = {
         "name": "id/station-nova",

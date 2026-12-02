@@ -1124,13 +1124,13 @@
     }
   ],
   "journal_commit_vectors": {
-    "c0": "9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d",
+    "c0": "e0767c616fc331d685765a252f57021dc48f8fd9fbece957e3f39ba5d3a8a905",
     "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
     "journal_id": "ab0e8304b890288c416d8c7d781f24470dc2a90fdb1e69181d326d62d9d12f5f",
     "network": "main",
     "steps": [
       {
-        "c_after": "a6716d2e4e45c43f6d5399481cae271430f4782e4e7f8eb6635b151bac9d55ff",
+        "c_after": "a4767d6a3ae4246ca13d8029cf559bff768c4e6fd0946049b9c501a478e52b04",
         "entry": {
           "body": {
             "cause": "SEAL_SPENT",
@@ -1143,13 +1143,13 @@
           "journal_id": "ab0e8304b890288c416d8c7d781f24470dc2a90fdb1e69181d326d62d9d12f5f",
           "kind": "closure",
           "pos": 1,
-          "prev_commitment": "9131232c0207b0251e77333313d80a3d6c5cb76b17c966c5455e74b3dc31018d",
+          "prev_commitment": "e0767c616fc331d685765a252f57021dc48f8fd9fbece957e3f39ba5d3a8a905",
           "type": "seallink-journal-entry/1"
         },
         "id": "step-1-closure"
       },
       {
-        "c_after": "b6e3e13a34419a0ec824583a486005b5bd2f5ea165a2fefe68bfe8c8fddb0f72",
+        "c_after": "6748b6b578f710c67d3cd5fceb5b543e14368dd826957586505e0cbf9cb70171",
         "entry": {
           "body": {
             "expires_at": 1795220300,
@@ -1160,7 +1160,7 @@
           "journal_id": "ab0e8304b890288c416d8c7d781f24470dc2a90fdb1e69181d326d62d9d12f5f",
           "kind": "nonce",
           "pos": 2,
-          "prev_commitment": "a6716d2e4e45c43f6d5399481cae271430f4782e4e7f8eb6635b151bac9d55ff",
+          "prev_commitment": "a4767d6a3ae4246ca13d8029cf559bff768c4e6fd0946049b9c501a478e52b04",
           "type": "seallink-journal-entry/1"
         },
         "id": "step-2-nonce"

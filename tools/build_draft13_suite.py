@@ -760,8 +760,10 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 "checkpoint_object_id": sl.object_id(ho_term_p),
                 "checkpoint_state_id": sl.checkpoint_state_id(ho_term_p),
                 "checkpoint_txid": eco_ho["cp3_tx"],
+                "checkpoints_peaks": [ho_term_p["checkpoints_root"]],
                 "checkpoints_root": ho_term_p["checkpoints_root"],
                 "confirmed_height": 749994,
+                "cumulative_entries_count": ho_term_p["cumulative_entries_count"],
                 "denials_root": ho_term_p["denials_root"],
                 "issuer_name": eco_ho["iss_name"],
                 "issuer_registration": eco_ho["iss_reg"],
@@ -925,7 +927,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_rot1_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot1["tx_hex"]))["txid"]
     pr_rot2_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot2["tx_hex"]))["txid"]
     pr_rot_reg = {"txid": sl.parse_raw_tx(bytes.fromhex(pr_rot1["prevout_tx_hex"]))["txid"], "vout": 0}
-    pr_rot_cur0 = {"height": 750009, "owner_policy": t2_p1, "txid": pr_rot_reg["txid"], "vout": 0}
+    pr_rot_cur0 = {"height": 750009, "owner_policy": t2_p1, "registration_height": 750009, "txid": pr_rot_reg["txid"], "vout": 0}
     add(
         "d13-blk8-tier2-p2wsh-cold-rotation-page1-admit",
         ["SL-ARTF-005"],
@@ -948,7 +950,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"height": 750011, "owner_policy": t2_p2, "txid": pr_rot2_txid, "vout": 0},
+                next_cursor={"height": 750011, "owner_policy": t2_p2, "registration_height": 750009, "txid": pr_rot2_txid, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest",
@@ -977,7 +979,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"height": 750010, "owner_policy": t2_p2, "txid": pr_rot1_txid, "vout": 0},
+                next_cursor={"height": 750010, "owner_policy": t2_p2, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest",
@@ -993,7 +995,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [True],
-            "expected_cursor": {"height": 750010, "owner_policy": t2_p2, "txid": pr_rot1_txid, "vout": 0},
+            "expected_cursor": {"height": 750010, "owner_policy": t2_p2, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0},
             "expected_owner_policy": t2_p2,
             "page": _mk_t2_page(
                 "id/t2-p2wsh-rot",
@@ -1024,8 +1026,8 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
             "pinned_network": "regtest",
         },
         "REFUSE",
-        "WIRE_MEMBER",
-        "SL-ARTF-005 BLK-8: Page 1 (no cursor_txid) with empty updates[] MUST refuse WIRE_MEMBER at Step 8 schema check.",
+        "TICKET_PROOF_INVALID",
+        "SL-ARTF-005 D18-DEC-5: Terminal Page 1 (no cursor_txid, has_more=False) with empty updates[] MUST refuse TICKET_PROOF_INVALID.",
         module="artifact-notarization",
     )
 
@@ -1158,7 +1160,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 200, "owner_policy": t2_p1, "txid": _h32("t2-aux16-c"), "vout": 0},
+            "expected_cursor": {"height": 200, "owner_policy": t2_p1, "registration_height": 200, "txid": _h32("t2-aux16-c"), "vout": 0},
             "expected_owner_policy": t2_p1,
             "page": _mk_t2_page(
                 "id/t2-aux16", [], cursor_height=200, cursor_txid=_h32("t2-aux16-c"), cursor_vout=0, cursor_owner_policy=t2_p1,
@@ -1182,7 +1184,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 200, "owner_policy": t2_p1, "txid": _h32("t2-aux-ev-c"), "vout": 0},
+            "expected_cursor": {"height": 200, "owner_policy": t2_p1, "registration_height": 200, "txid": _h32("t2-aux-ev-c"), "vout": 0},
             "expected_owner_policy": t2_p1,
             "page": _mk_t2_page(
                 "id/t2-aux-ev", [], cursor_height=200, cursor_txid=_h32("t2-aux-ev-c"), cursor_vout=0, cursor_owner_policy=t2_p1,
@@ -1815,6 +1817,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     # H-7: log-head equivocation writes durable closure + reorg self-healing
     # ========================================================================
     j_h7a = {
+        "chain_scope": ["main", GENESIS_MAIN],
         "journal_id": _h32("d13-h7a-j"),
         "initial_entries": [{
             "body": {
@@ -1823,8 +1826,10 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 "checkpoint_object_id": eco_b1["cp2_oid"],
                 "checkpoint_state_id": sl.checkpoint_state_id(eco_b1["cp2_env"]["payload"]),
                 "checkpoint_txid": eco_b1["cp2_tx"],
+                "checkpoints_peaks": [eco_b1["cp2_env"]["payload"]["checkpoints_root"]],
                 "checkpoints_root": eco_b1["cp2_env"]["payload"]["checkpoints_root"],
                 "confirmed_height": 749990,
+                "cumulative_entries_count": eco_b1["cp2_env"]["payload"]["cumulative_entries_count"],
                 "denials_root": eco_b1["cp2_env"]["payload"]["denials_root"],
                 "issuer_name": eco_b1["iss_name"],
                 "issuer_registration": eco_b1["iss_reg"],
@@ -2567,8 +2572,8 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
             "trusted_origin_issuer_pins": fx_unk_pre["trusted_origin_issuer_pins"],
         },
         "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "SL-ORIG-017: Pending unknown-preimage 0x13 inside [h_13, h_13 + min_d) MUST refuse ORIGIN_STATUS_INCOMPLETE (not RECOVERY_FORBIDDEN).",
+        "RECOVERY_FORBIDDEN",
+        "SL-ORIG-017 D18-DEC-2: Pending 80B self-describing 0x13 inside [h_13, h_13 + D) MUST uniformly refuse RECOVERY_FORBIDDEN even if off-chain B_2 JSON is withheld.",
     )
 
     # 6. Pre-0x0f trace_slot _walk_exhausted (2-tx vacant<->pending cycle on rev 1 before rev 2 roster_eff_h) -> ORIGIN_STATUS_INCOMPLETE
@@ -2669,8 +2674,10 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                     "checkpoint_object_id": sl.object_id(ho_term_p),
                     "checkpoint_state_id": sl.checkpoint_state_id(ho_term_p),
                     "checkpoint_txid": eco_ho["cp3_tx"],
+                    "checkpoints_peaks": [ho_term_p["checkpoints_root"]],
                     "checkpoints_root": ho_term_p["checkpoints_root"],
                     "confirmed_height": 749994,
+                    "cumulative_entries_count": ho_term_p["cumulative_entries_count"],
                     "denials_root": ho_term_p["denials_root"],
                     "issuer_name": eco_ho["iss_name"],
                     "issuer_registration": eco_ho["iss_reg"],
@@ -2880,7 +2887,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 750009, "owner_policy": t2_p1, "txid": pr_1of2_prev_txid, "vout": 0},
+            "expected_cursor": {"height": 750009, "owner_policy": t2_p1, "registration_height": 750009, "txid": pr_1of2_prev_txid, "vout": 0},
             "expected_owner_policy": t2_p1,
             "page": _mk_t2_page(
                 "id/t2-1of2", [pr_1of2_a, pr_1of2_b],
@@ -2906,7 +2913,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 registration=pr_rot_reg,
                 headers=[{"header_hex": hdr_rot1.hex(), "height": 750010}],
                 has_more=True,
-                next_cursor={"height": 750010, "owner_policy": t2_p1, "txid": pr_rot1_txid, "vout": 0},
+                next_cursor={"height": 750010, "owner_policy": t2_p1, "registration_height": 750010, "txid": pr_rot1_txid, "vout": 0},
             ),
             "pinned_network": "regtest",
         },
@@ -2946,12 +2953,18 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "GUARDIAN_QUORUM_UNMET",
         "SL-CONT-007: guardian_approvals termination for an autonomous (non-ward) origin MUST refuse GUARDIAN_QUORUM_UNMET.",
     )
+    ch_m10_tbad = copy.deepcopy(ch_m10)
+    c_m10_seal = c_m10_obj["seal"]
+    ch_m10_tbad["txs"][c_m10_seal["txid"]] = {
+        "confirmed_height": 749990,
+        "outputs": {str(c_m10_seal["vout"]): {"script_pubkey_hex": _spk_hex(c_m10_seal["script_policy"])}},
+    }
     add(
         "d13-mk-termination-ward-bad-spend-txid-refuse",
         ["SL-CONT-007"],
         "termination",
         {
-            "chain": ch_m10,
+            "chain": ch_m10_tbad,
             "contract": c_m10_obj,
             "origin_bundle": fx_m10["origin_bundle"],
             "spend_txid": _h32("d13-mk-missing-0x08-spend"),
