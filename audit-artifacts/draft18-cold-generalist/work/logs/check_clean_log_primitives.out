@@ -1,0 +1,4 @@
+RFC 9162 checkpoints_root/peaks/append/audit paths (n=0..69,127..300): mismatches=0
+Fixed-Depth-256 SMT roots/proofs/non-membership/canonicality: mismatches=0
+log_id formula: True; checkpoint_state_id formula: True; 0x14 SLNK frame 42B bytes/decoder: True
+ALL CLEAN

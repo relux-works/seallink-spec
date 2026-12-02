@@ -1,0 +1,7 @@
+(a) README.md:48 says '4-Mode log-fraud/1': True
+    SPEC-05:143/187, SPEC-00:103, schema title + fraud_mode consts ['revocation_omission', 'illegal_reversion', 'invalid_checkpoint_chain'], registry description, ADR-026 all say 3: True
+(b) PROFILE-artifact:137 'closed 3-key universe act/rel/target': True
+    SPEC-05:182 'closed v1.0 4-key universe' incl. cred: True; schema DenialKeyStr '^(act|rel|cred|target):[0-9a-f]{64}\\|\\*$' accepts cred: True
+(c) ADR-028:30 Gatekeeper 'returns verdict = inconclusive when quorum is unmet': True
+    PROFILE-artifact:38 quorum unmet -> ARTIFACT_POLICY_DENIED: True; vectors pinning it: ['d11-artf-verdict-inconclusive-not-pass-quorum2-refuse', 'd11-mut-ticket-empty-req-claims-quorum-unmet-denied', 'd12-h3-empty-required-claims-inconclusive-denied', 'd13-m5-gatekeeper-fail-deny-wins-after-quorum-refuse']
+CONFIRMED: README (4-Mode log-fraud), PROFILE-artifact §4 (closed 3-key universe) and ADR-028 (inconclusive verdict on unmet quorum) contradict the normative SPEC-05/schema/registry/profile/vectors (SL-ARCH-010)

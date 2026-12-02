@@ -1,0 +1,30 @@
+PASS: All 9 SealLink traces (19/19 OP_RETURN actions + 240-sat P2A) verified live via ColdNamecoinObserver on Namecoin Core /Satoshi:28.0.0/ regtest in 1287.32s -> /tmp/claude-1001/-home-agent-seallink-spec/92317455-0494-4d66-aaa2-6f4c1876e1d4/scratchpad/census/observed-traces.json
+runner exit code: 0; tip height 1145; census error: None
+claimed live actions (19): ['0x01', '0x02', '0x03', '0x04', '0x05', '0x07', '0x08', '0x09', '0x0a', '0x0b', '0x0c', '0x0d', '0x0e', '0x0f', '0x10', '0x11', '0x12', '0x13', '0x14']
+actions confirmed on chain (19): ['0x01', '0x02', '0x03', '0x04', '0x05', '0x07', '0x08', '0x09', '0x0a', '0x0b', '0x0c', '0x0d', '0x0e', '0x0f', '0x10', '0x11', '0x12', '0x13', '0x14']
+actions only in mempool: []
+  0x01: 14 confirmed output(s), first at height 212
+  0x02: 1 confirmed output(s), first at height 937
+  0x03: 1 confirmed output(s), first at height 938
+  0x04: 2 confirmed output(s), first at height 949
+  0x05: 1 confirmed output(s), first at height 950
+  0x07: 1 confirmed output(s), first at height 258
+  0x08: 3 confirmed output(s), first at height 950
+  0x09: 10 confirmed output(s), first at height 232
+  0x0a: 1 confirmed output(s), first at height 950
+  0x0b: 1 confirmed output(s), first at height 890
+  0x0c: 5 confirmed output(s), first at height 256
+  0x0d: 1 confirmed output(s), first at height 265
+  0x0e: 1 confirmed output(s), first at height 268
+  0x0f: 1 confirmed output(s), first at height 261
+  0x10: 1 confirmed output(s), first at height 272
+  0x11: 1 confirmed output(s), first at height 317
+  0x12: 3 confirmed output(s), first at height 257
+  0x13: 2 confirmed output(s), first at height 474
+  0x14: 15 confirmed output(s), first at height 655
+NOT REPRODUCED: every claimed action byte was confirmed on chain (19 distinct); the 19/19 literal is true for this run
+
+real	21m37.755s
+user	0m28.394s
+sys	0m17.479s
+exit=1

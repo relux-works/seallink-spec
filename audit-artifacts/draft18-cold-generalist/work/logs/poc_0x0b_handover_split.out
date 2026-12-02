@@ -1,0 +1,7 @@
+[0] stateful verifier sees L1 terminal-handover head before the 0x0b exists -> ADMIT None; persisted terminal=True
+[1] after 749600: L1 terminal checkpoint (K1 @749400, h_c=749300) under the 0x0b -> CRED_ISSUER_CLOSED
+[2] STATEFUL verifier, act A2 in successor L2 (all K2-signed) -> ADMIT None
+[3] COLD verifier, same act/chain (+ the only possible predecessor_chain) -> REFUSE CRED_ISSUER_CLOSED
+[4] fresh STATEFUL verifier (empty journal) -> REFUSE CRED_ISSUER_CLOSED; durable closures written=1
+[spec] 0x0b scope list present and omits log checkpoints: True
+CONFIRMED: a retroactive 0x0b covering a handover-terminal checkpoint splits verifiers: stateful (persisted terminal head) ADMITs successor-log items while cold verifiers refuse CRED_ISSUER_CLOSED forever (successor genesis is bound to the closed terminal)

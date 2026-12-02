@@ -1,0 +1,15 @@
+[spec] found: MUST trace its single-use-seal chain back to `genesis_seal_outpoint`
+[spec] found: max_total_0x14_steps = 16384
+[spec] found: Operators SHOULD execute a handover at least every \*\*`<= 4096` checkpoints\*\*
+[spec] found: cold verifiers on long-lived logs pin a recent epoch `expected_log_id`
+[verifier] expected_log_id is only a membership check (no walk truncation): True
+[1] control K=4 revocation_omission fraud -> ADMIT None LOG_COMPROMISED
+    built K=16386 log in 9.2s
+[2a] stateful verifier persists head seq=16385 -> ADMIT None
+[2b] stateful verifier, act A whose revocation is batched in cp_K (omitted from denials_root) -> ADMIT None
+[3] revocation_omission fraud on K=16386 log (default max_total_0x14_steps=16384), submitted to the stateful verifier holding log-head seq=16386 -> REFUSE CHAIN_FRAME_INVALID; new closures=0
+[3b] stateful verifier after failed fraud submission still admits act A -> ADMIT None
+[4] same fraud object with max_total_0x14_steps=20000 -> ADMIT None (fraud is real; only the budget blocks it)
+[5] cold verifier, expected_log_id pinned to this very log_id -> REFUSE CHAIN_FRAME_INVALID
+elapsed 34.6s
+CONFIRMED: a 0x14 log longer than max_total_0x14_steps+1 checkpoints is immune to all seallink-log-fraud/1 modes (CHAIN_FRAME_INVALID, zero closures) while stateful verifiers keep admitting its revoked items; cold verifiers are locked out even with expected_log_id pinned
