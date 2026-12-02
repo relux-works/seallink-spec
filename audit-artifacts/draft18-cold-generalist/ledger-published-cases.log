@@ -1,0 +1,10 @@
+d18-dec5-tier2-page1-pre-registration-bridge-admit ADMIT None
+d18-dec5-tier2-0x0b-below-registration-height-refuse REFUSE TICKET_PROOF_INVALID
+d18-dec7b-historical-assent-within-block-time-slack-admit ADMIT None
+d18-dec7b-historical-assent-over-block-time-slack-refuse REFUSE CONTRACT_ASSENT_INVALID
+d18-dec2-0x13-unconsented-t-offer-rejected ADMIT_AUTONOMOUS None
+d18-dec2-0x13-same-height-phase2b-activation-admit ADMIT_AUTONOMOUS None
+d18-dec2-0x13-withheld-b2-matured-blocks-b2-to-b3 REFUSE ORIGIN_STATUS_INCOMPLETE
+d18-b07-guardian-shallow-active-to-vacant-halt-pending ADMIT_WARD None
+d18-h06-resolve-name-post-at-height-0x0b-unknown-spk-refuse REFUSE NAME_HISTORY_UNAVAILABLE
+All matched: {"assent": 102, "contract_assents": 9, "name_resolve": 75, "origin_status": 244, "tier2_name_history": 103} total 533

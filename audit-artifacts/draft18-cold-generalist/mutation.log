@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/private/tmp/seallink18-generalist.IVcoAqux/tools/mutation_audit.py", line 1147, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/private/tmp/seallink18-generalist.IVcoAqux/tools/mutation_audit.py", line 1074, in main
+    for f in concurrent.futures.as_completed(futs):
+  File "/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/concurrent/futures/_base.py", line 243, in as_completed
+    waiter.event.wait(wait_timeout)
+  File "/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/threading.py", line 629, in wait
+    signaled = self._cond.wait(timeout)
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.11/3.11.17/Frameworks/Python.framework/Versions/3.11/lib/python3.11/threading.py", line 327, in wait
+    waiter.acquire()
+KeyboardInterrupt

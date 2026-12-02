@@ -1,0 +1,7 @@
+8 required slots, 32 required BIP-340 signers per slot.
+Each signer contributes 64 + 64 + 128 = 256 hex characters.
+The mandatory hex values alone occupy 65536 bytes before JSON punctuation, member names and payload.
+seallink-statement/1: wire cap 32768 bytes
+seallink-assent/1: wire cap 32768 bytes
+seallink-termination/1: wire cap 16384 bytes
+seallink-grant/1: wire cap 65536 bytes

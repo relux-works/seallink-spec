@@ -1,0 +1,7 @@
+cold walker accepts expected_log_id: False
+predecessor authentication line: 8001
+pin check lines: [8028]
+case: d18-dec3-65th-stateful-handover-o1-admit
+expected: ('ADMIT', None) actual: ('ADMIT', None)
+terminal entries supplied: 65
+persisted ancestor lookups in authentication: 65

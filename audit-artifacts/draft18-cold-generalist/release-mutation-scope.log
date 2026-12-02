@@ -1,0 +1,4 @@
+tools/seallink_verifier.py: bare-flag conditional lines=15 enumerated=0
+tools/seallink_ref.py: bare-flag conditional lines=0 enumerated=0
+tools/nc_rpc_adapter.py: bare-flag conditional lines=4 enumerated=0
+  tools/nc_rpc_adapter.py:482: independent flags for test clock and network; enumerated=False

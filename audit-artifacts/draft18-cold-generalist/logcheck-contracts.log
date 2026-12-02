@@ -1,0 +1,26 @@
+Same-state re-anchor. The reference's entire peak-selection branch:
+if computed_next_peaks is not None:
+    persisted_peaks = computed_next_peaks
+elif p['seq'] == 1:
+    persisted_peaks = []
+elif p['seq'] - 1 & p['seq'] - 2 == 0:
+    persisted_peaks = [p['checkpoints_root']]
+else:
+    persisted_peaks = []
+Known peak count for a continuously tracked seq=4: 2
+Same seq produces no next-peaks computation; three leaves are not a power of two.
+
+Mode 4b sequence rule:
+spec/SPEC-05-contracts-and-credentials.md:194 names sequence discontinuity as evidence.
+tools/seallink_verifier.py:8879 # Post-terminal continuation or forged prev_checkpoint_id are unconditional Mode 4 fraud! (D18-M14: removed unreachable pp_c["seq"] != k - 1 branch)
+Adjacent-pair test: pp_c['terminal'] is True or np_c.get('prev_checkpoint_id') != prev_sid
+
+Hardened policy, present 0x04 act from a trusted notary with a pinned log:
+companion absent proof    same-actor rule (31)    mandatory proof rule (36)
+False                     True                       False
+True                      False                      True
+Reference actor set used by duplicate check: if ak_pre in absent_by_actor or ak_pre in seen_log_tracked_notaries:
+
+Checkpoint runner postconditions:
+expect_peaks_len documented: True in schema: True runner source occurrences: 0 published uses: 0
+expect_cumulative_entries_count documented: True in schema: True runner source occurrences: 0 published uses: 0

@@ -1,0 +1,11 @@
+Python 3.11.17 jsonschema 4.26.0
+d11-0x14-checkpoint-seq1-and-journal-log-head-replay-admit ('ADMIT', None)
+d11-0x14-checkpoint-seq4-terminal-admit ('ADMIT', None)
+d13-m4-maturing-0x14-successor-allows-prev-head-admit ('ADMIT', None)
+d14-b07-log-handover-2hop-iterative-admit ('ADMIT', None)
+d16-h02-honest-rbf-same-checkpoint-state-id-admit ('ADMIT', None)
+d17-dec1-0x14-3step-parent-swap-rbf-admit ('ADMIT', None)
+d18-dec3-stateful-peaks-advance-admit ('ADMIT', None)
+d11-release-log-tracked-admit ('ADMIT', None)
+d11-release-reinstated-allowed-admit ('ADMIT', None)
+d11-artf-hardened-2of3-fsverity-and-release-floor-admit ('ADMIT', None)

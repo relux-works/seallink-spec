@@ -1,0 +1,4 @@
+Official bridge d18-dec5-tier2-page1-pre-registration-bridge-admit: ADMIT, height 2, returned 2 timestamps, continuation requires 3.
+Trace 07 control: both seeded rotation pages verified, registration height 651.
+Schema-valid profile: init_verifier raised LedgerBindingProfile.__init__() got an unexpected keyword argument 'supports_namecoin_tier2_spv'
+Registered profile K=144, verifier uses K=432.

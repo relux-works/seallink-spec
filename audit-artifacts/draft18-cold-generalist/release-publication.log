@@ -1,0 +1,23 @@
+publish needs: [lint, mutation_audit]
+release jobs = ['lint', 'mutation_audit', 'publish', 'deploy_site']
+ci Rust/Go runner commands = []
+ci seeds/generator tokens = []
+release Rust/Go runner commands = []
+release seeds/generator tokens = []
+deploy-site Rust/Go runner commands = []
+deploy-site seeds/generator tokens = []
+speclint seeds/generator tokens = []
+source commit = 4522c4baa63ca309034258e32f49db1fb4e2ef15
+source tree = 7260dc8dedfaf51be26ec0f0271694d54d74f7ee
+local rc-labeled build exit = 0
+schemas whose $id names a different release = 16/16
+example emitted path = releases/v1.0.0-rc1/conformance/schemas/chainview.schema.json
+example $id = https://seallink.org/releases/v1.0.0-draft.18/conformance/schemas/chainview.schema.json
+markdown title = # SealLink Protocol Specification (v1.0.0-rc1)
+archived file control = same source tree via offline, temporary Git ref
+vectors/RUNNERS.md: current=True archived=False
+conformance/schemas/chainview.schema.json: current=True archived=True
+single-file md: current=True archived=False
+single-file md.sha256: current=True archived=False
+single-file html: current=True archived=False
+single-file html.sha256: current=True archived=False

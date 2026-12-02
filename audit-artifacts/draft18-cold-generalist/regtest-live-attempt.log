@@ -1,0 +1,11 @@
+Namecoin Core RPC client version v28.0.0
+Traceback (most recent call last):
+  File "/private/tmp/seallink18-generalist.IVcoAqux/conformance/traces-regtest/run_traces_regtest.py", line 6051, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/private/tmp/seallink18-generalist.IVcoAqux/conformance/traces-regtest/run_traces_regtest.py", line 5990, in main
+    cl = RegtestCluster(args.bin_dir, work_dir)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/seallink18-generalist.IVcoAqux/conformance/traces-regtest/run_traces_regtest.py", line 394, in __init__
+    s.bind(("127.0.0.1", 0))
+PermissionError: [Errno 1] Operation not permitted

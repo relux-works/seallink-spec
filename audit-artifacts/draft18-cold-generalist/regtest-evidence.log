@@ -1,0 +1,16 @@
+SHA-256 verified: traces-regtest/observed-traces.json
+SHA-256 verified: traces-regtest/trace-07-tier2-spv-fixture.json
+SHA-256 verified: p2a-regtest/README.md
+SHA-256 verified: p2a-regtest/p2a_peer.py
+SHA-256 verified: p2a-regtest/observed-result.json
+Verified embedded hashes: 19
+Named verdict entries by trace: [5, 6, 11, 3, 10, 7, 11, 18, 18]
+Offline supplementary entries: 4
+Coverage expression at runner line 6007: sorted(set literal), 19 registered codes
+Distinct action codes in 25 raw transactions published in observed-traces.json: ['0x01', '0x09', '0x0c', '0x0d', '0x0e', '0x0f', '0x10', '0x11', '0x12', '0x13']
+Action codes with no raw transaction in this capture: ['0x02', '0x03', '0x04', '0x05', '0x07', '0x08', '0x0a', '0x0b', '0x14']
+Embedded capture hash for conformance/traces-regtest/run_traces_regtest.py: absent
+Embedded capture hash for registry/opreturn-actions.json: absent
+Raw P2A parent anchor: 240 sat. Raw v3 child spends this output in the published parent.
+Archived 239-sat result: dust
+Archived peer observed both in mempool / block: True True

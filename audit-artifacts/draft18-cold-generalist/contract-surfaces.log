@@ -1,0 +1,21 @@
+38 ADRs; 123 SL identifiers in normative documents; ADR-only SL identifiers: [].
+Inventory: 1762 security cases, 90 matrix cases; 43 and 15 distinct runners respectively.
+Security: 43/43 used runner names have a dispatch row for this suite; missing=[].
+Security module tags: {'artifact-notarization': 148, 'bearer-sessions': 70, 'core': 1338, 'federated-screening': 64, 'service-migration': 68, 'webauthn-fido2': 74}
+Matrix: 15/15 used runner names have a dispatch row for this suite; missing=[].
+Matrix module tags: {'artifact-notarization': 2, 'bearer-sessions': 1, 'core': 85, 'federated-screening': 1, 'service-migration': 1}
+jcs_positive: 5/5 cases have none of the documented selectors ['input_hex', 'raw_utf8'].
+jcs_negative: 27/27 cases have none of the documented selectors ['raw_hex', 'raw_utf8'].
+Published CAS fixture inputs and expected result: [(['journal_id'], 'JOURNAL_FENCED')]
+MatrixCase: 15/15 conditional inputs are currently closed; named *Inputs definitions inspected by the lint guard: 0.
+SecurityCase: 43/43 conditional inputs are currently closed; named *Inputs definitions inspected by the lint guard: 0.
+journal_cas_fence: declared keys absent from runner input reads: ['append_body', 'append_kind', 'chain_scope', 'external_witness', 'initial_entries', 'replica_b_advance', 'use_closure_helper', 'write_token']
+log_checkpoint: declared keys absent from runner input reads: ['expect_cumulative_entries_count', 'expect_peaks_len']
+tier2_name_history: declared keys absent from runner input reads: ['expect_bridged_pre_registration']
+branch-continuity-witness-journal-id-mismatch: seed keys ['journal_id', 'witness_journal_id']; expected JOURNAL_LOST
+branch-continuity-pos-gap: seed keys ['journal_id', 'pos', 'witness_pos']; expected JOURNAL_LOST
+continuity runner calls: ["sv.FencedJournal.from_dict(inp['journal'])", 'journal.check_continuity()']
+init_verifier: 3 cases omit the required documented issuer pins; schema required=[].
+  d17-mut-binding-profile-zero-name_expiry_blocks-refuse: ['binding_profile', 'pinned_genesis', 'pinned_network']
+  d17-mut-binding-profile-zero-voluntary_rebind_max_delay_blocks-refuse: ['binding_profile', 'pinned_genesis', 'pinned_network']
+  d17-mut-binding-profile-zero-recency_window_blocks-refuse: ['binding_profile', 'pinned_genesis', 'pinned_network']

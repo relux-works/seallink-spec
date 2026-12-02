@@ -1,0 +1,11 @@
+CONTROL init plus 2 step commitments match the golden bytes.
+CONTROL trace-01-mail-offline-revoke: published result matches signed payload digest.
+CONTROL trace-04-agent-guardian-intake: published result matches signed payload digest.
+SESSION open: signed request 2eff78d83b385ef6d0876c198aed6470cf15f5e769996c001fdf0e491e8c38a2, journal session ID 2eff78d83b385ef6d0876c198aed6470cf15f5e769996c001fdf0e491e8c38a2
+SESSION extend: signed request dca27b750e2fb892bf96ec2a5c5e33c738ed84b2fadc752191e048931683f831, journal session ID 2eff78d83b385ef6d0876c198aed6470cf15f5e769996c001fdf0e491e8c38a2
+SESSION close: signed request dc66407bb91d7eacb517fa1957fce81c0d576930f6a279a65bf4a72d1bc01a5a, journal session ID 2eff78d83b385ef6d0876c198aed6470cf15f5e769996c001fdf0e491e8c38a2
+SESSION closed session-state properties lack invocation_id; nonce is optional.
+MIGRATION reference check order 13495 -> 13498 -> 13508 (observation, journal, destination pin).
+MIGRATION assent uses chain.now for both boundaries; SPEC-07 §2.2(b) specifies decision_now.
+WEBAUTHN shipped fixture has the same ASCII host and different effective ports; expected WIRE_SIGNATURE.
+AGENT service endpoint accepts HTTPS; the signed schema has no Unix socket locator.

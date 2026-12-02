@@ -1,0 +1,5 @@
+374 expected-ADMIT cases; 241 with a direct chain including blocks and txs.
+235 distinct cases show at least one inconsistency; categories overlap.
+child before funding: 127. First example: ('bnd-grant-exact-window-recency-rk-depth-admit', (('6cf8e5e84b747b31bd385dc2b80a5641d2616704c42c8c20241c2d4b84016b16', 0), 749981, 'b64b7bede7aee0def0c0691b054f10b8a82fc6d01c1741235d20e5bcc3bd5e93', 749900))
+decreasing MTP: 3. First example: ('d11-0x13-resolve-name-before-h13-with-later-feh-admit', (749600, 1795219990, 749744, 1795214900))
+multiple confirmed spenders: 235. First example: ('owner-command-ed25519-admit', (('6cf8e5e84b747b31bd385dc2b80a5641d2616704c42c8c20241c2d4b84016b16', 0), [('47e42d9669fc5de10a9fdcf0ae7fc153514c5b3d35ed597a063593803094b0de', 749991), ('99376ba18cdc11025ae9c8604f134cb0fa3258741671175eedc61edf0c081f82', 749990), ('ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2', 749981)]))
