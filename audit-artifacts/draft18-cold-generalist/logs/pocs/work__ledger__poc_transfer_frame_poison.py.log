@@ -1,0 +1,9 @@
+control (unmodified vector)            -> ('ADMIT', None)
+a no frame on transfer                          -> ('ADMIT', None) 
+b well-formed 0x15 critical frame               -> ('ADMIT', None) (frame 42 B)
+c well-formed 0x13 frame                        -> ('ADMIT', None) (frame 80 B)
+d reserved 0x06 frame (42 B)                    -> ('REFUSE', 'CHAIN_FRAME_INVALID') (frame 42 B)
+e 0x0b with h_c < reg_h                         -> ('REFUSE', 'CHAIN_FRAME_INVALID') (frame 50 B)
+f transfer output: non-minimal PUSHDATA2 value  -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+g transfer output: non-UTF-8 value bytes        -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+CONFIRMED: a seller-authored malformed SLNK frame on the transfer tx permanently refuses the buyer's name (CHAIN_FRAME_INVALID on every live evaluation), while well-formed 0x13/0x15 frames on the same transfer are ignored

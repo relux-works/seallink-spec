@@ -1,0 +1,6 @@
+[1] RUNNERS.md version header = 1.0.0-draft.17; registry/vector version = 1.0.0-draft.18 / 1.0.0-draft.18
+[2] jcs_positive: RUNNERS names ['input_hex', 'raw_utf8'], vectors use ['input_utf8']
+    jcs_negative: RUNNERS names ['raw_hex', 'raw_utf8'], vectors use ['input_hex']
+[3] RUNNERS claims sparse-set vectors cover 'collision tie-breaking': True; vector trees (id, #entries): [('sparse-set-d16-empty', 0), ('sparse-set-d16-auth', 1), ('sparse-set-d20-certs', 1), ('sparse-set-d34-members-gt-2pow32', 1)]
+[4] RUNNERS puts x25519 low-order cases under ed25519_speccheck: True; present there: False; actually in artifact_and_log_primitives.x25519_low_order_rejects: True
+CONFIRMED: RUNNERS.md §5.1 wire-suite contract diverges from the vector file (version, field-names, collision-coverage, x25519-location); a runner built only from RUNNERS.md cannot locate the JCS inputs and over-trusts coverage

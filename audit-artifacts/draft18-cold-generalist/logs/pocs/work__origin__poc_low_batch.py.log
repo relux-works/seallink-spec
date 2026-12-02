@@ -1,0 +1,9 @@
+[L1] table rows starting in pending_recovery: 2; of which cover a recovery_seal spend: 0
+[L1] vector d17-b03-concurrent-0x0c-while-pending-burns-recovery -> expected ADMIT_WARD; reference: err=None recovery_burned=True active=id/d17-b03-b2 events=['recovery_burned', 'promoted']
+[L2] SPEC-04 §2.1(1) origin_bundle fields: ['origin', 'origin_anchor_txid', 'name_binding', 'recovery_bindings', 'voluntary_rebind_bindings', 'guardian_records', 'roster_records', 'capacity_record', 'end_record', 'card', 'opened_majority_unix', 'majority_salt_hex', 'initial_guardian_disclosures']
+[L2] RUNNERS.md lists name_binding_txid / guardian_assents: True / True
+[L2] reference without name_binding_txid -> ('REFUSE', 'ORIGIN_BINDING_INVALID'); without guardian_assents (expect slot 1 active) -> ('REFUSE', 'SLOT_STATE_MISMATCH:1:contested_burned')
+[L3] RECOVERY_FORBIDDEN retryable=False description='Origin sets name_recovery=none, recovery delay incomplete, or cancelled by live OwnerPolicy (0x10).'; transient uses present in SPEC-04: ['During `[h_rec, h_rec + delay_blocks)`, ...', 'During `[h_13, h_13 + D)`, both `B_1` an...']
+[L4] subject_initial_key required by schema: True; spec mentions: 1; non-fixture verifier uses: ['_XONLY_KEY_FIELDS = frozenset({"receipt_key", "transport_key", "moderator_key", "subject_initial_key"})']
+[summary] {'L1': True, 'L2': True, 'L3': True, 'L4': True}
+CONFIRMED: L1 recovery-table gap (vector-only rule), L2 origin_bundle field list incomplete, L3 RECOVERY_FORBIDDEN mis-flagged non-retryable, L4 subject_initial_key required but semantically unused

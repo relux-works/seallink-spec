@@ -6,7 +6,7 @@
 | --- | --- |
 | Audited commit | `main` @ `4522c4baa63ca309034258e32f49db1fb4e2ef15`, tree `7260dc8dedfaf51be26ec0f0271694d54d74f7ee` (both verified with `git rev-parse`) |
 | Release tag | `v1.0.0-draft.18` = signed tag object `11407f2b0c5ae15f1bf7ad0969810b4b451431b0` → same commit; `git tag -v` against root `ALLOWED_SIGNERS`: *Good "git" signature … ED25519 SHA256:3swSgS2fvB5Powqco8FjJRIlfqDoMyhPjcQXU5FFxjs*; all 18 `v1.0.0-draft.*` tags verify |
-| Branch / artifacts | `audit/draft18-cold-generalist` · everything under `audit-artifacts/draft18-cold-generalist/` (no existing repository file modified) |
+| Branch / artifacts | `audit/draft18-cold-generalist-92317455` (the unsuffixed name was pushed to the remote by a different audit during this session, so a unique suffix was appended as the brief requires) · everything under `audit-artifacts/draft18-cold-generalist/` (no existing repository file modified) |
 | Date | 2026-12-02 |
 
 ---
@@ -51,7 +51,7 @@ It is **not freezable**, for three reasons that no amount of green CI currently 
    - A log operator becomes immune to every fraud mode simply by not handing over for 16 385 checkpoints.
    - Separately, withholding one checkpoint payload lets it rewrite history and delete a revocation unprovably.
 3. **The assurance machinery overstates what is pinned (H-2), and the release gate can be bypassed (H-1).**
-   - Most "100 % mutation kill" credit comes from private Python self-tests, not from the published vectors. Many normative boundaries, including the 520-byte name budget and the decided K = 432, are not pinned by any vector.
+   - Most "100 % mutation kill" credit (1926 of 3499 kills) surfaces first in private Python self-tests. Against the published vectors alone, 1312 of the 3499 mutants survive. A clean-room verifier can drop the SMT denial-key binding (admitting revoked items) and still pass 100 % of the vectors. Many normative boundaries, including the 520-byte name budget and the decided K = 432, are not pinned by any vector.
    - 101 security verdicts depend on harness behaviour that RUNNERS.md never defines.
    - Separately, the signed-tag release gate accepts a replayed tag object. Anyone able to push a tag can publish draft.18 as a final "v1.0.0".
 
@@ -62,7 +62,7 @@ It is **not freezable**, for three reasons that no amount of green CI currently 
 | **B-1** | **BLOCKER** | Name-history authorship & custody continuity is defined four incompatible ways → permanent bricking and binding split-brain (5 manifestations) | ledger L-01/L-02, origin F-04/F-05/F-09 |
 | **B-2** | **BLOCKER** | `0x14` fraud provability expires with log length and is defeated by withholding one checkpoint (2 manifestations) | logs LOG-01/LOG-02 |
 | H-1 | HIGH | Release/deploy signature gate accepts a replayed signed tag under any ref name | `poc_release_tag_replay.py` |
-| H-2 | HIGH | Conformance suite does not pin what it claims: mutation credit from private self-tests, unpinned normative constants, 101 verdicts on undocumented harness behaviour | `poc_vector_unpinned_constants.py`, consistency C-H1/C-M1/C-M2 |
+| H-2 | HIGH | Conformance suite does not pin what it claims: 1312/3499 mutants survive the published vectors; deletable security bindings; unpinned normative constants; 101 verdicts on undocumented harness behaviour | `poc_vectors_miss_security_bindings.py`, `poc_vector_unpinned_constants.py`, consistency C-H1/C-M1/C-M2 |
 | H-3 | HIGH | `single_use`/nonce-protected invocation executes twice after the spec's own attended recovery | grants G-1 |
 | H-4 | HIGH | Overlapping `0x0f` roster transitions are unordered → split-brain on the effective revision | origin F-01 |
 | H-5 | HIGH | Lawful mempool fast-halt of a guardian is not durable; eviction reinstates the halted guardian | origin F-07 |
@@ -99,7 +99,7 @@ It is **not freezable**, for three reasons that no amount of green CI currently 
 | --- | --- | --- | --- | --- |
 | a | Owner's first value is `OP_0`; or registrar-funded FIRSTUPDATE carries non-JSON / schema-invalid value; history before `recent_block` | **every** later grant of the registration `REFUSE NAME_VALUE_INVALID`, forever (Tier-2 accepts `OP_0`: Tier-1/Tier-2 split) | ADMIT | `work/ledger/poc_name_value_history_poison.py` |
 | b | Seller puts a reserved `0x06` frame, an out-of-range `0x0b`, a non-minimal push or non-UTF-8 value on the **transfer** tx | buyer's name `CHAIN_FRAME_INVALID` / `NAME_HISTORY_UNAVAILABLE` on every evaluation, forever, at both tiers | carve-out intends inertness; §5.2 literally refuses | `work/ledger/poc_transfer_frame_poison.py` |
-| c | Certifying registry makes one `SIGHASH_ALL|ANYONECANPAY` renewal, then a clean one | every later `capacity/1`, `0x0f`, `0x0d`, `end/1` it signs for **any** ward refused; spines already spent → ward permanently `ORIGIN_STATUS_INCOMPLETE` | writer verification restored → ADMIT | `work/origin/poc_issuer_custody_brick.py` |
+| c | Certifying registry makes one `SIGHASH_ALL\|ANYONECANPAY` renewal, then a clean one | every later `capacity/1`, `0x0f`, `0x0d`, `end/1` it signs for **any** ward refused; spines already spent → ward permanently `ORIGIN_STATUS_INCOMPLETE` | writer verification restored → ADMIT | `work/origin/poc_issuer_custody_brick.py` |
 | d | One fee-sponsored renewal of `B_1` (before) or `B_2` (after) a valid `0x13` rebind | `ORIGIN_BINDING_INVALID` forever; under `name_recovery.mode = "none"` the certified identity is lost. In the `B_1` case the chain promotes the rebind while the off-chain check rejects it | ADMIT | `work/origin/poc_b2_custody_brick.py`, `work/origin/poc_b1_custody_rebind_burn.py` |
 | e | Owner made one non-`SIGHASH_ALL` self-update years before, then vetoes a `0x0c` with an owner-authored `0x10` | veto silently ignored, `0x0c` candidate **promoted** | veto honoured, `B_k` restored (and, read literally, a hijacker's veto after a `SIGHASH_NONE` transfer would also be honoured) | `work/origin/poc_0x10_custody_chain.py` |
 
@@ -227,11 +227,43 @@ The project's rc1 gate (`OPEN-QUESTIONS.md:21`, `decisions/ADR-037…md:29`) res
 
 **(a) Mutation credit comes from private self-tests.**
 - The oracle of `tools/mutation_audit.py` runs each reference file's private `self_test()` **first**: `sv.self_test()` at `:770-771`, `sl.self_test()` at `:806`, and `nca.self_test()` as the *only* adapter oracle at `:754-755`.
-- Classifying the 3499 kills of the shipped run by the first failing check gives:
-  - adapter: 108/108 killed by its own self-test;
-  - `seallink_ref.py`: 948/1008 killed by `sl.self_test()`;
-  - `seallink_verifier.py`: 870/2383 killed by `sv.self_test()`, whose docstring calls it *"15 Wave-2/4 regression suites: D18-DEC-2..7 + D18-B06..B12 + D18-H01..H09 + D18-M02..M14"*.
-- Re-running those 1926 mutants with an oracle consisting only of the published artifacts (`speclint.verify_all_vectors` + `speclint.verify_jsonschema`, i.e. what a clean-room implementation is judged by) gives ⟨VECMUT-SUMMARY⟩ (`logs/mutation/vectors_only.json`; driver `logs/mutation/vecmut_driver.py`).
+- Classifying the 3499 kills of the shipped run by the first failing check, **1926 surface as an `AssertionError` before any published verdict is compared**. Because the self-tests run first, these come from the self-tests (or occasionally from an `assert` reached on a vector):
+  - adapter: 108/108, its own self-test being the only oracle;
+  - `seallink_ref.py`: 948/1008;
+  - `seallink_verifier.py`: 870/2383. Its `self_test()` docstring calls itself *"15 Wave-2/4 regression suites: D18-DEC-2..7 + D18-B06..B12 + D18-H01..H09 + D18-M02..M14"*.
+- Those 1926 mutants were re-run with an oracle made only of the published artifacts: `speclint.verify_all_vectors` + `speclint.verify_jsonschema`, i.e. what a clean-room implementation is judged by. **1312 survive** (`logs/mutation/vectors_only.json`, driver `vecmut_driver.py`, 96 min on 10 workers).
+
+  | Target | Survivors under published artifacts | Kill rate vs. shipped claim of 100 % |
+  | --- | --- | --- |
+  | adapter | 108 / 108 | **0 %** |
+  | `seallink_ref.py` | 751 / 1008 | **25.5 %** |
+  | `seallink_verifier.py` | 453 / 2383 | **81.0 %** |
+  | all three | 1312 / 3499 | **62.5 %** (61.0 % if the 54 mutants that crash on a vector are not counted as kills, as `--strict-semantic` does) |
+
+- Line coverage of the same oracle (`logs/mutation/vec_coverage.json`) splits the survivors in two:
+  - **469** (verifier 239, ref 230) mutate lines the vectors *do execute*. The vectors run the code but do not pin its result. Examples:
+    - the guardian slot walk `trace_slot` (29);
+    - `_validate_voluntary_rebind_tx` (11);
+    - `verify_migration` (9);
+    - `_verify_log_tracked_item` (9);
+    - auth challenge/upgrade, emancipation handover, predecessor-chain authentication, SMT denial;
+    - FIDO2 CBOR parsing (18), BIP-66 DER parsing (13), the Tier-2 SegWit proof (12), AuxPoW (7).
+  - **735** sit on lines no published vector executes at all. Some of these are vector-generation helpers in `seallink_ref.py`.
+- **Concrete consequence** (`poc_vectors_miss_security_bindings.py`, ≈1 min, with a killed control): each of the following binding checks can be *deleted* from the reference verifier and every published vector still passes.
+
+  ```
+  [unit] revoked item X, absence proof for unrelated Y (proof verifies on its own: True)
+  [unit] reference verifier            -> 'CHAIN_FRAME_INVALID'  (refused)
+  [unit] key binding deleted           -> None  (None = treated as NOT revoked -> false admit)
+  [KILLED  ] tools/seallink_verifier.py:1545 delete `recency_k: int = 432,`  (control …)
+  [SURVIVED] tools/seallink_verifier.py:7743 delete `or smt_proof.get("key_str") != denial_key`  (SMT denial proof bound to the item's denial key)
+  [SURVIVED] tools/seallink_verifier.py:4507 delete `or cand["origin_id"] != origin_id`  (0x13 rebind candidate bound to this origin_id)
+  [SURVIVED] tools/seallink_verifier.py:7531 delete `or pt_p["role"] != role`  (0x14 predecessor log bound to the same role)
+  [SURVIVED] tools/seallink_verifier.py:7535 delete `or not _same_actor_reg(pt_p["issuer"], issuer_pin)`  (0x14 predecessor log bound to the same issuer)
+  [SURVIVED] tools/seallink_verifier.py:6226 delete `or not self._tx_satisfies_witness_w(u_tx, chain)`  (guardian-slot spend satisfies Witness Profile W)
+  ```
+
+  A clean-room implementation that omits the SMT key binding is "100 % conformant" and admits a revoked credential, act or release when shown an absence proof for any other key.
 
 **(b) Normative numeric boundaries are not pinned.**
 - Nudging single constants by ±1 and running the vectors-only oracle, **34 of 65 boundary mutants survive** (`logs/constant-probe/`); 32 if two encoder-side JCS depth checks, redundant with the tested parse-time check, are excluded.
@@ -261,10 +293,10 @@ The project's rc1 gate (`OPEN-QUESTIONS.md:21`, `decisions/ADR-037…md:29`) res
 - Undocumented inputs decide 5 more verdicts: `init_verifier.binding_profile`, `statement.expected_rp_id` and `issuer_role.require_custody_chain`; the last one is exactly what decides B-1(c).
 - PoCs: `work/consistency/poc_runner_opaque_seeds.py`, `poc_is_head_default.py`, `poc_runner_hidden_behaviour.py`.
 
-**Why HIGH.** A clean-room implementation can pass 100 % of the vectors while differing on the 520-byte budget, the decided K, the Tier-2 MTP rule and draft.18 decisions tested only in Python. It also cannot reproduce 101 published verdicts from RUNNERS.md. The suite's own green status is therefore not evidence of the interoperability the freeze requires; the domain findings above and in §4 are concrete instances of what slipped through.
+**Why HIGH.** A clean-room implementation can pass 100 % of the vectors while omitting security bindings. One example: the SMT denial-key binding, whose absence is a false admit of revoked items. It can also differ on the 520-byte budget, the decided K, the Tier-2 MTP rule and the draft.18 decisions that are tested only in Python, and it cannot reproduce 101 published verdicts from RUNNERS.md. The suite's green status therefore does not evidence the interoperability that the freeze and the project's own dual-impl gate require. The domain findings above and in §4 are concrete instances of what slipped through. It is HIGH rather than BLOCKER only because vectors can be added after rc1 without changing normative semantics. Certification against rc1 vectors would still be unsound until they are.
 
 **Fix.**
-- Make the published-artifact oracle the mutation oracle. Self-tests may stay, but must not count as kills.
+- Make the published-artifact oracle the mutation oracle. Self-tests may stay, but must not count as kills; report vector line coverage alongside kill rate.
 - Require 0 survivors under it, adding vectors for every survivor, with both sides of every decided numeric boundary.
 - Type `JournalSeed` as a list of normative `JournalEntry` objects.
 - Put every harness default in the RUNNERS.md §2 table and make the executor reject undocumented inputs.
@@ -369,7 +401,7 @@ All of these need a normative decision before freeze: each either changes verdic
 | L-7 | **RUNNERS.md / runner-contract drift.**<br>• draft.18 assertions `expect_peaks_len`, `expect_cumulative_entries_count` and `expect_bridged_pre_registration` are never read; wrong values still ADMIT.<br>• `omit_chain_scope` is read but schema-forbidden.<br>• `expected_hosts` is documented but schema-rejected.<br>• RUNNERS.md §5.1 has the wrong JCS field names, an unbacked "collision tie-breaking" claim, and x25519 in the wrong section. | `work/consistency/poc_dead_runner_inputs.py`, `work/wire/poc_runners_wire_contract.py` |
 | L-8 | **The closure `cause` enum includes `SINGLE_USE_CONSUMED`** (`invocation.schema.json:550`), which is not a refusal code; SPEC-06:205 says "ALL 8" closing codes. | `work/consistency/poc_closure_cause_enum.py` |
 | L-9 | **Stale counts and inventory.**<br>• "42 runners" (there are 43).<br>• The rc1 gate "Traces 01–08" (there are 9).<br>• "6-operator" mutation audits (there are 4 modes).<br>• A phantom `recovery_delayed_transfer` template.<br>• Frame vectors are missing for `0x03/0x05/0x08/0x0a`.<br>• 3 byte-identical duplicate cases (1762 → 1759 distinct). | `work/consistency/poc_stale_counts.py`, `work/ledger/poc_registry_critical_scope.py` |
-| L-10 | **Prose↔schema field-name gaps.**<br>• `initial_vacant_slots`, `first_vout`: stop-coin fields never defined in prose.<br>• `supports_namecoin_tier2_spv` vs `_spv`.<br>• `MailReadArgs`: prose says `{folder, message_id}`; the schema adds `max_bytes`/`sender_domain`, and a vector citing undeclared `SL-AUTH-004` refuses on client `max_bytes`.<br>• `MigrationManifest.journal_pos` is enforced but undocumented. | `work/consistency/poc_prose_schema_field_names.py`, `work/grants/poc_mailread_maxbytes_vector_only.py` |
+| L-10 | **Prose↔schema field-name gaps.**<br>• SPEC-01:245 `initial_vacant_slots` and SPEC-06:100 `first_vout` do not match the schema field names; the stop-coin fields and the ordinal→stop-coin mapping are never defined in prose.<br>• `supports_namecoin_tier2_spv` vs `_spv`.<br>• `MailReadArgs`: prose says `{folder, message_id}`; the schema adds `max_bytes`/`sender_domain`, and a vector citing undeclared `SL-AUTH-004` refuses on client `max_bytes`.<br>• `MigrationManifest.journal_pos` is enforced but undocumented. | `work/consistency/poc_prose_schema_field_names.py`, `work/grants/poc_mailread_maxbytes_vector_only.py` |
 | L-11 | **Four wire refusal partitions are reference heuristics not derivable from SPEC-01 §7:** malformed-number class, depth vs syntax, Step-6 type fallback, nested-signature scope. | `work/wire/poc_wire_refusal_partition.py` |
 | L-12 | **The reference counts CBOR tags toward FIDO2 depth 16** (`seallink_ref.py:1364`); the prose bounds containers only. | `work/wire/poc_cbor_tag_depth.py` |
 | L-13 | **ADR/projection contradictions:**<br>• ADR-015 (`WIRE_CONSTRAINT`) and ADR-009 (`WIRE_DUPLICATE`) name codes the spec never emits.<br>• README:48 says "4-Mode `log-fraud/1`" (3 normative).<br>• PROFILE-artifact:137 says "closed 3-key" (4 incl. `cred:`).<br>• ADR-028 says unmet quorum → "inconclusive" (vectors require `ARTIFACT_POLICY_DENIED`). | `work/wire/poc_adr_wire_contradictions.py`, `work/logs/poc_doc_contradictions.py` |
@@ -432,6 +464,7 @@ All of these need a normative decision before freeze: each either changes verdic
   - **SPEC-03 §5–§6** owner-command and auth checks implement the listed requirements, apart from the precedence gap M-4(f).
   - **SPEC-07 §3** two-phase composition, Contour-A single-hop routing and L2 approval nonce persistence are implemented as written, apart from M-1.
   - **Module gating:** no `core` vector enables an optional module, and every optional-module vector enables its own.
+  - **`conformance/floor.json` minimums** are actually enforced: by `speclint.py:1862-1895` (docs, rules, types, codes, schemas, cases, checks) and by `mutation_audit.py:1016-1028` (per-target/per-mode site floors). They are minimums within one commit, not a cross-release monotonicity proof.
   - **Pinned GitHub Actions** SHAs resolve to the advertised upstream release tags (checkout v4.4.0, setup-python v5.6.0, upload-artifact v4.6.2, download-artifact v4.3.0, wrangler-action v3.15.0); requirements are hash-pinned.
   - **Live nc28.0 evidence** reproduces 89/89 (§0.1).
 
@@ -512,7 +545,8 @@ The project's own rc1 precondition is also unmet in the repository: `OPEN-QUESTI
    - long-log and withheld-checkpoint vectors.
 3. **H-1:** bind the embedded tag name in `release.yml`, `deploy-site.yml` and `build_site.py`; protect `main`; add `v*` tag rules — before the rc1 tag is pushed.
 4. **H-2:**
-   - use the published-artifact oracle as the mutation oracle, with 0 survivors;
+   - use the published-artifact oracle as the mutation oracle, with 0 survivors (today 1312/3499 survive); explicitly scope out vector-generation helpers;
+   - add a negative vector for every binding check, starting with the five shown deletable in `poc_vectors_miss_security_bindings.py` (SMT key, `0x13` `origin_id`, predecessor role/issuer, Witness W);
    - add vectors for both sides of every decided constant (520 B, K, MTP(11), 257, 144, 72 h, depth 16);
    - type the journal seeds;
    - document every harness default.

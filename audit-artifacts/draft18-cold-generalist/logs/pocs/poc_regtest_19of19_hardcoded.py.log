@@ -1,0 +1,9 @@
+run_traces_regtest.py:6007: live_actions_covered = sorted(<Set of 19 string constants>), references to trace results/observer: 0
+
+observed-traces.json claims live_opreturn_actions_count = 19
+raw transactions embedded in the evidence file: 25 (vs 85 bare txid fields)
+action bytes actually witnessed by embedded raw SLNK frames (10): ['0x01', '0x09', '0x0c', '0x0d', '0x0e', '0x0f', '0x10', '0x11', '0x12', '0x13']
+claimed actions with NO raw transaction in the evidence (9): ['0x02', '0x03', '0x04', '0x05', '0x07', '0x08', '0x0a', '0x0b', '0x14']
+P2A (51024e73) outputs found in embedded raw txs: [('$.trace_03_delegation_depth2_restart_single_use_p2a.truc_v3_p2a_parent_raw_hex', 240)]
+
+CONFIRMED: '19/19 live OP_RETURN actions' is a hard-coded set literal (not derived from observed chain data), and 9/19 claimed action bytes have no raw-transaction evidence in observed-traces.json

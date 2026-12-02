@@ -1,0 +1,6 @@
+[1] SPEC-01:[245] uses `initial_vacant_slots`; in any wire schema: False; origin schema has vacant_utxo: True
+[2] SPEC-06:[100] `first_vout`; ranges[] members: ['count', 'first', 'script_policy', 'stop_first', 'stop_script_policy', 'stop_txid', 'txid']; stop-coin fields named in normative prose: {'stop_txid': False, 'stop_first': False, 'stop_script_policy': False}; reference ordinal->stop mapping at seallink_verifier.py:[11856, 12957]
+[3] SPEC-02:[38, 48, 49] `supports_namecoin_tier2_spv`; vectors use ['supports_namecoin_spv']; reference field supports_namecoin_spv=True; runner contract accepts ['supports_namecoin_spv', 'supports_namecoin_tier2_spv']
+[4] PROFILE-mail:[85]; MailReadArgs properties ['folder', 'max_bytes', 'message_id', 'sender_domain'], required ['folder', 'message_id']; registry mail/read where-args ['folder', 'max_bytes', 'message_id', 'sender_domain']
+[5] MigrationManifest.payload required includes journal_pos/journal_commitment: True; named in SPEC-07: {'journal_pos': False, 'journal_commitment': False}; reference equality checks at seallink_verifier.py:[13629, 13630, 13660, 13661]
+CONFIRMED: 5 prose<->closed-schema field-name/semantics gaps (initial_vacant_slots, first_vout + undefined stop-coin fields, supports_namecoin_tier2_spv vs _spv, MailReadArgs, migration journal_pos)

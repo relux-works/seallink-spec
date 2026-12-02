@@ -1,0 +1,4 @@
+speclint.RULE_ID_RE = '`(SL-[A-Z]+-\\d{3})`'
+distinct rule IDs cited in vectors: 117; IDs the speclint gate can even see: 0
+undeclared (not in spec/profiles/CONFORMANCE): {'SL-AUTH-002': 6, 'SL-AUTH-003': 1, 'SL-AUTH-004': 8, 'SL-AUTH-005': 4, 'SL-AUTH-006': 6, 'SL-AUTH-008': 2, 'SL-AUTH-010': 9, 'SL-CRED-001': 3, 'SL-CRED-003': 2, 'SL-CRED-004': 4, 'SL-LOG-002': 3}
+CONFIRMED: speclint's vector rule-ID gate matches only back-ticked IDs, so it checks nothing and 11 undeclared rule IDs cited by 48 vector cases pass lint

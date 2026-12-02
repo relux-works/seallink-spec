@@ -1,0 +1,16 @@
+normative mentions of fields_sha256: 3
+  spec/SPEC-07-services-and-portability.md:59: ..._target_executor`], `arguments = {grant_id, recipient_name, fields_sha256, route_mode: "direct"}`) verified against the autonomous ho...
+  spec/SPEC-07-services-and-portability.md:59: ...eserves **`DEVICE_UNAUTHORIZED`**). Verifiers MUST enforce `fields_sha256` presence, exact `grant_id` / `recipient_name` / `route_mod...
+  spec/SPEC-07-services-and-portability.md:59: ...ence, exact `grant_id` / `recipient_name` / `route_mode` / `fields_sha256` match, `iat <= now < exp`, AND durable anti-replay via `Fe...
+mentions that define a preimage: 0
+schemas/invocation.schema.json#/$defs/OwnerCommand/properties/payload/oneOf/4/properties/arguments/properties/fields_sha256 = {"$ref": "common.schema.json#/$defs/Hex64"} (no description / preimage)
+distinct fields_sha256 values in vectors: 8
+  567c04c6ad78f16d...  derived from label: build_refusal_matrix.py:_h32('pii-fields')
+  6aeeb6fd618139fd...  derived from label: build_draft8_suite.py:_h32('d8-fed-f')
+  7e665fe1a6a1a552...  derived from label: build_draft17_mut_suite.py:_h32('f12f-fld')
+  8054912bd63b8fb2...  derived from label: build_draft10_suite.py:_h32('d10-fed-f')
+  84c9a98d82a30e99...  derived from label: build_draft17_mut_suite.py:_h32('s13ph-f')
+  96a3b955336c41fd...  derived from label: build_draft9_suite.py:_h32('d9-m9-f')
+  cb81a9758f04016d...  derived from label: build_security_suite.py:_h32('contour-a-pii-fields')
+  ed5ebce70a5842c0...  derived from label: build_draft10_suite.py:_h32('wf')
+CONFIRMED: fields_sha256 (the approval's binding to the disclosed PII) has no normative preimage; verifiers only compare two opaque caller-supplied values and no vector pins a computation

@@ -1,0 +1,9 @@
+[spec] found: `next_recovery_policy = both_of_2(disposer_pk, arbiter_pk)`
+[spec] found: exclusive custody of dedicated L1 `status_seal` keys is an **issuer key-custody requirement** (`GUIDE-01 §1`)
+[spec] found: so routine issuer key rotation never orphans wards
+[spec] found: an agent whose `owner_policy` is irrecoverably compromised is terminated cleanly via `status_seal`
+[guide] GUIDE-01 mentions status_seal / recovery_seal: False / False
+[registry] object types that can spend status_seal: ['seallink-capacity/1', 'seallink-end/1'] (no rotation record)
+[schema] CapacityRecord required fields include subject_new_owner_policy: True
+[ref] 0x0c rotating the recovery spine to new institutional keys: err=None recovery_burned=True events=['recovery_burned'] active=id/child-leo
+CONFIRMED: there is no rotation path for name_recovery or status_seal keys (rotating the recovery spine burns recovery; the only status_seal continuation is emancipation), and the custody guidance SPEC-04 delegates to GUIDE-01 §1 does not exist

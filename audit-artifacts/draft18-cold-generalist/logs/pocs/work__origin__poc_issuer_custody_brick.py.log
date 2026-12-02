@@ -1,0 +1,11 @@
+[text] found: **without** permanently bricking the registration
+[text] found: restores `writer_verified = true` strictly from that clean self-update height forward
+[text] found: against continuous owner-authored history at that record's confirmed anchor height
+[text] found: so routine issuer key rotation never orphans wards
+[RUNNERS.md] issuer_role row mentions require_custody_chain: False
+[vector] d17-mut-issuer-role-custody-chain-bad-sighash-refuse: rules=['SL-LDGR-007'] expected=REFUSE/NAME_WRITER_UNVERIFIED require_custody_chain=True issuer history (height, sighash)=[(748000, None), (749000, [129]), (749500, [1])]
+[ref] control: registry history all SIGHASH_ALL
+       ward today: ('ADMIT_WARD', None) | capacity/1 @750050 + handover: ('ADMIT_AUTONOMOUS', None) | 0x0f roster @749800: ('ADMIT_WARD', None)
+[ref] registry made one 0x81 renewal @749050 (+clean renewal @749060)
+       ward today: ('ADMIT_WARD', None) | capacity/1 @750050 + handover: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') | 0x0f roster @749800: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+CONFIRMED: after a single non-SIGHASH_ALL (0x81) renewal by the certifying registry, every later capacity/1 and 0x0f of its wards is refused and the already-spent status/roster spine is permanently ORIGIN_STATUS_INCOMPLETE, contradicting SL-LDGR-007.2's restoration rule (vector pins this citing SL-LDGR-007)

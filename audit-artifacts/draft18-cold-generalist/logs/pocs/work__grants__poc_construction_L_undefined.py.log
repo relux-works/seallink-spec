@@ -1,0 +1,7 @@
+[schema] grant revocation.construction enums: [['W', 'L'], ['W', 'L']]
+[prose] lines mentioning construction together with "L": ['spec/SPEC-06-grants-and-delegation.md:45']
+[prose] defining phrases for "L": NONE
+[vectors] cases using construction "L": 0
+[ref] base grant (construction W): ('ADMIT', None)
+[ref] identical grant re-signed with construction L: wire-valid=True -> ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+CONFIRMED: construction "L" is schema-valid and prose-listed but undefined; the reference refuses it (CHAIN_TX_CONSTRUCTION) with no normative basis and no vector, so clean-room verdicts on such grants are unconstrained

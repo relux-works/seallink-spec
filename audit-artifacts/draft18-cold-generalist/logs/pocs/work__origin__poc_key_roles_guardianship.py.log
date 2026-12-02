@@ -1,0 +1,10 @@
+[registry] 25 roles: ['arbiter', 'auth', 'child_seal', 'contract_seal', 'cred', 'delegation', 'device', 'disposable_revoke_seal', 'emergency_fee_reserve', 'funding', 'grant', 'grant_seal', 'guardian_quorum', 'guardian_seal', 'log_seal', 'messaging_or_request', 'moderator', 'name_owner', 'notary', 'notary_seal', 'receipt', 'recipient', 'release', 'row_coin', 'stop_coin']
+[registry] SPEC-04 signer roles absent from key-roles.json: ['disposer', 'challenger']
+[spec] SPEC-04 mentions `disposer_pk`: 21 times
+[spec] SPEC-04 mentions `challenger_pk`: 8 times
+[registry] guardian_seal.allowed_operations: ['Slot halt, initial activation (0x12), successor transition (0x0d), slot activation (0x0e), roster transition (0x0f), name binding (0x0c)']
+[registry] arbiter.allowed_operations: ['2-of-2 guardian appointment (0x0d)', '2-of-2 roster transition (0x0f)', '2-of-2 name recovery (0x0c)', 'arbiter contract termination (0x08)', 'seallink-termination/1']
+[spec] SPEC-04 §3.4(1): 0x12 is co-signed by disposer_pk AND arbiter_pk
+[check] guardian_seal is granted disposer/arbiter-only operations: ['Slot halt, initial activation (0x12), successor transition (0x0d), slot activation (0x0e), roster transition (0x0f), name binding (0x0c)']
+[check] arbiter role lists 0x12 (which it must co-sign): False
+CONFIRMED: key-roles.json has no disposer/challenger roles, attributes 0x12/0x0d/0x0f/0x0c to the guardian's own seal key, and omits 0x12 from the arbiter role it must co-sign

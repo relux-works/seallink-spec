@@ -1,0 +1,7 @@
+[spec] found: unconditionally promote
+[spec] found: preventing accidental self-burn under `name_recovery.mode = "none"`
+[ref] mode=none: B_1 renewal @749300 sighash=0x01, clean renewal @749310, then T_offer/0x13/activation (valid B_2 JSON) -> ('ADMIT_AUTONOMOUS', None); off-chain _validate_voluntary_rebind_tx -> [True]
+[ref] mode=none: B_1 renewal @749300 sighash=0x81, clean renewal @749310, then T_offer/0x13/activation (valid B_2 JSON) -> ('REFUSE', 'ORIGIN_BINDING_INVALID'); off-chain _validate_voluntary_rebind_tx -> [False]
+[ref] mode=dual_party_delayed: B_1 renewal @749300 sighash=0x01, clean renewal @749310, then T_offer/0x13/activation (valid B_2 JSON) -> ('ADMIT_AUTONOMOUS', None); off-chain _validate_voluntary_rebind_tx -> [True]
+[ref] mode=dual_party_delayed: B_1 renewal @749300 sighash=0x81, clean renewal @749310, then T_offer/0x13/activation (valid B_2 JSON) -> ('REFUSE', 'ORIGIN_BINDING_INVALID'); off-chain _validate_voluntary_rebind_tx -> [False]
+CONFIRMED: after one historical SIGHASH_ALL|ANYONECANPAY renewal of B_1, a valid 0x13 rebind is promoted on-chain but its B_2 JSON is rejected by an unwritten custody-chain rule -> ORIGIN_BINDING_INVALID forever (identity lost under mode 'none')

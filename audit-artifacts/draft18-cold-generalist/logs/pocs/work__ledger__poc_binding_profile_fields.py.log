@@ -1,0 +1,10 @@
+prose  (SPEC-02:38)        : ['block_time_lag_slack_seconds', 'is_regtest', 'max_name_history_entries', 'name_expiry_blocks', 'recency_window_blocks', 'supports_namecoin_tier2_spv', 'voluntary_rebind_max_delay_blocks']
+reference dataclass        : ['block_time_lag_slack_seconds', 'is_regtest', 'name_expiry_blocks', 'recency_window_blocks', 'supports_namecoin_spv', 'voluntary_rebind_max_delay_blocks']
+runner-contract schema     : ['block_time_lag_slack_seconds', 'is_regtest', 'max_name_history_entries', 'name_expiry_blocks', 'recency_window_blocks', 'supports_namecoin_spv', 'supports_namecoin_tier2_spv', 'voluntary_rebind_max_delay_blocks'] required: ['network', 'name_expiry_blocks', 'voluntary_rebind_max_delay_blocks', 'recency_window_blocks']
+security vectors use       : ['is_regtest', 'name_expiry_blocks', 'recency_window_blocks', 'supports_namecoin_spv', 'voluntary_rebind_max_delay_blocks']
+prose-only (absent in ref) : ['max_name_history_entries', 'supports_namecoin_tier2_spv']
+ref-only   (absent in prose): ['supports_namecoin_spv']
+LedgerBindingProfile(**prose field names) -> TypeError LedgerBindingProfile.__init__() got an unexpected keyword argument 'supports_namecoin_tier2_spv'. Did you mean
+registered profile K=144; verifier enforces recency_k=432 (seallink_verifier.py `r_h < a_h <= r_h + self.recency_k`) and history bound max_history_steps=4096
+verifier source reads binding_profile.recency_window_blocks: False
+CONFIRMED: LedgerBindingProfile field set/naming differs between prose, runner-contract, vectors and reference; K and max_name_history_entries are verifier-local constructor knobs, not profile-owned

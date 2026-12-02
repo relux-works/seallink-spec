@@ -1,0 +1,5 @@
+[spec] SPEC-04 §5.1: 'the emancipated `owner_policy` MUST share zero ...'; 'State-4 autonomy is sticky ...'; '... enabling ... routine owner key rotation'
+[ref] after capacity/1 + handover + self-update (tip 750100): ('ADMIT_AUTONOMOUS', None)
+[ref] rotate to fresh 2-of-2 {adult, adult_backup} -> ('ADMIT_AUTONOMOUS', None)
+[ref] rotate to 2-of-3 {adult, adult_backup, parent_a} -> ('REFUSE', 'GUARDIAN_TRANSFER_PENDING')
+CONFIRMED: an already-emancipated (State 4) adult reverts to GUARDIAN_TRANSFER_PENDING after a routine owner-authored rotation into a policy containing a childhood-policy key; prose says State 4 is sticky

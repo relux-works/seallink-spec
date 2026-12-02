@@ -1,0 +1,7 @@
+[spec] found: `issuer` MUST match `origin.capacity_authority` (or `origin.issuer` if `capacity_authority` is omitted)
+[spec] found: `issuer` MUST match `origin.end_authority` (or `origin.capacity_authority` if `end_authority` is omitted, or `origin.issuer` if both are omitted)
+[spec] found: `seallink-guardian/1` and `seallink-guardian-roster/1` `issuer` MUST match `origin.issuer` (or `origin.capacity_authority` when present)
+[vectors] ADMIT cases with guardian/roster records on an origin with a distinct capacity_authority: 0 | non-ADMIT cases containing such records (refuse earlier, do not pin): [('branch-status-cap-wrong-authority', 'ORIGIN_STATUS_INCOMPLETE')]
+[ref] 0x12 guardian record signed by origin.issuer (registry) while capacity_authority=court -> (None, 'active')  (reading (b) would burn slot 1)
+[ref] 0x12 guardian record signed by capacity_authority (court) -> (None, 'active')  (reading (c) would burn slot 1)
+CONFIRMED: the reference accepts guardian records from EITHER authority while the prose sentence admits three readings (either / capacity_authority-replaces-issuer / issuer-only) and no vector pins any of them

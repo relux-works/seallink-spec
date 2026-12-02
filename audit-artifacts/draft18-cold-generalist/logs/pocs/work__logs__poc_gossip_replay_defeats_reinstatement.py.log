@@ -1,0 +1,7 @@
+[profile] provisional gossip rule present: True
+[profile] gossip rule mentions state_seq/reinstatement/freshness: False
+[1] notary's own log head: target:T reinstated (state_seq 2), allow_reinstatement=true -> ADMIT None
+[1b] same with allow_reinstatement=false -> REFUSE ARTIFACT_POLICY_DENIED (sanity: reinstatement is what admits)
+[2] + provisional_revocations=[R1 (state_seq 1, superseded by R2 in the authenticated head)] -> REFUSE ARTIFACT_POLICY_DENIED
+    R1 is distributed by design (gossip; SMT state_record presentations of the cp1 state); anyone holding it can replay it to every Gatekeeper until N rotates link.notary
+CONFIRMED: a superseded seallink-log-revocation/1 replayed as provisional gossip permanently vetoes a target that the trusted notary's authenticated log head has reinstated (allow_reinstatement=true) -> ARTIFACT_POLICY_DENIED

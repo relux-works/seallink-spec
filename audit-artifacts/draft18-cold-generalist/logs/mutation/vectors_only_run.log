@@ -1,0 +1,30 @@
+re-evaluating 1926 self_test-killed mutants with a vectors-only oracle (10 workers)
+{
+ "adapter": {
+  "total": 108,
+  "semantic_fail": 0,
+  "exception": 0,
+  "timeout": 0,
+  "survived": 108
+ },
+ "ref": {
+  "total": 948,
+  "semantic_fail": 158,
+  "exception": 39,
+  "timeout": 0,
+  "survived": 751
+ },
+ "verifier": {
+  "total": 870,
+  "semantic_fail": 402,
+  "exception": 15,
+  "timeout": 0,
+  "survived": 453
+ }
+}
+elapsed 5790s
+
+real	96m51.578s
+user	908m18.053s
+sys	3m51.922s
+exit=0

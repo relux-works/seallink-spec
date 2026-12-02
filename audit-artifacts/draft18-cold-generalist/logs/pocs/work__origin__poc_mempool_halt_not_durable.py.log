@@ -1,0 +1,9 @@
+[text] found: First observation in mempool permanently terminates that guardian's authority
+[text] found: only non-`vacant` burns or unconfirmed mempool halts record permanent outpoint closure
+[text] found: active guardian slot seal
+[text] found: Reorgs or mempool eviction MUST NOT reopen a closed seal.
+[normative] files defining `halt_pending`: NONE
+[vector] d18-b07-guardian-shallow-active-to-vacant-halt-pending asserts expect_slot_states={'1': 'halt_pending'}
+[ref] lawful fast halt to both_of_2(disposer, arbiter): in mempool -> (None, 'halt_pending'); durable closure written=False; after eviction -> (None, 'active')
+[ref] (contrast) spend to a junk script: in mempool -> (None, 'contested_burned'); durable closure written=True; after eviction -> (None, 'contested_burned')
+CONFIRMED: a disposer's lawful mempool fast-halt writes no closure and the halted guardian is 'active' again after eviction (normative text: permanent termination on first mempool observation, eviction never reopens); `halt_pending` exists only in the reference and a vector

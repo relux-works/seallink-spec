@@ -1,0 +1,9 @@
+baseline d7-b01-control-owner-mailbox-admit: id/alice updates at heights [748000, 749000], grant recent_block height = 749990
+control (unmodified)                                  -> ('ADMIT', None)
+A owner-authored OP_0 value at h=748000 (SPEC-02 '{}') -> ('REFUSE', 'NAME_VALUE_INVALID')
+B registrar-funded FU, non-JSON value at h=748000    -> ('REFUSE', 'NAME_VALUE_INVALID')
+C registrar-funded FU, schema-invalid JSON value     -> ('REFUSE', 'NAME_VALUE_INVALID')
+resolve_name(id/alice) on lineage B                  -> OK | value_obj has link.grant: True
+resolve_role_policy(..., recent_block_height=749990) -> NAME_VALUE_INVALID
+D resolve_name(id/alice) with OP_0 value on tip update -> NAME_VALUE_INVALID
+CONFIRMED: a single empty (OP_0) or non-owner-authored historical name value before recent_block makes every later grant of that registration refuse NAME_VALUE_INVALID (SPEC-02 §2.1/§3.3 vs SPEC-03 SL-IDEN-004 vs reference)

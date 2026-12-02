@@ -1,0 +1,4 @@
+issuer lineage with     2 confirmed owner-authored updates -> ('ADMIT', None)
+issuer lineage with  4096 confirmed owner-authored updates -> ('ADMIT', None)
+issuer lineage with  4097 confirmed owner-authored updates -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+CONFIRMED: the 4097th ordinary owner-signed update of a name permanently disables it for every default verifier (NAME_HISTORY_UNAVAILABLE), with no compaction/resume path

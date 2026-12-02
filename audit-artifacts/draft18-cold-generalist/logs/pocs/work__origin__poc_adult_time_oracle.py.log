@@ -1,0 +1,11 @@
+[text] found: before admitting any guardian action
+[text] found: `tip_median_time_past < T` MUST hold for guardian admission
+[text] found: Guardian admission is allowed ONLY if the entire credible UTC interval
+[text] found: REQUIRED for evaluating any ward origin with `majority_commitment`
+[text] found: | `OQ-001` | `SPEC-04 §4` (`SL-ORIG-010`) | `open` |
+[ref] State-4 adult (capacity/1 at h=750050, T=2000000000) | baseline (oracle supplied, interval < T): ('ADMIT_AUTONOMOUS', None)
+[ref] State-4 adult (capacity/1 at h=750050, T=2000000000) | no credible_utc_interval (OQ-001 unprofiled): ('REFUSE', 'GUARDIAN_TIME_BOUNDARY')
+[ref] State-4 adult (capacity/1 at h=750050, T=2000000000) | interval straddles T (18th birthday +-100 s): ('REFUSE', 'GUARDIAN_TIME_BOUNDARY')
+[ref] State-4 adult (capacity/1 at h=750050, T=2000000000) | adult declines to disclose majority_unix: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+[vectors] GUARDIAN_TIME_BOUNDARY cases on a subject with capacity_record: 0
+CONFIRMED: an emancipated State-4 adult is refused GUARDIAN_TIME_BOUNDARY without the open OQ-001 oracle (or near T) and ORIGIN_STATUS_INCOMPLETE without disclosing majority_unix, although prose scopes both to guardian admission/wards

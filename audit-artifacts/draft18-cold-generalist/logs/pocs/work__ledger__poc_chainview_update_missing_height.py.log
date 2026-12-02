@@ -1,0 +1,4 @@
+chainview.schema.json validation of the snapshot WITHOUT confirmed_height: VALID
+U_mid(0x15 critical frame) with confirmed_height   -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+U_mid(0x15 critical frame) without confirmed_height -> ('ADMIT', None)
+CONFIRMED: a schema-valid ChainView whose name update omits confirmed_height makes the reference silently ignore that update's critical SLNK frame (ADMIT instead of ORIGIN_STATUS_INCOMPLETE)

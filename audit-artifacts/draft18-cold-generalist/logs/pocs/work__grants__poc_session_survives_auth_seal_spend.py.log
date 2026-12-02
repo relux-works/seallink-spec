@@ -1,0 +1,14 @@
+[spec] §5.2 per-use text mentions recipient/AuthEntry/sets.auth/recipient_auth_proof: []
+[schema] session-state body fields: ['expires_at', 'grant_id', 'nonce', 'op', 'proof_path', 'quotas', 'recorded_at', 'root_recent_height', 'session_id', 'slot_binding', 'token_sha256']
+
+[1] session open by named recipient (auth key enrolled, auth seal unspent): ADMIT None
+    bearer use [before-spend]: ADMIT None writes=['session-use']
+
+[2] auth entry seal 47e42d9669fc..:0 now spent (fast revocation of the auth key)
+    bearer use [after-spend-1]: ADMIT None writes=['session-use']
+    bearer use [after-spend-2]: ADMIT None writes=['session-use']
+    signed invocation with the same key: REFUSE SEAL_SPENT
+    session extend with the same key:    REFUSE SEAL_SPENT
+    own-account usage after revocation: 3
+
+CONFIRMED: spending a named recipient's sets.auth entry seal halts invocations/extend but NOT an already-open bearer session, which keeps debiting quota until exp (<= 3600 s); the per-use recheck list and session-state schema have no recipient check

@@ -1,0 +1,6 @@
+[profile] absent-notary proof MANDATORY in hardened: True; LOG_COMPROMISED propagated verbatim: True; liveness trade-off documented: False
+[1] vector as published (n1+n2 pass, n3 absent-proof) -> ADMIT None
+[2] same ticket, verifier holds LOG_COMPROMISED for n3's log only (quorum 2 still met by n1+n2) -> REFUSE LOG_COMPROMISED
+[3] ...and without n3's absent proof -> REFUSE TICKET_PROOF_INVALID (hardened: proof mandatory)
+[4] standard mode, no n3 proof -> ADMIT None
+CONFIRMED: in hardened mode a single trusted notary with a closed (LOG_COMPROMISED) log halts every ticket for every artifact although quorum_m is met by the remaining notaries (zero fault tolerance, undocumented)

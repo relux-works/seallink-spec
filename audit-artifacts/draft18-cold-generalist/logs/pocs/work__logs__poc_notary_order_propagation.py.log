@@ -1,0 +1,8 @@
+[spec] SPEC-05 line 139: prose propagation set incl. CHAIN_* and JOURNAL_*: True
+[code] tools/seallink_verifier.py:11922 grant-path propagation set: ['CRED_ISSUER_CLOSED', 'CRED_REVOKED_FOR_CAUSE', 'LOG_COMPROMISED', 'LOG_ENTRY_REVOKED', 'SEAL_SPENT', 'SEAL_UNAVAILABLE']
+       code-only: ['SEAL_UNAVAILABLE']; prose families missing from code: CHAIN_*=True, JOURNAL_*=True
+[run] anchor depth insufficient ONLY (step 2 defect)                      -> ('REFUSE', 'CHAIN_DEPTH_INSUFFICIENT')
+[run] anchor depth insufficient + notary not in allowed_notaries (step 5) -> ('REFUSE', 'NOTARY_REQUIRED')  (prose order + 'CHAIN_* propagate verbatim' => ('REFUSE', 'CHAIN_DEPTH_INSUFFICIENT'))
+[spec] SPEC-05 line 133: notary 0x05 'mismatched withdrawal doc refuses CHAIN_FRAME_INVALID': True
+[code] verify_notary_act accepts a withdrawal doc: False (verify_credential: True) -> a mismatched 0x05 doc can never refuse CHAIN_FRAME_INVALID; the reference always closes CRED_REVOKED_FOR_CAUSE
+CONFIRMED: verify_notary_act checks the step-5 parent binding before steps 2-4, the grant path's propagation set (adds SEAL_UNAVAILABLE, collapses CHAIN_*/JOURNAL_*) contradicts SPEC-05 §5 item 3, and the notary 0x05 withdrawal-doc check is unimplemented

@@ -1,0 +1,19 @@
+D18-DEC-5  .github/workflows/release.yml:163
+      ... D18-DEC-4\`], Tier-2 SPV Page-1 pre-registration bridge & \`registration_height\` cursor
+D18-DEC-5  CHANGELOG.md:14
+      ... Closed `NameValue` Schema, `D18-B02`
+D18-DEC-5  README.md:88
+      ... ncestry `D18-DEC-4`, Tier-2 SPV Page-1 pre-registration bridge & `registration_height` cursor
+D18-DEC-5  decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:31
+      ... removed height-0 mainnet mode, mandatory `recent_11_times`, `expected_cursor`) -> `draft.18 | dateProof`, Page-1 pre-registration header bridge, & `registration_height` cursor (`D17-B16`,
+D18-DEC-7  .github/workflows/release.yml:163
+      ... ervice-migration\` \`label\` [\`D18-DEC-6\`], chain-abstracted \`MTP(11)\` assent freshness
+D18-DEC-7  CHANGELOG.md:16
+      ... `0x14` `verify_log_checkpoint` Predecessor Re-Authentication & `denials_root` Binding
+D18-DEC-7  README.md:88
+      ... andatory `service-migration` `label` `D18-DEC-6`, chain-abstracted `MTP(11)` assent freshness
+D18-DEC-7  decisions/ADR-021-80-byte-self-describing-0x13-and-0x0c-recovery.md:34
+      ... nified on-chain maturity table, on-chain `awaiting_activation` & `T_offer` spend, `Phase 2b`; | - **Disabling ward `0x10` recovery veto when `active_guardians == 0 | 2. **42/74-byte `0x0c NAME_BINDING` & preserved `0x10` sovereignty
+D18-DEC-7  decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.md:28
+      ... 6b` removed ward `assent_output`, `6d` enforced `0x08` seal spend & Profile W) -> `draft.18 | 1`/`0x02` anchoring for historical ward assent (`6b`) & chain-abstracted `MTP(11)` freshness
+CONFIRMED: D18-DEC-5 means 'closed NameValue schema' (CHANGELOG) vs 'Tier-2 Page-1 bridge/registration_height' (README, release notes, ADR-027); D18-DEC-7 means '0x14 predecessor re-auth' (CHANGELOG) vs 'MTP(11) assent freshness' (README, release notes, ADR-025) vs '0x10/0x0c recovery' (ADR-021)

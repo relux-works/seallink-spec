@@ -1,0 +1,11 @@
+[spec] SPEC-04 §3.5(4): The new roster takes effect after `effective_delay_blocks` confirmations (`roster_eff_h = h_roster + effective_delay_blocks`, requiring `effective_delay_blocks >= origin.
+[spec] any rule for a 0x0f spending a not-yet-effective roster seal? NONE
+[vectors] cases with >=2 well-formed roster_records: 0
+[chain] 0x0f R1->R2 at 749100 delay 900 => roster_eff_h(R2) = 750000
+[chain] 0x0f R2->R3 at 749200 delay 144 => roster_eff_h(R3) = 749344  (spends R2's roster seal before R2 is effective)
+  tip=749343: reference latest-effective revision=1 err=None | prose-literal revision=1
+  tip=749344: reference latest-effective revision=1 err=None | prose-literal revision=3
+  tip=749600: reference latest-effective revision=1 err=None | prose-literal revision=3
+  tip=749999: reference latest-effective revision=1 err=None | prose-literal revision=3
+  tip=750000: reference latest-effective revision=3 err=None | prose-literal revision=3
+CONFIRMED: overlapping 0x0f transitions are unordered in SPEC-04 §3.5; reference keeps revision 1 for heights 749344..749999 where R3's own roster_eff_h=749344 has passed (prose-literal => revision 3); no vector covers multi-transition roster chains

@@ -1,0 +1,16 @@
+(a) malformed numeric tokens (prose lists examples only: 01 -01 +1 .5 -.5 1. 1e 1e+ >16 digits -> WIRE_NUMBER)
+    1.     -> WIRE_NUMBER  | 1.e5   -> WIRE_JSON
+    1e+    -> WIRE_NUMBER  | 1e+-5  -> WIRE_JSON
+    +1     -> WIRE_NUMBER  | +.5    -> WIRE_JSON
+    .5     -> WIRE_NUMBER  | .e5    -> WIRE_JSON
+    1.5.   -> WIRE_NUMBER  | 1.5.3  -> WIRE_JSON
+(b) depth>16 vs syntax error / unclosed containers (prose Step 2 maps unclosed containers to WIRE_JSON, depth>16 to WIRE_SIZE)
+    missing ':' + depth 17   b'{"a" 1,"b":[[[[[[[[[[[[['    -> WIRE_SIZE
+    missing ':' + depth 16   b'{"a" 1,"b":[[[[[[[[[[[[['    -> WIRE_JSON
+    unclosed, depth 17       b'{"a":[[[[[[[[[[[[[[[['       -> WIRE_SIZE
+(c) Step 6: root contains "payload" without payload.type
+    {"payload":{},"type":"seallink-card/1"} -> reference WIRE_MEMBER; prose (payload.type missing) -> WIRE_TYPE
+(d) Step 9b.4 on a seallink-ticket/1 whose NESTED notary_act signature is corrupted
+    nested sig self-check -> (False, 'WIRE_SIGNATURE'); wire Steps 1-10 -> True; domain -> ('REFUSE', 'TICKET_PROOF_INVALID')
+    whole-document reading of 9b.4 -> WIRE_SIGNATURE
+CONFIRMED: four wire-pipeline refusal partitions (malformed-number class, depth-vs-syntax precedence, Step-6 type fallback, nested-envelope 9b.4 scope) are reference heuristics not derivable from SPEC-01 §7; clean-room verifiers can emit different first refusal codes for the same bytes

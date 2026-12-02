@@ -1,0 +1,9 @@
+[spec] SPEC-06 §5.1 contains: 'persisted under `scope = "session-open"` with `invocation_id = SHA256(JCS(open.payload))`': True
+[schema] nonce entry scopes: ['invocation', 'auth', 'assent', 'owner-command', 'session-open']; session-state body has optional nonce: True
+[ref] occurrences of '"session-open"' as a nonce scope in seallink_verifier.py: 0
+[ref] session open -> ADMIT; journal entries written: [('manifest-head', None), ('session-state', None)]
+[ref] session-state body carries nonce: True
+[alt] spec-literal journal: [('manifest-head', None), ('nonce', 'session-open'), ('session-state', None)]
+[alt] head commitment ref=e87730de8841bdfe.. (pos 2)  spec-literal=3c052403aca1c427.. (pos 3)
+[vectors] session vectors that pin journal commitments / entry counts (['c_after', 'c_before', 'commitment', 'expect_entries_delta', 'expect_head_commitment', 'expect_total_entries', 'witness_commitment']): []
+CONFIRMED: SPEC-06 §5.1 prescribes a scope="session-open" nonce entry, the reference embeds the nonce in session-state instead, and no vector pins session journal bytes -> conformant implementations produce different journal commitments

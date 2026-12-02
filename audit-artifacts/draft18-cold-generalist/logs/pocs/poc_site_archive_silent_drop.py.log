@@ -1,0 +1,3 @@
+archived releases with current ALLOWED_SIGNERS : 16 -> ['v1.0.0-draft.2', 'v1.0.0-draft.3', 'v1.0.0-draft.4'] ... ['v1.0.0-draft.16', 'v1.0.0-draft.17']
+archived releases after rotating the release key: 0 (no error raised)
+CONFIRMED: after a signer-key rotation the auto archive silently drops all 16 previously published /releases/<tag>/ endpoints

@@ -1,0 +1,30 @@
+[1] wire journal_commit_vectors c0 recomputed independently: True
+    step-1-closure: c_after match = True
+    step-2-nonce: c_after match = True
+[1] trace-03 published journal writes recomputed from prose: True (4 writes)
+[1] trace-04 published journal writes recomputed from prose: True
+
+[2] trace-01 initial_journal_state = {'journal_id': '93c632cd97d8abc9ebea5393e77249e1562ca45da0e51945a205d8c10a11d118'}
+    first published write: kind=reservation pos=4 c_before=1ea5bb7ce700301d..
+    c(0) for this journal         = 63307425ff13c3b0..  (pos 0)
+    'manifest-head' occurrences in trace-01 vector: 0  (entries pos 1..3 are NOT published)
+    reading A: anchoring_txids = ['4e33789c', 'fa920f55', '97c15694'] -> c(3) = 1ea5bb7ce700301d..  match vector c_before: True
+    reading B: anchoring_txids = ['84620db1', 'cb5537b9', '925527c1'] -> c(3) = 5da7ac799f6fe8fe..  match vector c_before: False
+    id/alice-acct-agent: same m-pin in 2 confirmed updates ['84620db1', '4e33789c']
+    id/alice: same m-pin in 2 confirmed updates ['cb5537b9', 'fa920f55']
+    id/mail-host-a: same m-pin in 2 confirmed updates ['925527c1', '97c15694']
+
+[3] 'anchoring_txid' mentions in spec/profiles/CONFORMANCE/RUNNERS: 5; defining phrases found: []
+    ...rd_head = true` by default) journal `(seq, manifest_sha256, anchoring_txid)` for the manifest and `(seq, sha256)` plus removal mar...
+    ... the journal; redundant writes when `(seq, manifest_sha256, anchoring_txid)` is unchanged are skipped): - On confirmed updates whi...
+    ...)` is unchanged are skipped): - On confirmed updates while `anchoring_txid` remains on the active chain: `manifest.seq` MUST stric...
+    ...conditional `removed_sets` enforcement across reorgs:** If `anchoring_txid` is orphaned by a chain reorg, the verifier adopts the ...
+    ...quota_watermarks`, `sessions`, `manifest_heads` [including `anchoring_txid`], `log_heads` [including `checkpoints_peaks` & `cumula...
+
+[4] reference after step-0 ADMIT: journal pos=5; recorded alice-acct-agent anchoring_txid=4e33789c
+    after renewal update ea5d76a2 (same m pin): resolve_name ok=True, latest update txid=ea5d76a2
+    reference resolve_manifest(record_head=True) -> err=None; journal pos 5 -> 5 (writes: 0)
+    SPEC-03 §3.2 skip rule under reading A: triple (seq, manifest_sha256, anchoring_txid) changed = True -> spec-literal impl MUST append 1 entry
+
+formula_consistent=True trace01_depends_on_undefined_anchoring_txid=True skip_rule_divergence=True
+CONFIRMED: journal c(0)/c(n) formulas are consistent, but trace-01's published commitments depend on 3 unpublished manifest-head entries whose `anchoring_txid` is undefined in normative text (reading B -> different c_before), and the spec's (seq, sha256, anchoring_txid) skip rule diverges from the reference on a same-m renewal (spec: +1 write, ref: 0)

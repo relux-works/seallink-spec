@@ -1,0 +1,13 @@
+[A] RUNNERS.md:204: | `journal_cas_fence` | Security | `journal_id` | `append_body`, `append_kind`, `chain_scope`, `external_witness`, `initial_entries`, `replica_b_advance`, `use_closure_helper`, `write_token` | Declarative CAS witness fen...
+[A] journal_cas_fence cases: [('d8-g7-11-concurrent-writer-cas-fenced-journal-fenced', ['journal_id'], 'JOURNAL_FENCED')]
+[A] documented no-fence configuration schema-valid: True; reference harness verdict: ('REFUSE', 'JOURNAL_FENCED')
+[B] init_verifier.binding_profile: documented in RUNNERS.md:149 row or §2 = False; used in 3 cases; verdict changes when the (undocumented) input is dropped: 3
+      ('d17-mut-binding-profile-zero-name_expiry_blocks-refuse', ('REFUSE', 'ORIGIN_UNVERIFIED'), ('ADMIT', None))
+      ('d17-mut-binding-profile-zero-voluntary_rebind_max_delay_blocks-refuse', ('REFUSE', 'ORIGIN_UNVERIFIED'), ('ADMIT', None))
+      ('d17-mut-binding-profile-zero-recency_window_blocks-refuse', ('REFUSE', 'ORIGIN_UNVERIFIED'), ('ADMIT', None))
+[B] statement.expected_rp_id: documented in RUNNERS.md:158 row or §2 = False; used in 2 cases; verdict changes when the (undocumented) input is dropped: 1
+      ('d15-hw-statement-fido2-up-admit', ('ADMIT', None), ('REFUSE', 'WIRE_SIGNATURE'))
+[B] issuer_role.require_custody_chain: documented in RUNNERS.md:154 row or §2 = False; used in 2 cases; verdict changes when the (undocumented) input is dropped: 1
+      ('d17-mut-issuer-role-custody-chain-bad-sighash-refuse', ('REFUSE', 'NAME_WRITER_UNVERIFIED'), ('ADMIT', None))
+[C] RUNNERS.md:201 documents 11 step kinds; schema enum 13; schema-only ['log_checkpoint', 'migration']; used-but-undocumented {'log_checkpoint': 5, 'migration': 1}
+CONFIRMED: journal_cas_fence ignores its documented declarative inputs (hard-coded JOURNAL_FENCED), 3 runner inputs that decide 5 verdicts are undocumented, and 2 used step kinds are undocumented

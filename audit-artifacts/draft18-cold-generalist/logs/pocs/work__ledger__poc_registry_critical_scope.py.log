@@ -1,0 +1,9 @@
+registry actions with critical_scope: {'0x13': 'forward_only', '0x14': 'forward_only'} | registry critical range: 0x15..0x1f
+occurrences of 'critical_scope' in spec/*.md: 0
+owner-authored self-update carrying well-formed 0x14 (registry: critical_scope=forward_only) -> ('ADMIT', None)
+owner-authored self-update carrying well-formed 0x15 (critical forward-only range)          -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+vectors description claims: SLNK OP_RETURN frames (0x01-0x14 + 0x15..0x2f criticality +  ...
+decided actions without a golden opreturn_frames vector: ['0x03', '0x05', '0x08', '0x0a']
+RUNNERS.md: - `namecoin_consensus_retargets`: archival Namecoin mainnet `H - 2017` retarget heights (`24192`, `30240`, `733824`) and `CAuxPow` / `GetExpectedIndex` golden c
+ledger vectors namecoin_consensus_retargets keys: ['mainnet_archival', 'rule']
+CONFIRMED: registry flags 0x14 critical_scope=forward_only (undefined in prose) yet the reference ignores a 0x14 frame in name history; golden frame vectors missing for ['0x03', '0x05', '0x08', '0x0a']

@@ -1,0 +1,24 @@
+RUNNERS.md:69-70 JournalSeed text mentions snapshots by name only:
+   `closures` documented as: '`closures`'
+   `auth_nonces` documented as: '`auth_nonces`'
+   `sessions` documented as: '`sessions`'
+   `log_heads` documented as: '`log_heads` [including `checkpoints_peaks` & `cumulative_entries_count`]'
+   runner-contract JournalSeed.closures = {"type": "object"}
+   runner-contract JournalSeed.auth_nonces = {"type": "object"}
+   runner-contract JournalSeed.sessions = {"type": "object"}
+   runner-contract JournalSeed.log_heads = {"type": "object"}
+   runner-contract JournalSeed.statement_heads = {"type": "object"}
+   runner-contract JournalSeed.receipt_store = {"type": "object"}
+   FencedJournal.from_dict reads 'pos': False
+   FencedJournal.from_dict reads 'commitment': False
+   FencedJournal.from_dict reads 'statement_heads': False
+   closure seed without cause defaults to: cv.get("reason", "SEAL_SPENT")
+seed snapshots used: {'auth_nonces': 83, 'closures': 20, 'sessions': 14, 'migrations_applied': 10, 'manifest_heads': 4, 'quotas_used': 1, 'log_heads': 9}
+  auth_nonces: 47 expected verdicts change when this opaque snapshot is dropped (e.g. ['bnd-auth-challenge-ttl-exact-120-admit', 'bnd-auth-challenge-now-eq-exp-refuse'])
+  closures: 15 expected verdicts change when this opaque snapshot is dropped (e.g. ['branch-inv-journal-row-stopped-closure', 'branch-inv-journal-role-changed-closure'])
+  log_heads: 7 expected verdicts change when this opaque snapshot is dropped (e.g. ['d17-mut-log-cp-journal-head-role-mismatch-refuse', 'd17-mut-log-reorg-missing-prev-refuse'])
+  manifest_heads: 2 expected verdicts change when this opaque snapshot is dropped (e.g. ['d8-mk-2a-migration-holder-manifest-rollback', 'd17-mut-manifest-readd-removed-set-eq-seq-refuse'])
+  migrations_applied: 2 expected verdicts change when this opaque snapshot is dropped (e.g. ['branch-mig-duplicate-migration-id', 'd10-h14-migration-duplicate-migration-id-refuse'])
+  sessions: 5 expected verdicts change when this opaque snapshot is dropped (e.g. ['d13-mk-bearer-session-executor-mismatch-refuse', 'd13-mk-bearer-session-missing-required-quota-refuse'])
+closure seeds relying on the hidden cause default: [('d7-6b-session-open-closed-grant-refuse', '6a165d3b751bdef775cf9d44e404e7c399145fc5f0c692abf82a7f07cabf8844'), ('d8-g7-06-persisted-contract-closure-blocks-invocation', 'contract:5507c40d52ae035d52597a17e9988543312fa8452f7a85f90c71392be0bf4559')]
+CONFIRMED: 78 security-case verdicts depend on JournalSeed snapshots whose format is defined only by tools/seallink_verifier.py (runner contract types them as opaque objects)

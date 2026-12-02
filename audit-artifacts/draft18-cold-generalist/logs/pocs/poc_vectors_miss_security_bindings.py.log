@@ -1,0 +1,11 @@
+[unit] revoked item X, absence proof for unrelated Y (proof verifies on its own: True)
+[unit] reference verifier            -> 'CHAIN_FRAME_INVALID'  (refused)
+[unit] key binding deleted           -> None  (None = treated as NOT revoked -> false admit)
+[KILLED  ] tools/seallink_verifier.py:1545 delete `recency_k: int = 432,`  (control: K = 432 -> 431 (must be killed))
+           first failing published check: security-conformance 'bnd-grant-exact-window-recency-rk-depth-admit': expected ('ADMIT', None), got ('REFUSE', 'CHAIN_RE
+[SURVIVED] tools/seallink_verifier.py:7743 delete `or smt_proof.get("key_str") != denial_key`  (SMT denial proof bound to the item's denial key)
+[SURVIVED] tools/seallink_verifier.py:4507 delete `or cand["origin_id"] != origin_id`  (0x13 rebind candidate bound to this origin_id)
+[SURVIVED] tools/seallink_verifier.py:7531 delete `or pt_p["role"] != role`  (0x14 predecessor log bound to the same role)
+[SURVIVED] tools/seallink_verifier.py:7535 delete `or not _same_actor_reg(pt_p["issuer"], issuer_pin)`  (0x14 predecessor log bound to the same issuer)
+[SURVIVED] tools/seallink_verifier.py:6226 delete `or not self._tx_satisfies_witness_w(u_tx, chain)`  (guardian-slot spend satisfies Witness Profile W)
+CONFIRMED: 5 security binding checks can be deleted while every published vector still passes (the SMT one turns a revoked item into an admit via an unrelated absence proof): ["SMT denial proof bound to the item's denial key", '0x13 rebind candidate bound to this origin_id', '0x14 predecessor log bound to the same role', '0x14 predecessor log bound to the same issuer', 'guardian-slot spend satisfies Witness Profile W']

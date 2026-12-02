@@ -1,0 +1,7 @@
+[SPEC-01 §4.1 rule 1] rp_id bound against hostname(service_id); mismatched expected_rp_id -> WIRE_SIGNATURE
+[SPEC-03 §5 item 1 ] rp_id == expected_rp_id, else exact host OR registrable suffix of service_id; mismatch -> AUTH_CHALLENGE_INVALID
+  d16-b04-fido2-expected-rp-id-mismatch-refuse: rp_id=example.org expected_rp_id=sso.example.org service_id=sso.example.org | vector=('REFUSE', 'AUTH_CHALLENGE_INVALID') reference=('REFUSE', 'AUTH_CHALLENGE_INVALID') | SPEC-01 rule 1 => ('REFUSE', 'WIRE_SIGNATURE')  [CONTRADICTS SPEC-01]
+  d15-hw-auth-challenge-fido2-rpid-service-mismatch-refuse: rp_id=evil.org expected_rp_id=example.org service_id=sso.example.org | vector=('REFUSE', 'AUTH_CHALLENGE_INVALID') reference=('REFUSE', 'AUTH_CHALLENGE_INVALID') | SPEC-01 rule 1 => ('REFUSE', 'WIRE_SIGNATURE')  [CONTRADICTS SPEC-01]
+  d15-hw-auth-upgrade-fido2-bad-rpid-refuse: rp_id=evil.org expected_rp_id=example.org service_id=sso.example.org | vector=('REFUSE', 'AUTH_CHALLENGE_INVALID') reference=('REFUSE', 'AUTH_CHALLENGE_INVALID') | SPEC-01 rule 1 => ('REFUSE', 'WIRE_SIGNATURE')  [CONTRADICTS SPEC-01]
+  d16-bnd-rpid-service-port-65535-admit: rp_id=example.org expected_rp_id=None service_id=https://sso.example.org:65535 | vector=('ADMIT', None) reference=('ADMIT', None) | SPEC-01 rule 1 => ('REFUSE', 'WIRE_SIGNATURE')  [CONTRADICTS SPEC-01]
+CONFIRMED: SPEC-01 §4.1 rule 1 contradicts SPEC-03 §5, the reference and 4 conformance vectors (refusal code AUTH_CHALLENGE_INVALID vs WIRE_SIGNATURE, and registrable-suffix rp_id ADMIT vs hostname-equality REFUSE)

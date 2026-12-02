@@ -1,0 +1,10 @@
+signed tag object      : 11407f2b0c5ae15f1bf7ad0969810b4b451431b0
+ref being verified     : refs/tags/v1.0.0
+name inside signed obj : v1.0.0-draft.18
+`git tag -v -- v1.0.0` exit code : 0
+  Good "git" signature for ivan@relux.works with ED25519 key SHA256:3swSgS2fvB5Powqco8FjJRIlfqDoMyhPjcQXU5FFxjs
+HEAD == tag commit     : True  (4522c4baa63c)
+release.yml prerelease flag for 'v1.0.0': false
+workflows bind embedded tag name to ref name: False
+
+CONFIRMED: release gate accepts refs/tags/v1.0.0 backed by the signed 'v1.0.0-draft.18' tag object; a non-signer with tag-push rights can publish draft.18 as final 'v1.0.0' (prerelease=false)

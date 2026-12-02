@@ -1,0 +1,11 @@
+bundle size: 1042171 bytes
+  [ABSENT ] RUNNERS.md title present in bundle
+  [ABSENT ] runner-contract.schema.json $id present in bundle
+  [ABSENT ] chainview.schema.json $id present in bundle
+  [yes] SPEC-00 SL-ARCH-010 names chainview schema as normative SSOT
+  [yes] RUNNERS.md declares itself decided/normative
+  [yes] CONFORMANCE.md: runners MUST follow RUNNERS.md + runner-contract
+  [yes] release notes claim bundle includes RUNNERS.md
+  [yes] release notes claim bundle includes runner-contract + chainview schemas
+vectors/RUNNERS.md **Version:** = '1.0.0-draft.17' (release = 1.0.0-draft.18); speclint version gate covers RUNNERS.md: False
+CONFIRMED: signed bundle omits 3 normative harness artifacts that the release notes claim it contains, and the normative runner contract is still versioned 1.0.0-draft.17 because speclint never checks it

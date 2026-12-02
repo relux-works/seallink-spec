@@ -1,0 +1,6 @@
+built lineage L0..L4 (checkpoints per epoch [4096, 4096, 4096, 4096, 10], 16394 0x14 txs, max height 749806) in 3.0s
+[1] fresh cold verifier, L4 head (seq 10), full predecessor_chain, expected_log_id pinned to L4 (the recent epoch) -> REFUSE CHAIN_FRAME_INVALID
+[2] same without predecessor_chain (log_id of a handover log is not recomputable without it) -> REFUSE CHAIN_FRAME_INVALID
+[3] same as [1] with max_total_0x14_steps=20000 -> ADMIT None (lineage is valid; only the shared budget refuses)
+elapsed 6.7s
+CONFIRMED: an honest lineage that hands over every 4096 checkpoints (the SHOULD) becomes permanently unverifiable for fresh cold verifiers after ~16384 cumulative checkpoints; pinning the recent epoch's expected_log_id does not help

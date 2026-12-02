@@ -1,0 +1,8 @@
+credential      accept-0x0b-retired-key-a-before-cutoff-admit                tip_age=4000s -> ('ADMIT', None)
+auth_challenge  bnd-auth-challenge-ttl-exact-120-admit                       tip_age=4000s -> ('ADMIT', None)
+notary_act      d7-obj-notary-standalone-admit                               tip_age=4000s -> ('REFUSE', 'CHAIN_TIP_STALE')
+release         d11-release-eternal-0x09-admit                               tip_age=4000s -> ('REFUSE', 'CHAIN_TIP_STALE')
+assent          bnd-assent-exact-72h-ttl-admit                               tip_age=4000s -> ('REFUSE', 'CHAIN_TIP_STALE')
+statement       d7-obj-statement-transport-binding-admit                     tip_age=4000s -> ('REFUSE', 'CHAIN_TIP_STALE')
+SPEC-02 §4 says: - **Class 1 (money, irreversible effects, custody/guardian transitions, issuance):** `tip_age <= 3600s` (60 min; default
+CONFIRMED: at tip_age 4000 s the reference admits credential/auth verification (Class 2) but refuses notary acts (Class 1); no normative text assigns these classes, prose default is Class 1

@@ -1,0 +1,15 @@
+rule IDs in normative prose: 123; rows in archive/rule-inventory.md: 123
+runner-contract RuleId: {'type': 'string', 'pattern': '^SL-[A-Z]+-[0-9]{3}$'}
+  SL-AUTH-002: cited by 6 cases, e.g. ['d17-mut-admit-not-after-unix-exact-eq-refuse', 'd17-mut-admit-not-after-unix-minus1-admit']
+  SL-AUTH-003: cited by 1 cases, e.g. ['d17-mut-bearer-session-mechanical-terms-text-refuse']
+  SL-AUTH-004: cited by 8 cases, e.g. ['d17-mut-where-maxbytes-arg-fails-pred', 'd17-mut-where-maxbytes-arg-lt-actual-refuse']
+  SL-AUTH-005: cited by 4 cases, e.g. ['d17-mut-target-auth-exec-ref-label-mismatch-refuse', 'd17-mut-target-auth-missing-mailbox-bindings-refuse']
+  SL-AUTH-006: cited by 6 cases, e.g. ['d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse', 'd17-mut-admit-depth2-parent-template-missing-req-quota-refuse']
+  SL-AUTH-008: cited by 2 cases, e.g. ['d17-mut-admit-depth2-parent-template-missing-req-quota-refuse', 'd17-mut-bearer-session-depth2-parent-missing-req-quota-refuse']
+  SL-AUTH-010: cited by 9 cases, e.g. ['d17-mut-session-extend-exp-minus1-admit', 'd17-mut-session-extend-exp-exact-refuse']
+  SL-CRED-001: cited by 3 cases, e.g. ['d17-mut-cred-wrong-0x09-commit-refuse', 'd17-mut-notary-wrong-0x04-commit-refuse']
+  SL-CRED-003: cited by 2 cases, e.g. ['d18-pos-revocable-credential-admit', 'd18-neg-revocable-credential-seal-spent-refuse']
+  SL-CRED-004: cited by 4 cases, e.g. ['d17-mut-0x0b-hc-eq-reg-height-compromised-refuse', 'd17-mut-term-party-0x0b-compromised-refuse']
+  SL-LOG-002: cited by 3 cases, e.g. ['d17-logic-log-cp-bad-prev-cp-id-refuse', 'd17-logic-log-cp-bad-cum-count-refuse']
+phantom rule families: ['SL-AUTH', 'SL-CRED', 'SL-LOG'] (prefixes declared in prose: ['SL-AGNT', 'SL-ARCH', 'SL-ARTF', 'SL-CONT', 'SL-GRNT', 'SL-IDEN', 'SL-LDGR', 'SL-MAIL', 'SL-ORIG', 'SL-SERV', 'SL-WIRE'])
+CONFIRMED: 11 undeclared rule IDs are cited 48 times by 43 security-conformance cases

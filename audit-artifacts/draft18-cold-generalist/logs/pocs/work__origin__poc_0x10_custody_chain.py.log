@@ -1,0 +1,12 @@
+[text] found: MAY broadcast an owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` containing `OP_RETURN 0x10`
+[text] found: require an owner-authored `SIGHASH_ALL` update
+[text] found: a subsequent clean `SIGHASH_ALL` self-update authored by the same `owner_policy` restores `writer_verified = true`
+[text] 'custody' rule for 0x10 in SPEC-02/SPEC-04: NONE
+[vectors] lineages with a 0x10 after an earlier non-SIGHASH_ALL update: 0
+[ref] A: control: clean history, owner 0x10 at 749650
+       verify_origin_and_status -> err=None active=id/child-leo events=['cancelled_restored'] | resolve_name(id/child-leo)._recovery_cancels heights=[749650] (err=None)
+[ref] B: owner made one SIGHASH_SINGLE|ACP self-update at 749100, clean self-update 749200, owner 0x10 at 749650
+       verify_origin_and_status -> err=None active=id/poc-b2 events=['promoted'] | resolve_name(id/child-leo)._recovery_cancels heights=[749650] (err=None)
+[ref] C: hijacker took name via SIGHASH_NONE transfer at 749100, clean self-update 749200, hijacker 0x10 at 749650
+       verify_origin_and_status -> err=None active=id/poc-b2 events=['promoted'] | resolve_name(id/child-leo)._recovery_cancels heights=[749650] (err=None)
+CONFIRMED: the reference voids a SIGHASH_ALL owner 0x10 veto because of an earlier same-owner non-SIGHASH_ALL update (promoting the 0x0c candidate), via an unwritten custody-chain rule; prose-literal verifiers honour it (and, in variant C, honour a hijacker's veto) -> divergent active binding

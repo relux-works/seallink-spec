@@ -1,0 +1,12 @@
+[prose] SPEC-01 §4.1 rule 3: origin may carry port 1..65535; only <ascii-host> must belong to expected_hosts (derived from expected_rp_id)
+[code] seallink_verifier.py hard-codes expected_hosts = {expected_rp_id} at lines [4040, 10498, 10557, 10855, 10993, 12506]
+[code] seallink_ref._expected_host_matches_origin: bare-host entry => port must be 443 (https) / 80 (http)
+[run] original case (origin https://seallink.local): ('ADMIT', None)  expected=(ADMIT, None)
+[ref primitive] fido2_verify_entry(origin=https://seallink.local:8443, rp_id=seallink.local, expected_hosts=None) -> True (flags=0x05; UP+UV set)
+[ref primitive] same with expected_hosts={'seallink.local'} (as every domain verifier passes) -> False
+[run] mutated case (origin https://seallink.local:8443): ('REFUSE', 'WIRE_SIGNATURE')
+[prose] host 'seallink.local' == rp_id, port 8443 in 1..65535, host in expected_hosts={'seallink.local'} => rule 3 satisfied => expected ADMIT
+[ref primitive] http://localhost:3000, rp_id=localhost: rule-3 only -> True; with expected_hosts={'localhost'} -> False
+[vector] d18-h01-fido2-port-mismatch-refuse: origin=https://sso.example.org:8443 rp_id=sso.example.org service_id=https://sso.example.org expected=(REFUSE, WIRE_SIGNATURE) ref=('REFUSE', 'WIRE_SIGNATURE')
+[prose] host 'sso.example.org' == rp_id, port 8443 in range, host == parsed service_id host => rule 3 satisfied; a prose-faithful verifier fails this vector
+CONFIRMED: prose admits FIDO2 origins with explicit ports (host-only expected_hosts match) but every reference domain verifier refuses them WIRE_SIGNATURE (implicit port 443/80) -> conformant implementations split on admission; vector d18-h01-fido2-port-mismatch-refuse encodes the reference semantics against the prose

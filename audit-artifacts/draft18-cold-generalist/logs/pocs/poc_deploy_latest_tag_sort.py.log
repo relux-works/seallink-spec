@@ -1,0 +1,4 @@
+deploy-site.yml latest-tag command: git tag --list 'v*' --sort=-v:refname | head -n 1
+tags (descending as git sorts them): ['v1.0.0-rc2', 'v1.0.0-rc1', 'v1.0.0-draft.18', 'v1.0.0-draft.17', 'v1.0.0']
+selected for production deploy: v1.0.0-rc2
+CONFIRMED: with v1.0.0 published, a version-less workflow_dispatch deploys v1.0.0-rc2 instead of v1.0.0

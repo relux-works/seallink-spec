@@ -1,0 +1,14 @@
+[1] log_checkpoint.expect_peaks_len: RUNNERS.md:186 documented=True schema=True executor-reads=False vectors-using=0; d18-dec3-stateful-peaks-advance-admit + expect_peaks_len=52 (schema-valid=True) -> ('ADMIT', None)
+[1] log_checkpoint.expect_cumulative_entries_count: RUNNERS.md:186 documented=True schema=True executor-reads=False vectors-using=0; d18-dec3-stateful-peaks-advance-admit + expect_cumulative_entries_count=999999 (schema-valid=True) -> ('ADMIT', None)
+[1] tier2_name_history.expect_bridged_pre_registration: RUNNERS.md:189 documented=True schema=True executor-reads=False vectors-using=0; d18-dec5-tier2-page1-pre-registration-bridge-admit + expect_bridged_pre_registration=False (schema-valid=True) -> ('ADMIT', None)
+[2] verdict.journal: schema=True documented=False executor-reads=False
+[2] replay_journal_tamper.chain_scope: schema=True documented=False executor-reads=False
+[3] multi_step_journal.omit_chain_scope: executor-reads=True schema-allows=False (additionalProperties=False)
+[3] replay_journal_tamper.omit_chain_scope: executor-reads=True schema-allows=False (additionalProperties=False)
+[3] contract_assents.origin_bundles: executor-reads=True schema-allows=False (additionalProperties=False)
+    spec/SPEC-06-grants-and-delegation.md:197: 'omitting `chain_scope` fails closed `JOURNAL_LOST`'
+    vectors with chain_scope null / omit_chain_scope: 0
+[4] owner_command.expected_hosts documented at RUNNERS.md:166=True; schema rejects it: True
+[5] RUNNERS.md:149 init_verifier required column: `trusted_origin_issuer_pins`; cases omitting it: 3/4; schema required: []
+    JournalSeed keys typed in schema but never read by FencedJournal.from_dict: ['pos', 'commitment', 'statement_heads']
+CONFIRMED: runner contract, RUNNERS.md and the executor disagree on 11 input keys (3 documented assertions are dead, 2 accepted keys ignored, 3 executor keys unreachable, 1 documented key rejected)

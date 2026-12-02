@@ -1,0 +1,7 @@
+[text] found: `b2_reg` MUST continue writer-verified / non-expired through `eval_h`
+[text] found: preventing accidental self-burn under `name_recovery.mode = "none"`
+[text] found: a subsequent clean `SIGHASH_ALL` self-update authored by the same `owner_policy` restores `writer_verified = true`
+[ref] mode=none: B_1->B_2 0x13 matured+activated @749744 -> ('ADMIT_AUTONOMOUS', None); + two clean renewals -> ('ADMIT_AUTONOMOUS', None); + one ALL|ANYONECANPAY renewal then a clean one -> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+[ref] mode=dual_party_delayed: B_1->B_2 0x13 matured+activated @749744 -> ('ADMIT_AUTONOMOUS', None); + two clean renewals -> ('ADMIT_AUTONOMOUS', None); + one ALL|ANYONECANPAY renewal then a clean one -> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+[ref] contrast: emancipated adult on an INITIAL binding, ALL|ANYONECANPAY renewal then clean renewal -> ('ADMIT_AUTONOMOUS', None)
+CONFIRMED: one non-SIGHASH_ALL renewal of B_2 after a completed 0x13 makes the origin ORIGIN_BINDING_INVALID forever (no recovery under mode 'none'), while the same renewal on an initial binding is harmless and SL-LDGR-007.2 says writer verification is restored

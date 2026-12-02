@@ -1,0 +1,23 @@
+[spec] - 2a. Wall-clock half-open window `iat <= now < exp` -> `INVOKE_TIME_INVALID`
+[spec] - 3a. Wire pipeline on ALL presented grants, optional contract(s), optional `recipient_manifest`, and optional `manifests` (`WIRE_*` / `ACTION_UNSUPPORTED`), enforcing local `(network, genesis)` match on every presented object (`CHAIN_MISMATCH`) and verifying `proof_path[0]` carries `issuer` (`GRANT_NOT_DELEGABLE`) **before** `p
+[spec] - **Check order & replay:** Verify `seallink-session-open/1` wire format, `network`/`genesis` (`CHAIN_MISMATCH`), `check_chain_observation`, `_check_journal`, single-use `nonce` (`INVOKE_REPLAY`, persisted under `scope = "session-open"` with `invocation_id = SHA256(JCS(open.payload))`), wall-clock window **`iat <= decision_now <
+[runners] verify_invocation order mentions '`2a` `[iat, exp)` -> `2b` Executor -> `3` Bundle wire & `(network, genesis)`': True
+(a) expired only                     -> ('REFUSE', 'INVOKE_TIME_INVALID')
+(a) wrong network only               -> ('REFUSE', 'CHAIN_MISMATCH')
+(a) wrong network + expired          -> ('REFUSE', 'CHAIN_MISMATCH')
+(a) wrong network + wrong executor   -> ('REFUSE', 'CHAIN_MISMATCH')
+    spec-prescribed first code for 'wrong network + expired' = INVOKE_TIME_INVALID (Step 2a); 'wrong network + wrong executor' = GRANT_EXECUTOR_MISMATCH (Step 2b) -> divergence=True
+(b) proof_path=[child(no issuer)]                -> ('REFUSE', 'GRANT_NOT_DELEGABLE')
+(b) proof_path=[child(no issuer), <absent grant>] -> ('REFUSE', 'WIRE_MEMBER')   (spec: GRANT_NOT_DELEGABLE before lookup)
+(c) open #1                                  -> ('ADMIT', None)
+(c) open reusing nonce (valid window)        -> ('REFUSE', 'INVOKE_REPLAY')
+(c) open reusing nonce + expired window      -> ('REFUSE', 'SESSION_INVALID')   (spec §5.1 order: INVOKE_REPLAY first)
+[spec] SPEC-07 §2.2 step 4 says 'MUST check `local_executor_pin` **FIRST**': True
+[runners] verify_migration order 'Wire -> `local_executor_pin` (`GRANT_EXECUTOR_MISMATCH`) -> `network`/`genesis` -> `check_chain_observation` -> `_check_journal`': True
+(d) migration base (vector)                    -> ('ADMIT', None)
+(d) migration wrong local pin                  -> ('REFUSE', 'GRANT_EXECUTOR_MISMATCH')
+(d) migration wrong local pin + stale tip      -> ('REFUSE', 'CHAIN_TIP_STALE')
+(d) migration wrong local pin + journal lost   -> ('REFUSE', 'JOURNAL_LOST')
+
+divergences reproduced: {'a': True, 'b': True, 'c': True, 'd': True}
+CONFIRMED: for two-defect inputs the reference emits CHAIN_MISMATCH (not INVOKE_TIME_INVALID/GRANT_EXECUTOR_MISMATCH), WIRE_MEMBER (not GRANT_NOT_DELEGABLE), SESSION_INVALID (not INVOKE_REPLAY) and CHAIN_TIP_STALE/JOURNAL_LOST (not the 'FIRST' GRANT_EXECUTOR_MISMATCH of migration activate), contradicting the normative SPEC-06 §4/§5 and SPEC-07 §2.2 order

@@ -1,0 +1,23 @@
+RUNNERS.md:28 '## 2. Explicit Verifier Defaults (Zero Hidden Implicit Behavior)' -> 21 documented input-key defaults
+  is_head documented in §2 defaults table: False
+RUNNERS.md:186 log_checkpoint row mentions `is_head`: True (default stated in row: False)
+runner-contract SecurityCase/log_checkpoint/inputs/is_head = {'type': 'boolean'}
+tools/build_security_suite.py:581: is_head=inp.get("is_head", True),
+tools/seallink_verifier.py:7936: is_head: bool = True,
+log_checkpoint cases: 85; omitting is_head: 85
+published expectations reproduced with harness default True: 85/85
+verdicts that change if a runner defaults is_head=false: 13
+  d12-b2-fresh-verifier-stale-cp2-head-rejected: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d12-mut-cp-eclipsed-rollback-seq-lt-max-seq: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d13-h7b-log-head-reorg-same-payload-new-txid-updates-head: expected ('ADMIT', None) -> with is_head=false ('REFUSE', 'LOG_HEAD_WRITES_MISMATCH:0')
+  d13-m4-matured-0x14-successor-refuses-stale-head: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d13-mk-checkpoint-head-vout1-absent-from-utxo-refuse: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d14-b12-maturing-0x14-not-in-mempool-refuse: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d17-mut-log-cp-head-vout1-spent-refuse: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d17-mut-log-reorg-missing-prev-refuse: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d17-mut-log-reorg-bad-wire-prev-refuse: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d17-mut-log-reorg-wrong-seq-prev-refuse: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d17-mut-log-reorg-unverified-prev-refuse: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d17-mut-log-reorg-bad-proof-refuse: expected ('REFUSE', 'CHAIN_FRAME_INVALID') -> with is_head=false ('ADMIT', None)
+  d17-mut-log-reorg-equivocation-log-compromised-refuse: expected ('REFUSE', 'LOG_COMPROMISED') -> with is_head=false ('REFUSE', 'EXPECTED_CLOSURE_NOT_WRITTEN')
+CONFIRMED: is_head has no documented default, all 85 log_checkpoint cases omit it, and 13 expected verdicts (11 REFUSE->ADMIT) depend on the harness-only default True

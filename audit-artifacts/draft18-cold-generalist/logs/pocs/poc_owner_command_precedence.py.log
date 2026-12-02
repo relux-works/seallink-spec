@@ -1,0 +1,5 @@
+SPEC-03 prose order (line 190): time -> journal -> target_executor -> nonce
+owner_command vectors: 29; reference verifier failures: 0
+prose-order implementation failures: 1
+  d13-h6-owner-command-missing-owner-manifest-refuse: expected ('REFUSE', 'DEVICE_UNAUTHORIZED'), prose-order gives ('REFUSE', 'JOURNAL_LOST') (inputs: journal=ABSENT, expected_target_executor=None)
+CONFIRMED: 1 published owner_command vector(s) require a check precedence that contradicts the order SPEC-03 §6 lists

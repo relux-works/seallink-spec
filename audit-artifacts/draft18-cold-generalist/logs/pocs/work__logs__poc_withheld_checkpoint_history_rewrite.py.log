@@ -1,0 +1,13 @@
+[spec] found: if `ex_head.block_hash` was genuinely orphaned in a reorg
+[spec] found: at `seq > ex_head.max_seq` \(reorg jump\): the presenter MUST supply the checkpoint at `ex_head.max_seq` with its RFC 9162 inclusion proof
+[spec] found: skipped historical payload `prev_checkpoint_id` / `checkpoints_root` / `cumulative_entries_count` integrity is publicly policed by \*\*Mode 4
+[1] stateful verifier, head cp2 (X revoked) -> REFUSE LOG_ENTRY_REVOKED; journal max_seq=2
+[2] same stateful verifier, head cp4 (jump 2->4 over withheld cp3, X deleted, history rewritten) -> ADMIT None; closures=0
+[3] cold verifier, head cp4 -> ADMIT None
+[4a] Mode 3 (3a deletion) cp_a=cp2 -> cp_b=cp4, honest-history checkpoints_proof -> REFUSE CHAIN_FRAME_INVALID
+[4b] Mode 2 (revocation_omission) cp_a=cp2 -> cp_b=cp4 -> REFUSE CHAIN_FRAME_INVALID
+[4c] Mode 4 needs cp3's withheld payload; best-effort reconstruction -> REFUSE CRED_ANCHOR_MISSING
+[4d] real cp2 leaf provably inside cp4.checkpoints_root: False (the operator replaced it; the UTXO spine cp4->cp3->cp2 is not admissible ancestry evidence)
+[5] control: identical deletion but cp4 keeps the real cp2 leaf, prover HAS cp3's payload -> Mode 3 ADMIT None LOG_COMPROMISED
+[6] honest history but cp3 payload withheld from the prover (audit path needs C(cp3)) -> Mode 3 REFUSE CHAIN_FRAME_INVALID
+CONFIRMED: withholding one intermediate checkpoint payload lets a 0x14 operator rewrite checkpoints_root history and delete a revocation; Modes 2/3/4 cannot prove it and a stateful verifier that saw the revocation accepts the non-reorg jump and re-admits the item

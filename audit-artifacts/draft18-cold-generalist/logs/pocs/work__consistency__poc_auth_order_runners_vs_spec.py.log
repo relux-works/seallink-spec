@@ -1,0 +1,11 @@
+RUNNERS.md:120: ...`service_id`/`audience`/`channel_binding`/`issued_at..expires_at` (`AUTH_CHALLENGE_EXPIRED`) -> nonce anti-replay (`INVOKE_REPLAY`)   [expiry before replay: True]
+spec/SPEC-03-identity-and-custody.md:178: record/nonce -> AUTH_CHALLENGE_INVALID at col 2201, expiry -> AUTH_CHALLENGE_EXPIRED at col 2310 [record before expiry: True]
+registry AUTH_CHALLENGE_INVALID: Wrong audience, rp_id mismatch, reused/unknown nonce, provisional policy failure, or upgrade binding mismatch.
+registry INVOKE_REPLAY: Duplicate nonce, terminal invocation missing stored receipt blob, or already-consumed single-use grant.
+vector d17-bs3-cross-purpose-nonce-reuse-refuse expects AUTH_CHALLENGE_INVALID; d14-b11 auth steps [('auth_upgrade', 'ADMIT', None), ('auth_upgrade', 'REFUSE', 'AUTH_CHALLENGE_INVALID')]
+(a) reused nonce, in window : reference ('REFUSE', 'AUTH_CHALLENGE_INVALID'); RUNNERS.md §3.3 predicts ('REFUSE', 'INVOKE_REPLAY')
+(b) reused nonce, expired   : reference ('REFUSE', 'AUTH_CHALLENGE_INVALID'); RUNNERS.md §3.3 predicts ('REFUSE', 'AUTH_CHALLENGE_EXPIRED')
+RUNNERS.md:121: time window before nonce: True; chain/journal before foreign ban: True
+(c) owner cmd replayed nonce + now == exp : reference ('REFUSE', 'INVOKE_REPLAY'); RUNNERS.md §3.3 predicts INVOKE_TIME_INVALID
+(d) owner cmd foreign + ChainView network mismatch: reference ('REFUSE', 'DEVICE_UNAUTHORIZED'); RUNNERS.md §3.3 predicts CHAIN_MISMATCH
+CONFIRMED: RUNNERS.md §3.3 orders AUTH_CHALLENGE_EXPIRED before nonce replay and codes replay as INVOKE_REPLAY, while SPEC-03 §5, the registry, 2 vectors and the reference use record-first AUTH_CHALLENGE_INVALID

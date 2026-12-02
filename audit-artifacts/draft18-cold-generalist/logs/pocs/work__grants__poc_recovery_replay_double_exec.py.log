@@ -1,0 +1,16 @@
+[schema] Invocation.iat = {'$ref': 'common.schema.json#/$defs/Uint53'}  Invocation.exp = {'$ref': 'common.schema.json#/$defs/Uint53'}
+[spec] any max-lifetime rule for seallink-invocation/1 (exp - iat / exp <= iat + N): NONE
+[spec] SPEC-06 §6.5: 5. **Attended recovery (start anew):** Record `recovery` entry with `fenced_at`, wait for a confirmed ledger block `boundary` whose `header_time > fenced_at + 7200s` (enforced inside `check_continuity()` -> `JOURNAL_FENCED` until cleared!), and conse...
+[vector] only recovery fixture: first entry kind=recovery pos=1 (fresh journal)
+
+[J1] first execution: ADMIT outcome=executed entries=['manifest-head', 'reservation', 'settlement'] single_use_consumed=True
+[J1] replay on intact journal: ADMIT cached_receipt=True (zero second effect)
+
+[J2] after `recovery` entry: check_continuity -> JOURNAL_FENCED (attended wait active)
+[J2] after `boundary` header_time - fenced_at = 7270 s > 7200: check_continuity -> None
+[J2] invocation still inside its window: iat=1795220000 <= now=1795227370 < exp=1797812000
+[J2] replay of the SAME invocation + SAME use_txid: ADMIT None outcome=executed
+[J2] new Phase-1 reservation: {'action': 'mail/read', 'expires_at': 1797812000, 'grant_id': '42b50a8f0812b2b275b26c479d855a2ebdbc53f047b698069a064b077772cc36', 'invocation_id': 'ab71c7bd061e40d1a16feacd250cdec128a2eff6347350f18fda5dc1de648055', 'nonce': 'f359750df855f8c72db51e4896202156aeb933f8bc0967c88aa48717dd438f25', 'recorded_at': 1795227370, 'reservations': [], 'single_use': True, 'use_txid': '7ca3223b806c2b600d23dccb12cc98697151a0b24eec98e5cbea9501eec30e99'}
+[J2] second settlement single_use_consumed=True
+
+CONFIRMED: no maximum invocation lifetime exists, so the SPEC-06 §6.5 'start anew' recovery (7200 s wait) lets the same single_use invocation (same 0x11 use_txid) be admitted and executed a second time by the same executor

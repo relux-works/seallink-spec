@@ -1,0 +1,11 @@
+RUNNERS.md:24 claims 42 runners for security-conformance.json; schema enum 43, used 43
+RUNNERS.md:3 - **Version:** `1.0.0-draft.17`
+OPEN-QUESTIONS.md:21 rc1 gate covers Traces 01–08; README says 'Traces 01–09': True; traces README has Trace 09: True
+archive/rule-inventory.md:58 mentions recovery_delayed_transfer: True; in common.schema.json: False; in SPEC-02: False
+security cases 1762 (floor min_security_cases=1762); identical-input groups: 3 -> distinct 1759
+   [('empty-trusted-origin-issuers-refuses', 'REFUSE', 'ORIGIN_UNVERIFIED'), ('d10-b1-empty-trusted-origin-issuer-pins-refuse', 'REFUSE', 'ORIGIN_UNVERIFIED')]
+   [('branch-origin-missing-binding', 'REFUSE', 'ORIGIN_BINDING_INVALID'), ('branch-origin-missing-name-binding', 'REFUSE', 'ORIGIN_BINDING_INVALID')]
+   [('d11-fraud-mode4-seq1-honest-not-fraud-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID'), ('d11-mut-fraud-chain-seq1-honest-frame-invalid', 'REFUSE', 'CHAIN_FRAME_INVALID')]
+RUNNERS.md:231 claims exact encoding/decoding of SLNK 0x01–0x14; opreturn_frames covers 15/19 non-reserved codes; missing ['0x03', '0x05', '0x08', '0x0a']
+CONFORMANCE.md:63 says '6-operator AST mutation audits'; tools/mutation_audit.py --mode choices are the 4 modes refusal-return/wrong-code/boundary/logic: True; README/CHANGELOG/ADR-038 say '4-mode'
+CONFIRMED: 4 stale count/inventory claims (42 runners, Traces 01–08 rc1 gate, phantom recovery_delayed_transfer template, 3 duplicate cases inflating 1762)

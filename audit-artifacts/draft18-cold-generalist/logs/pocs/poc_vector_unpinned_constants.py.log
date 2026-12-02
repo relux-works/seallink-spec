@@ -1,0 +1,11 @@
+[KILLED  ] tools/seallink_verifier.py:1545 432->431  (K = 432 (decided, OQ-012): lower side)  [control]
+           first failing published check: security-conformance 'bnd-grant-exact-window-recency-rk-depth-admit': expected ('ADMIT', None), got ('REFUSE', 'CHAIN_RE
+[SURVIVED] tools/seallink_verifier.py:1545 432->433  (K = 432 (decided, OQ-012): upper side)
+[SURVIVED] tools/seallink_verifier.py:9679 11->10  (Tier-2 header MTP(11) window -> MTP(10))
+[SURVIVED] tools/seallink_verifier.py:9679 11->12  (Tier-2 header MTP(11) window -> MTP(12))
+[SURVIVED] tools/seallink_verifier.py:6898 259200->259201  (assent max lifetime 72 h (259200 s) upper side)
+[SURVIVED] tools/seallink_verifier.py:4503 144->143  (name_recovery minimum delay 144 blocks)
+[SURVIVED] tools/seallink_verifier.py:5513 144->143  (0x13 voluntary-rebind minimum delay 144 blocks)
+[SURVIVED] tools/seallink_verifier.py:2641 520->521  (520-byte name-value budget (SL-IDEN-002) in resolve_name)
+[SURVIVED] tools/seallink_verifier.py:4899 257->258  (max_spend_hops = 257 walk bound (status spine))
+CONFIRMED: 8 normative numeric boundaries are not pinned by any published vector: ['K = 432 (decided, OQ-012): upper side', 'Tier-2 header MTP(11) window -> MTP(10)', 'Tier-2 header MTP(11) window -> MTP(12)', 'assent max lifetime 72 h (259200 s) upper side', 'name_recovery minimum delay 144 blocks', '0x13 voluntary-rebind minimum delay 144 blocks', '520-byte name-value budget (SL-IDEN-002) in resolve_name', 'max_spend_hops = 257 walk bound (status spine)']

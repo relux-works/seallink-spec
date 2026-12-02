@@ -1,0 +1,6 @@
+[spec] found: invariant in `B_2.owner_policy` across the ENTIRE interval **`[h_offer, h_13 + D]`**
+[spec] found: `awaiting_activation` clears strictly on-chain upon a confirmed owner-authored (`SIGHASH_ALL`) `OP_NAME_UPDATE` on `b2_reg` at `h_act >= h_13 + D`
+[spec] found: updating `effective_binding.owner_policy` to the current writer-verified policy on `B_2`
+[ref] mode=none: activate under original key @749760 -> ('ADMIT_AUTONOMOUS', None); rotate @749750 then activate under new key @749760 -> ('REFUSE', 'ORIGIN_BINDING_INVALID'); activate @749760 then rotate @749770 -> ('ADMIT_AUTONOMOUS', None)
+[ref] mode=dual_party_delayed: activate under original key @749760 -> ('ADMIT_AUTONOMOUS', None); rotate @749750 then activate under new key @749760 -> ('REFUSE', 'ORIGIN_BINDING_INVALID'); activate @749760 then rotate @749770 -> ('ADMIT_AUTONOMOUS', None)
+CONFIRMED: an owner-authored B_2 key rotation after h_13+D but before Step-3 activation makes the origin ORIGIN_BINDING_INVALID permanently (identity lost under mode 'none'), although the prose limits B_2 owner-policy invariance to [h_offer, h_13+D]

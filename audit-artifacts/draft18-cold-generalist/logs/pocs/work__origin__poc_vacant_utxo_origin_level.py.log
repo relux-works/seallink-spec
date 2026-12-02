@@ -1,0 +1,9 @@
+[text] SPEC-04 §2.1(4): and every `guardian_policy.slots[i].vacant_utxo`) MUST have pairwise-distinct outpoints, MUST be confirmed on the active chain, and MUST match their c ...
+[ref] baseline: err=None capacity=ward slots={1: 'active', 2: 'initial_vacant'}
+[ref] slot-2 vacant_utxo script != both_of_2(disposer, arbiter): err=None capacity=ward slots={1: 'active', 2: 'contested_burned'}
+[ref] slot-2 vacant_utxo creation tx not on chain: err=None capacity=ward slots={1: 'active', 2: 'contested_burned'}
+[ref] (contrast) recovery_seal script mismatch: err=ORIGIN_STATUS_INCOMPLETE capacity=None slots={}
+[ref] (contrast) status_seal script mismatch: err=ORIGIN_STATUS_INCOMPLETE capacity=None slots={}
+[ref] required slots per class with revision_size=2: {'contract_assent': 2, 'custody_change': 2, 'effect_grant': 2, 'routine_read': 1}
+[vectors] origin_status cases with an unconfirmed/missing declared vacant_utxo: 0
+CONFIRMED: an unconfirmed or script-mismatched declared vacant_utxo leaves the origin admitted as a ward (slot burned only), while SPEC-04 §2.1(4) makes it an origin-level refusal like every other declared seal
