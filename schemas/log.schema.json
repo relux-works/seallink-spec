@@ -187,10 +187,8 @@
             "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
             "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
             "seq": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 4096,
-              "description": "Hard verifier-enforced sequence cap seq <= 4096 per log epoch (D19-DEC-1A); operators rotate via terminal handover before reaching seq = 4096."
+              "$ref": "common.schema.json#/$defs/PositiveUint53",
+              "description": "Hard verifier-enforced sequence cap seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096 on both cold and stateful paths, D19-DEC-1A); operators rotate via terminal handover before reaching seq = 4096."
             },
             "prev_checkpoint_id": {
               "$ref": "common.schema.json#/$defs/Hex64",
