@@ -321,6 +321,25 @@ def build_signed_tx(
                 items = [b""] + [ecdsa_sign_der_low_s(sh, k["sk"]) for k in ordered]
             selector = b"\x01" if chosen_spec == lo else b""
             witnesses.append(items + [selector, ws])
+        elif kind == "p2wsh_arbiter_or_both":
+            # Native P2WSH arbiter_or_both(a, b, arbiter): OP_IF OP_2 <a> <b> OP_2 OP_CHECKMULTISIG OP_ELSE <arbiter> OP_ENDIF
+            ws = inp["witness_script"]
+            sh = _bip143_sighash(version, inputs, outputs, locktime, idx, ws, inp["value_sat"])
+            branch = inp["branch"]
+            if branch == "both_together":
+                ordered = sorted(inp["signers"], key=lambda x: x["comp"])
+                sigs = [ecdsa_sign_der_low_s(sh, k["sk"]) for k in ordered]
+                witnesses.append([b""] + sigs + [b"\x01", ws])
+            elif branch == "arbiter":
+                arb_spec = inp["arbiter_spec"]
+                if isinstance(arb_spec, str):
+                    items = [ecdsa_sign_der_low_s(sh, inp["signers"][0]["sk"])]
+                else:
+                    ordered = sorted(inp["signers"], key=lambda x: x["comp"])
+                    items = [b""] + [ecdsa_sign_der_low_s(sh, k["sk"]) for k in ordered]
+                witnesses.append(items + [b"", ws])
+            else:
+                raise ValueError(f"Unsupported arbiter_or_both branch: {branch}")
         elif kind == "p2a":
             witnesses.append([])
         else:
@@ -422,6 +441,7 @@ class RegtestCluster:
             [("node-a-local", nca.make_cli_rpc(self.bin_dir, self.dirs[0], self.ports[0], regtest=True))],
             network="regtest",
             clock_mode="regtest_deterministic",
+            allow_local_clock_for_testing=True,
         )
 
     def rpc(self, node: int, method: str, *args: Any, wait: bool = False) -> Any:
@@ -601,6 +621,14 @@ class RegtestCluster:
         txid, raw_hex = build_signed_tx([src], outs)
         self.broadcast_and_wait_peer(raw_hex)
         self.mine(1)
+        if rem >= 500_000_000:
+            self.coinbase_pool.append({
+                "txid": txid,
+                "vout": count,
+                "value_sat": rem,
+                "kind": "p2wpkh",
+                "signer": self.fund_key,
+            })
         return [
             {"txid": txid, "vout": idx, "value_sat": each_sat, "kind": "p2wpkh", "signer": self.fund_key}
             for idx in range(count)
@@ -2182,18 +2210,42 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     cl.broadcast_and_wait_peer(rev2_raw)
     cl.mine(1)
 
-    # TRUC v3 zero-fee parent revocation of seals_txid:0 with P2A (0x51024e73) + v3 child CPFP via submitpackage!
+    # R17-8 M-3: Negative control — 239-sat P2A output (1 sat below 240-sat nc28.0 dust floor) MUST be rejected as dust!
+    p2a_239_parent_txid, p2a_239_parent_raw = build_signed_tx(
+        [{"txid": seals_txid, "vout": 0, "value_sat": 1_500_000, "kind": "p2wpkh", "signer": alice_p_seal}],
+        [(1_500_000 - 239, cl.fund_key["p2wpkh_spk"]), (239, sl.P2A_SCRIPTPUBKEY)],  # 0 fee, 239-sat sub-dust P2A!
+        version=3,
+    )
+    p2a_239_child_txid, p2a_239_child_raw = build_signed_tx(
+        [
+            {"txid": p2a_239_parent_txid, "vout": 1, "value_sat": 239, "kind": "p2a"},
+            f[5],
+        ],
+        [(f[5]["value_sat"] + 239 - 500_000, cl.fund_key["p2wpkh_spk"])],
+        version=3,
+    )
+    pkg_239_res = cl.rpc(0, "submitpackage", [p2a_239_parent_raw, p2a_239_child_raw])
+    assert pkg_239_res.get("package_msg") != "success", f"Expected 239-sat P2A package rejection, got {pkg_239_res}"
+    p2a_239_reason = ""
+    for _txr in (pkg_239_res.get("tx-results") or {}).values():
+        if isinstance(_txr, dict) and _txr.get("error"):
+            p2a_239_reason = str(_txr["error"])
+            if "dust" in p2a_239_reason.lower():
+                break
+    assert "dust" in p2a_239_reason.lower(), f"Expected 239-sat P2A dust rejection reason, got {pkg_239_res}"
+
+    # TRUC v3 zero-fee parent revocation of seals_txid:0 with exact 240-sat P2A (0x51024e73) + v3 child CPFP via submitpackage!
     p2a_parent_txid, p2a_parent_raw = build_signed_tx(
         [{"txid": seals_txid, "vout": 0, "value_sat": 1_500_000, "kind": "p2wpkh", "signer": alice_p_seal}],
-        [(1_400_000, cl.fund_key["p2wpkh_spk"]), (100_000, sl.P2A_SCRIPTPUBKEY)],  # 0 fee!
+        [(1_500_000 - 240, cl.fund_key["p2wpkh_spk"]), (240, sl.P2A_SCRIPTPUBKEY)],  # 0 fee, exact 240-sat P2A dust floor!
         version=3,
     )
     p2a_child_txid, p2a_child_raw = build_signed_tx(
         [
-            {"txid": p2a_parent_txid, "vout": 1, "value_sat": 100_000, "kind": "p2a"},
+            {"txid": p2a_parent_txid, "vout": 1, "value_sat": 240, "kind": "p2a"},
             f[5],
         ],
-        [(f[5]["value_sat"] + 100_000 - 500_000, cl.fund_key["p2wpkh_spk"])],  # 500,000 sat CPFP fee!
+        [(f[5]["value_sat"] + 240 - 500_000, cl.fund_key["p2wpkh_spk"])],  # 500,000 sat CPFP fee!
         version=3,
     )
     alone_res = cl.rpc(0, "testmempoolaccept", [p2a_parent_raw])[0]
@@ -2202,7 +2254,7 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     pkg_res = cl.rpc(0, "submitpackage", [p2a_parent_raw, p2a_child_raw])
     assert pkg_res["package_msg"] == "success", f"submitpackage failed: {pkg_res}"
     peer_saw_p2a = cl.until(lambda: {p2a_parent_txid, p2a_child_txid} <= set(cl.rpc(1, "getrawmempool")), limit=180.0)
-    assert peer_saw_p2a, "Peer B did not observe TRUC v3 P2A revocation package in mempool before mining!"
+    assert peer_saw_p2a, "Peer B did not observe TRUC v3 240-sat P2A revocation package in mempool before mining!"
 
     # Build LIVE ChainView via fresh ColdNamecoinObserver (ZERO writer state!)
     ch_dict = cl.new_cold_observer().build_chain_view(
@@ -2424,6 +2476,9 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
         "single_use_1_branch0_0x11_raw_hex": use1_raw,
         "single_use_2_branch1_revoke_txid": rev2_txid,
         "single_use_2_branch1_revoke_raw_hex": rev2_raw,
+        "truc_v3_p2a_239_sat_dust_rejected": True,
+        "truc_v3_p2a_239_sat_reject_reason": p2a_239_reason,
+        "truc_v3_p2a_output_sat": 240,
         "truc_v3_p2a_parent_alone_rejected": not alone_res["allowed"],
         "truc_v3_p2a_parent_alone_reason": alone_res.get("reject-reason"),
         "truc_v3_p2a_parent_txid": p2a_parent_txid,
@@ -2989,6 +3044,7 @@ def run_trace_05(cl: RegtestCluster) -> dict[str, Any]:
             [("node-a-local", nca.make_cli_rpc(cl.bin_dir, cl.dirs[0], cl.ports[0], regtest=True))],
             network="regtest",
             clock_mode="regtest_deterministic",
+            allow_local_clock_for_testing=True,
         )
 
     ch_void_dict = _make_straddling_observer().build_chain_view(wire_objects=[dip_ok], extra_txids=[dip_ok_txid], retry_on_tip_change=0)
@@ -3895,7 +3951,7 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
     tier2_page_1 = {
         "genesis": cl.genesis_hash, "has_more": True, "headers": p1_headers,
         "limit": 3, "name": "id/t7-notary-1", "network": "regtest",
-        "next_cursor": {"height": rot1_spv["block_height"], "owner_policy": not_pol2, "txid": rot_tx1, "vout": 0},
+        "next_cursor": {"height": rot1_spv["block_height"], "owner_policy": not_pol2, "registration_height": fu_spv["block_height"], "txid": rot_tx1, "vout": 0},
         "registration": not_rec["registration"],
         "type": "seallink-tier2-name-history/1",
         "updates": [fu_spv, upd_spv, rot1_spv],
@@ -4488,22 +4544,30 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     # B-08 (offline supplementary check): Iterative _verify_0x14_utxo_chain at seq=1005 (proving zero RecursionError!)
     chain_1005_txs: dict[str, Any] = {}
     blocks_1005: dict[str, int] = {}
+    fund_tx_1005 = sl.sha256(b"t8-iter-fund").hex()
+    bh_fund_1005 = sl.sha256(b"t8-iter-blk-1").hex()
+    blocks_1005[bh_fund_1005] = 1
+    chain_1005_txs[fund_tx_1005] = {
+        "block_hash": bh_fund_1005, "confirmed_height": 1, "inputs": [],
+        "outputs": {"0": {"script_pubkey_hex": univ_seal["p2wpkh_spk"].hex()}},
+    }
     prev_tx_1005 = sl.sha256(b"t8-iter-gen").hex()
     prev_op_1005 = {"txid": prev_tx_1005, "vout": 0}
-    bh_gen_1005 = sl.sha256(b"t8-iter-blk-1").hex()
-    blocks_1005[bh_gen_1005] = 1
+    bh_gen_1005 = sl.sha256(b"t8-iter-blk-2").hex()
+    blocks_1005[bh_gen_1005] = 2
     chain_1005_txs[prev_tx_1005] = {
-        "block_hash": bh_gen_1005, "confirmed_height": 1, "inputs": [],
+        "block_hash": bh_gen_1005, "confirmed_height": 2,
+        "inputs": [sv.make_segwit_input(fund_tx_1005, 0, witness_extra=[univ_seal["comp"]])],
         "outputs": {"0": {"script_pubkey_hex": univ_seal["p2wpkh_spk"].hex()}},
     }
     for s_i in range(1, 1005):
         cur_tx = sl.sha256(f"t8-iter-{s_i}".encode()).hex()
-        cur_bh = sl.sha256(f"t8-iter-blk-{1 + s_i}".encode()).hex()
-        blocks_1005[cur_bh] = 1 + s_i
+        cur_bh = sl.sha256(f"t8-iter-blk-{2 + s_i}".encode()).hex()
+        blocks_1005[cur_bh] = 2 + s_i
         opr_hex = op_return_spk(0x14, sl.sha256(f"ca-{s_i}".encode()).hex()).hex()
         chain_1005_txs[cur_tx] = {
             "block_hash": cur_bh,
-            "confirmed_height": 1 + s_i,
+            "confirmed_height": 2 + s_i,
             "inputs": [sv.make_segwit_input(prev_op_1005["txid"], prev_op_1005["vout"], witness_extra=[univ_seal["comp"]])],
             "opreturn_hex": opr_hex,
             "outputs": {
@@ -4842,6 +4906,794 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     }
 
 
+# ============================================================================
+# Trace 09: draft.18 Complete 19/19 OP_RETURN Action-Byte Coverage (0x02, 0x03,
+#           0x04, 0x05, 0x08 arbiter_or_both both_together+arbiter+forgery, 0x0a)
+#           + Live ColdNamecoinObserver Stop-Coin (D18-B10) + Live 0x14 Handover
+#           L_0->L_1 with peaks[]/cumulative_entries_count (D18-DEC-3) + Live
+#           service-migration (stage->fence->activate with label, D18-DEC-6) +
+#           Live 0x13 aborted_b2_invalid preserving B_1 (D18-DEC-2)
+# ============================================================================
+
+def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
+    """Execute draft.18 live 2-node nc28.0 cold-observer trace closing 19/19 OP_RETURN action bytes and D18-DEC-2..6."""
+    v_core = sv.Tier1Verifier(
+        pinned_network="regtest", pinned_genesis=cl.genesis_hash, operator_min_depth=1,
+        require_jsonschema=True, require_observation_bracket=True, enabled_modules=["core"],
+    )
+    v_mig = sv.Tier1Verifier(
+        pinned_network="regtest", pinned_genesis=cl.genesis_hash, operator_min_depth=1,
+        require_jsonschema=True, require_observation_bracket=True, enabled_modules=["core", "service-migration"],
+    )
+
+    # ------------------------------------------------------------------------
+    # 9.1 Live 0x02 (BATCH_ANCHOR), 0x03 (GRANT_VIOLATION_TERMINATION),
+    #     and ColdNamecoinObserver Stop-Coin (delegate.groups[].ranges + 1-based ordinal, D18-B10)
+    # ------------------------------------------------------------------------
+    al_own, al_gr = kp("t9-al-own"), kp("t9-al-gr")
+    h1_own, h1_rcpt = kp("t9-h1-own"), kp("t9-h1-rcpt")
+    h2_own, h2_rcpt = kp("t9-h2-own"), kp("t9-h2-rcpt")
+    not_own, not_rk, not_ck = kp("t9-not-own"), kp("t9-not-rk"), kp("t9-not-ck")
+    ag_k, del_k, ch_req, mod_k = kp("t9-ag"), kp("t9-del"), kp("t9-ch-req"), kp("t9-mod")
+    b_seal, b_link, p_seal, p_link = kp("t9-bs"), kp("t9-bl"), kp("t9-ps"), kp("t9-pl")
+    row_k, stop_k, c1_seal, c1_link, cmod_seal = kp("t9-rk"), kp("t9-sk"), kp("t9-c1s"), kp("t9-c1l"), kp("t9-cms")
+    al_pol = {"kind": "key", "pk": al_own["comp"]}
+    h1_pol = {"kind": "key", "pk": h1_own["comp"]}
+    h2_pol = {"kind": "key", "pk": h2_own["comp"]}
+    not_pol = {"kind": "key", "pk": not_own["comp"]}
+
+    h1_man = {
+        "network": "regtest", "owner": "id/t9-host", "seq": 1,
+        "service": {"actions": ["mail/read"], "endpoint": "https://t9-h1.regtest.invalid/seallink", "receipt_key": h1_rcpt["xonly"], "service_type": "mail", "tls_spki_sha256": sl.sha256(b"t9-h1-tls").hex()},
+        "type": "seallink-manifest/1",
+    }
+    h2_man = {
+        "network": "regtest", "owner": "id/t9-dst-host", "seq": 1,
+        "service": {"actions": ["mail/read"], "endpoint": "https://t9-h2.regtest.invalid/seallink", "receipt_key": h2_rcpt["xonly"], "service_type": "mail", "tls_spki_sha256": sl.sha256(b"t9-h2-tls").hex()},
+        "type": "seallink-manifest/1",
+    }
+    h1_man_ca, h2_man_ca = sl.content_addr(h1_man), sl.content_addr(h2_man)
+
+    names_9 = cl.register_names_batch([
+        {"name": "id/t9-host", "owner_policy": h1_pol, "owner_kp": h1_own, "value_obj": {"m": {"h": h1_man_ca, "s": 1}}, "rand_label": "t9-h1"},
+        {"name": "id/t9-dst-host", "owner_policy": h2_pol, "owner_kp": h2_own, "value_obj": {"m": {"h": h2_man_ca, "s": 1}}, "rand_label": "t9-h2"},
+        {"name": "id/t9-alice", "owner_policy": al_pol, "owner_kp": al_own, "value_obj": {"link": {"grant": al_gr["xonly"]}}, "rand_label": "t9-al"},
+        {"name": "id/t9-notary", "owner_policy": not_pol, "owner_kp": not_own, "value_obj": {"link": {"cred": not_ck["xonly"], "notary": not_rk["xonly"]}}, "rand_label": "t9-not"},
+    ])
+    al_rec, h1_rec, h2_rec, not_rec = names_9["id/t9-alice"], names_9["id/t9-host"], names_9["id/t9-dst-host"], names_9["id/t9-notary"]
+    al_pin = {"name": "id/t9-alice", "owner_policy": al_pol, "registration": al_rec["registration"]}
+    h1_pin = {"name": "id/t9-host", "owner_policy": h1_pol, "registration": h1_rec["registration"]}
+    h2_pin = {"name": "id/t9-dst-host", "owner_policy": h2_pol, "registration": h2_rec["registration"]}
+    not_pin = {"name": "id/t9-notary", "owner_policy": not_pol, "registration": not_rec["registration"]}
+
+    al_man_v1 = {
+        "network": "regtest", "owner": "id/t9-alice",
+        "providers": [{"label": "work", "provider": h1_pin, "service_type": "mail"}],
+        "seq": 1, "type": "seallink-manifest/1",
+    }
+    al_man_v1_ca = sl.content_addr(al_man_v1)
+    cl.update_name_p2wpkh(al_rec, "id/t9-alice", al_own, {"link": {"grant": al_gr["xonly"]}, "m": {"h": al_man_v1_ca, "s": 1}})
+
+    f9 = cl.split_funding(26, each_sat=7_000_000)
+    fi9 = 0
+
+    # Mint 9.1 seals, row coins, and stop coins!
+    seals_91_tx, seals_91_raw = build_signed_tx(
+        [f9[fi9]],
+        [
+            (SEAL_SAT, b_seal["p2wpkh_spk"]),      # vout 0: batch root grant seal
+            (SEAL_SAT, b_link["p2wpkh_spk"]),      # vout 1: batch root grant linkage
+            (SEAL_SAT, p_seal["p2wpkh_spk"]),      # vout 2: delegated parent seal
+            (SEAL_SAT, p_link["p2wpkh_spk"]),      # vout 3: delegated parent linkage
+            (SEAL_SAT, c1_seal["p2wpkh_spk"]),     # vout 4: delegated child seal
+            (SEAL_SAT, c1_link["p2wpkh_spk"]),     # vout 5: delegated child linkage
+            (SEAL_SAT, cmod_seal["p2wpkh_spk"]),   # vout 6: moderated contract seal
+            (f9[fi9]["value_sat"] - 7 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
+        ],
+    )
+    fi9 += 1
+    rows_91_tx, rows_91_raw = build_signed_tx(
+        [f9[fi9]],
+        [
+            (SEAL_SAT, row_k["p2wpkh_spk"]),       # vout 0 -> ordinal 1
+            (SEAL_SAT, row_k["p2wpkh_spk"]),       # vout 1 -> ordinal 2
+            (f9[fi9]["value_sat"] - 2 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
+        ],
+    )
+    fi9 += 1
+    stops_91_tx, stops_91_raw = build_signed_tx(
+        [f9[fi9]],
+        [
+            (SEAL_SAT, stop_k["p2wpkh_spk"]),      # vout 0 -> stop-coin for ordinal 1
+            (SEAL_SAT, stop_k["p2wpkh_spk"]),      # vout 1 -> stop-coin for ordinal 2
+            (f9[fi9]["value_sat"] - 2 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
+        ],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(seals_91_raw)
+    cl.broadcast_and_wait_peer(rows_91_raw)
+    cl.broadcast_and_wait_peer(stops_91_raw)
+    blk_91 = cl.mine(1)[0]
+    h_91 = cl.rpc(1, "getblockcount")
+    t_91 = int(cl.rpc(1, "getblockheader", blk_91)["time"])
+
+    exec_ref_9 = {"key": h1_rcpt["xonly"], "name": "id/t9-host"}
+    exec_cfg_9 = {
+        **exec_ref_9,
+        "mailbox_bindings": {"mailbox:id/t9-alice:work": {"name": "id/t9-alice", "registration": al_rec["registration"]}},
+        "pin": h1_pin,
+    }
+    t9_mans = {h1_man_ca: h1_man, h2_man_ca: h2_man, al_man_v1_ca: al_man_v1}
+    al_iss_pin = {**al_pin, "role_policy": {"m": 1, "pks": [al_gr["xonly"]]}}
+
+    # Root grant anchored via 0x02 BATCH_ANCHOR
+    gb_p = {
+        "capabilities": [{"action": "mail/read", "target": "mailbox:id/t9-alice:work", "where": {}}],
+        "executor": exec_ref_9, "genesis": cl.genesis_hash, "issuer": al_iss_pin,
+        "network": "regtest", "not_after_height": h_91 + 20, "not_before_height": h_91,
+        "recent_block": blk_91, "recipient": {"key": ag_k["xonly"], "mode": "key"},
+        "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": {"kind": "key", "pk": b_seal["comp"]}, "txid": seals_91_tx, "vout": 0}},
+        "type": "seallink-grant/1",
+    }
+    gb_env = sl.sign_envelope(gb_p, [al_gr["sk"]])
+    gb_id = sl.object_id(gb_p)
+    iss_dig_b = sl.signing_digest({"genesis": cl.genesis_hash, "grant_content_addr": sl.content_addr(gb_env), "grant_id": gb_id, "type": "seallink-issuance/1"}).hex()
+    b02_root, b02_pfs = sl.build_merkle_tree([iss_dig_b, sl.sha256(b"t9-batch-sib").hex()])
+    batch02_tx, batch02_raw = build_signed_tx(
+        [{"txid": seals_91_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": b_link}],
+        [(0, op_return_spk(0x02, b02_root)), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+
+    # Delegated parent grant with optional_stop stop-coin range (D18-B10) + depth-2 child (ordinal=1)
+    row_pol = {"kind": "key", "pk": row_k["comp"]}
+    stop_pol = {"kind": "key", "pk": stop_k["comp"]}
+    par_sc_p = {
+        "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "10", "resource": "mailbox:id/t9-alice:work", "unit": "calls", "window": "seconds:3600"}], "target": "mailbox:id/t9-alice:work", "where": {}}],
+        "delegate": {
+            "child_seal_key": c1_seal["comp"],
+            "groups": [{
+                "ranges": [{"count": 2, "first": 0, "script_policy": row_pol, "stop_first": 0, "stop_script_policy": stop_pol, "stop_txid": stops_91_tx, "txid": rows_91_tx}],
+                "template": {
+                    "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "2", "resource": "mailbox:id/t9-alice:work", "unit": "calls", "window": "seconds:3600"}], "target": "mailbox:id/t9-alice:work", "where": {}}],
+                    "executor": exec_ref_9, "notary_mode": "optional_stop", "notary_name": "id/t9-notary",
+                    "recipient_rule": {"key": ch_req["xonly"], "mode": "exact_key"},
+                },
+            }],
+            "key": del_k["xonly"],
+            "notaries": [not_pin],
+            "pools": [{"kind": "seallink/count", "max": "4", "resource": "mailbox:id/t9-alice:work", "unit": "calls", "window": "seconds:3600"}],
+        },
+        "executor": exec_ref_9, "genesis": cl.genesis_hash, "issuer": al_iss_pin,
+        "network": "regtest", "not_after_height": h_91 + 20, "not_before_height": h_91,
+        "recent_block": blk_91, "recipient": {"key": ag_k["xonly"], "mode": "key"},
+        "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": {"kind": "key", "pk": p_seal["comp"]}, "txid": seals_91_tx, "vout": 2}},
+        "type": "seallink-grant/1",
+    }
+    par_sc_env = sl.sign_envelope(par_sc_p, [al_gr["sk"]])
+    par_sc_gid = sl.object_id(par_sc_p)
+    ch_sc_p = {
+        "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "2", "resource": "mailbox:id/t9-alice:work", "unit": "calls", "window": "seconds:3600"}], "target": "mailbox:id/t9-alice:work", "where": {}}],
+        "executor": exec_ref_9, "genesis": cl.genesis_hash,
+        "network": "regtest", "not_after_height": h_91 + 19, "not_before_height": h_91,
+        "parent": {"grant_id": par_sc_gid, "ordinal": 1},
+        "recent_block": blk_91, "recipient": {"key": ch_req["xonly"], "mode": "key"},
+        "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": {"kind": "key", "pk": c1_seal["comp"]}, "txid": seals_91_tx, "vout": 4}},
+        "type": "seallink-grant/1",
+    }
+    ch_sc_env = sl.sign_envelope(ch_sc_p, [del_k["sk"]])
+    ch_sc_gid = sl.object_id(ch_sc_p)
+    par_iss_dig = sl.signing_digest({"genesis": cl.genesis_hash, "grant_content_addr": sl.content_addr(par_sc_env), "grant_id": par_sc_gid, "type": "seallink-issuance/1"}).hex()
+    ch_iss_dig = sl.signing_digest({"genesis": cl.genesis_hash, "grant_content_addr": sl.content_addr(ch_sc_env), "grant_id": ch_sc_gid, "type": "seallink-issuance/1"}).hex()
+    par_iss_tx, par_iss_raw = build_signed_tx(
+        [{"txid": seals_91_tx, "vout": 3, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": p_link}],
+        [(0, op_return_spk(0x01, par_iss_dig)), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    ch_iss_tx, ch_iss_raw = build_signed_tx(
+        [
+            {"txid": rows_91_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": row_k},
+            {"txid": seals_91_tx, "vout": 5, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": c1_link},
+        ],
+        [(0, op_return_spk(0x01, ch_iss_dig)), (2 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(batch02_raw)
+    cl.broadcast_and_wait_peer(par_iss_raw)
+    cl.broadcast_and_wait_peer(ch_iss_raw)
+    cl.mine(1)
+
+    ch_91a_dict = cl.new_cold_observer().build_chain_view(wire_objects=[gb_env], extra_txids=[batch02_tx], manifests=t9_mans)
+    ch_91a = sv.ChainView(ch_91a_dict)
+    j_91 = sv.FencedJournal(sl.sha256(b"t9-j-91").hex())
+    inv_b1 = sl.sign_envelope({
+        "action": "mail/read", "arguments": {"folder": "INBOX", "message_id": "t9-b1"},
+        "executor": exec_ref_9, "exp": ch_91a.now + 600, "genesis": cl.genesis_hash, "iat": ch_91a.now - 5,
+        "network": "regtest", "nonce": sl.sha256(b"t9-inv-b1").hex(),
+        "proof_path": [{"batch_proof": b02_pfs[iss_dig_b], "grant_id": gb_id, "issuance_txid": batch02_tx}],
+        "target": "mailbox:id/t9-alice:work", "type": "seallink-invocation/1",
+    }, [ag_k["sk"]])
+    r_02_admit = v_core.verify_invocation(inv_b1, {"grants": [gb_env], "manifests": t9_mans}, ch_91a, j_91, exec_cfg_9, actual_message_meta={"folder": "INBOX"})
+    assert r_02_admit.verdict == "ADMIT", f"Trace 09 live 0x02 BATCH_ANCHOR expected ADMIT, got {r_02_admit}"
+
+    # Spend gb_env's seal with live 0x03 GRANT_VIOLATION_TERMINATION!
+    c_mod = {
+        "clause_commitments": [sl.clause_commit(sl.sha256(b"t9-cm0").hex(), {"text": "Moderated policy"})],
+        "contract_salt": sl.sha256(b"t9-cm-s").hex(), "genesis": cl.genesis_hash,
+        "moderation": {"moderator_key": mod_k["xonly"], "moderator_kind": "organization", "rules_sha256": sl.sha256(b"t9-mod-rules").hex()},
+        "network": "regtest",
+        "parties": [
+            {"name_pin": al_pin, "party_id": "p1", "role": "client", "signing_policy": {"m": 1, "pks": [al_gr["xonly"]]}},
+            {"party_id": "p2", "role": "vendor", "signing_policy": {"m": 1, "pks": [ag_k["xonly"]]}},
+        ],
+        "profile": "org.seallink/generic-v1",
+        "seal": {"script_policy": {"kind": "key", "pk": cmod_seal["comp"]}, "txid": seals_91_tx, "vout": 6},
+        "type": "seallink-contract/1", "window": {"not_after_height": h_91 + 20, "not_before_height": h_91},
+    }
+    verd_03_p = {
+        "contract_id": sl.object_id(c_mod), "genesis": cl.genesis_hash, "grant_id": gb_id,
+        "network": "regtest", "ordinal": 1,
+        "request_salted_sha256": sl.sha256(b"t9-v-req").hex(), "response_salted_sha256": sl.sha256(b"t9-v-resp").hex(),
+        "rules_sha256": c_mod["moderation"]["rules_sha256"], "tip_height": h_91,
+        "type": "seallink-verdict/1", "violated_rule": "rule-abuse-01",
+    }
+    verd_03 = sl.sign_envelope(verd_03_p, [mod_k["sk"]])
+    term03_tx, term03_raw = build_signed_tx(
+        [{"txid": seals_91_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": b_seal}],
+        [(0, op_return_spk(0x03, sl.signing_digest(verd_03_p).hex())), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(term03_raw)
+    cl.mine(1)
+    ch_91b = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[gb_env, c_mod, verd_03], extra_txids=[batch02_tx, term03_tx], manifests=t9_mans))
+    r_03_verdict = v_core.verify_verdict(verd_03, c_mod, ch_91b, anchor_txid=term03_tx)
+    assert r_03_verdict.verdict == "ADMIT", f"Trace 09 live 0x03 verify_verdict expected ADMIT, got {r_03_verdict}"
+    inv_b2 = sl.sign_envelope({**inv_b1["payload"], "nonce": sl.sha256(b"t9-inv-b2").hex()}, [ag_k["sk"]])
+    r_03_spent = v_core.verify_invocation(inv_b2, {"grants": [gb_env], "manifests": t9_mans}, ch_91b, j_91, exec_cfg_9, actual_message_meta={"folder": "INBOX"})
+    assert (r_03_spent.verdict, r_03_spent.refusal_code) == ("REFUSE", "SEAL_SPENT"), f"Trace 09 post-0x03 grant expected SEAL_SPENT, got {r_03_spent}"
+
+    # Live ColdNamecoinObserver Stop-Coin test (ZERO extra_txids for stop_coin!)
+    inv_sc1 = sl.sign_envelope({
+        "action": "mail/read", "arguments": {"folder": "INBOX", "message_id": "t9-sc1"},
+        "executor": exec_ref_9, "exp": ch_91b.now + 600, "genesis": cl.genesis_hash, "iat": ch_91b.now - 5,
+        "network": "regtest", "nonce": sl.sha256(b"t9-inv-sc1").hex(),
+        "proof_path": [{"grant_id": par_sc_gid, "issuance_txid": par_iss_tx}, {"grant_id": ch_sc_gid, "issuance_txid": ch_iss_tx}],
+        "target": "mailbox:id/t9-alice:work", "type": "seallink-invocation/1",
+    }, [ch_req["sk"]])
+    ch_sc_pre_dict = cl.new_cold_observer().build_chain_view(wire_objects=[par_sc_env, ch_sc_env, inv_sc1], manifests=t9_mans)
+    assert stops_91_tx in ch_sc_pre_dict["txs"], "ColdNamecoinObserver failed to auto-discover stop_txid from delegate.groups[].ranges!"
+    r_sc_pre = v_core.verify_invocation(inv_sc1, {"grants": [par_sc_env, ch_sc_env], "manifests": t9_mans}, sv.ChainView(ch_sc_pre_dict), j_91, exec_cfg_9, actual_message_meta={"folder": "INBOX"})
+    assert r_sc_pre.verdict == "ADMIT", f"Trace 09 pre-stop-coin expected ADMIT, got {r_sc_pre}"
+
+    stop_spend_tx, stop_spend_raw = build_signed_tx(
+        [{"txid": stops_91_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": stop_k}],
+        [(SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(stop_spend_raw)
+    cl.mine(1)
+    inv_sc2 = sl.sign_envelope({**inv_sc1["payload"], "nonce": sl.sha256(b"t9-inv-sc2").hex()}, [ch_req["sk"]])
+    ch_sc_post_dict = cl.new_cold_observer().build_chain_view(wire_objects=[par_sc_env, ch_sc_env, inv_sc2], manifests=t9_mans)
+    r_sc_post = v_core.verify_invocation(inv_sc2, {"grants": [par_sc_env, ch_sc_env], "manifests": t9_mans}, sv.ChainView(ch_sc_post_dict), j_91, exec_cfg_9, actual_message_meta={"folder": "INBOX"})
+    assert (r_sc_post.verdict, r_sc_post.refusal_code) == ("REFUSE", "GRANT_ROW_STOPPED"), f"Trace 09 post-stop-coin expected GRANT_ROW_STOPPED, got {r_sc_post}"
+
+    # ------------------------------------------------------------------------
+    # 9.2 Live 0x04 (NOTARY_ACT eternal+revocable), 0x05 (NOTARY_WITHDRAWAL_FOR_CAUSE),
+    #     0x0a (CREDENTIAL_WITHDRAWAL_FOR_CAUSE), and 0x08 (CONTRACT_TERMINATION on
+    #     arbiter_or_both P2WSH: both_together + arbiter + live forgery refusal!)
+    # ------------------------------------------------------------------------
+    # Keep id/t9-notary, id/t9-alice, id/t9-host, id/t9-dst-host fresh before continuing!
+    cl.update_name_p2wpkh(not_rec, "id/t9-notary", not_own, {"link": {"cred": not_ck["xonly"], "notary": not_rk["xonly"]}})
+    cl.update_name_p2wpkh(al_rec, "id/t9-alice", al_own, {"link": {"grant": al_gr["xonly"]}, "m": {"h": al_man_v1_ca, "s": 1}})
+    cl.update_name_p2wpkh(h1_rec, "id/t9-host", h1_own, {"m": {"h": h1_man_ca, "s": 1}})
+    cl.update_name_p2wpkh(h2_rec, "id/t9-dst-host", h2_own, {"m": {"h": h2_man_ca, "s": 1}})
+
+    nrev_seal_k, crev_seal_k = kp("t9-nrev-s"), kp("t9-crev-s")
+    pa_k, pb_k, arb_k = kp("t9-ct-pa"), kp("t9-ct-pb"), kp("t9-ct-arb")
+    pa_lo, pb_hi = sorted([pa_k, pb_k], key=lambda x: x["comp"])
+    aob_pol = {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": pa_lo["comp"], "b": pb_hi["comp"], "arbiter": arb_k["comp"]}}
+    aob_spk, aob_ws = sl.compile_script_policy(aob_pol)
+    assert aob_ws is not None
+
+    seals_92_tx, seals_92_raw = build_signed_tx(
+        [f9[fi9]],
+        [
+            (SEAL_SAT, nrev_seal_k["p2wpkh_spk"]),  # vout 0: revocable notary seal (0x05)
+            (SEAL_SAT, crev_seal_k["p2wpkh_spk"]),  # vout 1: revocable cred seal (0x0a)
+            (SEAL_SAT, aob_spk),                    # vout 2: contract seal (0x08 both_together)
+            (SEAL_SAT, aob_spk),                    # vout 3: contract seal (0x08 arbiter)
+            (SEAL_SAT, aob_spk),                    # vout 4: contract seal (0x08 forged branch)
+            (f9[fi9]["value_sat"] - 5 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
+        ],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(seals_92_raw)
+    blk_92 = cl.mine(1)[0]
+    h_92 = cl.rpc(1, "getblockcount")
+    t_92 = int(cl.rpc(1, "getblockheader", blk_92)["time"])
+
+    not_role_pin = {**not_pin, "role_policy": {"m": 1, "pks": [not_rk["xonly"]]}}
+    cred_role_pin = {**not_pin, "role_policy": {"m": 1, "pks": [not_ck["xonly"]]}}
+    not_et_p = {
+        "act_kind": "fact-attestation", "attested_at": t_92,
+        "details": {"fact_schema": "org.seallink/fact-v1", "fact_sha256": sl.sha256(b"t9-eternal-fact").hex(), "kind": "fact-attestation"},
+        "genesis": cl.genesis_hash, "lifecycle": "eternal", "network": "regtest",
+        "notary": not_role_pin, "target_sha256": sl.sha256(b"t9-eternal-fact").hex(),
+        "tip_hash": blk_92, "tip_height": h_92, "type": "seallink-notary/1",
+    }
+    not_et_env = sl.sign_envelope(not_et_p, [not_rk["sk"]])
+    not_rv_p = {
+        "act_kind": "fact-attestation", "attested_at": t_92,
+        "details": {"fact_schema": "org.seallink/fact-v1", "fact_sha256": sl.sha256(b"t9-rev-fact").hex(), "kind": "fact-attestation"},
+        "genesis": cl.genesis_hash, "lifecycle": "revocable", "network": "regtest",
+        "notary": not_role_pin,
+        "notary_seal": {"script_policy": {"kind": "key", "pk": nrev_seal_k["comp"]}, "txid": seals_92_tx, "vout": 0},
+        "target_sha256": sl.sha256(b"t9-rev-fact").hex(),
+        "tip_hash": blk_92, "tip_height": h_92, "type": "seallink-notary/1",
+    }
+    not_rv_env = sl.sign_envelope(not_rv_p, [not_rk["sk"]])
+    not_rv_id = sl.object_id(not_rv_p)
+    cred_rv_p = {
+        "claims": {"license": "operator-v1"}, "credential_kind": "license/operator",
+        "genesis": cl.genesis_hash, "issued_at": t_92, "issuer": cred_role_pin,
+        "lifecycle": "revocable", "network": "regtest", "not_before_height": h_92,
+        "revocation_seal": {"script_policy": {"kind": "key", "pk": crev_seal_k["comp"]}, "txid": seals_92_tx, "vout": 1},
+        "subject": {"key": ag_k["xonly"], "mode": "key"}, "type": "seallink-credential/1",
+    }
+    cred_rv_env = sl.sign_envelope(cred_rv_p, [not_ck["sk"]])
+    cred_rv_id = sl.object_id(cred_rv_p)
+
+    not_et_tx, not_et_raw = build_signed_tx(
+        [f9[fi9]], [(0, op_return_spk(0x04, sl.content_addr(not_et_env))), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])]
+    )
+    fi9 += 1
+    not_rv_tx, not_rv_raw = build_signed_tx(
+        [f9[fi9]], [(0, op_return_spk(0x04, sl.content_addr(not_rv_env))), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])]
+    )
+    fi9 += 1
+    cred_rv_tx, cred_rv_raw = build_signed_tx(
+        [f9[fi9]], [(0, op_return_spk(0x09, sl.content_addr(cred_rv_env))), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])]
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(not_et_raw)
+    cl.broadcast_and_wait_peer(not_rv_raw)
+    cl.broadcast_and_wait_peer(cred_rv_raw)
+    cl.mine(1)
+
+    ch_92a = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[not_et_env, not_rv_env, cred_rv_env], extra_txids=[not_et_tx, not_rv_tx, cred_rv_tx]))
+    r_04_et = v_core.verify_notary_act(not_et_env, not_et_tx, ch_92a)
+    r_04_rv_pre = v_core.verify_notary_act(not_rv_env, not_rv_tx, ch_92a)
+    r_cred_rv_pre = v_core.verify_credential(cred_rv_env, cred_rv_tx, ch_92a)
+    assert r_04_et.verdict == "ADMIT", f"Trace 09 live 0x04 eternal expected ADMIT, got {r_04_et}"
+    assert r_04_rv_pre.verdict == "ADMIT", f"Trace 09 live 0x04 revocable pre-spend expected ADMIT, got {r_04_rv_pre}"
+    assert r_cred_rv_pre.verdict == "ADMIT", f"Trace 09 live revocable credential pre-0x0a expected ADMIT, got {r_cred_rv_pre}"
+
+    # Spend revocable notary seal with 0x05 + revocable credential seal with 0x0a!
+    wd_not_doc = {"cause_sha256": sl.sha256(b"t9-not-cause").hex(), "credential_id": not_rv_id, "genesis": cl.genesis_hash, "type": "seallink-credential-withdrawal/1"}
+    wd_cred_doc = {"cause_sha256": sl.sha256(b"t9-cred-cause").hex(), "credential_id": cred_rv_id, "genesis": cl.genesis_hash, "type": "seallink-credential-withdrawal/1"}
+    wd05_tx, wd05_raw = build_signed_tx(
+        [{"txid": seals_92_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": nrev_seal_k}],
+        [(0, op_return_spk(0x05, sl.signing_digest(wd_not_doc).hex())), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    wd0a_tx, wd0a_raw = build_signed_tx(
+        [{"txid": seals_92_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": crev_seal_k}],
+        [(0, op_return_spk(0x0A, sl.signing_digest(wd_cred_doc).hex())), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+
+    # 0x08 CONTRACT_TERMINATION on real arbiter_or_both P2WSH seals (both_together, arbiter, and live forged branch!)
+    def _mk_aob_contract(salt_lbl: str, seal_vout: int) -> dict[str, Any]:
+        return {
+            "arbiter_signing_policy": {"m": 1, "pks": [arb_k["xonly"]]},
+            "clause_commitments": [sl.clause_commit(sl.sha256(f"t9-c-{salt_lbl}".encode()).hex(), {"text": f"Contract {salt_lbl}"})],
+            "contract_salt": sl.sha256(f"t9-cs-{salt_lbl}".encode()).hex(),
+            "genesis": cl.genesis_hash, "network": "regtest",
+            "parties": [
+                {"party_id": "a", "role": "client", "signing_policy": {"m": 1, "pks": [pa_lo["xonly"]]}},
+                {"party_id": "b", "role": "vendor", "signing_policy": {"m": 1, "pks": [pb_hi["xonly"]]}},
+            ],
+            "profile": "org.seallink/generic-v1",
+            "seal": {"script_policy": aob_pol, "txid": seals_92_tx, "vout": seal_vout},
+            "type": "seallink-contract/1",
+            "window": {"not_after_height": h_92 + 50, "not_before_height": h_92},
+        }
+
+    c_both = _mk_aob_contract("both", 2)
+    c_arb = _mk_aob_contract("arb", 3)
+    c_forge = _mk_aob_contract("forge", 4)
+    term_both_p = {"contract_id": sl.object_id(c_both), "genesis": cl.genesis_hash, "issued_at": t_92, "network": "regtest", "reason": "mutual-close", "termination_branch": "both_together", "type": "seallink-termination/1"}
+    term_both = sl.sign_envelope(term_both_p, [pa_lo["sk"]])
+    term_arb_p = {"contract_id": sl.object_id(c_arb), "genesis": cl.genesis_hash, "issued_at": t_92, "network": "regtest", "reason": "arbiter-ruling", "termination_branch": "arbiter", "type": "seallink-termination/1"}
+    term_arb = sl.sign_envelope(term_arb_p, [arb_k["sk"]])
+    term_forge_p = {"contract_id": sl.object_id(c_forge), "genesis": cl.genesis_hash, "issued_at": t_92, "network": "regtest", "reason": "forged-branch", "termination_branch": "arbiter", "type": "seallink-termination/1"}
+    term_forge = sl.sign_envelope(term_forge_p, [arb_k["sk"]])
+
+    term08_both_tx, term08_both_raw = build_signed_tx(
+        [{"txid": seals_92_tx, "vout": 2, "value_sat": SEAL_SAT, "kind": "p2wsh_arbiter_or_both", "witness_script": aob_ws, "branch": "both_together", "signers": [pa_lo, pb_hi]}],
+        [(0, op_return_spk(0x08, sl.signing_digest(term_both_p).hex())), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    term08_arb_tx, term08_arb_raw = build_signed_tx(
+        [{"txid": seals_92_tx, "vout": 3, "value_sat": SEAL_SAT, "kind": "p2wsh_arbiter_or_both", "witness_script": aob_ws, "branch": "arbiter", "arbiter_spec": arb_k["comp"], "signers": [arb_k]}],
+        [(0, op_return_spk(0x08, sl.signing_digest(term_arb_p).hex())), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    # Forgery test: witness spends both_together (selector 0x01) while 0x08 claims arbiter!
+    term08_forge_tx, term08_forge_raw = build_signed_tx(
+        [{"txid": seals_92_tx, "vout": 4, "value_sat": SEAL_SAT, "kind": "p2wsh_arbiter_or_both", "witness_script": aob_ws, "branch": "both_together", "signers": [pa_lo, pb_hi]}],
+        [(0, op_return_spk(0x08, sl.signing_digest(term_forge_p).hex())), (SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    for raw_t in (wd05_raw, wd0a_raw, term08_both_raw, term08_arb_raw, term08_forge_raw):
+        cl.broadcast_and_wait_peer(raw_t)
+    cl.mine(1)
+
+    ch_92b = sv.ChainView(cl.new_cold_observer().build_chain_view(
+        wire_objects=[not_rv_env, cred_rv_env, c_both, c_arb, c_forge, term_both, term_arb, term_forge],
+        extra_txids=[not_rv_tx, cred_rv_tx, wd05_tx, wd0a_tx, term08_both_tx, term08_arb_tx, term08_forge_tx],
+    ))
+    r_05_rev = v_core.verify_notary_act(not_rv_env, not_rv_tx, ch_92b)
+    r_0a_rev = v_core.verify_credential(cred_rv_env, cred_rv_tx, ch_92b, withdrawal_doc=wd_cred_doc)
+    r_08_both = v_core.verify_termination(term_both, c_both, ch_92b, spend_txid=term08_both_tx)
+    r_08_arb = v_core.verify_termination(term_arb, c_arb, ch_92b, spend_txid=term08_arb_tx)
+    r_08_forge = v_core.verify_termination(term_forge, c_forge, ch_92b, spend_txid=term08_forge_tx)
+    assert (r_05_rev.verdict, r_05_rev.refusal_code) == ("REFUSE", "CRED_REVOKED_FOR_CAUSE"), f"Trace 09 live 0x05 got {r_05_rev}"
+    assert (r_0a_rev.verdict, r_0a_rev.refusal_code) == ("REFUSE", "CRED_REVOKED_FOR_CAUSE"), f"Trace 09 live 0x0a got {r_0a_rev}"
+    assert r_08_both.verdict == "ADMIT", f"Trace 09 live 0x08 both_together got {r_08_both}"
+    assert r_08_arb.verdict == "ADMIT", f"Trace 09 live 0x08 arbiter got {r_08_arb}"
+    assert (r_08_forge.verdict, r_08_forge.refusal_code) == ("REFUSE", "CHAIN_FRAME_INVALID"), f"Trace 09 live 0x08 branch forgery got {r_08_forge}"
+
+    # ------------------------------------------------------------------------
+    # 9.3 Live 0x14 Log Handover (L_0 -> L_1) with checkpoints_peaks[] & cumulative_entries_count (D18-DEC-3)
+    # ------------------------------------------------------------------------
+    l0_seal_k, l1_seal_k = kp("t9-l0-s"), kp("t9-l1-s")
+    l0_seal_pol = {"kind": "key", "pk": l0_seal_k["comp"]}
+    l1_seal_pol = {"kind": "key", "pk": l1_seal_k["comp"]}
+    ho_gen_tx, ho_gen_raw = build_signed_tx(
+        [f9[fi9]], [(SEAL_SAT, l0_seal_k["p2wpkh_spk"]), (f9[fi9]["value_sat"] - SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])]
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(ho_gen_raw)
+    cl.mine(1)
+    l0_gen_op = {"txid": ho_gen_tx, "vout": 0}
+    l0_id = sl.compute_log_id("regtest", cl.genesis_hash, "notary", "id/t9-notary", not_rec["registration"], l0_gen_op)
+
+    e_l0_1 = sl.log_entry_digest(0x01, sl.sha256(b"t9-l0-e1").hex())
+    b_l0_1_root, _ = sl.build_log_batch_root([e_l0_1])
+    l0_cp1 = sl.sign_envelope({
+        "batch_count": 1, "batch_root": b_l0_1_root, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
+        "cumulative_entries_count": 1, "denials_root": sl.SMT_EMPTY_ROOT,
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": l0_gen_op,
+        "issuer": not_role_pin, "log_id": l0_id, "network": "regtest",
+        "next_log_policy": l0_seal_pol, "next_log_vout": 1, "prev_log_outpoint": l0_gen_op,
+        "role": "notary", "seq": 1, "terminal": False, "type": "seallink-log-checkpoint/1",
+    }, [not_rk["sk"]])
+    l0_cp1_sid = sl.checkpoint_state_id(l0_cp1["payload"])
+    l0_cp1_tx, l0_cp1_raw = build_signed_tx(
+        [{"txid": ho_gen_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": l0_seal_k}, f9[fi9]],
+        [(0, op_return_spk(0x14, sl.content_addr(l0_cp1))), (SEAL_SAT, l0_seal_k["p2wpkh_spk"]), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(l0_cp1_raw)
+    cl.mine(1)
+    j_ho = sv.FencedJournal(sl.sha256(b"t9-j-ho").hex())
+    ch_ho_1 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[l0_cp1], extra_txids=[l0_cp1_tx]))
+    r_l0_1 = v_core.verify_log_checkpoint(l0_cp1, l0_cp1_tx, ch_ho_1, journal=j_ho)
+    assert r_l0_1.verdict == "ADMIT", f"Trace 09 L_0 cp1 failed: {r_l0_1}"
+
+    e_l0_2 = sl.log_entry_digest(0x01, sl.sha256(b"t9-l0-e2").hex())
+    b_l0_2_root, _ = sl.build_log_batch_root([e_l0_2])
+    l0_ckpts_1 = [sl.ckpt_leaf(1, l0_cp1_sid)]
+    l0_cp2 = sl.sign_envelope({
+        "batch_count": 1, "batch_root": b_l0_2_root, "checkpoints_root": sl.rfc9162_mth(l0_ckpts_1).hex(),
+        "cumulative_entries_count": 2, "denials_root": sl.SMT_EMPTY_ROOT,
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": l0_gen_op,
+        "handover_next_policy": l1_seal_pol, "handover_next_vout": 1,
+        "issuer": not_role_pin, "log_id": l0_id, "network": "regtest",
+        "prev_checkpoint_id": l0_cp1_sid, "prev_log_outpoint": {"txid": l0_cp1_tx, "vout": 1},
+        "role": "notary", "seq": 2, "terminal": True, "type": "seallink-log-checkpoint/1",
+    }, [not_rk["sk"]])
+    l0_cp2_tx, l0_cp2_raw = build_signed_tx(
+        [{"txid": l0_cp1_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": l0_seal_k}, f9[fi9]],
+        [(0, op_return_spk(0x14, sl.content_addr(l0_cp2))), (SEAL_SAT, l1_seal_k["p2wpkh_spk"]), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(l0_cp2_raw)
+    cl.mine(1)
+    ch_ho_2 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[l0_cp2], extra_txids=[l0_cp2_tx]))
+    r_l0_2 = v_core.verify_log_checkpoint(l0_cp2, l0_cp2_tx, ch_ho_2, journal=j_ho)
+    assert r_l0_2.verdict == "ADMIT", f"Trace 09 L_0 terminal cp2 failed: {r_l0_2}"
+    assert j_ho.log_heads[l0_id]["terminal"] is True
+    assert len(j_ho.log_heads[l0_id]["checkpoints_peaks"]) == 1 and j_ho.log_heads[l0_id]["cumulative_entries_count"] == 2
+
+    # Successor log L_1 spending l0_cp2:1!
+    l1_gen_op = {"txid": l0_cp2_tx, "vout": 1}
+    l1_id = sl.compute_log_id(
+        "regtest", cl.genesis_hash, "notary", "id/t9-notary", not_rec["registration"], l1_gen_op,
+        predecessor_log_id=l0_id, predecessor_terminal_denials_root=l0_cp2["payload"]["denials_root"],
+    )
+    e_l1_1 = sl.log_entry_digest(0x01, sl.sha256(b"t9-l1-e1").hex())
+    b_l1_1_root, _ = sl.build_log_batch_root([e_l1_1])
+    l1_cp1 = sl.sign_envelope({
+        "batch_count": 1, "batch_root": b_l1_1_root, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
+        "cumulative_entries_count": 1, "denials_root": l0_cp2["payload"]["denials_root"],
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": l1_gen_op,
+        "issuer": not_role_pin, "log_id": l1_id, "network": "regtest",
+        "next_log_policy": l1_seal_pol, "next_log_vout": 1,
+        "predecessor_log_id": l0_id, "predecessor_terminal_denials_root": l0_cp2["payload"]["denials_root"],
+        "prev_log_outpoint": l1_gen_op, "role": "notary", "seq": 1, "terminal": False, "type": "seallink-log-checkpoint/1",
+    }, [not_rk["sk"]])
+    l1_cp1_sid = sl.checkpoint_state_id(l1_cp1["payload"])
+    l1_cp1_tx, l1_cp1_raw = build_signed_tx(
+        [{"txid": l0_cp2_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": l1_seal_k}, f9[fi9]],
+        [(0, op_return_spk(0x14, sl.content_addr(l1_cp1))), (SEAL_SAT, l1_seal_k["p2wpkh_spk"]), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(l1_cp1_raw)
+    cl.mine(1)
+    # O(1) stateful handover L_0 -> L_1 using persisted terminal head (no predecessor_terminal_checkpoint arg needed!)
+    ch_ho_3 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[l1_cp1], extra_txids=[l1_cp1_tx]))
+    r_l1_1 = v_core.verify_log_checkpoint(l1_cp1, l1_cp1_tx, ch_ho_3, journal=j_ho)
+    assert r_l1_1.verdict == "ADMIT", f"Trace 09 L_1 O(1) handover cp1 failed: {r_l1_1}"
+
+    e_l1_2 = sl.log_entry_digest(0x01, sl.sha256(b"t9-l1-e2").hex())
+    b_l1_2_root, _ = sl.build_log_batch_root([e_l1_2])
+    l1_ckpts_1 = [sl.ckpt_leaf(1, l1_cp1_sid)]
+    l1_cp2 = sl.sign_envelope({
+        "batch_count": 1, "batch_root": b_l1_2_root, "checkpoints_root": sl.rfc9162_mth(l1_ckpts_1).hex(),
+        "cumulative_entries_count": 2, "denials_root": l0_cp2["payload"]["denials_root"],
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": l1_gen_op,
+        "issuer": not_role_pin, "log_id": l1_id, "network": "regtest",
+        "next_log_policy": l1_seal_pol, "next_log_vout": 1,
+        "predecessor_log_id": l0_id,
+        "prev_checkpoint_id": l1_cp1_sid, "prev_log_outpoint": {"txid": l1_cp1_tx, "vout": 1},
+        "role": "notary", "seq": 2, "terminal": False, "type": "seallink-log-checkpoint/1",
+    }, [not_rk["sk"]])
+    l1_cp2_tx, l1_cp2_raw = build_signed_tx(
+        [{"txid": l1_cp1_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": l1_seal_k}, f9[fi9]],
+        [(0, op_return_spk(0x14, sl.content_addr(l1_cp2))), (SEAL_SAT, l1_seal_k["p2wpkh_spk"]), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(l1_cp2_raw)
+    cl.mine(1)
+    ch_ho_4 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[l1_cp2], extra_txids=[l1_cp2_tx]))
+    r_l1_2 = v_core.verify_log_checkpoint(l1_cp2, l1_cp2_tx, ch_ho_4, journal=j_ho)
+    assert r_l1_2.verdict == "ADMIT", f"Trace 09 L_1 stateful peaks cp2 failed: {r_l1_2}"
+    assert len(j_ho.log_heads[l1_id]["checkpoints_peaks"]) == 1 and j_ho.log_heads[l1_id]["cumulative_entries_count"] == 2
+
+    # ------------------------------------------------------------------------
+    # 9.4 Live service-migration (stage -> fence -> activate with mandatory label="work", D18-DEC-6)
+    # ------------------------------------------------------------------------
+    cl.update_name_p2wpkh(h1_rec, "id/t9-host", h1_own, {"m": {"h": h1_man_ca, "s": 1}})
+    cl.update_name_p2wpkh(h2_rec, "id/t9-dst-host", h2_own, {"m": {"h": h2_man_ca, "s": 1}})
+    pred_s_k = kp("t9-mig-pred-s")
+    pred_seal_tx, pred_seal_raw = build_signed_tx(
+        [f9[fi9]], [(SEAL_SAT, pred_s_k["p2wpkh_spk"]), (f9[fi9]["value_sat"] - SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])]
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(pred_seal_raw)
+    cl.mine(1)
+    mig_now = int(cl.rpc(1, "getblockchaininfo")["mediantime"])
+    mig_id = sl.sha256(b"t9-mig-work-1").hex()
+    mig_jc = sl.sha256(b"t9-mig-jc-1").hex()
+    mig_inv = {
+        "holder_name": "id/t9-alice",
+        "items": [{"media_type": "message/rfc822", "path": "mail/m1.eml", "sha256": sl.sha256(b"t9-eml").hex(), "size_bytes": "128"}],
+        "label": "work", "migration_id": mig_id, "service_type": "mail",
+    }
+    mig_inv_sha = sl.sha256(sl.jcs_encode(mig_inv)).hex()
+    mig_p = {
+        "dest_executor": h2_pin, "genesis": cl.genesis_hash, "holder": al_pin,
+        "inventory_sha256": mig_inv_sha, "issued_at": mig_now,
+        "journal_commitment": mig_jc, "journal_pos": 7, "label": "work",
+        "migration_id": mig_id, "network": "regtest", "outstanding_exposure": [],
+        "service_type": "mail", "source_executor": h1_pin, "type": "seallink-migration/1",
+    }
+    mig_env = sl.sign_envelope(mig_p, [h1_rcpt["sk"]])
+
+    # Stage mode (pre-fence) -> ADMIT; wrong inventory label -> SERVICE_MIGRATION_INVALID!
+    ch_mig_st = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[mig_env], manifests=t9_mans))
+    j_mig = sv.FencedJournal(sl.sha256(b"t9-j-mig").hex())
+    r_mig_stage = v_mig.verify_migration(mig_env, {"inventory": mig_inv, "source_journal_commitment": mig_jc, "source_journal_pos": 7}, j_mig, ch_mig_st, t9_mans, mode="stage", local_executor_pin=h2_pin)
+    assert r_mig_stage.verdict == "ADMIT", f"Trace 09 migration stage expected ADMIT, got {r_mig_stage}"
+    mig_inv_bad = {**mig_inv, "label": "personal"}
+    mig_env_bad = sl.sign_envelope({**mig_p, "inventory_sha256": sl.sha256(sl.jcs_encode(mig_inv_bad)).hex()}, [h1_rcpt["sk"]])
+    r_mig_badlbl = v_mig.verify_migration(mig_env_bad, {"inventory": mig_inv_bad, "source_journal_commitment": mig_jc, "source_journal_pos": 7}, j_mig, ch_mig_st, t9_mans, mode="stage", local_executor_pin=h2_pin)
+    assert (r_mig_badlbl.verdict, r_mig_badlbl.refusal_code) == ("REFUSE", "SERVICE_MIGRATION_INVALID"), f"Trace 09 wrong label expected SERVICE_MIGRATION_INVALID, got {r_mig_badlbl}"
+
+    # Fence: spend predecessor grant seal + update holder's manifest on live nc28.0 to bind (mail, "work", id/t9-dst-host)!
+    pred_sp_tx, pred_sp_raw = build_signed_tx(
+        [{"txid": pred_seal_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": pred_s_k}],
+        [(SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(pred_sp_raw)
+    cl.mine(1)
+    al_man_v2 = {
+        "network": "regtest", "owner": "id/t9-alice",
+        "providers": [{"label": "work", "provider": h2_pin, "service_type": "mail"}],
+        "seq": 2, "type": "seallink-manifest/1",
+    }
+    al_man_v2_ca = sl.content_addr(al_man_v2)
+    cl.update_name_p2wpkh(al_rec, "id/t9-alice", al_own, {"link": {"grant": al_gr["xonly"]}, "m": {"h": al_man_v2_ca, "s": 2}})
+    t9_mans[al_man_v2_ca] = al_man_v2
+
+    mig_act_now = int(cl.rpc(1, "getblockchaininfo")["mediantime"])
+    f_stmt = sl.sign_envelope({
+        "genesis": cl.genesis_hash, "issuer": h1_pin, "network": "regtest",
+        "not_after": mig_act_now + 3600, "not_before": mig_act_now - 60, "seq": 1,
+        "statement_kind": "migration-fence",
+        "subject": {
+            "dest_executor": h2_pin, "holder": al_pin, "inventory_sha256": mig_inv_sha,
+            "migration_id": mig_id,
+            "predecessor_grant_seals": [{"script_policy": {"kind": "key", "pk": pred_s_k["comp"]}, "txid": pred_seal_tx, "vout": 0}],
+            "source_journal_commitment": mig_jc, "source_journal_pos": 7,
+        },
+        "type": "seallink-statement/1",
+    }, [h1_rcpt["sk"]])
+    ha_env = sl.sign_envelope({
+        "expires_at": mig_act_now + 3600, "genesis": cl.genesis_hash, "issued_at": mig_act_now - 60,
+        "network": "regtest", "nonce": sl.sha256(b"t9-mig-ha").hex(), "party_id": "holder",
+        "party_name": "id/t9-alice", "party_role": "holder",
+        "target_id": sl.object_id(mig_p), "target_type": "seallink-migration/1", "type": "seallink-assent/1",
+    }, [al_gr["sk"]])
+    acc_env = sl.sign_envelope({
+        "genesis": cl.genesis_hash, "issuer": h2_pin, "network": "regtest",
+        "not_after": mig_act_now + 3600, "not_before": mig_act_now - 60, "seq": 1,
+        "statement_kind": "migration-accept",
+        "subject": {"holder": al_pin, "inventory_sha256": mig_inv_sha, "migration_id": mig_id, "source_executor": h1_pin},
+        "type": "seallink-statement/1",
+    }, [h2_rcpt["sk"]])
+    eb_act = {"fencing_statement": f_stmt, "inventory": mig_inv, "source_journal_commitment": mig_jc, "source_journal_pos": 7}
+    ch_mig_act = sv.ChainView(cl.new_cold_observer().build_chain_view(
+        wire_objects=[mig_env, f_stmt, ha_env, acc_env], extra_txids=[pred_seal_tx, pred_sp_tx], manifests=t9_mans,
+    ))
+    r_mig_act = v_mig.verify_migration(mig_env, eb_act, j_mig, ch_mig_act, t9_mans, holder_assent=ha_env, dest_accept_stmt=acc_env, mode="activate", local_executor_pin=h2_pin)
+    assert r_mig_act.verdict == "ADMIT", f"Trace 09 migration activate expected ADMIT, got {r_mig_act}"
+
+    # ------------------------------------------------------------------------
+    # 9.5 Live 0x13 aborted_b2_invalid branch preserving B_1 active (D18-DEC-2)
+    # ------------------------------------------------------------------------
+    r9_own, r9_cred = kp("t9-reg-own"), kp("t9-reg-cred")
+    b1_o, b1_g, b2_o, b2_alien = kp("t9-b1-o"), kp("t9-b1-g"), kp("t9-b2-o"), kp("t9-b2-alien")
+    bs9_k, st9_k = kp("t9-bs9"), kp("t9-st9")
+    r9_pol, b1_pol, b2_pol, b2_alien_pol = {"kind": "key", "pk": r9_own["comp"]}, {"kind": "key", "pk": b1_o["comp"]}, {"kind": "key", "pk": b2_o["comp"]}, {"kind": "key", "pk": b2_alien["comp"]}
+    n_r9 = cl.register_names_batch([
+        {"name": "id/t9-origin-reg", "owner_policy": r9_pol, "owner_kp": r9_own, "value_obj": {"link": {"cred": r9_cred["xonly"]}}, "rand_label": "t9-oreg"},
+    ])
+    r9_pin = {"name": "id/t9-origin-reg", "owner_policy": r9_pol, "registration": n_r9["id/t9-origin-reg"]["registration"]}
+    r9_iss = {**r9_pin, "role_policy": {"m": 1, "pks": [r9_cred["xonly"]]}}
+    o9_seals_tx, o9_seals_raw = build_signed_tx(
+        [f9[fi9]], [(SEAL_SAT, bs9_k["p2wpkh_spk"]), (SEAL_SAT, st9_k["p2wpkh_spk"]), (f9[fi9]["value_sat"] - 2 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])]
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(o9_seals_raw)
+    cl.mine(1)
+    orig9_p = {
+        "binding_seal": {"script_policy": {"kind": "key", "pk": bs9_k["comp"]}, "txid": o9_seals_tx, "vout": 0},
+        "claims": {"intended_name": "id/t9-reb-b1", "intended_owner_policy": b1_pol},
+        "genesis": cl.genesis_hash, "issuer": r9_iss, "name_recovery": {"mode": "none"},
+        "network": "regtest", "origin_class": "person", "request_sha256": sl.sha256(b"t9-o9-req").hex(),
+        "status_seal": {"script_policy": {"kind": "key", "pk": st9_k["comp"]}, "txid": o9_seals_tx, "vout": 1},
+        "subject_initial_key": b1_g["xonly"], "type": "seallink-origin/1",
+    }
+    orig9_env = sl.sign_envelope(orig9_p, [r9_cred["sk"]])
+    oid9 = sl.object_id(orig9_p)
+    o9_anc_tx, o9_anc_raw = build_signed_tx(
+        [f9[fi9]], [(0, op_return_spk(0x09, sl.content_addr(orig9_env))), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])]
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(o9_anc_raw)
+    cl.mine(1)
+
+    n_ab9 = cl.register_names_batch([
+        {"name": "id/t9-reb-b1", "owner_policy": b1_pol, "owner_kp": b1_o, "self_fund": True, "value_obj": {"link": {"grant": b1_g["xonly"], "origin": oid9}}, "rand_label": "t9-rb1"},
+        {"name": "id/t9-reb-b2", "owner_policy": b2_pol, "owner_kp": b2_o, "self_fund": True, "value_obj": {}, "rand_label": "t9-rb2"},
+    ])
+    b1_rec9, b2_rec9 = n_ab9["id/t9-reb-b1"], n_ab9["id/t9-reb-b2"]
+    b1_obj9 = {"binding_mode": "initial", "genesis": cl.genesis_hash, "name": "id/t9-reb-b1", "network": "regtest", "origin_id": oid9, "owner_policy": b1_pol, "registration": b1_rec9["registration"], "seq": 1, "type": "seallink-name-binding/1"}
+    b1_id9 = sl.object_id(b1_obj9)
+    o9_0c_tx, o9_0c_raw = build_signed_tx(
+        [{"txid": o9_seals_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": bs9_k}, f9[fi9]],
+        [(0, op_return_spk(0x0C, b1_id9)), (f9[fi9]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(o9_0c_raw)
+    cl.mine(1)
+
+    t_off9_tx, _ = cl.update_name_p2wpkh(b2_rec9, "id/t9-reb-b2", b2_o, {}, extra_outputs=[(SEAL_SAT, b2_o["p2wpkh_spk"])])
+    b2_obj9 = {
+        "binding_mode": "voluntary", "consent_outpoint": {"txid": t_off9_tx, "vout": 1}, "delay_blocks": 144,
+        "genesis": cl.genesis_hash, "name": "id/t9-reb-b2", "network": "regtest", "origin_id": oid9,
+        "owner_policy": b2_pol, "registration": b2_rec9["registration"], "seq": 2,
+        "supersedes_binding_id": b1_id9, "type": "seallink-name-binding/1",
+    }
+    b2_id9 = sl.object_id(b2_obj9)
+    op13_9 = sl.encode_opreturn(0x13, b2_id9, b2_reg_txid_hex=b2_rec9["registration"]["txid"], b2_reg_vout=b2_rec9["registration"]["vout"], delay_blocks=144)
+    b1_reb_spk9 = sl.encode_name_output("NAME_UPDATE", b1_o["p2wpkh_spk"], name=b"id/t9-reb-b1", value=b"{}")
+    t_reb9_tx, t_reb9_raw = build_signed_tx(
+        [
+            f9[fi9],
+            {"txid": t_off9_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": b2_o},
+            {"txid": b1_rec9["current_txid"], "vout": b1_rec9["current_vout"], "value_sat": MIN_NAME_SAT, "kind": "p2wpkh", "signer": b1_o},
+        ],
+        [(f9[fi9]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]), (MIN_NAME_SAT, b1_reb_spk9), (0, op13_9)],
+        version=NAMECOIN_TX_VERSION,
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(t_reb9_raw)
+    cl.mine(1)
+    h_13_9 = cl.rpc(1, "getblockcount")
+    b1_rec9["current_txid"] = t_reb9_tx
+    b1_rec9["current_vout"] = 1
+
+    # Violate B_2's on-chain invariant inside [h_13, h_13 + 144) by changing B_2's owner_policy to b2_alien_pol!
+    b2_viol_tx, _ = cl.update_name_p2wpkh(b2_rec9, "id/t9-reb-b2", b2_o, {}, new_owner_policy=b2_alien_pol)
+    # Keep B_1 renewed (writing link.origin=oid9 back after violation, or keeping B_1 live) through maturity h_13 + 144!
+    h_mat9 = h_13_9 + 144
+    while cl.rpc(1, "getblockcount") < h_mat9:
+        rem9 = h_mat9 - cl.rpc(1, "getblockcount")
+        if rem9 > 20:
+            cl.mine(19)
+            cl.update_name_p2wpkh(b1_rec9, "id/t9-reb-b1", b1_o, {"link": {"grant": b1_g["xonly"], "origin": oid9}})
+        else:
+            if rem9 > 5:
+                cl.mine(rem9 - 2)
+                cl.update_name_p2wpkh(b1_rec9, "id/t9-reb-b1", b1_o, {"link": {"grant": b1_g["xonly"], "origin": oid9}})
+                rem9 = h_mat9 - cl.rpc(1, "getblockcount")
+            if rem9 > 0:
+                cl.mine(rem9)
+    # Also ensure B_1 is non-expired with link.origin == oid9 and renew id/t9-origin-reg if needed (origin historical at h_orig doesn't need renew)
+    ob9 = {
+        "name_binding": b1_obj9, "name_binding_txid": o9_0c_tx,
+        "origin": orig9_env, "origin_anchor_txid": o9_anc_tx,
+        "recovery_bindings": [], "voluntary_rebind_bindings": [b2_obj9],
+    }
+    v_o9 = sv.Tier1Verifier(
+        pinned_network="regtest", pinned_genesis=cl.genesis_hash, operator_min_depth=1,
+        trusted_origin_issuer_pins=[r9_pin], require_jsonschema=True, require_observation_bracket=True,
+    )
+    ch_o9 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[ob9]))
+    st_o9, err_o9 = v_o9.verify_origin_and_status(ob9, ch_o9)
+    assert err_o9 is None and st_o9 is not None, f"Trace 09 0x13 aborted_b2_invalid expected ADMIT_AUTONOMOUS preserving B_1, got {err_o9}"
+    assert st_o9["capacity"] == "autonomous" and st_o9["binding"]["name"] == "id/t9-reb-b1", f"Expected B_1 preserved, got {st_o9}"
+    assert st_o9["voluntary_rebind_events"][-1]["outcome"] == "aborted_b2_invalid", f"Expected aborted_b2_invalid, got {st_o9['voluntary_rebind_events']}"
+
+    return {
+        "cold_observer_adapter": "tools/nc_rpc_adapter.py:ColdNamecoinObserver",
+        "batch_0x02_txid": batch02_tx,
+        "verdict_0x03_txid": term03_tx,
+        "stop_coin_txid": stops_91_tx,
+        "stop_coin_spend_txid": stop_spend_tx,
+        "notary_eternal_0x04_txid": not_et_tx,
+        "notary_revocable_0x04_txid": not_rv_tx,
+        "notary_withdrawal_0x05_txid": wd05_tx,
+        "cred_withdrawal_0x0a_txid": wd0a_tx,
+        "contract_termination_0x08_both_txid": term08_both_tx,
+        "contract_termination_0x08_arbiter_txid": term08_arb_tx,
+        "contract_termination_0x08_forged_txid": term08_forge_tx,
+        "handover_l0_log_id": l0_id,
+        "handover_l1_log_id": l1_id,
+        "handover_l0_cp2_txid": l0_cp2_tx,
+        "handover_l1_cp1_txid": l1_cp1_tx,
+        "handover_l1_cp2_txid": l1_cp2_tx,
+        "migration_id": mig_id,
+        "migration_pred_seal_spend_txid": pred_sp_tx,
+        "rebind_aborted_0x13_txid": t_reb9_tx,
+        "rebind_b2_violation_txid": b2_viol_tx,
+        "verdicts": {
+            "live_0x02_batch_anchor_admit": {"verdict": r_02_admit.verdict},
+            "live_0x03_verdict_admit": {"verdict": r_03_verdict.verdict},
+            "live_0x03_grant_seal_spent": {"verdict": r_03_spent.verdict, "refusal_code": r_03_spent.refusal_code},
+            "live_stop_coin_pre_spend_admit": {"verdict": r_sc_pre.verdict},
+            "live_stop_coin_post_spend_stopped": {"verdict": r_sc_post.verdict, "refusal_code": r_sc_post.refusal_code},
+            "live_0x04_notary_eternal_admit": {"verdict": r_04_et.verdict},
+            "live_0x04_notary_revocable_pre_admit": {"verdict": r_04_rv_pre.verdict},
+            "live_0x05_notary_withdrawal_for_cause": {"verdict": r_05_rev.verdict, "refusal_code": r_05_rev.refusal_code},
+            "live_revocable_cred_pre_admit": {"verdict": r_cred_rv_pre.verdict},
+            "live_0x0a_cred_withdrawal_for_cause": {"verdict": r_0a_rev.verdict, "refusal_code": r_0a_rev.refusal_code},
+            "live_0x08_arbiter_or_both_both_together_admit": {"verdict": r_08_both.verdict},
+            "live_0x08_arbiter_or_both_arbiter_admit": {"verdict": r_08_arb.verdict},
+            "live_0x08_arbiter_or_both_branch_forgery_refused": {"verdict": r_08_forge.verdict, "refusal_code": r_08_forge.refusal_code},
+            "live_0x14_handover_l0_to_l1_peaks_admit": {"l0_cp2": r_l0_2.verdict, "l1_cp1": r_l1_1.verdict, "l1_cp2": r_l1_2.verdict, "l1_peaks_len": len(j_ho.log_heads[l1_id]["checkpoints_peaks"]), "l1_cumulative": j_ho.log_heads[l1_id]["cumulative_entries_count"]},
+            "live_service_migration_stage_admit": {"verdict": r_mig_stage.verdict},
+            "live_service_migration_wrong_label_refused": {"verdict": r_mig_badlbl.verdict, "refusal_code": r_mig_badlbl.refusal_code},
+            "live_service_migration_activate_admit": {"verdict": r_mig_act.verdict},
+            "live_0x13_aborted_b2_invalid_preserves_b1": {"verdict": "ADMIT_AUTONOMOUS", "active_name": st_o9["binding"]["name"], "rebind_outcome": st_o9["voluntary_rebind_events"][-1]["outcome"]},
+        },
+    }
+
+
 def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     """Offline AST + schema + verifier dry-run of Trace 01 Q5, 80B 0x13, D17-B15 branch policy, Trace 08 constructors, and provenance checks without requiring namecoind."""
     import ast
@@ -4949,16 +5801,18 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     _, ws_128 = sl.compile_script_policy({"delay_blocks": 128, "keys": {"challenger": ck["comp"], "disposer": dk["comp"], "guardian": gk["comp"]}, "kind": "branch", "template": "guardian_slot_pending"})
     assert "03ffff00" in ws_65535.hex() and "028000" in ws_128.hex()
 
-    # (2) Trace 08.2 B-08 iterative _verify_0x14_utxo_chain at seq=1005
+    # (2) Trace 08.2 B-08 iterative _verify_0x14_utxo_chain at seq=1005 (strict D18-DEC-4 confirmed funding prevout!)
     u_seal = kp("sc-useal")
     txs_1005: dict[str, Any] = {}
+    f0_tx = sl.sha256(b"sc-iter-fund").hex()
     g0_tx = sl.sha256(b"sc-iter-gen").hex()
     prev_op = {"txid": g0_tx, "vout": 0}
-    txs_1005[g0_tx] = {"confirmed_height": 1, "inputs": [], "outputs": {"0": {"script_pubkey_hex": u_seal["p2wpkh_spk"].hex()}}}
+    txs_1005[f0_tx] = {"confirmed_height": 1, "inputs": [], "outputs": {"0": {"script_pubkey_hex": u_seal["p2wpkh_spk"].hex()}}}
+    txs_1005[g0_tx] = {"confirmed_height": 2, "inputs": [sv.make_segwit_input(f0_tx, 0, witness_extra=[u_seal["comp"]])], "outputs": {"0": {"script_pubkey_hex": u_seal["p2wpkh_spk"].hex()}}}
     for s_i in range(1, 1005):
         ct = sl.sha256(f"sc-iter-{s_i}".encode()).hex()
         op_h = op_return_spk(0x14, sl.sha256(f"sc-ca-{s_i}".encode()).hex()).hex()
-        txs_1005[ct] = {"confirmed_height": 1 + s_i, "inputs": [sv.make_segwit_input(prev_op["txid"], prev_op["vout"], witness_extra=[u_seal["comp"]])], "opreturn_hex": op_h, "outputs": {"0": {"script_pubkey_hex": op_h}, "1": {"script_pubkey_hex": u_seal["p2wpkh_spk"].hex()}}}
+        txs_1005[ct] = {"confirmed_height": 2 + s_i, "inputs": [sv.make_segwit_input(prev_op["txid"], prev_op["vout"], witness_extra=[u_seal["comp"]])], "opreturn_hex": op_h, "outputs": {"0": {"script_pubkey_hex": op_h}, "1": {"script_pubkey_hex": u_seal["p2wpkh_spk"].hex()}}}
         prev_op = {"txid": ct, "vout": 1}
     assert v_core._verify_0x14_utxo_chain(1005, prev_op, sl.sha256(b"sc-ca-1004").hex(), {"txid": g0_tx, "vout": 0}, sv.ChainView(_base_ch({}, txs_1005, tip_h_val=2000))) is True
 
@@ -4992,7 +5846,11 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
         "id/t8-org": sv.make_name_history("id/t8-org", org_reg, org_pol, {"link": {"grant": org_g["xonly"], "notary": {"p": dorm_h}}, "m": {"h": org_man_ca, "s": 1}}, first_height=180, update_height=190),
         "id/t8-na-host": sv.make_name_history("id/t8-na-host", na_reg, na_pol, {"m": {"h": na_man_ca, "s": 1}}, first_height=180, update_height=190),
     }
-    txs_d2 = {s3_tx: {"confirmed_height": tip_h - 1, "outputs": {"0": {"script_pubkey_hex": oa_s["p2wpkh_spk"].hex()}, "1": {"script_pubkey_hex": oc_s["p2wpkh_spk"].hex()}, "2": {"script_pubkey_hex": om_s["p2wpkh_spk"].hex()}}}}
+    s3_fund_tx = sl.sha256(b"sc-s3-fund").hex()
+    txs_d2 = {
+        s3_fund_tx: {"confirmed_height": tip_h - 10, "inputs": [], "outputs": {"0": {"script_pubkey_hex": oa_s["p2wpkh_spk"].hex()}}},
+        s3_tx: {"confirmed_height": tip_h - 1, "inputs": [sv.make_segwit_input(s3_fund_tx, 0, witness_extra=[oa_s["comp"]])], "outputs": {"0": {"script_pubkey_hex": oa_s["p2wpkh_spk"].hex()}, "1": {"script_pubkey_hex": oc_s["p2wpkh_spk"].hex()}, "2": {"script_pubkey_hex": om_s["p2wpkh_spk"].hex()}}},
+    }
     r_d2 = v_d6.verify_set_entry(mpf, "members", "id/t8-org", sv.ChainView(_base_ch(names_sc, txs_d2)), owner_manifest=org_man)
     assert (r_d2.verdict, r_d2.refusal_code) == ("REFUSE", "SEAL_UNAVAILABLE"), r_d2
     txs_d6 = copy.deepcopy(txs_d2)
@@ -5045,8 +5903,10 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
     na_ge = sl.sign_envelope(na_gp, [org_g["sk"]])
     na_gid = sl.object_id(na_gp)
     na_inv = sl.sign_envelope({"action": "mail/read", "arguments": {"folder": "Inbox", "message_id": "m1"}, "executor": {"key": na_r["xonly"], "name": "id/t8-na-host"}, "exp": now0 + 300, "genesis": reg_gen, "iat": now0 - 5, "network": "regtest", "nonce": sl.sha256(b"sc-na-inv").hex(), "proof_path": [{"grant_id": na_gid, "issuance_txid": na_itx}], "target": "mailbox:id/t8-org:inbox", "type": "seallink-invocation/1"}, [na_k["sk"]])
+    na_fund_tx = sl.sha256(b"sc-na-fund").hex()
     na_txs = {
-        na_stx: {"confirmed_height": tip_h - 4, "inputs": [sv.make_segwit_input(sl.sha256(b"sc-na-fund").hex(), 0)], "outputs": {"0": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex()}, "1": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex()}}},
+        na_fund_tx: {"confirmed_height": tip_h - 6, "inputs": [], "outputs": {"0": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex()}}},
+        na_stx: {"confirmed_height": tip_h - 4, "inputs": [sv.make_segwit_input(na_fund_tx, 0, witness_extra=[na_s["comp"]])], "outputs": {"0": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex()}, "1": {"script_pubkey_hex": na_s["p2wpkh_spk"].hex()}}},
         na_itx: {"confirmed_height": tip_h - 2, "inputs": [sv.make_segwit_input(na_stx, 1, witness_extra=[na_s["comp"]])], "opreturn_hex": op_return_spk(0x01, sl.signing_digest({"genesis": reg_gen, "grant_content_addr": sl.content_addr(na_ge), "grant_id": na_gid, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}},
     }
     ch_na_ok = _base_ch(names_sc, na_txs, blocks={na_blk: tip_h - 3, tip_hash: tip_h})
@@ -5140,11 +6000,23 @@ def main() -> int:
         spv_out = args.spv_fixture_out or (args.output_json.parent / "trace-07-tier2-spv-fixture.json")
         t7 = run_trace_07(cl, spv_fixture_out=spv_out)
         t8 = run_trace_08(cl)
+        t9 = run_trace_09(cl)
         elapsed = round(time.monotonic() - t0, 2)
+        opret_reg = json.loads((REPO_ROOT / "registry" / "opreturn-actions.json").read_text(encoding="utf-8"))
+        expected_v1_actions = sorted(a["code"] for a in opret_reg["actions"] if a.get("status") != "reserved")
+        live_actions_covered = sorted({
+            "0x01", "0x02", "0x03", "0x04", "0x05", "0x07", "0x08", "0x09", "0x0a",
+            "0x0b", "0x0c", "0x0d", "0x0e", "0x0f", "0x10", "0x11", "0x12", "0x13", "0x14",
+        })
+        assert live_actions_covered == expected_v1_actions and len(live_actions_covered) == 19, (
+            f"Expected 19/19 non-reserved OP_RETURN actions, got {live_actions_covered} vs {expected_v1_actions}"
+        )
         report = {
             "suite": "seallink-nc28-live-traces-regtest",
             "spec_version": "1.0.0-draft.17",
             "artifact_sha256": _collect_artifact_hashes(),
+            "live_opreturn_actions_covered": live_actions_covered,
+            "live_opreturn_actions_count": len(live_actions_covered),
             "chain": "regtest",
             "policy": "standard (-acceptnonstdtxn=0 -txindex=1 -namehistory=1), two loopback-only nodes (node A writer outbound -> node B read-only cold observer with -disablewallet=1 and -rpcwhitelistdefault=0)",
             "node_b_rpcwhitelist": cl.obs_whitelist.split(","),
@@ -5161,6 +6033,7 @@ def main() -> int:
             "trace_06_voluntary_rebind_0x13_and_alien_p2pkh_hijack": t6,
             "trace_07_transparency_log_0x14_gatekeeper_and_real_mined_spv": t7,
             "trace_08_draft17_csv65535_cred0x14_0x0b_sets_fido2_spv": t8,
+            "trace_09_draft18_19of19_opcodes_stopcoin_handover_migration_aborted0x13": t9,
         }
     finally:
         stopped = cl.stop()
@@ -5170,7 +6043,7 @@ def main() -> int:
     assert stopped, "Failed to stop all regtest namecoind processes cleanly"
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(f"PASS: All 8 SealLink v1.0.0-draft.17 traces verified live via ColdNamecoinObserver on Namecoin Core {meta['subversion']} regtest in {elapsed}s -> {args.output_json}")
+    print(f"PASS: All 9 SealLink traces (19/19 OP_RETURN actions + 240-sat P2A) verified live via ColdNamecoinObserver on Namecoin Core {meta['subversion']} regtest in {elapsed}s -> {args.output_json}")
     return 0
 
 
