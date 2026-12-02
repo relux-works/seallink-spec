@@ -1,0 +1,7 @@
+baseline (issuer id/alice, alice L2 device)         -> ('ADMIT', None)
+attack   (issuer id/mallory, mallory's own L2 device) -> ('ADMIT', None)
+  vault pinned by policy.local_executor: id/mail-host-a a38554a5aa41c917...
+  policy.trusted_peers: ['id/peer-b'] (recipient id/mallory-drop not listed)
+  fields_sha256 identical to holder's request: True
+phase-1 screening, peer self-issues 1e9-read screening grant via id/mallory -> ('ADMIT', None)
+RESULT: CONFIRMED Phase-2 PII disclosure ADMITs an unrelated issuer's self-grant + self-L2-approval against the holder's vault (trust_root_pin = grant.issuer)

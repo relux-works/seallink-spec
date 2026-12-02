@@ -1,0 +1,23 @@
+Mutation audit [target=verifier, mode=boundary, strict_semantic=True] complete in 309.4s (5 workers): 298/317 killed (94.0%) | semantic_fail=298, exception=3, timeout=0, not_killed=19.
+
+Surviving / unkilled sites:
+  [verifier|boundary      |exception    ] L  689 [_normalize_qkey] >=->>                        | if len(parts) >= 4:
+  [verifier|boundary      |exception    ] L 1146 [append] >->>=                        | if ew_pos > self.pos:
+  [verifier|boundary      |survived     ] L 1305 [append] >->>=                        | if self.recovery_fenced_at is not None and int(body["header_time"]) > self.recovery_fenced_at + 7200:
+  [verifier|boundary      |survived     ] L 1371 [__post_init__] <-><=                        | or self.block_time_lag_slack_seconds < 0
+  [verifier|boundary      |exception    ] L 1374 [__post_init__] >->>=                        | if not self.is_regtest and self.voluntary_rebind_max_delay_blocks > self.name_expiry_blocks - 1000:
+  [verifier|boundary      |survived     ] L 2672 [resolve_name] <=-><                        | if at_height is None or int(uh_conf) <= at_height or slnk_u is not None or bad_u:
+  [verifier|boundary      |survived     ] L 4108 [_verify_guardian_incoming_assent] <=-><                        | if not (ap["issued_at"] <= ref_time + lag_slack and ref_time < ap["expires_at"]):
+  [verifier|boundary      |survived     ] L 4623 [_check_b2_step3_activated_onchain] <=-><                        | updates = [u for u in b2_nrec.get("updates", []) if u.get("confirmed_height") is not None and int(u["confirmed
+  [verifier|boundary      |survived     ] L 4628 [_check_b2_step3_activated_onchain] >=->>                        | if uh >= int(updates[idx - 1]["confirmed_height"]) + self._name_expiry_blocks(chain):
+  [verifier|boundary      |survived     ] L 4632 [_check_b2_step3_activated_onchain] >=->>                        | if not activated and uh >= since_h:
+  [verifier|boundary      |survived     ] L 4642 [_check_b2_step3_activated_onchain] >=->>                        | if not activated or until_h >= int(updates[-1]["confirmed_height"]) + self._name_expiry_blocks(chain):
+  [verifier|boundary      |survived     ] L 5516 [_validate_0x13_onchain] >=->>                        | if not (min_d <= delay_13 <= max_vol_d) or len(seen_binding_regs) >= min(257, max(2, self.max_automaton_steps)
+  [verifier|boundary      |survived     ] L 5722 [_add_cand] <=-><                        | if is_b2_rb and any(ih <= win_end_r for ih in inc_rb):
+  [verifier|boundary      |survived     ] L 5735 [_add_cand] <=-><                        | if any(cur_h <= ih <= next_h_bound for ih in cur_inc_hs):
+  [verifier|boundary      |survived     ] L 5735 [_add_cand] <=-><                        | if any(cur_h <= ih <= next_h_bound for ih in cur_inc_hs):
+  [verifier|boundary      |survived     ] L 6482 [trace_slot] <-><=                        | if h_stx_a is None or (chain.tip_height - h_stx_a + 1) < self.operator_min_depth:
+  [verifier|boundary      |survived     ] L 7794 [_advance_rfc9162_peaks] <-><=                        | if prev_tree_size < 0 or len(peaks) != prev_tree_size.bit_count():
+  [verifier|boundary      |survived     ] L10059 [_verify_0x08_witness_branch] <-><=                        | if not isinstance(wit, list) or len(wit) < 2:
+  [verifier|boundary      |survived     ] L12832 [_verify_issuance_anchor_live] >=->>                        | if ph_t is None or ph_t >= a_h:
+[poc] vector-only oracle run finished with mutation_audit exit code 1 (non-zero => survivors exist that only the in-file self_test() kills)

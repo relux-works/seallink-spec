@@ -1,0 +1,5 @@
+tip nTime = now    -10s (honest) -> ('ADMIT', None)
+tip nTime = now   +601s (consensus-valid future stamp <= now+7200) -> ('REFUSE', 'CHAIN_CLOCK_ERROR')
+tip nTime = now  +7199s (consensus-valid future stamp) -> ('REFUSE', 'CHAIN_CLOCK_ERROR')
+tip nTime = now  -5401s (consensus-valid if > MTP(11); Gatekeeper risk class 2) -> ('REFUSE', 'CHAIN_TIP_STALE')
+RESULT: CONFIRMED a single block producer can make every Tier-1 gatekeeper refuse until the next block

@@ -1,0 +1,16 @@
+SPEC-01:74: ...Every domain verifier accepting FIDO2 assertions (`admit_and_reserve`, `verify_session_open`, `verify_owner_command`, `verify_statement`, `verify_auth_challenge`, `verify_auth_upgrade`) MUST bind `signatures.policy.rp_id` against an explicit local `expected_rp_id` (from `executor_cfg.expected_rp_id`, explicit method argument, or verifier configuration — or for `auth-challenge`/`auth-upgrade` without `expected_rp_id`, the parsed ASCII hostname of `service_id`). An unconfigured or mismatched `expected_rp_id` MUST fail closed **`WIRE_SIGNATURE`**
+SPEC-03:178: ...for `fido2-*`, evaluating **`expected_rp_id` OR `_rp_id_matches_service`**: if explicit `expected_rp_id` is configured, requiring `sig_rp_id == expected_rp_id` (enabling NamePin `service_id`s such as `id/sso-host`!), else requiring `sig_rp_id` to match the parsed ASCII hostname of `service_id` (exact host or registrable suffix, rejecting bare TLDs, `?`, `#`, `@`, and invalid ports with `AUTH_CHALLENGE_INVALID`)
+d16-b04-fido2-expected-rp-id-mismatch-refuse: service_id='sso.example.org' expected_rp_id='sso.example.org' payload.rp_id='example.org'
+   vector expects REFUSE/AUTH_CHALLENGE_INVALID; reference -> ('REFUSE', 'AUTH_CHALLENGE_INVALID'); SPEC-01 §4.1 literal reading -> ('REFUSE', 'WIRE_SIGNATURE')
+d15-hw-auth-challenge-fido2-rpid-service-mismatch-refuse: service_id='sso.example.org' expected_rp_id='example.org' payload.rp_id='evil.org'
+   vector expects REFUSE/AUTH_CHALLENGE_INVALID; reference -> ('REFUSE', 'AUTH_CHALLENGE_INVALID'); SPEC-01 §4.1 literal reading -> ('REFUSE', 'WIRE_SIGNATURE')
+d15-hw-auth-upgrade-fido2-bad-rpid-refuse: service_id='sso.example.org' expected_rp_id='example.org' payload.rp_id='evil.org'
+   vector expects REFUSE/AUTH_CHALLENGE_INVALID; reference -> ('REFUSE', 'AUTH_CHALLENGE_INVALID'); SPEC-01 §4.1 literal reading -> ('REFUSE', 'WIRE_SIGNATURE')
+d16-b02-fido2-ed1-valid-cbor-map-admit: service_id='sso.example.org' expected_rp_id=None payload.rp_id='example.org'
+   vector expects ADMIT/None; reference -> ('ADMIT', None); SPEC-01 §4.1 literal reading -> ('REFUSE', 'WIRE_SIGNATURE')
+d16-bnd-rpid-service-port-65535-admit: service_id='https://sso.example.org:65535' expected_rp_id=None payload.rp_id='example.org'
+   vector expects ADMIT/None; reference -> ('ADMIT', None); SPEC-01 §4.1 literal reading -> ('REFUSE', 'WIRE_SIGNATURE')
+d18-h01-fido2-port-mismatch-refuse: service_id='https://sso.example.org' expected_rp_id='sso.example.org' origin='https://sso.example.org:8443'
+   vector expects REFUSE/WIRE_SIGNATURE; reference -> ('REFUSE', 'WIRE_SIGNATURE'); SPEC-01 §4.1 rule 3 (host-only expected_hosts membership) -> ACCEPT
+   any spec/*.md text binding the origin *port* to service_id/expected host: False
+RESULT: CONFIRMED SPEC-01 §4.1 rule-1 rp_id binding (exact host / WIRE_SIGNATURE) disagrees with SPEC-03 §5 + vectors + reference (suffix match / AUTH_CHALLENGE_INVALID / unspecified origin-port binding) on 6 vectors

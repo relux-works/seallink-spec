@@ -1,0 +1,19 @@
+=== Part 1: 64-hop cold ceiling (each predecessor log has exactly 1 checkpoint) ===
+[64 predecessor logs] cold verify NEW diploma (full predecessor_chain of 64)            -> ('ADMIT', None)
+[64 predecessor logs] cold verify NEW diploma + expected_log_id pinned to current epoch  -> ('ADMIT', None)
+[64 predecessor logs] cold verify OLD diploma (anchored in L_0)                          -> ('ADMIT', None)
+[65 predecessor logs] cold verify NEW diploma (full predecessor_chain of 65)            -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+[65 predecessor logs] cold verify NEW diploma + expected_log_id pinned to current epoch  -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+[65 predecessor logs] cold verify OLD diploma (anchored in L_0)                          -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+[65 predecessor logs] cold verify NEW, only 64 newest predecessors + pinned epoch         -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+[65 predecessor logs] cold verify NEW, no predecessor_chain + pinned epoch                -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+[65 predecessor logs] STATEFUL verifier (followed lineage live) NEW diploma               -> ('ADMIT', None)
+[65 predecessor logs] STATEFUL verifier (followed lineage live) OLD diploma               -> ('ADMIT', None)
+Part 1 boundary (64 admits cold): True; Part 1 DoS (65 refuses cold, stateful admits): True
+
+=== Part 2: spec cadence 'handover at least every <= 4096 checkpoints' vs max_total_0x14_steps = 16384 ===
+[3 predecessor logs x 4096 checkpoints, head seq 8] cold walk needs 12292 steps (budget 16384) -> verify_log_checkpoint(head, expected_log_id=current epoch) = ('ADMIT', None)  [5.1s]
+[4 predecessor logs x 4096 checkpoints, head seq 8] cold walk needs 16387 steps (budget 16384) -> verify_log_checkpoint(head, expected_log_id=current epoch) = ('REFUSE', 'CHAIN_FRAME_INVALID')  [8.5s]
+[4 predecessor logs] same fixture with max_total_0x14_steps raised to 2^20 (non-conforming) -> ('ADMIT', None)
+
+RESULT: CONFIRMED cold verifiers permanently refuse every item of a 0x14 lineage after >64 handovers or >16384 cumulative cold steps (reached after 4 handovers at the spec's own 4096-checkpoint cadence); pinning a recent expected_log_id does not help, while stateful verifiers admit (permanent DoS for new verifiers)

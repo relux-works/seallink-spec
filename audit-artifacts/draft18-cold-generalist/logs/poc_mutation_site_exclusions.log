@@ -1,0 +1,16 @@
+[verifier] conditional and/or connectives (excl. SKIP_FUNCTIONS):  1600 | mutated by logic mode:   463 ( 28.9%) | never mutated:  1137 | enumerate_sites(logic)=466 | inline `if ...: return/raise` refusals never mutated by refusal-return: 0
+      excluded example tools/seallink_verifier.py:1374: (not self.is_regtest)  and  (self.voluntary_rebind_max_delay_blocks > self.name_expiry_blocks - 1000)
+      excluded example tools/seallink_verifier.py:2368: (not spent_by)  and  (not out.get("absent_from_utxo"))
+      excluded example tools/seallink_verifier.py:2373: (not out.get("absent_from_utxo"))  and  (spend_tx is not None)
+      excluded example tools/seallink_verifier.py:2420: (isinstance(wit_pol, dict))  and  (wit_pol.get("kind") == "unknown_unspent_spk")
+      excluded example tools/seallink_verifier.py:2421: (isinstance(prev_pol, dict))  and  (prev_pol.get("kind") == "unknown_unspent_spk")
+      excluded example tools/seallink_verifier.py:2570: (isinstance(target_upd.get("owner_policy"), dict))  and  (target_upd["owner_policy"].get("kind") == "unknown_unspent_spk")
+      excluded example tools/seallink_verifier.py:4511: (cand["seq"] != prev_active_seq + 1)  or  ((cand["name"], _outpoint_key(cand["registration"])) in seen_binding_regs)
+      excluded example tools/seallink_verifier.py:4558: (b2_st != "valid")  or  (h_offer is None)
+      excluded example tools/seallink_verifier.py:4832: (bseal_out.get("script_pubkey_hex") != bs_spk.hex())  or  (not spent_match)
+      excluded example tools/seallink_verifier.py:4833: (not spent_match)  or  (not self._tx_satisfies_witness_w(bseal_tx, chain))
+      excluded example tools/seallink_verifier.py:6064: (awaiting_activation)  or  (active_binding.get("binding_mode") == "voluntary")
+      excluded example tools/seallink_verifier.py:7704: (icp["log_id"] not in valid_lids)  or  (icp["role"] != role)
+[ref     ] conditional and/or connectives (excl. SKIP_FUNCTIONS):   422 | mutated by logic mode:   127 ( 30.1%) | never mutated:   295 | enumerate_sites(logic)=126 | inline `if ...: return/raise` refusals never mutated by refusal-return: 0
+[adapter ] conditional and/or connectives (excl. SKIP_FUNCTIONS):   173 | mutated by logic mode:    26 ( 15.0%) | never mutated:   147 | enumerate_sites(logic)=26 | inline `if ...: return/raise` refusals never mutated by refusal-return: 0
+RESULT: CONFIRMED logic-mode '100%' covers only the connectives that survive mutation_audit's guard filters; the excluded connectives (listed above) are never mutated by any CI mode

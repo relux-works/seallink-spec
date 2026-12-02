@@ -1,0 +1,11 @@
+D18-DEC-1: CHANGELOG title = 'Symmetric BIP-340 Tagged `FencedJournal` Commitments'; release.yml = 'symmetric BIP-340 tagged \\`FencedJournal\\` commitments'
+D18-DEC-5: CHANGELOG title = 'Closed `NameValue` Schema'; release.yml = 'Tier-2 SPV Page-1 pre-registration bridge & \\`registration_height\\` cursor'
+D18-DEC-7: CHANGELOG title = '`0x14` `verify_log_checkpoint` Predecessor Re-Authentication & `denials_root` Binding'; release.yml = 'chain-abstracted \\`MTP(11)\\` assent freshness'
+c(0) SPEC-06/code = 1be0055d19317bd2ffc55ddd68839bfe4829c2bd72c3b38621905f449ea2be61 | CHANGELOG formula = e23305fb1289c932390a955efe30161651b1bc5160929caf8be2dbf1a4e79e87 | equal: False
+c(1) SPEC-06/code = 5a2494f57ec82f124715752a398cc449b37de1b671466f8c8ae8fb2b1a8378af | CHANGELOG formula = a057d1047021a9d7ed6f3aa96abd03ee2275132434bdb5993a03a633b780698c | equal: False
+golden journal_commit_vectors.c0 = e0767c616fc331d685765a252f57021dc48f8fd9fbece957e3f39ba5d3a8a905 | SPEC-06 formula matches: True | CHANGELOG formula matches: False
+golden steps (2): SPEC-06 formula matches all: True | CHANGELOG formula matches all: False
+name-value.schema.json additionalProperties = True
+reference name-value reader on {"email":...,"link":{...}} -> ACCEPTED
+ADR-010 claims "All 14 wire schemas enforce additionalProperties: false": True
+RESULT: CONFIRMED CHANGELOG draft.18 decision record misstates D18-DEC-1 preimages and mislabels/misdescribes D18-DEC-5/-7

@@ -1,0 +1,8 @@
+baseline (re-signed, unchanged payload) -> (True, 'ADMIT')
+challenger_pk == disposer_pk -> (False, 'ORIGIN_UNVERIFIED')
+challenger_pk == negated disposer_pk (same x) -> (False, 'ORIGIN_UNVERIFIED')
+challenger_pk == arbiter_pk (control: prose silent, reference silent) -> (True, 'ADMIT')
+SPEC-01 Step 10 mentions challenger: False
+SPEC-04 §2.1-§3.2 sentences requiring challenger disjointness: none
+(SPEC-02 §3.1 x-coordinate disjointness applies only when a guardian_slot_pending ScriptPolicy is compiled at Stage-1 appointment -> CHAIN_SCRIPT_UNSUPPORTED, not to origin validity)
+RESULT: CONFIRMED reference enforces an unspecified disposer/challenger disjointness rule at wire Step 10 (ORIGIN_UNVERIFIED)

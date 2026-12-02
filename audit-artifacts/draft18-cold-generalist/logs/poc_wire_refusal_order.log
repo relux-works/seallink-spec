@@ -1,0 +1,31 @@
+(a) Step 6 type location
+   {"payload":{"a":1},"type":"seallink-card/1"}               ref=WIRE_MEMBER          prose(SPEC-01 Step 6)=WIRE_TYPE
+   {"payload":{"a":1},"type":"seallink-session-open/1"}       ref=ACTION_UNSUPPORTED   prose(SPEC-01 Step 6)=WIRE_TYPE
+   {"payload":{"a":1}}                                        ref=WIRE_TYPE            prose(SPEC-01 Step 6)=WIRE_TYPE
+(b) Step 2 malformed numeric tokens (alone | followed by ,"b":null)
+   1.      -> WIRE_NUMBER  | WIRE_VALUE   (listed in prose)
+   .5      -> WIRE_NUMBER  | WIRE_VALUE   (listed in prose)
+   -.5     -> WIRE_NUMBER  | WIRE_VALUE   (listed in prose)
+   +1      -> WIRE_NUMBER  | WIRE_VALUE   (listed in prose)
+   1e      -> WIRE_NUMBER  | WIRE_VALUE   (listed in prose)
+   1e+     -> WIRE_NUMBER  | WIRE_VALUE   (listed in prose)
+   01      -> WIRE_NUMBER  | WIRE_VALUE   (listed in prose)
+   -01     -> WIRE_NUMBER  | WIRE_VALUE   (listed in prose)
+   1.e5    -> WIRE_JSON    | WIRE_JSON    (not listed)
+   .e5     -> WIRE_JSON    | WIRE_JSON    (not listed)
+   --1     -> WIRE_JSON    | WIRE_JSON    (not listed)
+   1e+-5   -> WIRE_JSON    | WIRE_JSON    (not listed)
+   1.2.3   -> WIRE_JSON    | WIRE_JSON    (not listed)
+   0x10    -> WIRE_JSON    | WIRE_JSON    (not listed)
+   1ee5    -> WIRE_JSON    | WIRE_JSON    (not listed)
+(c) Step 2 intra-step order
+   b'{"n":NaN,"a":[[[[[[[[[[[[[[['... -> WIRE_SIZE
+   b'{"a":[[[[[[[[[[[[[[[[1'... -> WIRE_SIZE
+   b'{"a":[[[[[[[[[[[[[[[[1]]]]]]'... -> WIRE_SIZE
+   b'\xef\xbb\xbf{"a":[[[[[[[[[[[[[[[[1]]]'... -> WIRE_JSON
+   b'{"a":[[[[[[[[[[[[[[[[1]]]]]]'... -> WIRE_JSON
+(d) Step 9b.4 embedded envelopes
+   embedded cp_a signature valid (corrupted)? (False, 'WIRE_SIGNATURE')
+   verify_wire_bytes(log-fraud with corrupted embedded cp_a sig) -> ADMIT
+   log_fraud runner -> ('REFUSE', 'CRED_ANCHOR_MISSING') (an "every embedded envelope" reading of 9b.4 -> WIRE_SIGNATURE)
+RESULT: CONFIRMED reference refusal codes for these inputs are not derivable from SPEC-01 §7 (Step 6 fallback, number taxonomy, intra-step order, embedded envelopes)

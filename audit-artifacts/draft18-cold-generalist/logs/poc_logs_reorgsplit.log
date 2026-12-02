@@ -1,0 +1,7 @@
+[branch A, tip 749300] stateful verifier persists cp2a at depth 1                  -> ('ADMIT', None) max_seq=2
+[branch B wins] stateful verifier verifies C1 with head cp2b                     -> ('REFUSE', 'LOG_COMPROMISED'); closures=1; retry -> ('REFUSE', 'LOG_COMPROMISED')
+[branch B wins] cold verifier C1                                                  -> ('ADMIT', None)
+[branch B wins] stateful verifier that never saw branch A, C1                     -> ('ADMIT', None)
+[branch B wins] best-effort portable proof built from orphaned cp2a (Mode 4)     -> ('REFUSE', 'CRED_ANCHOR_MISSING')
+
+RESULT: CONFIRMED a depth-1 reorg plus a re-signed same-seq checkpoint yields a permanent, unreconcilable split (stateful LOG_COMPROMISED vs cold/late ADMIT) with no portable proof

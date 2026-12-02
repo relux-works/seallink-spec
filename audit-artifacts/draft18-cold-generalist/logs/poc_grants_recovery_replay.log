@@ -1,0 +1,7 @@
+J1 phase-1 (exp - iat = 315360000 s)              -> ADMIT None reserved
+J1 phase-2 executed, single_use_consumed     -> ADMIT None True
+J1 same invocation again (expect cached)     -> ADMIT None True
+J2 after recovery entry: check_continuity    -> JOURNAL_FENCED
+J2 after boundary(header_time=fenced_at+7201)-> None
+J2 SAME single-use invocation at now+7300s   -> ADMIT None reserved
+RESULT: CONFIRMED consumed single_use invocation is re-admitted (second execution) after §6.5 attended recovery; invocation lifetime is unbounded so the 7200 s wait bounds nothing

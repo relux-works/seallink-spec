@@ -1,0 +1,14 @@
+(1) replayed+expired owner-command, want INVOKE_TIME_INVALID per RUNNERS §3.3 -> ('REFUSE', "MSJ_MISMATCH:oc-replay-refuse:('REFUSE', 'INVOKE_REPLAY')")
+(2) foreign-service owner-command on mismatched chain, RUNNERS order wants CHAIN_MISMATCH -> ('REFUSE', 'DEVICE_UNAUTHORIZED')
+    control: same chain, is_foreign_service=False -> ('REFUSE', 'CHAIN_MISMATCH')
+(3) shipped vectors: auth-upgrade replay -> ('ADMIT', None) | expected code in vector step: AUTH_CHALLENGE_INVALID | cross-purpose reuse -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+    RUNNERS.md §3.3 contains 'nonce anti-replay (`INVOKE_REPLAY`)' for auth_challenge/auth_upgrade: True
+(4) provisional auth-challenge, node in IBD + 0 healthy peers, RUNNERS order wants CHAIN_UNHEALTHY -> ('ADMIT', None)
+    control: NAMED auth-challenge on same unhealthy chain -> ('REFUSE', 'CHAIN_UNHEALTHY')
+(5) migration activate, pin omitted + unhealthy node, SPEC-07 'pin FIRST' wants GRANT_EXECUTOR_MISMATCH -> ('REFUSE', 'CHAIN_UNHEALTHY')
+  * owner-command: nonce checked before time window (INVOKE_REPLAY vs INVOKE_TIME_INVALID)
+  * owner-command: foreign ban precedes network/genesis+chain observation
+  * auth-challenge/upgrade replay: RUNNERS says INVOKE_REPLAY, vectors+SPEC-03 say AUTH_CHALLENGE_INVALID
+  * provisional auth-challenge ADMITs where RUNNERS §3.3 mandates check_chain_observation first
+  * migration: local_executor_pin checked after chain observation/journal, not FIRST
+RESULT: CONFIRMED RUNNERS.md §3.3 / SPEC prose validation order for owner_command/auth_challenge/migration contradicts SPEC-03 + reference + vectors (5 divergences)

@@ -1,0 +1,12 @@
+=== Tier-2 (PROFILE-artifact-v1 §3) on the real nc28.0 page ===
+[T2] expected_owner_policy = initial K (P2WPKH)    -> ADMIT None; final_owner_policy.kind = multisig
+[T2] expected_owner_policy = current M (2-of-2)     -> REFUSE TICKET_PROOF_INVALID
+[T2] Page 1 + cursor_owner_policy=K (to convey the initial owner)  -> REFUSE TICKET_PROOF_INVALID
+[T2] Page 1 + new member initial_owner_policy=K                    -> REFUSE WIRE_MEMBER
+
+=== Tier-1 (SPEC-02 §3.3 resolve_name) on the same lineage ===
+[T1] expected_owner_policy = current M (2-of-2) -> ADMIT None
+[T1] expected_owner_policy = initial K (P2WPKH) -> REFUSE NAME_OWNER_MISMATCH
+
+Pin M (what every post-rotation SealLink object carries): Tier-1 ADMIT vs Tier-2 REFUSE; pin K: Tier-1 REFUSE vs Tier-2 ADMIT.
+RESULT: CONFIRMED Tier-1/Tier-2 split on the same nc28.0 chain: Page-1 expected_owner_policy must be the registration-time owner, which no NamePin/wire field supplies

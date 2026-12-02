@@ -1,0 +1,6 @@
+clock_source: in chainview.schema.json snapshot properties=True (required=False); mentioned in spec/*.md or RUNNERS.md=False
+credible_utc_interval: in chainview.schema.json snapshot properties=True (required=False); mentioned in spec/*.md or RUNNERS.md=False
+d7-a09-regtest-clock-source-on-main-refuse: expected REFUSE/CHAIN_CLOCK_ERROR ref=('REFUSE', 'CHAIN_CLOCK_ERROR'); without clock_source -> ('ADMIT', None)
+disposer-rotation-with-new-vacant-admits: expected ADMIT_WARD ref=('ADMIT_WARD', None); without credible_utc_interval -> ('REFUSE', 'GUARDIAN_TIME_BOUNDARY')
+vector occurrences of credible_utc_interval: 411
+RESULT: CONFIRMED schema-only ChainView fields decide verdicts but are absent from SPEC-02 §2.2

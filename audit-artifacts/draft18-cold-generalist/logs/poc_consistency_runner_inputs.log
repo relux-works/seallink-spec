@@ -1,0 +1,11 @@
+statement.expected_rp_id: RUNNERS.md row (line 158) or §2 defaults lists it: False; runner-contract allows it: True; vectors using it: 2
+   d15-hw-statement-fido2-up-admit: expected ADMIT/None ref=('ADMIT', None); without 'expected_rp_id' -> ('REFUSE', 'WIRE_SIGNATURE')  verdict_changes=True
+   d15-hw-statement-fido2-up-unmet-refuse: expected REFUSE/WIRE_SIGNATURE ref=('REFUSE', 'WIRE_SIGNATURE'); without 'expected_rp_id' -> ('REFUSE', 'WIRE_SIGNATURE')  verdict_changes=False
+issuer_role.require_custody_chain: RUNNERS.md row (line 154) or §2 defaults lists it: False; runner-contract allows it: True; vectors using it: 2
+   d17-mut-issuer-role-custody-chain-unknown-spk-refuse: expected REFUSE/NAME_HISTORY_UNAVAILABLE ref=('REFUSE', 'NAME_HISTORY_UNAVAILABLE'); without 'require_custody_chain' -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')  verdict_changes=False
+   d17-mut-issuer-role-custody-chain-bad-sighash-refuse: expected REFUSE/NAME_WRITER_UNVERIFIED ref=('REFUSE', 'NAME_WRITER_UNVERIFIED'); without 'require_custody_chain' -> ('ADMIT', None)  verdict_changes=True
+init_verifier.binding_profile: RUNNERS.md row (line 149) or §2 defaults lists it: False; runner-contract allows it: True; vectors using it: 3
+   d17-mut-binding-profile-zero-name_expiry_blocks-refuse: expected REFUSE/ORIGIN_UNVERIFIED ref=('REFUSE', 'ORIGIN_UNVERIFIED'); without 'binding_profile' -> ('ADMIT', None)  verdict_changes=True
+   d17-mut-binding-profile-zero-voluntary_rebind_max_delay_blocks-refuse: expected REFUSE/ORIGIN_UNVERIFIED ref=('REFUSE', 'ORIGIN_UNVERIFIED'); without 'binding_profile' -> ('ADMIT', None)  verdict_changes=True
+   d17-mut-binding-profile-zero-recency_window_blocks-refuse: expected REFUSE/ORIGIN_UNVERIFIED ref=('REFUSE', 'ORIGIN_UNVERIFIED'); without 'binding_profile' -> ('ADMIT', None)  verdict_changes=True
+RESULT: CONFIRMED 5 vectors depend on runner inputs undocumented in RUNNERS.md

@@ -1,0 +1,11 @@
+baseline card verify_wire_bytes -> True
+  card.display += U+FDD0 (utf8 efb790) -> True
+  card.display += U+FDEF (utf8 efb7af) -> True
+  card.display += U+FFFE (utf8 efbfbe) -> True
+  card.display += U+FFFF (utf8 efbfbf) -> True
+  card.display += U+1FFFE (utf8 f09fbfbe) -> True
+  card.display += U+10FFFF (utf8 f48fbfbf) -> True
+signed grant (policy-binding aside) with U+FFFE in capabilities[0].target -> verify_wire_bytes True
+clientDataJSON containing U+FFFE -> _parse_fido2_client_data: None
+vector occurrences of noncharacter encodings (escaped or utf8 hex): 0
+RESULT: CONFIRMED reference ADMITs noncharacters on the core wire (I-JSON would refuse); behaviour unpinned by vectors and contradicted by I-JSON labels

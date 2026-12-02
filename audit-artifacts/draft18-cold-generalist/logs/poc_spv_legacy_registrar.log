@@ -1,0 +1,7 @@
+P2WPKH registrar NAME_NEW (control): FIRSTUPDATE name input scriptSig=0B witness_items=2
+   Tier-2 Page 1 -> ADMIT None owner_authored=[False, True]
+   Tier-1 resolve_name(owner) -> ADMIT None
+legacy P2PKH registrar NAME_NEW: FIRSTUPDATE name input scriptSig=106B witness_items=0
+   Tier-2 Page 1 -> REFUSE TICKET_PROOF_INVALID owner_authored=[]
+   Tier-1 resolve_name(owner) -> ADMIT None
+RESULT: CONFIRMED Tier-2 permanently refuses a nc28.0-valid registrar-funded registration that Tier-1 admits

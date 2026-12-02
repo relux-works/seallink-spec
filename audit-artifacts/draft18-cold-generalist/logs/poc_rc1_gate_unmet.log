@@ -1,0 +1,8 @@
+OPEN-QUESTIONS.md gate: Before freezing `v1.0.0-rc1`, an independent clean-room verifier in Rust or Go MUST be implemented strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS.md` (without reading the Python reference verifier) and pass 100% of all `vectors/*.json` su ...
+ADR-037 gate: Freezing `v1.0.0-rc1` explicitly requires blind clean-room verification in Rust and Go strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS
+declared maturity: {'SPEC-00-architecture.md': 'prose', 'SPEC-01-wire-and-crypto.md': 'vectors', 'SPEC-02-ledger-and-names.md': 'vectors', 'SPEC-03-identity-and-custody.md': 'vectors', 'SPEC-04-origin-and-guardianship.md': 'vectors', 'SPEC-05-contracts-and-credentials.md': 'vectors', 'SPEC-06-grants-and-delegation.md': 'vectors', 'SPEC-07-services-and-portability.md': 'vectors', 'PROFILE-mail-v1.md': 'vectors', 'PROFILE-agent-v1.md': 'vectors', 'PROFILE-artifact-v1.md': 'vectors'}
+non-Python implementation files tracked at this commit: none
+section-2 heading: ## 2. Provisional Numeric Constants (Subject to Empirical Calibration Before Freeze)
+still-provisional constants: ['`OQ-010` `LAG` (reading-node header lag bound)', '`OQ-011` `S` (block header future-timestamp bound)', '`OQ-013` Risk Class 1 / Class 2 `tip_age` cutoffs', '`OQ-014` Host trust-root admin override delay `D`', '`OQ-015` Dual-party `name_recovery` minimum delay']
+open OQ items in §1: ['OQ-001', 'OQ-002', 'OQ-003', 'OQ-004', 'OQ-006', 'OQ-007']
+RESULT: CONFIRMED the self-declared pre-rc1 blind dual-impl gate is unmet at this commit (0/11 docs beyond `vectors`, no clean-room implementation/result tracked; 5 constants still provisional)

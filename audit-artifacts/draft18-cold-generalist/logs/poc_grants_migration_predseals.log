@@ -1,0 +1,10 @@
+seallink-migration/1 payload carries predecessor_grant_seals: False
+d7-obj-migration-4step-cutover-admit                       predecessor_grant_seals=[]   -> ('ADMIT', None)
+d8-2a-migration-activate-full-proofs-admit                 predecessor_grant_seals=[]   -> ('ADMIT', None)
+d8-mk-2a-migration-assent-exact-iat-admit                  predecessor_grant_seals=[]   -> ('ADMIT', None)
+d10-h14-migration-spent-predecessor-seal-and-fence-admit   predecessor_grant_seals=[{'script_policy': {'kind': 'key', 'pk': '023a93e8ae0db0e235409554a3180df043ba4b43f861d9e278e137933d1f6419ca'}, 'txid': '13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf', 'vout': 0}] -> ('ADMIT', None)
+d10-l1-migration-exact-depth-predecessor-spend-admit       predecessor_grant_seals=[{'script_policy': {'kind': 'key', 'pk': '023a93e8ae0db0e235409554a3180df043ba4b43f861d9e278e137933d1f6419ca'}, 'txid': '13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf', 'vout': 0}] -> ('ADMIT', None)
+d17-dec4-migration-accept-service-receipt-key-admit        predecessor_grant_seals=[]   -> ('ADMIT', None)
+d17-mut-mig-export-space-0x20-admit                        predecessor_grant_seals=[]   -> ('ADMIT', None)
+d18-dec6-migration-label-matched-admit                     predecessor_grant_seals=[]   -> ('ADMIT', None)
+RESULT: CONFIRMED activate ADMITs with source-chosen empty predecessor_grant_seals (holder assent never covers the list): 6 vectors

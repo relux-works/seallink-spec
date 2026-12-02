@@ -1,0 +1,4 @@
+published raw_wire WIRE_MEMBER vectors: 38
+without -O (assert active), jsonschema missing: [('EXCEPTION', 'AssertionError: jsonschema package is required for Draft 2020-12 schema enfo'), ('REFUSE', 'WIRE_MEMBER')]
+with    -O (assert stripped), jsonschema missing: ADMIT for 29/38; e.g. ['accept-receipt-65-settlements-refused', 'accept-receipt-missing-window-refused', 'accept-receipt-own-unexpected-ordinal-refused', 'accept-receipt-row-missing-ordinal-refused', 'branch-wire-delegate-template-extensions']
+RESULT: CONFIRMED 29/38 unknown-member objects that MUST refuse WIRE_MEMBER are admitted by the reference verifier under python -O when jsonschema is absent (fail-open)

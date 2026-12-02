@@ -1,0 +1,11 @@
+[healthy log, tip 749400] cold verify 3 historical diplomas                       -> [('ADMIT', None), ('ADMIT', None), ('ADMIT', None)]
+[log_seal spent by thief: plain-spend ] cold verify 3 diplomas (head=cp2)            -> [('REFUSE', 'CHAIN_FRAME_INVALID'), ('REFUSE', 'CHAIN_FRAME_INVALID'), ('REFUSE', 'CHAIN_FRAME_INVALID')]
+[log_seal spent by thief: plain-spend ] cold verify diploma 0 with older head cp1    -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+[log_seal spent by thief: plain-spend ] stateful verifier (log-head persisted=ADMIT) -> [('REFUSE', 'CHAIN_FRAME_INVALID'), ('REFUSE', 'CHAIN_FRAME_INVALID'), ('REFUSE', 'CHAIN_FRAME_INVALID')]
+[log_seal spent by thief: garbage-0x14] cold verify 3 diplomas (head=cp2)            -> [('REFUSE', 'CHAIN_FRAME_INVALID'), ('REFUSE', 'CHAIN_FRAME_INVALID'), ('REFUSE', 'CHAIN_FRAME_INVALID')]
+[log_seal spent by thief: garbage-0x14] cold verify diploma 0 with older head cp1    -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+[log_seal spent by thief: garbage-0x14] stateful verifier (log-head persisted=ADMIT) -> [('REFUSE', 'CHAIN_FRAME_INVALID'), ('REFUSE', 'CHAIN_FRAME_INVALID'), ('REFUSE', 'CHAIN_FRAME_INVALID')]
+0x0b description: OwnerPolicy-authenticated compromise height h_c for a cred, notary, grant, or release role policy; anchors < h_c survive, >= h_c refuse.
+CredentialBreak role enum: {"type": "object", "additionalProperties": false, "required": ["type", "genesis", "issuer", "role", "compromised_policy", "name_input", "h_c"], "properties": {"type": {"const": "seallink-credential-break/1"}, "genesis": {"$ref": "common.schema.json#/$defs/Hex64"}, "issuer": {"$ref": "common.schema.json#/$defs/ActorRegistrationPin"}, "role": {"type": "string", "enum": ["cred", "notary", "grant", "r
+
+RESULT: CONFIRMED a single log_seal key spend of the head's vout 1 permanently disables every historical item of the log for cold and stateful verifiers with no owner-authenticated recovery path

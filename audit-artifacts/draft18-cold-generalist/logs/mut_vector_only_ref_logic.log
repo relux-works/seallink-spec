@@ -1,0 +1,93 @@
+Mutation audit [target=ref, mode=logic, strict_semantic=True] complete in 462.1s (5 workers): 37/126 killed (29.4%) | semantic_fail=37, exception=4, timeout=0, not_killed=89.
+
+Surviving / unkilled sites:
+  [ref     |logic         |survived     ] L  298 [_jcs_serialize] or->and                      | if val < 0 or val > MAX_UINT53:
+  [ref     |logic         |survived     ] L  423 [_is_malformed_number_error] or->and                      | if pos < 0 or pos >= len(text):
+  [ref     |logic         |survived     ] L  439 [_is_malformed_number_error] and->or                      | if ch == "-" and nxt == "." and nxt2 in _ASCII_DIGITS and prev in _VALUE_DELIMS:
+  [ref     |logic         |survived     ] L  491 [_sanitize_malformed_numbers_for_scan] and->or                      | if (nxt == "" or nxt in _END_DELIMS) and any(d in _ASCII_DIGITS for d in tok):
+  [ref     |logic         |exception    ] L  567 [parse_int] or->and                      | if len(s) > 16 or not all(c in _ASCII_DIGITS for c in s) or (len(s) == 16 and s > MAX_UINT53_STR):
+  [ref     |logic         |survived     ] L  637 [_jac_double] or->and                      | if y1 == 0 or z1 == 0:
+  [ref     |logic         |survived     ] L  798 [schnorr_verify] or->and                      | if not HEX64_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
+  [ref     |logic         |survived     ] L  913 [_ed_is_identity] and->or                      | return x % _ED_P == 0 and (y - z) % _ED_P == 0
+  [ref     |logic         |survived     ] L  982 [ed25519_verify] or->and                      | if not HEX64_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
+  [ref     |logic         |survived     ] L  988 [ed25519_verify] or->and                      | if a_pt is None or r_pt is None or _ed_is_small_order(a_pt) or _ed_is_small_order(r_pt):
+  [ref     |logic         |survived     ] L  997 [ed25519_verify] and->or                      | return (lhs[0] * rhs[2] - rhs[0] * lhs[2]) % _ED_P == 0 and (lhs[1] * rhs[2] - rhs[1] * lhs[2]) % _ED_P == 0
+  [ref     |logic         |survived     ] L 1035 [_p256_jac_double] or->and                      | if y1 == 0 or z1 == 0:
+  [ref     |logic         |survived     ] L 1196 [p256_verify_low_s] or->and                      | if not HEX66_COMPRESSED_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
+  [ref     |logic         |survived     ] L 1217 [p256_der_to_raw_low_s] or->and                      | if len(der_sig) < 8 or der_sig[0] != 0x30 or der_sig[1] != len(der_sig) - 2:
+  [ref     |logic         |survived     ] L 1226 [p256_der_to_raw_low_s] or->and                      | if ln == 0 or pos + ln > len(der_sig):
+  [ref     |logic         |survived     ] L 1230 [p256_der_to_raw_low_s] or->and                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+  [ref     |logic         |survived     ] L 1230 [p256_der_to_raw_low_s] and->or                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+  [ref     |logic         |survived     ] L 1230 [p256_der_to_raw_low_s] and->or                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+  [ref     |logic         |survived     ] L 1304 [_cbor_numeric_int_key] and->or                      | if math.isfinite(f) and f.is_integer():
+  [ref     |logic         |survived     ] L 1346 [_cbor_consume_item] or->and                      | or (ai == 26 and val < 65536)
+  [ref     |logic         |survived     ] L 1347 [_cbor_consume_item] or->and                      | or (ai == 27 and val < 4294967296)
+  [ref     |logic         |survived     ] L 1420 [_cbor_consume_item] and->or                      | if math.isnan(f16) and raw_f != b"\x7e\x00":
+  [ref     |logic         |survived     ] L 1425 [_cbor_consume_item] or->and                      | if math.isnan(f32) or math.isinf(f32):
+  [ref     |logic         |survived     ] L 1436 [_cbor_consume_item] or->and                      | if math.isnan(f64) or math.isinf(f64):
+  [ref     |logic         |survived     ] L 1496 [_parse_webauthn_origin_tuple] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 1496 [_parse_webauthn_origin_tuple] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 1521 [_expected_host_matches_origin] or->and                      | if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 1521 [_expected_host_matches_origin] or->and                      | if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 1546 [_fido2_origin_matches_rp_id] or->and                      | if ao.startswith("https://") or ao.startswith("http://"):
+  [ref     |logic         |survived     ] L 1555 [_fido2_origin_matches_rp_id] and->or                      | if not (host == rp_id or (rp_id != "localhost" and host.endswith("." + rp_id))):
+  [ref     |logic         |survived     ] L 1566 [_ijson_str_ok] or->and                      | if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+  [ref     |logic         |survived     ] L 1566 [_ijson_str_ok] or->and                      | if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+  [ref     |logic         |survived     ] L 1675 [fido2_verify_entry] or->and                      | or len(client_data_hex) > 4096
+  [ref     |logic         |survived     ] L 1677 [fido2_verify_entry] or->and                      | or not HEX_EVEN_LOWER_RE.match(client_data_hex)
+  [ref     |logic         |survived     ] L 1697 [fido2_verify_entry] or->and                      | if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != base64url_nopad(digest32):
+  [ref     |logic         |survived     ] L 1892 [verify_signature_set] or->and                      | or expected_policy.get("m") != m
+  [ref     |logic         |survived     ] L 1961 [verify_envelope_signatures] and->or                      | obj_type == "seallink-statement/1" and payload.get("statement_kind") == "identity-link"
+  [ref     |logic         |survived     ] L 2038 [is_valid_branch_key_spec] and->or                      | return pks == sorted(set(pks)) and _distinct_xcoords(pks)
+  [ref     |logic         |survived     ] L 2165 [_parse_branch_clause] or->and                      | if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:
+  [ref     |logic         |survived     ] L 2272 [compile_script_policy] and->or                      | if not (is_valid_branch_key_spec(a_spec) and is_valid_branch_key_spec(b_spec)):
+  [ref     |logic         |survived     ] L 2298 [compile_script_policy] and->or                      | and is_valid_branch_key_spec(arb)):
+  [ref     |logic         |survived     ] L 2300 [compile_script_policy] or->and                      | if [a_pk, b_pk] != sorted([a_pk, b_pk]) or a_pk[2:] == b_pk[2:]:
+  [ref     |logic         |survived     ] L 2334 [compile_script_policy] and->or                      | if not (is_valid_branch_key_spec(disp) and is_valid_branch_key_spec(chal)
+  [ref     |logic         |exception    ] L 2387 [_read_push] and->or                      | if op == 0x00 and allow_empty:
+  [ref     |logic         |exception    ] L 2457 [parse_name_output] or->and                      | if not ((len(tail) == 22 and tail[:2] == b"\x00\x14") or (len(tail) == 34 and tail[:2] == b"\x00\x20")):
+  [ref     |logic         |survived     ] L 2520 [encode_opreturn] or->and                      | or loc_type != 0x00
+  [ref     |logic         |survived     ] L 2556 [decode_opreturn] or->and                      | if len(script) < 42 or len(script) > 80 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC
+  [ref     |logic         |survived     ] L 2556 [decode_opreturn] or->and                      | if len(script) < 42 or len(script) > 80 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC
+  [ref     |logic         |survived     ] L 2591 [decode_opreturn] and->or                      | if loc == 0x00 and len(payload) == 34:
+  [ref     |logic         |survived     ] L 2621 [decode_opreturn_with_criticality] or->and                      | if len(script) < 9 or len(script) > 83 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
+  [ref     |logic         |survived     ] L 2621 [decode_opreturn_with_criticality] or->and                      | if len(script) < 9 or len(script) > 83 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
+  [ref     |logic         |survived     ] L 2639 [decode_opreturn_with_criticality] and->or                      | if loc == 0x00 and len(payload) == 34:
+  [ref     |logic         |survived     ] L 2892 [narrows_predicate] and->or                      | if not (validate_predicate(child) and validate_predicate(parent)):
+  [ref     |logic         |survived     ] L 2936 [narrows_predicate] and->or                      | return isinstance(cval, str) and bool(UINT64_STR_RE.match(cval)) and plo <= int(cval) <= phi
+  [ref     |logic         |survived     ] L 2995 [check_disjoint_ranges_r86] or->and                      | if r["first"] < 0 or r["first"] + cnt > 0x100000000:
+  [ref     |logic         |survived     ] L 3003 [check_disjoint_ranges_r86] or->and                      | if r["stop_first"] < 0 or r["stop_first"] + cnt > 0x100000000:
+  [ref     |logic         |survived     ] L 3061 [check_guardian_policy_integers] or->and                      | if not (1 <= num <= den <= 32) or not (1 <= mn <= rev_size):
+  [ref     |logic         |survived     ] L 3093 [check_guardian_policy_consistency] and->or                      | if not (is_valid_branch_key_spec(disp) and is_valid_branch_key_spec(arb) and is_valid_branch_key_spec(chal)):
+  [ref     |logic         |survived     ] L 3093 [check_guardian_policy_consistency] and->or                      | if not (is_valid_branch_key_spec(disp) and is_valid_branch_key_spec(arb) and is_valid_branch_key_spec(chal)):
+  [ref     |logic         |survived     ] L 3174 [derive_guardian_event_class] and->or                      | if obj_type == "seallink-statement/1" and payload.get("statement_kind") == "identity-link":
+  [ref     |logic         |survived     ] L 3181 [derive_guardian_event_class] and->or                      | if rev.get("mode") == "seal" and rev.get("kind") == "single_use":
+  [ref     |logic         |survived     ] L 3362 [rfc9162_verify_inclusion] or->and                      | if tree_size < 1 or not (0 <= leaf_index < tree_size) or len(hashes) > 64:
+  [ref     |logic         |survived     ] L 3362 [rfc9162_verify_inclusion] or->and                      | if tree_size < 1 or not (0 <= leaf_index < tree_size) or len(hashes) > 64:
+  [ref     |logic         |survived     ] L 3383 [rfc9162_verify_inclusion] and->or                      | return sn == 0 and r.hex() == expected_root_hex
+  [ref     |logic         |survived     ] L 3402 [rfc9162_root_from_peaks] or->and                      | if tree_size < 0 or len(peaks) != _popcount(tree_size):
+  [ref     |logic         |survived     ] L 3420 [rfc9162_append_leaf_to_peaks] or->and                      | if prev_tree_size < 0 or len(peaks) != _popcount(prev_tree_size):
+  [ref     |logic         |exception    ] L 3586 [parse_bip66_der_sig] or->and                      | if n < 9 or n > 73:
+  [ref     |logic         |survived     ] L 3588 [parse_bip66_der_sig] or->and                      | if sig_with_hashtype[0] != 0x30 or sig_with_hashtype[1] != n - 3:
+  [ref     |logic         |survived     ] L 3593 [parse_bip66_der_sig] or->and                      | if len_r == 0 or 8 + len_r > n:
+  [ref     |logic         |survived     ] L 3604 [parse_bip66_der_sig] or->and                      | if len_s == 0 or pos_s + 2 + len_s != n - 1:
+  [ref     |logic         |survived     ] L 3613 [parse_bip66_der_sig] and->or                      | if not (1 <= r < _N and 1 <= s < _N):
+  [ref     |logic         |survived     ] L 3801 [verify_btc_merkle_branch] and->or                      | return idx == 0 and cur == expected_root_le
+  [ref     |logic         |survived     ] L 3821 [compute_bip143_sighash] and->or                      | elif base_type == 0x03 and in_idx < len(tx["vout"]):
+  [ref     |logic         |survived     ] L 3885 [verify_segwit_name_update_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+  [ref     |logic         |survived     ] L 3899 [verify_segwit_name_update_proof] or->and                      | or len(txid_branch) != d_tree
+  [ref     |logic         |survived     ] L 3989 [verify_segwit_name_update_proof] or->and                      | if vin["script_sig"] != b"" or p_prev["trailing_script_pubkey"] != exp_spk.hex():
+  [ref     |logic         |survived     ] L 4021 [_verify_p2wsh_multisig_witness] or->and                      | if len(w_items) != m_req + 2 or w_items[0] != b"" or w_items[-1] != ws_bytes:
+  [ref     |logic         |survived     ] L 4048 [_verify_p2wsh_multisig_witness] or->and                      | if len(wit) != 2 or not is_valid_compressed_pubkey(wit[1].hex()) or hash160(wit[1]).hex() != reg_spk[4:]:
+  [ref     |logic         |survived     ] L 4114 [namecoin_retarget_ancestor_height] and->or                      | n_blocks_back = 2016 if ((height - 1) >= auxpow_start and height > 2016) else 2015
+  [ref     |logic         |survived     ] L 4189 [_check_namecoin_version_rules] and->or                      | if legacy_before != -1 and (height is None or height >= legacy_before):
+  [ref     |logic         |survived     ] L 4202 [_check_namecoin_version_rules] and->or                      | if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:
+  [ref     |logic         |survived     ] L 4205 [_check_namecoin_version_rules] and->or                      | if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:
+  [ref     |logic         |survived     ] L 4301 [verify_namecoin_auxpow] or->and                      | if ss.find(magic, mpos + 4) != -1 or mpos + 4 != pc:
+  [ref     |logic         |survived     ] L 4310 [verify_namecoin_auxpow] and->or                      | return got_sz == merkle_size and got_nonce == merkle_nonce
+  [ref     |logic         |survived     ] L 4390 [_bech32_convertbits] or->and                      | elif bits >= frombits or ((acc << (tobits - bits)) & maxv):
+  [ref     |logic         |survived     ] L 4432 [is_public_locator_host] or->and                      | if host_l == "localhost" or host_l.endswith(".localhost"):
+  [ref     |logic         |survived     ] L 4467 [split_authority_host_port] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 4467 [split_authority_host_port] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 4594 [validate_locator_uri] or->and                      | if base_k in _MAGNET_FORBIDDEN_BASE_KEYS or k_l == "x.pe" or k_l.startswith("x.pe."):
+[poc] vector-only oracle run finished with mutation_audit exit code 1 (non-zero => survivors exist that only the in-file self_test() kills)

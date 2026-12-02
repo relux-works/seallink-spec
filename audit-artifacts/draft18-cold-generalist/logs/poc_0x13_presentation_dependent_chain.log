@@ -1,0 +1,7 @@
+published vector d13-h1b-repeated-0x13-after-b2-pre-offer-rotation-admit: expected=ADMIT_AUTONOMOUS observed=('ADMIT_AUTONOMOUS', None)
+verifier X  same chain, bundle={B_2', B_3'}:            ('REFUSE', 'ORIGIN_BINDING_INVALID')
+verifier Y  same chain, bundle={B_3'} (B_2' withheld):   ('ADMIT_AUTONOMOUS', None)
+historical at_height=750000, bundle={B_2', B_3'}:       ('REFUSE', 'ORIGIN_BINDING_INVALID')
+historical at_height=750000, bundle={B_3'}:             ('ADMIT_AUTONOMOUS', None)
+0x0c part: published d8-r2g01 (invalid 0x0c preimage presented): ('ADMIT_WARD', None); identical chain, preimage withheld: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+RESULT: CONFIRMED identical chain -> Y admits the subject under B_3 (ADMIT_AUTONOMOUS) while X refuses ORIGIN_BINDING_INVALID; the on-chain 0x13 automaton outcome is chosen by whether the subject discloses its own committed B_2 preimage

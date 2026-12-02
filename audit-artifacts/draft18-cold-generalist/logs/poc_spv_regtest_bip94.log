@@ -1,0 +1,3 @@
+control: nTime(144) = nTime(143) - 600: nTime(144) > MTP (1796006000 > 1796003600) = True; SealLink Tier-2 -> ADMIT None (bridged=True); nc28.0 regtest BIP94 -> accept
+timewarp: nTime(144) = nTime(143) - 601: nTime(144) > MTP (1796005999 > 1796003600) = True; SealLink Tier-2 -> ADMIT None (bridged=True); nc28.0 regtest BIP94 -> REJECT time-timewarp-attack
+RESULT: CONFIRMED Tier-2 verifier admits a regtest header chain nc28.0 rejects (missing BIP94 timewarp rule)

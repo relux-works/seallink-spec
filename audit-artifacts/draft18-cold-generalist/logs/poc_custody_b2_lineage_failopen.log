@@ -1,0 +1,18 @@
+=== Part 1: reference verifier (origin_status runner) ===
+base vector: d11-0x13-voluntary-rebind-mode-none-exact-maturity-step3-admit expected ADMIT_AUTONOMOUS None
+  on-chain 0x13 on id/alice-v1 at h=749600: b2_reg=7ce2e14cf3df2845..:0 delay=144; tip=749800
+  b2_reg FIRSTUPDATE tx present in chain.txs: False
+  [A honest bundle, complete view] -> ('ADMIT_AUTONOMOUS', None)
+  [B B_1-holder bundle, complete view] -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+  [B' same + assert_binding_id=id(B_1)] -> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+  [C] view: names=['id/alice-v1', 'id/reg-d11'], b2_reg tx still in txs=False
+  [C B_1-holder bundle, view WITHOUT b2_reg lineage (expect rejected/B_1)] -> ('ADMIT_AUTONOMOUS', None)
+  [C' same + assert_binding_id=id(B_1)] -> ('ADMIT_AUTONOMOUS', None)
+  [C] effective_binding returned to entrypoints: {"name": "id/alice-v1", "registration": {"txid": "358d9e25e5f9c0b55a9a339ee6962d8984e17072294af8d44834fadf0ee71491", "vout": 0}, "owner_policy": {"kind": "key", "pk": "02c4e3ee0c248664ffe6f2b18d28a3a1766aa3b83e004e1d5430494dba7e4eba04"}, "rebind_events": [{"candidate_id": "b03c0c3334a76a9f2faf54c7249163653e2c1a48aa344134e2ea7d2e61a74dfd", "outcome": "rejected", "txid": "e3c0465589a8951e2726e2b8c94
+
+=== Part 2: reference cold-observer adapter silently drops b2_reg lineages at max_hint_names ===
+  [max_hint_names=64 (default)] names=['id/reb-a', 'id/reb-b', 'id/reb-c'] node_reachable=True bracket_consistent=True history_truncated={'id/reb-a': [False], 'id/reb-b': [False], 'id/reb-c': [False]}
+  [max_hint_names=2  (cap hit)] names=['id/reb-a', 'id/reb-b'] node_reachable=True bracket_consistent=True history_truncated={'id/reb-a': [False], 'id/reb-b': [False]}
+  capped view still carries the B->C 0x13 frame on id/reb-b: True; its b2_reg lineage id/reb-c present: False
+  [default max_hint_names=64, presenter bundle padded with 63 existing-name refs] #lineages=64 id/reb-b present=False id/reb-a carries 0x13 frame=True node_reachable=True bracket_consistent=True any_truncated=False
+RESULT: CONFIRMED same chain, same presenter bundle: complete-view verifier refuses superseded B_1 (ORIGIN_BINDING_INVALID) while a verifier whose ChainView lacks the b2_reg lineage treats the matured 0x13 as inert and ADMITs B_1; the reference adapter silently produces such a view (healthy, untruncated) when the presenter pads its bundle with 63 name references (default max_hint_names=64)

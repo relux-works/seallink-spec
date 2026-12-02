@@ -1,0 +1,8 @@
+SPEC-04:127 says: First observation in mempool permanently terminates that guardian's authority (`GUARDIAN_INACTIVE` on ward actions; `SEAL_SPENT` on direct seal check).
+SPEC-04:127 says: (only non-`vacant` burns or unconfirmed mempool halts record permanent outpoint closure)
+occurrences of 'halt_pending' in normative spec/*.md: 0 | vector d18-b07-guardian-shallow-active-to-vacant-halt-pending expects slot 1 == {'1': 'halt_pending'}
+slot 1: 0x12 activation 90ba9f98630b.. ; lawful halt be5633b28680.. confirmed at 750098 (tip 750100)
+[1] halt in mempool        -> slot1=halt_pending err=None journal closures=0
+[2] halt evicted (same J)   -> slot1=active err=None journal closures=0   <- prose: authority 'permanently terminated' at first mempool sight
+[3] prose closure recorded, halt confirmed (min_depth=1) -> slot1=contested_burned err=None; stateless same chain -> slot1=vacant
+RESULT: CONFIRMED SPEC-04 §3.4(4) mandates a permanent closure for unconfirmed mempool halts while the reference/vector use an undocumented non-closing halt_pending (guardian becomes active again after eviction); recording the prose closure instead turns the later clean active->vacant halt into contested_burned - implementations disagree on custody slot state

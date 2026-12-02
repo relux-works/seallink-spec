@@ -1,0 +1,7 @@
+ticket, tip_age =  3590s -> ('ADMIT', None)
+ticket, tip_age =  3601s -> ('REFUSE', 'TICKET_PROOF_INVALID')
+ticket, tip_age =  5399s -> ('REFUSE', 'TICKET_PROOF_INVALID')
+ticket, tip_age =  5401s -> ('REFUSE', 'CHAIN_TIP_STALE')
+inner verify_log_checkpoint(notarizations[0].head_checkpoint) at tip_age 3601 -> REFUSE CHAIN_TIP_STALE
+outer check_chain_observation(risk_class=2) at tip_age 3601 -> None
+RESULT: CONFIRMED inner CHAIN_TIP_STALE (class-1 cutoff) is rewritten to TICKET_PROOF_INVALID inside a class-2 gatekeeper admission, contradicting the normative verbatim-propagation rule

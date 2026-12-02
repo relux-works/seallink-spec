@@ -1,0 +1,11 @@
+[honest log] verify C1 (revoked+reinstated in cp2, allow_reinstatement=true) -> ('ADMIT', None)
+[honest log] verify C2 (never revoked)                                         -> ('ADMIT', None)
+[honest log] stateful checkpoint verification cp1 -> cp2                       -> ('ADMIT', 'ADMIT', None)
+[attack] bss.execute_security_case(log_fraud Mode 3 absent-slot on HONEST log) -> ('ADMIT', None)
+[attack] verify_log_fraud on the relying party's journal                       -> ('ADMIT', None, 'LOG_COMPROMISED')
+[after]  verify C1                                                              -> ('REFUSE', 'LOG_COMPROMISED')
+[after]  verify C2 (unrelated, never revoked)                                   -> ('REFUSE', 'LOG_COMPROMISED')
+[consistency] Mode 3 included-slot, same 2-transitions-in-one-checkpoint (1 -> 3)    -> ('REFUSE', 'CHAIN_FRAME_INVALID')  (tolerated)
+[control]     Mode 3 included-slot genuine substitution (same fixture shape)             -> ('ADMIT', None)  (fixture/proof plumbing is valid)
+
+RESULT: CONFIRMED an honest same-checkpoint revoke->reinstate lets any third party write durable LOG_COMPROMISED for the whole log (unrelated credentials included), while the included-slot branch tolerates the same behaviour

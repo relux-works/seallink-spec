@@ -1,0 +1,9 @@
+tools/seallink_verifier.py:2368  and->or   enumerated_by_CI=False killed   (not spent_by) and (not out.get("absent_from_utxo"))  [ERROR: seallink_verifier.self_test failed:]
+tools/seallink_verifier.py:4512  or->and   enumerated_by_CI=False killed   (cand["seq"] != prev_active_seq + 1) or ((cand["name"], _outpoint_key(cand["registration"])) in seen_binding_regs)  [ERROR: seallink_verifier.self_test failed:]
+tools/seallink_verifier.py:4558  or->and   enumerated_by_CI=False SURVIVED (b2_st != "valid") or (h_offer is None)
+tools/seallink_verifier.py:4833  or->and   enumerated_by_CI=False killed   (bseal_out.get("script_pubkey_hex") != bs_spk.hex()) or (not spent_match)  [FAILED with 1 error(s).]
+tools/seallink_verifier.py:4834  or->and   enumerated_by_CI=False killed   (not spent_match) or (not self._tx_satisfies_witness_w(bseal_tx, chain))  [FAILED with 1 error(s).]
+tools/seallink_verifier.py:6064  or->and   enumerated_by_CI=False killed   (awaiting_activation) or (active_binding.get("binding_mode") == "voluntary")  [FAILED with 1 error(s).]
+tools/seallink_verifier.py:7705  or->and   enumerated_by_CI=False SURVIVED (icp["log_id"] not in valid_lids) or (icp["role"] != role)
+tools/seallink_verifier.py:1374  and->or   enumerated_by_CI=False killed   (not self.is_regtest) and (self.voluntary_rebind_max_delay_blocks > self.name_expiry_blocks - 1000)  [ERROR: seallink_verifier.self_test failed: LedgerBindingProfile unexpectedly raised ValueError: voluntary_rebind_max_del]
+RESULT: CONFIRMED 2/8 security connectives excluded from the CI logic operator also SURVIVE the full CI oracle (incl. self_test) when mutated

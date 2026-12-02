@@ -1,0 +1,14 @@
+16 maps, innermost true (vector d17-h12 depth-16 analogue)
+   ext=a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101f5
+   container_depth=16 prose_accepts=True ref _is_valid_cbor_map=True verify_wire_bytes=True
+16 maps, innermost tag1(0) [epoch-time tag around int 0]
+   ext=a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101c100
+   container_depth=16 prose_accepts=True ref _is_valid_cbor_map=False verify_wire_bytes=(False, 'WIRE_SIGNATURE')
+17 maps, innermost true
+   ext=a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101a101f5
+   container_depth=17 prose_accepts=False ref _is_valid_cbor_map=False verify_wire_bytes=(False, 'WIRE_SIGNATURE')
+1 map, value tag1(tag1(...16 tags...(0)))
+   ext=a101c1c1c1c1c1c1c1c1c1c1c1c1c1c1c1c100
+   container_depth=1 prose_accepts=True ref _is_valid_cbor_map=False verify_wire_bytes=(False, 'WIRE_SIGNATURE')
+SPEC-01 §4.1 text: "max container nesting depth 16 (root map = depth 1)"; seallink_ref._cbor_consume_item increments depth for major type 6 (tags).
+RESULT: CONFIRMED reference counts CBOR tags toward the depth-16 bound; container-only depth-16 extension maps with a tag are refused (WIRE_SIGNATURE) contrary to prose

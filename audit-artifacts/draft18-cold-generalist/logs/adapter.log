@@ -1,0 +1,5 @@
+nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 80B 0x13 cold maturity MTP + first_error_height + nVersion + bracket/retry + R1-B transactional clock & recheck + R3-H1 no-resurrection + A-1 absent_from_utxo + A-2 orphan filter + A-3 cache invalidation + A-4/R2-A-01/02 scoped truncated history + A-5/R2-A-03/L4-16 chained mempool name updates + A-9/L4-13 non-regtest clock guard + A-11 chain/txindex + A-13 strict gettxout + H-23 dup SLNK + D17-B15 branch P2WSH recovery + D17-H24 hop-cap fail-closed + D17-H25 mempool race recheck + L4-17/18/19/20/21/22)
+
+real	0m0.212s
+user	0m0.193s
+sys	0m0.017s

@@ -1,0 +1,5 @@
+RUNNERS.md§6.1 line 251 requires asserting `expected_journal_commitment`; occurrences in vectors: {'trace-01-mail-offline-revoke.json': 0, 'trace-02-guardian-succession-assent.json': 0, 'trace-03-delegation-pool-single-use.json': 0, 'trace-04-agent-guardian-intake.json': 0}; referenced by speclint oracle: False
+RUNNERS.md§6.2 line 252 requires asserting `expected_active_name`; occurrences in vectors: {'trace-01-mail-offline-revoke.json': 0, 'trace-02-guardian-succession-assent.json': 0, 'trace-03-delegation-pool-single-use.json': 0, 'trace-04-agent-guardian-intake.json': 0}; referenced by speclint oracle: False
+RUNNERS.md declared version: 1.0.0-draft.17 (spec/ and registry/ are 1.0.0-draft.18)
+RUNNERS.md §1 claims 42 security runners; distinct runners used: 43
+RESULT: CONFIRMED 4 runner-contract vs vector mismatches (contract fields absent from vectors / stale version / runner count)

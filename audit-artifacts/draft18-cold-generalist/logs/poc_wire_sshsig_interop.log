@@ -1,0 +1,9 @@
+signing_digest = 007a8ec60fbb7d51ed8e67aeb86d8488fa40627774aa85f7bfee900e27f20197
+ssh-keygen blob: version=1 keytype=ssh-ed25519 namespace=b'seallink-v1' reserved=b'' hash_alg=b'sha512' sigtype=ssh-ed25519
+reference preimage length = 103
+(3) preimage == SSHSIG||string(ns)||string(reserved)||string(hash_alg)||string(SHA512(digest)) from stock blob: True
+(1a) sl.ssh_ed25519_verify(stock ssh-keygen sig) = True
+(1b) verify_wire_bytes(owner-command signed by stock ssh-keygen) = True
+(2) ssh-keygen -Y check-novalidate(reference sig) rc=0 out='Good "seallink-v1" signature with ED25519 key SHA256:WtWFBRlXT9T80xHBQniJ4l4QQVD5Ga3oc1cSYzilrMI'
+golden sshsig_real_keygen vector re-verifies: True
+RESULT: NOT CONFIRMED (SSHSIG preimage is byte-exact and interoperable with stock OpenSSH in both directions)

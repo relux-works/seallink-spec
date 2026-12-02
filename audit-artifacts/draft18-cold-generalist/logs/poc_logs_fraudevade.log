@@ -1,0 +1,10 @@
+[N=16000] stateful verifier: head cp_N (revocation in batch_root, omitted from denials_root) -> ('ADMIT', None)
+[N=16000] stateful verifier: revoked diploma (issued at seq 1)                              -> ('ADMIT', None)
+[N=16000] Mode 2 revocation_omission fraud proof (conforming budget 16384)                 -> ('ADMIT', None)
+[N=16000] same proof with max_total_0x14_steps = 2^20 (non-conforming)                     -> ('ADMIT', None)   [13.5s]
+[N=16400] stateful verifier: head cp_N (revocation in batch_root, omitted from denials_root) -> ('ADMIT', None)
+[N=16400] stateful verifier: revoked diploma (issued at seq 1)                              -> ('ADMIT', None)
+[N=16400] Mode 2 revocation_omission fraud proof (conforming budget 16384)                 -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+[N=16400] same proof with max_total_0x14_steps = 2^20 (non-conforming)                     -> ('ADMIT', None)   [15.5s]
+
+RESULT: CONFIRMED beyond 16385 checkpoints in one log, Mode 2 fraud is unprovable for every conforming verifier while stateful verifiers keep admitting the revoked credential (handover cadence is only a SHOULD)

@@ -1,0 +1,18 @@
+=== Part A: ticket verification needs a live Tier-1 node ===
+[A0] baseline hardened 2-of-3 ticket (Tier-1 ChainView)                -> ('ADMIT', None)
+[A1] light client: no txindex                                         -> ('REFUSE', 'CHAIN_UNHEALTHY')
+[A2] offline / no comparison peer                                    -> ('REFUSE', 'CHAIN_UNHEALTHY')
+[A3] same bundle verified offline 5401 s later                        -> ('REFUSE', 'CHAIN_TIP_STALE')
+[A4] ArtifactTicket: additionalProperties=False, SPV-capable members: NONE; chain anchors are bare Hex64 txids: ['release_anchor_txid', 'release_checkpoint_txid', 'release_head_checkpoint_txid']
+[A4] NotarizationTicketEntry: additionalProperties=False, SPV-capable members: NONE; chain anchors are bare Hex64 txids: ['anchor_txid', 'checkpoint_txid', 'head_checkpoint_txid']
+[A4] AbsentNotaryProof: additionalProperties=False, SPV-capable members: NONE; chain anchors are bare Hex64 txids: ['head_checkpoint_txid']
+[A5] verify_artifact_ticket params: ['ticket_obj', 'policy', 'chain', 'journal', 'provisional_revocations', 'origin_bundles_by_oid', 'origin_bundle', '_step_budget']
+[A5] verify_artifact_ticket calls check_chain_observation: True; calls verify_tier2_name_history_page: False
+[A6] registry/object-types.json seallink-ticket/1: 'Offline-verifiable artifact admission bundle carrying canoni...'
+
+=== Part B: Tier-2 page freshness is presenter-chosen ===
+[B1] full page, current_time = tip nTime + 10 years (name long expired: D=30) -> ADMIT None; verified_tip_height=661
+[B2] prefix page withholding the 659 transfer, current_time = real tip time -> ADMIT None; final_owner_policy == pre-transfer K: True
+[B3] Tier-1 analogue (tip header 10 years old)                       -> ('REFUSE', 'CHAIN_TIP_STALE')
+[B4] Tier-2 result members (no registration outpoint, no tip-age/staleness signal): ['final_owner_policy', 'name', 'next_header_checkpoint', 'verified_tip_height', 'verified_updates']
+RESULT: CONFIRMED Tier-2 gatekeeper path is incomplete (ticket needs live Tier-1, Tier-2 output unconsumed, page freshness unbound to current_time)

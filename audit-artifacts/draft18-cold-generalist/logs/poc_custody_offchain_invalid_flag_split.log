@@ -1,0 +1,8 @@
+base vector: d13-h1b-repeated-0x13-after-b2-pre-offer-rotation-admit -> ('ADMIT_AUTONOMOUS', None) (expected ADMIT_AUTONOMOUS None )
+re-encoded B_1 -> B_2 frame occurrences: 2
+re-encoded B_2 -> B_3 frame occurrences: 2
+V1 (same chain; bundle = [B_2 preimage, B_3]) last rebind outcome == 'rejected' check -> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+V1 (same chain; bundle = [B_2 preimage, B_3]) verdict -> ('REFUSE', 'ORIGIN_BINDING_INVALID')
+V2 (same chain; bundle = [B_3])               verdict + (promoted, active=B_3) check -> ('ADMIT_AUTONOMOUS', None)
+at_height=749943 (inside B_2->B_3 quiet window, 0x13 at 749800, D=144): V1 -> ('REFUSE', 'ORIGIN_BINDING_INVALID')   V2 -> ('REFUSE', 'RECOVERY_FORBIDDEN')
+RESULT: CONFIRMED identical ChainView: verifier holding the committed B_2 preimage treats the B_2->B_3 0x13 as inert (origin stuck, ORIGIN_BINDING_INVALID) while a verifier without it promotes B_3 and ADMITs - the 'purely on-chain' 0x13 filter depends on off-chain JSON (active_binding_invalid)

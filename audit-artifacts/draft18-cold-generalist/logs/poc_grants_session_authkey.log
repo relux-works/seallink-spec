@@ -1,0 +1,6 @@
+session open (named recipient, sets.auth key K) -> ADMIT None
+bearer use before revocation                  -> ADMIT None
+signed invocation with K after revocation     -> REFUSE SEAL_SPENT
+session extend with K after revocation        -> REFUSE SEAL_SPENT
+bearer use AFTER K revoked                    -> ADMIT None
+RESULT: CONFIRMED bearer session outlives revocation of the named recipient's sets.auth key (until session.exp)

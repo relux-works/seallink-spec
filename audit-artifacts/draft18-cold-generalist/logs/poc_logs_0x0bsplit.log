@@ -1,0 +1,10 @@
+[pre-0x0b, tip 750210] cold verify C_old (head = L0 terminal)                 -> ('ADMIT', None)
+[pre-0x0b] Verifier A persists L0 terminal log-head                                 -> ('ADMIT', None)
+[post-0x0b, tip 750320] Verifier A (stateful) C_old (h_anchor 750100 < h_c 750150)     -> ('ADMIT', None)
+[post-0x0b] Verifier A (stateful) C_new (K2, after rotation)                          -> ('ADMIT', None)
+[post-0x0b] Verifier B (cold) C_old (h_anchor 750100 < h_c 750150)                    -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+[post-0x0b] Verifier B (cold) C_new (K2, after rotation)                              -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+[post-0x0b] Verifier B' (stateful, late) verify L1 head checkpoint                    -> ('REFUSE', 'CRED_ISSUER_CLOSED'); closures written=1
+[post-0x0b] Verifier B (cold) C_old using L0 terminal as head instead                  -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+
+RESULT: CONFIRMED 0x0b with h_c before a handover splits conforming verifiers permanently (stateful ADMIT vs cold CRED_ISSUER_CLOSED) and kills items with h_anchor < h_c for every new verifier

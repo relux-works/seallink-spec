@@ -1,0 +1,4 @@
+# git status --short / git diff --stat in a fresh worktree of 4522c4b after PYTHONHASHSEED=7 python3 -B tools/gen_vectors.py
+# (empty below = byte-identical regeneration of all 9 suites)
+## status:
+## diffstat:
