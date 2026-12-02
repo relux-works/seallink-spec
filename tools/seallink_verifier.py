@@ -180,11 +180,31 @@ def _outpoint_key(op: dict[str, Any]) -> str:
     return f"{op['txid']}:{op['vout']}"
 
 
+def _compile_spk_safe(pol: Any) -> bytes | None:
+    """Compile a ScriptPolicy to raw scriptPubKey bytes or extract spk_hex from unknown_unspent_spk without raising ValueError (D19-FIX-04 #3)."""
+    if not isinstance(pol, dict):
+        return None
+    if pol.get("kind") == "unknown_unspent_spk":
+        sh = pol.get("spk_hex")
+        if isinstance(sh, str) and len(sh) >= 2 and len(sh) % 2 == 0:
+            try:
+                return bytes.fromhex(sh)
+            except ValueError:
+                return None
+        return None
+    try:
+        return sl.compile_script_policy(pol)[0]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
 def _name_pin_equal(a: dict[str, Any] | None, b: dict[str, Any] | None) -> bool:
     """Exact NamePin equality (name, registration, compiled scriptPubKey of owner_policy) (Decision 4, L-4, B-14, L5-L15)."""
     if not isinstance(a, dict) or not isinstance(b, dict) or a.get("name") != b.get("name") or a.get("registration") != b.get("registration"):
         return False
-    return sl.compile_script_policy(a["owner_policy"])[0] == sl.compile_script_policy(b["owner_policy"])[0]
+    sa = _compile_spk_safe(a.get("owner_policy"))
+    sb = _compile_spk_safe(b.get("owner_policy"))
+    return sa is not None and sb is not None and sa == sb
 
 
 def _same_actor_reg(a: dict[str, Any] | None, b: dict[str, Any] | None) -> bool:
@@ -3191,7 +3211,9 @@ class Tier1Verifier:
             mempool_list = [mu for mu in name_rec.get("_mempool_updates", []) if isinstance(mu, dict)]
             if mempool_list and not has_baseline:
                 baseline_entry = name_rec.get("_value_obj", {}).get("link", {}).get(role)
-                baseline_owner_spk, _ = sl.compile_script_policy(last_confirmed["owner_policy"])
+                baseline_owner_spk = _compile_spk_safe(last_confirmed.get("owner_policy"))
+                if baseline_owner_spk is None:
+                    return None, "NAME_HISTORY_UNAVAILABLE"
                 has_baseline = True
             for mu in mempool_list:
                 if mu.get("unparseable"):
@@ -4983,10 +5005,8 @@ class Tier1Verifier:
                 if cls_u["status"] != "ok" or cls_u["custody_broken"]:
                     return "invalid"
             if uh >= invariant_from_h:
-                try:
-                    if sl.compile_script_policy(u["owner_policy"])[0].hex() != b2_spk_hex:
-                        return "invalid"
-                except (ValueError, KeyError, TypeError):
+                u_spk_b = _compile_spk_safe(u.get("owner_policy"))
+                if u_spk_b is None or u_spk_b.hex() != b2_spk_hex:
                     return "invalid"
             try:
                 parsed_u = sl.parse_name_output(bytes.fromhex(u["output_script_hex"]))
@@ -5044,11 +5064,8 @@ class Tier1Verifier:
             if cls_u["status"] != "ok" or cls_u["custody_broken"]:
                 return False, None
             if (h_offer is not None and h_offer <= uh <= since_h) or (h_offer is None and uh == since_h):
-                try:
-                    u_spk_hex = sl.compile_script_policy(u["owner_policy"])[0].hex()
-                except (ValueError, KeyError, TypeError):
-                    return False, None
-                if u_spk_hex != b2_spk_hex:
+                u_spk_b = _compile_spk_safe(u.get("owner_policy"))
+                if u_spk_b is None or u_spk_b.hex() != b2_spk_hex:
                     return False, None
             if not activated and uh >= since_h and cls_u["owner_authored"]:
                 vobj, verr = self._parse_update_value(u, b2_name)
@@ -6062,21 +6079,18 @@ class Tier1Verifier:
                     continue
                 if offer_idx >= 1 and (u_offer.get("op") != "NAME_UPDATE" or not cls_off["same_owner"]):
                     continue
-                try:
-                    b2_spk_offer = sl.compile_script_policy(u_offer["owner_policy"])[0].hex()
-                except (ValueError, KeyError, TypeError):
+                b2_spk_b_off = _compile_spk_safe(u_offer.get("owner_policy"))
+                if b2_spk_b_off is None:
                     continue
+                b2_spk_offer = b2_spk_b_off.hex()
                 pout13 = chain.get_output(ptxid, pvout)
                 if not isinstance(pout13, dict) or pout13.get("script_pubkey_hex") != b2_spk_offer:
                     continue
                 # Verify b2_reg script invariance from h_offer through h_13
                 pre_inv_ok = True
                 for u_pre in b2_upds[offer_idx:]:
-                    try:
-                        if sl.compile_script_policy(u_pre["owner_policy"])[0].hex() != b2_spk_offer:
-                            pre_inv_ok = False
-                            break
-                    except (ValueError, KeyError, TypeError):
+                    u_pre_spk = _compile_spk_safe(u_pre.get("owner_policy"))
+                    if u_pre_spk is None or u_pre_spk.hex() != b2_spk_offer:
                         pre_inv_ok = False
                         break
                 if not pre_inv_ok:
