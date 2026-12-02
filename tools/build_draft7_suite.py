@@ -3038,13 +3038,17 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         c_sub_id = sl.object_id(c_sub)
         fx_f["bundle"]["framework_contract"] = fw_obj
         fx_f["bundle"]["contract"] = c_sub
-        # Re-sign contract assents for c_sub_id!
+        # Re-sign contract assents for c_sub_id AND framework_assents for fw_id (D19-FIX-14)!
         new_ass = []
+        fw_ass = []
         for a in fx_f["bundle"]["contract_assents"]:
             ap = {**a["payload"], "target_id": c_sub_id}
             sk_a = fx_f["_keys"]["alice_gr"]["sk"] if ap["party_id"] == "client-1" else fx_f["_keys"]["agent_req"]["sk"]
             new_ass.append(sl.sign_envelope(ap, [sk_a]))
+            ap_fw = {**a["payload"], "nonce": _h32(f"d7-fwa-{ap['party_id']}"), "target_id": fw_id}
+            fw_ass.append(sl.sign_envelope(ap_fw, [sk_a]))
         fx_f["bundle"]["contract_assents"] = new_ass
+        fx_f["bundle"]["framework_assents"] = fw_ass
         gp_f = {**fx_f["bundle"]["grants"][0]["payload"], "contract_id": c_sub_id}
         g_f = sl.sign_envelope(gp_f, [fx_f["_keys"]["alice_gr"]["sk"]])
         gid_f = sl.object_id(gp_f)

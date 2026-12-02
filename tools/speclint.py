@@ -13,7 +13,7 @@ Validates:
   7. Every SPEC-*.md carries Status, Evidence / Maturity, References, and Security Considerations.
   8. Full cryptographic & structural re-verification of all vectors/*.json via seallink_ref.py.
   9. LIVE EXECUTION of trace-01, trace-02, trace-03, trace-04, negative semantic & SL-ORIG-016
-     fixtures, ALL 89/89 refusal codes in refusal-coverage-matrix.json, and ALL 40/40 registered
+     fixtures, ALL 90/90 refusal codes in refusal-coverage-matrix.json, and ALL 40/40 registered
      object types through tools/seallink_verifier.py — asserting computed verdicts, refusal codes,
      and journal hash-chain commitments match expected values.
  10. Full Draft 2020-12 metaschema + instance validation of all vectors, emitted JournalEntry
@@ -67,6 +67,7 @@ REFUSAL_PREFIXES = (
 )
 
 RULE_ID_RE = re.compile(r"`(SL-[A-Z]+-\d{3})`")
+VECTOR_RULE_ID_RE = re.compile(r"\b(SL-[A-Z]+-\d{3})\b")
 TYPE_RE = re.compile(r"\b(seallink-[a-z0-9-]+/\d+)\b")
 CODE_RE = re.compile(r"\b((?:" + "|".join(REFUSAL_PREFIXES) + r")[A-Z0-9_]+)\b")
 DOMAIN_ONLY_TAGS = frozenset({
@@ -88,6 +89,7 @@ DOMAIN_ONLY_TAGS = frozenset({
     "seallink-smt-empty/1",
     "seallink-smt-leaf/1",
     "seallink-smt-node/1",
+    "seallink-pii-disclosure/1",
 })
 BASE_NON_REFUSAL_IDENTIFIERS = frozenset({
     "NAME_NEW",
@@ -262,7 +264,7 @@ def execute_traces_and_matrix(
     *,
     fail_fast: bool = False,
 ) -> tuple[int, int, int]:
-    """Execute ALL traces (trace-01..04), ALL 89/89 refusal-coverage-matrix cases,
+    """Execute ALL traces (trace-01..04), ALL 90/90 refusal-coverage-matrix cases,
     ALL security-conformance cases, and 10 live verifier-mutation tests via Tier1Verifier.
     """
     exec_checks = 0
@@ -590,7 +592,7 @@ def execute_traces_and_matrix(
                         _assert_journal_write(res.journal_writes[1], st["settlement_journal_write"], f"trace-04/step-{st['step']}/settlement", errors)
             exec_checks += 1
 
-    # --- Execute refusal-coverage-matrix.json (MUST cover 100% = 89/89 refusal codes, all tagged with module!) ---
+    # --- Execute refusal-coverage-matrix.json (MUST cover 100% = 90/90 refusal codes, all tagged with module!) ---
     valid_modules = {"core", "bearer-sessions", "service-migration", "federated-screening", "artifact-notarization", "webauthn-fido2"}
     if fail_fast and errors:
         return exec_checks, len(covered_refusals), 0
@@ -866,6 +868,23 @@ def verify_all_vectors(
                         errors.append(f"wire smt256_multi_leaf proof failed for key {pf_m.get('key')}")
                     checked += 1
                 checked += 1
+            if "auxpow_expected_index_goldens" in alp:
+                for aeg in alp["auxpow_expected_index_goldens"]:
+                    got_idx = sl.auxpow_expected_index(int(aeg["nonce"]), int(aeg["chain_id"]), int(aeg["merkle_size"]))
+                    if got_idx != int(aeg["expected_index"]):
+                        errors.append(f"wire auxpow_expected_index_goldens '{aeg['id']}': expected {aeg['expected_index']}, got {got_idx}")
+                    checked += 1
+            if "pii_disclosure_golden" in alp:
+                pdg = alp["pii_disclosure_golden"]
+                got_pd = sl.pii_disclosure_digest(
+                    pdg["holder"],
+                    pdg["recipient"],
+                    pdg["vault"],
+                    pdg["fields"],
+                )
+                if got_pd != pdg["expected_fields_sha256"]:
+                    errors.append(f"wire pii_disclosure_golden mismatch: {got_pd} != {pdg['expected_fields_sha256']}")
+                checked += 1
 
     if fail_fast and errors:
         return checked, 0, 0, 0
@@ -877,6 +896,14 @@ def verify_all_vectors(
             spk, ws = sl.compile_script_policy(item["policy"])
             if spk.hex() != item["script_pubkey_hex"] or (ws.hex() if ws else "") != item["witness_script_hex"]:
                 errors.append(f"ledger script_policy '{item['id']}' mismatch")
+            checked += 1
+        for item in v.get("script_policies_negative", []):
+            try:
+                sl.compile_script_policy(item["policy"])
+                errors.append(f"ledger script_policy negative '{item['id']}' unexpectedly compiled")
+            except ValueError as exc:
+                if str(exc) != item["expected_refusal"]:
+                    errors.append(f"ledger script_policy negative '{item['id']}' wrong refusal: {exc}")
             checked += 1
         for item in v.get("bip68_csv_golden", []):
             got_enc = sl.encode_script_int(int(item["delay_blocks"])).hex()
@@ -1244,34 +1271,36 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="SealLink specification consistency, schema, and executable verifier linter.")
     parser.add_argument("--require-jsonschema", action="store_true", help="Fail if 'jsonschema' package is unavailable.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
+    parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() suites and validate strictly against published vectors/*.json + schemas/ (D19-DEC-10B).")
     args = parser.parse_args()
 
     errors: list[str] = []
     warnings: list[str] = []
 
-    # 0. Reference crypto, verifier, & cold RPC adapter self-tests
-    try:
-        sl.self_test()
-    except AssertionError as exc:
-        errors.append(f"seallink_ref.self_test failed: {exc}")
-    if args.fail_fast and errors:
-        print(f"ERROR: {errors[0]}")
-        return 1
-    try:
-        sv.self_test()
-    except AssertionError as exc:
-        errors.append(f"seallink_verifier.self_test failed: {exc}")
-    if args.fail_fast and errors:
-        print(f"ERROR: {errors[0]}")
-        return 1
-    import nc_rpc_adapter as nca
-    try:
-        nca.self_test()
-    except AssertionError as exc:
-        errors.append(f"nc_rpc_adapter.self_test failed: {exc}")
-    if args.fail_fast and errors:
-        print(f"ERROR: {errors[0]}")
-        return 1
+    # 0. Reference crypto, verifier, & cold RPC adapter self-tests (skipped under --vectors-only)
+    if not args.vectors_only:
+        try:
+            sl.self_test()
+        except AssertionError as exc:
+            errors.append(f"seallink_ref.self_test failed: {exc}")
+        if args.fail_fast and errors:
+            print(f"ERROR: {errors[0]}")
+            return 1
+        try:
+            sv.self_test()
+        except AssertionError as exc:
+            errors.append(f"seallink_verifier.self_test failed: {exc}")
+        if args.fail_fast and errors:
+            print(f"ERROR: {errors[0]}")
+            return 1
+        import nc_rpc_adapter as nca
+        try:
+            nca.self_test()
+        except AssertionError as exc:
+            errors.append(f"nc_rpc_adapter.self_test failed: {exc}")
+        if args.fail_fast and errors:
+            print(f"ERROR: {errors[0]}")
+            return 1
 
     # 1. Load registries & enforce exact 10-registry normative allowlist (Q7d: zero exploratory-draft leakage!)
     registries: dict[str, Any] = {}
@@ -1582,14 +1611,47 @@ def main() -> int:
     for sname_c, sdoc_c in schemas.items():
         _audit_closed_objects(sdoc_c, sname_c)
 
-    # (c2) D18-B12 / R17-8 H-3: Verify runner-contract.schema.json has ZERO empty {} runner input stubs
-    #      AND verify object-types.json max_bytes / flags parity against schemas & prose!
+    # (c2) D18-B12 / D19-DEC-10A: Inspect ALL 58 runner schemas in MatrixCase/SecurityCase allOf -> then.properties.inputs
+    #      to verify ZERO empty {} or open runner input stubs exist, AND verify object-types.json parity!
     rc_sch = schemas.get("runner-contract.schema.json", {})
     if isinstance(rc_sch, dict):
-        for def_k, def_v in rc_sch.get("$defs", {}).items():
-            if def_k.endswith("Inputs") and isinstance(def_v, dict):
-                if def_v.get("type") != "object" or def_v.get("additionalProperties") is not False or not def_v.get("properties"):
-                    errors.append(f"D18-B12: schemas/runner-contract.schema.json#/$defs/{def_k} MUST be a closed typed object with explicit properties")
+        rc_defs = rc_sch.get("$defs", {})
+        checked_runners = 0
+        for case_def_k, expected_cnt in (("MatrixCase", 15), ("SecurityCase", 43)):
+            case_def = rc_defs.get(case_def_k, {})
+            branches = case_def.get("allOf", []) if isinstance(case_def, dict) else []
+            if len(branches) != expected_cnt:
+                errors.append(
+                    f"D19-DEC-10A: schemas/runner-contract.schema.json#/$defs/{case_def_k}.allOf has {len(branches)} runners (expected {expected_cnt})"
+                )
+            for b_idx, br in enumerate(branches):
+                if not isinstance(br, dict):
+                    errors.append(f"D18-B12: {case_def_k}.allOf[{b_idx}] is not an object")
+                    continue
+                r_name = (
+                    br.get("if", {}).get("properties", {}).get("runner", {}).get("const")
+                    if isinstance(br.get("if"), dict)
+                    else None
+                )
+                inp_sch = (
+                    br.get("then", {}).get("properties", {}).get("inputs")
+                    if isinstance(br.get("then"), dict)
+                    else None
+                )
+                if not isinstance(r_name, str) or not isinstance(inp_sch, dict):
+                    errors.append(f"D18-B12: {case_def_k}.allOf[{b_idx}] missing runner const or then.properties.inputs")
+                    continue
+                checked_runners += 1
+                if (
+                    inp_sch.get("type") != "object"
+                    or inp_sch.get("additionalProperties") is not False
+                    or not inp_sch.get("properties")
+                ):
+                    errors.append(
+                        f"D18-B12: runner-contract.schema.json {case_def_k}[{r_name}].inputs MUST be a closed typed object with explicit properties"
+                    )
+        if checked_runners < 58:
+            errors.append(f"D18-B12: checked only {checked_runners} runner input schemas in runner-contract.schema.json (expected >= 58)")
     if "object-types.json" in registries:
         reg_internal = set(registries["object-types.json"].get("reserved_internal_domains", []))
         if reg_internal != set(DOMAIN_ONLY_TAGS):
@@ -1710,7 +1772,7 @@ def main() -> int:
             sid = sdoc.get("$id", "")
             if f"/releases/v{cur_ver}/schemas/{sname}" not in sid:
                 errors.append(f"schemas/{sname}: $id '{sid}' does not match current version v{cur_ver}")
-        ver_check_files = list(normative_files) + [ROOT / "CONFORMANCE.md"] + sorted((ROOT / "guides").glob("*.md"))
+        ver_check_files = list(normative_files) + [ROOT / "CONFORMANCE.md", ROOT / "vectors" / "RUNNERS.md"] + sorted((ROOT / "guides").glob("*.md"))
         for vpath in ver_check_files:
             if not vpath.exists():
                 continue
@@ -1741,13 +1803,13 @@ def main() -> int:
             for rfk in ("rule", "violated_rule", "rule_id", "rule_ids", "rules"):
                 rv_r = node.get(rfk)
                 if isinstance(rv_r, str):
-                    for rid_tok in RULE_ID_RE.findall(rv_r):
+                    for rid_tok in VECTOR_RULE_ID_RE.findall(rv_r):
                         if rid_tok not in rule_locations:
                             errors.append(f"{ctx}.{rfk}: undeclared rule ID '{rid_tok}'")
                 elif isinstance(rv_r, list):
                     for r_item in rv_r:
                         if isinstance(r_item, str):
-                            for rid_tok in RULE_ID_RE.findall(r_item):
+                            for rid_tok in VECTOR_RULE_ID_RE.findall(r_item):
                                 if rid_tok not in rule_locations:
                                     errors.append(f"{ctx}.{rfk}: undeclared rule ID '{rid_tok}'")
             for k_v, v_v in node.items():
@@ -1759,7 +1821,7 @@ def main() -> int:
     for vname_r, vdoc_r in vectors.items():
         _audit_vector_refusals(vdoc_r, vname_r)
 
-    # 7c. D18-DEC-4 / D18-B11: Strict ChainView & Witness Profile W fixture integrity gate!
+    # 7c. D18-DEC-4 / D19-DEC-10A: Strict ChainView Physical-Consistency & Witness Profile W Gate!
     def _audit_chainview_integrity(
         ch_d: dict[str, Any],
         ctx: str,
@@ -1772,19 +1834,65 @@ def main() -> int:
         if not allow_bad_blocks and isinstance(blocks, dict):
             vals = list(blocks.values())
             if len(set(vals)) != len(vals):
-                errors.append(f"D18-DEC-4 fixture integrity ({ctx}): blocks maps two distinct hashes to the same height")
+                errors.append(f"D19-DEC-10A physical consistency ({ctx}): blocks maps two distinct hashes to the same height")
             th = ch_d.get("tip_hash")
             th_h = ch_d.get("tip_height")
             if isinstance(th, str) and isinstance(th_h, int) and th in blocks and blocks[th] != th_h:
-                errors.append(f"D18-DEC-4 fixture integrity ({ctx}): blocks[tip_hash]={blocks[th]} != tip_height={th_h}")
+                errors.append(f"D19-DEC-10A physical consistency ({ctx}): blocks[tip_hash]={blocks[th]} != tip_height={th_h}")
         txs = ch_d.get("txs")
         if not isinstance(txs, dict):
             return
+        # Track physical-chain invariants across positive fixtures:
+        #   (1) <=1 confirmed spender per (txid, vout)
+        #   (2) funding_h < spend_h on every confirmed spend
+        #   (3) single MTP (block_time) per height across block_times, txs, names, name_registrations
+        #   (4) single confirming block (height, hash) per txid
+        #   (5) single scriptPubKey per outpoint between txs and names/name_registrations
+        #   (6) materialized indexed zero-value outputs[] (no bare opreturn_hex shortcuts)
+        confirmed_spenders: dict[tuple[str, int], str] = {}
+        same_h_deps: dict[str, set[str]] = {}
+        mtp_by_height: dict[int, int] = {}
+        tx_block_loc: dict[str, tuple[int, str]] = {}
+        raw_btimes = ch_d.get("block_times")
+        if is_positive and isinstance(raw_btimes, dict):
+            for hk_bt, hv_bt in raw_btimes.items():
+                if isinstance(hv_bt, int) and not isinstance(hv_bt, bool):
+                    try:
+                        mtp_by_height[int(hk_bt)] = hv_bt
+                    except ValueError:
+                        pass
         for txid_k, tx_v in txs.items():
             if not isinstance(tx_v, dict):
                 continue
+            tx_h = tx_v.get("confirmed_height")
+            tx_confirmed = isinstance(tx_h, int) and not isinstance(tx_h, bool)
+            tx_bh = tx_v.get("block_hash")
             if is_positive and "opreturn_hex" in tx_v:
-                errors.append(f"D18-DEC-4 fixture integrity ({ctx} tx {txid_k[:12]}): positive fixture MUST use indexed outputs[] instead of bare opreturn_hex")
+                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}): positive fixture MUST use indexed outputs[] instead of bare opreturn_hex")
+            if is_positive and tx_confirmed:
+                if isinstance(tx_bh, str):
+                    tx_block_loc[txid_k] = (tx_h, tx_bh)
+                    if not allow_bad_blocks and isinstance(blocks, dict) and blocks.get(tx_bh) != tx_h:
+                        errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}): block_hash not bound to confirmed_height={tx_h} in blocks")
+                tx_bt = tx_v.get("block_time")
+                if isinstance(tx_bt, int) and not isinstance(tx_bt, bool):
+                    prev_bt = mtp_by_height.get(tx_h)
+                    if prev_bt is not None and prev_bt != tx_bt:
+                        errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}): conflicting MTP at h={tx_h} ({tx_bt} != {prev_bt})")
+                    else:
+                        mtp_by_height[tx_h] = tx_bt
+            outs_m = tx_v.get("outputs") if isinstance(tx_v.get("outputs"), dict) else {}
+            if is_positive:
+                for vk_o, ov_o in outs_m.items():
+                    if not isinstance(ov_o, dict):
+                        continue
+                    spk_o = ov_o.get("script_pubkey_hex")
+                    if isinstance(spk_o, str) and spk_o.startswith("6a"):
+                        try:
+                            if sl.is_slnk_opreturn(bytes.fromhex(spk_o)) and ov_o.get("value_sat") != 0:
+                                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}:{vk_o}): SLNK OP_RETURN must have value_sat == 0")
+                        except ValueError:
+                            pass
             if not allow_bad_prevout:
                 for inp_i, inp_v in enumerate(tx_v.get("inputs") or []):
                     if not isinstance(inp_v, dict):
@@ -1797,15 +1905,87 @@ def main() -> int:
                         if isinstance(p_outs, dict) and str(pv_i) in p_outs:
                             out_spk = p_outs[str(pv_i)].get("script_pubkey_hex")
                             if isinstance(out_spk, str) and out_spk != in_spk:
-                                errors.append(f"D18-DEC-4 fixture integrity ({ctx} tx {txid_k[:12]} in[{inp_i}]): prevout_script_pubkey_hex disagrees with funding tx output")
-            if is_positive and tx_v.get("confirmed_height") is not None:
-                outs_m = tx_v.get("outputs") if isinstance(tx_v.get("outputs"), dict) else {}
-                has_slnk_out = any(
-                    isinstance(ov, dict) and isinstance(ov.get("script_pubkey_hex"), str) and ov["script_pubkey_hex"].startswith("6a05534c4e4b")
-                    for ov in outs_m.values()
-                )
+                                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): prevout_script_pubkey_hex disagrees with funding tx output")
+                    if is_positive and tx_confirmed and isinstance(ptx_id, str) and isinstance(pv_i, int) and not isinstance(pv_i, bool):
+                        op_key = (ptx_id, pv_i)
+                        prior_sp = confirmed_spenders.get(op_key)
+                        if prior_sp is not None and prior_sp != txid_k:
+                            errors.append(f"D19-DEC-10A physical consistency ({ctx}): confirmed double spend of {ptx_id[:12]}:{pv_i} by {prior_sp[:12]} and {txid_k[:12]}")
+                        else:
+                            confirmed_spenders[op_key] = txid_k
+                        ptx_obj = txs.get(ptx_id)
+                        if isinstance(ptx_obj, dict):
+                            ph = ptx_obj.get("confirmed_height")
+                            if isinstance(ph, int) and not isinstance(ph, bool):
+                                if ph > tx_h:
+                                    errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): future-funded prevout {ptx_id[:12]}:{pv_i} at h={ph} > spend h={tx_h}")
+                                elif ph == tx_h:
+                                    # Same-block parent->child spend is consensus-valid in Bitcoin/Namecoin iff acyclic!
+                                    same_h_deps.setdefault(txid_k, set()).add(ptx_id)
+            if is_positive and tx_confirmed:
+                has_slnk_out = False
+                for ov in outs_m.values():
+                    if isinstance(ov, dict) and isinstance(ov.get("script_pubkey_hex"), str) and ov["script_pubkey_hex"].startswith("6a"):
+                        try:
+                            if sl.is_slnk_opreturn(bytes.fromhex(ov["script_pubkey_hex"])):
+                                has_slnk_out = True
+                                break
+                        except ValueError:
+                            pass
                 if has_slnk_out and not (isinstance(tx_v.get("inputs"), list) and len(tx_v["inputs"]) >= 1):
-                    errors.append(f"D18-DEC-4 fixture integrity ({ctx} tx {txid_k[:12]}): positive Profile-W SLNK tx missing non-empty inputs[]")
+                    errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}): positive Profile-W SLNK tx missing non-empty inputs[]")
+        # Reject any same-block dependency cycle (tx_A -> tx_B -> tx_A at identical confirmed_height)
+        if is_positive and same_h_deps:
+            vis_state: dict[str, int] = {}
+            def _has_cycle(node: str) -> bool:
+                vis_state[node] = 1
+                for nxt in same_h_deps.get(node, ()):
+                    st_n = vis_state.get(nxt, 0)
+                    if st_n == 1 or (st_n == 0 and _has_cycle(nxt)):
+                        return True
+                vis_state[node] = 2
+                return False
+            for n_tx in sorted(same_h_deps.keys()):
+                if vis_state.get(n_tx, 0) == 0 and _has_cycle(n_tx):
+                    errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {n_tx[:12]}): cyclic same-block input dependency")
+        # Cross-check names & name_registrations against txs & blocks & block_times on positive snapshots
+        if is_positive:
+            all_nrecs: list[dict[str, Any]] = []
+            if isinstance(ch_d.get("names"), dict):
+                all_nrecs.extend(nr for nr in ch_d["names"].values() if isinstance(nr, dict))
+            if isinstance(ch_d.get("name_registrations"), dict):
+                for lins in ch_d["name_registrations"].values():
+                    if isinstance(lins, list):
+                        all_nrecs.extend(nr for nr in lins if isinstance(nr, dict))
+            for nr in all_nrecs:
+                for u in nr.get("updates", []):
+                    if not isinstance(u, dict):
+                        continue
+                    utx = u.get("txid")
+                    uv = u.get("vout")
+                    uh = u.get("confirmed_height")
+                    ubh = u.get("block_hash")
+                    ubt = u.get("block_time")
+                    uspk = u.get("output_script_hex")
+                    if isinstance(uh, int) and not isinstance(uh, bool):
+                        if isinstance(ubt, int) and not isinstance(ubt, bool):
+                            prev_bt = mtp_by_height.get(uh)
+                            if prev_bt is not None and prev_bt != ubt:
+                                errors.append(f"D19-DEC-10A physical consistency ({ctx} name tx {str(utx)[:12]}): conflicting MTP at h={uh} ({ubt} != {prev_bt})")
+                            else:
+                                mtp_by_height[uh] = ubt
+                        if isinstance(utx, str) and isinstance(ubh, str):
+                            prior_loc = tx_block_loc.get(utx)
+                            if prior_loc is not None and prior_loc != (uh, ubh):
+                                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {utx[:12]}): conflicting block between txs and names ({prior_loc} != {(uh, ubh)})")
+                            else:
+                                tx_block_loc[utx] = (uh, ubh)
+                    if isinstance(utx, str) and utx in txs and isinstance(uv, int) and isinstance(uspk, str):
+                        t_outs = txs[utx].get("outputs") if isinstance(txs[utx], dict) else None
+                        if isinstance(t_outs, dict) and str(uv) in t_outs:
+                            t_spk = t_outs[str(uv)].get("script_pubkey_hex")
+                            if isinstance(t_spk, str) and t_spk != uspk:
+                                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {utx[:12]}:{uv}): scriptPubKey mismatch between txs and name update")
 
     for tname_i in (
         "trace-01-mail-offline-revoke.json",
@@ -1818,6 +1998,26 @@ def main() -> int:
             for ck_i in ("initial_chain_state", "chain_state"):
                 if isinstance(tdoc_i.get(ck_i), dict):
                     _audit_chainview_integrity(tdoc_i[ck_i], f"{tname_i}.{ck_i}", is_positive=True)
+            # Also audit post-patch states & trace-02 recovery branch states!
+            if "initial_chain_state" in tdoc_i and isinstance(tdoc_i.get("steps"), list):
+                ch_sim = sv.ChainView(tdoc_i["initial_chain_state"])
+                for st_idx_t, st_t in enumerate(tdoc_i["steps"]):
+                    if isinstance(st_t, dict) and isinstance(st_t.get("chain_patch"), dict):
+                        ch_sim.apply_patch(st_t["chain_patch"])
+                        _audit_chainview_integrity(ch_sim.raw, f"{tname_i}.step[{st_idx_t}]", is_positive=True)
+            if tname_i == "trace-02-guardian-succession-assent.json" and isinstance(tdoc_i.get("name_recovery_positive_traces"), dict):
+                nr_t2 = tdoc_i["name_recovery_positive_traces"]
+                for br_k in ("branch_a_timely_0x10_cancel_restores_b1", "branch_b_post_delay_recovery_promotes_b3"):
+                    if isinstance(nr_t2.get(br_k), dict) and isinstance(nr_t2[br_k].get("chain_state"), dict):
+                        _audit_chainview_integrity(nr_t2[br_k]["chain_state"], f"{tname_i}.{br_k}", is_positive=True)
+            if tname_i == "trace-03-delegation-pool-single-use.json" and isinstance(tdoc_i.get("confirm_use_tx_patch"), dict):
+                ch_sim3 = sv.ChainView(tdoc_i["initial_chain_state"])
+                ch_sim3.apply_patch(tdoc_i["confirm_use_tx_patch"])
+                _audit_chainview_integrity(ch_sim3.raw, f"{tname_i}.confirm_use_tx_patch", is_positive=True)
+                sf_p = tdoc_i.get("child_1_trace", {}).get("step_f_new_nonce_replay", {}).get("chain_patch")
+                if isinstance(sf_p, dict):
+                    ch_sim3.apply_patch(sf_p)
+                    _audit_chainview_integrity(ch_sim3.raw, f"{tname_i}.step_f", is_positive=True)
     if "security-conformance.json" in vectors:
         for sc_i in vectors["security-conformance.json"].get("cases", []):
             cid_i = sc_i.get("id", "?")

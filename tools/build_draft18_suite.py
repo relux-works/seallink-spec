@@ -144,7 +144,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
 
     add(
         "d18-pos-revocable-credential-admit",
-        ["SL-CRED-001", "SL-CRED-003"],
+        ["SL-CONT-008", "SL-CONT-011"],
         "credential",
         {"anchor_txid": c_anc_tx, "chain": ch_rev, "credential": rev_cred_env, "journal": {"journal_id": _h32("d18-rc-j1")}},
         "ADMIT",
@@ -157,7 +157,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     ch_rev_c_spent["txs"][c_rev_sp] = {"confirmed_height": 749600, "inputs": [rm.make_policy_input(c_seal_tx, 0, c_seal_pol)], "outputs": {}}
     add(
         "d18-neg-revocable-credential-seal-spent-refuse",
-        ["SL-CRED-003"],
+        ["SL-CONT-011"],
         "credential",
         {"anchor_txid": c_anc_tx, "chain": ch_rev_c_spent, "credential": rev_cred_env, "journal": {"journal_id": _h32("d18-rc-j2")}},
         "REFUSE",
@@ -188,34 +188,74 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # =========================================================================
-    # 2. D18-DEC-5: Tier-2 SPV Page-1 pre-registration header bridge & registration_height 0x0b bound
+    # 2. D18-DEC-5 / D19-FIX-18: Tier-2 SPV Page-1 pre-registration header bridge (genesis-seeded) + Page-2 consumption + registration_height 0x0b bound
     # =========================================================================
     t2_k = _kp("d18-t2-own")
     t2_pol = {"kind": "key", "pk": t2_k["comp"]}
-    hdr_b1 = _mine_rt_hdr(bytes.fromhex(GENESIS_REGTEST)[::-1], b"\x11" * 32, 1795220000)
+    hdr_b0 = struct.pack(
+        "<I32s32sIII",
+        1, b"\x00" * 32,
+        bytes.fromhex("4a5e1e4baab89f3a32518a88c31bc87f618f76673e2cc77ab2127b7afdeda33b")[::-1],
+        1296688602, 0x207FFFFF, 2,
+    )
+    assert sl.dsha256(hdr_b0)[::-1].hex() == GENESIS_REGTEST
+    hdr_b1 = _mine_rt_hdr(sl.dsha256(hdr_b0), b"\x11" * 32, 1795220000)
     hdr_b2 = _mine_rt_hdr(sl.dsha256(hdr_b1), b"\x22" * 32, 1795220060)
     p1_bridge = {
         **bd13._mk_t2_page(
             "id/d18-t2-bridge", [],
-            headers=[{"header_hex": hdr_b1.hex(), "height": 1}, {"header_hex": hdr_b2.hex(), "height": 2}],
+            headers=[
+                {"header_hex": hdr_b0.hex(), "height": 0},
+                {"header_hex": hdr_b1.hex(), "height": 1},
+                {"header_hex": hdr_b2.hex(), "height": 2},
+            ],
             has_more=True,
         ),
+        "genesis": GENESIS_REGTEST,
         "next_header_checkpoint": {
             "block_hash": sl.dsha256(hdr_b2)[::-1].hex(),
-            "epoch_start_time": 1795220000,
+            "epoch_start_time": 1296688602,
             "height": 2,
             "nbits_hex": "207fffff",
-            "recent_11_times": [1795220000, 1795220060],
+            "recent_11_times": [1296688602, 1795220000, 1795220060],
         },
     }
     add(
         "d18-dec5-tier2-page1-pre-registration-bridge-admit",
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
-        {"expect_final_owner_policy_is_none": True, "expected_owner_policy": t2_pol, "page": p1_bridge, "pinned_network": "regtest"},
+        {"expect_bridged_pre_registration": True, "expect_final_owner_policy_is_none": True, "expected_owner_policy": t2_pol, "page": p1_bridge, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest"},
         "ADMIT",
         None,
-        "draft.18 (D18-DEC-5): Pre-registration Page-1 header bridge (updates=[], has_more=True, expected_cursor=None) admits headers only with final_owner_policy=None and next_cursor=None.",
+        "draft.18 (D18-DEC-5) / D19-FIX-18: Genesis-seeded pre-registration Page-1 header bridge (heights 0..2, 3 timestamps) admits with bridged_pre_registration=True and consumable next_header_checkpoint.",
+        module="artifact-notarization",
+    )
+    pr_b3, hdr_b3 = bd11._build_synthetic_spv_proof(
+        "d18-t2-b3", t2_pol, [t2_k["sk"]], "id/d18-t2-bridge", "{}",
+        block_height=3, op_kind="NAME_FIRSTUPDATE", header_version=0x00010004,
+        prev_block_hash_le=sl.dsha256(hdr_b2), block_time=1795220120,
+    )
+    hdr_b3_m = _mine_rt_hdr(sl.dsha256(hdr_b2), hdr_b3[36:68], 1795220120)
+    pr_b3["block_header_hex"] = hdr_b3_m.hex()
+    pr_b3["block_hash"] = sl.dsha256(hdr_b3_m)[::-1].hex()
+    b3_txid = sl.parse_raw_tx(bytes.fromhex(pr_b3["tx_hex"]))["txid"]
+    p2_bridge = {
+        **bd13._mk_t2_page(
+            "id/d18-t2-bridge", [pr_b3],
+            registration={"txid": b3_txid, "vout": 0},
+            headers=[{"header_hex": hdr_b2.hex(), "height": 2}, {"header_hex": hdr_b3_m.hex(), "height": 3}],
+            has_more=False,
+        ),
+        "genesis": GENESIS_REGTEST,
+    }
+    add(
+        "d18-dec5-tier2-page2-consumes-pre-registration-bridge-admit",
+        ["SL-ARTF-005", "SL-ARTF-006"],
+        "tier2_name_history",
+        {"expected_owner_policy": t2_pol, "page": p2_bridge, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "trusted_checkpoint": p1_bridge["next_header_checkpoint"]},
+        "ADMIT",
+        None,
+        "D19-FIX-18: Page 2 consumes Page 1's genesis-seeded next_header_checkpoint and verifies FIRSTUPDATE at height 3 cleanly.",
         module="artifact-notarization",
     )
     # Page 2 carrying 0x0b with h_c < expected_cursor.registration_height -> TICKET_PROOF_INVALID!
@@ -229,17 +269,19 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     pr_0b_low["block_header_hex"] = hdr_0b_low_m.hex()
     pr_0b_low["block_hash"] = sl.dsha256(hdr_0b_low_m)[::-1].hex()
     prev_0b_txid = sl.parse_raw_tx(bytes.fromhex(pr_0b_low["prevout_tx_hex"]))["txid"]
+    p2_0b_reg = {"txid": prev_0b_txid, "vout": 0}
     p2_0b_low = bd13._mk_t2_page(
         "id/d18-t2-0b", [pr_0b_low],
+        registration=p2_0b_reg,
         headers=[{"header_hex": hdr_0b_low_m.hex(), "height": 105}],
         cursor_height=102, cursor_txid=prev_0b_txid, cursor_vout=0, cursor_owner_policy=t2_pol,
     )
     add(
         "d18-dec5-tier2-0x0b-below-registration-height-refuse",
-        ["SL-ARTF-005", "SL-CRED-004"],
+        ["SL-ARTF-005", "SL-CONT-009"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 102, "owner_policy": t2_pol, "registration_height": 100, "txid": prev_0b_txid, "vout": 0},
+            "expected_cursor": {"height": 102, "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "txid": prev_0b_txid, "vout": 0},
             "expected_owner_policy": t2_pol,
             "page": p2_0b_low,
             "pinned_network": "regtest",
@@ -323,9 +365,11 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     }
     add("d18-dec3-stateful-peaks-advance-admit", ["SL-CONT-012"], "log_checkpoint", {"chain": eco18["chain_at_cp3"], "checkpoint": eco18["cp3_env"], "checkpoint_txid": eco18["cp3_tx"], "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [lh_cp2_ok], "journal_id": _h32("d18-pk-j1")}}, "ADMIT", None, "draft.18 (D18-DEC-3): Stateful seq=max_seq+1 advance verifies checkpoints_peaks[] and cumulative_entries_count and admits.")
 
-    lh_cp2_badpk = copy.deepcopy(lh_cp2_ok)
-    lh_cp2_badpk["body"]["checkpoints_peaks"] = [_h32("d18-tampered-peak")]
-    add("d18-dec3-stateful-peaks-mismatch-compromised", ["SL-CONT-012", "SL-CONT-013"], "log_checkpoint", {"chain": eco18["chain_at_cp3"], "checkpoint": eco18["cp3_env"], "checkpoint_txid": eco18["cp3_tx"], "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [lh_cp2_badpk], "journal_id": _h32("d18-pk-j2")}}, "REFUSE", "LOG_COMPROMISED", "draft.18 (D18-DEC-3): Mismatched checkpoints_root against persisted checkpoints_peaks[] on seq=max_seq+1 MUST refuse LOG_COMPROMISED.")
+    cp3_badcr_p = dict(eco18["cp3_env"]["payload"], checkpoints_root=_h32("d18-forged-cp3-cr"))
+    cp3_badcr_env = sl.sign_envelope(cp3_badcr_p, [eco18["iss_role"]["sk"]])
+    ch_cp3_badcr = copy.deepcopy(eco18["chain_at_cp3"])
+    ch_cp3_badcr["txs"][eco18["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp3_badcr_env)).hex()
+    add("d18-dec3-stateful-peaks-mismatch-compromised", ["SL-CONT-012", "SL-CONT-013"], "log_checkpoint", {"chain": ch_cp3_badcr, "checkpoint": cp3_badcr_env, "checkpoint_txid": eco18["cp3_tx"], "journal": {"chain_scope": ["main", GENESIS_MAIN], "initial_entries": [lh_cp2_ok], "journal_id": _h32("d18-pk-j2")}}, "REFUSE", "LOG_COMPROMISED", "draft.18 (D18-DEC-3) / D19-FIX-03: Forged cp3 checkpoints_root mismatching persisted valid checkpoints_peaks[] on seq=max_seq+1 MUST refuse LOG_COMPROMISED.")
 
     lh_cp2_badcum = copy.deepcopy(lh_cp2_ok)
     lh_cp2_badcum["body"]["cumulative_entries_count"] = 999
@@ -531,7 +575,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     tip_hp = int(of_hp["chain"]["tip_height"])
     of_hp["chain"]["txs"][g1_tx]["outputs"]["0"]["spent_by_txid"] = hp_vtx
     of_hp["chain"]["txs"][hp_vtx] = {"confirmed_height": tip_hp - 2, "inputs": [rm.make_policy_input(g1_tx, 0, g1_act_pol)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(vac_pol_hp)}}}
-    add("d18-b07-guardian-shallow-active-to-vacant-halt-pending", ["SL-ORIG-007"], "origin_status", {"chain": of_hp["chain"], "expect_slot_states": {"1": "halt_pending"}, "operator_min_depth": 6, "origin_bundle": of_hp["origin_bundle"], "trusted_origin_issuer_pins": of_hp["trusted_origin_issuer_pins"]}, "ADMIT_WARD", None, "draft.18 (D18-B07): Lawful active->vacant spend at depth 3 < operator_min_depth=6 enters non-signing halt_pending state immediately.")
+    add("d18-b07-guardian-shallow-active-to-vacant-halt-pending", ["SL-ORIG-007"], "origin_status", {"chain": of_hp["chain"], "expect_slot_states": {"1": "halted"}, "operator_min_depth": 6, "origin_bundle": of_hp["origin_bundle"], "trusted_origin_issuer_pins": of_hp["trusted_origin_issuer_pins"]}, "ADMIT_WARD", None, "D19-DEC-4 / D18-B07: Lawful active->vacant spend at depth 3 < operator_min_depth=6 enters durable non-signing halted state immediately.")
 
     # =========================================================================
     # 9. D18-B09: Monotonic removed_sets across manifest reorg + pre-auth manifest-head non-poisoning
@@ -656,4 +700,4 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     u_0b_unk["opreturn_hex"] = sl.encode_opreturn(0x0B, _h32("d18-h06-dig"), h_c=748000).hex()
     u_0b_unk["prev_input"] = {"sighash_bytes": [0x01], "txid": u_last_h6["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": _spk_hex(fx0["_alice_owner_pol"])}}
     ch_h06["names"]["id/alice"]["updates"].append(u_0b_unk)
-    add("d18-h06-resolve-name-post-at-height-0x0b-unknown-spk-refuse", ["SL-LDGR-007", "SL-CRED-004"], "name_resolve", {"at_height": int(u_last_h6["confirmed_height"]), "chain": ch_h06, "name": "id/alice"}, "REFUSE", "NAME_HISTORY_UNAVAILABLE", "draft.18 (D18-H06): Update after at_height carrying a retroactive 0x0b frame with unknown_unspent_spk MUST fail closed NAME_HISTORY_UNAVAILABLE.")
+    add("d18-h06-resolve-name-post-at-height-0x0b-unknown-spk-refuse", ["SL-LDGR-007", "SL-CONT-009"], "name_resolve", {"at_height": int(u_last_h6["confirmed_height"]), "chain": ch_h06, "name": "id/alice"}, "REFUSE", "NAME_HISTORY_UNAVAILABLE", "draft.18 (D18-H06): Update after at_height carrying a retroactive 0x0b frame with unknown_unspent_spk MUST fail closed NAME_HISTORY_UNAVAILABLE.")

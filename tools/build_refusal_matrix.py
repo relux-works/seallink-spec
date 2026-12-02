@@ -123,20 +123,45 @@ def _collect_fixture_policies_and_blocks(
     obj: Any,
     pols: dict[str, dict[str, Any]],
     pinned_bhs: set[str],
+    pinned_ops: set[tuple[str, int]] | None = None,
+    pinned_txids: set[str] | None = None,
     _depth: int = 0,
 ) -> None:
-    """Recursively collect ScriptPolicy preimages and pinned block hashes (recent_block/log-head) from fixture inputs."""
+    """Recursively collect ScriptPolicy preimages, pinned block hashes, and wire-referenced outpoints/txids from fixture inputs."""
     if _depth > 20:
         return
     if isinstance(obj, list):
         for it in obj:
-            _collect_fixture_policies_and_blocks(it, pols, pinned_bhs, _depth + 1)
+            _collect_fixture_policies_and_blocks(it, pols, pinned_bhs, pinned_ops, pinned_txids, _depth + 1)
     elif isinstance(obj, dict):
         if obj.get("kind") in ("key", "multisig", "branch"):
             try:
                 pols[_spk_hex(obj)] = obj
             except Exception:
                 pass
+        if pinned_ops is not None:
+            t_op = obj.get("txid")
+            v_op = obj.get("vout")
+            if isinstance(t_op, str) and len(t_op) == 64 and isinstance(v_op, int) and not isinstance(v_op, bool):
+                pinned_ops.add((t_op, v_op))
+            if isinstance(t_op, str) and len(t_op) == 64 and isinstance(obj.get("first"), int) and isinstance(obj.get("count"), int):
+                for vv in range(obj["first"], obj["first"] + min(obj["count"], 64)):
+                    pinned_ops.add((t_op, vv))
+            st_op = obj.get("stop_txid")
+            if isinstance(st_op, str) and len(st_op) == 64 and isinstance(obj.get("stop_first"), int) and isinstance(obj.get("count"), int):
+                for vv in range(obj["stop_first"], obj["stop_first"] + min(obj["count"], 64)):
+                    pinned_ops.add((st_op, vv))
+        if pinned_txids is not None:
+            for tk in (
+                "issuance_txid", "origin_anchor_txid", "name_binding_txid", "anchor_txid", "use_txid",
+                "checkpoint_txid", "head_checkpoint_txid", "prev_checkpoint_txid", "reorg_prev_checkpoint_txid",
+                "spend_txid", "contract_anchor_txid", "assent_anchor_txid", "cp_a_txid", "cp_b_txid",
+                "cp_next_txid", "cp_prev_txid", "release_anchor_txid", "release_checkpoint_txid",
+                "release_head_checkpoint_txid", "txid",
+            ):
+                tv = obj.get(tk)
+                if isinstance(tv, str) and len(tv) == 64:
+                    pinned_txids.add(tv)
         for bk in ("recent_block", "block_hash"):
             bv = obj.get(bk)
             if isinstance(bv, str) and len(bv) == 64:
@@ -144,7 +169,7 @@ def _collect_fixture_policies_and_blocks(
         for k, v in obj.items():
             if k == "chain":
                 continue
-            _collect_fixture_policies_and_blocks(v, pols, pinned_bhs, _depth + 1)
+            _collect_fixture_policies_and_blocks(v, pols, pinned_bhs, pinned_ops, pinned_txids, _depth + 1)
 
 
 def normalize_chain_fixture(
@@ -159,12 +184,13 @@ def normalize_chain_fixture(
     strip_bare_opreturn: bool = False,
     preserve_blocks_integrity: bool = False,
 ) -> dict[str, Any]:
-    """Deterministically enforce:
-    1. 1-to-1 unique active-chain `blocks` heights & `tip_hash`/`tip_height` agreement (D18-DEC-4);
-    2. `block_time` on confirmed txs/updates;
-    3. Full Witness Profile `W` inputs, confirmed funding prevouts < tx_h, NULLDUMMY on both_of_2,
-       and strict inline `prevout_script_pubkey_hex` agreement;
-    4. Indexed `outputs[]` replacing bare `opreturn_hex` on positive ADMIT fixtures.
+    """Deterministically enforce physically mineable single-chain UTXO & block invariants (D18-DEC-4, D19-DEC-10A):
+    1. 1-to-1 unique active-chain `blocks` heights & `tip_hash`/`tip_height` agreement;
+    2. Single deterministic MTP (`block_time`) per height across `block_times`, `txs`, `names`, `name_registrations`;
+    3. Unique confirmed funding outpoints (<=1 confirmed spender per `(txid, vout)`), `funding_h < spend_h`,
+       full Witness Profile `W` inputs, NULLDUMMY on `both_of_2`/`either_of_2`, and strict `prevout_script_pubkey_hex`;
+    4. Consistent confirming block & `scriptPubKey` between `txs` and `names`/`name_registrations`;
+    5. Indexed zero-value `outputs[]` replacing bare `opreturn_hex` on positive ADMIT fixtures.
     Preserves intentional orphan, missing-block_time, bad-witness, or malformed-blocks negative fixtures.
     """
     if not isinstance(chain, dict):
@@ -176,6 +202,8 @@ def normalize_chain_fixture(
 
     pol_by_spk: dict[str, dict[str, Any]] = {}
     pinned_bhs: set[str] = set()
+    pinned_ops: set[tuple[str, int]] = set()
+    pinned_txids: set[str] = set()
 
     def _reg_pol(pol: Any) -> None:
         if isinstance(pol, dict) and pol.get("kind") in ("key", "multisig", "branch"):
@@ -187,7 +215,7 @@ def normalize_chain_fixture(
     for ep in (extra_policies or []):
         _reg_pol(ep)
     if wire_context is not None:
-        _collect_fixture_policies_and_blocks(wire_context, pol_by_spk, pinned_bhs)
+        _collect_fixture_policies_and_blocks(wire_context, pol_by_spk, pinned_bhs, pinned_ops, pinned_txids)
 
     blocks = chain.get("blocks")
     if not isinstance(blocks, dict):
@@ -201,6 +229,27 @@ def normalize_chain_fixture(
         if isinstance(chain.get("tip_header_time"), int) and not isinstance(chain.get("tip_header_time"), bool)
         else (int(chain["now"]) if isinstance(chain.get("now"), int) and not isinstance(chain.get("now"), bool) else 1795220000)
     )
+
+    # Single canonical MTP per height seeded from block_times first!
+    mtp_by_h: dict[int, int] = {}
+    raw_btimes = chain.get("block_times")
+    if isinstance(raw_btimes, dict):
+        for hk_bt, hv_bt in raw_btimes.items():
+            if isinstance(hv_bt, int) and not isinstance(hv_bt, bool):
+                try:
+                    mtp_by_h[int(hk_bt)] = hv_bt
+                except ValueError:
+                    pass
+
+    def _canonical_mtp(ch: int, existing_bt: Any = None) -> int:
+        if ch in mtp_by_h:
+            return mtp_by_h[ch]
+        if isinstance(existing_bt, int) and not isinstance(existing_bt, bool) and existing_bt > 0:
+            mtp_by_h[ch] = existing_bt
+            return existing_bt
+        calc = max(1, tip_t)
+        mtp_by_h[ch] = calc
+        return calc
 
     height_to_bh: dict[int, str] = {}
     used_bhs: set[str] = set()
@@ -264,39 +313,44 @@ def normalize_chain_fixture(
                         height_to_bh[ch] = bh_new
                         blocks[bh_new] = ch
                     rec["block_hash"] = bh_new
-        if txid_key not in no_bt and "block_time" not in rec:
-            rec["block_time"] = max(1, tip_t)
+        if txid_key not in no_bt:
+            if strip_bare_opreturn and not preserve_blocks_integrity:
+                rec["block_time"] = _canonical_mtp(ch, rec.get("block_time"))
+            elif "block_time" not in rec:
+                rec["block_time"] = _canonical_mtp(ch)
+
+    name_upd_info: dict[str, dict[str, Any]] = {}
+
+    def _scan_name_rec(nrec: dict[str, Any]) -> None:
+        _reg_pol(nrec.get("owner_policy"))
+        for u in nrec.get("updates", []):
+            if isinstance(u, dict):
+                _reg_pol(u.get("owner_policy"))
+                utid = str(u.get("txid", ""))
+                _bind_block(u, utid)
+                if len(utid) == 64 and isinstance(u.get("vout"), int):
+                    pinned_ops.add((utid, int(u["vout"])))
+                    name_upd_info[utid] = u
 
     names = chain.get("names")
     if isinstance(names, dict):
         for nrec in names.values():
-            if not isinstance(nrec, dict):
-                continue
-            _reg_pol(nrec.get("owner_policy"))
-            for u in nrec.get("updates", []):
-                if isinstance(u, dict):
-                    _reg_pol(u.get("owner_policy"))
-                    _bind_block(u, str(u.get("txid", "")))
+            if isinstance(nrec, dict):
+                _scan_name_rec(nrec)
 
     nregs = chain.get("name_registrations")
     if isinstance(nregs, dict):
         for lin_list in nregs.values():
-            if not isinstance(lin_list, list):
-                continue
-            for nrec in lin_list:
-                if not isinstance(nrec, dict):
-                    continue
-                _reg_pol(nrec.get("owner_policy"))
-                for u in nrec.get("updates", []):
-                    if isinstance(u, dict):
-                        _reg_pol(u.get("owner_policy"))
-                        _bind_block(u, str(u.get("txid", "")))
+            if isinstance(lin_list, list):
+                for nrec in lin_list:
+                    if isinstance(nrec, dict):
+                        _scan_name_rec(nrec)
 
     txs = chain.get("txs")
     if isinstance(txs, dict):
         default_pk = sv._DEFAULT_SEGWIT_PK_HEX
         default_spk = _spk_hex({"kind": "key", "pk": default_pk})
-        fund_txid = _h32("fixture-default-funder")
+        legacy_fund_txid = _h32("fixture-default-funder")
 
         # Map spent_by_txid -> list of (prev_txid, prev_vout, pspk) so missing inputs on seal-spenders get linked cleanly
         spent_by_map: dict[str, list[tuple[str, int, str]]] = {}
@@ -319,29 +373,58 @@ def normalize_chain_fixture(
         default_fund_h = max(1, min_conf_h - 10)
         new_stubs: dict[str, dict[str, Any]] = {}
 
-        def _ensure_funding_stub(ptx_id: str, pvout: int, spk_h: str, before_h: int) -> None:
+        def _ensure_funding_stub(ptx_id: str, pvout: int, spk_h: str, before_h: int, *, spender_txid: str | None = None) -> None:
             if ptx_id in txs:
                 return
-            fh = max(1, min(default_fund_h, before_h - 1)) if before_h > 1 else 0
+            nu_s = name_upd_info.get(ptx_id)
+            if isinstance(nu_s, dict) and isinstance(nu_s.get("confirmed_height"), int):
+                fh = int(nu_s["confirmed_height"])
+            else:
+                fh = max(1, min(default_fund_h, before_h - 1)) if before_h > 1 else 0
             st = new_stubs.get(ptx_id)
             if st is None:
                 st = {"confirmed_height": fh, "outputs": {}}
+                if isinstance(nu_s, dict):
+                    if isinstance(nu_s.get("block_hash"), str):
+                        st["block_hash"] = nu_s["block_hash"]
+                    if isinstance(nu_s.get("block_time"), int):
+                        st["block_time"] = nu_s["block_time"]
                 new_stubs[ptx_id] = st
             else:
-                if before_h > 1 and st["confirmed_height"] >= before_h:
+                if nu_s is None and before_h > 1 and st["confirmed_height"] >= before_h:
                     st["confirmed_height"] = max(1, before_h - 1)
-            st["outputs"].setdefault(str(pvout), {"script_pubkey_hex": spk_h or default_spk, "value_sat": 1000000})
+            eff_spk = spk_h or default_spk
+            if isinstance(nu_s, dict) and str(pvout) == str(nu_s.get("vout", 0)) and isinstance(nu_s.get("output_script_hex"), str):
+                eff_spk = nu_s["output_script_hex"]
+            out_e: dict[str, Any] = {"script_pubkey_hex": eff_spk, "value_sat": 1000000}
+            if spender_txid is not None:
+                out_e["spent_by_txid"] = spender_txid
+            st["outputs"].setdefault(str(pvout), out_e)
 
-        for txid_k, tx in list(txs.items()):
+        for txid_k in sorted(txs.keys()):
+            tx = txs[txid_k]
             if not isinstance(tx, dict):
                 continue
+            # Sync confirming block & scriptPubKey with matching name update on positive fixtures
+            if strip_bare_opreturn and not preserve_blocks_integrity and str(txid_k) not in orphans and txid_k in name_upd_info:
+                nu = name_upd_info[txid_k]
+                if isinstance(nu.get("confirmed_height"), int):
+                    tx["confirmed_height"] = nu["confirmed_height"]
+                if isinstance(nu.get("block_hash"), str):
+                    tx["block_hash"] = nu["block_hash"]
+                if isinstance(nu.get("block_time"), int):
+                    tx["block_time"] = nu["block_time"]
+                nu_v = str(nu.get("vout", 0))
+                if isinstance(nu.get("output_script_hex"), str) and isinstance(tx.get("outputs"), dict) and nu_v in tx["outputs"] and str(txid_k) not in bad_wit:
+                    tx["outputs"][nu_v]["script_pubkey_hex"] = nu["output_script_hex"]
+
             tx_h = tx.get("confirmed_height")
             tx_h_int = int(tx_h) if (isinstance(tx_h, int) and not isinstance(tx_h, bool)) else tip_h
             if str(txid_k) not in bad_wit and upgrade_witness_w:
                 inps = tx.get("inputs")
                 if not isinstance(inps, list) or len(inps) == 0:
-                    # Only attach Profile-W inputs to confirmed anchor/seal/spend txs (never pure funding stubs!)
-                    if txid_k != fund_txid and (
+                    # Only attach Profile-W inputs to confirmed anchor/seal/spend txs (never pure funding stubs or height-0 coinbase txs!)
+                    if txid_k != legacy_fund_txid and tx_h_int > 0 and (
                         "opreturn_hex" in tx
                         or "opreturns" in tx
                         or bool(tx.get("outputs"))
@@ -361,8 +444,10 @@ def normalize_chain_fixture(
                                         "witness": w_p,
                                     })
                         if not linked_inps:
-                            _ensure_funding_stub(fund_txid, 0, default_spk, tx_h_int)
-                            linked_inps.append(sv.make_segwit_input(fund_txid, 0))
+                            # D19-DEC-10A: Allocate a UNIQUE deterministic funding tx per spender (ZERO reused funder outpoints!)
+                            uniq_f_txid = _h32(f"fixture-fund-{txid_k}")
+                            _ensure_funding_stub(uniq_f_txid, 0, default_spk, tx_h_int, spender_txid=str(txid_k))
+                            linked_inps.append(sv.make_segwit_input(uniq_f_txid, 0))
                         tx["inputs"] = linked_inps
                 inps = tx.get("inputs")
                 if isinstance(inps, list):
@@ -376,7 +461,7 @@ def normalize_chain_fixture(
                             continue
                         ptx = txs.get(ptx_id)
                         if ptx is None:
-                            # Materialize confirmed funding prevout strictly < tx_h (D18-DEC-4!)
+                            # Materialize confirmed funding prevout strictly < tx_h (D18-DEC-4, D19-DEC-10A!)
                             spk_stub = inp.get("prevout_script_pubkey_hex") if isinstance(inp.get("prevout_script_pubkey_hex"), str) else None
                             if not spk_stub and isinstance(wit, list) and len(wit) >= 2 and isinstance(wit[-1], str):
                                 try:
@@ -387,7 +472,7 @@ def normalize_chain_fixture(
                                         spk_stub = (b"\x00\x20" + sl.sha256(tb)).hex()
                                 except ValueError:
                                     pass
-                            _ensure_funding_stub(ptx_id, pv, spk_stub or default_spk, tx_h_int)
+                            _ensure_funding_stub(ptx_id, pv, spk_stub or default_spk, tx_h_int, spender_txid=str(txid_k))
                         elif isinstance(ptx, dict):
                             pout = (ptx.get("outputs") or {}).get(str(pv))
                             if isinstance(pout, dict):
@@ -405,6 +490,20 @@ def normalize_chain_fixture(
                                         and wit[0] != ""
                                     ):
                                         inp["witness"] = [""] + list(wit)
+                                        wit = inp["witness"]
+                                    # Fix 2-key either_of_2 reversed NULLDUMMY ([sig, "", ws] -> ["", sig, ws], D19-FIX-05!)
+                                    if (
+                                        isinstance(wit, list)
+                                        and len(wit) == 3
+                                        and known_pol is not None
+                                        and known_pol.get("kind") == "branch"
+                                        and known_pol.get("template") == "either_of_2"
+                                        and isinstance(known_pol.get("keys", {}).get("a"), str)
+                                        and isinstance(known_pol.get("keys", {}).get("b"), str)
+                                        and wit[0] != ""
+                                        and wit[1] == ""
+                                    ):
+                                        inp["witness"] = ["", wit[0], wit[2]]
                                         wit = inp["witness"]
                                     # Fix default synthetic witness when actual prevout SPK differs
                                     if (
@@ -428,7 +527,24 @@ def normalize_chain_fixture(
                                     if "prevout_script_pubkey_hex" in inp and inp["prevout_script_pubkey_hex"] != pspk:
                                         inp["prevout_script_pubkey_hex"] = pspk
 
-            # Convert bare opreturn_hex -> indexed outputs[] on positive ADMIT fixtures (D18-DEC-4)
+            # Default BIP-68 version=2 on 0x0e guardian activation txs omitting explicit version (D19-FIX-17)
+            if str(txid_k) not in bad_wit and upgrade_witness_w and "version" not in tx:
+                _op_cands: list[str] = []
+                if isinstance(tx.get("opreturn_hex"), str):
+                    _op_cands.append(tx["opreturn_hex"])
+                for ov in (tx.get("outputs") or {}).values():
+                    if isinstance(ov, dict) and isinstance(ov.get("script_pubkey_hex"), str):
+                        _op_cands.append(ov["script_pubkey_hex"])
+                for _op_chk in _op_cands:
+                    try:
+                        _ob = bytes.fromhex(_op_chk)
+                        if sl.is_slnk_opreturn(_ob) and sl.decode_opreturn(_ob).get("action") == "0x0e":
+                            tx["version"] = 2
+                            break
+                    except ValueError:
+                        pass
+
+            # Convert bare opreturn_hex -> indexed zero-value outputs[] on positive ADMIT fixtures (D18-DEC-4, D19-DEC-10A)
             if strip_bare_opreturn and str(txid_k) not in bad_wit and isinstance(tx.get("opreturn_hex"), str):
                 op_h = tx.pop("opreturn_hex")
                 op_v = tx.pop("opreturn_value_sat", 0)
@@ -447,10 +563,111 @@ def normalize_chain_fixture(
         for st_tid, st_obj in new_stubs.items():
             txs[st_tid] = st_obj
 
+        # D19-DEC-10A: Deduplicate any remaining confirmed double-spends of synthetic/unpinned funding outpoints
+        # and ensure funding_h < spend_h on positive snapshots!
+        if strip_bare_opreturn and upgrade_witness_w:
+            claimed_confirmed: dict[tuple[str, int], str] = {}
+            extra_dedup_stubs: dict[str, dict[str, Any]] = {}
+            # Prioritize wire-referenced active txs so stale unreferenced base-fixture txs yield duplicate inputs!
+            ordered_tids = sorted(txs.keys(), key=lambda k: (0 if k in pinned_txids else 1, k))
+            for txid_k in ordered_tids:
+                tx = txs[txid_k]
+                if not isinstance(tx, dict):
+                    continue
+                tx_h = tx.get("confirmed_height")
+                if not (isinstance(tx_h, int) and not isinstance(tx_h, bool)):
+                    continue
+                inps = tx.get("inputs")
+                if not isinstance(inps, list):
+                    continue
+                for inp_idx, inp in enumerate(inps):
+                    if not isinstance(inp, dict):
+                        continue
+                    ptx_id = inp.get("prev_txid")
+                    pv = inp.get("prev_vout")
+                    if not (isinstance(ptx_id, str) and len(ptx_id) == 64 and isinstance(pv, int) and not isinstance(pv, bool)):
+                        continue
+                    op_k = (ptx_id, pv)
+                    prior = claimed_confirmed.get(op_k)
+                    if prior is not None and prior != txid_k:
+                        # Re-point non-wire-pinned duplicate funding input to a unique synthetic funding tx at h = max(1, tx_h - 1)!
+                        ptx_obj = txs.get(ptx_id)
+                        pout_obj = (ptx_obj.get("outputs") or {}).get(str(pv)) if isinstance(ptx_obj, dict) else None
+                        spk_d = (
+                            inp.get("prevout_script_pubkey_hex")
+                            or (pout_obj.get("script_pubkey_hex") if isinstance(pout_obj, dict) else None)
+                            or default_spk
+                        )
+                        dedup_tid = _h32(f"fixture-dedup-fund-{txid_k}-{inp_idx}")
+                        fh_d = max(1, tx_h - 1) if tx_h > 1 else 0
+                        extra_dedup_stubs[dedup_tid] = {
+                            "confirmed_height": fh_d,
+                            "outputs": {"0": {"script_pubkey_hex": spk_d, "spent_by_txid": str(txid_k), "value_sat": 1000000}},
+                        }
+                        inp["prev_txid"] = dedup_tid
+                        inp["prev_vout"] = 0
+                        if "prevout_script_pubkey_hex" in inp:
+                            inp["prevout_script_pubkey_hex"] = spk_d
+                        claimed_confirmed[(dedup_tid, 0)] = str(txid_k)
+                    else:
+                        claimed_confirmed[op_k] = str(txid_k)
+                        # Check funding_h < spend_h on pure synthetic funding prevouts (not wire-pinned, no inputs)
+                        ptx_obj = txs.get(ptx_id)
+                        if (
+                            isinstance(ptx_obj, dict)
+                            and isinstance(ptx_obj.get("confirmed_height"), int)
+                            and not isinstance(ptx_obj.get("confirmed_height"), bool)
+                            and ptx_obj["confirmed_height"] >= tx_h
+                            and tx_h > 1
+                            and not ptx_obj.get("inputs")
+                            and op_k not in pinned_ops
+                        ):
+                            ptx_obj["confirmed_height"] = max(1, tx_h - 1)
+                            ptx_obj.pop("block_hash", None)
+                            ptx_obj.pop("block_time", None)
+            for dt_id, dt_obj in extra_dedup_stubs.items():
+                txs[dt_id] = dt_obj
+
+        # Final txs <-> names & prevout_script_pubkey_hex consistency sync on positive fixtures (D19-DEC-10A)
+        if strip_bare_opreturn and not preserve_blocks_integrity:
+            for txid_k, nu in name_upd_info.items():
+                if str(txid_k) in orphans or txid_k not in txs or not isinstance(txs[txid_k], dict):
+                    continue
+                tx_n = txs[txid_k]
+                if isinstance(nu.get("confirmed_height"), int):
+                    tx_n["confirmed_height"] = nu["confirmed_height"]
+                if isinstance(nu.get("block_hash"), str):
+                    tx_n["block_hash"] = nu["block_hash"]
+                if isinstance(nu.get("block_time"), int):
+                    tx_n["block_time"] = nu["block_time"]
+                nu_v = str(nu.get("vout", 0))
+                if isinstance(nu.get("output_script_hex"), str) and isinstance(tx_n.get("outputs"), dict) and nu_v in tx_n["outputs"] and str(txid_k) not in bad_wit:
+                    tx_n["outputs"][nu_v]["script_pubkey_hex"] = nu["output_script_hex"]
+        for txid_k, tx_s in txs.items():
+            if str(txid_k) in bad_wit or not isinstance(tx_s, dict) or not isinstance(tx_s.get("inputs"), list):
+                continue
+            for inp in tx_s["inputs"]:
+                if not isinstance(inp, dict) or "prevout_script_pubkey_hex" not in inp:
+                    continue
+                ptx_id, pv = inp.get("prev_txid"), inp.get("prev_vout")
+                if isinstance(ptx_id, str) and isinstance(pv, int) and not isinstance(pv, bool):
+                    pout = (txs.get(ptx_id) or {}).get("outputs", {}).get(str(pv)) if isinstance(txs.get(ptx_id), dict) else None
+                    if isinstance(pout, dict) and isinstance(pout.get("script_pubkey_hex"), str):
+                        inp["prevout_script_pubkey_hex"] = pout["script_pubkey_hex"]
+
         for txid_k, tx in txs.items():
             if not isinstance(tx, dict):
                 continue
             _bind_block(tx, str(txid_k))
+    # Keep block_times synchronized with canonical mtp_by_h on positive fixtures
+    if strip_bare_opreturn and not preserve_blocks_integrity and isinstance(chain.get("block_times"), dict):
+        for hk_bt in list(chain["block_times"].keys()):
+            try:
+                hi_bt = int(hk_bt)
+            except ValueError:
+                continue
+            if hi_bt in mtp_by_h:
+                chain["block_times"][hk_bt] = mtp_by_h[hi_bt]
     return chain
 
 

@@ -213,8 +213,10 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
         f_pv = _mk_0x0e_fx(f"pv-{lbl_pv}", act_confirm_delta=10)
         pcan_tx = _h32(f"pv-ctx-{lbl_pv}")
         tip_pv = int(f_pv["of"]["chain"]["tip_height"])
+        f_pv["of"]["chain"]["txs"].pop(f_pv["etx"], None)
         f_pv["of"]["chain"]["txs"][f_pv["dtx"]]["outputs"]["0"]["spent_by_txid"] = pcan_tx
-        f_pv["of"]["chain"]["txs"][pcan_tx] = {"confirmed_height": tip_pv - d_pv, "outputs": {"0": {"script_pubkey_hex": _spk_hex(f_pv["vac"])}}}
+        pend_pol_pv = f_pv["of"]["origin_bundle"]["guardian_records"][-1]["payload"]["pending_policy"]
+        f_pv["of"]["chain"]["txs"][pcan_tx] = {"confirmed_height": tip_pv - d_pv, "inputs": [rm.make_policy_input(f_pv["dtx"], 0, pend_pol_pv)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(f_pv["vac"])}}}
         add(f"d17-mut-trace-slot-pending-to-vacant-{lbl_pv}", ["SL-ORIG-007"], "origin_status", {"chain": f_pv["of"]["chain"], "expect_slot_states": {"1": want_st_pv}, "operator_min_depth": 6, "origin_bundle": f_pv["of"]["origin_bundle"], "trusted_origin_issuer_pins": f_pv["of"]["trusted_origin_issuer_pins"]}, "ADMIT_WARD", None, f"draft.17 (trace_slot L6259): Pending->vacant cancel {lbl_pv} under operator_min_depth=6 yields state={want_st_pv}.")
 
     # 10.2 Voluntary Rebind & Recovery Automaton Boundaries (_check_b2_onchain_invariant, _validate_b2_invariant, _validate_0x13_onchain, _check_0x10_at_h, _apply_0x10_cancel_reb, _add_cand)
@@ -251,12 +253,12 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
             rb_d["chain"]["names"]["id/alice-v1"]["updates"].append(u_b1_ren)
         add(f"d17-mut-0x13-delay-{lbl_d13}", ["SL-ORIG-017"], "origin_status", {"chain": rb_d["chain"], "expect_active_name": want_name_d13, "origin_bundle": rb_d["origin_bundle"], "trusted_origin_issuer_pins": rb_d["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, f"draft.17 (_validate_0x13_onchain L5458): Voluntary rebind delay_blocks={d13_val} exact boundary promotes cleanly.")
 
-    # _validate_b2_invariant exact boundary: h_offer == h_13 -> invalid!
+    # D19-DEC-2C: Unified on-chain T_offer check: h_offer == h_13 makes 0x13 inert on chain -> B_1 survives!
     rb_eq_off = bd11._build_autonomous_origin_rebind_fixture("b2-eq-offer")
     h13_eq = int(rb_eq_off["chain"]["txs"][rb_eq_off["_t_rebind_txid"]]["confirmed_height"])
     rb_eq_off["chain"]["names"]["id/alice-v2"]["updates"][1]["confirmed_height"] = h13_eq
     rb_eq_off["chain"]["txs"][rb_eq_off["_t_offer_txid"]]["confirmed_height"] = h13_eq
-    add("d17-mut-b2-offer-at-exact-h13-refuse", ["SL-ORIG-017"], "origin_status", {"chain": rb_eq_off["chain"], "origin_bundle": rb_eq_off["origin_bundle"], "trusted_origin_issuer_pins": rb_eq_off["trusted_origin_issuer_pins"]}, "REFUSE", "ORIGIN_BINDING_INVALID", "draft.17 (_validate_b2_invariant L4428): T_offer at exact h_offer == h_13 MUST fail B2 invariant.")
+    add("d17-mut-b2-offer-at-exact-h13-refuse", ["SL-ORIG-017"], "origin_status", {"chain": rb_eq_off["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_eq_off["origin_bundle"], "trusted_origin_issuer_pins": rb_eq_off["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "D19-DEC-2C: T_offer at exact h_offer == h_13 is inert on chain (rejected), preserving B_1.")
 
     # _check_b2_onchain_invariant exact boundary (L4373 uh >= h_13 vs >): TWO updates at exact uh == h_13 (rotate away to alt_pol_b2 then back to b2_pol)
     # Unmutated (uh >= h_13): detects alt_pol_b2 at uh == h_13 -> 0x13 rejected on-chain -> stays on B1 (ADMIT_AUTONOMOUS)!
@@ -349,7 +351,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     }
     u_oi_act["prev_input"] = {"sighash_bytes": [0x01], "txid": u_oi_back_tx, "vout": 0, "witness_policy": rb_b2_oi["_b2_pol"]}
     rb_b2_oi["chain"]["names"]["id/alice-v2"]["updates"] = [rb_b2_oi["chain"]["names"]["id/alice-v2"]["updates"][0], u_oi_offer, u_oi_back, u_oi_act]
-    add("d17-mut-b2-offer-idx-owner-mismatch-refuse", ["SL-ORIG-017"], "origin_status", {"chain": rb_b2_oi["chain"], "origin_bundle": rb_b2_oi["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_oi["trusted_origin_issuer_pins"]}, "REFUSE", "ORIGIN_BINDING_INVALID", "draft.17 (_validate_b2_invariant / _check_b2_onchain_invariant idx >= offer_idx): T_offer output rotating away from b2_spk and back before h_13 fails off-chain B2 invariant.")
+    add("d17-mut-b2-offer-idx-owner-mismatch-refuse", ["SL-ORIG-017"], "origin_status", {"chain": rb_b2_oi["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_b2_oi["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_oi["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "D19-DEC-2C: T_offer output rotating away from b2_spk and back before h_13 is rejected on-chain, preserving B_1.")
 
     # _validate_0x13_onchain max bindings cap (L5405: len(seen_binding_regs) >= min(257, max(2, self.max_automaton_steps)) vs >):
     # Rebind #1 (B1 -> B2) succeeds in 2 steps (len == 2); valid on-chain 0x13 #2 (B2 -> B3) with max_automaton_steps=2 is rejected at cap -> ADMIT_AUTONOMOUS (mutant opens -> step 3 > 2 -> ORIGIN_STATUS_INCOMPLETE!)
@@ -456,7 +458,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     op_t_0b = sl.encode_opreturn(0x0B, sl.signing_digest(brk_t_al).hex(), h_c=749000).hex()
     ch_t_0b["names"]["id/alice"]["updates"].append({"confirmed_height": 749500, "op": "NAME_UPDATE", "opreturn_hex": op_t_0b, "output_script_hex": u_al_p["output_script_hex"], "owner_policy": cfx["_alice_owner_pol"], "prev_input": {"sighash_bytes": [0x01], "txid": u_al_p["txid"], "vout": 0, "witness_policy": cfx["_alice_owner_pol"]}, "txid": tx_t_0b, "vout": 0})
     ch_t_0b["txs"][tx_t_0b] = {"confirmed_height": 749500, "opreturn_hex": op_t_0b, "outputs": {}}
-    add("d17-mut-term-party-0x0b-compromised-refuse", ["SL-CONT-005", "SL-CRED-004"], "termination", {"chain": ch_t_0b, "contract": c_0b, "termination": t_0b}, "REFUSE", "CRED_ISSUER_CLOSED", "draft.17 (verify_termination L9869): Party termination under 0x0b-compromised grant role refuses CRED_ISSUER_CLOSED.")
+    add("d17-mut-term-party-0x0b-compromised-refuse", ["SL-CONT-005", "SL-CONT-009"], "termination", {"chain": ch_t_0b, "contract": c_0b, "termination": t_0b}, "REFUSE", "CRED_ISSUER_CLOSED", "draft.17 (verify_termination L9869): Party termination under 0x0b-compromised grant role refuses CRED_ISSUER_CLOSED.")
 
     of_wt = rm._base_origin_fixture()
     c_wt = copy.deepcopy(of_wt["contract"])
@@ -518,14 +520,14 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     man_no_rk = {"network": "main", "owner": "id/alice", "seq": 1, "type": "seallink-manifest/1"}
     ch_no_rk = copy.deepcopy(fx0["chain"])
     ch_no_rk["names"]["id/alice"] = sv.make_name_history("id/alice", fx0["_alice_reg"], fx0["_alice_owner_pol"], {"link": {"grant": fx0["_keys"]["alice_gr"]["xonly"]}, "m": {"h": sl.content_addr(man_no_rk), "s": 1}}, first_height=748000, update_height=749000)
-    add("d17-mut-stmt-mig-accept-no-receipt-key-refuse", ["SL-SERV-003"], "statement", {"chain": ch_no_rk, "manifests": {sl.content_addr(man_no_rk): man_no_rk}, "statement": st_mig_bip}, "REFUSE", "WIRE_SIGNATURE", "draft.17 (verify_statement L10174): migration-accept statement whose manifest lacks service.receipt_key refuses WIRE_SIGNATURE.", module="service-migration")
+    add("d17-mut-stmt-mig-accept-no-receipt-key-refuse", ["SL-SERV-003"], "statement", {"chain": ch_no_rk, "manifests": {sl.content_addr(man_no_rk): man_no_rk}, "statement": st_mig_bip}, "REFUSE", "SERVICE_MIGRATION_INVALID", "D19-FIX-21 #2: migration-accept statement whose manifest lacks service.receipt_key refuses SERVICE_MIGRATION_INVALID.", module="service-migration")
 
     # verify_credential, verify_notary_act, verify_release bad anchor / foreign network
     of_anc = rm._base_origin_fixture()
     cr_anc = sl.sign_envelope({"claims": {"k": "v"}, "credential_kind": "education/degree-v1", "genesis": GENESIS_MAIN, "issued_at": now0 - 60, "issuer": of_anc["origin_bundle"]["origin"]["payload"]["issuer"], "lifecycle": "eternal", "network": "main", "not_before_height": 749000, "subject": {"key": fx0["_keys"]["agent_req"]["xonly"], "mode": "key"}, "type": "seallink-credential/1"}, [of_anc["_keys"]["reg_cred"]["sk"]])
     bad_cr_tx = _h32("bad-cr-09")
     of_anc["chain"]["txs"][bad_cr_tx] = {"confirmed_height": 749500, "opreturn_hex": sl.encode_opreturn(0x09, _h32("wrong-cr-dig")).hex(), "outputs": {}}
-    add("d17-mut-cred-wrong-0x09-commit-refuse", ["SL-CRED-001"], "credential", {"anchor_txid": bad_cr_tx, "chain": of_anc["chain"], "credential": cr_anc}, "REFUSE", "CRED_ANCHOR_MISSING", "draft.17 (verify_credential L7035): 0x09 anchor tx with mismatched commitment refuses CRED_ANCHOR_MISSING.")
+    add("d17-mut-cred-wrong-0x09-commit-refuse", ["SL-CONT-008"], "credential", {"anchor_txid": bad_cr_tx, "chain": of_anc["chain"], "credential": cr_anc}, "REFUSE", "CRED_ANCHOR_MISSING", "draft.17 (verify_credential L7035): 0x09 anchor tx with mismatched commitment refuses CRED_ANCHOR_MISSING.")
 
     not_k = _kp("not-anc")
     not_reg = {"txid": _h32("not-reg"), "vout": 0}
@@ -536,7 +538,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     na_env = sl.sign_envelope(na_p, [not_k["sk"]])
     bad_na_tx = _h32("bad-na-04")
     ch_not["txs"][bad_na_tx] = {"confirmed_height": 749500, "opreturn_hex": sl.encode_opreturn(0x04, _h32("wrong-na-dig")).hex(), "outputs": {}}
-    add("d17-mut-notary-wrong-0x04-commit-refuse", ["SL-CRED-001"], "notary_act", {"anchor_txid": bad_na_tx, "chain": ch_not, "notary": na_env}, "REFUSE", "CRED_ANCHOR_MISSING", "draft.17 (verify_notary_act L7236): 0x04 anchor tx with mismatched commitment refuses CRED_ANCHOR_MISSING.")
+    add("d17-mut-notary-wrong-0x04-commit-refuse", ["SL-CONT-008"], "notary_act", {"anchor_txid": bad_na_tx, "chain": ch_not, "notary": na_env}, "REFUSE", "CRED_ANCHOR_MISSING", "draft.17 (verify_notary_act L7236): 0x04 anchor tx with mismatched commitment refuses CRED_ANCHOR_MISSING.")
     na_ruling_p = {**na_p, "act_kind": "contract-ruling", "details": {"contract_id": sl.object_id(c_net_bad), "kind": "contract-ruling", "outcome": "upheld", "ruling_sha256": _h32("r-sha")}, "target_sha256": sl.object_id(c_net_bad)}
     add("d17-mut-notary-ruling-foreign-contract-refuse", ["SL-CONT-006"], "notary_act", {"anchor_txid": bad_na_tx, "chain": ch_not, "contract_obj": c_net_bad, "notary": sl.sign_envelope(na_ruling_p, [not_k["sk"]])}, "REFUSE", "CHAIN_MISMATCH", "draft.17 (verify_notary_act L7190): contract-ruling with foreign-network contract refuses CHAIN_MISMATCH.")
 
@@ -597,7 +599,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     op_2c_10 = sl.encode_opreturn(0x10, unk_cid_2c).hex()
     rb_2c["chain"]["names"]["id/alice-v1"]["updates"].append({"confirmed_height": 749660, "op": "NAME_UPDATE", "opreturn_hex": op_2c_10, "output_script_hex": u_2c_prev["output_script_hex"], "owner_policy": rb_2c["_b1_pol"], "prev_input": {"sighash_bytes": [0x01], "txid": u_2c_prev["txid"], "vout": 0, "witness_policy": rb_2c["_b1_pol"]}, "txid": tx_2c_10, "vout": 0})
     rb_2c["chain"]["txs"][tx_2c_10] = {"confirmed_height": 749660, "opreturn_hex": op_2c_10, "outputs": {}}
-    add("d17-mut-0x0c-unknown-two-cont-outputs-refuse", ["SL-ORIG-015"], "origin_status", {"chain": rb_2c["chain"], "origin_bundle": rb_2c["origin_bundle"], "trusted_origin_issuer_pins": rb_2c["trusted_origin_issuer_pins"]}, "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "draft.17 (_try_open_0x0c L5113): Unknown 0x0c preimage with 2 continuation outputs refuses ORIGIN_STATUS_INCOMPLETE even when 0x10 follows.")
+    add("d17-mut-0x0c-unknown-two-cont-outputs-refuse", ["SL-ORIG-015"], "origin_status", {"chain": rb_2c["chain"], "expect_recovery_burned": True, "origin_bundle": rb_2c["origin_bundle"], "trusted_origin_issuer_pins": rb_2c["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "D19-DEC-2B: Confirmed 0x0c spend with 2 continuation outputs (!= 1) burns recovery deterministically on chain (preserving B_1) even when 0x10 follows.")
 
     # _check_0x10_at_h: State-3 capacity lockout boundary (0x10 cancel at h_q == cap_confirmed_height ignored -> recovery promotes, vs h_q == cap_confirmed_height - 1 cancels!)
     for lbl_s3, cap_h_s3, want_out_s3 in [("cancel-at-exact-cap-h-locked-out", 749950, "promoted"), ("cancel-before-cap-h-cancels", 749951, "cancelled_restored")]:
@@ -739,12 +741,9 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
         ])
         of_tl["chain"]["tip_height"] = 750100
         of_tl["chain"]["tip_hash"] = _h32(f"tl-tip-{lbl_tl}")
-        ev_tl = "REFUSE" if use_maj_tl else "ADMIT_AUTONOMOUS"
-        ec_tl = "GUARDIAN_TRANSFER_PENDING" if use_maj_tl else None
+        # D19-DEC-3B: state3_locked_tail truncation waiver REMOVED -> truncated history inside pending_rec window ALWAYS refuses ORIGIN_STATUS_INCOMPLETE!
         inp_tl: dict[str, Any] = {"chain": of_tl["chain"], "origin_bundle": of_tl["origin_bundle"], "trusted_origin_issuer_pins": of_tl["trusted_origin_issuer_pins"]}
-        if not use_maj_tl:
-            inp_tl["expect_recovery_outcome"] = "promoted"
-        add(f"d17-mut-state3-truncated-tail-{lbl_tl}-admit", ["SL-ORIG-015"], "origin_status", inp_tl, ev_tl, ec_tl, f"draft.17 (_add_cand L5560/L5562): Truncated ward history at exact State-3 lockout boundary ({lbl_tl}) lets recovery promote cleanly instead of ORIGIN_STATUS_INCOMPLETE.")
+        add(f"d17-mut-state3-truncated-tail-{lbl_tl}-admit", ["SL-ORIG-015"], "origin_status", inp_tl, "REFUSE", "ORIGIN_STATUS_INCOMPLETE", f"D19-DEC-3B: Truncated ward history inside pending_rec window ({lbl_tl}) MUST ALWAYS fail closed ORIGIN_STATUS_INCOMPLETE (zero State-3 truncation waivers).")
 
 
 def _add_section11_cluster_e(add: Callable[..., None]) -> None:
@@ -1102,13 +1101,13 @@ def _add_section11_cluster_e(add: Callable[..., None]) -> None:
     br_pol_t2 = {"keys": sl.canonical_branch_pair(t2_k["comp"], t2_k2["comp"]), "kind": "branch", "template": "either_of_2"}
     add("d17-mut-t2-page1-branch-policy-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": br_pol_t2, "page": t2_page_ok, "pinned_network": "regtest"}, "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "draft.17 (verify_tier2_name_history_page L9280): Page 1 expected_owner_policy kind=='branch' refuses CHAIN_SCRIPT_UNSUPPORTED.", module="artifact-notarization")
     p_cont_ok = bd13._mk_t2_page("id/e11-t2", [pr_u2], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol)
-    add("d17-mut-t2-page2-branch-cursor-policy-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "owner_policy": br_pol_t2, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_cont_ok, "pinned_network": "regtest"}, "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "draft.17 (verify_tier2_name_history_page L9427): Continuation expected_cursor.owner_policy kind=='branch' refuses CHAIN_SCRIPT_UNSUPPORTED.", module="artifact-notarization")
+    add("d17-mut-t2-page2-branch-cursor-policy-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "name": "id/e11-t2", "owner_policy": br_pol_t2, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_cont_ok, "pinned_network": "regtest"}, "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "draft.17 (verify_tier2_name_history_page L9427): Continuation expected_cursor.owner_policy kind=='branch' refuses CHAIN_SCRIPT_UNSUPPORTED.", module="artifact-notarization")
     # (f) Continuation page with valid expected_cursor matching pr_u2, but mismatched pp.cursor_height=99 -> TICKET_PROOF_INVALID (mutant ADMITS!)
     p_cont_badh = bd13._mk_t2_page("id/e11-t2", [pr_u2], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=99, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol)
-    add("d17-mut-t2-page2-cursor-txid-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "owner_policy": t2_pol, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_cont_badh, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9423): Continuation cursor_height != expected_cursor.height refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    add("d17-mut-t2-page2-cursor-txid-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_cont_badh, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9423): Continuation cursor_height != expected_cursor.height refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (g) Continuation page with mismatched cursor_owner_policy -> TICKET_PROOF_INVALID
     p_cont_badcp = bd13._mk_t2_page("id/e11-t2", [pr_u2], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol2)
-    add("d17-mut-t2-page2-cursor-owner-pol-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "owner_policy": t2_pol, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_cont_badcp, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9434): Continuation cursor_owner_policy != expected_cursor.owner_policy refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    add("d17-mut-t2-page2-cursor-owner-pol-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_cont_badcp, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9434): Continuation cursor_owner_policy != expected_cursor.owner_policy refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (h) Page 1 empty updates with has_more=False -> TICKET_PROOF_INVALID (D18-DEC-5)
     p_p1_empty = bd13._mk_t2_page("id/e11-t2", [], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 100}], has_more=False)
     add("d17-mut-t2-page1-empty-no-more-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": t2_pol, "page": p_p1_empty, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.18 (D18-DEC-5): Page 1 with empty updates and has_more=False MUST refuse TICKET_PROOF_INVALID.", module="artifact-notarization")
@@ -1131,16 +1130,16 @@ def _add_section11_cluster_e(add: Callable[..., None]) -> None:
     add("d17-mut-t2-malformed-slnk-opreturn-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": t2_pol, "page": p_bslnk, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9488): Malformed SLNK OP_RETURN on authorized Tier-2 update refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (l) Continuation page where last header height < expected_cursor.height (prev_h < prev_h_u) -> TICKET_PROOF_INVALID
     p_back_h = bd13._mk_t2_page("id/e11-t2", [], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 99}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol)
-    add("d17-mut-t2-tip-below-cursor-height-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "owner_policy": t2_pol, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_back_h, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9544): Continuation page whose tip height < cursor height refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    add("d17-mut-t2-tip-below-cursor-height-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_back_h, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9544): Continuation page whose tip height < cursor height refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (m) has_more=True without next_cursor when updates non-empty -> schema rejects WIRE_MEMBER
     p_no_nc = bd13._mk_t2_page("id/e11-t2", [pr_fu], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 100}], has_more=True)
     add("d17-mut-t2-has-more-missing-next-cursor-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": t2_pol, "page": p_no_nc, "pinned_network": "regtest"}, "REFUSE", "WIRE_MEMBER", "draft.17 (Tier2NameHistoryPage schema): has_more=True with updates but missing next_cursor refuses WIRE_MEMBER.", module="artifact-notarization")
     # (n) next_cursor.owner_policy spk mismatch vs verified_updates[-1] -> TICKET_PROOF_INVALID
-    p_bad_nc_pol = bd13._mk_t2_page("id/e11-t2", [pr_fu], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 100}], has_more=True, next_cursor={"height": 100, "owner_policy": t2_pol2, "registration_height": 100, "txid": fu_txid, "vout": 0})
+    p_bad_nc_pol = bd13._mk_t2_page("id/e11-t2", [pr_fu], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 100}], has_more=True, next_cursor={"height": 100, "name": "id/e11-t2", "owner_policy": t2_pol2, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0})
     add("d17-mut-t2-next-cursor-pol-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": t2_pol, "page": p_bad_nc_pol, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9559): next_cursor.owner_policy mismatch refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (o) Empty continuation page with mismatched next_cursor.txid -> TICKET_PROOF_INVALID
-    p_emp_bad_nc = bd13._mk_t2_page("id/e11-t2", [], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol, has_more=True, next_cursor={"height": 100, "owner_policy": t2_pol, "registration_height": 100, "txid": _h32("wrong-nc-empty"), "vout": 0})
-    add("d17-mut-t2-empty-cont-next-cursor-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "owner_policy": t2_pol, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_emp_bad_nc, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9567): Empty continuation page with mismatched next_cursor refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    p_emp_bad_nc = bd13._mk_t2_page("id/e11-t2", [], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol, has_more=True, next_cursor={"height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": _h32("wrong-nc-empty"), "vout": 0})
+    add("d17-mut-t2-empty-cont-next-cursor-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0}, "expected_owner_policy": t2_pol, "page": p_emp_bad_nc, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9567): Empty continuation page with mismatched next_cursor refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
 
 
 def _add_section12_cluster_f(add: Callable[..., None]) -> None:
@@ -1176,7 +1175,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     ecfg_lbl = {**fx_lbl["executor_cfg"], "mailbox_bindings": {"mailbox:id/alice:personal": {"name": "id/alice", "registration": fx_lbl["_alice_reg"]}}}
     add(
         "d17-mut-target-auth-exec-ref-label-mismatch-refuse",
-        ["SL-AUTH-005"],
+        ["SL-GRNT-003"],
         "invocation",
         {"bundle": {"grants": [g_lbl], "manifests": {sl.content_addr(al_man_lbl): al_man_lbl, sl.content_addr(prov_man_lbl): prov_man_lbl}}, "chain": ch_lbl, "executor_cfg": ecfg_lbl, "invocation": inv_lbl_env, "journal": {"journal_id": _h32("f12-lbl-j")}},
         "REFUSE",
@@ -1189,7 +1188,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     ecfg_nomb["self_hosted"] = False
     add(
         "d17-mut-target-auth-missing-mailbox-bindings-refuse",
-        ["SL-AUTH-005"],
+        ["SL-GRNT-003"],
         "invocation",
         {"bundle": fx_nomb["bundle"], "chain": fx_nomb["chain"], "executor_cfg": ecfg_nomb, "invocation": fx_nomb["invocation"], "journal": {"journal_id": _h32("f12-nomb-j")}},
         "REFUSE",
@@ -1201,7 +1200,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     ecfg_mboid = {**fx_mboid["executor_cfg"], "mailbox_bindings": {"mailbox:id/alice:work": {"origin_id": _h32("other-origin-id")}}}
     add(
         "d17-mut-target-auth-mailbox-origin-mismatch-refuse",
-        ["SL-AUTH-005"],
+        ["SL-GRNT-003"],
         "invocation",
         {"bundle": fx_mboid["bundle"], "chain": fx_mboid["chain"], "executor_cfg": ecfg_mboid, "invocation": fx_mboid["invocation"], "journal": {"journal_id": _h32("f12-mboid-j")}},
         "REFUSE",
@@ -1213,7 +1212,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     ecfg_mbmiss = {**fx_mbmiss["executor_cfg"], "mailbox_bindings": {"mailbox:id/other:work": {"name": "id/other", "registration": fx_mbmiss["_alice_reg"]}}}
     add(
         "d17-mut-target-auth-mailbox-entry-missing-refuse",
-        ["SL-AUTH-005"],
+        ["SL-GRNT-003"],
         "invocation",
         {"bundle": fx_mbmiss["bundle"], "chain": fx_mbmiss["chain"], "executor_cfg": ecfg_mbmiss, "invocation": fx_mbmiss["invocation"], "journal": {"journal_id": _h32("f12-mbmiss-j")}},
         "REFUSE",
@@ -1272,7 +1271,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         itx_nau = fx_nau["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
         fx_nau["chain"]["txs"][itx_nau]["opreturn_hex"] = sl.encode_opreturn(0x01, _issuance_digest(g_nau)).hex()
         inv_nau = sl.sign_envelope({**fx_nau["invocation"]["payload"], "proof_path": [{"grant_id": gid_nau, "issuance_txid": itx_nau}]}, [fx_nau["_keys"]["agent_req"]["sk"]])
-        add(f"d17-mut-admit-not-after-unix-{lbl_nau}", ["SL-AUTH-002"], "invocation", {"actual_message_meta": {"folder": "Invoices"}, "bundle": {"grants": [g_nau]}, "chain": fx_nau["chain"], "executor_cfg": fx_nau["executor_cfg"], "invocation": inv_nau, "journal": {"journal_id": _h32(f"f12-nau-j-{lbl_nau}")}}, ev_nau, ec_nau, f"draft.17 (admit_and_reserve L10687): Grant not_after_unix exact boundary {lbl_nau}.")
+        add(f"d17-mut-admit-not-after-unix-{lbl_nau}", ["SL-GRNT-004"], "invocation", {"actual_message_meta": {"folder": "Invoices"}, "bundle": {"grants": [g_nau]}, "chain": fx_nau["chain"], "executor_cfg": fx_nau["executor_cfg"], "invocation": inv_nau, "journal": {"journal_id": _h32(f"f12-nau-j-{lbl_nau}")}}, ev_nau, ec_nau, f"draft.17 (admit_and_reserve L10687): Grant not_after_unix exact boundary {lbl_nau}.")
 
     # 12.3 _match_capability_where (ALL 7 sites!)
     def _mk_where_case(tag: str, where_obj: dict[str, Any], args_obj: dict[str, Any], meta_obj: dict[str, Any] | None, *, action_name: str = "mail/read") -> dict[str, Any]:
@@ -1299,7 +1298,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         ("nonmeta-arg-pred-fail", {"message_id": {"eq": "m1"}}, {"folder": "Invoices", "message_id": "m2"}, {"folder": "Invoices"}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/read"),
         ("nonmailread-actual-meta-fail", {"folder": {"eq": "Invoices"}}, {"folder": "Invoices", "page": 0}, {"folder": "Spam"}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/list"),
     ]:
-        add(f"d17-mut-where-{lbl_wh}", ["SL-AUTH-004"], "invocation", _mk_where_case(lbl_wh, wh_d, arg_d, meta_d, action_name=act_wh), ev_wh, ec_wh, f"draft.17 (_match_capability_where): {lbl_wh} yields {ev_wh}/{ec_wh}.")
+        add(f"d17-mut-where-{lbl_wh}", ["SL-GRNT-012"], "invocation", _mk_where_case(lbl_wh, wh_d, arg_d, meta_d, action_name=act_wh), ev_wh, ec_wh, f"draft.17 (_match_capability_where): {lbl_wh} yields {ev_wh}/{ec_wh}.")
 
     # 12.3b admit_and_reserve L10722 (depth-2 parent template missing required quota -> QUOTA_EXCEEDED), L10730 (depth-1 root delegate.pools > root cap -> GRANT_CHILD_WIDER), & _verify_backing_grant_chain L11588 (not_before_height < r_height -> GRANT_WINDOW_CLOSED)!
     # L11588: invocation not_before_height < r_height (REFUSE GRANT_WINDOW_CLOSED) vs == r_height (ADMIT)!
@@ -1313,7 +1312,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         itx_ni = fx_ni["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
         fx_ni["chain"]["txs"][itx_ni]["opreturn_hex"] = sl.encode_opreturn(0x01, _issuance_digest(g_ni)).hex()
         inv_ni = sl.sign_envelope({**fx_ni["invocation"]["payload"], "proof_path": [{"grant_id": gid_ni, "issuance_txid": itx_ni}]}, [fx_ni["_keys"]["agent_req"]["sk"]])
-        add(f"d17-mut-admit-nbh-{lbl_nbh_i}", ["SL-AUTH-002"], "invocation", {"actual_message_meta": {"folder": "Invoices"}, "bundle": {"grants": [g_ni]}, "chain": fx_ni["chain"], "executor_cfg": fx_ni["executor_cfg"], "invocation": inv_ni, "journal": {"journal_id": _h32(f"f12-ni-j-{lbl_nbh_i}")}}, ev_nbh_i, ec_nbh_i, f"draft.17 (_verify_backing_grant_chain L11588): Invocation grant not_before_height vs r_height ({lbl_nbh_i}).")
+        add(f"d17-mut-admit-nbh-{lbl_nbh_i}", ["SL-GRNT-004"], "invocation", {"actual_message_meta": {"folder": "Invoices"}, "bundle": {"grants": [g_ni]}, "chain": fx_ni["chain"], "executor_cfg": fx_ni["executor_cfg"], "invocation": inv_ni, "journal": {"journal_id": _h32(f"f12-ni-j-{lbl_nbh_i}")}}, ev_nbh_i, ec_nbh_i, f"draft.17 (_verify_backing_grant_chain L11588): Invocation grant not_before_height vs r_height ({lbl_nbh_i}).")
 
     # L10730: Depth-1 direct invocation of a delegating root whose delegate.pools[0].max > root capability quota max -> GRANT_CHILD_WIDER (mutant hits QUOTA_EXCEEDED!)
     dfx_r85 = rm._delegation_fx()
@@ -1326,7 +1325,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     itx_r85 = dfx_r85["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     dfx_r85["chain"]["txs"][itx_r85]["opreturn_hex"] = sl.encode_opreturn(0x01, _issuance_digest(rg_r85)).hex()
     inv_r85 = sl.sign_envelope({**dfx_r85["invocation"]["payload"], "proof_path": [{"grant_id": rgid_r85, "issuance_txid": itx_r85}]}, [dfx_r85["_keys"]["agent_req"]["sk"]])
-    add("d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse", ["SL-AUTH-006"], "invocation", {"bundle": {"grants": [rg_r85]}, "chain": dfx_r85["chain"], "executor_cfg": dfx_r85["executor_cfg"], "invocation": inv_r85, "journal": {"journal_id": _h32("f12-r85-j")}}, "REFUSE", "GRANT_CHILD_WIDER", "draft.17 (admit_and_reserve L10730): Direct depth-1 invocation of delegating root with pool.max > root_cap.max refuses GRANT_CHILD_WIDER.")
+    add("d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse", ["SL-GRNT-010"], "invocation", {"bundle": {"grants": [rg_r85]}, "chain": dfx_r85["chain"], "executor_cfg": dfx_r85["executor_cfg"], "invocation": inv_r85, "journal": {"journal_id": _h32("f12-r85-j")}}, "REFUSE", "GRANT_CHILD_WIDER", "draft.17 (admit_and_reserve L10730): Direct depth-1 invocation of delegating root with pool.max > root_cap.max refuses GRANT_CHILD_WIDER.")
 
     # L10722 (+ L12852 in bearer_session below!): Depth-2 delegated agent/tool grant whose parent template capability omits required calls quota -> QUOTA_EXCEEDED (mutant ADMITS!)
     def _mk_depth2_missing_parent_req_quota_fx(tag: str) -> dict[str, Any]:
@@ -1353,7 +1352,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         return {"args": copy.deepcopy(dfx_q["invocation"]["payload"]["arguments"]), "chain": dfx_q["chain"], "cg": cg_q, "cgid": cgid_q, "ecfg": dfx_q["executor_cfg"], "inv": inv_q, "itx_c": itx_c_q, "itx_r": itx_r_q, "req_q": req_q, "rg": rg_q, "rgid": rgid_q, "tgt": tool_tgt}
 
     fx_pq_inv = _mk_depth2_missing_parent_req_quota_fx("inv")
-    add("d17-mut-admit-depth2-parent-template-missing-req-quota-refuse", ["SL-AUTH-006", "SL-AUTH-008"], "invocation", {"bundle": {"grants": [fx_pq_inv["rg"], fx_pq_inv["cg"]]}, "chain": fx_pq_inv["chain"], "executor_cfg": fx_pq_inv["ecfg"], "invocation": fx_pq_inv["inv"], "journal": {"journal_id": _h32("f12-pq-inv-j")}}, "REFUSE", "QUOTA_EXCEEDED", "draft.17 (admit_and_reserve L10722): Depth-2 agent/tool invocation whose parent template omits required calls quota refuses QUOTA_EXCEEDED.")
+    add("d17-mut-admit-depth2-parent-template-missing-req-quota-refuse", ["SL-GRNT-010", "SL-GRNT-007"], "invocation", {"bundle": {"grants": [fx_pq_inv["rg"], fx_pq_inv["cg"]]}, "chain": fx_pq_inv["chain"], "executor_cfg": fx_pq_inv["ecfg"], "invocation": fx_pq_inv["inv"], "journal": {"journal_id": _h32("f12-pq-inv-j")}}, "REFUSE", "QUOTA_EXCEEDED", "draft.17 (admit_and_reserve L10722): Depth-2 agent/tool invocation whose parent template omits required calls quota refuses QUOTA_EXCEEDED.")
 
     # 12.4 _evaluate_contract_seal + _verify_contract_and_framework (shallow seal depth < operator_min_depth -> SEAL_UNAVAILABLE; missing tx -> CONTRACT_SEAL_MISSING; foreign-network contract -> CHAIN_MISMATCH; missing block_time on confirmed 0x01 anchor -> CHAIN_FRAME_INVALID)
     cfx_s1 = rm._contract_fx()
@@ -1403,7 +1402,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     inv_bs_p = copy.deepcopy(fx_bsib["invocation"]["payload"])
     inv_bs_p["proof_path"][0]["batch_proof"] = b_pfs[_issuance_digest(g_bs)]
     inv_bs = sl.sign_envelope(inv_bs_p, [fx_bsib["_keys"]["agent_req"]["sk"]])
-    add("d17-mut-iss-anchor-0x02-sibling-linkage-same-h-admit", ["SL-LDGR-005"], "invocation", {"actual_message_meta": {"folder": "Invoices"}, "bundle": fx_bsib["bundle"], "chain": fx_bsib["chain"], "executor_cfg": fx_bsib["executor_cfg"], "invocation": inv_bs, "journal": {"journal_id": _h32("f12-bsib-j")}}, "ADMIT", None, "draft.17 (_verify_issuance_anchor_live L12349): 0x02 batch sibling linkage (vout 1 with vout 0 present) at exact ph_i == a_h admits cleanly.")
+    add("d17-mut-iss-anchor-0x02-sibling-linkage-same-h-admit", ["SL-LDGR-005"], "invocation", {"actual_message_meta": {"folder": "Invoices"}, "bundle": fx_bsib["bundle"], "chain": fx_bsib["chain"], "executor_cfg": fx_bsib["executor_cfg"], "invocation": inv_bs, "journal": {"journal_id": _h32("f12-bsib-j")}}, "REFUSE", "CHAIN_TX_CONSTRUCTION", "D19-DEC-5: 0x02 batch sibling linkage input confirmed at ph_i == a_h MUST refuse CHAIN_TX_CONSTRUCTION (only the presented grant's own linkage may confirm at a_h).")
 
     # (c) Delegation child wider than parent (_verify_backing_grant_chain)
     dfx_w = rm._delegation_fx()
@@ -1416,7 +1415,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     inv_dw_p = copy.deepcopy(dfx_w["invocation"]["payload"])
     inv_dw_p["proof_path"][1]["grant_id"] = cid_w
     inv_dw = sl.sign_envelope(inv_dw_p, [dfx_w["_keys"]["agent_req"]["sk"]])
-    add("d17-mut-delegation-child-wider-not-after-refuse", ["SL-AUTH-006"], "invocation", {"bundle": {"grants": [dfx_w["bundle"]["grants"][0], cg_w]}, "chain": dfx_w["chain"], "executor_cfg": dfx_w["executor_cfg"], "invocation": inv_dw, "journal": {"journal_id": _h32("f12-dw-j")}}, "REFUSE", "GRANT_CHILD_WIDER", "draft.17 (_verify_backing_grant_chain L11600): Child grant not_after_height > parent.not_after_height refuses GRANT_CHILD_WIDER.")
+    add("d17-mut-delegation-child-wider-not-after-refuse", ["SL-GRNT-010"], "invocation", {"bundle": {"grants": [dfx_w["bundle"]["grants"][0], cg_w]}, "chain": dfx_w["chain"], "executor_cfg": dfx_w["executor_cfg"], "invocation": inv_dw, "journal": {"journal_id": _h32("f12-dw-j")}}, "REFUSE", "GRANT_CHILD_WIDER", "draft.17 (_verify_backing_grant_chain L11600): Child grant not_after_height > parent.not_after_height refuses GRANT_CHILD_WIDER.")
 
     # 12.6 Sessions (verify_session_open extend exact exp boundary; _validate_session_contract_env not_after_unix exact boundary; verify_bearer_session executor_cfg=None!)
     def _mk_sess_fx(tag: str) -> dict[str, Any]:
@@ -1445,7 +1444,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         ext_env = sl.sign_envelope(ext_p, [sf_e["fx"]["_keys"]["agent_req"]["sk"]])
         add(
             f"d17-mut-session-extend-{lbl_ext}",
-            ["SL-AUTH-010"],
+            ["SL-GRNT-013"],
             "session_lifecycle",
             {
                 "executor_cfg": sf_e["fx"]["executor_cfg"],
@@ -1471,14 +1470,14 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     so_mb_bs = sl.sign_envelope({**sf_nc["so_p"], "proof_path": [{"grant_id": gid_mb_bs, "issuance_txid": sf_nc["itx"]}]}, [sf_nc["fx"]["_keys"]["agent_req"]["sk"]])
     add(
         "d17-mut-bearer-session-missing-executor-cfg-refuse",
-        ["SL-AUTH-010", "SL-AUTH-004"],
+        ["SL-GRNT-013", "SL-GRNT-012"],
         "session_lifecycle",
         {
             "executor_cfg": sf_nc["fx"]["executor_cfg"],
             "journal": {"journal_id": _h32("f12-bs-nc-j")},
             "steps": [
                 {"bundle": {"grants": [g_mb_bs]}, "chain": sf_nc["fx"]["chain"], "expect_bearer_token": True, "kind": "session_open", "label": "open", "session_open": so_mb_bs, "want_verdict": "ADMIT"},
-                {"action": "mail/read", "actual_message_meta": {"size_bytes": 500}, "arguments": {"folder": "Invoices", "max_bytes": "500", "message_id": "m1"}, "chain": sf_nc["fx"]["chain"], "executor_cfg": None, "grant_env": g_mb_bs, "kind": "bearer_session", "label": "use-no-ecfg", "slot_binding": "slot:no-ecfg", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": "GRANT_EXECUTOR_MISMATCH", "want_verdict": "REFUSE"},
+                {"action": "mail/read", "actual_message_meta": {"size_bytes": 500}, "arguments": {"folder": "Invoices", "max_bytes": "500", "message_id": "m1"}, "chain": sf_nc["fx"]["chain"], "executor_cfg": None, "grant_env": g_mb_bs, "kind": "bearer_session", "label": "use-no-ecfg", "slot_binding": "slot:no-ecfg", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
                 {"action": "mail/read", "actual_message_meta": {"size_bytes": True}, "arguments": {"folder": "Invoices", "max_bytes": "500", "message_id": "m1"}, "chain": sf_nc["fx"]["chain"], "grant_env": g_mb_bs, "kind": "bearer_session", "label": "use-bool-sizebytes", "slot_binding": "slot:no-ecfg", "target": "mailbox:id/alice:work", "token": "__FROM_OPEN__", "want_refusal": "INVOKE_CONSTRAINT_FAILED", "want_verdict": "REFUSE"},
             ],
         },
@@ -1528,7 +1527,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     cbs_dc = cfx_bs["bundle"]["disclosed_clauses"]
     add(
         "d17-mut-bearer-session-contract-env-boundaries",
-        ["SL-AUTH-010", "SL-CONT-004"],
+        ["SL-GRNT-013", "SL-CONT-004"],
         "session_lifecycle",
         {
             "executor_cfg": cfx_bs["executor_cfg"],
@@ -1559,7 +1558,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
     }
     add(
         "d17-mut-bearer-session-contract-nau-exact-refuse",
-        ["SL-AUTH-010", "SL-CONT-004"],
+        ["SL-GRNT-013", "SL-CONT-004"],
         "bearer_session",
         {"action": cbs_act, "arguments": cbs_args, "chain": ch_cbs_exp, "contract_env": c_bs, "disclosed_clauses": cbs_dc, "executor_cfg": cfx_bs["executor_cfg"], "grant_env": g_cbs, "journal": j_cbs_dir, "slot_binding": "slot:cbs", "target": cbs_tgt, "token": tok_cbs_dir},
         "REFUSE",
@@ -1588,7 +1587,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
             }
         },
     }
-    add("d17-mut-bearer-session-nbh-eq-recent-admit", ["SL-AUTH-010"], "bearer_session", {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"}, "chain": fx_bs_eq["chain"], "executor_cfg": fx_bs_eq["executor_cfg"], "grant_env": g_bs_eq, "journal": j_bs_eq, "slot_binding": "slot:bs-eq", "target": "mailbox:id/alice:work", "token": tok_bs_eq}, "ADMIT", None, "draft.17 (_validate_session_backing_grant L12507): Direct bearer session with not_before_height == root_recent_h admits cleanly (kills < vs <=).", module="bearer-sessions")
+    add("d17-mut-bearer-session-nbh-eq-recent-admit", ["SL-GRNT-013"], "bearer_session", {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"}, "chain": fx_bs_eq["chain"], "executor_cfg": fx_bs_eq["executor_cfg"], "grant_env": g_bs_eq, "journal": j_bs_eq, "slot_binding": "slot:bs-eq", "target": "mailbox:id/alice:work", "token": tok_bs_eq}, "ADMIT", None, "draft.17 (_validate_session_backing_grant L12507): Direct bearer session with not_before_height == root_recent_h admits cleanly (kills < vs <=).", module="bearer-sessions")
     # (e) Direct bearer_session verify_bearer_session L12736: mechanical grant carrying terms_text refuses GRANT_TEXT_FORBIDDEN (mutant ADMITS!)
     fx_bs_tt = rm._base_invocation_fixture()
     g_bs_tt_p = copy.deepcopy(fx_bs_tt["bundle"]["grants"][0]["payload"])
@@ -1609,7 +1608,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
             }
         },
     }
-    add("d17-mut-bearer-session-mechanical-terms-text-refuse", ["SL-AUTH-010", "SL-AUTH-003"], "bearer_session", {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"}, "chain": fx_bs_tt["chain"], "executor_cfg": fx_bs_tt["executor_cfg"], "grant_env": g_bs_tt, "journal": j_bs_tt, "slot_binding": "slot:bs-tt", "target": "mailbox:id/alice:work", "token": tok_bs_tt}, "REFUSE", "GRANT_TEXT_FORBIDDEN", "draft.17 (verify_bearer_session L12736): Direct bearer session on mechanical grant carrying terms_text refuses GRANT_TEXT_FORBIDDEN.", module="bearer-sessions")
+    add("d17-mut-bearer-session-mechanical-terms-text-refuse", ["SL-GRNT-013", "SL-GRNT-005"], "bearer_session", {"action": "mail/read", "actual_message_meta": {"folder": "Invoices"}, "arguments": {"folder": "Invoices", "message_id": "m1"}, "chain": fx_bs_tt["chain"], "executor_cfg": fx_bs_tt["executor_cfg"], "grant_env": g_bs_tt, "journal": j_bs_tt, "slot_binding": "slot:bs-tt", "target": "mailbox:id/alice:work", "token": tok_bs_tt}, "REFUSE", "GRANT_TEXT_FORBIDDEN", "draft.17 (verify_bearer_session L12736): Direct bearer session on mechanical grant carrying terms_text refuses GRANT_TEXT_FORBIDDEN.", module="bearer-sessions")
     # (f) Direct bearer_session verify_bearer_session L12852: depth-2 agent/tool grant whose parent template omits required calls quota refuses QUOTA_EXCEEDED (mutant ADMITS!)
     fx_pq_bs = _mk_depth2_missing_parent_req_quota_fx("bs")
     tok_pq_bs = _h32("f12-pq-bs-tok")
@@ -1624,7 +1623,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
             }
         },
     }
-    add("d17-mut-bearer-session-depth2-parent-missing-req-quota-refuse", ["SL-AUTH-010", "SL-AUTH-008"], "bearer_session", {"action": "agent/tool", "arguments": fx_pq_bs["args"], "chain": fx_pq_bs["chain"], "executor_cfg": fx_pq_bs["ecfg"], "grant_env": fx_pq_bs["cg"], "journal": j_pq_bs, "parent_grant_env": fx_pq_bs["rg"], "slot_binding": "slot:pq-bs", "target": fx_pq_bs["tgt"], "token": tok_pq_bs}, "REFUSE", "QUOTA_EXCEEDED", "draft.17 (verify_bearer_session L12852): Depth-2 agent/tool bearer session whose parent template omits required calls quota refuses QUOTA_EXCEEDED.", module="bearer-sessions")
+    add("d17-mut-bearer-session-depth2-parent-missing-req-quota-refuse", ["SL-GRNT-013", "SL-GRNT-007"], "bearer_session", {"action": "agent/tool", "arguments": fx_pq_bs["args"], "chain": fx_pq_bs["chain"], "executor_cfg": fx_pq_bs["ecfg"], "grant_env": fx_pq_bs["cg"], "journal": j_pq_bs, "parent_grant_env": fx_pq_bs["rg"], "slot_binding": "slot:pq-bs", "target": fx_pq_bs["tgt"], "token": tok_pq_bs}, "REFUSE", "QUOTA_EXCEEDED", "draft.17 (verify_bearer_session L12852): Depth-2 agent/tool bearer session whose parent template omits required calls quota refuses QUOTA_EXCEEDED.", module="bearer-sessions")
 
     # 12.7 verify_migration (5 remaining dest sites!)
     def _mk_mig_f12(tag: str) -> dict[str, Any]:
@@ -1699,7 +1698,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         return {
             "chain": fx_f["chain"], "grant": g_f, "journal": {"journal_id": _h32(f"f12f-j-{tag}")},
             "peer_ctx": {"issuance_txid": itx_f, "peer_id": "id/peer-b", "phase": "screening"},
-            "policy": {"local_executor_name": gp_f["executor"]["name"], "trusted_peers": ["id/peer-b"]},
+            "policy": {"local_executor_name": gp_f["executor"]["name"], "trust_root_pin": {"name": "id/alice", "owner_policy": fx_f["_alice_owner_pol"], "registration": fx_f["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
         }
     # (a) Non-dict policy -> FEDERATION_POLICY_DENIED
     ff_np = _mk_fed_f12("non-dict-pol")
@@ -1782,7 +1781,7 @@ def _add_section13_logic_killers(add: Callable[..., None]) -> None:
         h_ca_ta = sl.content_addr(h_man_ta)
         fx_ta["bundle"]["manifests"][h_ca_ta] = h_man_ta
         fx_ta["chain"]["names"]["id/alice"] = sv.make_name_history("id/alice", fx_ta["_alice_reg"], fx_ta["_alice_owner_pol"], {"link": {"grant": fx_ta["_keys"]["alice_gr"]["xonly"]}, "m": {"h": h_ca_ta, "s": 1}}, first_height=748000, update_height=749000)
-        add(f"d17-logic-target-auth-{lbl_ta}-refuse", ["SL-AUTH-002"], "invocation", {"actual_message_meta": {"folder": "Invoices"}, "bundle": fx_ta["bundle"], "chain": fx_ta["chain"], "executor_cfg": fx_ta["executor_cfg"], "invocation": fx_ta["invocation"], "journal": {"journal_id": _h32(f"s13-ta-{lbl_ta}")}}, "REFUSE", "SERVICE_PROVIDER_UNBOUND", f"draft.17 (_check_target_authority L10273/L10275): Holder manifest {lbl_ta} refuses SERVICE_PROVIDER_UNBOUND.")
+        add(f"d17-logic-target-auth-{lbl_ta}-refuse", ["SL-GRNT-004"], "invocation", {"actual_message_meta": {"folder": "Invoices"}, "bundle": fx_ta["bundle"], "chain": fx_ta["chain"], "executor_cfg": fx_ta["executor_cfg"], "invocation": fx_ta["invocation"], "journal": {"journal_id": _h32(f"s13-ta-{lbl_ta}")}}, "REFUSE", "SERVICE_PROVIDER_UNBOUND", f"draft.17 (_check_target_authority L10273/L10275): Holder manifest {lbl_ta} refuses SERVICE_PROVIDER_UNBOUND.")
 
     # 13.3 Delegation _capability_narrows (L10174) & member_class min_presence / mode narrowing (_verify_backing_grant_chain L11482-11483)
     dfx_nq = rm._delegation_fx()
@@ -1795,7 +1794,7 @@ def _add_section13_logic_killers(add: Callable[..., None]) -> None:
     inv_nq_p = copy.deepcopy(dfx_nq["invocation"]["payload"])
     inv_nq_p["proof_path"][1]["grant_id"] = cid_nq
     inv_nq = sl.sign_envelope(inv_nq_p, [dfx_nq["_keys"]["agent_req"]["sk"]])
-    add("d17-logic-delegation-child-drops-quota-refuse", ["SL-AUTH-006"], "invocation", {"bundle": {"grants": [dfx_nq["bundle"]["grants"][0], cg_nq]}, "chain": dfx_nq["chain"], "executor_cfg": dfx_nq["executor_cfg"], "invocation": inv_nq, "journal": {"journal_id": _h32("s13-dnq-j")}}, "REFUSE", "GRANT_CHILD_WIDER", "draft.17 (_capability_narrows L10174): Delegated child grant dropping a parent quota refuses GRANT_CHILD_WIDER.")
+    add("d17-logic-delegation-child-drops-quota-refuse", ["SL-GRNT-010"], "invocation", {"bundle": {"grants": [dfx_nq["bundle"]["grants"][0], cg_nq]}, "chain": dfx_nq["chain"], "executor_cfg": dfx_nq["executor_cfg"], "invocation": inv_nq, "journal": {"journal_id": _h32("s13-dnq-j")}}, "REFUSE", "GRANT_CHILD_WIDER", "draft.17 (_capability_narrows L10174): Delegated child grant dropping a parent quota refuses GRANT_CHILD_WIDER.")
 
     for lbl_mp, child_rcpt_kind in [("mode-key", "key"), ("weak-presence", "name-up")]:
         dfx_mp = rm._delegation_fx()
@@ -1847,7 +1846,7 @@ def _add_section13_logic_killers(add: Callable[..., None]) -> None:
             inv_mp = sl.sign_envelope(inv_mp_p, [f2_sk_mp], alg="fido2-eddsa", rp_id="mail.example.org", origin="https://mail.example.org", fido2_flags=0x01)
             ecfg_mp = {**dfx_mp["executor_cfg"], "allowed_fido2_origins": ["https://mail.example.org"], "expected_rp_id": "mail.example.org"}
         mp_bundle = {"grants": [rg_mp, cg_mp], "manifests": {sl.content_addr(op_man): op_man, sl.content_addr(bob_man): bob_man}, "member_proofs": {"id/op-mp": m_pf}, "recipient_auth_proof": a_pf, "recipient_manifest": bob_man}
-        add(f"d17-logic-delegation-member-class-{lbl_mp}-refuse", ["SL-AUTH-006"], "invocation", {"bundle": mp_bundle, "chain": dfx_mp["chain"], "executor_cfg": ecfg_mp, "invocation": inv_mp, "journal": {"journal_id": _h32(f"s13-mp-j-{lbl_mp}")}}, "REFUSE", "GRANT_CHILD_WIDER", f"draft.17 (_verify_backing_grant_chain L11482-11483): Child grant under member_class rule with {lbl_mp} refuses GRANT_CHILD_WIDER.", module="webauthn-fido2")
+        add(f"d17-logic-delegation-member-class-{lbl_mp}-refuse", ["SL-GRNT-010"], "invocation", {"bundle": mp_bundle, "chain": dfx_mp["chain"], "executor_cfg": ecfg_mp, "invocation": inv_mp, "journal": {"journal_id": _h32(f"s13-mp-j-{lbl_mp}")}}, "REFUSE", "GRANT_CHILD_WIDER", f"draft.17 (_verify_backing_grant_chain L11482-11483): Child grant under member_class rule with {lbl_mp} refuses GRANT_CHILD_WIDER.", module="webauthn-fido2")
 
     # 13.4 verify_session_open (L12131): issuer signing op="open" MUST refuse WIRE_SIGNATURE; issuer signing op="close" ADMITS!
     fx_so = rm._base_invocation_fixture()
@@ -1860,7 +1859,7 @@ def _add_section13_logic_killers(add: Callable[..., None]) -> None:
         "op": "open", "proof_path": [{"grant_id": gid_so, "issuance_txid": itx_so}],
         "quotas": [], "slot_binding": "slot:iss-open", "type": "seallink-session-open/1",
     }, [fx_so["_keys"]["alice_gr"]["sk"]])
-    add("d17-logic-session-open-by-issuer-refuse", ["SL-AUTH-010"], "session_lifecycle", {"executor_cfg": fx_so["executor_cfg"], "journal": {"journal_id": _h32("s13-so-io-j")}, "steps": [{"bundle": fx_so["bundle"], "chain": fx_so["chain"], "kind": "session_open", "label": "issuer-open", "session_open": so_open_iss, "want_refusal": "WIRE_SIGNATURE", "want_verdict": "REFUSE"}]}, "ADMIT", None, "draft.17 (verify_session_open L12131): Grant issuer signing op='open' (not op='close') refuses WIRE_SIGNATURE.", module="bearer-sessions")
+    add("d17-logic-session-open-by-issuer-refuse", ["SL-GRNT-013"], "session_lifecycle", {"executor_cfg": fx_so["executor_cfg"], "journal": {"journal_id": _h32("s13-so-io-j")}, "steps": [{"bundle": fx_so["bundle"], "chain": fx_so["chain"], "kind": "session_open", "label": "issuer-open", "session_open": so_open_iss, "want_refusal": "WIRE_SIGNATURE", "want_verdict": "REFUSE"}]}, "ADMIT", None, "draft.17 (verify_session_open L12131): Grant issuer signing op='open' (not op='close') refuses WIRE_SIGNATURE.", module="bearer-sessions")
 
     # 13.5 verify_migration (L13108, L13109, L13138, L13141, L13142, L13143, L13275)
     def _mk_mig_s13(tag: str) -> dict[str, Any]:
@@ -2009,7 +2008,7 @@ def _add_section13_logic_killers(add: Callable[..., None]) -> None:
         ch_lc["txs"][l_gen_tx] = {"confirmed_height": 749100, "inputs": [], "outputs": {"0": {"script_pubkey_hex": _spk_hex(l_spol), "spent_by_txid": l_cp1_tx}}}
         ch_lc["txs"][l_cp1_tx] = {"confirmed_height": 749110, "inputs": [rm.make_policy_input(l_gen_tx, 0, l_spol)], "opreturn_hex": op1_h, "outputs": {"0": {"script_pubkey_hex": op1_h}, "1": {"script_pubkey_hex": _spk_hex(l_spol), "spent_by_txid": l_cp2_tx}}}
         ch_lc["txs"][l_cp2_tx] = {"confirmed_height": 749120, "inputs": [rm.make_policy_input(l_cp1_tx, 1, l_spol)], "opreturn_hex": op2_h, "outputs": {"0": {"script_pubkey_hex": op2_h}, "1": {"script_pubkey_hex": _spk_hex(l_spol)}}}
-        add(f"d17-logic-log-cp-{lbl_lc}-refuse", ["SL-LOG-002"], "log_checkpoint", {"chain": ch_lc, "checkpoint": l_cp2, "checkpoint_txid": l_cp2_tx, "prev_checkpoint": l_cp1, "prev_checkpoint_txid": l_cp1_tx}, "REFUSE", "CHAIN_FRAME_INVALID", f"draft.17 (verify_log_checkpoint L7795/L7802/L7803): Chained checkpoint with {lbl_lc} refuses CHAIN_FRAME_INVALID.")
+        add(f"d17-logic-log-cp-{lbl_lc}-refuse", ["SL-CONT-012"], "log_checkpoint", {"chain": ch_lc, "checkpoint": l_cp2, "checkpoint_txid": l_cp2_tx, "prev_checkpoint": l_cp1, "prev_checkpoint_txid": l_cp1_tx}, "REFUSE", "CHAIN_FRAME_INVALID", f"draft.17 (verify_log_checkpoint L7795/L7802/L7803): Chained checkpoint with {lbl_lc} refuses CHAIN_FRAME_INVALID.")
 
 
 def add_draft17_mutation_kill_cases(add: Callable[..., None]) -> None:

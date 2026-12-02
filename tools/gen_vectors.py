@@ -181,6 +181,13 @@ def build_wire_vectors() -> dict[str, Any]:
         {"id": "neg-lf-in-untyped-terms-text", "rule": "SL-WIRE-005", "input_hex": b'{"terms_text":"Line 1\\nLine 2"}'.hex(), "expected_refusal": "WIRE_STRING"},
         {"id": "neg-unsorted-keys", "rule": "SL-WIRE-006", "input_hex": b'{"b":1,"a":2}'.hex(), "expected_refusal": "WIRE_NOT_CANONICAL"},
         {"id": "neg-pretty-whitespace", "rule": "SL-WIRE-006", "input_hex": b'{"a": 1}'.hex(), "expected_refusal": "WIRE_NOT_CANONICAL"},
+        # D19-DEC-7B: Unicode noncharacters forbidden on core wire (SL-WIRE-005 -> WIRE_STRING)
+        {"id": "neg-nonchar-ufdd0", "rule": "SL-WIRE-005", "input_hex": '{"a":"\ufdd0"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
+        {"id": "neg-nonchar-ufdef", "rule": "SL-WIRE-005", "input_hex": '{"a":"\ufdef"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
+        {"id": "neg-nonchar-ufffe", "rule": "SL-WIRE-005", "input_hex": '{"a":"\ufffe"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
+        {"id": "neg-nonchar-uffff", "rule": "SL-WIRE-005", "input_hex": '{"a":"\uffff"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
+        {"id": "neg-nonchar-u1fffe", "rule": "SL-WIRE-005", "input_hex": '{"a":"\U0001fffe"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
+        {"id": "neg-nonchar-u10ffff", "rule": "SL-WIRE-005", "input_hex": '{"a":"\U0010ffff"}'.encode("utf-8").hex(), "expected_refusal": "WIRE_STRING"},
     ]
 
     for c in positive_jcs:
@@ -375,12 +382,55 @@ def build_wire_vectors() -> dict[str, Any]:
     g_sm34_slot = int.from_bytes(sl.tagged_hash("seallink-set-slot/1", g_sm34_seed + bytes.fromhex(g_sm34_ld) + struct.pack(">I", 0))[:8], "big") & ((1 << 34) - 1)
     assert g_sm34_slot > (1 << 32) and len(g_sm34_proofs[g_sm34_ld]["steps"]) == 34
 
+    # D19-DEC-10A: Multi-row sparse-set collision tie-breaking golden (depth=16, two distinct entries colliding at ctr=0!)
+    g_sm16_col_seed = sl.sha256(b"golden-sm16-collision-mask")
+    _col_seen: dict[int, dict[str, Any]] = {}
+    _col_pair: list[dict[str, Any]] = []
+    for _ci in range(2000):
+        _ce = {
+            "alg": "bip340",
+            "key": make_keypair(f"golden-sm16-col-k-{_ci}")["xonly_pk"],
+            "label": f"col-{_ci}",
+            "salt": h32(f"golden-sm16-col-s-{_ci}"),
+            "seal": {"script_policy": {"kind": "key", "pk": g_sm_seal_k["compressed_pk"]}, "txid": h32(f"golden-sm16-col-tx-{_ci}"), "vout": 0},
+            "type": "seallink-auth-entry/1",
+        }
+        _cd = sl.signing_digest(_ce).hex()
+        _cpos = int.from_bytes(sl.tagged_hash("seallink-set-slot/1", g_sm16_col_seed + bytes.fromhex(_cd) + struct.pack(">I", 0))[:8], "big") & ((1 << 16) - 1)
+        if _cpos in _col_seen:
+            _col_pair = [_col_seen[_cpos], _ce]
+            break
+        _col_seen[_cpos] = _ce
+    assert len(_col_pair) == 2
+    g_sm16_col_root, g_sm16_col_proofs = sl.build_salted_set_merkle(_col_pair, depth=16, mask_seed=g_sm16_col_seed)
+    _col_digs_sorted = sorted(sl.signing_digest(e).hex() for e in _col_pair)
     g_salted_set_construction = [
         {"id": "sparse-set-d16-empty", "depth": 16, "mask_seed_hex": g_sm16_empty_seed.hex(), "entries": [], "root": g_sm16_empty_root, "proofs": []},
         {"id": "sparse-set-d16-auth", "depth": 16, "mask_seed_hex": g_sm16_seed.hex(), "entries": [g_sm_entry], "root": g_sm16_root, "proofs": [g_sm16_proofs[g_sm16_ld]]},
+        {"id": "sparse-set-d16-slot-collision-tiebreak", "depth": 16, "mask_seed_hex": g_sm16_col_seed.hex(), "entries": _col_pair, "root": g_sm16_col_root, "proofs": [g_sm16_col_proofs[d] for d in _col_digs_sorted]},
         {"id": "sparse-set-d20-certs", "depth": 20, "mask_seed_hex": g_sm20_seed.hex(), "entries": [g_sm20_entry], "root": g_sm20_root, "proofs": [g_sm20_proofs[g_sm20_ld]]},
         {"id": "sparse-set-d34-members-gt-2pow32", "depth": 34, "mask_seed_hex": g_sm34_seed.hex(), "slot_index": g_sm34_slot, "entries": [g_sm34_entry], "root": g_sm34_root, "proofs": [g_sm34_proofs[g_sm34_ld]]},
     ]
+
+    # D19-DEC-10A: Standalone Namecoin CAuxPow GetExpectedIndex goldens (nc28.0 src/auxpow.cpp)
+    g_auxpow_expected_index = [
+        {"id": "auxpow-idx-msz1-n0", "nonce": 0, "chain_id": 1, "merkle_size": 1, "expected_index": sl.auxpow_expected_index(0, 1, 1)},
+        {"id": "auxpow-idx-msz2-n0", "nonce": 0, "chain_id": 1, "merkle_size": 2, "expected_index": sl.auxpow_expected_index(0, 1, 2)},
+        {"id": "auxpow-idx-msz8-n0", "nonce": 0, "chain_id": 1, "merkle_size": 8, "expected_index": sl.auxpow_expected_index(0, 1, 8)},
+        {"id": "auxpow-idx-msz16-n12345", "nonce": 12345, "chain_id": 1, "merkle_size": 16, "expected_index": sl.auxpow_expected_index(12345, 1, 16)},
+        {"id": "auxpow-idx-msz32-nmax", "nonce": 0xFFFFFFFF, "chain_id": 1, "merkle_size": 32, "expected_index": sl.auxpow_expected_index(0xFFFFFFFF, 1, 32)},
+        {"id": "auxpow-idx-msz64-cid9", "nonce": 0x13579BDF, "chain_id": 9, "merkle_size": 64, "expected_index": sl.auxpow_expected_index(0x13579BDF, 9, 64)},
+    ]
+
+    # D19-DEC-6: Normative Phase-2 federated PII disclosure fields_sha256 golden
+    g_pii_fields = {"dob": h32("pii-field-dob"), "full_name": h32("pii-field-full-name")}
+    g_pii_disclosure = {
+        "fields": g_pii_fields,
+        "holder": "id/alice",
+        "recipient": "id/peer-b",
+        "vault": "id/mail-host-a",
+        "expected_fields_sha256": sl.pii_disclosure_digest("id/alice", "id/peer-b", "id/mail-host-a", g_pii_fields),
+    }
 
     # draft.16 (B-01): Real OpenSSH `ssh-keygen -Y sign -n seallink-v1` golden vector (103-byte PROTOCOL.sshsig preimage + real .sig)
     g_sshsig_real = {
@@ -620,6 +670,8 @@ def build_wire_vectors() -> dict[str, Any]:
                 "height": 10,
                 "network": "regtest",
             },
+            "auxpow_expected_index_goldens": g_auxpow_expected_index,
+            "pii_disclosure_golden": g_pii_disclosure,
             "log_entry_digests": {
                 "input_content_addr": h32("golden-entry"),
                 "entry_0x01": sl.log_entry_digest(0x01, h32("golden-entry")),
@@ -761,6 +813,30 @@ def build_ledger_vectors() -> dict[str, Any]:
             "script_bytes": len(scr),
             "decoded": dec,
         })
+    # D19-DEC-2A: 82-byte 0x13 with uint32 b2_reg_vout > 65535
+    scr_13_u32 = sl.encode_opreturn(0x13, h32("comm-VOLUNTARY_REBIND-u32"), loc_type=0x00, b2_reg_txid_hex=h32("b2-reg-voluntary-rebind-u32"), b2_reg_vout=70000, delay_blocks=1008)
+    assert len(scr_13_u32) == 82
+    opreturn_frames.append({
+        "id": "VOLUNTARY_REBIND_VOUT_GT_65535",
+        "action": "0x13",
+        "script_hex": scr_13_u32.hex(),
+        "script_bytes": len(scr_13_u32),
+        "decoded": sl.decode_opreturn(scr_13_u32),
+    })
+    # Legacy 80-byte 0x13 (uint16 b2_reg_vout) MUST refuse CHAIN_FRAME_INVALID under D19-DEC-2A
+    legacy_80b_13_pl = bytes([0x01]) + bytes.fromhex(h32("comm-legacy-80b")) + bytes.fromhex(h32("b2-reg-legacy-80b")) + struct.pack("<HI", 0, 144) + bytes([0x00])
+    legacy_80b_13_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x13, len(legacy_80b_13_pl)]) + legacy_80b_13_pl).hex()
+    assert len(bytes.fromhex(legacy_80b_13_hex)) == 80
+    # D19-DEC-7D: either_of_2 with 2-of-2 branch 'a' collides with arbiter_or_both -> CHAIN_SCRIPT_UNSUPPORTED
+    kc = make_keypair("ledger-c")
+    bad_either_2of2_pol = {
+        "kind": "branch",
+        "template": "either_of_2",
+        "keys": {
+            "a": {"m": 2, "pks": sorted([ka["compressed_pk"], kb["compressed_pk"]])},
+            "b": kc["compressed_pk"],
+        },
+    }
 
     reserved_06_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x06, 0x22, 0x01]) + bytes.fromhex(h32("bad06")) + bytes([0x00])).hex()
     # R12-L2: Real properly-framed forbidden locator 0x01 on 0x10 (RECOVERY_CANCEL allows only loc_type 0x00!)
@@ -833,6 +909,15 @@ def build_ledger_vectors() -> dict[str, Any]:
         "version": VERSION,
         "description": "Namecoin prefix scripts (NAME_NEW/NAME_FIRSTUPDATE/NAME_UPDATE incl. OP_0 empty value), ScriptPolicy compilations (incl. BranchKeySpec native P2WSH m-of-n), TRUC/P2A CPFP, SLNK OP_RETURN frames (0x01-0x14 + 0x15..0x2f criticality + minimal push), 5-leaf Merkle batch 0x02 proofs, and real Namecoin mainnet archival retarget tuples (H - 2017).",
         "script_policies": compiled_policies,
+        "script_policies_negative": [
+            {
+                "id": "either-of-2-2of2-branch-a-forbidden",
+                "rule": "SL-LDGR-004",
+                "policy": bad_either_2of2_pol,
+                "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+                "note": "D19-DEC-7D: either_of_2 with 2-of-2 BranchKeySpec on branch 'a' collides with arbiter_or_both and MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+            },
+        ],
         "namecoin_prefix_scripts": {
             "positive": [
                 {"id": "nc-name-new-p2wpkh", "script_hex": s_new.hex(), "parsed": sl.parse_name_output(s_new)},
@@ -871,6 +956,7 @@ def build_ledger_vectors() -> dict[str, Any]:
             {"id": "op5-instead-of-direct-len-prefix", "script_hex": bad_op5_push_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
             {"id": "over-83-bytes-opreturn", "script_hex": bad_84b_overlimit_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
             {"id": "unallocated-action-0x30", "script_hex": bad_0x30_unallocated_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "legacy-80b-0x13-uint16-vout", "script_hex": legacy_80b_13_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
         ],
         "merkle_batch_0x02": {
             "rule": "SL-LDGR-014",
@@ -2001,17 +2087,41 @@ def build_trace_02_guardian() -> dict[str, Any]:
     leo_u = ch_rec_a_raw["names"]["id/child-leo"]["updates"]
     prev_lu = leo_u[-1]
     leo_spk, _ = sl.compile_script_policy(ward_owner_policy)
+    cancel_txid = h32("t2-leo-0x10-cancel-tx")
+    cancel_opret = sl.encode_opreturn(0x10, b2_id).hex()
+    cancel_out_spk = sl.encode_name_output("NAME_UPDATE", leo_spk, name=b"id/child-leo", value=sl.jcs_encode({"link": {"origin": origin_id}})).hex()
     leo_u.append({
         "op": "NAME_UPDATE",
-        "txid": h32("t2-leo-0x10-cancel-tx"),
+        "txid": cancel_txid,
         "vout": 0,
         "confirmed_height": 750500,
-        "block_time": 1795219000,
+        "block_time": 1795220000,
         "owner_policy": ward_owner_policy,
-        "output_script_hex": sl.encode_name_output("NAME_UPDATE", leo_spk, name=b"id/child-leo", value=sl.jcs_encode({"link": {"origin": origin_id}})).hex(),
+        "output_script_hex": cancel_out_spk,
         "prev_input": {"txid": prev_lu["txid"], "vout": prev_lu["vout"], "witness_policy": ward_owner_policy, "sighash_bytes": [0x01]},
-        "opreturn_hex": sl.encode_opreturn(0x10, b2_id).hex(),
+        "opreturn_hex": cancel_opret,
     })
+    # D19-DEC-10A: Materialize full 0x10 cancel tx + its prevout name tx in txs[]!
+    ch_rec_a_raw["txs"][prev_lu["txid"]] = {
+        "confirmed_height": prev_lu["confirmed_height"],
+        "version": 0x7100,
+        "outputs": {
+            str(prev_lu["vout"]): {
+                "script_pubkey_hex": prev_lu["output_script_hex"],
+                "spent_by_txid": cancel_txid,
+                "value_sat": 1000,
+            }
+        },
+    }
+    ch_rec_a_raw["txs"][cancel_txid] = {
+        "confirmed_height": 750500,
+        "version": 0x7100,
+        "inputs": [rm.make_policy_input(prev_lu["txid"], prev_lu["vout"], ward_owner_policy)],
+        "outputs": {
+            "0": {"script_pubkey_hex": cancel_out_spk, "value_sat": 1000},
+            "1": {"script_pubkey_hex": cancel_opret, "value_sat": 0},
+        },
+    }
     rm.normalize_chain_fixture(ch_rec_a_raw, wire_context=t2_wctx, upgrade_witness_w=True, strip_bare_opreturn=True)
     ob_rec_a = {**origin_bundle, "recovery_bindings": [b2]}
     st_a, err_a = v.verify_origin_and_status(ob_rec_a, sv.ChainView(ch_rec_a_raw))
@@ -2606,8 +2716,8 @@ def build_trace_03_delegation() -> dict[str, Any]:
     ra = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage_c1)
     assert ra.verdict == "REFUSE" and ra.refusal_code == "CHAIN_DEPTH_INSUFFICIENT", ra
 
-    # Confirm use_txid at height 750110
-    confirm_blk_750110 = h32("t3-blk-750110")
+    # Confirm use_txid at height 750110 (reusing existing active block hash at tip_height=750110, D19-DEC-10A!)
+    confirm_blk_750110 = base_chain["tip_hash"]
     confirm_patch = {
         "blocks": {confirm_blk_750110: 750110},
         "txs": {use_txid: {"block_hash": confirm_blk_750110, "block_time": 1795220000, "confirmed_height": 750110, "mempool": False}},
@@ -2947,8 +3057,10 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
     ).hex()
 
     # Downgraded ward grant claiming event_class = "routine_read" with only 1 slot -> MUST refuse GUARDIAN_QUORUM_UNMET!
+    grant_down_seal_tx = h32("t4-grant-down-seal-tx")
     ward_grant_down_p = copy.deepcopy(ward_grant_payload)
     ward_grant_down_p["guardian_context"]["event_class"] = "routine_read"
+    ward_grant_down_p["revocation"]["seal"]["txid"] = grant_down_seal_tx
     ward_grant_down = sl.sign_guardian_envelope(
         ward_grant_down_p,
         [{"slot": 1, "revision": 1, "guardian_name": "id/guardian-a", "signers": [ga_gr["_sk"]]}],
@@ -3100,10 +3212,15 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
             grant_seal_tx: {
                 "confirmed_height": 749995,
                 "inputs": [sv.make_segwit_input(h32("t4-gseal-fund"), 0)],
-                "outputs": {"0": {"script_pubkey_hex": spk_hex(grant_seal_pol)}, "1": {"script_pubkey_hex": spk_hex(grant_seal_pol)}},
+                "outputs": {"0": {"script_pubkey_hex": spk_hex(grant_seal_pol)}, "1": {"script_pubkey_hex": spk_hex(grant_seal_pol), "spent_by_txid": iss_ok_tx}},
+            },
+            grant_down_seal_tx: {
+                "confirmed_height": 749995,
+                "inputs": [sv.make_segwit_input(h32("t4-gdown-fund"), 0)],
+                "outputs": {"0": {"script_pubkey_hex": spk_hex(grant_seal_pol)}, "1": {"script_pubkey_hex": spk_hex(grant_seal_pol), "spent_by_txid": iss_down_tx}},
             },
             iss_ok_tx: {"confirmed_height": 749998, "inputs": [sv.make_segwit_input(grant_seal_tx, 1, witness_extra=[grant_seal_pol["pk"]])], "opreturn_hex": iss_ok_opret, "outputs": {}},
-            iss_down_tx: {"confirmed_height": 749998, "inputs": [sv.make_segwit_input(grant_seal_tx, 1, witness_extra=[grant_seal_pol["pk"]])], "opreturn_hex": iss_down_opret, "outputs": {}},
+            iss_down_tx: {"confirmed_height": 749998, "inputs": [sv.make_segwit_input(grant_down_seal_tx, 1, witness_extra=[grant_seal_pol["pk"]])], "opreturn_hex": iss_down_opret, "outputs": {}},
         },
     }
     rm.normalize_chain_fixture(

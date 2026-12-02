@@ -330,6 +330,7 @@
                   "$ref": "#/$defs/BranchKeySpec",
                   "not": {
                     "type": "object",
+                    "additionalProperties": false,
                     "required": ["m", "pks"],
                     "properties": {
                       "m": { "const": 2 },
@@ -422,6 +423,7 @@
                   "$ref": "#/$defs/BranchKeySpec",
                   "not": {
                     "type": "object",
+                    "additionalProperties": false,
                     "required": ["m", "pks"],
                     "properties": {
                       "m": { "const": 2 },

@@ -320,7 +320,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "expect_total_entries": 2,
             "extra_commits": [
                 {
-                    "check_balances": [{"bucket_id": "term", "expected": 1024, "qkey": "seallink/bytes|station:id/station-a:tools|bytes|term", "scope": f"own:{cid_co}"}],
+                    "check_balances": [{"bucket_id": "term", "expected": 1024, "qkey": ["seallink/bytes", "station:id/station-a:tools", "bytes", "term"], "scope": f"own:{cid_co}"}],
                     "expect_pos": 2,
                     "expect_zero_writes": True,
                     "label": "repeat-identical-uncertain-zero-writes",
@@ -338,8 +338,8 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
                 },
                 {
                     "check_balances": [
-                        {"bucket_id": "term", "expected": 512, "qkey": "seallink/bytes|station:id/station-a:tools|bytes|term", "scope": f"own:{cid_co}"},
-                        {"bucket_id": "term", "expected": 512, "qkey": "seallink/bytes|station:id/station-a:tools|bytes|term", "scope": f"row:{pid_co}:1"},
+                        {"bucket_id": "term", "expected": 512, "qkey": ["seallink/bytes", "station:id/station-a:tools", "bytes", "term"], "scope": f"own:{cid_co}"},
+                        {"bucket_id": "term", "expected": 512, "qkey": ["seallink/bytes", "station:id/station-a:tools", "bytes", "term"], "scope": f"row:{pid_co}:1"},
                     ],
                     "expect_pos": 3,
                     "label": "reconcile-uncertain-to-executed-releases-reserve",

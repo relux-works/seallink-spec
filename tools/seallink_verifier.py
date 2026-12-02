@@ -5055,6 +5055,7 @@ class Tier1Verifier:
         if not updates:
             return False, None
         activated = False
+        writer_verified = bool(updates[0].get("firstupdate_self_funded", False))
         for idx in range(1, len(updates)):
             u = updates[idx]
             uh = int(u["confirmed_height"])
@@ -5063,6 +5064,7 @@ class Tier1Verifier:
             cls_u = self._classify_name_update_authorship(updates, idx)
             if cls_u["status"] != "ok" or cls_u["custody_broken"]:
                 return False, None
+            writer_verified = bool(cls_u["owner_authored"])
             if (h_offer is not None and h_offer <= uh <= since_h) or (h_offer is None and uh == since_h):
                 u_spk_b = _compile_spk_safe(u.get("owner_policy"))
                 if u_spk_b is None or u_spk_b.hex() != b2_spk_hex:
@@ -5071,7 +5073,7 @@ class Tier1Verifier:
                 vobj, verr = self._parse_update_value(u, b2_name)
                 if verr is None and vobj is not None and vobj.get("link", {}).get("origin") == origin_id:
                     activated = True
-        if not activated or until_h >= int(updates[-1]["confirmed_height"]) + self._name_expiry_blocks(chain):
+        if not activated or not writer_verified or until_h >= int(updates[-1]["confirmed_height"]) + self._name_expiry_blocks(chain):
             return False, None
         return True, copy.deepcopy(updates[-1]["owner_policy"])
 
@@ -11020,9 +11022,9 @@ class Tier1Verifier:
             if max_tip_age_seconds < 0 or (current_time - prev_ntime) > max_tip_age_seconds:
                 return VerifierResult("REFUSE", "CHAIN_TIP_STALE")
 
-        # D19-FIX-18: Unseeded Page-1 header bridge MUST have full min(prev_h + 1, 11) timestamps (i.e. start at genesis or >= 11 headers)
-        # so next_header_checkpoint is always consumable by Page 2!
-        if pp.get("has_more") and trusted_checkpoint is None and len(recent_times) < min(prev_h + 1, 11):
+        # D19-FIX-18: Unseeded Page-1 header bridge (or page emitting next_header_checkpoint) MUST have full
+        # min(prev_h + 1, 11) timestamps (i.e. start at genesis or >= 11 headers) so next_header_checkpoint is consumable by Page 2!
+        if pp.get("has_more") and trusted_checkpoint is None and (not pp["updates"] or "next_header_checkpoint" in pp) and len(recent_times) < min(prev_h + 1, 11):
             return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
 
         computed_nhc: dict[str, Any] = {
@@ -15810,7 +15812,7 @@ class Tier1Verifier:
                 ):
                     return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
                 try:
-                    exp_fsha = sl.pii_disclosure_digest(df_raw, tr_pin["name"], rcpt_f["name"], le_name_f)
+                    exp_fsha = sl.pii_disclosure_digest(tr_pin["name"], rcpt_f["name"], le_name_f, df_raw)
                 except ValueError:
                     return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
                 if "fields_sha256" in peer_ctx and peer_ctx["fields_sha256"] != exp_fsha:

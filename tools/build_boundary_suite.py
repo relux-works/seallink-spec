@@ -905,11 +905,17 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "REFUSE", "GRANT_SEAL_REQUIRED", "Even when executor sets allow_window_only=True, an action with require_seal=True (mail/send) MUST refuse GRANT_SEAL_REQUIRED.")
 
     #     - L3043: federation screening from TRUSTED peer with ZERO-quota grant -> FEDERATION_POLICY_DENIED!
-    gp_noq = copy.deepcopy(fx0["bundle"]["grants"][0]["payload"])
+    fx_noq = rm._base_invocation_fixture()
+    gp_noq = copy.deepcopy(fx_noq["bundle"]["grants"][0]["payload"])
     gp_noq["capabilities"][0].pop("quotas", None)
-    g_noq = sl.sign_envelope(gp_noq, [fx0["_keys"]["alice_gr"]["sk"]])
+    g_noq = sl.sign_envelope(gp_noq, [fx_noq["_keys"]["alice_gr"]["sk"]])
+    itx_noq = fx_noq["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    fx_noq["chain"]["txs"][itx_noq]["opreturn_hex"] = sl.encode_opreturn(
+        0x01,
+        sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_noq), "grant_id": sl.object_id(gp_noq), "type": "seallink-issuance/1"}).hex(),
+    ).hex()
     add("bnd-fed-screening-trusted-peer-zero-quota-refuse", ["SL-SERV-004"], "federation",
-        {"policy": {"trusted_peers": ["id/peer-good"]}, "peer_ctx": {"phase": "screening", "peer_id": "id/peer-good"}, "grant": g_noq, "chain": fx0["chain"]},
+        {"policy": {"trust_root_pin": {"name": "id/alice", "owner_policy": fx_noq["_alice_owner_pol"], "registration": fx_noq["_alice_reg"]}, "trusted_peers": ["id/peer-good"]}, "peer_ctx": {"issuance_txid": itx_noq, "phase": "screening", "peer_id": "id/peer-good"}, "grant": g_noq, "chain": fx_noq["chain"], "journal": {"journal_id": _h32("bnd-fed-zeroq-j")}},
         "REFUSE", "FEDERATION_POLICY_DENIED", "Federation screening from a trusted peer whose grant lacks quotas MUST refuse FEDERATION_POLICY_DENIED.")
 
     # 3q. EndRecord and CapacityRecord signed by 0x0b-compromised civil registry cred key -> CRED_ISSUER_CLOSED!

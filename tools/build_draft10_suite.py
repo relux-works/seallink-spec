@@ -141,19 +141,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "ORIGIN_UNVERIFIED",
         "B-1: Same-spelling origin issuer with different registration/owner_policy MUST refuse ORIGIN_UNVERIFIED.",
     )
-    add(
-        "d10-b1-empty-trusted-origin-issuer-pins-refuse",
-        ["SL-ORIG-001"],
-        "origin_status",
-        {
-            "chain": of_b1["chain"],
-            "origin_bundle": of_b1["origin_bundle"],
-            "trusted_origin_issuer_pins": [],
-        },
-        "REFUSE",
-        "ORIGIN_UNVERIFIED",
-        "B-1: Empty trusted_origin_issuer_pins MUST refuse ORIGIN_UNVERIFIED.",
-    )
+    # (Deduplicated: empty-trusted-origin-issuers-refuses already covers empty trusted_origin_issuer_pins.)
 
     # =========================================================================
     # 2. B-2 / H-9 / H-10 / M-10 / M-16 / L-6: Bearer sessions live re-validation & quota isolation
@@ -213,10 +201,10 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
                     "arguments": {"folder": "Invoices", "message_id": "m1"},
                     "chain": fx_bs["chain"],
                     "check_balances": [
-                        {"bucket_id": "term", "expected": 1, "qkey": "seallink/count|mailbox:id/alice:work|reads|term", "scope": f"session:{sid_bs}"},
-                        {"bucket_id": "term", "expected": 1, "qkey": "seallink/count|mailbox:id/alice:work|reads|term", "scope": f"own:{gid_bs}"},
-                        {"bucket_id": "term", "expected": 0, "qkey": "seallink/count|mailbox:id/alice:work|lists|term", "scope": f"session:{sid_bs}"},
-                        {"bucket_id": "term", "expected": 0, "qkey": "seallink/count|mailbox:id/alice:work|lists|term", "scope": f"own:{gid_bs}"},
+                        {"bucket_id": "term", "expected": 1, "qkey": ["seallink/count", "mailbox:id/alice:work", "reads", "term"], "scope": f"session:{sid_bs}"},
+                        {"bucket_id": "term", "expected": 1, "qkey": ["seallink/count", "mailbox:id/alice:work", "reads", "term"], "scope": f"own:{gid_bs}"},
+                        {"bucket_id": "term", "expected": 0, "qkey": ["seallink/count", "mailbox:id/alice:work", "lists", "term"], "scope": f"session:{sid_bs}"},
+                        {"bucket_id": "term", "expected": 0, "qkey": ["seallink/count", "mailbox:id/alice:work", "lists", "term"], "scope": f"own:{gid_bs}"},
                     ],
                     "expect_debit_count": 2,
                     "grant_env": g_bs_env,
@@ -860,44 +848,67 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     rb_old_h, rb_new_h = _h32("rb-749900"), _h32("rb-749999")
     fx_h4["chain"]["blocks"][rb_old_h] = 749900
     fx_h4["chain"]["blocks"][rb_new_h] = 749999
+    # Remove unused base issuance tx and allocate a distinct seal+linkage tx for each of the 3 grants (D19-DEC-10A: 0 confirmed double spends!)
+    base_itx_h4 = fx_h4["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    fx_h4["chain"]["txs"].pop(base_itx_h4, None)
+    base_seal_pol_h4 = fx_h4["bundle"]["grants"][0]["payload"]["revocation"]["seal"]["script_policy"]
+    base_seal_spk_h4 = _spk_hex(base_seal_pol_h4)
+
+    def _mk_h4_seal(lbl: str, confirmed_h: int) -> str:
+        stx = _h32(f"d10-h4-seal-{lbl}")
+        fx_h4["chain"]["txs"][stx] = {
+            "confirmed_height": confirmed_h,
+            "outputs": {
+                "0": {"script_pubkey_hex": base_seal_spk_h4},
+                "1": {"script_pubkey_hex": base_seal_spk_h4},
+            },
+        }
+        return stx
+
     # Grant 1: FORGED signature (random attacker key) with old recent_block=749900 -> MUST refuse WIRE_SIGNATURE with 0 closures!
+    stx_forged = _mk_h4_seal("forged", 749995)
     gp_forged = copy.deepcopy(fx_h4["bundle"]["grants"][0]["payload"])
     gp_forged["recent_block"] = rb_old_h
+    gp_forged["revocation"]["seal"]["txid"] = stx_forged
     g_forged = sl.sign_envelope(gp_forged, [_kp("d10-h4-attacker")["sk"]])
     gid_forged = sl.object_id(gp_forged)
     itx_forged = _h32("d10-h4-itx-forged")
     fx_h4["chain"]["txs"][itx_forged] = {
         "confirmed_height": 749999,
-        "inputs": [sv.make_segwit_input(gp_forged["revocation"]["seal"]["txid"], 1)],
+        "inputs": [rm.make_policy_input(stx_forged, 1, base_seal_pol_h4)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_forged), "grant_id": gid_forged, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
     inv_forged = sl.sign_envelope({**fx_h4["invocation"]["payload"], "nonce": _h32("d10-h4-n1"), "proof_path": [{"grant_id": gid_forged, "issuance_txid": itx_forged}]}, [fx_h4["_keys"]["agent_req"]["sk"]])
 
     # Grant 2: AUTHENTIC old grant signed by retired al_k_old with recent_block=749900 -> refuses NAME_ROLE_CHANGED writing 1 policy-scoped closure!
+    stx_old = _mk_h4_seal("old", 749995)
     gp_old = copy.deepcopy(gp_forged)
     gp_old["not_before_height"] = 749899
+    gp_old["revocation"]["seal"]["txid"] = stx_old
     g_old = sl.sign_envelope(gp_old, [al_k_old["sk"]])
     gid_old = sl.object_id(gp_old)
     itx_old = _h32("d10-h4-itx-old")
     fx_h4["chain"]["txs"][itx_old] = {
         "confirmed_height": 749999,
-        "inputs": [sv.make_segwit_input(gp_old["revocation"]["seal"]["txid"], 1)],
+        "inputs": [rm.make_policy_input(stx_old, 1, base_seal_pol_h4)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_old), "grant_id": gid_old, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
     inv_old = sl.sign_envelope({**fx_h4["invocation"]["payload"], "nonce": _h32("d10-h4-n2"), "proof_path": [{"grant_id": gid_old, "issuance_txid": itx_old}]}, [fx_h4["_keys"]["agent_req"]["sk"]])
 
     # Grant 3: AUTHENTIC NEW grant signed by successor al_k_new with recent_block=749999 -> MUST ADMIT in SAME journal & after restart!
+    stx_new = _mk_h4_seal("new", 749996)
     gp_new = copy.deepcopy(fx_h4["bundle"]["grants"][0]["payload"])
     gp_new["issuer"]["role_policy"] = {"m": 1, "pks": [al_k_new["xonly"]]}
     gp_new["recent_block"] = rb_new_h
+    gp_new["revocation"]["seal"]["txid"] = stx_new
     g_new = sl.sign_envelope(gp_new, [al_k_new["sk"]])
     gid_new = sl.object_id(gp_new)
     itx_new = _h32("d10-h4-itx-new")
     fx_h4["chain"]["txs"][itx_new] = {
         "confirmed_height": 750000,
-        "inputs": [sv.make_segwit_input(gp_new["revocation"]["seal"]["txid"], 1)],
+        "inputs": [rm.make_policy_input(stx_new, 1, base_seal_pol_h4)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_new), "grant_id": gid_new, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
@@ -1798,7 +1809,8 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     fx_f10["chain"]["txs"][gf_itx] = {"confirmed_height": 750000, "inputs": [sv.make_segwit_input(gf_p["revocation"]["seal"]["txid"], 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gf_env), "grant_id": sl.object_id(gf_p), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     cmd_f10 = sl.sign_envelope({"arguments": {"fields_sha256": _h32("d10-fed-f"), "grant_id": sl.object_id(gf_p), "recipient_name": "id/peer-b", "route_mode": "direct"}, "command": "approve-pii-disclosure", "exp": fx_f10["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_f10["chain"]["now"] - 10, "level": 2, "network": "main", "nonce": _h32("d10-fed-n"), "owner": "id/alice", "target_executor": gf_p["executor"]["name"], "type": "seallink-owner-command/1"}, [p256_f10_sk], alg="p256")
     base_fed_ctx = {"approval_command": cmd_f10, "device_proof": dp_f10[0], "fields_sha256": _h32("d10-fed-f"), "issuance_txid": gf_itx, "manifests": {am_f10_h: am_f10}, "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
-    base_fed_pol = {"require_contour_a": True, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
+    base_fed_trp = {"name": "id/alice", "owner_policy": fx_f10["_alice_owner_pol"], "registration": fx_f10["_alice_reg"]}
+    base_fed_pol = {"local_executor_name": gf_p["executor"]["name"], "require_contour_a": True, "trust_root_pin": base_fed_trp, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
 
     add("d10-h11-federation-wrong-hop-actor-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f10["chain"], "grant": gf_env, "journal": {"journal_id": _h32("d10-f-j1")}, "peer_ctx": {**base_fed_ctx, "route_hops": [{"actor": "id/wrong-peer", "role": "counterparty"}]}, "policy": base_fed_pol}, "REFUSE", "FEDERATION_POLICY_DENIED", "H-11: Contour A direct route hop actor MUST equal grant.recipient.name.", module="federated-screening")
     ch_f_exp = copy.deepcopy(fx_f10["chain"])
@@ -1810,7 +1822,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     ch_f_sp["txs"][_h32("d10-f-sp")] = {"confirmed_height": 750003, "inputs": [sv.make_segwit_input(gs_tx, 0)], "outputs": {}}
     add("d10-h12-federation-pii-spent-seal-refuse", ["SL-SERV-004"], "federation", {"chain": ch_f_sp, "grant": gf_env, "journal": {"journal_id": _h32("d10-f-j3")}, "peer_ctx": base_fed_ctx, "policy": base_fed_pol}, "REFUSE", "SEAL_SPENT", "H-12: Federation pii_disclosure MUST enforce live grant revocation seal (SEAL_SPENT).", module="federated-screening")
     add("d10-m13-federation-pii-missing-device-list-device-unauthorized", ["SL-SERV-004", "SL-IDEN-011"], "federation", {"chain": fx_f10["chain"], "grant": gf_env, "journal": {"journal_id": _h32("d10-f-j4")}, "peer_ctx": {k: v for k, v in base_fed_ctx.items() if k != "device_proof"}, "policy": base_fed_pol}, "REFUSE", "DEVICE_UNAUTHORIZED", "M-13: Federation pii_disclosure omitting device_proof MUST preserve DEVICE_UNAUTHORIZED.", module="federated-screening")
-    add("d10-m15-federation-missing-journal-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f10["chain"], "grant": gf_env, "peer_ctx": base_fed_ctx, "policy": base_fed_pol}, "REFUSE", "FEDERATION_POLICY_DENIED", "M-15: Federation verification omitting mandatory journal MUST fail closed.", module="federated-screening")
+    add("d10-m15-federation-missing-journal-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f10["chain"], "grant": gf_env, "peer_ctx": base_fed_ctx, "policy": base_fed_pol}, "REFUSE", "JOURNAL_LOST", "D19-FIX-21 #8 / M-15: Federation verification omitting mandatory journal MUST fail closed JOURNAL_LOST.", module="federated-screening")
     add("d10-m15-federation-corrupt-journal-lost", ["SL-SERV-004"], "federation", {"chain": fx_f10["chain"], "grant": gf_env, "journal": {"journal_id": _h32("d10-f-j5"), "witness_readable": False}, "peer_ctx": base_fed_ctx, "policy": base_fed_pol}, "REFUSE", "JOURNAL_LOST", "M-15: Federation verification with corrupt journal continuity MUST refuse JOURNAL_LOST.", module="federated-screening")
     gf_wo_p = {**copy.deepcopy(gf_p), "not_after_height": fx_f10["chain"]["tip_height"] + 8, "not_before_height": fx_f10["chain"]["tip_height"] - 2, "revocation": {"mode": "window_only"}}
     gf_wo_env = sl.sign_envelope(gf_wo_p, [fx_f10["_keys"]["alice_gr"]["sk"]])
@@ -2386,7 +2398,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     )
     # Mempool-only predecessor seal spend (unconfirmed!) MUST refuse SERVICE_MIGRATION_INVALID on activate!
     ch_mig_mem = copy.deepcopy(ch_mig_ok)
-    ch_mig_mem["txs"][_h32("d10-mig-pred-sp")]["confirmed_height"] = None
+    ch_mig_mem["txs"][_h32("d10-mig-pred-sp")].pop("confirmed_height", None)
     add(
         "d10-l1-migration-mempool-only-predecessor-spend-refuse",
         ["SL-SERV-003"],
@@ -2459,7 +2471,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "d10-l1-federation-screening-wrong-named-peer-refuse",
         ["SL-SERV-004"],
         "federation",
-        {"chain": fx_f10["chain"], "grant": gf_env, "journal": {"journal_id": _h32("l1-fed-j3")}, "peer_ctx": {"issuance_txid": gf_itx, "peer_id": "id/peer-other", "phase": "screening"}, "policy": {"trusted_peers": ["id/peer-b", "id/peer-other"]}},
+        {"chain": fx_f10["chain"], "grant": gf_env, "journal": {"journal_id": _h32("l1-fed-j3")}, "peer_ctx": {"issuance_txid": gf_itx, "peer_id": "id/peer-other", "phase": "screening"}, "policy": {"trust_root_pin": base_fed_trp, "trusted_peers": ["id/peer-b", "id/peer-other"]}},
         "REFUSE",
         "FEDERATION_POLICY_DENIED",
         "L1 (D10-1): Federated screening with named recipient MUST match peer_id == recipient.name (even if peer-other is in trusted_peers).",
@@ -2613,11 +2625,12 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     )
     w_fed_itx = _h32("l1-wfed-0x01")
     of_wfed["chain"]["txs"][w_fed_itx] = {"confirmed_height": 750096, "inputs": [rm.make_policy_input(w_seal_tx, 1, w_seal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(w_fed_env), "grant_id": sl.object_id(w_fed_gp), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    ward_fed_pol = {**base_fed_pol, "trust_root_pin": {"name": "id/child-leo", "owner_policy": w_op_f["claims"]["intended_owner_policy"], "registration": of_wfed["origin_bundle"]["name_binding"]["registration"]}}
     add(
         "d10-l1-federation-ward-screening-admit",
         ["SL-SERV-004", "SL-ORIG-006"],
         "federation",
-        {"chain": of_wfed["chain"], "grant": w_fed_env, "journal": {"journal_id": _h32("l1-wfed-j1")}, "peer_ctx": {"issuance_txid": w_fed_itx, "origin_bundle": of_wfed["origin_bundle"], "peer_id": "id/peer-b", "phase": "screening"}, "policy": base_fed_pol, "trusted_origin_issuer_pins": of_wfed["trusted_origin_issuer_pins"]},
+        {"chain": of_wfed["chain"], "grant": w_fed_env, "journal": {"journal_id": _h32("l1-wfed-j1")}, "peer_ctx": {"issuance_txid": w_fed_itx, "origin_bundle": of_wfed["origin_bundle"], "peer_id": "id/peer-b", "phase": "screening"}, "policy": ward_fed_pol, "trusted_origin_issuer_pins": of_wfed["trusted_origin_issuer_pins"]},
         "ADMIT",
         None,
         "L1 (D10-1): Ward-origin federated screening with valid guardian_approvals and active origin_bundle admits cleanly.",
@@ -2627,7 +2640,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "d10-l1-federation-ward-pii-deferred-refuse",
         ["SL-SERV-004", "SL-ORIG-006"],
         "federation",
-        {"chain": of_wfed["chain"], "grant": w_fed_env, "journal": {"journal_id": _h32("l1-wfed-j2")}, "peer_ctx": {"fields_sha256": _h32("wf"), "origin_bundle": of_wfed["origin_bundle"], "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "recipient"}]}, "policy": base_fed_pol, "trusted_origin_issuer_pins": of_wfed["trusted_origin_issuer_pins"]},
+        {"chain": of_wfed["chain"], "grant": w_fed_env, "journal": {"journal_id": _h32("l1-wfed-j2")}, "peer_ctx": {"fields_sha256": _h32("wf"), "origin_bundle": of_wfed["origin_bundle"], "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "recipient"}]}, "policy": ward_fed_pol, "trusted_origin_issuer_pins": of_wfed["trusted_origin_issuer_pins"]},
         "REFUSE",
         "WARD_AUTONOMOUS_FORBIDDEN",
         "L1 (SPEC-07 §3): Ward-only pii_disclosure is deferred to a post-v1.0 SLIP and MUST refuse WARD_AUTONOMOUS_FORBIDDEN in v1.0.",
@@ -2637,7 +2650,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "d10-l1-federation-ward-missing-origin-bundle-refuse",
         ["SL-SERV-004", "SL-ORIG-002"],
         "federation",
-        {"chain": of_wfed["chain"], "grant": w_fed_env, "journal": {"journal_id": _h32("l1-wfed-j3")}, "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"}, "policy": base_fed_pol, "trusted_origin_issuer_pins": of_wfed["trusted_origin_issuer_pins"]},
+        {"chain": of_wfed["chain"], "grant": w_fed_env, "journal": {"journal_id": _h32("l1-wfed-j3")}, "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"}, "policy": ward_fed_pol, "trusted_origin_issuer_pins": of_wfed["trusted_origin_issuer_pins"]},
         "REFUSE",
         "ORIGIN_UNVERIFIED",
         "L1 (D10-1): Origin-certified issuer in federation omitting origin_bundle MUST refuse ORIGIN_UNVERIFIED.",

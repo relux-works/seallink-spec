@@ -927,7 +927,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_rot1_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot1["tx_hex"]))["txid"]
     pr_rot2_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot2["tx_hex"]))["txid"]
     pr_rot_reg = {"txid": sl.parse_raw_tx(bytes.fromhex(pr_rot1["prevout_tx_hex"]))["txid"], "vout": 0}
-    pr_rot_cur0 = {"height": 750009, "owner_policy": t2_p1, "registration_height": 750009, "txid": pr_rot_reg["txid"], "vout": 0}
+    pr_rot_cur0 = {"height": 750009, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot_reg["txid"], "vout": 0}
     add(
         "d13-blk8-tier2-p2wsh-cold-rotation-page1-admit",
         ["SL-ARTF-005"],
@@ -950,7 +950,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"height": 750011, "owner_policy": t2_p2, "registration_height": 750009, "txid": pr_rot2_txid, "vout": 0},
+                next_cursor={"height": 750011, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot2_txid, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest",
@@ -979,7 +979,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"height": 750010, "owner_policy": t2_p2, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0},
+                next_cursor={"height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest",
@@ -995,7 +995,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [True],
-            "expected_cursor": {"height": 750010, "owner_policy": t2_p2, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0},
+            "expected_cursor": {"height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0},
             "expected_owner_policy": t2_p2,
             "page": _mk_t2_page(
                 "id/t2-p2wsh-rot",
@@ -1100,11 +1100,11 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         {
             "current_time": 1795220000 - 7200,
             "expected_cursor": pr_rot_cur0,
-            "expected_owner_policy": t2_p1,
-            "page": _mk_t2_page(
-                "id/t2-p2wsh-rot", [pr_rot1], headers=[{"header_hex": hdr_rot1.hex(), "height": 750010}],
+            "expected_owner_policy": t2_p2,
+            "page": {**_mk_t2_page(
+                "id/t2-p2wsh-rot", [pr_rot1], registration=pr_rot_reg, headers=[{"header_hex": hdr_rot1.hex(), "height": 750010}],
                 cursor_height=750009, cursor_txid=pr_rot_reg["txid"], cursor_vout=0, cursor_owner_policy=t2_p1,
-            ),
+            ), "final_owner_policy": t2_p2},
             "pinned_network": "regtest",
         },
         "ADMIT",
@@ -1155,17 +1155,18 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "parent_coinbase_hex": par_cb_16.hex(),
         "parent_header_hex": par_hdr_16.hex(),
     }
+    pg_aux16 = _mk_t2_page(
+        "id/t2-aux16", [], cursor_height=200, cursor_txid=_h32("t2-aux16-c"), cursor_vout=0, cursor_owner_policy=t2_p1,
+        headers=[{"auxpow": aux_proof_16, "header_hex": aux_hdr_d13.hex(), "height": 201}],
+    )
     add(
         "d13-blk8-cauxpow-msz16-bip9-nonempty-vout-admit",
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 200, "owner_policy": t2_p1, "registration_height": 200, "txid": _h32("t2-aux16-c"), "vout": 0},
+            "expected_cursor": {"height": 200, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "txid": _h32("t2-aux16-c"), "vout": 0},
             "expected_owner_policy": t2_p1,
-            "page": _mk_t2_page(
-                "id/t2-aux16", [], cursor_height=200, cursor_txid=_h32("t2-aux16-c"), cursor_vout=0, cursor_owner_policy=t2_p1,
-                headers=[{"auxpow": aux_proof_16, "header_hex": aux_hdr_d13.hex(), "height": 201}],
-            ),
+            "page": pg_aux16,
             "pinned_network": "regtest",
         },
         "ADMIT",
@@ -1179,17 +1180,18 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         [],
         [(5_000_000_000, b"\x00\x14" + (b"\x66" * 20)), (0, b"\x6a\x28" + (b"\xaa" * 40))],
     )
+    pg_aux_ev = _mk_t2_page(
+        "id/t2-aux-ev", [], cursor_height=200, cursor_txid=_h32("t2-aux-ev-c"), cursor_vout=0, cursor_owner_policy=t2_p1,
+        headers=[{"auxpow": {**aux_proof_16, "parent_coinbase_hex": par_cb_empty_vin.hex()}, "header_hex": aux_hdr_d13.hex(), "height": 201}],
+    )
     add(
         "d13-blk8-cauxpow-empty-vin-refuse",
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 200, "owner_policy": t2_p1, "registration_height": 200, "txid": _h32("t2-aux-ev-c"), "vout": 0},
+            "expected_cursor": {"height": 200, "name": pg_aux_ev["name"], "owner_policy": t2_p1, "registration": pg_aux_ev["registration"], "registration_height": 200, "txid": _h32("t2-aux-ev-c"), "vout": 0},
             "expected_owner_policy": t2_p1,
-            "page": _mk_t2_page(
-                "id/t2-aux-ev", [], cursor_height=200, cursor_txid=_h32("t2-aux-ev-c"), cursor_vout=0, cursor_owner_policy=t2_p1,
-                headers=[{"auxpow": {**aux_proof_16, "parent_coinbase_hex": par_cb_empty_vin.hex()}, "header_hex": aux_hdr_d13.hex(), "height": 201}],
-            ),
+            "page": pg_aux_ev,
             "pinned_network": "regtest",
         },
         "REFUSE",
@@ -2887,10 +2889,11 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 750009, "owner_policy": t2_p1, "registration_height": 750009, "txid": pr_1of2_prev_txid, "vout": 0},
-            "expected_owner_policy": t2_p1,
+            "expected_cursor": {"height": 750009, "name": "id/t2-1of2", "owner_policy": t2_p1, "registration": {"txid": pr_1of2_prev_txid, "vout": 0}, "registration_height": 750009, "txid": pr_1of2_prev_txid, "vout": 0},
+            "expected_owner_policy": t2_p_1of2,
             "page": _mk_t2_page(
                 "id/t2-1of2", [pr_1of2_a, pr_1of2_b],
+                registration={"txid": pr_1of2_prev_txid, "vout": 0},
                 cursor_height=750009, cursor_txid=pr_1of2_prev_txid, cursor_vout=0, cursor_owner_policy=t2_p1,
                 headers=[{"header_hex": hdr_1of2_a.hex(), "height": 750010}, {"header_hex": hdr_1of2_b.hex(), "height": 750011}],
             ),
@@ -2898,7 +2901,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT",
         None,
-        "SL-ARTF-006: P2WPKH -> 1-of-2 P2WSH cold rotation (len(witness) == 3) evolves owner_policy and admits.",
+        "SL-ARTF-006 (D19-DEC-9A): P2WPKH -> 1-of-2 P2WSH cold rotation (len(witness) == 3) evolves owner_policy to expected_owner_policy and admits.",
         module="artifact-notarization",
     )
     # next_cursor.owner_policy mismatching verified_updates[-1].new_trailing_script_pubkey -> TICKET_PROOF_INVALID
@@ -2913,7 +2916,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 registration=pr_rot_reg,
                 headers=[{"header_hex": hdr_rot1.hex(), "height": 750010}],
                 has_more=True,
-                next_cursor={"height": 750010, "owner_policy": t2_p1, "registration_height": 750010, "txid": pr_rot1_txid, "vout": 0},
+                next_cursor={"height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750010, "txid": pr_rot1_txid, "vout": 0},
             ),
             "pinned_network": "regtest",
         },
@@ -3119,7 +3122,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
             "grant": fx_m8["bundle"]["grants"][0],
             "journal": {"journal_id": _h32("d13-mk-fed-j")},
             "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"},
-            "policy": {"require_contour_a": False, "trusted_peers": ["id/peer-b"]},
+            "policy": {"require_contour_a": False, "trust_root_pin": {"name": "id/alice", "owner_policy": fx_m8["_alice_owner_pol"], "registration": fx_m8["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
         },
         "REFUSE",
         "CRED_ISSUER_CLOSED",

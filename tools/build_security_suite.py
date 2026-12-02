@@ -207,8 +207,24 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             journal=j,
             expected_target_executor=inp.get("expected_target_executor"),
             expected_rp_id=inp.get("expected_rp_id"),
+            expected_hosts=inp.get("expected_hosts"),
             origin_bundle=inp.get("origin_bundle"),
         )
+        if res.verdict == "ADMIT" and "l2_statement" in inp:
+            res_st = v.verify_statement(
+                inp["l2_statement"],
+                chain,
+                device_proof=inp.get("device_proof"),
+                is_foreign_service=inp["is_foreign_service"],
+                trust_root_pin=inp.get("trust_root_pin"),
+                owner_manifest=inp.get("owner_manifest"),
+                presented_manifests=inp.get("manifests"),
+                journal=j,
+                origin_bundle=inp.get("origin_bundle"),
+                expected_rp_id=inp.get("expected_rp_id"),
+                expected_hosts=inp.get("expected_hosts"),
+            )
+            return res_st.verdict, res_st.refusal_code
         return res.verdict, res.refusal_code
     if runner == "federation":
         chain = sv.ChainView(inp["chain"]) if inp.get("chain") is not None else None
@@ -581,6 +597,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             is_head=inp.get("is_head", True),
             origin_bundle=inp.get("origin_bundle"),
             expected_log_id=inp.get("expected_log_id"),
+            trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
             reorg_prev_checkpoint=inp.get("reorg_prev_checkpoint"),
             reorg_prev_checkpoint_txid=inp.get("reorg_prev_checkpoint_txid"),
             reorg_prev_checkpoints_proof=inp.get("reorg_prev_checkpoints_proof"),
@@ -594,6 +611,16 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             lid = inp["checkpoint"]["payload"]["log_id"]
             if (j.log_heads.get(lid) or {}).get("checkpoint_txid") != inp["expect_log_head_txid"]:
                 return "REFUSE", f"LOG_HEAD_TXID_MISMATCH:{(j.log_heads.get(lid) or {}).get('checkpoint_txid')}"
+        if res.verdict == "ADMIT" and "expect_peaks_len" in inp and j is not None:
+            lid = inp["checkpoint"]["payload"]["log_id"]
+            got_plen = len((j.log_heads.get(lid) or {}).get("checkpoints_peaks", []))
+            if got_plen != int(inp["expect_peaks_len"]):
+                return "REFUSE", f"LOG_HEAD_PEAKS_LEN_MISMATCH:{got_plen}"
+        if res.verdict == "ADMIT" and "expect_cumulative_entries_count" in inp and j is not None:
+            lid = inp["checkpoint"]["payload"]["log_id"]
+            got_cec = (j.log_heads.get(lid) or {}).get("cumulative_entries_count")
+            if got_cec != int(inp["expect_cumulative_entries_count"]):
+                return "REFUSE", f"LOG_HEAD_CUMULATIVE_MISMATCH:{got_cec}"
         if res.verdict == "ADMIT" and inp.get("replay_restart_check") and j is not None:
             j2 = sv.FencedJournal.replay_persisted_entries(
                 j.journal_id,
@@ -611,7 +638,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
         before_cl = len(j.closures) if j is not None else 0
         before_ent = len(j.entries) if j is not None else 0
-        res = v.verify_log_fraud(inp["fraud"], ch, journal=j, origin_bundle=inp.get("origin_bundle"))
+        res = v.verify_log_fraud(
+            inp["fraud"],
+            ch,
+            journal=j,
+            origin_bundle=inp.get("origin_bundle"),
+            trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
+        )
         if inp.get("expect_zero_closures") and j is not None and len(j.closures) != before_cl:
             return "REFUSE", f"UNEXPECTED_FRAUD_CLOSURES:{len(j.closures) - before_cl}"
         if inp.get("expect_zero_writes") and j is not None and len(j.entries) != before_ent:
@@ -657,7 +690,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             inp["expected_owner_policy"],
             trusted_checkpoint=inp.get("trusted_checkpoint"),
             expected_cursor=inp.get("expected_cursor"),
+            expected_registration=inp.get("expected_registration"),
             current_time=inp.get("current_time"),
+            max_tip_age_seconds=int(inp.get("max_tip_age_seconds", 5400)),
             minimum_chainwork=int(inp.get("minimum_chainwork", 0)),
             allow_unresolved_voluntary_rebind=inp.get("allow_unresolved_voluntary_rebind", False),
         )
@@ -673,9 +708,16 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 got_pol = res.details.get("final_owner_policy")
                 if got_pol != inp["expect_next_cursor_owner_policy"]:
                     return "REFUSE", f"TIER2_CURSOR_POLICY_MISMATCH:{got_pol}"
+            if "expect_final_owner_policy" in inp:
+                got_fp = res.details.get("final_owner_policy")
+                if got_fp != inp["expect_final_owner_policy"]:
+                    return "REFUSE", f"TIER2_FINAL_POL_MISMATCH:{got_fp}"
             if "expect_final_owner_policy_is_none" in inp and inp["expect_final_owner_policy_is_none"]:
                 if res.details.get("final_owner_policy") is not None:
                     return "REFUSE", f"TIER2_FINAL_POL_NOT_NONE:{res.details.get('final_owner_policy')}"
+            if "expect_bridged_pre_registration" in inp:
+                if bool(res.details.get("bridged_pre_registration")) != bool(inp["expect_bridged_pre_registration"]):
+                    return "REFUSE", f"TIER2_BRIDGED_MISMATCH:{res.details.get('bridged_pre_registration')}"
             if "expect_next_header_checkpoint" in inp:
                 if res.details.get("next_header_checkpoint") != inp["expect_next_header_checkpoint"]:
                     return "REFUSE", f"TIER2_NHC_MISMATCH:{res.details.get('next_header_checkpoint')}"
@@ -768,12 +810,14 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_policy=inp.get("expected_policy"),
             device_proof=inp.get("device_proof"),
             is_foreign_service=inp.get("is_foreign_service", False),
+            trust_root_pin=inp.get("trust_root_pin"),
             owner_manifest=inp.get("owner_manifest"),
             presented_manifests=inp.get("manifests"),
             journal=j,
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             expected_rp_id=inp.get("expected_rp_id"),
+            expected_hosts=inp.get("expected_hosts"),
             private_body_bytes=p_bytes,
             private_body_salt_hex=inp.get("private_body_salt_hex"),
         )
@@ -1221,6 +1265,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     res = sv.VerifierResult("REFUSE", o_err)
                 else:
                     assert st_o is not None
+                    if "expect_slot_states" in step:
+                        got_slots_ms = st_o.get("slots") or {}
+                        for sk_ms, want_st_ms in step["expect_slot_states"].items():
+                            got_st_ms = (got_slots_ms.get(int(sk_ms)) or got_slots_ms.get(str(sk_ms)) or {}).get("state")
+                            if got_st_ms != want_st_ms:
+                                return "REFUSE", f"SLOT_STATE_MISMATCH:{step['label']}:{sk_ms}:{got_st_ms}"
                     res = sv.VerifierResult("ADMIT_WARD" if st_o["capacity"] == "ward" else "ADMIT_AUTONOMOUS", None)
             elif op == "manifest":
                 nrec_m, nerr_m = v.resolve_name(step["name"], ch, expected_owner_policy=step.get("expected_owner_policy"), expected_registration=step.get("expected_registration"))
@@ -1268,23 +1318,53 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return "ADMIT", None
     if runner == "journal_cas_fence":
         jid = inp["journal_id"]
-        j_scope = (v.pinned_network, v.pinned_genesis)
-        ext: dict[str, Any] = {
-            "journal_id": jid,
-            "network": j_scope[0],
-            "genesis": j_scope[1],
-            "pos": 0,
-            "commitment": sl.journal_commit_init(jid, j_scope[0], j_scope[1]),
-            "active_write_token": 1,
-        }
-        ja = sv.FencedJournal(jid, external_witness=ext, write_token=1, chain_scope=j_scope)
-        jb = sv.FencedJournal(jid, external_witness=ext, write_token=1, chain_scope=j_scope)
-        # Replica B takes over by fencing active_write_token -> 2 and writing an entry
-        ext["active_write_token"] = 2
-        jb.write_token = 2
-        jb.append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+        if "chain_scope" in inp:
+            raw_cs = inp["chain_scope"]
+            j_scope: tuple[str, str] | None = (raw_cs[0], raw_cs[1]) if isinstance(raw_cs, list) and len(raw_cs) == 2 else None
+        else:
+            j_scope = (v.pinned_network, v.pinned_genesis)
+        if "external_witness" in inp:
+            ext: dict[str, Any] = copy.deepcopy(inp["external_witness"])
+        else:
+            net_e = j_scope[0] if j_scope is not None else v.pinned_network
+            gen_e = j_scope[1] if j_scope is not None else v.pinned_genesis
+            ext = {
+                "journal_id": jid,
+                "network": net_e,
+                "genesis": gen_e,
+                "pos": 0,
+                "commitment": sl.journal_commit_init(jid, net_e, gen_e),
+                "active_write_token": 1,
+            }
+        wt = int(inp.get("write_token", 1))
+        ja = sv.FencedJournal(jid, external_witness=ext, write_token=wt, chain_scope=j_scope)
+        for init_e in inp.get("initial_entries", []):
+            ja.append(init_e["kind"], init_e["body"])
+        if "replica_b_advance" in inp:
+            rb_op = inp["replica_b_advance"]
+            jb = sv.FencedJournal(jid, external_witness=ext, write_token=int(rb_op["new_write_token"]), chain_scope=j_scope)
+            jb.pos = ja.pos
+            jb.commitment = ja.commitment
+            ext["active_write_token"] = int(rb_op["new_write_token"])
+            jb.append(rb_op["append_kind"], rb_op["append_body"])
+        elif "external_witness" not in inp and "append_kind" not in inp:
+            # Default legacy two-replica fencing takeover
+            jb = sv.FencedJournal(jid, external_witness=ext, write_token=2, chain_scope=j_scope)
+            ext["active_write_token"] = 2
+            jb.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+        app_kind = inp.get("append_kind", "recovery")
+        app_body = inp.get("append_body", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220001, "new_write_token": wt, "prev_write_token": max(0, wt - 1)})
+        if inp.get("use_closure_helper"):
+            _, cerr = sv._record_closure_checked(
+                ja,
+                app_body.get("subject", {"subject_id": _h32("cas-cl"), "subject_kind": "grant"}),
+                app_body.get("cause", "SEAL_SPENT"),
+                observed_at=int(app_body.get("observed_at", 1795220000)),
+                observed_height=app_body.get("observed_height"),
+            )
+            return ("ADMIT", None) if cerr is None else ("REFUSE", cerr)
         try:
-            ja.append("recovery", {"fenced_at": 1795220001, "new_write_token": 1, "prev_write_token": 0})
+            ja.append(app_kind, app_body)
             return "ADMIT", None
         except PermissionError as exc:
             return "REFUSE", str(exc)
@@ -1379,6 +1459,24 @@ def build_security_conformance_suite() -> dict[str, Any]:
                                 strip_bare_opreturn=is_admit_case,
                                 preserve_blocks_integrity=(preserve_blocks_int or runner == "chain_obs"),
                             )
+        # D19-FIX-20: Materialize shorthand {kind, body} journal seed entries into full chained normative seallink-journal-entry/1 objects!
+        if isinstance(clean_inputs, dict):
+            j_seed = clean_inputs.get("journal")
+            if isinstance(j_seed, dict) and isinstance(j_seed.get("initial_entries"), list) and j_seed["initial_entries"]:
+                if any(isinstance(e, dict) and e.get("type") != "seallink-journal-entry/1" for e in j_seed["initial_entries"]):
+                    raw_cs = j_seed.get("chain_scope")
+                    if isinstance(raw_cs, list) and len(raw_cs) == 2:
+                        j_sc = (str(raw_cs[0]), str(raw_cs[1]))
+                    else:
+                        j_sc = (
+                            str(j_seed.get("network") or clean_inputs.get("pinned_network") or "main"),
+                            str(j_seed.get("genesis") or clean_inputs.get("pinned_genesis") or GENESIS_MAIN),
+                        )
+                    j_tmp = sv.FencedJournal(j_seed["journal_id"], chain_scope=j_sc)
+                    for e_item in j_seed["initial_entries"]:
+                        if isinstance(e_item, dict) and "kind" in e_item and "body" in e_item:
+                            j_tmp.append(e_item["kind"], e_item["body"], check_external_witness=False)
+                    j_seed["initial_entries"] = copy.deepcopy(j_tmp.entries)
         case = {
             "id": cid,
             "module": module or _default_module(runner),
@@ -2014,7 +2112,12 @@ def build_security_conformance_suite() -> dict[str, Any]:
         ["SL-SERV-004", "SL-IDEN-011"],
         "federation",
         {
-            "policy": {"require_contour_a": True, "trusted_peers": ["id/peer-b"]},
+            "policy": {
+                "local_executor_name": "id/mail-host-a",
+                "require_contour_a": True,
+                "trust_root_pin": {"name": "id/alice", "owner_policy": fx_fed_pos["_alice_owner_pol"], "registration": fx_fed_pos["_alice_reg"]},
+                "trusted_peers": ["id/peer-b"],
+            },
             "peer_ctx": {
                 "phase": "pii_disclosure",
                 "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}],
@@ -2030,7 +2133,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
         },
         "ADMIT",
         None,
-        "Direct Contour A routing (no screening_agent hop) backed by named-recipient grant, fields_sha256 commitment, and manifest-pinned L2 P-256 approve-pii-disclosure owner command admits PII disclosure.",
+        "Direct Contour A routing (no screening_agent hop) backed by named-recipient grant, local trust_root_pin, fields_sha256 commitment, and manifest-pinned L2 P-256 approve-pii-disclosure owner command admits PII disclosure.",
     )
 
     import build_branch_suite as bbs
@@ -2059,6 +2162,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd17.add_draft17_conformance_cases(add)
     import build_draft18_suite as bd18
     bd18.add_draft18_conformance_cases(add)
+    import build_draft19_suite as bd19
+    bd19.add_draft19_conformance_cases(add)
 
     return {
         "suite": "security-conformance",
@@ -2100,7 +2205,7 @@ def run_verifier_mutation_tests(
     # Mutation 2: Empty trusted_origin_issuer_pins defaults to trusting all -> must fail empty-trusted-origin-issuers-refuses
     orig_tr = sv.Tier1Verifier._is_trusted_origin_issuer
     try:
-        sv.Tier1Verifier._is_trusted_origin_issuer = lambda self, pin: True  # type: ignore[method-assign]
+        sv.Tier1Verifier._is_trusted_origin_issuer = lambda self, *a, **kw: True  # type: ignore[method-assign]
         c = sec_by_id["empty-trusted-origin-issuers-refuses"]
         assert_killed("trust-all-when-empty-issuers", lambda: execute_security_case(c, require_jsonschema=require_jsonschema) != (c["expected_verdict"], c["expected_refusal"]))
     finally:

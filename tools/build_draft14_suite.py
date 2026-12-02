@@ -1014,13 +1014,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ORIG-011"],
         "origin_status",
         {
-            "chain": rb_0c_gt["chain"], "expect_active_name": rb_0c_gt["_b1"]["name"],
-            "expect_recovery_burned": True, "origin_bundle": rb_0c_gt["origin_bundle"],
+            "chain": rb_0c_gt["chain"], "origin_bundle": rb_0c_gt["origin_bundle"],
             "trusted_origin_issuer_pins": rb_0c_gt["trusted_origin_issuer_pins"],
         },
-        "ADMIT_AUTONOMOUS",
-        None,
-        "D14-B10: 0x0c recovery candidate registered AFTER h_r (cfu_h == h_r + 1) burns recovery.",
+        "REFUSE",
+        "ORIGIN_BINDING_INVALID",
+        "D19-DEC-2B / D14-B10: On-chain-valid 0x0c promotes unconditionally; candidate registered AFTER h_r (cfu_h == h_r + 1) refuses ORIGIN_BINDING_INVALID (zero split-brain rollback to B_1).",
     )
     rb_0c_miss = copy.deepcopy(rb_0c_eq)
     del rb_0c_miss["chain"]["names"]["id/d14-pw-rec"]
@@ -1517,7 +1516,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         {
             "chain": fx_s2["chain"], "grant": gf14_env, "journal": {"journal_id": _h32("s3-fed-noitx-j")},
             "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"},
-            "policy": {"trusted_peers": ["id/peer-b"]},
+            "policy": {"trust_root_pin": {"name": "id/alice", "owner_policy": fx_s2["_alice_owner_pol"], "registration": fx_s2["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
         },
         "REFUSE",
         "CHAIN_FRAME_INVALID",
@@ -2343,6 +2342,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
 
     # 5.6 Post-FIRSTUPDATE header-only bridging page: exact expiry boundary & next_cursor.owner_policy mismatch
     br_cur_tx = _h32("s5-br-cur")
+    br_reg = {"txid": br_cur_tx, "vout": 0}
     # regtest name_expiry == 30: prev_h=750011 -> cursor_height=749982 gives 750011 < 749982+30=750012 (ADMIT!),
     # while cursor_height=749981 gives EXACT 750011 == 749981+30 (NAME_EXPIRED!)
     add(
@@ -2350,13 +2350,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749982, "owner_policy": t2_pol1, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
+                registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749982, "owner_policy": t2_pol1, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2371,13 +2372,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749981, "owner_policy": t2_pol1, "registration_height": 749981, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
+                registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749981, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749981, "owner_policy": t2_pol1, "registration_height": 749981, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "txid": br_cur_tx, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2392,13 +2394,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749982, "owner_policy": t2_pol1, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
+                registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749982, "owner_policy": t2_pol2, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol2, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2409,15 +2412,16 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         module="artifact-notarization",
     )
 
-    # 5.7 Terminal page final_owner_policy on trailing rotation (matching, omitted->None, wrong) & non-rotation (wrong)
+    # 5.7 Terminal page final_owner_policy on trailing rotation (matching, omitted->refuse under D19-DEC-9A, wrong) & non-rotation (wrong)
     pr_tr, hdr_tr = bd11._build_synthetic_spv_proof(
         "d14-t2-tr", t2_pol1, [t2_o1["sk"]], "id/t2-tr", "{}",
         block_height=750010, block_time=1795220000, new_owner_pol=t2_pol2,
     )
     tr_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_tr["prevout_tx_hex"]))["txid"]
-    tr_exp_cur = {"height": 750009, "owner_policy": t2_pol1, "registration_height": 750009, "txid": tr_prev_txid, "vout": 0}
+    tr_reg = {"txid": tr_prev_txid, "vout": 0}
+    tr_exp_cur = {"height": 750009, "name": "id/t2-tr", "owner_policy": t2_pol1, "registration": tr_reg, "registration_height": 750009, "txid": tr_prev_txid, "vout": 0}
     pg_tr_base = bd13._mk_t2_page(
-        "id/t2-tr", [pr_tr], headers=[{"header_hex": hdr_tr.hex(), "height": 750010}],
+        "id/t2-tr", [pr_tr], registration=tr_reg, headers=[{"header_hex": hdr_tr.hex(), "height": 750010}],
         cursor_height=750009, cursor_txid=tr_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
         has_more=False,
     )
@@ -2426,12 +2430,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expect_next_cursor_owner_policy": t2_pol2, "expected_cursor": tr_exp_cur, "expected_owner_policy": t2_pol1,
+            "expect_next_cursor_owner_policy": t2_pol2, "expected_cursor": tr_exp_cur, "expected_owner_policy": t2_pol2,
             "page": {**pg_tr_base, "final_owner_policy": t2_pol2}, "pinned_network": "regtest",
         },
         "ADMIT",
         None,
-        "D14-B08: Terminal page ending on trailing rotation with matching final_owner_policy=P2 admits and outputs P2.",
+        "D19-DEC-9A / D14-B08: Terminal page ending on trailing rotation with matching final_owner_policy == expected_owner_policy == P2 admits and outputs P2.",
         module="artifact-notarization",
     )
     add(
@@ -2439,12 +2443,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expect_final_owner_policy_is_none": True, "expected_cursor": tr_exp_cur, "expected_owner_policy": t2_pol1,
+            "expected_cursor": tr_exp_cur, "expected_owner_policy": t2_pol1,
             "page": pg_tr_base, "pinned_network": "regtest",
         },
-        "ADMIT",
-        None,
-        "D14-B08: Terminal page ending on trailing rotation without final_owner_policy outputs final_owner_policy=None (never stale P1).",
+        "REFUSE",
+        "TICKET_PROOF_INVALID",
+        "D19-DEC-9A: Terminal page ending on trailing rotation without final_owner_policy fails final_owner_policy == expected_owner_policy check -> TICKET_PROOF_INVALID.",
         module="artifact-notarization",
     )
     add(
@@ -2461,12 +2465,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         module="artifact-notarization",
     )
     m_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_m["prevout_tx_hex"]))["txid"]
-    m_exp_cur = {"height": 750009, "owner_policy": t2_pol1, "registration_height": 750009, "txid": m_prev_txid, "vout": 0}
     pg_norot = bd13._mk_t2_page(
         "id/t2-main-chk", [pr_m], headers=[{"header_hex": hdr_m.hex(), "height": 750010}],
         cursor_height=750009, cursor_txid=m_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
         has_more=False,
     )
+    m_exp_cur = {"height": 750009, "name": pg_norot["name"], "owner_policy": t2_pol1, "registration": pg_norot["registration"], "registration_height": 750009, "txid": m_prev_txid, "vout": 0}
     add(
         "d14-b08-tier2-terminal-non-rotation-wrong-final-policy-refuse",
         ["SL-ARTF-005"],

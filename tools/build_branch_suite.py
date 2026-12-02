@@ -390,7 +390,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     inv_r2_1 = db["make_inv"](db["c2_id"], db["c2_itx"], db["keys"]["w1_k"], "sib-r2-1")
     inv_r2_2 = db["make_inv"](db["c2_id"], db["c2_itx"], db["keys"]["w1_k"], "sib-r2-2")
     inv_r2_3 = db["make_inv"](db["c2_id"], db["c2_itx"], db["keys"]["w1_k"], "sib-r2-3")
-    q_calls_k = "seallink/count|station:id/station-a:tools|calls|term"
+    q_calls_k = ["seallink/count", "station:id/station-a:tools", "calls", "term"]
     add(
         "accept-sibling-rows-isolated-accounting-and-replay",
         ["SL-GRNT-007", "SL-GRNT-009", "SL-GRNT-014"],
@@ -929,12 +929,11 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         o2["origin_bundle"]["recovery_bindings"] = [cand]
         return o2
 
-    # Decision D-1: malformed recovery_seal spend burns ONLY the recovery line (`recovery_burned=True`)
-    # while preserving confirmed binding B_k; asserting the malformed candidate itself refuses RECOVERY_FORBIDDEN.
+    # D19-DEC-2B: Only on-chain T_rec defects burn recovery while preserving B_1; an on-chain-valid 0x0c
+    # with an invalid off-chain candidate (bad_seq) STILL enters pending_recovery on chain (zero split-brain -> RECOVERY_FORBIDDEN)!
     for cid_r, kw_r, note_r in [
-        ("branch-recovery-bad-0x0c-tx", {"bad_opret": True}, "Malformed recovery spend without 0x0c OP_RETURN burns recovery line while preserving active binding B_1 (D-1)."),
-        ("branch-recovery-bad-candidate-seq", {"bad_seq": True}, "Recovery candidate with non-increasing seq burns recovery line while preserving active binding B_1 (D-1)."),
-        ("branch-recovery-missing-next-seal", {"miss_next_out": True}, "Recovery spend missing continuation output burns recovery line while preserving active binding B_1 (D-1)."),
+        ("branch-recovery-bad-0x0c-tx", {"bad_opret": True}, "Malformed recovery spend without 0x0c OP_RETURN burns recovery line while preserving active binding B_1 (D19-DEC-2B)."),
+        ("branch-recovery-missing-next-seal", {"miss_next_out": True}, "Recovery spend missing continuation output burns recovery line while preserving active binding B_1 (D19-DEC-2B)."),
     ]:
         orf = _rec_spend_fixture(**kw_r)
         b1_id = sl.object_id(orf["origin_bundle"]["name_binding"])
@@ -942,6 +941,11 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             {"origin_bundle": orf["origin_bundle"], "chain": orf["chain"], "trusted_origin_issuer_pins": orf["trusted_origin_issuer_pins"],
              "assert_binding_id": b1_id, "expect_recovery_burned": True},
             "ADMIT_WARD", None, note_r)
+    orf_badseq = _rec_spend_fixture(bad_seq=True)
+    add("branch-recovery-bad-candidate-seq", ["SL-ORIG-014"], "origin_status",
+        {"origin_bundle": orf_badseq["origin_bundle"], "chain": orf_badseq["chain"], "trusted_origin_issuer_pins": orf_badseq["trusted_origin_issuer_pins"]},
+        "REFUSE", "RECOVERY_FORBIDDEN",
+        "D19-DEC-2B: On-chain-valid 0x0c spend with invalid off-chain candidate seq STILL enters pending_recovery on chain (refusing RECOVERY_FORBIDDEN during delay window, never burning recovery or causing split-brain).")
     orf_del = _rec_spend_fixture(tip_h=750010)
     add("branch-recovery-delay-not-elapsed", ["SL-ORIG-014"], "origin_status",
         {"origin_bundle": orf_del["origin_bundle"], "chain": orf_del["chain"], "trusted_origin_issuer_pins": orf_del["trusted_origin_issuer_pins"]},
@@ -1543,6 +1547,11 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         fx["bundle"]["disclosed_clauses"] = {"0": {"clause": {"idx": 0}, "salt_hex": _h32("cs-s0")}}
         if not omit_fw:
             fx["bundle"]["framework_contract"] = fw_obj
+            fw_id_ok = sl.object_id(fw_obj)
+            fx["bundle"]["framework_assents"] = [
+                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("fwa-fw1"), "party_id": "p1", "party_role": "buyer", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p1_k["sk"]]),
+                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("fwa-fw2"), "party_id": "p2", "party_role": "seller", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p2_k["sk"]]),
+            ]
         fx["invocation"] = sl.sign_envelope(
             {**fx["invocation"]["payload"], "proof_path": [{"grant_id": gid_new, "issuance_txid": fx["invocation"]["payload"]["proof_path"][0]["issuance_txid"]}]},
             [fx["_keys"]["agent_req"]["sk"]],
@@ -1969,11 +1978,13 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         {"arguments": {"brief_sha256": _h32("fed-brf"), "run_id": "run-fed"}, "command": "agent-dispatch", "exp": 1795220300, "genesis": GENESIS_MAIN, "iat": 1795220000, "level": 1, "network": "main", "nonce": _h32("fed-l1"), "owner": "id/alice", "target_executor": "id/station-a", "type": "seallink-owner-command/1"},
         [dev1["sk"]],
     )
+    fed_trp_br = {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"]}
+    fed_itx_br = fx0["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     add("branch-fed-screening-untrusted-peer", ["SL-SERV-004"], "federation",
-        {"policy": {"trusted_peers": ["id/peer-good"]}, "peer_ctx": {"phase": "screening", "peer_id": "id/peer-untrusted"}, "grant": fx0["bundle"]["grants"][0], "chain": fx0["chain"]},
+        {"policy": {"trust_root_pin": fed_trp_br, "trusted_peers": ["id/peer-good"]}, "peer_ctx": {"issuance_txid": fed_itx_br, "phase": "screening", "peer_id": "id/peer-untrusted"}, "grant": fx0["bundle"]["grants"][0], "chain": fx0["chain"], "journal": {"journal_id": _h32("br-fed-j1")}},
         "REFUSE", "FEDERATION_POLICY_DENIED", "Screening phase from untrusted peer or zero-quota grant MUST refuse FEDERATION_POLICY_DENIED.")
     add("branch-fed-pii-missing-approval-cmd", ["SL-SERV-004"], "federation",
-        {"policy": {"trusted_peers": ["id/peer-good"]}, "peer_ctx": {"phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-good", "role": "counterparty"}]}, "grant": fx0["bundle"]["grants"][0], "chain": fx0["chain"]},
+        {"policy": {"local_executor_name": "id/mail-host-a", "trust_root_pin": fed_trp_br, "trusted_peers": ["id/peer-good"]}, "peer_ctx": {"issuance_txid": fed_itx_br, "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-good", "role": "counterparty"}]}, "grant": fx0["bundle"]["grants"][0], "chain": fx0["chain"], "journal": {"journal_id": _h32("br-fed-j2")}},
         "REFUSE", "FEDERATION_POLICY_DENIED", "Contour A PII disclosure without L2 approval_command MUST refuse FEDERATION_POLICY_DENIED.")
     al_man_fed_br = {**copy.deepcopy(fx0["_alice_man"]), "sets": {"devices": {"seq": 1, "sha256": sl.content_addr(dev_head_br)}}}
     al_man_fed_br_h = sl.content_addr(al_man_fed_br)
@@ -1984,10 +1995,10 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         first_height=748000, update_height=749000,
     )
     add("branch-fed-pii-level1-approval-rejected", ["SL-SERV-004"], "federation",
-        {"policy": {"trusted_peers": ["id/peer-good"]}, "peer_ctx": {"phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-good", "role": "counterparty"}], "approval_command": l1_cmd, "device_proof": dev_proofs_br[0], "manifests": {al_man_fed_br_h: al_man_fed_br}}, "grant": fx0["bundle"]["grants"][0], "chain": ch_oc_fed},
+        {"policy": {"local_executor_name": "id/mail-host-a", "trust_root_pin": fed_trp_br, "trusted_peers": ["id/peer-good"]}, "peer_ctx": {"issuance_txid": fed_itx_br, "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-good", "role": "counterparty"}], "approval_command": l1_cmd, "device_proof": dev_proofs_br[0], "manifests": {al_man_fed_br_h: al_man_fed_br}}, "grant": fx0["bundle"]["grants"][0], "chain": ch_oc_fed, "journal": {"journal_id": _h32("br-fed-j3")}},
         "REFUSE", "FEDERATION_POLICY_DENIED", "Contour A PII disclosure with level=1 instead of level=2 owner command MUST refuse FEDERATION_POLICY_DENIED.")
     add("branch-fed-unknown-phase", ["SL-SERV-004"], "federation",
-        {"policy": {"trusted_peers": ["id/peer-good"]}, "peer_ctx": {"phase": "unknown_phase"}, "grant": fx0["bundle"]["grants"][0], "chain": fx0["chain"]},
+        {"policy": {"trust_root_pin": fed_trp_br, "trusted_peers": ["id/peer-good"]}, "peer_ctx": {"issuance_txid": fed_itx_br, "phase": "unknown_phase"}, "grant": fx0["bundle"]["grants"][0], "chain": fx0["chain"], "journal": {"journal_id": _h32("br-fed-j4")}},
         "REFUSE", "FEDERATION_POLICY_DENIED", "Federation request with unrecognized phase MUST refuse FEDERATION_POLICY_DENIED.")
 
     # --- Final 10 razor-sharp refusal branch tests targeting 100% verifier mutation kill rate ---
@@ -2010,13 +2021,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         {"name": "id/alice", "chain": ch_reg_mis}, "REFUSE", "NAME_HISTORY_UNAVAILABLE",
         "Name history whose updates[0] does not match rec.registration MUST refuse NAME_HISTORY_UNAVAILABLE.")
 
-    # 4. Origin bundle missing name_binding
-    of_nob = rm._base_origin_fixture()
-    del of_nob["origin_bundle"]["name_binding"]
-    add("branch-origin-missing-name-binding", ["SL-ORIG-003"], "origin_status",
-        {"origin_bundle": of_nob["origin_bundle"], "chain": of_nob["chain"], "trusted_origin_issuer_pins": of_nob["trusted_origin_issuer_pins"]},
-        "REFUSE", "ORIGIN_BINDING_INVALID",
-        "Origin bundle omitting name_binding MUST refuse ORIGIN_BINDING_INVALID.")
+    # 4. (Deduplicated: branch-origin-missing-binding already covers missing name_binding.)
 
     # 5. Origin name_binding with mismatched origin_id committed in 0x0c OP_RETURN
     of_boid = rm._base_origin_fixture()

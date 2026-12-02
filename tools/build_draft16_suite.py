@@ -204,7 +204,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-b02-fido2-ed1-valid-cbor-map-admit",
         ["SL-WIRE-012"],
         "auth_challenge",
-        {"auth_proof": aps16[0], "chain": ch16, "challenge": _raw_fido2_env(ac_f2_p, p256_sk, rp_id="example.org", auth_data=ad_ed_ok, client_data_bytes=cd_ok), "journal": _aj(n_mod), "manifests": {man16_h: man16}, "service_id": "sso.example.org"},
+        {"auth_proof": aps16[0], "chain": ch16, "challenge": _raw_fido2_env(ac_f2_p, p256_sk, rp_id="example.org", auth_data=ad_ed_ok, client_data_bytes=cd_ok), "expected_rp_id": "example.org", "journal": _aj(n_mod), "manifests": {man16_h: man16}, "service_id": "sso.example.org"},
         "ADMIT",
         None,
         "draft.16 (B-02): FIDO2 authData with ED=1 (0x85) and exact canonical CBOR map extensions admits.",
@@ -267,7 +267,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-b02-fido2-native-origin-with-allowlist-admit",
         ["SL-WIRE-012"],
         "auth_challenge",
-        {"allowed_fido2_origins": ["android:apk-key-hash:d16-native-app"], "auth_proof": aps16[0], "chain": ch16, "challenge": ac_f2_native, "journal": _aj(n_mod), "manifests": {man16_h: man16}, "service_id": "sso.example.org"},
+        {"allowed_fido2_origins": ["android:apk-key-hash:d16-native-app"], "auth_proof": aps16[0], "chain": ch16, "challenge": ac_f2_native, "expected_rp_id": "example.org", "journal": _aj(n_mod), "manifests": {man16_h: man16}, "service_id": "sso.example.org"},
         "ADMIT",
         None,
         "draft.16 (B-02): Non-HTTPS native origin explicitly listed in allowed_fido2_origins admits.",
@@ -817,7 +817,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "nbits_hex": "1c007fff",
         "recent_11_times": [1303000001],
     }
-    gen_main_cur = {"height": 0, "owner_policy": fx0["_alice_owner_pol"], "registration_height": 0, "txid": _h32("d16-spv-main-cur"), "vout": 0}
+    gen_main_cur = {"height": 0, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "txid": _h32("d16-spv-main-cur"), "vout": 0}
     spv_page_main = {
         "cursor_height": 0,
         "cursor_owner_policy": fx0["_alice_owner_pol"],
@@ -1374,7 +1374,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-bnd-rpid-service-port-65535-admit",
         ["SL-IDEN-010"],
         "auth_challenge",
-        {"auth_proof": aps16[0], "chain": ch16, "challenge": ac_p65, "journal": _aj(n_p65, svc="https://sso.example.org:65535"), "manifests": {man16_h: man16}, "service_id": "https://sso.example.org:65535"},
+        {"auth_proof": aps16[0], "chain": ch16, "challenge": ac_p65, "expected_rp_id": "example.org", "journal": _aj(n_p65, svc="https://sso.example.org:65535"), "manifests": {man16_h: man16}, "service_id": "https://sso.example.org:65535"},
         "ADMIT",
         None,
         "draft.16: FIDO2 AuthChallenge service_id with exact port 65535 admits.",
@@ -1599,7 +1599,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-mut-wire-tier2-next-cursor-branch-refuse",
         ["SL-ARTF-005"],
         "raw_wire",
-        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"height": 0, "owner_policy": br_pol_t2, "registration_height": 0, "txid": _h32("nc-tx"), "vout": 0}, "updates": []}},
+        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "txid": _h32("nc-tx"), "vout": 0}, "updates": []}},
         "REFUSE",
         "CHAIN_SCRIPT_UNSUPPORTED",
         "draft.16: Tier2NameHistoryPage with branch next_cursor.owner_policy MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
@@ -1701,8 +1701,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "origin_status",
         {"chain": of_unresc_pend["chain"], "origin_bundle": of_unresc_pend["origin_bundle"], "trusted_origin_issuer_pins": of_unresc_pend["trusted_origin_issuer_pins"]},
         "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "draft.16: Still-pending (unmatured) 0x0c spend with unknown preimage at tip MUST refuse ORIGIN_STATUS_INCOMPLETE.",
+        "RECOVERY_FORBIDDEN",
+        "D19-DEC-2B: Still-pending (unmatured) on-chain-valid 0x0c spend during [h_rec, h_rec + delay_blocks) refuses RECOVERY_FORBIDDEN regardless of off-chain preimage availability.",
     )
 
     # 6.8 verify_ward_approvals duplicate guardian signer pubkey across 2 distinct slots -> GUARDIAN_INACTIVE (L5628)
@@ -1971,6 +1971,10 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     c_fw_nau = {**copy.deepcopy(fx_fw_nau["bundle"]["contract"]), "framework_id": fw_id_nau, "window": {"not_after_height": 770000, "not_after_unix": fw_now + 100, "not_before_height": 749000}}
     cid_fw_nau = sl.object_id(c_fw_nau)
     fx_fw_nau["bundle"]["framework_contract"] = fw_obj_nau
+    fx_fw_nau["bundle"]["framework_assents"] = [
+        sl.sign_envelope({**a["payload"], "nonce": _h32(f"d16-fw-nau-{a['payload']['party_id']}"), "target_id": fw_id_nau}, [fx_fw_nau["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_fw_nau["_keys"]["agent_req"]["sk"]])
+        for a in fx_fw_nau["bundle"]["contract_assents"]
+    ]
     fx_fw_nau["bundle"]["contract"] = c_fw_nau
     fx_fw_nau["bundle"]["contract_assents"] = [
         sl.sign_envelope({**a["payload"], "target_id": cid_fw_nau}, [fx_fw_nau["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_fw_nau["_keys"]["agent_req"]["sk"]])
@@ -2281,7 +2285,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
             "steps": [
                 {"bundle": fx_er["bundle"], "chain": fx_er["chain"], "kind": "session_open", "label": "open-er", "session_open": so_er, "want_verdict": "ADMIT"},
                 {**er_base_use, "label": "use-ok", "want_verdict": "ADMIT"},
-                {**er_base_use, "executor_cfg": None, "label": "use-no-exec-cfg", "want_refusal": "GRANT_EXECUTOR_MISMATCH", "want_verdict": "REFUSE"},
+                {**er_base_use, "executor_cfg": None, "label": "use-no-exec-cfg", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
                 {**er_base_use, "label": "use-no-holder-man", "manifests": {}, "want_refusal": "MANIFEST_UNAVAILABLE", "want_verdict": "REFUSE"},
                 {**er_base_use, "chain": ch_er_noprov, "label": "use-provider-name-missing", "want_refusal": "NAME_NOT_FOUND", "want_verdict": "REFUSE"},
                 {**er_base_use, "label": "use-no-prov-man", "manifests": {al_man_er_h: al_man_er}, "want_refusal": "MANIFEST_UNAVAILABLE", "want_verdict": "REFUSE"},
@@ -2312,7 +2316,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
                     "body": {
                         "expires_at": now0 + 500, "grant_id": bs_gid_did, "nonce": _h32("d16-bs-did-n"),
                         "op": "open", "proof_path": [{"grant_id": bs_gid_did, "issuance_txid": bs_itx_did}],
-                        "quotas": [], "recorded_at": now0, "root_recent_height": 749990,
+                        "quotas": [], "recorded_at": now0, "request_id": _h32("d16-bs-did-req"), "root_recent_height": 749990,
                         "session_id": _h32("d16-bs-did-sid"), "slot_binding": "slot:did",
                         "token_sha256": sl.sha256(bs_tok_did.encode("utf-8")).hex(),
                     },
@@ -2333,6 +2337,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     fed_base_pol = {
         "local_executor": {"key": fx_fw_nau["executor_cfg"]["key"], "name": fx_fw_nau["executor_cfg"]["name"]},
         "peer_policies": {"id/peer-hosp": {"allow_pii": False}},
+        "trust_root_pin": {"name": "id/alice", "owner_policy": fx_fw_nau["_alice_owner_pol"], "registration": fx_fw_nau["_alice_reg"]},
         "trusted_peers": ["id/peer-hosp"],
     }
     fx_fed_c = copy.deepcopy(fx_fw_nau)

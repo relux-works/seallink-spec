@@ -201,12 +201,12 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     # ========================================================================
     # SECTION 2: Decision #2 (D17-B01) — 80-Byte Self-Describing 0x13
     # ========================================================================
-    # 2.1 Wire framing: valid 80B 0x13 decodes; old 34B 0x13 or loc_type!=0x00 refuses CHAIN_FRAME_INVALID!
+    # 2.1 Wire framing: valid 82B 0x13 (D19-DEC-2A: uint32 b2_reg_vout) decodes; old 34B 0x13 or loc_type!=0x00 refuses CHAIN_FRAME_INVALID!
     cand_80 = _h32("d17-0x13-cand")
     b2reg_80 = _h32("d17-0x13-b2reg")
     spk_80_ok = sl.encode_opreturn(0x13, cand_80, b2_reg_txid_hex=b2reg_80, b2_reg_vout=2, delay_blocks=144)
-    assert len(spk_80_ok) == 80
-    # Construct legacy 34B 0x13 frame & bad loc_type=0x01 80B frame
+    assert len(spk_80_ok) == 82
+    # Construct legacy 34B 0x13 frame & bad loc_type=0x01 82B frame
     pl_short_13 = bytes([0x01]) + bytes.fromhex(cand_80) + bytes([0x00])
     spk_short_13 = bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x13, len(pl_short_13)]) + pl_short_13
     spk_bad_loc_13 = spk_80_ok[:-1] + bytes([0x01])
@@ -319,12 +319,14 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "draft.17 (#2): 0x0c (supersedes=fake_cid, seq=3) rescues deterministically to B_3 identically when B_2_fake is withheld (zero split-brain).",
     )
 
-    # 2.3 On-chain invalid b2_reg (unregistered txid in 80B 0x13) is inert -> B_1 survives!
+    # 2.3 On-chain invalid b2_reg (positively absent txid in 82B 0x13 via absent_txids, D19-DEC-2C) is inert -> B_1 survives!
     rb_inert = bd11._build_autonomous_origin_rebind_fixture("d17-inert", h_offer=749450, h_13=749500, h_act=None, tip_h=749700)
-    inert_opret = sl.encode_opreturn(0x13, _h32("d17-inert-cid"), b2_reg_txid_hex=_h32("d17-nonexistent-reg"), b2_reg_vout=0, delay_blocks=144).hex()
+    nonexist_reg_txid = _h32("d17-nonexistent-reg")
+    inert_opret = sl.encode_opreturn(0x13, _h32("d17-inert-cid"), b2_reg_txid_hex=nonexist_reg_txid, b2_reg_vout=0, delay_blocks=144).hex()
     t_reb_in = rb_inert["chain"]["names"][rb_inert["_b1"]["name"]]["updates"][-1]["txid"]
     rb_inert["chain"]["names"][rb_inert["_b1"]["name"]]["updates"][-1]["opreturn_hex"] = inert_opret
     rb_inert["chain"]["txs"][t_reb_in]["opreturn_hex"] = inert_opret
+    rb_inert["chain"]["absent_txids"] = [nonexist_reg_txid]
     rb_inert["origin_bundle"].pop("voluntary_rebind_bindings", None)
     add(
         "d17-dec2-0x13-unregistered-b2-reg-inert-b1-survives",
@@ -333,7 +335,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         {"chain": rb_inert["chain"], "expect_active_name": rb_inert["_b1"]["name"], "expect_rebind_outcome": "rejected", "origin_bundle": rb_inert["origin_bundle"], "trusted_origin_issuer_pins": rb_inert["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "draft.17 (#2): 80B 0x13 referencing an unconfirmed/nonexistent b2_reg is rejected inertly on-chain and B_1 survives.",
+        "draft.17 (#2) / D19-DEC-2C: 82B 0x13 referencing a positively absent b2_reg (in absent_txids) is rejected inertly on-chain and B_1 survives.",
     )
 
     # ========================================================================
@@ -998,12 +1000,12 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "d17-b03-unknown-0x0c-two-continuation-outputs-incomplete",
         ["SL-ORIG-013"],
         "origin_status",
-        {"chain": ch_b03_2out, "origin_bundle": of_b03["origin_bundle"], "trusted_origin_issuer_pins": of_b03["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "draft.17 (D17-B03 / L3-04): Unknown-preimage 0x0c spend with 2 matching continuation outputs MUST refuse ORIGIN_STATUS_INCOMPLETE.",
+        {"chain": ch_b03_2out, "expect_recovery_burned": True, "origin_bundle": of_b03["origin_bundle"], "trusted_origin_issuer_pins": of_b03["trusted_origin_issuer_pins"]},
+        "ADMIT_WARD",
+        None,
+        "D19-DEC-2B: Confirmed 0x0c spend with 2 matching continuation outputs (!= 1) deterministically burns recovery on chain (preserving B_1) regardless of off-chain preimage availability.",
     )
-    # D17-B02: Non-self-funded OP_NAME_FIRSTUPDATE on recovery candidate burns recovery!
+    # D17-B02 / D19-DEC-2B: Non-self-funded OP_NAME_FIRSTUPDATE on recovery candidate promotes on-chain and refuses ORIGIN_BINDING_INVALID (zero split-brain rollback)!
     ch_b02_nsf = copy.deepcopy(of_b03["chain"])
     rtx_nsf = _h32("d17-b02-nsf-0x0c")
     ch_b02_nsf["txs"][rec_s_b03["txid"]]["outputs"]["0"]["spent_by_txid"] = rtx_nsf
@@ -1021,10 +1023,10 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "d17-b02-recovery-firstupdate-non-self-funded-burns",
         ["SL-ORIG-011", "SL-LDGR-007"],
         "origin_status",
-        {"chain": ch_b02_nsf, "expect_recovery_burned": True, "origin_bundle": ob_b03_conc, "trusted_origin_issuer_pins": of_b03["trusted_origin_issuer_pins"]},
-        "ADMIT_WARD",
-        None,
-        "draft.17 (D17-B02): Recovery candidate whose sole update is a non-self-funded OP_NAME_FIRSTUPDATE fails owner-authored link.origin and burns recovery.",
+        {"chain": ch_b02_nsf, "origin_bundle": ob_b03_conc, "trusted_origin_issuer_pins": of_b03["trusted_origin_issuer_pins"]},
+        "REFUSE",
+        "ORIGIN_BINDING_INVALID",
+        "D19-DEC-2B / D17-B02: On-chain-valid 0x0c promotes unconditionally; candidate whose sole update is a non-self-funded OP_NAME_FIRSTUPDATE refuses ORIGIN_BINDING_INVALID (zero split-brain rollback).",
     )
 
     # 6.5 D17-H07 (mailbox_bindings missing & registration mismatch -> GRANT_TARGET_UNAUTHORIZED)
@@ -1425,7 +1427,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
 
     # LedgerBindingProfile <= 0 exact boundary checks (L1522)
     for bp_k in ("name_expiry_blocks", "voluntary_rebind_max_delay_blocks", "recency_window_blocks"):
-        bp_bad = {"is_regtest": True, "name_expiry_blocks": 30, "network": "regtest", "recency_window_blocks": 432, "supports_namecoin_spv": True, "voluntary_rebind_max_delay_blocks": 35000}
+        bp_bad = {"is_regtest": True, "name_expiry_blocks": 30, "network": "regtest", "recency_window_blocks": 432, "supports_namecoin_tier2_spv": True, "voluntary_rebind_max_delay_blocks": 35000}
         bp_bad[bp_k] = 0
         add(
             f"d17-mut-binding-profile-zero-{bp_k}-refuse",
@@ -1576,10 +1578,15 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     add("d17-mut-rebracket-now-eq-watermark-admit", ["SL-LDGR-015"], "chain_obs", {"chain": ch_rb_eq, "rebracket": True}, "ADMIT", None, "draft.17 (L2237): rebracket_tip.now == clock_watermark admits cleanly.")
     ch_h0_s = copy.deepcopy(fx0["chain"])
     s_h0 = fx0["bundle"]["grants"][0]["payload"]["revocation"]["seal"]
-    ch_h0_s["txs"][s_h0["txid"]]["confirmed_height"] = 0
-    ch_h0_s["txs"][s_h0["txid"]]["block_hash"] = GENESIS_MAIN
+    cb_h0_tx = _h32("d17-coinbase-h0")
+    cb_h0_pol = {"kind": "key", "pk": _kp("d17-cb-h0")["comp"]}
     ch_h0_s["blocks"][GENESIS_MAIN] = 0
-    add("d17-mut-confirmed-height-zero-admit", ["SL-LDGR-015"], "seal", {"chain": ch_h0_s, "seal": s_h0}, "ADMIT", None, "draft.17 (L1733): Confirmed tx at exact height 0 admits cleanly.")
+    ch_h0_s["txs"][cb_h0_tx] = {"block_hash": GENESIS_MAIN, "confirmed_height": 0, "inputs": [], "outputs": {"0": {"script_pubkey_hex": _spk_hex(cb_h0_pol), "spent_by_txid": s_h0["txid"]}}}
+    ch_h0_s["txs"][s_h0["txid"]]["confirmed_height"] = 1
+    ch_h0_s["txs"][s_h0["txid"]]["block_hash"] = _h32("d17-blk-h1")
+    ch_h0_s["txs"][s_h0["txid"]]["inputs"] = [rm.make_policy_input(cb_h0_tx, 0, cb_h0_pol)]
+    ch_h0_s["blocks"][_h32("d17-blk-h1")] = 1
+    add("d17-mut-confirmed-height-zero-admit", ["SL-LDGR-015"], "seal", {"chain": ch_h0_s, "seal": s_h0}, "ADMIT", None, "draft.17 / D19-DEC-10A: Physically valid seal at height 1 funded by genesis coinbase tx at exact confirmed_height == 0 admits cleanly.")
 
     # 9.3 Name history D17-B15 (unknown_unspent_spk at target/intermediate/at_height/mempool/custody), truncated empty reg, dormant pin disjointness, 0x0b h_c == reg_h boundary!
     ch_tr_empty = copy.deepcopy(fx0["chain"])
@@ -1681,7 +1688,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     ir_pin_al = {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "role_policy": {"m": 1, "pks": [fx0["_keys"]["alice_gr"]["xonly"]]}}
     ir_pin_al_np = {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"]}
     ir_env_al = sl.sign_envelope({"body_sha256": _h32("ir-body"), "genesis": GENESIS_MAIN, "issuer": ir_pin_al_np, "network": "main", "not_after": now0 + 3600, "not_before": now0 - 60, "seq": 1, "statement_kind": "config-section", "subject": {"host_id": "h1", "section": "s1"}, "type": "seallink-statement/1"}, [fx0["_keys"]["alice_gr"]["sk"]])
-    add("d17-mut-0x0b-hc-eq-reg-height-compromised-refuse", ["SL-CRED-004"], "issuer_role", {"anchor_height": al_reg_h, "chain": ch_0b_eq, "envelope": ir_env_al, "issuer_pin": ir_pin_al, "role": "grant"}, "REFUSE", "CRED_ISSUER_CLOSED", "draft.17 (L2768/3035): 0x0b with exact h_c == reg_h MUST take effect and refuse CRED_ISSUER_CLOSED.")
+    add("d17-mut-0x0b-hc-eq-reg-height-compromised-refuse", ["SL-CONT-009"], "issuer_role", {"anchor_height": al_reg_h, "chain": ch_0b_eq, "envelope": ir_env_al, "issuer_pin": ir_pin_al, "role": "grant"}, "REFUSE", "CRED_ISSUER_CLOSED", "draft.17 (L2768/3035): 0x0b with exact h_c == reg_h MUST take effect and refuse CRED_ISSUER_CLOSED.")
 
     # verify_issuer_role_at_height require_custody_chain=True with unknown_unspent_spk (L3167) and bad_sighash (L3169)
     ch_cc_unk = copy.deepcopy(fx0["chain"])
@@ -1691,9 +1698,19 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     u_cc_2 = {**copy.deepcopy(u_cc_1), "confirmed_height": 749500, "prev_input": {"sighash_bytes": [0x01], "txid": u_cc_1["txid"], "vout": 0, "witness_policy": fx0["_alice_owner_pol"]}, "txid": _h32("d17-cc-u2")}
     ch_cc_unk["names"]["id/alice"]["updates"].append(u_cc_2)
     ch_cc_bad = copy.deepcopy(ch_cc_unk)
+    alt_cc_pol = {"kind": "key", "pk": _kp("d17-cc-alt-owner")["comp"]}
+    alt_cc_spk, _ = sl.compile_script_policy(alt_cc_pol)
+    val_cc_b = sl.jcs_encode({"link": {"grant": fx0["_keys"]["alice_gr"]["xonly"]}, "m": {"h": sl.content_addr(fx0["_alice_man"]), "s": 1}})
+    alt_cc_out = sl.encode_name_output("NAME_UPDATE", alt_cc_spk, name=b"id/alice", value=val_cc_b).hex()
+    ch_cc_bad["names"]["id/alice"]["updates"][1]["owner_policy"] = alt_cc_pol
+    ch_cc_bad["names"]["id/alice"]["updates"][1]["output_script_hex"] = alt_cc_out
     ch_cc_bad["names"]["id/alice"]["updates"][1]["prev_input"] = {"sighash_bytes": [0x81], "txid": ch_cc_bad["names"]["id/alice"]["updates"][0]["txid"], "vout": 0, "witness_policy": fx0["_alice_owner_pol"]}
+    ch_cc_bad["names"]["id/alice"]["updates"][2]["owner_policy"] = alt_cc_pol
+    ch_cc_bad["names"]["id/alice"]["updates"][2]["output_script_hex"] = alt_cc_out
+    ch_cc_bad["names"]["id/alice"]["updates"][2]["prev_input"] = {"sighash_bytes": [0x01], "txid": ch_cc_bad["names"]["id/alice"]["updates"][1]["txid"], "vout": 0, "witness_policy": alt_cc_pol}
+    ir_pin_al_bad = {**ir_pin_al, "owner_policy": alt_cc_pol}
     add("d17-mut-issuer-role-custody-chain-unknown-spk-refuse", ["SL-LDGR-007"], "issuer_role", {"anchor_height": 749500, "chain": ch_cc_unk, "envelope": ir_env_al, "issuer_pin": ir_pin_al, "require_custody_chain": True, "role": "grant"}, "REFUSE", "NAME_HISTORY_UNAVAILABLE", "draft.17 (L3167): Custody chain with unknown_unspent_spk refuses NAME_HISTORY_UNAVAILABLE.")
-    add("d17-mut-issuer-role-custody-chain-bad-sighash-refuse", ["SL-LDGR-007"], "issuer_role", {"anchor_height": 749500, "chain": ch_cc_bad, "envelope": ir_env_al, "issuer_pin": ir_pin_al, "require_custody_chain": True, "role": "grant"}, "REFUSE", "NAME_WRITER_UNVERIFIED", "draft.17 (L3169): Custody chain with non-SIGHASH_ALL intermediate update refuses NAME_WRITER_UNVERIFIED.")
+    add("d17-mut-issuer-role-custody-chain-bad-sighash-refuse", ["SL-LDGR-007"], "issuer_role", {"anchor_height": 749500, "chain": ch_cc_bad, "envelope": ir_env_al, "issuer_pin": ir_pin_al_bad, "require_custody_chain": True, "role": "grant"}, "REFUSE", "NAME_WRITER_UNVERIFIED", "D19-DEC-3A: Custody chain broken by non-SIGHASH_ALL ownership transfer refuses NAME_WRITER_UNVERIFIED.")
 
     # _verify_rebound_pin hist_oid mismatch (L3116) via eternal credential with subject.mode="name"
     of_oid_mm2 = rm._base_origin_fixture()

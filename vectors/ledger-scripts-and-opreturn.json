@@ -623,8 +623,8 @@
         "version": 1
       },
       "id": "VOLUNTARY_REBIND",
-      "script_bytes": 80,
-      "script_hex": "6a05534c4e4b1348010ac3a3006af42073e8a03fbe4ae200e02b42ef403adcf5d5d8d403e396b542578367471b85813967b99e8787b03670332eba0260b56e8f2b6447c96cf272aa8000009000000000"
+      "script_bytes": 82,
+      "script_hex": "6a05534c4e4b134a010ac3a3006af42073e8a03fbe4ae200e02b42ef403adcf5d5d8d403e396b542578367471b85813967b99e8787b03670332eba0260b56e8f2b6447c96cf272aa80000000009000000000"
     },
     {
       "action": "0x14",
@@ -637,6 +637,21 @@
       "id": "LOG_CHECKPOINT",
       "script_bytes": 42,
       "script_hex": "6a05534c4e4b1422013a04ec329c37710013dd29ecf577cc52914d72b7a6d398cf2ca2fa7988f4571f00"
+    },
+    {
+      "action": "0x13",
+      "decoded": {
+        "action": "0x13",
+        "b2_reg_txid": "b56ba663d9377bad626b8599c2ae5a23da5a33d51246043922c24235602cb4a8",
+        "b2_reg_vout": 70000,
+        "commitment": "44bb98b59232a9b0a0cccff9e556d6bef8fe2ad472f40a91effd4a0889ec870b",
+        "delay_blocks": 1008,
+        "loc_type": "0x00",
+        "version": 1
+      },
+      "id": "VOLUNTARY_REBIND_VOUT_GT_65535",
+      "script_bytes": 82,
+      "script_hex": "6a05534c4e4b134a0144bb98b59232a9b0a0cccff9e556d6bef8fe2ad472f40a91effd4a0889ec870bb56ba663d9377bad626b8599c2ae5a23da5a33d51246043922c24235602cb4a870110100f003000000"
     }
   ],
   "opreturn_ignored": [
@@ -676,6 +691,11 @@
       "expected_refusal": "CHAIN_FRAME_INVALID",
       "id": "unallocated-action-0x30",
       "script_hex": "6a05534c4e4b300101"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "legacy-80b-0x13-uint16-vout",
+      "script_hex": "6a05534c4e4b13480140994fc19bfcf96315fab0daaaee7995a861cbcac56e220d4cf400e505cd3ef7a78d9cd67030376255c4a712f2f95807085f9f88d3aa072d75cd0ab95c297e0300009000000000"
     }
   ],
   "script_policies": [
@@ -876,6 +896,28 @@
       "script_pubkey_bytes": 34,
       "script_pubkey_hex": "00204dfb2358f5ffc15792e6856f1e8b411662b33840e534edf64a9dcc1ce28e4cca",
       "witness_script_hex": "635221023b7210e879ce4783889c2a97e0affd7dfd8bc98081e27572181df4fb5e0f48822103b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b2103ea62569de04b55f92d5b24d083d3af186a77cebfcbed75e5530182a36c11454653ae676351210317cd08ee1ddf64a42d571d0cc99442f29d550c8b686a22590a637a282c85700f2103c05023bfc0093b19bd470f3bd1100a8a444484221551828f3887448f660729a052ae67029000b275210369e5deb1493971e5a903489ace178570c135b0c2099e70659654915f5ada1a82ac6868"
+    }
+  ],
+  "script_policies_negative": [
+    {
+      "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+      "id": "either-of-2-2of2-branch-a-forbidden",
+      "note": "D19-DEC-7D: either_of_2 with 2-of-2 BranchKeySpec on branch 'a' collides with arbiter_or_both and MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
+      "policy": {
+        "keys": {
+          "a": {
+            "m": 2,
+            "pks": [
+              "0369e5deb1493971e5a903489ace178570c135b0c2099e70659654915f5ada1a82",
+              "03b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3b"
+            ]
+          },
+          "b": "03ea62569de04b55f92d5b24d083d3af186a77cebfcbed75e5530182a36c114546"
+        },
+        "kind": "branch",
+        "template": "either_of_2"
+      },
+      "rule": "SL-LDGR-004"
     }
   ],
   "suite": "ledger-scripts-and-opreturn",

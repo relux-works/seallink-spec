@@ -456,7 +456,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
 
     # G7-11: Replay without witness head fails closed with JOURNAL_LOST; CAS concurrent writer fails with JOURNAL_FENCED!
     j_nw = sv.FencedJournal(_h32("d8-nw-jid"), chain_scope=("main", GENESIS_MAIN))
-    j_nw.append("recovery", {"fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
+    j_nw.append("recovery", {"boundary_header_time": 0, "boundary_height": 0, "fenced_at": 1795220000, "new_write_token": 2, "prev_write_token": 1})
     add(
         "d8-g7-11-replay-without-witness-fails-closed-journal-lost",
         ["SL-GRNT-014"],
@@ -557,10 +557,10 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         "d8-r2g01-confirmed-0x0c-invalid-preimage-seq-burns-b1-survives",
         ["SL-ORIG-013"],
         "origin_status",
-        {"chain": of_r4["chain"], "expect_recovery_burned": True, "origin_bundle": of_r4["origin_bundle"], "trusted_origin_issuer_pins": of_r4["trusted_origin_issuer_pins"]},
-        "ADMIT_WARD",
-        None,
-        "R2G-01: Confirmed 0x0c spend whose verified preimage violates seq == prev.seq + 1 burns recovery while preserving B_1.",
+        {"chain": of_r4["chain"], "origin_bundle": of_r4["origin_bundle"], "trusted_origin_issuer_pins": of_r4["trusted_origin_issuer_pins"]},
+        "REFUSE",
+        "ORIGIN_BINDING_INVALID",
+        "D19-DEC-2B: On-chain-valid 0x0c advances unconditionally on chain; presenting an off-chain preimage violating seq == prev.seq + 1 refuses ORIGIN_BINDING_INVALID (zero split-brain burn/rollback to B_1).",
     )
 
     # =========================================================================
@@ -1182,8 +1182,8 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         "invocation",
         fx_mc,
         "REFUSE",
-        "CONTRACT_TERMS_MISMATCH",
-        "R2-01 / L3-20: Disclosed MachineClauseTerms.config_sha256 mismatching contract.config_sha256 MUST refuse CONTRACT_TERMS_MISMATCH.",
+        "CONTRACT_CONFIG_MISMATCH",
+        "D19-FIX-21 #1 / R2-01: Disclosed MachineClauseTerms.config_sha256 mismatching contract.config_sha256 MUST refuse CONTRACT_CONFIG_MISMATCH.",
     )
 
     # R2-02: 0x07 contract anchor missing block_time -> fail closed CHAIN_FRAME_INVALID (no silent wall-clock fallback!)
@@ -1589,6 +1589,8 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         alg="p256",
     )
     fd_iss_txid = fx_fd["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    fd_trp = {"name": "id/alice", "owner_policy": fx_fd["_alice_owner_pol"], "registration": fx_fd["_alice_reg"]}
+    fd_exec_name = fx_fd["bundle"]["grants"][0]["payload"]["executor"]["name"]
     add(
         "d8-2a-federation-missing-holder-manifest-refuse",
         ["SL-SERV-004"],
@@ -1606,7 +1608,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
                 "phase": "pii_disclosure",
                 "route_hops": [{"actor": "id/agent-1", "role": "counterparty"}],
             },
-            "policy": {"require_contour_a": True, "trusted_peers": ["id/agent-1"]},
+            "policy": {"local_executor_name": fd_exec_name, "require_contour_a": True, "trust_root_pin": fd_trp, "trusted_peers": ["id/agent-1"]},
         },
         "REFUSE",
         "MANIFEST_UNAVAILABLE",
@@ -1629,7 +1631,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
                 "phase": "pii_disclosure",
                 "route_hops": [{"actor": "id/hub-1", "role": "hub"}, {"actor": "id/agent-1", "role": "counterparty"}],
             },
-            "policy": {"require_contour_a": True, "trusted_peers": ["id/agent-1"]},
+            "policy": {"local_executor_name": fd_exec_name, "require_contour_a": True, "trust_root_pin": fd_trp, "trusted_peers": ["id/agent-1"]},
         },
         "REFUSE",
         "FEDERATION_POLICY_DENIED",
@@ -1652,7 +1654,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
                 "phase": "pii_disclosure",
                 "route_hops": [{"actor": "id/agent-1", "role": "counterparty"}],
             },
-            "policy": {"require_contour_a": True, "trusted_peers": ["id/agent-1"]},
+            "policy": {"local_executor_name": fd_exec_name, "require_contour_a": True, "trust_root_pin": fd_trp, "trusted_peers": ["id/agent-1"]},
         },
         "ADMIT",
         None,
@@ -1678,7 +1680,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
                 "phase": "pii_disclosure",
                 "route_hops": [{"actor": "id/agent-1", "role": "counterparty"}],
             },
-            "policy": {"require_contour_a": True, "trusted_peers": ["id/agent-1"]},
+            "policy": {"local_executor_name": fd_exec_name, "require_contour_a": True, "trust_root_pin": fd_trp, "trusted_peers": ["id/agent-1"]},
         },
         "REFUSE",
         "DEVICE_UNAUTHORIZED",
@@ -2462,25 +2464,26 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     gp_fd2 = copy.deepcopy(fx_fd2["bundle"]["grants"][0]["payload"])
     gp_fd2["capabilities"][0]["quotas"] = [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/alice:work", "unit": "reads", "window": "term"}]
     g_fd2, gid_fd2 = _reanchor(fx_fd2, gp_fd2)
+    fd2_trp = {"name": "id/alice", "owner_policy": fx_fd2["_alice_owner_pol"], "registration": fx_fd2["_alice_reg"]}
     g_fd2_wnet = sl.sign_envelope({**gp_fd2, "network": "regtest"}, [fx_fd2["_keys"]["alice_gr"]["sk"]])
     add("d8-mk-2a-federation-wrong-network", ["SL-SERV-004"], "federation",
-        {"chain": fx_fd2["chain"], "grant": g_fd2_wnet, "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peers": ["id/peer-b"]}},
+        {"chain": fx_fd2["chain"], "grant": g_fd2_wnet, "journal": {"journal_id": _h32("d8-mk-fdwn-j")}, "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trust_root_pin": fd2_trp, "trusted_peers": ["id/peer-b"]}},
         "REFUSE", "CHAIN_MISMATCH", "Federation disclosure with wrong-network grant MUST refuse CHAIN_MISMATCH.")
 
     j_fdcl = sv.FencedJournal(_h32("d8-mk-fdcl"), chain_scope=("main", GENESIS_MAIN))
     j_fdcl.record_closure({"subject_id": gid_fd2, "subject_kind": "grant"}, "GRANT_CLOSED", observed_at=fx_fd2["chain"]["now"], observed_height=fx_fd2["chain"]["tip_height"])
     add("d8-mk-2a-federation-persisted-grant-closure", ["SL-SERV-004"], "federation",
-        {"chain": fx_fd2["chain"], "grant": g_fd2, "journal": {"closures": j_fdcl.closures, "journal_id": j_fdcl.journal_id}, "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peers": ["id/peer-b"]}},
+        {"chain": fx_fd2["chain"], "grant": g_fd2, "journal": {"closures": j_fdcl.closures, "journal_id": j_fdcl.journal_id}, "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trust_root_pin": fd2_trp, "trusted_peers": ["id/peer-b"]}},
         "REFUSE", "GRANT_CLOSED", "Federation disclosure with persisted grant closure MUST refuse GRANT_CLOSED.")
 
     ch_fd_nb = rm.sync_chain_tip(copy.deepcopy(fx_fd2["chain"]), height=gp_fd2["not_before_height"])
     ch_fd_na = rm.sync_chain_tip(copy.deepcopy(fx_fd2["chain"]), height=gp_fd2["not_after_height"])
     fd2_iss_txid = fx_fd2["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     add("d8-mk-2a-federation-screening-exact-nb-admit", ["SL-SERV-004"], "federation",
-        {"chain": ch_fd_nb, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdnb-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peer_keys": {"id/peer-b": {"m": 1, "pks": [fx_fd2["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-b"]}},
+        {"chain": ch_fd_nb, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdnb-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trust_root_pin": fd2_trp, "trusted_peer_keys": {"id/peer-b": {"m": 1, "pks": [fx_fd2["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-b"]}},
         "ADMIT", None, "Federation screening at exact tip_height == not_before_height MUST admit.")
     add("d8-mk-2a-federation-screening-exact-na-refuse", ["SL-SERV-004"], "federation",
-        {"chain": ch_fd_na, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdna-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trusted_peers": ["id/peer-b"]}},
+        {"chain": ch_fd_na, "grant": g_fd2, "journal": {"journal_id": _h32("d8-mk-fdna-j")}, "peer_ctx": {"issuance_txid": fd2_iss_txid, "peer_id": "id/peer-b", "phase": "screening"}, "policy": {"trust_root_pin": fd2_trp, "trusted_peers": ["id/peer-b"]}},
         "REFUSE", "GRANT_WINDOW_CLOSED", "Federation screening at exact tip_height == not_after_height MUST refuse GRANT_WINDOW_CLOSED.")
 
     # Schema leaf validator=='type' branches (kills _map_schema_error_to_refusal L302 on BOTH refusal-return & wrong-code!)
