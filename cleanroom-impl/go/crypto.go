@@ -1,0 +1,441 @@
+package seallink
+
+import (
+	"bytes"
+	"crypto/ecdsa"
+	"crypto/ed25519"
+	"crypto/elliptic"
+	"crypto/sha256"
+	"crypto/sha512"
+	"encoding/base64"
+	"encoding/binary"
+	"encoding/hex"
+	"math/big"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// CryptoOptions supplies policy known by a verifier independently of the signature.
+// A wire-only check omits ExpectedPolicy and Domain; an authorizing caller must
+// supply the policy from the active chain, device enrollment or verified grant.
+type CryptoOptions struct {
+	FIDO, Domain                       bool
+	ExpectedPolicy                     M
+	ExpectedRP, ExpectedPort, Presence string
+	ExpectedHosts, AllowedOrigins      []string
+}
+
+func taggedBytes(tag string, parts ...[]byte) []byte {
+	t := sha256.Sum256([]byte(tag))
+	h := sha256.New()
+	h.Write(t[:])
+	h.Write(t[:])
+	for _, p := range parts {
+		h.Write(p)
+	}
+	return h.Sum(nil)
+}
+func compactHash(data []byte) []byte { s := sha256.Sum256(data); return s[:] }
+func strictHex(s string, count int) []byte {
+	if s != strings.ToLower(s) || count >= 0 && len(s) != count*2 {
+		return nil
+	}
+	b, e := hex.DecodeString(s)
+	if e != nil {
+		return nil
+	}
+	return b
+}
+func bigHex(s string) *big.Int { n, _ := new(big.Int).SetString(s, 16); return n }
+func littleInt(b []byte) *big.Int {
+	v := slices.Clone(b)
+	slices.Reverse(v)
+	return new(big.Int).SetBytes(v)
+}
+
+var (
+	secP            = bigHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F")
+	secN            = bigHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141")
+	secG            = secpPoint{bigHex("79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798"), bigHex("483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8")}
+	edP             = bigHex("7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed")
+	edD             = bigHex("52036cee2b6ffe738cc740797779e89800700a4d4141d8ab75eb4dca135978a3")
+	smallMontgomery = []string{"0", "1", "325606250916557431795983626356110631294008115727848805560023387167927233504", "39382357235489614581723060781553021112529911719440698176882885853963445705823", "57896044618658097711785492504343953926634992332820282019728792003956564819948"}
+)
+
+type secpPoint struct{ x, y *big.Int }
+
+func liftEven(b []byte) secpPoint {
+	if len(b) != 32 {
+		return secpPoint{}
+	}
+	x := new(big.Int).SetBytes(b)
+	if x.Cmp(secP) >= 0 {
+		return secpPoint{}
+	}
+	t := new(big.Int).Exp(x, big.NewInt(3), secP)
+	t.Add(t, big.NewInt(7))
+	y := new(big.Int).ModSqrt(t, secP)
+	if y == nil {
+		return secpPoint{}
+	}
+	if y.Bit(0) != 0 {
+		y.Sub(secP, y)
+	}
+	return secpPoint{x, y}
+}
+
+// Public-data affine point addition on secp256k1. No secret scalars are processed.
+func secAdd(a, b secpPoint) secpPoint {
+	if a.x == nil {
+		return b
+	}
+	if b.x == nil {
+		return a
+	}
+	var num, den big.Int
+	if a.x.Cmp(b.x) == 0 {
+		if a.y.Cmp(b.y) != 0 || a.y.Sign() == 0 {
+			return secpPoint{}
+		}
+		num.Mul(a.x, a.x)
+		num.Mul(&num, big.NewInt(3))
+		den.Lsh(a.y, 1)
+	} else {
+		num.Sub(b.y, a.y)
+		den.Sub(b.x, a.x)
+	}
+	den.ModInverse(&den, secP)
+	num.Mul(&num, &den)
+	num.Mod(&num, secP)
+	x := new(big.Int).Mul(&num, &num)
+	x.Sub(x, a.x)
+	x.Sub(x, b.x)
+	x.Mod(x, secP)
+	y := new(big.Int).Sub(a.x, x)
+	y.Mul(y, &num)
+	y.Sub(y, a.y)
+	y.Mod(y, secP)
+	return secpPoint{x, y}
+}
+func verifySchnorr(pk, msg, sig []byte) bool {
+	if len(sig) != 64 || len(msg) != 32 {
+		return false
+	}
+	pub := liftEven(pk)
+	if pub.x == nil {
+		return false
+	}
+	r, s := new(big.Int).SetBytes(sig[:32]), new(big.Int).SetBytes(sig[32:])
+	if r.Cmp(secP) >= 0 || s.Cmp(secN) >= 0 {
+		return false
+	}
+	e := new(big.Int).SetBytes(taggedBytes("BIP0340/challenge", sig[:32], pk, msg))
+	e.Neg(e)
+	e.Mod(e, secN)
+	table := [4]secpPoint{{}, pub, secG, secAdd(pub, secG)}
+	var q secpPoint
+	for i := 255; i >= 0; i-- {
+		q = secAdd(q, q)
+		q = secAdd(q, table[s.Bit(i)*2+e.Bit(i)])
+	}
+	return q.x != nil && q.y.Bit(0) == 0 && q.x.Cmp(r) == 0
+}
+
+// Check canonical compressed encoding, existence on Edwards25519 and order > 8.
+// The cofactorless equation itself is evaluated by crypto/ed25519.
+func edValidPoint(b []byte) bool {
+	if len(b) != 32 {
+		return false
+	}
+	v := slices.Clone(b)
+	sign := v[31] >> 7
+	v[31] &= 0x7f
+	y := littleInt(v)
+	if y.Cmp(edP) >= 0 {
+		return false
+	}
+	one := big.NewInt(1)
+	y2 := new(big.Int).Exp(y, big.NewInt(2), edP)
+	num := new(big.Int).Sub(y2, one)
+	den := new(big.Int).Mul(y2, edD)
+	den.Add(den, one)
+	if den.ModInverse(den, edP) == nil {
+		return false
+	}
+	x2 := new(big.Int).Mul(num, den)
+	x2.Mod(x2, edP)
+	if x2.Sign() == 0 && sign != 0 || big.Jacobi(x2, edP) < 0 {
+		return false
+	}
+	// y(2P) = (y^2+x^2)/(1-d*x^2*y^2). Double until 8P.
+	for range 3 {
+		den.Mul(x2, y2)
+		den.Mul(den, edD)
+		den.Sub(one, den)
+		if den.ModInverse(den, edP) == nil {
+			return false
+		}
+		y.Add(y2, x2)
+		y.Mul(y, den)
+		y.Mod(y, edP)
+		y2.Exp(y, big.NewInt(2), edP)
+		num.Sub(y2, one)
+		den.Mul(y2, edD)
+		den.Add(den, one)
+		if den.ModInverse(den, edP) == nil {
+			return false
+		}
+		x2.Mul(num, den)
+		x2.Mod(x2, edP)
+	}
+	return y.Cmp(one) != 0
+}
+func CryptoKeyValid(alg, key string) bool {
+	b := strictHex(key, -1)
+	switch alg {
+	case "bip340":
+		return liftEven(b).x != nil
+	case "compressed-secp256k1":
+		return len(b) == 33 && (b[0] == 2 || b[0] == 3) && liftEven(b[1:]).x != nil
+	case "p256", "fido2-es256":
+		x, _ := elliptic.UnmarshalCompressed(elliptic.P256(), b)
+		return x != nil
+	case "ed25519", "ssh-ed25519", "fido2-eddsa":
+		return edValidPoint(b)
+	case "x25519":
+		if len(b) != 32 {
+			return false
+		}
+		v := littleInt(b)
+		return v.Cmp(edP) < 0 && !slices.Contains(smallMontgomery, v.String())
+	case "sha256-spki", "sha256-fingerprint":
+		return len(b) == 32
+	}
+	return false
+}
+func verifyEd(key, msg, sig []byte) bool {
+	return len(sig) == 64 && edValidPoint(key) && edValidPoint(sig[:32]) && ed25519.Verify(key, msg, sig)
+}
+func verifyP256(pk, msg, sig []byte) bool {
+	if len(msg) != 32 || len(sig) != 64 {
+		return false
+	}
+	c := elliptic.P256()
+	x, y := elliptic.UnmarshalCompressed(c, pk)
+	if x == nil {
+		return false
+	}
+	r, s := new(big.Int).SetBytes(sig[:32]), new(big.Int).SetBytes(sig[32:])
+	return s.Cmp(new(big.Int).Rsh(c.Params().N, 1)) <= 0 && ecdsa.Verify(&ecdsa.PublicKey{Curve: c, X: x, Y: y}, msg, r, s)
+}
+func sshMessage(digest []byte) []byte {
+	h := sha512.Sum512(digest)
+	r := []byte("SSHSIG")
+	for _, p := range [][]byte{[]byte("seallink-v1"), {}, []byte("sha512"), h[:]} {
+		r = binary.BigEndian.AppendUint32(r, uint32(len(p)))
+		r = append(r, p...)
+	}
+	return r
+}
+
+var dnsLabel = regexp.MustCompile("^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
+var dnsLetter = regexp.MustCompile("[a-z]")
+
+func validRP(rp string) bool {
+	if rp == "localhost" {
+		return true
+	}
+	if len(rp) > 253 {
+		return false
+	}
+	labels := strings.Split(rp, ".")
+	if len(labels) < 2 || !dnsLetter.MatchString(labels[len(labels)-1]) {
+		return false
+	}
+	for _, label := range labels {
+		if !dnsLabel.MatchString(label) {
+			return false
+		}
+	}
+	return true
+}
+func fidoOrigin(origin, rp string, o CryptoOptions) bool {
+	if origin == "" {
+		return false
+	}
+	if !strings.Contains(origin, "://") && slices.Contains(o.AllowedOrigins, origin) {
+		return true
+	}
+	authority, ok := strings.CutPrefix(origin, "https://")
+	if !ok && rp == "localhost" {
+		authority, ok = strings.CutPrefix(origin, "http://")
+	}
+	if !ok {
+		return false
+	}
+	host, port, withPort := strings.Cut(authority, ":")
+	if withPort {
+		n, e := strconv.ParseUint(port, 10, 16)
+		if e != nil || n == 0 || strconv.FormatUint(n, 10) != port {
+			return false
+		}
+	}
+	if !validRP(host) || !(host == rp || rp != "localhost" && strings.HasSuffix(host, "."+rp)) {
+		return false
+	}
+	if !withPort {
+		port = "443"
+		if strings.HasPrefix(origin, "http://") {
+			port = "80"
+		}
+	}
+	if o.ExpectedPort != "" && o.ExpectedPort != port {
+		return false
+	}
+	if len(o.ExpectedHosts) > 0 {
+		return slices.Contains(o.ExpectedHosts, host)
+	}
+	return !o.Domain || o.ExpectedRP == "" || host == o.ExpectedRP
+}
+func fidoMessage(digest []byte, rp string, entry M, o CryptoOptions) []byte {
+	if !o.FIDO || !validRP(rp) || o.Domain && (o.ExpectedRP == "" || o.ExpectedRP != rp) {
+		return nil
+	}
+	a := strictHex(Str(entry["authenticator_data_hex"]), -1)
+	c := strictHex(Str(entry["client_data_hex"]), -1)
+	if len(a) < 37 || !bytes.Equal(a[:32], compactHash([]byte(rp))) {
+		return nil
+	}
+	flags := a[32]
+	if flags&1 == 0 || flags&0x40 != 0 || o.Presence == "uv" && flags&4 == 0 {
+		return nil
+	}
+	if flags&0x80 == 0 && len(a) != 37 || flags&0x80 != 0 && !ValidCBORMap(a[37:]) {
+		return nil
+	}
+	client, err := ParseIJSON(c)
+	if err != nil || client["type"] != "webauthn.get" || client["challenge"] != base64.RawURLEncoding.EncodeToString(digest) {
+		return nil
+	}
+	if cross, found := client["crossOrigin"]; found && cross != false {
+		return nil
+	}
+	if _, found := client["topOrigin"]; found || !fidoOrigin(Str(client["origin"]), rp, o) {
+		return nil
+	}
+	return append(a, compactHash(c)...)
+}
+
+// VerifyPrimitiveSet verifies the presented threshold signatures. Authorization flows
+// must also obtain and bind ExpectedPolicy and all role-specific constraints.
+func VerifyPrimitiveSet(typ string, digest []byte, set M, o CryptoOptions) string {
+	policy := Obj(set["policy"])
+	keys := Arr(policy["pks"])
+	sigs := Arr(set["sigs"])
+	alg := Str(policy["alg"])
+	if _, present := policy["alg"]; !present {
+		alg = "bip340"
+	} else {
+		switch typ {
+		case "seallink-owner-command/1", "seallink-statement/1", "seallink-auth-challenge/1", "seallink-auth-upgrade/1", "seallink-invocation/1", "seallink-session-open/1":
+		default:
+			return "WIRE_MEMBER"
+		}
+		if alg == "bip340" || alg == "" {
+			return "WIRE_MEMBER"
+		}
+	}
+	fido := alg == "fido2-es256" || alg == "fido2-eddsa"
+	rp := Str(policy["rp_id"])
+	if fido && !o.FIDO {
+		return "ACTION_UNSUPPORTED"
+	}
+	_, hasRP := policy["rp_id"]
+	if hasRP != fido || fido && !validRP(rp) {
+		return "WIRE_MEMBER"
+	}
+	if o.ExpectedPolicy != nil {
+		want, e1 := Canonical(o.ExpectedPolicy)
+		got, e2 := Canonical(policy)
+		if e1 != nil || e2 != nil || !bytes.Equal(want, got) {
+			return "WIRE_SIGNATURE"
+		}
+	}
+	m := Int(policy["m"])
+	if m < 1 || m > int64(len(keys)) || len(keys) > 32 || len(sigs) < int(m) || len(sigs) > len(keys) {
+		return "WIRE_SIGNATURE"
+	}
+	known := map[string]bool{}
+	prev := ""
+	for _, v := range keys {
+		k := Str(v)
+		if !CryptoKeyValid(alg, k) {
+			return "WIRE_KEY"
+		}
+		if k <= prev {
+			return "WIRE_SIGNATURE"
+		}
+		prev = k
+		known[k] = true
+	}
+	prev = ""
+	for _, v := range sigs {
+		ent := Obj(v)
+		k := Str(ent["pk"])
+		if !known[k] || k <= prev {
+			return "WIRE_SIGNATURE"
+		}
+		prev = k
+		n := 2
+		if fido {
+			n = 4
+		}
+		if len(ent) != n {
+			return "WIRE_MEMBER"
+		}
+		pk, sig := strictHex(k, -1), strictHex(Str(ent["sig"]), 64)
+		msg := digest
+		var valid bool
+		if fido {
+			msg = fidoMessage(digest, rp, ent, o)
+			if msg == nil {
+				return "WIRE_SIGNATURE"
+			}
+		}
+		switch alg {
+		case "bip340":
+			valid = verifySchnorr(pk, msg, sig)
+		case "ssh-ed25519":
+			valid = verifyEd(pk, sshMessage(msg), sig)
+		case "ed25519", "fido2-eddsa":
+			valid = verifyEd(pk, msg, sig)
+		case "fido2-es256":
+			valid = verifyP256(pk, compactHash(msg), sig)
+		case "p256":
+			valid = verifyP256(pk, msg, sig)
+		}
+		if !valid {
+			return "WIRE_SIGNATURE"
+		}
+	}
+	return ""
+}
+func CryptoEnvelope(env M, o CryptoOptions) string {
+	p := Obj(env["payload"])
+	typ := Str(p["type"])
+	wire, e := Canonical(p)
+	if e != nil || typ == "" {
+		return "WIRE_MEMBER"
+	}
+	if _, ok := env["guardian_approvals"]; ok {
+		return "GUARDIAN_QUORUM_UNMET"
+	} // Requires active slot policies.
+	set := Obj(env["signatures"])
+	policy := Obj(set["policy"])
+	if (typ == "seallink-auth-challenge/1" || typ == "seallink-auth-upgrade/1") && strings.HasPrefix(Str(policy["alg"]), "fido2-") && p["rp_id"] != policy["rp_id"] {
+		return "WIRE_SIGNATURE"
+	}
+	return VerifyPrimitiveSet(typ, taggedBytes(typ, wire), set, o)
+}

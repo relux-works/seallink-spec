@@ -1,0 +1,255 @@
+package seallink
+
+import (
+	"maps"
+	"strconv"
+)
+
+type wardStatus struct {
+	origin, bundle, chain M
+	capacity              M
+	capHeight             int64
+	majority              int64
+	autonomous            bool
+}
+
+func statusSpine(c *contractCheck, bundle M, eval int64) (*wardStatus, string) {
+	p := docPayload(Obj(bundle["origin"]))
+	s := &wardStatus{origin: p, bundle: bundle, chain: c.chain, capHeight: -1, majority: -1}
+	status := originPoint(p["status_seal"])
+	for hop := 0; ; hop++ {
+		out := originOutput(c.chain, status)
+		if out == nil {
+			return nil, originIncomplete
+		}
+		id := Str(out["spent_by_txid"])
+		if id == "" {
+			if out["absent_from_utxo"] == true {
+				return nil, originIncomplete
+			}
+			break
+		}
+		tx := Obj(Obj(c.chain["txs"])[id])
+		if tx == nil {
+			return nil, originIncomplete
+		}
+		if tx["confirmed_height"] == nil {
+			if eval < Int(c.chain["tip_height"]) && (tx["in_mempool"] == true || tx["mempool"] == true) {
+				break
+			}
+			return nil, originIncomplete
+		}
+		h := Int(tx["confirmed_height"])
+		if h > eval {
+			break
+		}
+		if hop >= 256 || !originSpends(tx, status) || !activeRecord(c.chain, tx) || Int(c.chain["tip_height"])-h+1 < max(int64(1), Int(c.in["operator_min_depth"])) {
+			return nil, originIncomplete
+		}
+		if code := CheckWitness(c.chain, tx); code != "" {
+			return nil, code
+		}
+		frame, code := txFrame(tx)
+		if code != "" || frame["action"] != "0x09" {
+			return nil, originIncomplete
+		}
+		env := Obj(bundle["end_record"])
+		isEnd := env != nil && contentID(env) == frame["commitment"]
+		typ := "seallink-end/1"
+		authority := Obj(p["end_authority"])
+		if !isEnd {
+			env = Obj(bundle["capacity_record"])
+			typ = "seallink-capacity/1"
+			authority = nil
+			if s.capacity != nil || env == nil || contentID(env) != frame["commitment"] {
+				return nil, originIncomplete
+			}
+		}
+		if authority == nil {
+			authority = Obj(p["capacity_authority"])
+		}
+		if authority == nil {
+			authority = Obj(p["issuer"])
+		}
+		rec := docPayload(env)
+		signer := Obj(rec["issuer"])
+		if c.wire(env, typ) != "" || rec["origin_id"] != contentID(p) || originPoint(rec["status_prev_outpoint"]) != status || signer["name"] != authority["name"] || !samePoint(Obj(signer["registration"]), Obj(authority["registration"])) || !sameDoc(Obj(env["signatures"])["policy"], signer["role_policy"]) {
+			return nil, originIncomplete
+		}
+		oid, code := authorityHistory(c.chain, c.in, signer, Obj(signer["role_policy"]), "cred", h, c.journal, c.modules, c.root)
+		if code != "" || (&wardRoster{contractCheck: c}).actor(oid, signer, h) != "" {
+			return nil, originIncomplete
+		}
+		if isEnd {
+			if c.journal != nil {
+				sub := M{"subject_kind": "origin", "subject_id": contentID(p)}
+				if code = c.journal.RecordClosure(c.scope, M{"subject": sub, "cause": "SUBJECT_ENDED", "observed_at": c.chain["now"], "observed_height": h, "spend_txid": id}, c.root); code != "" {
+					return nil, code
+				}
+			}
+			return nil, "SUBJECT_ENDED"
+		}
+		s.capacity, s.capHeight = rec, h
+		status = bindingPoint{id, Int(rec["next_status_vout"])}
+		if spk := originScriptHex(rec["next_status_policy"]); spk == "" || originOutput(c.chain, status)["script_pubkey_hex"] != spk {
+			return nil, originIncomplete
+		}
+	}
+	if want := Obj(p["claims"])["majority_commitment"]; want != nil {
+		if bundle["opened_majority_unix"] == nil || bundle["majority_salt_hex"] == nil {
+			return nil, originIncomplete
+		}
+		s.majority = lNum(bundle["opened_majority_unix"])
+		if s.majority < 0 {
+			return nil, "ORIGIN_UNVERIFIED"
+		}
+		if _, ok := traceCommitment(M{"majority": M{"majority_unix": bundle["opened_majority_unix"]}, "salt_hex": bundle["majority_salt_hex"], "commitment_hex": want}, "majority"); !ok {
+			return nil, "ORIGIN_UNVERIFIED"
+		}
+	}
+	return s, ""
+}
+
+// phase evaluates authority at the event height. A successful handover is
+// sticky across later name bindings. A missing historical clock never enables a veto.
+func (s *wardStatus) phase(w *originWalk, h int64, live bool, clock any) string {
+	if s.autonomous || s.origin["guardian_policy"] == nil {
+		return "autonomous"
+	}
+	triggered := s.capHeight >= 0 && h >= s.capHeight
+	if s.majority >= 0 && !triggered {
+		var low, high, mtp int64
+		if live {
+			t := Arr(s.chain["credible_utc_interval"])
+			if len(t) != 2 {
+				return "GUARDIAN_TIME_BOUNDARY"
+			}
+			low, high = lNum(t[0]), lNum(t[1])
+			mtp = lNum(s.chain["tip_median_time_past"])
+			if low < 0 || high < low {
+				return "GUARDIAN_TIME_BOUNDARY"
+			}
+			if low < s.majority && (high >= s.majority || mtp < 0 || mtp >= s.majority) {
+				return "GUARDIAN_TIME_BOUNDARY"
+			}
+		} else {
+			if clock == nil {
+				clock = Obj(s.chain["block_times"])[strconv.FormatInt(h, 10)]
+			}
+			low = lNum(clock)
+			if low < 0 {
+				return "GUARDIAN_TIME_BOUNDARY"
+			}
+		}
+		triggered = low >= s.majority
+	}
+	if !triggered {
+		return "ward"
+	}
+	line := w.lines[w.active.reg]
+	recovered := false
+	if w.recoveryPromotion > 0 {
+		when := Obj(s.chain["block_times"])[strconv.FormatInt(w.recoveryPromotion, 10)]
+		recovered = s.capHeight >= 0 && w.recoveryPromotion >= s.capHeight || s.majority >= 0 && when != nil && Int(when) >= s.majority
+	}
+	owner := s.capacity["subject_new_owner_policy"]
+	if recovered {
+		owner = line.first()["owner_policy"]
+	}
+	forbidden := map[string]bool{}
+	add := func(v any) {
+		var keys []string
+		ownerKeys(v, &keys)
+		for _, k := range keys {
+			forbidden[k] = true
+		}
+	}
+	add(Obj(s.origin["claims"])["intended_owner_policy"])
+	for reg := range w.seen {
+		if recovered && reg == w.active.reg {
+			continue
+		}
+		old := w.lines[reg]
+		if old.first() == nil || !old.complete(h) {
+			return originIncomplete
+		}
+		for _, v := range old.updates() {
+			u := Obj(v)
+			ht := Int(u["confirmed_height"])
+			if ht > h {
+				break
+			}
+			if !activeRecord(s.chain, u) {
+				return originIncomplete
+			}
+			if s.capHeight >= 0 && ht >= s.capHeight || s.majority >= 0 && u["block_time"] != nil && Int(u["block_time"]) >= s.majority {
+				continue
+			}
+			add(u["owner_policy"])
+		}
+	}
+	var keys []string
+	ownerKeys(owner, &keys)
+	if len(keys) == 0 {
+		return "GUARDIAN_TRANSFER_PENDING"
+	}
+	for _, k := range keys {
+		if forbidden[k] {
+			return "GUARDIAN_TRANSFER_PENDING"
+		}
+	}
+	var prev M
+	xfer := recovered
+	for _, v := range line.updates() {
+		u := Obj(v)
+		ht := Int(u["confirmed_height"])
+		if ht > h {
+			break
+		}
+		if !activeRecord(s.chain, u) {
+			return originIncomplete
+		}
+		if prev != nil && sameDoc(u["owner_policy"], owner) {
+			if xfer && originAuthor(u, prev) {
+				s.autonomous = true
+				return "autonomous"
+			}
+			if !sameDoc(prev["owner_policy"], owner) && s.capHeight >= 0 && ht >= s.capHeight {
+				xfer = true
+			}
+		}
+		prev = u
+	}
+	return "GUARDIAN_TRANSFER_PENDING"
+}
+
+func wardGrantAuthority(in, env, issuer M, mods []string, root string, j *FencedJournal) Result {
+	ctx := Obj(docPayload(env)["guardian_context"])
+	name := Str(issuer["name"])
+	bundle := Obj(in["origin_bundle"])
+	if bundle == nil {
+		bundle = Obj(Obj(in["origin_bundles_by_oid"])[Str(ctx["origin_id"])])
+	}
+	if bundle == nil {
+		return refused("ORIGIN_UNVERIFIED")
+	}
+	opts := maps.Clone(in)
+	opts["origin_bundle"] = bundle
+	r, active := VerifyOriginJournal(opts, mods, root, j)
+	if r.Verdict != "ADMIT_WARD" {
+		if r.Verdict == "ADMIT_AUTONOMOUS" {
+			return refused("WARD_AUTONOMOUS_FORBIDDEN")
+		}
+		return r
+	}
+	if !sameNamePolicy(active, issuer) {
+		return refused(bindingInvalid)
+	}
+	chain := Obj(in["chain"])
+	c := contractCheck{in: opts, root: root, modules: mods, chain: chain, journal: j, scope: journalRunnerScope(in), height: Int(chain["tip_height"]), clock: Int(chain["now"])}
+	g, code := loadRoster(&c, bundle)
+	if code != "" {
+		return refused(code)
+	}
+	return g.approvals(env, name)
+}
