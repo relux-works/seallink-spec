@@ -1,5 +1,6 @@
 publish needs: [lint, mutation_audit]
 release jobs = ['lint', 'mutation_audit', 'publish', 'deploy_site']
+deployment inputs passed by published release = ['version']
 ci Rust/Go runner commands = []
 ci seeds/generator tokens = []
 release Rust/Go runner commands = []

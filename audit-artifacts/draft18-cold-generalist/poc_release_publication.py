@@ -31,6 +31,10 @@ def gates():
             print("publish", line.strip())
             break
     print("release jobs =", [name.strip() for name in pattern.findall(jobs)])
+    deploy_call = jobs.split("  deploy_site:", 1)[1]
+    passed = deploy_call.split("    with:\n", 1)[1].split("    secrets:", 1)[0]
+    fields = [line.strip().split(":", 1)[0] for line in passed.splitlines() if line.strip()]
+    print("deployment inputs passed by published release =", fields)
     rust_go_tools = ("cargo", "rustc", "rustup", "go test", "go run", "go build")
     for name in ("ci", "release", "deploy-site"):
         workflow = (workflows / (name + ".yml")).read_text()

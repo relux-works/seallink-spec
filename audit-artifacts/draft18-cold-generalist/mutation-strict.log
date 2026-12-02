@@ -1,1 +1,9 @@
 3.12.13 4.26.0 monitoring True
+Mutation audit [target=all, mode=all, strict_semantic=True] complete in 3225.7s (12 workers): 3499/3499 killed (100.0%) | semantic_fail=3499, exception=0, timeout=0, not_killed=0.
+  * tools/nc_rpc_adapter.py     :  108/ 108 (100.0%) [semantic_fail=108, exception=0, timeout=0, survived=0]
+  * tools/seallink_ref.py       : 1008/1008 (100.0%) [semantic_fail=1008, exception=0, timeout=0, survived=0]
+  * tools/seallink_verifier.py  : 2383/2383 (100.0%) [semantic_fail=2383, exception=0, timeout=0, survived=0]
+  - boundary       :  644/ 644 (100.0%) [semantic_fail=644, exception=0, timeout=0, survived=0]
+  - logic          :  618/ 618 (100.0%) [semantic_fail=618, exception=0, timeout=0, survived=0]
+  - refusal-return : 1390/1390 (100.0%) [semantic_fail=1390, exception=0, timeout=0, survived=0]
+  - wrong-code     :  847/ 847 (100.0%) [semantic_fail=847, exception=0, timeout=0, survived=0]

@@ -20,22 +20,15 @@ def check_manifest(directory):
         print(f"SHA-256 verified: {directory.name}/{filename}")
 
 
-def inspect_raw_transactions(record):
-    actions = set()
-    count = 0
-    for key, value in record.items():
-        if isinstance(value, dict):
-            nested_actions, nested_count = inspect_raw_transactions(value)
-            actions.update(nested_actions)
-            count += nested_count
-        elif key.endswith("raw_hex"):
-            tx = ref.parse_raw_tx(bytes.fromhex(value))
-            count += 1
-            for output in tx["vout"]:
-                script = output["script_pubkey"]
-                if ref.is_slnk_opreturn(script):
-                    actions.add(ref.decode_opreturn(script)["action"])
-    return actions, count
+def recorded_transactions(value, key=""):
+    if isinstance(value, dict):
+        for child_key, child in value.items():
+            yield from recorded_transactions(child, child_key)
+    elif isinstance(value, list):
+        for child in value:
+            yield from recorded_transactions(child, key)
+    elif key.endswith("raw_hex") and isinstance(value, str):
+        yield ref.parse_raw_tx(bytes.fromhex(value))
 
 
 def main():
@@ -63,7 +56,14 @@ def main():
     registered = {row["code"] for row in json.loads(registry.read_text())["actions"] if row["status"] != "reserved"}
     assert literal == registered == set(observed["live_opreturn_actions_covered"])
     print(f"Coverage expression at runner line {assignment.lineno}: sorted(set literal), {len(literal)} registered codes")
-    raw_actions, count = inspect_raw_transactions(observed)
+    transactions = list(recorded_transactions(observed))
+    count = len(transactions)
+    raw_actions = {
+        ref.decode_opreturn(output["script_pubkey"])["action"]
+        for tx in transactions
+        for output in tx["vout"]
+        if ref.is_slnk_opreturn(output["script_pubkey"])
+    }
     print(f"Distinct action codes in {count} raw transactions published in observed-traces.json: {sorted(raw_actions)}")
     print("Action codes with no raw transaction in this capture:", sorted(registered - raw_actions))
     for path in (runner, registry):
@@ -82,6 +82,19 @@ def main():
     print(f"Raw P2A parent anchor: {anchor['value_sat']} sat. Raw v3 child spends this output in the published parent.")
     print("Archived 239-sat result:", trace3["truc_v3_p2a_239_sat_reject_reason"])
     print("Archived peer observed both in mempool / block:", trace3["truc_v3_p2a_peer_b_mempool_before_mining"], trace3["truc_v3_p2a_both_confirmed_on_peer_b"])
+
+    trace6 = observed["trace_06_voluntary_rebind_0x13_and_alien_p2pkh_hijack"]
+    rebind = ref.parse_raw_tx(bytes.fromhex(trace6["t_rebind_raw_hex"]))
+    assert rebind["txid"] == trace6["t_rebind_txid"]
+    assert any(txin["prev_txid"] == trace6["t_offer_txid"] for txin in rebind["vin"])
+    frame, = [out["script_pubkey"] for out in rebind["vout"]
+              if out["script_pubkey"].startswith(bytes.fromhex("6a05534c4e4b13"))]
+    assert len(frame) == trace6["t_rebind_0x13_spk_bytes"] == 80
+    assert frame[7:9] == bytes.fromhex("4801") and frame[79] == 0
+    delay = int.from_bytes(frame[75:79], "little")
+    assert trace6["t_rebind_height"] + delay == trace6["quiet_maturity_height"]
+    print(f"Trace 06 raw 0x13: {len(frame)} bytes; spends recorded T_offer; "
+          f"encoded delay {delay} gives quiet maturity at {trace6['quiet_maturity_height']}.")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,13 @@
+auth_contracts exit 0 matches recorded output True
+auth_session_replay exit 0 matches recorded output True
+contract_surfaces exit 0 matches recorded output True
+ledger_contracts exit 0 matches recorded output True
+ledger_quorum_capacity exit 0 matches recorded output True
+logs_contracts exit 0 matches recorded output True
+logs_controls exit 0 matches recorded output True
+logs_handover exit 0 matches recorded output True
+positive_snapshots exit 0 matches recorded output True
+regtest_evidence exit 0 matches recorded output True
+release_mutation_scope exit 0 matches recorded output True
+release_publication exit 0 matches recorded output True
+The separate two-seed rerun is recorded in release-seeds.log.

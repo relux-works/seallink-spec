@@ -14,3 +14,4 @@ Embedded capture hash for registry/opreturn-actions.json: absent
 Raw P2A parent anchor: 240 sat. Raw v3 child spends this output in the published parent.
 Archived 239-sat result: dust
 Archived peer observed both in mempool / block: True True
+Trace 06 raw 0x13: 80 bytes; spends recorded T_offer; encoded delay 144 gives quiet maturity at 618.
