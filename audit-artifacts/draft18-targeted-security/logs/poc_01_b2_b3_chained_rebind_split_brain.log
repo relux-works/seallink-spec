@@ -1,0 +1,6 @@
+[POS-1A] Verifier A (B_2 JSON withheld, only B_1+B_3): err=None, active_name=id/b3
+[POS-1B] Verifier B (invalid B_2 JSON supplied):       err='ORIGIN_BINDING_INVALID', active_name=None
+[POS-2]  Garbage 32B cand_id_B2 (no B_2 ever existed) laundered to B_3: err=None, active_name=id/b3
+[NEG-1]  At H=749180 (before B_2->B_3): without B_2 -> 'ORIGIN_STATUS_INCOMPLETE'; with invalid B_2 -> 'ORIGIN_BINDING_INVALID'
+[NEG-2]  Valid B_1 -> B_2 -> B_3 with full chain: err=None, active_name=id/b3
+SUCCESS: PoC 01 reproduced split-brain AND garbage B_2 laundering on draft.18.

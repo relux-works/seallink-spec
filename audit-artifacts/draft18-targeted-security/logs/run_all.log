@@ -1,0 +1,86 @@
+=== SealLink v1.0.0-draft.18 Targeted Security Audit PoC Harness ===
+Repo root: /Users/iv/.gemini/antigravity/worktrees/seallink-spec-draft17-targeted-security/seallink_draft18_security_audit
+Base HEAD: 4522c4baa63ca309034258e32f49db1fb4e2ef15
+Python:    Python 3.15.1
+
+--- Running poc_01_b2_b3_chained_rebind_split_brain ---
+[POS-1A] Verifier A (B_2 JSON withheld, only B_1+B_3): err=None, active_name=id/b3
+[POS-1B] Verifier B (invalid B_2 JSON supplied):       err='ORIGIN_BINDING_INVALID', active_name=None
+[POS-2]  Garbage 32B cand_id_B2 (no B_2 ever existed) laundered to B_3: err=None, active_name=id/b3
+[NEG-1]  At H=749180 (before B_2->B_3): without B_2 -> 'ORIGIN_STATUS_INCOMPLETE'; with invalid B_2 -> 'ORIGIN_BINDING_INVALID'
+[NEG-2]  Valid B_1 -> B_2 -> B_3 with full chain: err=None, active_name=id/b3
+SUCCESS: PoC 01 reproduced split-brain AND garbage B_2 laundering on draft.18.
+
+--- Running poc_02_0x14_jump_reorg_handover_equivocation ---
+[POS] Cross-handover jump-reorg equivocation (L_1 with pred=[L_0 seq=3]): verdict=ADMIT, refusal=None, L_0_closure=None
+[NEG-1] Direct L_0 seq=3 (is_head=True, no reorg proof): verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[NEG-2] Direct L_0 seq=3 (is_head=True, with reorg proof of SID_2_B): verdict=REFUSE, refusal=LOG_COMPROMISED, L_0_closure_written=True
+SUCCESS: PoC 02 reproduced cross-handover jump-reorg equivocation bypass on draft.18.
+
+--- Running poc_03_cold_observer_0x13_truncation_and_unknown_spk ---
+[POS-A] Padded wire_objects (62 dummy names): id/b2_in_view=False, node_reachable=True, err=None, active_name=id/b1
+[NEG-A] Clean wire_objects (no dummy padding): id/b2_in_view=True, err='ORIGIN_STATUS_INCOMPLETE', active_name=None
+[POS-B] Cold view with unknown_unspent_spk on B_2 tip: err=None, active_name=id/b1
+[NEG-B] Resolved view with concrete B_2 owner_policy:  err='ORIGIN_STATUS_INCOMPLETE', active_name=None
+SUCCESS: PoC 03 reproduced BOTH cold-observer 0x13 silent-drop / split-brain bugs on draft.18.
+
+--- Running poc_04_0x02_batch_same_block_funding_bypass ---
+[POS]   0x02 anchor funded by same-block F:vout=1 (F backed by non-W legacy M): err=None
+[NEG-1] 0x02 anchor funded by same-block F:vout=0: err='CHAIN_TX_CONSTRUCTION'
+[NEG-2] 0x01 anchor funded by same-block F:vout=1: err='CHAIN_TX_CONSTRUCTION'
+SUCCESS: PoC 04 reproduced same-block & non-Profile-W funding ancestry bypass on 0x02 batch anchors.
+
+--- Running poc_05_0x14_rbf_wipes_checkpoints_peaks ---
+[POS-1A] Honest RBF at seq=4 wiped checkpoints_peaks: before=2 peaks -> after=[]
+[POS-1B] seq=5 with FORGED checkpoints_root=dededededededede... after seq=4 RBF: verdict=ADMIT, persisted_peaks=['dededededededededededededededededededededededededededededededede']
+[NEG-1]  Same forged seq=5 WITHOUT prior seq=4 RBF: verdict=REFUSE, refusal=LOG_COMPROMISED
+[POS-2]  Inconsistent persisted checkpoints_peaks[] -> honest seq=5 triggers false refusal='LOG_COMPROMISED'
+SUCCESS: PoC 05 reproduced RBF checkpoints_peaks wipe + forged checkpoints_root ADMIT + unvalidated peaks DoS.
+
+--- Running poc_06_0x14_handover_and_long_log_fraud_immunization ---
+[POS-A0] verify_log_checkpoint(L_65, pred=[L_64], journal=L_0..L_63): verdict=ADMIT
+[POS-A1] verify_log_fraud(L_65, pred=[L_64], journal):     verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[POS-A2] verify_log_fraud(L_65, pred=None, journal):       verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[POS-A3] verify_log_fraud(L_65, pred=all_65_hops, journal):verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[POS-A4] Retroactive verify_log_checkpoint(L_64) after L_65 spends vout=1: verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[NEG-A]  verify_log_fraud(L_65, pred=None, journal WITH L_64): verdict=ADMIT, cause=LOG_COMPROMISED
+[POS-B0] Stateful verify_log_checkpoint ADMITTED seq=12 (> max_total_0x14_steps=10)
+[POS-B1] verify_log_fraud(seq=12->13, max_total_0x14_steps=10, WITH journal): verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[NEG-B]  Same fraud proof with budget=64: verdict=ADMIT, cause=LOG_COMPROMISED
+SUCCESS: PoC 06 reproduced BOTH 65th+ handover and long-log fraud immunization bugs on draft.18.
+
+--- Running poc_07_cold_observer_rbf_false_seal_spent ---
+[POS] Mempool RBF M1->M2 race: output={'script_pubkey_hex': '0020b415069c6433979197ab1494b7e942f9aff7fd4a235db382666012f5e0a16566', 'value_sat': 10000, 'absent_from_utxo': True}, evaluate_single_use_seal=('revoked', 'SEAL_SPENT'), permanent_journal_closure={'cause': 'SEAL_SPENT', 'observed_at': 1770000000, 'subject': {'subject_id': '24ec877cc6016def6f35e6b09dba88df13b37dc38cd1ab15a844f927f31e4e23', 'subject_kind': 'grant'}, 'observed_height': 750500, 'spend_txid': '0000000000000000000000000000000000000000000000000000000000000000'}
+[NEG] No RBF race (M1 retrieved cleanly): absent_from_utxo=None, spent_by_txid=2a34a274bf578c8b049f266a1bd19df0f87ec6cc71b7e506766c507936303f4d, status=('pending_confirm', 'CHAIN_DEPTH_INSUFFICIENT'), permanent_closure=None
+SUCCESS: PoC 07 reproduced ColdNamecoinObserver mempool RBF race -> false SEAL_SPENT on draft.18.
+
+--- Running poc_08_assent_inverted_window_and_migration_ttl ---
+[POS-A] verify_assent with inverted window (issued_at=1769407000 > expires_at=1769405000): verdict=ADMIT, refusal=None
+[NEG-A1] verify_assent with expires_at == anchor_time: verdict=REFUSE, refusal=CONTRACT_ASSENT_INVALID
+[NEG-A2] verify_assent with TTL=259201s (>72h): verdict=REFUSE, refusal=CONTRACT_ASSENT_INVALID
+[POS-B] verify_migration with 10-year holder_assent (TTL=315,360,060s >> 72h): verdict=ADMIT, refusal=None
+[NEG-B] verify_migration with expired holder_assent: verdict=REFUSE, refusal=SERVICE_MIGRATION_INVALID
+SUCCESS: PoC 08 reproduced inverted-window assent ADMIT & missing migration 72h TTL on draft.18.
+
+--- Running poc_09_origin_bundle_raw_bytes_guardian_dropped ---
+[NEG] origin_bundle with dicts:     err=None, slot_1_state=active
+[POS-1] origin_bundle with raw JCS bytes (guardian_records + guardian_assents): err=None, slot_1_state=contested_burned
+[POS-2] origin_bundle with raw JCS bytes (guardian_assents only):               err=None, slot_1_state=contested_burned
+SUCCESS: PoC 09 reproduced raw-bytes guardian_records/guardian_assents silent drop -> false contested_burned.
+
+--- Running poc_10_preauth_manifest_head_cert_member_proof ---
+[POS-1] verify_cert_entry_proof(forged stmt):   verdict=REFUSE, refusal=MANIFEST_MISMATCH, journal_entries=1, manifest_heads=[('id/org', '9e34a17fee929c86ecb9dc46b9e6de562d3cefa77ec80d7be9cbf91589d7672e:0')]
+[POS-2] verify_member_entry_proof(wrong pin):   verdict=REFUSE, refusal=MANIFEST_MISMATCH, journal_entries=1, manifest_heads=[('id/org', '9e34a17fee929c86ecb9dc46b9e6de562d3cefa77ec80d7be9cbf91589d7672e:0')]
+[NEG]   verify_statement(forged stmt):          verdict=REFUSE, refusal=NAME_ROLE_CHANGED, journal_entries=0, manifest_heads=[]
+SUCCESS: PoC 10 reproduced pre-auth manifest-head journal mutation on REFUSE in cert/member entry proofs.
+
+--- Running poc_11_firstupdate_forward_only_and_rebound_pin ---
+[POS-A]  verify_origin_and_status (0x15 on updates[0]): err=None, active=id/b1
+[NEG-A1] resolve_name             (0x15 on updates[0]): err='ORIGIN_STATUS_INCOMPLETE'
+[NEG-A2] verify_origin_and_status (0x15 on updates[2]): err='ORIGIN_STATUS_INCOMPLETE'
+[NEG-B] Direct verify_origin_and_status(origin_bundles_by_oid): err=None, slot_1_state=active
+[POS-B1] Direct verify_origin_and_status(origin_bundles_by_oid=None): err=None, slot_1_state=contested_burned
+[POS-B2] _verify_rebound_pin forwarded kwargs to verify_origin_and_status: [{'journal': None, 'at_height': None, 'at_time': None}]
+SUCCESS: PoC 11 reproduced BOTH updates[0] 0x15 swallow and _verify_rebound_pin origin_bundles_by_oid drop.
+
+=== Summary: 11 passed, 0 failed ===

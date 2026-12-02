@@ -1,0 +1,4 @@
+[POS] Cross-handover jump-reorg equivocation (L_1 with pred=[L_0 seq=3]): verdict=ADMIT, refusal=None, L_0_closure=None
+[NEG-1] Direct L_0 seq=3 (is_head=True, no reorg proof): verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[NEG-2] Direct L_0 seq=3 (is_head=True, with reorg proof of SID_2_B): verdict=REFUSE, refusal=LOG_COMPROMISED, L_0_closure_written=True
+SUCCESS: PoC 02 reproduced cross-handover jump-reorg equivocation bypass on draft.18.

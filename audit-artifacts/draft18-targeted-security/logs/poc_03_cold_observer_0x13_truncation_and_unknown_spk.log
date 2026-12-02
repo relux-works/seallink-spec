@@ -1,0 +1,5 @@
+[POS-A] Padded wire_objects (62 dummy names): id/b2_in_view=False, node_reachable=True, err=None, active_name=id/b1
+[NEG-A] Clean wire_objects (no dummy padding): id/b2_in_view=True, err='ORIGIN_STATUS_INCOMPLETE', active_name=None
+[POS-B] Cold view with unknown_unspent_spk on B_2 tip: err=None, active_name=id/b1
+[NEG-B] Resolved view with concrete B_2 owner_policy:  err='ORIGIN_STATUS_INCOMPLETE', active_name=None
+SUCCESS: PoC 03 reproduced BOTH cold-observer 0x13 silent-drop / split-brain bugs on draft.18.

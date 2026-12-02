@@ -1,0 +1,4 @@
+[POS]   0x02 anchor funded by same-block F:vout=1 (F backed by non-W legacy M): err=None
+[NEG-1] 0x02 anchor funded by same-block F:vout=0: err='CHAIN_TX_CONSTRUCTION'
+[NEG-2] 0x01 anchor funded by same-block F:vout=1: err='CHAIN_TX_CONSTRUCTION'
+SUCCESS: PoC 04 reproduced same-block & non-Profile-W funding ancestry bypass on 0x02 batch anchors.

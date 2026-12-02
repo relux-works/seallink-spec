@@ -1,0 +1,7 @@
+[POS-A]  verify_origin_and_status (0x15 on updates[0]): err=None, active=id/b1
+[NEG-A1] resolve_name             (0x15 on updates[0]): err='ORIGIN_STATUS_INCOMPLETE'
+[NEG-A2] verify_origin_and_status (0x15 on updates[2]): err='ORIGIN_STATUS_INCOMPLETE'
+[NEG-B] Direct verify_origin_and_status(origin_bundles_by_oid): err=None, slot_1_state=active
+[POS-B1] Direct verify_origin_and_status(origin_bundles_by_oid=None): err=None, slot_1_state=contested_burned
+[POS-B2] _verify_rebound_pin forwarded kwargs to verify_origin_and_status: [{'journal': None, 'at_height': None, 'at_time': None}]
+SUCCESS: PoC 11 reproduced BOTH updates[0] 0x15 swallow and _verify_rebound_pin origin_bundles_by_oid drop.

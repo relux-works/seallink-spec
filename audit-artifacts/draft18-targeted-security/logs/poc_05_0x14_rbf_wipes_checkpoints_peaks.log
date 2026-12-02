@@ -1,0 +1,5 @@
+[POS-1A] Honest RBF at seq=4 wiped checkpoints_peaks: before=2 peaks -> after=[]
+[POS-1B] seq=5 with FORGED checkpoints_root=dededededededede... after seq=4 RBF: verdict=ADMIT, persisted_peaks=['dededededededededededededededededededededededededededededededede']
+[NEG-1]  Same forged seq=5 WITHOUT prior seq=4 RBF: verdict=REFUSE, refusal=LOG_COMPROMISED
+[POS-2]  Inconsistent persisted checkpoints_peaks[] -> honest seq=5 triggers false refusal='LOG_COMPROMISED'
+SUCCESS: PoC 05 reproduced RBF checkpoints_peaks wipe + forged checkpoints_root ADMIT + unvalidated peaks DoS.

@@ -1,0 +1,4 @@
+[NEG] origin_bundle with dicts:     err=None, slot_1_state=active
+[POS-1] origin_bundle with raw JCS bytes (guardian_records + guardian_assents): err=None, slot_1_state=contested_burned
+[POS-2] origin_bundle with raw JCS bytes (guardian_assents only):               err=None, slot_1_state=contested_burned
+SUCCESS: PoC 09 reproduced raw-bytes guardian_records/guardian_assents silent drop -> false contested_burned.

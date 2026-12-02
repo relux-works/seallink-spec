@@ -1,0 +1,10 @@
+[POS-A0] verify_log_checkpoint(L_65, pred=[L_64], journal=L_0..L_63): verdict=ADMIT
+[POS-A1] verify_log_fraud(L_65, pred=[L_64], journal):     verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[POS-A2] verify_log_fraud(L_65, pred=None, journal):       verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[POS-A3] verify_log_fraud(L_65, pred=all_65_hops, journal):verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[POS-A4] Retroactive verify_log_checkpoint(L_64) after L_65 spends vout=1: verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[NEG-A]  verify_log_fraud(L_65, pred=None, journal WITH L_64): verdict=ADMIT, cause=LOG_COMPROMISED
+[POS-B0] Stateful verify_log_checkpoint ADMITTED seq=12 (> max_total_0x14_steps=10)
+[POS-B1] verify_log_fraud(seq=12->13, max_total_0x14_steps=10, WITH journal): verdict=REFUSE, refusal=CHAIN_FRAME_INVALID
+[NEG-B]  Same fraud proof with budget=64: verdict=ADMIT, cause=LOG_COMPROMISED
+SUCCESS: PoC 06 reproduced BOTH 65th+ handover and long-log fraud immunization bugs on draft.18.

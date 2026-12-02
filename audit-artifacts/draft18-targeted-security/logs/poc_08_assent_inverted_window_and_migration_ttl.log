@@ -1,0 +1,6 @@
+[POS-A] verify_assent with inverted window (issued_at=1769407000 > expires_at=1769405000): verdict=ADMIT, refusal=None
+[NEG-A1] verify_assent with expires_at == anchor_time: verdict=REFUSE, refusal=CONTRACT_ASSENT_INVALID
+[NEG-A2] verify_assent with TTL=259201s (>72h): verdict=REFUSE, refusal=CONTRACT_ASSENT_INVALID
+[POS-B] verify_migration with 10-year holder_assent (TTL=315,360,060s >> 72h): verdict=ADMIT, refusal=None
+[NEG-B] verify_migration with expired holder_assent: verdict=REFUSE, refusal=SERVICE_MIGRATION_INVALID
+SUCCESS: PoC 08 reproduced inverted-window assent ADMIT & missing migration 72h TTL on draft.18.

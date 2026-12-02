@@ -1,0 +1,4 @@
+[POS-1] verify_cert_entry_proof(forged stmt):   verdict=REFUSE, refusal=MANIFEST_MISMATCH, journal_entries=1, manifest_heads=[('id/org', '9e34a17fee929c86ecb9dc46b9e6de562d3cefa77ec80d7be9cbf91589d7672e:0')]
+[POS-2] verify_member_entry_proof(wrong pin):   verdict=REFUSE, refusal=MANIFEST_MISMATCH, journal_entries=1, manifest_heads=[('id/org', '9e34a17fee929c86ecb9dc46b9e6de562d3cefa77ec80d7be9cbf91589d7672e:0')]
+[NEG]   verify_statement(forged stmt):          verdict=REFUSE, refusal=NAME_ROLE_CHANGED, journal_entries=0, manifest_heads=[]
+SUCCESS: PoC 10 reproduced pre-auth manifest-head journal mutation on REFUSE in cert/member entry proofs.
