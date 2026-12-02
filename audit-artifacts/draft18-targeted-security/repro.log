@@ -1,0 +1,165 @@
+========================================================================
+SealLink v1.0.0-draft.18 Targeted Security Re-Audit PoC Harness
+========================================================================
+Base Commit Verified: 4522c4baa63ca309034258e32f49db1fb4e2ef15 (tree 7260dc8dedfaf51be26ec0f0271694d54d74f7ee)
+HEAD:                 4522c4baa63ca309034258e32f49db1fb4e2ef15 (audit/draft18-targeted-security-agy)
+Non-audit tree diff:  CLEAN (byte-identical to unmodified draft.18)
+Runtime:              /opt/homebrew/bin/python3.11 (Python 3.11.17, jsonschema 4.26.0)
+------------------------------------------------------------------------
+
+>>> Running poc_01_0x13_splitbrain_and_adapter_truncation.py ...
+[B-01 Part A - D18-DEC-2 Chained 0x13 Split-Brain & Invalid-B_2 Laundering]
+  Negative control (valid B_1->B_2):     active=id/alice-v2, err=None
+  Verifier A (given [B_2_bad, B_3]):     active=None, err=ORIGIN_BINDING_INVALID
+  Verifier B (withheld B_2_bad, [B_3]):  active=id/alice-v3, err=None
+[B-01 Part B - ColdNamecoinObserver Mempool 0x13 Spam Silently Drops b2_reg]
+  Control (clean mempool): node_reachable=True, id/zz-alice-new present=True
+  EXPLOIT (mempool spam):  node_reachable=True, id/zz-alice-new present=False, names=['d/aa-spam-00', 'd/aa-spam-01', 'd/aa-spam-02', 'id/alice-old']
+POC_01_REPRODUCED_OK
+
+>>> Running poc_02_0x14_dummy_hop_revocation_erasure.py ...
+[B-02 - 2-Hop Dummy 0x14 Checkpoint Silent Revocation Erasure & Total Fraud Immunity]
+  Control (at cp_2, revoked act X):         verdict=REFUSE/LOG_ENTRY_REVOKED
+  EXPLOIT Cold verify_log_checkpoint(cp_4): verdict=ADMIT
+  EXPLOIT Cold revoked act X at cp_4:       verdict=ADMIT
+  EXPLOIT Stateful (was at cp_2!) act X:    verdict=ADMIT, new_head_seq=4
+  Mode 2 fraud attempt (cp_2 -> cp_4):      verdict=REFUSE/CHAIN_FRAME_INVALID
+  Mode 3 fraud attempt (cp_2 -> cp_4):      verdict=REFUSE/CHAIN_FRAME_INVALID
+  Mode 4 fraud attempt (cp_prev=cp_2):      verdict=REFUSE/CHAIN_FRAME_INVALID
+POC_02_REPRODUCED_OK
+
+>>> Running poc_03_0x14_cross_handover_reorg_equivocation.py ...
+[B-03 - Residual B-04 Cross-Handover 0x14 Reorg Equivocation Bypasses]
+  Control (direct same-seq equivocation):             verdict=REFUSE/LOG_COMPROMISED
+  EXPLOIT Path A (seq_term=2 > max_seq=1 handover):   verdict=ADMIT, closures=0
+  EXPLOIT Path B (seq_term=1 < max_seq=2 truncation): verdict=ADMIT, closures=0
+  EXPLOIT Path C (unpersisted L_0 parallel fork):     c1=ADMIT, c2=ADMIT, closures=0
+POC_03_REPRODUCED_OK
+
+>>> Running poc_04_origin_seller_impersonation_and_state3_hijack.py ...
+[B-04 Part A - Pre-Acquisition Seller Impersonation of trusted_origin_issuer_pins]
+  Control (different registration pin):       st=None, err=ORIGIN_UNVERIFIED
+  EXPLOIT (pinned post-sale K_auth):          capacity=autonomous, err=None
+[B-04 Part B - state3_locked_tail Truncated-History Adult Identity Hijack]
+  Control (pre-majority truncated):              st=None, err=ORIGIN_STATUS_INCOMPLETE
+  EXPLOIT 1 (truncated, first_error_height=None): active=id/child-leo-rogue, err=None
+  EXPLOIT 2 (truncated, feh=749100 <= h_start):   active=id/child-leo-rogue, err=None
+POC_04_REPRODUCED_OK
+
+>>> Running poc_05_guardian_halt_pending_and_origin_failopen.py ...
+[H-01 - D18-B07 Guardian halt_pending Zero-Closure Resurrection & Non-Profile-W Gap]
+  Step 1 (mempool halt observed):       slot1=halt_pending, journal_closures=0
+  Step 2 EXPLOIT (after eviction):      slot1=active (RESURRECTED!)
+  Step 3 EXPLOIT (non-Profile-W halt):  slot1=halt_pending (expected contested_burned), closures=0
+[H-02 - Historical Fail-Open, 257 Cap, Org Authority, & 0x15/unknown_unspent_spk Bypasses]
+  2A-1 Missing rtx:           live=ORIGIN_STATUS_INCOMPLETE, at_height=750050 -> active=id/child-leo (err=None)
+  2A-2 Missing blocks[end]:   at_height=749100 -> capacity=ward (err=None)
+  2B   seen_binding_regs cap: steps=64 -> id/alice-v3, steps=2 -> id/alice-v2 (superseded!)
+  2C   Org authority pin:     st=None, err=ORIGIN_UNVERIFIED
+  2D-1 0x15 on updates[0]:    ctrl(updates[1])=ORIGIN_STATUS_INCOMPLETE, updates[0] -> active=id/alice-v1 (err=None)
+  2D-2 0x15 w/ unknown_spk:   active=id/alice-v1 (err=None, 0x15 DROPPED!)
+[H-03 - D18-DEC-2 T_offer Same-Block Gap Permanently Bricks Autonomous Origin]
+  Control (h_offer < h_13):          active=id/alice-v2, err=None
+  REGRESSION (h_offer == h_13=749600): st=None, err=ORIGIN_BINDING_INVALID (B_1 KILLED, PERMANENTLY BRICKED!)
+POC_05_REPRODUCED_OK
+
+>>> Running poc_06_0x14_peaks_rbf_handover_deadlock_and_fraud.py ...
+[H-04 - D18-DEC-3 RBF Wipes checkpoints_peaks[] & Reorg Jump-By-1 Bypasses All Incremental Checks]
+  Control (no RBF, forged cp5):        verdict=REFUSE/LOG_COMPROMISED
+  EXPLOIT 4A (post-RBF forged cp5):    peaks 2->0, cp5=ADMIT, persisted_forged_peak=True
+  EXPLOIT 4B (reorg jump-by-1):        verdict=ADMIT, persisted_cum=999999
+[H-05 - D18-DEC-3 Stateful 65th+ Handover Deadlock & Hybrid Fraud Immunization]
+  5A L_66 ADMIT (missed L_65 term):   lid65_in_journal=False, L_67 stateful -> REFUSE/CHAIN_FRAME_INVALID
+  5B Control (L_65 persisted):        verify_log_fraud=ADMIT
+  5B EXPLOIT (hybrid pred+journal):   verify_log_fraud=REFUSE/CHAIN_FRAME_INVALID
+[H-06 - Asymmetric _step_budget (ex_head=None) & WIRE_DUPLICATE Fraud Immunization]
+  6A Control (budget=64):               verify_log_fraud=ADMIT
+  6A EXPLOIT (budget=4, stateful seq=5): verify_log_fraud=REFUSE/CHAIN_FRAME_INVALID
+  6B Control (no u_poison):             verify_log_fraud=ADMIT
+  6B EXPLOIT (u_poison WIRE_DUPLICATE): cp_b=ADMIT, verify_log_fraud=REFUSE/WIRE_DUPLICATE, closures=0
+POC_06_REPRODUCED_OK
+
+>>> Running poc_07_journal_preauth_assent_qkey_and_migration.py ...
+[H-07 - D18-DEC-7B verify_assent Admits Inverted (expires_at < issued_at) Assents]
+  Control (live, slack_s=0):                      verdict=REFUSE/CONTRACT_ASSENT_INVALID
+  EXPLOIT (anchored, issued_at=+5000, exp=+1000): verdict=ADMIT (duration=-4000s!)
+[H-08 - Residual H-12 Pre-Auth FencedJournal & External CAS Witness Mutations]
+  8A admit_and_reserve (forged grant):          REFUSE/WIRE_SIGNATURE, j.pos=1, ew.pos=1, kinds=['manifest-head']
+  8B verify_federation_disclosure (forged):     REFUSE/SEAL_SPENT, j.pos=1, ew.pos=1, kinds=['closure']
+  8C verify_migration(mode='stage', forged):    REFUSE/SUBJECT_ENDED, j.pos=1, ew.pos=1, kinds=['closure']
+  8D verify_member_entry_proof (wrong member):  REFUSE/MANIFEST_MISMATCH, j.pos=1, ew.pos=1, kinds=['manifest-head']
+[H-09 - Residual M-08 _normalize_qkey '|' Separator Collision in FencedJournal.from_dict]
+  Tuple A: ('seallink/count', 'mailbox:id/alice:work', 'a|b', 'term') -> str='seallink/count|mailbox:id/alice:work|a|b|term' -> _normalize_qkey=('seallink/count', 'mailbox:id/alice:work|a', 'b', 'term')
+  Tuple B: ('seallink/count', 'mailbox:id/alice:work|a', 'b', 'term') -> str='seallink/count|mailbox:id/alice:work|a|b|term' -> _normalize_qkey=('seallink/count', 'mailbox:id/alice:work|a', 'b', 'term')
+  from_dict balance on Tuple A=0 (DROPPED!), Tuple B=99 (POISONED!)
+POC_07_REPRODUCED_OK
+
+>>> Running poc_08_witness_w_dec4_fido2_and_ssrf.py ...
+[H-10 - D18-DEC-4 0x02 Sibling-Linkage Bypass, h_T < a_h Bypass, & Adapter False Refusal]
+  Control (0x02 spend F:0 at h==a_h):             REFUSE/CHAIN_TX_CONSTRUCTION
+  EXPLOIT 10A (0x02 spend F:1, F parent MISSING): ADMIT
+  EXPLOIT 10B (seal T funded at h_T < a_h):       ADMIT
+  REGRESSION 10C (honest 0x02 w/ adapter stub):   REFUSE/CHAIN_TX_CONSTRUCTION
+[H-11 - Witness Profile W P2WSH OP_DROP OP_1 Anyone-Can-Spend Bypass]
+  Control (empty sig item):                    False
+  EXPLOIT (OP_DROP OP_1 + dummy DER+0x01):     True (ZERO OP_CHECKSIG!)
+[H-12 & M-08 - FIDO2 allowed_origins, expected_rp_id Fallback, Localhost HTTP, & I-JSON >2^53-1]
+  12A Control (no allowlist, app2 vs app1):          False
+  12A EXPLOIT (allowlist bypasses expected_hosts):   cross_svc=True, cross_rp=True
+  12B EXPLOIT (service_id=other.org w/ example.com): ADMIT
+  M-08A (bare localhost accepts http://localhost):   True
+  M-08B (Step 1 rejects native origin before ecfg):  ok=False, code=WIRE_SIGNATURE
+  M-08C (clientDataJSON big=2^53+1):                 verdict=ADMIT, 10^400_rejected=True
+[H-13 & M-09 - NameValue nostr.relays SSRF, NIP-19 TLV Lengths, OP_0 Empty Value, & RFC 6890 Gaps]
+  H-13A NameValue nostr.relays SSRF:     err=None, relays=['wss://127.0.0.1:8080', 'wss://169.254.169.254/latest', 'wss://[::1]']
+  H-13B NIP-19 malformed TLV accepted:   nprofile_0B=True, nevent_1B=True, naddr_nonutf8=True
+  M-09A Tier-1 OP_0 empty value:         parsed=None, err=NAME_VALUE_INVALID (expected {}, None per SPEC-02 §2.1)
+  M-09B Non-global IP/DNS accepted:      {'https://[5f00::1]/a': True, 'https://192.88.99.1/a': True, 'https://[2001:20::1]/a': True, 'https://metadata.google.internal/computeMetadata/v1/': True, 'https://printer.local/admin': True}
+POC_08_REPRODUCED_OK
+
+>>> Running poc_09_adapter_spv_ci_and_mutation_audit.py ...
+[H-14 & M-07 - ColdNamecoinObserver 0x14 Brick, Mempool RBF Race, & Silent RPC Swallowing]
+  H-14A Control (seq=10 0x14 log):        node_reachable=True
+  H-14A BRICK   (seq=260 0x14 log):       node_reachable=False (PERMANENT CHAIN_UNHEALTHY!)
+  H-14B EXPLOIT (mempool RBF race):       spender=None, absent_from_utxo=True (FALSE SEAL_SPENT!)
+  M-07A EXPLOIT (getblockhash timeout):   node_reachable=True, target_tx_present=False (SILENTLY DROPPED!)
+  M-07B HTTP 404 misclassified as -5:     True
+[H-15, L-01, L-03 - CI/Deploy Isolation Bypass, Tag Sort Inversion, CHANGELOG Contradiction, & Site Link Bypass]
+  H-15A deploy-site.yml runs tag speclint.py (offset 3886) BEFORE staged build_site.py (offset 4099) + dynamic exec_module(build_bundle.py)
+  H-15B release.yml publish lacks --target & deploy_site omits tag_commit
+  H-15C Git tag sort without versionsort.suffix=-: top='v1.0.0-draft.18' (downgrades v1.0.0!), fixed='v1.0.0'
+  L-01  name-value.schema.json additionalProperties=True vs CHANGELOG.md:14 claim
+  L-03  _render_inline('//evil.com/path')='<a href="//evil.com/path">phish</a>'
+[M-06 - Tier-2 SPV Continuation Page Never Binds name or registration]
+  EXPLOIT (swapped name='id/victim-bob', forged reg): verdict=ADMIT, returned_name=id/victim-bob, pol_matches_alice=True
+[M-10 - mutation_audit.py Structural Blind Spots Behind 100.0% Bar]
+  CBOR duplicate numeric key guard (ref:1393) in refusal-return:   False
+  Role allowlist guard (verifier:2961) in refusal-return:          False
+  is_batch_sib_linkage (verifier:12810) in logic mode:             False
+  Internal AssertionError classified by --strict-semantic as:      'semantic_fail'
+POC_09_REPRODUCED_OK
+
+>>> Running poc_10_medium_and_low_regressions.py ...
+[M-01 & M-02 - Raw bytes origin_bundle & 0x0e CSV BIP-68 version/uint32 Gaps]
+  M-01 guardian_records: dict->active, raw_bytes->contested_burned; _pick_origin_bundle_for_oid(bytes)->None
+  M-02 0x0e CSV: control(bit31)=False, version=1->True, neg_seq->True, >u32_seq->True
+[M-03 - 0x14 prev_hint_env Downgrade, Unvalidated checkpoints_peaks[], & Refusal Code Swallowing]
+  3A Direct verify_log_checkpoint(tampered cp2): REFUSE/LOG_COMPROMISED, closures=1
+  3A Via verify_notary_act(prev_hint_env):       REFUSE/CHAIN_FRAME_INVALID, closures=0 (DOWNGRADED!)
+  3B Unbagged checkpoints_peaks on honest cp3:   REFUSE/LOG_COMPROMISED (FALSE CLOSURE!)
+  3C verify_release(wrong genesis) direct vs ticket: CHAIN_MISMATCH -> TICKET_PROOF_INVALID (SWALLOWED!)
+[M-04, M-05, L-02, L-04 - Clock, FencedJournal Edge Cases, Adult majority_commitment, & Misc]
+  M-04A Closing-bracket rebracket_tip.now bypass (verify_statement): ADMIT
+  M-04B verify_migration 10-year holder_assent (spec max 72h):       ADMIT
+  M-05A append() w/o external_witness heals broken journal:          witness_pos 999 -> 1
+  M-05B extend w/ new token_sha256 after close:                      t1_closed=False, t2_closed=True
+  M-05C replay session_token_map reopens closed victim token:        victim_closed=False, continuity=None
+  M-05D append('settlement') overwrites GRANT_CLOSED:                cause=SINGLE_USE_CONSUMED
+  L-02  Adult person w/o guardian_policy + majority_commitment:      st=None, err=GUARDIAN_TRANSFER_PENDING
+  L-04A append('nonce') ignores scope (flat collision):              True
+  L-04B verify_statement(migration-accept) missing receipt_key:      REFUSE/WIRE_SIGNATURE
+POC_10_REPRODUCED_OK
+
+========================================================================
+SUMMARY: 10/10 PoCs REPRODUCED AND PASSED (exit 0)
+========================================================================
