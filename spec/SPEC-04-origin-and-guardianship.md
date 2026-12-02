@@ -24,6 +24,8 @@ SealLink therefore separates origin, status, binding, roster, and per-slot guard
 
 **Identity permanence:** Identity rests on the eternal `origin_id` and its verifiable UTXO spines, not on the mutable ledger name string.
 
+**Institutional neutrality of guardianship & `disposer`/`arbiter` separation:** The same slot-quorum and roster model serves symmetrically for **AI-agent oversight** (including agent-over-agent and corporate hierarchies where `disposer_pk` is a SecOps multisig and `arbiter_pk` is a key-disjoint Compliance/CTO multisig) and **classical human guardianship** (where `disposer_pk` is a civil registry, guardianship authority, or family multisig and `arbiter_pk` is a court or independent notary). Active guardians in slots `1..N` operate **autonomously** on everyday approvals (`guardian_approvals[]`) with zero `disposer`/`arbiter` involvement; the two-key `both_of_2(disposer_pk, arbiter_pk)` pair is invoked strictly for roster changes (`0x0d`, `0x0f`) and emergency name recovery (`0x0c`).
+
 ---
 
 ## 2. Origin Certificates, Privacy Commitments, and Status Spine (`seallink-origin/1`)
