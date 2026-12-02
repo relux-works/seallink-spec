@@ -1,0 +1,21 @@
+=== 1. [BLOCKER] Custody Deadlock: Former Guardian Bricks State-3 0x0c Emancipation ===
+1a. Baseline clean State-3 0x0c emancipation: err=None, capacity=autonomous, binding=id/adult1
+1b. After former guardian puts reserved 0x15 frame on B_1 (h=749150, State 3): st=None, err=ORIGIN_STATUS_INCOMPLETE
+1c. After former guardian transfers B_1 to custom P2WSH (unknown_unspent_spk): st=None, err=ORIGIN_STATUS_INCOMPLETE
+
+=== 2. [BLOCKER] nc_rpc_adapter: Permanent CHAIN_UNHEALTHY DoS on Honest 0x14 Log at seq=259 ===
+2. Honest 0x14 log with seq=256 checkpoints: node_reachable=True
+2. Honest 0x14 log with seq=259 checkpoints: node_reachable=False
+
+=== 3. [BLOCKER] nc_rpc_adapter: Unprivileged Third-Party Permanent DoS via P2A Output ===
+3. Honest 0x14 EOL checkpoint whose P2A vout=1 was swept at +265 blocks: node_reachable=False
+
+=== 4. [BLOCKER] nc_rpc_adapter: Unprivileged Mempool 0x13 Spam Causes Silent Split-Brain ===
+4a. Clean mempool: node_reachable=True, 'id/victim-b2' discovered=True
+4b. +64 mempool 0x13 spam txs: node_reachable=True, 'id/victim-b2' discovered=False
+
+=== 5. [HIGH] nc_rpc_adapter: Partial funding_prevouts Stub Breaks Witness-W in pre_effect_recheck ===
+5a. Initial build_chain_view: tx_fund outputs=['0'] (partial stub missing vout '1')
+5b. After pre_effect_recheck: tx_fund outputs=['0'], inp[1].prevout_script_pubkey_hex=None, _tx_satisfies_witness_w=False
+
+POC 09 CONFIRMED: custody deadlock & all 4 nc_rpc_adapter DoS/split-brain bugs reproduced!

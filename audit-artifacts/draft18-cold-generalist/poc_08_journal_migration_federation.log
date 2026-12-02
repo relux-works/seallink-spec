@@ -1,0 +1,14 @@
+=== 1. Honest reorg/RBF at seq=4 wipes checkpoints_peaks & disables seq=5 fraud check ===
+1a. At seq=4 before reorg: len(checkpoints_peaks)=2 (popcount(3)==2)
+1b. After honest reorg at seq=4 (identical checkpoint_state_id): len(checkpoints_peaks)=0 (WIPED to []!)
+1c. Corrupted seq=5 checkpoints_root='aa'*32 after reorg wipe: verdict=ADMIT refusal=None (expected LOG_COMPROMISED!)
+
+=== 2. Unauthenticated journal poisoning in verify_federation_disclosure ===
+2a. Forged grant (wrong sig!) -> verdict=REFUSE refusal=SEAL_SPENT
+2b. Journal mutated BEFORE signature check! pos: 0 -> 1, entries=1, closures=1
+
+=== 3. Pre-auth manifest-head journal mutation in verify_migration(mode='activate') ===
+3a. Rejected migration (no holder_assent / bad inventory_sha256): verdict=REFUSE refusal=SERVICE_MIGRATION_INVALID
+3b. Destination journal mutated BEFORE refusing! pos: 0 -> 1, manifest_heads=[('id/src-exec', 'fafe8299e7dc0156b01974dde4aab24a57d3046942ed5f26644fcd0ceaf9512d:0')]
+
+POC 08 CONFIRMED: all 3 stateful journal integrity & pre-auth mutation bugs reproduced!

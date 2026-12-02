@@ -1,0 +1,17 @@
+Baseline (tip_age=60s): ADMIT
+
+=== 1. Class-2 (5400s) vs inner Class-1 (3600s) deadlock at tip_age=4000s ===
+Outer risk_class=2 passes, yet verify_artifact_ticket(tip_age=4000s) -> verdict=REFUSE, refusal=TICKET_PROOF_INVALID
+
+=== 2. Swallowed CHAIN_MISMATCH on release & absent_notary_proofs ===
+2a. Ticket with wrong-genesis release: verdict=REFUSE, refusal=TICKET_PROOF_INVALID (spec requires CHAIN_MISMATCH)
+2b. Ticket with wrong-genesis absent_notary_proof: verdict=REFUSE, refusal=TICKET_PROOF_INVALID (spec requires CHAIN_MISMATCH)
+
+=== 3. Cross-notary provisional act: revocation & LOG_COMPROMISED bypass ===
+3a. Notary B provisionally revoking Notary A's act_id: verdict=REFUSE, refusal=ARTIFACT_POLICY_DENIED
+3b. Same provisional revocation when Notary B's log_id is LOG_COMPROMISED in journal: verdict=REFUSE, refusal=ARTIFACT_POLICY_DENIED
+
+=== 4. bootstrap_expires_at uses chain.now instead of closing-bracket _decision_now ===
+bootstrap_expires_at=1750000010 < rebracket_tip.now=1750000050: verdict=ADMIT
+
+POC 07 CONFIRMED: all 4 verify_artifact_ticket Gatekeeper bugs reproduced!

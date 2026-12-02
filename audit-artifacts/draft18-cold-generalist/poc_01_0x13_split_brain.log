@@ -1,0 +1,14 @@
+=== CASE (A): Consensus Split-Brain over IDENTICAL ChainView ===
+Verifier A (with [broken_B2, valid_B3]): status=None, err=ORIGIN_BINDING_INVALID
+Verifier B (with [valid_B3] only):       capacity=autonomous, active_name=id/b3, active_seq=3, err=None
+
+=== CASE (B): 0x0c Emergency Recovery Split-Brain & Permanent recovery_burned ===
+0x0c targeting B_3 (seq=4) on Verifier A: status=None, err=ORIGIN_BINDING_INVALID (recovery_seal BURNED on A!)
+0x0c targeting B_3 (seq=4) on Verifier B: active_name=id/rec, active_seq=4, recovery_burned=False, err=None
+0x0c targeting B_2 (seq=3) on Verifier A: active_name=id/rec, active_seq=3, recovery_burned=False, err=None
+0x0c targeting B_2 (seq=3) on Verifier B: active_name=id/b3, active_seq=3, recovery_burned=True, err=None
+
+=== CASE (C): Laundering a Completely Fabricated/Non-Existent B_2 (random 32B cand_id) ===
+With garbage B_2 cand_id=c9199d542cb15a53... (NO B_2 JSON ever existed, NO T_offer): capacity=autonomous, active_name=id/b3, seq=3, err=None
+
+POC 01 CONFIRMED: 0x13 consensus split-brain + 0x0c recovery divergence + invalid-B_2 laundering reproduced!

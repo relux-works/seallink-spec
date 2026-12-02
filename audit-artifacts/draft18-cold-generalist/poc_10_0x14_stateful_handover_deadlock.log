@@ -1,0 +1,17 @@
+=== 1. Bug 6a: verify_log_fraud ignores journal when predecessor_chain=[L2] is supplied ===
+1a. verify_log_fraud(L3_bad, pred=[L2], journal={L1}): verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+1b. Manually persisting spent L2 terminal (is_head=True): verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+
+=== 2. Bug 6b: Journal-Gap Handover Deadlock (L2 omitted from journal.log_heads breaks L4!) ===
+2a. Verified L3 (terminal) via pred=[L2] + journal={L1}: L3 in journal=True, L2 in journal=False
+2b. Subsequent L4 (predecessor L3 IS persisted in journal!) without predecessor_chain: verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+
+=== 3. Bug 6c: Mode 3 Schema-vs-Verifier Catch-22 Against Journaled Predecessor L1 ===
+3a. Mode 3 stateful (no predecessor_chain) OMITTING checkpoints_proof: verdict=REFUSE refusal=WIRE_MEMBER
+3b. Mode 3 stateful (no predecessor_chain) SUPPLYING checkpoints_proof: verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+
+=== 4. Bug 6d: _resolve_rec_b_height passes journal=None -> stateful rec_b_inclusion fails ===
+4a. Mode 3 + rec_b_inclusion WITH predecessor_chain=[L1]: verdict=ADMIT refusal=None
+4b. Mode 3 + rec_b_inclusion STATEFUL (L1 in journal, no pred_chain): verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+
+POC 10 CONFIRMED: all 4 interlocking D18-DEC-3 0x14 stateful handover bugs reproduced!

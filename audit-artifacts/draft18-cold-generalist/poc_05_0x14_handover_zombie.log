@@ -1,0 +1,14 @@
+=== PART A: Post-Terminal Zombie L1 Checkpoint on L2's UTXO Chain ===
+A1. Cold verify_log_checkpoint(L1_zombie): verdict=ADMIT refusal=None details.seq=4 terminal=False
+A2a. Stateful verifier authenticated L2#1 via predecessor_chain=[L1#2]: verdict=ADMIT, L1 in journal.log_heads=False
+A2b. Same stateful verifier then sees L1_zombie: verdict=ADMIT refusal=None
+A3. Hardened Gatekeeper pinned to L1 on REVOKED artifact X via L1_zombie: verdict=ADMIT refusal=None
+A4a. Fraud Mode 2 (revocation_omission L1#1 -> L1_zombie): verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+A4b. Fraud Mode 3 (illegal_reversion L1#1 -> L1_zombie): verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+A4c. Fraud Mode 4 (cp_prev=L1#2 terminal -> L1_zombie): verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+A4d. Fraud Mode 4 (cp_prev=L2#1 actual parent -> L1_zombie): verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+
+=== PART B: Cross-Handover StateRecordInclusion Ancestry Bypass ===
+B1. verify_release with R1_zombie (seq=4 > R1#2 terminal seq=2, NO checkpoints_proof) as state_record_inclusion: verdict=ADMIT refusal=None
+
+POC 05 CONFIRMED: 0x14 handover zombie admission, total fraud immunity (Modes 2/3/4), & StateRecordInclusion ancestry bypass reproduced!

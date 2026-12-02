@@ -1,0 +1,38 @@
+=== 1. FIDO2 expected_hosts ignored -> subdomain refused, apex phishing admitted ===
+1a. admit_and_reserve (expected_hosts=['mail.example.com']): legitimate mail.example.com -> (REFUSE, WIRE_SIGNATURE); phished apex example.com -> (ADMIT, None)
+1b. verify_session_open (expected_hosts=['mail.example.com']): legitimate mail.example.com -> (REFUSE, WIRE_SIGNATURE); phished apex example.com -> (ADMIT, None)
+
+=== 2. Pre-registration grant anchor bypasses SL-GRNT-004 issuer name expiry ===
+2. Grant anchored at 747995 < h_firstupdate=748000 with not_after_height=9007199254740991: verdict=ADMIT refusal=None
+
+=== 3. Attended recovery fails to consume pre-fencing unsettled reservations -> quota refund ===
+3. Post-recovery commit_result(outcome='refused', released='5'): verdict=ADMIT, quotas_used: 5 -> 0
+
+=== 4. _is_forbidden_export_item secret-file path filter bypass ===
+4. All 7 secret/traversal paths bypassed filter (returned False): {'secrets ./wallet.dat': False, 'keys . /dkim.txt': False, '.seallink ./seed.bin': False, 'mail/tls.pem .': False, 'mail/.env .': False, 'mail/dkim.key .': False, 'mail/.. ./a': False}
+
+=== 5. verify_federation_disclosure fail-open contract.config_sha256 bypass ===
+5. verify_federation_disclosure on contract with config_sha256='99'*32 and NO policy runtime_config_sha256: verdict=ADMIT refusal=None
+
+=== 6. _verify_contract_and_framework ignores framework assents, machine clauses & config_sha256 ===
+6. Framework contract with 0 framework_assents, undisclosed machine_clause_indices=[0], unmatched config_sha256: verdict=ADMIT refusal=None
+
+=== 7. verify_statement missing monotonic statement_heads anti-rollback cache ===
+7. config-section seq=2 -> ADMIT; rollback seq=1 -> ADMIT; equivocating seq=2 -> ADMIT; journal.pos=0
+
+=== 8. Durable CRED_ISSUER_CLOSED role closures ignored by verify_assent & verify_statement ===
+8. With durable CRED_ISSUER_CLOSED(cutoff=749000) in journal: verify_assent -> ADMIT, verify_statement -> ADMIT
+
+=== 9. verify_assent negative/zero lifetime, decision_now & ignored contract_anchor_txid ===
+9a. Negative lifetime (-3000s): ADMIT; zero lifetime (0s): ADMIT
+9b. Expired at rebracket_tip.now (+100 > exp +50): ADMIT
+9c. Bogus contract_anchor_txid='ff'*32 with anchor_height=750000 & anchor_time=None: ADMIT
+
+=== 10. Additional Medium Bugs (bearer actions, closure weakening, verdict IBD, registrar role-change, commit_result precedence) ===
+10a. verify_bearer_session with mail/list disabled in executor_cfg['actions']=['mail/read']: verdict=ADMIT
+10b. Unbounded CRED_ISSUER_CLOSED(cutoff=None) overwritten by finite cutoff: stored_cutoff=500
+10c. verify_verdict(in_ibd=True, anchor_txid=None): verdict=ADMIT (expected REFUSE CHAIN_UNHEALTHY)
+10d. _first_role_change_height on registrar-funded OP_0 registration (rotation at 748200): returned None (expected 748200)
+10e. commit_result with unknown actual_quota_usage key + overrun: refusal=QUOTA_EXCEEDED (SPEC-06 §2.2 Pass 0 requires WIRE_MEMBER)
+
+POC 11 CONFIRMED: all 10 FIDO2, grants, framework, journal, federation, statement, assent & verifier bugs reproduced!

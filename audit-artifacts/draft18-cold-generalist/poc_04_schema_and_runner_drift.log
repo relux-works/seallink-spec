@@ -1,0 +1,22 @@
+=== 1. LedgerBindingProfile SPEC-02 vs runner-contract.schema.json vs verifier TypeError ===
+runner-contract.schema.json validation of SPEC-02 field names: None (PASSES schema!)
+build_security_suite.execute_security_case raised TypeError: LedgerBindingProfile.__init__() got an unexpected keyword argument 'supports_namecoin_tier2_spv'
+
+=== 2. journal_cas_fence ignores all 8 schema-declared optional inputs ===
+Single-replica non-fenced journal_cas_fence input -> dispatcher returned: ('REFUSE', 'JOURNAL_FENCED') (hardcoded 2-replica fence!)
+
+=== 3. ConstraintPredicate.eq omits LF ban & maxLength ===
+ConstraintPredicate.eq LF=None, 10KB=None vs ConstraintPredicate.in LF=REJECTED
+
+=== 4. NormalizedResourcePath accepts '//' ===
+NormalizedResourcePath '//' schema error: None (ACCEPTED!)
+
+=== 5. Receipt schema allows outcome='uncertain' with released='1' ===
+Receipt(outcome='uncertain', released='1') schema error: None (ACCEPTED at Step 8!)
+
+=== 6. registry/locator-schemes.json ipfs internal contradiction ===
+syntax_invariants.forbid_userinfo_at_authority=True
+ipfs.authority_forbids_userinfo=False
+ipfs.description="IPFS CIDv1 content-addressed URI (ipfs://<cidv1>[/<path>]; forbids CIDv0 'Qm...', empty CID, or authority userinfo)."
+
+POC 04 CONFIRMED: All 6 schema/registry/runner-contract discrepancies reproduced!

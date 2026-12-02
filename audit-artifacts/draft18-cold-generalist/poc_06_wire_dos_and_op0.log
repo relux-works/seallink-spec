@@ -1,0 +1,33 @@
+=== 1. Unhandled ValueError crash DoS in jcs_validate / verify_wire_bytes ===
+jcs_validate(4314B) -> UNHANDLED ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit
+verify_wire_bytes(4314B) -> UNHANDLED ValueError: Exceeds the limit (4300 digits) for integer string conversion: value has 4301 digits; use sys.set_int_max_str_digits() to increase the limit
+
+=== 2. bytes.fromhex whitespace stripping: IndexError crash & silent truncation ===
+smt_verify_proof(bitmap_hex='  '+'00'*31) -> UNHANDLED IndexError: IndexError('index out of range')
+verify_btc_merkle_branch with 31-byte whitespace-padded sibling: returned True
+rfc9162_verify_inclusion with 31-byte whitespace-padded sibling: returned True
+
+=== 3. Tier-1 OP_0 empty name value rejection vs SPEC-02:50 ===
+3a. _parse_update_value(OP_0 empty value): val=None, err=NAME_VALUE_INVALID
+3b. resolve_name(id/op0, at_height=749000 [OP_0]): err=NAME_VALUE_INVALID
+3c. resolve_role_policy(id/op0, 'grant', recent_block_height=749100): err=NAME_VALUE_INVALID
+3d. resolve_role_policy with mempool OP_0 clear: err=NAME_VALUE_INVALID (expected NAME_ROLE_CHANGED)
+
+=== 4. 0x13 VOLUNTARY_REBIND uint16 b2_reg_vout vs Outpoint.vout uint32 ===
+Outpoint(vout=65536) schema_err=None, encode_opreturn(0x13, vout=65536) -> ValueError(CHAIN_FRAME_INVALID)
+Current 0x13 script size=80B; widened uint32_le vout script size=82B (<= 83B Namecoin relay limit)
+
+=== 5. either_of_2(2-of-2, BranchKeySpec) vs arbiter_or_both script collision ===
+either_of_2 spk == arbiter_or_both spk: True
+either_of_2 ws  == arbiter_or_both ws : True (145 bytes)
+parse_p2wsh_owner_policy(either_of_2.ws) returned template=arbiter_or_both
+
+=== 6. name-value nostr SSRF/disjointness & LocatorUri/HttpsUri drift ===
+6a. _parse_update_value(SSRF relays + owner-key reuse in nostr.names.alice): err=None
+6b. validate_locator_uri(':foo')=True, validate_locator_uri('123:foo')=True
+6c. validate_locator_uri('seallink://id/alice/%2e%2e/secret')=True
+6d. uppercase scheme asymmetry: HTTPS=True, BLOSSOM=False
+6e. RFC 7526 6to4 anycast validate_https_uri('https://192.88.99.1/x')=True
+6f. HttpsUri('https://example.com?foo=bar'): validate_https_uri=True, schema_err=WIRE_MEMBER
+
+POC 06 CONFIRMED: all 6 wire/script/parser/name-value defects reproduced!

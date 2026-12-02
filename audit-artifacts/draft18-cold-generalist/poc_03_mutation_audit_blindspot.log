@@ -1,0 +1,12 @@
+=== 1. Measure `mutation_audit.py --mode logic` silent exclusion rate ===
+tools/seallink_verifier.py (pre-self_test) If-test BoolOps: 656/826 skipped (79.4%)
+mutation_audit.py enumerated verifier logic sites: 466
+
+=== 2. Confirm surviving security mutants omitted by `mutation_audit.py --mode logic` ===
+L2123 [check_chain_observation: explicit observation_bracket check (`or -> and`)]: in_mutation_audit=False, full_speclint_rc=0 | PASS: 0 errors.
+L10494 [verify_statement: FIDO2 expected_rp_id / expected_hosts gate (`or -> and`)]: in_mutation_audit=False, full_speclint_rc=0 | PASS: 0 errors.
+
+=== 3. Confirm vacuous D18-B12 lint loop in tools/speclint.py:1587-1592 ===
+schemas/runner-contract.schema.json $defs total=27, ending with 'Inputs'=[]
+
+POC 03 CONFIRMED: mutation_audit logic blind spot (2 surviving security mutants) & vacuous speclint D18-B12 check reproduced!

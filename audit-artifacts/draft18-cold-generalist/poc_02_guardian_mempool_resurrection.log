@@ -1,0 +1,5 @@
+Step 1 (mempool halt observed): slot_1_state=halt_pending, journal_closures=0, err=None
+Step 2 (after mempool eviction, SAME FencedJournal): slot_1_state=active, err=None
+Step 3 (resurrected guardian signs ward identity-link statement): verdict=ADMIT, refusal=None
+
+POC 02 CONFIRMED: Evicted mempool guardian halt RESURRECTS active guardian authority (violates SL-ARCH-003 & SPEC-04 §3.4)!
