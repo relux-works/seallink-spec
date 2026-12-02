@@ -89,6 +89,30 @@
         "witness_policy": { "$ref": "#/$defs/ChainViewOwnerPolicy" }
       }
     },
+    "ChainViewConfirmedNameUpdate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["op", "txid", "vout", "confirmed_height", "block_hash", "output_script_hex", "owner_policy"],
+      "description": "Confirmed active-chain name history update requiring both confirmed_height and block_hash (D19-FIX-20).",
+      "properties": {
+        "op": { "type": "string", "enum": ["NAME_FIRSTUPDATE", "NAME_UPDATE"] },
+        "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Vout" },
+        "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
+        "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+        "block_time": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53",
+          "description": "BIP-113 median time past MTP(11) of the confirming block (never single-block header.time)."
+        },
+        "version": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
+        "output_script_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "maxLength": 20000, "not": { "pattern": "\n" } },
+        "owner_policy": { "$ref": "#/$defs/ChainViewOwnerPolicy" },
+        "firstupdate_self_funded": { "type": "boolean" },
+        "prev_input": { "$ref": "#/$defs/ChainViewPrevInput" },
+        "opreturn_hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 20000, "not": { "pattern": "\n" } },
+        "opreturns": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ChainViewOpReturn" } }
+      }
+    },
     "ChainViewNameUpdate": {
       "type": "object",
       "additionalProperties": false,
@@ -110,7 +134,9 @@
         "prev_input": { "$ref": "#/$defs/ChainViewPrevInput" },
         "opreturn_hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 20000, "not": { "pattern": "\n" } },
         "opreturns": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ChainViewOpReturn" } }
-      }
+      },
+      "if": { "required": ["confirmed_height"] },
+      "then": { "required": ["block_hash"] }
     },
     "ChainViewMempoolUpdate": {
       "oneOf": [
@@ -132,7 +158,7 @@
       "required": ["registration", "updates"],
       "properties": {
         "registration": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Outpoint" },
-        "updates": { "type": "array", "items": { "$ref": "#/$defs/ChainViewNameUpdate" } },
+        "updates": { "type": "array", "items": { "$ref": "#/$defs/ChainViewConfirmedNameUpdate" } },
         "expired": { "type": "boolean" },
         "expires_at_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
         "history_truncated": { "type": "boolean" },
@@ -289,6 +315,11 @@
         "txs": {
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/ChainViewTx" }
+        },
+        "absent_txids": {
+          "type": "array",
+          "items": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+          "description": "Transaction IDs positively proven non-existent by a txindex=1 node (RPC -5), enabling fail-closed inertness verification on 0x13 b2_reg_txid (D19-DEC-2C)."
         },
         "names": {
           "type": "object",

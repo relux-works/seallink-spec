@@ -20,7 +20,8 @@
     "seallink-log-ckpt-empty/1",
     "seallink-smt-empty/1",
     "seallink-smt-leaf/1",
-    "seallink-smt-node/1"
+    "seallink-smt-node/1",
+    "seallink-pii-disclosure/1"
   ],
   "types": [
     {
@@ -106,7 +107,7 @@
       "module": "core",
       "wire_role": "signed_envelope",
       "signer_roles": ["grant", "device", "receipt", "guardian_quorum"],
-      "max_bytes": 32768,
+      "max_bytes": 131072,
       "owning_spec": "SPEC-03",
       "schema": "schemas/manifest.schema.json#/$defs/Statement",
       "description": "Typed actor-, guardian-quorum-, device-, or service-signed statement for external transport key bindings, unilateral identity links (reciprocally confirmable via peer statement or members list), extensible profile sections, host configuration sections, trust-root rotation/cancellation, or migration acceptance/fencing."
@@ -227,7 +228,7 @@
       "module": "core",
       "wire_role": "signed_envelope",
       "signer_roles": ["grant", "guardian_quorum"],
-      "max_bytes": 32768,
+      "max_bytes": 131072,
       "owning_spec": "SPEC-05",
       "schema": "schemas/contract.schema.json#/$defs/Assent",
       "description": "Symmetric native BIP-340 party assent binding a signer (via signatures) or a ward's guardian quorum (via slot-bound guardian_approvals[]) to a contract, guardianship appointment, or migration manifest."
@@ -238,7 +239,7 @@
       "module": "core",
       "wire_role": "signed_envelope",
       "signer_roles": ["grant", "guardian_quorum", "arbiter", "moderator"],
-      "max_bytes": 16384,
+      "max_bytes": 131072,
       "owning_spec": "SPEC-05",
       "schema": "schemas/contract.schema.json#/$defs/TerminationStatement",
       "description": "Signed termination evidence committed inside a contract-seal spend (action 0x08); signed by a contract party's grant key or ward guardian quorum (non-arbiter branches) or explicit BIP-340 arbiter_signing_policy / moderator_key (arbiter branch strictly separated; the seal spend alone terminates regardless of 0x08 validity)."
@@ -285,7 +286,7 @@
       "max_bytes": 4096,
       "owning_spec": "SPEC-05",
       "schema": "schemas/credential.schema.json#/$defs/CredentialBreak",
-      "description": "Chain-reconstructible compromise-height (h_c) break payload authenticated by the issuer's name OwnerPolicy (action 0x0b)."
+      "description": "Chain-reconstructible compromise-height (h_c) break payload authenticated by the issuer's name OwnerPolicy (action 0x0b) for cred, notary, grant, release, or log_seal (with optional log_id scope for log_seal freeze)."
     },
     {
       "type": "seallink-notary/1",
@@ -304,7 +305,7 @@
       "module": "core",
       "wire_role": "signed_envelope",
       "signer_roles": ["grant", "delegation", "guardian_quorum"],
-      "max_bytes": 65536,
+      "max_bytes": 131072,
       "owning_spec": "SPEC-06",
       "schema": "schemas/grant.schema.json",
       "description": "Universal revocable (or root-only short-lived window_only) capability grant: unilateral by default, optionally contract-bound, optional calendar not_after_unix, device-capable key/group recipients and sets.auth-backed name recipients (with optional min_presence under webauthn-fido2), signed via signatures or slot-bound ward guardian_approvals[], with 7-predicate Constraint Algebra, separate additive quotas, and bounded depth-2 re-delegation."
@@ -362,7 +363,7 @@
       "max_bytes": 65536,
       "owning_spec": "SPEC-06",
       "schema": "schemas/invocation.schema.json#/$defs/JournalEntry",
-      "description": "Canonical entry in an anti-rollback hash-chained journal (closures, atomic pending reservations, unified atomic terminal settlements including single-use consumption, nonces, manifest heads, session-state with token_sha256, durable session-use debits, migration-applied, recovery boundaries, and reorg-safe log-head entries with checkpoint_state_id)."
+      "description": "Canonical entry in an anti-rollback hash-chained journal (closures, atomic pending reservations, unified atomic terminal settlements including single-use consumption, nonces, manifest heads, monotonic statement heads, session-state with request_id/nonce/token_sha256/opener_auth_seal, durable session-use debits, migration-applied, recovery boundaries with boundary_height/boundary_header_time cutoff, and reorg-safe log-head entries with checkpoint_state_id, checkpoints_peaks, and root_log_id)."
     },
     {
       "type": "seallink-migration/1",
@@ -439,7 +440,7 @@
       "max_bytes": 524288,
       "owning_spec": "PROFILE-artifact-v1",
       "schema": "schemas/profile-artifact.schema.json#/$defs/ArtifactTicket",
-      "description": "Offline-verifiable artifact admission bundle carrying canonical artifact_identity, optional seallink-release/1, 0..N log-tracked or eternal notary attestations, SMT absence proofs, and optional absent-notary veto absence proofs."
+      "description": "Self-contained artifact admission bundle verified against a local ChainView (including a local SealLink-indexing pruned full node on an offline OS), carrying canonical artifact_identity, optional seallink-release/1, 0..N log-tracked or eternal notary attestations, SMT absence proofs, and optional absent-notary veto absence proofs."
     },
     {
       "type": "seallink-tier2-name-history/1",

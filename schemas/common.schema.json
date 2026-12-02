@@ -320,7 +320,36 @@
           "required": ["kind", "template", "keys"],
           "properties": {
             "kind": { "const": "branch" },
-            "template": { "enum": ["either_of_2", "both_of_2"] },
+            "template": { "const": "either_of_2" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["a", "b"],
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/BranchKeySpec",
+                  "not": {
+                    "type": "object",
+                    "required": ["m", "pks"],
+                    "properties": {
+                      "m": { "const": 2 },
+                      "pks": { "maxItems": 2 }
+                    }
+                  },
+                  "description": "Branch 'a' MUST NOT be a 2-of-2 multisig (canonical form is arbiter_or_both, D19-DEC-7D)."
+                },
+                "b": { "$ref": "#/$defs/BranchKeySpec" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "both_of_2" },
             "keys": {
               "type": "object",
               "additionalProperties": false,
@@ -383,7 +412,36 @@
           "required": ["kind", "template", "keys"],
           "properties": {
             "kind": { "const": "branch" },
-            "template": { "enum": ["either_of_2", "both_of_2"] },
+            "template": { "const": "either_of_2" },
+            "keys": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["a", "b"],
+              "properties": {
+                "a": {
+                  "$ref": "#/$defs/BranchKeySpec",
+                  "not": {
+                    "type": "object",
+                    "required": ["m", "pks"],
+                    "properties": {
+                      "m": { "const": 2 },
+                      "pks": { "maxItems": 2 }
+                    }
+                  },
+                  "description": "Branch 'a' MUST NOT be a 2-of-2 multisig (canonical form is arbiter_or_both, D19-DEC-7D)."
+                },
+                "b": { "$ref": "#/$defs/BranchKeySpec" }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "template", "keys"],
+          "properties": {
+            "kind": { "const": "branch" },
+            "template": { "const": "both_of_2" },
             "keys": {
               "type": "object",
               "additionalProperties": false,
@@ -672,7 +730,7 @@
       "additionalProperties": false,
       "required": ["slot", "revision", "guardian_name", "signatures"],
       "properties": {
-        "slot": { "type": "integer", "minimum": 1, "maximum": 32 },
+        "slot": { "type": "integer", "minimum": 1, "maximum": 8 },
         "revision": { "$ref": "#/$defs/PositiveUint53" },
         "guardian_name": { "$ref": "#/$defs/NameStr" },
         "signatures": { "$ref": "#/$defs/SignatureSet" }
@@ -681,9 +739,9 @@
     "GuardianApprovals": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 32,
+      "maxItems": 8,
       "items": { "$ref": "#/$defs/GuardianApproval" },
-      "description": "Ordered by strictly ascending slot number. Each entry's SignatureSet MUST exactly match that active slot guardian's resolved link.grant policy and sign the slot-bound digest H_tag('seallink-guardian-approval/1', signing_digest(payload) || uint32_be(slot) || UTF8(guardian_name))."
+      "description": "Ordered by strictly ascending slot number (1..8, max_slots=8). Each entry's SignatureSet MUST exactly match that active slot guardian's resolved link.grant policy and sign the slot-bound digest H_tag('seallink-guardian-approval/1', signing_digest(payload) || uint32_be(slot) || UTF8(guardian_name))."
     },
     "GuardianEventClass": {
       "type": "string",
@@ -706,11 +764,11 @@
       "additionalProperties": false,
       "required": ["num", "den", "min"],
       "properties": {
-        "num": { "type": "integer", "minimum": 1, "maximum": 32 },
-        "den": { "type": "integer", "minimum": 1, "maximum": 32 },
-        "min": { "type": "integer", "minimum": 1, "maximum": 32 }
+        "num": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "den": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "min": { "type": "integer", "minimum": 1, "maximum": 8 }
       },
-      "description": "Step 9b enforces 1 <= num <= den and 1 <= min <= revision_size (WIRE_INTEGER)."
+      "description": "Step 9b enforces 1 <= num <= den and 1 <= min <= revision_size <= 8 (WIRE_INTEGER)."
     },
     "QuorumMap": {
       "type": "object",
@@ -762,7 +820,14 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["eq"],
-          "properties": { "eq": { "type": ["string", "boolean"] } }
+          "properties": {
+            "eq": {
+              "oneOf": [
+                { "type": "string", "maxLength": 512, "not": { "pattern": "\n" } },
+                { "type": "boolean" }
+              ]
+            }
+          }
         },
         {
           "type": "object",

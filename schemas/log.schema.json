@@ -186,7 +186,12 @@
             "issuer": { "$ref": "common.schema.json#/$defs/RoleIssuerPin" },
             "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
             "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
-            "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+            "seq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4096,
+              "description": "Hard verifier-enforced sequence cap seq <= 4096 per log epoch (D19-DEC-1A); operators rotate via terminal handover before reaching seq = 4096."
+            },
             "prev_checkpoint_id": {
               "$ref": "common.schema.json#/$defs/Hex64",
               "description": "checkpoint_state_id(cp_{seq-1}.payload) of the immediately preceding checkpoint in this log (payload excluding prev_log_outpoint so honest RBF preserves state identity transitively)."
@@ -337,6 +342,27 @@
         { "$ref": "#/$defs/LogReinstatement" }
       ]
     },
+    "TrustedEpochAnchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["log_id", "issuer_name", "issuer_registration", "genesis_seal_outpoint", "checkpoint_state_id", "checkpoint_txid", "denials_root"],
+      "description": "Policy-pinned verified 0x14 epoch boundary checkpoint stopping cold traversal and counting handover hops (<= 64) and UTXO steps (<= 16384) strictly upward from the pinned epoch (SPEC-05 §6, D19-DEC-1A).",
+      "properties": {
+        "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
+        "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
+        "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+        "checkpoint_state_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" }
+      },
+      "dependentRequired": {
+        "predecessor_log_id": ["predecessor_terminal_denials_root"],
+        "predecessor_terminal_denials_root": ["predecessor_log_id"]
+      }
+    },
     "PredecessorTerminalCheckpoint": {
       "type": "object",
       "additionalProperties": false,
@@ -461,10 +487,6 @@
               }
             },
             {
-              "if": { "required": ["cp_a"], "not": { "required": ["predecessor_chain"] } },
-              "then": { "required": ["checkpoints_proof"] }
-            },
-            {
               "if": {
                 "required": ["smt_proof_a"],
                 "properties": { "smt_proof_a": { "properties": { "state": { "const": "included" } } } }
@@ -489,7 +511,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["type", "network", "genesis", "role", "log_id", "genesis_seal_outpoint", "fraud_mode", "cp_next", "cp_next_txid"],
+          "required": ["type", "network", "genesis", "role", "log_id", "genesis_seal_outpoint", "fraud_mode", "cp_next_txid"],
           "properties": {
             "type": { "const": "seallink-log-fraud/1" },
             "network": { "$ref": "common.schema.json#/$defs/Network" },
@@ -500,6 +522,14 @@
             "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
             "fraud_mode": { "const": "invalid_checkpoint_chain" },
             "cp_next": { "$ref": "#/$defs/LogCheckpoint" },
+            "cp_next_raw_hex": {
+              "type": "string",
+              "pattern": "^([0-9a-f]{2})+$",
+              "minLength": 2,
+              "maxLength": 131072,
+              "not": { "pattern": "\n" },
+              "description": "Optional raw preimage hex bytes whose SHA-256 equals the 0x14 OP_RETURN commitment on cp_next_txid when the dishonest log anchored a wire-invalid or schema-invalid checkpoint (e.g. WIRE_DUPLICATE); mutually exclusive with cp_next (D19-DEC-1B)."
+            },
             "cp_next_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
             "cp_prev": { "$ref": "#/$defs/LogCheckpoint" },
             "cp_prev_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
@@ -515,6 +545,11 @@
               "items": { "$ref": "#/$defs/PredecessorTerminalCheckpoint" }
             }
           },
+          "anyOf": [
+            { "required": ["cp_next"] },
+            { "required": ["cp_next_raw_hex"] }
+          ],
+          "not": { "required": ["cp_next", "cp_next_raw_hex"] },
           "dependentRequired": {
             "cp_prev": ["cp_prev_txid"],
             "cp_prev_txid": ["cp_prev"],

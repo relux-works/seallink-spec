@@ -172,7 +172,7 @@
       "commitment": "typed_digest(seallink-credential-break/1)",
       "allowed_locators": ["0x00"],
       "owning_spec": "SPEC-05",
-      "description": "OwnerPolicy-authenticated compromise height h_c for a cred, notary, grant, or release role policy; anchors < h_c survive, >= h_c refuse."
+      "description": "OwnerPolicy-authenticated compromise height h_c for a cred, notary, grant, release, or log_seal role policy (with optional log_id scope for log_seal freeze); anchors < h_c survive, >= h_c refuse."
     },
     {
       "code": "0x0c",
@@ -250,12 +250,12 @@
       "status": "decided",
       "critical_scope": "forward_only",
       "version": "0x01",
-      "custom_payload_format": "version(1B=0x01) || cand_id(32B) || b2_reg_txid(32B) || b2_reg_vout_le16(2B) || delay_blocks_le32(4B) || loc_type(1B=0x00)",
-      "script_bytes": 80,
+      "custom_payload_format": "version(1B=0x01) || cand_id(32B) || b2_reg_txid(32B) || b2_reg_vout_le32(4B) || delay_blocks_le32(4B) || loc_type(1B=0x00)",
+      "script_bytes": 82,
       "commitment": "id(seallink-name-binding/1)",
       "allowed_locators": ["0x00"],
       "owning_spec": "SPEC-04",
-      "description": "Self-describing 80-byte OP_RETURN (72-byte payload <= 75B direct push 0x48, <= 83B relay limit) committed in a single nVersion=0x7100 PSBT (T_rebind) spending autonomous B_1's name UTXO (writing value='{}' and preserving B_1's effective owner_policy) together with B_2's consent_utxo from T_offer. Commits cand_id, B_2 registration outpoint, and delay_blocks directly on chain so all verifiers transition deterministically without unknown_rebind_stalled."
+      "description": "Self-describing 82-byte OP_RETURN (74-byte payload <= 75B direct push 0x4a, <= 83B relay limit) committed in a single nVersion=0x7100 PSBT (T_rebind) spending autonomous B_1's name UTXO (writing value='{}' and preserving B_1's effective owner_policy) together with B_2's consent_utxo from T_offer (confirmed strictly at h_offer < h_13). Commits cand_id, B_2 registration outpoint (32-bit vout), and delay_blocks directly on chain so all verifiers transition deterministically purely from chain data."
     },
     {
       "code": "0x14",

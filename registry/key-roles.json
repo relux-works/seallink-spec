@@ -197,9 +197,9 @@
       "scheme": "ECDSA (P2WPKH / P2WSH SIGHASH_ALL; single compressed key or native P2WSH m-of-n multisig 2<=n<=5 inside branch templates; threshold ECDSA optional per OQ-007)",
       "pubkey_encoding": "compressed_66hex_or_branch_multisig",
       "custody_tier": "isolated_signer_with_presence",
-      "derivation_recommendation": "Dedicated guardianship seal account >= 10'",
+      "derivation_recommendation": "Dedicated guardianship seal account >= 10' (distinct keys for disposer_pk, challenger_pk, and each appointed guardian's slot seal key)",
       "published_in": "seallink-origin/1, seallink-guardian/1, seallink-guardian-roster/1",
-      "allowed_operations": ["Slot halt, initial activation (0x12), successor transition (0x0d), slot activation (0x0e), roster transition (0x0f), name binding (0x0c)"],
+      "allowed_operations": ["Disposer+arbiter 2-of-2 initial activation (0x12), successor appointment (0x0d), roster transition (0x0f), and dual-party name recovery (0x0c); disposer or guardian active slot halt (active -> vacant); disposer or challenger pending slot cancel; appointed guardian CSV Stage 2 activation (0x0e)"],
       "forbidden_operations": ["seallink-grant/1", "ordinary_fee_funding"]
     },
     {
@@ -243,7 +243,7 @@
       "custody_tier": "isolated_signer_with_presence",
       "derivation_recommendation": "Independent institution/court custody (never co-located with disposer; strictly separate on-chain ECDSA seal key from off-chain BIP-340 signing key)",
       "published_in": "seallink-origin/1, seallink-guardian-roster/1, seallink-contract/1 (seal.script_policy + optional arbiter_signing_policy)",
-      "allowed_operations": ["2-of-2 guardian appointment (0x0d)", "2-of-2 roster transition (0x0f)", "2-of-2 name recovery (0x0c)", "arbiter contract termination (0x08)", "seallink-termination/1"],
+      "allowed_operations": ["2-of-2 initial guardian activation (0x12)", "2-of-2 guardian appointment (0x0d)", "2-of-2 roster transition (0x0f)", "2-of-2 name recovery (0x0c)", "arbiter contract termination (0x08)", "seallink-termination/1"],
       "forbidden_operations": ["unilateral_guardian_appointment", "grant_widening", "seallink-grant/1"]
     },
     {

@@ -103,6 +103,18 @@
             {
               "if": { "required": ["outcome"], "properties": { "outcome": { "const": "executed" } } },
               "then": { "required": ["result_sha256"] }
+            },
+            {
+              "if": { "required": ["outcome"], "properties": { "outcome": { "const": "uncertain" } } },
+              "then": {
+                "properties": {
+                  "settlements": {
+                    "items": {
+                      "properties": { "released": { "const": "0" } }
+                    }
+                  }
+                }
+              }
             }
           ]
         },
@@ -469,7 +481,7 @@
           "properties": {
             "subject_kind": { "const": "guardian_slot" },
             "origin_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "slot": { "type": "integer", "minimum": 1, "maximum": 32 },
+            "slot": { "type": "integer", "minimum": 1, "maximum": 8 },
             "outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" }
           }
         },
@@ -729,14 +741,22 @@
             "body": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["session_id", "grant_id", "slot_binding", "op", "expires_at", "recorded_at"],
+              "required": ["session_id", "grant_id", "slot_binding", "op", "request_id", "nonce", "expires_at", "recorded_at"],
               "properties": {
                 "session_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "grant_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "slot_binding": { "type": "string", "minLength": 1, "maxLength": 256, "not": { "pattern": "\n" } },
                 "op": { "type": "string", "enum": ["open", "extend", "close"] },
+                "request_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64",
+                  "description": "Exact object_id(session_open.payload) bound to (grant_id, nonce) for deterministic restart replay idempotency (D19-DEC-8B)."
+                },
                 "token_sha256": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "nonce": { "$ref": "common.schema.json#/$defs/Hex64" },
+                "opener_auth_seal": {
+                  "$ref": "common.schema.json#/$defs/Outpoint",
+                  "description": "Verified recipient_auth_proof.entry.seal outpoint stored when recipient.mode == 'name' for instant fast-to-halt bearer session revocation on seal spend (D19-DEC-8C)."
+                },
                 "expires_at": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "quotas": { "type": "array", "maxItems": 32, "items": { "$ref": "common.schema.json#/$defs/Quota" } },
                 "proof_path": {
@@ -827,11 +847,14 @@
             "body": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["fenced_at", "prev_write_token", "new_write_token"],
+              "required": ["fenced_at", "prev_write_token", "new_write_token", "boundary_height", "boundary_header_time"],
+              "description": "Attended start-anew recovery epoch boundary (D19-DEC-8A): boundary_header_time > fenced_at + 7200s permanently rejects pre-recovery iat < boundary_header_time (INVOKE_REPLAY) and single_use 0x11 spends confirmed at <= boundary_height, while forcibly consuming all pre-fencing unsettled reservations.",
               "properties": {
                 "fenced_at": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "prev_write_token": { "$ref": "common.schema.json#/$defs/Uint53" },
-                "new_write_token": { "$ref": "common.schema.json#/$defs/PositiveUint53" }
+                "new_write_token": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+                "boundary_height": { "$ref": "common.schema.json#/$defs/Uint53" },
+                "boundary_header_time": { "$ref": "common.schema.json#/$defs/Uint53" }
               }
             }
           }
@@ -882,7 +905,11 @@
                 "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
                 "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
                 "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-                "max_seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+                "root_log_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64",
+                  "description": "Genesis L_0 log_id of this handover lineage, enabling O(1) expected_log_id == root_log_id verification across 65+ warm handovers (D19-DEC-1A)."
+                },
+                "max_seq": { "type": "integer", "minimum": 1, "maximum": 4096 },
                 "checkpoint_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "checkpoint_object_id": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "checkpoint_state_id": { "$ref": "common.schema.json#/$defs/Hex64" },
@@ -919,6 +946,32 @@
                   "else": { "not": { "anyOf": [{ "required": ["next_log_outpoint"] }, { "required": ["next_log_policy"] }] } }
                 }
               ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "journal_id", "pos", "prev_commitment", "kind", "body"],
+          "properties": {
+            "type": { "const": "seallink-journal-entry/1" },
+            "journal_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "pos": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+            "prev_commitment": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "kind": { "const": "statement-head" },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["issuer_name", "issuer_registration", "statement_kind", "scope_key", "seq", "statement_id"],
+              "description": "Monotonic anti-rollback statement sequence watermark per (issuer_name, issuer_registration, statement_kind, scope_key) enforcing MANIFEST_ROLLBACK on older seq (D19-FIX-16).",
+              "properties": {
+                "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
+                "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
+                "statement_kind": { "type": "string", "minLength": 1, "maxLength": 64, "not": { "pattern": "\n" } },
+                "scope_key": { "type": "string", "minLength": 1, "maxLength": 256, "not": { "pattern": "\n" } },
+                "seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+                "statement_id": { "$ref": "common.schema.json#/$defs/Hex64" }
+              }
             }
           }
         }

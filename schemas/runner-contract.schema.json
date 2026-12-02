@@ -97,21 +97,13 @@
           "minLength": 1
         },
         "quota_key": {
-          "oneOf": [
-            {
-              "type": "array",
-              "minItems": 4,
-              "maxItems": 4,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            {
-              "type": "string",
-              "minLength": 1
-            }
-          ]
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "bucket_id": {
           "type": "string",
@@ -131,21 +123,13 @@
       ],
       "properties": {
         "qkey": {
-          "oneOf": [
-            {
-              "type": "array",
-              "minItems": 4,
-              "maxItems": 4,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            {
-              "type": "string",
-              "minLength": 1
-            }
-          ]
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "watermark": {
           "$ref": "common.schema.json#/$defs/Uint53"
@@ -253,30 +237,16 @@
           "type": "object"
         },
         "quotas_used": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/QuotaUsedEntry"
-              }
-            },
-            {
-              "type": "object"
-            }
-          ]
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QuotaUsedEntry"
+          }
         },
         "quota_watermarks": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/QuotaWatermarkEntry"
-              }
-            },
-            {
-              "type": "object"
-            }
-          ]
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/QuotaWatermarkEntry"
+          }
         },
         "sessions": {
           "type": "object"
@@ -319,7 +289,27 @@
         "initial_entries": {
           "type": "array",
           "items": {
-            "type": "object"
+            "$ref": "invocation.schema.json#/$defs/JournalEntry"
+          }
+        },
+        "recovery_epoch_cutoff": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fenced_at",
+            "boundary_height",
+            "boundary_header_time"
+          ],
+          "properties": {
+            "fenced_at": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "boundary_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "boundary_header_time": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            }
           }
         }
       }
@@ -650,6 +640,9 @@
         },
         "target_state_inclusion": {
           "type": "object"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
         }
       }
     },
@@ -717,6 +710,9 @@
         },
         "require_contour_a": {
           "type": "boolean"
+        },
+        "trust_root_pin": {
+          "$ref": "common.schema.json#/$defs/NamePin"
         }
       }
     },
@@ -821,6 +817,13 @@
         },
         "owner_manifest": {
           "type": "object"
+        },
+        "disclosure_fields": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
         }
       }
     },
@@ -857,9 +860,6 @@
         },
         "is_regtest": {
           "type": "boolean"
-        },
-        "supports_namecoin_spv": {
-          "type": "boolean"
         }
       }
     },
@@ -878,21 +878,13 @@
           "minLength": 1
         },
         "qkey": {
-          "oneOf": [
-            {
-              "type": "array",
-              "minItems": 4,
-              "maxItems": 4,
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            {
-              "type": "string",
-              "minLength": 1
-            }
-          ]
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
         },
         "bucket_id": {
           "type": "string",
@@ -1193,7 +1185,10 @@
             "record_closure",
             "replay_restart",
             "log_checkpoint",
-            "migration"
+            "migration",
+            "recovery",
+            "session_open",
+            "bearer_session"
           ]
         },
         "chain": {
@@ -1423,6 +1418,69 @@
         },
         "local_executor_pin": {
           "$ref": "common.schema.json#/$defs/NamePin"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+        },
+        "reorg_prev_checkpoint": {
+          "type": "object"
+        },
+        "reorg_prev_checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "reorg_prev_checkpoints_proof": {
+          "type": "object"
+        },
+        "is_head": {
+          "type": "boolean"
+        },
+        "expected_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "expect_peaks_len": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expect_cumulative_entries_count": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "fenced_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "boundary_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "boundary_header_time": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "new_write_token": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "session_open": {
+          "type": "object"
+        },
+        "token": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "arguments": {
+          "type": "object"
+        },
+        "grant_env": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "check_balances": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BalanceAssertion"
+          }
         }
       }
     },
@@ -1451,7 +1509,8 @@
             "migration-applied",
             "recovery",
             "boundary",
-            "log-head"
+            "log-head",
+            "statement-head"
           ]
         },
         "append_body": {
@@ -1611,6 +1670,9 @@
                   },
                   "ticket": {
                     "type": "object"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -1681,17 +1743,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -1924,6 +1976,9 @@
                   },
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -1988,17 +2043,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -2064,17 +2109,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   },
                   "use_txid": {
@@ -2131,6 +2166,18 @@
                   },
                   "required_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "expected_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expect_peaks_len": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "expect_cumulative_entries_count": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
                   }
                 }
               }
@@ -2257,6 +2304,9 @@
                   },
                   "notary_act": {
                     "type": "object"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -2326,17 +2376,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -2415,6 +2455,15 @@
                   },
                   "trust_root_pin": {
                     "$ref": "common.schema.json#/$defs/NamePin"
+                  },
+                  "l2_statement": {
+                    "type": "object"
+                  },
+                  "expected_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -2644,6 +2693,9 @@
                   },
                   "ticket": {
                     "type": "object"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -2721,17 +2773,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -3345,17 +3387,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -3436,21 +3468,14 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   },
                   "withdrawal_doc": {
                     "type": "object"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -3527,17 +3552,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -3651,17 +3666,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -3745,17 +3750,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   },
                   "use_txid": {
@@ -3886,7 +3881,8 @@
                       "migration-applied",
                       "recovery",
                       "boundary",
-                      "log-head"
+                      "log-head",
+                      "statement-head"
                     ]
                   },
                   "chain_scope": {
@@ -3965,7 +3961,8 @@
                       "migration-applied",
                       "recovery",
                       "boundary",
-                      "log-head"
+                      "log-head",
+                      "statement-head"
                     ]
                   }
                 }
@@ -4069,6 +4066,9 @@
                   },
                   "required_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -4128,6 +4128,9 @@
                   },
                   "post_fraud_ticket": {
                     "type": "object"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -4304,17 +4307,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -4362,17 +4355,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -4551,18 +4534,11 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -4676,17 +4652,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -4771,6 +4737,15 @@
                   },
                   "trust_root_pin": {
                     "$ref": "common.schema.json#/$defs/NamePin"
+                  },
+                  "l2_statement": {
+                    "type": "object"
+                  },
+                  "expected_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 }
               }
@@ -4823,7 +4798,66 @@
                   "raw_bytes_utf8": {
                     "type": "string"
                   }
-                }
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "object"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "raw_bytes_hex"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "raw_bytes_utf8"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "raw_bytes_hex"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "object"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "raw_bytes_utf8"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "required": [
+                      "raw_bytes_utf8"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "object"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "raw_bytes_hex"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
             }
           }
@@ -4885,6 +4919,9 @@
                   },
                   "release": {
                     "type": "object"
+                  },
+                  "trusted_epoch_anchor": {
+                    "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   }
                 }
               }
@@ -4996,17 +5033,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -5437,17 +5464,16 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
+                  "trust_root_pin": {
+                    "$ref": "common.schema.json#/$defs/NamePin"
+                  },
+                  "expected_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
                     }
                   }
                 }
@@ -5504,17 +5530,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "anyOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NamePin"
-                        },
-                        {
-                          "type": "object"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -5614,6 +5630,15 @@
                         "type": "string"
                       }
                     ]
+                  },
+                  "max_tip_age_seconds": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "expected_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "expect_final_owner_policy": {
+                    "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
                   }
                 }
               }
@@ -5811,6 +5836,34 @@
           }
         }
       }
+    },
+    "TrustedOriginIssuerPin": {
+      "oneOf": [
+        {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "common.schema.json#/$defs/NameStr"
+            },
+            "registration": {
+              "$ref": "common.schema.json#/$defs/Outpoint"
+            },
+            "owner_policy": {
+              "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+            },
+            "valid_from_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            }
+          }
+        }
+      ]
     }
   }
 }

@@ -26,7 +26,7 @@ This profile defines normative SealLink authorization for autonomous software ag
    - `service_type`: `"agent-session"`
    - `actions`: subset of `["agent/brief", "agent/tool", "agent/session", "agent/guardian-message"]`
    - `receipt_key`: pinned BIP-340 `receipt` key
-   - `endpoint`: HTTPS or mutually authenticated local Unix/TLS endpoint
+   - `endpoint`: `HttpsUri` (for remote endpoints; local Unix domain sockets are configured strictly via operator-local runtime configuration and MUST NOT appear in `manifest.service.endpoint`)
    - `tls_spki_sha256` (for remote endpoints): pinned TLS SPKI hash (or signed `transport-binding` statement in `certs`).
 2. **Concrete executor required:** Because agent sessions, tool invocations, and guardian instruction delivery carry stateful quotas, sandboxes, and authority boundaries, `executor_ref` is FORBIDDEN across all `agent/*` actions (`GRANT_EXECUTOR_REF_FORBIDDEN`).
 

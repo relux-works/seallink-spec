@@ -174,7 +174,7 @@
               "required": ["mode", "construction", "kind", "seal"],
               "properties": {
                 "mode": { "const": "seal" },
-                "construction": { "type": "string", "enum": ["W", "L"] },
+                "construction": { "const": "W" },
                 "kind": { "const": "revocable" },
                 "seal": { "$ref": "common.schema.json#/$defs/RevocableSeal" }
               }
@@ -185,7 +185,7 @@
               "required": ["mode", "construction", "kind", "seal"],
               "properties": {
                 "mode": { "const": "seal" },
-                "construction": { "type": "string", "enum": ["W", "L"] },
+                "construction": { "const": "W" },
                 "kind": { "const": "single_use" },
                 "seal": {
                   "type": "object",

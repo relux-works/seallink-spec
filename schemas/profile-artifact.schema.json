@@ -98,9 +98,11 @@
     "NameHistoryCursor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["height", "txid", "vout", "owner_policy", "registration_height"],
-      "description": "Verifier-carried Tier-2 SPV pagination cursor carrying the latest verified name outpoint, active owner_policy, and OP_NAME_FIRSTUPDATE registration_height (enforcing registration_height <= h_c <= block_height across all continuation pages).",
+      "required": ["name", "registration", "height", "txid", "vout", "owner_policy", "registration_height"],
+      "description": "Verifier-carried Tier-2 SPV pagination cursor binding the exact name, registration outpoint, latest verified name outpoint, active owner_policy, and OP_NAME_FIRSTUPDATE registration_height (D19-FIX-18).",
       "properties": {
+        "name": { "$ref": "common.schema.json#/$defs/NameStr" },
+        "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
         "height": { "$ref": "common.schema.json#/$defs/Uint53" },
         "txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "vout": { "$ref": "common.schema.json#/$defs/Vout" },
@@ -306,6 +308,7 @@
                 "description": "Trusted notary identity pin; matched by (name, registration) to survive cold owner_policy rotations while historical role authority is authenticated at confirmation height h (SPEC-05 §6, PROFILE-artifact-v1 §2)."
               },
               "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+              "trusted_epoch_anchor": { "$ref": "log.schema.json#/$defs/TrustedEpochAnchor" },
               "heartbeat_max_blocks": { "type": "integer", "minimum": 1, "maximum": 525600 }
             }
           }
@@ -336,6 +339,7 @@
                 "items": { "type": "string", "minLength": 2, "maxLength": 128, "pattern": "^[a-z0-9._-]+(/[a-z0-9._-]+)*/$", "not": { "pattern": "\n" } }
               },
               "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+              "trusted_epoch_anchor": { "$ref": "log.schema.json#/$defs/TrustedEpochAnchor" },
               "heartbeat_max_blocks": { "type": "integer", "minimum": 1, "maximum": 525600 }
             }
           }
