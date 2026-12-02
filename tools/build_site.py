@@ -77,13 +77,15 @@ def _slugify(text: str) -> str:
 
 
 def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
-    # Protect inline code spans with a collision-free sentinel so backticks inside
-    # Markdown link labels ([`SPEC-00`](...)) and bold/italic spans work cleanly
-    # while links/emphasis inside backticks are never touched.
-    sentinel = "\x01SLCODE"
+    # Protect inline code spans AND rendered links with collision-free sentinels so:
+    #   1. Markdown links [label](href) are parsed BEFORE single-pass HTML escaping (zero &amp;amp; double-escaping);
+    #   2. Bold/italic emphasis (*...*) NEVER corrupts <a href="..."> attributes (D18-B13);
+    #   3. Backticks inside link labels ([`SPEC-00`](...)) render cleanly while code spans stay literal.
+    sentinel = "\x01SLTOK"
     while sentinel in text:
         sentinel += "_"
     code_spans: list[str] = []
+    link_spans: list[str] = []
 
     def _code_sub(m: re.Match[str]) -> str:
         raw_code = m.group(1)
@@ -91,19 +93,23 @@ def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
         cls = ' class="rule-id"' if re.match(r"^SL-[A-Z]+-\d{3}$", raw_code) else ""
         idx = len(code_spans)
         code_spans.append(f"<code{cls}>{code_txt}</code>")
-        return f"{sentinel}{idx}\x02"
+        return f"{sentinel}C{idx}\x02"
 
     protected = re.sub(r"`([^`]+)`", _code_sub, text)
 
-    # Escape HTML except explicit <br> tags used in spec tables
-    chunk = html.escape(protected).replace("&lt;br&gt;", "<br>")
+    def _escape_and_emph(raw_seg: str) -> str:
+        esc = html.escape(raw_seg).replace("&lt;br&gt;", "<br>")
+        esc = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", esc)
+        esc = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", esc)
+        return esc
 
-    # Markdown links [label](href) with strict URI-scheme sanitization (blocks javascript:/data:/vbscript:)
+    # Parse Markdown links [label](href) BEFORE HTML escaping/emphasis and guard with sentinel!
     def _link_sub(m: re.Match[str]) -> str:
-        lbl = m.group(1)
+        raw_lbl = m.group(1)
         href = m.group(2).strip()
         if sentinel in href:
             return m.group(0)
+        lbl = _escape_and_emph(raw_lbl)
         base, frag = (href.split("#", 1) + [""])[:2]
         mapped_base = rel_link_map.get(base)
         if mapped_base is None and base:
@@ -118,23 +124,25 @@ def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
         else:
             mapped = href
         mapped = mapped.strip()
-        lower_norm = re.sub(r"[\x00-\x20]+", "", html.unescape(mapped)).lower()
+        lower_norm = re.sub(r"[\x00-\x20]+", "", mapped).lower()
         safe_href = html.escape(mapped, quote=True)
         if lower_norm.startswith("http://") or lower_norm.startswith("https://"):
-            return f'<a href="{safe_href}" target="_blank" rel="noopener">{lbl}</a>'
-        # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / ? #
-        head = re.split(r"[/?#]", lower_norm, maxsplit=1)[0]
-        if ":" in head:
-            return lbl
-        return f'<a href="{safe_href}">{lbl}</a>'
+            rendered = f'<a href="{safe_href}" target="_blank" rel="noopener">{lbl}</a>'
+        else:
+            # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / ? #
+            head = re.split(r"[/?#]", lower_norm, maxsplit=1)[0]
+            rendered = lbl if ":" in head else f'<a href="{safe_href}">{lbl}</a>'
+        idx = len(link_spans)
+        link_spans.append(rendered)
+        return f"{sentinel}L{idx}\x02"
 
-    chunk = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_sub, chunk)
-    # Bold and italic
-    chunk = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", chunk)
-    chunk = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", chunk)
+    with_links = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", _link_sub, protected)
+    chunk = _escape_and_emph(with_links)
 
+    for idx, rendered_link in enumerate(link_spans):
+        chunk = chunk.replace(f"{sentinel}L{idx}\x02", rendered_link)
     for idx, rendered_code in enumerate(code_spans):
-        chunk = chunk.replace(f"{sentinel}{idx}\x02", rendered_code)
+        chunk = chunk.replace(f"{sentinel}C{idx}\x02", rendered_code)
     return chunk
 
 
@@ -675,33 +683,39 @@ def _discover_archive_tags(
     mode = (archive_tags or "auto").strip()
     if mode.lower() in ("none", ""):
         return []
-    if mode.lower() != "auto":
-        return [t.strip() for t in mode.split(",") if t.strip() and t.strip() != version]
-    try:
-        res = subprocess.run(
-            ["git", "tag", "--list", "v*", "--sort=v:refname"],
-            cwd=str(root),
-            check=True,
-            capture_output=True,
-            text=True,
-        )
-    except (OSError, subprocess.CalledProcessError):
-        return []
+    explicit_list = mode.lower() != "auto"
+    if explicit_list:
+        raw_tags = [t.strip() for t in mode.split(",") if t.strip() and t.strip() != version]
+    else:
+        try:
+            res = subprocess.run(
+                ["git", "tag", "--list", "v*", "--sort=v:refname"],
+                cwd=str(root),
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+        except (OSError, subprocess.CalledProcessError):
+            return []
+        raw_tags = [raw.strip() for raw in res.stdout.splitlines() if raw.strip()]
     tags: list[str] = []
-    for raw in res.stdout.splitlines():
-        tag = raw.strip()
+    for tag in raw_tags:
         if not tag or tag == version:
             continue
         if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?", tag):
+            if explicit_list:
+                raise ValueError(f"Invalid archive tag (semver regex rejected): {tag!r}")
             continue
         if verify_signers:
             vchk = subprocess.run(
-                ["git", "-c", f"gpg.ssh.allowedSignersFile={verify_signers}", "tag", "-v", tag],
+                ["git", "-c", f"gpg.ssh.allowedSignersFile={verify_signers}", "tag", "-v", "--", tag],
                 cwd=str(root),
                 capture_output=True,
                 text=True,
             )
             if vchk.returncode != 0:
+                if explicit_list:
+                    raise RuntimeError(f"Archive tag {tag!r} failed SSH signature verification")
                 continue
         # Only archive tags that published versioned /releases/<tag>/schemas/ $ids
         chk = subprocess.run(
@@ -712,23 +726,27 @@ def _discover_archive_tags(
         )
         if chk.returncode == 0 and f"/releases/{tag}/schemas/" in chk.stdout:
             tags.append(tag)
+        elif explicit_list:
+            raise RuntimeError(f"Explicit archive tag {tag!r} missing versioned /releases/{tag}/schemas/ $id")
     return tags
 
 
 def _extract_archived_release(
     tag: str, out_dir: Path, root: Path = ROOT
 ) -> tuple[list[str], list[tuple[str, str]]]:
-    """Extract immutable schemas/, registry/, and <=24 MiB vectors/ from a historical git tag.
+    """Extract immutable schemas/, conformance/schemas/, registry/, and <=24 MiB vectors/ from a historical git tag.
 
     Returns `(extracted_schemas, external_vectors)` where `external_vectors` lists
     `(filename, github_raw_url)` for any vector exceeding Cloudflare Pages' per-file limit.
     """
-    rel_dir = out_dir / "releases" / tag
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?", tag):
+        raise ValueError(f"Invalid archive tag: {tag!r}")
+    rel_dir = (out_dir / "releases" / tag).resolve()
     extracted_schemas: list[str] = []
     external_vectors: list[tuple[str, str]] = []
-    for sub in ("schemas", "registry", "vectors"):
+    for sub in ("schemas", "conformance/schemas", "registry", "vectors"):
         ls = subprocess.run(
-            ["git", "ls-tree", "--name-only", tag, f"{sub}/"],
+            ["git", "ls-tree", "--name-only", tag, "--", f"{sub}/"],
             cwd=str(root),
             capture_output=True,
             text=True,
@@ -738,6 +756,9 @@ def _extract_archived_release(
         for rel_path in sorted(p.strip() for p in ls.stdout.splitlines() if p.strip()):
             if not rel_path.endswith(".json"):
                 continue
+            dest = (rel_dir / rel_path).resolve()
+            if not dest.is_relative_to(rel_dir):
+                raise ValueError(f"Path traversal blocked in archived release {tag}: {rel_path!r}")
             blob = subprocess.run(
                 ["git", "show", f"{tag}:{rel_path}"],
                 cwd=str(root),
@@ -749,7 +770,6 @@ def _extract_archived_release(
                 fname = Path(rel_path).name
                 external_vectors.append((fname, f"{GITHUB_RAW_BASE}/{tag}/vectors/{fname}"))
                 continue
-            dest = rel_dir / rel_path
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(blob.stdout)
             if sub == "schemas" and rel_path.endswith(".schema.json"):
@@ -1281,7 +1301,7 @@ def build_site(
 {f'''
 <h2 id="decisions">5. Architecture Decision Records (Non-Normative)</h2>
 <p style="color:var(--fg-muted);">
-  Permanent architectural memory across 17 drafts, 35+ adversarial audits, and 8 clean-room Go/Rust ports — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
+  Permanent architectural memory across 18 drafts, 35+ adversarial audits, and 8 clean-room Go/Rust ports — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
 </p>
 <div class="grid-2">
   <div class="card">
@@ -1595,7 +1615,7 @@ def build_site(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static website & live schema host for seallink.org.")
-    parser.add_argument("--version", default="v1.0.0-draft.17", help="Release version label (e.g. v1.0.0-draft.17)")
+    parser.add_argument("--version", default="v1.0.0-draft.18", help="Release version label (e.g. v1.0.0-draft.18)")
     parser.add_argument("--root", default=str(ROOT), help="Repository root containing spec/, schemas/, registry/, vectors/, tools/")
     parser.add_argument("--out", default=None, help="Output directory for generated static site (default: <root>/site)")
     parser.add_argument(

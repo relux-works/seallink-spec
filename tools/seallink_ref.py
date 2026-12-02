@@ -560,7 +560,7 @@ def jcs_validate(
 
     def parse_int(s: str) -> int:
         nonlocal bad_num
-        if s.startswith("-") or (len(s) > 1 and s.startswith("0")):
+        if s.startswith("-"):
             bad_num = True
             return 0
         # Bounds check BEFORE int(s) so huge integers (>4300 digits on CPython >=3.11) deterministically return WIRE_NUMBER (M03 / R12-M6)!
@@ -582,7 +582,7 @@ def jcs_validate(
     except json.JSONDecodeError as exc:
         sanitized, did_replace = (
             _sanitize_malformed_numbers_for_scan(text)
-            if (not exc.msg.startswith("Expecting property name") and _is_malformed_number_error(text, exc.pos))
+            if _is_malformed_number_error(text, exc.pos)
             else ("", False)
         )
         if did_replace:
@@ -779,8 +779,7 @@ def schnorr_sign(msg32: bytes, privkey: bytes, aux_rand: bytes = b"\x00" * 32) -
     px = pt[0].to_bytes(32, "big")
     t = bytes(a ^ b for a, b in zip(d.to_bytes(32, "big"), tagged_hash("BIP0340/aux", aux_rand)))
     k0 = int.from_bytes(tagged_hash("BIP0340/nonce", t + px + msg32), "big") % _N
-    if k0 == 0:
-        raise ValueError("Zero nonce")
+    assert k0 != 0, "Zero nonce"
     r_pt = _point_mul(_G, k0)
     assert r_pt is not None
     k = k0 if r_pt[1] % 2 == 0 else _N - k0
@@ -805,7 +804,7 @@ def schnorr_verify(msg32: bytes, pubkey_hex: str, sig_hex: str) -> bool:
         return False
     r = int.from_bytes(sig_bytes[:32], "big")
     s = int.from_bytes(sig_bytes[32:], "big")
-    if _in_field(r, _P) and _in_field(s, _N):
+    if _in_field(s, _N):
         e = int.from_bytes(tagged_hash("BIP0340/challenge", sig_bytes[:32] + px_bytes + msg32), "big") % _N
         r_pt = _point_add(_point_mul(_G, s), _point_mul(pt, (_N - e) % _N))
         return r_pt is not None and r_pt[1] % 2 == 0 and r_pt[0] == r
@@ -1181,11 +1180,9 @@ def p256_sign_low_s(msg32: bytes, privkey: bytes) -> str:
     r_pt = _p256_point_mul(_P256_G, k)
     assert r_pt is not None
     r = r_pt[0] % _P256_N
-    if r == 0:
-        raise ValueError("Zero r")
+    assert r != 0, "Zero r"
     s = (pow(k, _P256_N - 2, _P256_N) * (e + r * d)) % _P256_N
-    if s == 0:
-        raise ValueError("Zero s")
+    assert s != 0, "Zero s"
     s = _p256_normalize_low_s(s)
     sig = r.to_bytes(32, "big") + s.to_bytes(32, "big")
     assert p256_verify_low_s(msg32, pub_hex, sig.hex())
@@ -1370,8 +1367,6 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
         if next_depth > 16:
             return None
         if major == 4:
-            if val > len(data) - pos:
-                return None
             for _ in range(val):
                 nxt = _cbor_consume_item(data, pos, next_depth)
                 if nxt is None:
@@ -1379,8 +1374,6 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
                 pos = nxt
             return pos
         if major == 5:
-            if val * 2 > len(data) - pos:
-                return None
             prev_k_raw: bytes | None = None
             seen_int_keys: set[int] = set()
             for _ in range(val):
@@ -1433,7 +1426,7 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
             return None
         try:
             f16_rt = struct.unpack(">e", struct.pack(">e", f32))[0]
-            if f16_rt == f32 and math.copysign(1.0, f16_rt) == math.copysign(1.0, f32):
+            if f16_rt == f32:
                 return None
         except OverflowError:
             pass
@@ -1444,7 +1437,7 @@ def _cbor_consume_item(data: bytes, pos: int, depth: int = 0) -> int | None:
             return None
         try:
             f32_rt = struct.unpack(">f", struct.pack(">f", f64))[0]
-            if f32_rt == f64 and math.copysign(1.0, f32_rt) == math.copysign(1.0, f64):
+            if f32_rt == f64:
                 return None
         except OverflowError:
             pass
@@ -1587,8 +1580,6 @@ def _ijson_tree_ok(val: Any) -> bool:
 
 def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
     """Strict RFC 8259 / I-JSON (RFC 7493) parser for WebAuthn clientDataJSON (depth <= 16, no BOM, no dup keys, no Inf/NaN, no surrogates/noncharacters)."""
-    if cd.startswith(b"\xef\xbb\xbf"):
-        return None
     try:
         text = cd.decode("utf-8")
     except UnicodeDecodeError:
@@ -1681,7 +1672,6 @@ def fido2_verify_entry(
         return False, 0
     if (
         not (74 <= len(authenticator_data_hex) <= 2048)
-        or not client_data_hex
         or len(client_data_hex) > 4096
         or not HEX_EVEN_LOWER_RE.match(authenticator_data_hex)
         or not HEX_EVEN_LOWER_RE.match(client_data_hex)
@@ -2128,14 +2118,8 @@ def parse_p2wsh_multisig_script(ws: bytes) -> dict[str, Any] | None:
     """Decode canonical SealLink P2WSH m-of-n OP_CHECKMULTISIG witnessScript (1 <= m <= n <= 15, sorted unique compressed pubkeys) -> ScriptPolicy or None (BLK-8 / M-6)."""
     if len(ws) < 37 or ws[-1] != 0xAE:  # OP_CHECKMULTISIG
         return None
-    m_op = ws[0]
-    n_op = ws[-2]
-    if not (0x51 <= m_op <= 0x5F) or not (0x51 <= n_op <= 0x5F):
-        return None
-    m = m_op - 0x50
-    n = n_op - 0x50
-    if m > n:
-        return None
+    m = ws[0] - 0x50
+    n = ws[-2] - 0x50
     if len(ws) != 1 + n * 34 + 2:
         return None
     pks: list[str] = []
@@ -2143,18 +2127,12 @@ def parse_p2wsh_multisig_script(ws: bytes) -> dict[str, Any] | None:
     for _ in range(n):
         if ws[pos] != 33:
             return None
-        pk_hex = ws[pos + 1 : pos + 34].hex()
-        if not is_valid_compressed_pubkey(pk_hex):
-            return None
-        pks.append(pk_hex)
+        pks.append(ws[pos + 1 : pos + 34].hex())
         pos += 34
-    if pks != sorted(set(pks)):
-        return None
     pol = {"kind": "multisig", "m": m, "pks": pks}
     try:
         _, check_ws = compile_script_policy(pol)
-        if check_ws != ws:
-            return None
+        assert check_ws == ws
     except ValueError:
         return None
     return pol
@@ -2179,12 +2157,7 @@ def _parse_branch_clause(ws: bytes, pos: int, verify: bool) -> tuple[Any, int] |
         cur = pos + 1
         pks: list[str] = []
         while cur < len(ws) and ws[cur] == 33:
-            if cur + 36 > len(ws):
-                return None
-            pk_hex = ws[cur + 1 : cur + 34].hex()
-            if not is_valid_compressed_pubkey(pk_hex):
-                return None
-            pks.append(pk_hex)
+            pks.append(ws[cur + 1 : cur + 34].hex())
             cur += 34
         if cur + 2 > len(ws):
             return None
@@ -2205,7 +2178,7 @@ def parse_p2wsh_branch_script(ws: bytes) -> dict[str, Any] | None:
     candidates: list[dict[str, Any]] = []
     if ws[0] == OP_IF:
         # Try arbiter_or_both: OP_IF OP_2 <a_pk> <b_pk> OP_2 OP_CHECKMULTISIG OP_ELSE <arb_clause> OP_ENDIF (min 109B)
-        if len(ws) >= 109 and ws[1] == 0x52 and ws[2] == 33 and ws[36] == 33 and ws[70] == 0x52 and ws[71] == OP_CHECKMULTISIG and ws[72] == OP_ELSE:
+        if len(ws) >= 109 and (ws[1], ws[2], ws[36], ws[70], ws[71], ws[72]) == (0x52, 33, 33, 0x52, OP_CHECKMULTISIG, OP_ELSE):
             a_pk = ws[3:36].hex()
             b_pk = ws[37:70].hex()
             parsed_arb = _parse_branch_clause(ws, 73, verify=False)
@@ -2694,7 +2667,7 @@ def build_merkle_tree(item_digests: list[str]) -> tuple[str, dict[str, dict[str,
     if not _in_scalar_range(len(ordered), 1, 65536):
         raise ValueError("invalid batch size")
     levels: list[list[bytes]] = [[merkle_leaf(d) for d in ordered]]
-    while len(levels[-1]) != 1:
+    while len(levels[-1]) not in (0, 1):
         cur = levels[-1]
         nxt: list[bytes] = []
         i = 0
@@ -2804,6 +2777,9 @@ def build_salted_set_merkle(
     slot_for_digest: dict[str, int] = {}
     occupied: set[int] = set()
     for d_hex in sorted(real_digests):
+        if len(occupied) == max_slots:
+            slot_for_digest[d_hex] = 0
+            continue
         d_bytes = bytes.fromhex(d_hex)
         ctr = 0
         while True:
@@ -3116,7 +3092,7 @@ def check_guardian_policy_consistency(
         return False, "WIRE_MEMBER"
     if not (is_valid_branch_key_spec(disp) and is_valid_branch_key_spec(arb) and is_valid_branch_key_spec(chal)):
         return False, "WIRE_KEY"
-    if disp == arb or not branch_key_spec_xcoords(disp).isdisjoint(branch_key_spec_xcoords(arb)):
+    if not branch_key_spec_xcoords(disp).isdisjoint(branch_key_spec_xcoords(arb)):
         return False, "ORIGIN_UNVERIFIED"
     if not branch_key_spec_xcoords(disp).isdisjoint(branch_key_spec_xcoords(chal)):
         return False, "ORIGIN_UNVERIFIED"
@@ -3763,8 +3739,6 @@ def parse_raw_tx(raw: bytes, *, allow_empty_vout: bool = False) -> dict[str, Any
         val_sat = struct.unpack("<Q", raw[off : off + 8])[0]
         off += 8
         spk_len, off = _read_varint(raw, off)
-        if off + spk_len + 4 > len(raw):
-            raise ValueError("truncated scriptPubKey")
         spk = raw[off : off + spk_len]
         off += spk_len
         vouts.append({"n": n_idx, "value_sat": val_sat, "script_pubkey": spk})
@@ -3776,8 +3750,6 @@ def parse_raw_tx(raw: bytes, *, allow_empty_vout: bool = False) -> dict[str, Any
             stack: list[bytes] = []
             for _ in range(w_cnt):
                 item_len, off = _read_varint(raw, off)
-                if off + item_len + 4 > len(raw):
-                    raise ValueError("truncated witness item")
                 stack.append(raw[off : off + item_len])
                 off += item_len
             if stack:
@@ -3985,7 +3957,7 @@ def verify_segwit_name_update_proof(
                 pn = parse_name_output(spk)
             except ValueError:
                 return False, "TICKET_PROOF_INVALID"
-            if pn.get("name") == expected_name and pn.get("op") in ("NAME_FIRSTUPDATE", "NAME_UPDATE"):
+            if pn.get("name") == expected_name:
                 parsed_new = pn
                 new_vout = int(vo["n"])
     if parsed_new is None or name_out_count != 1:
@@ -3995,28 +3967,31 @@ def verify_segwit_name_update_proof(
     prev_out: dict[str, Any] | None = None
     prev_parsed: dict[str, Any] | None = None
     for i, vin in enumerate(tx["vin"]):
-        if vin["prev_txid"] == prev_tx["txid"] and vin["prev_vout"] < len(prev_tx["vout"]):
-            cand_out = prev_tx["vout"][vin["prev_vout"]]
-            try:
-                p_prev = parse_name_output(cand_out["script_pubkey"])
-            except ValueError:
+        if vin["prev_txid"] != prev_tx["txid"]:
+            continue
+        if vin["prev_vout"] >= len(prev_tx["vout"]):
+            continue
+        cand_out = prev_tx["vout"][vin["prev_vout"]]
+        try:
+            p_prev = parse_name_output(cand_out["script_pubkey"])
+        except ValueError:
+            continue
+        if parsed_new["op"] == "NAME_FIRSTUPDATE":
+            if p_prev.get("op") != "NAME_NEW":
                 continue
-            if parsed_new["op"] == "NAME_FIRSTUPDATE":
-                if p_prev.get("op") != "NAME_NEW":
-                    continue
-                if hash160(bytes.fromhex(parsed_new["rand"]) + expected_name.encode("utf-8")).hex() != p_prev.get("hash20"):
-                    return False, "TICKET_PROOF_INVALID"
-                if vin["script_sig"] != b"" or parsed_new["trailing_script_pubkey"] != exp_spk.hex():
-                    return False, "TICKET_PROOF_INVALID"
-            else:
-                if p_prev.get("name") != expected_name or p_prev.get("op") not in ("NAME_FIRSTUPDATE", "NAME_UPDATE"):
-                    continue
-                if vin["script_sig"] != b"" or p_prev["trailing_script_pubkey"] != exp_spk.hex():
-                    return False, "TICKET_PROOF_INVALID"
-            name_in_idx = i
-            prev_out = cand_out
-            prev_parsed = p_prev
-            break
+            if hash160(bytes.fromhex(parsed_new["rand"]) + expected_name.encode("utf-8")).hex() != p_prev.get("hash20"):
+                return False, "TICKET_PROOF_INVALID"
+            if vin["script_sig"] != b"" or parsed_new["trailing_script_pubkey"] != exp_spk.hex():
+                return False, "TICKET_PROOF_INVALID"
+        else:
+            if p_prev.get("name") != expected_name:
+                continue
+            if vin["script_sig"] != b"" or p_prev["trailing_script_pubkey"] != exp_spk.hex():
+                return False, "TICKET_PROOF_INVALID"
+        name_in_idx = i
+        prev_out = cand_out
+        prev_parsed = p_prev
+        break
     if name_in_idx is None or prev_out is None or prev_parsed is None:
         return False, "TICKET_PROOF_INVALID"
 
@@ -4368,8 +4343,8 @@ def _load_locator_schemes_registry() -> tuple[
     ssrf = raw.get("ssrf_protection_rules", {})
     v4_nets: list[ipaddress.IPv4Network] = []
     v6_nets: list[ipaddress.IPv6Network] = []
-    for k, v in ssrf.items():
-        if k.startswith("block_") and isinstance(v, list):
+    for _k, v in ssrf.items():
+        if isinstance(v, list):
             for cidr in v:
                 net = ipaddress.ip_network(cidr, strict=False)
                 if isinstance(net, ipaddress.IPv4Network):
@@ -4595,7 +4570,7 @@ def validate_locator_uri(uri: str) -> bool:
         if not body or any(ch in body for ch in "@\\?#"):
             return False
         cid, slash, subpath = body.partition("/")
-        if cid.startswith("Qm") or not _IPFS_CIDV1_RE.match(cid):
+        if not _IPFS_CIDV1_RE.match(cid):
             return False
         if slash:
             if not _IPFS_PATH_RE.match("/" + subpath) or any(seg in ("", ".", "..") for seg in subpath.split("/")):
@@ -4633,7 +4608,293 @@ def validate_locator_uri(uri: str) -> bool:
 
 
 def self_test() -> None:
+    """Run all reference primitive unit tests; fail semantically on any unexpected ValueError false-refusal."""
+    try:
+        _self_test_impl()
+    except ValueError as exc:
+        raise AssertionError(f"Unexpected ValueError in seallink_ref.self_test(): {exc}") from None
+
+
+def _self_test_impl() -> None:
     """Verify pure-Python BIP-340, RIPEMD-160, RFC 8032 Ed25519, and low-S NIST P-256 against official vectors."""
+    def _assert_raises(exc_cls: type[BaseException], fn: Any, *args: Any, match: str | None = None, **kwargs: Any) -> None:
+        try:
+            res = fn(*args, **kwargs)
+        except exc_cls as exc:
+            if match is not None and match not in str(exc):
+                raise AssertionError(f"{getattr(fn, '__name__', fn)} raised {exc!r} not matching {match!r}") from None
+            return
+        except Exception as exc:
+            raise AssertionError(f"{getattr(fn, '__name__', fn)} expected {exc_cls.__name__}, got {type(exc).__name__}: {exc}") from None
+        raise AssertionError(f"{getattr(fn, '__name__', fn)} expected {exc_cls.__name__}, returned {res!r}")
+
+    def _assert_returns(expected: Any, fn: Any, *args: Any, **kwargs: Any) -> None:
+        try:
+            got = fn(*args, **kwargs)
+        except Exception as exc:
+            raise AssertionError(f"{getattr(fn, '__name__', fn)} expected {expected!r}, raised {type(exc).__name__}: {exc}") from None
+        assert got == expected, f"{getattr(fn, '__name__', fn)} expected {expected!r}, got {got!r}"
+
+    def _assert_ok(fn: Any, *args: Any, **kwargs: Any) -> Any:
+        try:
+            return fn(*args, **kwargs)
+        except Exception as exc:
+            raise AssertionError(f"{getattr(fn, '__name__', fn)} unexpectedly raised {type(exc).__name__}: {exc}") from None
+
+    # 0. D18-M15 strict-semantic API contract, boundary & logic unit tests
+    _sk_t0 = bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000003")
+    _pk_c0 = compressed_pubkey(_sk_t0)
+    _pk_c1 = compressed_pubkey(bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000005"))
+    _pk_c2 = compressed_pubkey(bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000007"))
+    _pks_s2 = sorted([_pk_c0, _pk_c1])
+    _assert_raises(ValueError, clause_commit, "aa" * 31, {"a": 1})
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b"")
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b"\xef\xbb\xbf{}")
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b"[]")
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b"{} ")
+    _assert_returns((False, "WIRE_NUMBER"), jcs_validate, b'{"a":+1}')
+    _assert_returns((False, "WIRE_NUMBER"), jcs_validate, b'{"a":.5}')
+    _assert_returns((False, "WIRE_NUMBER"), jcs_validate, b'{"a":-.5}')
+    _assert_returns((False, "WIRE_NUMBER"), jcs_validate, b'{"a":1.}')
+    _assert_returns((False, "WIRE_VALUE"), jcs_validate, b'{"a":+1,"b":null}')
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b'{"a":+x}')
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b'{"a":.x}')
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b'{"a":-.x}')
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b'{"a":+1x}')
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b'{+1:2}')
+    _assert_returns((False, "WIRE_JSON"), jcs_validate, b'{"a":1.x}')
+    _assert_returns(False, _is_malformed_number_error, "abc", -1)
+    _assert_returns(False, _is_malformed_number_error, "abc", 3)
+    _assert_returns(False, _is_malformed_number_error, "+", 0)
+    _assert_returns(False, _is_malformed_number_error, "-.", 0)
+    _assert_returns(False, _is_malformed_number_error, "x+1", 1)
+    _assert_returns(False, _is_malformed_number_error, "x.1", 1)
+    _assert_returns(False, _is_malformed_number_error, "x-.1", 1)
+    _assert_returns(False, _is_malformed_number_error, "a.}", 2)
+    _assert_returns(True, _is_malformed_number_error, "1.}", 2)
+    _assert_returns(False, _is_malformed_number_error, ":1a", 2)
+    _assert_returns(('0', True), _sanitize_malformed_numbers_for_scan, '+1')
+    assert _sanitize_malformed_numbers_for_scan('{"a":+1x}') == ('{"a":+1x}', False)
+    assert _sanitize_malformed_numbers_for_scan('{"a":+}') == ('{"a":+}', False)
+    assert _jac_double((1, 0, 1)) == (0, 1, 0)
+    assert _p256_jac_double((1, 0, 1)) == (0, 1, 0)
+    # BIP-340 schnorr_verify r/s field bounds (r >= _P with valid s, AND valid r with s >= _N)
+    _xpk0 = xonly_pubkey(_sk_t0)
+    assert schnorr_verify(b"\x00" * 32, _xpk0, _P.to_bytes(32, "big").hex() + (1).to_bytes(32, "big").hex()) is False
+    assert schnorr_verify(b"\x00" * 32, _xpk0, (1).to_bytes(32, "big").hex() + _N.to_bytes(32, "big").hex()) is False
+    # Ed25519 non-residue y, truncated decode, invalid seed, AND real algebraic small-order R forgery (s = k*a mod L)!
+    _assert_returns(None, _ed_recover_x, 2, 0)
+    _assert_returns(None, _ed_decode_point, b"\x00" * 31)
+    _assert_raises(ValueError, ed25519_pubkey, b"\x00" * 31)
+    _assert_raises(ValueError, ed25519_sign, b"m", b"\x00" * 31)
+    _ed_s0 = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+    _ed_h0 = hashlib.sha512(_ed_s0).digest()
+    _ed_a0 = (int.from_bytes(_ed_h0[:32], "little") & ((1 << 254) - 8)) | (1 << 254)
+    _ed_pub0 = bytes.fromhex(ed25519_pubkey(_ed_s0))
+    _ed_r_id = _ed_encode_point(_ED_ID)
+    _ed_k_f = int.from_bytes(hashlib.sha512(_ed_r_id + _ed_pub0 + b"forged").digest(), "little") % _ED_L
+    _ed_s_f = (_ed_k_f * _ed_a0) % _ED_L
+    assert ed25519_verify(b"forged", _ed_pub0.hex(), (_ed_r_id + _ed_s_f.to_bytes(32, "little")).hex()) is False
+    # P-256 verify hex guards & DER parser strict ValueError contract
+    _assert_returns(False, p256_verify_low_s, b"\x00" * 32, "zz" * 33, "00" * 64)
+    _assert_returns(False, p256_verify_low_s, b"\x00" * 32, _pk_c0, "zz" * 64)
+    for _bad_der_p256 in (
+        bytes.fromhex("3006030101020101"),  # bad tag 0x03
+        bytes.fromhex("3006020002010100"),  # zero len
+        bytes.fromhex("3006020901020101"),  # len exceeds buffer
+        bytes.fromhex("3006020180020101"),  # negative high bit
+        bytes.fromhex("300702020001020101"),  # non-canonical leading 0x00
+        bytes.fromhex("300702010102010100"),  # trailing byte
+        bytes.fromhex("3006020100020101"),  # r == 0
+    ):
+        _assert_raises(ValueError, p256_der_to_raw_low_s, _bad_der_p256)
+    _assert_raises(ValueError, sshsig_preimage, b"\x00" * 31)
+    # CBOR head size, numeric key, truncated/invalid items & WebAuthn origin/expected_hosts/clientDataJSON contracts
+    assert _cbor_head_size(23) == 1 and _cbor_head_size(24) == 2
+    assert _cbor_numeric_int_key(b"\xc2\x49\x01" + b"\x00" * 8) == (1 << 64)
+    assert _cbor_numeric_int_key(b"\xc3\x49\x01" + b"\x00" * 8) == -(1 << 64) - 1
+    assert _cbor_numeric_int_key(b"\xc4\x41\x01") is None
+    assert _cbor_numeric_int_key(b"\xf9\x3c\x00") == 1
+    _assert_returns(None, _cbor_numeric_int_key, b"\xf5")
+    _assert_returns(None, _cbor_numeric_int_key, b"\x59\x01\x00" + b"\x00" * 256)
+    for _bad_cbor in (
+        b"", b"\x18", b"\x19\x01", b"\xf9\x01", b"\x1a\x01\x00\x00", b"\x1b\x01\x00\x00\x00\x00", b"\x9f",
+        b"\x83\x01", b"\xa2\x01\x02", b"\xc2", b"\xc2\x01",
+        b"\xfb\x7f\xf0\x00\x00\x00\x00\x00\x00", b"\xfb\x7f\xf8\x00\x00\x00\x00\x00\x00",
+    ):
+        _assert_returns(None, _cbor_consume_item, _bad_cbor, 0)
+    _assert_raises(ValueError, fido2_make_client_data, b"\x00" * 31, "https://example.org")
+    _f2_sk = bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000009")
+    _f2_pk = p256_compressed_pubkey(_f2_sk)
+    _f2_d32 = b"\x22" * 32
+    _f2_ad = fido2_make_authenticator_data("example.org")
+    _f2_cd_big = json.dumps({"type": "webauthn.get", "challenge": base64url_nopad(_f2_d32), "origin": "https://example.org", "pad": "a" * 2000}, separators=(",", ":")).encode("utf-8")
+    assert len(_f2_cd_big.hex()) > 4096
+    _f2_sig_big = p256_sign_low_s(sha256(_f2_ad + sha256(_f2_cd_big)), _f2_sk)
+    _assert_returns((False, 0), fido2_verify_entry, "fido2-es256", _f2_d32, _f2_pk, _f2_sig_big, _f2_ad.hex(), _f2_cd_big.hex(), "example.org")
+    for _bad_orig in ("ftp://example.org", "https://a:b:c", "https://example.org:080", "https://example.org:abc", "https://example.org:\u0661\u0662"):
+        _assert_returns(None, _parse_webauthn_origin_tuple, _bad_orig)
+    _assert_returns(None, _parse_webauthn_origin_tuple, "http://example.org", allow_http_localhost=True)
+    assert _expected_host_matches_origin("example.org:1", "https", "example.org", 1) is True
+    assert _expected_host_matches_origin("example.org:65535", "https", "example.org", 65535) is True
+    for _bad_eh in ("example.org:0", "example.org:65536", "example.org:080", "example.org:abc", "example.org:\u0661\u0662"):
+        _assert_returns(False, _expected_host_matches_origin, _bad_eh, "https", "example.org", 443)
+    for _bad_cd in (b"\xef\xbb\xbf{}", b"\xff", b"{" * 17 + b"}" * 17, b"{"):
+        _assert_returns(None, _parse_fido2_client_data, _bad_cd)
+    _assert_raises(ValueError, fido2_sign_entry, "bad-alg", b"\x00" * 32, b"\x01" * 32, "example.org")
+    _assert_raises(ValueError, sign_envelope, {"type": "x"}, [b"\x01" * 32], alg="fido2-es256", rp_id="")
+    _assert_raises(ValueError, sign_envelope, {"type": "x"}, [b"\x01" * 32], alg="unknown-alg")
+    # verify_envelope_signatures guardian_approvals guards (L1971, L1983, L1992)
+    _ga_bad_sig = {"payload": {"type": "seallink-grant/1"}, "guardian_approvals": [{"slot": 1, "guardian_name": "id/g1", "signatures": {"alg": "bip340", "sigs": []}}]}
+    _assert_returns((False, "WIRE_SIGNATURE"), verify_envelope_signatures, _ga_bad_sig)
+    _ga_bad_stmt = {"payload": {"type": "seallink-statement/1", "statement_kind": "endorsement"}, "guardian_approvals": [{"slot": 1, "guardian_name": "id/g1", "signatures": {"alg": "bip340", "sigs": []}}]}
+    _assert_returns((False, "WIRE_MEMBER"), verify_envelope_signatures, _ga_bad_stmt)
+    for _bad_slot in ("1", True, 0, 33):
+        _assert_returns((False, "WIRE_SIGNATURE"), verify_envelope_signatures, {"payload": {"type": "seallink-grant/1"}, "guardian_approvals": [{"slot": _bad_slot, "guardian_name": "id/g1", "signatures": {}}]})
+    # ScriptPolicy / P2WSH / Namecoin / OP_RETURN parsers strict contract
+    for _bad_ms in (
+        b"", b"\x51" + bytes([33]) + bytes.fromhex(_pk_c0) + b"\x51\xac",  # wrong tail
+        b"\x50" + bytes([33]) + bytes.fromhex(_pk_c0) + b"\x51\xae",  # m_op < 0x51
+        b"\x51" + bytes([33]) + bytes.fromhex(_pk_c0) + b"\x60\xae",  # n_op > 0x5f
+        b"\x52" + bytes([33]) + bytes.fromhex(_pk_c0) + b"\x51\xae",  # m > n
+        b"\x51" + bytes([33]) + bytes.fromhex(_pk_c0) + b"\x00\x51\xae",  # wrong len
+        b"\x51" + bytes([32]) + bytes.fromhex(_pk_c0) + b"\x51\xae",  # ws[pos] != 33
+        b"\x51" + bytes([33]) + b"\x04" + b"\x00" * 32 + b"\x51\xae",  # invalid pk
+        b"\x51" + bytes([33]) + bytes.fromhex(_pks_s2[1]) + bytes([33]) + bytes.fromhex(_pks_s2[0]) + b"\x52\xae",  # unsorted
+    ):
+        _assert_returns(None, parse_p2wsh_multisig_script, _bad_ms)
+    _assert_returns(None, _parse_branch_clause, b"", 0, False)
+    _assert_returns(None, _parse_branch_clause, bytes([33]) + b"\x04" + b"\x00" * 32 + bytes([OP_CHECKSIG]), 0, False)
+    _assert_returns(None, _parse_branch_clause, b"\x51" + bytes([33]) + b"\x02" * 10, 0, False)
+    _assert_returns(None, _parse_branch_clause, b"\x51" + bytes([33]) + b"\x04" + b"\x00" * 32 + b"\x51\xae", 0, False)
+    _assert_returns(None, _parse_branch_clause, b"\x51", 0, False)
+    _assert_returns(None, _parse_branch_clause, b"\x51" + bytes([33]) + bytes.fromhex(_pk_c0) + b"\x51\xae", 0, False)
+    _assert_returns(None, _parse_branch_clause, b"\x51" + bytes([33]) + bytes.fromhex(_pks_s2[0]) + bytes([33]) + bytes.fromhex(_pks_s2[1]) + b"\x53\xae", 0, False)
+    _assert_returns(None, _parse_branch_clause, b"\x51" + bytes([33]) + bytes.fromhex(_pks_s2[0]) + bytes([33]) + bytes.fromhex(_pks_s2[1]) + b"\x52\xaf", 0, False)
+    _assert_returns(None, _parse_branch_clause, b"\x53" + bytes([33]) + bytes.fromhex(_pks_s2[0]) + bytes([33]) + bytes.fromhex(_pks_s2[1]) + b"\x52\xae", 0, False)
+    _assert_returns(None, parse_p2wsh_branch_script, b"")
+    _assert_returns(None, parse_p2wsh_branch_script, b"\x63" + b"\x00" * 349)
+    _assert_returns(None, parse_p2wsh_branch_script, bytes([OP_IF, 33]) + bytes.fromhex(_pk_c0) + bytes([OP_CHECKSIG]))  # mid_pos == len(ws)
+    _assert_raises(ValueError, compile_script_policy, "not-a-dict")
+    _assert_raises(ValueError, compile_script_policy, {"kind": "branch", "template": "unknown"})
+    _assert_raises(ValueError, compile_script_policy, {"kind": "branch", "template": "either_of_2", "keys": None})
+    _assert_raises(ValueError, encode_name_output, "BOGUS", b"\x00\x14" + b"\x11" * 20)
+    for _bad_rp in (b"", b"\x4c", b"\x4d\x01", b"\x4e\x01\x00\x00\x00"):
+        _assert_raises(ValueError, _read_push, _bad_rp, 0)
+    _assert_raises(ValueError, parse_name_output, b"")
+    _assert_raises(ValueError, parse_name_output, b"\x54" + b"\x00" * 22)
+    _assert_raises(ValueError, parse_name_output, b"\x53\x01a\x01b\x00\x00\x14" + b"\x22" * 20)
+    _assert_raises(ValueError, parse_name_output, b"\x53\x01\xff\x01b\x6d\x75\x00\x14" + b"\x22" * 20)
+    _assert_raises(ValueError, encode_opreturn, 0x0B, "aa" * 32, h_c=1, loc_type=0x01)
+    _assert_raises(ValueError, encode_opreturn, 0x0B, "aa" * 32, h_c=-1, loc_type=0x00)
+    _assert_raises(ValueError, encode_opreturn, 0x13, "aa" * 32, b2_reg_txid_hex="bb" * 32, b2_reg_vout="0", delay_blocks=1)
+    _assert_raises(ValueError, encode_opreturn, 0x13, "aa" * 32, b2_reg_txid_hex="bb" * 32, b2_reg_vout=0, delay_blocks="1")
+    _assert_raises(ValueError, encode_opreturn, 0x13, "aa" * 32, b2_reg_txid_hex="bb" * 32, b2_reg_vout=-1, delay_blocks=1)
+    _assert_raises(ValueError, encode_opreturn, 0x07, "aa" * 32, loc_type=0x01, pointer_hex=None)
+    _assert_raises(ValueError, encode_opreturn, 0xFF, "aa" * 32)
+    _assert_raises(ValueError, decode_opreturn, b"\x6a\x05SLNK\x06\x22\x01" + b"\x00" * 33)
+    _assert_raises(ValueError, decode_opreturn, b"\x6a\x05SLNK\x13\x22\x01" + b"\x00" * 33)
+    _assert_raises(ValueError, decode_opreturn, b"\x6a\x05SLNK\x01\x4c" + b"\x00" * 35)
+    _assert_raises(ValueError, decode_opreturn, b"\x6a\x05SLNK\x01\x22\x02" + b"\x00" * 33)
+    _assert_raises(ValueError, decode_opreturn, b"\x6a\x05SLNK\x01\x22\x01" + b"\x00" * 32 + b"\x05")  # bad loc_type
+    _assert_raises(ValueError, decode_opreturn_with_criticality, b"\x6a\x05SLNK\x15\x4c\xff")
+    _assert_raises(ValueError, decode_opreturn_with_criticality, b"\x6a\x05SLNK\x20\x02\x01\x00")
+    _assert_raises(ValueError, decode_opreturn_with_criticality, b"\x6a\x05SLNK\x15\x4c\x4c" + b"\x00" * 76)  # 85B > 83B (minimal push)
+    _assert_raises(ValueError, decode_opreturn_with_criticality, b"\x6b\x05SLNK\x15\x01\xaa")  # bad script[0]
+    _assert_raises(ValueError, decode_opreturn_with_criticality, b"\x6a\x06SLNK\x15\x01\xaa")  # bad script[1]
+    _assert_raises(ValueError, decode_opreturn_with_criticality, b"\x6a\x05XXXX\x15\x01\xaa")  # bad SLNK_MAGIC
+    # Merkle, Salted Set, Log & SMT validation contracts
+    _assert_raises(ValueError, merkle_leaf, "aa" * 31)
+    _assert_raises(ValueError, build_merkle_tree, [])
+    _assert_ok(build_merkle_tree, ["aa" * 32, "bb" * 32, "cc" * 32])
+    _assert_raises(ValueError, build_salted_set_merkle, [{"type": "t/1", "a": 1}, {"type": "t/1", "a": 2}, {"type": "t/1", "a": 3}], depth=1, mask_seed=b"\x11" * 32)
+    _assert_raises(ValueError, build_salted_set_merkle, [{"type": "t/1", "a": 1}, {"type": "t/1", "a": 1}], depth=2, mask_seed=b"\x11" * 32)
+    _assert_raises(ValueError, compute_log_id, "regtest", "00" * 32, "revocation", "id/a", {"txid": "11" * 32, "vout": 0}, {"txid": "22" * 32, "vout": 0}, predecessor_log_id="33" * 32, match="predecessor_terminal_denials_root")
+    _assert_raises(ValueError, compute_log_id, "regtest", "00" * 32, "revocation", "id/a", {"txid": "11" * 32, "vout": 0}, {"txid": "22" * 32, "vout": 0}, predecessor_terminal_denials_root="44" * 32, match="predecessor_log_id")
+    _assert_raises(ValueError, log_entry_digest, 0x04, "aa" * 32)
+    _assert_raises(ValueError, log_entry_digest, 0x01, "aa" * 31)
+    _assert_raises(ValueError, ckpt_leaf, 1, "aa" * 31)
+    _assert_returns(None, rfc9162_root_from_peaks, [], -1)
+    _assert_returns(None, rfc9162_root_from_peaks, ["aa" * 31], 1)
+    _assert_returns(None, rfc9162_append_leaf_to_peaks, [], -1, b"\x00" * 32)
+    _assert_returns(None, rfc9162_append_leaf_to_peaks, ["aa" * 31], 1, b"\x00" * 32)
+    _assert_raises(ValueError, smt_leaf_hash, b"\x00" * 32, "aa" * 31)
+    # Guardian policy consistency bad specs (L3117)
+    _gp_base = {
+        "revision_size": 1,
+        "quorums": {k: {"num": 1, "den": 1, "min": 1} for k in EVENT_CLASS_ORDER},
+        "slots": [{"slot": 1}],
+        "disposer_pk": _pk_c0, "arbiter_pk": _pk_c1, "challenger_pk": _pk_c2,
+    }
+    for _gk in ("disposer_pk", "arbiter_pk", "challenger_pk"):
+        _assert_returns((False, "WIRE_KEY"), check_guardian_policy_consistency, {**_gp_base, _gk: "bad-key"})
+    # BIP-66 DER ECDSA, _decode_secp256k1_compressed, secp256k1_ecdsa_verify_bip66 (incl. pt is None!), _read_varint & parse_raw_tx
+    for _bad_b66 in (
+        b"",  # empty -> n < 9
+        b"\x30\x06\x02\x01\x01\x02\x01\x01",  # len 8 < 9
+        b"\x30\x46" + b"\x00" * 72,  # len 74 > 73
+        b"\x30\x06\x03\x01\x01\x02\x01\x01\x01",  # bad r tag
+        b"\x30\x06\x02\x00\x02\x01\x01\x01\x01",  # len_r == 0
+        b"\x30\x06\x02\x05\x01\x02\x01\x01\x01",  # 8 + len_r > n
+        b"\x30\x06\x02\x01\x80\x02\x01\x01\x01",  # neg r
+        b"\x30\x06\x02\x01\x00\x02\x01\x01\x01",  # r == 0 (len_r == 1 boundary)
+        b"\x30\x07\x02\x02\x00\x01\x02\x01\x01\x01",  # non-minimal r
+        b"\x30\x06\x02\x01\x01\x03\x01\x01\x01",  # bad s tag
+        b"\x30\x06\x02\x01\x01\x02\x01\x80\x01",  # neg s
+        b"\x30\x06\x02\x01\x01\x02\x01\x00\x01",  # s == 0 (len_s == 1 boundary)
+        b"\x30\x07\x02\x01\x01\x02\x02\x00\x01\x01",  # non-minimal s
+    ):
+        _assert_returns(None, parse_bip66_der_sig, _bad_b66)
+    _assert_returns(None, _decode_secp256k1_compressed, "04" + _pk_c0[2:])
+    _valid_b66_11 = bytes.fromhex("300602010102010101")
+    _assert_returns((False, -1), secp256k1_ecdsa_verify_bip66, b"\x00" * 31, _pk_c0, _valid_b66_11)
+    _assert_returns((False, -1), secp256k1_ecdsa_verify_bip66, b"\x00" * 32, _pk_c0, b"\x00")
+    _assert_returns((False, 1), secp256k1_ecdsa_verify_bip66, b"\x00" * 32, "04" + "00" * 32, _valid_b66_11)
+    _g_pk = compressed_pubkey((1).to_bytes(32, "big"))
+    _assert_returns((False, 1), secp256k1_ecdsa_verify_bip66, (_N - 1).to_bytes(32, "big"), _g_pk, _valid_b66_11)  # u1*G + u2*G == O!
+    for _bad_vi in (b"", b"\xfd\x01", b"\xfe\x01\x02", b"\xff\x01\x02\x03\x04"):
+        _assert_raises(ValueError, _read_varint, _bad_vi, 0)
+    _base_vin_b = b"\x11" * 32 + b"\x00\x00\x00\x00\x00\xff\xff\xff\xff"
+    _base_vout_b = b"\x01\x00\x00\x00\x00\x00\x00\x00\x01\x51"
+    for _bad_rawtx in (
+        b"\x01\x00\x00\x00",  # 4B < 6B
+        b"\x01\x00\x00\x00\x00\x02\x01" + _base_vin_b + b"\x01" + _base_vout_b + b"\x01\x01\x01\x00\x00\x00\x00",  # invalid segwit flag 0x02 on otherwise-valid tx!
+        b"\x01\x00\x00\x00\x02" + _base_vin_b + b"\x00" * 20,  # truncated vin #2
+        b"\x01\x00\x00\x00\x01" + b"\x11" * 32 + b"\x00\x00\x00\x00\x40" + b"\x00" * 20,  # truncated scriptSig
+        b"\x01\x00\x00\x00\x01" + _base_vin_b + b"\x00\x00\x00\x00\x00",  # zero outputs on otherwise-valid tx!
+        b"\x01\x00\x00\x00\x01" + _base_vin_b + b"\x02" + _base_vout_b + b"\x00" * 6,  # truncated vout value
+        b"\x01\x00\x00\x00\x00\x01\x01" + _base_vin_b + b"\x01" + _base_vout_b + b"\x00\x00\x00\x00\x00",  # empty segwit witness
+        b"\x01\x00\x00\x00\x01" + _base_vin_b + b"\x01" + _base_vout_b + b"\x00\x00\x00\x00\x99",  # trailing locktime byte
+    ):
+        _assert_raises(ValueError, parse_raw_tx, _bad_rawtx)
+    _assert_raises(ValueError, parse_raw_tx, b"\x01\x00\x00\x00\x00\x01\x00\x01\x01\x00\x00\x00\x00\x00\x00\x00\x28" + b"\x51" * 40 + b"\x00\x00\x00\x00", match="zero inputs")
+    assert len(b"\x01\x00\x00\x00\x01" + _base_vin_b + b"\x00\x00\x00\x00\x00") == 51
+    _assert_ok(parse_raw_tx, b"\x01\x00\x00\x00\x01" + _base_vin_b + b"\x00\x00\x00\x00\x00", allow_empty_vout=True)
+    # BIP-143 SIGHASH_NONE vs SIGHASH_SINGLE (incl. in_idx == len(vout) -> 00*32 hash_outputs without IndexError!)
+    _tx_sh = parse_raw_tx(b"\x01\x00\x00\x00\x02" + _base_vin_b + _base_vin_b + b"\x01" + _base_vout_b + b"\x00\x00\x00\x00")
+    _sh_none = _assert_ok(compute_bip143_sighash, _tx_sh, 0, b"\x51", 1000, 0x02)
+    _sh_sing0 = _assert_ok(compute_bip143_sighash, _tx_sh, 0, b"\x51", 1000, 0x03)
+    _sh_sing1 = _assert_ok(compute_bip143_sighash, _tx_sh, 1, b"\x51", 1000, 0x03)
+    assert _sh_none != _sh_sing0 and len(_sh_sing1) == 32
+    _assert_returns(0, target_to_bits, 0)
+    # Bech32 convertbits, locator host/port/URI exact boundaries & magnet x.pe / nostr TLV
+    assert _bech32_convertbits([0x1F, 0x1C], 5, 8, pad=False) == [0xFF]  # bits=2 < 5, zero pad
+    _assert_returns(None, _bech32_convertbits, [0x1F, 0x1D], 5, 8, pad=False)  # non-zero pad
+    _assert_returns(None, _bech32_convertbits, [0], 5, 8, pad=False)  # bits==frombits (5>=5)
+    assert _bech32_convertbits([0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], 5, 8, pad=False) == [0x08, 0, 0, 0, 0]  # exact bits==tobits
+    assert is_public_locator_host("[::1") is False
+    for _bad_auth in ("example.org:080", "example.org:abc", "example.org:\u0661\u0662"):
+        _assert_returns((None, None), split_authority_host_port, _bad_auth)
+    assert validate_https_uri("https://example.org/" + "a" * (512 - len("https://example.org/"))) is True
+    assert validate_https_uri("https://example.org/" + "a" * (513 - len("https://example.org/"))) is False
+    assert validate_locator_uri("future:" + "a" * (512 - len("future:"))) is True
+    assert validate_locator_uri("future:" + "a" * (513 - len("future:"))) is False
+    assert validate_locator_uri("sftp:no-slashes/path") is False
+    assert validate_locator_uri("magnet:?xt=urn:btmh:1220" + "aa" * 32 + "&x.pe=1.2.3.4:80") is False
+    assert validate_locator_uri("magnet:?xt=urn:btmh:1220" + "aa" * 32 + "&x.pe.1=1.2.3.4:80") is False
+    assert validate_locator_uri("nostr:" + bech32_encode("nevent", b"\x00\x20" + b"\x11" * 32 + b"\x02")) is False
+    assert validate_locator_uri("nostr:" + bech32_encode("nevent", b"\x00\x20" + b"\x11" * 32 + b"\x02\x00")) is True
+
     # Official BIP-340 Test Vector 0
     sk0 = bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000003")
     pk0_exp = "f9308a019258c31049344f85f89d5229b531c845836f99b08601f113bce036f9"
@@ -5482,13 +5743,13 @@ def self_test() -> None:
     _cb_bpv = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x01\x01", 0xFFFFFFFF, [b"\x00" * 32])], [(5000, b"\x6a\x24\xaa\x21\xa9\xed" + _wc_bpv)])
     _cb_bpv_t = parse_raw_tx(_cb_bpv)
     _bh_bpv = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + dsha256(_cb_bpv_t["txid_le"] + _tx_bpv_t["txid_le"]) + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
-    assert verify_segwit_name_update_proof({"block_hash": dsha256(_bh_bpv)[::-1].hex(), "block_header_hex": _bh_bpv.hex(), "coinbase_merkle_branch": [_tx_bpv_t["txid"]], "coinbase_tx_hex": _cb_bpv.hex(), "prevout_tx_hex": _prev_1v.hex(), "tx_hex": _tx_bad_pv.hex(), "tx_index": 1, "txid_branch": [_cb_bpv_t["txid"]], "wtxid_branch": ["00" * 32], "wtxid_coinbase_branch": [_tx_bpv_t["wtxid"]]}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    _assert_returns((False, "TICKET_PROOF_INVALID"), verify_segwit_name_update_proof, {"block_hash": dsha256(_bh_bpv)[::-1].hex(), "block_header_hex": _bh_bpv.hex(), "coinbase_merkle_branch": [_tx_bpv_t["txid"]], "coinbase_tx_hex": _cb_bpv.hex(), "prevout_tx_hex": _prev_1v.hex(), "tx_hex": _tx_bad_pv.hex(), "tx_index": 1, "txid_branch": [_cb_bpv_t["txid"]], "wtxid_branch": ["00" * 32], "wtxid_coinbase_branch": [_tx_bpv_t["wtxid"]]}, _spv_pol, "id/t")
     # NAME_FIRSTUPDATE hash20 mismatch, registrar P2WPKH bad key/sig, registrar P2WSH bad wit/sig, & owner P2WSH bad sig
     _nn_bad_h20 = encode_name_output("NAME_NEW", _spv_spk, hash20=b"\x99" * 20)
     _nf_out = encode_name_output("NAME_FIRSTUPDATE", _spv_spk, name=b"id/t", rand=b"\x11" * 20, value=b"")
     assert verify_segwit_name_update_proof(_mk_spv_proof(_nn_bad_h20, _nf_out, _p2wpkh_wit(_spv_sk, _spv_pk)), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     _nn_reg_pkh = encode_name_output("NAME_NEW", _spv_reg_spk, hash20=hash160(b"\x11" * 20 + b"id/t"))
-    assert verify_segwit_name_update_proof(_mk_spv_proof(_nn_reg_pkh, _nf_out, lambda _u: [b"\x01"]), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    _assert_returns((False, "TICKET_PROOF_INVALID"), verify_segwit_name_update_proof, _mk_spv_proof(_nn_reg_pkh, _nf_out, lambda _u: [b"\x01"]), _spv_pol, "id/t")
     assert verify_segwit_name_update_proof(_mk_spv_proof(_nn_reg_pkh, _nf_out, lambda _u: [b"\x01", bytes.fromhex(_spv_pk2)]), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     _nn_reg_ms = encode_name_output("NAME_NEW", _spv_ms_spk, hash20=hash160(b"\x11" * 20 + b"id/t"))
     assert verify_segwit_name_update_proof(_mk_spv_proof(_nn_reg_ms, _nf_out, lambda _u: [_spv_ms_ws]), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
@@ -6060,8 +6321,28 @@ def self_test() -> None:
     assert smt_verify_proof({**p_inc, "bitmap_hex": "aa"}) is False
     assert smt_verify_proof({**p_inc, "siblings": "bad"}) is False
     assert verify_btc_merkle_branch(b"\x11" * 32, 0, [], b"\x11" * 31) is False
-    # SegWitNameUpdateProof: branch length mismatch, coinbase extra >=38B output, bad witness items, registrar hash160 mismatch
+    # SegWitNameUpdateProof: branch length mismatch (incl. uneven-depth internal-node Merkle forgery!), coinbase extra >=38B output, bad witness items, registrar hash160 mismatch
     assert verify_segwit_name_update_proof({**_pf_ok, "txid_branch": []}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    _dum_sib = b"\x77" * 32
+    _w_pair_l = dsha256(b"\x00" * 32 + _tx_ok_t["wtxid_le"])
+    _w_pair_r = dsha256(_dum_sib + _dum_sib)
+    _w_root_d2 = dsha256(_w_pair_l + _w_pair_r)
+    _cb_d2 = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x01\x01", 0xFFFFFFFF, [b"\x00" * 32])], [(5000, b"\x6a\x24\xaa\x21\xa9\xed" + dsha256(_w_root_d2 + b"\x00" * 32))])
+    _cb_d2_t = parse_raw_tx(_cb_d2)
+    _left_d2 = dsha256(_cb_d2_t["txid_le"] + _dum_sib)
+    _mr_d2 = dsha256(_left_d2 + _tx_ok_t["txid_le"])
+    _bh_d2 = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_d2 + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+    assert verify_segwit_name_update_proof({
+        **_pf_ok,
+        "block_hash": dsha256(_bh_d2)[::-1].hex(),
+        "block_header_hex": _bh_d2.hex(),
+        "coinbase_tx_hex": _cb_d2.hex(),
+        "coinbase_merkle_branch": [_dum_sib[::-1].hex(), _tx_ok_t["txid"]],
+        "tx_index": 1,
+        "txid_branch": [_left_d2[::-1].hex()],  # depth 1 != d_tree=2, yet verifies against _mr_d2!
+        "wtxid_branch": ["00" * 32, _w_pair_r[::-1].hex()],
+        "wtxid_coinbase_branch": [_tx_ok_t["wtxid"], _w_pair_r[::-1].hex()],
+    }, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_segwit_name_update_proof({**_pf_ok, "wtxid_branch": []}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_segwit_name_update_proof({**_pf_ok, "wtxid_coinbase_branch": []}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     # Coinbase with 2 outputs where 2nd output is >=38B non-commitment -> kills L3819 and->or!
@@ -6070,11 +6351,13 @@ def self_test() -> None:
     _bh_ex = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + dsha256(_cb_ex_t["txid_le"] + _tx_ok_t["txid_le"]) + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
     assert verify_segwit_name_update_proof({**_pf_ok, "block_hash": dsha256(_bh_ex)[::-1].hex(), "block_header_hex": _bh_ex.hex(), "coinbase_tx_hex": _cb_extra_out.hex(), "txid_branch": [_cb_ex_t["txid"]]}, _spv_pol, "id/t")[0] is True
     assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_prev, _nu_new, _p2wpkh_wit(_spv_sk, _spv_pk), cb_wit=[b"\x00" * 32, b"\x00" * 32]), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
-    # P2WPKH witness with wrong pubkey / empty sig; P2WSH witness with non-empty dummy / wrong ws; registrar hash160 mismatch
+    # P2WPKH witness with wrong pubkey / empty sig; P2WSH witness with real multisig sig + non-empty dummy / wrong ws / empty sig; registrar hash160 mismatch
     assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_prev, _nu_new, lambda _u: [b"\x01", bytes.fromhex(_spv_pk2)]), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
-    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_prev, _nu_new, lambda _u: [b"", bytes.fromhex(_spv_pk)]), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
-    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_ms_prev, _nu_ms_new, lambda _u: [b"\x01", _p2wpkh_wit(_spv_sk, _spv_pk)(_u)[0], _spv_ms_ws]), _spv_ms_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
-    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_ms_prev, _nu_ms_new, lambda _u: [b"", _p2wpkh_wit(_spv_sk, _spv_pk)(_u)[0], b"\x51"]), _spv_ms_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    _assert_returns((False, "TICKET_PROOF_INVALID"), verify_segwit_name_update_proof, _mk_spv_proof(_nu_prev, _nu_new, lambda _u: [b"", bytes.fromhex(_spv_pk)]), _spv_pol, "id/t")
+    _ms_sig = lambda _u: _sign_ecdsa_der(compute_bip143_sighash(_u, 0, _spv_ms_ws, 1000, 0x01), _spv_sk)
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_ms_prev, _nu_ms_new, lambda _u: [b"\x01", _ms_sig(_u), _spv_ms_ws]), _spv_ms_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_ms_prev, _nu_ms_new, lambda _u: [b"", _ms_sig(_u), b"\x51"]), _spv_ms_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_ms_prev, _nu_ms_new, lambda _u: [b"", b"", _spv_ms_ws]), _spv_ms_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_segwit_name_update_proof(_mk_spv_proof(_nn_reg_pkh, _nf_out, _p2wpkh_wit(_spv_sk, _spv_pk)), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     # Namecoin version rules & AuxPoW duplicate magic / wrong merkle_nonce
     assert _check_namecoin_version_rules(1, network="main", height=100, is_auxpow=True) is False

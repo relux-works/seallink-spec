@@ -1,6 +1,6 @@
 # SPEC-01: Wire Format, Cryptography, Thresholds, and Constraint Algebra
 
-- **Version:** `1.0.0-draft.17`
+- **Version:** `1.0.0-draft.18`
 - **Status:** `draft` (normative rules `decided`; 4-algorithm `mti_v1` signature core + 5th optional module `webauthn-fido2`)
 - **Evidence / Maturity:** `vectors` (`vectors/wire-jcs-and-hashes.json`, `vectors/constraints-and-schemas.json`, `vectors/refusal-coverage-matrix.json`)
 - **Registries:** `registry/object-types.json`, `registry/refusal-codes.json`, `registry/constraints.json`, `registry/crypto-algorithms.json`, `registry/locator-schemes.json`

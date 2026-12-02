@@ -1,6 +1,6 @@
 # PROFILE-ssh-v1: Sovereign SSH Host Authentication (Zero-MITM) and Grant-Gated Access Control
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.17`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.18`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate for a post-v1.0 Standard Profile SLIP (`SPEC-07 §4`).
 - **Service Type (proposed):** `org.seallink/ssh` *(reverse-domain extension prior to a formal `Registry Update` registering `ssh` in `registry/service-types.json`)*
 - **Core Primitives Used:** `SPEC-01` (`mti_v1` `ssh-ed25519` 103B `PROTOCOL.sshsig` `-n seallink-v1` / `sha512` / `SHA512(digest32)`, plus optional module `webauthn-fido2` for `fido2-es256` / `fido2-eddsa` `presence: "up" | "uv"`), `SPEC-02` (`ChainView`, mempool `SEAL_SPENT`), `SPEC-03` (unified `seallink-set-head/1` for `sets.auth` depth-16, `sets.devices` depth-16, `sets.certs` depth-20 `transport-binding` / `config-section`, `sets.members` depth-34 `MemberEntryProof`), `SPEC-06` (`seallink-grant/1` with `not_after_unix`, `single_use_1_of_2` break-glass, `recipient.mode = "key" | "name"` with optional `min_presence`).

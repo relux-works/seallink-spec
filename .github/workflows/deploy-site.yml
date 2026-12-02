@@ -4,13 +4,23 @@ name: Deploy seallink.org
 # workflow_call from Release (strictly AFTER lint + 100% mutation_audit + publish)
 # or explicit workflow_dispatch so commits on main and unverified tags never mutate
 # already-published immutable /releases/<tag>/ endpoints.
+# Supply-chain isolation (D18-B13):
+#   1. ALLOWED_SIGNERS, build_site.py, and requirements-ci.txt are extracted strictly
+#      via `git show origin/main:...` (never from the untrusted checked-out ref).
+#   2. Build runs in a zero-secret job uploading an immutable site artifact;
+#      Cloudflare credentials exist ONLY in the separate `deploy` job.
 on:
   workflow_call:
     inputs:
       version:
-        description: "Immutable release tag to publish (e.g. v1.0.0-draft.12)"
+        description: "Immutable release tag to publish (e.g. v1.0.0-draft.18)"
         required: true
         type: string
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
   workflow_dispatch:
     inputs:
       version:
@@ -20,22 +30,25 @@ on:
 
 permissions:
   contents: read
-  deployments: write
 
 jobs:
-  deploy:
-    name: Build & Deploy seallink.org to Cloudflare Pages
+  build:
+    name: Verify Signed Tag & Build seallink.org Static Site (No Secrets)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
-      - name: Stage site publisher script and ALLOWED_SIGNERS from workflow ref
+      - name: Stage trusted publisher script, signers, and hash-pinned deps strictly from origin/main
         run: |
-          cp tools/build_site.py "${RUNNER_TEMP}/build_site.py"
-          cp ALLOWED_SIGNERS "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          git fetch --no-tags origin main --depth=1
+          git show origin/main:tools/build_site.py > "${RUNNER_TEMP}/build_site.py"
+          git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          git show origin/main:tools/requirements-ci.txt > "${RUNNER_TEMP}/requirements-ci.txt"
 
       - name: Resolve and cryptographically verify immutable release tag
         id: ver
@@ -53,13 +66,14 @@ jobs:
             echo "ERROR: deploy-site requires a valid semver release tag (got '${TAG}')." >&2
             exit 1
           fi
+          git fetch --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}" --force
           TAG_COMMIT=$(git rev-parse --verify --quiet "refs/tags/${TAG}^{commit}" || true)
           if [[ -z "${TAG_COMMIT}" ]]; then
             echo "ERROR: release tag 'refs/tags/${TAG}' does not exist in git history; refusing to deploy untagged commit." >&2
             exit 1
           fi
-          # Fail-closed SSH signature verification against main's ALLOWED_SIGNERS (D17-H26)
-          git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v "${TAG}"
+          # Fail-closed SSH signature verification against origin/main ALLOWED_SIGNERS (D17-H26 / D18-B13)
+          git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${TAG}"
           git checkout --detach "${TAG_COMMIT}"
           HEAD_COMMIT=$(git rev-parse HEAD)
           if [[ "${HEAD_COMMIT}" != "${TAG_COMMIT}" ]]; then
@@ -73,8 +87,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install JSON Schema validator
-        run: python3 -m pip install --quiet "jsonschema>=4.23,<5"
+      - name: Install hash-pinned JSON Schema validator
+        run: python3 -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
 
       - name: Validate tagged specification before deploy
         run: python3 tools/speclint.py --require-jsonschema
@@ -93,6 +107,27 @@ jobs:
             echo "ERROR: broken 0/90 metric rendered in site/index.html" >&2
             exit 1
           fi
+
+      - name: Upload built static site artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: seallink-site
+          path: site
+          retention-days: 1
+
+  deploy:
+    name: Deploy seallink.org to Cloudflare Pages
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Download verified static site artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: seallink-site
+          path: site
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3

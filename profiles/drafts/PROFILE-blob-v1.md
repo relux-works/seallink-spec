@@ -1,6 +1,6 @@
 # PROFILE-blob-v1: Grant-Aware Content-Addressed Blob Store (Blossom BUD-01/02/04)
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.17`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.18`)
 - **Status:** `exploratory-draft (non-normative)` — Reserved `open` standard service type (`registry/service-types.json`, `OPEN-QUESTIONS.md §3`); requires full SLIP + Draft 2020-12 schema + conformance vectors per `SPEC-07 §4.1` before promotion.
 - **Service Type:** `blob`
 

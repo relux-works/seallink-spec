@@ -12,13 +12,16 @@ jobs:
   lint:
     name: Spec Lint, Tag Signature & Executable Verifier
     runs-on: ubuntu-latest
+    outputs:
+      tag_commit: ${{ steps.verify_tag.outputs.tag_commit }}
     steps:
       - name: Checkout tagged source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
 
-      - name: Verify release tag signature against main ALLOWED_SIGNERS
+      - name: Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+        id: verify_tag
         env:
           TAG: ${{ github.ref_name }}
         run: |
@@ -26,17 +29,25 @@ jobs:
             echo "ERROR: invalid release tag name '${TAG}'" >&2
             exit 1
           fi
-          git fetch origin main --depth=1
+          git fetch --no-tags origin main --depth=1
+          git fetch --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}" --force
           git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
-          git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v "${TAG}"
+          git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${TAG}"
+          TAG_COMMIT=$(git rev-parse --verify "refs/tags/${TAG}^{commit}")
+          git checkout --detach "${TAG_COMMIT}"
+          if [[ "$(git rev-parse HEAD)" != "${TAG_COMMIT}" ]]; then
+            echo "ERROR: HEAD does not match verified tag commit ${TAG_COMMIT}" >&2
+            exit 1
+          fi
+          echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
-      - name: Install JSON Schema validator
-        run: python3 -m pip install --quiet "jsonschema>=4.23,<5"
+      - name: Install hash-pinned JSON Schema validator
+        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
       - name: Run specification consistency, schema, and vector linter
         run: python3 tools/speclint.py --require-jsonschema
@@ -52,29 +63,32 @@ jobs:
 
   mutation_audit:
     name: Mutation Audit (${{ matrix.target }} / ${{ matrix.mode }})
+    needs: [lint]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
         target: [verifier, ref, adapter]
-        mode: [refusal-return, wrong-code, boundary]
+        mode: [refusal-return, wrong-code, boundary, logic]
         exclude:
           - target: adapter
             mode: wrong-code
     steps:
-      - name: Checkout tagged source
+      - name: Checkout verified tag commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.lint.outputs.tag_commit }}
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
 
-      - name: Install JSON Schema validator
-        run: python3 -m pip install --quiet "jsonschema>=4.23,<5"
+      - name: Install hash-pinned JSON Schema validator
+        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
-      - name: Run ${{ matrix.target }} ${{ matrix.mode }} mutation audit (100% kill bar)
-        run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --min-kill-pct 100
+      - name: Run ${{ matrix.target }} ${{ matrix.mode }} strict-semantic mutation audit (100% kill bar)
+        run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100
 
   publish:
     name: Bundle & Publish Release
@@ -83,8 +97,10 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout tagged source
+      - name: Checkout verified tag commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.lint.outputs.tag_commit }}
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -144,8 +160,8 @@ jobs:
           - Conformance Requirements (5 Optional Modules incl. \`webauthn-fido2\`), Open Questions (\`OQ-005\` closed), and SLIP Template
           - Machine-Readable Registries (\`registry/*.json\`: exact 10 normative SSOT registries + exploratory \`profiles/drafts/registry/payment-schemes.json\`)
           - Formal Draft 2020-12 Wire JSON Schemas (\`schemas/*.schema.json\`: 14 closed wire schemas + companion conformance harness \`runner-contract.schema.json\`, plus \`conformance/schemas/chainview.schema.json\`) — live at \`https://seallink.org/releases/${TAG}/schemas/\`
-          - Informative Guides (\`GUIDE-01\`), Clean-Room Conformance Runner Contract (\`vectors/RUNNERS.md\`), Complete 123-Rule Inventory (mechanically checked against \`registry/refusal-codes.json\`), and Conformance Vector Manifest (9 deterministic suites, exact 10 normative SSOT registries with automated \`SL-ARCH-010\` prose-vs-registry/schema parity, 4 deterministic \`mti_v1\` Core signature schemes [\`bip340\`, \`p256\`, \`ed25519\`, \`ssh-ed25519\` 103B \`PROTOCOL.sshsig\` verified against stock OpenSSH \`ssh-keygen -Y sign -n seallink-v1\`], 5th official optional module \`webauthn-fido2\` [\`fido2-es256\`/\`fido2-eddsa\` with unconditional \`UP=1\`, \`AT=0\`, strict RFC 8949 §4.2.1 deterministic CBOR container depth \`<= 16\` and no int/float numeric key duplicates, strict I-JSON \`clientDataJSON\`, strict \`https://\` origin/allowlist & \`expected_hosts\`, \`expected_rp_id\`, unified \`DeviceKeySpec\` & canonical \`presence\` enum], \`recipient.mode = "name"\` via \`sets.auth\` \`AuthEntryProof\` + optional \`min_presence\` + zero-authority \`link.nostr\`, portable 3-stage Step 8 uniform \`WIRE_MEMBER\` / Step 9a \`ACTION_UNSUPPORTED\` / Step 9b deterministic semantic wire pipeline, 80-byte self-describing \`0x13 VOLUNTARY_REBIND\`, \`SLNK\` forward-only criticality \`0x15\`–\`0x1f\` + advisory \`0x20\`–\`0x2f\` + reserved \`SLSC\` prefix, unified \`seallink-set-head/1\` sparse masked salted Merkle trees [\`D=16/20/34\`, positional \`seallink-set-mask/1\`, keyed-PRF \`seallink-set-slot/1\`], \`0x14 LOG_CHECKPOINT\` [\`notary\`/\`release\`/\`cred\`, 3 verified roots, iterative \`predecessor_chain <= 64\`, \`LOG_COMPROMISED\` + non-closing \`LOG_ENTRY_REVOKED\`, transitive \`checkpoint_state_id\`, Modes 2/3/4 fraud incl. \`absent\` SMT slots], Namecoin \`nc28.0\` Tier-2 SPV [\`!parentBlock.IsAuxpow()\`, mandatory mainnet \`trusted_checkpoint\` + \`current_time\` + verifier-carried \`expected_cursor\`], 309 standalone crypto/logic checks, 1863 live verifier checks across 1746 module-tagged \`security-conformance.json\` cases [\`core\`: 1331, \`artifact-notarization\`: 146, \`bearer-sessions\`: 70, \`webauthn-fido2\`: 71, \`federated-screening\`: 64, \`service-migration\`: 64] and 90/90 module-tagged \`refusal-coverage-matrix.json\` cases with \`core\` cases enforced strictly under \`enabled_modules=["core"]\`, 11955 Draft 2020-12 schema checks, 39/39 exercised object types, hardened cold-observer RPC adapter \`tools/nc_rpc_adapter.py\`, and triple-file 3-mode AST mutation audits via \`tools/mutation_audit.py --target all --min-kill-pct 100\`: \`seallink_verifier.py\` \`738/738\` \`refusal-return\` + \`645/645\` \`wrong-code\` [0 exceptions] + \`313/313\` \`boundary\` = \`1696/1696\` [100.0%], \`seallink_ref.py\` \`272/272\` \`refusal-return\` + \`152/152\` \`wrong-code\` [0 exceptions] + \`261/261\` \`boundary\` = \`685/685\` [100.0%], and \`nc_rpc_adapter.py\` \`12/12\` \`refusal-return\` + \`56/56\` \`boundary\` = \`68/68\` [100.0%] — \`2449/2449\` total, \`0\` survivors)
-          - Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`conformance/p2a-regtest/\`) and live **8-trace** cold-observer end-to-end proof (\`conformance/traces-regtest/\`: **71 live cold-observed \`Tier1Verifier\` verdicts** + **4 cleanly separated \`offline_supplementary_checks\`**, \`final_tip_height: 916\`, \`915.56 s\`, Traces 01–08 covering 80B self-describing \`0x13 VOLUNTARY_REBIND\`, self-funded \`D17-B02\` P2WSH/P2WPKH \`NAME_NEW\`, chain-bound \`FencedJournal\` restart, \`D17-B15\` P2WSH \`branch\` \`either_of_2\` cold recovery, \`D17-H06\` universal origin gate, \`D17-H07\` \`mailbox_bindings\`, transitive \`checkpoint_state_id\` \`0x14\`, 4-step real mined 2-page Tier-2 SPV with \`expected_cursor\`, BIP-68 CSV \`65535\`/\`128\`, live on-chain \`0x0B\` inside \`OP_NAME_UPDATE\` -> \`CRED_ISSUER_CLOSED\`, sparse sets \`D=16/20/34\`, stock \`ssh-keygen -Y sign -n seallink-v1\` + \`webauthn-fido2\`, and \`H-04\` \`not_after_unix\` \`rebracket_tip\`, with \`SHA256SUMS\` and \`artifact_sha256\` verified)
+          - Informative Guides (\`GUIDE-01\`), Clean-Room Conformance Runner Contract (\`vectors/RUNNERS.md\`), Complete 123-Rule Inventory (mechanically checked against \`registry/refusal-codes.json\`), and Conformance Vector Manifest (9 deterministic suites with zero-waiver Witness Profile \`W\` across all positive fixtures, exact 10 normative SSOT registries with automated \`SL-ARCH-010\` prose-vs-registry/schema parity, symmetric BIP-340 tagged \`FencedJournal\` commitments [\`D18-DEC-1\`], 80-byte self-describing \`0x13 VOLUNTARY_REBIND\` with on-chain \`T_offer\` consent spend & zero-split-brain on-chain \`awaiting_activation\` [\`D18-DEC-2\`], $O(\log N)$ RFC 9162 \`checkpoints_peaks[]\` \`0x14\` handover [\`D18-DEC-3\`], strict confirmed funding ancestry [\`D18-DEC-4\`], closed \`NameValue\` & \`service-migration\` \`label\` schemas [\`D18-DEC-5\`/\`D18-DEC-6\`], 4 deterministic \`mti_v1\` Core signature schemes [\`bip340\`, \`p256\`, \`ed25519\`, \`ssh-ed25519\` 103B \`PROTOCOL.sshsig\`], 5th official optional module \`webauthn-fido2\` [\`fido2-es256\`/\`fido2-eddsa\` with strict RFC 8949 §4.2.1 CBOR depth \`<= 16\` & no int/float numeric key duplicates, strict ASCII \`https://\` origin/allowlist & subdomain-safe \`expected_hosts\`], 309 standalone crypto/logic checks, 1879 live verifier checks across 1762 module-tagged \`security-conformance.json\` cases [\`core\`: 1338, \`artifact-notarization\`: 148, \`webauthn-fido2\`: 74, \`bearer-sessions\`: 70, \`service-migration\`: 68, \`federated-screening\`: 64] and 90/90 module-tagged \`refusal-coverage-matrix.json\` cases, 12143 Draft 2020-12 schema checks, 39/39 exercised object types, hardened cold-observer RPC adapter \`tools/nc_rpc_adapter.py\`, and triple-file 4-mode strict-semantic AST mutation audits via \`tools/mutation_audit.py --target all --strict-semantic --min-kill-pct 100\`: \`seallink_verifier.py\` \`907/907\` \`refusal-return\` + \`693/693\` \`wrong-code\` + \`317/317\` \`boundary\` + \`466/466\` \`logic\` = \`2383/2383\` [100.0%], \`seallink_ref.py\` \`459/459\` \`refusal-return\` + \`154/154\` \`wrong-code\` + \`269/269\` \`boundary\` + \`126/126\` \`logic\` = \`1008/1008\` [100.0%], and \`nc_rpc_adapter.py\` \`24/24\` \`refusal-return\` + \`58/58\` \`boundary\` + \`26/26\` \`logic\` = \`108/108\` [100.0%] — \`3499/3499\` total, \`0\` exceptions, \`0\` survivors)
+          - Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`conformance/p2a-regtest/\`) and live **9-trace** cold-observer end-to-end proof (\`conformance/traces-regtest/\`: **89 live cold-observed \`Tier1Verifier\` verdicts** + **4 cleanly separated \`offline_supplementary_checks\`**, **19/19 non-reserved v1.0 \`OP_RETURN\` action bytes [\`0x01\`–\`0x14\` excl. \`0x06\`]**, exact **\`240 sat\` P2A dust floor** with live \`239 sat\` \`dust\` rejection, \`final_tip_height: 1145\`, \`1179.64 s\`, Traces 01–09 covering all \`draft.18\` upgrades incl. cold stop-coin discovery, \`0x14\` \`L_0 -> L_1\` handover, \`service-migration\` with \`label\`, \`arbiter_or_both\` \`0x08\` branches, \`0x02\`/\`0x03\`/\`0x04\`/\`0x05\`/\`0x0a\`, and \`0x13\` \`aborted_b2_invalid\`, with \`SHA256SUMS\` and \`artifact_sha256\` verified)
 
           **SHA-256 (\`seallink-spec-${TAG}.md\`):** \`${SHA_MD}\`  
           **SHA-256 (\`seallink-spec-${TAG}.html\`):** \`${SHA_HTML}\`
@@ -161,4 +177,6 @@ jobs:
     uses: ./.github/workflows/deploy-site.yml
     with:
       version: ${{ github.ref_name }}
-    secrets: inherit
+    secrets:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -22,8 +22,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install JSON Schema validator
-        run: python3 -m pip install --quiet "jsonschema>=4.23,<5"
+      - name: Install hash-pinned JSON Schema validator
+        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
       - name: Run specification consistency, schema, and vector linter
         run: python3 tools/speclint.py --require-jsonschema
@@ -56,7 +56,7 @@ jobs:
       fail-fast: true
       matrix:
         target: [ref, verifier, adapter]
-        mode: [refusal-return, wrong-code, boundary]
+        mode: [refusal-return, wrong-code, boundary, logic]
         exclude:
           - target: adapter
             mode: wrong-code
@@ -69,8 +69,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install JSON Schema validator
-        run: python3 -m pip install --quiet "jsonschema>=4.23,<5"
+      - name: Install hash-pinned JSON Schema validator
+        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
-      - name: Run ${{ matrix.target }} ${{ matrix.mode }} mutation audit (100% kill bar)
-        run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --min-kill-pct 100
+      - name: Run ${{ matrix.target }} ${{ matrix.mode }} strict-semantic mutation audit (100% kill bar)
+        run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100

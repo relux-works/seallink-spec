@@ -19,7 +19,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.17"
+VERSION = "1.0.0-draft.18"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 

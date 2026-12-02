@@ -60,10 +60,18 @@ TARGET_FILES = {
 SKIP_FUNCTIONS = frozenset({
     "run_verifier_mutation_tests",
     "self_test",
+    "_self_test_impl",
     "main",
     "make_segwit_input",
     "make_single_use_spend_input",
     "make_name_history",
+})
+# Elliptic-curve group arithmetic primitives where `return None` encodes the algebraic point at infinity O, not a refusal guard.
+EC_IDENTITY_FUNCS = frozenset({
+    "_point_add",
+    "_point_mul",
+    "_p256_point_add",
+    "_p256_point_mul",
 })
 
 
@@ -84,10 +92,115 @@ def _load_min_sites_floor() -> dict[str, dict[str, int]]:
     return out if isinstance(out, dict) else {}
 
 
-def _is_single_line_stmt(node: ast.AST) -> bool:
-    lineno = getattr(node, "lineno", None)
-    end_lineno = getattr(node, "end_lineno", None)
-    return isinstance(lineno, int) and isinstance(end_lineno, int) and lineno == end_lineno
+def _strip_line_comment(raw_line: str) -> str:
+    code_part = raw_line
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(raw_line).readline):
+            if tok.type == tokenize.COMMENT:
+                code_part = raw_line[: tok.start[1]]
+                break
+    except tokenize.TokenError:
+        pass
+    return code_part
+
+
+def _is_null_or_type_guard(test_node: ast.AST) -> bool:
+    """Return True iff `test_node` is purely a Python null/type/truthiness safety guard (e.g. `x is None`, `not isinstance(...)`, `not x`)."""
+    if isinstance(test_node, ast.UnaryOp) and isinstance(test_node.op, ast.Not):
+        inner = test_node.operand
+        if isinstance(inner, (ast.Name, ast.Attribute, ast.Subscript)):
+            return True
+        if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name) and inner.func.id in ("isinstance", "hasattr", "callable"):
+            return True
+    if isinstance(test_node, ast.Compare):
+        if any(isinstance(op, (ast.Is, ast.IsNot, ast.In, ast.NotIn)) for op in test_node.ops):
+            return True
+    if isinstance(test_node, ast.Call) and isinstance(test_node.func, ast.Name) and test_node.func.id in ("isinstance", "hasattr", "callable"):
+        return True
+    if isinstance(test_node, ast.BoolOp):
+        return all(_is_null_or_type_guard(v) for v in test_node.values)
+    return False
+
+
+def _is_short_circuit_guard_operand(expr: ast.AST) -> bool:
+    """Return True when `expr` is a Python short-circuit safety guard whose connective inversion triggers TypeError/AttributeError/IndexError/KeyError."""
+    if _is_null_or_type_guard(expr):
+        return True
+    if isinstance(expr, (ast.Name, ast.Attribute, ast.Subscript)):
+        return True
+    # Length/bounds guard like `len(x) > 0`, `len(x) >= 2`, `pos < len(buf)`, `pos + 2 <= len(buf)`
+    if isinstance(expr, ast.Compare):
+        has_len = any(
+            isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "len"
+            for n in ast.walk(expr)
+        )
+        if has_len:
+            return True
+    return False
+
+
+def _collect_bool_logic_positions(tree: ast.AST, text: str) -> set[tuple[int, int]]:
+    """Collect (line, col) of `and`/`or` tokens belonging to semantic conditional ast.BoolOp expressions."""
+    # Map every ast.BoolOp that sits in a genuine boolean condition context (excluding value-fallback `a or []`)
+    cond_roots: list[ast.AST] = []
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.If, ast.IfExp, ast.Assert)):
+            cond_roots.append(node.test)
+        elif isinstance(node, ast.comprehension):
+            cond_roots.extend(node.ifs)
+        elif isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.Not):
+            cond_roots.append(node.operand)
+        elif isinstance(node, ast.Return) and isinstance(node.value, ast.BoolOp):
+            # Only boolean-valued returns (at least one Compare/UnaryOp(Not)/bool-predicate Call, not `return a or b`)
+            if any(isinstance(v, (ast.Compare, ast.UnaryOp, ast.BoolOp)) for v in node.value.values):
+                cond_roots.append(node.value)
+
+    target_boolops: list[ast.BoolOp] = []
+    seen_bo: set[int] = set()
+
+    def _walk_bool_expr(expr: ast.AST) -> None:
+        if isinstance(expr, ast.BoolOp) and id(expr) not in seen_bo:
+            seen_bo.add(id(expr))
+            target_boolops.append(expr)
+            for v in expr.values:
+                _walk_bool_expr(v)
+        elif isinstance(expr, ast.UnaryOp) and isinstance(expr.op, ast.Not):
+            _walk_bool_expr(expr.operand)
+        elif isinstance(expr, ast.Call) and isinstance(expr.func, ast.Name) and expr.func.id in ("any", "all", "bool"):
+            for arg in expr.args:
+                if isinstance(arg, ast.GeneratorExp):
+                    _walk_bool_expr(arg.elt)
+                    for g in arg.generators:
+                        for gf in g.ifs:
+                            _walk_bool_expr(gf)
+                else:
+                    _walk_bool_expr(arg)
+
+    for root in cond_roots:
+        _walk_bool_expr(root)
+
+    if not target_boolops:
+        return set()
+
+    # Tokenize once and map each connective between values[i] and values[i+1] in each semantic ast.BoolOp
+    toks = list(tokenize.generate_tokens(io.StringIO(text).readline))
+    kw_toks = [t for t in toks if t.type == tokenize.NAME and t.string in ("and", "or")]
+    allowed: set[tuple[int, int]] = set()
+    for bo in target_boolops:
+        op_str = "and" if isinstance(bo.op, ast.And) else "or"
+        vals = bo.values
+        for i in range(len(vals) - 1):
+            lhs, rhs = vals[i], vals[i + 1]
+            # Skip direct Python short-circuit safety guards where inverting connective inevitably crashes with AttributeError/TypeError/IndexError/KeyError
+            if _is_short_circuit_guard_operand(lhs) or _is_null_or_type_guard(rhs):
+                continue
+            l_end = (lhs.end_lineno or lhs.lineno, lhs.end_col_offset or 0)
+            r_start = (rhs.lineno, rhs.col_offset)
+            for t in kw_toks:
+                if t.string == op_str and l_end <= t.start and t.end <= r_start:
+                    allowed.add((t.start[0], t.start[1]))
+                    break
+    return allowed
 
 
 def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_key: str = "verifier") -> list[dict[str, Any]]:
@@ -104,10 +217,51 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
 
     tree = ast.parse(text)
     skip_lines: set[int] = set()
+    tail_ret_none_lines: set[int] = set()
+    except_ret_none_lines: set[int] = set()
+    null_guard_ret_none_lines: set[int] = set()
+    no_fallthrough_ret_lines: set[int] = set()
+    while_lt_lines: set[int] = set()
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in SKIP_FUNCTIONS:
-            for ln_s in range(node.lineno, (node.end_lineno or node.lineno) + 1):
-                skip_lines.add(ln_s)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.name in SKIP_FUNCTIONS:
+                for ln_s in range(node.lineno, (node.end_lineno or node.lineno) + 1):
+                    skip_lines.add(ln_s)
+            if node.body and isinstance(node.body[-1], ast.Return):
+                no_fallthrough_ret_lines.add(node.body[-1].lineno)
+                if isinstance(node.body[-1].value, ast.Constant) and node.body[-1].value.value is None:
+                    tail_ret_none_lines.add(node.body[-1].lineno)
+        elif isinstance(node, ast.ExceptHandler):
+            for st in ast.walk(node):
+                if isinstance(st, ast.Return):
+                    no_fallthrough_ret_lines.add(st.lineno)
+                    if isinstance(st.value, ast.Constant) and st.value.value is None:
+                        except_ret_none_lines.add(st.lineno)
+        elif isinstance(node, ast.If):
+            if _is_null_or_type_guard(node.test):
+                for st in node.body:
+                    if isinstance(st, ast.Return):
+                        no_fallthrough_ret_lines.add(st.lineno)
+                        if isinstance(st.value, ast.Constant) and st.value.value is None:
+                            null_guard_ret_none_lines.add(st.lineno)
+        elif isinstance(node, ast.While):
+            for ln_w in range(node.test.lineno, (node.test.end_lineno or node.test.lineno) + 1):
+                while_lt_lines.add(ln_w)
+            for st in ast.walk(node):
+                if isinstance(st, ast.Return):
+                    no_fallthrough_ret_lines.add(st.lineno)
+
+    def _vr_verdict(expr: ast.AST | None) -> str | None:
+        if (
+            isinstance(expr, ast.Call)
+            and isinstance(expr.func, ast.Name)
+            and expr.func.id == "VerifierResult"
+            and expr.args
+            and isinstance(expr.args[0], ast.Constant)
+            and isinstance(expr.args[0].value, str)
+        ):
+            return expr.args[0].value
+        return None
 
     reg_codes = _load_registered_refusal_codes()
     sites: list[dict[str, Any]] = []
@@ -119,39 +273,74 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
         for node in ast.walk(tree):
             if not isinstance(node, (ast.Return, ast.Raise)):
                 continue
-            if not _is_single_line_stmt(node):
-                continue
             ln = node.lineno
+            end_ln = node.end_lineno or ln
             if ln in skip_lines or ln in seen_ret_lines:
                 continue
-            raw_line = lines[ln - 1]
-            # Strip trailing comment using tokenize so code checks never depend on `#` comments
-            code_part = raw_line
-            try:
-                for tok in tokenize.generate_tokens(io.StringIO(raw_line).readline):
-                    if tok.type == tokenize.COMMENT:
-                        code_part = raw_line[: tok.start[1]]
-                        break
-            except tokenize.TokenError:
-                pass
-            s = code_part.strip()
-            # Ensure standalone statement on its line (not `if x: return False` inline)
-            if not (s.startswith("return ") or s.startswith("raise ")):
+            stmt_code_lines = [_strip_line_comment(lines[li - 1]) for li in range(ln, end_ln + 1)]
+            first_s = stmt_code_lines[0].strip()
+            # Ensure standalone statement on its starting line (not `if x: return False` inline)
+            if not (first_s.startswith("return") or first_s.startswith("raise")):
                 continue
-            m = REFUSAL_CODE_RE.search(code_part)
-            is_reg_code = bool(m and (not reg_codes or m.group(1) in reg_codes))
-            if is_reg_code and m is not None:
+            joined_s = " ".join(x.strip() for x in stmt_code_lines if x.strip())
+
+            # Find registered refusal code anywhere inside single-line OR multi-line return/raise (D18-M15)
+            code_match: tuple[int, re.Match[str]] | None = None
+            for offset_i, cp_i in enumerate(stmt_code_lines):
+                m_i = REFUSAL_CODE_RE.search(cp_i)
+                if m_i is not None and (not reg_codes or m_i.group(1) in reg_codes):
+                    code_match = (ln + offset_i, m_i)
+                    break
+
+            ret_val = node.value if isinstance(node, ast.Return) else None
+            vr_v = _vr_verdict(ret_val)
+            is_false_tuple = (
+                isinstance(ret_val, ast.Tuple)
+                and len(ret_val.elts) >= 2
+                and isinstance(ret_val.elts[0], ast.Constant)
+                and ret_val.elts[0].value is False
+            )
+
+            if code_match is not None:
+                code_ln, m = code_match
                 seen_ret_lines.add(ln)
-                if "refusal-return" in modes:
+                if "refusal-return" in modes and vr_v != "ADMIT":
+                    mut_kind = "pass"
+                    mut_extra: dict[str, Any] = {}
+                    if vr_v == "REFUSE":
+                        mut_kind = "admit_vr"
+                    elif isinstance(ret_val, ast.Constant) and isinstance(ret_val.value, str):
+                        mut_kind = "return_none"
+                    elif isinstance(ret_val, ast.Tuple) and len(ret_val.elts) >= 2:
+                        e0 = ret_val.elts[0]
+                        if is_false_tuple and _vr_verdict(ret_val.elts[1]) == "REFUSE":
+                            mut_kind = "admit_vr_tuple"
+                            mut_extra["arity"] = len(ret_val.elts)
+                        elif isinstance(e0, ast.Constant) and e0.value in ("revoked", "unavailable") and len(ret_val.elts) == 3:
+                            mut_kind = "active_seal"
+                        elif is_false_tuple:
+                            if target_key == "ref":
+                                mut_kind = "false_tuple"
+                            elif ln in no_fallthrough_ret_lines:
+                                mut_kind = "clear_code_none"
+                                mut_extra["arity"] = len(ret_val.elts)
+                            else:
+                                mut_kind = "pass"
+                        elif ln in no_fallthrough_ret_lines:
+                            mut_kind = "clear_code_none"
+                            mut_extra["arity"] = len(ret_val.elts)
                     sites.append({
                         "target": target_key,
                         "file": rel_file,
                         "op": "refusal-return",
                         "line": ln,
+                        "end_line": end_ln,
+                        "mut_kind": mut_kind,
+                        **mut_extra,
                         "function": fn_at_line[ln],
                         "code": m.group(1),
                         "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
-                        "text": s[:110],
+                        "text": joined_s[:110],
                     })
                 if "wrong-code" in modes:
                     old_c = m.group(1)
@@ -160,14 +349,14 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                         "target": target_key,
                         "file": rel_file,
                         "op": "wrong-code",
-                        "line": ln,
+                        "line": code_ln,
                         "c0": m.start(1),
                         "c1": m.end(1),
                         "new": new_c,
                         "function": fn_at_line[ln],
                         "code": f"{old_c}->{new_c}",
                         "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
-                        "text": s[:110],
+                        "text": joined_s[:110],
                     })
             elif (
                 "refusal-return" in modes
@@ -181,29 +370,84 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                     "file": rel_file,
                     "op": "refusal-return",
                     "line": ln,
+                    "end_line": end_ln,
+                    "mut_kind": "return_true",
                     "function": fn_at_line[ln],
                     "code": "return False",
                     "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
-                    "text": s[:110],
+                    "text": joined_s[:110],
+                })
+            elif "refusal-return" in modes and is_false_tuple:
+                # D18-M15: Non-code `return (False, ...)` tuple rejection guard
+                seen_ret_lines.add(ln)
+                assert isinstance(ret_val, ast.Tuple)
+                if _vr_verdict(ret_val.elts[1]) == "REFUSE":
+                    mk_ft = "admit_vr_tuple"
+                    ex_ft: dict[str, Any] = {"arity": len(ret_val.elts)}
+                elif target_key != "ref" and ln in no_fallthrough_ret_lines and not all(isinstance(e, ast.Constant) for e in ret_val.elts):
+                    mk_ft = "clear_second_none"
+                    ex_ft = {"arity": len(ret_val.elts)}
+                else:
+                    mk_ft = "false_tuple" if (target_key == "ref" or ln in no_fallthrough_ret_lines) else "pass"
+                    ex_ft = {}
+                sites.append({
+                    "target": target_key,
+                    "file": rel_file,
+                    "op": "refusal-return",
+                    "line": ln,
+                    "end_line": end_ln,
+                    "mut_kind": mk_ft,
+                    **ex_ft,
+                    "function": fn_at_line[ln],
+                    "code": "return (False, ...)",
+                    "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
+                    "text": joined_s[:110],
+                })
+            elif (
+                "refusal-return" in modes
+                and isinstance(node, ast.Return)
+                and isinstance(node.value, ast.Constant)
+                and node.value.value is None
+                and fn_at_line[ln] not in EC_IDENTITY_FUNCS
+                and ln not in tail_ret_none_lines
+                and ln not in except_ret_none_lines
+                and ln not in null_guard_ret_none_lines
+            ):
+                # D18-M15: Early `return None` validation guard (excludes function tails, except fallbacks & null/type guards)
+                seen_ret_lines.add(ln)
+                sites.append({
+                    "target": target_key,
+                    "file": rel_file,
+                    "op": "refusal-return",
+                    "line": ln,
+                    "end_line": end_ln,
+                    "mut_kind": "pass",
+                    "function": fn_at_line[ln],
+                    "code": "return None",
+                    "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
+                    "text": joined_s[:110],
                 })
             elif "refusal-return" in modes and isinstance(node, ast.Raise) and node.exc is not None:
-                # Also capture non-code raises (e.g. ValueError/RuntimeError/PermissionError guards)
-                if target_key in ("adapter", "verifier") and isinstance(node.exc, ast.Call):
+                # D18-M15: Capture non-code raises (ValueError/RuntimeError/PermissionError) across ALL targets (incl. multi-line)
+                if isinstance(node.exc, ast.Call):
                     fn_name = getattr(node.exc.func, "id", "")
-                    if fn_name in ("PermissionError", "RuntimeError"):
+                    if fn_name in ("ValueError", "PermissionError", "RuntimeError"):
                         seen_ret_lines.add(ln)
                         sites.append({
                             "target": target_key,
                             "file": rel_file,
                             "op": "refusal-return",
                             "line": ln,
+                            "end_line": end_ln,
+                            "mut_kind": "pass",
                             "function": fn_at_line[ln],
                             "code": f"raise {fn_name}",
                             "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
-                            "text": s[:110],
+                            "text": joined_s[:110],
                         })
 
     if "boundary" in modes or "logic" in modes:
+        logic_positions = _collect_bool_logic_positions(tree, text) if "logic" in modes else set()
         toks = list(tokenize.generate_tokens(io.StringIO(text).readline))
         for tok in toks:
             ln = tok.start[0]
@@ -213,6 +457,8 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
             if ln in skip_lines:
                 continue
             if "boundary" in modes and tok.type == tokenize.OP and tok.string in BOUNDARY_SWAP:
+                if tok.string == "<" and ln in while_lt_lines:
+                    continue
                 new_op = BOUNDARY_SWAP[tok.string]
                 sites.append({
                     "target": target_key,
@@ -228,6 +474,8 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                     "text": raw_line.strip()[:110],
                 })
             if "logic" in modes and tok.type == tokenize.NAME and tok.string in ("and", "or"):
+                if (ln, tok.start[1]) not in logic_positions:
+                    continue
                 new_kw = "or" if tok.string == "and" else "and"
                 sites.append({
                     "target": target_key,
@@ -249,14 +497,49 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
 
 def _apply_mutation(orig_lines: list[str], site: dict[str, Any]) -> str:
     lidx = site["line"] - 1
+    end_lidx = site.get("end_line", site["line"]) - 1
     orig_line = orig_lines[lidx]
     mut_lines = list(orig_lines)
     if site["op"] == "refusal-return":
         indent = orig_line[: len(orig_line) - len(orig_line.lstrip())]
-        if site.get("code") == "return False":
-            mut_lines[lidx] = indent + "return True  # MUTANT"
+        mk = site.get("mut_kind")
+        if mk == "return_true" or site.get("code") == "return False":
+            mut_lines[lidx : end_lidx + 1] = [indent + "return True  # MUTANT"]
+        elif mk == "admit_vr":
+            mut_lines[lidx : end_lidx + 1] = [indent + 'return VerifierResult("ADMIT", None)  # MUTANT']
+        elif mk == "admit_vr_tuple":
+            # Keep ok=False so caller immediately returns the forged VerifierResult("ADMIT", None) without unpacking missing ctx keys!
+            arity = int(site.get("arity", 2))
+            if arity == 3:
+                mut_lines[lidx : end_lidx + 1] = [indent + 'return False, VerifierResult("ADMIT", None), {}  # MUTANT']
+            else:
+                mut_lines[lidx : end_lidx + 1] = [indent + 'return False, VerifierResult("ADMIT", None)  # MUTANT']
+        elif mk == "return_none":
+            mut_lines[lidx : end_lidx + 1] = [indent + "return None  # MUTANT"]
+        elif mk == "active_seal":
+            mut_lines[lidx : end_lidx + 1] = [indent + 'return "active", None, None  # MUTANT']
+        elif mk == "clear_code_none":
+            block = "\n".join(orig_lines[lidx : end_lidx + 1])
+            code_lit = f'"{site["code"]}"'
+            if " if " in block and int(site.get("arity", 2)) == 2:
+                mut_lines[lidx : end_lidx + 1] = [indent + "return None, None  # MUTANT"]
+            elif code_lit in block:
+                mut_lines[lidx : end_lidx + 1] = block.replace(code_lit, "None", 1).splitlines()
+            else:
+                mut_lines[lidx : end_lidx + 1] = [indent + "pass  # MUTANT"]
+        elif mk == "clear_second_none":
+            arity = int(site.get("arity", 2))
+            if arity == 3:
+                mut_lines[lidx : end_lidx + 1] = [indent + "return False, None, {}  # MUTANT"]
+            else:
+                mut_lines[lidx : end_lidx + 1] = [indent + "return False, None  # MUTANT"]
+        elif mk == "false_tuple":
+            # Flip leading False -> True inside tuple return (preserves tuple arity for strict semantic bypass!)
+            block = "\n".join(orig_lines[lidx : end_lidx + 1])
+            replaced = re.sub(r"\bFalse\b", "True", block, count=1)
+            mut_lines[lidx : end_lidx + 1] = replaced.splitlines()
         else:
-            mut_lines[lidx] = indent + "pass  # MUTANT"
+            mut_lines[lidx : end_lidx + 1] = [indent + "pass  # MUTANT"]
     else:
         mut_lines[lidx] = orig_line[: site["c0"]] + site["new"] + orig_line[site["c1"] :]
     return "\n".join(mut_lines) + "\n"
@@ -483,6 +766,9 @@ def _run_forked_oracle(
                 import speclint as sp  # type: ignore[import-not-found]
                 assert preloaded_vectors is not None
                 errs: list[str] = []
+                # Run fast verifier unit regression suite (~50 ms, strict API contracts + Wave-2/4 suites) FIRST!
+                if hasattr(sv, "self_test"):
+                    sv.self_test()
                 # Coverage-guided fast-kill hint probe (pure ordering hint; full oracle ALWAYS runs if hints pass!)
                 if hint_cases:
                     for hkind, hcase in hint_cases:

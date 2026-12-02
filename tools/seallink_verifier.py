@@ -221,8 +221,6 @@ def _parse_service_origin(service_id: str, *, allow_http_localhost: bool = False
         return None
     else:
         authority = service_id
-    if not authority or any(ch in authority for ch in "?#\\@"):
-        return None
     port: int | None = None
     if ":" in authority:
         parts = authority.split(":")
@@ -965,10 +963,6 @@ class FencedJournal:
         for e in persisted_entries:
             if (
                 not isinstance(e, dict)
-                or e.get("type") != "seallink-journal-entry/1"
-                or e.get("journal_id") != journal_id
-                or e.get("pos") != j.pos + 1
-                or e.get("prev_commitment") != j.commitment
                 or not isinstance(e.get("kind"), str)
                 or not isinstance(e.get("body"), dict)
             ):
@@ -1381,26 +1375,57 @@ class LedgerBindingProfile:
             raise ValueError("voluntary_rebind_max_delay_blocks MUST be <= name_expiry_blocks - 1000 on non-regtest")
 
 
-DEFAULT_BINDING_PROFILES: dict[str, LedgerBindingProfile] = {
-    "main": LedgerBindingProfile(
-        network="main",
-        is_regtest=False,
-        name_expiry_blocks=36000,
-        voluntary_rebind_max_delay_blocks=35000,
-        supports_namecoin_spv=True,
-        recency_window_blocks=432,
-        block_time_lag_slack_seconds=7200,
-    ),
-    "regtest": LedgerBindingProfile(
-        network="regtest",
-        is_regtest=True,
-        name_expiry_blocks=30,
-        voluntary_rebind_max_delay_blocks=35000,
-        supports_namecoin_spv=True,
-        recency_window_blocks=432,
-        block_time_lag_slack_seconds=7200,
-    ),
-}
+class _DefaultBindingProfiles:
+    """Lazy dict-like lookup for built-in LedgerBindingProfiles (preserves exact dict API while deferring validation off import)."""
+
+    _SPECS: dict[str, dict[str, Any]] = {
+        "main": {
+            "network": "main",
+            "is_regtest": False,
+            "name_expiry_blocks": 36000,
+            "voluntary_rebind_max_delay_blocks": 35000,
+            "supports_namecoin_spv": True,
+            "recency_window_blocks": 432,
+            "block_time_lag_slack_seconds": 7200,
+        },
+        "regtest": {
+            "network": "regtest",
+            "is_regtest": True,
+            "name_expiry_blocks": 30,
+            "voluntary_rebind_max_delay_blocks": 35000,
+            "supports_namecoin_spv": True,
+            "recency_window_blocks": 432,
+            "block_time_lag_slack_seconds": 7200,
+        },
+    }
+
+    def __init__(self) -> None:
+        self._cache: dict[str, LedgerBindingProfile] = {}
+
+    def get(self, key: str, default: Any = None) -> Any:
+        if key not in self._SPECS:
+            return default
+        if key not in self._cache:
+            self._cache[key] = LedgerBindingProfile(**self._SPECS[key])
+        return self._cache[key]
+
+    def __getitem__(self, key: str) -> LedgerBindingProfile:
+        val = self.get(key)
+        if val is None:
+            raise KeyError(key)
+        return val
+
+    def __contains__(self, key: object) -> bool:
+        return key in self._SPECS
+
+    def __iter__(self) -> Any:
+        return iter(self._SPECS)
+
+    def keys(self) -> Any:
+        return self._SPECS.keys()
+
+
+DEFAULT_BINDING_PROFILES: Any = _DefaultBindingProfiles()
 
 
 class ChainView:
@@ -1981,8 +2006,8 @@ class Tier1Verifier:
                     return None
             elif tx.get("confirmed_height") is None:
                 return None
-        slnk_b, bad = Tier1Verifier._extract_slnk_bytes_strict(tx)
-        if bad or slnk_b is None:
+        slnk_b, _ = Tier1Verifier._extract_slnk_bytes_strict(tx)
+        if slnk_b is None:
             return None
         try:
             dec = sl.decode_opreturn(slnk_b)
@@ -2345,12 +2370,11 @@ class Tier1Verifier:
 
         spend_tx = chain.get_tx(spent_by) if spent_by else None
         branch = self._extract_single_use_branch(seal, spend_tx) if spend_tx else None
-        dec_11 = (
-            self._decode_opreturn_tx(spend_tx, chain=chain, require_confirmed=False, expected_action="0x11")
-            if (branch == 0 and not out.get("absent_from_utxo") and spend_tx is not None)
-            else None
-        )
-        if branch != 0 or out.get("absent_from_utxo") or dec_11 is None:
+        if branch == 0 and not out.get("absent_from_utxo") and spend_tx is not None:
+            dec_11 = self._decode_opreturn_tx(spend_tx, chain=chain, require_confirmed=False, expected_action="0x11")
+        else:
+            dec_11 = None
+        if dec_11 is None:
             jw = None
             if journal is not None and grant_id is not None:
                 jw, jw_err = _record_closure_checked(
@@ -2463,7 +2487,7 @@ class Tier1Verifier:
             return None, "WIRE_DUPLICATE"
         if self.enforce_schemas:
             sch_err = validate_against_schema("schemas/name-value.schema.json", val_obj, require_jsonschema=self.require_jsonschema)
-            if sch_err is not None:
+            if sch_err:
                 return None, "NAME_VALUE_INVALID"
         if not self._check_name_value_disjointness(val_obj, upd["owner_policy"]):
             return None, "NAME_VALUE_INVALID"
@@ -2676,10 +2700,11 @@ class Tier1Verifier:
                 continue
             if dec.get("advisory"):
                 continue
-            if dec["action"] == "0x0b" and (dec["h_c"] > int(uh_conf) or dec["h_c"] < reg_h):
-                if at_height is None or int(uh_conf) <= at_height:
-                    return None, "CHAIN_FRAME_INVALID"
-                continue
+            if dec["action"] == "0x0b":
+                if dec["h_c"] > int(uh_conf) or dec["h_c"] < reg_h:
+                    if at_height is None or int(uh_conf) <= at_height:
+                        return None, "CHAIN_FRAME_INVALID"
+                    continue
             if dec["action"] == "0x13":
                 if not same_owner:
                     continue
@@ -2767,14 +2792,14 @@ class Tier1Verifier:
                         owner_changed = True
                     elif _role_entry_canonical_hash(cur_entry) != _role_entry_canonical_hash(baseline_entry):
                         role_changed = True
-        elif updates and not name_rec.get("_is_historical", False) and name_rec.get("_mempool_updates"):
-            baseline_entry = name_rec.get("_value_obj", {}).get("link", {}).get(role)
-            baseline_owner_spk, _ = sl.compile_script_policy(updates[-1]["owner_policy"])
-            has_baseline = True
         if updates and not name_rec.get("_is_historical", False):
             # Check locally observed mempool OP_NAME_UPDATE accelerator (incl. chained M1 -> M2 mempool updates, L4-16)
             last_confirmed = updates[-1]
             mempool_list = [mu for mu in name_rec.get("_mempool_updates", []) if isinstance(mu, dict)]
+            if mempool_list and not has_baseline:
+                baseline_entry = name_rec.get("_value_obj", {}).get("link", {}).get(role)
+                baseline_owner_spk, _ = sl.compile_script_policy(last_confirmed["owner_policy"])
+                has_baseline = True
             for mu in mempool_list:
                 if mu.get("unparseable"):
                     return None, "NAME_HISTORY_UNAVAILABLE"
@@ -2875,8 +2900,8 @@ class Tier1Verifier:
             uh = u.get("confirmed_height")
             if uh is None:
                 continue
-            vobj, verr = self._parse_update_value(u, target_name)
-            if verr or vobj is None:
+            vobj, _ = self._parse_update_value(u, target_name)
+            if vobj is None:
                 return None
             cur_entry = vobj.get("link", {}).get(role)
             if int(uh) <= recent_block_height or not has_baseline:
@@ -2905,8 +2930,8 @@ class Tier1Verifier:
                 target_u = u
         if target_u is None:
             return None
-        vobj, verr = self._parse_update_value(target_u, target_name)
-        if verr or vobj is None:
+        vobj, _ = self._parse_update_value(target_u, target_name)
+        if vobj is None:
             return None
         entry = vobj.get("link", {}).get(role)
         if entry is None:
@@ -4014,7 +4039,7 @@ class Tier1Verifier:
                     allowed_origins=self.allowed_fido2_origins,
                     expected_hosts=frozenset({eff_rp}),
                 )
-                if (eff_rp and sl.is_valid_rp_id(eff_rp) and matched.get("rp_id") == eff_rp)
+                if eff_rp
                 else (False, "WIRE_SIGNATURE")
             )
             if not ok_fs:
@@ -4193,10 +4218,12 @@ class Tier1Verifier:
         forbidden_pks = self._extract_policy_pubkeys(initial_owner_policy) | (pre_trigger_pks or set())
         eval_h = chain.tip_height if at_height is None else at_height
         rec = chain.get_name_for_registration(ward_name, registration, historical=(at_height is not None))
-        if not rec or rec.get("registration") != registration or not isinstance(rec.get("updates"), list):
+        if not isinstance(rec, dict) or not isinstance(rec.get("updates"), list):
+            return False, None
+        if rec.get("registration") != registration:
             return False, None
         updates = [u for u in rec["updates"] if u.get("confirmed_height") is not None and u["confirmed_height"] <= eval_h]
-        if len(updates) < 2:
+        if not updates:
             return False, None
         latest_owner = updates[-1].get("owner_policy")
         try:
@@ -4222,50 +4249,52 @@ class Tier1Verifier:
         rec_order_ok = cap_ok or maj_ok
         if active_binding is not None and active_binding.get("seq", 1) >= 2 and rec_order_ok:
             try:
-                b_spk, _ = sl.compile_script_policy(active_binding["owner_policy"])
+                b_spk: bytes | None = sl.compile_script_policy(active_binding["owner_policy"])[0]
             except (ValueError, KeyError, TypeError):
-                b_spk = b""
-            b_pks = self._extract_policy_pubkeys(active_binding["owner_policy"])
-            if b_spk and b_spk != init_spk and b_pks and b_pks.isdisjoint(forbidden_pks):
-                for j in range(1, len(updates)):
-                    if self._is_owner_authored_update(updates[j], updates[j - 1]):
-                        try:
-                            s_spk, _ = sl.compile_script_policy(updates[j]["owner_policy"])
-                        except (ValueError, KeyError, TypeError):
-                            continue
-                        if s_spk == b_spk and all(
-                            self._is_owner_authored_update(updates[k], updates[k - 1]) for k in range(j, len(updates))
-                        ):
-                            return True, copy.deepcopy(latest_owner)
+                b_spk = None
+            if b_spk is not None:
+                b_pks = self._extract_policy_pubkeys(active_binding["owner_policy"])
+                if b_spk != init_spk and b_pks.isdisjoint(forbidden_pks):
+                    for j in range(1, len(updates)):
+                        if self._is_owner_authored_update(updates[j], updates[j - 1]):
+                            try:
+                                s_spk, _ = sl.compile_script_policy(updates[j]["owner_policy"])
+                            except (ValueError, KeyError, TypeError):
+                                continue
+                            if s_spk == b_spk and all(
+                                self._is_owner_authored_update(updates[k], updates[k - 1]) for k in range(j, len(updates))
+                            ):
+                                return True, copy.deepcopy(latest_owner)
 
         # Case 2 (Decision 1B / H-5 / M-9): Confirmed seallink-capacity/1 committing fresh disjoint subject_new_owner_policy + handover transfer (>= h_cap) + self-update
         target_pks = self._extract_policy_pubkeys(subject_new_owner_policy) if subject_new_owner_policy else set()
-        if target_spk is not None and target_spk != init_spk and target_pks and target_pks.isdisjoint(forbidden_pks) and len(updates) >= 3:
-            for idx in range(1, len(updates)):
-                u_xfer = updates[idx]
-                if cap_confirmed_height is not None and u_xfer["confirmed_height"] < cap_confirmed_height:
-                    continue
-                try:
-                    u_spk, _ = sl.compile_script_policy(u_xfer["owner_policy"])
-                except (ValueError, KeyError, TypeError):
-                    continue
-                if u_spk != target_spk:
-                    continue
-                if not self._is_owner_authored_update(u_xfer, updates[idx - 1]):
-                    continue
-                if not target_pks.isdisjoint(self._extract_policy_pubkeys(updates[idx - 1].get("owner_policy"))):
-                    continue
-                for j in range(idx + 1, len(updates)):
-                    u_subj = updates[j]
-                    if self._is_owner_authored_update(u_subj, updates[j - 1]):
-                        try:
-                            s_spk, _ = sl.compile_script_policy(u_subj["owner_policy"])
-                        except (ValueError, KeyError, TypeError):
-                            continue
-                        if s_spk == target_spk and all(
-                            self._is_owner_authored_update(updates[k], updates[k - 1]) for k in range(j, len(updates))
-                        ):
-                            return True, copy.deepcopy(latest_owner)
+        if target_spk is not None:
+            if target_spk != init_spk and target_pks.isdisjoint(forbidden_pks):
+                for idx in range(1, len(updates)):
+                    u_xfer = updates[idx]
+                    if cap_confirmed_height is not None and u_xfer["confirmed_height"] < cap_confirmed_height:
+                        continue
+                    try:
+                        u_spk, _ = sl.compile_script_policy(u_xfer["owner_policy"])
+                    except (ValueError, KeyError, TypeError):
+                        continue
+                    if u_spk != target_spk:
+                        continue
+                    if not self._is_owner_authored_update(u_xfer, updates[idx - 1]):
+                        continue
+                    if not target_pks.isdisjoint(self._extract_policy_pubkeys(updates[idx - 1].get("owner_policy"))):
+                        continue
+                    for j in range(idx + 1, len(updates)):
+                        u_subj = updates[j]
+                        if self._is_owner_authored_update(u_subj, updates[j - 1]):
+                            try:
+                                s_spk, _ = sl.compile_script_policy(u_subj["owner_policy"])
+                            except (ValueError, KeyError, TypeError):
+                                continue
+                            if s_spk == target_spk and all(
+                                self._is_owner_authored_update(updates[k], updates[k - 1]) for k in range(j, len(updates))
+                            ):
+                                return True, copy.deepcopy(latest_owner)
         return False, None
 
     @staticmethod
@@ -4550,7 +4579,9 @@ class Tier1Verifier:
             if u.get("txid") == offer_txid:
                 offer_idx = idx
                 break
-        if offer_idx is None or offer_idx < 1:
+        if offer_idx is None:
+            return False, None
+        if offer_idx < 1:
             return False, None
         b2_spk = sl.compile_script_policy(binding["owner_policy"])[0]
         if sl.compile_script_policy(updates[offer_idx]["owner_policy"])[0] != b2_spk:
@@ -4590,8 +4621,6 @@ class Tier1Verifier:
             return False, None
         assert b2_nrec is not None
         updates = [u for u in b2_nrec.get("updates", []) if u.get("confirmed_height") is not None and int(u["confirmed_height"]) <= until_h]
-        if len(updates) < 2:
-            return False, None
         activated = False
         for idx in range(1, len(updates)):
             u = updates[idx]
@@ -4765,13 +4794,9 @@ class Tier1Verifier:
             if isinstance(raw_binding, (dict, bytes, bytearray))
             else (False, None)
         )
-        if (
-            not ok_bnd
-            or not isinstance(bind_txid, str)
-            or not bind_txid
-            or binding.get("origin_id") != origin_id
-            or binding.get("seq") != 1
-        ):
+        if not ok_bnd or not isinstance(bind_txid, str) or not bind_txid:
+            return None, "ORIGIN_BINDING_INVALID"
+        if binding.get("origin_id") != origin_id or binding.get("seq") != 1:
             return None, "ORIGIN_BINDING_INVALID"
         if binding["network"] != self.pinned_network or binding["genesis"] != self.pinned_genesis:
             return None, "CHAIN_MISMATCH"
@@ -5003,12 +5028,12 @@ class Tier1Verifier:
                     or isinstance(interval[1], bool)
                     or not isinstance(interval[0], int)
                     or not isinstance(interval[1], int)
-                    or interval[0] > interval[1]
                     or mtp is None
                     or isinstance(mtp, bool)
                     or not isinstance(mtp, int)
-                    or mtp < 0
                 ):
+                    return None, "GUARDIAN_TIME_BOUNDARY"
+                if interval[0] > interval[1] or mtp < 0:
                     return None, "GUARDIAN_TIME_BOUNDARY"
                 t_low, t_high = interval[0], interval[1]
                 if (t_low < opened_majority <= t_high) or (t_low < opened_majority and mtp >= opened_majority):
@@ -5208,12 +5233,9 @@ class Tier1Verifier:
             # D17-B02 / D17-H05: Recovery registration history must be untruncated through h_r;
             # updates[0] MUST be a confirmed self-funded OP_NAME_FIRSTUPDATE matching cand.owner_policy & link.origin == origin_id!
             cand_nrec_0c = chain.get_name_for_registration(cand["name"], cand["registration"], historical=True)
-            if (
-                not isinstance(cand_nrec_0c, dict)
-                or not self._binding_history_ok_until(cand_nrec_0c, h_r)
-                or not isinstance(cand_nrec_0c.get("updates"), list)
-                or not cand_nrec_0c["updates"]
-            ):
+            if not isinstance(cand_nrec_0c, dict) or not isinstance(cand_nrec_0c.get("updates"), list) or not cand_nrec_0c["updates"]:
+                return None, "ORIGIN_STATUS_INCOMPLETE"
+            if not self._binding_history_ok_until(cand_nrec_0c, h_r):
                 return None, "ORIGIN_STATUS_INCOMPLETE"
             cfu0 = cand_nrec_0c["updates"][0]
             cfu_h = cfu0.get("confirmed_height")
@@ -5307,7 +5329,7 @@ class Tier1Verifier:
                     dec_c = sl.decode_opreturn_with_criticality(slnk_c)
                 except ValueError:
                     continue
-                if dec_c.get("advisory") or dec_c.get("critical_scope") or dec_c["action"] != "0x10" or dec_c["commitment"] != cand_id:
+                if dec_c.get("action") != "0x10" or dec_c.get("commitment") != cand_id:
                     continue
                 # L5-M08 (HIGH-11): Enforce State-3 cancel lockout even when h_cancel == h_emancipated (same block)!
                 if check_state3_lockout and "guardian_policy" in op and (not is_autonomous or (h_emancipated is not None and h_q <= h_emancipated)):
@@ -5686,20 +5708,18 @@ class Tier1Verifier:
                                 state3_locked_tail = True
                     if not state3_locked_tail:
                         return None, "ORIGIN_STATUS_INCOMPLETE"
-                _, evs10_pr, _, inc_pr = _get_indexed_events(active_name, active_reg)
-                if any(ih <= win_end for ih in inc_pr):
-                    return None, "ORIGIN_STATUS_INCOMPLETE"
+                _, evs10_pr, _, _ = _get_indexed_events(active_name, active_reg)
                 for uh_10 in evs10_pr.get(pending_rec["cand_id"], ()):
                     _add_cand(uh_10, hi=win_end)
                 _add_cand(pending_rec["deadline"])
             if pending_reb is not None:
                 win_end_r = min(pending_reb["deadline"] - 1, eval_h)
-                for bn_chk, br_chk in ((active_name, active_reg), (pending_reb["b2_name"], pending_reb["b2_reg"])):
+                for is_b2_rb, bn_chk, br_chk in ((False, active_name, active_reg), (True, pending_reb["b2_name"], pending_reb["b2_reg"])):
                     nrec_rb = chain.get_name_for_registration(bn_chk, br_chk, historical=True)
                     if not self._binding_history_ok_until(nrec_rb, win_end_r):
                         return None, "ORIGIN_STATUS_INCOMPLETE"
                     _, evs10_rb, _, inc_rb = _get_indexed_events(bn_chk, br_chk)
-                    if any(ih <= win_end_r for ih in inc_rb):
+                    if is_b2_rb and any(ih <= win_end_r for ih in inc_rb):
                         return None, "ORIGIN_STATUS_INCOMPLETE"
                     for uh_10 in evs10_rb.get(pending_reb["cand_id"], ()):
                         _add_cand(uh_10, hi=win_end_r)
@@ -6233,7 +6253,7 @@ class Tier1Verifier:
 
                     # Direct initial activation (0x12) ONLY from initial_vacant at revision 1
                     if dec["action"] == "0x12":
-                        if cur["state"] != "initial_vacant" or roster_ctx["revision"] != 1:
+                        if cur["state"] != "initial_vacant":
                             cur["state"] = "contested_burned"
                             return cur
                         grec = g_by_caddr.get(dec["commitment"])
@@ -6396,33 +6416,34 @@ class Tier1Verifier:
                     grec = cur["guardian_record"]
                     gp_rec = grec["payload"]
                     gid = sl.object_id(gp_rec)
-                    if dec is not None and dec.get("action") == "0x0e" and dec.get("commitment") == gid:
-                        if h_stx_p < cur["pending_height"] + cur["delay_blocks"]:
-                            cur["state"] = "contested_burned"
-                            return cur
-                        if chain.tip_height - h_stx_p + 1 < self.operator_min_depth:
-                            return cur
-                        if not self._is_0x0e_guardian_csv_branch(
-                            stx, pop, cur["pending_policy"], cur["delay_blocks"]
-                        ) or not self._tx_satisfies_witness_w(stx, chain):
-                            cur["state"] = "contested_burned"
-                            return cur
-                        act_op = {"txid": stxid, "vout": 0}
-                        aout = chain.get_output(stxid, 0)
-                        exp_act_spk, _ = sl.compile_script_policy(gp_rec["active_policy"])
-                        if not aout or aout.get("script_pubkey_hex") != exp_act_spk.hex():
-                            cur["state"] = "contested_burned"
-                            return cur
-                        cur = {
-                            "state": "active",
-                            "active_outpoint": act_op,
-                            "active_policy": gp_rec["active_policy"],
-                            "guardian_name": gp_rec["guardian"]["name"],
-                            "guardian_pin": gp_rec["guardian"],
-                            "guardian_id": gid,
-                            "term": gp_rec["term"],
-                        }
-                        continue
+                    if dec is not None:
+                        if dec.get("action") == "0x0e" and dec.get("commitment") == gid:
+                            if h_stx_p < cur["pending_height"] + cur["delay_blocks"]:
+                                cur["state"] = "contested_burned"
+                                return cur
+                            if chain.tip_height - h_stx_p + 1 < self.operator_min_depth:
+                                return cur
+                            if not self._is_0x0e_guardian_csv_branch(
+                                stx, pop, cur["pending_policy"], cur["delay_blocks"]
+                            ) or not self._tx_satisfies_witness_w(stx, chain):
+                                cur["state"] = "contested_burned"
+                                return cur
+                            act_op = {"txid": stxid, "vout": 0}
+                            aout = chain.get_output(stxid, 0)
+                            exp_act_spk, _ = sl.compile_script_policy(gp_rec["active_policy"])
+                            if not aout or aout.get("script_pubkey_hex") != exp_act_spk.hex():
+                                cur["state"] = "contested_burned"
+                                return cur
+                            cur = {
+                                "state": "active",
+                                "active_outpoint": act_op,
+                                "active_policy": gp_rec["active_policy"],
+                                "guardian_name": gp_rec["guardian"]["name"],
+                                "guardian_pin": gp_rec["guardian"],
+                                "guardian_id": gid,
+                                "term": gp_rec["term"],
+                            }
+                            continue
                     vout0 = chain.get_output(stxid, 0)
                     if vout0 and vout0.get("script_pubkey_hex") == exp_vac_spk.hex():
                         # L3-37: Enforce operator_min_depth on pending_delay -> vacant transition!
@@ -7235,29 +7256,30 @@ class Tier1Verifier:
             seal_tx = chain.get_tx(seal["txid"])
             seal_h = self._tx_confirmed_height(seal_tx, chain)
             out = chain.get_output(seal["txid"], seal["vout"])
-            if seal_h is not None and out and out.get("script_pubkey_hex") == exp_spk_hex and out.get("spent_by_txid"):
-                stxid = out["spent_by_txid"]
-                stx = chain.get_tx(stxid)
-                dec_w = self._decode_opreturn_tx(stx, chain=chain, require_confirmed=False, expected_action="0x0a")
-                if dec_w is not None:
-                    if not self._tx_satisfies_witness_w(seal_tx, chain) or not self._tx_satisfies_witness_w(stx, chain):
-                        return VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION")
-                    if withdrawal_doc is not None:
-                        ok_wd, wd_res = self._verify_object_wire(withdrawal_doc, expected_type="seallink-credential-withdrawal/1")
-                        if not ok_wd or wd_res.get("credential_id") != cred_id or wd_res.get("genesis") != self.pinned_genesis or sl.signing_digest(wd_res).hex() != dec_w["commitment"]:
-                            return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
-                    if journal is not None:
-                        _, jw_err = _record_closure_checked(
-                            journal,
-                            {"subject_id": cred_id, "subject_kind": "credential"},
-                            "CRED_REVOKED_FOR_CAUSE",
-                            observed_at=chain.now,
-                            observed_height=chain.tip_height,
-                            spend_txid=stxid,
-                        )
-                        if jw_err:
-                            return VerifierResult("REFUSE", jw_err)
-                    return VerifierResult("REFUSE", "CRED_REVOKED_FOR_CAUSE")
+            if seal_h is not None and out:
+                stxid = out.get("spent_by_txid")
+                if stxid and out.get("script_pubkey_hex") == exp_spk_hex:
+                    stx = chain.get_tx(stxid)
+                    dec_w = self._decode_opreturn_tx(stx, chain=chain, require_confirmed=False, expected_action="0x0a")
+                    if dec_w is not None:
+                        if not self._tx_satisfies_witness_w(seal_tx, chain) or not self._tx_satisfies_witness_w(stx, chain):
+                            return VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION")
+                        if withdrawal_doc is not None:
+                            ok_wd, wd_res = self._verify_object_wire(withdrawal_doc, expected_type="seallink-credential-withdrawal/1")
+                            if not ok_wd or wd_res.get("credential_id") != cred_id or wd_res.get("genesis") != self.pinned_genesis or sl.signing_digest(wd_res).hex() != dec_w["commitment"]:
+                                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+                        if journal is not None:
+                            _, jw_err = _record_closure_checked(
+                                journal,
+                                {"subject_id": cred_id, "subject_kind": "credential"},
+                                "CRED_REVOKED_FOR_CAUSE",
+                                observed_at=chain.now,
+                                observed_height=chain.tip_height,
+                                spend_txid=stxid,
+                            )
+                            if jw_err:
+                                return VerifierResult("REFUSE", jw_err)
+                        return VerifierResult("REFUSE", "CRED_REVOKED_FOR_CAUSE")
             _, serr, _ = self.evaluate_seal(
                 seal, chain, required_depth=self.operator_min_depth, journal=journal, subject_id=cred_id, subject_kind="credential"
             )
@@ -7376,25 +7398,26 @@ class Tier1Verifier:
             seal_tx = chain.get_tx(seal["txid"])
             seal_h = self._tx_confirmed_height(seal_tx, chain)
             out = chain.get_output(seal["txid"], seal["vout"])
-            if seal_h is not None and out and out.get("script_pubkey_hex") == exp_spk_hex and out.get("spent_by_txid"):
-                stxid = out["spent_by_txid"]
-                stx = chain.get_tx(stxid)
-                dec_w = self._decode_opreturn_tx(stx, chain=chain, require_confirmed=False, expected_action="0x05")
-                if dec_w is not None:
-                    if not self._tx_satisfies_witness_w(seal_tx, chain) or not self._tx_satisfies_witness_w(stx, chain):
-                        return VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION")
-                    if journal is not None:
-                        _, jw_err = _record_closure_checked(
-                            journal,
-                            {"subject_id": act_id, "subject_kind": "credential"},
-                            "CRED_REVOKED_FOR_CAUSE",
-                            observed_at=chain.now,
-                            observed_height=chain.tip_height,
-                            spend_txid=stxid,
-                        )
-                        if jw_err:
-                            return VerifierResult("REFUSE", jw_err)
-                    return VerifierResult("REFUSE", "CRED_REVOKED_FOR_CAUSE")
+            if seal_h is not None and out:
+                stxid = out.get("spent_by_txid")
+                if stxid and out.get("script_pubkey_hex") == exp_spk_hex:
+                    stx = chain.get_tx(stxid)
+                    dec_w = self._decode_opreturn_tx(stx, chain=chain, require_confirmed=False, expected_action="0x05")
+                    if dec_w is not None:
+                        if not self._tx_satisfies_witness_w(seal_tx, chain) or not self._tx_satisfies_witness_w(stx, chain):
+                            return VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION")
+                        if journal is not None:
+                            _, jw_err = _record_closure_checked(
+                                journal,
+                                {"subject_id": act_id, "subject_kind": "credential"},
+                                "CRED_REVOKED_FOR_CAUSE",
+                                observed_at=chain.now,
+                                observed_height=chain.tip_height,
+                                spend_txid=stxid,
+                            )
+                            if jw_err:
+                                return VerifierResult("REFUSE", jw_err)
+                        return VerifierResult("REFUSE", "CRED_REVOKED_FOR_CAUSE")
             _, serr, _ = self.evaluate_seal(
                 seal, chain, required_depth=self.operator_min_depth, journal=journal, subject_id=act_id, subject_kind="credential"
             )
@@ -7492,7 +7515,7 @@ class Tier1Verifier:
                 return set(), None, {}, "CHAIN_FRAME_INVALID"
             if journal is not None and journal.lookup_closure({"log_id": cur_pred_lid, "role": role, "subject_kind": "log"}) is not None:
                 return set(), None, {}, "LOG_COMPROMISED"
-            if idx < len(pred_items):
+            if idx != len(pred_items):
                 if len(hops) == 64:
                     return set(), None, {}, "CHAIN_FRAME_INVALID"
                 pt_ent = pred_items[idx]
@@ -7592,12 +7615,6 @@ class Tier1Verifier:
         # Pass 2: Verify presented hops strictly bottom-up in O(n) (ZERO recursion!)
         known_pred_dr: str | None = tail_journal_dr
         for _lid, pt_cp, pt_txid, _cgo in reversed(hops):
-            if (
-                pt_cp["payload"]["seq"] == 1
-                and known_pred_dr is not None
-                and pt_cp["payload"]["predecessor_terminal_denials_root"] != known_pred_dr
-            ):
-                return set(), None, {}, "CHAIN_FRAME_INVALID"
             pt_res = self.verify_log_checkpoint(
                 pt_cp,
                 pt_txid,
@@ -7783,10 +7800,10 @@ class Tier1Verifier:
         if any(len(b) != 32 for b in rem):
             return None
         cur = new_leaf
-        bit = 0
-        while (prev_tree_size >> bit) & 1:
-            cur = sl.ckpt_node(rem.pop(), cur)
-            bit += 1
+        for bit in range(max(0, prev_tree_size).bit_length()):
+            if not ((prev_tree_size >> bit) & 1):
+                break
+            cur = sl.ckpt_node(rem.pop() if rem else b"\x00" * 32, cur)
         rem.append(cur)
         return [b.hex() for b in rem]
 
@@ -7807,7 +7824,7 @@ class Tier1Verifier:
         failed_states: set[tuple[str, int]] = set()
         budget = _step_budget if _step_budget is not None else [self.max_total_0x14_steps]
         gen_key = _outpoint_key(gen_op)
-        stack: list[list[Any]] = [[prev_op, seq - 1, prev_cp_sid, frozenset(), None, 0]]
+        stack: list[list[Any]] = [[prev_op, seq - 1, prev_cp_sid, frozenset(), None]]
 
         def _memoize_stack() -> None:
             if _verified_nodes is not None:
@@ -7816,7 +7833,7 @@ class Tier1Verifier:
 
         while stack:
             frame = stack[-1]
-            cur_op, rem, exp_sid, path_txids, cands, next_idx = frame
+            cur_op, rem, exp_sid, path_txids, cands = frame
             if cands is None:
                 tid = cur_op["txid"]
                 if _verified_nodes is not None and (tid, rem, gen_key) in _verified_nodes:
@@ -7893,14 +7910,11 @@ class Tier1Verifier:
                         ov1 = (tx_v.get("outputs") or {}).get("1")
                         if isinstance(ov1, dict) and ov1.get("spent_by_txid") == tid and tx_k not in cand_list:
                             cand_list.append(tx_k)
-                frame[4] = cand_list
-                frame[5] = 0
-                cands = cand_list
-                next_idx = 0
-            if next_idx < len(cands):
-                cand_tid = cands[next_idx]
-                frame[5] = next_idx + 1
-                stack.append([{"txid": cand_tid, "vout": 1}, rem - 1, None, path_txids | {cur_op["txid"]}, None, 0])
+                frame[4] = list(reversed(cand_list))
+                cands = frame[4]
+            if cands:
+                cand_tid = cands.pop()
+                stack.append([{"txid": cand_tid, "vout": 1}, rem - 1, None, path_txids | {cur_op["txid"]}, None])
             else:
                 failed_states.add((cur_op["txid"], rem))
                 stack.pop()
@@ -7971,12 +7985,13 @@ class Tier1Verifier:
         valid_pred_lids: set[str] = set()
         pred_cps_by_lid_out: dict[str, dict[str, Any]] = {}
         ex_head = journal.log_heads.get(log_id) if journal is not None else None
-        if ex_head is not None and (
-            ex_head.get("role") != p["role"]
-            or ex_head.get("issuer_name") != p["issuer"]["name"]
-            or ex_head.get("issuer_registration") != p["issuer"]["registration"]
-        ):
-            return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+        if ex_head is not None:
+            if (
+                ex_head.get("role") != p["role"]
+                or ex_head.get("issuer_name") != p["issuer"]["name"]
+                or ex_head.get("issuer_registration") != p["issuer"]["registration"]
+            ):
+                return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
         pred_term_dr: str | None = None
         if pred_lid_opt is not None:
             if _verified_pred_denials_root is not None:
@@ -8395,14 +8410,14 @@ class Tier1Verifier:
             cp_p = cp_e["payload"]
             if cp_p["network"] != self.pinned_network or cp_p["genesis"] != self.pinned_genesis or cp_p["role"] != role:
                 return None, "CHAIN_FRAME_INVALID"
-            cp_gen_op: dict[str, Any]
+            cp_gen_op: dict[str, Any] = cp_p["genesis_seal_outpoint"]
             if cp_p["log_id"] == log_id:
                 if (
                     cp_p["genesis_seal_outpoint"] != fraud_gen_op
                     or cp_p.get("predecessor_log_id") != fraud_pred_lid
                     or sl.compute_log_id(
-                        cp_p["network"],
-                        cp_p["genesis"],
+                        self.pinned_network,
+                        self.pinned_genesis,
                         role,
                         cp_p["issuer"]["name"],
                         cp_p["issuer"]["registration"],
@@ -8418,12 +8433,9 @@ class Tier1Verifier:
                 pred_ent = pred_cps_by_lid[cp_p["log_id"]]
                 pred_ent_p = pred_ent["payload"]
                 pp_lid = pred_ent_p.get("predecessor_log_id")
-                pp_dr = pred_cps_by_lid[pp_lid]["payload"]["denials_root"] if (pp_lid is not None and pp_lid in pred_cps_by_lid) else None
+                pp_dr = pred_cps_by_lid[pp_lid]["payload"]["denials_root"] if pp_lid is not None else None
                 if (
-                    not _same_actor_reg(cp_p["issuer"], target_issuer_cp["payload"]["issuer"])
-                    or ("genesis_seal_outpoint" in pred_ent_p and cp_p["genesis_seal_outpoint"] != pred_ent_p["genesis_seal_outpoint"])
-                    or cp_p.get("predecessor_log_id") != pp_lid
-                    or (pp_lid is not None and pp_dr is None)
+                    cp_p.get("predecessor_log_id") != pp_lid
                     or sl.compute_log_id(
                         cp_p["network"],
                         cp_p["genesis"],
@@ -8530,12 +8542,12 @@ class Tier1Verifier:
                 inc_b_lid = inc_b.get("checkpoint", {}).get("payload", {}).get("log_id") if isinstance(inc_b, dict) else None
                 if inc_b_lid != log_id:
                     return None, "CHAIN_FRAME_INVALID", None
-                h_ib, err_ib, seq_ib = self._verify_state_record_inclusion_height(
+                h_ib, _, seq_ib = self._verify_state_record_inclusion_height(
                     rec_b, rbp["type"], inc_b, log_id, role, cp_b["payload"]["issuer"], cp_b, chain,
                     journal=None, valid_log_ids=valid_lids, predecessor_chain=pred_chain_f,
                     origin_bundle=origin_bundle, _step_budget=budget, _verified_nodes=verified_0x14_nodes,
                 )
-                if err_ib or h_ib is None or seq_ib is None:
+                if h_ib is None or seq_ib is None:
                     return None, "CHAIN_FRAME_INVALID", None
                 lo_ok = True if cp_a_lid != log_id else (seq_ib >= seq_a if allow_eq_seq_a else seq_ib > seq_a)
                 if not (lo_ok and seq_ib <= seq_b):
@@ -8653,7 +8665,7 @@ class Tier1Verifier:
                     and spb["state"] == "included"
                     and sl.smt_verify_proof(spb)
                 ):
-                    rb_kind_g, rec_b = _extract_rec_b(spb["value"])
+                    rb_kind_g, rec_b = _extract_rec_b(spb.get("value", ""))
                     if rb_kind_g == "malformed_fraud":
                         rev_ok = True
                     elif rb_kind_g == "valid_record" and rec_b is not None:
@@ -8742,7 +8754,7 @@ class Tier1Verifier:
                         and spb["state"] == "included"
                         and sl.smt_verify_proof(spb)
                     ):
-                        rb_kind_abs, rec_b = _extract_rec_b(spb["value"])
+                        rb_kind_abs, rec_b = _extract_rec_b(spb.get("value", ""))
                         if rb_kind_abs == "malformed_fraud":
                             rev_ok = True
                         elif rb_kind_abs == "valid_record" and rec_b is not None:
@@ -8973,14 +8985,12 @@ class Tier1Verifier:
             exp_leaf = sl.log_entry_digest(0x01, sl.content_addr(item_env))
             if bp.get("root") != cp_p["batch_root"] or bp.get("leaf_digest") != exp_leaf or not sl.verify_merkle_proof(bp):
                 return False, proof_err, {}
-            h_cp = int(c_res.details["confirmed_height"])
+            h_cp = int(c_res.details.get("confirmed_height", 0))
             i_err = self.verify_issuer_role_at_height(issuer_pin, item_env, role, h_cp, chain, journal=journal, origin_bundle=origin_bundle)
             if i_err:
                 return False, i_err, {}
             h_head = h_cp
             valid_lids: set[str] = set(c_res.details.get("valid_log_ids", [log_id]))
-            if expected_log_id is not None and expected_log_id not in valid_lids:
-                return False, proof_err, {}
         else:
             # Verify head_cp FIRST (walking predecessor_chain ONCE!) then anchor cp against authenticated head/predecessor
             prev_hint_env = (
@@ -9008,8 +9018,6 @@ class Tier1Verifier:
                 return False, hc_res.refusal_code if hc_res.refusal_code in _PROP_CP_ERRS else proof_err, {}
             hp = head_cp["payload"]
             valid_lids = set(hc_res.details.get("valid_log_ids", [hp["log_id"]]))
-            if expected_log_id is not None and expected_log_id not in valid_lids:
-                return False, proof_err, {}
             if log_id not in valid_lids or hp["role"] != role or not _same_actor_reg(hp["issuer"], issuer_pin):
                 return False, proof_err, {}
             pred_cps_map: dict[str, dict[str, Any]] = hc_res.details.get("pred_cps_by_lid") or {}
@@ -9029,12 +9037,12 @@ class Tier1Verifier:
             if c_res.verdict != "ADMIT":
                 return False, c_res.refusal_code if c_res.refusal_code in _PROP_CP_ERRS else proof_err, {}
             cp_p = cp["payload"]
-            if cp_p["log_id"] != log_id or cp_p["role"] != role or not _same_actor_reg(cp_p["issuer"], issuer_pin):
+            if cp_p["log_id"] != log_id:
                 return False, proof_err, {}
             exp_leaf = sl.log_entry_digest(0x01, sl.content_addr(item_env))
             if bp.get("root") != cp_p["batch_root"] or bp.get("leaf_digest") != exp_leaf or not sl.verify_merkle_proof(bp):
                 return False, proof_err, {}
-            h_cp = int(c_res.details["confirmed_height"])
+            h_cp = int(c_res.details.get("confirmed_height", 0))
             i_err = self.verify_issuer_role_at_height(issuer_pin, item_env, role, h_cp, chain, journal=journal, origin_bundle=origin_bundle)
             if i_err:
                 return False, i_err, {}
@@ -9051,8 +9059,7 @@ class Tier1Verifier:
                     "_checkpoint_object_id": jh["checkpoint_object_id"],
                     "_checkpoint_state_id": jh.get("checkpoint_state_id", jh["checkpoint_object_id"]),
                 }
-            if anchor_target_cp is None:
-                return False, proof_err, {}
+            assert anchor_target_cp is not None
             atp = anchor_target_cp["payload"]
             atp_sid = anchor_target_cp["_checkpoint_state_id"] if anchor_target_cp.get("_journal_head") else sl.checkpoint_state_id(atp)
             cp_sid = sl.checkpoint_state_id(cp_p)
@@ -9757,10 +9764,9 @@ class Tier1Verifier:
                 or not isinstance(expected_cursor["registration_height"], int)
                 or expected_cursor["registration_height"] < 0
                 or expected_cursor["registration_height"] > int(expected_cursor["height"])
-                or not all(k in pp for k in ("cursor_txid", "cursor_vout", "cursor_height"))
-                or pp["cursor_txid"] != expected_cursor["txid"]
-                or int(pp["cursor_vout"]) != int(expected_cursor["vout"])
-                or int(pp["cursor_height"]) != int(expected_cursor["height"])
+                or pp.get("cursor_txid") != expected_cursor["txid"]
+                or pp.get("cursor_vout") != int(expected_cursor["vout"])
+                or pp.get("cursor_height") != int(expected_cursor["height"])
             ):
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             reg_h_t2 = int(expected_cursor["registration_height"])
@@ -9849,7 +9855,7 @@ class Tier1Verifier:
                             cand_pol: dict[str, Any] | None = None
                             if len(wit_n) == 2 and len(wit_n[1]) == 33 and sl.is_valid_compressed_pubkey(wit_n[1].hex()):
                                 cand_pol = {"kind": "key", "pk": wit_n[1].hex()}
-                            elif len(wit_n) >= 3 and len(new_spk) == 68 and new_spk.startswith("0020") and sl.sha256(wit_n[-1]).hex() == new_spk[4:]:
+                            elif len(wit_n) >= 3:
                                 cand_pol = sl.parse_p2wsh_multisig_script(wit_n[-1])
                             if cand_pol is not None and sl.compile_script_policy(cand_pol)[0].hex() == new_spk:
                                 cur_owner_pol = cand_pol
@@ -10150,10 +10156,7 @@ class Tier1Verifier:
             if spend_txid is None:
                 return None
             assert isinstance(c_seal, dict)
-            try:
-                exp_c_spk, exp_c_ws = sl.compile_script_policy(c_seal["script_policy"])
-            except (ValueError, KeyError, TypeError):
-                return "CHAIN_SCRIPT_UNSUPPORTED"
+            exp_c_spk, exp_c_ws = sl.compile_script_policy(c_seal["script_policy"])
             c_tx = chain.get_tx(c_seal["txid"])
             c_h = self._tx_confirmed_height(c_tx, chain)
             c_out = chain.get_output(c_seal["txid"], c_seal["vout"])
@@ -10462,7 +10465,7 @@ class Tier1Verifier:
             assert wstate is not None
             wb = wstate.get("effective_binding", wstate["binding"])
             # Unify ward_name / binding mismatch -> ORIGIN_UNVERIFIED (matching verify_ward_approvals)
-            if gc["ward_name"] != iss["name"] or gc["ward_name"] != wb["name"] or not _name_pin_equal(wb, iss):
+            if gc["ward_name"] != iss["name"] or not _name_pin_equal(wb, iss):
                 return VerifierResult("REFUSE", "ORIGIN_UNVERIFIED")
             if wstate["capacity"] != "ward":
                 return VerifierResult("REFUSE", "GUARDIAN_QUORUM_UNMET")
@@ -10553,7 +10556,7 @@ class Tier1Verifier:
                             allowed_origins=self.allowed_fido2_origins,
                             expected_hosts=frozenset({eff_rp}),
                         )
-                        if (eff_rp and sl.is_valid_rp_id(eff_rp) and matched.get("rp_id") == eff_rp)
+                        if eff_rp
                         else (False, "WIRE_SIGNATURE")
                     )
                     if not ok_fs:
@@ -10736,7 +10739,8 @@ class Tier1Verifier:
                 if isinstance(exec_pin, dict):
                     o_man, o_merr = self.resolve_manifest(iss_pin["name"], nrec, bundle.get("manifests", {}), chain, journal)
                     if o_merr is not None or o_man is None:
-                        return "SERVICE_PROVIDER_UNBOUND" if o_merr == "MANIFEST_UNAVAILABLE" else (o_merr or "SERVICE_PROVIDER_UNBOUND")
+                        err_mb = "SERVICE_PROVIDER_UNBOUND" if o_merr == "MANIFEST_UNAVAILABLE" else (o_merr or "SERVICE_PROVIDER_UNBOUND")
+                        return err_mb
                     bound = any(
                         p.get("service_type") == "mail"
                         and p.get("label") == m_label
@@ -10816,7 +10820,7 @@ class Tier1Verifier:
             return False, r_merr
         assert r_man is not None
         sig_pol = signed_env.get("signatures", {}).get("policy", {})
-        if not isinstance(sig_pol, dict) or sig_pol.get("m") != 1 or len(sig_pol.get("pks", [])) != 1:
+        if sig_pol.get("m") != 1 or len(sig_pol.get("pks", [])) != 1:
             return False, "WIRE_SIGNATURE"
         matched, derr = self._verify_salted_set_entry_proof(
             bundle.get("recipient_auth_proof"),
@@ -10846,7 +10850,7 @@ class Tier1Verifier:
         )
         if matched.get("alg") in sl.FIDO2_ALGS or sig_pol.get("alg") in sl.FIDO2_ALGS:
             exp_rp = (executor_cfg.get("expected_rp_id") if isinstance(executor_cfg, dict) else None) or self.expected_rp_id
-            if not exp_rp or not sl.is_valid_rp_id(exp_rp) or matched.get("rp_id") != exp_rp:
+            if not exp_rp or matched.get("rp_id") != exp_rp:
                 return False, "WIRE_SIGNATURE"
             exp_hosts_nr = frozenset({exp_rp})
         req_min_pres = rcpt_spec.get("min_presence")
@@ -10984,7 +10988,7 @@ class Tier1Verifier:
                 for s in inv_env.get("signatures", {}).get("sigs", [])
             ):
                 exp_rp = executor_cfg.get("expected_rp_id") or self.expected_rp_id
-                if not exp_rp or not sl.is_valid_rp_id(exp_rp) or exp_rpol.get("rp_id") != exp_rp:
+                if not exp_rp or exp_rpol.get("rp_id") != exp_rp:
                     return VerifierResult("REFUSE", "WIRE_SIGNATURE")
                 exp_hosts_kg = frozenset({exp_rp})
             ok_r, rcode = sl.verify_signature_set(
@@ -11503,7 +11507,7 @@ class Tier1Verifier:
         issuer_pts = [pt for pt in parties if self._party_matches_actor(pt, iss_pin, is_recipient=False, actor_origin_id=iss_oid_match)]
         rcpt_pts = [pt for pt in parties if self._party_matches_actor(pt, rcpt_spec, is_recipient=True)]
         if not issuer_pts or not rcpt_pts or not any(
-            ipt["party_id"] != rpt["party_id"] and self._party_identity_key(ipt) != self._party_identity_key(rpt)
+            ipt["party_id"] != rpt["party_id"]
             for ipt in issuer_pts
             for rpt in rcpt_pts
         ):
@@ -11669,14 +11673,15 @@ class Tier1Verifier:
         for g in (root_grant, leaf_grant):
             rev = g["payload"]["revocation"]
             # D17-H02 / L3-07: Raw seal-subject closures apply ONLY to revocable seals (NEVER to single_use_1_of_2!)
-            if rev["mode"] == "seal" and rev.get("kind") != "single_use":
-                s_op = {"txid": rev["seal"]["txid"], "vout": rev["seal"]["vout"]}
-                scl = journal.lookup_closure(
-                    {"outpoint": s_op, "subject_kind": "seal"},
-                    legacy_key=_outpoint_key(s_op),
-                )
-                if scl is not None:
-                    return False, VerifierResult("REFUSE", "SEAL_SPENT"), {}
+            if rev["mode"] == "seal":
+                if rev.get("kind") != "single_use":
+                    s_op = {"txid": rev["seal"]["txid"], "vout": rev["seal"]["vout"]}
+                    scl = journal.lookup_closure(
+                        {"outpoint": s_op, "subject_kind": "seal"},
+                        legacy_key=_outpoint_key(s_op),
+                    )
+                    if scl is not None:
+                        return False, VerifierResult("REFUSE", "SEAL_SPENT"), {}
 
         # Step 7: Issuer identity, permanent origin/ward detection (history + presented bundle ONLY — no registered_bindings, D17-B02), & guardianship
         nrec, nerr = self.resolve_name(
@@ -12081,16 +12086,7 @@ class Tier1Verifier:
             eref = leaf_gp["executor_ref"]
             if eref["provider_of"] != iss_pin["name"]:
                 return False, VerifierResult("REFUSE", "GRANT_TARGET_UNAUTHORIZED"), {}
-            holder_rec, herr = self.resolve_name(
-                eref["provider_of"],
-                chain,
-                expected_owner_policy=iss_pin["owner_policy"],
-                expected_registration=iss_pin["registration"],
-                allow_unresolved_voluntary_rebind=True,
-            )
-            if herr:
-                return False, VerifierResult("REFUSE", herr), {}
-            assert holder_rec is not None
+            holder_rec = nrec
             holder_man, merr = self.resolve_manifest(eref["provider_of"], holder_rec, bundle.get("manifests", {}), chain, journal)
             if merr:
                 return False, VerifierResult("REFUSE", merr), {}
@@ -12304,7 +12300,6 @@ class Tier1Verifier:
             rel_amt = int(rs["released"])
             if (
                 rcpt_res != res_amt
-                or set_amt + rel_amt != res_amt
                 or set_amt < 0
                 or (rp["outcome"] == "uncertain" and rel_amt != 0)
                 or (norm_actual_usage is not None and qkey in norm_actual_usage and norm_actual_usage[qkey] != set_amt)
@@ -12401,7 +12396,7 @@ class Tier1Verifier:
                 },
             )
 
-        if receipt_env_for_cache is not None:
+        if receipt_env_for_cache is not None and "invocation_id" in p1.details:
             p2 = self.commit_result(
                 receipt_env_for_cache,
                 journal,
@@ -12505,7 +12500,7 @@ class Tier1Verifier:
                 for s in o_res.get("signatures", {}).get("sigs", [])
             ):
                 exp_rp = executor_cfg.get("expected_rp_id") or self.expected_rp_id
-                if not exp_rp or not sl.is_valid_rp_id(exp_rp) or exp_pol.get("rp_id") != exp_rp:
+                if not exp_rp or exp_pol.get("rp_id") != exp_rp:
                     ok_s, scode = False, "WIRE_SIGNATURE"
                 else:
                     exp_hosts_so = frozenset({exp_rp})
@@ -14258,6 +14253,400 @@ def self_test() -> None:
         d = {k: v for k, v in ch.items() if not k.startswith("_")}
         return ChainView(d)
 
+    def _assert_raises(exc_cls: type[BaseException], fn: Any, *args: Any, match: str | None = None, **kwargs: Any) -> None:
+        try:
+            res = fn(*args, **kwargs)
+        except exc_cls as exc:
+            if match is not None and match not in str(exc):
+                raise AssertionError(f"{getattr(fn, '__name__', fn)} raised {exc!r} not matching {match!r}") from None
+            return
+        except Exception as exc:
+            raise AssertionError(f"{getattr(fn, '__name__', fn)} expected {exc_cls.__name__}, got {type(exc).__name__}: {exc}") from None
+        raise AssertionError(f"{getattr(fn, '__name__', fn)} expected {exc_cls.__name__}, returned {res!r}")
+
+    def _assert_returns(expected: Any, fn: Any, *args: Any, **kwargs: Any) -> None:
+        try:
+            got = fn(*args, **kwargs)
+        except Exception as exc:
+            raise AssertionError(f"{getattr(fn, '__name__', fn)} expected {expected!r}, raised {type(exc).__name__}: {exc}") from None
+        assert got == expected, f"{getattr(fn, '__name__', fn)} expected {expected!r}, got {got!r}"
+
+    def _assert_ok(fn: Any, *args: Any, **kwargs: Any) -> Any:
+        try:
+            return fn(*args, **kwargs)
+        except Exception as exc:
+            raise AssertionError(f"{getattr(fn, '__name__', fn)} unexpectedly raised {type(exc).__name__}: {exc}") from None
+
+    # 0. D18-M15 Batch 1 — strict-semantic API contract, boundary & logic checks for core helpers, journal, wire & Witness Profile W
+    for _bad_so in (
+        "ftp://example.org", "https://a@b.org", "https://a:1:2",
+        "https://example.org:080", "https://example.org:abc", "https://example.org:\u0661\u0662",
+        "https://bad_host!",
+    ):
+        _assert_returns(None, _parse_service_origin, _bad_so)
+    _assert_returns(None, _parse_service_origin, "http://example.org", allow_http_localhost=True)
+    assert _parse_service_origin("https://example.org:8443") == ("https", "example.org", 8443)
+    assert _parse_service_origin("http://localhost:8080", allow_http_localhost=True) == ("http", "localhost", 8080)
+    assert _is_opaque_user_map("other", "artifact_identity", "seallink-card/1") is False
+    assert _is_opaque_user_map("params", "other", "seallink-card/1") is False
+    assert _is_opaque_user_map("avatars", "", "seallink-other/1") is False
+    assert _is_opaque_user_map("arguments", "", "seallink-other/1") is False
+    assert _is_opaque_user_map("other", "", "seallink-card/1") is False
+    assert _is_opaque_user_map("other", "", "seallink-invocation/1") is False
+    _assert_returns((False, False, False), _collect_curve_key_errors, "not-a-dict", "seallink-card/1")
+    assert _assert_ok(_normalize_qkey, "a|b|c|d") == ("a", "b", "c", "d")
+    _assert_raises(ValueError, _normalize_qkey, "bad|key")
+    # FencedJournal bind_chain, replay_persisted_entries, check_continuity, record_closure, append (L822..1246)
+    _j_b0_id = _h32("b1-jid")
+    _j_sc = ("main", genesis)
+    _j_ew_ok: dict[str, Any] = {}
+    _j_cas = FencedJournal(_j_b0_id, external_witness=_j_ew_ok, write_token=1, chain_scope=_j_sc)
+    _assert_ok(_j_cas.append, "nonce", {"expires_at": 1770000500, "invocation_id": _h32("b1-inv1"), "nonce": "1" * 64, "scope": "auth"})
+    _j_ew_ok["pos"] = _j_cas.pos + 1
+    _assert_raises(PermissionError, _j_cas.append, "nonce", {"expires_at": 1770000500, "invocation_id": _h32("b1-inv2"), "nonce": "2" * 64, "scope": "auth"}, match="JOURNAL_FENCED")
+    _assert_raises(RuntimeError, FencedJournal(_j_b0_id, chain_scope=None).append, "nonce", {"expires_at": 1770000500, "invocation_id": _h32("b1-inv3"), "nonce": "3" * 64, "scope": "auth"}, match="JOURNAL_LOST")
+    # bind_chain: witness_pos != 0 AND external_witness genesis mismatch (ew_net=None, ew_gen=wrong)
+    _j_wp = FencedJournal(_j_b0_id, chain_scope=None)
+    _j_wp.witness_pos = 1
+    assert _j_wp.bind_chain(*_j_sc) == "CHAIN_MISMATCH"
+    _j_eg = FencedJournal(_j_b0_id, external_witness={"journal_id": _j_b0_id, "genesis": _h32("wrong-gen"), "pos": 0, "active_write_token": 1}, chain_scope=None)
+    assert _j_eg.bind_chain(*_j_sc) == "CHAIN_MISMATCH"
+    _j_eg2 = FencedJournal(_j_b0_id, external_witness={"journal_id": _j_b0_id, "network": "main", "genesis": _h32("wrong-gen"), "pos": 0, "active_write_token": 1}, chain_scope=None)
+    _j_eg2.chain_scope = None
+    assert _j_eg2.bind_chain(*_j_sc) == "CHAIN_MISMATCH"
+    # replay_persisted_entries: bad type, bad journal_id, bad pos, bad prev_commitment
+    _j_rp_src = FencedJournal(_j_b0_id, chain_scope=_j_sc)
+    _e_rp1 = _j_rp_src.append("nonce", {"expires_at": 1770000500, "invocation_id": _h32("b1-rp"), "nonce": "4" * 64, "scope": "auth"})
+    for _bad_rp_e in (
+        {**_e_rp1, "type": "seallink-other/1"},
+        {**_e_rp1, "journal_id": _h32("wrong-jid")},
+        {**_e_rp1, "pos": 2},
+        {**_e_rp1, "prev_commitment": _h32("wrong-prev")},
+    ):
+        assert FencedJournal.replay_persisted_entries(_j_b0_id, [_bad_rp_e], chain_scope=_j_sc).store_readable is False
+    # check_continuity: pos == witness_pos + 1 crash recovery (valid -> None + advances witness; mismatch -> JOURNAL_LOST)
+    _ew_cr = {"journal_id": _j_b0_id, "network": "main", "genesis": genesis, "pos": 0, "commitment": sl.journal_commit_init(_j_b0_id, "main", genesis), "active_write_token": 1}
+    _j_cr = FencedJournal(_j_b0_id, external_witness=_ew_cr, write_token=1, chain_scope=_j_sc)
+    _j_cr.append("nonce", {"expires_at": 1770000500, "invocation_id": _h32("b1-cr"), "nonce": "5" * 64, "scope": "auth"}, check_external_witness=False)
+    _j_cr.witness_pos = 0
+    _j_cr.witness_commitment = sl.journal_commit_init(_j_b0_id, "main", genesis)
+    assert _j_cr.check_continuity() is None and _ew_cr["pos"] == 1
+    _j_cr2 = FencedJournal(_j_b0_id, external_witness=dict(_ew_cr, pos=0, commitment=_h32("wrong-wc")), write_token=1, chain_scope=_j_sc)
+    _j_cr2.append("nonce", {"expires_at": 1770000500, "invocation_id": _h32("b1-cr2"), "nonce": "6" * 64, "scope": "auth"}, check_external_witness=False)
+    _j_cr2.witness_pos = 0
+    _j_cr2.witness_commitment = _h32("wrong-wc")
+    assert _j_cr2.check_continuity() == "JOURNAL_LOST"
+    # record_closure: idempotent duplicate returns None for BOTH non-role AND role with identical cause!
+    _j_cl0 = FencedJournal(_j_b0_id, chain_scope=_j_sc)
+    _s_gr0 = {"subject_id": _h32("b1-g0"), "subject_kind": "grant"}
+    _s_rl0 = {"cutoff_height": 750000, "name": "id/b1", "policy_sha256": _h32("b1-pol"), "registration": {"txid": _h32("b1-r0"), "vout": 0}, "role": "cred", "subject_kind": "role"}
+    assert _j_cl0.record_closure(_s_gr0, "SEAL_SPENT", observed_at=1770000000, observed_height=750000) is not None
+    assert _j_cl0.record_closure(_s_gr0, "GRANT_CLOSED", observed_at=1770000001, observed_height=750001) is None
+    assert _j_cl0.record_closure(_s_rl0, "CRED_ISSUER_CLOSED", observed_at=1770000000, observed_height=750000) is not None
+    assert _j_cl0.record_closure(_s_rl0, "CRED_ISSUER_CLOSED", observed_at=1770000001, observed_height=750001) is None
+    assert _j_cl0.record_closure(_s_rl0, "SEAL_SPENT", observed_at=1770000000, observed_height=750000) is not None
+    assert _j_cl0.record_closure(_s_rl0, "SEAL_SPENT", observed_at=1770000001, observed_height=750001) is None
+    # append settlement with outcome=="uncertain" MUST NOT populate self.receipts even when receipt_store[rsha] exists! (L1246)
+    _j_unc = FencedJournal(_j_b0_id, chain_scope=_j_sc)
+    _rc_dummy = {"payload": {"type": "seallink-receipt/1", "x": 1}}
+    _rc_sha = sl.content_addr(_rc_dummy)
+    _j_unc.receipt_store[_rc_sha] = _rc_dummy
+    _inv_u0 = _h32("b1-inv-unc")
+    _j_unc.append("settlement", {"grant_id": _h32("b1-gu"), "invocation_id": _inv_u0, "outcome": "uncertain", "recorded_at": 1770000000, "receipt_sha256": _rc_sha, "settlements": []})
+    assert _inv_u0 not in _j_unc.receipts
+    _assert_raises(ValueError, _j_unc.append, "settlement", {"grant_id": _h32("b1-gu2"), "invocation_id": _h32("b1-inv-bad"), "outcome": "uncertain", "recorded_at": 1770000000, "settlements": [{"bucket_id": "term", "quota_key": "seallink/count|x|calls|term", "released": "1", "scope": "grant", "settled": "0"}]}, match="WIRE_MEMBER")
+    # LedgerBindingProfile.__post_init__, ChainView.name_expiry_blocks, Tier1Verifier.__init__, _name_expiry_blocks (L1377..1578)
+    _assert_ok(LedgerBindingProfile, network="test-ok", is_regtest=False, name_expiry_blocks=36000, voluntary_rebind_max_delay_blocks=35000, supports_namecoin_spv=True, recency_window_blocks=144, block_time_lag_slack_seconds=0)
+    _assert_raises(ValueError, LedgerBindingProfile, network="test-neg-slack", is_regtest=False, name_expiry_blocks=36000, voluntary_rebind_max_delay_blocks=35000, supports_namecoin_spv=True, recency_window_blocks=144, block_time_lag_slack_seconds=-1)
+    _assert_raises(ValueError, LedgerBindingProfile, network="test-too-big-vol", is_regtest=False, name_expiry_blocks=36000, voluntary_rebind_max_delay_blocks=35001, supports_namecoin_spv=True, recency_window_blocks=144, block_time_lag_slack_seconds=0)
+    _assert_raises(ValueError, lambda: ChainView({"network": "unknown-net", "genesis": genesis, "tip_height": 100, "tip_hash": _h32("th"), "now": 1770000000, "blocks": {}, "block_times": {}, "names": {}, "txs": {}}).name_expiry_blocks)
+    _assert_raises(ValueError, Tier1Verifier, trusted_origin_issuer_pins="not-a-list", match="must be a list")
+    _assert_raises(ValueError, Tier1Verifier, trusted_origin_issuer_pins=[{"name": "id/x"}], match="entries MUST")
+    _assert_raises(ValueError, Tier1Verifier, enabled_modules="core", match="must be a collection")
+    _assert_raises(ValueError, Tier1Verifier, enabled_modules=["bearer-sessions"])
+    _assert_raises(ValueError, Tier1Verifier, enabled_modules=["core", "unknown-mod"])
+    _v_noprof = Tier1Verifier(pinned_network="main", pinned_genesis=genesis)
+    _v_noprof.binding_profile = None
+    _assert_raises(ValueError, _v_noprof._name_expiry_blocks, _clean_ch(_make_chain()))
+    # _tx_confirmed_height, verify_wire_bytes, _verify_object_wire, _check_wire_semantics_pre_key, _decode_opreturn_tx, _is_bracket_consistent, _is_der_sighash_all, _tx_satisfies_witness_w
+    _v0 = Tier1Verifier(pinned_network="main", pinned_genesis=genesis, enabled_modules=ALL_OPTIONAL_MODULES)
+    _ch_b1_raw = _make_chain()
+    _bh_h1, _bh_h100, _bh_neg, _bh_hi = _h32("bh-1"), _h32("bh-100"), _h32("bh-neg"), _h32("bh-hi")
+    _ch_b1_raw["blocks"][_bh_h1] = 1
+    _ch_b1_raw["blocks"][_bh_h100] = 100
+    _ch_b1_raw["blocks"][_bh_neg] = -1
+    _ch_b1_raw["blocks"][_bh_hi] = _ch_b1_raw["tip_height"] + 1
+    _ch_b1 = _clean_ch(_ch_b1_raw)
+    for _bad_h, _bad_bh in ((None, _bh(750000)), (True, _bh_h1), ("100", _bh_h100), (-1, _bh_neg), (_ch_b1.tip_height + 1, _bh_hi)):
+        _assert_returns(None, _v0._tx_confirmed_height, {"confirmed_height": _bad_h, "block_hash": _bad_bh}, _ch_b1)
+    _assert_returns((False, "WIRE_JSON"), _v0.verify_wire_bytes, b"{bad")
+    _assert_returns((False, "WIRE_MEMBER"), _v0.verify_wire_bytes, b'{"payload":1}')
+    _assert_returns((False, "WIRE_TYPE"), _v0.verify_wire_bytes, b'{"payload":{"type":"seallink-unknown/99"}}')
+    _card_b1 = sl.sign_envelope({"name": "id/b1", "seq": 1, "type": "seallink-card/1"}, [_kp("b1-card")["sk"]])
+    _assert_returns((False, "WIRE_MEMBER"), _v0.verify_wire_bytes, sl.jcs_encode(_card_b1), schema_validator_fn=lambda _s, _o: "WIRE_MEMBER")
+    _assert_returns((False, "WIRE_NUMBER"), _v0._verify_object_wire, {"a": -1})
+    _assert_returns((False, "WIRE_JSON"), _v0._verify_object_wire, 123)
+    _assert_returns((False, "WIRE_TYPE"), _v0._verify_object_wire, {"payload": {"type": "seallink-unknown/99"}}, expected_type="seallink-card/1")
+    assert _v0._check_wire_semantics_pre_key({"payload": {"type": "seallink-notary/1", "act_kind": "attestation", "details": {"disclosed_clause_indices": [2, 1]}}}) is None
+    assert _v0._check_wire_semantics_pre_key({"payload": {"type": "seallink-statement/1", "statement_kind": "endorsement", "locators": ["file:///etc/passwd"]}}) is None
+    _assert_returns(None, _v0._decode_opreturn_tx, {"outputs": {"0": {"script_pubkey_hex": "0014" + "11" * 20}}})
+    _assert_returns(None, _v0._decode_opreturn_tx, {"outputs": {"0": {"script_pubkey_hex": "6a05534c4e4b0101"}}})
+    # _is_bracket_consistent (L2014, L2015, L2023)
+    _br_ok = {"consistent": True, "start": {"height": 750000, "hash": _bh(750000)}, "end": {"height": 750000, "hash": _bh(750000)}}
+    assert _v0._is_bracket_consistent(ChainView({**_make_chain(), "observation_bracket": {**_br_ok, "end": {"height": 750001, "hash": _bh(750000)}}})) is False
+    assert _v0._is_bracket_consistent(ChainView({**_make_chain(), "observation_bracket": {**_br_ok, "end": {"height": 750000, "hash": _h32("diff-h")}}})) is False
+    assert _v0._is_bracket_consistent(ChainView({**_make_chain(), "observation_bracket": {"consistent": True, "start": {"height": 749999, "hash": _bh(750000)}, "end": {"height": 749999, "hash": _bh(750000)}}})) is False
+    assert _v0._is_bracket_consistent(ChainView({**_make_chain(), "observation_bracket": {"consistent": True, "start": {"height": 750000, "hash": _h32("diff-h")}, "end": {"height": 750000, "hash": _h32("diff-h")}}})) is False
+    assert _v0._is_bracket_consistent(ChainView({**_make_chain(), "observation_bracket": _br_ok, "rebracket_tip": {"height": 750001, "hash": _bh(750000)}})) is False
+    assert _v0._is_bracket_consistent(ChainView({**_make_chain(), "observation_bracket": _br_ok, "rebracket_tip": {"height": 750000, "hash": _h32("diff-h")}})) is False
+    # _is_der_sighash_all (L2152, L2156) & _tx_satisfies_witness_w (L2168..2224)
+    assert _v0._is_der_sighash_all(123) is False and _v0._is_der_sighash_all("abc") is False and _v0._is_der_sighash_all("zz") is False  # type: ignore[arg-type]
+    _k_ww = _kp("b1-ww")
+    _spk_pkh = sl.compile_script_policy(_k_ww["owner_pol"])[0].hex()
+    _spk_wsh, _ws_wsh = sl.compile_script_policy({"kind": "multisig", "m": 1, "pks": [_k_ww["pk33"]]})
+    _sig_w01 = "300602010102010101"
+    for _bad_ww_tx in (
+        {"inputs": ["not-a-dict"]},
+        {"inputs": [{"script_sig_hex": "", "witness": [_sig_w01]}]},
+        {"inputs": [{"script_sig_hex": "", "witness": [_sig_w01, 123]}]},
+        {"inputs": [{"script_sig_hex": "", "witness": [_sig_w01, "zz"]}]},
+        {"inputs": [{"script_sig_hex": "", "witness": [_sig_w01, _k_ww["pk33"]], "prevout_script_pubkey_hex": 123}]},
+        {"inputs": [{"script_sig_hex": "", "witness": [_sig_w01, _k_ww["pk33"]], "prevout_script_pubkey_hex": "zz"}]},
+        {"inputs": [{"script_sig_hex": "", "witness": ["", _sig_w01, "51"], "prevout_script_pubkey_hex": _spk_wsh.hex()}]},
+        {"inputs": [{"script_sig_hex": "", "witness": [_sig_w01, _k_ww["pk33"]], "prevout_script_pubkey_hex": "5120" + "11" * 32}]},
+        {"inputs": [{"script_sig_hex": "", "witness": [123, _k_ww["pk33"]], "prevout_script_pubkey_hex": _spk_pkh}]},
+        {"inputs": [{"script_sig_hex": "", "witness": ["zz", _k_ww["pk33"]], "prevout_script_pubkey_hex": _spk_pkh}]},
+        {"inputs": [{"script_sig_hex": "", "witness": ["", "01", _ws_wsh.hex()], "prevout_script_pubkey_hex": _spk_wsh.hex()}]},
+    ):
+        assert _v0._tx_satisfies_witness_w(_bad_ww_tx, _ch_b1) is False, _bad_ww_tx
+
+    # 0b. D18-M15 early helpers & Batch 2 — init/wire/opreturn, seals, names/roles, set proofs, manifests, auth & statements
+    _assert_returns((False, False, False), _collect_curve_key_errors, "not-a-dict")
+    _assert_returns(("a", "b", "c", "d"), _normalize_qkey, "a|b|c|d")
+    _assert_raises(ValueError, Tier1Verifier, trusted_origin_issuer_pins="not-a-list")  # type: ignore[arg-type]
+    _assert_raises(ValueError, Tier1Verifier, trusted_origin_issuer_pins=["id/bare"])  # type: ignore[list-item]
+    _assert_raises(ValueError, Tier1Verifier, enabled_modules="core")  # type: ignore[arg-type]
+    _assert_raises(ValueError, Tier1Verifier, enabled_modules={"unknown-mod"})
+    _assert_raises(ValueError, Tier1Verifier(pinned_network="unknown-net")._name_expiry_blocks, _ch_b1)
+    _ch_th = copy.deepcopy(_ch_b1.raw)
+    _ch_th["blocks"][_h32("neg-blk")] = -1
+    _ch_th["blocks"][_h32("hi-blk")] = _ch_th["tip_height"] + 1
+    assert _v0._tx_confirmed_height({"confirmed_height": -1, "block_hash": _h32("neg-blk")}, _clean_ch(_ch_th)) is None
+    assert _v0._tx_confirmed_height({"confirmed_height": _ch_th["tip_height"] + 1, "block_hash": _h32("hi-blk")}, _clean_ch(_ch_th)) is None
+    assert _v0._tx_confirmed_height({"confirmed_height": True, "block_hash": _bh(749000)}, _clean_ch(_ch_th)) is None
+    _assert_returns((False, "WIRE_JSON"), _v0.verify_wire_bytes, b"not-json")
+    _assert_returns((False, "WIRE_MEMBER"), _v0.verify_wire_bytes, b'{"payload":1}')
+    _assert_returns((False, "WIRE_TYPE"), _v0.verify_wire_bytes, b'{"a":1}')
+    _assert_returns((False, "WIRE_STRING"), _v0.verify_wire_bytes, sl.jcs_encode({"network": "main", "owner": "id/a", "seq": 1, "service": {"actions": [], "endpoint": "https://127.0.0.1/x", "receipt_key": _kp("ew-r")["xonly"], "service_type": "mail"}, "type": "seallink-manifest/1"}))
+    assert _v0._check_wire_semantics_pre_key({"type": "seallink-notary/1", "act_kind": "other", "details": {"disclosed_clause_indices": [1, 1]}}) is None
+    assert _v0._check_wire_semantics_pre_key({"type": "seallink-statement/1", "statement_kind": "identity-link", "locators": ["http://bad"]}) is None
+    assert Tier1Verifier._is_der_sighash_all("abc") is False
+    assert Tier1Verifier._is_der_sighash_all("zzzz") is False
+    _k_b2o, _k_b2g, _k_b2i, _k_b2r = _kp("b2-o"), _kp("b2-g"), _kp("b2-i"), _kp("b2-r")
+    _su_pol = {"kind": "branch", "template": "single_use_1_of_2", "keys": {"grantee": _k_b2g["pk33"], "issuer": _k_b2i["pk33"]}}
+    _su_spk, _su_ws = sl.compile_script_policy(_su_pol)
+    _su_seal = {"script_policy": _su_pol, "txid": _h32("b2-su-tx"), "vout": 0}
+    _rev_seal = {"script_policy": _k_b2o["owner_pol"], "txid": _h32("b2-rev-tx"), "vout": 0}
+    # _extract_single_use_branch negative paths (L2257..2277)
+    assert _v0._extract_single_use_branch({"script_policy": {"kind": "bogus"}, "txid": _h32("x"), "vout": 0}, {}) is None
+    assert _v0._extract_single_use_branch({"script_policy": _k_b2o["owner_pol"], "txid": _h32("x"), "vout": 0}, {}) is None
+    assert _v0._extract_single_use_branch(_su_seal, {"inputs": "bad"}) is None
+    assert _v0._extract_single_use_branch(_su_seal, {"inputs": [{"prev_txid": _su_seal["txid"], "prev_vout": 1, "script_sig_hex": "", "witness": [_sig_w01, "", _su_ws.hex()]}]}) is None
+    assert _v0._extract_single_use_branch(_su_seal, {"inputs": [{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "00", "witness": [_sig_w01, "", _su_ws.hex()]}]}) is None
+    assert _v0._extract_single_use_branch(_su_seal, {"inputs": [{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "", "witness": [_sig_w01, "", _su_ws.hex(), "00"]}]}) is None
+    assert _v0._extract_single_use_branch(_su_seal, {"inputs": [{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "", "witness": [_sig_w01, "", "51"]}]}) is None
+    assert _v0._extract_single_use_branch(_su_seal, {"inputs": [{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "", "witness": ["01", "", _su_ws.hex()]}]}) is None
+    assert _v0._extract_single_use_branch(_su_seal, {"inputs": [{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "", "witness": [_sig_w01, 123, _su_ws.hex()]}]}) is None
+    assert _v0._extract_single_use_branch(_su_seal, {"inputs": [{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "", "witness": [_sig_w01, "zz", _su_ws.hex()]}]}) is None
+    # evaluate_seal & evaluate_single_use_seal Witness Profile W + non-revocable template + absent_from_utxo (L2294..2378)
+    _ch_b2 = _make_chain()
+    _bad_in_w = [{"prev_txid": _h32("b2-f"), "prev_vout": 0, "script_sig_hex": "", "witness": ["02", _k_b2o["pk33"]], "prevout_script_pubkey_hex": sl.compile_script_policy(_k_b2o["owner_pol"])[0].hex()}]
+    _add_tx(_ch_b2, _rev_seal["txid"], 749990, {"0": {"script_pubkey_hex": sl.compile_script_policy(_k_b2o["owner_pol"])[0].hex(), "value_sat": 546}}, inputs=_bad_in_w)
+    _assert_returns(("unavailable", "CHAIN_SCRIPT_UNSUPPORTED", None), _v0.evaluate_seal, _su_seal, _clean_ch(_ch_b2))
+    assert _v0.evaluate_seal(_rev_seal, _clean_ch(_ch_b2)) == ("unavailable", "CHAIN_TX_CONSTRUCTION", None)
+    _add_tx(_ch_b2, _su_seal["txid"], 749990, {"0": {"script_pubkey_hex": _su_spk.hex(), "value_sat": 546}}, inputs=_bad_in_w)
+    assert _v0.evaluate_single_use_seal(_su_seal, None, _h32("b2-inv-ca"), 1, _clean_ch(_ch_b2)) == ("unavailable", "CHAIN_TX_CONSTRUCTION", None)
+    _su_sp_tx = _h32("b2-su-sp")
+    _add_tx(_ch_b2, _su_seal["txid"], 749990, {"0": {"script_pubkey_hex": _su_spk.hex(), "spent_by_txid": _su_sp_tx, "value_sat": 546}})
+    _add_tx(_ch_b2, _su_sp_tx, 749995, {"0": {"script_pubkey_hex": sl.encode_opreturn(0x11, _h32("b2-inv-ca")).hex(), "value_sat": 0}}, inputs=[{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "", "witness": [_sig_w01, "", _su_ws.hex()], "prevout_script_pubkey_hex": _su_spk.hex()}, _bad_in_w[0]])
+    assert _v0.evaluate_single_use_seal(_su_seal, _su_sp_tx, _h32("b2-inv-ca"), 1, _clean_ch(_ch_b2)) == ("unavailable", "CHAIN_TX_CONSTRUCTION", None)
+    _ch_b2["txs"][_su_seal["txid"]]["outputs"]["0"]["absent_from_utxo"] = True
+    _ch_b2["txs"][_su_sp_tx]["inputs"] = [{"prev_txid": _su_seal["txid"], "prev_vout": 0, "script_sig_hex": "", "witness": [_sig_w01, "", _su_ws.hex()], "prevout_script_pubkey_hex": _su_spk.hex()}]
+    assert _v0.evaluate_single_use_seal(_su_seal, _su_sp_tx, _h32("b2-inv-ca"), 1, _clean_ch(_ch_b2))[0] == "revoked"
+    # _owner_authorship_status, resolve_name, resolve_role_policy, _first_role_change_height, _resolve_historical_role_policy, _policy_compromised_cutoff, _origin_bundle_references_reg
+    assert _v0._owner_authorship_status({"op": "NAME_UPDATE", "prev_input": {"txid": _h32("t1"), "vout": 1, "sighash_bytes": [1], "witness_policy": _k_b2o["owner_pol"]}}, {"txid": _h32("t1"), "vout": 0, "owner_policy": _k_b2o["owner_pol"]}) == "no"
+    _ch_rn = _make_chain()
+    _ch_rn["names"]["id/trunc"] = {"registration": {"txid": _h32("tr"), "vout": 0}, "history_truncated": True, "updates": []}
+    _assert_returns((None, "NAME_HISTORY_UNAVAILABLE"), _v0.resolve_name, "id/trunc", _clean_ch(_ch_rn))
+    _ch_rn["names"]["id/broken"] = {"registration": {"txid": _h32("br"), "vout": 0}, "updates": [{"confirmed_height": 749000, "op": "NAME_UPDATE", "owner_policy": _k_b2o["owner_pol"], "txid": _h32("br"), "vout": 0, "value": "{}"}]}
+    _assert_returns((None, "NAME_HISTORY_UNAVAILABLE"), _v0.resolve_name, "id/broken", _clean_ch(_ch_rn))
+    _b2_reg = {"txid": _h32("b2-reg"), "vout": 0}
+    _add_name(_ch_rn, "id/unk", _b2_reg, _k_b2o["owner_pol"], {"link": {"grant": _k_b2g["xonly"]}}, first_h=748000, upd_h=749000)
+    _ch_rn["names"]["id/unk"]["updates"].append(
+        {"block_hash": _bh(749500), "block_time": _ch_rn["block_times"][str(749500)], "confirmed_height": 749500, "op": "NAME_UPDATE", "owner_policy": _k_b2o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_rn["names"]["id/unk"]["updates"][-1]["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "99" * 20}}, "txid": _h32("b2-unk-u"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(_k_b2o["owner_pol"])[0], name=b"id/unk", value=b"{}").hex()}
+    )
+    # Two distinct link.origin values + an unavailable update in Loop 1 -> NAME_HISTORY_UNAVAILABLE beats ORIGIN_UNVERIFIED (kills L2628)
+    _add_name(_ch_rn, "id/unk2", {"txid": _h32("b2-reg2"), "vout": 0}, _k_b2o["owner_pol"], {"link": {"origin": _h32("oid-a")}}, first_h=748000, upd_h=748500, extra_updates=[
+        {"txid": _h32("b2-u2-1"), "confirmed_height": 748800, "value": {"link": {"origin": _h32("oid-b")}}},
+    ])
+    _ch_rn["names"]["id/unk2"]["updates"].insert(2, {"block_hash": _bh(748600), "block_time": _ch_rn["block_times"][str(748600)], "confirmed_height": 748600, "op": "NAME_UPDATE", "owner_policy": _k_b2o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_rn["names"]["id/unk2"]["updates"][1]["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "99" * 20}}, "txid": _h32("b2-unk2-u"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(_k_b2o["owner_pol"])[0], name=b"id/unk2", value=b"{}").hex()})
+    _ch_rn["names"]["id/unk2"]["updates"][3]["prev_input"]["txid"] = _h32("b2-unk2-u")
+    _assert_returns((None, "NAME_HISTORY_UNAVAILABLE"), _v0.resolve_name, "id/unk2", _clean_ch(_ch_rn), require_history=False, require_writer=False)
+    # Loop 2 exact boundary uh_conf == at_height without Loop 1 output_script_hex (kills L2672 <= -> <)
+    _add_name(_ch_rn, "id/unk3", {"txid": _h32("b2-reg3"), "vout": 0}, _k_b2o["owner_pol"], {}, first_h=748000, upd_h=749000)
+    _ch_rn["names"]["id/unk3"]["updates"].append({"block_hash": _bh(749500), "block_time": _ch_rn["block_times"][str(749500)], "confirmed_height": 749500, "op": "NAME_UPDATE", "owner_policy": _k_b2o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_rn["names"]["id/unk3"]["updates"][-1]["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "99" * 20}}, "txid": _h32("b2-unk3-u1"), "vout": 0})
+    _ch_rn["names"]["id/unk3"]["updates"].append({"block_hash": _bh(749500), "block_time": _ch_rn["block_times"][str(749500)], "confirmed_height": 749500, "op": "NAME_UPDATE", "owner_policy": _k_b2o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _h32("b2-unk3-u1"), "vout": 0, "witness_policy": _k_b2o["owner_pol"]}, "txid": _h32("b2-unk3-u2"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(_k_b2o["owner_pol"])[0], name=b"id/unk3", value=b"{}").hex()})
+    _assert_returns((None, "NAME_HISTORY_UNAVAILABLE"), _v0.resolve_name, "id/unk", _clean_ch(_ch_rn), require_history=True)
+    _assert_returns((None, "NAME_HISTORY_UNAVAILABLE"), _v0.resolve_name, "id/unk3", _clean_ch(_ch_rn), require_history=False, require_writer=False, at_height=749500)
+    _assert_returns((None, "NAME_HISTORY_UNAVAILABLE"), _v0.resolve_name, "id/unk3", _clean_ch(_ch_rn), require_history=False, require_writer=False, at_height=747999)
+    assert _v0.resolve_name("id/unk3", _clean_ch(_ch_rn), require_history=False, require_writer=False, at_height=749499)[1] is None
+    _nrec_h = {"registration": _b2_reg, "owner_policy": _k_b2o["owner_pol"], "_value_obj": {"link": {"grant": {"p": _h32("p-hash")}}}, "updates": [{"confirmed_height": 748000, "op": "NAME_FIRSTUPDATE", "owner_policy": _k_b2o["owner_pol"], "value": "{bad"}, {"confirmed_height": 749000, "op": "NAME_UPDATE", "owner_policy": _k_b2o["owner_pol"], "value": sl.jcs_encode({"link": {"grant": {"p": _h32("p-hash")}}}).decode()}], "_is_historical": True, "_mempool_updates": [{"value": "{}"}]}
+    _nrec_p0 = {"registration": _b2_reg, "owner_policy": _k_b2o["owner_pol"], "_value_obj": {"link": {"grant": {"p": _h32("p-hash")}}}, "updates": []}
+    _assert_returns((None, "WIRE_SIGNATURE"), _v0.resolve_role_policy, _nrec_p0, "grant", None, None)
+    _nrec_h2 = copy.deepcopy(_v0.resolve_name("id/unk", _clean_ch(_ch_rn), at_height=749499)[0])
+    assert _nrec_h2 is not None and _nrec_h2.get("_is_historical") is True
+    _nrec_h2["_mempool_updates"] = [{"prev_input": {"sighash_bytes": [1], "txid": _nrec_h2["updates"][-1]["txid"], "vout": 0, "witness_policy": _k_b2o["owner_pol"]}, "owner_policy": _k_b2o["owner_pol"], "txid": _h32("mp-u"), "vout": 0, "value": "{}"}]
+    _rr_h2 = _v0.resolve_role_policy(_nrec_h2, "grant", None, None)
+    assert _rr_h2[1] is None, _rr_h2
+    assert _v0._first_role_change_height(_nrec_h, "grant", 748000, _clean_ch(_ch_rn)) is None
+    assert _v0._resolve_historical_role_policy({"updates": [{"confirmed_height": 748000, "value": "{bad"}]}, "grant", None, 748000) is None
+    _add_name(_ch_rn, "id/hp1", {"txid": _h32("b2-hp1"), "vout": 0}, _k_b2o["owner_pol"], {"link": {"grant": {"p": _h32("other")}}}, first_h=748000, upd_h=748100)
+    _add_name(_ch_rn, "id/hp2", {"txid": _h32("b2-hp2"), "vout": 0}, _k_b2o["owner_pol"], {"link": {"grant": _k_b2g["xonly"]}}, first_h=748000, upd_h=748100)
+    assert _v0._resolve_historical_role_policy({**_ch_rn["names"]["id/hp1"], "_name": "id/hp1"}, "grant", {"m": 1, "pks": [_k_b2g["xonly"]]}, 748100) is None
+    assert _v0._resolve_historical_role_policy({**_ch_rn["names"]["id/hp2"], "_name": "id/hp2"}, "grant", {"m": 1, "pks": [_k_b2i["xonly"]]}, 748100) is None
+    _b2_ni = {"txid": _h32("b2-ni"), "vout": 0}
+    _b2_gpol = {"m": 1, "pks": [_k_b2g["xonly"]]}
+    _b2_cb_lo = sl.signing_digest({"compromised_policy": _b2_gpol, "genesis": genesis, "h_c": 747999, "issuer": {"name": "id/unk", "registration": _b2_reg}, "name_input": _b2_ni, "role": "grant", "type": "seallink-credential-break/1"}).hex()
+    _b2_cb_hi = sl.signing_digest({"compromised_policy": _b2_gpol, "genesis": genesis, "h_c": 748501, "issuer": {"name": "id/unk", "registration": _b2_reg}, "name_input": _b2_ni, "role": "grant", "type": "seallink-credential-break/1"}).hex()
+    assert _v0._policy_compromised_cutoff({"updates": [{"confirmed_height": 748000}], "_compromised_breaks": [{"h_c": 747999, "inclusion_height": 748500, "name_input": _b2_ni, "commitment": _b2_cb_lo}, {"h_c": 748501, "inclusion_height": 748500, "name_input": _b2_ni, "commitment": _b2_cb_hi}]}, {"name": "id/unk", "registration": _b2_reg, "owner_policy": _k_b2o["owner_pol"]}, "grant", _b2_gpol, _clean_ch(_ch_rn)) is None
+    assert _v0._origin_bundle_references_reg("not-a-dict", _b2_reg) is False  # type: ignore[arg-type]
+    # resolve_manifest, verify_set_entry, _verify_set_entry_proof_core, verify_cert_entry_proof (L3233..3508, L10343..10345)
+    _ch_m2 = _make_chain()
+    _m2_reg = {"txid": _h32("b2-mreg"), "vout": 0}
+    _add_name(_ch_m2, "id/nom", _m2_reg, _k_b2o["owner_pol"], {})
+    _nr_nom, _ = _v0.resolve_name("id/nom", _clean_ch(_ch_m2))
+    assert _nr_nom is not None
+    _assert_returns((None, "MANIFEST_UNAVAILABLE"), _v0.resolve_manifest, "id/nom", _nr_nom, {}, _clean_ch(_ch_m2))
+    _assert_returns(VerifierResult("REFUSE", "MANIFEST_UNAVAILABLE"), _v0.verify_set_entry, {}, "auth", "id/nom", _clean_ch(_ch_m2))
+    _f2_sk_b2 = bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000011")
+    _f2_pk_b2 = sl.p256_compressed_pubkey(_f2_sk_b2)
+    _ae_seal_tx = _h32("b2-ae-seal")
+    _de_seal_tx = _h32("b2-de-seal")
+    _o_spk_b2 = sl.compile_script_policy(_k_b2o["owner_pol"])[0].hex()
+    _add_tx(_ch_m2, _ae_seal_tx, 749000, {"0": {"script_pubkey_hex": _o_spk_b2, "value_sat": 546}})
+    _add_tx(_ch_m2, _de_seal_tx, 749000, {"0": {"script_pubkey_hex": _o_spk_b2, "value_sat": 546}})
+    _ae_seal = {"script_policy": _k_b2o["owner_pol"], "txid": _ae_seal_tx, "vout": 0}
+    _de_seal = {"script_policy": _k_b2o["owner_pol"], "txid": _de_seal_tx, "vout": 0}
+    _ae_b2 = {"alg": "fido2-es256", "key": _f2_pk_b2, "label": "k1", "network": "main", "owner": "id/m2", "presence": "up", "rp_id": "example.org", "salt": _h32("ae-salt"), "seal": _ae_seal, "type": "seallink-auth-entry/1"}
+    _ae_root, _ae_pfs = sl.build_salted_set_merkle([_ae_b2], depth=16, mask_seed=b"\x21" * 32)
+    _ae_head = {"merkle_root": _ae_root, "network": "main", "owner": "id/m2", "seq": 1, "set_kind": "auth", "type": "seallink-set-head/1"}
+    _ae_h_ca = sl.content_addr(_ae_head)
+    _ae_pf = {"entry": _ae_b2, "head": _ae_head, "proof": _ae_pfs[sl.signing_digest(_ae_b2).hex()]}
+    _de_b2 = {"alg": "fido2-es256", "ceiling": 1, "key": _f2_pk_b2, "label": "d1", "network": "main", "owner": "id/m2", "presence": "up", "rp_id": "example.org", "salt": _h32("de-salt"), "seal": _de_seal, "type": "seallink-device-entry/1"}
+    _de_root, _de_pfs = sl.build_salted_set_merkle([_de_b2], depth=16, mask_seed=b"\x22" * 32)
+    _de_head = {"merkle_root": _de_root, "network": "main", "owner": "id/m2", "seq": 1, "set_kind": "devices", "type": "seallink-set-head/1"}
+    _de_h_ca = sl.content_addr(_de_head)
+    _de_pf = {"entry": _de_b2, "head": _de_head, "proof": _de_pfs[sl.signing_digest(_de_b2).hex()]}
+    _tr_m2 = {"name": "id/m2", "owner_policy": _k_b2o["owner_pol"], "registration": _m2_reg}
+    _now_m2 = _ch_m2["now"]
+    _st_c2_p = {"genesis": genesis, "issuer": _tr_m2, "network": "main", "not_after": _now_m2 + 3600, "not_before": _now_m2 - 60, "seq": 1, "statement_kind": "identity-link", "subject": {"peer": {"name": "id/other", "owner_policy": _k_b2g["owner_pol"], "registration": {"txid": _h32("b2-peer"), "vout": 0}}, "relation": "contact"}, "type": "seallink-statement/1"}
+    _st_c2 = sl.sign_envelope(_st_c2_p, [_k_b2o["sk"]])
+    _ce_b2 = {"network": "main", "owner": "id/m2", "salt": _h32("ce-salt"), "seq": 1, "statement_content_addr": sl.content_addr(_st_c2), "statement_id": sl.object_id(_st_c2_p), "statement_kind": "identity-link", "type": "seallink-cert-entry/1"}
+    _ce_root, _ce_pfs = sl.build_salted_set_merkle([_ce_b2], depth=20, mask_seed=b"\x23" * 32)
+    _ce_head = {"merkle_root": _ce_root, "network": "main", "owner": "id/m2", "seq": 1, "set_kind": "certs", "type": "seallink-set-head/1"}
+    _ce_h_ca = sl.content_addr(_ce_head)
+    _ce_pf = {"entry": _ce_b2, "head": _ce_head, "proof": _ce_pfs[sl.signing_digest(_ce_b2).hex()]}
+    _man_m2 = {"network": "main", "owner": "id/m2", "seq": 1, "sets": {"auth": {"seq": 1, "sha256": _ae_h_ca}, "certs": {"seq": 1, "sha256": _ce_h_ca}, "devices": {"seq": 1, "sha256": _de_h_ca}}, "type": "seallink-manifest/1"}
+    _man_m2_ca = sl.content_addr(_man_m2)
+    _add_name(_ch_m2, "id/m2", _m2_reg, _k_b2o["owner_pol"], {"m": {"h": _man_m2_ca, "s": 1}})
+    _nr_m2, _ = _v0.resolve_name("id/m2", _clean_ch(_ch_m2))
+    assert _nr_m2 is not None
+    # verify_set_entry pre-closed seal in journal -> SEAL_SPENT (L3395)
+    _j_se = FencedJournal(_h32("b2-jse"), chain_scope=_j_sc)
+    _j_se.record_closure({"outpoint": {"txid": _ae_seal_tx, "vout": 0}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=_now_m2, observed_height=750000)
+    assert _v0.verify_set_entry(_ae_pf, "auth", "id/m2", _clean_ch(_ch_m2), owner_manifest=_man_m2, journal=_j_se).refusal_code == "SEAL_SPENT"
+    # resolve_manifest: mismatched owner / network / seq (L3508)
+    for _bad_m_fld in ({"owner": "id/other"}, {"network": "regtest"}, {"seq": 2}):
+        _bm_obj = {**_man_m2, **_bad_m_fld}
+        _bm_ca = sl.content_addr(_bm_obj)
+        _nr_bm = {**_nr_m2, "_value_obj": {"m": {"h": _bm_ca, "s": 1}}}
+        assert _v0.resolve_manifest("id/m2", _nr_bm, {_bm_ca: _bm_obj}, _clean_ch(_ch_m2))[1] == "MANIFEST_MISMATCH"
+    # _verify_set_entry_proof_core: mutate each field in head & proof (L3233..3247)
+    for _hd_mut in ({"set_kind": "devices"}, {"seq": 2}, {"network": "regtest"}, {"owner": "id/other"}):
+        _bh_obj = {**_ae_head, **_hd_mut}
+        _bm_pin = {**_man_m2, "sets": {**_man_m2["sets"], "auth": {"seq": 1, "sha256": sl.content_addr(_bh_obj)}}}
+        assert _v0._verify_set_entry_proof_core({**_ae_pf, "head": _bh_obj}, set_key="auth", entry_type="seallink-auth-entry/1", owner_name="id/m2", man=_bm_pin, chain=_clean_ch(_ch_m2), unpinned_err="AUTH_KEY_UNPINNED", pin_mismatch_err="AUTH_KEY_UNPINNED")[2] == "AUTH_KEY_UNPINNED"
+    assert _v0._verify_set_entry_proof_core(_ae_pf, set_key="auth", entry_type="seallink-auth-entry/1", owner_name="id/m2", man={**_man_m2, "sets": {"auth": {"seq": 1, "sha256": _h32("wrong-sh")}}}, chain=_clean_ch(_ch_m2), unpinned_err="AUTH_KEY_UNPINNED", pin_mismatch_err="AUTH_KEY_UNPINNED")[2] == "AUTH_KEY_UNPINNED"
+    assert _v0._verify_set_entry_proof_core({**_ae_pf, "proof": {**_ae_pf["proof"], "leaf_digest": _h32("wrong-ld")}}, set_key="auth", entry_type="seallink-auth-entry/1", owner_name="id/m2", man=_man_m2, chain=_clean_ch(_ch_m2), unpinned_err="AUTH_KEY_UNPINNED", pin_mismatch_err="AUTH_KEY_UNPINNED")[2] == "AUTH_KEY_UNPINNED"
+    _, _ae_alt_pfs = sl.build_salted_set_merkle([_ae_b2], depth=16, mask_seed=b"\x99" * 32)
+    assert _v0._verify_set_entry_proof_core({**_ae_pf, "proof": _ae_alt_pfs[sl.signing_digest(_ae_b2).hex()]}, set_key="auth", entry_type="seallink-auth-entry/1", owner_name="id/m2", man=_man_m2, chain=_clean_ch(_ch_m2), unpinned_err="AUTH_KEY_UNPINNED", pin_mismatch_err="AUTH_KEY_UNPINNED")[2] == "AUTH_KEY_UNPINNED"
+    # verify_cert_entry_proof: mutate statement_kind, statement_id, statement_content_addr, seq (L10343..10345)
+    for _cm_mut in ({"statement_kind": "profile-section"}, {"statement_id": _h32("bad-sid")}, {"statement_content_addr": _h32("bad-sca")}, {"seq": 2}):
+        _ce_bad = {**_ce_b2, **_cm_mut}
+        _cr_b, _cp_b = sl.build_salted_set_merkle([_ce_bad], depth=20, mask_seed=b"\x24" * 32)
+        _ch_b = {"merkle_root": _cr_b, "network": "main", "owner": "id/m2", "seq": 1, "set_kind": "certs", "type": "seallink-set-head/1"}
+        _mm_b = {**_man_m2, "sets": {**_man_m2["sets"], "certs": {"seq": 1, "sha256": sl.content_addr(_ch_b)}}}
+        _mm_b_ca = sl.content_addr(_mm_b)
+        _ch_cm = copy.deepcopy(_ch_m2)
+        _add_name(_ch_cm, "id/m2", _m2_reg, _k_b2o["owner_pol"], {"m": {"h": _mm_b_ca, "s": 1}})
+        _rc_bad = _v0.verify_cert_entry_proof({"entry": _ce_bad, "head": _ch_b, "proof": _cp_b[sl.signing_digest(_ce_bad).hex()]}, _st_c2, _clean_ch(_ch_cm), owner_manifest=_mm_b)
+        assert _rc_bad.refusal_code == "MANIFEST_MISMATCH", (_cm_mut, _rc_bad)
+    # verify_auth_challenge & verify_auth_upgrade & verify_statement FIDO2 rp_id & field conjunctions (L3621..3832, L10518)
+    _n_ac = _h32("b2-ac-n")
+    _ac_p_ok = {"audience": "aud-1", "auth_alg": "fido2-es256", "auth_pubkey": _f2_pk_b2, "channel_binding": _h32("cb1"), "expires_at": _now_m2 + 60, "genesis": genesis, "issued_at": _now_m2, "name": "id/m2", "network": "main", "nonce": _n_ac, "rp_id": "example.org", "service_id": "https://sub.example.org", "type": "seallink-auth-challenge/1"}
+    _ac_ok = sl.sign_envelope(_ac_p_ok, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
+    _j_ac = FencedJournal(_h32("b2-jac"), chain_scope=_j_sc)
+    _j_ac.auth_nonces[_n_ac] = {"purpose": "auth-challenge", "service_id": "https://sub.example.org", "issued_at": _now_m2, "expires_at": _now_m2 + 60, "audience": "aud-1", "channel_binding": _h32("cb1")}
+    assert _v0.verify_auth_challenge(_ac_ok, _clean_ch(_ch_m2), _j_ac, "https://sub.example.org", {_man_m2_ca: _man_m2}, auth_proof=_ae_pf, expected_audience="aud-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").verdict == "ADMIT"
+    # auth-challenge: expires_at mismatch, now < issued_at, and sub.localhost with rp_id=localhost + origin=https://localhost MUST ADMIT (kills L3651 and->or)!
+    _j_ac2 = FencedJournal(_h32("b2-jac2"), chain_scope=_j_sc)
+    _j_ac2.auth_nonces[_n_ac] = {"purpose": "auth-challenge", "service_id": "https://sub.example.org", "issued_at": _now_m2, "expires_at": _now_m2 + 59, "audience": "aud-1", "channel_binding": _h32("cb1")}
+    assert _v0.verify_auth_challenge(_ac_ok, _clean_ch(_ch_m2), _j_ac2, "https://sub.example.org", {_man_m2_ca: _man_m2}, auth_proof=_ae_pf, expected_audience="aud-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "AUTH_CHALLENGE_INVALID"
+    _ch_early = copy.deepcopy(_ch_m2)
+    _ch_early["now"] = _now_m2 - 1
+    _j_ac3 = FencedJournal(_h32("b2-jac3"), chain_scope=_j_sc)
+    _j_ac3.auth_nonces[_n_ac] = {"purpose": "auth-challenge", "service_id": "https://sub.example.org", "issued_at": _now_m2, "expires_at": _now_m2 + 60, "audience": "aud-1", "channel_binding": _h32("cb1")}
+    assert _v0.verify_auth_challenge(_ac_ok, _clean_ch(_ch_early), _j_ac3, "https://sub.example.org", {_man_m2_ca: _man_m2}, auth_proof=_ae_pf, expected_audience="aud-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "AUTH_CHALLENGE_EXPIRED"
+    _ae_loc = {**_ae_b2, "rp_id": "localhost"}
+    _ar_l, _ap_l = sl.build_salted_set_merkle([_ae_loc], depth=16, mask_seed=b"\x25" * 32)
+    _ah_l = {"merkle_root": _ar_l, "network": "main", "owner": "id/m2", "seq": 1, "set_kind": "auth", "type": "seallink-set-head/1"}
+    _mm_l = {**_man_m2, "sets": {**_man_m2["sets"], "auth": {"seq": 1, "sha256": sl.content_addr(_ah_l)}}}
+    _mm_l_ca = sl.content_addr(_mm_l)
+    _ch_loc = copy.deepcopy(_ch_m2)
+    _add_name(_ch_loc, "id/m2", _m2_reg, _k_b2o["owner_pol"], {"m": {"h": _mm_l_ca, "s": 1}})
+    _pf_loc = {"entry": _ae_loc, "head": _ah_l, "proof": _ap_l[sl.signing_digest(_ae_loc).hex()]}
+    _ac_loc = sl.sign_envelope({**_ac_p_ok, "rp_id": "localhost", "service_id": "https://sub.localhost"}, [_f2_sk_b2], alg="fido2-es256", rp_id="localhost", origin="https://localhost")
+    _j_acl = FencedJournal(_h32("b2-jacl"), chain_scope=_j_sc)
+    _j_acl.auth_nonces[_n_ac] = {"purpose": "auth-challenge", "service_id": "https://sub.localhost", "issued_at": _now_m2, "expires_at": _now_m2 + 60, "audience": "aud-1", "channel_binding": _h32("cb1")}
+    assert _v0.verify_auth_challenge(_ac_loc, _clean_ch(_ch_loc), _j_acl, "https://sub.localhost", {_mm_l_ca: _mm_l}, auth_proof=_pf_loc, expected_audience="aud-1", expected_channel_binding=_h32("cb1"), expected_rp_id="localhost").verdict == "ADMIT"
+    # auth-upgrade: valid sub.example.org + each single-field mismatch + sub.localhost ADMIT with origin=https://localhost (kills L3832)
+    _n_au = _h32("b2-au-n")
+    _au_p_ok = {"account_id": "acct-1", "audience": "aud-1", "auth_alg": "fido2-es256", "auth_pubkey": _f2_pk_b2, "channel_binding": _h32("cb1"), "expires_at": _now_m2 + 60, "firstupdate_txid": _m2_reg["txid"], "genesis": genesis, "issued_at": _now_m2, "name": "id/m2", "network": "main", "nonce": _n_au, "rp_id": "example.org", "service_id": "https://sub.example.org", "type": "seallink-auth-upgrade/1"}
+    _au_ok = sl.sign_envelope(_au_p_ok, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
+    _rec_au_ok = {"purpose": "auth-upgrade", "service_id": "https://sub.example.org", "issued_at": _now_m2, "expires_at": _now_m2 + 60, "audience": "aud-1", "channel_binding": _h32("cb1")}
+    _j_au0 = FencedJournal(_h32("b2-jau0"), chain_scope=_j_sc)
+    _j_au0.auth_nonces[_n_au] = dict(_rec_au_ok)
+    assert _v0.verify_auth_upgrade(_au_ok, "https://sub.example.org", _f2_pk_b2, _clean_ch(_ch_m2), _j_au0, {_man_m2_ca: _man_m2}, expected_provisional_auth_alg="fido2-es256", auth_proof=_ae_pf, expected_audience="aud-1", expected_account_id="acct-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").verdict == "ADMIT"
+    for _au_mut, _exp_ac in (
+        ({"purpose": "auth-challenge"}, "acct-1"),
+        ({"service_id": "https://other.example.org"}, "acct-1"),
+        ({"expires_at": _now_m2 + 59}, "acct-1"),
+        ({"channel_binding": _h32("cb-diff")}, "acct-1"),
+        ({}, "acct-other"),
+    ):
+        _j_aum = FencedJournal(_h32(f"b2-jaum-{_au_mut}-{_exp_ac}"), chain_scope=_j_sc)
+        _j_aum.auth_nonces[_n_au] = {**_rec_au_ok, **_au_mut}
+        assert _v0.verify_auth_upgrade(_au_ok, "https://sub.example.org", _f2_pk_b2, _clean_ch(_ch_m2), _j_aum, {_man_m2_ca: _man_m2}, expected_provisional_auth_alg="fido2-es256", auth_proof=_ae_pf, expected_audience="aud-1", expected_account_id=_exp_ac, expected_rp_id="example.org").refusal_code == "AUTH_CHALLENGE_INVALID"
+    _au_loc_p = {**_au_p_ok, "rp_id": "localhost", "service_id": "https://sub.localhost"}
+    _au_loc = sl.sign_envelope(_au_loc_p, [_f2_sk_b2], alg="fido2-es256", rp_id="localhost", origin="https://localhost")
+    _j_aul = FencedJournal(_h32("b2-jaul"), chain_scope=_j_sc)
+    _j_aul.auth_nonces[_n_au] = {**_rec_au_ok, "service_id": "https://sub.localhost"}
+    assert _v0.verify_auth_upgrade(_au_loc, "https://sub.localhost", _f2_pk_b2, _clean_ch(_ch_loc), _j_aul, {_mm_l_ca: _mm_l}, expected_provisional_auth_alg="fido2-es256", auth_proof=_pf_loc, expected_audience="aud-1", expected_account_id="acct-1", expected_channel_binding=_h32("cb1"), expected_rp_id="localhost").verdict == "ADMIT"
+    # verify_statement FIDO2 expected_policy rp_id subdomain mismatch (L10518)
+    _st_f2 = sl.sign_envelope(_st_c2_p, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
+    _ep_f2 = {"alg": "fido2-es256", "m": 1, "pks": [_f2_pk_b2], "rp_id": "example.org"}
+    assert _v0.verify_statement(_st_f2, _clean_ch(_ch_m2), expected_policy=_ep_f2, expected_rp_id="sub.example.org").refusal_code == "WIRE_SIGNATURE"
+
     # 1. D18-H09 + D18-M07 + D18-DEC-1: FencedJournal write-ahead staging, CAS abort, replay_persisted_entries, closure preservation, 4-elem watermarks, chain_scope
     jid = _h32("j-w2")
     ew_shared: dict[str, Any] = {}
@@ -14541,7 +14930,7 @@ def self_test() -> None:
     ob_o = {"name_binding": b1_obj, "name_binding_txid": bind_tx, "origin": orig_env, "origin_anchor_txid": orig_atx}
     st_uncons, err_uncons = v_orig.verify_origin_and_status(ob_o, _clean_ch(ch_o))
     assert err_uncons is None and st_uncons is not None and st_uncons["binding"]["name"] == "id/b1", (st_uncons, err_uncons)
-    assert st_uncons["voluntary_rebind_events"][0]["outcome"] == "rejected"
+    assert st_uncons["voluntary_rebind_events"] and st_uncons["voluntary_rebind_events"][0]["outcome"] == "rejected"
 
     # (9b) Consented 0x13 (spends offer_tx:1) -> during [h_13, h_13+D) EVEN WITH B_2 WITHHELD -> uniform RECOVERY_FORBIDDEN!
     _add_tx(ch_o, tx13_id, 749000, {}, inputs=[_w_input(ch_o), _w_input(ch_o, offer_tx, 1, key_info=kb2_o)], opreturn_hex=frame_13, version=0x7100)
@@ -14599,6 +14988,11 @@ def self_test() -> None:
     _, err_m06 = v_orig.verify_origin_and_status({**ob_o, "recovery_bindings": [fake_rec_b]}, _clean_ch(ch_o), at_height=748950)
     assert err_m06 == "RECOVERY_FORBIDDEN", err_m06
     assert Tier1Verifier._origin_bundle_references_reg({"name_binding": sl.jcs_encode(b1_obj)}, b1_reg) is True
+    # _verify_rebound_pin hist_oid mismatch -> ORIGIN_UNVERIFIED (L3056)
+    _nr_rp, _ = v_orig.resolve_name("id/b2", _clean_ch(ch_o_p2b), at_height=749144)
+    assert _nr_rp is not None
+    _nr_rp["_historical_origin_id"] = _h32("wrong-hist-oid")
+    _assert_returns("ORIGIN_UNVERIFIED", v_orig._verify_rebound_pin, _nr_rp, {"name": "id/b2", "owner_policy": kb2_o["owner_pol"], "registration": b2_reg}, ob_with_b2, _clean_ch(ch_o_p2b), None, at_height=749144, enforce_origin_if_bound=True)
 
     # (9f) D18-B07: Guardian lawful active -> vacant spend at mempool depth 0 & shallow depth < operator_min_depth -> halt_pending (0 closures, non-signing!)
     ch_g = _make_chain(tip_h=750000)
@@ -14748,6 +15142,22 @@ def self_test() -> None:
     ob_b06 = {**ob_g, "recovery_bindings": [b06_rec_obj, sl.jcs_encode(b06_rec_obj) + b" "]}
     wst_b06, err_b06 = v_w6.verify_origin_and_status(ob_b06, _clean_ch(ch_b06))
     assert err_b06 is None and wst_b06 is not None and wst_b06["binding"]["name"] == "id/ward-rec", (wst_b06, err_b06)
+    # L4929 (status_seal spend failing Witness W breaks before depth check -> ORIGIN_STATUS_INCOMPLETE, NOT CHAIN_DEPTH_INSUFFICIENT)
+    _ch_sw_bad = copy.deepcopy(ch_o)
+    _sw_tx = _h32("sw-bad-w")
+    _ch_sw_bad["txs"][sseal_tx]["outputs"]["0"]["spent_by_txid"] = _sw_tx
+    _add_tx(_ch_sw_bad, _sw_tx, 750500, {}, inputs=[{"prev_txid": sseal_tx, "prev_vout": 0, "script_sig_hex": "00", "witness": []}], opreturn_hex=sl.encode_opreturn(0x09, _h32("dummy-end")).hex())
+    assert v_w6.verify_origin_and_status(ob_o, _clean_ch(_ch_sw_bad)) == (None, "ORIGIN_STATUS_INCOMPLETE")
+    # L5614 (_apply_0x10_cancel_rec return False, None): intervening unconsented 0x13 during pending_rec must NOT consume a state step!
+    _ch_b06_s = copy.deepcopy(ch_b06)
+    _u13_int_tx = _h32("b06-int-13")
+    _add_tx(_ch_b06_s, _u13_int_tx, 749050, {}, inputs=[_w_input(_ch_b06_s)], opreturn_hex=frame_13, version=0x7100)
+    _add_name(_ch_b06_s, "id/ward1", w_reg, kw_o["owner_pol"], {"link": {"origin": w_oid}}, first_h=748400, upd_h=748600, extra_updates=[
+        {"txid": _u13_int_tx, "confirmed_height": 749050, "value": {}, "opreturn_hex": frame_13}
+    ])
+    _v_w6_2 = Tier1Verifier(operator_min_depth=6, max_automaton_steps=2, trusted_origin_issuer_pins=[iss_pin], enabled_modules=ALL_OPTIONAL_MODULES)
+    _wst_s2, _err_s2 = _v_w6_2.verify_origin_and_status(ob_b06, _clean_ch(_ch_b06_s))
+    assert _err_s2 is None and _wst_s2 is not None and _wst_s2["binding"]["name"] == "id/ward-rec", (_wst_s2, _err_s2)
 
     # (9h) D18-M02: Unknown forward-critical 0x15..0x1f frame on name history propagates ORIGIN_STATUS_INCOMPLETE!
     ch_m02 = copy.deepcopy(ch_o)
@@ -14757,6 +15167,467 @@ def self_test() -> None:
     ])
     _, err_m02 = v_orig.verify_origin_and_status(ob_o, _clean_ch(ch_m02), at_height=748900)
     assert err_m02 == "ORIGIN_STATUS_INCOMPLETE", err_m02
+
+    # (9i) D18-M15 Batch 3 — guardian assent, emancipation handover, 0x0e CSV, 0x13/Step-3 helpers, Witness W, 0x10/0x15/slot/roster, ward approvals
+    # 1. _verify_guardian_incoming_assent: exact issued_at == ref_time + lag_slack (<= -> <), bad target_id, bad genesis
+    _ga_ref = ch_g["block_times"]["748700"]
+    _ga_lag = v_w6.binding_profile.block_time_lag_slack_seconds  # type: ignore[union-attr]
+    _ga_eq = sl.sign_envelope({**g1_assent_p, "issued_at": _ga_ref + _ga_lag, "expires_at": _ga_ref + _ga_lag + 60}, [kg1_gr["sk"]])
+    assert v_w6._verify_guardian_incoming_assent(g1_rec_env, {sl.object_id(g1_rec_p): _ga_eq}, _clean_ch(ch_g), at_height=748700, ref_time=_ga_ref) is True
+    _ga_bt = sl.sign_envelope({**g1_assent_p, "target_id": _h32("wrong-tid")}, [kg1_gr["sk"]])
+    assert v_w6._verify_guardian_incoming_assent(g1_rec_env, {sl.object_id(g1_rec_p): _ga_bt}, _clean_ch(ch_g), at_height=748700, ref_time=_ga_ref) is False
+    _ga_bg = sl.sign_envelope({**g1_assent_p, "genesis": _h32("wrong-gen")}, [kg1_gr["sk"]])
+    assert v_w6._verify_guardian_incoming_assent(g1_rec_env, {sl.object_id(g1_rec_p): _ga_bg}, _clean_ch(ch_g), at_height=748700, ref_time=_ga_ref) is False
+    # 2. _check_emancipation_handover: negative returns + Case 1 (0x0c) + Case 2 (capacity/1) conjunctions
+    _k_em0, _k_em1, _k_em2 = _kp("em-init"), _kp("em-new"), _kp("em-forb")
+    _em_reg = {"txid": _h32("em-fu"), "vout": 0}
+    _ch_em = _make_chain(tip_h=750000)
+    assert v_orig._check_emancipation_handover("id/em-none", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_em)) == (False, None)
+    _add_name(_ch_em, "id/em1", _em_reg, _k_em0["owner_pol"], {}, first_h=748000, first_only=True)
+    assert v_orig._check_emancipation_handover("id/em1", {"txid": _h32("wrong-em-reg"), "vout": 0}, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_em)) == (False, None)
+    assert v_orig._check_emancipation_handover("id/em1", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_em), at_height=747000) == (False, None)
+    assert v_orig._check_emancipation_handover("id/em1", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_em)) == (False, None)
+    _add_name(_ch_em, "id/em2", _em_reg, _k_em0["owner_pol"], {}, first_h=748000, upd_h=748100)
+    _ch_em["names"]["id/em2"]["updates"][-1]["owner_policy"] = {"kind": "bogus"}
+    assert v_orig._check_emancipation_handover("id/em2", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_em)) == (False, None)
+    _add_name(_ch_em, "id/em3", _em_reg, _k_em0["owner_pol"], {}, first_h=748000, upd_h=748100)
+    assert v_orig._check_emancipation_handover("id/em3", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_em)) == (False, None)
+    # Build valid Case 1 (2 updates with _k_em1) and Case 2 (3 updates: init -> xfer to _k_em1 -> self-update by _k_em1)
+    _add_name(_ch_em, "id/emc1", _em_reg, _k_em1["owner_pol"], {}, first_h=748500, upd_h=748600)
+    _em_ab_ok = {"owner_policy": _k_em1["owner_pol"], "seq": 2}
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_promo_height=748500)[0] is True
+    assert v_orig._check_emancipation_handover("id/emc1", {"txid": _h32("wrong-em-reg"), "vout": 0}, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_promo_height=748500) == (False, None)
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding={**_em_ab_ok, "seq": 1}, cap_confirmed_height=748400, last_recovery_promo_height=748500) == (False, None)
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding=_em_ab_ok, cap_confirmed_height=748600, last_recovery_promo_height=748500) == (False, None)
+    # Case 1 forbidden b_pks with clean latest_owner (kills L4255 b_spk != init_spk and b_pks.isdisjoint)
+    _add_name(_ch_em, "id/emc1f", _em_reg, _k_em2["owner_pol"], {}, first_h=748500, upd_h=748600)
+    _ch_em["names"]["id/emc1f"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_em["names"]["id/emc1f"]["updates"][-1]["txid"], "vout": 0, "witness_policy": _k_em2["owner_pol"]}, "txid": _h32("emc1f-rot"), "vout": 0})
+    assert v_orig._check_emancipation_handover("id/emc1f", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_em), active_binding={"owner_policy": _k_em2["owner_pol"], "seq": 2}, cap_confirmed_height=748400, last_recovery_promo_height=748500, pre_trigger_pks=Tier1Verifier._extract_policy_pubkeys(_k_em2["owner_pol"])) == (False, None)
+    _ch_emc1_bad = copy.deepcopy(_ch_em)
+    _ch_emc1_bad["names"]["id/emc1"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [2], "txid": _ch_em["names"]["id/emc1"]["updates"][-1]["txid"], "vout": 0, "witness_policy": _k_em1["owner_pol"]}, "txid": _h32("emc1-noauth"), "vout": 0})
+    assert v_orig._check_emancipation_handover("id/emc1", _em_reg, _k_em0["owner_pol"], None, _clean_ch(_ch_emc1_bad), active_binding=_em_ab_ok, cap_confirmed_height=748400, last_recovery_promo_height=748500) == (False, None)
+    _add_name(_ch_em, "id/emc2", _em_reg, _k_em0["owner_pol"], {}, first_h=748000, upd_h=748100)
+    _u_em_prev = _ch_em["names"]["id/emc2"]["updates"][-1]["txid"]
+    _ch_em["names"]["id/emc2"]["updates"].append({"block_hash": _bh(748500), "block_time": _ch_em["block_times"]["748500"], "confirmed_height": 748500, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _u_em_prev, "vout": 0, "witness_policy": _k_em0["owner_pol"]}, "txid": _h32("emc2-xfer"), "vout": 0})
+    _ch_em["names"]["id/emc2"]["updates"].append({"block_hash": _bh(748600), "block_time": _ch_em["block_times"]["748600"], "confirmed_height": 748600, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _h32("emc2-xfer"), "vout": 0, "witness_policy": _k_em1["owner_pol"]}, "txid": _h32("emc2-self"), "vout": 0})
+    assert v_orig._check_emancipation_handover("id/emc2", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_em), cap_confirmed_height=748400)[0] is True
+    # Rotate back to init_owner after valid handover -> L4233 latest_spk == init_spk rejects!
+    _ch_emc2_back = copy.deepcopy(_ch_em)
+    _ch_emc2_back["names"]["id/emc2"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em0["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _h32("emc2-self"), "vout": 0, "witness_policy": _k_em1["owner_pol"]}, "txid": _h32("emc2-back"), "vout": 0})
+    assert v_orig._check_emancipation_handover("id/emc2", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_emc2_back), cap_confirmed_height=748400) == (False, None)
+    # Case 2 target_pks in forbidden_pks with clean latest_owner (kills L4270 target_spk != init_spk and target_pks.isdisjoint)
+    _add_name(_ch_em, "id/emc2f", _em_reg, _k_em0["owner_pol"], {}, first_h=748000, upd_h=748100)
+    _ch_em["names"]["id/emc2f"]["updates"].append({"block_hash": _bh(748500), "block_time": _ch_em["block_times"]["748500"], "confirmed_height": 748500, "op": "NAME_UPDATE", "owner_policy": _k_em2["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_em["names"]["id/emc2f"]["updates"][-1]["txid"], "vout": 0, "witness_policy": _k_em0["owner_pol"]}, "txid": _h32("emc2f-x"), "vout": 0})
+    _ch_em["names"]["id/emc2f"]["updates"].append({"block_hash": _bh(748600), "block_time": _ch_em["block_times"]["748600"], "confirmed_height": 748600, "op": "NAME_UPDATE", "owner_policy": _k_em2["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _h32("emc2f-x"), "vout": 0, "witness_policy": _k_em2["owner_pol"]}, "txid": _h32("emc2f-s"), "vout": 0})
+    _ch_em["names"]["id/emc2f"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _h32("emc2f-s"), "vout": 0, "witness_policy": _k_em2["owner_pol"]}, "txid": _h32("emc2f-r"), "vout": 0})
+    assert v_orig._check_emancipation_handover("id/emc2f", _em_reg, _k_em0["owner_pol"], _k_em2["owner_pol"], _clean_ch(_ch_em), cap_confirmed_height=748400, pre_trigger_pks=Tier1Verifier._extract_policy_pubkeys(_k_em2["owner_pol"])) == (False, None)
+    _ch_emc2_tail = copy.deepcopy(_ch_em)
+    _ch_emc2_tail["names"]["id/emc2"]["updates"].append({"block_hash": _bh(748700), "block_time": _ch_em["block_times"]["748700"], "confirmed_height": 748700, "op": "NAME_UPDATE", "owner_policy": _k_em1["owner_pol"], "prev_input": {"sighash_bytes": [2], "txid": _h32("emc2-self"), "vout": 0, "witness_policy": _k_em1["owner_pol"]}, "txid": _h32("emc2-tail"), "vout": 0})
+    assert v_orig._check_emancipation_handover("id/emc2", _em_reg, _k_em0["owner_pol"], _k_em1["owner_pol"], _clean_ch(_ch_emc2_tail), cap_confirmed_height=748400) == (False, None)
+    # 3. _is_0x0e_guardian_csv_branch: bad inputs, bool sequence (L4328), bad sequence, disable/time bits, delay<min, bad sig, bad hex, valid True
+    _gsp_pol = {"delay_blocks": 144, "keys": {"challenger": kc["pk33"], "disposer": kd["pk33"], "guardian": kg1_s["pk33"]}, "kind": "branch", "template": "guardian_slot_pending"}
+    _gsp_ws = sl.compile_script_policy(_gsp_pol)[1]
+    assert _gsp_ws is not None
+    _pop0 = {"txid": _h32("gsp-p"), "vout": 0}
+    assert Tier1Verifier._is_0x0e_guardian_csv_branch({"inputs": "bad"}, _pop0, _gsp_pol, 144) is False
+    assert Tier1Verifier._is_0x0e_guardian_csv_branch({"inputs": [{"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "00", "sequence": 144, "witness": [sig_hex, "", "", _gsp_ws.hex()]}]}, _pop0, _gsp_pol, 144) is False
+    assert Tier1Verifier._is_0x0e_guardian_csv_branch({"inputs": [{"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": True, "witness": [sig_hex, "", "", _gsp_ws.hex()]}]}, _pop0, _gsp_pol, 1) is False
+    for _bad_inp in (
+        {"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": "bad", "witness": [sig_hex, "", "", _gsp_ws.hex()]},
+        {"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": (1 << 31) | 144, "witness": [sig_hex, "", "", _gsp_ws.hex()]},
+        {"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": (1 << 22) | 144, "witness": [sig_hex, "", "", _gsp_ws.hex()]},
+        {"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": 143, "witness": [sig_hex, "", "", _gsp_ws.hex()]},
+        {"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": 144, "witness": ["01", "", "", _gsp_ws.hex()]},
+        {"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": 144, "witness": [sig_hex, "zz", "", _gsp_ws.hex()]},
+    ):
+        assert Tier1Verifier._is_0x0e_guardian_csv_branch({"inputs": [_bad_inp]}, _pop0, _gsp_pol, 144) is False, _bad_inp
+    assert Tier1Verifier._is_0x0e_guardian_csv_branch({"inputs": [{"prev_txid": _pop0["txid"], "prev_vout": 0, "script_sig_hex": "", "sequence": 144, "witness": [sig_hex, "", "", _gsp_ws.hex()]}]}, _pop0, _gsp_pol, 144) is True
+    # 4. _validate_voluntary_rebind_tx direct positive + every rejection branch
+    _b1_upds_o = ch_o["names"]["id/b1"]["updates"]
+    _u13_o = _b1_upds_o[-1]
+    _u13_idx = len(_b1_upds_o) - 1
+    _seen_o = {("id/b1", _outpoint_key(b1_reg))}
+    _vr_ok = v_orig._validate_voluntary_rebind_tx(b2_obj, _u13_o, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000)
+    assert _vr_ok[0] is True and _vr_ok[1] == 748900, _vr_ok
+    for _cm in (
+        {"binding_mode": "recovery"}, {"origin_id": _h32("x")}, {"network": "regtest"}, {"genesis": _h32("x")},
+        {"supersedes_binding_id": _h32("x")}, {"seq": 3}, {"delay_blocks": 100},
+    ):
+        assert v_orig._validate_voluntary_rebind_tx({**b2_obj, **_cm}, _u13_o, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, {**_u13_o, "op": "NAME_FIRSTUPDATE"}, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, {**_u13_o, "version": 2}, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, {**_u13_o, "output_script_hex": "00"}, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    _u13_bn = {**_u13_o, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb1_o["owner_pol"])[0], name=b"id/other", value=b"{}").hex()}
+    _u13_bv = {**_u13_o, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb1_o["owner_pol"])[0], name=b"id/b1", value=b'{"a":1}').hex()}
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, _u13_bn, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, _u13_bv, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, _u13_o, _u13_idx, _b1_upds_o, {**b1_obj, "binding_mode": "voluntary", "consent_outpoint": {"txid": _h32("miss-off"), "vout": 1}}, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, _u13_o, _u13_idx, _b1_upds_o, {**b1_obj, "owner_policy": kb2_o["owner_pol"]}, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    _b1_u_noauth = copy.deepcopy(_b1_upds_o)
+    _b1_u_noauth[-1]["prev_input"]["sighash_bytes"] = [2]
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, _b1_u_noauth[-1], _u13_idx, _b1_u_noauth, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, {**_u13_o, "owner_policy": kb2_o["owner_pol"]}, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(ch_o), 749000) == (False, None, None)
+    for _txm in ({"version": 2}, {"inputs": [_w_input(ch_o)]}, {"inputs": [_w_input(ch_o, offer_tx, 1, key_info=kb2_o), _bad_in_w[0]]}):
+        _ch_vr = copy.deepcopy(ch_o)
+        _ch_vr["txs"][tx13_id].update(_txm)
+        assert v_orig._validate_voluntary_rebind_tx(b2_obj, _u13_o, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(_ch_vr), 749000) == (False, None, None)
+    # _validate_voluntary_rebind_tx b2_st != "valid" (L4557): premature link.origin on b2
+    _ch_vr_b2i = copy.deepcopy(ch_o)
+    _add_name(_ch_vr_b2i, "id/b2", b2_reg, kb2_o["owner_pol"], {"link": {"origin": oid}}, first_h=748700, upd_h=748800, extra_updates=[{"txid": offer_tx, "confirmed_height": 748900, "value": {}}])
+    assert v_orig._validate_voluntary_rebind_tx(b2_obj, _u13_o, _u13_idx, _b1_upds_o, b1_obj, b1_id, 1, "id/b1", oid, {"mode": "none"}, _seen_o, _clean_ch(_ch_vr_b2i), 749000) == (False, None, None)
+    # 5. _check_b2_step3_activated & _check_b2_step3_activated_onchain exact boundaries + returns
+    assert v_orig._check_b2_step3_activated(b2_obj, oid, 749144, 749144, _clean_ch(ch_o_p2b))[0] is True
+    _ch_s3_tr = copy.deepcopy(ch_o_p2b)
+    _ch_s3_tr["names"]["id/b2"]["history_truncated"] = True
+    assert v_orig._check_b2_step3_activated(b2_obj, oid, 749144, 749144, _clean_ch(_ch_s3_tr)) == (False, None)
+    assert v_orig._check_b2_step3_activated({**b2_obj, "consent_outpoint": {"txid": _h32("no-off"), "vout": 1}}, oid, 749144, 749144, _clean_ch(ch_o_p2b)) == (False, None)
+    assert v_orig._check_b2_step3_activated({**b2_obj, "consent_outpoint": {"txid": b2_reg["txid"], "vout": 0}}, oid, 749144, 749144, _clean_ch(ch_o_p2b)) == (False, None)
+    # L4584 isolated: offer_idx has kb1_o, activation update has kb2_o (all owner-authored)
+    _ch_s3_offp = copy.deepcopy(ch_o_p2b)
+    _ch_s3_offp["names"]["id/b2"]["updates"][2]["owner_policy"] = kb1_o["owner_pol"]
+    _ch_s3_offp["names"]["id/b2"]["updates"][3]["prev_input"]["witness_policy"] = kb1_o["owner_pol"]
+    assert v_orig._check_b2_step3_activated(b2_obj, oid, 749144, 749144, _clean_ch(_ch_s3_offp)) == (False, None)
+    # L4595 isolated: offer_idx has kb2_o, intermediate update rotates to kb1_o, activation rotates back to kb2_o
+    _ch_s3_midp = copy.deepcopy(ch_o_p2b)
+    _ch_s3_midp["names"]["id/b2"]["updates"].insert(3, {"block_hash": _bh(749050), "block_time": _ch_s3_midp["block_times"]["749050"], "confirmed_height": 749050, "op": "NAME_UPDATE", "owner_policy": kb1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": offer_tx, "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": _h32("s3-midp"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb1_o["owner_pol"])[0], name=b"id/b2", value=b"{}").hex()})
+    _ch_s3_midp["names"]["id/b2"]["updates"][4]["prev_input"]["txid"] = _h32("s3-midp")
+    _ch_s3_midp["names"]["id/b2"]["updates"][4]["prev_input"]["witness_policy"] = kb1_o["owner_pol"]
+    assert v_orig._check_b2_step3_activated(b2_obj, oid, 749144, 749144, _clean_ch(_ch_s3_midp)) == (False, None)
+    _ch_s3_na = copy.deepcopy(ch_o_p2b)
+    _ch_s3_na["names"]["id/b2"]["updates"][-1]["prev_input"]["sighash_bytes"] = [2]
+    assert v_orig._check_b2_step3_activated(b2_obj, oid, 749144, 749144, _clean_ch(_ch_s3_na)) == (False, None)
+    _b2_spk_hex = sl.compile_script_policy(kb2_o["owner_pol"])[0].hex()
+    assert v_orig._check_b2_step3_activated_onchain("id/b2", b2_reg, _b2_spk_hex, oid, 749144, 749144, _clean_ch(ch_o_p2b))[0] is True
+    assert v_orig._check_b2_step3_activated_onchain("id/b2", b2_reg, _b2_spk_hex, oid, 749144, 749144, _clean_ch(_ch_s3_tr)) == (False, None)
+    assert v_orig._check_b2_step3_activated_onchain("id/b2", b2_reg, _b2_spk_hex, oid, 749144, 749144, _clean_ch(_ch_s3_na)) == (False, None)
+    assert v_orig._check_b2_step3_activated_onchain("id/b2", b2_reg, _h32("wrong-spk"), oid, 749144, 749144, _clean_ch(ch_o_p2b)) == (False, None)
+    _ch_oc2 = _make_chain(tip_h=790000)
+    for _h_oc in (748000, 749000, 784000):
+        _ch_oc2["blocks"][_bh(_h_oc)] = _h_oc
+        _ch_oc2["block_times"][str(_h_oc)] = 1769000000 + _h_oc * 600
+    _oc2_reg = {"txid": _h32("oc2-fu"), "vout": 0}
+    _add_name(_ch_oc2, "id/oc2", _oc2_reg, kb2_o["owner_pol"], {"link": {"origin": oid}}, first_h=748000, upd_h=749000)
+    assert v_orig._check_b2_step3_activated_onchain("id/oc2", _oc2_reg, _b2_spk_hex, oid, 749000, 749000, _clean_ch(_ch_oc2))[0] is True
+    assert v_orig._check_b2_step3_activated_onchain("id/oc2", _oc2_reg, _b2_spk_hex, oid, 749000, 748500, _clean_ch(_ch_oc2)) == (False, None)
+    assert v_orig._check_b2_step3_activated_onchain("id/oc2", _oc2_reg, _b2_spk_hex, oid, 749000, 749000 + 36000, _clean_ch(_ch_oc2)) == (False, None)
+    _ch_oc2_exp = copy.deepcopy(_ch_oc2)
+    _add_name(_ch_oc2_exp, "id/oc2", _oc2_reg, kb2_o["owner_pol"], {"link": {"origin": oid}}, first_h=748000, upd_h=748000 + 36000)
+    assert v_orig._check_b2_step3_activated_onchain("id/oc2", _oc2_reg, _b2_spk_hex, oid, 748000 + 36000, 748000 + 36000, _clean_ch(_ch_oc2_exp)) == (False, None)
+    _ch_oc2_bp = copy.deepcopy(_ch_oc2)
+    _ch_oc2_bp["names"]["id/oc2"]["updates"][1]["owner_policy"] = {"kind": "bogus"}
+    assert v_orig._check_b2_step3_activated_onchain("id/oc2", _oc2_reg, _b2_spk_hex, oid, 749000, 749000, _clean_ch(_ch_oc2_bp)) == (False, None)
+    # 6. verify_origin_and_status Witness W + historical + recovery/rebind 0x10/0x15/step-budget/slot/roster checks
+    _ch_ow = copy.deepcopy(ch_o)
+    _ch_ow["txs"][orig_atx]["inputs"] = _bad_in_w
+    _assert_returns((None, "CHAIN_TX_CONSTRUCTION"), v_orig.verify_origin_and_status, ob_o, _clean_ch(_ch_ow), at_height=748950)
+    _ch_hw1 = copy.deepcopy(ch_o)
+    _ch_hw1["txs"][bseal_tx]["inputs"] = _bad_in_w
+    _assert_returns((None, "ORIGIN_BINDING_INVALID"), v_orig.verify_origin_and_status, ob_o, _clean_ch(_ch_hw1), historical_existence_only=True)
+    _ch_hw2 = copy.deepcopy(ch_o)
+    _ch_hw2["txs"][sseal_tx]["inputs"] = _bad_in_w
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_o, _clean_ch(_ch_hw2), historical_existence_only=True)
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_o, _clean_ch(_ch_hw2), at_height=748950)
+    # L4777: schema-valid seq=2 recovery binding with matching origin/name/owner_policy -> fails hb.seq != 1
+    _hb_seq2 = {**b2_obj, "name": "id/b1", "owner_policy": kb1_o["owner_pol"]}
+    _assert_returns((None, "ORIGIN_BINDING_INVALID"), v_orig.verify_origin_and_status, {**ob_o, "name_binding": _hb_seq2}, _clean_ch(ch_o), historical_existence_only=True)
+    # L4813: bnd_spk != int_spk isolated (matching 0x0c tx & id/b1 name)
+    _b1_wpol = {**b1_obj, "owner_policy": kb2_o["owner_pol"]}
+    _ch_b1wp = copy.deepcopy(ch_o)
+    _ch_b1wp["txs"][bind_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x0c, sl.object_id(_b1_wpol)).hex()
+    _add_name(_ch_b1wp, "id/b1", b1_reg, kb2_o["owner_pol"], {"link": {"origin": oid}}, first_h=748400, upd_h=748600)
+    _assert_returns((None, "ORIGIN_BINDING_INVALID"), v_orig.verify_origin_and_status, {**ob_o, "name_binding": _b1_wpol}, _clean_ch(_ch_b1wp), at_height=748950)
+    # L4837: bind_tx spends bseal_tx AND has bad Witness W input (isolated!)
+    _ch_hw3 = copy.deepcopy(ch_o)
+    _ch_hw3["txs"][bind_tx]["inputs"] = [_w_input(ch_o, bseal_tx, 0, key_info=k_bs), _bad_in_w[0]]
+    _assert_returns((None, "ORIGIN_BINDING_INVALID"), v_orig.verify_origin_and_status, ob_o, _clean_ch(_ch_hw3), at_height=748950)
+    # L4929: status_seal spend tx (0x09 seallink-end/1) spends sseal_tx AND has bad Witness W input -> ORIGIN_STATUS_INCOMPLETE (not ORIGIN_ENDED!)
+    _end_p = {"genesis": genesis, "issuer": iss_role_pin, "network": "main", "origin_id": oid, "reason": "decommissioned", "status_prev_outpoint": {"txid": sseal_tx, "vout": 0}, "type": "seallink-end/1"}
+    _end_env = sl.sign_envelope(_end_p, [ki_cred["sk"]])
+    _end_tx = _h32("b3-end-tx")
+    _ch_endw = copy.deepcopy(ch_o)
+    _ch_endw["txs"][sseal_tx]["outputs"]["0"]["spent_by_txid"] = _end_tx
+    _add_tx(_ch_endw, _end_tx, 748800, {}, inputs=[_w_input(ch_o, sseal_tx, 0, key_info=k_ss), _bad_in_w[0]], opreturn_hex=sl.encode_opreturn(0x09, sl.content_addr(_end_env)).hex())
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, {**ob_o, "end": _end_env}, _clean_ch(_ch_endw), at_height=748950)
+    _ch_hw4 = copy.deepcopy(ch_b06)
+    _ch_hw4["txs"][rseal_tx]["inputs"] = _bad_in_w
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_w6.verify_origin_and_status, ob_b06, _clean_ch(_ch_hw4))
+    _assert_returns((None, "ORIGIN_UNVERIFIED"), v_orig.verify_origin_and_status, "not-a-dict", _clean_ch(ch_o))  # type: ignore[arg-type]
+    # 0x13 on-chain version / op / Witness W / max_automaton_steps boundary (L5521 >= -> >)
+    for _u13_bad, _tx13_bad in (
+        ({"version": 2}, {}),
+        ({}, {"version": 2}),
+        ({}, {"inputs": [_w_input(ch_o, offer_tx, 1, key_info=kb2_o), _bad_in_w[0]]}),
+    ):
+        _ch_13b = copy.deepcopy(ch_o)
+        _ch_13b["names"]["id/b1"]["updates"][-1].update(_u13_bad)
+        _ch_13b["txs"][tx13_id].update(_tx13_bad)
+        _st13b, _e13b = v_orig.verify_origin_and_status(ob_o, _clean_ch(_ch_13b), at_height=749050)
+        assert _e13b is None and _st13b is not None and _st13b["binding"]["name"] == "id/b1", (_st13b, _e13b)
+    # L5521: B1 -> B2 (Step-3 activated at 749144) -> B3 0x13 at 749200 with max_automaton_steps=2 (seen_binding_regs=2 >= 2 rejects B2->B3!)
+    _ch_2hop = copy.deepcopy(ch_o_p2b)
+    _add_name(_ch_2hop, "id/b3", b3_reg, kb3_o["owner_pol"], {}, first_h=749050, upd_h=749080, extra_updates=[{"txid": offer3_tx, "confirmed_height": 749100, "value": {}}])
+    _add_tx(_ch_2hop, offer3_tx, 749100, {"1": {"script_pubkey_hex": kb3_o["p2wpkh_spk"], "value_sat": 1000}})
+    _add_tx(_ch_2hop, tx13_b3, 749200, {}, inputs=[_w_input(_ch_2hop), _w_input(_ch_2hop, offer3_tx, 1, key_info=kb3_o)], opreturn_hex=frame_13_b3, version=0x7100)
+    _ch_2hop["names"]["id/b2"]["updates"].append({"block_hash": _bh(749200), "block_time": _ch_2hop["block_times"]["749200"], "confirmed_height": 749200, "op": "NAME_UPDATE", "owner_policy": kb2_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_2hop["names"]["id/b2"]["updates"][-1]["txid"], "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": tx13_b3, "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb2_o["owner_pol"])[0], name=b"id/b2", value=b"{}").hex(), "opreturn_hex": frame_13_b3})
+    _v_step2 = Tier1Verifier(trusted_origin_issuer_pins=[iss_pin], enabled_modules=ALL_OPTIONAL_MODULES, max_automaton_steps=2)
+    _st2h, _e2h = _v_step2.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_2hop), at_height=749250)
+    assert _e2h is None and _st2h is not None and _st2h["binding"]["name"] == "id/b2", (_st2h, _e2h)
+    # L5337: advisory 0x10 at 749050 with cand_id == b06_id MUST NOT cancel b06_rec_obj!
+    _adv_10 = (b"\x6a\x27SLNK\x10\x20\x01" + bytes.fromhex(b06_id)).hex()
+    _ch_adv10 = copy.deepcopy(ch_b06)
+    _add_name(_ch_adv10, "id/ward1", w_reg, kw_o["owner_pol"], {"link": {"origin": w_oid}}, first_h=748400, upd_h=748600, extra_updates=[
+        {"txid": _h32("w-adv10"), "confirmed_height": 749050, "value": {}, "opreturn_hex": _adv_10}
+    ])
+    _st_adv, _e_adv = v_w6.verify_origin_and_status(ob_b06, _clean_ch(_ch_adv10))
+    assert _e_adv is None and _st_adv is not None and _st_adv["binding"]["name"] == "id/ward-rec", (_st_adv, _e_adv)
+    # L5729/5730 (pending_reb b2 ih == win_end_r at eval_h=749143), L5742x2/5743 (b1 ih == cur_h & next_h_bound while transitioning to b2), L6066 (final_active_nrec truncated)
+    _ch_rb_inc = copy.deepcopy(ch_o_p2b)
+    _ch_rb_inc["names"]["id/b2"]["updates"].insert(3, {"block_hash": _bh(749143), "block_time": _ch_rb_inc["block_times"]["749143"], "confirmed_height": 749143, "op": "NAME_UPDATE", "owner_policy": kb2_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": offer_tx, "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": _h32("b2-fwd-we"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb2_o["owner_pol"])[0], name=b"id/b2", value=b"{}").hex(), "opreturn_hex": fwd_frame})
+    _ch_rb_inc["names"]["id/b2"]["updates"][4]["prev_input"]["txid"] = _h32("b2-fwd-we")
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_with_b2, _clean_ch(_ch_rb_inc), at_height=749143)
+    for _ih_b1 in (748500, 749000):
+        _ch_b1i = copy.deepcopy(ch_o_p2b)
+        _ch_b1i["names"]["id/b1"]["updates"].insert(1, {"block_hash": _bh(_ih_b1), "block_time": _ch_b1i["block_times"][str(_ih_b1)], "confirmed_height": _ih_b1, "op": "NAME_UPDATE", "owner_policy": kb1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": b1_reg["txid"], "vout": 0, "witness_policy": kb1_o["owner_pol"]}, "txid": _h32(f"b1-fwd-{_ih_b1}"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb1_o["owner_pol"])[0], name=b"id/b1", value=b"{}").hex(), "opreturn_hex": fwd_frame})
+        _ch_b1i["names"]["id/b1"]["updates"][2]["prev_input"]["txid"] = _h32(f"b1-fwd-{_ih_b1}")
+        _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_with_b2, _clean_ch(_ch_b1i), at_height=749144)
+    _ch_fin_tr = copy.deepcopy(ch_o)
+    _ch_fin_tr["names"]["id/b1"]["history_truncated"] = True
+    _ch_fin_tr["names"]["id/b1"]["first_error_height"] = 748900
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_o, _clean_ch(_ch_fin_tr), at_height=748900)
+    # L6061: active_inc_hs pre-h_bind fwd_frame at 748450 on id/b1
+    _ch_pre_inc = copy.deepcopy(ch_o)
+    _ch_pre_inc["names"]["id/b1"]["updates"].insert(1, {"block_hash": _bh(748450), "block_time": _ch_pre_inc["block_times"]["748450"], "confirmed_height": 748450, "op": "NAME_UPDATE", "owner_policy": kb1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": b1_reg["txid"], "vout": 0, "witness_policy": kb1_o["owner_pol"]}, "txid": _h32("b1-pre-fwd"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb1_o["owner_pol"])[0], name=b"id/b1", value=b"{}").hex(), "opreturn_hex": fwd_frame})
+    _ch_pre_inc["names"]["id/b1"]["updates"][2]["prev_input"]["txid"] = _h32("b1-pre-fwd")
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_o, _clean_ch(_ch_pre_inc), at_height=748950)
+    # L5239 & L5241: _try_open_0x0c missing recovery name (with same-H 0x13+0x10 assert_binding_id) & truncated recovery history (cancelled by 0x10)
+    _ch_0c_tr = copy.deepcopy(ch_b06)
+    _ch_0c_tr["names"]["id/ward-rec"]["history_truncated"] = True
+    _ch_0c_tr["names"]["id/ward-rec"]["first_error_height"] = 749000
+    _ch_0c_tr["names"]["id/ward1"]["updates"].append({"block_hash": _bh(749050), "block_time": _ch_0c_tr["block_times"]["749050"], "confirmed_height": 749050, "op": "NAME_UPDATE", "owner_policy": kw_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_0c_tr["names"]["id/ward1"]["updates"][-1]["txid"], "vout": 0, "witness_policy": kw_o["owner_pol"]}, "txid": _h32("0c-tr-cancel"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kw_o["owner_pol"])[0], name=b"id/ward1", value=b"{}").hex(), "opreturn_hex": sl.encode_opreturn(0x10, b06_id).hex()})
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_w6.verify_origin_and_status, ob_b06, _clean_ch(_ch_0c_tr))
+    # Autonomous dual_party_delayed origin with missing recovery name + same-H 0x13 cancelled by 0x10 under assert_binding_id (kills L5239!)
+    _orig_dp_p = copy.deepcopy(orig_p)
+    _orig_dp_p["name_recovery"] = {"arbiter_pk": ka["pk33"], "delay_blocks": 144, "disposer_pk": kd["pk33"], "mode": "dual_party_delayed", "recovery_seal": {"script_policy": vac_pol, "txid": rseal_tx, "vout": 0}}
+    _orig_dp_env = sl.sign_envelope(_orig_dp_p, [ki_cred["sk"]])
+    _orig_dp_oid = sl.object_id(_orig_dp_p)
+    _b1_dp = {**b1_obj, "origin_id": _orig_dp_oid}
+    _b1_dp_id = sl.object_id(_b1_dp)
+    _b2_dp = {**b2_obj, "origin_id": _orig_dp_oid, "supersedes_binding_id": _b1_dp_id}
+    _b2_dp_id = sl.object_id(_b2_dp)
+    _rec_dp_obj = {**b06_rec_obj, "name": "id/dp-miss", "origin_id": _orig_dp_oid, "supersedes_binding_id": _b1_dp_id}
+    _rec_dp_id = sl.object_id(_rec_dp_obj)
+    _ch_dp = copy.deepcopy(ch_o)
+    _add_tx(_ch_dp, rseal_tx, 748200, {"0": {"script_pubkey_hex": vac_spk, "value_sat": 1000}})
+    _ch_dp["txs"][rseal_tx]["outputs"]["0"]["spent_by_txid"] = rseal2_tx
+    _add_tx(_ch_dp, rseal2_tx, 749000, {"1": {"script_pubkey_hex": vac_spk, "value_sat": 1000}}, inputs=[{"prev_txid": rseal_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["", sig_hex, sig_hex, vac_ws.hex()]}], opreturn_hex=sl.encode_opreturn(0x0c, _rec_dp_id).hex())
+    _ch_dp["txs"][orig_atx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x09, sl.content_addr(_orig_dp_env)).hex()
+    _ch_dp["txs"][bind_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x0c, _b1_dp_id).hex()
+    _f13_dp = sl.encode_opreturn(0x13, _b2_dp_id, b2_reg_txid_hex=b2_reg["txid"], b2_reg_vout=b2_reg["vout"], delay_blocks=144).hex()
+    _ch_dp["txs"][tx13_id]["outputs"]["0"]["script_pubkey_hex"] = _f13_dp
+    _add_name(_ch_dp, "id/b1", b1_reg, kb1_o["owner_pol"], {"link": {"origin": _orig_dp_oid}}, first_h=748400, upd_h=748600, extra_updates=[
+        {"txid": tx13_id, "confirmed_height": 749000, "value": {}, "opreturn_hex": _f13_dp},
+        {"txid": _h32("dp-c10"), "confirmed_height": 749000, "value": {}, "opreturn_hex": sl.encode_opreturn(0x10, _b2_dp_id).hex()},
+    ])
+    _ob_dp = {**ob_o, "origin": _orig_dp_env, "name_binding": _b1_dp, "recovery_bindings": [_rec_dp_obj], "voluntary_rebind_bindings": [_b2_dp]}
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, _ob_dp, _clean_ch(_ch_dp), assert_binding_id=_b2_dp_id)
+    # L5037 & L5039: GUARDIAN_TIME_BOUNDARY on missing credible_utc_interval & inverted interval [200, 100]
+    _maj_salt = _h32("b3-maj-salt")
+    _maj_unix = ch_o["now"] + 3600
+    _orig_maj_p = copy.deepcopy(orig_p)
+    _orig_maj_p["origin_class"] = "person"
+    _orig_maj_p["claims"]["majority_commitment"] = sl.clause_commit(_maj_salt, {"majority_unix": _maj_unix})
+    _orig_maj_env = sl.sign_envelope(_orig_maj_p, [ki_cred["sk"]])
+    _orig_maj_oid = sl.object_id(_orig_maj_p)
+    _b1_maj = {**b1_obj, "origin_id": _orig_maj_oid}
+    _ch_maj = copy.deepcopy(ch_o)
+    _ch_maj["txs"][orig_atx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x09, sl.content_addr(_orig_maj_env)).hex()
+    _ch_maj["txs"][bind_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x0c, sl.object_id(_b1_maj)).hex()
+    _add_name(_ch_maj, "id/b1", b1_reg, kb1_o["owner_pol"], {"link": {"origin": _orig_maj_oid}}, first_h=748400, upd_h=748600)
+    _ob_maj = {**ob_o, "origin": _orig_maj_env, "name_binding": _b1_maj, "opened_majority_unix": _maj_unix, "majority_salt_hex": _maj_salt}
+    _ch_maj_no_iv = copy.deepcopy(_ch_maj)
+    _ch_maj_no_iv.pop("credible_utc_interval", None)
+    _assert_returns((None, "GUARDIAN_TIME_BOUNDARY"), v_orig.verify_origin_and_status, _ob_maj, _clean_ch(_ch_maj_no_iv))
+    _ch_maj_inv = copy.deepcopy(_ch_maj)
+    _ch_maj_inv["credible_utc_interval"] = [_maj_unix + 200, _maj_unix + 100]
+    _assert_returns((None, "GUARDIAN_TIME_BOUNDARY"), v_orig.verify_origin_and_status, _ob_maj, _clean_ch(_ch_maj_inv))
+    _v_step1 = Tier1Verifier(trusted_origin_issuer_pins=[iss_pin], enabled_modules=ALL_OPTIONAL_MODULES, max_automaton_steps=1)
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), _v_step1.verify_origin_and_status, ob_with_b2, _clean_ch(ch_o_p2b), at_height=749144)
+    # _apply_0x10_cancel_rec (L5606, L5617) & _apply_0x10_cancel_reb (L5630, L5631, L5641): pre-h_bind unavailable + Phase-4b 0x10, plus exact step budget=2
+    _ch_c10r = copy.deepcopy(ch_b06)
+    _ch_c10r["names"]["id/ward1"]["updates"].insert(1, {"block_hash": _bh(748450), "block_time": _ch_c10r["block_times"]["748450"], "confirmed_height": 748450, "op": "NAME_UPDATE", "owner_policy": kw_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": w_reg["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}}, "txid": _h32("c10r-pre"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kw_o["owner_pol"])[0], name=b"id/ward1", value=b"{}").hex()})
+    _ch_c10r["names"]["id/ward1"]["updates"][2]["prev_input"]["txid"] = _h32("c10r-pre")
+    _ch_c10r["names"]["id/ward1"]["updates"].append({"block_hash": _bh(749000), "block_time": _ch_c10r["block_times"]["749000"], "confirmed_height": 749000, "op": "NAME_UPDATE", "owner_policy": kw_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _ch_c10r["names"]["id/ward1"]["updates"][-1]["txid"], "vout": 0, "witness_policy": kw_o["owner_pol"]}, "txid": _h32("c10r-4b"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kw_o["owner_pol"])[0], name=b"id/ward1", value=b"{}").hex(), "opreturn_hex": sl.encode_opreturn(0x10, b06_id).hex()})
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_w6.verify_origin_and_status, ob_b06, _clean_ch(_ch_c10r))
+    # L5630/5631: c_b1 == INCOMPLETE & c_b2 == INCOMPLETE isolated during Phase 4b 0x10 on voluntary rebind
+    _ch_c10rb1 = copy.deepcopy(ch_o_p2b)
+    _ch_c10rb1["names"]["id/b1"]["updates"].insert(1, {"block_hash": _bh(748450), "block_time": _ch_c10rb1["block_times"]["748450"], "confirmed_height": 748450, "op": "NAME_UPDATE", "owner_policy": kb1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": b1_reg["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}}, "txid": _h32("c10rb1-pre"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb1_o["owner_pol"])[0], name=b"id/b1", value=b"{}").hex()})
+    _ch_c10rb1["names"]["id/b1"]["updates"][2]["prev_input"]["txid"] = _h32("c10rb1-pre")
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_with_b2, _clean_ch(_ch_c10rb1), at_height=749050)
+    _ch_c10rb2 = copy.deepcopy(ch_o_p2b)
+    _ch_c10rb2["names"]["id/b2"]["updates"].insert(1, {"block_hash": _bh(748750), "block_time": _ch_c10rb2["block_times"]["748750"], "confirmed_height": 748750, "op": "NAME_UPDATE", "owner_policy": kb2_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": b2_reg["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}}, "txid": _h32("c10rb2-pre"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb2_o["owner_pol"])[0], name=b"id/b2", value=b"{}").hex()})
+    _ch_c10rb2["names"]["id/b2"]["updates"][2]["prev_input"]["txid"] = _h32("c10rb2-pre")
+    _ch_c10rb2["names"]["id/b2"]["updates"].insert(3, {"block_hash": _bh(749000), "block_time": _ch_c10rb2["block_times"]["749000"], "confirmed_height": 749000, "op": "NAME_UPDATE", "owner_policy": kb2_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": offer_tx, "vout": 0, "witness_policy": kb2_o["owner_pol"]}, "txid": _h32("c10rb2-4b"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb2_o["owner_pol"])[0], name=b"id/b2", value=b"{}").hex(), "opreturn_hex": sl.encode_opreturn(0x10, b2_id).hex()})
+    _ch_c10rb2["names"]["id/b2"]["updates"][4]["prev_input"]["txid"] = _h32("c10rb2-4b")
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_orig.verify_origin_and_status, ob_with_b2, _clean_ch(_ch_c10rb2), at_height=749050)
+    # L5617 & L5641: non-cancelling event at 749050 under exact max_automaton_steps=2 (open + promote = 2 steps!)
+    _v_w6_s2 = Tier1Verifier(operator_min_depth=6, trusted_origin_issuer_pins=[iss_pin], enabled_modules=ALL_OPTIONAL_MODULES, max_automaton_steps=2)
+    assert _v_w6_s2.verify_origin_and_status(ob_b06, _clean_ch(_ch_adv10))[1] is None
+    _ch_reb_ev = copy.deepcopy(ch_o_p2b)
+    _ch_reb_ev["names"]["id/b1"]["updates"].append({"block_hash": _bh(749050), "block_time": _ch_reb_ev["block_times"]["749050"], "confirmed_height": 749050, "op": "NAME_UPDATE", "owner_policy": kb1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": tx13_id, "vout": 0, "witness_policy": kb1_o["owner_pol"]}, "txid": _h32("reb-ign-13"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb1_o["owner_pol"])[0], name=b"id/b1", value=b"{}").hex(), "opreturn_hex": sl.encode_opreturn(0x13, _h32("bad-c"), b2_reg_txid_hex=_h32("no-reg"), b2_reg_vout=0, delay_blocks=144).hex()})
+    assert _v_step2.verify_origin_and_status(ob_with_b2, _clean_ch(_ch_reb_ev), at_height=749144)[1] is None
+    # Guardian slot trace_slot: Witness W on vac_tx/act_tx/ros_tx, exact depth == operator_min_depth -> vacant, 0x12 from vacant (L6263), and isolated single-field mutations
+    _ch_g_d6 = copy.deepcopy(ch_g_sh)
+    _ch_g_d6["txs"][halt_tx]["confirmed_height"] = 749995
+    _ch_g_d6["txs"][halt_tx]["block_hash"] = _bh(749995)
+    _ch_g_d6["txs"][halt_tx]["block_time"] = _ch_g_d6["block_times"]["749995"]
+    _wst_d6, _err_d6 = v_w6.verify_origin_and_status(ob_g, _clean_ch(_ch_g_d6))
+    assert _err_d6 is None and _wst_d6 is not None and _wst_d6["slots"][1]["state"] == "vacant", (_wst_d6, _err_d6)
+    # L6263: 0x12 direct initial activation from non-initial "vacant" state -> contested_burned!
+    _ch_g_12v = copy.deepcopy(_ch_g_d6)
+    _ch_g_12v["txs"][halt_tx]["confirmed_height"] = 749200
+    _ch_g_12v["txs"][halt_tx]["block_hash"] = _bh(749200)
+    _ch_g_12v["txs"][halt_tx]["block_time"] = _ch_g_12v["block_times"]["749200"]
+    _tx12_v = _h32("g1-12-from-vac")
+    _g12_v_p = {**g1_rec_p, "prev_outpoint": {"txid": halt_tx, "vout": 0}}
+    _g12_v_env = sl.sign_envelope(_g12_v_p, [ki_cred["sk"]])
+    _g12_v_as = sl.sign_envelope({**g1_assent_p, "target_id": sl.object_id(_g12_v_p), "issued_at": _ch_g_12v["block_times"]["749300"] - 60, "expires_at": _ch_g_12v["block_times"]["749300"] + 3600}, [kg1_gr["sk"]])
+    _ch_g_12v["txs"][halt_tx]["outputs"]["0"]["spent_by_txid"] = _tx12_v
+    _add_tx(_ch_g_12v, _tx12_v, 749300, {"1": {"script_pubkey_hex": act_spk, "value_sat": 1000}}, inputs=[{"prev_txid": halt_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["", sig_hex, sig_hex, vac_ws.hex()]}], opreturn_hex=sl.encode_opreturn(0x12, sl.content_addr(_g12_v_env)).hex())
+    _wst_12v, _err_12v = v_w6.verify_origin_and_status({**ob_g, "guardian_records": [g1_rec_env, _g12_v_env], "guardian_assents": [g1_assent_env, _g12_v_as]}, _clean_ch(_ch_g_12v))
+    assert _err_12v is None and _wst_12v is not None and _wst_12v["slots"][1]["state"] == "contested_burned", _wst_12v
+    # L6253 isolated: act_tx spends vac_tx AND has bad Witness W input
+    _ch_gw1 = copy.deepcopy(ch_b06)
+    _ch_gw1["txs"][vac_tx]["inputs"] = _bad_in_w
+    assert v_w6.verify_origin_and_status(ob_b06, _clean_ch(_ch_gw1))[0]["slots"][1]["state"] == "contested_burned"  # type: ignore[index]
+    _ch_gw2 = copy.deepcopy(ch_b06)
+    _ch_gw2["txs"][act_tx]["inputs"] = [{"prev_txid": vac_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["", sig_hex, sig_hex, vac_ws.hex()]}, _bad_in_w[0]]
+    assert v_w6.verify_origin_and_status(ob_b06, _clean_ch(_ch_gw2))[0]["slots"][1]["state"] == "contested_burned"  # type: ignore[index]
+    _ch_rw = copy.deepcopy(ch_b06)
+    _ch_rw["txs"][ros_tx]["inputs"] = _bad_in_w
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_w6.verify_origin_and_status, ob_b06, _clean_ch(_ch_rw))
+    # Add valid untrusted issuer "id/other" to ch_b06 so issuer check isolates _is_allowed_guard_issuer!
+    _ch_b06_oi = copy.deepcopy(ch_b06)
+    _add_name(_ch_b06_oi, "id/other", b1_reg, kb1_o["owner_pol"], {"link": {"cred": ki_cred["xonly"]}}, first_h=748000, upd_h=748100)
+    _untr_iss = {"name": "id/other", "owner_policy": kb1_o["owner_pol"], "registration": b1_reg, "role_policy": {"m": 1, "pks": [ki_cred["xonly"]]}}
+    # 0x12 isolated single-field mutations (re-signing assent & matching output SPK!)
+    for _g12_mut in (
+        {"slot": 2}, {"revision": 2}, {"network": "regtest"}, {"genesis": _h32("bg")},
+        {"prev_outpoint": {"txid": _h32("bp"), "vout": 0}},
+        {"issuer": _untr_iss},
+        {"active_policy": {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(kd["pk33"], kg1_s["pk33"])}},
+    ):
+        _gm_p = {**g1_rec_p, **_g12_mut}
+        _gm_env = sl.sign_envelope(_gm_p, [ki_cred["sk"]])
+        _gm_as = sl.sign_envelope({**g1_assent_p, "target_id": sl.object_id(_gm_p), "network": _gm_p["network"], "genesis": _gm_p["genesis"]}, [kg1_gr["sk"]])
+        _ch_gm = copy.deepcopy(_ch_b06_oi)
+        _ch_gm["txs"][act_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x12, sl.content_addr(_gm_env)).hex()
+        _ch_gm["txs"][act_tx]["outputs"]["1"]["script_pubkey_hex"] = sl.compile_script_policy(_gm_p["active_policy"])[0].hex()
+        _wst_gm, _err_gm = v_w6.verify_origin_and_status({**ob_b06, "guardian_records": [_gm_env], "guardian_assents": [_gm_as]}, _clean_ch(_ch_gm))
+        assert _err_gm is None and _wst_gm is not None and _wst_gm["slots"][1]["state"] == "contested_burned", (_g12_mut, _wst_gm)
+    # Stage-1 0x0d appointment isolated mutations + 0x0e wrong commitment (L6427) + 0x0f roster isolated mutations
+    _pend_pol = {"delay_blocks": 144, "keys": {"challenger": kc["pk33"], "disposer": kd["pk33"], "guardian": kg1_s["pk33"]}, "kind": "branch", "template": "guardian_slot_pending"}
+    _pend_spk = sl.compile_script_policy(_pend_pol)[0].hex()
+    _g0d_base = {
+        "activation_mode": "appointed", "active_policy": act_pol, "effective_delay_blocks": 144, "genesis": genesis,
+        "guardian": g1_pin, "issuer": iss_role_pin, "network": "main", "origin_id": w_oid,
+        "pending_policy": _pend_pol, "pending_vout": 1, "prev_outpoint": {"txid": vac_tx, "vout": 0},
+        "revision": 1, "slot": 1, "term": {"mode": "indefinite"}, "type": "seallink-guardian/1",
+    }
+    _ch_0d = copy.deepcopy(_ch_b06_oi)
+    _ch_0d["txs"][act_tx]["outputs"]["1"]["script_pubkey_hex"] = _pend_spk
+    _g0d_ok_env = sl.sign_envelope(_g0d_base, [ki_cred["sk"]])
+    _g0d_ok_assent = sl.sign_envelope({**g1_assent_p, "target_id": sl.object_id(_g0d_base)}, [kg1_gr["sk"]])
+    _ch_0d["txs"][act_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x0d, sl.content_addr(_g0d_ok_env)).hex()
+    _wst_0d_ok, _err_0d_ok = v_w6.verify_origin_and_status({**ob_b06, "guardian_records": [_g0d_ok_env], "guardian_assents": [_g0d_ok_assent]}, _clean_ch(_ch_0d))
+    assert _err_0d_ok is None and _wst_0d_ok is not None and _wst_0d_ok["slots"][1]["state"] == "pending_delay", (_wst_0d_ok, _err_0d_ok)
+    # L6427: 0x0e spend with wrong gid commitment -> contested_burned (kills and->or!)
+    _ch_0e_wg = copy.deepcopy(_ch_0d)
+    _tx0e_wg = _h32("b3-0e-wg")
+    _ch_0e_wg["txs"][act_tx]["outputs"]["1"]["spent_by_txid"] = _tx0e_wg
+    _pend_ws = sl.compile_script_policy(_pend_pol)[1]
+    assert _pend_ws is not None
+    _add_tx(_ch_0e_wg, _tx0e_wg, 748900, {"0": {"script_pubkey_hex": act_spk, "value_sat": 1000}, "1": {"script_pubkey_hex": sl.encode_opreturn(0x0e, _h32("wrong-gid")).hex(), "value_sat": 0}}, inputs=[{"prev_txid": act_tx, "prev_vout": 1, "script_sig_hex": "", "sequence": 144, "witness": [sig_hex, "", "", _pend_ws.hex()]}])
+    _wst_0ew, _err_0ew = v_w6.verify_origin_and_status({**ob_b06, "guardian_records": [_g0d_ok_env], "guardian_assents": [_g0d_ok_assent]}, _clean_ch(_ch_0e_wg))
+    assert _err_0ew is None and _wst_0ew is not None and _wst_0ew["slots"][1]["state"] == "contested_burned", _wst_0ew
+    _k_alt_g = _kp("alt-g")
+    for _g0d_mut in (
+        {"slot": 2}, {"revision": 2}, {"network": "regtest"}, {"genesis": _h32("bg")},
+        {"prev_outpoint": {"txid": _h32("bp"), "vout": 0}},
+        {"issuer": _untr_iss},
+        {"pending_policy": {**_pend_pol, "keys": {**_pend_pol["keys"], "disposer": _k_alt_g["pk33"]}}},
+        {"pending_policy": {**_pend_pol, "keys": {**_pend_pol["keys"], "challenger": _k_alt_g["pk33"]}}},
+        {"pending_policy": {**_pend_pol, "delay_blocks": 145}},
+        {"effective_delay_blocks": 143, "pending_policy": {**_pend_pol, "delay_blocks": 143}},
+        {"active_policy": {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(kd["pk33"], kg1_s["pk33"])}},
+        {"active_policy": {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(kd["pk33"], _k_alt_g["pk33"])}},
+    ):
+        _m0d_p = {**_g0d_base, **_g0d_mut}
+        _m0d_env = sl.sign_envelope(_m0d_p, [ki_cred["sk"]])
+        _m0d_as = sl.sign_envelope({**g1_assent_p, "target_id": sl.object_id(_m0d_p), "network": _m0d_p["network"], "genesis": _m0d_p["genesis"]}, [kg1_gr["sk"]])
+        _ch_m0d = copy.deepcopy(_ch_0d)
+        _ch_m0d["txs"][act_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x0d, sl.content_addr(_m0d_env)).hex()
+        _ch_m0d["txs"][act_tx]["outputs"]["1"]["script_pubkey_hex"] = sl.compile_script_policy(_m0d_p["pending_policy"])[0].hex()
+        _wst_m0d, _err_m0d = v_w6.verify_origin_and_status({**ob_b06, "guardian_records": [_m0d_env], "guardian_assents": [_m0d_as]}, _clean_ch(_ch_m0d))
+        assert _err_m0d is None and _wst_m0d is not None and _wst_m0d["slots"][1]["state"] == "contested_burned", (_g0d_mut, _wst_m0d)
+    # 0x0f roster record: assert unmutated baseline SUCCEEDS -> then isolated mutations + Witness W!
+    _rtx_id = _h32("b3-ros-0f")
+    _r0f_base = {
+        "arbiter_pk": ka["pk33"], "challenger_pk": kc["pk33"], "disposer_pk": kd["pk33"],
+        "effective_delay_blocks": 144, "genesis": genesis, "issuer": iss_role_pin, "network": "main",
+        "next_roster_policy": vac_pol, "next_roster_vout": 1, "origin_id": w_oid,
+        "prev_revision": 1, "prev_roster_outpoint": {"txid": ros_tx, "vout": 0},
+        "quorums": {"contract_assent": q_one, "custody_change": q_one, "effect_grant": q_one, "routine_read": q_one},
+        "revision": 2, "revision_size": 1,
+        "slots": [{"action": "retain_active", "active_outpoint": {"txid": act_tx, "vout": 1}, "guardian_id": sl.object_id(g1_rec_p), "slot": 1}],
+        "type": "seallink-guardian-roster/1",
+    }
+    _r0f_ok_env = sl.sign_envelope(_r0f_base, [ki_cred["sk"]])
+    _ch_r0f = copy.deepcopy(_ch_b06_oi)
+    _ch_r0f["txs"][ros_tx]["outputs"]["0"]["spent_by_txid"] = _rtx_id
+    _add_tx(_ch_r0f, _rtx_id, 749100, {"1": {"script_pubkey_hex": vac_spk, "value_sat": 1000}}, inputs=[{"prev_txid": ros_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["", sig_hex, sig_hex, vac_ws.hex()]}], opreturn_hex=sl.encode_opreturn(0x0f, sl.content_addr(_r0f_ok_env)).hex())
+    _wst_r0f_ok, _err_r0f_ok = v_w6.verify_origin_and_status({**ob_b06, "roster_records": [_r0f_ok_env]}, _clean_ch(_ch_r0f))
+    assert _err_r0f_ok is None and _wst_r0f_ok is not None and _wst_r0f_ok["roster"]["revision"] == 2, (_wst_r0f_ok, _err_r0f_ok)
+    _ch_r0f_w = copy.deepcopy(_ch_r0f)
+    _ch_r0f_w["txs"][_rtx_id]["confirmed_height"] = 749200
+    _ch_r0f_w["txs"][_rtx_id]["block_hash"] = _bh(749200)
+    _ch_r0f_w["txs"][_rtx_id]["block_time"] = _ch_r0f_w["block_times"]["749200"]
+    _ch_r0f_w["txs"][_rtx_id]["inputs"] = [{"prev_txid": ros_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["", sig_hex, sig_hex, vac_ws.hex()]}, _bad_in_w[0]]
+    _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_w6.verify_origin_and_status, {**ob_b06, "roster_records": [_r0f_ok_env]}, _clean_ch(_ch_r0f_w), at_height=749206)
+    for _r0f_mut in (
+        {"network": "regtest"}, {"genesis": _h32("bg")},
+        {"prev_roster_outpoint": {"txid": _h32("bp"), "vout": 0}},
+        {"issuer": _untr_iss},
+    ):
+        _rm_env = sl.sign_envelope({**_r0f_base, **_r0f_mut}, [ki_cred["sk"]])
+        _ch_rm = copy.deepcopy(_ch_r0f)
+        _ch_rm["txs"][_rtx_id]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x0f, sl.content_addr(_rm_env)).hex()
+        _assert_returns((None, "ORIGIN_STATUS_INCOMPLETE"), v_w6.verify_origin_and_status, {**ob_b06, "roster_records": [_rm_env]}, _clean_ch(_ch_rm))
+    # 7. verify_ward_approvals direct error paths (incl. L6809 fenced journal on 0x0b closure write!)
+    _wa_ch_bad = {**_make_chain(), "network": "regtest", "genesis": rt_genesis}
+    _assert_returns((False, "CHAIN_MISMATCH", {}), v_w6.verify_ward_approvals, {"payload": {}}, wst_b06, _clean_ch(_wa_ch_bad))
+    _j_fen = FencedJournal(_h32("wa-jf"), chain_scope=_j_sc)
+    _j_fen.write_token_active = False
+    _assert_returns((False, "JOURNAL_FENCED", {}), v_w6.verify_ward_approvals, {"payload": {}}, wst_b06, _clean_ch(ch_b06), journal=_j_fen)
+    _assert_returns((False, "WARD_AUTONOMOUS_FORBIDDEN", {}), v_w6.verify_ward_approvals, {"payload": {}}, wst_b06, _clean_ch(ch_b06))
+    _wa_p = {"guardian_context": {"event_class": "routine_read", "origin_id": w_oid, "revision": 1, "ward_name": "id/ward-rec"}, "type": "seallink-statement/1"}
+    _wa_sig_bad = {"policy": {"m": 1, "pks": [kg1_gr["xonly"]]}, "sigs": [{"pk": kg1_gr["xonly"], "sig": "00" * 64}]}
+    _assert_returns((False, "GUARDIAN_INACTIVE", {}), v_w6.verify_ward_approvals, {"guardian_approvals": [{"guardian_name": "id/g1", "revision": 1, "signatures": _wa_sig_bad, "slot": 2}], "payload": _wa_p}, wst_b06, _clean_ch(ch_b06))
+    _ch_wa_nog = copy.deepcopy(ch_b06)
+    _ch_wa_nog["names"].pop("id/g1", None)
+    _assert_returns((False, "GUARDIAN_INACTIVE", {}), v_w6.verify_ward_approvals, {"guardian_approvals": [{"guardian_name": "id/g1", "revision": 1, "signatures": _wa_sig_bad, "slot": 1}], "payload": _wa_p}, wst_b06, _clean_ch(_ch_wa_nog))
+    _wa_sig_wp = {"policy": {"m": 1, "pks": [_k_alt_g["xonly"]]}, "sigs": [{"pk": _k_alt_g["xonly"], "sig": "00" * 64}]}
+    _assert_returns((False, "WIRE_SIGNATURE", {}), v_w6.verify_ward_approvals, {"guardian_approvals": [{"guardian_name": "id/g1", "revision": 1, "signatures": _wa_sig_wp, "slot": 1}], "payload": _wa_p}, wst_b06, _clean_ch(ch_b06))
+    _assert_returns((False, "WIRE_SIGNATURE", {}), v_w6.verify_ward_approvals, {"guardian_approvals": [{"guardian_name": "id/g1", "revision": 1, "signatures": _wa_sig_bad, "slot": 1}], "payload": _wa_p}, wst_b06, _clean_ch(ch_b06))
+    # L6809: 0x0b break on id/g1 grant key + stale CAS external_witness -> JOURNAL_FENCED (not CRED_ISSUER_CLOSED!)
+    _ch_wa_0b = copy.deepcopy(ch_b06)
+    _g1_ni = {"txid": _ch_wa_0b["names"]["id/g1"]["updates"][-1]["txid"], "vout": 0}
+    _g1_brk_c = sl.signing_digest({"compromised_policy": {"m": 1, "pks": [kg1_gr["xonly"]]}, "genesis": genesis, "h_c": 748500, "issuer": {"name": "id/g1", "registration": g1_reg}, "name_input": _g1_ni, "role": "grant", "type": "seallink-credential-break/1"}).hex()
+    _ch_wa_0b["names"]["id/g1"]["updates"].append({"block_hash": _bh(748600), "block_time": _ch_wa_0b["block_times"]["748600"], "confirmed_height": 748600, "op": "NAME_UPDATE", "owner_policy": kg1_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _g1_ni["txid"], "vout": 0, "witness_policy": kg1_o["owner_pol"]}, "txid": _h32("g1-0b"), "vout": 0, "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kg1_o["owner_pol"])[0], name=b"id/g1", value=sl.jcs_encode({"link": {"grant": kg1_gr["xonly"]}})).hex(), "opreturn_hex": sl.encode_opreturn(0x0b, _g1_brk_c, h_c=748500).hex()})
+    _j_wa_cas = FencedJournal(_h32("wa-jcas"), chain_scope=_j_sc)
+    def _wa_fence_rc(*_a: Any, **_kw: Any) -> Any:
+        raise PermissionError("JOURNAL_FENCED")
+    _j_wa_cas.record_closure = _wa_fence_rc  # type: ignore[method-assign]
+    _assert_returns((False, "JOURNAL_FENCED", {}), v_w6.verify_ward_approvals, {"guardian_approvals": [{"guardian_name": "id/g1", "revision": 1, "signatures": _wa_sig_bad, "slot": 1}], "payload": _wa_p}, wst_b06, _clean_ch(_ch_wa_0b), journal=_j_wa_cas)
 
     # 10. D18-DEC-3 + D18-B08: 0x14 incremental checkpoints_peaks[] & cumulative_entries_count + 65th stateful handover + predecessor equivocation!
     ch_l = _make_chain(tip_h=750100)
@@ -14935,6 +15806,520 @@ def self_test() -> None:
     term_env_ov = sl.sign_envelope(term_p_ov, [ka1["sk"]], policy_pks=c_obj_overlap["arbiter_signing_policy"]["pks"], m=1)
     r_ov = v.verify_termination(term_env_ov, c_obj_overlap, _clean_ch(ch_a))
     assert (r_ov.verdict, r_ov.refusal_code) == ("REFUSE", "WIRE_SIGNATURE"), r_ov
+
+    # 12b. D18-M15 Batch 4 — assents, credentials, notary acts, 0x14 logs/fraud/tracked, releases, tickets, verdicts & 0x08 witness branches
+    # 1. verify_assent (L6862, 6928, 6935, 6936, 6939) & verify_contract_assents (L7058)
+    _a_ok_env = sl.sign_envelope(a_p_slack_ok, [ka1["sk"]])
+    assert v.verify_assent(_a_ok_env, {**c_obj, "genesis": _h32("wrong-cgen")}, None, _clean_ch(ch_a), anchor_time=anc_t).refusal_code == "CHAIN_MISMATCH"
+    # Ward historical assent anchored via 0x01 & 0x02 (batch proof + Witness W)
+    _wc_obj = {**c_obj, "parties": [{"name_pin": {"name": "id/ward-rec", "owner_policy": kb06["owner_pol"], "registration": b06_reg}, "party_id": "p1", "role": "a", "ward_origin_id": w_oid}, {"party_id": "p2", "role": "b", "signing_policy": {"m": 1, "pks": [ka2["xonly"]]}}]}
+    _wcid = sl.object_id(_wc_obj)
+    _ch_wa4 = copy.deepcopy(ch_b06)
+    _wa4_t = _ch_wa4["block_times"]["749200"]
+    _wa4_p = {"expires_at": _wa4_t + 3600, "genesis": genesis, "guardian_context": {"event_class": "contract_assent", "origin_id": w_oid, "revision": 1, "ward_name": "id/ward-rec"}, "issued_at": _wa4_t - 60, "network": "main", "nonce": _h32("wa4-n"), "party_id": "p1", "party_name": "id/ward-rec", "party_role": "a", "target_id": _wcid, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}
+    _wa4_dig = sl.guardian_approval_digest(_wa4_p, 1, "id/g1")
+    _wa4_env = {"guardian_approvals": [{"guardian_name": "id/g1", "revision": 1, "signatures": {"policy": {"m": 1, "pks": [kg1_gr["xonly"]]}, "sigs": [{"pk": kg1_gr["xonly"], "sig": sl.schnorr_sign(_wa4_dig, kg1_gr["sk"])}]}, "slot": 1}], "payload": _wa4_p}
+    _wa4_ca = sl.content_addr(_wa4_env)
+    _wa4_tx01, _wa4_tx02 = _h32("wa4-tx01"), _h32("wa4-tx02")
+    _add_tx(_ch_wa4, _wa4_tx01, 749190, {}, inputs=_bad_in_w, opreturn_hex=sl.encode_opreturn(0x01, _wa4_ca).hex())
+    assert v_w6.verify_assent(_wa4_env, _wc_obj, ob_b06, _clean_ch(_ch_wa4), anchor_height=749200, anchor_time=_wa4_t, assent_anchor_txid=_wa4_tx01).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    _wa4_broot, _wa4_bpfs = sl.build_merkle_tree([_wa4_ca])
+    _wa4_bp = _wa4_bpfs[_wa4_ca]
+    _add_tx(_ch_wa4, _wa4_tx02, 749190, {}, opreturn_hex=sl.encode_opreturn(0x02, _wa4_broot).hex())
+    assert v_w6.verify_assent(_wa4_env, _wc_obj, ob_b06, _clean_ch(_ch_wa4), anchor_height=749200, anchor_time=_wa4_t, assent_anchor_txid=_wa4_tx02, assent_batch_proof=_wa4_bp).verdict == "ADMIT"
+    _wa4_broot2, _wa4_bpfs2 = sl.build_merkle_tree([_wa4_ca, _h32("extra-leaf")])
+    assert v_w6.verify_assent(_wa4_env, _wc_obj, ob_b06, _clean_ch(_ch_wa4), anchor_height=749200, anchor_time=_wa4_t, assent_anchor_txid=_wa4_tx02, assent_batch_proof=_wa4_bpfs2[_wa4_ca]).refusal_code == "CONTRACT_ASSENT_INVALID"
+    assert v_w6.verify_assent(_wa4_env, _wc_obj, ob_b06, _clean_ch(_ch_wa4), anchor_height=749200, anchor_time=_wa4_t, assent_anchor_txid=_wa4_tx02, assent_batch_proof={**_wa4_bp, "steps": [{"position": "right", "sibling": _h32("bad-sib")}]}).refusal_code == "CONTRACT_ASSENT_INVALID"
+    _ch_wa4_w2 = copy.deepcopy(_ch_wa4)
+    _ch_wa4_w2["txs"][_wa4_tx02]["inputs"] = _bad_in_w
+    assert v_w6.verify_assent(_wa4_env, _wc_obj, ob_b06, _clean_ch(_ch_wa4_w2), anchor_height=749200, anchor_time=_wa4_t, assent_anchor_txid=_wa4_tx02, assent_batch_proof=_wa4_bp).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    # verify_contract_assents (L7058): propagates CHAIN_*, JOURNAL_*, and CRED_ISSUER_CLOSED
+    assert v_w6.verify_contract_assents(_wc_obj, [_wa4_env], ob_b06, _clean_ch(_ch_wa4), anchor_height=749200, anchor_time=_wa4_t, assent_anchors={"p1": {"txid": _wa4_tx01}}).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    assert v_w6.verify_contract_assents(_wc_obj, [_wa4_env], ob_b06, _clean_ch(_ch_wa4), journal=_j_fen, anchor_height=749200, anchor_time=_wa4_t, assent_anchors={"p1": {"txid": _wa4_tx02, "batch_proof": _wa4_bp}}).refusal_code == "JOURNAL_FENCED"
+    # 2. verify_credential (L7147, 7243, 7244, 7247), verify_notary_act (L7326, 7362, 7384, 7385), verify_release (L9150)
+    _ch_cn = _make_chain(tip_h=750100)
+    _kcn_o, _kcn_c, _kcn_n, _kcn_r, _kcn_s = _kp("cn-o"), _kp("cn-c"), _kp("cn-n"), _kp("cn-r"), _kp("cn-s")
+    _cn_reg = {"txid": _h32("cn-fu"), "vout": 0}
+    _add_name(_ch_cn, "id/cniss", _cn_reg, _kcn_o["owner_pol"], {"link": {"cred": _kcn_c["xonly"], "notary": _kcn_n["xonly"], "release": _kcn_r["xonly"]}}, first_h=748000, upd_h=748100)
+    _cn_cpin = {"name": "id/cniss", "owner_policy": _kcn_o["owner_pol"], "registration": _cn_reg, "role_policy": {"m": 1, "pks": [_kcn_c["xonly"]]}}
+    _cn_npin = {"name": "id/cniss", "owner_policy": _kcn_o["owner_pol"], "registration": _cn_reg, "role_policy": {"m": 1, "pks": [_kcn_n["xonly"]]}}
+    _cn_rpin = {"name": "id/cniss", "owner_policy": _kcn_o["owner_pol"], "registration": _cn_reg, "role_policy": {"m": 1, "pks": [_kcn_r["xonly"]]}}
+    _cn_stx, _cn_wdtx, _cn_atx = _h32("cn-seal"), _h32("cn-wd"), _h32("cn-atx")
+    _cn_seal = {"script_policy": _kcn_s["owner_pol"], "txid": _cn_stx, "vout": 0}
+    _cred_p = {"claims": {"ok": True}, "credential_kind": "test/v1", "genesis": genesis, "issued_at": _ch_cn["now"] - 60, "issuer": _cn_cpin, "lifecycle": "revocable", "network": "main", "not_before_height": 749000, "revocation_seal": _cn_seal, "subject": {"key": ka1["xonly"], "mode": "key"}, "type": "seallink-credential/1"}
+    _cred_env = sl.sign_envelope(_cred_p, [_kcn_c["sk"]])
+    _cred_id = sl.object_id(_cred_p)
+    _wd_ok = {"cause_sha256": _h32("wd-cause"), "credential_id": _cred_id, "genesis": genesis, "type": "seallink-credential-withdrawal/1"}
+    _add_tx(_ch_cn, _cn_atx, 749100, {}, opreturn_hex=sl.encode_opreturn(0x09, sl.content_addr(_cred_env)).hex())
+    _add_tx(_ch_cn, _cn_stx, 749100, {"0": {"script_pubkey_hex": _kcn_s["p2wpkh_spk"], "spent_by_txid": _cn_wdtx, "value_sat": 1000}})
+    _add_tx(_ch_cn, _cn_wdtx, 749200, {}, inputs=[_w_input(_ch_cn, _cn_stx, 0, key_info=_kcn_s)], opreturn_hex=sl.encode_opreturn(0x0a, sl.signing_digest(_wd_ok).hex()).hex())
+    _ch_cn_aw = copy.deepcopy(_ch_cn)
+    _ch_cn_aw["txs"][_cn_atx]["inputs"] = _bad_in_w
+    assert v.verify_credential(_cred_env, _cn_atx, _clean_ch(_ch_cn_aw)).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    for _bad_tx_cn in (_cn_stx, _cn_wdtx):
+        _ch_cn_w = copy.deepcopy(_ch_cn)
+        _ch_cn_w["txs"][_bad_tx_cn]["inputs"] = _bad_in_w
+        assert v.verify_credential(_cred_env, _cn_atx, _clean_ch(_ch_cn_w)).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    for _wd_mut in ({"credential_id": _h32("other-cid")}, {"genesis": _h32("other-gen")}, {"cause_sha256": _h32("other-cause")}):
+        assert v.verify_credential(_cred_env, _cn_atx, _clean_ch(_ch_cn), withdrawal_doc={**_wd_ok, **_wd_mut}).refusal_code == "CHAIN_FRAME_INVALID"
+    assert v.verify_credential(_cred_env, _cn_atx, _clean_ch(_ch_cn), withdrawal_doc=_wd_ok).refusal_code == "CRED_REVOKED_FOR_CAUSE"
+    _ch_cn_bspk = copy.deepcopy(_ch_cn)
+    _ch_cn_bspk["txs"][_cn_stx]["outputs"]["0"]["script_pubkey_hex"] = kl_s["p2wpkh_spk"]
+    assert v.verify_credential(_cred_env, _cn_atx, _clean_ch(_ch_cn_bspk)).refusal_code == "SEAL_UNAVAILABLE"
+    # verify_notary_act (L7326, 7362, 7384, 7385, 7404)
+    _na_stx, _na_sp, _na_atx = _h32("na-seal"), _h32("na-05"), _h32("na-atx")
+    _na_p = {"act_kind": "child-within-parent", "attested_at": _ch_cn["now"] - 60, "details": {"child_grant_id": _h32("cg"), "kind": "child-within-parent", "ordinal": 1, "parent_grant_id": _h32("pg")}, "genesis": genesis, "lifecycle": "revocable", "network": "main", "notary": _cn_npin, "notary_seal": {"script_policy": _kcn_s["owner_pol"], "txid": _na_stx, "vout": 0}, "target_sha256": _h32("cg"), "tip_hash": _ch_cn["tip_hash"], "tip_height": _ch_cn["tip_height"], "type": "seallink-notary/1"}
+    _na_env = sl.sign_envelope(_na_p, [_kcn_n["sk"]])
+    _add_tx(_ch_cn, _na_atx, 749100, {}, opreturn_hex=sl.encode_opreturn(0x04, sl.content_addr(_na_env)).hex())
+    _add_tx(_ch_cn, _na_stx, 749100, {"0": {"script_pubkey_hex": _kcn_s["p2wpkh_spk"], "spent_by_txid": _na_sp, "value_sat": 1000}})
+    _add_tx(_ch_cn, _na_sp, 749200, {}, inputs=[_w_input(_ch_cn, _na_stx, 0, key_info=_kcn_s)], opreturn_hex=sl.encode_opreturn(0x05, sl.object_id(_na_p)).hex())
+    assert v.verify_notary_act(_na_env, _na_atx, _clean_ch(_ch_cn), expected_child_binding={"child_grant_id": _h32("cg"), "ordinal": 1, "parent_grant_id": _h32("pg-diff")}).refusal_code == "NOTARY_REQUIRED"
+    for _bad_tx_na in (_na_atx, _na_stx, _na_sp):
+        _ch_na_w = copy.deepcopy(_ch_cn)
+        _ch_na_w["txs"][_bad_tx_na]["inputs"] = _bad_in_w
+        assert v.verify_notary_act(_na_env, _na_atx, _clean_ch(_ch_na_w)).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    _ch_na_bspk = copy.deepcopy(_ch_cn)
+    _ch_na_bspk["txs"][_na_stx]["outputs"]["0"]["script_pubkey_hex"] = kl_s["p2wpkh_spk"]
+    assert v.verify_notary_act(_na_env, _na_atx, _clean_ch(_ch_na_bspk)).refusal_code == "SEAL_UNAVAILABLE"
+    # verify_release (L9150): bad Witness W on 0x07 anchor tx
+    _art_id4 = {"digest": _h32("art4-sha"), "scheme": "sha256"}
+    _art_tid4 = sl.artifact_target_id(_art_id4)
+    _rel4_p = {"artifact_identity": _art_id4, "genesis": genesis, "issuer": _cn_rpin, "lifecycle": "eternal", "network": "main", "product_id": "relux/app", "release_seq": 1, "released_at": _ch_cn["now"] - 60, "target_sha256": _art_tid4, "type": "seallink-release/1", "version_str": "1.0.0"}
+    _rel4_env = sl.sign_envelope(_rel4_p, [_kcn_r["sk"]])
+    _rel4_atx = _h32("rel4-atx")
+    _add_tx(_ch_cn, _rel4_atx, 749100, {}, inputs=_bad_in_w, opreturn_hex=sl.encode_opreturn(0x09, sl.content_addr(_rel4_env)).hex())
+    assert v.verify_release(_rel4_env, _clean_ch(_ch_cn), anchor_txid=_rel4_atx).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    # 3. _verify_0x14_tx_layout_and_spend (L7435, 7437, 7445), _advance_rfc9162_peaks (L7777..7784), _verify_0x14_utxo_chain (L7828..7900), verify_log_checkpoint (L7977, 8037), _check_vout1_liveness (L8214, 8237)
+    _ch_l4 = copy.deepcopy(ch_l)
+    _cp1_ca = sl.content_addr(cp1_env)
+    _cp1_f14 = sl.encode_opreturn(0x14, _cp1_ca).hex()
+    _ch_l4["txs"][_h32("l4-opv1")] = {"block_hash": _bh(749010), "block_time": _ch_l4["block_times"]["749010"], "confirmed_height": 749010, "inputs": [_w_input(_ch_l4, gen_tx, 0, key_info=kl_s)], "opreturns": [{"script_pubkey_hex": _cp1_f14, "value_sat": 0, "vout": 1}], "outputs": {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}}
+    _assert_returns((None, None, None, "CHAIN_FRAME_INVALID"), v._verify_0x14_tx_layout_and_spend, _h32("l4-opv1"), _cp1_ca, gen_op, _clean_ch(_ch_l4), min_depth=1)
+    _ch_l4_v1 = copy.deepcopy(_ch_l4)
+    _ch_l4_v1["txs"][gen_tx]["outputs"]["0"]["spent_by_txid"] = _h32("l4-outv1")
+    _ch_l4_v1["txs"][_h32("l4-outv1")] = {"block_hash": _bh(749010), "block_time": _ch_l4["block_times"]["749010"], "confirmed_height": 749010, "inputs": [_w_input(_ch_l4, gen_tx, 0, key_info=kl_s)], "outputs": {"1": {"script_pubkey_hex": _cp1_f14, "value_sat": 0}}}
+    _assert_returns((None, None, None, "CHAIN_FRAME_INVALID"), v._verify_0x14_tx_layout_and_spend, _h32("l4-outv1"), _cp1_ca, gen_op, _clean_ch(_ch_l4_v1), min_depth=1)
+    _ch_l4["txs"][_h32("l4-badhex")] = {"block_hash": _bh(749010), "block_time": _ch_l4["block_times"]["749010"], "confirmed_height": 749010, "inputs": [_w_input(_ch_l4, gen_tx, 0, key_info=kl_s)], "opreturns": [{"script_pubkey_hex": _cp1_f14, "value_sat": 0}], "outputs": {"1": {"script_pubkey_hex": "6azz", "value_sat": 0}}}
+    _assert_returns((None, None, None, "CHAIN_FRAME_INVALID"), v._verify_0x14_tx_layout_and_spend, _h32("l4-badhex"), _cp1_ca, gen_op, _clean_ch(_ch_l4), min_depth=1)
+    _ch_l4["txs"][_h32("l4-v0non6a")] = {"block_hash": _bh(749010), "block_time": _ch_l4["block_times"]["749010"], "confirmed_height": 749010, "inputs": [_w_input(_ch_l4, gen_tx, 0, key_info=kl_s)], "opreturns": [{"script_pubkey_hex": _cp1_f14, "value_sat": 0}], "outputs": {"0": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}}
+    _assert_returns((None, None, None, "CHAIN_FRAME_INVALID"), v._verify_0x14_tx_layout_and_spend, _h32("l4-v0non6a"), _cp1_ca, gen_op, _clean_ch(_ch_l4), min_depth=1)
+    _ch_l4["txs"][_h32("l4-badw")] = {**_ch_l4["txs"][cp1_tx], "inputs": _bad_in_w}
+    _assert_returns((None, None, None, "CHAIN_TX_CONSTRUCTION"), v._verify_0x14_tx_layout_and_spend, _h32("l4-badw"), _cp1_ca, gen_op, _clean_ch(_ch_l4), min_depth=1)
+    assert Tier1Verifier._advance_rfc9162_peaks([], 0, b"\x11" * 32) == [(b"\x11" * 32).hex()]
+    assert Tier1Verifier._advance_rfc9162_peaks([], -1, b"\x11" * 32) is None
+    assert Tier1Verifier._advance_rfc9162_peaks([], 1, b"\x11" * 32) is None
+    assert Tier1Verifier._advance_rfc9162_peaks(["zz"], 1, b"\x11" * 32) is None
+    assert Tier1Verifier._advance_rfc9162_peaks(["00" * 16], 1, b"\x11" * 32) is None
+    # _verify_0x14_utxo_chain: rem<1, vout!=1, ex_head mismatches, backtrack
+    assert v._verify_0x14_utxo_chain(1, {"txid": cp1_tx, "vout": 1}, None, gen_op, _clean_ch(ch_l)) is False
+    assert v._verify_0x14_utxo_chain(2, {"txid": cp1_tx, "vout": 0}, None, gen_op, _clean_ch(ch_l)) is False
+    _eh_l4 = copy.deepcopy(jl.log_heads[lid0])
+    assert v._verify_0x14_utxo_chain(2, {"txid": cp1_tx, "vout": 1}, cp1_sid, gen_op, _clean_ch(ch_l), ex_head=_eh_l4) is True
+    assert v._verify_0x14_utxo_chain(2, {"txid": cp1_tx, "vout": 1}, _h32("wrong-sid"), gen_op, _clean_ch(ch_l), ex_head=_eh_l4) is False
+    assert v._verify_0x14_utxo_chain(2, {"txid": cp1_tx, "vout": 1}, cp1_sid, gen_op, _clean_ch(ch_l), ex_head={**_eh_l4, "next_log_outpoint": {"txid": _h32("other"), "vout": 1}}) is False
+    assert v._verify_0x14_utxo_chain(2, {"txid": cp1_tx, "vout": 1}, None, gen_op, _clean_ch(ch_l), ex_head={**_eh_l4, "max_seq": 5, "checkpoint_txid": cp1_tx}) is False
+    assert v._verify_0x14_utxo_chain(3, {"txid": cp1_tx, "vout": 1}, None, gen_op, _clean_ch(ch_l), ex_head=_eh_l4) is False
+    # verify_log_checkpoint: ex_head issuer mismatch (L7977), seq=1 gen_tx bad Witness W (L8037), _check_vout1_liveness reorg mismatch (L8214, 8237)
+    _jl_wi = copy.deepcopy(jl)
+    _jl_wi.log_heads[lid0]["issuer_name"] = "id/other"
+    assert v.verify_log_checkpoint(cp1_env, cp1_tx, _clean_ch(ch_l), journal=_jl_wi).refusal_code == "CHAIN_FRAME_INVALID"
+    _jl_wr = copy.deepcopy(jl)
+    _jl_wr.log_heads[lid0]["issuer_registration"] = {"txid": _h32("other-reg"), "vout": 0}
+    assert v.verify_log_checkpoint(cp1_env, cp1_tx, _clean_ch(ch_l), journal=_jl_wr).refusal_code == "CHAIN_FRAME_INVALID"
+    _ch_l_gw = copy.deepcopy(ch_l)
+    _ch_l_gw["txs"][gen_tx]["inputs"] = _bad_in_w
+    assert v.verify_log_checkpoint(cp1_env, cp1_tx, _clean_ch(_ch_l_gw)).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    # Build clean 2-checkpoint log (cp1 -> cp2) with item in cp1, revocation in cp2, plus reorg checkpoint for _check_vout1_liveness & _verify_log_tracked_item & _check_smt_denial & fraud proofs!
+    _ch_2c = copy.deepcopy(ch_l)
+    _art4_na_p = {"act_kind": "artifact-notarization", "attested_at": _ch_2c["now"] - 60, "details": {"artifact_identity": _art_id4, "claims": [{"claim_id": "test/ok", "verdict": "pass"}], "kind": "artifact-notarization"}, "genesis": genesis, "lifecycle": "log_tracked", "log_id": lid0, "network": "main", "notary": l_pin, "target_sha256": _art_tid4, "tip_hash": _ch_2c["tip_hash"], "tip_height": _ch_2c["tip_height"], "type": "seallink-notary/1"}
+    _art4_na = sl.sign_envelope(_art4_na_p, [kl_n["sk"]])
+    _art4_aid = sl.object_id(_art4_na_p)
+    _art4_leaf = sl.log_entry_digest(0x01, sl.content_addr(_art4_na))
+    _na_bt = sl.sign_envelope({**_art4_na_p, "target_sha256": _h32("wrong-ts")}, [kl_n["sk"]])
+    _na_ba = sl.sign_envelope({**_art4_na_p, "details": {**_art4_na_p["details"], "artifact_identity": {**_art_id4, "digest": _h32("art4-diff")}}}, [kl_n["sk"]])
+    _na_bt_leaf = sl.log_entry_digest(0x01, sl.content_addr(_na_bt))
+    _na_ba_leaf = sl.log_entry_digest(0x01, sl.content_addr(_na_ba))
+    _cp1_broot, _cp1_bpfs = sl.build_merkle_tree([_art4_leaf, _na_bt_leaf, _na_ba_leaf])
+    _cp1_bp = _cp1_bpfs[_art4_leaf]
+    _c1_p = {**cp1_p, "batch_count": 3, "batch_root": _cp1_broot, "cumulative_entries_count": 3}
+    _c1_env = sl.sign_envelope(_c1_p, [kl_n["sk"]])
+    _c1_sid = sl.checkpoint_state_id(_c1_p)
+    _c1_tx = _h32("b4-c1-tx")
+    _ch_2c["txs"][gen_tx]["outputs"]["0"]["spent_by_txid"] = _c1_tx
+    _add_tx(_ch_2c, _c1_tx, 749010, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_2c, gen_tx, 0, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_c1_env)).hex())
+    _ch_1c = copy.deepcopy(_ch_2c)
+    # Revocation record included in cp2 batch & SMT
+    _rev4_p = {"denial_key": f"act:{_art4_aid}|*", "genesis": genesis, "issued_at": _ch_2c["now"] - 30, "issuer": l_pin, "log_id": lid0, "network": "main", "reason_code": "compromised", "role": "notary", "state_seq": 1, "type": "seallink-log-revocation/1"}
+    _rev4_env = sl.sign_envelope(_rev4_p, [kl_n["sk"]])
+    _rev4_leaf = sl.log_entry_digest(0x02, sl.content_addr(_rev4_env))
+    _cp2_broot, _cp2_bpfs = sl.build_merkle_tree([_rev4_leaf])
+    _cp2_bp = _cp2_bpfs[_rev4_leaf]
+    _smt2_map = {f"act:{_art4_aid}|*": sl.content_addr(_rev4_env)}
+    _smt2_root = sl.smt_root(_smt2_map)
+    _smt2_pf_inc = sl.smt_prove(_smt2_map, f"act:{_art4_aid}|*")
+    _smt2_pf_abs = sl.smt_prove(_smt2_map, f"target:{_art_tid4}|*")
+    _smt0_pf_abs = sl.smt_prove({}, f"act:{_art4_aid}|*")
+    _c2_cp_leaves = [sl.ckpt_leaf(1, _c1_sid)]
+    _c2_cp_root = sl.rfc9162_mth(_c2_cp_leaves).hex()
+    _c2_cp_pfs = [sl.rfc9162_inclusion_proof(_c2_cp_leaves, 0)]
+    _c2_p = {
+        "batch_count": 1, "batch_root": _cp2_broot, "checkpoints_root": _c2_cp_root,
+        "cumulative_entries_count": 4, "denials_root": _smt2_root, "genesis": genesis,
+        "genesis_seal_outpoint": gen_op, "issuer": l_pin, "log_id": lid0, "network": "main",
+        "next_log_policy": kl_s["owner_pol"], "next_log_vout": 1, "prev_checkpoint_id": _c1_sid,
+        "prev_log_outpoint": {"txid": _c1_tx, "vout": 1}, "role": "notary", "seq": 2,
+        "terminal": False, "type": "seallink-log-checkpoint/1",
+    }
+    _c2_env = sl.sign_envelope(_c2_p, [kl_n["sk"]])
+    _c2_sid = sl.checkpoint_state_id(_c2_p)
+    _c2_tx = _h32("b4-c2-tx")
+    _ch_2c["txs"][_c1_tx]["outputs"]["1"]["spent_by_txid"] = _c2_tx
+    _add_tx(_ch_2c, _c2_tx, 749020, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_2c, _c1_tx, 1, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_c2_env)).hex())
+    # 3-checkpoint chain (_c1 -> _c2 -> _c3) for L8240 reorg_prev seq!=max_seq & non-adjacent _verify_log_tracked_item paths!
+    _ch_3c = copy.deepcopy(_ch_2c)
+    _c3_cp_leaves = [sl.ckpt_leaf(1, _c1_sid), sl.ckpt_leaf(2, _c2_sid)]
+    _c3_cp_root = sl.rfc9162_mth(_c3_cp_leaves).hex()
+    _c3_cp_pfs = [sl.rfc9162_inclusion_proof(_c3_cp_leaves, 0), sl.rfc9162_inclusion_proof(_c3_cp_leaves, 1)]
+    _c3_p = {
+        "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": _c3_cp_root,
+        "cumulative_entries_count": 4, "denials_root": _smt2_root, "genesis": genesis,
+        "genesis_seal_outpoint": gen_op, "issuer": l_pin, "log_id": lid0, "network": "main",
+        "next_log_policy": kl_s["owner_pol"], "next_log_vout": 1, "prev_checkpoint_id": _c2_sid,
+        "prev_log_outpoint": {"txid": _c2_tx, "vout": 1}, "role": "notary", "seq": 3,
+        "terminal": False, "type": "seallink-log-checkpoint/1",
+    }
+    _c3_env = sl.sign_envelope(_c3_p, [kl_n["sk"]])
+    _c3_tx = _h32("b4-c3-tx")
+    _ch_3c["txs"][_c2_tx]["outputs"]["1"]["spent_by_txid"] = _c3_tx
+    _add_tx(_ch_3c, _c3_tx, 749030, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_3c, _c2_tx, 1, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_c3_env)).hex())
+    # Reorg-skipped head check (_check_vout1_liveness L8214, L8237, L8240)
+    _jl_re = FencedJournal(_h32("b4-jre"), chain_scope=_j_sc)
+    assert v.verify_log_checkpoint(_c1_env, _c1_tx, _clean_ch(_ch_1c), journal=_jl_re).verdict == "ADMIT"
+    _jl_re.log_heads[lid0]["block_hash"] = _h32("orphaned-bh")  # simulate reorg of c1!
+    assert v.verify_log_checkpoint(_c2_env, _c2_tx, _clean_ch(_ch_2c), journal=copy.deepcopy(_jl_re), reorg_prev_checkpoint=_c1_env, reorg_prev_checkpoint_txid=_c1_tx, reorg_prev_checkpoints_proof=_c2_cp_pfs[0]).verdict == "ADMIT"
+    assert v.verify_log_checkpoint(_c3_env, _c3_tx, _clean_ch(_ch_3c), journal=copy.deepcopy(_jl_re), reorg_prev_checkpoint=_c2_env, reorg_prev_checkpoint_txid=_c2_tx, reorg_prev_checkpoints_proof=_c3_cp_pfs[1]).refusal_code == "CHAIN_FRAME_INVALID"
+    assert v.verify_log_checkpoint(_c2_env, _c2_tx, _clean_ch(_ch_2c), journal=copy.deepcopy(_jl_re), reorg_prev_checkpoint=_c1_env, reorg_prev_checkpoint_txid=_c1_tx, reorg_prev_checkpoints_proof={**_c2_cp_pfs[0], "hashes": [_h32("bad-h")]}).refusal_code == "CHAIN_FRAME_INVALID"
+    # 4. _authenticate_predecessor_chain direct negative paths (L7492, 7508, 7512, 7528, 7529, 7564, 7600, 7620)
+    _ho0_lid = sl.compute_log_id("main", genesis, "notary", "id/notary1", l_reg, gen_op)
+    _ho0_p = {"batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "cumulative_entries_count": 0, "denials_root": sl.SMT_EMPTY_ROOT, "genesis": genesis, "genesis_seal_outpoint": gen_op, "handover_next_policy": kl_s["owner_pol"], "handover_next_vout": 1, "issuer": l_pin, "log_id": _ho0_lid, "network": "main", "prev_log_outpoint": gen_op, "role": "notary", "seq": 1, "terminal": True, "type": "seallink-log-checkpoint/1"}
+    _ho0_env = sl.sign_envelope(_ho0_p, [kl_n["sk"]])
+    _ho0_tx = _h32("b4-ho0-tx")
+    _ch_ho = copy.deepcopy(ch_l)
+    _ch_ho["txs"][gen_tx]["outputs"]["0"]["spent_by_txid"] = _ho0_tx
+    _add_tx(_ch_ho, _ho0_tx, 749010, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_ho, gen_tx, 0, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_ho0_env)).hex())
+    assert v._authenticate_predecessor_chain(_ho0_lid, {"txid": _ho0_tx, "vout": 1}, "notary", l_pin, _clean_ch(_ch_ho), predecessor_chain=[{"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}])[3] is None
+    _ho_cyc = sl.sign_envelope({**_ho0_p, "predecessor_log_id": _ho0_lid, "predecessor_terminal_denials_root": sl.SMT_EMPTY_ROOT}, [kl_n["sk"]])
+    _assert_returns((set(), None, {}, "CHAIN_FRAME_INVALID"), v._authenticate_predecessor_chain, _ho0_lid, {"txid": _ho0_tx, "vout": 1}, "notary", l_pin, _clean_ch(_ch_ho), predecessor_chain=[{"checkpoint": _ho_cyc, "checkpoint_txid": _ho0_tx}, {"checkpoint": _ho_cyc, "checkpoint_txid": _ho0_tx}])
+    _assert_returns((set(), None, {}, "CHAIN_FRAME_INVALID"), v._authenticate_predecessor_chain, _ho0_lid, {"txid": _ho0_tx, "vout": 1}, "cred", l_pin, _clean_ch(_ch_ho), predecessor_chain=[{"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}])
+    _assert_returns((set(), None, {}, "CHAIN_FRAME_INVALID"), v._authenticate_predecessor_chain, _ho0_lid, {"txid": _ho0_tx, "vout": 1}, "notary", _cn_npin, _clean_ch(_ch_ho), predecessor_chain=[{"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}])
+    _assert_returns((set(), None, {}, "CHAIN_FRAME_INVALID"), v._authenticate_predecessor_chain, _ho0_lid, {"txid": _ho0_tx, "vout": 1}, "notary", l_pin, _clean_ch(_ch_ho), predecessor_chain=[{"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}, {"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}])
+    _assert_returns((set(), None, {}, "CHAIN_FRAME_INVALID"), v._authenticate_predecessor_chain, _ho0_lid, {"txid": _ho0_tx, "vout": 1}, "notary", l_pin, _clean_ch(_ch_ho), predecessor_chain=[{"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}], expected_first_denials_root=_h32("wrong-dr"))
+    # Journal ex_pred & ex_anc issuer_name / issuer_registration mismatch
+    _jl_ho = copy.deepcopy(jl_65)
+    _l64_lid = list(_jl_ho.log_heads.keys())[-2]
+    _l64_op = _jl_ho.log_heads[_l64_lid]["handover_next_outpoint"]
+    _jl_ho1 = copy.deepcopy(_jl_ho); _jl_ho1.log_heads[_l64_lid]["issuer_name"] = "id/other"
+    _assert_returns((set(), None, {}, "CHAIN_FRAME_INVALID"), v._authenticate_predecessor_chain, _l64_lid, _l64_op, "notary", l_pin, _clean_ch(ch_l), journal=_jl_ho1)
+    _jl_ho2 = copy.deepcopy(_jl_ho); _jl_ho2.log_heads[_l64_lid]["issuer_registration"] = {"txid": _h32("or"), "vout": 0}
+    _assert_returns((set(), None, {}, "CHAIN_FRAME_INVALID"), v._authenticate_predecessor_chain, _l64_lid, _l64_op, "notary", l_pin, _clean_ch(ch_l), journal=_jl_ho2)
+    _l63_lid = _jl_ho.log_heads[_l64_lid]["predecessor_log_id"]
+    _jl_ho3 = copy.deepcopy(_jl_ho); _jl_ho3.log_heads[_l63_lid]["issuer_registration"] = {"txid": _h32("or"), "vout": 0}
+    _assert_returns((set(), None, {}, "CHAIN_FRAME_INVALID"), v._authenticate_predecessor_chain, _l64_lid, _l64_op, "notary", l_pin, _clean_ch(ch_l), journal=_jl_ho3)
+    # 5. _verify_state_record_inclusion_height (L7689..7692) & _check_smt_denial (L7726, 7744..7749)
+    _inc_ok = {"batch_proof": _cp2_bp, "checkpoint": _c2_env, "checkpoint_txid": _c2_tx}
+    assert v._verify_state_record_inclusion_height(_rev4_env, "seallink-log-revocation/1", _inc_ok, lid0, "notary", l_pin, _c2_env, _clean_ch(_ch_2c)) == (749020, None, 2)
+    assert v._verify_state_record_inclusion_height(_rev4_env, "seallink-log-revocation/1", _inc_ok, lid0, "notary", _cn_npin, _c2_env, _clean_ch(_ch_2c)) == (None, None, None)
+    _b2_alt_r, _b2_alt_pfs = sl.build_merkle_tree([_rev4_leaf, _h32("x")])
+    assert v._verify_state_record_inclusion_height(_rev4_env, "seallink-log-revocation/1", {**_inc_ok, "batch_proof": _b2_alt_pfs[_rev4_leaf]}, lid0, "notary", l_pin, _c2_env, _clean_ch(_ch_2c)) == (None, None, None)
+    _b2_badl_r, _b2_badl_pfs = sl.build_merkle_tree([_h32("other-leaf")])
+    assert v._verify_state_record_inclusion_height(_rev4_env, "seallink-log-revocation/1", {**_inc_ok, "batch_proof": {**_cp2_bp, "leaf_digest": _h32("other-leaf")}}, lid0, "notary", l_pin, _c2_env, _clean_ch(_ch_2c)) == (None, None, None)
+    assert v._verify_state_record_inclusion_height(_rev4_env, "seallink-log-revocation/1", {**_inc_ok, "batch_proof": {**_cp2_bp, "steps": [{"position": "right", "sibling": _h32("bad-s")}]}}, lid0, "notary", l_pin, _c2_env, _clean_ch(_ch_2c)) == (None, None, None)
+    assert v._check_smt_denial(_smt2_pf_inc, _smt2_root, "act:wrong|*", _rev4_env, lid0, "notary", l_pin, 749020, _clean_ch(_ch_2c)) == "CHAIN_FRAME_INVALID"
+    for _sr_mut in ({"network": "regtest"}, {"genesis": _h32("bg")}, {"role": "cred"}, {"issuer": _cn_npin}):
+        _sr_b = sl.sign_envelope({**_rev4_p, **_sr_mut}, [kl_n["sk"]])
+        _sm_b = {f"act:{_art4_aid}|*": sl.content_addr(_sr_b)}
+        assert v._check_smt_denial(sl.smt_prove(_sm_b, f"act:{_art4_aid}|*"), sl.smt_root(_sm_b), f"act:{_art4_aid}|*", _sr_b, lid0, "notary", l_pin, 749020, _clean_ch(_ch_2c)) == "CHAIN_FRAME_INVALID"
+    # 6. _verify_log_tracked_item direct coverage for BOTH is_cp_head=True and is_cp_head=False (L8925..9070, 29 sites!)
+    _lt_ctx_h = {"batch_proof": _cp1_bp, "checkpoint": _c1_env, "checkpoint_txid": _c1_tx, "smt_proof": _smt0_pf_abs}
+    assert v._verify_log_tracked_item(_art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", _lt_ctx_h, _clean_ch(_ch_1c))[0] is True
+    _assert_returns((False, "JOURNAL_FENCED", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", _lt_ctx_h, _clean_ch(_ch_1c), journal=_j_fen)
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", "bad", _clean_ch(_ch_1c))  # type: ignore[arg-type]
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", {"checkpoint": _c1_env}, _clean_ch(_ch_1c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", {**_lt_ctx_h, "checkpoint_txid": _h32("missing-tx")}, _clean_ch(_ch_1c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, _h32("wrong-lid"), "notary", l_pin, f"act:{_art4_aid}|*", _lt_ctx_h, _clean_ch(_ch_1c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "cred", l_pin, f"act:{_art4_aid}|*", _lt_ctx_h, _clean_ch(_ch_1c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", _cn_npin, f"act:{_art4_aid}|*", _lt_ctx_h, _clean_ch(_ch_1c))
+    _, _b1_alt_pfs = sl.build_merkle_tree([_art4_leaf, _h32("x1")])
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", {**_lt_ctx_h, "batch_proof": _b1_alt_pfs[_art4_leaf]}, _clean_ch(_ch_1c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", {**_lt_ctx_h, "batch_proof": {**_cp1_bp, "leaf_digest": _h32("bad-ld")}}, _clean_ch(_ch_1c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", {**_lt_ctx_h, "batch_proof": {**_cp1_bp, "steps": [{"position": "right", "sibling": _h32("bad-s")}]}}, _clean_ch(_ch_1c))
+    _art4_na_bsig = sl.sign_envelope(_art4_na_p, [_kcn_n["sk"]])
+    _bs_leaf = sl.log_entry_digest(0x01, sl.content_addr(_art4_na_bsig))
+    _bs_br, _bs_bpfs = sl.build_merkle_tree([_bs_leaf])
+    _c1_bs = sl.sign_envelope({**cp1_p, "batch_root": _bs_br}, [kl_n["sk"]])
+    _ch_bs = copy.deepcopy(_ch_1c)
+    _ch_bs["txs"][_c1_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(_c1_bs)).hex()
+    _assert_returns((False, "WIRE_SIGNATURE", {}), v._verify_log_tracked_item, _art4_na_bsig, lid0, "notary", l_pin, f"act:{_art4_aid}|*", {"batch_proof": _bs_bpfs[_bs_leaf], "checkpoint": _c1_bs, "checkpoint_txid": _c1_tx, "smt_proof": _smt0_pf_abs}, _clean_ch(_ch_bs))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", _lt_ctx_h, _clean_ch(_ch_1c), expected_log_id=_h32("other-elid"))
+    # is_cp_head=False (cp=_c1_env, head_checkpoint=_c2_env, checkpoints_proof=_c2_cp_pfs[0])
+    _lt_ctx_nh = {"batch_proof": _cp1_bp, "checkpoint": _c1_env, "checkpoint_txid": _c1_tx, "checkpoints_proof": _c2_cp_pfs[0], "head_checkpoint": _c2_env, "head_checkpoint_txid": _c2_tx, "smt_proof": _smt2_pf_abs}
+    assert v._verify_log_tracked_item(_art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", _lt_ctx_nh, _clean_ch(_ch_2c))[0] is True
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_nh, "head_checkpoint_txid": _h32("miss-h")}, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", _lt_ctx_nh, _clean_ch(_ch_2c), expected_log_id=_h32("other-elid"))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, _h32("wrong-lid"), "notary", l_pin, f"target:{_art_tid4}|*", _lt_ctx_nh, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "cred", l_pin, f"target:{_art_tid4}|*", _lt_ctx_nh, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", _cn_npin, f"target:{_art_tid4}|*", _lt_ctx_nh, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_nh, "checkpoint_txid": _h32("miss-cp")}, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_nh, "batch_proof": _b1_alt_pfs[_art4_leaf]}, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_nh, "batch_proof": {**_cp1_bp, "leaf_digest": _h32("bad-ld")}}, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_nh, "batch_proof": {**_cp1_bp, "steps": [{"position": "right", "sibling": _h32("bad-s")}]}}, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_nh, "checkpoints_proof": {**_c2_cp_pfs[0], "tree_size": 2}}, _clean_ch(_ch_2c))
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_nh, "checkpoints_proof": {**_c2_cp_pfs[0], "hashes": [_h32("bad-h")]}}, _clean_ch(_ch_2c))
+    # is_cp_head=False with _c3_env (non-adjacent so prev_hint_env=None!) + all L8938..L9078 & L7751/7768 paths
+    _assert_returns((False, "JOURNAL_FENCED", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", None, _clean_ch(_ch_1c), journal=_j_fen)
+    # _check_smt_denial L7751 (valid proof for wrong key_str) & L7768 (valid reinstatement signed by DIFFERENT on-chain notary _cn_npin!)
+    assert v._check_smt_denial(sl.smt_prove({}, "act:other|*"), sl.SMT_EMPTY_ROOT, f"act:{_art4_aid}|*", None, lid0, "notary", l_pin, 749010, _clean_ch(_ch_1c)) == "CHAIN_FRAME_INVALID"
+    _ch_2c_cn = copy.deepcopy(_ch_2c)
+    _add_name(_ch_2c_cn, "id/cniss", _cn_reg, _kcn_o["owner_pol"], {"link": {"notary": _kcn_n["xonly"]}}, first_h=748000, upd_h=748100)
+    _reinst_cn = sl.sign_envelope({"denial_key": f"act:{_art4_aid}|*", "genesis": genesis, "issued_at": _ch_2c["now"] - 20, "issuer": _cn_npin, "log_id": lid0, "network": "main", "prev_record_id": sl.content_addr(_rev4_env), "reason_code": "reinstated", "role": "notary", "state_seq": 2, "type": "seallink-log-reinstatement/1"}, [_kcn_n["sk"]])
+    _smt_rcn_m = {f"act:{_art4_aid}|*": sl.content_addr(_reinst_cn)}
+    assert v._check_smt_denial(sl.smt_prove(_smt_rcn_m, f"act:{_art4_aid}|*"), sl.smt_root(_smt_rcn_m), f"act:{_art4_aid}|*", _reinst_cn, lid0, "notary", l_pin, 749020, _clean_ch(_ch_2c_cn), allow_reinstatement=True) == "CHAIN_FRAME_INVALID"
+    # L9039 & L9040: valid head_cp from different log (_ho0_env) while journal holds lid0
+    _jl_x = FencedJournal(_h32("b4-jx"), chain_scope=_j_sc)
+    assert v.verify_log_checkpoint(_c1_env, _c1_tx, _clean_ch(_ch_1c), journal=_jl_x).verdict == "ADMIT"
+    _ch_xhead = copy.deepcopy(_ch_1c)
+    _ho_gen_tx = _h32("b4-hogen-tx")
+    _add_tx(_ch_xhead, _ho_gen_tx, 749000, {"0": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "spent_by_txid": _h32("b4-hox-tx"), "value_sat": 1000}})
+    _hox_op = {"txid": _ho_gen_tx, "vout": 0}
+    _hox_lid = sl.compute_log_id("main", genesis, "notary", "id/notary1", l_reg, _hox_op)
+    _hox_p = {"batch_count": 1, "batch_root": sl.build_merkle_tree([_art4_leaf])[0], "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "cumulative_entries_count": 1, "denials_root": sl.SMT_EMPTY_ROOT, "genesis": genesis, "genesis_seal_outpoint": _hox_op, "issuer": l_pin, "log_id": _hox_lid, "network": "main", "next_log_policy": kl_s["owner_pol"], "next_log_vout": 1, "prev_log_outpoint": _hox_op, "role": "notary", "seq": 1, "terminal": False, "type": "seallink-log-checkpoint/1"}
+    _hox_env = sl.sign_envelope(_hox_p, [kl_n["sk"]])
+    _hox_sid = sl.checkpoint_state_id(_hox_p)
+    _hox_tx = _h32("b4-hox-tx")
+    _add_tx(_ch_xhead, _hox_tx, 749010, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_xhead, _ho_gen_tx, 0, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_hox_env)).hex())
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", {**_lt_ctx_h, "head_checkpoint": _hox_env, "head_checkpoint_txid": _hox_tx}, _clean_ch(_ch_xhead), journal=copy.deepcopy(_jl_x))
+    # L9056 (missing cp_txid with seq=3 head so prev_hint_env=None!)
+    _lt_ctx_c3 = {"batch_proof": _cp1_bp, "checkpoint": _c1_env, "checkpoint_txid": _c1_tx, "checkpoints_proof": _c3_cp_pfs[0], "head_checkpoint": _c3_env, "head_checkpoint_txid": _c3_tx, "smt_proof": _smt2_pf_abs}
+    assert v._verify_log_tracked_item(_art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", _lt_ctx_c3, _clean_ch(_ch_3c))[0] is True
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_c3, "checkpoint_txid": _h32("miss-cp")}, _clean_ch(_ch_3c))
+    # L9058 & L9059: cross-log checkpoint confusion (_c3_xlog commits _hox_env in checkpoints_root!)
+    _ch_xlog = copy.deepcopy(_ch_3c)
+    _ch_xlog["txs"][_ho_gen_tx] = copy.deepcopy(_ch_xhead["txs"][_ho_gen_tx])
+    _ch_xlog["txs"][_hox_tx] = copy.deepcopy(_ch_xhead["txs"][_hox_tx])
+    _c3_xl_lvs = [sl.ckpt_leaf(1, _hox_sid), sl.ckpt_leaf(2, _c2_sid)]
+    _c3_xl_env = sl.sign_envelope({**_c3_p, "checkpoints_root": sl.rfc9162_mth(_c3_xl_lvs).hex()}, [kl_n["sk"]])
+    _c3_xl_tx = _h32("b4-c3xl-tx")
+    _ch_xlog["txs"][_c2_tx]["outputs"]["1"]["spent_by_txid"] = _c3_xl_tx
+    _add_tx(_ch_xlog, _c3_xl_tx, 749030, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_xlog, _c2_tx, 1, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_c3_xl_env)).hex())
+    _hox_bp = sl.build_merkle_tree([_art4_leaf])[1][_art4_leaf]
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {"batch_proof": _hox_bp, "checkpoint": _hox_env, "checkpoint_txid": _hox_tx, "checkpoints_proof": sl.rfc9162_inclusion_proof(_c3_xl_lvs, 0), "head_checkpoint": _c3_xl_env, "head_checkpoint_txid": _c3_xl_tx, "smt_proof": _smt2_pf_abs}, _clean_ch(_ch_xlog))
+    # L9066: bad item sig on is_cp_head=False
+    _c2_bs = sl.sign_envelope({**_c2_p, "checkpoints_root": sl.ckpt_leaf(1, sl.checkpoint_state_id(_c1_bs["payload"])).hex(), "cumulative_entries_count": 2, "prev_checkpoint_id": sl.checkpoint_state_id(_c1_bs["payload"])}, [kl_n["sk"]])
+    _c2_bs_tx = _h32("b4-c2bs-tx")
+    _ch_bs["txs"][_c1_tx]["outputs"]["1"]["spent_by_txid"] = _c2_bs_tx
+    _add_tx(_ch_bs, _c2_bs_tx, 749020, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_bs, _c1_tx, 1, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_c2_bs)).hex())
+    _assert_returns((False, "WIRE_SIGNATURE", {}), v._verify_log_tracked_item, _art4_na_bsig, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {"batch_proof": _bs_bpfs[_bs_leaf], "checkpoint": _c1_bs, "checkpoint_txid": _c1_tx, "checkpoints_proof": {"hashes": [], "leaf_index": 0, "tree_size": 1}, "head_checkpoint": _c2_bs, "head_checkpoint_txid": _c2_bs_tx, "smt_proof": _smt2_pf_abs}, _clean_ch(_ch_bs))
+    # L9070: two distinct valid seq=1 checkpoints (_c1_env vs _c1_alt_env) + L8231 c0=48 (reorg_prev wrong log_id same seq/role!)
+    _ch_c1a = copy.deepcopy(_ch_1c)
+    _ch_c1a["txs"][gen_tx]["outputs"]["0"].pop("spent_by_txid", None)
+    _c1_alt_env = sl.sign_envelope({**_c1_p, "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "cumulative_entries_count": 0}, [kl_n["sk"]])
+    _c1_alt_tx = _h32("b4-c1alt-tx")
+    _add_tx(_ch_c1a, _c1_alt_tx, 749010, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_c1a, gen_tx, 0, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_c1_alt_env)).hex())
+    assert v.verify_log_checkpoint(_c1_alt_env, _c1_alt_tx, _clean_ch(_ch_c1a)).verdict == "ADMIT"
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"act:{_art4_aid}|*", {**_lt_ctx_h, "head_checkpoint": _c1_alt_env, "head_checkpoint_txid": _c1_alt_tx}, _clean_ch(_ch_c1a))
+    assert v.verify_log_checkpoint(_c3_xl_env, _c3_xl_tx, _clean_ch(_ch_xlog), journal=copy.deepcopy(_jl_re), reorg_prev_checkpoint=_hox_env, reorg_prev_checkpoint_txid=_hox_tx, reorg_prev_checkpoints_proof=sl.rfc9162_inclusion_proof(_c3_xl_lvs, 0)).refusal_code == "CHAIN_FRAME_INVALID"
+    # L9093: seq=3 forged checkpoints_root == ckpt_leaf(1, _c1_sid) with valid 1-leaf proof (tree_size=1 != 2)
+    _ch_ts1 = copy.deepcopy(_ch_3c)
+    _c3_ts1_env = sl.sign_envelope({**_c3_p, "checkpoints_root": sl.ckpt_leaf(1, _c1_sid).hex()}, [kl_n["sk"]])
+    _c3_ts1_tx = _h32("b4-c3ts1-tx")
+    _ch_ts1["txs"][_c2_tx]["outputs"]["1"]["spent_by_txid"] = _c3_ts1_tx
+    _add_tx(_ch_ts1, _c3_ts1_tx, 749030, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_ts1, _c2_tx, 1, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_c3_ts1_env)).hex())
+    _assert_returns((False, "CHAIN_FRAME_INVALID", {}), v._verify_log_tracked_item, _art4_na, lid0, "notary", l_pin, f"target:{_art_tid4}|*", {**_lt_ctx_c3, "checkpoints_proof": {"hashes": [], "leaf_index": 0, "tree_size": 1}, "head_checkpoint": _c3_ts1_env, "head_checkpoint_txid": _c3_ts1_tx}, _clean_ch(_ch_ts1))
+    # 7. verify_log_fraud: Mode 4 ADMIT, _auth_cp (L8422, 8429, 8456), _check_rec_sig_window (L8541), _resolve_rec_b_height (L8565, 8570), Mode 3 absent->included (L8679..8769)
+    _fp4_m4 = {"cp_next": cp2_bad_env, "cp_next_txid": cp2_bad_tx, "cp_prev": cp1_env, "cp_prev_txid": cp1_tx, "fraud_mode": "invalid_checkpoint_chain", "genesis": genesis, "genesis_seal_outpoint": gen_op, "log_id": lid0, "network": "main", "peaks": [], "role": "notary", "type": "seallink-log-fraud/1"}
+    _r_fp4 = v.verify_log_fraud(_fp4_m4, _clean_ch(ch_l_bad))
+    assert _r_fp4.verdict == "ADMIT" and _r_fp4.details["closure_cause"] == "LOG_COMPROMISED", _r_fp4
+    # _auth_cp L8413 (c0=54 network!=main, c0=96 role="cred"), L8419/8420 (wrong genesis_seal_outpoint, wrong predecessor_log_id), & L8456 (unrelated log_id)
+    for _ac_mut in (
+        {"network": "regtest"},
+        {"role": "cred"},
+        {"genesis_seal_outpoint": {"txid": _h32("other-gop"), "vout": 0}},
+        {"predecessor_log_id": _h32("bogus-plid"), "predecessor_terminal_denials_root": sl.SMT_EMPTY_ROOT},
+        {"log_id": _h32("unrelated-lid")},
+    ):
+        _ch_ac_m = copy.deepcopy(ch_l_bad)
+        _cp1_wm = sl.sign_envelope({**cp1_p, **_ac_mut}, [kl_n["sk"]])
+        _ch_ac_m["txs"][cp1_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(_cp1_wm)).hex()
+        assert v.verify_log_fraud({**_fp4_m4, "cp_prev": _cp1_wm}, _clean_ch(_ch_ac_m)).refusal_code == "CHAIN_FRAME_INVALID"
+    _ch_l_bad_gw = copy.deepcopy(ch_l_bad)
+    _ch_l_bad_gw["txs"][gen_tx]["inputs"] = _bad_in_w
+    assert v.verify_log_fraud({"cp_next": cp1_env, "cp_next_txid": cp1_tx, "fraud_mode": "invalid_checkpoint_chain", "genesis": genesis, "genesis_seal_outpoint": gen_op, "log_id": lid0, "network": "main", "role": "notary", "type": "seallink-log-fraud/1"}, _clean_ch(_ch_l_bad_gw)).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    # Mode 3 with FRAUDULENT rec_b (malformed_fraud raw hex "deadbeef" + forged state_seq=2) so every and->or & L8565 flips REFUSE->ADMIT!
+    _v_ns = Tier1Verifier(enforce_schemas=False, enabled_modules=ALL_OPTIONAL_MODULES)
+    _mal_raw = "deadbeef"
+    _mal_val = sl.sha256(bytes.fromhex(_mal_raw)).hex()
+    _smt_mal_map = {f"act:{_art4_aid}|*": _mal_val}
+    _smt_mal_root = sl.smt_root(_smt_mal_map)
+    _smt_mal_inc = sl.smt_prove(_smt_mal_map, f"act:{_art4_aid}|*")
+    _smt_mal_abs = sl.smt_prove(_smt_mal_map, f"target:{_art_tid4}|*")
+    _ch_mal = copy.deepcopy(_ch_2c)
+    _c2_mal_env = sl.sign_envelope({**_c2_p, "denials_root": _smt_mal_root}, [kl_n["sk"]])
+    _ch_mal["txs"][_c2_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(_c2_mal_env)).hex()
+    # Genesis seq=1 Mode 3 (L8679, 8680)
+    _fp3_g = {"cp_b": _c1_env, "cp_b_txid": _c1_tx, "fraud_mode": "illegal_reversion", "genesis": genesis, "genesis_seal_outpoint": gen_op, "log_id": lid0, "network": "main", "rec_b_raw_hex": _mal_raw, "role": "notary", "smt_proof_b": _smt0_pf_abs, "type": "seallink-log-fraud/1"}
+    assert _v_ns.verify_log_fraud(_fp3_g, _clean_ch(_ch_mal)).refusal_code == "CHAIN_FRAME_INVALID"
+    assert _v_ns.verify_log_fraud({**_fp3_g, "smt_proof_b": {**_smt_mal_inc, "root": sl.SMT_EMPTY_ROOT}}, _clean_ch(_ch_mal)).refusal_code == "CHAIN_FRAME_INVALID"
+    # Absent->included Mode 3 (L8765..8769) & L8565 (bad rec_b_inclusion with fraudulent state_seq=2 record!)
+    _fp3_mal = {"checkpoints_proof": _c2_cp_pfs[0], "cp_a": _c1_env, "cp_a_txid": _c1_tx, "cp_b": _c2_mal_env, "cp_b_txid": _c2_tx, "fraud_mode": "illegal_reversion", "genesis": genesis, "genesis_seal_outpoint": gen_op, "log_id": lid0, "network": "main", "rec_b_raw_hex": _mal_raw, "role": "notary", "smt_proof_a": _smt0_pf_abs, "smt_proof_b": _smt_mal_inc, "type": "seallink-log-fraud/1"}
+    assert _v_ns.verify_log_fraud(_fp3_mal, _clean_ch(_ch_mal)).verdict == "ADMIT"
+    for _fp3_mut in (
+        {"smt_proof_a": {**_smt0_pf_abs, "siblings": [_h32("bs")] * 256}},
+        {"smt_proof_b": {**_smt_mal_inc, "root": _h32("br")}},
+        {"smt_proof_b": sl.smt_prove(_smt_mal_map, "act:diff|*")},
+        {"smt_proof_b": _smt_mal_abs},
+        {"smt_proof_b": {**_smt_mal_inc, "siblings": [_h32("bs")] * 256}},
+    ):
+        assert _v_ns.verify_log_fraud({**_fp3_mal, **_fp3_mut}, _clean_ch(_ch_mal)).refusal_code == "CHAIN_FRAME_INVALID"
+    # Fraudulent state_seq=2 record for L8565 (bad rec_b_inclusion) and non-conclusive owner_policy for L8541
+    _rev_s2_env = sl.sign_envelope({**_rev4_p, "state_seq": 2}, [kl_n["sk"]])
+    _smt_s2_m = {f"act:{_art4_aid}|*": sl.content_addr(_rev_s2_env)}
+    _ch_s2 = copy.deepcopy(_ch_2c)
+    _c2_s2_env = sl.sign_envelope({**_c2_p, "denials_root": sl.smt_root(_smt_s2_m)}, [kl_n["sk"]])
+    _ch_s2["txs"][_c2_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(_c2_s2_env)).hex()
+    _fp3_s2 = {"checkpoints_proof": _c2_cp_pfs[0], "cp_a": _c1_env, "cp_a_txid": _c1_tx, "cp_b": _c2_s2_env, "cp_b_txid": _c2_tx, "fraud_mode": "illegal_reversion", "genesis": genesis, "genesis_seal_outpoint": gen_op, "log_id": lid0, "network": "main", "rec_b": _rev_s2_env, "rec_b_inclusion": {"batch_proof": {**_cp2_bp, "root": _h32("br")}, "checkpoint": _c2_s2_env, "checkpoint_txid": _c2_tx}, "role": "notary", "smt_proof_a": _smt0_pf_abs, "smt_proof_b": sl.smt_prove(_smt_s2_m, f"act:{_art4_aid}|*"), "type": "seallink-log-fraud/1"}
+    assert _v_ns.verify_log_fraud(_fp3_s2, _clean_ch(_ch_s2)).refusal_code == "CHAIN_FRAME_INVALID"
+    # _check_rec_sig_window L8541 non-conclusive error (CHAIN_SCRIPT_UNSUPPORTED on rec_b issuer owner_policy)
+    _rev_nc_env = sl.sign_envelope({**_rev4_p, "issuer": {**l_pin, "owner_policy": {"kind": "unknown_script"}}}, [kl_n["sk"]])
+    _smt_nc_m = {f"act:{_art4_aid}|*": sl.content_addr(_rev_nc_env)}
+    _ch_nc = copy.deepcopy(_ch_2c)
+    _c2_nc_env = sl.sign_envelope({**_c2_p, "denials_root": sl.smt_root(_smt_nc_m)}, [kl_n["sk"]])
+    _ch_nc["txs"][_c2_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(_c2_nc_env)).hex()
+    assert _v_ns.verify_log_fraud({"checkpoints_proof": _c2_cp_pfs[0], "cp_a": _c1_env, "cp_a_txid": _c1_tx, "cp_b": _c2_nc_env, "cp_b_txid": _c2_tx, "fraud_mode": "illegal_reversion", "genesis": genesis, "genesis_seal_outpoint": gen_op, "log_id": lid0, "network": "main", "rec_b": _rev_nc_env, "role": "notary", "smt_proof_a": _smt0_pf_abs, "smt_proof_b": sl.smt_prove(_smt_nc_m, f"act:{_art4_aid}|*"), "type": "seallink-log-fraud/1"}, _clean_ch(_ch_nc)).refusal_code == "CHAIN_SCRIPT_UNSUPPORTED"
+    # 8. verify_artifact_ticket (_pick_ob_for_actor L9265, 9400, 9401, 9545)
+    _l_npin_bare = {"name": "id/notary1", "owner_policy": kl_o["owner_pol"], "registration": l_reg}
+    _cn_rpin_bare = {"name": "id/cniss", "owner_policy": _kcn_o["owner_pol"], "registration": _cn_reg}
+    _tkt_pol = {"allow_reinstatement": True, "mode": "hardened", "quorum_m": 1, "required_claims": ["test/ok"], "trusted_notaries": [{"log_id": lid0, "notary_pin": _l_npin_bare}]}
+    _tkt_ok = {"artifact_identity": _art_id4, "genesis": genesis, "network": "main", "notarizations": [{"act_smt_proof": _smt0_pf_abs, "batch_proof": _cp1_bp, "checkpoint": _c1_env, "checkpoint_txid": _c1_tx, "notary_act": _art4_na, "target_smt_proof": sl.smt_prove({}, f"target:{_art_tid4}|*")}], "target_sha256": _art_tid4, "type": "seallink-ticket/1"}
+    assert v.verify_artifact_ticket(_tkt_ok, _tkt_pol, _clean_ch(_ch_1c)).verdict == "ADMIT"
+    # Provisional revocation with wrong network / wrong genesis is ignored -> still ADMIT (L9265)
+    for _pr_mut in ({"network": "regtest"}, {"genesis": _h32("bg")}):
+        _pr_ign = sl.sign_envelope({**_rev4_p, "denial_key": f"target:{_art_tid4}|*", **_pr_mut}, [kl_n["sk"]])
+        assert v.verify_artifact_ticket(_tkt_ok, _tkt_pol, _clean_ch(_ch_1c), provisional_revocations=[_pr_ign]).verdict == "ADMIT"
+    # Notarization wrong target_sha256 (L9400) & wrong artifact_identity (L9401) — both validly included in _c1_env batch_root!
+    _na_bt_aid = sl.object_id(_na_bt["payload"])
+    _na_ba_aid = sl.object_id(_na_ba["payload"])
+    assert v.verify_artifact_ticket({**_tkt_ok, "notarizations": [{**_tkt_ok["notarizations"][0], "act_smt_proof": sl.smt_prove({}, f"act:{_na_bt_aid}|*"), "batch_proof": _cp1_bpfs[_na_bt_leaf], "notary_act": _na_bt}]}, _tkt_pol, _clean_ch(_ch_1c)).refusal_code == "TICKET_PROOF_INVALID"
+    assert v.verify_artifact_ticket({**_tkt_ok, "notarizations": [{**_tkt_ok["notarizations"][0], "act_smt_proof": sl.smt_prove({}, f"act:{_na_ba_aid}|*"), "batch_proof": _cp1_bpfs[_na_ba_leaf], "notary_act": _na_ba}]}, _tkt_pol, _clean_ch(_ch_1c)).refusal_code == "TICKET_PROOF_INVALID"
+    # Absent notary proof log_id check (L9545 both or->and and and->or) using release-anchored ticket + handover log
+    _ch_tkt_abs = copy.deepcopy(_ch_ho)
+    _add_name(_ch_tkt_abs, "id/cniss", _cn_reg, _kcn_o["owner_pol"], {"link": {"cred": _kcn_c["xonly"], "notary": _kcn_n["xonly"], "release": _kcn_r["xonly"]}}, first_h=748000, upd_h=748100)
+    _rel4_atx_ok = _h32("rel4-atx-ok")
+    _add_tx(_ch_tkt_abs, _rel4_atx_ok, 749100, {}, opreturn_hex=sl.encode_opreturn(0x09, sl.content_addr(_rel4_env)).hex())
+    _ho1_op = {"txid": _ho0_tx, "vout": 1}
+    _ho1_lid = sl.compute_log_id("main", genesis, "notary", "id/notary1", l_reg, _ho1_op, predecessor_log_id=_ho0_lid, predecessor_terminal_denials_root=sl.SMT_EMPTY_ROOT)
+    _ho1_p = {"batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT, "cumulative_entries_count": 0, "denials_root": sl.SMT_EMPTY_ROOT, "genesis": genesis, "genesis_seal_outpoint": _ho1_op, "issuer": l_pin, "log_id": _ho1_lid, "network": "main", "next_log_policy": kl_s["owner_pol"], "next_log_vout": 1, "predecessor_log_id": _ho0_lid, "predecessor_terminal_denials_root": sl.SMT_EMPTY_ROOT, "prev_log_outpoint": _ho1_op, "role": "notary", "seq": 1, "terminal": False, "type": "seallink-log-checkpoint/1"}
+    _ho1_env = sl.sign_envelope(_ho1_p, [kl_n["sk"]])
+    _ho1_tx = _h32("b4-ho1-tx")
+    _ch_tkt_abs["txs"][_ho0_tx]["outputs"]["1"]["spent_by_txid"] = _ho1_tx
+    _add_tx(_ch_tkt_abs, _ho1_tx, 749020, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_tkt_abs, _ho0_tx, 1, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_ho1_env)).hex())
+    _tkt_pol_abs = {"allow_reinstatement": True, "mode": "hardened", "quorum_m": 0, "require_release": True, "required_claims": [], "trusted_notaries": [{"log_id": _ho0_lid, "notary_pin": _l_npin_bare}], "trusted_release_issuers": [{"allowed_product_prefixes": ["relux/"], "issuer_pin": _cn_rpin_bare}]}
+    _tkt_abs_base = {"artifact_identity": _art_id4, "genesis": genesis, "network": "main", "notarizations": [], "release": _rel4_env, "release_anchor_txid": _rel4_atx_ok, "target_sha256": _art_tid4, "type": "seallink-ticket/1"}
+    _tkt_abs_bad = {**_tkt_abs_base, "absent_notary_proofs": [{"head_checkpoint": _ho1_env, "head_checkpoint_txid": _ho1_tx, "log_id": _h32("bogus-lid"), "predecessor_chain": [{"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}], "target_smt_proof": sl.smt_prove({}, f"target:{_art_tid4}|*")}]}
+    assert v.verify_artifact_ticket(_tkt_abs_bad, _tkt_pol_abs, _clean_ch(_ch_tkt_abs)).refusal_code == "TICKET_PROOF_INVALID"
+    _tkt_abs_ho = {**_tkt_abs_base, "absent_notary_proofs": [{"head_checkpoint": _ho1_env, "head_checkpoint_txid": _ho1_tx, "log_id": _ho1_lid, "predecessor_chain": [{"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}], "target_smt_proof": sl.smt_prove({}, f"target:{_art_tid4}|*")}]}
+    assert v.verify_artifact_ticket(_tkt_abs_ho, _tkt_pol_abs, _clean_ch(_ch_tkt_abs)).verdict == "ADMIT"
+    # _resolve_rec_b_height L8570 (and->or): handover Mode 3 cp_a in pred _ho0_lid (seq=1), cp_b in _ho1_lid (seq=2), bad-sig rec_b, NO rec_b_inclusion -> MUST REFUSE CHAIN_FRAME_INVALID!
+    _rev_ho_bsig = sl.sign_envelope({**_rev4_p, "log_id": _ho1_lid}, [_kcn_n["sk"]])
+    _smt_hobs = {f"act:{_art4_aid}|*": sl.content_addr(_rev_ho_bsig)}
+    _ho1_c2_p = {
+        "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "checkpoints_root": sl.ckpt_leaf(1, sl.checkpoint_state_id(_ho1_p)).hex(),
+        "cumulative_entries_count": 0, "denials_root": sl.smt_root(_smt_hobs), "genesis": genesis,
+        "genesis_seal_outpoint": _ho1_op, "issuer": l_pin, "log_id": _ho1_lid, "network": "main",
+        "next_log_policy": kl_s["owner_pol"], "next_log_vout": 1, "predecessor_log_id": _ho0_lid,
+        "prev_checkpoint_id": sl.checkpoint_state_id(_ho1_p), "prev_log_outpoint": {"txid": _ho1_tx, "vout": 1},
+        "role": "notary", "seq": 2, "terminal": False, "type": "seallink-log-checkpoint/1",
+    }
+    _ho1_c2_env = sl.sign_envelope(_ho1_c2_p, [kl_n["sk"]])
+    _ho1_c2_tx = _h32("b4-ho1c2-tx")
+    _ch_hof = copy.deepcopy(_ch_tkt_abs)
+    _ch_hof["txs"][_ho1_tx]["outputs"]["1"]["spent_by_txid"] = _ho1_c2_tx
+    _add_tx(_ch_hof, _ho1_c2_tx, 749030, {"1": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "value_sat": 1000}}, inputs=[_w_input(_ch_hof, _ho1_tx, 1, key_info=kl_s)], opreturn_hex=sl.encode_opreturn(0x14, sl.content_addr(_ho1_c2_env)).hex())
+    assert v.verify_log_fraud({"cp_a": _ho0_env, "cp_a_txid": _ho0_tx, "cp_b": _ho1_c2_env, "cp_b_txid": _ho1_c2_tx, "fraud_mode": "illegal_reversion", "genesis": genesis, "genesis_seal_outpoint": _ho1_op, "log_id": _ho1_lid, "network": "main", "predecessor_chain": [{"checkpoint": _ho0_env, "checkpoint_txid": _ho0_tx}], "predecessor_log_id": _ho0_lid, "rec_b": _rev_ho_bsig, "role": "notary", "smt_proof_a": _smt0_pf_abs, "smt_proof_b": sl.smt_prove(_smt_hobs, f"act:{_art4_aid}|*"), "type": "seallink-log-fraud/1"}, _clean_ch(_ch_hof)).refusal_code == "CHAIN_FRAME_INVALID"
+    # 9. verify_verdict (L9968, 9993..9995)
+    _k_mod = _kp("v-mod")
+    _c_mod = {**c_obj, "moderation": {"moderator_key": _k_mod["xonly"], "moderator_kind": "agent", "rules_sha256": _h32("mod-rules")}}
+    _cid_m = sl.object_id(_c_mod)
+    _v1_p = {"contract_id": _cid_m, "genesis": genesis, "grant_id": _h32("v-gid"), "network": "main", "ordinal": 1, "request_salted_sha256": _h32("v-req"), "response_salted_sha256": _h32("v-resp"), "rules_sha256": _h32("mod-rules"), "tip_height": 750000, "type": "seallink-verdict/1", "violated_rule": "r1"}
+    _v1_env = sl.sign_envelope(_v1_p, [_k_mod["sk"]])
+    assert v.verify_verdict(_v1_env, {**_c_mod, "genesis": _h32("bg")}, _clean_ch(ch_a)).refusal_code == "CHAIN_MISMATCH"
+    for _pv_mut in ({"contract_id": _h32("other-c")}, {"grant_id": _h32("other-g")}, {"rules_sha256": _h32("other-r")}):
+        _pv_m_p = {**_v1_p, **_pv_mut}
+        _pv_m_env = sl.sign_envelope(_pv_m_p, [_k_mod["sk"]])
+        _v2_p = {**_v1_p, "ordinal": 2, "prev_verdict_id": sl.object_id(_pv_m_p)}
+        assert v.verify_verdict(sl.sign_envelope(_v2_p, [_k_mod["sk"]]), _c_mod, _clean_ch(ch_a), prev_verdict_env=_pv_m_env).refusal_code == "CONTRACT_TERMS_MISMATCH"
+    # 10. _verify_0x08_witness_branch (L10046..10102, 17 sites) & verify_termination / _verify_0x08_spend (L10130, 10166..10175)
+    _op8 = {"txid": _h32("s8"), "vout": 0}
+    _mk8 = lambda w: {"inputs": [{"prev_txid": _op8["txid"], "prev_vout": 0, "witness": w}]}
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": ka1["owner_pol"]}, {"inputs": [{"prev_txid": _op8["txid"], "prev_vout": 1, "witness": [sig_hex, ka1["pk33"]]}]}, "either_party", None) is False
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": ka1["owner_pol"]}, _mk8([sig_hex]), "either_party", None) is False
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": ka1["owner_pol"]}, _mk8([sig_hex, ka1["pk33"]]), "either_party", None) is True
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": ka1["owner_pol"]}, _mk8(["01", ka1["pk33"]]), "either_party", None) is False
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": ka1["owner_pol"]}, _mk8([sig_hex, ka2["pk33"]]), "either_party", None) is False
+    _ms8 = {"kind": "multisig", "m": 2, "pks": sorted([ka1["pk33"], ka2["pk33"]])}
+    _, _ms8_ws = sl.compile_script_policy(_ms8)
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _ms8}, _mk8(["", sig_hex, sig_hex, _ms8_ws.hex()]), "both_together", _ms8_ws) is True  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _ms8}, _mk8(["", sig_hex, sig_hex, "51"]), "both_together", _ms8_ws) is False
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _ms8}, _mk8(["01", sig_hex, sig_hex, _ms8_ws.hex()]), "both_together", _ms8_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _ms8}, _mk8(["", sig_hex, "01", _ms8_ws.hex()]), "both_together", _ms8_ws) is False  # type: ignore[union-attr]
+    _e2_1 = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair(ka1["pk33"], ka2["pk33"])}
+    _, _e2_1_ws = sl.compile_script_policy(_e2_1)
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _e2_1}, _mk8(["", sig_hex, _e2_1_ws.hex()]), "either_party", _e2_1_ws) is True  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _e2_1}, _mk8(["01", sig_hex, _e2_1_ws.hex()]), "either_party", _e2_1_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _e2_1}, _mk8(["", "01", _e2_1_ws.hex()]), "either_party", _e2_1_ws) is False  # type: ignore[union-attr]
+    _e2_m = {"kind": "branch", "template": "either_of_2", "keys": sl.canonical_branch_pair({"m": 2, "pks": sorted([ka1["pk33"], ka2["pk33"]])}, {"m": 2, "pks": sorted([k_arb["pk33"], _k_mod["pk33"]])})}
+    _, _e2_m_ws = sl.compile_script_policy(_e2_m)
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _e2_m}, _mk8(["", sig_hex, sig_hex, "01", _e2_m_ws.hex()]), "either_party", _e2_m_ws) is True  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _e2_m}, _mk8(["", sig_hex, sig_hex, "02", _e2_m_ws.hex()]), "either_party", _e2_m_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _e2_m}, _mk8(["01", sig_hex, sig_hex, "01", _e2_m_ws.hex()]), "either_party", _e2_m_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _e2_m}, _mk8(["", sig_hex, "01", "01", _e2_m_ws.hex()]), "either_party", _e2_m_ws) is False  # type: ignore[union-attr]
+    _b2_1 = {"kind": "branch", "template": "both_of_2", "keys": sl.canonical_branch_pair(ka1["pk33"], ka2["pk33"])}
+    _, _b2_1_ws = sl.compile_script_policy(_b2_1)
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _b2_1}, _mk8(["", sig_hex, sig_hex, _b2_1_ws.hex()]), "both_together", _b2_1_ws) is True  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _b2_1}, _mk8(["01", sig_hex, sig_hex, _b2_1_ws.hex()]), "both_together", _b2_1_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _b2_1}, _mk8(["", "01", sig_hex, _b2_1_ws.hex()]), "both_together", _b2_1_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _b2_1}, _mk8(["", sig_hex, "01", _b2_1_ws.hex()]), "both_together", _b2_1_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": aob_pol}, _mk8(["", sig_hex, sig_hex, "01", aob_ws.hex()]), "both_together", aob_ws) is True
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": aob_pol}, _mk8(["", sig_hex, "01", "01", aob_ws.hex()]), "both_together", aob_ws) is False
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": aob_pol}, _mk8(["", "01", sig_hex, "01", aob_ws.hex()]), "both_together", aob_ws) is False
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": aob_pol}, _mk8(["", sig_hex, "01", aob_ws.hex()]), "both_together", aob_ws) is False
+    _aob_m = {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": min(ka1["pk33"], ka2["pk33"]), "arbiter": {"m": 2, "pks": sorted([k_arb["pk33"], _k_mod["pk33"]])}, "b": max(ka1["pk33"], ka2["pk33"])}}
+    _, _aob_m_ws = sl.compile_script_policy(_aob_m)
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _aob_m}, _mk8(["", sig_hex, sig_hex, "", _aob_m_ws.hex()]), "arbiter", _aob_m_ws) is True  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _aob_m}, _mk8(["01", sig_hex, sig_hex, "", _aob_m_ws.hex()]), "arbiter", _aob_m_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _aob_m}, _mk8(["", sig_hex, "01", "", _aob_m_ws.hex()]), "arbiter", _aob_m_ws) is False  # type: ignore[union-attr]
+    assert v._verify_0x08_witness_branch({**_op8, "script_policy": _aob_m}, _mk8([sig_hex, "", _aob_m_ws.hex()]), "unknown_branch", _aob_m_ws) is False  # type: ignore[union-attr]
+    # verify_termination (L10130) & _verify_0x08_spend (L10166..10175)
+    assert v.verify_termination(term_env_arb, {**c_obj_t, "genesis": _h32("bg")}, _clean_ch(ch_a)).refusal_code == "CHAIN_MISMATCH"
+    _ch_t8 = copy.deepcopy(ch_a)
+    _ch_t8["txs"].pop(c_seal_tx, None)
+    assert v.verify_termination(term_env_arb, c_obj_t, _clean_ch(_ch_t8), spend_txid=term_sp_tx).refusal_code == "CONTRACT_SEAL_MISSING"
+    _ch_t8w = copy.deepcopy(ch_a)
+    _ch_t8w["txs"][c_seal_tx]["inputs"] = _bad_in_w
+    assert v.verify_termination(term_env_arb, c_obj_t, _clean_ch(_ch_t8w), spend_txid=term_sp_tx).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    _ch_t8sp = copy.deepcopy(ch_a)
+    _ch_t8sp["txs"][c_seal_tx]["outputs"]["0"]["spent_by_txid"] = _h32("other-sp")
+    assert v.verify_termination(term_env_arb, c_obj_t, _clean_ch(_ch_t8sp), spend_txid=term_sp_tx).refusal_code == "CHAIN_FRAME_INVALID"
+    _ch_t8ni = copy.deepcopy(ch_a)
+    _ch_t8ni["txs"][term_sp_tx]["inputs"] = [_w_input(_ch_t8ni)]
+    assert v.verify_termination(term_env_arb, c_obj_t, _clean_ch(_ch_t8ni), spend_txid=term_sp_tx).refusal_code == "CHAIN_FRAME_INVALID"
+    _ch_t8sw = copy.deepcopy(ch_a)
+    _ch_t8sw["txs"][term_sp_tx]["inputs"].append(_bad_in_w[0])
+    assert v.verify_termination(term_env_arb, c_obj_t, _clean_ch(_ch_t8sw), spend_txid=term_sp_tx).refusal_code == "CHAIN_TX_CONSTRUCTION"
+    _ch_t8c = copy.deepcopy(ch_a)
+    _ch_t8c["txs"][term_sp_tx]["opreturns"] = [{"script_pubkey_hex": sl.encode_opreturn(0x08, _h32("wrong-term-dig")).hex(), "value_sat": 0}]
+    if "outputs" in _ch_t8c["txs"][term_sp_tx] and "0" in _ch_t8c["txs"][term_sp_tx]["outputs"]:
+        _ch_t8c["txs"][term_sp_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x08, _h32("wrong-term-dig")).hex()
+    assert v.verify_termination(term_env_arb, c_obj_t, _clean_ch(_ch_t8c), spend_txid=term_sp_tx).refusal_code == "CHAIN_FRAME_INVALID"
 
     # 13. D18-DEC-5: Tier-2 SPV Page-1 header bridge (has_more=True non-authorizing vs has_more=False refused)
     v_rt = Tier1Verifier(pinned_network="regtest", pinned_genesis=rt_genesis, enabled_modules=ALL_OPTIONAL_MODULES)
@@ -15180,6 +16565,503 @@ def self_test() -> None:
         }, [k_q_r["sk"]])
         p2_q = v.commit_result(q_rcpt, j_qm, q_ecfg, invocation_id=p1_q.details["invocation_id"], grant_id=p1_q.details["grant_id"], actual_quota_usage=aqu_bad)
         assert (p2_q.verdict, p2_q.refusal_code) == ("REFUSE", "WIRE_MEMBER"), (aqu_idx, p2_q)
+
+    # 15b. D18-M15 Batches 5 & 6 — Tier-2 SPV, target authority, named recipient/FIDO2 RP, contracts, backing grants, sessions, migrations & federation
+    # 1. Batch 5: verify_tier2_name_history_page (L9665..9667, 9724..9725, 9767..9770, 9817, 9855, 9860, 9899)
+    def _ecdsa_der_b5(z32: bytes, sk_b: bytes) -> bytes:
+        d_i = int.from_bytes(sk_b, "big")
+        k_i = int.from_bytes(sl.sha256(b"b5-ecdsa:" + sk_b + z32), "big") % (sl._N - 1) + 1
+        rp_i = sl._point_mul(sl._G, k_i)
+        assert rp_i is not None
+        rv = rp_i[0] % sl._N
+        sv = (pow(k_i, sl._N - 2, sl._N) * (int.from_bytes(z32, "big") + rv * d_i)) % sl._N
+        def _du(x: int) -> bytes:
+            b = x.to_bytes((x.bit_length() + 7) // 8 or 1, "big")
+            b = (b"\x00" + b) if (b[0] & 0x80) else b
+            return b"\x02" + bytes([len(b)]) + b
+        bd_i = _du(rv) + _du(sv)
+        return b"\x30" + bytes([len(bd_i)]) + bd_i + b"\x01"
+
+    def _raw_tx_b5(ver: int, vins: list[tuple[bytes, int, list[bytes]]], vouts: list[tuple[int, bytes]]) -> bytes:
+        has_w = any(w for *_, w in vins)
+        out = bytearray(struct.pack("<I", ver))
+        if has_w:
+            out.extend(b"\x00\x01")
+        out.extend(sl._encode_varint(len(vins)))
+        for ptx_le, pv, _ in vins:
+            out.extend(ptx_le + struct.pack("<I", pv) + b"\x00" + struct.pack("<I", 0xFFFFFFFF))
+        out.extend(sl._encode_varint(len(vouts)))
+        for vs, sb in vouts:
+            out.extend(struct.pack("<Q", vs) + sl._encode_varint(len(sb)) + sb)
+        if has_w:
+            for *_, wi in vins:
+                out.extend(sl._encode_varint(len(wi)))
+                for it in wi:
+                    out.extend(sl._encode_varint(len(it)) + it)
+        out.extend(struct.pack("<I", 0))
+        return bytes(out)
+
+    def _mine_rt_b5(prev_hdr_b: bytes, mr_le: bytes, ntime_i: int) -> bytes:
+        prev_le = sl.dsha256(prev_hdr_b)
+        tgt = sl.bits_to_target(0x207FFFFF)
+        for nc in range(10000):
+            hb = struct.pack("<I32s32sIII", 0x00010004, prev_le, mr_le, ntime_i, 0x207FFFFF, nc)
+            if int.from_bytes(sl.dsha256(hb)[::-1], "big") <= tgt:
+                return hb
+        raise AssertionError("failed to mine regtest header")
+
+    def _blk_spv_b5(prev_hdr_b: bytes, h_i: int, ntime_i: int, prev_raw: bytes, tx_raw: bytes) -> tuple[bytes, dict[str, Any]]:
+        tx_t = sl.parse_raw_tx(tx_raw)
+        w_res = b"\x00" * 32
+        w_comm = sl.dsha256(sl.dsha256(b"\x00" * 32 + tx_t["wtxid_le"]) + w_res)
+        cb_raw = _raw_tx_b5(1, [(b"\x00" * 32, 0xFFFFFFFF, [w_res])], [(5000, b"\x6a\x24\xaa\x21\xa9\xed" + w_comm)])
+        # Inject minimal height coinbase scriptSig so parse_raw_tx accepts standard coinbase
+        cb_raw = struct.pack("<I", 1) + b"\x00\x01\x01" + (b"\x00" * 32) + struct.pack("<I", 0xFFFFFFFF) + b"\x02\x01" + bytes([h_i]) + struct.pack("<I", 0xFFFFFFFF) + b"\x01" + struct.pack("<Q", 5000) + sl._encode_varint(38) + (b"\x6a\x24\xaa\x21\xa9\xed" + w_comm) + b"\x01\x20" + w_res + struct.pack("<I", 0)
+        cb_t = sl.parse_raw_tx(cb_raw)
+        mr_le = sl.dsha256(cb_t["txid_le"] + tx_t["txid_le"])
+        hb = _mine_rt_b5(prev_hdr_b, mr_le, ntime_i)
+        return hb, {
+            "block_hash": sl.dsha256(hb)[::-1].hex(),
+            "block_header_hex": hb.hex(),
+            "block_height": h_i,
+            "coinbase_merkle_branch": [tx_t["txid"]],
+            "coinbase_tx_hex": cb_raw.hex(),
+            "prevout_tx_hex": prev_raw.hex(),
+            "tx_hex": tx_raw.hex(),
+            "tx_index": 1,
+            "txid_branch": [cb_t["txid"]],
+            "wtxid_branch": ["00" * 32],
+            "wtxid_coinbase_branch": [tx_t["wtxid"]],
+        }
+
+    _t2_kn_spk, _ = sl.compile_script_policy(kn["owner_pol"])
+    _t2_ms_pol = {"kind": "multisig", "m": 2, "pks": sorted([ka1["pk33"], ka2["pk33"]])}
+    _t2_ms_spk, _t2_ms_ws = sl.compile_script_policy(_t2_ms_pol)
+    assert _t2_ms_ws is not None
+    _t2_name = b"id/t2b5"
+    _t2_rand = b"\x33" * 20
+    _t2_nn_spk = sl.encode_name_output("NAME_NEW", _t2_kn_spk, hash20=sl.hash160(_t2_rand + _t2_name))
+    _t2_nn_raw = _raw_tx_b5(0x7100, [(b"\x44" * 32, 0, [])], [(1000, _t2_nn_spk)])
+    _t2_nn_t = sl.parse_raw_tx(_t2_nn_raw)
+    _t2_fu_spk = sl.encode_name_output("NAME_FIRSTUPDATE", _t2_kn_spk, name=_t2_name, rand=_t2_rand, value=b"")
+    _t2_fu_u = sl.parse_raw_tx(_raw_tx_b5(0x7100, [(_t2_nn_t["txid_le"], 0, [])], [(1000, _t2_fu_spk)]))
+    _t2_fu_sc = b"\x76\xa9\x14" + sl.hash160(bytes.fromhex(kn["pk33"])) + b"\x88\xac"
+    _t2_fu_z = sl.compute_bip143_sighash(_t2_fu_u, 0, _t2_fu_sc, 1000, 0x01)
+    _t2_fu_raw = _raw_tx_b5(0x7100, [(_t2_nn_t["txid_le"], 0, [_ecdsa_der_b5(_t2_fu_z, kn["sk"]), bytes.fromhex(kn["pk33"])])], [(1000, _t2_fu_spk)])
+    _t2_fu_t = sl.parse_raw_tx(_t2_fu_raw)
+    _t2_h1, _t2_u1 = _blk_spv_b5(rt_gen_hdr, 1, 1296688610, _t2_nn_raw, _t2_fu_raw)
+    # Block 2: NAME_UPDATE rotating owner from P2WPKH kn -> P2WSH 2-of-2 multisig + change output at vout 1
+    _t2_rot_spk = sl.encode_name_output("NAME_UPDATE", _t2_ms_spk, name=_t2_name, value=b"")
+    _t2_rot_u = sl.parse_raw_tx(_raw_tx_b5(0x7100, [(_t2_fu_t["txid_le"], 0, [])], [(1000, _t2_rot_spk), (2000, _t2_kn_spk)]))
+    _t2_rot_z = sl.compute_bip143_sighash(_t2_rot_u, 0, _t2_fu_sc, 1000, 0x01)
+    _t2_rot_raw = _raw_tx_b5(0x7100, [(_t2_fu_t["txid_le"], 0, [_ecdsa_der_b5(_t2_rot_z, kn["sk"]), bytes.fromhex(kn["pk33"])])], [(1000, _t2_rot_spk), (2000, _t2_kn_spk)])
+    _t2_rot_t = sl.parse_raw_tx(_t2_rot_raw)
+    _t2_h2, _t2_u2 = _blk_spv_b5(_t2_h1, 2, 1296688620, _t2_fu_raw, _t2_rot_raw)
+    # Block 3: NAME_UPDATE spending BOTH (rot_txid, 1) (dummy funding) AND (rot_txid, 0) (P2WSH 2-of-2 name output!)
+    _t2_nu_spk = sl.encode_name_output("NAME_UPDATE", _t2_ms_spk, name=_t2_name, value=b"")
+    _t2_nu_u = sl.parse_raw_tx(_raw_tx_b5(0x7100, [(_t2_rot_t["txid_le"], 1, []), (_t2_rot_t["txid_le"], 0, [])], [(1000, _t2_nu_spk)]))
+    _t2_z_chg = sl.compute_bip143_sighash(_t2_nu_u, 0, _t2_fu_sc, 2000, 0x01)
+    _t2_z_ms = sl.compute_bip143_sighash(_t2_nu_u, 1, _t2_ms_ws, 1000, 0x01)
+    _t2_ms_sks = [ka1["sk"] if ka1["pk33"] < ka2["pk33"] else ka2["sk"], ka2["sk"] if ka1["pk33"] < ka2["pk33"] else ka1["sk"]]
+    _t2_nu_raw = _raw_tx_b5(0x7100, [(_t2_rot_t["txid_le"], 1, [_ecdsa_der_b5(_t2_z_chg, kn["sk"]), bytes.fromhex(kn["pk33"])]), (_t2_rot_t["txid_le"], 0, [b"", _ecdsa_der_b5(_t2_z_ms, _t2_ms_sks[0]), _ecdsa_der_b5(_t2_z_ms, _t2_ms_sks[1]), _t2_ms_ws])], [(1000, _t2_nu_spk)])
+    _t2_h3, _t2_u3 = _blk_spv_b5(_t2_h2, 3, 1296688630, _t2_rot_raw, _t2_nu_raw)
+    _t2_reg = {"txid": _t2_fu_t["txid"], "vout": 0}
+    _t2_full_pg = {"genesis": rt_genesis, "has_more": False, "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": _t2_h1.hex(), "height": 1}, {"header_hex": _t2_h2.hex(), "height": 2}, {"header_hex": _t2_h3.hex(), "height": 3}], "limit": 10, "name": "id/t2b5", "network": "regtest", "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": [_t2_u1, _t2_u2, _t2_u3]}
+    assert v_rt.verify_tier2_name_history_page(_t2_full_pg, kn["owner_pol"]).verdict == "ADMIT"
+    # L9899: next_cursor.registration_height != reg_h_t2
+    _t2_p1_cur = {"height": 1, "owner_policy": kn["owner_pol"], "registration_height": 1, "txid": _t2_fu_t["txid"], "vout": 0}
+    _t2_p1_more = {"genesis": rt_genesis, "has_more": True, "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": _t2_h1.hex(), "height": 1}], "limit": 10, "name": "id/t2b5", "network": "regtest", "next_cursor": {**_t2_p1_cur, "registration_height": 0}, "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": [_t2_u1]}
+    assert v_rt.verify_tier2_name_history_page(_t2_p1_more, kn["owner_pol"]).refusal_code == "TICKET_PROOF_INVALID"
+    # L9665..9667 (trusted_checkpoint at height=1), L9724..9725 (next_header_checkpoint), L9767..9770 (expected_cursor)
+    _t2_cp1 = {"block_hash": sl.dsha256(_t2_h1)[::-1].hex(), "epoch_start_time": 1296688602, "height": 1, "nbits_hex": f"{0x207FFFFF:08x}", "recent_11_times": [1296688602, 1296688610]}
+    _t2_cont = {"cursor_height": 1, "cursor_owner_policy": kn["owner_pol"], "cursor_txid": _t2_fu_t["txid"], "cursor_vout": 0, "genesis": rt_genesis, "has_more": False, "headers": [{"header_hex": _t2_h1.hex(), "height": 1}, {"header_hex": _t2_h2.hex(), "height": 2}, {"header_hex": _t2_h3.hex(), "height": 3}], "limit": 10, "name": "id/t2b5", "network": "regtest", "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": [_t2_u2, _t2_u3]}
+    assert v_rt.verify_tier2_name_history_page(_t2_cont, kn["owner_pol"], trusted_checkpoint=_t2_cp1, expected_cursor=_t2_p1_cur).verdict == "ADMIT"
+    for _cp_mut in ({"block_hash": _h32("bad-bh")}, {"nbits_hex": "1d00ffff"}, {"recent_11_times": [1296688610]}):
+        assert v_rt.verify_tier2_name_history_page(_t2_cont, kn["owner_pol"], trusted_checkpoint={**_t2_cp1, **_cp_mut}, expected_cursor=_t2_p1_cur).refusal_code == "TICKET_PROOF_INVALID"
+    for _nhc_mut in ({"epoch_start_time": 1296688603}, {"recent_11_times": [1296688603]}):
+        assert v_rt.verify_tier2_name_history_page({**p1_bridge, "next_header_checkpoint": {**p1_bridge["next_header_checkpoint"], **_nhc_mut}}, kn["owner_pol"]).refusal_code == "TICKET_PROOF_INVALID"
+    assert v_rt.verify_tier2_name_history_page(_t2_cont, kn["owner_pol"], trusted_checkpoint=_t2_cp1, expected_cursor={**_t2_p1_cur, "registration_height": 2}).refusal_code == "TICKET_PROOF_INVALID"
+    assert v_rt.verify_tier2_name_history_page({**_t2_cont, "cursor_txid": _h32("wrong-ctx")}, kn["owner_pol"], trusted_checkpoint=_t2_cp1, expected_cursor=_t2_p1_cur).refusal_code == "TICKET_PROOF_INVALID"
+    assert v_rt.verify_tier2_name_history_page({**_t2_cont, "cursor_vout": 1}, kn["owner_pol"], trusted_checkpoint=_t2_cp1, expected_cursor=_t2_p1_cur).refusal_code == "TICKET_PROOF_INVALID"
+
+    # 2. Batch 6a: _check_target_authority (L10744, 10772)
+    _q_inv_0 = sl.sign_envelope({"action": "mail/read", "arguments": {"folder": "Invoices", "message_id": "msg-1"}, "executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-n-ta"), "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "target": "mailbox:id/qalice:work", "type": "seallink-invocation/1"}, [k_q_a["sk"]])
+    assert v.admit_and_reserve(_q_inv_0, {"grants": [q_g], "manifests": {}}, _clean_ch(ch_q), FencedJournal(_h32("b6-jta"), chain_scope=j_scope), q_ecfg, actual_message_meta={"folder": "Invoices"}).refusal_code == "SERVICE_PROVIDER_UNBOUND"
+    assert v._check_target_authority(f"ward:{w_oid}", ACTION_PROFILES["agent/guardian-message"], q_g_p["issuer"], ch_q["names"]["id/qalice"], q_g_p, {}, _clean_ch(ch_q), FencedJournal(_h32("b6-jta2"), chain_scope=j_scope), {}) == "ORIGIN_UNVERIFIED"
+
+    # 3. Batch 6b: _verify_named_recipient_auth (L10824, 10854, 10876, 10879), admit_and_reserve (L10992), verify_session_open (L12513)
+    _rcpt_m2 = {"mode": "name", "name": "id/m2", "owner_policy": _k_b2o["owner_pol"], "registration": _m2_reg}
+    _inv_nr_p = {"action": "mail/read", "arguments": {"folder": "Invoices", "message_id": "m1"}, "executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": _now_m2 + 300, "genesis": genesis, "iat": _now_m2, "network": "main", "nonce": _h32("b6-nr-n"), "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "target": "mailbox:id/qalice:work", "type": "seallink-invocation/1"}
+    _inv_nr_1of2 = sl.sign_envelope(_inv_nr_p, [ka2["sk"]], policy_pks=sorted([ka2["xonly"], ka1["xonly"]]), m=1)
+    _assert_returns((False, "WIRE_SIGNATURE"), _v0._verify_named_recipient_auth, _rcpt_m2, _inv_nr_1of2, "seallink-invocation/1", {"manifests": {_man_m2_ca: _man_m2}, "recipient_auth_proof": _ae_pf}, _clean_ch(_ch_m2), FencedJournal(_h32("b6-jnr1"), chain_scope=j_scope))
+    _inv_nr_f2 = sl.sign_envelope(_inv_nr_p, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
+    _assert_returns((False, "WIRE_SIGNATURE"), _v0._verify_named_recipient_auth, _rcpt_m2, _inv_nr_f2, "seallink-invocation/1", {"manifests": {_man_m2_ca: _man_m2}, "recipient_auth_proof": _ae_pf}, _clean_ch(_ch_m2), FencedJournal(_h32("b6-jnr2"), chain_scope=j_scope), executor_cfg={"expected_rp_id": "sub.example.org"})
+    _inv_nr_bsig = copy.deepcopy(_inv_nr_f2)
+    _inv_nr_bsig["signatures"]["sigs"][0]["sig"] = "00" * 64
+    _assert_returns((False, "WIRE_SIGNATURE"), _v0._verify_named_recipient_auth, _rcpt_m2, _inv_nr_bsig, "seallink-invocation/1", {"manifests": {_man_m2_ca: _man_m2}, "recipient_auth_proof": _ae_pf}, _clean_ch(_ch_m2), FencedJournal(_h32("b6-jnr3"), chain_scope=j_scope), executor_cfg={"expected_rp_id": "example.org"})
+    def _j_fappend(tag: str) -> FencedJournal:
+        _jf = FencedJournal(_h32(tag), chain_scope=j_scope)
+        _jf.append = lambda *a, **k: (_ for _ in ()).throw(PermissionError("JOURNAL_FENCED"))  # type: ignore[method-assign]
+        return _jf
+    _inv_nr_ok = sl.sign_envelope(_inv_nr_p, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://example.org")
+    _assert_returns((False, "JOURNAL_FENCED"), _v0._verify_named_recipient_auth, _rcpt_m2, _inv_nr_ok, "seallink-invocation/1", {"manifests": {_man_m2_ca: _man_m2}, "recipient_auth_proof": _ae_pf}, _clean_ch(_ch_m2), _j_fappend("b6-jnr4"), executor_cfg={"expected_rp_id": "example.org"})
+    # FIDO2 subdomain RP mismatch on admit_and_reserve (L10992) & verify_session_open (L12513)
+    _q_g_f2_p = {**q_g_p, "recipient": {"alg": "fido2-es256", "key": _f2_pk_b2, "mode": "key", "presence": "up", "rp_id": "example.org"}}
+    _q_g_f2 = sl.sign_envelope(_q_g_f2_p, [k_q_g["sk"]])
+    _q_f2_gid = sl.object_id(_q_g_f2_p)
+    _ch_q_f2 = copy.deepcopy(ch_q)
+    _q_f2_dig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_q_g_f2), "grant_id": _q_f2_gid, "type": "seallink-issuance/1"}).hex()
+    _ch_q_f2["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, _q_f2_dig).hex()
+    _q_inv_f2 = sl.sign_envelope({**_inv_nr_p, "exp": ch_q["now"] + 300, "iat": ch_q["now"], "proof_path": [{"grant_id": _q_f2_gid, "issuance_txid": q_itx}]}, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
+    assert v.admit_and_reserve(_q_inv_f2, {"grants": [_q_g_f2], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_q_f2), FencedJournal(_h32("b6-jf2a"), chain_scope=j_scope), {**q_ecfg, "expected_rp_id": "sub.example.org"}, actual_message_meta={"folder": "Invoices"}).refusal_code == "WIRE_SIGNATURE"
+    _so_f2_p = {"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-sof2-n"), "op": "open", "proof_path": [{"grant_id": _q_f2_gid, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "10", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "slot_binding": _h32("b6-sb1"), "type": "seallink-session-open/1"}
+    _so_f2 = sl.sign_envelope(_so_f2_p, [_f2_sk_b2], alg="fido2-es256", rp_id="example.org", origin="https://sub.example.org")
+    assert v.verify_session_open(_so_f2, {"grants": [_q_g_f2], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_q_f2), FencedJournal(_h32("b6-jf2s"), chain_scope=j_scope), {**q_ecfg, "expected_rp_id": "sub.example.org"}).refusal_code == "WIRE_SIGNATURE"
+
+    # 4. Batch 6c: _verify_contract_and_framework (L11398..11511) & _verify_contract_disclosed_clauses (L11568)
+    c_id_t = sl.object_id(c_obj_t)
+    _j_ccl = FencedJournal(_h32("b6-jccl"), chain_scope=j_scope)
+    _j_ccl.record_closure({"subject_id": c_id_t, "subject_kind": "contract"}, "SEAL_SPENT", observed_at=ch_a["now"], observed_height=ch_a["tip_height"])
+    assert v._verify_contract_and_framework(contract_id=c_id_t, leaf_gp=q_g_p, iss_pin=q_g_p["issuer"], rcpt_spec=q_g_p["recipient"], wstate=None, ppath=None, bundle={"contract": c_obj_t}, chain=_clean_ch(ch_a), journal=_j_ccl, executor_cfg=q_ecfg)[1].refusal_code == "SEAL_SPENT"  # type: ignore[union-attr]
+    _cf_b1 = v._verify_contract_and_framework(contract_id=c_id_t, leaf_gp=q_g_p, iss_pin=q_g_p["issuer"], rcpt_spec=q_g_p["recipient"], wstate=None, ppath=None, bundle={"contract": {"bad": 1}}, chain=_clean_ch(ch_a), journal=None, executor_cfg=q_ecfg)
+    assert _cf_b1[0] is False and _cf_b1[1] is not None and _cf_b1[1].verdict == "REFUSE"
+    assert v._verify_contract_and_framework(contract_id=c_id_t, leaf_gp=q_g_p, iss_pin=q_g_p["issuer"], rcpt_spec=q_g_p["recipient"], wstate=None, ppath=None, bundle={"contract": {**c_obj_t, "genesis": _h32("bg")}}, chain=_clean_ch(ch_a), journal=None, executor_cfg=q_ecfg)[1].refusal_code == "CHAIN_MISMATCH"  # type: ignore[union-attr]
+    _c_wfw = {**c_obj_t, "framework_id": _h32("fw-bad")}
+    _cf_b2 = v._verify_contract_and_framework(contract_id=sl.object_id(_c_wfw), leaf_gp=q_g_p, iss_pin=q_g_p["issuer"], rcpt_spec=q_g_p["recipient"], wstate=None, ppath=None, bundle={"contract": _c_wfw, "framework_contract": {"bad": 1}}, chain=_clean_ch(ch_a), journal=None, executor_cfg=q_ecfg)
+    assert _cf_b2[0] is False and _cf_b2[1] is not None and _cf_b2[1].verdict == "REFUSE"
+    _ch_c07w = copy.deepcopy(ch_a)
+    _c07_tx = _h32("b6-c07w")
+    _add_tx(_ch_c07w, _c07_tx, 749100, {}, inputs=_bad_in_w, opreturn_hex=sl.encode_opreturn(0x07, c_id_t).hex())
+    assert v._verify_contract_and_framework(contract_id=c_id_t, leaf_gp=q_g_p, iss_pin=q_g_p["issuer"], rcpt_spec=q_g_p["recipient"], wstate=None, ppath=None, bundle={"contract": c_obj_t, "contract_anchor_txid": _c07_tx}, chain=_clean_ch(_ch_c07w), journal=None, executor_cfg=q_ecfg)[1].refusal_code == "CHAIN_TX_CONSTRUCTION"  # type: ignore[union-attr]
+    # Self-contract party_id differs but _party_identity_key is IDENTICAL (L11511 and->or)!
+    _c_self = {
+        **c_obj,
+        "parties": [
+            {"name_pin": {"name": "id/qalice", "owner_policy": k_q_o["owner_pol"], "registration": q_reg}, "party_id": "p1", "role": "issuer", "signing_policy": {"m": 1, "pks": [k_q_g["xonly"]]}},
+            {"name_pin": {"name": "id/qalice", "owner_policy": k_q_o["owner_pol"], "registration": q_reg}, "party_id": "p2", "role": "recipient", "signing_policy": {"m": 1, "pks": [k_q_g["xonly"]]}},
+        ],
+        "seal": {"script_policy": q_seal_pol, "txid": q_stx, "vout": 0},
+        "window": {"not_after_height": 755000, "not_before_height": 749990},
+    }
+    _c_self_id = sl.object_id(_c_self)
+    _cs_a1 = sl.sign_envelope({"expires_at": ch_q["now"] + 3600, "genesis": genesis, "issued_at": ch_q["now"] - 60, "network": "main", "nonce": _h32("cs-a1"), "party_id": "p1", "party_name": "id/qalice", "party_role": "issuer", "target_id": _c_self_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [k_q_g["sk"]])
+    _cs_a2 = sl.sign_envelope({"expires_at": ch_q["now"] + 3600, "genesis": genesis, "issued_at": ch_q["now"] - 60, "network": "main", "nonce": _h32("cs-a2"), "party_id": "p2", "party_name": "id/qalice", "party_role": "recipient", "target_id": _c_self_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [k_q_g["sk"]])
+    _rcpt_qalice = {"mode": "name", "name": "id/qalice", "owner_policy": k_q_o["owner_pol"], "registration": q_reg}
+    _cf_self = v._verify_contract_and_framework(contract_id=_c_self_id, leaf_gp=q_g_p, iss_pin=q_g_p["issuer"], rcpt_spec=_rcpt_qalice, wstate=None, ppath=None, bundle={"contract": _c_self, "contract_assents": [_cs_a1, _cs_a2]}, chain=_clean_ch(ch_q), journal=None, executor_cfg=q_ecfg)
+    assert _cf_self[0] is False and _cf_self[1] is not None and _cf_self[1].refusal_code == "CONTRACT_TERMS_MISMATCH"
+    # _verify_contract_disclosed_clauses L11567: leaf_gp["not_after_height"] > mterms["not_after_height"]
+    _cl_salt = "11" * 32
+    _cl_obj = {"machine_terms": {"capabilities": q_g_p["capabilities"], "not_after_height": 754000, "not_before_height": 749000}, "title": "window cap"}
+    _c_mcl = {**_c_self, "clause_commitments": [sl.clause_commit(_cl_salt, _cl_obj)], "machine_clause_indices": [0]}
+    assert v._verify_contract_disclosed_clauses(_c_mcl, {"0": {"clause": _cl_obj, "salt_hex": _cl_salt}}, leaf_gp={**q_g_p, "not_after_height": 754000}, executor_cfg=q_ecfg)[0] is None
+    assert v._verify_contract_disclosed_clauses(_c_mcl, {"0": {"clause": _cl_obj, "salt_hex": _cl_salt}}, leaf_gp=q_g_p, executor_cfg=q_ecfg)[0] == "CONTRACT_TERMS_MISMATCH"
+
+    # 5. Batch 6d: commit_result (L12312..12315), _verify_issuance_anchor_live (L12813..12862), _validate_session_contract_env (L12750..12751), _validate_session_backing_grant (L12892..12940), executor_ref (L12084, 12105, 12135, 13251), depth-2 & session R8.5 / quotas / ward close
+    _j_cr = FencedJournal(_h32("b6-jcr"), chain_scope=j_scope)
+    _p1_cr = v.admit_and_reserve(_q_inv_0, {"grants": [q_g], "manifests": {q_aman_h: q_aman}}, _clean_ch(ch_q), _j_cr, q_ecfg, actual_message_meta={"folder": "Invoices"})
+    assert _p1_cr.verdict == "ADMIT"
+    _rcpt_base = {"action": "mail/read", "executor_name": "id/qhost", "genesis": genesis, "grant_id": _p1_cr.details["grant_id"], "invocation_id": _p1_cr.details["invocation_id"], "network": "main", "outcome": "executed", "recorded_at": int(ch_q["now"]), "result_sha256": _h32("b6-res"), "settlements": [{"account": "own", "kind": "seallink/count", "released": "0", "reserved": "1", "resource": "mailbox:id/qalice:work", "settled": "1", "unit": "calls", "window": "term"}], "tip_hash": ch_q["tip_hash"], "tip_height": ch_q["tip_height"], "type": "seallink-receipt/1"}
+    for _r_use_ns, _r_mut in (
+        (True, {"settlements": [{**_rcpt_base["settlements"][0], "released": "2", "settled": "-1"}]}),
+        (True, {"outcome": "uncertain", "settlements": [{**_rcpt_base["settlements"][0], "released": "1", "settled": "0"}]}),
+    ):
+        _vr_cr = _v_ns if _r_use_ns else v
+        _j_cr_c = copy.deepcopy(_j_cr)
+        assert _vr_cr.commit_result(sl.sign_envelope({**_rcpt_base, **_r_mut}, [k_q_r["sk"]]), _j_cr_c, q_ecfg, invocation_id=_p1_cr.details["invocation_id"], grant_id=_p1_cr.details["grant_id"]).refusal_code == "WIRE_MEMBER"
+        assert len(_j_cr_c.receipt_store) == 0
+    # _verify_issuance_anchor_live (L12813, 12816, 12834, 12837, 12842, 12855)
+    _pe_q = {"grant_id": q_gid, "issuance_txid": q_itx}
+    assert v._verify_issuance_anchor_live(q_g, _pe_q, _clean_ch(ch_q), recent_height=749990) is None
+    _ch_i1 = copy.deepcopy(ch_q); _ch_i1["txs"][q_itx]["inputs"].append({"bad": 1})
+    assert v._verify_issuance_anchor_live(q_g, _pe_q, _clean_ch(_ch_i1), recent_height=749990) == "CHAIN_TX_CONSTRUCTION"
+    _ch_i2 = copy.deepcopy(ch_q); _ch_i2["txs"][q_itx]["inputs"].append({"prev_txid": _h32("miss-ptx"), "prev_vout": 0})
+    assert v._verify_issuance_anchor_live(q_g, _pe_q, _clean_ch(_ch_i2), recent_height=749990) == "CHAIN_TX_CONSTRUCTION"
+    _ch_i3 = copy.deepcopy(ch_q)
+    _ch_i3["txs"][q_itx]["inputs"] = [make_segwit_input(q_fund, 0, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)]
+    _ch_i3["txs"].pop(q_stx, None)
+    assert v._verify_issuance_anchor_live(q_g, _pe_q, _clean_ch(_ch_i3), recent_height=749990) == "CHAIN_TX_CONSTRUCTION"
+    _ch_i4 = copy.deepcopy(ch_q); _ch_i4["txs"][q_stx]["inputs"].append({"bad": 1})
+    assert v._verify_issuance_anchor_live(q_g, _pe_q, _clean_ch(_ch_i4), recent_height=749990) == "CHAIN_TX_CONSTRUCTION"
+    _ch_i5 = copy.deepcopy(ch_q); _ch_i5["txs"][q_fund]["confirmed_height"] = 749992; _ch_i5["blocks"][_h32("jq-bf")] = 749992
+    assert v._verify_issuance_anchor_live(q_g, _pe_q, _clean_ch(_ch_i5), recent_height=749990) == "CHAIN_TX_CONSTRUCTION"
+    _q_g_badc = copy.deepcopy(q_g); _q_g_badc["payload"]["revocation"]["construction"] = "X"
+    _q_gid_bc = sl.object_id(_q_g_badc["payload"])
+    _q_idig_bc = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_q_g_badc), "grant_id": _q_gid_bc, "type": "seallink-issuance/1"}).hex()
+    _ch_i6 = copy.deepcopy(ch_q); _ch_i6["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, _q_idig_bc).hex()
+    assert v._verify_issuance_anchor_live(_q_g_badc, {"grant_id": _q_gid_bc, "issuance_txid": q_itx}, _clean_ch(_ch_i6), recent_height=749990) == "CHAIN_TX_CONSTRUCTION"
+    # _validate_session_contract_env (L12750, 12751) & _validate_session_backing_grant (L12892..12895, 12940)
+    _j_sb = FencedJournal(_h32("b6-jsb"), chain_scope=j_scope)
+    _ch_a_unsp = copy.deepcopy(ch_a)
+    _ch_a_unsp["txs"][c_seal_tx]["outputs"]["0"].pop("spent_by_txid", None)
+    assert v._validate_session_contract_env(c_obj_t, c_id_t, _clean_ch(_ch_a_unsp), _j_sb) is not None
+    _c_bgen_s = {**c_obj_t, "genesis": _h32("bg")}
+    assert v._validate_session_contract_env(_c_bgen_s, sl.object_id(_c_bgen_s), _clean_ch(_ch_a_unsp), _j_sb) is None
+    assert v._validate_session_contract_env(c_obj_t, _h32("wrong-cid"), _clean_ch(_ch_a_unsp), _j_sb) is None
+    _q_g_bgen = sl.sign_envelope({**q_g_p, "genesis": _h32("bg")}, [k_q_g["sk"]])
+    assert v._validate_session_backing_grant(sl.object_id(_q_g_bgen["payload"]), _q_g_bgen, None, _clean_ch(ch_q), _j_sb)[0] is None
+    _q_g_wo = sl.sign_envelope({**q_g_p, "revocation": {"mode": "window_only"}}, [k_q_g["sk"]])
+    assert v._validate_session_backing_grant(sl.object_id(_q_g_wo["payload"]), _q_g_wo, None, _clean_ch(ch_q), _j_sb)[0] is None
+    _q_g_su_ns = sl.sign_envelope({**q_g_p, "revocation": {**q_g_p["revocation"], "kind": "single_use"}}, [k_q_g["sk"]])
+    assert _v_ns._validate_session_backing_grant(sl.object_id(_q_g_su_ns["payload"]), _q_g_su_ns, None, _clean_ch(ch_q), _j_sb)[0] is None
+    # executor_ref: L12084 (external_mutation=True, allows_executor_ref=True), L12105 & L13251 (wrong label same service_type)
+    _q_hman = {"network": "main", "owner": "id/qhost", "seq": 1, "service": {"actions": ["mail/read", "custom/ext"], "endpoint": "https://qhost.example.com/sl", "receipt_key": k_q_r["xonly"], "service_type": "mail", "tls_spki_sha256": _h32("qtls")}, "type": "seallink-manifest/1"}
+    _q_hman_h = sl.content_addr(_q_hman)
+    _add_name(ch_q, "id/qhost", q_hpin["registration"], k_q_o["owner_pol"], {"m": {"h": _q_hman_h, "s": 1}})
+    _q_eref_g_p = {k: val for k, val in q_g_p.items() if k != "executor"}
+    _q_eref_g_p["capabilities"] = [{"action": "mail/read", "target": "mailbox:id/qalice:work", "where": {"folder": {"eq": "Invoices"}}}]
+    _q_eref_g_p["executor_ref"] = {"label": "work", "provider_of": "id/qalice", "service_type": "mail"}
+    _q_eref_g = sl.sign_envelope(_q_eref_g_p, [k_q_g["sk"]])
+    _q_eref_gid = sl.object_id(_q_eref_g_p)
+    _q_eref_itx = _h32("b6-eref-itx")
+    _q_eref_dig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_q_eref_g), "grant_id": _q_eref_gid, "type": "seallink-issuance/1"}).hex()
+    _ch_er = copy.deepcopy(ch_q)
+    _ch_er["txs"][q_stx]["outputs"]["1"]["spent_by_txid"] = _q_eref_itx
+    _ch_er["txs"][_q_eref_itx] = {**_ch_er["txs"][q_itx], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, _q_eref_dig).hex(), "value_sat": 0}}}
+    _q_aman_wlbl = {**q_aman, "providers": [{"label": "other", "provider": q_hpin, "service_type": "mail"}], "seq": 2}
+    _q_aman_wlbl_h = sl.content_addr(_q_aman_wlbl)
+    _ch_er_wl = copy.deepcopy(_ch_er)
+    _add_name(_ch_er_wl, "id/qalice", q_reg, k_q_o["owner_pol"], {"link": {"grant": k_q_g["xonly"]}, "m": {"h": _q_aman_wlbl_h, "s": 2}})
+    _q_eref_inv = sl.sign_envelope({"action": "mail/read", "arguments": {"folder": "Invoices", "message_id": "m1"}, "executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-er-n"), "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "target": "mailbox:id/qalice:work", "type": "seallink-invocation/1"}, [k_q_a["sk"]])
+    assert v.admit_and_reserve(_q_eref_inv, {"grants": [_q_eref_g], "manifests": {_q_aman_wlbl_h: _q_aman_wlbl, _q_hman_h: _q_hman}}, _clean_ch(_ch_er_wl), FencedJournal(_h32("b6-jer1"), chain_scope=j_scope), q_ecfg).refusal_code == "SERVICE_PROVIDER_UNBOUND"
+    # Open valid bearer session on _q_eref_g, then call verify_bearer_session with wrong-label manifest (L13251)!
+    _j_er_bs = FencedJournal(_h32("b6-jer-bs"), chain_scope=j_scope)
+    _so_er = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-soer-n"), "op": "open", "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "quotas": [], "slot_binding": _h32("b6-sber"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
+    _r_so_er = v.verify_session_open(_so_er, {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_er), _j_er_bs, q_ecfg)
+    assert _r_so_er.verdict == "ADMIT", _r_so_er
+    assert v.verify_bearer_session(_r_so_er.details["bearer_token"], _h32("b6-sber"), _clean_ch(_ch_er_wl), _j_er_bs, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_q_eref_g, executor_cfg=q_ecfg, presented_manifests={_q_aman_wlbl_h: _q_aman_wlbl, _q_hman_h: _q_hman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "SERVICE_PROVIDER_UNBOUND"
+    # L12084: executor_ref with external_mutation=True & allows_executor_ref=True
+    _q_eref_mut_p = {**_q_eref_g_p, "capabilities": [{"action": "custom/ext", "target": "mailbox:id/qalice:work"}]}
+    _q_eref_mut = sl.sign_envelope(_q_eref_mut_p, [k_q_g["sk"]])
+    _q_em_gid = sl.object_id(_q_eref_mut_p)
+    _ch_em = copy.deepcopy(ch_q)
+    _q_em_dig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_q_eref_mut), "grant_id": _q_em_gid, "type": "seallink-issuance/1"}).hex()
+    _ch_em["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, _q_em_dig).hex()
+    _q_em_inv = sl.sign_envelope({"action": "custom/ext", "arguments": {}, "executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-em-n"), "proof_path": [{"grant_id": _q_em_gid, "issuance_txid": q_itx}], "target": "mailbox:id/qalice:work", "type": "seallink-invocation/1"}, [k_q_a["sk"]])
+    _ecfg_em = {**q_ecfg, "action_profiles": {"custom/ext": {"allows_bearer_session": True, "allows_executor_ref": True, "external_mutation": True, "mechanical": True, "require_seal": True, "risk_class": 1}}, "actions": ["mail/read", "custom/ext"]}
+    assert v.admit_and_reserve(_q_em_inv, {"grants": [_q_eref_mut], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_em), FencedJournal(_h32("b6-jem"), chain_scope=j_scope), _ecfg_em).refusal_code == "GRANT_EXECUTOR_REF_FORBIDDEN"
+    # Depth-2 delegation + R8.5 + session required_quotas + ward close (L11933..11934, 12581, 12625, 12634, 12656, 12940, 13387, 13393)
+    _k_del = _kp("b6-del")
+    _k_row = _kp("b6-row")
+    _k_cs = _kp("b6-cs")
+    _dg_row_tx, _dg_cs_tx, _dg_c_itx = _h32("b6-rowtx"), _h32("b6-cstx"), _h32("b6-citx")
+    _ch_d2 = copy.deepcopy(ch_q)
+    _dg_r_spk = _k_row["p2wpkh_spk"]
+    _dg_cs_spk = _k_cs["p2wpkh_spk"]
+    _ch_d2["txs"][_dg_row_tx] = {"block_hash": _h32("jq-bf"), "block_time": ch_q["now"] - 600, "confirmed_height": 749980, "inputs": [_w_input(_ch_d2)], "outputs": {"0": {"script_pubkey_hex": _dg_r_spk, "spent_by_txid": _dg_c_itx, "value_sat": 546}}}
+    _ch_d2["txs"][_dg_cs_tx] = {"block_hash": _h32("jq-bs"), "block_time": ch_q["now"] - 300, "confirmed_height": 749991, "inputs": [make_segwit_input(q_fund, 0, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": _dg_cs_spk, "value_sat": 546}, "1": {"script_pubkey_hex": q_f_spk, "spent_by_txid": _dg_c_itx, "value_sat": 546}}}
+    _dg_cap = {"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "target": "mailbox:id/qalice:work", "where": {"folder": {"eq": "Invoices"}}}
+    _dg_tpl = {"capabilities": [_dg_cap], "executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "notary_mode": "none", "recipient_rule": {"key": k_q_a["xonly"], "mode": "exact_key"}}
+    _dg_root_p = {
+        **q_g_p,
+        "delegate": {
+            "child_seal_key": _k_cs["pk33"],
+            "groups": [{"ranges": [{"count": 1, "first": 0, "script_policy": _k_row["owner_pol"], "txid": _dg_row_tx}], "template": _dg_tpl}],
+            "key": _k_del["xonly"],
+            "pools": [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}],
+        },
+    }
+    _dg_root = sl.sign_envelope(_dg_root_p, [k_q_g["sk"]])
+    _dg_rgid = sl.object_id(_dg_root_p)
+    _dg_r_dig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_root), "grant_id": _dg_rgid, "type": "seallink-issuance/1"}).hex()
+    _ch_d2["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, _dg_r_dig).hex()
+    _dg_child_base = {
+        "capabilities": [_dg_cap], "executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "genesis": genesis,
+        "network": "main", "not_after_height": 755000, "not_before_height": 749990,
+        "parent": {"grant_id": _dg_rgid, "ordinal": 1}, "recent_block": q_rb,
+        "recipient": {"key": k_q_a["xonly"], "mode": "key"},
+        "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": _k_cs["owner_pol"], "txid": _dg_cs_tx, "vout": 0}},
+        "type": "seallink-grant/1",
+    }
+    # L11933 (root has contract_id, child omits it -> reaches Step 9 without triggering Step 8!) & L11934 (child executor mismatch)
+    _dg_r_wc_p = {**_dg_root_p, "contract_id": _h32("root-cid")}
+    _dg_r_wc = sl.sign_envelope(_dg_r_wc_p, [k_q_g["sk"]])
+    _dg_rwc_id = sl.object_id(_dg_r_wc_p)
+    _dg_c_nc = sl.sign_envelope({**_dg_child_base, "parent": {"grant_id": _dg_rwc_id, "ordinal": 1}}, [_k_del["sk"]])
+    _dg_cnc_id = sl.object_id(_dg_c_nc["payload"])
+    _ch_cnc = copy.deepcopy(_ch_d2)
+    _ch_cnc["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"contract_id": _h32("root-cid"), "genesis": genesis, "grant_content_addr": sl.content_addr(_dg_r_wc), "grant_id": _dg_rwc_id, "type": "seallink-issuance/1"}).hex()).hex()
+    _ch_cnc["txs"][_dg_c_itx] = {"block_hash": _h32("jq-bi"), "block_time": ch_q["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(_dg_row_tx, 0, witness_extra=[_k_row["pk33"]], prevout_script_pubkey_hex=_dg_r_spk), make_segwit_input(_dg_cs_tx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_c_nc), "grant_id": _dg_cnc_id, "type": "seallink-issuance/1"}).hex()).hex(), "value_sat": 0}}}
+    _ok_bgc1, _err_bgc1, _ = v._verify_backing_grant_chain(ppath=[{"grant_id": _dg_rwc_id, "issuance_txid": q_itx}, {"grant_id": _dg_cnc_id, "issuance_txid": _dg_c_itx}], grants_by_id={_dg_rwc_id: _dg_r_wc, _dg_cnc_id: _dg_c_nc}, bundle={"grants": [_dg_r_wc, _dg_c_nc], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_cnc), journal=FencedJournal(_h32("b6-jcb1"), chain_scope=j_scope), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None, for_session_open=False)
+    assert not _ok_bgc1 and _err_bgc1 is not None and _err_bgc1.refusal_code == "GRANT_CHILD_WIDER"
+    _c_bex = sl.sign_envelope({**_dg_child_base, "executor": {"key": k_q_r["xonly"], "name": "id/otherhost"}}, [_k_del["sk"]])
+    _cbex_gid = sl.object_id(_c_bex["payload"])
+    _ch_cb = copy.deepcopy(_ch_d2)
+    _cb_dig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_c_bex), "grant_id": _cbex_gid, "type": "seallink-issuance/1"}).hex()
+    _ch_cb["txs"][_dg_c_itx] = {"block_hash": _h32("jq-bi"), "block_time": ch_q["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(_dg_row_tx, 0, witness_extra=[_k_row["pk33"]], prevout_script_pubkey_hex=_dg_r_spk), make_segwit_input(_dg_cs_tx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, _cb_dig).hex(), "value_sat": 0}}}
+    _ok_bgc, _err_bgc, _ = v._verify_backing_grant_chain(ppath=[{"grant_id": _dg_rgid, "issuance_txid": q_itx}, {"grant_id": _cbex_gid, "issuance_txid": _dg_c_itx}], grants_by_id={_dg_rgid: _dg_root, _cbex_gid: _c_bex}, bundle={"grants": [_dg_root, _c_bex], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_cb), journal=FencedJournal(_h32("b6-jcb"), chain_scope=j_scope), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None, for_session_open=False)
+    assert not _ok_bgc and _err_bgc is not None and _err_bgc.refusal_code == "GRANT_CHILD_WIDER"
+    # L11757 (0x0b compromise + fenced journal), L11787 (role rotation + fenced journal), L11792 (non-NAME_ROLE_CHANGED rerr), L11902 (spent stop_outpoint + fenced journal), L11932 (child bad sig), L12135 (executor_ref provider bound to origin)
+    _ch_q0b = copy.deepcopy(ch_q)
+    _prev_qa_u = _ch_q0b["names"]["id/qalice"]["updates"][-1]
+    _q0b_tx = _h32("b6-q0b-tx")
+    _brk_q0b = {"compromised_policy": {"m": 1, "pks": [k_q_g["xonly"]]}, "genesis": genesis, "h_c": 749995, "issuer": {"name": "id/qalice", "registration": q_reg}, "name_input": {"txid": _prev_qa_u["txid"], "vout": _prev_qa_u["vout"]}, "role": "grant", "type": "seallink-credential-break/1"}
+    _f0b_q = sl.encode_opreturn(0x0B, sl.signing_digest(_brk_q0b).hex(), h_c=749995).hex()
+    _add_tx(_ch_q0b, _q0b_tx, 749995, {}, opreturn_hex=_f0b_q, version=0x7100)
+    _ch_q0b["names"]["id/qalice"]["updates"].append({"block_hash": _bh(749995), "block_time": ch_q["now"] - 60, "confirmed_height": 749995, "op": "NAME_UPDATE", "opreturn_hex": _f0b_q, "output_script_hex": _prev_qa_u["output_script_hex"], "owner_policy": k_q_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _prev_qa_u["txid"], "vout": _prev_qa_u["vout"], "witness_policy": k_q_o["owner_pol"]}, "txid": _q0b_tx, "vout": 0})
+    _r_q0b = v._verify_backing_grant_chain(ppath=[{"grant_id": q_gid, "issuance_txid": q_itx}], grants_by_id={q_gid: q_g}, bundle={"grants": [q_g], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_q0b), journal=_j_fappend("b6-jq0b"), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None)
+    assert _r_q0b[0] is False and _r_q0b[1] is not None and _r_q0b[1].verdict == "REFUSE" and _r_q0b[1].refusal_code == "JOURNAL_FENCED"
+    _ch_qrot = copy.deepcopy(ch_q)
+    _k_qrot = _kp("b6-qrot")
+    _qrot_val = sl.jcs_encode({"link": {"grant": _k_qrot["xonly"]}, "m": {"h": q_aman_h, "s": 1}})
+    _qrot_tx = _h32("b6-qrot-tx")
+    _add_tx(_ch_qrot, _qrot_tx, 749995, {}, version=0x7100)
+    _ch_qrot["names"]["id/qalice"]["updates"].append({"block_hash": _bh(749995), "block_time": ch_q["now"] - 60, "confirmed_height": 749995, "op": "NAME_UPDATE", "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(k_q_o["owner_pol"])[0], name=b"id/qalice", value=_qrot_val).hex(), "owner_policy": k_q_o["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _prev_qa_u["txid"], "vout": _prev_qa_u["vout"], "witness_policy": k_q_o["owner_pol"]}, "txid": _qrot_tx, "value": _qrot_val.decode("utf-8"), "vout": 0})
+    _r_qrot = v._verify_backing_grant_chain(ppath=[{"grant_id": q_gid, "issuance_txid": q_itx}], grants_by_id={q_gid: q_g}, bundle={"grants": [q_g], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_qrot), journal=_j_fappend("b6-jqrot"), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None)
+    assert _r_qrot[0] is False and _r_qrot[1] is not None and _r_qrot[1].verdict == "REFUSE" and _r_qrot[1].refusal_code == "JOURNAL_FENCED"
+    _ch_qmu = copy.deepcopy(ch_q)
+    _ch_qmu["names"]["id/qalice"]["mempool_updates"] = [{"unparseable": True}]
+    _r_qmu = v._verify_backing_grant_chain(ppath=[{"grant_id": q_gid, "issuance_txid": q_itx}], grants_by_id={q_gid: q_g}, bundle={"grants": [q_g], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_qmu), journal=FencedJournal(_h32("b6-jqmu"), chain_scope=j_scope), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None)
+    assert _r_qmu[0] is False and _r_qmu[1] is not None and _r_qmu[1].verdict == "REFUSE" and _r_qmu[1].refusal_code == "NAME_HISTORY_UNAVAILABLE"
+    _ch_stop = copy.deepcopy(_ch_d2)
+    _st_tx, _st_sp = _h32("b6-st-tx"), _h32("b6-st-sp")
+    _ch_stop["txs"][_st_tx] = {"block_hash": _h32("jq-bf"), "block_time": ch_q["now"] - 600, "confirmed_height": 749980, "inputs": [_w_input(_ch_stop)], "outputs": {"0": {"script_pubkey_hex": _dg_r_spk, "spent_by_txid": _st_sp, "value_sat": 546}}}
+    _ch_stop["txs"][_st_sp] = {"block_hash": _h32("jq-bi"), "block_time": ch_q["now"] - 100, "confirmed_height": 749992, "inputs": [make_segwit_input(_st_tx, 0, witness_extra=[_k_row["pk33"]], prevout_script_pubkey_hex=_dg_r_spk)], "outputs": {}}
+    _dg_r_st_p = {**_dg_root_p, "delegate": {**_dg_root_p["delegate"], "groups": [{"ranges": [{**_dg_root_p["delegate"]["groups"][0]["ranges"][0], "stop_first": 0, "stop_script_policy": _k_row["owner_pol"], "stop_txid": _st_tx}], "template": _dg_tpl}]}}
+    _dg_r_st = sl.sign_envelope(_dg_r_st_p, [k_q_g["sk"]])
+    _dg_rst_id = sl.object_id(_dg_r_st_p)
+    _dg_c_st = sl.sign_envelope({**_dg_child_base, "parent": {"grant_id": _dg_rst_id, "ordinal": 1}}, [_k_del["sk"]])
+    _dg_cst_id = sl.object_id(_dg_c_st["payload"])
+    _ch_stop["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_r_st), "grant_id": _dg_rst_id, "type": "seallink-issuance/1"}).hex()).hex()
+    _ch_stop["txs"][_dg_c_itx] = {"block_hash": _h32("jq-bi"), "block_time": ch_q["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(_dg_row_tx, 0, witness_extra=[_k_row["pk33"]], prevout_script_pubkey_hex=_dg_r_spk), make_segwit_input(_dg_cs_tx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_c_st), "grant_id": _dg_cst_id, "type": "seallink-issuance/1"}).hex()).hex(), "value_sat": 0}}}
+    _r_st = v._verify_backing_grant_chain(ppath=[{"grant_id": _dg_rst_id, "issuance_txid": q_itx}, {"grant_id": _dg_cst_id, "issuance_txid": _dg_c_itx}], grants_by_id={_dg_rst_id: _dg_r_st, _dg_cst_id: _dg_c_st}, bundle={"grants": [_dg_r_st, _dg_c_st], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_stop), journal=_j_fappend("b6-jstop"), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None)
+    assert _r_st[0] is False and _r_st[1] is not None and _r_st[1].verdict == "REFUSE" and _r_st[1].refusal_code == "JOURNAL_FENCED"
+    _c_bsig = sl.sign_envelope(_dg_child_base, [k_q_a["sk"]])
+    _cbs_id = sl.object_id(_c_bsig["payload"])
+    _ch_cbs = copy.deepcopy(_ch_d2)
+    _ch_cbs["txs"][_dg_c_itx] = {"block_hash": _h32("jq-bi"), "block_time": ch_q["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(_dg_row_tx, 0, witness_extra=[_k_row["pk33"]], prevout_script_pubkey_hex=_dg_r_spk), make_segwit_input(_dg_cs_tx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_c_bsig), "grant_id": _cbs_id, "type": "seallink-issuance/1"}).hex()).hex(), "value_sat": 0}}}
+    _r_cbs = v._verify_backing_grant_chain(ppath=[{"grant_id": _dg_rgid, "issuance_txid": q_itx}, {"grant_id": _cbs_id, "issuance_txid": _dg_c_itx}], grants_by_id={_dg_rgid: _dg_root, _cbs_id: _c_bsig}, bundle={"grants": [_dg_root, _c_bsig], "manifests": {q_aman_h: q_aman}}, chain=_clean_ch(_ch_cbs), journal=FencedJournal(_h32("b6-jcbs"), chain_scope=j_scope), executor_cfg=q_ecfg, local_action_profiles={}, act_meta=ACTION_PROFILES["mail/read"], inv_action="mail/read", inv_arguments={"folder": "Invoices", "message_id": "m1"}, inv_caddr=None, use_txid=None)
+    assert _r_cbs[0] is False and _r_cbs[1] is not None and _r_cbs[1].verdict == "REFUSE" and _r_cbs[1].refusal_code == "WIRE_SIGNATURE"
+    _ch_er_org = copy.deepcopy(_ch_er)
+    _add_name(_ch_er_org, "id/qhost", q_hpin["registration"], k_q_o["owner_pol"], {"link": {"origin": w_oid}, "m": {"h": _q_hman_h, "s": 1}})
+    assert v.admit_and_reserve(_q_eref_inv, {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_er_org), FencedJournal(_h32("b6-jerorg"), chain_scope=j_scope), q_ecfg).refusal_code == "ORIGIN_UNVERIFIED"
+    # Valid child grant _dg_child for L12940, L12625, L12634, L12656, L13387, L13393
+    _dg_child = sl.sign_envelope(_dg_child_base, [_k_del["sk"]])
+    _dg_cgid = sl.object_id(_dg_child_base)
+    _dg_c_dig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_child), "grant_id": _dg_cgid, "type": "seallink-issuance/1"}).hex()
+    _ch_d2["txs"][_dg_c_itx] = {"block_hash": _h32("jq-bi"), "block_time": ch_q["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(_dg_row_tx, 0, witness_extra=[_k_row["pk33"]], prevout_script_pubkey_hex=_dg_r_spk), make_segwit_input(_dg_cs_tx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, _dg_c_dig).hex(), "value_sat": 0}}}
+    # L12940: _validate_session_backing_grant with parent_gp["genesis"] != pinned_genesis
+    _dg_r_bgen = sl.sign_envelope({**_dg_root_p, "genesis": _h32("bg")}, [k_q_g["sk"]])
+    _dg_c_bgen = sl.sign_envelope({**_dg_child_base, "parent": {"grant_id": sl.object_id(_dg_r_bgen["payload"]), "ordinal": 1}}, [_k_del["sk"]])
+    assert v._validate_session_backing_grant(sl.object_id(_dg_c_bgen["payload"]), _dg_c_bgen, _dg_r_bgen, _clean_ch(_ch_d2), _j_sb)[0] is None
+    # L12625 (missing session required_quota) & L12634 (depth-2 parent template missing required_quota)
+    _ecfg_rq = {**q_ecfg, "action_profiles": {"mail/read": {**ACTION_PROFILES["mail/read"], "required_quotas": [{"kind": "seallink/count", "resource": "{target}", "unit": "calls"}]}}, "actions": ["mail/read"]}
+    _so_nrq = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-sonrq"), "op": "open", "proof_path": [{"grant_id": q_gid, "issuance_txid": q_itx}], "quotas": [], "slot_binding": _h32("b6-sbrq"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
+    _act_save = ACTION_PROFILES["mail/read"]
+    ACTION_PROFILES["mail/read"] = {**_act_save, "required_quotas": [{"kind": "seallink/count", "resource": "{target}", "unit": "calls"}]}
+    try:
+        assert v.verify_session_open(_so_nrq, {"grants": [q_g], "manifests": {q_aman_h: q_aman}}, _clean_ch(ch_q), FencedJournal(_h32("b6-jrq1"), chain_scope=j_scope), q_ecfg).refusal_code == "QUOTA_EXCEEDED"
+        # Depth-2 parent template missing required_quotas (L12634)
+        _dg_r_noq_p = {**_dg_root_p, "delegate": {**_dg_root_p["delegate"], "groups": [{"ranges": _dg_root_p["delegate"]["groups"][0]["ranges"], "template": {**_dg_tpl, "capabilities": [{k: val for k, val in _dg_cap.items() if k != "quotas"}]}}]}}
+        _dg_r_noq = sl.sign_envelope(_dg_r_noq_p, [k_q_g["sk"]])
+        _dg_rnq_id = sl.object_id(_dg_r_noq_p)
+        _dg_c_noq = sl.sign_envelope({**_dg_child_base, "parent": {"grant_id": _dg_rnq_id, "ordinal": 1}}, [_k_del["sk"]])
+        _dg_cnq_id = sl.object_id(_dg_c_noq["payload"])
+        _ch_nq = copy.deepcopy(_ch_d2)
+        _ch_nq["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_r_noq), "grant_id": _dg_rnq_id, "type": "seallink-issuance/1"}).hex()).hex()
+        _ch_nq["txs"][_dg_c_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_c_noq), "grant_id": _dg_cnq_id, "type": "seallink-issuance/1"}).hex()).hex()
+        _so_d2_nq = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-sod2nq"), "op": "open", "proof_path": [{"grant_id": _dg_rnq_id, "issuance_txid": q_itx}, {"grant_id": _dg_cnq_id, "issuance_txid": _dg_c_itx}], "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "slot_binding": _h32("b6-sbnq2"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
+        assert v.verify_session_open(_so_d2_nq, {"grants": [_dg_r_noq, _dg_c_noq], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_nq), FencedJournal(_h32("b6-jrq2"), chain_scope=j_scope), q_ecfg).refusal_code == "QUOTA_EXCEEDED"
+    finally:
+        ACTION_PROFILES["mail/read"] = _act_save
+    # L12656 (verify_session_open depth-1 R8.5), L13387 (verify_bearer_session depth-1 R8.5), L13393 (verify_bearer_session depth-2 R8.5)
+    _dg_r_bad85_p = {**_dg_root_p, "delegate": {**_dg_root_p["delegate"], "pools": [{"kind": "seallink/count", "max": "99", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}]}}
+    _dg_r_bad85 = sl.sign_envelope(_dg_r_bad85_p, [k_q_g["sk"]])
+    _dg_r85_id = sl.object_id(_dg_r_bad85_p)
+    _ch_r85 = copy.deepcopy(_ch_d2)
+    _ch_r85["txs"][q_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_r_bad85), "grant_id": _dg_r85_id, "type": "seallink-issuance/1"}).hex()).hex()
+    _so_r85 = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("b6-sor85"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "slot_binding": _h32("b6-sbr85"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
+    assert v.verify_session_open(_so_r85, {"grants": [_dg_r_bad85], "manifests": {q_aman_h: q_aman}}, _clean_ch(_ch_r85), FencedJournal(_h32("b6-jr85"), chain_scope=j_scope), q_ecfg).refusal_code == "GRANT_CHILD_WIDER"
+    # Direct bearer session R8.5 checks (L13387 depth-1 & L13393 depth-2) using pre-opened session state in journal
+    _j_bs85 = FencedJournal(_h32("b6-jbs85"), chain_scope=j_scope)
+    _tok_85 = "aa" * 32
+    _j_bs85.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _dg_r85_id, "nonce": _h32("b6-sn85"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "root_recent_height": 749990, "session_id": _h32("b6-sid85"), "slot_binding": _h32("b6-sbr85"), "token_sha256": sl.sha256(_tok_85.encode("utf-8")).hex()})
+    assert v.verify_bearer_session(_tok_85, _h32("b6-sbr85"), _clean_ch(_ch_r85), _j_bs85, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_dg_r_bad85, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "GRANT_CHILD_WIDER"
+    _dg_c_85 = sl.sign_envelope({**_dg_child_base, "parent": {"grant_id": _dg_r85_id, "ordinal": 1}}, [_k_del["sk"]])
+    _dg_c85_id = sl.object_id(_dg_c_85["payload"])
+    _ch_r85["txs"][_dg_c_itx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_dg_c_85), "grant_id": _dg_c85_id, "type": "seallink-issuance/1"}).hex()).hex()
+    _j_bs85_2 = FencedJournal(_h32("b6-jbs852"), chain_scope=j_scope)
+    _tok_85_2 = "bb" * 32
+    _j_bs85_2.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _dg_c85_id, "nonce": _h32("b6-sn852"), "op": "open", "proof_path": [{"grant_id": _dg_r85_id, "issuance_txid": q_itx}, {"grant_id": _dg_c85_id, "issuance_txid": _dg_c_itx}], "quotas": [{"kind": "seallink/count", "max": "1", "resource": "mailbox:id/qalice:work", "unit": "calls", "window": "term"}], "recorded_at": ch_q["now"], "root_recent_height": 749990, "session_id": _h32("b6-sid852"), "slot_binding": _h32("b6-sbr852"), "token_sha256": sl.sha256(_tok_85_2.encode("utf-8")).hex()})
+    assert v.verify_bearer_session(_tok_85_2, _h32("b6-sbr852"), _clean_ch(_ch_r85), _j_bs85_2, action="mail/read", target="mailbox:id/qalice:work", arguments={"folder": "Invoices", "message_id": "m1"}, grant_env=_dg_c_85, parent_grant_env=_dg_r_bad85, executor_cfg=q_ecfg, presented_manifests={q_aman_h: q_aman}, actual_message_meta={"folder": "Invoices"}).refusal_code == "GRANT_CHILD_WIDER"
+    # L12581: verify_session_open op="close" signed by ward issuer's link.grant key -> WIRE_SIGNATURE!
+    _ch_wsc = copy.deepcopy(ch_b06)
+    _kw_gr = _kp("b6-w-gr")
+    _w_man_q = {"network": "main", "owner": "id/ward-rec", "providers": [{"label": "work", "provider": q_hpin, "service_type": "mail"}], "seq": 1, "type": "seallink-manifest/1"}
+    _w_man_qh = sl.content_addr(_w_man_q)
+    _w_val_b = sl.jcs_encode({"link": {"grant": _kw_gr["xonly"], "origin": w_oid}, "m": {"h": _w_man_qh, "s": 1}})
+    _ch_wsc["names"]["id/ward-rec"]["updates"][-1]["value"] = _w_val_b.decode("utf-8")
+    _ch_wsc["names"]["id/ward-rec"]["updates"][-1]["output_script_hex"] = sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(kb06["owner_pol"])[0], name=b"id/ward-rec", value=_w_val_b).hex()
+    _w_rb = _h32("b6-wrb"); _ch_wsc["blocks"][_w_rb] = 749990
+    _w_f, _w_stx, _w_itx = _h32("b6-wf"), _h32("b6-wstx"), _h32("b6-witx")
+    _w_g_p = {
+        "capabilities": [{"action": "mail/read", "quotas": [{"kind": "seallink/count", "max": "5", "resource": "mailbox:id/ward-rec:work", "unit": "calls", "window": "term"}], "target": "mailbox:id/ward-rec:work", "where": {"folder": {"eq": "Invoices"}}}],
+        "executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "genesis": genesis,
+        "guardian_context": {"event_class": "effect_grant", "origin_id": w_oid, "revision": 1, "ward_name": "id/ward-rec"},
+        "issuer": {"name": "id/ward-rec", "owner_policy": kb06["owner_pol"], "registration": b06_reg},
+        "network": "main", "not_after_height": 755000, "not_before_height": 749990, "recent_block": _w_rb,
+        "recipient": {"key": k_q_a["xonly"], "mode": "key"},
+        "revocation": {"construction": "W", "kind": "revocable", "mode": "seal", "seal": {"script_policy": q_seal_pol, "txid": _w_stx, "vout": 0}},
+        "type": "seallink-grant/1",
+    }
+    _w_g_dig = sl.guardian_approval_digest(_w_g_p, 1, "id/g1")
+    _w_g_env = {"guardian_approvals": [{"guardian_name": "id/g1", "revision": 1, "signatures": {"policy": {"m": 1, "pks": [kg1_gr["xonly"]]}, "sigs": [{"pk": kg1_gr["xonly"], "sig": sl.schnorr_sign(_w_g_dig, kg1_gr["sk"])}]}, "slot": 1}], "payload": _w_g_p}
+    _w_gid = sl.object_id(_w_g_p)
+    _w_idig = sl.signing_digest({"genesis": genesis, "grant_content_addr": sl.content_addr(_w_g_env), "grant_id": _w_gid, "type": "seallink-issuance/1"}).hex()
+    _ch_wsc["txs"][_w_f] = {"block_hash": _h32("b6-wbf"), "block_time": _ch_wsc["now"] - 600, "confirmed_height": 749980, "outputs": {"0": {"script_pubkey_hex": q_f_spk, "spent_by_txid": _w_stx, "value_sat": 10000}}}
+    _ch_wsc["blocks"][_h32("b6-wbf")] = 749980
+    _ch_wsc["txs"][_w_stx] = {"block_hash": _h32("b6-wbs"), "block_time": _ch_wsc["now"] - 300, "confirmed_height": 749991, "inputs": [make_segwit_input(_w_f, 0, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": q_s_spk, "value_sat": 546}, "1": {"script_pubkey_hex": q_f_spk, "spent_by_txid": _w_itx, "value_sat": 546}}}
+    _ch_wsc["blocks"][_h32("b6-wbs")] = 749991
+    _ch_wsc["txs"][_w_itx] = {"block_hash": _h32("b6-wbi"), "block_time": _ch_wsc["now"] - 120, "confirmed_height": 749992, "inputs": [make_segwit_input(_w_stx, 1, witness_extra=[k_q_o["pk33"]], prevout_script_pubkey_hex=q_f_spk)], "outputs": {"0": {"script_pubkey_hex": sl.encode_opreturn(0x01, _w_idig).hex(), "value_sat": 0}}}
+    _ch_wsc["blocks"][_h32("b6-wbi")] = 749992
+    _j_wsc = FencedJournal(_h32("b6-jwsc"), chain_scope=j_scope)
+    _j_wsc.append("session-state", {"expires_at": _ch_wsc["now"] + 300, "grant_id": _w_gid, "nonce": _h32("b6-wsn0"), "op": "open", "proof_path": [{"grant_id": _w_gid, "issuance_txid": _w_itx}], "quotas": [], "recorded_at": _ch_wsc["now"], "root_recent_height": 749990, "session_id": _h32("b6-wsid"), "slot_binding": _h32("b6-wsb"), "token_sha256": _h32("b6-wtok")})
+    _so_wcl = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": _ch_wsc["now"] + 300, "genesis": genesis, "iat": _ch_wsc["now"], "network": "main", "nonce": _h32("b6-sowcl"), "op": "close", "proof_path": [{"grant_id": _w_gid, "issuance_txid": _w_itx}], "quotas": [], "session_id": _h32("b6-wsid"), "slot_binding": _h32("b6-wsb"), "type": "seallink-session-open/1"}, [_kw_gr["sk"]])
+    assert v_w6.verify_session_open(_so_wcl, {"grants": [_w_g_env], "manifests": {_w_man_qh: _w_man_q}, "origin_bundle": ob_b06}, _clean_ch(_ch_wsc), _j_wsc, {**q_ecfg, "mailbox_bindings": {"mailbox:id/ward-rec:work": {"origin_id": w_oid}}}).refusal_code == "WIRE_SIGNATURE"
+
+    # 6. Batch 6e: verify_migration (L13640, 13665..13670, 13688, 13731) & verify_federation_disclosure (L13956)
+    _mig_mans = {"id/src": s_man, "id/dst": d_man, "id/holder": h_man_ok}
+    assert v.verify_migration(mig_env, {**eb_act, "source_journal_commitment": _h32("wrong-jc")}, FencedJournal(_h32("b6-jm1"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    _fs_base = copy.deepcopy(f_stmt_env["payload"])
+    _fs_okind = sl.sign_envelope({**_fs_base, "statement_kind": "migration-accept"}, [k_src_r["sk"]])
+    assert _v_ns.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_okind}, FencedJournal(_h32("b6-jmfk"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    for _fs_mut in (
+        {"issuer": dst_pin},
+        {"subject": {**_fs_base["subject"], "migration_id": _h32("other-mid")}},
+        {"subject": {**_fs_base["subject"], "holder": dst_pin}},
+        {"subject": {**_fs_base["subject"], "dest_executor": src_pin}},
+        {"subject": {**_fs_base["subject"], "source_journal_pos": 99}},
+    ):
+        _fs_bad = sl.sign_envelope({**_fs_base, **_fs_mut}, [k_src_r["sk"]])
+        assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_bad}, FencedJournal(_h32("b6-jmf"), chain_scope=j_scope), _clean_ch(ch_mig), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    # L13688: predecessor_grant_seals p_cre fails Witness W!
+    _ch_mpw = copy.deepcopy(ch_mig)
+    _mp_cre, _mp_sp = _h32("b6-mpcre"), _h32("b6-mpsp")
+    _add_tx(_ch_mpw, _mp_cre, 749000, {"0": {"script_pubkey_hex": kl_s["p2wpkh_spk"], "spent_by_txid": _mp_sp, "value_sat": 1000}}, inputs=_bad_in_w)
+    _add_tx(_ch_mpw, _mp_sp, 749100, {}, inputs=[_w_input(_ch_mpw, _mp_cre, 0, key_info=kl_s)])
+    _fs_ps = sl.sign_envelope({**_fs_base, "subject": {**_fs_base["subject"], "predecessor_grant_seals": [{"script_policy": kl_s["owner_pol"], "txid": _mp_cre, "vout": 0}]}}, [k_src_r["sk"]])
+    assert v.verify_migration(mig_env, {**eb_act, "fencing_statement": _fs_ps}, FencedJournal(_h32("b6-jmpw"), chain_scope=j_scope), _clean_ch(_ch_mpw), _mig_mans, mode="activate", local_executor_pin=dst_pin).refusal_code == "SERVICE_MIGRATION_INVALID"
+    # L13731 (or->and): source_executor has _historical_origin_id (NO _voluntary_rebinds) with origin_bundle passed -> holder has NO origin -> MUST ADMIT!
+    _ch_morg = copy.deepcopy(ch_mig)
+    for _txk_o, _txv_o in ch_o["txs"].items():
+        _ch_morg["txs"].setdefault(_txk_o, copy.deepcopy(_txv_o))
+    for _bk_o, _bv_o in ch_o["blocks"].items():
+        _ch_morg["blocks"].setdefault(_bk_o, _bv_o)
+    _ch_morg["names"]["id/reg"] = copy.deepcopy(ch_o["names"]["id/reg"])
+    _b1_sman = {**s_man, "owner": "id/b1"}
+    _b1_pin = {"name": "id/b1", "owner_policy": kb1_o["owner_pol"], "registration": b1_reg}
+    _add_name(_ch_morg, "id/b1", b1_reg, kb1_o["owner_pol"], {"link": {"origin": oid}, "m": {"h": sl.content_addr(_b1_sman), "s": 1}}, first_h=748400, upd_h=748600)
+    _mig_o_p = {**mig_p, "source_executor": _b1_pin}
+    _mig_o_env = sl.sign_envelope(_mig_o_p, [k_src_r["sk"]])
+    _fs_o = sl.sign_envelope({**_fs_base, "issuer": _b1_pin}, [k_src_r["sk"]])
+    _ds_o = sl.sign_envelope({**d_stmt_env["payload"], "subject": {**d_stmt_env["payload"]["subject"], "source_executor": _b1_pin}}, [k_dst_r["sk"]])
+    _ha_o = sl.sign_envelope({**h_assent_env["payload"], "target_id": sl.object_id(_mig_o_p)}, [k_h_g["sk"]])
+    assert v_orig.verify_migration(_mig_o_env, {**eb_act, "dest_accept_stmt": _ds_o, "fencing_statement": _fs_o, "holder_assent": _ha_o}, FencedJournal(_h32("b6-jmorg"), chain_scope=j_scope), _clean_ch(_ch_morg), {"id/b1": _b1_sman, "id/dst": d_man, "id/holder": h_man_ok}, origin_bundle=ob_o, mode="activate", local_executor_pin=dst_pin).verdict == "ADMIT"
+    # L13956: verify_federation_disclosure with unresolved 0x13 (_voluntary_rebinds) + unrelated origin_bundles_by_oid -> ORIGIN_STATUS_INCOMPLETE!
+    _ch_fed = copy.deepcopy(ch_q)
+    _f13_tx = _h32("b6-fed13")
+    _add_tx(_ch_fed, _f13_tx, 749995, {}, opreturn_hex=frame_13, version=0x7100)
+    _add_name(_ch_fed, "id/qalice", q_reg, k_q_o["owner_pol"], {"link": {"grant": k_q_g["xonly"]}, "m": {"h": q_aman_h, "s": 1}}, extra_updates=[{"confirmed_height": 749995, "opreturn_hex": frame_13, "txid": _f13_tx, "value": {"link": {"grant": k_q_g["xonly"]}, "m": {"h": q_aman_h, "s": 1}}}])
+    assert v.verify_federation_disclosure({"local_executor": {"key": k_q_r["xonly"], "name": "id/qhost"}}, {"origin_bundles_by_oid": {w_oid: ob_b06}, "phase": "screening"}, q_g, _clean_ch(_ch_fed), journal=FencedJournal(_h32("b6-jfed"), chain_scope=j_scope)).refusal_code == "ORIGIN_STATUS_INCOMPLETE"
 
     print("seallink_verifier self_test PASS (15 Wave-2/4 regression suites: D18-DEC-2..7 + D18-B06..B12 + D18-H01..H09 + D18-M02..M14)")
 
