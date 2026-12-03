@@ -1,0 +1,23 @@
+{
+  "base_commit": "fe8cc226fa1f4105bb15206e7299936c70227b0c",
+  "base_tree": "efbe61b3b3217a58894163782efe01b04629dc6e",
+  "implementation_commit": "a19f3e96286994c7d11bd5d6e0ec7e0ccdb87b6b",
+  "rustc": "rustc 1.91.0 (f8297e351 2025-10-28)",
+  "cargo": "cargo 1.91.0 (ea2d97820 2025-10-10)",
+  "host": "aarch64-apple-darwin",
+  "suite_count": 9,
+  "row_count": 2725,
+  "runner_exit_code": 1,
+  "cases_ndjson_sha256": "6be7cd9fcf0fa2f46e4c7b55628759ae2568a364c5a747a2d15244ff7d9e2f7b",
+  "vector_sha256": {
+    "vectors/constraints-and-schemas.json": "32a0b1829f6290968b5566e9b935432086a97967be1bf1d7cbf578dae68432ba",
+    "vectors/ledger-scripts-and-opreturn.json": "3833f83d6cd2e04f1dc0e795cfaa2484b69706f5e2f922a6aca01f28da34c403",
+    "vectors/refusal-coverage-matrix.json": "2ad6969321adf08591b759d154ff5ae493a433e6fe7a29201f53ae87ee3d0c81",
+    "vectors/security-conformance.json": "19e700357c860b45c5c76379089289f69cad79eb896d243cbb9eac39d90f60cb",
+    "vectors/trace-01-mail-offline-revoke.json": "ff94ab8a96c983a83e764a3a151ad108beb65bd67bea7a67ec0c89587ff09758",
+    "vectors/trace-02-guardian-succession-assent.json": "bedb35e70784a7b1962f5dce5f2a03723035bc8e732a059e535dc9f9417267e4",
+    "vectors/trace-03-delegation-pool-single-use.json": "280252eef4e520eeb72948d2513de1259a522ce0be5c631915b340093ee7731d",
+    "vectors/trace-04-agent-guardian-intake.json": "03200e628a8e2d4787c453d0a2875b0e5a320843fee484ba0072e431f1820107",
+    "vectors/wire-jcs-and-hashes.json": "c312dd295ddb9a26f1965270d4ac24bfbf65a32c0a8bbf37f8e63660433c82f9"
+  }
+}

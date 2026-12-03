@@ -1,0 +1,65 @@
+[
+  {
+    "suite": "constraints-and-schemas",
+    "rows": 42,
+    "pass": 42,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "ledger-scripts-and-opreturn",
+    "rows": 65,
+    "pass": 65,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "rows": 90,
+    "pass": 74,
+    "fail": 12,
+    "unimplemented": 4
+  },
+  {
+    "suite": "security-conformance",
+    "rows": 2405,
+    "pass": 1665,
+    "fail": 361,
+    "unimplemented": 379
+  },
+  {
+    "suite": "trace-01-mail-offline-revoke",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "trace-02-guardian-succession-assent",
+    "rows": 1,
+    "pass": 0,
+    "fail": 1,
+    "unimplemented": 0
+  },
+  {
+    "suite": "trace-03-delegation-pool-single-use",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "trace-04-agent-guardian-intake",
+    "rows": 1,
+    "pass": 0,
+    "fail": 0,
+    "unimplemented": 1
+  },
+  {
+    "suite": "wire-jcs-and-hashes",
+    "rows": 119,
+    "pass": 119,
+    "fail": 0,
+    "unimplemented": 0
+  }
+]

@@ -1,0 +1,65 @@
+   Compiling seallink-cleanroom v0.1.0 (/private/tmp/seallink19-rust.UxDkvwcM/cleanroom-impl/rust)
+    Finished `release` profile [optimized] target(s) in 11.30s
+     Running unittests src/lib.rs (/tmp/sl19-integration-target/release/deps/seallink_cleanroom-770108c67ee13d1f)
+
+running 3 tests
+test primitives::webauthn::tests::combined_tag_and_container_depth ... ok
+test primitives::webauthn::tests::native_origin_configuration_does_not_whitelist_web_hosts ... ok
+test journal::delegated::tests::authenticated_trace_row_and_ordered_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (/tmp/sl19-integration-target/release/deps/seallink_cleanroom-9d0802a0b3fbef67)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/negative_controls.rs (/tmp/sl19-integration-target/release/deps/negative_controls-ce95368c0cf3a63e)
+
+running 5 tests
+test missing_runner_never_counts_as_a_protocol_refusal ... ok
+test future_active_block_and_duplicate_height_are_rejected ... ok
+test planted_expected_verdict_does_not_drive_dispatch ... ok
+test planted_noncharacter_changes_the_computed_wire_result ... ok
+test planted_direct_golden_corruption_reaches_the_scoreboard ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/origin_rebind.rs (/tmp/sl19-integration-target/release/deps/origin_rebind-1970583177829fe7)
+
+running 2 tests
+test promotion_and_temporal_boundaries ... ok
+test post_maturity_cold_rotation_keeps_binding ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+
+     Running tests/paired_suite_controls.rs (/tmp/sl19-integration-target/release/deps/paired_suite_controls-16fab2c4dfaf4c1c)
+
+running 9 tests
+test ledger_detects_the_exact_changed_delay_encoding ... ok
+test matrix_detects_a_changed_expected_error_for_a_specific_published_case ... ok
+test wire_detects_changed_clause_data_with_unmodified_commitment ... ok
+test constraints_detect_changed_equality_operand ... ok
+test agent_trace_identifies_changed_ward_grant_digest ... ok
+test guardian_trace_identifies_changed_origin_digest ... ok
+test mail_trace_identifies_changed_grant_digest ... ok
+test delegation_trace_identifies_changed_parent_digest ... ok
+test security_detects_a_truncated_0x13_frame ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/trace_integrity.rs (/tmp/sl19-integration-target/release/deps/trace_integrity-407b9f9498cd0f97)
+
+running 2 tests
+test offline_mail_trace_detects_independent_corruptions ... ok
+test delegated_trace_detects_state_and_replay_corruptions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+   Doc-tests seallink_cleanroom
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

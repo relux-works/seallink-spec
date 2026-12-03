@@ -1,0 +1,466 @@
+[
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "artifact_ticket",
+    "rows": 2,
+    "pass": 1,
+    "fail": 1,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "assent",
+    "rows": 3,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 2
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "auth_challenge",
+    "rows": 3,
+    "pass": 3,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "bearer_session",
+    "rows": 2,
+    "pass": 2,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "credential",
+    "rows": 4,
+    "pass": 1,
+    "fail": 3,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "federation",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "invocation",
+    "rows": 49,
+    "pass": 42,
+    "fail": 6,
+    "unimplemented": 1
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "log_checkpoint",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "migration",
+    "rows": 1,
+    "pass": 0,
+    "fail": 1,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "notary_act",
+    "rows": 1,
+    "pass": 0,
+    "fail": 1,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "opreturn_decode",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "origin_status",
+    "rows": 7,
+    "pass": 6,
+    "fail": 0,
+    "unimplemented": 1
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "owner_command",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "script_parse",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "runner": "wire_raw",
+    "rows": 13,
+    "pass": 13,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "artifact_ticket",
+    "rows": 57,
+    "pass": 40,
+    "fail": 16,
+    "unimplemented": 1
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "assent",
+    "rows": 115,
+    "pass": 39,
+    "fail": 8,
+    "unimplemented": 68
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "auth_challenge",
+    "rows": 77,
+    "pass": 75,
+    "fail": 2,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "auth_upgrade",
+    "rows": 24,
+    "pass": 20,
+    "fail": 4,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "bearer_session",
+    "rows": 32,
+    "pass": 24,
+    "fail": 8,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "cert_entry_proof",
+    "rows": 15,
+    "pass": 15,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "chain_obs",
+    "rows": 46,
+    "pass": 46,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "commit_edge",
+    "rows": 28,
+    "pass": 23,
+    "fail": 5,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "continuity",
+    "rows": 9,
+    "pass": 9,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "contract_assents",
+    "rows": 10,
+    "pass": 3,
+    "fail": 4,
+    "unimplemented": 3
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "credential",
+    "rows": 53,
+    "pass": 20,
+    "fail": 29,
+    "unimplemented": 4
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "federation",
+    "rows": 83,
+    "pass": 63,
+    "fail": 19,
+    "unimplemented": 1
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "historical_rereg",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "init_verifier",
+    "rows": 18,
+    "pass": 16,
+    "fail": 2,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "invocation",
+    "rows": 291,
+    "pass": 218,
+    "fail": 66,
+    "unimplemented": 7
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "issuer_role",
+    "rows": 8,
+    "pass": 7,
+    "fail": 1,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "journal_cas_fence",
+    "rows": 26,
+    "pass": 25,
+    "fail": 0,
+    "unimplemented": 1
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "journal_entry_wire",
+    "rows": 9,
+    "pass": 9,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "log_checkpoint",
+    "rows": 135,
+    "pass": 89,
+    "fail": 27,
+    "unimplemented": 19
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "log_fraud",
+    "rows": 103,
+    "pass": 40,
+    "fail": 11,
+    "unimplemented": 52
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "member_entry_proof",
+    "rows": 10,
+    "pass": 10,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "migration",
+    "rows": 78,
+    "pass": 74,
+    "fail": 1,
+    "unimplemented": 3
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "multi_step_journal",
+    "rows": 29,
+    "pass": 2,
+    "fail": 7,
+    "unimplemented": 20
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "name_resolve",
+    "rows": 96,
+    "pass": 89,
+    "fail": 7,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "notary_act",
+    "rows": 73,
+    "pass": 50,
+    "fail": 17,
+    "unimplemented": 6
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "opreturn_decode",
+    "rows": 5,
+    "pass": 5,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "origin_status",
+    "rows": 376,
+    "pass": 113,
+    "fail": 86,
+    "unimplemented": 177
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "owner_command",
+    "rows": 33,
+    "pass": 31,
+    "fail": 2,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "raw_wire",
+    "rows": 162,
+    "pass": 162,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "release",
+    "rows": 17,
+    "pass": 10,
+    "fail": 4,
+    "unimplemented": 3
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "replay_journal_tamper",
+    "rows": 6,
+    "pass": 6,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "restart_recovery",
+    "rows": 3,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 2
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "seal",
+    "rows": 32,
+    "pass": 32,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "session_lifecycle",
+    "rows": 65,
+    "pass": 62,
+    "fail": 3,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "set_entry",
+    "rows": 16,
+    "pass": 10,
+    "fail": 6,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "sibling_rows_replay",
+    "rows": 2,
+    "pass": 2,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "single_use_anti_dos",
+    "rows": 1,
+    "pass": 1,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "single_use_seal",
+    "rows": 15,
+    "pass": 15,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "statement",
+    "rows": 61,
+    "pass": 36,
+    "fail": 19,
+    "unimplemented": 6
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "termination",
+    "rows": 37,
+    "pass": 24,
+    "fail": 7,
+    "unimplemented": 6
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "tier2_name_history",
+    "rows": 123,
+    "pass": 123,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "two_phase_commit",
+    "rows": 11,
+    "pass": 11,
+    "fail": 0,
+    "unimplemented": 0
+  },
+  {
+    "suite": "security-conformance",
+    "runner": "verdict",
+    "rows": 14,
+    "pass": 14,
+    "fail": 0,
+    "unimplemented": 0
+  }
+]

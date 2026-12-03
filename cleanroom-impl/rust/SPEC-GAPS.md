@@ -4,6 +4,22 @@
 
 The implementation started from commit `fe8cc226fa1f4105bb15206e7299936c70227b0c`, tree `efbe61b3b3217a58894163782efe01b04629dc6e`. Inputs for the independent implementation were the eight specifications, three named profiles, CONFORMANCE, registries, schemas, ChainView schema, runner contract and nine vector files. No Python reference implementation or other audit branch supplied verifier logic. References below use line numbers in this immutable tag.
 
+## Frozen run
+
+Independent Rust commit `a19f3e96286994c7d11bd5d6e0ec7e0ccdb87b6b`, rustc 1.91.0 (`f8297e351`), Cargo 1.91.0, host `aarch64-apple-darwin`. The full runner returned 1. Nine files yielded 2,725 rows. Across the security and refusal suites, no case expecting REFUSE returned an admission verdict. Mismatched refusals and incomplete cases still fail the gate.
+
+| Suite | Matched | Different | Incomplete | Total |
+| --- | ---: | ---: | ---: | ---: |
+| wire-jcs-and-hashes | 119 | 0 | 0 | 119 |
+| ledger-scripts-and-opreturn | 65 | 0 | 0 | 65 |
+| constraints-and-schemas | 42 | 0 | 0 | 42 |
+| refusal-coverage-matrix | 74 | 12 | 4 | 90 |
+| security-conformance | 1665 | 361 | 379 | 2405 |
+| trace-01-mail-offline-revoke | 1 | 0 | 0 | 1 |
+| trace-02-guardian-succession-assent | 0 | 1 | 0 | 1 |
+| trace-03-delegation-pool-single-use | 1 | 0 | 0 | 1 |
+| trace-04-agent-guardian-intake | 0 | 0 | 1 | 1 |
+
 ## Blockers
 
 1. **A positive rebind case requires two different observation tips.** `vectors/security-conformance.json:1181108` expects ADMIT_AUTONOMOUS. The bracket starts and ends at 749800 (`:1181343–1181348`), while the same snapshot sets a different hash and tip 749754 (`:1181352–1181354`). `spec/SPEC-02-ledger-and-names.md:66` requires the bracket to match the tip and specifies CHAIN_OBSERVATION_VOID. The inconsistent observation precedes the origin automaton. Regenerate the whole observation at the intended boundary, including the peers, tip, bracket and block map.
@@ -30,6 +46,8 @@ The implementation started from commit `fe8cc226fa1f4105bb15206e7299936c70227b0c
 - **HIGH, nested step has an impossible active map.** The first step of `vectors/security-conformance.json:1773709` expects ADMIT, with tip 750010 and an active block at 750100. This step is outside the top-level positive-chain census. A standalone bearer negative at line 1746471 supplies two confirmed spenders of one parent outpoint while expecting a later parent-grant refusal.
 
 - **Manifest-head byte spelling.** `spec/SPEC-03-identity-and-custody.md:147` gives an empty semantic default for a missing set map. `schemas/invocation.schema.json:698` makes the journal field optional. Both an omitted member and an explicit empty object satisfy that description, yet produce different journal chain commitments. Trace 01 agrees when a manifest missing the member also omits it from the journal body. Specify that serialization choice and test both an absent and an explicitly empty map.
+
+- **Delegation stop-range shape and notary control.** `spec/SPEC-06-grants-and-delegation.md:119–120` describes no stop range in mode none and requires notary control for optional_stop. `schemas/grant.schema.json:299–315` permits the stop fields in mode none, and the case at `vectors/security-conformance.json:1770784` supplies such a range without a notary. For separately generated stop keys, specify the binding proof between the key and named notary.
 
 ## Medium and low
 
