@@ -1,0 +1,227 @@
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_01_log_fraud_mode4_killswitch.py
+================================================================================
+=== PoC 1A: Zero-Key Global LOG_COMPROMISED Kill-Switch ===
+  victim_log_id : dac80f822b8d3f64ad4388c0307c2acadbb620ff98a89a47cd28e163bc5d1217
+  verdict       : ADMIT (refusal=None)
+  journal_closed: True -> {'log_id': 'dac80f822b8d3f64ad4388c0307c2acadbb620ff98a89a47cd28e163bc5d1217', 'role': 'notary', 'subject_kind': 'log'}
+  CONFIRMED: Zero-key attacker permanently marked arbitrary victim log LOG_COMPROMISED!
+
+=== PoC 1B: L2 Handover & 0x0b(role='log_seal', log_id=L2) Freeze Bypass Killing Honest L1 ===
+  L1 freeze height (honest terminated): None
+  L2 freeze height (stolen & frozen)  : 750090
+  verdict against HONEST L1           : ADMIT (refusal=None)
+  CONFIRMED: Thief of frozen L2 seal killed honest already-terminated L1 via Mode 4 cp_next_raw_hex!
+
+ALL PoC 01 CHECKS CONFIRMED.
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_02_untrusted_log_ctx_epoch_anchor.py
+================================================================================
+=== PoC 2A: Untrusted log_ctx['trusted_epoch_anchor'] Full Bypass ===
+  L1 closed in journal   : True
+  expected_log_id pinned : 4e9177dcb233c3b8232256eeb8558c422fc0b140a8d76aefbf9be063fc0cc852
+  fake_l2_gen on chain   : False
+  verify_credential(...) : ADMIT (refusal=None)
+  CONFIRMED: Presenter-injected log_ctx['trusted_epoch_anchor'] bypassed LOG_COMPROMISED, 0x14 UTXO chain, expected_log_id, and revocation inheritance!
+
+=== PoC 2B: Uncaught AssertionError Crash at _verify_log_tracked_item:10195 ===
+  Raised uncaught AssertionError: AssertionError() (tools/seallink_verifier.py:10195)
+  CONFIRMED: Untrusted presenter crashes verifier process with AssertionError!
+
+ALL PoC 02 CHECKS CONFIRMED.
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_03_release_yml_commit_cycle.py
+================================================================================
+=== PoC 03: .github/workflows/release.yml RC/Final Commit-Hash Circularity ===
+  release.yml:42:           TAG_COMMIT=$(git rev-parse --verify "refs/tags/${TAG}^{commit}")
+  release.yml:43:           git checkout --detach "${TAG_COMMIT}"
+  release.yml:70:             python3 - "${TAG}" "${TAG_COMMIT}" <<'PY'
+  release.yml:71:           import hashlib, json, pathlib, sys
+  release.yml:72:           tag, commit = sys.argv[1], sys.argv[2]
+  release.yml:73:           mp = pathlib.Path("conformance/independent-verification.json")
+  release.yml:74:           if not mp.is_file():
+  release.yml:75:               raise SystemExit(f"ERROR: RC/Final tag {tag} requires {mp} proving independent Go + Rust clean-room conformance (D19-DEC-10C)")
+  release.yml:76:           doc = json.loads(mp.read_text(encoding="utf-8"))
+  release.yml:77:           if doc.get("tag") != tag or doc.get("commit") != commit:
+  release.yml:78:               raise SystemExit(f"ERROR: independent-verification.json tag/commit mismatch: {doc.get('tag')}/{doc.get('commit')} vs {tag}/{commit}")
+  release.yml:79:           impls = {r.get("language"): r for r in doc.get("implementations", []) if isinstance(r, dict)}
+
+  Extracted RC/Final gate regex: ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$
+  Matches 'v1.0.0-rc1' : True
+  Matches 'v1.0.0'     : True
+  Matches 'v1.0.0-rc.1': False (dot-style prerelease bypassed!)
+
+  Attempted embedded commit : 5825365363739f7c56aac496aa5719fbe112251b
+  Actual resulting TAG_COMMIT: a9c2240f78065fb582508f84b74d985da2fc4b89
+  release.yml gate passes?   : False
+  CONFIRMED: release.yml RC/Final gate requires a SHA-1 commit fixed point and blocks v1.0.0-rc1 & v1.0.0!
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_04_journal_wire_blockers.py
+================================================================================
+=== PoC 4A: ClosureSubject(role='log_seal') Schema Rejection + verify_statement Reorg Resurrection ===
+  FencedJournal.append(closure, role='log_seal') -> raised ValueError('WIRE_MEMBER')
+  verify_statement (T1 with 0x0b break)      : REFUSE / CRED_ISSUER_CLOSED, closures=0
+  verify_statement (T2 after 0x0b reorged)   : ADMIT / None
+  CONFIRMED: ClosureSubject schema forbids role='log_seal', AND verify_statement resurrects 0x0b-revoked keys across reorgs!
+
+=== PoC 4B: statement-head JournalEntry Wire-Format & Anti-Rollback Split-Brain ===
+  content_addr(env1) != content_addr(env2): 5fa1e7732857fb0e != e8b9772449548ca1
+  Reference verifier r1 / r2              : ADMIT / ADMIT (SPEC-03:102 mandates REFUSE MANIFEST_ROLLBACK on r2!)
+  Schema-written statement-head keys      : ['issuer_name', 'issuer_registration', 'scope_key', 'seq', 'statement_id', 'statement_kind']
+  Appending SPEC-03:102 fields to schema  : raised ValueError('WIRE_MEMBER')
+  CONFIRMED: Closed JournalEntry schema contradicts SPEC-03:102 on BOTH field names AND hash semantics!
+
+ALL PoC 04 CHECKS CONFIRMED.
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_05_origin_bricking_and_split_brain.py
+================================================================================
+=== PoC 5A: Hostile B1 Permanent 0x0c Origin Bricking (P2PKH + P2WSH(OP_TRUE)) ===
+  Adapter Vector 1A (legacy P2PKH update) -> history_truncated=True, first_error_height=110
+  Adapter Vector 1B (P2WSH(OP_TRUE) spend) -> history_truncated=False, witness_policy={'kind': 'unknown_unspent_spk', 'spk_hex': '00204ae81572f06e1b88fd5ced7a1a000945432e83e1551e6f721ee9c00b8cc33260'}
+  Verifier Vector 1A (P2PKH on B1) -> err=ORIGIN_STATUS_INCOMPLETE (0x0c permanently bricked!)
+  Verifier Vector 1B (P2WSH(OP_TRUE) on B1, history_truncated=False) -> err=ORIGIN_STATUS_INCOMPLETE (0x0c permanently bricked!)
+  CONFIRMED: Hostile B1 holder permanently bricks 0x0c recovery via 1 P2PKH or 2-tx P2WSH(OP_TRUE)!
+
+=== PoC 5B: Hostile B2 Retroactively Bricks Alice's Origin AFTER Alice Cancelled 0x13 via 0x10 ===
+  After Alice 0x10 cancel at h=749610 (before B2 attack): err=None, active=id/alice-v1
+  After hostile B2 emits 0x15 at h=749700 (90 blks AFTER cancel): err=ORIGIN_STATUS_INCOMPLETE
+  CONFIRMED: Hostile B2 permanently bricked Alice's origin even after 0x10 cancellation!
+
+=== PoC 5C: Permanent 0x0c Bricking + O(N^2) CPU DoS via Automaton max_total_iters = 8*max_automaton_steps < 16384 ===
+  Default Tier1Verifier: max_history_steps=16384, max_automaton_steps=1024 -> max_total_iters=8192 (< 16384!)
+  N=250 inert 0x13 (max_total_iters=256) -> ADMIT:id/child-leo-rec2 (0.315s)
+  N=257 inert 0x13 (max_total_iters=256) -> ORIGIN_STATUS_INCOMPLETE (0.305s) [PERMANENTLY BRICKED!]
+  N=512 inert 0x13 (max_total_iters=512) -> ORIGIN_STATUS_INCOMPLETE (1.109s; 2x N -> 3.64x CPU, quadratic O(N^2)!)
+  Same exact loop at default max_automaton_steps=1024 bricks 0x0c at N=8193 (< 16384) and burns >120s CPU per call!
+  CONFIRMED: Statically-inert 0x13 frames consume _iter budget with O(N^2) CPU and permanently brick 0x0c!
+
+=== PoC 5D: State-3 Majority 0x10 Lockout Bypass & Consensus Split-Brain ===
+  Verifier A (with opened_majority_unix)    : err=None, capacity=autonomous, active_binding=id/child-leo-rec-mk
+  Verifier B (omitting opened_majority_unix): err=None, capacity=autonomous, active_binding=id/child-leo
+  CONFIRMED: Direct consensus split-brain (id/child-leo-rec-mk vs id/child-leo) solely from omitting opened_majority_unix!
+
+ALL PoC 05 CHECKS CONFIRMED.
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_06_guardianship_bugs.py
+================================================================================
+=== PoC 6A: Durably Halted Guardian Resurrection Across 0x0f Slot Renumbering ===
+  T1 (rev 1, mempool halt) -> slot 1 = contested_burned, journal closure slot = 1
+  T2 (rev 2, evicted halt, renumbered -> slot 2) -> slot 2 = active (guardian_id=89340fba01c25be9...)
+  absent_from_utxo on active slot -> slot 1 = contested_burned, closures_written = 0 (SPEC-02 §6.1 requires 1!)
+  CONFIRMED: Durably halted guardian resurrected via 0x0f renumbering, and absent_from_utxo writes 0 closures!
+
+=== PoC 6B: Origin-Certified Guardians Broken in Domain Entrypoints + Cyclic RecursionError Crash ===
+  Confirmed all 7 domain entrypoints omit origin_bundles_by_oid at lines: [7501, 11470, 11781, 13195, 14603, 15318, 15557]
+  Cyclic guardian link.origin -> raised uncaught RecursionError: True
+  Guardian origin bundle verify_origin_and_status        : err=None, cap=autonomous
+  Direct verify_origin_and_status(origin_bundles_by_oid) : err=None, slot 2 = active
+  verify_statement(same origin_bundles_by_oid)           : verdict=REFUSE / GUARDIAN_INACTIVE
+  CONFIRMED: Valid origin-certified guardian is active directly, yet REFUSED GUARDIAN_INACTIVE in verify_statement!
+
+=== PoC 6C: Critical Forward-Only 0x15 Opcode Bypass via Stale cur_fwd_hs ===
+  B2 emitted critical forward-only 0x15 at H=749744 AND 0x13(B2->B3) at H=749744:
+  verify_origin_and_status -> err=None, active_binding=id/alice-v3
+  CONFIRMED: Critical forward-only 0x15 opcode on B2 was completely bypassed via stale cur_fwd_hs!
+
+ALL PoC 06 CHECKS CONFIRMED.
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_07_nc_rpc_adapter_dos_and_blindspot.py
+================================================================================
+=== PoC 7A: ColdNamecoinObserver Remote Unauthenticated Mempool 0x13 Global DoS ===
+  Victim requested : ['id/victim']
+  Names discovered : 64 (polluted by 64 unconfirmed stranger mempool 0x13 txs!)
+  node_reachable   : False
+  Tier1Verifier    : CHAIN_UNHEALTHY
+  CONFIRMED: 64 unauthenticated mempool 0x13 txs cause global CHAIN_UNHEALTHY DoS on every victim!
+
+=== PoC 7B: ColdNamecoinObserver Multi-Log trusted_log_heads Blind Spot ===
+  Cold (trusted_log_heads=None)       : Log B genesis spent_by_txid = ebf2d515268dd5465a0cd1aeae5102af92540360d8c7d3fa16b17f34cf7dca80
+  Mixed (trusted_log_heads=[Log A])   : Log B genesis spent_by_txid = None (tx_b_spend in txs: False)
+  CONFIRMED: Passing warm trusted_log_head for Log A silently blinds cold spend discovery for Log B!
+
+ALL PoC 07 CHECKS CONFIRMED.
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_08_schema_profile_and_tooling_bugs.py
+================================================================================
+=== PoC 8A: either_of_2(a=2-of-2, b=...) WIRE_MEMBER vs CHAIN_SCRIPT_UNSUPPORTED ===
+  compile_script_policy(...)  : CHAIN_SCRIPT_UNSUPPORTED (matches SPEC-01:244, SPEC-02:97, vector)
+  verify_wire_bytes(binding)  : ok=False, refusal=WIRE_MEMBER (Step 8 schema overrides Step 9b.6!)
+  CONFIRMED: Frozen common.schema.json intercepts either_of_2(2-of-2, b) with WIRE_MEMBER!
+
+=== PoC 8B: HttpsUri & RelayUri '#' Fragment Accepted Despite SPEC-01:229 ===
+  validate_https_uri('https://mail.example.com/api#frag') : True
+  verify_wire_bytes(manifest with #frag endpoint)         : ok=True (SPEC-01:229 forbids '#'!)
+  CONFIRMED: Schema and reference validator accept '#' fragments forbidden by SPEC-01:229!
+
+=== PoC 8C: Gatekeeper Unregistered Refusal Typos, Spec Propagation Violation, and Gossip Journal Mutation ===
+  operator_min_depth=999999 -> verdict=REFUSE, refusal=CHAIN_DEPTH_INSUFFICIENT (spec requires TICKET_PROOF_INVALID!)
+  provisional gossip (allow_reinstatement=True) -> REFUSE/ARTIFACT_POLICY_DENIED, log-head journal writes=3 (PROFILE-artifact-v1:30 forbids ANY log-head mutation!)
+  CONFIRMED: Gatekeeper has unregistered refusal typos, violates inner-refusal mapping, and mutates journal before gossip refusal!
+
+=== PoC 8D: mail/read Falsely Refuses Canonical Uint64Str size_bytes When arguments.max_bytes Supplied ===
+  size_bytes='512', no args.max_bytes        -> True
+  size_bytes='512', args.max_bytes='1024'    -> False (FALSE REFUSAL at seallink_verifier.py:12754!)
+  CONFIRMED: Canonical Uint64Str size_bytes fails whenever optional MailReadArgs.max_bytes is present!
+
+=== PoC 8E: Provisional Auth Clock Bypass + resolve_manifest Falsy {} Cache Fallback ===
+  Provisional auth with omitted clock_watermark       : ADMIT
+  Provisional auth with rebracket_tip.now < watermark : ADMIT
+  resolve_manifest(presented_manifests={target_h: {}}) -> man_present=True, err=None (SPEC-03:166 requires MANIFEST_MISMATCH!)
+  CONFIRMED: Provisional auth bypasses clock_watermark/rollback AND resolve_manifest falls back on falsy {}!
+
+=== PoC 8F: tools/build_site.py Silently Drops All Archived Release HTML Bundles ===
+  _extract_archived_release calls undefined _page(..., standalone=True): True
+  _extract_archived_release silently swallows with `except Exception: pass`: True
+  tmp_arch omits .resolve() (breaks macOS /var -> /private/var)         : True
+  CONFIRMED: Archived releases NEVER emit standalone HTML bundles in CI (and skip extraction on macOS)!
+
+=== PoC 8G: FencedJournal.append Unhandled KeyError When jsonschema Unavailable ===
+  FencedJournal.append('settlement', {'bad':'body'}) without jsonschema -> KeyError (expected ValueError('WIRE_MEMBER'))
+  CONFIRMED: FencedJournal.append crashes with unhandled KeyError without jsonschema!
+
+ALL PoC 08 CHECKS CONFIRMED.
+================================================================================
+RUNNING: audit-artifacts/draft19-cold-generalist/poc_09_logs_gatekeeper_and_modules_bugs.py
+================================================================================
+=== PoC 9A: Stateful Gatekeeper Permanent Deadlock on >=2 Checkpoint Advance ===
+  Ticket 2 (seq=3) stateless             : ADMIT / None
+  Ticket 1 (seq=1) stateful (journal)    : ADMIT / None (persisted log-head max_seq=1)
+  Ticket 2 (seq=3) stateful (same journal): REFUSE / TICKET_PROOF_INVALID (PERMANENT DEADLOCK!)
+  CONFIRMED: Stateful Gatekeeper permanently deadlocks on any >=2 checkpoint advance!
+
+=== PoC 9B: TrustedEpochAnchor Unbounded seq Jump, Warm-Handover Deadlock, Non-Terminal Deadlock & KeyError ===
+  9B-i  1-hop seq=1 -> seq=999 without anchor : REFUSE / CHAIN_FRAME_INVALID
+  9B-i  1-hop seq=1 -> seq=999 WITH anchor    : ADMIT / None (UNBOUNDED SEQ JUMP!)
+  9B-ii Warm L1 (with L0 terminal anchor)     : ADMIT (L0 in journal=False, L1 in journal=True)
+  9B-ii Warm L2 (same journal + same anchor)  : REFUSE / CHAIN_FRAME_INVALID (WARM-HANDOVER DEADLOCK!)
+  9B-iii L1 handover without anchor           : ADMIT
+  9B-iii L1 handover with non-terminal L0(s=1): REFUSE / CHAIN_FRAME_INVALID (NON-TERMINAL ANCHOR DEADLOCK!)
+  9B-iv Malformed anchor -> KeyError at :8050 : True
+  CONFIRMED: All 4 TrustedEpochAnchor defects reproduced live!
+
+=== PoC 9C: Reorg + Consecutive Increment Bypasses Fraud Checks & Wipes checkpoints_peaks ===
+  Honest cp3 persisted checkpoints_peaks count : 1
+  Forged cp4 after 1-blk reorg on cp3          : ADMIT (expected REFUSE/LOG_COMPROMISED!)
+  Persisted checkpoints_peaks after cp4        : [] (WIPED!)
+  CONFIRMED: 1-block reorg on seq=k bypasses incremental fraud checks and wipes checkpoints_peaks!
+
+=== PoC 9D: window_only Contract Assent Time-Travel Bypass via Unverified proof_path[0].issuance_txid ===
+  Expired 10d-old assents WITHOUT issuance_txid         : REFUSE / CONTRACT_ASSENT_INVALID
+  Expired 10d-old assents WITH arbitrary ancient txid   : ADMIT / None (72h TTL BYPASSED!)
+  CONFIRMED: Arbitrary historical txid in proof_path[0].issuance_txid time-travels window_only contract assents!
+
+=== PoC 9E: 0x0b(role='log_seal') Freeze Fails Open on Missing Spend Tx (stx_nxt is None) ===
+  Missing spend tx on cp1:1 WITHOUT 0x0b(log_seal) : REFUSE / CHAIN_FRAME_INVALID
+  Missing spend tx on cp1:1 WITH 0x0b(log_seal)    : ADMIT / None (FAIL-OPEN ROLLBACK!)
+  CONFIRMED: 0x0b(role='log_seal') fails open when cp:1 spending tx is absent from chain.txs!
+
+=== PoC 9F: verify_federation_disclosure Missing runtime_config_sha256 Fail-Open + Origin Bundle Confusion ===
+  9F-i  Clean federation disclosure                       : ADMIT
+  9F-i  Same with recipient peer_ctx['origin_bundle']     : REFUSE / ORIGIN_UNVERIFIED (FALSE REFUSAL!)
+  9F-ii Contract(config_sha256) + wrong runtime_config_sha256   : REFUSE / CONTRACT_CONFIG_MISMATCH
+  9F-ii Contract(config_sha256) + match runtime_config_sha256   : REFUSE / FEDERATION_POLICY_DENIED (passed Step 8 contract check)
+  9F-ii Contract(config_sha256) + OMITTED runtime_config_sha256 : REFUSE / FEDERATION_POLICY_DENIED (BYPASSED Step 8 CONTRACT_CONFIG_MISMATCH!)
+  CONFIRMED: verify_federation_disclosure fails open on missing runtime_config_sha256 and confuses recipient origin_bundle!
+
+ALL PoC 09 CHECKS CONFIRMED.
+ALL 9 POC SCRIPTS EXITED 0
