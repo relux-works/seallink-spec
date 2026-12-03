@@ -1,0 +1,206 @@
+========================================================================
+SealLink v1.0.0-draft.19 Targeted Security Re-Audit — PoC Suite Runner
+Base Commit : fe8cc226fa1f4105bb15206e7299936c70227b0c (tree efbe61b3b3217a58894163782efe01b04629dc6e)
+Runtime     : Python 3.11.17, jsonschema 4.26.0 (/opt/homebrew/bin/python3.11)
+Repo Clean  : Verified zero diffs vs fe8cc226fa1f4105bb15206e7299936c70227b0c outside audit-artifacts/
+========================================================================
+
+------------------------------------------------------------------------
+>>> Running poc_01_0x14_mode4_killswitch_and_forged_anchor.py
+------------------------------------------------------------------------
+[B-01 - Universal Permissionless Mode 4 cp_next_raw_hex Kill-Switch]
+  Control (honest victim cp_2 before attack):   ADMIT
+  Control (unconfirmed attacker tx):            REFUSE/CRED_ANCHOR_MISSING
+  EXPLOIT verify_log_fraud(victim_log_id):      ADMIT (closures=1)
+  Victim honest cp_2 AFTER permissionless kill: REFUSE/LOG_COMPROMISED
+[B-02 - Presenter-Controlled log_ctx['trusted_epoch_anchor'] Total 0x14 Bypass]
+  Control (closed L_0 without forged anchor): REFUSE/LOG_COMPROMISED
+  EXPLOIT (forged anchor in log_ctx):         ADMIT (expected_log_id=L_0 BYPASSED!)
+  Poisoned journal root_log_id == victim L_0: True
+POC_01_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_02_0x14_jump_history_rewrite_and_gatekeeper_deadlock.py
+------------------------------------------------------------------------
+[B-03 - Stateful 0x14 Reorg Jump-By-1 & Multi-Step Jump History Rewrite]
+  Control (no reorg, forged cp_3):                   REFUSE/LOG_COMPROMISED
+  EXPLOIT 3A (reorg jump-by-1 cp_2->cp_3_forged):    ADMIT, cum=999999, peaks=True
+  EXPLOIT 3B (non-reorg jump cp_2->cp_4_forged):     ADMIT, cum 1->0, peaks=[]
+[B-04 - Stateful Gatekeeper Permanent Liveness Deadlock on 2-Checkpoint Skip]
+  Control Ticket #1 (seq=1, stateful):         ADMIT
+  Control Ticket #2 (seq=3, cold verifier):    ADMIT
+  DEADLOCK Ticket #2 (seq=3, stateful GK):     REFUSE/TICKET_PROOF_INVALID
+  Adding reorg_prev_checkpoint to schema:      REFUSE/WIRE_MEMBER
+POC_02_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_03_0x14_anchor_zombie_ancestor_kill_and_log_seal_erasure.py
+------------------------------------------------------------------------
+[B-05 - Policy TrustedEpochAnchor L0_zombie & Non-Terminal Handover Smuggling]
+  5A Control (L0_zombie seq=500, no anchor):       REFUSE/CHAIN_FRAME_INVALID
+  5A EXPLOIT (L0_zombie seq=500, w/ anchor):       ADMIT
+  5B Control (non-term handover, pred_chain):      REFUSE/CHAIN_FRAME_INVALID
+  5B EXPLOIT (non-term handover, w/ anchor):       ADMIT
+[B-06 - Ancestor Kill Bypassing Scoped 0x0b, 0x0b(log_seal) Erasure, & Handover Split-Brain]
+  6A Control (blame frozen L1):                     REFUSE/CRED_ISSUER_CLOSED
+  6A EXPLOIT (blame honest ancestor L0):            ADMIT (L0 closed LOG_COMPROMISED!)
+  6B Control (0x0b log_seal active):                freeze_hc=749208, fraud_l1=CRED_ISSUER_CLOSED
+  6B EXPLOIT (non-SIGHASH_ALL 'not-json' erasure):  freeze_hc=None, fraud_l1=ADMIT (0x0b FREEZE ERASED!), ward_reg_err=NAME_VALUE_INVALID
+  6C SPLIT-BRAIN (L0 frozen at h_c < h_L1):         L0_head=ADMIT(frozen=True) AND L1_head=ADMIT(frozen=False)
+POC_03_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_04_release_yml_rc_gate_catch22_and_bypass.py
+------------------------------------------------------------------------
+[B-07 - release.yml RC/Final Gate SHA-1 Fixed-Point Catch-22 & Dotted-RC Bypass]
+  1. SHA-1 Catch-22: file records 'f6c35ae56c9c...', HEAD is '37d1ccdc94a9...' (always mismatches!)
+  2. Control: v1.0.0-rc1 allowed=True, gated=True; v1.0.0 gated=True
+  3. BYPASS (allowed=True, gated=False): {'v1.0.0-rc.1': (True, False), 'v1.0.0-beta.1': (True, False), 'v1.0.0-final': (True, False), 'v1.0.0-rc1.0': (True, False)}
+POC_04_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_05_adapter_handover_bypass_and_tier2_transfer_brick.py
+------------------------------------------------------------------------
+[H-01 - ColdNamecoinObserver `trusted_log_heads` >256-Block Ticket Brick & Multi-Log Genesis Suppression]
+  1A Control (cold start, no trusted_log_heads):   node_reachable=True, cp4=ADMIT
+  1A EXPLOIT (trusted_log_heads=[t_cp3]):          node_reachable=False, cp4=REFUSE/CHAIN_UNHEALTHY (ALL >256-BLK TICKETS BRICKED!)
+  1B Control (no Notary 1 trusted_log_head):       t_n2_term:1 spent_by=True (L3 discovered!)
+  1B EXPLOIT (Notary 1 trusted_log_heads=[t_n1]):  node_reachable=True, t_n2_term:1 spent_by=None, absent=False (L3 HIDDEN!)
+[H-02 - Tier-1 / Tier-2 SPEC-02 §3.3 Ownership-Transfer SLNK Split-Brain]
+  Control (clean P1->P2 transfer in Tier-2):     ADMIT
+  2A Malformed SLNK on transfer:                 Tier-1 err=None (ADMIT) vs Tier-2=REFUSE/TICKET_PROOF_INVALID (BRICKED!)
+  2B Valid 0x0b on P1->P2 rotation:              Tier-2 slnk_frame=0x0b (owner_authored=False) vs Tier-1 breaks=0 (DROPPED!)
+POC_05_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_06_0x14_fraud_blindspots_and_guardian_slot_resurrection.py
+------------------------------------------------------------------------
+[H-03 - 0x14 Fraud Blind Spots: 2-Hop Forged-Sig, Cross-Handover Over-Jump, & WIRE_DUPLICATE]
+  3A Control (delta=1 forged_reinst Mode 3):          ADMIT
+  3A EXPLOIT (delta=2 dummy hop, forged_reinst):      Mode2=CHAIN_FRAME_INVALID, Mode3=CHAIN_FRAME_INVALID
+  3B EXPLOIT (cross-handover absent->seq=999999):     Mode3=REFUSE/CHAIN_FRAME_INVALID
+  3C EXPLOIT (intermediate WIRE_DUPLICATE in [ha,hb]): cp3=ADMIT, Mode3=REFUSE/WIRE_DUPLICATE
+[H-04 - Revoked Guardian Resurrection via 0x0f retain_active Slot Renumbering]
+  Step 1 (mempool halt on Rev 1 Slot 1):             slot1=contested_burned, closures=['guardian_slot:7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c525de820cd77fe46f53:1:90ba9f98630b2c83c509cd1b256d6fe4a1594f17d1d859a35c85a85f530ce856:0']
+  Control (after eviction, still Rev 1):             slot1=halted (durable!)
+  EXPLOIT (after eviction + Rev 2 1->2 renumber):    rev=2, slot2=active (RESURRECTED!)
+POC_06_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_07_origin_state4_splitbrain_and_failopen_spines.py
+------------------------------------------------------------------------
+[H-05 - D19-DEC-3C Omitted majority_disclosure State-3 Lockout Split-Brain]
+  Verifier A (WITH majority_disclosure):    err=None, cap=autonomous, active=id/alice-adult
+  Verifier B (WITHOUT majority_disclosure): err=None, cap=autonomous, active=id/child-leo
+[H-06 - Origin 0x13 Fail-Opens: Hop Cap, Missing tx13/T_offer, Non-Profile-W T_offer, & absent_txids]
+  6A Hop cap split-brain:         default=id/alice-v3 vs max_steps=2 -> id/alice-v2 (superseded!)
+  6B Missing tx13 / offer_tx:     no_tx13=id/alice-v1, no_offer=id/alice-v1 (superseded B_1!)
+  6C Legacy non-Profile-W T_offer: err=None, active=id/alice-v2
+  6D absent_txids w/ txindex=False: ctrl=ORIGIN_STATUS_INCOMPLETE vs exp err=None, active=id/alice-v1 (contradict_in_txs=True!)
+[H-07 - Missing blocks[bh] Fail-Open on Historical SUBJECT_ENDED & LIVE-TIP 0x0f Roster]
+  7A Control (blocks[bh_end] present):           err=SUBJECT_ENDED
+  7A EXPLOIT (blocks[bh_end] omitted, at_h):     err=None, capacity=ward (SUBJECT_ENDED IGNORED!)
+  7B Control (blocks[bh_rost] present, LIVE):    rev=2, slots=[1]
+  7B EXPLOIT (blocks[bh_rost] omitted, LIVE!):   err=None, rev=1, slots=[1, 2] (REVOKED REV 1 ACTIVE!)
+POC_07_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_08_origin_recursion_org_auth_and_fed_preauth_cas.py
+------------------------------------------------------------------------
+[H-08 - Cyclic Guardian RecursionError & Origin-Certified Org Authority Failure]
+  8A Self-guardian cycle raised RecursionError: True
+  8B Control (org authority itself):            err=None, capacity=autonomous
+  8B EXPLOIT (child issued by org authority):   st=None, err=ORIGIN_UNVERIFIED (even with origin_bundles_by_oid!)
+[H-09 - verify_federation_disclosure Pre-Auth Unbounded Journal & CAS Exhaustion]
+  Control (wrong issuer):        FEDERATION_POLICY_DENIED, j.pos=0, ew.pos=0
+  EXPLOIT (3 unauth grants):     codes=['SEAL_SPENT', 'SEAL_SPENT', 'SEAL_SPENT'], j.pos=3, ew.pos=3, closures=3
+POC_08_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_09_bearer_opener_seal_framework_and_ht_funding.py
+------------------------------------------------------------------------
+[H-10 - `opener_auth_seal` Substitution on `extend` Resurrects Revoked Bearer Token]
+  After open(D_1/S_1):               opener_auth_seal=db861a6a6c9b..
+  After extend(D_2/S_2):             opener_auth_seal=b2b771c49696.. (S_1 OVERWRITTEN!)
+  Control (S_1 spent, no extend):    verify_bearer_session=REFUSE/SESSION_INVALID
+  EXPLOIT (S_1 spent, post-extend):  verify_bearer_session=ADMIT (REVOKED D_1 TOKEN STILL LIVE!)
+[H-11 - `verify_bearer_session` Ignores `framework_contract.config_sha256` & `machine_clause_indices`]
+  Control (admit_and_reserve w/ drifted config):      REFUSE/CONTRACT_CONFIG_MISMATCH
+  EXPLOIT (verify_bearer_session w/ drifted config):  ADMIT (FRAMEWORK CONFIG & CLAUSES BYPASSED!)
+[H-12 - `_verify_issuance_anchor_live` Checks `seal_tx` Funding Against `a_h` Instead of `h_T`]
+  Control (h_T==a_h, same-block ph_t==h_T):           err=CHAIN_TX_CONSTRUCTION
+  12A EXPLOIT (h_T=a_h-5, same-block ph_t==h_T):      err=None (SAME-BLOCK FUNDING ADMITTED!)
+  12B EXPLOIT (non-causal h_T < ph_t=h_T+3 < a_h):    err=None (FUTURE-BLOCK FUNDING ADMITTED!)
+POC_09_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_10_refusal_codes_journal_clock_and_fido2_cfg.py
+------------------------------------------------------------------------
+[H-13 - Unregistered Refusal Codes & `_verify_backing_grant_chain` Swallowing / Class-2 Deadlock]
+  13A Unregistered codes in _PROPAGATE_HARD_ERRS:  ['CHAIN_VOID', 'CHAIN_DISAGREEMENT']
+  13B Control (tip_age=100s, Class-2):             ADMIT/None
+  13B EXPLOIT (tip_age=4000s, Class-2 <=5400s):    REFUSE/NOTARY_REQUIRED (DEADLOCKED!)
+  13B EXPLOIT (bad genesis -> CHAIN_MISMATCH):     swallowed into NOTARY_REQUIRED
+[M-01 - FencedJournal `from_dict` & `append(...)` State-Machine Regressions]
+  1A from_dict(recovery_fenced_at set, omit cleared): cleared=True (7200s FENCE BYPASSED!)
+  1B append('recovery', fenced_at=1, b_time=7202):    cleared=True, fenced_at=1
+  1C append('session-state', extend on closed):       closed=False (RE-OPENED!)
+  1D append('statement-head', seq 5 -> 1):            seq=1 (REGRESSED!)
+[M-02 - Clock Regression via `rebracket_tip['now']` (DEFAULT) & `require_observation_bracket=False`]
+  2A Control (normal clock, exp=2000):             REFUSE/AUTH_CHALLENGE_EXPIRED
+  2A EXPLOIT (rebracket_tip.now=1950, DEFAULT):    ADMIT (EXPIRED PROVISIONAL AUTH ADMITTED!)
+  2B Control (bracket=True, rb.now<watermark):     err=CHAIN_CLOCK_ERROR
+  2B EXPLOIT (bracket=False, rb.now<watermark):    err=None, _decision_now=1950 (REGRESSED!)
+[M-03 - `executor_cfg['expected_rp_id']` Ignored & Missing FIDO2 Origin Config on `verify_cert_entry_proof`]
+  verify_cert_entry_proof has expected_hosts/executor_cfg: False
+  3A Control (kwarg expected_rp_id='sub.example.org'):     REFUSE/WIRE_SIGNATURE
+  3A EXPLOIT (executor_cfg['expected_rp_id'] IGNORED):     ADMIT (TENANT RP RESTRICTION BYPASSED!)
+  3B EXPLOIT (self.expected_rp_id=None + valid ecfg):      REFUSE/WIRE_SIGNATURE (VALID FIDO2 REJECTED!)
+POC_10_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_11_uri_hist_role_csv_logseal_and_raw_origin.py
+------------------------------------------------------------------------
+[M-04 - `#` Fragment Acceptance in `HttpsUri`/`RelayUri` & RFC 9374 / Registry SSOT Gaps]
+  4A HttpsUri w/ #frag: ref=True, schema=None; RelayUri w/ #frag: ref=True, schema=None
+  4B RFC 9374 2001:30::1 accepted=True (control 2001:db8::1=False); SSOT missing=['2001:db8::/32', '3fff::/20', '2001:30::/28']
+[M-05 - `_resolve_historical_role_policy` Non-Owner Trust & `_is_0x0e_guardian_csv_branch` Bugs]
+  5A Live role policy (ignores SIGHASH_NONE):     err=None, pk_matches_legit=True
+  5A EXPLOIT Historical role at h=749001:         pk_matches_attacker=True (TRUSTED SIGHASH_NONE!)
+  5B _is_0x0e_guardian_csv_branch: version=2^32->True, sel='00'->True, bad_hex_crashes=True
+[M-06 - `0x0b(log_seal)` Schema Gap, Mode 4d `peaks[]` Requirement, & Untrusted `log_ctx` Crashes]
+  6A JournalEntry closure role='notary' err=None vs role='log_seal' err=WIRE_MEMBER (FORBIDDEN!)
+  6B Unhandled crashes on untrusted inputs: predecessor_chain=AttributeError, log_ctx=AttributeError
+  6C Mode 4d cumulative_entries_count check gated by checkpoints_peaks[] confirmed at L10002-10011
+[M-07 - Raw `bytes` `origin_bundle` 16KB Cap/Crash & Post-Activation `B_2` Conflicting `link.origin`]
+  7A _pick_origin_bundle_for_oid(bytes):             crash=TypeError (L7400 TypeError!)
+  7A _pick_origin_bundle_for_oid({origin: 18KB}):    None (TRUNCATED AT 16384B!)
+  7B Post-activation B_2 conflicting link.origin:    err=None, active=id/alice-v2 (CONFLICT IGNORED!)
+POC_11_REPRODUCED_OK
+
+------------------------------------------------------------------------
+>>> Running poc_12_adapter_site_mutation_speclint_mig_and_lows.py
+------------------------------------------------------------------------
+[M-08 - ColdNamecoinObserver Frameless vout-0 DoS, `-5:` Substring Bug, & `raw_hist` Crash]
+  8A _is_rpc_not_found: real=True, transient '12-5:00'=True (FALSE ABSENT_TXIDS!)
+  8B Frameless revocation spend walks wallet vout 0 chain: node_reachable=False (CHAIN_UNHEALTHY DoS!)
+  8C Malformed raw_hist[0]['vout']='not-an-int': crash=ValueError
+[M-09 - `tools/build_site.py` Backslash Protocol-Relative Bypass & Broken Standalone Archives]
+  9A '//evil.com' has <a>=False vs '/\\evil.com' rendered='<p><a href="/\\evil.com/phish">click</a></p>' (BYPASSED!)
+  9B render_page has standalone=False, undefined _page(..., standalone=True) call=True
+[M-10 - `mutation_audit.py` & `speclint.py` Physical-Consistency Gate Blind Spots]
+  10A Production BoolOp-in-Assign skipped: 243 stmts / 470 connectives, skips_assign=True, first_code_break=True
+  10B speclint D19-DEC-10A checks spent_by_txid=False, checks parent in_mempool=False
+[M-11 - `verify_migration` Refusal Swallowing & `verify_statement` Dirty `private_body_salt_hex`]
+  11A verify_statement w/ uppercase+newline salt_hex: ADMIT (ACCEPTED UNVALIDATED HEX!)
+  11B verify_migration:15383,15403 swallows d_merr/s_res.refusal_code into SERVICE_MIGRATION_INVALID confirmed
+[LOW L-01..L-04 - Hygiene, Schema Drift, & Defense-in-Depth Findings]
+  L-01 Gossip missing log_id check & Tier-2 optional cursor name/reg: confirmed
+  L-02 either_of_2(2-of-2) compiler=CHAIN_SCRIPT_UNSUPPORTED vs schema=WIRE_MEMBER; construction='L' (enforce_schemas=False) err=None
+  L-03 log.schema.json seq has maximum=4096: False; verify_ward_approvals checks chain/journal: False
+  L-04 allowed_origins accepts file:///app: ok=True, code=OK
+POC_12_REPRODUCED_OK
+
+========================================================================
+SUMMARY: 12/12 PoCs REPRODUCED AND PASSED (exit 0)
+========================================================================
