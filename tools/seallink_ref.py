@@ -448,13 +448,16 @@ def _is_malformed_number_error(text: str, pos: int) -> bool:
     # Leading zero like 01, 00, -01 (strictly ASCII digits)
     if prev == "0" and ch in _ASCII_DIGITS and (prev2 in _VALUE_DELIMS or prev2 == "-"):
         return True
-    # Explicit plus sign like +1
-    if ch == "+" and nxt in _ASCII_DIGITS and prev in _VALUE_DELIMS:
+    # Explicit plus sign like +1 or +.5
+    if ch == "+" and (nxt in _ASCII_DIGITS or (nxt == "." and nxt2 in _ASCII_DIGITS)) and prev in _VALUE_DELIMS:
         return True
     # Leading decimal point like .5 or -.5
     if ch == "." and nxt in _ASCII_DIGITS and (prev in _VALUE_DELIMS or prev == "-"):
         return True
     if ch == "-" and nxt == "." and nxt2 in _ASCII_DIGITS and prev in _VALUE_DELIMS:
+        return True
+    # Extra decimal point like 1.2.3 or fractional exponent like 1e5.5
+    if ch == "." and prev in _ASCII_DIGITS and nxt in _ASCII_DIGITS:
         return True
     # Trailing decimal point like 1. (JSONDecodeError may point at '.' OR at the delimiter after '.')
     if ch == "." and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS):
@@ -513,7 +516,13 @@ def _sanitize_malformed_numbers_for_scan(text: str) -> tuple[str, bool]:
                         json.loads(tok, parse_int=lambda _s: 0, parse_float=lambda _s: 0.0)
                         out.append(tok)
                     except json.JSONDecodeError:
-                        # Verify this token actually matches one of the malformed numeric patterns
+                        # Verify this token actually matches one of the malformed numeric patterns (SPEC-01 §7 Step 2c)
+                        exp_idx = max(tok.find("e"), tok.find("E"))
+                        has_frac_exp = exp_idx > 0 and "." in tok[exp_idx + 1 :]
+                        has_multi_dot = tok.count(".") >= 2 and all(
+                            bool(seg) and all(c in _ASCII_DIGITS for c in (seg[1:] if si == 0 and seg[:1] in "+-" else seg))
+                            for si, seg in enumerate(tok.split("."))
+                        )
                         is_mal = (
                             tok.startswith("+")
                             or tok.startswith(".")
@@ -522,6 +531,8 @@ def _sanitize_malformed_numbers_for_scan(text: str) -> tuple[str, bool]:
                             or (len(tok) >= 3 and tok.startswith("-0") and tok[2] in _ASCII_DIGITS)
                             or tok.endswith(".")
                             or tok.endswith(("e", "E", "e+", "e-", "E+", "E-"))
+                            or has_frac_exp
+                            or has_multi_dot
                         )
                         if is_mal:
                             out.append("0")
@@ -1554,6 +1565,25 @@ def _expected_host_matches_origin(
     return is_valid_rp_id(eh_host) and eh_host == host and eh_port == port
 
 
+_NATIVE_FIDO2_SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]*$")
+_FIDO2_FORBIDDEN_ALLOWED_ORIGIN_SCHEMES = frozenset({
+    "http", "https", "ws", "wss", "file", "javascript", "data", "blob", "about", "vbscript", "ftp",
+})
+
+
+def _is_valid_native_fido2_origin(origin: str) -> bool:
+    """Validate non-web native app origin for allowed_origins (D20-FIX-38: reject dangerous schemes & whitespace/controls)."""
+    if not isinstance(origin, str) or ":" not in origin:
+        return False
+    if any(ch.isspace() or ord(ch) < 0x20 or ord(ch) == 0x7F for ch in origin):
+        return False
+    scheme, rest = origin.split(":", 1)
+    scheme_l = scheme.lower()
+    if not rest or not _NATIVE_FIDO2_SCHEME_RE.match(scheme_l):
+        return False
+    return scheme_l not in _FIDO2_FORBIDDEN_ALLOWED_ORIGIN_SCHEMES
+
+
 def _fido2_origin_matches_rp_id(
     origin: str,
     rp_id: str,
@@ -1562,14 +1592,13 @@ def _fido2_origin_matches_rp_id(
     expected_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
     allow_http_localhost: bool = False,
 ) -> bool:
-    """Validate WebAuthn clientData.origin against rp_id, optional exact expected_hosts (with effective port), or explicit native-only allowed_origins (SPEC-01 §4.1, D18-H01, D19-FIX-11)."""
+    """Validate WebAuthn clientData.origin against rp_id, optional exact expected_hosts (with effective port), or explicit native-only allowed_origins (SPEC-01 §4.1, D18-H01, D19-FIX-11, D20-FIX-38)."""
     # R181 H-12A: ALWAYS validate rp_id FIRST before checking any allowlist!
     if not is_valid_rp_id(rp_id):
         return False
-    # R181 H-12A: allowed_origins is strictly native-client only (FORBID http:// and https:// web origins inside allowed_origins!)
+    # R181 H-12A / D20-FIX-38: allowed_origins is strictly safe native-client schemes only (forbid web/script/file schemes & whitespace!)
     if allowed_origins:
-        orig_l = origin.lower()
-        if not orig_l.startswith(("http://", "https://")) and origin in allowed_origins:
+        if _is_valid_native_fido2_origin(origin) and origin in allowed_origins:
             return True
     parsed = _parse_webauthn_origin_tuple(origin, allow_http_localhost=(allow_http_localhost and rp_id == "localhost"))
     if parsed is None:
@@ -2263,6 +2292,183 @@ def parse_p2wsh_owner_policy(ws: bytes) -> dict[str, Any] | None:
     return parse_p2wsh_branch_script(ws)
 
 
+def parse_selector_bool(sel: Any) -> bool | None:
+    """Parse a hex-encoded SegWit v0 OP_IF branch selector via consensus CastToBool (<= 520B stack limit, D20-DEC-4)."""
+    if not isinstance(sel, str) or len(sel) > 1040:
+        return None
+    if sel == "":
+        return False
+    if not HEX_EVEN_LOWER_RE.match(sel):
+        return None
+    return cast_to_bool(bytes.fromhex(sel))
+
+
+def parse_p2wsh_supported_template(ws: bytes) -> dict[str, Any] | None:
+    """Strictly parse a P2WSH witnessScript into a canonical supported SealLink template (D19-FIX-05, D20-DEC-4).
+
+    Supported templates ONLY (rejecting arbitrary/dead-branch opcodes):
+    1. Single-key P2WSH: <33B compressed pk> OP_CHECKSIG
+    2. Standard m-of-n multisig (1 <= m <= n <= 15)
+    3. Canonical SealLink branch OwnerScriptPolicy: either_of_2, both_of_2, arbiter_or_both
+    4. single_use_1_of_2
+    5. guardian_slot_pending
+    """
+    if not ws:
+        return None
+    # 1. Single-key P2WSH: <33B_pk> OP_CHECKSIG
+    if len(ws) == 35 and ws[0] == 33 and ws[34] == OP_CHECKSIG:
+        pk_hex = ws[1:34].hex()
+        if is_valid_compressed_pubkey(pk_hex):
+            return {"kind": "single_key", "pk": pk_hex}
+    # 2. Standard m-of-n multisig (covers single-key-pair either_of_2 and both_of_2 too)
+    ms = parse_p2wsh_multisig_script(ws)
+    if ms is not None:
+        return ms
+    # 3. Branch OwnerScriptPolicy: either_of_2, both_of_2, arbiter_or_both
+    br = parse_p2wsh_branch_script(ws)
+    if br is not None:
+        return br
+    # 4. single_use_1_of_2: OP_IF <33B_iss> OP_CHECKSIG OP_ELSE <33B_gr> OP_CHECKSIG OP_ENDIF (73B)
+    if (
+        len(ws) == 73
+        and ws[0] == OP_IF
+        and ws[1] == 33
+        and ws[35] == OP_CHECKSIG
+        and ws[36] == OP_ELSE
+        and ws[37] == 33
+        and ws[71] == OP_CHECKSIG
+        and ws[72] == OP_ENDIF
+    ):
+        cand_su = {
+            "kind": "branch",
+            "template": "single_use_1_of_2",
+            "keys": {"issuer": ws[2:35].hex(), "grantee": ws[38:71].hex()},
+        }
+        try:
+            if compile_script_policy(cand_su)[1] == ws:
+                return cand_su
+        except ValueError:
+            pass
+    # 5. guardian_slot_pending: OP_IF <disp> OP_ELSE OP_IF <chal> OP_ELSE <delay> OP_CSV OP_DROP <33B_guard> OP_CHECKSIG OP_ENDIF OP_ENDIF
+    if ws[0] == OP_IF:
+        parsed_d = _parse_branch_clause(ws, 1, verify=False)
+        if parsed_d is not None:
+            disp_spec, pos1 = parsed_d
+            if ws[pos1 : pos1 + 2] == bytes([OP_ELSE, OP_IF]):
+                parsed_c = _parse_branch_clause(ws, pos1 + 2, verify=False)
+                if parsed_c is not None:
+                    chal_spec, pos2 = parsed_c
+                    csv_pos = len(ws) - 39
+                    delay_raw = ws[pos2 + 1 : csv_pos]
+                    delay_val: int | None = None
+                    if len(delay_raw) == 1 and 0x51 <= delay_raw[0] <= 0x60:
+                        delay_val = delay_raw[0] - 0x50
+                    elif len(delay_raw) == 2 and delay_raw[0] == 1:
+                        delay_val = delay_raw[1]
+                    elif len(delay_raw) == 3 and delay_raw[0] == 2:
+                        delay_val = struct.unpack("<H", delay_raw[1:3])[0]
+                    elif len(delay_raw) == 4 and delay_raw[0] == 3 and delay_raw[3] == 0:
+                        delay_val = struct.unpack("<H", delay_raw[1:3])[0]
+                    if delay_val is not None and 1 <= delay_val <= 65535:
+                        guard_pk = ws[csv_pos + 3 : csv_pos + 36].hex()
+                        cand_gsp = {
+                            "kind": "branch",
+                            "template": "guardian_slot_pending",
+                            "delay_blocks": delay_val,
+                            "keys": {"disposer": disp_spec, "challenger": chal_spec, "guardian": guard_pk},
+                        }
+                        try:
+                            if compile_script_policy(cand_gsp)[1] == ws:
+                                return cand_gsp
+                        except ValueError:
+                            pass
+    return None
+
+
+def _extract_clause_sig_hexes(spec: Any, items: list[str]) -> list[str] | None:
+    if isinstance(spec, str):
+        return [items[0]] if len(items) == 1 else None
+    m = int(spec["m"])
+    if len(items) != m + 1 or items[0] != "":
+        return None
+    return items[1:]
+
+
+def extract_witness_signature_items(
+    txinwitness: list[str],
+    *,
+    prevout_spk_hex: str | None = None,
+) -> list[bytes] | None:
+    """Extract ONLY signature stack items from a P2WPKH or canonical SealLink P2WSH witness (never scanning OP_IF selectors as DER signatures, D20-DEC-4)."""
+    if not isinstance(txinwitness, list) or len(txinwitness) < 2:
+        return None
+    if not all(isinstance(it, str) and (it == "" or HEX_EVEN_LOWER_RE.match(it)) for it in txinwitness):
+        return None
+    # P2WPKH: [sig, compressed_pk]
+    is_p2wsh_hint = isinstance(prevout_spk_hex, str) and len(prevout_spk_hex) == 68 and prevout_spk_hex.startswith("0020")
+    if len(txinwitness) == 2 and not is_p2wsh_hint and is_valid_compressed_pubkey(txinwitness[1]):
+        if not txinwitness[0]:
+            return None
+        return [bytes.fromhex(txinwitness[0])]
+    ws_hex = txinwitness[-1]
+    if not ws_hex:
+        return None
+    tpl = parse_p2wsh_supported_template(bytes.fromhex(ws_hex))
+    if tpl is None:
+        return None
+    stack = txinwitness[:-1]
+    kind = tpl["kind"]
+    sig_hexes: list[str] | None = None
+    if kind == "single_key":
+        sig_hexes = [stack[0]] if len(stack) == 1 else None
+    elif kind == "multisig":
+        sig_hexes = _extract_clause_sig_hexes(tpl, stack)
+    elif kind == "branch":
+        tname = tpl["template"]
+        keys = tpl["keys"]
+        if tname == "single_use_1_of_2":
+            if len(stack) == 2 and parse_selector_bool(stack[1]) is not None:
+                sig_hexes = [stack[0]]
+        elif tname == "either_of_2":
+            if len(stack) >= 2:
+                sel = parse_selector_bool(stack[-1])
+                if sel is not None:
+                    br = keys["a"] if sel else keys["b"]
+                    sig_hexes = _extract_clause_sig_hexes(br, stack[:-1])
+        elif tname == "arbiter_or_both":
+            if len(stack) >= 2:
+                sel = parse_selector_bool(stack[-1])
+                if sel is not None:
+                    if sel:
+                        if len(stack) == 4 and stack[0] == "":
+                            sig_hexes = stack[1:3]
+                    else:
+                        sig_hexes = _extract_clause_sig_hexes(keys["arbiter"], stack[:-1])
+        elif tname == "both_of_2":
+            n_b = 1 if isinstance(keys["b"], str) else int(keys["b"]["m"]) + 1
+            if len(stack) >= n_b + 1:
+                sb = _extract_clause_sig_hexes(keys["b"], stack[:n_b])
+                sa = _extract_clause_sig_hexes(keys["a"], stack[n_b:])
+                if sb is not None and sa is not None:
+                    sig_hexes = sb + sa
+        elif tname == "guardian_slot_pending":
+            if len(stack) >= 2:
+                s1 = parse_selector_bool(stack[-1])
+                if s1 is not None:
+                    if s1:
+                        sig_hexes = _extract_clause_sig_hexes(keys["disposer"], stack[:-1])
+                    elif len(stack) >= 3:
+                        s2 = parse_selector_bool(stack[-2])
+                        if s2 is not None:
+                            if s2:
+                                sig_hexes = _extract_clause_sig_hexes(keys["challenger"], stack[:-2])
+                            elif len(stack) == 3:
+                                sig_hexes = [stack[0]]
+    if not sig_hexes or any(not s for s in sig_hexes):
+        return None
+    return [bytes.fromhex(s) for s in sig_hexes]
+
+
 def compile_script_policy(policy: dict[str, Any]) -> tuple[bytes, bytes | None]:
     """Compile ScriptPolicy (incl. BranchKeySpec m-of-n) -> (scriptPubKey, witnessScript_or_None)."""
     if not isinstance(policy, dict):
@@ -2452,6 +2658,110 @@ def _read_push(script: bytes, pos: int, allow_empty: bool = False) -> tuple[byte
     raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
 
 
+def _read_consensus_push(script: bytes, pos: int) -> tuple[bytes, int] | None:
+    """Read a Namecoin consensus script data push (accepting OP_0, 0x01..0x4b, OP_PUSHDATA1/2/4 even if non-minimal, D20-DEC-5 / D20-FIX-17)."""
+    if pos >= len(script):
+        return None
+    op = script[pos]
+    pos += 1
+    if op == 0x00:
+        return b"", pos
+    if 1 <= op < 0x4C:
+        end = pos + op
+        return (script[pos:end], end) if end <= len(script) else None
+    if op == 0x4C:
+        if pos >= len(script):
+            return None
+        n = script[pos]
+        pos += 1
+        end = pos + n
+        return (script[pos:end], end) if end <= len(script) else None
+    if op == 0x4D:
+        if pos + 2 > len(script):
+            return None
+        n = struct.unpack("<H", script[pos : pos + 2])[0]
+        pos += 2
+        end = pos + n
+        return (script[pos:end], end) if end <= len(script) else None
+    if op == 0x4E:
+        if pos + 4 > len(script):
+            return None
+        n = struct.unpack("<I", script[pos : pos + 4])[0]
+        pos += 4
+        end = pos + n
+        return (script[pos:end], end) if end <= len(script) else None
+    return None
+
+
+def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
+    """Binary-safe Namecoin CNameScript prefix parser (handles non-UTF-8 values, non-minimal pushes, legacy P2PKH/P2SH, and excludes witness programs & bare multisig, D20-DEC-5 / D20-FIX-17)."""
+    if not script or is_witness_program_script(script):
+        return None
+    op = script[0]
+    if op == OP_NAME_NEW:
+        r1 = _read_consensus_push(script, 1)
+        if r1 is None:
+            return None
+        h20, pos = r1
+        if script[pos : pos + 1] != bytes([OP_2DROP]):
+            return None
+        tail = script[pos + 1 :]
+        if not tail:
+            return None
+        return {"op": "NAME_NEW", "hash20": h20.hex(), "trailing_script_pubkey": tail.hex()}
+    if op == OP_NAME_FIRSTUPDATE:
+        r1 = _read_consensus_push(script, 1)
+        if r1 is None:
+            return None
+        name_b, pos = r1
+        r2 = _read_consensus_push(script, pos)
+        if r2 is None:
+            return None
+        rand_b, pos = r2
+        r3 = _read_consensus_push(script, pos)
+        if r3 is None:
+            return None
+        val_b, pos = r3
+        if script[pos : pos + 2] != bytes([OP_2DROP, OP_2DROP]):
+            return None
+        tail = script[pos + 2 :]
+        if not tail:
+            return None
+        return {
+            "op": "NAME_FIRSTUPDATE",
+            "name_bytes": name_b,
+            "rand_bytes": rand_b,
+            "value_bytes": val_b,
+            "trailing_script_pubkey": tail.hex(),
+        }
+    if op == OP_NAME_UPDATE:
+        r1 = _read_consensus_push(script, 1)
+        if r1 is None:
+            return None
+        name_b, pos = r1
+        r2 = _read_consensus_push(script, pos)
+        if r2 is None:
+            return None
+        val_b, pos = r2
+        if script[pos : pos + 2] != bytes([OP_2DROP, OP_DROP]):
+            return None
+        tail = script[pos + 2 :]
+        if not tail:
+            return None
+        return {
+            "op": "NAME_UPDATE",
+            "name_bytes": name_b,
+            "value_bytes": val_b,
+            "trailing_script_pubkey": tail.hex(),
+        }
+    return None
+
+
+def is_name_op_script(script: bytes) -> bool:
+    """Exact Namecoin CNameScript prefix detector (distinguishes OP_NAME_* from bare multisig OP_1..OP_3 and P2A, D20-FIX-17)."""
+    return parse_name_output_raw(script) is not None
+
+
 def parse_name_output(script: bytes) -> dict[str, Any]:
     """Parse Namecoin output script per SPEC-02 SL-LDGR-005 (supports OP_0 empty values & 01 xx data pushes)."""
     if not script:
@@ -2531,7 +2841,7 @@ ACTION_ALLOWED_LOCATORS: dict[int, frozenset[int]] = {
     0x09: _STD_LOCS,
     0x0A: _STD_LOCS,
     0x0B: frozenset({0x00}),
-    0x0C: _STD_LOCS,
+    0x0C: frozenset({0x00}),
     0x0D: _STD_LOCS,
     0x0E: frozenset({0x00}),
     0x0F: _STD_LOCS,
@@ -2550,6 +2860,8 @@ def encode_opreturn(
     pointer_hex: str | None = None,
     h_c: int | None = None,
     *,
+    reg_txid_hex: str | None = None,
+    reg_vout: int | None = None,
     b2_reg_txid_hex: str | None = None,
     b2_reg_vout: int | None = None,
     delay_blocks: int | None = None,
@@ -2568,14 +2880,38 @@ def encode_opreturn(
             or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)
             or loc_type != 0x00
             or pointer_hex is not None
+            or reg_txid_hex is not None
+            or reg_vout is not None
+            or b2_reg_txid_hex is not None
+            or b2_reg_vout is not None
+            or delay_blocks is not None
         ):
             raise ValueError("CHAIN_FRAME_INVALID")
         payload = bytes([0x01]) + comm + struct.pack("<Q", h_c) + bytes([0x00])
+    elif action == 0x0C:
+        if (
+            loc_type != 0x00
+            or pointer_hex is not None
+            or h_c is not None
+            or b2_reg_txid_hex is not None
+            or b2_reg_vout is not None
+            or delay_blocks is not None
+            or not isinstance(reg_txid_hex, str)
+            or not HEX64_RE.match(reg_txid_hex)
+            or not isinstance(reg_vout, int)
+            or isinstance(reg_vout, bool)
+            or not (0 <= reg_vout <= 0xFFFFFFFF)
+        ):
+            raise ValueError("CHAIN_FRAME_INVALID")
+        reg_tx = bytes.fromhex(reg_txid_hex)
+        payload = bytes([0x01]) + comm + reg_tx + struct.pack("<I", reg_vout) + bytes([0x00])
     elif action == 0x13:
         if (
             loc_type != 0x00
             or pointer_hex is not None
             or h_c is not None
+            or reg_txid_hex is not None
+            or reg_vout is not None
             or not isinstance(b2_reg_txid_hex, str)
             or not HEX64_RE.match(b2_reg_txid_hex)
             or not isinstance(b2_reg_vout, int)
@@ -2589,6 +2925,15 @@ def encode_opreturn(
         b2_tx = bytes.fromhex(b2_reg_txid_hex)
         payload = bytes([0x01]) + comm + b2_tx + struct.pack("<II", b2_reg_vout, delay_blocks) + bytes([0x00])
     else:
+        if (
+            h_c is not None
+            or reg_txid_hex is not None
+            or reg_vout is not None
+            or b2_reg_txid_hex is not None
+            or b2_reg_vout is not None
+            or delay_blocks is not None
+        ):
+            raise ValueError("CHAIN_FRAME_INVALID")
         if loc_type == 0x00:
             if pointer_hex is not None:
                 raise ValueError("CHAIN_FRAME_INVALID")
@@ -2620,6 +2965,19 @@ def decode_opreturn(script: bytes) -> dict[str, Any]:
             raise ValueError("CHAIN_FRAME_INVALID")
         h_c = struct.unpack("<Q", payload[33:41])[0]
         return {"action": f"0x{action:02x}", "version": 1, "commitment": comm, "h_c": h_c, "loc_type": "0x00"}
+    if action == 0x0C:
+        if len(payload) != 70 or payload[69] != 0x00:
+            raise ValueError("CHAIN_FRAME_INVALID")
+        reg_txid = payload[33:65].hex()
+        reg_vout = struct.unpack("<I", payload[65:69])[0]
+        return {
+            "action": "0x0c",
+            "version": 1,
+            "commitment": comm,
+            "reg_txid": reg_txid,
+            "reg_vout": reg_vout,
+            "loc_type": "0x00",
+        }
     if action == 0x13:
         if len(payload) != 74 or payload[73] != 0x00:
             raise ValueError("CHAIN_FRAME_INVALID")
@@ -3112,6 +3470,8 @@ def check_guardian_policy_integers(policy: dict[str, Any]) -> tuple[bool, str]:
         if not isinstance(q, dict):
             return False, "WIRE_MEMBER"
         num, den, mn = q.get("num", 0), q.get("den", 0), q.get("min", 0)
+        if any(isinstance(v, bool) or not isinstance(v, int) for v in (num, den, mn)):
+            return False, "WIRE_INTEGER"
         if not (1 <= num <= den <= 8) or not (1 <= mn <= rev_size):
             return False, "WIRE_INTEGER"
     # SL-ORIG-016 monotonic QuorumMap (H-7): required(routine_read) <= effect_grant <= contract_assent <= custody_change
@@ -3414,7 +3774,13 @@ def rfc9162_verify_inclusion(
 ) -> bool:
     """Verify RFC 9162 §2.1.3.2 audit path of leaf_hash at leaf_index in tree of size tree_size."""
     if (
-        tree_size < 1
+        not isinstance(leaf_hash, bytes)
+        or isinstance(leaf_index, bool)
+        or not isinstance(leaf_index, int)
+        or isinstance(tree_size, bool)
+        or not isinstance(tree_size, int)
+        or not isinstance(hashes, list)
+        or tree_size < 1
         or not (0 <= leaf_index < tree_size)
         or len(hashes) > 64
         or not isinstance(expected_root_hex, str)
@@ -3978,7 +4344,7 @@ def verify_segwit_name_update_proof(
     if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"] != 0xFFFFFFFF:
         return False, "TICKET_PROOF_INVALID"
     cb_branch = proof.get("coinbase_merkle_branch", [])
-    if not cb_branch or not verify_btc_merkle_branch(cb_tx["txid_le"], 0, cb_branch, merkle_root_le):
+    if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx["txid_le"], 0, cb_branch, merkle_root_le):
         return False, "TICKET_PROOF_INVALID"
     d_tree = len(cb_branch)
 
@@ -4041,7 +4407,7 @@ def verify_segwit_name_update_proof(
             continue
         if is_witness_program_script(spk):
             continue
-        if spk[:1] in (bytes([OP_NAME_NEW]), bytes([OP_NAME_FIRSTUPDATE]), bytes([OP_NAME_UPDATE])):
+        if is_name_op_script(spk):
             name_out_count += 1
             try:
                 pn = parse_name_output(spk)
@@ -4197,6 +4563,135 @@ def verify_segwit_name_update_proof(
         "opreturns": opreturns,
         "owner_authored": owner_authored,
         "prev_owner_sighash_all": prev_owner_sighash_all,
+        "parsed_update": parsed_new,
+    }
+
+
+def verify_legacy_firstupdate_proof(
+    proof: dict[str, Any],
+    expected_owner_policy: dict[str, Any],
+    expected_name: str,
+) -> tuple[bool, dict[str, Any] | str]:
+    """Verify closed Tier-2 LegacyFirstUpdateProof (witnessless non-self-funded legacy registrar OP_NAME_FIRSTUPDATE in blocks with or without a coinbase witness commitment, D20-DEC-9 / D20-FIX-17)."""
+    if not isinstance(expected_owner_policy, dict):
+        return False, "TICKET_PROOF_INVALID"
+    if expected_owner_policy.get("kind") == "branch":
+        return False, "CHAIN_SCRIPT_UNSUPPORTED"
+    try:
+        exp_spk, _ = compile_script_policy(expected_owner_policy)
+    except (ValueError, KeyError, TypeError):
+        return False, "TICKET_PROOF_INVALID"
+    if not isinstance(proof, dict) or proof.get("proof_kind") != "legacy_firstupdate":
+        return False, "TICKET_PROOF_INVALID"
+    try:
+        bh_hex = proof["block_header_hex"]
+        bhash_hex = proof["block_hash"]
+        tx_hex = proof["tx_hex"]
+        prev_tx_hex = proof["prevout_tx_hex"]
+        cb_tx_hex = proof["coinbase_tx_hex"]
+        if (
+            not isinstance(bh_hex, str) or len(bh_hex) != 160 or not HEX_EVEN_LOWER_RE.match(bh_hex)
+            or not isinstance(bhash_hex, str) or not HEX64_RE.match(bhash_hex)
+            or not isinstance(tx_hex, str) or not HEX_EVEN_LOWER_RE.match(tx_hex)
+            or not isinstance(prev_tx_hex, str) or not HEX_EVEN_LOWER_RE.match(prev_tx_hex)
+            or not isinstance(cb_tx_hex, str) or not HEX_EVEN_LOWER_RE.match(cb_tx_hex)
+        ):
+            return False, "TICKET_PROOF_INVALID"
+        hdr = bytes.fromhex(bh_hex)
+        if dsha256(hdr)[::-1].hex() != bhash_hex:
+            return False, "TICKET_PROOF_INVALID"
+        merkle_root_le = hdr[36:68]
+        tx = parse_raw_tx(bytes.fromhex(tx_hex))
+        prev_tx = parse_raw_tx(bytes.fromhex(prev_tx_hex))
+        cb_tx = parse_raw_tx(bytes.fromhex(cb_tx_hex))
+    except (ValueError, KeyError, TypeError):
+        return False, "TICKET_PROOF_INVALID"
+
+    # LegacyFirstUpdateProof strictly requires a pure witnessless legacy tx (no 00 01 marker/flag) + anti-64B guard + nVersion == 0x7100
+    if (
+        tx["has_witness"]
+        or 64 in (
+            len(cb_tx["non_witness_bytes"]),
+            len(tx["non_witness_bytes"]),
+            len(tx["full_bytes"]),
+            len(prev_tx["non_witness_bytes"]),
+        )
+        or tx["version"] != 0x7100
+    ):
+        return False, "TICKET_PROOF_INVALID"
+
+    if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"] != 0xFFFFFFFF:
+        return False, "TICKET_PROOF_INVALID"
+    cb_branch = proof.get("coinbase_merkle_branch", [])
+    if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx["txid_le"], 0, cb_branch, merkle_root_le):
+        return False, "TICKET_PROOF_INVALID"
+    d_tree = len(cb_branch)
+    tx_index = proof.get("tx_index", 0)
+    txid_branch = proof.get("txid_branch", [])
+    if (
+        not isinstance(tx_index, int) or isinstance(tx_index, bool) or tx_index < 1
+        or not isinstance(txid_branch, list) or len(txid_branch) != d_tree
+    ):
+        return False, "TICKET_PROOF_INVALID"
+    if not verify_btc_merkle_branch(tx["txid_le"], tx_index, txid_branch, merkle_root_le):
+        return False, "TICKET_PROOF_INVALID"
+
+    parsed_new: dict[str, Any] | None = None
+    new_vout = -1
+    opreturns: list[dict[str, Any]] = []
+    name_out_count = 0
+    for vo in tx["vout"]:
+        spk = vo["script_pubkey"]
+        if spk[:1] == b"\x6a":
+            opreturns.append({"script_pubkey_hex": spk.hex(), "value_sat": vo["value_sat"]})
+            continue
+        if is_witness_program_script(spk):
+            continue
+        if is_name_op_script(spk):
+            name_out_count += 1
+            try:
+                pn = parse_name_output(spk)
+            except ValueError:
+                return False, "TICKET_PROOF_INVALID"
+            if pn.get("name") == expected_name:
+                parsed_new = pn
+                new_vout = int(vo["n"])
+    if parsed_new is None or name_out_count != 1 or parsed_new["op"] != "NAME_FIRSTUPDATE":
+        return False, "TICKET_PROOF_INVALID"
+    if parsed_new["trailing_script_pubkey"] != exp_spk.hex():
+        return False, "TICKET_PROOF_INVALID"
+
+    name_in_idx: int | None = None
+    for i, vin in enumerate(tx["vin"]):
+        if vin["prev_txid"] != prev_tx["txid"] or vin["prev_vout"] >= len(prev_tx["vout"]):
+            continue
+        cand_out = prev_tx["vout"][vin["prev_vout"]]
+        try:
+            p_prev = parse_name_new_prefix(cand_out["script_pubkey"])
+        except ValueError:
+            continue
+        if hash160(bytes.fromhex(parsed_new["rand"]) + expected_name.encode("utf-8")).hex() != p_prev.get("hash20"):
+            return False, "TICKET_PROOF_INVALID"
+        reg_spk_prev = p_prev["trailing_script_pubkey"]
+        is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+            len(reg_spk_prev) == 68 and reg_spk_prev.startswith("0020")
+        )
+        if is_prev_native_sw:
+            return False, "TICKET_PROOF_INVALID"  # native SegWit OP_NAME_NEW MUST use SegWitNameUpdateProof
+        name_in_idx = i
+        break
+    if name_in_idx is None:
+        return False, "TICKET_PROOF_INVALID"
+
+    return True, {
+        "txid": tx["txid"],
+        "name_vout": new_vout,
+        "spent_prev_txid": tx["vin"][name_in_idx]["prev_txid"],
+        "spent_prev_vout": tx["vin"][name_in_idx]["prev_vout"],
+        "new_trailing_script_pubkey": parsed_new["trailing_script_pubkey"],
+        "opreturns": opreturns,
+        "owner_authored": False,
+        "prev_owner_sighash_all": False,
         "parsed_update": parsed_new,
     }
 
@@ -4398,7 +4893,10 @@ def verify_namecoin_auxpow(header_hex: str, auxpow: dict[str, Any], *, network: 
             return False
         parent_merkle_le = parent_hdr[36:68]
         cb_tx = parse_raw_tx(bytes.fromhex(pcb_hex), allow_empty_vout=True)
-        if not verify_btc_merkle_branch(cb_tx["txid_le"], 0, auxpow["coinbase_branch"], parent_merkle_le):
+        cb_br_ap = auxpow["coinbase_branch"]
+        if not isinstance(cb_br_ap, list) or len(cb_br_ap) > 32:
+            return False
+        if not verify_btc_merkle_branch(cb_tx["txid_le"], 0, cb_br_ap, parent_merkle_le):
             return False
         merkle_size = int(auxpow["chain_merkle_size"])
         merkle_nonce = int(auxpow["chain_merkle_nonce"])
@@ -4452,7 +4950,6 @@ _MAGNET_PARAM_KEY_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,31}$")
 _MAGNET_FORBIDDEN_BASE_KEYS = frozenset({"tr", "ws", "xs", "as", "mt"})
 _BLOSSOM_LOCATOR_RE = re.compile(r"^blossom://(\[[0-9a-fA-F:]+\]|[a-zA-Z0-9.-]{1,253})(?::([1-9][0-9]{0,4}))?/([0-9a-f]{64})$")
 _NAME_STR_LOC_RE = re.compile(r"^[a-z0-9][a-z0-9./_-]{0,254}$")
-_NONPUBLIC_DNS_SUFFIXES = (".localhost", ".internal", ".local", ".home.arpa", ".corp", ".lan")
 _BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
 _BECH32_CHARMAP = {ch: idx for idx, ch in enumerate(_BECH32_CHARSET)}
 _BECH32_GEN = (0x3B6A57B2, 0x26508E6D, 0x1EA119FA, 0x3D4233DD, 0x2A1462B3)
@@ -4463,6 +4960,8 @@ def _load_locator_schemes_registry() -> tuple[
     frozenset[str],
     tuple[ipaddress.IPv4Network, ...],
     tuple[ipaddress.IPv6Network, ...],
+    frozenset[str],
+    tuple[str, ...],
 ]:
     reg_path = Path(__file__).resolve().parent.parent / "registry" / "locator-schemes.json"
     raw = json.loads(reg_path.read_text(encoding="utf-8"))
@@ -4471,7 +4970,15 @@ def _load_locator_schemes_registry() -> tuple[
     ssrf = raw.get("ssrf_protection_rules", {})
     v4_nets: list[ipaddress.IPv4Network] = []
     v6_nets: list[ipaddress.IPv6Network] = []
-    for _k, v in ssrf.items():
+    dns_names: set[str] = set()
+    dns_suffixes: list[str] = []
+    for k, v in ssrf.items():
+        if k == "block_nonpublic_dns_names" and isinstance(v, list):
+            dns_names.update(s.lower() for s in v if isinstance(s, str))
+            continue
+        if k == "block_nonpublic_dns_suffixes" and isinstance(v, list):
+            dns_suffixes.extend(s.lower() for s in v if isinstance(s, str))
+            continue
         if isinstance(v, list):
             for cidr in v:
                 net = ipaddress.ip_network(cidr, strict=False)
@@ -4479,7 +4986,7 @@ def _load_locator_schemes_registry() -> tuple[
                     v4_nets.append(net)
                 else:
                     v6_nets.append(net)
-    return allowed, forbidden, tuple(v4_nets), tuple(v6_nets)
+    return allowed, forbidden, tuple(v4_nets), tuple(v6_nets), frozenset(dns_names), tuple(dns_suffixes)
 
 
 (
@@ -4487,6 +4994,8 @@ def _load_locator_schemes_registry() -> tuple[
     LOCATOR_FORBIDDEN_SCHEMES,
     LOCATOR_BLOCKED_V4_NETS,
     LOCATOR_BLOCKED_V6_NETS,
+    LOCATOR_NONPUBLIC_DNS_NAMES,
+    LOCATOR_NONPUBLIC_DNS_SUFFIXES,
 ) = _load_locator_schemes_registry()
 
 
@@ -4541,7 +5050,7 @@ def decode_bip173_bech32(hrp: str, data_str: str) -> bytes | None:
 
 
 def is_public_locator_host(host: str) -> bool:
-    """Validate public host (DNS or globally reachable RFC 6890 IP literal; blocks IPv4-mapped & SIIT ::ffff:0:0:0/96) (D18-H07)."""
+    """Validate public host strictly against sole-SSOT registry/locator-schemes.json CIDR & DNS tables (zero Python is_global heuristics, D18-H07 / D20-FIX-23)."""
     if not host or any(ch in host for ch in "@\\?#/%\x00 \t\r\n"):
         return False
     if host.startswith("["):
@@ -4551,20 +5060,16 @@ def is_public_locator_host(host: str) -> bool:
             ip6 = ipaddress.IPv6Address(host[1:-1])
         except ValueError:
             return False
-        if any(ip6 in net for net in LOCATOR_BLOCKED_V6_NETS):
-            return False
-        return ip6.is_global
+        return not any(ip6 in net for net in LOCATOR_BLOCKED_V6_NETS)
     host_l = host.lower()
-    if host_l in ("localhost", "home.arpa") or host_l.endswith(_NONPUBLIC_DNS_SUFFIXES):
+    if host_l in LOCATOR_NONPUBLIC_DNS_NAMES or host_l.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES):
         return False
     try:
         ip4 = ipaddress.IPv4Address(host_l)
     except ValueError:
         ip4 = None
     if ip4 is not None:
-        if any(ip4 in net for net in LOCATOR_BLOCKED_V4_NETS):
-            return False
-        return ip4.is_global
+        return not any(ip4 in net for net in LOCATOR_BLOCKED_V4_NETS)
     return "." in host_l and is_valid_rp_id(host_l)
 
 
@@ -4602,9 +5107,9 @@ def _validate_authority_uri(uri: str, prefix: str) -> bool:
     if not isinstance(uri, str) or not uri.startswith(prefix) or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E) for c in uri):
         return False
     after = uri[len(prefix) :]
-    if "\\" in after:
+    if "\\" in after or "#" in after:
         return False
-    # D19-FIX-12: partition strictly on "/" so query/fragment without "/" (e.g. https://host?q=1) is rejected, matching HttpsUri/RelayUri schemas
+    # D19-FIX-12 / D20-DEC-9: partition strictly on "/" and forbid "#" fragments matching HttpsUri/RelayUri schemas
     auth = after.partition("/")[0]
     host, _port = split_authority_host_port(auth)
     return host is not None and is_public_locator_host(host)
@@ -6800,7 +7305,15 @@ def _self_test_impl() -> None:
     assert validate_https_uri("https://example.org?q=1") is False
     assert validate_https_uri("https://example.org/?q=1") is True
     assert validate_https_uri("https://example.org#f") is False
-    assert validate_https_uri("https://example.org/#f") is True
+    assert validate_https_uri("https://example.org/#f") is False
+    assert validate_relay_uri("wss://relay.example.org/#f") is False
+    assert validate_https_uri("https://[2001:30::1]/a") is False  # RFC 9374 blocked
+    assert validate_https_uri("https://[3fff::1]/a") is False  # RFC 9637 doc blocked
+    assert validate_https_uri("https://[2001::1]/a") is False  # 2001::/23 blocked
+    assert validate_https_uri("https://[2001:2::1]/a") is False  # BMWG blocked
+    assert validate_https_uri("https://[2001:10::1]/a") is False  # ORCHID blocked
+    assert validate_https_uri("https://198.51.100.1/a") is False  # TEST-NET-2 blocked
+    assert validate_https_uri("https://203.0.113.1/a") is False  # TEST-NET-3 blocked
     assert validate_https_uri("https://svc.internal/a") is False
     assert validate_https_uri("https://svc.local/a") is False
     assert validate_https_uri("https://home.arpa/a") is False
@@ -6905,6 +7418,249 @@ def _self_test_impl() -> None:
     assert is_public_locator_host("bad_host.example") is False
     assert is_public_locator_host("example.com]") is False
     assert is_public_locator_host("example.com:80") is False
+
+    # 12i. D20 Wave 1 unit tests (78B 0x0c, CastToBool + template signature extraction, binary-safe name parser,
+    #      LegacyFirstUpdateProof, bare-multisig OP_NAME locator, allowed_origins scheme ban, Step 2 numeric tokens,
+    #      bool/list guards, coinbase_branch <= 32)
+    # (1) Step 2 malformed numeric tokens: +.5, 1.2.3, 1e5.5 -> WIRE_NUMBER; non-numeric 1++2 -> WIRE_JSON
+    assert jcs_validate(b'{"a":+.5}') == (False, "WIRE_NUMBER")
+    assert jcs_validate(b'{"a":1.2.3}') == (False, "WIRE_NUMBER")
+    assert jcs_validate(b'{"a":1e5.5}') == (False, "WIRE_NUMBER")
+    assert jcs_validate(b'{"a":1.2.3,"a":1}') == (False, "WIRE_DUPLICATE")
+    assert jcs_validate(b'{"a":1e5.5,"b":null}') == (False, "WIRE_VALUE")
+    assert jcs_validate(b'{"a":1++2}') == (False, "WIRE_JSON")
+    # (2) D20-FIX-38 allowed_origins dangerous scheme & whitespace ban
+    for _bad_orig in (
+        "file:///etc/passwd", "javascript:alert(1)", "data:text/html,hi", "blob:https://a.b/1",
+        "vbscript:msgbox(1)", "about:blank", "ws://a.b", "wss://a.b", "ftp://a.b", "http:foo", "https:bar",
+        "android:apk-key-hash:abc 123", "android:apk-key-hash:abc\x01", "android:apk-key-hash:abc\x7f",
+        "noscheme", "1bad:xyz", "android:", "",
+    ):
+        assert _fido2_origin_matches_rp_id(_bad_orig, "example.org", allowed_origins=(_bad_orig,)) is False
+    assert _fido2_origin_matches_rp_id("ios:bundle-id:works.relux.app", "example.org", allowed_origins=("ios:bundle-id:works.relux.app",)) is True
+    # (3) D20-DEC-8 78-byte self-describing 0x0c codec
+    _c_id = "11" * 32
+    _c_rtx = "22" * 32
+    _f0c = encode_opreturn(0x0C, _c_id, reg_txid_hex=_c_rtx, reg_vout=70000)
+    assert len(_f0c) == 78
+    assert decode_opreturn(_f0c) == {
+        "action": "0x0c",
+        "version": 1,
+        "commitment": _c_id,
+        "reg_txid": _c_rtx,
+        "reg_vout": 70000,
+        "loc_type": "0x00",
+    }
+    assert decode_opreturn_with_criticality(_f0c)["reg_vout"] == 70000
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0C, _c_id)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0C, _c_id, loc_type=0x01, pointer_hex=_c_rtx, reg_txid_hex=_c_rtx, reg_vout=0)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0C, _c_id, reg_txid_hex="zz", reg_vout=0)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0C, _c_id, reg_txid_hex=_c_rtx, reg_vout=-1)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0C, _c_id, reg_txid_hex=_c_rtx, reg_vout=True)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0C, _c_id, reg_txid_hex=_c_rtx, reg_vout=0x100000000)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0C, _c_id, reg_txid_hex=_c_rtx, reg_vout=0, h_c=1)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0C, _c_id, reg_txid_hex=_c_rtx, reg_vout=0, delay_blocks=1)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x01, _c_id, reg_txid_hex=_c_rtx, reg_vout=0)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x01, _c_id, h_c=5)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x0B, _c_id, h_c=5, reg_txid_hex=_c_rtx)
+    _expect_ve("CHAIN_FRAME_INVALID", encode_opreturn, 0x13, _c_id, b2_reg_txid_hex=_c_rtx, b2_reg_vout=0, delay_blocks=144, reg_txid_hex=_c_rtx)
+    # Legacy 42B 0x0c and bad trailing loc_type on 78B 0x0c MUST refuse CHAIN_FRAME_INVALID
+    _leg_0c = bytes([0x6A, 0x05]) + SLNK_MAGIC + bytes([0x0C]) + _push_data(b"\x01" + bytes.fromhex(_c_id) + b"\x00")
+    _expect_ve("CHAIN_FRAME_INVALID", decode_opreturn, _leg_0c)
+    _bad_loc_0c = _f0c[:-1] + b"\x01"
+    _expect_ve("CHAIN_FRAME_INVALID", decode_opreturn, _bad_loc_0c)
+    # (4) D20-DEC-4 parse_selector_bool, parse_p2wsh_supported_template, extract_witness_signature_items
+    assert parse_selector_bool("") is False
+    assert parse_selector_bool("00") is False
+    assert parse_selector_bool("80") is False
+    assert parse_selector_bool("0080") is False
+    assert parse_selector_bool("01") is True
+    assert parse_selector_bool("02") is True
+    assert parse_selector_bool("0001") is True
+    assert parse_selector_bool("00" * 520) is False
+    assert parse_selector_bool("00" * 521) is None
+    assert parse_selector_bool("01A") is None
+    assert parse_selector_bool(1) is None
+    _pk_t1 = compressed_pubkey(deterministic_privkey("d20-tpl-1"))
+    _pk_t2 = compressed_pubkey(deterministic_privkey("d20-tpl-2"))
+    _pk_t3 = compressed_pubkey(deterministic_privkey("d20-tpl-3"))
+    _pk_t4 = compressed_pubkey(deterministic_privkey("d20-tpl-4"))
+    _pk_t5 = compressed_pubkey(deterministic_privkey("d20-tpl-5"))
+    _s_a, _s_b, _s_c = "300602010102010101", "300602010202010201", "300602010302010301"
+    _der_sel_81 = "300602010402010481"  # truthy DER-shaped selector ending 0x81 MUST NOT be extracted as signature!
+    # P2WPKH
+    assert extract_witness_signature_items([_s_a, _pk_t1]) == [bytes.fromhex(_s_a)]
+    assert extract_witness_signature_items(["", _pk_t1]) is None
+    assert extract_witness_signature_items([_s_a]) is None
+    assert extract_witness_signature_items([_s_a, "ZZ"]) is None
+    # single_key P2WSH
+    _ws_sk = bytes([33]) + bytes.fromhex(_pk_t1) + bytes([OP_CHECKSIG])
+    assert parse_p2wsh_supported_template(_ws_sk) == {"kind": "single_key", "pk": _pk_t1}
+    assert extract_witness_signature_items([_s_a, _ws_sk.hex()], prevout_spk_hex="0020" + sha256(_ws_sk).hex()) == [bytes.fromhex(_s_a)]
+    assert extract_witness_signature_items([_s_a, _s_b, _ws_sk.hex()]) is None
+    assert parse_p2wsh_supported_template(b"") is None
+    assert parse_p2wsh_supported_template(b"\x51") is None
+    # multisig
+    _ws_ms2 = compile_script_policy({"kind": "multisig", "m": 2, "pks": sorted([_pk_t1, _pk_t2])})[1]
+    assert _ws_ms2 is not None and parse_p2wsh_supported_template(_ws_ms2)["kind"] == "multisig"
+    assert extract_witness_signature_items(["", _s_a, _s_b, _ws_ms2.hex()]) == [bytes.fromhex(_s_a), bytes.fromhex(_s_b)]
+    assert extract_witness_signature_items(["01", _s_a, _s_b, _ws_ms2.hex()]) is None
+    # single_use_1_of_2
+    _ws_su = compile_script_policy({"kind": "branch", "template": "single_use_1_of_2", "keys": {"issuer": _pk_t1, "grantee": _pk_t2}})[1]
+    assert _ws_su is not None and parse_p2wsh_supported_template(_ws_su)["template"] == "single_use_1_of_2"
+    assert extract_witness_signature_items([_s_a, _der_sel_81, _ws_su.hex()]) == [bytes.fromhex(_s_a)]
+    assert extract_witness_signature_items([_s_a, "00", _ws_su.hex()]) == [bytes.fromhex(_s_a)]
+    assert extract_witness_signature_items([_s_a, _ws_su.hex()]) is None
+    # either_of_2 (BranchKeySpec: 1-key vs 2-of-3)
+    _ms_bks = {"m": 2, "pks": sorted([_pk_t2, _pk_t3, _pk_t4])}
+    _pol_eo2 = {"kind": "branch", "template": "either_of_2", "keys": canonical_branch_pair(_pk_t1, _ms_bks)}
+    _ws_eo2 = compile_script_policy(_pol_eo2)[1]
+    assert _ws_eo2 is not None and parse_p2wsh_supported_template(_ws_eo2)["template"] == "either_of_2"
+    # a is single key or multisig depending on canonical order
+    if isinstance(_pol_eo2["keys"]["a"], str):
+        assert extract_witness_signature_items([_s_a, _der_sel_81, _ws_eo2.hex()]) == [bytes.fromhex(_s_a)]
+        assert extract_witness_signature_items(["", _s_a, _s_b, "00", _ws_eo2.hex()]) == [bytes.fromhex(_s_a), bytes.fromhex(_s_b)]
+    else:
+        assert extract_witness_signature_items(["", _s_a, _s_b, _der_sel_81, _ws_eo2.hex()]) == [bytes.fromhex(_s_a), bytes.fromhex(_s_b)]
+        assert extract_witness_signature_items([_s_a, "80", _ws_eo2.hex()]) == [bytes.fromhex(_s_a)]
+    # arbiter_or_both
+    _pol_aob = {"kind": "branch", "template": "arbiter_or_both", "keys": {"a": sorted([_pk_t1, _pk_t2])[0], "b": sorted([_pk_t1, _pk_t2])[1], "arbiter": _pk_t3}}
+    _ws_aob = compile_script_policy(_pol_aob)[1]
+    assert _ws_aob is not None and parse_p2wsh_supported_template(_ws_aob)["template"] == "arbiter_or_both"
+    assert extract_witness_signature_items(["", _s_a, _s_b, _der_sel_81, _ws_aob.hex()]) == [bytes.fromhex(_s_a), bytes.fromhex(_s_b)]
+    assert extract_witness_signature_items([_s_c, "00", _ws_aob.hex()]) == [bytes.fromhex(_s_c)]
+    assert extract_witness_signature_items(["01", _s_a, _s_b, "01", _ws_aob.hex()]) is None
+    # both_of_2 (BranchKeySpec)
+    _pol_bo2 = {"kind": "branch", "template": "both_of_2", "keys": canonical_branch_pair(_pk_t1, {"m": 1, "pks": sorted([_pk_t2, _pk_t3])})}
+    _ws_bo2 = compile_script_policy(_pol_bo2)[1]
+    assert _ws_bo2 is not None and parse_p2wsh_supported_template(_ws_bo2)["template"] == "both_of_2"
+    if isinstance(_pol_bo2["keys"]["b"], str):
+        assert extract_witness_signature_items([_s_a, "", _s_b, _ws_bo2.hex()]) == [bytes.fromhex(_s_a), bytes.fromhex(_s_b)]
+    else:
+        assert extract_witness_signature_items(["", _s_a, _s_b, _ws_bo2.hex()]) == [bytes.fromhex(_s_a), bytes.fromhex(_s_b)]
+    # guardian_slot_pending across 1B/2B/3B/4B delay encodings
+    for _d_gsp in (10, 100, 128, 32768):
+        _pol_gsp = {"kind": "branch", "template": "guardian_slot_pending", "delay_blocks": _d_gsp, "keys": {"disposer": _pk_t1, "challenger": _pk_t2, "guardian": _pk_t5}}
+        _ws_gsp = compile_script_policy(_pol_gsp)[1]
+        assert _ws_gsp is not None and parse_p2wsh_supported_template(_ws_gsp)["delay_blocks"] == _d_gsp
+        assert extract_witness_signature_items([_s_a, _der_sel_81, _ws_gsp.hex()]) == [bytes.fromhex(_s_a)]
+        assert extract_witness_signature_items([_s_b, "02", "00", _ws_gsp.hex()]) == [bytes.fromhex(_s_b)]
+        assert extract_witness_signature_items([_s_c, "80", "00", _ws_gsp.hex()]) == [bytes.fromhex(_s_c)]
+    assert extract_witness_signature_items([_s_a, ""]) is None
+    # (5) D20-DEC-5 / D20-FIX-17 is_name_op_script & parse_name_output_raw (bare multisig & non-UTF-8 & non-minimal)
+    _bare_1of1 = bytes([0x51, 33]) + bytes.fromhex(_pk_t1) + bytes([0x51, OP_CHECKMULTISIG])
+    _bare_2of2 = bytes([0x52, 33]) + bytes.fromhex(_pk_t1) + bytes([33]) + bytes.fromhex(_pk_t2) + bytes([0x52, OP_CHECKMULTISIG])
+    _bare_3of3 = bytes([0x53, 33]) + bytes.fromhex(_pk_t1) + bytes([33]) + bytes.fromhex(_pk_t2) + bytes([33]) + bytes.fromhex(_pk_t3) + bytes([0x53, OP_CHECKMULTISIG])
+    assert is_name_op_script(_bare_1of1) is False
+    assert is_name_op_script(_bare_2of2) is False
+    assert is_name_op_script(_bare_3of3) is False
+    assert is_name_op_script(P2A_SCRIPTPUBKEY) is False
+    assert is_name_op_script(b"") is False
+    # Non-UTF-8 value + legacy P2PKH tail parses cleanly via parse_name_output_raw!
+    _raw_hostile_nu = bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x4C, 2, 0xFF, 0xFE, OP_2DROP, OP_DROP]) + _leg_p2pkh_spk
+    _pr_hostile = parse_name_output_raw(_raw_hostile_nu)
+    assert _pr_hostile is not None and _pr_hostile["op"] == "NAME_UPDATE" and _pr_hostile["value_bytes"] == b"\xff\xfe" and _pr_hostile["trailing_script_pubkey"] == _leg_p2pkh_spk.hex()
+    assert is_name_op_script(_raw_hostile_nu) is True
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x4D, 2, 0, 0x61, 0x62, OP_2DROP, OP_DROP]) + _leg_p2pkh_spk)["value_bytes"] == b"ab"
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x4E, 1, 0, 0, 0, 0x7A, OP_2DROP, OP_DROP]) + _leg_p2pkh_spk)["value_bytes"] == b"z"
+    assert parse_name_output_raw(bytes([OP_NAME_NEW]) + _push_data(b"\x11" * 20) + bytes([OP_2DROP])) is None
+    assert parse_name_output_raw(bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + bytes([0x00, 0x00, OP_2DROP, OP_2DROP]) + _leg_p2pkh_spk)["op"] == "NAME_FIRSTUPDATE"
+    assert parse_name_output_raw(bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + bytes([0x00, 0x00, OP_2DROP, OP_2DROP])) is None
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x00, OP_2DROP, OP_DROP])) is None
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x4C])) is None
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x4D, 1])) is None
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x4E, 1, 0])) is None
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x55])) is None
+    # Bare multisig output alongside valid OP_NAME_UPDATE MUST NOT fail verify_segwit_name_update_proof!
+    _prev_bm = _build_raw_tx(0x7100, [(b"\x22" * 32, 0, b"", 0xFFFFFFFF, [])], [(1000, _nu_prev)])
+    _prev_bm_t = parse_raw_tx(_prev_bm)
+    _uns_bm = parse_raw_tx(_build_raw_tx(0x7100, [(_prev_bm_t["txid_le"], 0, b"", 0xFFFFFFFF, [])], [(1000, _nu_new), (500, _bare_2of2)]))
+    _tx_bm = _build_raw_tx(0x7100, [(_prev_bm_t["txid_le"], 0, b"", 0xFFFFFFFF, _p2wpkh_wit(_spv_sk, _spv_pk)(_uns_bm))], [(1000, _nu_new), (500, _bare_2of2)])
+    _tx_bm_t = parse_raw_tx(_tx_bm)
+    _w_res_bm = b"\x00" * 32
+    _w_comm_bm = dsha256(dsha256(b"\x00" * 32 + _tx_bm_t["wtxid_le"]) + _w_res_bm)
+    _cb_bm = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x01\x01", 0xFFFFFFFF, [_w_res_bm])], [(5000, b"\x6a\x24\xaa\x21\xa9\xed" + _w_comm_bm)])
+    _cb_bm_t = parse_raw_tx(_cb_bm)
+    _mr_bm = dsha256(_cb_bm_t["txid_le"] + _tx_bm_t["txid_le"])
+    _bh_bm = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_bm + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+    _pf_bm = {
+        "block_hash": dsha256(_bh_bm)[::-1].hex(),
+        "block_header_hex": _bh_bm.hex(),
+        "coinbase_merkle_branch": [_tx_bm_t["txid"]],
+        "coinbase_tx_hex": _cb_bm.hex(),
+        "prevout_tx_hex": _prev_bm.hex(),
+        "tx_hex": _tx_bm.hex(),
+        "tx_index": 1,
+        "txid_branch": [_cb_bm_t["txid"]],
+        "wtxid_branch": ["00" * 32],
+        "wtxid_coinbase_branch": [_tx_bm_t["wtxid"]],
+    }
+    assert verify_segwit_name_update_proof(_pf_bm, _spv_pol, "id/t")[0] is True
+    # (6) D20-DEC-9 LegacyFirstUpdateProof (witnessless block WITHOUT coinbase witness commitment AND WITH commitment)
+    _prev_lfu = _build_raw_tx(0x7100, [(b"\x22" * 32, 0, b"", 0xFFFFFFFF, [])], [(1000, _nn_leg)])
+    _prev_lfu_t = parse_raw_tx(_prev_lfu)
+    _tx_lfu = _build_raw_tx(0x7100, [(_prev_lfu_t["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_out), (500, _bare_1of1), (0, encode_opreturn(0x01, "aa" * 32))])
+    _tx_lfu_t = parse_raw_tx(_tx_lfu)
+    _cb_lfu_nowc = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x01\x01", 0xFFFFFFFF, [])], [(5000, _leg_p2pkh_spk)])
+    _cb_lfu_t = parse_raw_tx(_cb_lfu_nowc)
+    _mr_lfu = dsha256(_cb_lfu_t["txid_le"] + _tx_lfu_t["txid_le"])
+    _bh_lfu = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_lfu + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+    _pf_lfu_ok = {
+        "proof_kind": "legacy_firstupdate",
+        "block_hash": dsha256(_bh_lfu)[::-1].hex(),
+        "block_header_hex": _bh_lfu.hex(),
+        "coinbase_merkle_branch": [_tx_lfu_t["txid"]],
+        "coinbase_tx_hex": _cb_lfu_nowc.hex(),
+        "prevout_tx_hex": _prev_lfu.hex(),
+        "tx_hex": _tx_lfu.hex(),
+        "tx_index": 1,
+        "txid_branch": [_cb_lfu_t["txid"]],
+    }
+    _ok_lfu, _res_lfu = verify_legacy_firstupdate_proof(_pf_lfu_ok, _spv_pol, "id/t")
+    assert _ok_lfu is True and isinstance(_res_lfu, dict) and _res_lfu["owner_authored"] is False and _res_lfu["prev_owner_sighash_all"] is False and len(_res_lfu["opreturns"]) == 1
+    assert verify_legacy_firstupdate_proof(_pf_lfu_ok, "bad", "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof(_pf_lfu_ok, {"kind": "branch"}, "id/t") == (False, "CHAIN_SCRIPT_UNSUPPORTED")
+    assert verify_legacy_firstupdate_proof(_pf_lfu_ok, {"kind": "key", "pk": "bad"}, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "proof_kind": "wrong"}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "block_hash": "00" * 32}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "tx_hex": _pf_ok["tx_hex"]}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")  # has_witness=True rejected!
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "tx_hex": "zz"}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "tx_index": 0}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "coinbase_merkle_branch": []}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof(_pf_lfu_ok, _spv_reg_pol, "id/t") == (False, "TICKET_PROOF_INVALID")  # trailing spk mismatch
+    assert verify_legacy_firstupdate_proof(_pf_lfu_ok, _spv_pol, "id/other") == (False, "TICKET_PROOF_INVALID")
+    # LegacyFirstUpdateProof rejecting native SegWit OP_NAME_NEW input
+    _prev_sw_lfu = _build_raw_tx(0x7100, [(b"\x22" * 32, 0, b"", 0xFFFFFFFF, [])], [(1000, _nn_sw_reg)])
+    _prev_sw_lfu_t = parse_raw_tx(_prev_sw_lfu)
+    _tx_sw_lfu = _build_raw_tx(0x7100, [(_prev_sw_lfu_t["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_out)])
+    _tx_sw_lfu_t = parse_raw_tx(_tx_sw_lfu)
+    _mr_sw_lfu = dsha256(_cb_lfu_t["txid_le"] + _tx_sw_lfu_t["txid_le"])
+    _bh_sw_lfu = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_sw_lfu + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+    assert verify_legacy_firstupdate_proof({
+        **_pf_lfu_ok,
+        "block_hash": dsha256(_bh_sw_lfu)[::-1].hex(),
+        "block_header_hex": _bh_sw_lfu.hex(),
+        "coinbase_merkle_branch": [_tx_sw_lfu_t["txid"]],
+        "prevout_tx_hex": _prev_sw_lfu.hex(),
+        "tx_hex": _tx_sw_lfu.hex(),
+    }, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # (7) D20-FIX-36/39 guards: rfc9162_verify_inclusion, check_guardian_policy_integers bool, auxpow coinbase_branch > 32
+    assert rfc9162_verify_inclusion(c_leaves[0], 0, 1, None, c_leaves[0].hex()) is False  # type: ignore[arg-type]
+    assert rfc9162_verify_inclusion("notbytes", 0, 1, [], c_leaves[0].hex()) is False  # type: ignore[arg-type]
+    assert rfc9162_verify_inclusion(c_leaves[0], True, 2, [], c_leaves[0].hex()) is False
+    assert rfc9162_verify_inclusion(c_leaves[0], 0, True, [], c_leaves[0].hex()) is False
+    _gp_bool = {
+        "revision_size": 1,
+        "quorums": {
+            "routine_read": {"num": True, "den": 1, "min": 1},
+            "effect_grant": {"num": 1, "den": 1, "min": 1},
+            "contract_assent": {"num": 1, "den": 1, "min": 1},
+            "custody_change": {"num": 1, "den": 1, "min": 1},
+        },
+        "slots": [{"slot": 1}],
+    }
+    assert check_guardian_policy_integers(_gp_bool) == (False, "WIRE_INTEGER")
+    assert verify_namecoin_auxpow(_aux_hdr.hex(), {**_ap_ok, "coinbase_branch": ["00" * 32] * 33}, network="regtest") is False
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 
