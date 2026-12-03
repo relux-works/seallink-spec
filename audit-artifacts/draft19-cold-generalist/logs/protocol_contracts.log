@@ -1,0 +1,21 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 /home/agent/seallink-spec/.temp/d19-audit/worktree/audit-artifacts/draft19-cold-generalist/poc_protocol_contracts.py
+B1: recovery commits to a binding ID; target registration comes from a supplied document
+H1: W/height defects and missing known rebind tx share the inert result
+H1: first qualifying consent input is selected, then compared with the single document field
+H1: 257 seen registrations and 1024 event heights are different limits
+B2: Mode 4 includes a raw-first branch without an authenticated issuer in its wire shape
+H2: unmatched anchor can become None at traversal; only expected_log_id has the membership check
+H3: identical occupied record at adjacent checkpoints is a shipped non-fraud control
+H4: ordinary checkpoint cap and typed evidence of an over-cap checkpoint have different domains
+H5: registrar exception coexists with an unconditional witness marker rule
+H6: federation config requirement becomes optional exactly when local config evidence is missing
+H8: none of the three closed ticket carriers exposes the journal head continuity proof
+M3: deferred gossip veto returns after normal journal-writing head evaluation
+Published compatible controls: ordinary 4096 admission; cold rotation admission and stale tip refusal; migration label accept/reject.
+d19-dec1a-log-seq-4096-admit
+d19-dec9a-tier2-page1-cold-rotation-admit
+d19-dec9b-tier2-tip-age-stale-5401-refuse
+d18-dec6-migration-label-matched-admit
+d18-dec6-migration-inventory-label-mismatch-refuse
+exit=0

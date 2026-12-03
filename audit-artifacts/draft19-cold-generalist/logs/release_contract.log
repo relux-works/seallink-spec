@@ -1,0 +1,6 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 /home/agent/seallink-spec/.temp/d19-audit/worktree/audit-artifacts/draft19-cold-generalist/poc_release_contract.py
+B3: manifest belongs to the compared commit; filling in the first computed ID changes it: 44bc09da63adbffe728b35a963db3f97b42aa860 -> 42f34a98a6c7ebc35f53e219a5c4204185105db2
+B3 evidence: input digests and pass labels are compared; the runner contract does not define NDJSON output bytes.
+H7: deploy_site reads lint.tag_commit but only publish is a direct dependency; reusable workflow accepts an empty pin.
+exit=0

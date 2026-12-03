@@ -1,0 +1,22 @@
+recorded_utc=2026-12-03T14:00:03Z
+git version 2.53.0
+Local Python 3.14.4 jsonschema 4.19.2 referencing 0.36.2
+Local Python environment used for offline evidence; hosted workflows request Python 3.12 and hash-pinned dependencies.
+2ae07f086491f7561988b8301bedc9840c2656a4
+fe8cc226fa1f4105bb15206e7299936c70227b0c
+efbe61b3b3217a58894163782efe01b04629dc6e
+object fe8cc226fa1f4105bb15206e7299936c70227b0c
+type commit
+tag v1.0.0-draft.19
+Good "git" signature for ivan@relux.works with ED25519 key SHA256:3swSgS2fvB5Powqco8FjJRIlfqDoMyhPjcQXU5FFxjs
+2ae07f086491f7561988b8301bedc9840c2656a4	refs/tags/v1.0.0-draft.19
+fe8cc226fa1f4105bb15206e7299936c70227b0c	refs/tags/v1.0.0-draft.19^{}
+0
+Last integer: distance from this exact tag checkout to local main (not the audit base selection criterion).
+observed-traces.json: OK
+trace-07-tier2-spv-fixture.json: OK
+README.md: OK
+p2a_peer.py: OK
+observed-result.json: OK
+Namecoin Core version v28.0.0
+Fresh live traces not run; see report.

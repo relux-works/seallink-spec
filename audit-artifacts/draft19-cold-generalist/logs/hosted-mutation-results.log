@@ -1,0 +1,7 @@
+Exact-tag hosted portable mutation matrix, failed jobs; aggregate metrics only.
+https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531586
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-03T13:55:47.6565164Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 1293.3s (4 workers): 351/357 killed (98.3%) | semantic_fail=351, exception=0, timeout=6, not_killed=6.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-03T13:55:48.4547351Z ##[error]Process completed with exit code 1.
+https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950465
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-03T13:57:47.4950881Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 1747.3s (4 workers): 633/641 killed (98.8%) | semantic_fail=633, exception=0, timeout=8, not_killed=8.
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-03T13:57:47.9955963Z ##[error]Process completed with exit code 1.

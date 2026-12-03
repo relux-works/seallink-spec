@@ -1,0 +1,5 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 /home/agent/seallink-spec/.temp/d19-audit/worktree/audit-artifacts/draft19-cold-generalist/poc_vector_regeneration.py
+seed 1: 9/9 generated suite digests match archived tag bytes
+seed 42: 9/9 generated suite digests match archived tag bytes
+exit=0

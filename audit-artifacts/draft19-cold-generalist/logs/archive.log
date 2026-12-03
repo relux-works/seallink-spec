@@ -1,0 +1,6 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 /home/agent/seallink-spec/.temp/d19-audit/worktree/audit-artifacts/draft19-cold-generalist/poc_archive.py
+md current: True archive: True
+html current: True archive: False
+html.sha256 current: True archive: False
+exit=0

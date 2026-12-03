@@ -1,0 +1,5 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 tools/speclint.py --require-jsonschema --vectors-only
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas | 9 vector suites (329 crypto/logic checks, 2522 live verifier checks, 10/10 verifier mutations killed, 15852 Draft 2020-12 schema checks)
+PASS: 0 errors.
+exit=0

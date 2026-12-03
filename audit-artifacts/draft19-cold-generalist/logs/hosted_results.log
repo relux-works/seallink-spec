@@ -1,0 +1,5 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 /home/agent/seallink-spec/.temp/d19-audit/worktree/audit-artifacts/draft19-cold-generalist/poc_hosted_results.py
+Release: boundary=351/357, threshold=99.5%, timeouts=6; all 11 full-oracle jobs passed.
+CI: logic=633/641, threshold=99.3%, timeouts=8; all 11 full-oracle jobs passed.
+exit=0

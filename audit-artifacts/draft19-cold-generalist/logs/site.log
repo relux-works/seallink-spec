@@ -1,0 +1,4 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 tools/build_site.py --version v1.0.0-draft.19 --archive-tags none --out ../site
+Built seallink.org static site (144 files, version=v1.0.0-draft.19, archived=0, header_rules=38, externalized_vectors=1, max_file=2,574,829 B [releases/v1.0.0-draft.19/vectors/refusal-coverage-matrix.json], bundle_sha256=fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed) -> ../site
+exit=0

@@ -1,0 +1,9 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 /home/agent/seallink-spec/.temp/d19-audit/worktree/audit-artifacts/draft19-cold-generalist/poc_assurance.py
+Portable ref kill-rate floor is declared (24%); neither workflow schedules its target and the tools do not read this rate table.
+Vectors-only fallback reaches the nested mutation harness, which constructs a Python-only fixture.
+Saved provenance: 19 distinct registered opcodes; 67 output occurrences; labels: ['confirmed']
+MatrixCase 15 distinct runner branches, all input wrappers closed
+SecurityCase 43 distinct runner branches, all input wrappers closed
+ADR inventory: 001–038; not an assertion of semantic parity.
+exit=0

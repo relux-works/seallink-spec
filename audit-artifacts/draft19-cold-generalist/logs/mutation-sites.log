@@ -1,0 +1,15 @@
+base=fe8cc226fa1f4105bb15206e7299936c70227b0c
+command= python3 tools/mutation_audit.py --target all --mode all --list-sites
+Enumerated 3955 mutation sites [target=all, mode=all]:
+  * tools/nc_rpc_adapter.py      | boundary       : 59
+  * tools/nc_rpc_adapter.py      | logic          : 66
+  * tools/nc_rpc_adapter.py      | refusal-return : 29
+  * tools/seallink_ref.py        | boundary       : 275
+  * tools/seallink_ref.py        | logic          : 203
+  * tools/seallink_ref.py        | refusal-return : 465
+  * tools/seallink_ref.py        | wrong-code     : 159
+  * tools/seallink_verifier.py   | boundary       : 357
+  * tools/seallink_verifier.py   | logic          : 641
+  * tools/seallink_verifier.py   | refusal-return : 948
+  * tools/seallink_verifier.py   | wrong-code     : 753
+exit=0
