@@ -52,8 +52,9 @@ jobs:
       - name: Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
         run: |
           git fetch --no-tags origin main --depth=1
+          mkdir -p "${RUNNER_TEMP}/trusted/tools"
           for f in speclint.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do
-            git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/${f}"
+            git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}"
           done
           git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
           git show origin/main:tools/requirements-ci.txt > "${RUNNER_TEMP}/requirements-ci.txt"
@@ -98,6 +99,30 @@ jobs:
             echo "ERROR: HEAD (${HEAD_COMMIT}) does not match refs/tags/${TAG}^{commit} (${TAG_COMMIT})." >&2
             exit 1
           fi
+          # Link read-only data directories (never tools/) alongside origin/main trusted scripts so Path(__file__).parent.parent resolves tagged data
+          for d in registry schemas conformance vectors spec profiles; do
+            ln -sfn "$PWD/${d}" "${RUNNER_TEMP}/trusted/${d}"
+          done
+          # Enforce Tag <-> Protocol-Version <-> all 16 schema $id URL equality (D19-FIX-19 / R188 H09)
+          BARE_VER="${TAG#v}"
+          python3 - "${TAG}" "${BARE_VER}" <<'PY'
+          import json, pathlib, re, sys
+          tag, bare = sys.argv[1], sys.argv[2]
+          for sf in sorted(pathlib.Path("spec").glob("SPEC-*.md")):
+              m = re.search(r"^- \*\*Version:\*\*\s*`([^`]+)`", sf.read_text(encoding="utf-8"), re.MULTILINE)
+              if not m or m.group(1) != bare:
+                  raise SystemExit(f"ERROR: {sf} Version={m.group(1) if m else None!r} != tag {bare!r}")
+          for sch in sorted(pathlib.Path("schemas").glob("*.schema.json")):
+              doc = json.loads(sch.read_text(encoding="utf-8"))
+              exp = f"https://seallink.org/releases/{tag}/schemas/{sch.name}"
+              if doc.get("$id") != exp:
+                  raise SystemExit(f"ERROR: {sch} $id={doc.get('$id')!r} != {exp!r}")
+          cv = json.loads(pathlib.Path("conformance/schemas/chainview.schema.json").read_text(encoding="utf-8"))
+          exp_cv = f"https://seallink.org/releases/{tag}/conformance/schemas/chainview.schema.json"
+          if cv.get("$id") != exp_cv:
+              raise SystemExit(f"ERROR: chainview.schema.json $id={cv.get('$id')!r} != {exp_cv!r}")
+          print(f"OK: Tag {tag} matches all specs and 16 schema $id URLs.")
+          PY
           echo "version=${TAG}" >> "$GITHUB_OUTPUT"
 
       - name: Set up Python
@@ -109,13 +134,13 @@ jobs:
         run: python3 -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
 
       - name: Validate tagged specification using origin/main speclint (complete tag isolation)
-        run: SEALLINK_ROOT="$PWD" python3 "${RUNNER_TEMP}/speclint.py" --require-jsonschema
+        run: SEALLINK_ROOT="$PWD" python3 "${RUNNER_TEMP}/trusted/tools/speclint.py" --require-jsonschema
 
       - name: Build static site, archived releases & live schema endpoints
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          python3 "${RUNNER_TEMP}/build_site.py" \
+          python3 "${RUNNER_TEMP}/trusted/tools/build_site.py" \
             --root . \
             --version "${VERSION}" \
             --archive-tags auto \
