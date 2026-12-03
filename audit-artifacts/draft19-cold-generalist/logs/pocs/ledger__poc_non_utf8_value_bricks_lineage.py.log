@@ -1,0 +1,9 @@
+name script 530669642f62696e02fffe6d750014dd4222005098f4facaae6f6b3a431d28e3724097
+  = OP_NAME_UPDATE <id/bin> <ff fe> OP_2DROP OP_DROP <P2WPKH>  (exact SPEC-02 §3.2 grammar, minimal pushes)
+  seallink_ref.parse_name_output -> CHAIN_SCRIPT_UNSUPPORTED
+  Tier-1 cold adapter | self-update  value b'hello' (invalid JSON, control)  updates kept=4/4 history_truncated=None first_error_height=None | live=NAME_VALUE_INVALID | historical at_height=151=ADMIT
+  Tier-1 cold adapter | self-update  value ff fe (non-UTF-8)                 updates kept=3/4 history_truncated=True first_error_height=280 | live=NAME_HISTORY_UNAVAILABLE | historical at_height=151=NAME_HISTORY_UNAVAILABLE
+  Tier-1 cold adapter | TRANSFER     value b'hello' (invalid JSON, control)  updates kept=4/4 history_truncated=None first_error_height=None | live=ADMIT | historical at_height=151=ADMIT
+  Tier-1 cold adapter | TRANSFER     value ff fe (non-UTF-8)                 updates kept=3/4 history_truncated=True first_error_height=280 | live=NAME_HISTORY_UNAVAILABLE | historical at_height=151=NAME_HISTORY_UNAVAILABLE
+  Tier-2 SPV page     | TRANSFER value b'hello' -> ('ADMIT', None) ; TRANSFER value ff fe -> ('REFUSE', 'TICKET_PROOF_INVALID')
+CONFIRMED: a 2-byte non-UTF-8 name value written by the departing owner in the transfer tx permanently and retroactively bricks the incoming owner's name in the reference (Tier-1 NAME_HISTORY_UNAVAILABLE live+historical, Tier-2 TICKET_PROOF_INVALID), although SPEC-02 §3.3(3) says values on non-owner-authored updates are inert and MUST NEVER brick the name

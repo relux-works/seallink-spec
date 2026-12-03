@@ -1,0 +1,19 @@
+== Normative layout (draft.19)
+  spec/SPEC-02-ledger-and-names.md:224: ...Exception 2 — Action `0x13` (`VOLUNTARY_REBIND`, self-describing on-chain frame, total script **82 bytes <= 83 B**, `N = 74`, direct push `0x4a`, `allowed_locators = ["0x00"]`):...
+  spec/SPEC-02-ledger-and-names.md:227: ...<version:1B = 0x01> || <cand_id:32B> || <b2_reg_txid:32B> || <b2_reg_vout_le32:4B> || <delay_blocks_le32:4B> || <loc_type:1B = 0x00>...
+  registry/opreturn-actions.json:249: script_bytes=82 custom_payload_format=version(1B=0x01) || cand_id(32B) || b2_reg_txid(32B) || b2_reg_vout_le32(4B) || delay_blocks_le32(4B) || loc_type(1B=0x00)
+== Documents of the same tag that still describe the 80-byte layout as current
+  conformance/traces-regtest/README.md:25: ...**80-byte self-describing `0x13` `OP_RETURN` (`72 B` payload: `cand_id[32] || b2_reg_txid[32] || b2_reg_vout[2] || delay_blocks[4] || loc_type=0x00`, `80 B <= 83 B` relayed live under `-acceptnonstdtxn=0`)** spending `consent_outpoint` + `B_1` (`OP_NAME_UPDAT...
+  guides/GUIDE-01-custody-and-signers.md:56: ...vacant_vout`, `next_status_vout`, `next_recovery_vout`) and 80-byte `0x13` `b2_reg_txid`/`b2_reg_vout` payloads rather than hardcoded `0`/`1` output gu...
+  decisions/ADR-021-80-byte-self-describing-0x13-and-0x0c-recovery.md  <- file name (title inside says '82-Byte')
+== The evidence the README documents
+  conformance/traces-regtest/observed-traces.json: t_rebind_0x13_spk_bytes=82
+  decoded T_rebind 2be874a04eb30784...: script_len=82 push=0x4a (74 B payload) version=0x01 b2_reg_vout_le32=0 delay_blocks_le32=144 loc_type=0x00
+== Reference encoder / decoder on both layouts
+  seallink_ref.encode_opreturn(0x13, ...) -> 82 bytes (equals on-chain frame: True)
+  README-layout frame (version||cand[32]||txid[32]||vout[2]||delay[4]||loc) = 80 bytes / 72 B payload -> seallink_ref.decode_opreturn: ValueError(CHAIN_FRAME_INVALID)
+== Per-trace verdict counts: README vs evidence
+  conformance/traces-regtest/README.md:26: Trace 07 says 11 live verdicts; observed-traces.json has 12
+  conformance/traces-regtest/README.md:27: Trace 08 says 18 live verdicts; observed-traces.json has 21
+  conformance/traces-regtest/README.md:28: Trace 09 says 18 live verdicts; observed-traces.json has 18
+CONFIRMED: traces-regtest/README.md (Trace 06) and GUIDE-01 §2 describe an 80-byte/72B/uint16-vout 0x13 frame while SPEC-02 §5.2, the registry, the reference and the recorded evidence are 82-byte/74B/uint32-vout (README-layout frame is refused); README per-trace verdict counts also stale for ['Trace 07', 'Trace 08']

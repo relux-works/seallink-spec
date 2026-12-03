@@ -1,0 +1,3 @@
+[ADR-015] grant with where.folder = {'bogus_op': ...} -> (False, 'WIRE_MEMBER')  (ADR says WIRE_CONSTRAINT)
+[ADR-009] b'{"e\xcc\x81":1,"\xc3\xa9":0}' (NFC 'é' and NFD 'é' as two keys) -> VALID  (ADR says WIRE_DUPLICATE)
+CONFIRMED: ADR-015 and ADR-009 document refusal codes (WIRE_CONSTRAINT for unknown predicate operators; WIRE_DUPLICATE for Unicode-folded keys) that SPEC-01 and the reference do not produce

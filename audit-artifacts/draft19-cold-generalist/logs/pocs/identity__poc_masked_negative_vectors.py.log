@@ -1,0 +1,12 @@
+1. branch-auth-challenge-wrong-service-id: verifier service_id='other.example' payload.service_id='mail.example' nonce record keys=['expires_at', 'issued_at', 'service_id', 'used']
+   published -> ('REFUSE', 'AUTH_CHALLENGE_INVALID'); service_id made consistent everywhere -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   other auth_challenge vectors where payload.service_id != verifier service_id: []
+2. d13-c2-auth-upgrade-audience-mismatch-refuse: journal seed present=False expected_audience='https://wrong.example.org' payload.audience='https://app.example.org/oidc'
+   published -> ('REFUSE', 'AUTH_CHALLENGE_INVALID'); expected_audience := payload.audience -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+3. d13-h6-owner-command-missing-owner-manifest-refuse: inputs=['chain', 'command', 'device_proof', 'is_foreign_service']
+   published -> ('REFUSE', 'DEVICE_UNAUTHORIZED'); a fully valid command+manifest+proof (owner-command-ed25519-admit) stripped to the same input shape -> ('REFUSE', 'DEVICE_UNAUTHORIZED')
+4. d14-b05-private-statement-with-locators-refuse: payload has top-level 'visibility'=True, subject={'section_kind': 'org.seallink.profile/bio'}
+   published -> ('REFUSE', 'WIRE_MEMBER'); same object WITHOUT locators -> ('REFUSE', 'WIRE_MEMBER'); the real rule (subject.visibility=private + locators) -> ('REFUSE', 'WIRE_MEMBER')
+   other vectors combining visibility=private with locators: 0
+5. census (vectors/security-conformance.json): auth_upgrade service_id-mismatch cases=0; channel_binding-mismatch cases (either runner)=0; auth-challenge nonce replayed into auth-upgrade cases=0; cases using expected_registration/expect_registration=0
+CONFIRMED: 4/4 named negative vectors keep the same refusal after the named defect is removed (service_id relay binding, upgrade audience, missing sets.devices, private+locators have no effective vector); channel_binding mismatch, upgrade cross-purpose nonce and expected_registration have no vector at all

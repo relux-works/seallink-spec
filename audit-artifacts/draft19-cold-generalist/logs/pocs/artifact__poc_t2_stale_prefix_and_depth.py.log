@@ -1,0 +1,9 @@
+stale prefix page (2 of 5 updates, public headers to tip 750015, tip age 60 s) for expected_owner_policy=P1 -> ADMIT None
+    final_owner_policy == P1: True; verified_tip_height=750015; last owner-authored value = {"link":{"notary":"d30b6059347073d25f55a0f303850d9e685cd4d3b222de0a55e85891310ab512"}}
+honest full page for expected_owner_policy=P2 -> ADMIT None (last update at tip height 750015: 1 confirmation)
+Tier-1 resolve_name on the same chain: expected P1 -> REFUSE NAME_OWNER_MISMATCH; expected P2 -> ADMIT
+verify_tier2_name_history_page parameters: ['page_obj', 'expected_owner_policy', 'trusted_checkpoint', 'expected_cursor', 'expected_registration', 'current_time', 'max_tip_age_seconds', 'minimum_chainwork', 'allow_unresolved_voluntary_rebind']
+profile states a rule for ranking conflicting verified pages / header chains: False
+profile §3 states a confirmation-depth rule for SPV updates: False; verifier has a depth parameter: False
+staleness window on mainnet = name_expiry_blocks - 1 = 35999 blocks (~250 days)
+CONFIRMED: a previous owner's stale prefix page verifies as current (ADMIT, final_owner_policy == old owner, old link.notary key) next to the honest page; Tier-1 says NAME_OWNER_MISMATCH; the mandatory k>=2 cross-check has no ranking rule and Tier-2 has no confirmation-depth rule/parameter

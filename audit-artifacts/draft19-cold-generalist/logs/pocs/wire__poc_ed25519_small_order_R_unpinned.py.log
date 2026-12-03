@@ -1,0 +1,6 @@
+honest signature             sig=1f5ee134ce7a402a1a0c...  reference wire pipeline: OK              stock cofactorless Ed25519 verify: True
+crafted R=identity, S=k*a    sig=01000000000000000000...  reference wire pipeline: WIRE_SIGNATURE  stock cofactorless Ed25519 verify: True
+Ed25519-family envelope signatures in vectors: 32; with small-order R: 0
+ed25519_speccheck cases with small-order R: [] (of ['ed25519-valid', 'ed25519-small-order-identity-pk', 'ed25519-noncanonical-s-eq-L', 'ed25519-wrong-msg'])
+ed25519_mixed_order_R_reject: reference verify=False, stock cofactorless verify=False (does not separate the two)
+CONFIRMED: a key holder's R=identity signature is refused by the reference (WIRE_SIGNATURE) but accepted by stock cofactorless Ed25519 verification, and no published vector contains a small-order R

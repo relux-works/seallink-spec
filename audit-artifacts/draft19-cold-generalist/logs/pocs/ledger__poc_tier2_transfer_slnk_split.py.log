@@ -1,0 +1,10 @@
+extra output in the name-update tx: bare 1-of-1 multisig `51 21 <pk> 51 ae` (starts with 0x51 like OP_NAME_NEW)
+  Tier-2: control ('ADMIT', None) | self-update + bare multisig output ('REFUSE', 'TICKET_PROOF_INVALID') | TRANSFER + bare multisig output ('REFUSE', 'TICKET_PROOF_INVALID')
+  Tier-1: name output is addressed by (txid, vout); ChainViewConfirmedNameUpdate has no field for sibling outputs -> unaffected
+transfer tx = SIGHASH_ALL OP_NAME_UPDATE P1 -> P2 authored by departing owner P1; then clean SIGHASH_ALL self-update by P2
+  no OP_RETURN (control)                   Tier-1 resolve_name: ADMIT  (0x0b breaks, 0x10 cancels)=(0, 0) | Tier-2 page: ADMIT  (owner_authored, owner_rotated, slnk_frame)=[(False, True, None), (True, False, None)]
+  reserved action 0x06 frame               Tier-1 resolve_name: ADMIT  (0x0b breaks, 0x10 cancels)=(0, 0) | Tier-2 page: REFUSE TICKET_PROOF_INVALID (owner_authored, owner_rotated, slnk_frame)=[]
+  truncated 0x0b frame                     Tier-1 resolve_name: ADMIT  (0x0b breaks, 0x10 cancels)=(0, 0) | Tier-2 page: REFUSE TICKET_PROOF_INVALID (owner_authored, owner_rotated, slnk_frame)=[]
+  well-formed 0x0b (h_c = cursor height)   Tier-1 resolve_name: ADMIT  (0x0b breaks, 0x10 cancels)=(0, 0) | Tier-2 page: ADMIT  (owner_authored, owner_rotated, slnk_frame)=[(False, True, '0x0b'), (True, False, None)]
+  well-formed 0x10 RECOVERY_CANCEL         Tier-1 resolve_name: ADMIT  (0x0b breaks, 0x10 cancels)=(0, 0) | Tier-2 page: ADMIT  (owner_authored, owner_rotated, slnk_frame)=[(False, True, '0x10'), (True, False, None)]
+CONFIRMED: on the same confirmed chain facts Tier-1 treats SLNK frames on a SIGHASH_ALL ownership transfer as inert (ADMIT) while Tier-2 refuses TICKET_PROOF_INVALID on a malformed frame and surfaces 0x0b/0x10 frames from the non-owner-authored transfer — the departing owner can brick the name for every Tier-2 verifier

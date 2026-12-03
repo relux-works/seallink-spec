@@ -1,0 +1,10 @@
+name history of the pinned notary:
+    h=748000 NAME_FIRSTUPDATE owner=023393633c24a11e.. signed_by=-
+    h=749000 NAME_UPDATE      owner=023393633c24a11e.. signed_by=023393633c24a11e
+    h=749100 NAME_UPDATE      owner=03a41ba5efbe483d.. signed_by=023393633c24a11e
+    h=749200 NAME_UPDATE      owner=03a41ba5efbe483d.. signed_by=03a41ba5efbe483d
+policy pin: owner_policy=023393633c24a11e.. (P1), log_id pinned; act signed by link.notary of the NEW owner P2, lifecycle=eternal
+verify_artifact_ticket -> ADMIT None details={'target_sha256': 'c60879a10df91165116d16a78bb2418a8482648fcf27d843fa880ec6014139f8', 'verified_notaries': ['id/audit-notary:78363fe4c2433f730ad58823b79b7937962f7bec08f6deccb03df36f695884ee:0']}
+control d11-artf-hardened-2of3-fsverity-and-release-floor-admit: every policy pin's owner_policy replaced by an unrelated key -> ('ADMIT', None)
+control d11-artf-verdict-inconclusive-abstains-quorum1-admit: every policy pin's owner_policy replaced by an unrelated key -> ('ADMIT', None)
+CONFIRMED: after an on-chain transfer of the pinned notary name, the NEW owner's 0x04 eternal act is ADMITted under a policy pinning the OLD owner_policy and a log_id; pin owner_policy is never evaluated, contradicting SPEC-05:139

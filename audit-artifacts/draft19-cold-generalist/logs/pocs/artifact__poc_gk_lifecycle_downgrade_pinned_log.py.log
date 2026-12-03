@@ -1,0 +1,10 @@
+R) mode=hardened release lifecycle=eternal product=works.relux/curator-cli release-log fields in ticket=[]
+   baseline (issuer has no log pin)              -> ('ADMIT', None)
+   trusted_release_issuers[0].log_id = cdcdcdcd.. -> ('ADMIT', None)   (pinned release log never consulted)
+N) mode=standard act lifecycle=revocable ticket entry keys=['anchor_txid', 'notary_act'] absent_notary_proofs=0
+   baseline (notary has no log pin)          -> ('ADMIT', None)
+   trusted_notaries[0].log_id = cdcdcdcd..    -> ('ADMIT', None)   (pinned notary log / target: veto never consulted)
+   same policy in hardened mode              -> ('REFUSE', 'TICKET_PROOF_INVALID')   (absent_notary_proof demanded)
+GatekeeperPolicy keys: ['allow_reinstatement', 'bootstrap_expires_at', 'mode', 'quorum_m', 'release_floor', 'require_release', 'required_claims', 'trusted_checkpoint', 'trusted_notaries', 'trusted_release_issuers']
+  trusted_notaries[] keys: ['heartbeat_max_blocks', 'log_id', 'notary_pin', 'trusted_epoch_anchor']; trusted_release_issuers[] keys: ['allowed_product_prefixes', 'heartbeat_max_blocks', 'issuer_pin', 'log_id', 'trusted_epoch_anchor']
+CONFIRMED: with a log_id pinned for the release issuer (hardened) and for the notary (standard), an eternal 0x09 release and a revocable 0x04 act are still ADMITted with no log material; GatekeeperPolicy cannot require log_tracked

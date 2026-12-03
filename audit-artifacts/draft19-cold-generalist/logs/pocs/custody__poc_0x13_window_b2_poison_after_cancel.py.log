@@ -1,0 +1,32 @@
+== Part 1: published vectors mandate the kill switch (cancel is BEFORE the B_2 poison) ==
+d19-mc3-pending-reb-b2-truncated-in-window-incomplete
+   0x13 @749500, owner 0x10 cancel on B_1 @749550, history_truncated first_error_height @749600
+   published expectation: REFUSE ORIGIN_STATUS_INCOMPLETE | reference: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+   same vector without the later B_2 event: ('ADMIT_AUTONOMOUS', None)  (active B_1, rebind 'cancelled_restored')
+d19-mc3-pending-reb-b2-fwd-0x15-exact-win-end-incomplete
+   0x13 @749500, owner 0x10 cancel on B_1 @749550, B_2 update 276d6eab frame=0x15 owner_policy.kind=key @749643
+   published expectation: REFUSE ORIGIN_STATUS_INCOMPLETE | reference: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+   same vector without the later B_2 event: ('ADMIT_AUTONOMOUS', None)  (active B_1, rebind 'cancelled_restored')
+d19-mc3-pending-reb-b2-unavail-exact-win-end-incomplete
+   0x13 @749500, owner 0x10 cancel on B_1 @749550, B_2 update 22f05151 frame=None owner_policy.kind=key @749643
+   published expectation: REFUSE ORIGIN_STATUS_INCOMPLETE | reference: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+   same vector without the later B_2 event: ('ADMIT_AUTONOMOUS', None)  (active B_1, rebind 'cancelled_restored')
+
+== Part 2: thief-of-P_1 scenario (0x13 @749500, D=144, original deadline 749644, tip 749800) ==
+C1 control : owner 0x10 cancel on B_1 @749510                                   -> ('ADMIT_AUTONOMOUS', None)
+S1 attack  : + ONE 0x15 frame on B_2 @749520 (10 blocks AFTER the cancel)       -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+S2 attack  : + unparseable B_2 update @749643 (133 blocks after the cancel)     -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+S3 attack  : S1 under name_recovery.mode = none                                 -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+C2 control : valid 0x0c intercept @749510, matured @749654                      -> ('ADMIT_AUTONOMOUS', None)
+S4 attack  : + ONE 0x15 frame on B_2 @749520 (after the intercept)              -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+S5 attack  : + unparseable B_2 update @749643 (last block of the old window)    -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+C3 control : same B_2 corruption one block later (@749644 = h_13+D)             -> ('ADMIT_AUTONOMOUS', None)
+-- one-shot variant: the thief's B_2 already carries a 0x15 frame @749420, i.e. BEFORE T_offer @749450 --
+S6 attack  : 0x13 @749500, owner 0x10 cancel @749510                            -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+S7 attack  : 0x13 @749500, valid 0x0c intercept @749510                         -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+C4 control : same chain evaluated at_height 749499 (one block before the 0x13)  -> ('ADMIT_AUTONOMOUS', None)
+-- zero-consent variant (prose-mandated, SPEC-04:237/260): an UNCONSENTED 0x13 naming any registration whose lineage is truncated <= h_13 --
+S8 attack  : 0x13 @749500 (no T_offer, stranger's name truncated @749300) + valid 0x0c @749510 -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+C5 control : same, stranger's lineage complete (0x13 inert: no consent) + valid 0x0c @749510   -> ('ADMIT_AUTONOMOUS', None)
+
+CONFIRMED: a B_2-side 0x15 frame (anywhere <= h_13+D-1, even before T_offer) or unparseable update inside the window bricks the origin (ORIGIN_STATUS_INCOMPLETE) even after the 0x13 was already cancelled by 0x10 or intercepted by a valid 0x0c; 3 published vectors mandate it

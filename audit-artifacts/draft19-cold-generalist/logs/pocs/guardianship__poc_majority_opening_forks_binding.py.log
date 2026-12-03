@@ -1,0 +1,10 @@
+step 0 — published case as-is (State 4 reached via post-majority 0x0c, no capacity/1):
+  with the opening    -> published expectation ADMIT_AUTONOMOUS
+  opening WITHHELD    -> REFUSE ORIGIN_STATUS_INCOMPLETE   (ADR-019:29 / ADR-020:33 promise State-4 adults never disclose majority_unix; on this path they must, for life)
+
+step 1 — same chain + capacity/1 @ 749800 + handover of the OLD name
+origin_id = 7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c525de820cd77fe46f53   (majority T = 2000000000; 0x10 block_time = T+50; capacity/1 @ 749800)
+presenter A: opening PRESENTED         -> capacity=autonomous  name=id/child-leo-rec  seq=2  owner={"kind": "key", "pk": "02c1d50fce6ce05d3236a53d8c516438948ff88ab67aa1469e19037b62c5616df8"}  recovery_events=['promoted']
+presenter B: opening WITHHELD          -> capacity=autonomous  name=id/child-leo  seq=1  owner={"kind": "key", "pk": "02eaab89ea53e4a767a1b94f4128eaaecc95670b9867ca193a6f18899e7dc25fbf"}  recovery_events=['cancelled_restored']
+
+CONFIRMED: same confirmed chain + same origin are ADMIT_AUTONOMOUS under two different active bindings (id/child-leo-rec vs id/child-leo) depending only on whether the optional majority opening is presented

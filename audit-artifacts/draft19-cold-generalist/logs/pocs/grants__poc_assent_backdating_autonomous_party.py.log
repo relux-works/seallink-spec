@@ -1,0 +1,27 @@
+occurrences of 'assent_output' in tools/seallink_verifier.py: 0
+--- A: routine rotation K_old -> K_new after the anchor (no 0x0b)
+    id/alice link.grant history: h=749000 K_old ; h=749800 K_new
+    0x07 anchor of contract_id d3fd27d126735612.. by a third party at h=749500 (block_time=1795220000); tip=750010 now=1795220010
+    back-dated assent by RETIRED key, evaluated at the 0x07 anchor  -> ADMIT None
+    control: same retired key, live (unanchored) evaluation at tip   -> REFUSE CONTRACT_ASSENT_INVALID
+--- B: rotation + 0x0b(role=grant, K_old, h_c=rotation height > anchor height)
+    id/alice link.grant history: h=749000 K_old ; h=749800 K_new  (+ 0x0b role=grant compromised_policy=K_old h_c=749800)
+    0x07 anchor of contract_id d3fd27d126735612.. by a third party at h=749500 (block_time=1795220000); tip=750010 now=1795220010
+    back-dated assent by RETIRED key, evaluated at the 0x07 anchor  -> ADMIT None
+    control: same retired key, live (unanchored) evaluation at tip   -> REFUSE CONTRACT_ASSENT_INVALID
+--- B2 (control): 0x0b with h_c == anchor height -> break is recognised, but only by also killing every genuine assent since
+    id/alice link.grant history: h=749000 K_old ; h=749800 K_new  (+ 0x0b role=grant compromised_policy=K_old h_c=749500)
+    0x07 anchor of contract_id d3fd27d126735612.. by a third party at h=749500 (block_time=1795220000); tip=750010 now=1795220010
+    back-dated assent by RETIRED key, evaluated at the 0x07 anchor  -> REFUSE CRED_ISSUER_CLOSED
+    control: same retired key, live (unanchored) evaluation at tip   -> REFUSE CONTRACT_ASSENT_INVALID
+--- C: contract declares assent_output, the 0x07 anchor never spends it
+    id/alice link.grant history: h=749000 K_old ; h=749800 K_new
+    0x07 anchor of contract_id 347ad47edcd51488.. by a third party at h=749500 (block_time=1795220000); tip=750010 now=1795220010
+    contract.assent_output = 878a191029e31bd0..:0 spent_by=None ; 0x07 tx inputs=[('6ae0a0858cbd6105..', 0)]
+    back-dated assent by RETIRED key, evaluated at the 0x07 anchor  -> ADMIT None
+    control: same retired key, live (unanchored) evaluation at tip   -> REFUSE CONTRACT_ASSENT_INVALID
+--- D: late acceptance, no compromised key (Alice's offer expired 30 days ago; counterparty signs today)
+    Alice's offer: issued_at=1795219900 expires_at=1795223600; 0x07 anchor block_time=1795220000; now=1797812010 (+30 d)
+    counterparty assent dated truthfully (issued_at = now - 10)      -> REFUSE CONTRACT_ASSENT_INVALID
+    same counterparty assent with back-dated issued_at/expires_at  -> ADMIT None
+CONFIRMED: autonomous-party assents are not time-bound - a rotated-out (even 0x0b-broken) link.grant key, or simply a late counterparty, back-dates an assent to any contract_id that anyone 0x07-anchored earlier; assent_output is never verified

@@ -1,0 +1,9 @@
+origin anchored h_origin = 749000;  capacity/1 spends status_seal at h_cap = 750002;  0x0b mined at 750099
+status_seal 5ba988437a3c…:0 is already spent by f4ed4b8f51d4… (commits content_addr of the capacity/1 signed under the old cred policy)
+
+no break                                  -> ADMIT_AUTONOMOUS
+0x0b(cred) h_c = h_cap + 1 (after the emancipation)     -> ADMIT_AUTONOMOUS
+0x0b(cred) h_c = h_cap     (same block)                 -> CRED_ISSUER_CLOSED
+0x0b(cred) h_c = h_origin + 1 (origin itself survives)  -> CRED_ISSUER_CLOSED
+
+CONFIRMED: an issuer 0x0b(cred) with h_origin < h_c <= h_cap turns a sticky State-4 adult CRED_ISSUER_CLOSED for good — the status_seal is already consumed by the voided capacity/1, so no replacement can ever be anchored

@@ -1,0 +1,16 @@
+L1 ADR-021:35 says '>= 2 continuation outputs failing closed'; reference on d17-mut-0x0c-unknown-two-cont-outputs-refuse: ADMIT recovery_burned = True -> True
+L2 ADR file name: ADR-021-80-byte-self-describing-0x13-and-0x0c-recovery.md | title: # ADR-021: 82-Byte Self-Describing `0x13` (`VOLUNTARY_REBIND -> True
+L3 SPEC-04:35 bundle keys: ['origin', 'origin_anchor_txid', 'name_binding', 'recovery_bindings', 'voluntary_rebind_bindings', 'guardian_records', 'roster_records', 'capacity_record', 'end_record', 'card', 'opened_majority_unix', 'majority_salt_hex', 'initial_guardian_disclosures']
+   bundle without name_binding_txid: ('REFUSE', 'ORIGIN_BINDING_INVALID') (with it: ('ADMIT_WARD', None) ) | RUNNERS §3.1 lists name_binding_txid/guardian_assents but not card; `pending_recovery_binding` only in code -> True
+L4 origin_status vector ids contradicting their expectation:
+      ('d8-r2g01-confirmed-0x0c-invalid-preimage-seq-burns-b1-survives', 'REFUSE', 'ORIGIN_BINDING_INVALID')
+      ('d13-mk-unknown-preimage-0x13-before-deadline-incomplete', 'REFUSE', 'RECOVERY_FORBIDDEN')
+      ('d14-b10-0x0c-candidate-firstupdate-after-hr-burned', 'REFUSE', 'ORIGIN_BINDING_INVALID')
+      ('d16-mut-origin-still-pending-unknown-0x0c-incomplete', 'REFUSE', 'RECOVERY_FORBIDDEN')
+      ('d17-b03-unknown-0x0c-two-continuation-outputs-incomplete', 'ADMIT_WARD', None)
+      ('d17-b02-recovery-firstupdate-non-self-funded-burns', 'REFUSE', 'ORIGIN_BINDING_INVALID')
+      ('d17-mut-state3-truncated-tail-cap-eq-eff-start-lock-admit', 'REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+      ('d17-mut-state3-truncated-tail-maj-eq-bt-lock-admit', 'REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+L5 build_security_suite.py:76: max_history_steps=inp.get("max_history_steps", 4096), | RUNNERS.md:40: | Max name-history walk entries | `profile.max_name_history_entries` | `16384` (consensus  | Tier1Verifier() default: 16384 -> True
+
+CONFIRMED: five low-severity documentation/harness drifts in the custody slice (ADR-021 stale burn/fail-closed text and file name, origin_bundle key lists, misleading vector ids, harness history default 4096 vs documented 16384)

@@ -1,0 +1,6 @@
+Tier1Verifier defaults: max_automaton_steps = 1024 -> hidden iteration cap = 8192
+N =     0 inert owner-authored 0x13 frames on B_1, then a valid matured 0x0c recovery -> ('ADMIT_AUTONOMOUS', None)   [0.1s]
+N =  8189 inert owner-authored 0x13 frames on B_1, then a valid matured 0x0c recovery -> ('ADMIT_AUTONOMOUS', None)   [8.4s]
+N =  8190 inert owner-authored 0x13 frames on B_1, then a valid matured 0x0c recovery -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')   [8.3s]
+
+CONFIRMED: 8190 inert (never state-changing) 0x13 frames exhaust the undocumented 8x1024 iteration cap; the valid 0x0c recovery that prose says a hostile B_1 can never block is permanently ORIGIN_STATUS_INCOMPLETE (8189 frames: ADMIT)

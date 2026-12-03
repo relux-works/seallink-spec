@@ -1,0 +1,10 @@
+    header height 2015: nTime=1795000000 nBits=207fffff
+    header height 2016: nTime=1794999399 nBits=207fffff
+(1) d19-mc4-t2-bip94-timewarp-2016-refuse: published ('REFUSE', 'TICKET_PROOF_INVALID'), reference ('REFUSE', 'TICKET_PROOF_INVALID'), reference with ONLY the BIP94 predicate neutralised ('ADMIT', None)
+(2) d19-mc4-t2-unseeded-with-updates-and-nhc-short-headers-refuse: published ('REFUSE', 'TICKET_PROOF_INVALID'), reference ('REFUSE', 'TICKET_PROOF_INVALID')
+    same page without next_header_checkpoint -> ADMIT None
+    verifier-computed checkpoint == checkpoint the refused page carried: True  ({'block_hash': '23ca84ca5b803dcb49a7ca61821cb8a0361be8111574798ff0ace34917bcc603', 'epoch_start_time': 1795220000, 'height': 750010, 'nbits_hex': '207fffff', 'recent_11_times': [1795220000]})
+normative/contract docs mentioning timewarp/BIP94: ['vectors/RUNNERS.md:191']
+normative/contract docs mentioning the unseeded-bridge rule: []
+vectors/RUNNERS.md:191 names 'BIP94 timewarp' but states the rule (600 s / prev nTime): False
+CONFIRMED: 2 published tier2_name_history vectors are refused only by rules absent from the normative prose (regtest BIP94 timewarp `nTime >= prev - 600` at H%2016==0; unseeded-bridge `>= min(tip+1, 11)` headers) - a prose-following implementation ADMITs both

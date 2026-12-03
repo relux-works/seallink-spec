@@ -1,0 +1,19 @@
+ex-guardian           : id/parent-a (slot 1, 0x12 @749020, halted @749100) — no authority since 749100
+current guardian      : id/guardian-carol (slot 1, 0x0d @749110, 0x0e @749260, retain_active in rev 2)
+attack                : ONE owner-authored NAME_UPDATE on id/parent-a @ 750000 with 0x0b(grant, h_c=749020)
+
+slot 1 at tip                                        before: active(id/guardian-carol)              after: contested_burned
+slot 1 at historical h=749600 (< 0x0b inclusion)     before: active(id/guardian-carol)              after: contested_burned
+live ward assent approved by carol                   before: ('ADMIT', None)                        after: ('REFUSE', 'GUARDIAN_INACTIVE')
+ANCHORED ward assent (0x01@749500, 0x07@749510)      before: ('ADMIT', None)                        after: ('REFUSE', 'GUARDIAN_INACTIVE')
+
+trigger B                 : NO 0x0b — id/parent-a's lineage simply holds 16385 entries (> cap 16384), all added at h >= 749600
+slot 1 at tip                                        after: contested_burned
+live ward assent approved by carol                   after: ('REFUSE', 'GUARDIAN_INACTIVE')
+ANCHORED ward assent (0x01@749500, 0x07@749510)      after: ('REFUSE', 'GUARDIAN_INACTIVE')
+
+trigger C                 : 0x12 confirmed at block MTP 1795220000 (suite base ward fixture, slot 1)
+assent valid at the confirming block                 slot 1: active
+assent issued 80 h earlier (expired 8 h before block) slot 1: contested_burned
+
+CONFIRMED: a former guardian's single retroactive 0x0b(grant) on his own name (or merely >16384 updates of it) burns the slot of his lawfully appointed successor and voids an already-anchored ward contract assent (ADMIT -> GUARDIAN_INACTIVE)

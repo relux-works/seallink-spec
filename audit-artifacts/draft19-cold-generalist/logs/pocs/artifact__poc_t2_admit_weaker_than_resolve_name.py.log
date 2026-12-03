@@ -1,0 +1,8 @@
+[a-registrar-firstupdate     ] Tier-1 resolve_name -> REFUSE NAME_WRITER_UNVERIFIED  | Tier-2 -> ADMIT None owner_authored=[False]
+[b-transfer-no-self-update   ] Tier-1 resolve_name -> REFUSE NAME_WRITER_UNVERIFIED  | Tier-2 -> ADMIT None owner_authored=[True, False]
+[c-latest-sighash-single     ] Tier-1 resolve_name -> REFUSE NAME_WRITER_UNVERIFIED  | Tier-2 -> ADMIT None owner_authored=[True, False]
+[d-two-link-origins          ] Tier-1 resolve_name -> REFUSE ORIGIN_UNVERIFIED       | Tier-2 -> ADMIT None owner_authored=[True, True, True]
+[control-clean-self-updates  ] Tier-1 resolve_name -> ADMIT                          | Tier-2 -> ADMIT None owner_authored=[True, True]
+[e-paged-transfer            ] page 1 -> ADMIT; verifier cursor keys = ['height', 'name', 'owner_policy', 'registration', 'registration_height', 'txid', 'vout']
+                               terminal header-only page -> ADMIT None; verified_updates=[]; final_owner_policy==P2: True
+CONFIRMED: 4 confirmed histories where Tier-1 resolve_name refuses (3x NAME_WRITER_UNVERIFIED, 1x ORIGIN_UNVERIFIED) are terminal ADMITs in Tier-2; on a paged walk the terminal result and the cursor carry no authorship state

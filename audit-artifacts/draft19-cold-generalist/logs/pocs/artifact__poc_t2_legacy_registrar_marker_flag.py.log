@@ -1,0 +1,7 @@
+[legacy-registrar-all-legacy] FIRSTUPDATE bytes[4:6]=013c marker/flag present=False
+                             Tier-1 resolve_name -> ADMIT | Tier-2 reference -> ADMIT None owner_authored=[False, True, True] | Tier-2 prose check #1 -> REFUSE TICKET_PROOF_INVALID
+[legacy-registrar-mixed    ] FIRSTUPDATE bytes[4:6]=0001 marker/flag present=True
+                             Tier-1 resolve_name -> ADMIT | Tier-2 reference -> ADMIT None owner_authored=[False, True, True] | Tier-2 prose check #1 -> pass
+published tier2_name_history vectors: 104 parseable update proofs, 0 without marker/flag, 53 NAME_NEW prevouts, 0 with a legacy (non-SegWit) registrar script
+profile:75 unconditional wording present: True
+CONFIRMED: the reference ADMITs a legacy-registrar OP_NAME_FIRSTUPDATE whose tx has no SegWit marker/flag although prose check #1 makes the marker/flag mandatory for every proof; 0 published vectors cover a legacy registrar NAME_NEW or a marker-less tx, so neither reading is pinned

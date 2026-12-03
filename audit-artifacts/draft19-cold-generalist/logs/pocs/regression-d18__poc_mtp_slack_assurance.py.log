@@ -1,0 +1,4 @@
+profile main block_time_lag_slack_seconds = 7200; SPEC-05 claims 'never falsely fail': True; reference predicate present: True
+closed form P[Poisson(12) <= 4] = 0.00760
+Monte-Carlo: 1450/200000 = 0.00725 of honestly signed, next-block-anchored assents refused
+CONFIRMED: ~0.7-0.8% of honestly signed contracts anchored in the next block permanently fail anchored-assent freshness despite the 'never falsely fail' assurance

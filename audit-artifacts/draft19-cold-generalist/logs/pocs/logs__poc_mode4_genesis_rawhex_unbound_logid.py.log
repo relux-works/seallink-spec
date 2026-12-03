@@ -1,0 +1,5 @@
+[before] victim credential: ADMIT None
+[attack] verify_log_fraud: ADMIT None closure_cause=LOG_COMPROMISED log_id=3c6846660e0368853ed9f60da4395b942ebc63e3a3f322509de2675c5d1d513d
+[attack] journal closures now: {'log:3c6846660e0368853ed9f60da4395b942ebc63e3a3f322509de2675c5d1d513d': 'LOG_COMPROMISED'}
+[after ] victim credential: REFUSE LOG_COMPROMISED
+CONFIRMED: Mode 4 genesis cp_next_raw_hex never binds fraud.log_id to genesis_seal_outpoint; a third party with no victim keys permanently closes (LOG_COMPROMISED) an honest log.

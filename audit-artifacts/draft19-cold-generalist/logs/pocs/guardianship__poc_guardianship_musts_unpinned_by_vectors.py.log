@@ -1,0 +1,30 @@
+published corpus : 2405 security-conformance cases + 90 refusal-matrix cases + trace-01..04
+forbid_ward=True call sites in tools/seallink_verifier.py: 17
+   line  3570  verify_issuer_role_at_height       
+   line  3819  verify_set_entry                   
+   line  4190  verify_auth_challenge              
+   line  4396  verify_auth_upgrade                
+   line  4534  verify_owner_command               
+   line  4682  _verify_guardian_incoming_assent   
+   line  7322  verify_ward_approvals              
+   line  7591  verify_assent                      (pinned by vectors)
+   line 11544  verify_termination                 
+   line 11806  verify_statement                   (pinned by vectors)
+   line 12194  _verify_named_recipient_auth       
+   line 13461  _verify_backing_grant_chain        
+   line 13607  _verify_backing_grant_chain        
+   line 14814  verify_bearer_session              
+   line 15124  verify_migration                   
+   line 15198  verify_migration                   
+   line 15668  verify_federation_disclosure       
+
+RUN 1  [1] ward gate REMOVED at 15 sites simultaneously                 : 0 deviating verdicts   [30 s]
+RUN 2  [2]+[3]+[4] quorum formula, event class and roster-overlap rules all wrong : 0 deviating verdicts   [28 s]
+          - required(): floor instead of ceil, min ignored
+          - event class: unknown action fail-open, delegate ignored, migration assent downgraded
+          - eff_h(R+1): drop monotonic max()
+          - 0x0d floor: h_roster+delay instead of eff_h(R)
+          - snapshot revision R at eval_h instead of eff_h(R+1)
+CONTROL    gate removed at the 2 pinned sites (assent/statement runners only)        : 2 deviating verdicts ['d7-h32-autonomous-party-masquerading-as-ward-refuse', 'd13-c2-stmt-ward-autonomous-identity-link-forbidden']   [3 s]
+
+CONFIRMED: with the ward gate removed at 15/17 entrypoints, or with the quorum formula, event-class fail-closure and overlapping-roster rules all wrong, 0 of 2495 published conformance verdicts (and 0 trace-01..04 checks) change

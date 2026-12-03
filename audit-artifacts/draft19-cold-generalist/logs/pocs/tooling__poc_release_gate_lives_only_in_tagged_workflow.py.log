@@ -1,0 +1,9 @@
+release.yml trigger on pushed tags: [(6, '      - "v*"')]
+signature verification steps (`git tag -v`) exist only inside workflow files: {'release.yml': [35], 'deploy-site.yml': [90], 'ci.yml': []}
+jobs declaring a protected `environment:`: {'release.yml': [], 'deploy-site.yml': []}
+`contents: write` at release.yml lines [188]; Cloudflare secret consumed at {'release.yml': [273], 'deploy-site.yml': [178]}
+deploy-site.yml `workflow_dispatch` trigger at lines [30]
+repository rulesets (would be needed to restrict who may create `v*` tags): 0   [audit-artifacts/draft19-cold-generalist/logs/github_repo_protections_and_releases_2026-12-03.txt]
+deployment environments (would be needed to gate the Cloudflare secret / release job): 0   [audit-artifacts/draft19-cold-generalist/logs/github_repo_protections_and_releases_2026-12-03.txt]
+
+CONFIRMED: tag-signature enforcement exists only as steps of the workflow carried by the pushed ref; with 0 rulesets and 0 protected environments, a write-access principal without the signer key can run a stripped workflow that still gets `contents: write` and the Cloudflare deploy token

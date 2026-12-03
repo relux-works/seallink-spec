@@ -1,0 +1,8 @@
+[A-control-99kB-coinbase] parent coinbase  99,301 B, coinbase_branch  0 | CAuxPow::check=True | header-bridge page -> ADMIT None
+[A-101kB-coinbase      ] parent coinbase 101,161 B, coinbase_branch  0 | CAuxPow::check=True | header-bridge page -> REFUSE WIRE_MEMBER
+[B-control-branch-32   ] parent coinbase     130 B, coinbase_branch 32 | CAuxPow::check=True | header-bridge page -> ADMIT None
+[B-branch-33           ] parent coinbase     130 B, coinbase_branch 33 | CAuxPow::check=True | header-bridge page -> REFUSE WIRE_MEMBER
+[C-fat-transfer        ] transfer tx: 204,411 B serialized, weight 212,706 WU (standard limit 400,000), 64 x 3,145-byte witnessScripts
+                         7-check SegWitNameUpdateProof (sl.verify_segwit_name_update_proof) = True
+                         Tier-1 resolve_name -> ADMIT | Tier-2 page (826,888 B) -> REFUSE WIRE_MEMBER
+CONFIRMED: consensus-valid AuxPoW headers (101 kB parent coinbase; 33-hash parent Merkle branch) and a standard-weight 205 kB name transfer pass the spec's own consensus checks but cannot be carried by any schema-valid Tier-2 page (WIRE_MEMBER), while Tier-1 admits the same history

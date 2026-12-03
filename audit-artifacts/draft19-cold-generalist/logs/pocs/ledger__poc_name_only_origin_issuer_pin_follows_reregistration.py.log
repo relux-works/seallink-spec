@@ -1,0 +1,8 @@
+name 'id/civil-registry': lineage R0 09f3a8097f107806… registered h=710000, last update h=711000 -> expired from h=747000
+              lineage R1 3aa0187aadf6e7bf… re-registered h=748000 by a different owner key (R1 signs the presented origin)
+  resolve_name(R0) while it was live -> ADMIT; at R1's registration height -> NAME_EXPIRED
+  pin {name, registration: R1, owner_policy} (published)     -> verify_origin_and_status = ('ADMIT_WARD', None)
+  pin {name, registration: R0}  (what the operator meant)    -> verify_origin_and_status = ('REFUSE', 'ORIGIN_UNVERIFIED')
+  pin "<name>"  (documented NameStr shorthand)               -> verify_origin_and_status = ('ADMIT_WARD', None)
+  pin {name}  (structured, registration omitted)             -> verify_origin_and_status = ('ADMIT_WARD', None)
+CONFIRMED: with the documented name-only trusted_origin_issuer_pins shorthand an origin signed by a later re-registration of an expired issuer name is admitted as certified; only a pin that carries `registration` refuses it

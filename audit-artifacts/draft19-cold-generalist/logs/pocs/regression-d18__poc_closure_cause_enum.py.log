@@ -1,0 +1,8 @@
+schema closure cause enum (9): ['SEAL_SPENT', 'NAME_ROLE_CHANGED', 'SUBJECT_ENDED', 'CRED_ISSUER_CLOSED', 'CRED_REVOKED_FOR_CAUSE', 'GRANT_CLOSED', 'GRANT_ROW_STOPPED', 'SINGLE_USE_CONSUMED', 'LOG_COMPROMISED']
+registry creates_closure=true (8): ['CRED_ISSUER_CLOSED', 'CRED_REVOKED_FOR_CAUSE', 'GRANT_CLOSED', 'GRANT_ROW_STOPPED', 'LOG_COMPROMISED', 'NAME_ROLE_CHANGED', 'SEAL_SPENT', 'SUBJECT_ENDED']
+enum members that are not closing refusal codes: ['SINGLE_USE_CONSUMED']; registered at all: [False]
+spec/SPEC-06-grants-and-delegation.md:148: ...- 6a. Closed grant or ancestor grant -> `INVOKE_REPLAY` if closed specifically by `SINGLE_USE_CONSUMED` (for a new `invocation_id`), else `GRAN...
+spec/SPEC-06-grants-and-delegation.md:205: '... covering ALL 8 `creates_closure = true` refusal codes ...'
+spec/SPEC-06-grants-and-delegation.md:205: ...es, strictly tighter cutoff appends 1 write; `GRANT_CLOSED` MUST NEVER be overwritten by `SINGLE_USE_CONSUMED`; nonces are keyed by `(scope, nonce)` a...
+closure entry with cause SINGLE_USE_CONSUMED is schema-valid: True
+CONFIRMED: closed JournalEntry schema accepts closure cause SINGLE_USE_CONSUMED, which is neither one of the 8 closing refusal codes SPEC-06 §6 enumerates nor a registered refusal code

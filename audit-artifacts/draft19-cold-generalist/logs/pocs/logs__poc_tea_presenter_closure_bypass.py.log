@@ -1,0 +1,3 @@
+[honest  ] verify_notary_act (predecessor_chain): REFUSE LOG_COMPROMISED
+[exploit ] verify_notary_act (presenter TEA)    : ADMIT None
+CONFIRMED: a presenter-supplied TrustedEpochAnchor in log_ctx bypasses the verifier's own durable LOG_COMPROMISED closure on the predecessor log, ADMITting a successor-log item that the mandated predecessor-closure check (SPEC-05:179) refuses -> compromise bypass + conformant-verifier split-brain.

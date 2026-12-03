@@ -1,0 +1,8 @@
+A. v1.0.0-draft.18 bundle built by its own tools/build_bundle.py : sha256=4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a
+   GitHub Release asset `.md.sha256` for v1.0.0-draft.18          : sha256=4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a  (MATCH)
+B. /releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md after next deploy : sha256=ec636a2d13a834e09a456f7f98e1e389dc8c822d94b31267b967f49e77f01fb0  (re-issued sidecar: ec636a2d13a834e09a456f7f98e1e389dc8c822d94b31267b967f49e77f01fb0)
+   /releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html after next deploy: MISSING (404)
+   (control) current release HTML edition                        : present
+C. build_site._extract_archived_release references global `_page`: True; module defines `_page`: False  -> NameError swallowed by `except Exception: pass`
+
+CONFIRMED: deploying v1.0.0-draft.19 changes the bytes (and re-issues the checksum) of the published v1.0.0-draft.18 bundle [yes] and drops its standalone HTML edition [yes] — `/releases/<tag>/` is not immutable

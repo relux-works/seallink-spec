@@ -1,0 +1,6 @@
+floor.json description: Minimum monotonic conformance floors enforced by tools/speclint.py and tools/mutation_audit.py (prevents silent suite gutting or schema loosening).
+floor.json mutation_min_kill_pct: {"full": {"verifier": 100.0, "ref": 100.0, "adapter": 100.0}, "vectors_only": {"verifier": {"all": 99.0, "boundary": 99.5, "logic": 99.3, "wrong-code": 99.3, "refusal-return": 98.5}, "ref": {"all": 24.0}}}
+readers of `mutation_min_kill_pct` across 36 tool/workflow files: NONE
+CI has a `--vectors-only` job for target `ref` (floor says ref all >= 24.0): False
+
+CONFIRMED: floor.json's kill-rate floors (incl. the only stated bound for `ref --vectors-only`) are read by no tool or workflow; the thresholds that actually gate CI are YAML literals that can change without touching floor.json

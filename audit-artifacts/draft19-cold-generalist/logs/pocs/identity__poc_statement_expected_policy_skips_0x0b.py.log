@@ -1,0 +1,10 @@
+d10-m1-statement-0x0b-compromised-refuse
+   published inputs                      -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+   + expected_policy={'m': 1, 'pks': ['ff3dd5d92d9831dff3c35adc0cfb440815c951e995f8452a8e7b07f8697e2137']} -> ('ADMIT', None)
+d19-mc6-stmt-role-closure-exact-cutoff-refuse
+   published inputs                      -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+   + expected_policy={'m': 1, 'pks': ['ff3dd5d92d9831dff3c35adc0cfb440815c951e995f8452a8e7b07f8697e2137']} -> ('ADMIT', None)
+root-rotate signed by the 0x0b-broken grant key, new_role_policy = attacker key
+   default link.grant path                                   -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+   host path: expected_policy = pinned_grant_policy + trust_root_pin -> ('ADMIT', None)
+CONFIRMED: supplying expected_policy turns CRED_ISSUER_CLOSED (0x0b break / durable role closure) into ADMIT, including a root-rotate of the host trust root signed by the declared-compromised key

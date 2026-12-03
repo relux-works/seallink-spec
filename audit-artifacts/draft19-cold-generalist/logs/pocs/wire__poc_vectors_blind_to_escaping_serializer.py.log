@@ -1,0 +1,30 @@
+== strings in vectors/*.json outside documentation-only fields (note/notes/description/$comment) ==
+  lt           0  
+  gt           0  
+  amp          4  security-conformance.json:/cases[1124]/inputs/object/links[0]/url; security-conformance.json:/cases[1477]/inputs/object/links[0]/url; security-conformance.json:/cases[1478]/inputs/object/links[0]/url; security-conformance.json:/cases[1755]/inputs/object/avatar/locators[0]
+  u2028        0  
+  u2029        0  
+  dquote       0  
+  backslash    0  
+  non_ascii    6  security-conformance.json:/cases[1481]/inputs/export_bundle/inventory/items[0]/path; security-conformance.json:/cases[1482]/inputs/export_bundle/inventory/items[0]/path; security-conformance.json:/cases[1830]/inputs/object/display; security-conformance.json:/cases[1846]/inputs/challenge/payload/service_id
+== features of the published raw-byte wire vectors ==
+  raw_byte_vectors_total                           73
+  contains \uXXXX escape                           0
+  contains \" escape                               0
+  contains \\ escape                               0
+  contains \/ or \b \f \r escape                   0
+  raw control byte (<0x20) inside document         0
+  array nesting >= 17                              0
+  contains < > & or U+2028/9                       0
+
+reference serializer   : 228 raw-byte/golden-hash vector checks, 0 failures
+HTML-escaping serializer: 228 raw-byte/golden-hash vector checks, 0 failures []
+
+divergence on an object the vectors never exercise: {"display": "R&D <Lab>", "kind": "organization", "name": "id/lab", "type": "seallink-card/1"}
+  reference canonical bytes : {"display":"R&D <Lab>","kind":"organization","name":"id/lab","type":"seallink-card/1"}
+  HTML-escaping bytes       : {"display":"R\u0026D \u003cLab\u003e","kind":"organization","name":"id/lab","type":"seallink-card/1"}
+  object_id reference / HTML-escaping: cddee6ffb45db0ae / 7752aa7d4d8232cc
+  HTML-escaping validator on reference bytes -> WIRE_NOT_CANONICAL
+  reference validator on HTML-escaped bytes  -> WIRE_NOT_CANONICAL
+  non-ASCII string values live in: [('d17-mut-mig-export-c1-0x80-refuse', 'REFUSE'), ('d17-mut-mig-export-c1-0x9f-refuse', 'REFUSE'), ('d19-mc1-svc-origin-non-ascii-digit-port', 'REFUSE'), ('d19-mc1-wire-obj-nonchar-jcs-encode', 'REFUSE')]
+CONFIRMED: a serializer with Go-default HTML escaping passes all 228 raw-byte and golden-hash vector checks yet yields a different object_id for an object containing '&'/'<'; no vector contains \" / \\ / \uXXXX escapes or invalid UTF-8

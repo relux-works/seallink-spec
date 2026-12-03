@@ -1,0 +1,10 @@
+published Phase-2 ADMIT federation-contour-a-p256-l2-admit: disclosure_fields=False peer_id=None
+published Phase-2 ADMIT d8-2a-federation-direct-hop-with-manifest-admit: disclosure_fields=False peer_id=None
+published Phase-2 ADMIT d19-dec6-federation-disclosure-fields-match-admit: disclosure_fields=True peer_id=None
+approval: recipient=id/peer-b fields_sha256=cff806740d73c081.. approved field names=['dob', 'full_name']; policy.trusted_peers=['id/peer-b']
+  1. disclosure_fields = approved set                         -> ('ADMIT', None)
+  2. disclosure_fields widened (+passport_no, +home_address)   -> ('REFUSE', 'FEDERATION_POLICY_DENIED')
+  3. disclosure_fields omitted (peer_ctx.fields_sha256 echo)   -> ('ADMIT', None)
+  4. peer_ctx.peer_id = 'id/mallory-not-trusted'               -> ('ADMIT', None)
+  5. both 3 and 4                                              -> ('ADMIT', None)
+CONFIRMED: Phase-2 admission succeeds without disclosure_fields (approved digest compared only with a peer_ctx echo; 2/3 published ADMIT vectors) and with an untrusted non-recipient peer_id — the field binding and the peer binding both depend on optional caller behaviour

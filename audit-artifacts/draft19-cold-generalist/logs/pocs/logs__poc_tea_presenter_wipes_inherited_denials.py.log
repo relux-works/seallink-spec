@@ -1,0 +1,15 @@
+kv3 entries in L1 terminal SMT: 1 | real terminal denials_root == EMPTY: False
+A0 honest handover, pred_chain, no closure            : ('ADMIT', None)
+A1 honest handover, pred_chain, L1 closed             : ('REFUSE', 'LOG_COMPROMISED')
+A2 honest handover, presenter TEA, L1 closed          : ('ADMIT', None)
+A3 as A2 + verifier pins expected_log_id = L1 (root)  : ('ADMIT', None)
+A4 as A2 + verifier pins expected_log_id = L2         : ('ADMIT', None)
+A5 no TEA, no pred_chain (nothing supplied), L1 closed: ('REFUSE', 'LOG_COMPROMISED')
+--- dishonest handover: L2 claims predecessor_terminal_denials_root = EMPTY while L1 terminal root is non-empty: True
+B0 dishonest handover, pred_chain (self-verifying)    : ('REFUSE', 'CHAIN_FRAME_INVALID')
+B1 dishonest handover, presenter TEA, no journal state: ('ADMIT', None)
+B2 dishonest handover, presenter TEA, stateless (no journal): ('ADMIT', None)
+B3 dishonest handover, presenter TEA, expected_log_id=L1: ('ADMIT', None)
+published vector d19-mc5-sri-cross-handover-tea-admit: expected ADMIT; as published -> ('ADMIT', None); with the presenter anchor removed from log_ctx -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+
+CONFIRMED: an anchor carried in the presenter's log_ctx makes the verifier skip predecessor authentication — a handover that drops every inherited denial is ADMITted (stateless or stateful, even with expected_log_id pinned to the predecessor) and a durable LOG_COMPROMISED closure on the predecessor is bypassed; a published ADMIT vector requires honouring that presenter anchor

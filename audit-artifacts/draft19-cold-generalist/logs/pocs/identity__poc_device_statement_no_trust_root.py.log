@@ -1,0 +1,13 @@
+== 1. published vectors: device-signed statements, no trust_root_pin, is_foreign_service absent ==
+  d7-stmt-device-list-p256-admit: kind=config-section device_proof=True trust_root_pin=False is_foreign_service=<absent> expected=ADMIT reference=('ADMIT', None)
+  d14-b06-statement-config-section-l2-presence-admit: kind=config-section device_proof=True trust_root_pin=False is_foreign_service=<absent> expected=ADMIT reference=('ADMIT', None)
+  d14-b06-statement-profile-l1-exact-ceiling-admit: kind=profile-section device_proof=True trust_root_pin=False is_foreign_service=<absent> expected=ADMIT reference=('ADMIT', None)
+  d15-hw-statement-fido2-up-admit: kind=config-section device_proof=True trust_root_pin=False is_foreign_service=<absent> expected=ADMIT reference=('ADMIT', None)
+== 2. unrelated actor id/mallory -> host controlled by id/alice ==
+  host controller (local pin it SHOULD have): id/alice; statement issuer: id/mallory; subject={'host_id': 'id/station-a', 'section': 'net'}
+  runner contract defaults (no pin, is_foreign_service=false): ('ADMIT', None)
+  same call with trust_root_pin=id/alice: ('REFUSE', 'NAME_OWNER_MISMATCH')
+  same call with is_foreign_service=True: ('REFUSE', 'DEVICE_UNAUTHORIZED')
+== 3. contrast: verify_owner_command fails closed when the pin is omitted ==
+  owner-command-ed25519-admit minus trust_root_pin: ('REFUSE', 'NAME_OWNER_MISMATCH')
+CONFIRMED: device-signed seallink-statement/1 from an arbitrary issuer is ADMITted with no trust_root_pin under RUNNERS.md defaults (4 published ADMIT vectors), contradicting SPEC-03:103/:190

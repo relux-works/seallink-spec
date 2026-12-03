@@ -1,0 +1,40 @@
+conformance/floor.json:2: Minimum monotonic conformance floors enforced by tools/speclint.py and tools/mutation_audit.py (prevents silent suite gutting or schema loosening).
+conformance/floor.json:44: mutation_min_kill_pct = {"full": {"verifier": 100.0, "ref": 100.0, "adapter": 100.0}, "vectors_only": {"verifier": {"all": 99.0, "boundary": 99.5, "logic": 99.3, "wrong-code": 99.3, "refusal-return": 98.5}, "ref": {"all": 24.0}}}
+decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:32: ...ms on normative docs, unique `SL-*` rules, object types, refusal codes, schemas, vector checks, security cases, refuse cases, schema checks, and per-file mutation site & kill-rate floors (both full `100%` and `--vectors-only` `>= 99.0%` verifier) so regressions cannot hide behind deleted tests (cross-checked in `sp...
+
+Consumers of each floor.json key (tools/*.py, conformance/**/*.py, .github/workflows/*.yml):
+   min_normative_docs           1 reference(s) ['tools/speclint.py:2089']
+   min_unique_rule_ids          1 reference(s) ['tools/speclint.py:2090']
+   min_object_types             1 reference(s) ['tools/speclint.py:2091']
+   min_refusal_codes            1 reference(s) ['tools/speclint.py:2092']
+   min_schemas                  1 reference(s) ['tools/speclint.py:2093']
+   required_vector_suites       1 reference(s) ['tools/speclint.py:2079']
+   min_matrix_cases             1 reference(s) ['tools/speclint.py:2094']
+   min_security_cases           1 reference(s) ['tools/speclint.py:2095']
+   min_security_refuse_cases    1 reference(s) ['tools/speclint.py:2096']
+   min_vector_checks            1 reference(s) ['tools/speclint.py:2097']
+   min_exec_checks              1 reference(s) ['tools/speclint.py:2098']
+   min_schema_checks            1 reference(s) ['tools/speclint.py:2101']
+   mutation_min_sites           1 reference(s) ['tools/mutation_audit.py:159']
+   mutation_min_kill_pct        0 reference(s) []
+
+tools/mutation_audit.py:154: _load_min_sites_floor() reads floor keys ['mutation_min_sites']
+tools/mutation_audit.py: functions that touch floor.json at all: ['_load_min_sites_floor', 'main']
+tools/mutation_audit.py:1494: return 0 if pct >= args.min_kill_pct else 1   <- CLI flag only
+
+Kill-rate thresholds that actually gate CI / Release (YAML literals):
+   .github/workflows/ci.yml:87: run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100
+   .github/workflows/ci.yml:97: min_pct: "98.5"
+   .github/workflows/ci.yml:99: min_pct: "99.3"
+   .github/workflows/ci.yml:101: min_pct: "99.5"
+   .github/workflows/ci.yml:103: min_pct: "99.3"
+   .github/workflows/ci.yml:117: run: python3 tools/mutation_audit.py --target verifier --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --min-kill-pct "${{ matrix.min_pct }}"
+   .github/workflows/release.yml:149: run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100
+   .github/workflows/release.yml:160: min_pct: "98.5"
+   .github/workflows/release.yml:162: min_pct: "99.3"
+   .github/workflows/release.yml:164: min_pct: "99.5"
+   .github/workflows/release.yml:166: min_pct: "99.3"
+   .github/workflows/release.yml:182: run: python3 tools/mutation_audit.py --target verifier --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --min-kill-pct "${{ matrix.min_pct }}"
+   --vectors-only job steps (target, mode): [('verifier', '"${{')] -> per-mode matrix only; no `--mode all`, no `--target ref`
+   floor values with NO enforcing job anywhere: vectors_only.verifier.all=99.0, vectors_only.ref.all=24.0
+CONFIRMED: floor.json mutation_min_kill_pct (100% full / 99.0-99.5% vectors-only verifier / 24% ref) is consumed by no tool or workflow; kill-rate gates live only as YAML literals, contrary to floor.json's own description and ADR-038

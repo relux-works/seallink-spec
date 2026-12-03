@@ -1,0 +1,3 @@
+[no presenter anchor ] REFUSE CHAIN_FRAME_INVALID
+[presenter anchor set] REFUSE CHAIN_TX_CONSTRUCTION
+CONFIRMED: a presenter-supplied TrustedEpochAnchor in log_ctx is honored by the reference (control flow / refusal code changes), contradicting the SPEC-05 §6 'local policy input' / 'pin in verifier policy' provenance.

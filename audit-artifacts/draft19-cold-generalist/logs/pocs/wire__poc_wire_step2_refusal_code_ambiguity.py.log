@@ -1,0 +1,21 @@
+published raw-byte vectors (jcs_positive/negative, matrix wire_raw, security raw_wire): 72; alternative classifier == reference on 72
+
+input                                        reference        prose-faithful alt   pinned? note
+{"a":+1}                                     WIRE_NUMBER      WIRE_NUMBER          yes    same: listed in Step 2 (control)
+{"a":.5}                                     WIRE_NUMBER      WIRE_NUMBER          yes    same: listed in Step 2 (control)
+{"a":+.5}                                    WIRE_JSON        WIRE_NUMBER          no     DIFF: explicit '+' AND leading dot
+{"a":1.}                                     WIRE_NUMBER      WIRE_NUMBER          yes    same: listed in Step 2 (control)
+{"a":1.e5}                                   WIRE_JSON        WIRE_NUMBER          no     DIFF: trailing dot before exponent
+{"a":1e5.5}                                  WIRE_JSON        WIRE_NUMBER          no     DIFF: fraction after exponent
+{"a":1.5.5}                                  WIRE_JSON        WIRE_NUMBER          no     DIFF: two dots
+{"a":1e+-5}                                  WIRE_JSON        WIRE_NUMBER          no     DIFF: double exponent sign
+{"a":--1}                                    WIRE_JSON        WIRE_NUMBER          no     DIFF: double minus
+{"a":01}                                     WIRE_NUMBER      WIRE_NUMBER          yes    same: listed in Step 2 (control)
+{"a":01,"b":1e5.5}                           WIRE_JSON        WIRE_NUMBER          no     DIFF: listed malformed number + other malformed number
+{"a":01,"b":tru}                             WIRE_JSON        WIRE_JSON            no     same: listed malformed number + bad literal
+{"a":tru,"b":[[[[[[[...]]]]]]]]]]]}          WIRE_SIZE        WIRE_JSON            no     DIFF: syntax error BEFORE depth-17 array
+{"a":1,"a":[[[[[[[[[...]]]]]]]]]]]}          WIRE_SIZE        WIRE_SIZE            no     same: duplicate key + depth 17
+{}}[[[[[[[[[[[[[[[[[[[[                      WIRE_JSON        WIRE_JSON            no     same: unbalanced close then 20 opens
+
+Step 6: valid card + extra member "payload":{"x":1} (payload.type missing) -> reference 'WIRE_MEMBER'; SPEC-01:206 'missing ... type refuses WIRE_TYPE' (type located at payload.type when root contains "payload")
+CONFIRMED: 9 unpinned malformed inputs get different refusal codes from the reference and from an equally prose-faithful classifier that matches all 72 published raw-byte vectors

@@ -1,0 +1,4 @@
+[schema] LogCheckpoint.seq = {"$ref": "common.schema.json#/$defs/PositiveUint53", "description": "Hard verifier-enforced sequence cap seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096 on both cold and stateful paths, D19-DEC-1A); operators rotate via terminal handover before reaching seq = 4096."}
+[validate] control cp (seq=2) -> schema result: None
+[validate] mutated   seq=4097 -> schema result: None
+CONFIRMED: log.schema.json imposes no seq<=4096 maximum; a seq=4097 LogCheckpoint passes the repo's own closed-schema validator, contradicting SPEC-05 §6:154 'enforced strictly in schemas/log.schema.json' (cap is verifier-code-only; the prose WIRE_MEMBER path is dead).

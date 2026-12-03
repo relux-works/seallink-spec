@@ -1,0 +1,9 @@
+vectors executed: {'tier2_name_history': 123, 'artifact_ticket': 59} (verdict mismatches vs published expectations: 0)
+(1) mainnet retarget branch  seallink_verifier.py:10934 executed: False
+    mainnet page vectors (id, header heights): [('d14-b08-tier2-main-without-trusted-checkpoint-refuse', [1]), ('d16-b09-tier2-mainnet-height0-exact-work-admit', [0]), ('d16-b09-tier2-mainnet-height0-no-checkpoint-or-work-refuse', [0]), ('d16-b09-tier2-mainnet-height0-insufficient-work-refuse', [0]), ('d16-b09-tier2-mainnet-missing-current-time-refuse', [0])]
+(2) verify_namecoin_auxpow calls by network: {'main': 0, 'regtest': 7}
+(3) gossip superseded `continue` seallink_verifier.py:10798 executed: False (gossip refuse line 10799 executed: True)
+(4) legacy registrar branch  seallink_ref.py:4169 executed: False
+(5) 0x04 notarization path   seallink_verifier.py:10677 executed: True; ADMIT tickets containing a 0x04 act: 0; tickets pairing a 0x04 act with absent_notary_proofs: 0
+ADR-028 lines with `head_state_seq >= gossip.state_seq`: [30]; profile lines with strict `>`: [30]
+CONFIRMED: 0 of 123 tier2_name_history + 59 artifact_ticket vectors execute the mainnet retarget branch, any mainnet AuxPoW, the gossip-supersession ADMIT path, the legacy-registrar branch, or an admitted 0x04 notarization (with or without a companion absent proof); ADR-028 states `>=` where the profile and a vector require `>`

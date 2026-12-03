@@ -1,0 +1,15 @@
+[owner-key-as-link.grant ] superseded u0 value = {"link":{"grant":"b421b01b1f93372a1b8f16c9a8f15418aaf2d3fe12269e21
+                           Tier-1 resolve_name -> ADMIT                        Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+[empty-link-object       ] superseded u0 value = {"link":{}}
+                           Tier-1 resolve_name -> ADMIT                        Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+[manifest-seq-zero       ] superseded u0 value = {"m":{"h":"abababababababababababababababababababababababababababa
+                           Tier-1 resolve_name -> ADMIT                        Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+[nostr-npub-string       ] superseded u0 value = {"nostr":"npub1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq
+                           Tier-1 resolve_name -> ADMIT                        Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+[casefold-alias-of-link  ] superseded u0 value = {"Link":{"x":1}}
+                           Tier-1 resolve_name -> ADMIT                        Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+[control-valid-link.grant] superseded u0 value = {"link":{"grant":"7755b21df24637a91bee8d9441728c6fa370c2b842706d8a
+                           Tier-1 resolve_name -> ADMIT                        Tier-2 page -> ADMIT
+[control-non-jcs         ] superseded u0 value = { "a":1}
+                           Tier-1 resolve_name -> REFUSE NAME_VALUE_INVALID    Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+CONFIRMED: 5/5 histories with a superseded JCS-valid but schema/disjointness-invalid owner-authored value: Tier-1 resolve_name ADMIT vs Tier-2 page REFUSE TICKET_PROOF_INVALID (permanent for the registration)

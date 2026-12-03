@@ -1,0 +1,10 @@
+PROSE  spec/SPEC-05-contracts-and-credentials.md:154: ...   - **Hard `seq <= 4096` cap (`MUST`):** Every `seallink-log-checkpoint/1` MUST satisfy **`1 <= seq <= 4096`** (enforced strictly in `schemas/log.schema.json` AND on both cold and stateful verifier paths, refusing `CHAIN_FRAME_INVALID` / `WIRE_MEMBER` whenever `seq > 4096`). Capping every single log epoch a...
+SCHEMA schemas/log.schema.json:189: LogCheckpoint.payload.seq = {"$ref": "common.schema.json#/$defs/PositiveUint53", "description": "Hard verifier-enforced sequence cap seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096 on both cold and stateful paths, D19
+SCHEMA common.schema.json#/$defs/PositiveUint53 = {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+SCHEMA schemas/invocation.schema.json:912: "max_seq": { "type": "integer", "minimum": 1, "maximum": 4096 },  (journal log-head only)
+
+VECTOR vectors/security-conformance.json case d19-dec1a-log-seq-4097-refuse: payload.seq=4097 expected=(REFUSE, CHAIN_FRAME_INVALID)
+Step 8 closed-schema validation of the seq=4097 checkpoint against the release schema: VALID (no WIRE_MEMBER)
+Reference wire ingress verify_wire_bytes (SPEC-01 §7 Steps 1..9b): accepted=True
+Published oracle on the full case: ('REFUSE', 'CHAIN_FRAME_INVALID')
+CONFIRMED: SPEC-05 §6 says seq<=4096 is 'enforced strictly in schemas/log.schema.json' (-> WIRE_MEMBER at Step 8) but the schema has no maximum; seq=4097 is schema-valid and wire-valid, and the vector mandates CHAIN_FRAME_INVALID

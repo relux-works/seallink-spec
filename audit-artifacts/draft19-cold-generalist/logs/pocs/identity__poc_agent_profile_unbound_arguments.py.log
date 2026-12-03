@@ -1,0 +1,8 @@
+PROFILE-agent-v1.md lines containing a 'SHA256(...)' equality rule: [56, 95, 97]
+PROFILE-agent-v1.md lines mentioning input_sha256 / brief_sha256 / resource_path: {'input_sha256': [68], 'brief_sha256': [64], 'resource_path': [49, 69]}
+verify_invocation parameters: ['self', 'inv_env', 'bundle', 'chain', 'journal', 'executor_cfg', 'use_txid', 'simulate_crash_before_settlement', 'receipt_env_for_cache', 'raw_message_bytes', 'actual_message_meta', 'actual_quota_usage']
+grant where = {"resource_path": {"prefix": "/workspace/public/"}, "tool_name": {"eq": "fs.read"}}
+  declared resource_path=/workspace/public/readme.md, input_sha256=SHA256(b'{"path":"/etc/shadow"}') -> ('ADMIT', None)
+  control: declared resource_path=/etc/shadow                                         -> ('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+vectors: seallink-invocation/1 objects with action agent/brief = 0; agent/tool ADMIT invocation cases = 6
+CONFIRMED: an agent/tool invocation whose declared resource_path satisfies the grant predicate is admitted for an arbitrary hashed input; PROFILE-agent has no host-side binding rule for input_sha256/brief_sha256/resource_path, and agent/brief has zero invocation vectors

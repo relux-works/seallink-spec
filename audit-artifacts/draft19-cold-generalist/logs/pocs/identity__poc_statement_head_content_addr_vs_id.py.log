@@ -1,0 +1,8 @@
+schema statement-head body: ['issuer_name', 'issuer_registration', 'scope_key', 'seq', 'statement_id', 'statement_kind'] additionalProperties = False
+SPEC-03:102 mentions '(seq, statement_content_addr)': True
+  seq=1 signed by A    object_id=b982d4d586c5 content_addr=4692a5c09f78 -> ADMIT None (journal writes: 1)
+  seq=1 signed by B    object_id=b982d4d586c5 content_addr=220ef49290ea -> ADMIT None (journal writes: 0)
+  seq=1 signed by A+B  object_id=b982d4d586c5 content_addr=33fd2c8307b3 -> ADMIT None (journal writes: 0)
+  persisted statement-head body: {"issuer_name": "id/alice", "issuer_registration": {"txid": "845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c", "vout": 0}, "scope_key": "3725f00ce8918fa275896a6d689736cc4d072027b063639a0bb88d2e32532401", "seq": 1, "statement_id": "b982d4d586c5
+  control: equal seq, different payload -> REFUSE MANIFEST_ROLLBACK
+CONFIRMED: equal-seq statements with different statement_content_addr (same payload, other signer subset) are ADMITted and the journal stores statement_id, while SPEC-03:102 / SPEC-06:205 mandate (seq, statement_content_addr) and MANIFEST_ROLLBACK

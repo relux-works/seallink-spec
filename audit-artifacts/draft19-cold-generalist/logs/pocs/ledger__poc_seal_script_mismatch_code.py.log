@@ -1,0 +1,7 @@
+baseline (on-chain script == compile(policy))            : ('ADMIT', None)
+on-chain script 00149e535ac02ab6597b4f111844d2eae4aa6bdb704c != compile(policy) 001419947d2ed98d15da751c87b178daacfacda38732
+reference evaluate_seal                                   : ('REFUSE', 'SEAL_UNAVAILABLE')
+SPEC-02 §3.2(2) (line 134) mandates                       : ('REFUSE', 'CHAIN_SCRIPT_UNSUPPORTED')
+published seal/single_use_seal cases: 47; cases where a compilable policy mismatches the on-chain script: []
+SPEC-02:134 wording present: True; SPEC-02:282 wording present: True
+CONFIRMED: seal script mismatch returns SEAL_UNAVAILABLE in the reference while SPEC-02 §3.2(2) says MUST refuse CHAIN_SCRIPT_UNSUPPORTED (and §6.1 allows either); no published vector decides it

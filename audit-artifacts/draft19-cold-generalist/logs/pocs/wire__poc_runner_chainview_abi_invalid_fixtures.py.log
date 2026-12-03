@@ -1,0 +1,48 @@
+runner-contract: `inputs.chain` typed as bare {"type":"object"} in 40 runner variants, typed/$ref'd in 4
+chain fixtures checked: 2183; violating conformance/schemas/chainview.schema.json: 35
+case id                                                    runner           mandated code            ABI violation
+all-unhealthy-comparison-peers-refuses-chain-unhealthy     invocation       CHAIN_UNHEALTHY          comparison_peers/0: {'hash_at_tip': 'ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bd
+branch-name-non-str-script                                 name_resolve     CHAIN_SCRIPT_UNSUPPORTED names/id/alice/updates/1/output_script_hex: 123 is not of type 'string'
+branch-name-bad-hex-script                                 name_resolve     CHAIN_SCRIPT_UNSUPPORTED names/id/alice/updates/1/output_script_hex: 'zzzz' does not match '^([0-9a-f]{2})+$'
+bnd-chain-obs-require-bracket-missing-rebracket-refuse     chain_obs        CHAIN_OBSERVATION_VOID   : 'observation_bracket' is a required property
+bnd-chain-obs-bracket-tip-mismatch-refuse                  chain_obs        CHAIN_OBSERVATION_VOID   observation_bracket: 'start' is a required property
+d7-r1b-rebracket-missing-with-require-bracket-refuse       chain_obs        CHAIN_OBSERVATION_VOID   : 'observation_bracket' is a required property
+d8-cov-duplicate-opreturn-outputs-refuse                   invocation       CHAIN_FRAME_INVALID      7b208afc1f823237df169f15bbc193/opreturns/0: '6a05534c4e4b012201b1e79e46875b9f3875824f11d46c1c9478dd73340cc5f04bdc2
+d10-h1-omitted-txindex-refuse                              chain_obs        CHAIN_UNHEALTHY          : 'txindex' is a required property
+d10-h1-omitted-in-ibd-refuse                               chain_obs        CHAIN_UNHEALTHY          : 'in_ibd' is a required property
+d10-h1-omitted-node-reachable-refuse                       chain_obs        CHAIN_UNHEALTHY          : 'node_reachable' is a required property
+d10-h1-omitted-best-header-height-refuse                   chain_obs        CHAIN_UNHEALTHY          : 'best_header_height' is a required property
+d10-h1-omitted-clock-watermark-refuse                      chain_obs        CHAIN_CLOCK_ERROR        : 'clock_watermark' is a required property
+d10-h1-omitted-observation-bracket-refuse                  chain_obs        CHAIN_OBSERVATION_VOID   : 'observation_bracket' is a required property
+d10-h1-comparison-peer-missing-hash-at-tip-refuse          chain_obs        CHAIN_UNHEALTHY          comparison_peers/0: {'healthy': True, 'height': 750010, 'id': 'observer-bad'} is not valid
+d10-l1-missing-ob-with-rebracket-tip-void                  chain_obs        CHAIN_OBSERVATION_VOID   : 'observation_bracket' is a required property
+d10-l1-nondict-ob-with-rebracket-tip-void                  chain_obs        CHAIN_OBSERVATION_VOID   observation_bracket: 'invalid' is not of type 'object'
+d12-h5-assent-mempool-role-rotation-without-rbh-refuse     assent           CONTRACT_ASSENT_INVALID  names/id/alice-v2/mempool_updates/0: {'op': 'NAME_UPDATE', 'output_script_hex': '530b69642f616c6963652d7632
+d12-mut-cp-missing-block-hash-chain-unhealthy              log_checkpoint   CRED_ANCHOR_MISSING      d398c1aa2ad42d83022b7f00b5f560ef70dc0d903f: 'block_hash' is a required property
+d17-mut-witness-w-non-dict-input-refuse                    invocation       CHAIN_TX_CONSTRUCTION    dceb3cf871f6ba32ee8aba91b3467a3cf/inputs/0: 'bad' is not of type 'object'
+d17-mut-witness-w-odd-last-wit-refuse                      invocation       CHAIN_TX_CONSTRUCTION    71f6ba32ee8aba91b3467a3cf/inputs/0/witness: 'abc' does not match '^([0-9a-f]{2})*$'
+d17-mut-witness-w-nonhex-last-wit-refuse                   invocation       CHAIN_TX_CONSTRUCTION    71f6ba32ee8aba91b3467a3cf/inputs/0/witness: 'zz' does not match '^([0-9a-f]{2})*$'
+d17-mut-witness-w-nonhex-prev-spk-refuse                   invocation       CHAIN_TX_CONSTRUCTION    467a3cf/inputs/0/prevout_script_pubkey_hex: 'zz' does not match '^([0-9a-f]{2})*$'
+d17-mut-witness-w-odd-sig-wit-refuse                       invocation       CHAIN_TX_CONSTRUCTION    71f6ba32ee8aba91b3467a3cf/inputs/0/witness: 'abc' does not match '^([0-9a-f]{2})*$'
+d17-mut-witness-w-nonhex-sig-wit-refuse                    invocation       CHAIN_TX_CONSTRUCTION    71f6ba32ee8aba91b3467a3cf/inputs/0/witness: 'zz' does not match '^([0-9a-f]{2})*$'
+d17-mut-chain-obs-network-mismatch-refuse                  chain_obs        CHAIN_MISMATCH           network: 'testnet' does not match '^(main|regtest|[a-z][a-z0-9-]{1,30}:[a-z0-9]
+d17-mut-rebracket-non-dict-refuse                          chain_obs        CHAIN_CLOCK_ERROR        rebracket_tip: 'bad' is not of type 'object'
+d17-mut-0x0e-csv-nonlist-inputs-refuse                     assent           GUARDIAN_INACTIVE        13406091c318ccbbd7727f121d2978c9948/inputs: 'bad' is not of type 'array'
+d17-mut-0x0e-csv-bad-sequence-str-refuse                   assent           GUARDIAN_INACTIVE        34151acee614694913352cff/inputs/0/sequence: 'notint' is not of type 'integer'
+d17-mut-0x0e-csv-odd-der-sig-refuse                        assent           GUARDIAN_INACTIVE        1a534696ce8fe65665f55fbb9/inputs/0/witness: 'abc' does not match '^([0-9a-f]{2})*$'
+d17-mut-0x0e-csv-nonhex-der-sig-refuse                     assent           GUARDIAN_INACTIVE        945314150d1d6d6a9a8a174ca/inputs/0/witness: 'zz' does not match '^([0-9a-f]{2})*$'
+d17-mut-0x0e-csv-nonhex-selector-refuse                    assent           GUARDIAN_INACTIVE        819523085808a539ba70d1c3e/inputs/0/witness: 'zz' does not match '^([0-9a-f]{2})*$'
+d19-mc2-resolve-role-future-unsup-script-refuse            name_resolve     CHAIN_SCRIPT_UNSUPPORTED names/id/ru-unsup/updates/1/owner_policy: {'kind': 'p2tr', 'pk': '8b072417220c9db34ce6a4235bd6c9e3da6cd94db2e8bb
+d19-mc2-su-der-odd-hex                                     single_use_seal  SEAL_SPENT               23c02e4b825731e08714d7015/inputs/0/witness: '301' does not match '^([0-9a-f]{2})*$'
+d19-mc2-resolve-name-unavail-at-exact-height-refuse        name_resolve     NAME_HISTORY_UNAVAILABLE names/id/l3076/updates/1/prev_input: {'kind': 'unknown_unspent_spk', 'script_pubkey_hex': '0014111111111111
+d19-mc5-0x14-nonhex-output-spk-refuse                      log_checkpoint   CHAIN_FRAME_INVALID      dea80f2/inputs/0/prevout_script_pubkey_hex: '6azz' does not match '^([0-9a-f]{2})*$'
+mandated refusal codes over ABI-invalid fixtures: {'CHAIN_UNHEALTHY': 6, 'CHAIN_SCRIPT_UNSUPPORTED': 3, 'CHAIN_OBSERVATION_VOID': 6, 'CHAIN_FRAME_INVALID': 2, 'CHAIN_CLOCK_ERROR': 2, 'CONTRACT_ASSENT_INVALID': 1, 'CRED_ANCHOR_MISSING': 1, 'CHAIN_TX_CONSTRUCTION': 6, 'CHAIN_MISMATCH': 1, 'GUARDIAN_INACTIVE': 5, 'SEAL_SPENT': 1, 'NAME_HISTORY_UNAVAILABLE': 1}
+
+sample executed through tools/build_security_suite.execute_security_case:
+  d17-mut-0x0e-csv-nonlist-inputs-refuse         runner-contract valid=True  reference=('REFUSE', 'GUARDIAN_INACTIVE')  expected=(REFUSE, GUARDIAN_INACTIVE)
+  d17-mut-0x0e-csv-bad-sequence-str-refuse       runner-contract valid=True  reference=('REFUSE', 'GUARDIAN_INACTIVE')  expected=(REFUSE, GUARDIAN_INACTIVE)
+  d17-mut-rebracket-non-dict-refuse              runner-contract valid=True  reference=('REFUSE', 'CHAIN_CLOCK_ERROR')  expected=(REFUSE, CHAIN_CLOCK_ERROR)
+  d17-mut-witness-w-odd-last-wit-refuse          runner-contract valid=True  reference=('REFUSE', 'CHAIN_TX_CONSTRUCTION')  expected=(REFUSE, CHAIN_TX_CONSTRUCTION)
+  d19-mc2-su-der-odd-hex                         runner-contract valid=True  reference=('REFUSE', 'SEAL_SPENT')  expected=(REFUSE, SEAL_SPENT)
+  branch-name-non-str-script                     runner-contract valid=True  reference=('REFUSE', 'CHAIN_SCRIPT_UNSUPPORTED')  expected=(REFUSE, CHAIN_SCRIPT_UNSUPPORTED)
+CONFIRMED: 35 published cases pass the runner contract with a ChainView that violates the ABI schema and mandate 12 distinct refusal codes that only the reference's dynamic-type handling defines

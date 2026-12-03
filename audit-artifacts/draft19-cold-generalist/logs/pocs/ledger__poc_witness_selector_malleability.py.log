@@ -1,0 +1,20 @@
+=== A. 0x0e GUARDIAN_ACTIVATION: one unsigned selector byte burns the slot ===
+  canonical  [sig, '', '', ws]   selectors=['', '']       CastToBool-false=[True, True] | _is_0x0e_guardian_csv_branch=True | Profile W=True | slot 1 state = active
+  inner sel   ''->'00'           selectors=['00', '']     CastToBool-false=[True, True] | _is_0x0e_guardian_csv_branch=True | Profile W=False | slot 1 state = contested_burned
+  outer sel   ''->'00'           selectors=['', '00']     CastToBool-false=[True, True] | _is_0x0e_guardian_csv_branch=True | Profile W=False | slot 1 state = contested_burned
+  outer sel   ''->'80'           selectors=['', '80']     CastToBool-false=[True, True] | _is_0x0e_guardian_csv_branch=True | Profile W=False | slot 1 state = contested_burned
+  -> reference's own CastToBool check accepts the malleated witness, Profile W burns the slot: True
+=== B. 0x11 SINGLE_USE_CONSUMPTION: one unsigned selector byte destroys the single-use grant ===
+  grantee selector ''      CastToBool=False -> evaluate_single_use_seal = ('ADMIT', None)
+  grantee selector '00'    CastToBool=False -> evaluate_single_use_seal = ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+  grantee selector '80'    CastToBool=False -> evaluate_single_use_seal = ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+  grantee selector '0000'  CastToBool=False -> evaluate_single_use_seal = ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+  -> consensus-identical grantee spend is refused forever (seal already spent): True
+=== C. OP_NAME_UPDATE authorship (reference cold adapter): selector decides owner-authored / custody ===
+  self-update, selector 01 (canonical)     sighash_bytes=[1, 1]        owner_authored=True  prev_owner_sighash_all=True  custody_broken=False resolve_name=ADMIT | Profile W on same tx=True
+  self-update, selector 02                 sighash_bytes=[1, 1]        owner_authored=True  prev_owner_sighash_all=True  custody_broken=False resolve_name=ADMIT | Profile W on same tx=False
+  self-update, selector DER-shaped ..81    sighash_bytes=[1, 1, 129]   owner_authored=False prev_owner_sighash_all=False custody_broken=False resolve_name=NAME_WRITER_UNVERIFIED | Profile W on same tx=False
+  TRANSFER,    selector 01 (canonical)     sighash_bytes=[1, 1]        owner_authored=False prev_owner_sighash_all=True  custody_broken=False resolve_name=NAME_WRITER_UNVERIFIED | Profile W on same tx=True
+  TRANSFER,    selector DER-shaped ..81    sighash_bytes=[1, 1, 129]   owner_authored=False prev_owner_sighash_all=False custody_broken=True  resolve_name=NAME_WRITER_UNVERIFIED | Profile W on same tx=False
+  -> an unsigned selector item flips owner-authorship and breaks custody continuity in the reference: True
+CONFIRMED: one unsigned, consensus-equivalent OP_IF selector byte turns a valid 0x0e activation into contested_burned, a valid 0x11 single-use spend into permanent CHAIN_TX_CONSTRUCTION, and an owner-signed SIGHASH_ALL name transfer into custody_broken (prose says CastToBool in SPEC-02:100/117 + SPEC-04:125 but exact "01"/"" in SPEC-02:197)

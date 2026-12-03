@@ -1,0 +1,11 @@
+== non-owner-authored transfer (sighash 0x83) of the ACTIVE bound name to stranger X + X's clean self-update ==
+initial binding   B_1: before {'capacity': 'autonomous', 'active': 'id/alice-v1', 'effective_owner': 'original owner key', 'resolve_name': 'ok'}
+initial binding   B_1: after  {'capacity': 'autonomous', 'active': 'id/alice-v1', 'effective_owner': 'X (stranger)', 'resolve_name': 'ok'}
+voluntary binding B_2: before {'capacity': 'autonomous', 'active': 'id/alice-v2', 'effective_owner': 'original owner key', 'resolve_name': 'ok'}
+voluntary binding B_2: after  ORIGIN_BINDING_INVALID
+voluntary binding B_2, same transfer but owner-authored (SIGHASH_ALL): {'capacity': 'autonomous', 'active': 'id/alice-v2', 'effective_owner': 'X (stranger)', 'resolve_name': 'ok'}
+== name expiry of the active bound name (D = 36000) ==
+initial binding   B_1 at tip = last_update + 36000: {'capacity': 'autonomous', 'active': 'id/alice-v1', 'effective_owner': 'original owner key', 'resolve_name': 'NAME_EXPIRED'}
+voluntary binding B_2 at tip = last_update + 36000: ORIGIN_BINDING_INVALID
+
+CONFIRMED: after an identical custody-breaking transfer + clean self-update the reference admits the origin under the stranger for an initial binding but permanently refuses ORIGIN_BINDING_INVALID for a voluntary binding (prose: 'writer-verified' in both cases); expiry is likewise ADMIT vs ORIGIN_BINDING_INVALID

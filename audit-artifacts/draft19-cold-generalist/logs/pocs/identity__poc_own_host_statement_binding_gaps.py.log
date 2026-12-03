@@ -1,0 +1,22 @@
+== (1) policy-apply <-> statement pairing and host binding ==
+   command : policy-apply target_executor=id/station-b arguments.statement_id=abab.. config_sha256=cdcd..
+   statement: config-section subject={'host_id': 'id/station-a', 'section': 'net'} object_id=112d626cf75a.. body_sha256=1e57ed994eab..
+   owner_command runner with l2_statement -> ('ADMIT', None)
+== (2) trust-root override machinery: where is it defined? ==
+   override_id           : 8 line(s) ['spec/SPEC-03-identity-and-custody.md:99', 'spec/SPEC-03-identity-and-custody.md:115', 'schemas/manifest.schema.json:594', 'schemas/manifest.schema.json:597', 'tools/seallink_verifier.py:331', 'tools/seallink_verifier.py:16422', 'tools/seallink_verifier.py:16423', 'tools/seallink_verifier.py:16424']
+   effective_height      : 1 line(s) ['spec/SPEC-03-identity-and-custody.md:196']
+   pinned_grant_policy   : 1 line(s) ['spec/SPEC-03-identity-and-custody.md:196']
+   pending_override      : 0 line(s) []
+   trust-root-pin        : 0 line(s) []
+   TrustRootPin          : 0 line(s) []
+   reference verifier mentions the D=1008 delay anywhere: False
+== (3) vector coverage ==
+   statement_kind root-rotate : ADMIT cases=0 REFUSE cases=1
+   statement_kind root-cancel : ADMIT cases=0 REFUSE cases=0
+   owner command  agent-dispatch          : ADMIT cases=2 REFUSE cases=14
+   owner command  keyholder-halt          : ADMIT cases=8 REFUSE cases=12
+   owner command  approve-pii-disclosure  : ADMIT cases=5 REFUSE cases=18
+   owner command  policy-apply            : ADMIT cases=0 REFUSE cases=1
+   owner command  session-terminate       : ADMIT cases=0 REFUSE cases=0
+   owner_command cases carrying l2_statement: 0
+CONFIRMED: policy-apply/statement pairing and host_id binding are neither specified nor verified (mismatched pair ADMITs), the trust-root override protocol has undefined wire elements and no reference/vectors (root-cancel: 0 vectors, root-rotate: 0 ADMIT, session-terminate: 0, policy-apply: 0 ADMIT)

@@ -1,0 +1,4 @@
+[spec] SPEC-05 §6.2 (line 169) optional acceptance ('MAY continue to be accepted'): True
+[vector] d13-m4-maturing-0x14-successor-allows-prev-head-admit: expected=(ADMIT, None) reference=('ADMIT', None)
+[vector] d13-m4-matured-0x14-successor-refuses-stale-head: expected=(REFUSE, CHAIN_FRAME_INVALID) reference=('REFUSE', 'CHAIN_FRAME_INVALID')
+CONFIRMED: prose makes maturing-successor head acceptance a MAY while the normative vector mandates ADMIT; a verifier using the permitted refusal branch fails conformance and disagrees with the reference on the same inputs

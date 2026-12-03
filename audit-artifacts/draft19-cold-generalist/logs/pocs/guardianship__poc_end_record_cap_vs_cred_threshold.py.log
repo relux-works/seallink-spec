@@ -1,0 +1,19 @@
+schema bounds  : ThresholdPolicy.m <= 32 | pks maxItems 32 | SignatureSet.sigs maxItems 32
+registry caps  : {'seallink-end/1': 8192, 'seallink-capacity/1': 16384, 'seallink-guardian/1': 16384, 'seallink-guardian-roster/1': 32768}
+
+seallink-end/1 with the smallest possible issuer pin:
+  link.cred  2-of- 3:   1585 bytes (cap 8192) -> wire OK
+  link.cred 16-of-16:   6283 bytes (cap 8192) -> wire OK
+  link.cred 20-of-20:   7663 bytes (cap 8192) -> wire OK
+  link.cred 24-of-24:   9043 bytes (cap 8192) -> wire WIRE_SIZE
+  link.cred 14-of-32:   8005 bytes (cap 8192) -> wire OK
+  link.cred 15-of-32:   8216 bytes (cap 8192) -> wire WIRE_SIZE
+  link.cred 17-of-32:   8638 bytes (cap 8192) -> wire WIRE_SIZE
+  link.cred 32-of-32:  11803 bytes (cap 8192) -> wire WIRE_SIZE
+
+contrast — schema-maximal sibling records under a 32-of-32 link.cred policy:
+  capacity/1                          :  14962 bytes (cap 16384) -> wire OK
+  guardian/1 (appointed)              :  16039 bytes (cap 16384) -> wire OK
+  guardian-roster/1 (8 x new_vacant)  :  22084 bytes (cap 32768) -> wire OK
+
+CONFIRMED: a minimal seallink-end/1 signed under a lawful >=15-of-32 (or 24-of-24) link.cred ThresholdPolicy exceeds its 8192-byte registry cap and is refused WIRE_SIZE, while capacity/guardian/roster records fit at 32-of-32

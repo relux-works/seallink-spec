@@ -1,0 +1,13 @@
+reference behaviour
+  control origin (fixture)                                  wire -> OK
+  origin/1  guardian_policy.challenger_pk == disposer_pk    wire -> ORIGIN_UNVERIFIED   verify_origin_and_status -> ORIGIN_UNVERIFIED
+  guardian-roster/1 challenger_pk == disposer_pk            wire -> ORIGIN_UNVERIFIED
+  guardian/1 pending_policy challenger == disposer          wire -> CHAIN_SCRIPT_UNSUPPORTED
+
+prose
+  SPEC-04 line(s) [94]: challenger/disposer overlap -> CHAIN_SCRIPT_UNSUPPORTED 'on overlap in guardian_slot_pending'
+  SPEC-01 Step 10 at line(s) [246]: mentions challenger = False; occurrences of 'challenger' in all of SPEC-01 = 0
+
+vectors: 745 published guardian_policy / roster objects scanned, 0 with challenger∩disposer overlap
+
+CONFIRMED: challenger/disposer overlap is refused by the reference at wire time as ORIGIN_UNVERIFIED on origin/1 and guardian-roster/1, while prose assigns CHAIN_SCRIPT_UNSUPPORTED 'in guardian_slot_pending', SPEC-01 Step 10 omits the check, and no published vector covers it

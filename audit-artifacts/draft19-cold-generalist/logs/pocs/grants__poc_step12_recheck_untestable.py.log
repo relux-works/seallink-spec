@@ -1,0 +1,5 @@
+SPEC-06 line 170 (Step 12) names these recheck refusals: ['SEAL_SPENT', 'NAME_ROLE_CHANGED', 'GRANT_WINDOW_CLOSED', 'INVOKE_TIME_INVALID']
+reference admit_and_reserve, from '# Step 12' to the end of the function: calls = {'check_rebracket': 1, 'evaluate_seal': 0, 'evaluate_single_use_seal': 0, 'resolve_name': 0, 'resolve_role_policy': 0, '_verify_backing_grant_chain': 0}
+  refusal codes it can emit as literals there: ['GRANT_CHILD_WIDER', 'INVOKE_TIME_INVALID', 'QUOTA_CLOCK_REGRESSION', 'QUOTA_EXCEEDED']
+ChainView ABI rebracket_tip: properties=['first_sight', 'hash', 'header_time', 'height', 'now'] additionalProperties=False
+CONFIRMED: Step 12's seal / name re-verification is neither implemented by the reference nor expressible in the ChainView ABI, so no vector can require it

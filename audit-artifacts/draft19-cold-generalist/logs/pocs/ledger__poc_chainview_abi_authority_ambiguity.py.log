@@ -1,0 +1,20 @@
+[1] published security cases: 2405; cases with a tx that has outputs{} WITHOUT any OP_RETURN but a bare opreturn_hex: 1419 (4899 tx records); expected verdicts: {'REFUSE': 1418, 'UNCERTAIN': 1}
+    replayed 1419 cases under both readings in 26.1s: published expectation changes in 632 cases (44.5%)
+       124 x  expected CHAIN_FRAME_INVALID  ->  outputs-authoritative reading CRED_ANCHOR_MISSING
+        86 x  expected ORIGIN_STATUS_INCOMPLETE  ->  outputs-authoritative reading ORIGIN_UNVERIFIED
+        58 x  expected ORIGIN_BINDING_INVALID  ->  outputs-authoritative reading ORIGIN_UNVERIFIED
+        43 x  expected GUARDIAN_INACTIVE  ->  outputs-authoritative reading ORIGIN_UNVERIFIED
+        37 x  expected CHAIN_TX_CONSTRUCTION  ->  outputs-authoritative reading CHAIN_FRAME_INVALID
+        16 x  expected WIRE_MEMBER  ->  outputs-authoritative reading CHAIN_FRAME_INVALID
+      e.g. ('stranger-signed-origin-rejected', ('REFUSE', 'WIRE_SIGNATURE'), ('REFUSE', 'ORIGIN_UNVERIFIED'))
+      e.g. ('stranger-signed-guardian-initial-rejected', ('REFUSE', 'GUARDIAN_INACTIVE'), ('REFUSE', 'ORIGIN_UNVERIFIED'))
+      e.g. ('missing-guardian-assent-blocks-activation', ('REFUSE', 'GUARDIAN_INACTIVE'), ('REFUSE', 'ORIGIN_UNVERIFIED'))
+      e.g. ('stranger-signed-roster-transition-rejected', ('REFUSE', 'WIRE_SIGNATURE'), ('REFUSE', 'ORIGIN_UNVERIFIED'))
+    RUNNERS.md mentions: 'opreturn_hex' x0, 'opreturns' x1 (no precedence rule)
+[2] d11-bnd-b2-t-offer-changes-policy-rejected: expected ('ADMIT_AUTONOMOUS', None)
+    updates whose owner_policy label != output_script_hex trailing script: [('id/alice-v2', 1, 749500, '001428d7918eaecf', '0014fac20a0644f3')]
+    reference on published fixture: ('ADMIT_AUTONOMOUS', None) | same fixture with label corrected to match its own script: ('REFUSE', 'ORIGIN_BINDING_INVALID')
+[2] d17-mut-b2-offer-idx-owner-mismatch-refuse: expected ('ADMIT_AUTONOMOUS', None)
+    updates whose owner_policy label != output_script_hex trailing script: [('id/alice-v2', 1, 749500, '0014483fafd5efc1', '0014dbccf40d0de1')]
+    reference on published fixture: ('ADMIT_AUTONOMOUS', None) | same fixture with label corrected to match its own script: ('REFUSE', 'REBIND_OUTCOME_MISMATCH:promoted')
+CONFIRMED: >1000 published cases depend on an undocumented precedence between outputs{}/opreturns[]/opreturn_hex (hundreds change refusal code if outputs{} is taken as authoritative, as SPEC-02 §2.2 and the schema say), and 2 published ADMIT cases rely on an owner_policy label that contradicts the update's own output script

@@ -1,0 +1,5 @@
+  1 hostile 0x0c spends, each vetoed by the owner's 0x10 one block later -> ('ADMIT_AUTONOMOUS', {'active': 'id/alice-v1', 'recovery_burned': False, 'cancelled_restored': 1, 'other_events': []})   [0.1s]
+256 hostile 0x0c spends, each vetoed by the owner's 0x10 one block later -> ('ADMIT_AUTONOMOUS', {'active': 'id/alice-v1', 'recovery_burned': False, 'cancelled_restored': 256, 'other_events': []})   [7.8s]
+257 hostile 0x0c spends, each vetoed by the owner's 0x10 one block later -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')   [7.9s]
+
+CONFIRMED: the 257th recovery_seal spend makes the origin permanently ORIGIN_STATUS_INCOMPLETE although the owner vetoed all 257 hostile 0x0c (256 rounds: ADMIT under B_1, recovery_burned = False)

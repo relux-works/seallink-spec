@@ -1,0 +1,18 @@
+== Part A: what ColdNamecoinObserver emits for id/child-leo ==
+clean history rebuilt by the adapter == published vector lineage: True
+   {"history_truncated": false, "first_error_height": null, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"]]}
+(a) non-UTF-8 value @749620 -> {"history_truncated": true, "first_error_height": 749620, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"]]}
+(b) legacy P2PKH name output @749620 -> {"history_truncated": true, "first_error_height": 749620, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"]]}
+(c) non-template P2WSH hop @749620/749621 -> {"history_truncated": false, "first_error_height": null, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"], [749620, "unknown_unspent_spk"], [749621, "key"]]}
+
+== Part B: Tier1Verifier (origin_status) on the published State-3 recovery vector ==
+published vector as-is                         : ('ADMIT_AUTONOMOUS', None) (expected ADMIT_AUTONOMOUS)
+same, id/child-leo lineage rebuilt by adapter  : ('ADMIT_AUTONOMOUS', None)
+hostile former guardian: (a) non-UTF-8 value @749620               : ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+hostile former guardian: (b) legacy P2PKH name output @749620      : ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+hostile former guardian: (c) non-template P2WSH hop @749620/749621 : ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+variant (a), at_height sweep                   : {749619: ('REFUSE', 'RECOVERY_FORBIDDEN'), 749620: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'), 749744: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'), 750100: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')}
+control: same corruption at 749744 (= h_rec+D)  : ('ADMIT_AUTONOMOUS', None)
+fix direction: (b) as complete `unsupported_script` entry instead of truncation: ('ADMIT_AUTONOMOUS', None)
+
+CONFIRMED: one unparseable/legacy/non-template update of B_1 by its (locked-out State-3) key holder turns a valid matured 0x0c recovery from ADMIT_AUTONOMOUS into permanent ORIGIN_STATUS_INCOMPLETE

@@ -1,0 +1,20 @@
+== A: T_rec#1 commits a digest nobody can open; not cancelled; valid T_rec#2 supersedes it ==
+   chain: 0x0c(H1=garbage)@749600 matured@749744 ; 0x0c(H2=id(B_3), supersedes H1, seq 3)@749760 matured@749904 ; tip 749950
+   prose table (SPEC-04:223-225): active_binding(H1,2) -> pending_recovery(H2,3) -> active_binding(B_3) ; reference: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+   at_height sweep: {749599: ('ADMIT_AUTONOMOUS', None), 749743: ('REFUSE', 'RECOVERY_FORBIDDEN'), 749744: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'), 749904: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')}
+== B: T_rec#1 preimage is known but its target FIRSTUPDATE confirmed one block AFTER T_rec ==
+   bundle = {B_2 (FIRSTUPDATE@749601 > h_rec=749600), B_3}: ('REFUSE', 'ORIGIN_BINDING_INVALID')
+   bundle = {B_3} (B_2 JSON withheld)                     : ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')  <- verdict depends on presented JSON, never recoverable
+== C: honest rescue of a pending 0x13 (h_13=749500, D=144): T_rec(supersedes B_1, seq 2) one block late ==
+   T_rec confirmed @749643 (last block of the 0x13 window -> intercept): ('ADMIT_AUTONOMOUS', None)
+   T_rec confirmed @749644 (h_13+D: 0x13 matured first): ('REFUSE', 'ORIGIN_BINDING_INVALID')
+== D: contrast - self-describing 0x13 with forged/withheld B_2 is rescued by 0x0c without intermediate JSON ==
+   published d17-dec2-0x13-forged-b2-rescued-by-0x0c-hidden-admit: ('ADMIT_AUTONOMOUS', None)
+== E: SPEC-04:62 says 'burning recovery' (B_k keeps admitting); published vectors say ORIGIN_BINDING_INVALID ==
+   SPEC-04:62 contains 'burning recovery on recovery_seal if absent, non-self-funded, or mismatched': True
+   ADR-021:25 lists 'Refusing ORIGIN_BINDING_INVALID ... (instead of burn recovery)' as rejected kill-switch: True
+   ADR-021:36 still says FIRSTUPDATE > h_r / invalid preimage 'burns only recovery_seal': True
+   published d17-b02-recovery-firstupdate-non-self-funded-burns: expected REFUSE ORIGIN_BINDING_INVALID | reference ('REFUSE', 'ORIGIN_BINDING_INVALID')
+   published d14-b10-0x0c-candidate-firstupdate-after-hr-burned: expected REFUSE ORIGIN_BINDING_INVALID | reference ('REFUSE', 'ORIGIN_BINDING_INVALID')
+
+CONFIRMED: a matured 0x0c with an unknown/invalid off-chain preimage (or a one-block-late rescue) dead-ends the origin permanently (INCOMPLETE / BINDING_INVALID depending on the presented JSON); no later 0x0c can supersede it, unlike the self-describing 0x13

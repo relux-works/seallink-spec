@@ -1,0 +1,6 @@
+[profile] claim present: True
+[schema] MailReadArgs properties: ['folder', 'max_bytes', 'message_id', 'sender_domain']
+[vector] rules=['SL-GRNT-012'] where={'max_bytes': {'range': ['0', '1000']}} args={'folder': 'Invoices', 'max_bytes': '499', 'message_id': 'm1'} actual_meta={'size_bytes': 500} expected=REFUSE/INVOKE_CONSTRAINT_FAILED
+[ref] vector as published: ('REFUSE', 'INVOKE_CONSTRAINT_FAILED')
+[prose] server-observed check range[0,1000] vs actual size 500: True; same request without the client-claimed max_bytes: ('ADMIT', None)
+CONFIRMED: PROFILE-mail says MailReadArgs has no max_bytes (schema says it does) and defines max_bytes as server-observed only, yet a vector citing undeclared SL-AUTH-004 requires refusing on a client-supplied max_bytes < actual size

@@ -1,0 +1,11 @@
+guardian active outpoint X1 = 90ba9f98630b2c83…:0  (id/parent-a, slot 1 of revision 1)
+
+step 1  shallow clean halt of X1 observed          -> rev 1: slot 1=halted, slot 2=initial_vacant   [journal closures +1]
+step 2  halt evicted (X1 unspent on chain again)   -> rev 1: slot 1=halted, slot 2=initial_vacant
+        closure key stored: guardian_slot:7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c5…
+        cold verifier (no journal), same chain      -> rev 1: slot 1=active(id/parent-a), slot 2=initial_vacant   <- by-design stateful/cold split (never converges while X1 stays unspent)
+step 3a 0x0f rev 2 retain_active(X1) as slot 1     -> rev 2: slot 1=halted, slot 2=vacant
+step 3b 0x0f rev 2 retain_active(X1) as slot 2     -> rev 2: slot 1=vacant, slot 2=active(id/parent-a)
+        (cold verifier without journal, variant b)  -> rev 2: slot 1=vacant, slot 2=active(id/parent-a)
+
+CONFIRMED: a guardian durably 'halted' in the stateful journal stays halted when revision 2 retains his outpoint under the same slot number but becomes active again when the same outpoint is retained under a renumbered slot

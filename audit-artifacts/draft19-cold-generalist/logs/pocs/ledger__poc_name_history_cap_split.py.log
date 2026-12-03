@@ -1,0 +1,12 @@
+[0] SPEC-02:38  says 'NOT an operator-divergent constructor knob': True
+[0] SPEC-02:312 says 'configurable maximum step bound': True
+[0] RUNNERS.md:40 default = profile.max_name_history_entries 16384: True | build_security_suite.py:76 runner default = 4096
+[0] Tier-2 NameHistoryCursor properties: ['height', 'name', 'owner_policy', 'registration', 'registration_height', 'txid', 'vout'] | cap referenced inside verify_tier2_name_history_page: nowhere
+[0] longest lineage in the 2405 published security cases: 13 updates; cases that set the cap: [('bnd-name-history-exact-max-steps-admit', 2)]
+[1] Tier1Verifier() default max_history_steps = 16384
+    len(updates)=16384: live -> ADMIT; historical at_height=700001 (state after the 2nd entry) -> ADMIT   [12.8s]
+    len(updates)=16385: live -> NAME_HISTORY_UNAVAILABLE; historical at_height=700001 (state after the 2nd entry) -> NAME_HISTORY_UNAVAILABLE   [1.1s]
+[2] same verifier, LedgerBindingProfile.max_name_history_entries = 2, lineage of 3 entries:
+    Tier-1 resolve_name -> NAME_HISTORY_UNAVAILABLE | Tier-2 verify_tier2_name_history_page -> ADMIT  (verified_updates=3)
+[3] 4097-entry lineage: verifier with RUNNERS.md §2 defaults -> ADMIT | published runner execute_security_case -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+CONFIRMED: the 'consensus' name-history cap is enforced only by Tier-1 (retroactively, over the whole lineage), ignored by Tier-2 SPV (Tier-1 REFUSE vs Tier-2 ADMIT on the same lineage), described as both non-configurable and configurable, and the published runner default (4096) contradicts RUNNERS.md (16384)

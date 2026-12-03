@@ -1,0 +1,20 @@
+registry max_bytes: {'seallink-end/1': 8192, 'seallink-log-revocation/1': 8192, 'seallink-log-reinstatement/1': 8192, 'seallink-credential/1': 65536, 'seallink-log-checkpoint/1': 16384}
+object (real BIP-340 signatures)                               verify_wire_bytes   bytes max_bytes
+seallink-credential/1 32-of-32 (issue)                         OK                  11809     65536
+seallink-log-revocation/1 32-of-32                             WIRE_SIZE           11739      8192
+seallink-log-revocation/1 15-of-32 (largest fitting m)         OK                   8152      8192
+seallink-log-revocation/1 16-of-32                             WIRE_SIZE            8363      8192
+seallink-log-revocation/1 21-of-21 (largest fitting n-of-n)    OK                   7944      8192
+seallink-log-revocation/1 22-of-22                             WIRE_SIZE            8289      8192
+seallink-log-reinstatement/1 32-of-32                          WIRE_SIZE           11826      8192
+seallink-log-reinstatement/1 14-of-32 (largest fitting m)      OK                   8028      8192
+seallink-log-reinstatement/1 15-of-32                          WIRE_SIZE            8239      8192
+seallink-log-reinstatement/1 21-of-21 (largest fitting n-of-n) OK                   8031      8192
+seallink-log-reinstatement/1 22-of-22                          WIRE_SIZE            8376      8192
+seallink-end/1 32-of-32                                        WIRE_SIZE           11797      8192
+seallink-end/1 14-of-32 (largest fitting m)                    OK                   7999      8192
+seallink-end/1 15-of-32                                        WIRE_SIZE            8210      8192
+seallink-end/1 21-of-21 (largest fitting n-of-n)               OK                   8002      8192
+seallink-end/1 22-of-22                                        WIRE_SIZE            8347      8192
+schema bounds: ThresholdPolicy.m <= 32, pks <= 32 -> {"m":{"type":"integer","minimum":1,"maximum":32},"pks":{"type":"array","minItems":1,"maxItems":32,"uniqueItems":true,"items":{"$ref":"#/$defs/XOnlyPubkey64"}}}
+CONFIRMED: a schema-legal 32-key role policy can issue (65536 B) but cannot produce a wire-valid seallink-end/1, seallink-log-revocation/1 or seallink-log-reinstatement/1 above ~14-15 signatures (8192 B max_bytes -> WIRE_SIZE)

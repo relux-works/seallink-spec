@@ -1,0 +1,14 @@
+== (a) L1 unattended device burns a profile-section scope at an own host ==
+   device entry: ceiling=1 presence=none label=l1; scope section_kind=org.seallink.profile/bio
+   1. device-signed profile-section seq=2^53-1 -> ('ADMIT', None); journal high-water = [9007199254740991]
+   2. owner link.grant-signed seq=2        -> ('REFUSE', 'MANIFEST_ROLLBACK')
+   3. owner link.grant-signed seq=2^53-1   -> ('REFUSE', 'MANIFEST_ROLLBACK')  (no higher seq exists)
+   4. after the device seal is revoked: device statement -> ('REFUSE', 'SEAL_SPENT'); owner seq=2 -> ('REFUSE', 'MANIFEST_ROLLBACK')
+   5. fresh/cold verifier, owner seq=2 -> ('ADMIT', None)
+== (b)+(c) transport-binding rollover: stateful vs cold verifier ==
+   scope: https-tls-spki @ https://mail.example.org; both statements valid in [1795219950, 1795223610), now=1795220010
+   stateful verifier: new key (seq 2) -> ('ADMIT', None); old key (seq 1, still inside its validity window) -> ('REFUSE', 'MANIFEST_ROLLBACK')
+   cold verifier    : superseded old key (seq 1) -> ('ADMIT', None)
+== (d) GUIDE-01:99 'rotation without frequent OP_NAME_UPDATE ... in the provider's certs set' ==
+   certs head with [seq1] = 404198bd356fabbb.. ; with [seq1, seq2] = bb41a3c9e9e76ac4.. ; manifest hash 5da1aa0a452e8495.. -> 19e49c2b0ec92a0b.. (the on-chain m.h pin must change, i.e. one OP_NAME_UPDATE per added statement)
+CONFIRMED: one seq=2^53-1 statement from an L1 unattended device permanently blocks the owner's link.grant statements for that scope at a stateful verifier (not healed by revocation), while cold verifiers accept superseded statements that stateful verifiers refuse

@@ -1,0 +1,13 @@
+occurrences across all 9 suites (total / in units or steps expecting ADMIT):
+  grant window_only                        total=6    ADMIT=0
+  signed invocation agent/brief            total=0    ADMIT=0
+  bearer use agent/brief                   total=0    ADMIT=0
+  signed invocation mail/send              total=7    ADMIT=0
+  bearer use mail/send                     total=3    ADMIT=0
+  signed invocation mail/list              total=3    ADMIT=0
+  signed invocation mail/read (control)    total=292  ADMIT=67
+  raw occurrences of 'snapshot_id' in vectors/*.json: 0
+reference: window_only + agent/brief + terms_text, executor opt-in off -> ('REFUSE', 'GRANT_SEAL_REQUIRED') ; opt-in on -> ('ADMIT', None) journal=['reservation']
+reference: mail/send signed invocation -> ('ADMIT', None) journal=['manifest-head', 'reservation'] reservation lines=[('own', 'messages', '1')]
+reference: mail/list page=1 with an unknown/foreign snapshot_id -> ('ADMIT', None)   (PROFILE-mail §5.4: INVOKE_CONSTRAINT_FAILED)
+CONFIRMED: window_only, agent/brief, mail/send (positive) and mail snapshot pagination have no vector in any of the 9 suites, although the reference implements/admits them

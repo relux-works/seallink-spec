@@ -1,0 +1,7 @@
+published handover vector (no 0x13)                          : {'verdict': 'ADMIT_AUTONOMOUS', 'active_binding': 'id/child-leo', 'effective_owner': 'subject K_s', 'rebind_events': []}
+guardian 0x13 one block BEFORE the handover block (@749599)  : {'verdict': 'ADMIT_AUTONOMOUS', 'active_binding': 'id/child-leo', 'effective_owner': 'subject K_s', 'rebind_events': ['rejected']}
+guardian 0x13 INSIDE the handover block (@749600, before u_b): {'verdict': 'ADMIT_AUTONOMOUS', 'active_binding': 'id/guardian-b2', 'effective_owner': 'GUARDIAN key', 'rebind_events': ['promoted']}
+  + subject's own 0x10(cand_id) on B_1 under K_s @749610     : {'verdict': 'ADMIT_AUTONOMOUS', 'active_binding': 'id/guardian-b2', 'effective_owner': 'GUARDIAN key', 'rebind_events': ['promoted']}
+  at_height sweep of the attack chain                        : {749599: {'verdict': 'ADMIT_WARD', 'active_binding': 'id/child-leo', 'effective_owner': 'other', 'rebind_events': []}, 749600: 'RECOVERY_FORBIDDEN', 749743: 'RECOVERY_FORBIDDEN', 749744: 'ORIGIN_BINDING_INVALID', 749745: {'verdict': 'ADMIT_AUTONOMOUS', 'active_binding': 'id/guardian-b2', 'effective_owner': 'GUARDIAN key', 'rebind_events': ['promoted']}}
+
+CONFIRMED: a guardian-authored 0x13 confirmed in the same block as the capacity/1 handover is accepted (State 4 tested per height, not per lineage position); the subject's 0x10 is ignored and after 144 blocks the origin is ADMIT_AUTONOMOUS on the guardian's id/guardian-b2 under the guardian's key

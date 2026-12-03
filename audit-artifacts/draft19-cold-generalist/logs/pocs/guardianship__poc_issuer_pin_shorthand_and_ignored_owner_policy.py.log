@@ -1,0 +1,18 @@
+(a) published re-registration attack cases under prose-sanctioned pin forms
+  d10-b1-reregistered-origin-issuer-same-spelling-refuse
+     pinned registration 18b236ec0cb7…  vs  origin.issuer registration 3aa0187aadf6…
+     structured pin as published    -> ('REFUSE', 'ORIGIN_UNVERIFIED')
+     bare NameStr shorthand         -> ('ADMIT_WARD', None)
+     {name, valid_from_height: 0}   -> ('ADMIT_WARD', None)
+  d8-r2-05-trusted-origin-issuer-pin-wrong-registration-refuse
+     pinned registration 45eb2766033f…  vs  origin.issuer registration 3aa0187aadf6…
+     structured pin as published    -> ('REFUSE', 'ORIGIN_UNVERIFIED')
+     bare NameStr shorthand         -> ('ADMIT_WARD', None)
+     {name, valid_from_height: 0}   -> ('ADMIT_WARD', None)
+
+(b) structured pin with the right (name, registration) but an UNRELATED owner_policy (trace-02)
+     pin as published                       -> ADMIT_WARD
+     pin with unrelated owner_policy        -> ADMIT_WARD
+     pin with wrong registration (control)  -> ORIGIN_UNVERIFIED
+
+CONFIRMED: registration-less issuer pins (bare name, or name+valid_from_height) admit a re-registered same-spelling origin issuer, and a structured pin's owner_policy is ignored

@@ -1,0 +1,16 @@
+[A] claim_obj
+    every occurrence of `claim_obj` in spec/, profiles/, schemas/, RUNNERS.md, CONFORMANCE.md: [('spec/SPEC-04-origin-and-guardianship.md', 42), ('schemas/credential.schema.json', 68), ('schemas/origin.schema.json', 51)]
+    reference verifier lines touching claim_commitments / identity_commitments: [382, 386] (both are only the opaque-map skip list)
+    `claim_commitments` occurrences in security-conformance inputs: 0; RUNNERS.md mentions a claim-opening input: False
+[C] ADR-010 ward-envelope list vs registry
+    ADR-010: ['contract', 'grant', 'manifest', 'statement']; registry types with max_bytes 131072: ['assent', 'grant', 'statement', 'termination']; contract=65536, manifest=65536
+[D] RUNNERS.md §5.1 section names vs vectors/wire-jcs-and-hashes.json
+    names listed under `artifact_and_log_primitives` in §5.1 that are not keys of that object: ['artifact_target_id', 'log_entry_digest', 'smt256_denials'] | actual keys: ['artifact_target_ids', 'auxpow_expected_index_goldens', 'auxpow_parent_is_auxpow_reject', 'ed25519_mixed_order_R_reject', 'fsverity_sha256_linux', 'loc_type_frames', 'log_entry_digests', 'log_id_golden', 'log_id_with_predecessor', 'pii_disclosure_golden', 'rfc9162_checkpoints_tree', 'rules', 'salted_set_merkle_construction', 'smt256_fixed_depth', 'smt256_multi_leaf', 'sshsig_real_keygen', 'x25519_low_order_rejects']
+    §5.1 places the x25519 low-order vectors in `ed25519_speccheck`: True; actual ed25519_speccheck ids: ['ed25519-valid', 'ed25519-small-order-identity-pk', 'ed25519-noncanonical-s-eq-L', 'ed25519-wrong-msg']; x25519 vectors live in artifact_and_log_primitives.x25519_low_order_rejects: True
+    §5.1 says device_signature_algorithms holds 'positive & negative primitive vectors': keys = ['owner_command_ed25519', 'owner_command_fido2_eddsa', 'owner_command_fido2_es256', 'owner_command_p256_low_s', 'owner_command_ssh_ed25519', 'rule']; negative entries there: []
+[E] refusal-codes owning_spec vs prose
+    NAME_EXPIRED: owning_spec=SPEC-03; mentioned in SPEC-03: False; mentioned in: ['SPEC-02-ledger-and-names.md', 'SPEC-06-grants-and-delegation.md']
+    NAME_WRITER_UNVERIFIED: owning_spec=SPEC-03; mentioned in SPEC-03: False; mentioned in: ['SPEC-06-grants-and-delegation.md']
+[F] ExecutorCfg members documented in RUNNERS.md §2.2 but never read by the reference verifier
+     ['allow_window_only', 'operator_min_depth', 'service_type', 'registration', 'owner_policy']
+CONFIRMED: claim_obj (credential claim_commitments / origin identity_commitments opening) is undefined and has no verifier path or vector; ADR-010, RUNNERS.md §5.1/§2.2 and refusal-codes owning_spec drift from the registry/vectors/prose

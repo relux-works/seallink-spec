@@ -1,0 +1,10 @@
+baseline standard-mode ticket                               -> ('ADMIT', None)
+(1) tip 5401 s old (device offline for 90 min)              -> ('REFUSE', 'CHAIN_TIP_STALE')
+(2) no healthy comparison peer (offline device)             -> ('REFUSE', 'CHAIN_UNHEALTHY')
+(3) policy with `offline_grace_seconds` (hypothetical knob) -> ('REFUSE', 'WIRE_MEMBER')
+(4) policy with an arbitrary `trusted_checkpoint`           -> ('ADMIT', None)
+verify_artifact_ticket inputs: ['ticket_obj', 'policy', 'chain', 'journal', 'provisional_revocations', 'origin_bundles_by_oid', 'origin_bundle', '_step_budget']
+GatekeeperPolicy schema members: ['allow_reinstatement', 'bootstrap_expires_at', 'mode', 'quorum_m', 'release_floor', 'require_release', 'required_claims', 'trusted_checkpoint', 'trusted_notaries', 'trusted_release_issuers'] (additionalProperties=False)
+schema members not named in the profile:27 member list: ['trusted_checkpoint']; verify_artifact_ticket reads trusted_checkpoint: False
+profile:25 promises an offline grace window: True
+CONFIRMED: the normatively described standard-mode offline grace window cannot be expressed (no policy member, no verifier input: stale tip -> CHAIN_TIP_STALE, offline -> CHAIN_UNHEALTHY), while GatekeeperPolicy.trusted_checkpoint is accepted by the closed schema but unnamed in prose and ignored by the Gatekeeper

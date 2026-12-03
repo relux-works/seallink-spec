@@ -1,0 +1,40 @@
+published ED=1 extension blobs: 12; published clientDataJSON blobs: 61
+
+-- CBOR: agreement with the reference on the published blobs, and verdicts on unpinned probes --
+  reference rules (all switches on)    agrees on 12/12 published blobs
+  tags NOT counted in depth            agrees on 12/12 published blobs
+  indefinite lengths accepted          agrees on 12/12 published blobs
+  floats not canonicalised             agrees on 12/12 published blobs
+  map key order not enforced           agrees on 12/12 published blobs
+  probe                                                      reference tags NOT count indefinite len floats not can map key order 
+  {0: tag(1)^15 (0)}  -> depth 16 incl. tags                 True      True           True           True           True          
+  {0: tag(1)^16 (0)}  -> depth 17 incl. tags                 False     True           False          False          False         
+  {0: [_ 0]} indefinite array                                False     False          True           False          False         
+  {0: float32 1.5} (non-shortest float)                      False     False          False          True           False         
+  {"hmac-secret":true,"credProtect":2} unsorted text keys    False     False          False          False          True          
+  {"credProtect":2,"hmac-secret":true} sorted text keys      True      True           True           True           True          
+  published-blob features: {'blobs with text-string (major 3) item': 0, 'blobs with indefinite head (0x5f/7f/9f/bf)': 0, 'blobs with float32/64 head (0xfa/0xfb)': 0, 'blobs with a tag (major 6)': 1}
+
+-- CBOR: inputs on which the prose is silent (reference's choice shown) --
+  {0: simple(0)} unassigned simple value                     reference -> accept
+  {0: undefined}                                             reference -> accept
+  {0: text with invalid UTF-8}                               reference -> reject
+  {0: text with noncharacter U+FFFE}                         reference -> accept
+  {0: 0, -0.0: 0} (is -0.0 a numeric duplicate of 0?)        reference -> reject
+  {0: tag(0)(int)} invalid date-tag content                  reference -> accept
+
+-- clientDataJSON --
+  reference rules (all switches on)    agrees on 61/61 published blobs
+  no depth limit                       agrees on 61/61 published blobs
+  no safe-integer rule                 agrees on 61/61 published blobs
+  no surrogate/noncharacter rule       agrees on 61/61 published blobs
+  probe                                          reference no depth limit   no safe-integer  no surrogate/non
+  extra member nested 17 deep                    reject    accept           reject           reject          
+  extra member 9007199254740992 (int form)       reject    reject           accept           reject          
+  extra member "\ud800" (unpaired surrogate)     reject    reject           reject           accept          
+  extra member 1e16 (same class, float form)     accept    accept           accept           accept          
+  extra member 9007199254740993.0                accept    accept           accept           accept          
+  leading + trailing whitespace                  accept    accept           accept           accept          
+  published clientDataJSON blobs with a JSON number: 0; with nesting: 0; with a \uXXXX escape: 0
+  reference: integer 2^53 in int form -> reject; 1e16 (> 2^53, float form) -> accept
+CONFIRMED: validators that drop the tag-depth / indefinite-length / canonical-float / key-order rules (CBOR) or the depth / safe-integer / surrogate rules (clientDataJSON) agree with the reference on all 12+61 published blobs but not on the unpinned probes

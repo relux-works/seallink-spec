@@ -1,0 +1,5 @@
+hostile 0x13 matured @749644; rescue 0x0c (supersedes cand_id, seq 3) @749700; tip 749950
+   thief passive                       : {'verdict': 'ADMIT_AUTONOMOUS', 'active': 'id/alice-rescue', 'rebind_events': ['promoted'], 'recovery_events': ['promoted']}
+   thief writes 0x10(H) on B_2 @749710 : {'verdict': 'ADMIT_AUTONOMOUS', 'active': 'id/alice-v2', 'rebind_events': ['promoted'], 'recovery_events': ['cancelled_restored']}
+
+CONFIRMED: after a hostile 0x13 matures, the b2_reg owner cancels the prescribed rescue 0x0c with a single 0x10 (recovery 'cancelled_restored', origin stays on the thief's name) - the prose/ADR 'cleanly rescuing' / 'zero stolen-P_1 recovery deadlock' only hold against a passive thief

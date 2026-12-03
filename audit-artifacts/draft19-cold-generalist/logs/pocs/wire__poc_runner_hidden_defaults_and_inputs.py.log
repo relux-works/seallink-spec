@@ -1,0 +1,32 @@
+(a) hidden default journal
+    d13-c2-auth-upgrade-audience-mismatch-refuse: `journal` key absent -> reference ('REFUSE', 'AUTH_CHALLENGE_INVALID') (vector expects (REFUSE, AUTH_CHALLENGE_INVALID))
+    same case with explicit "journal": null -> reference ('REFUSE', 'JOURNAL_LOST')
+    published cases relying on the seeded default journal: {('session_lifecycle', 'ADMIT', None): 3, ('auth_upgrade', 'REFUSE', 'CHAIN_MISMATCH'): 1, ('auth_upgrade', 'REFUSE', 'AUTH_CHALLENGE_INVALID'): 1}
+    build_security_suite.py:546: j = None if ("journal" in inp and inp["journal"] is None) else sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("au-j")}))
+    build_security_suite.py:831: j = sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("sl-j")}))
+    RUNNERS.md §2 defaults table has a `journal` row: False
+(b) max name-history default: RUNNERS.md §2 vs the two reference runners
+    RUNNERS.md §2: | Max name-history walk entries | `profile.max_name_history_entries` | `16384` (consensus `LedgerBindingProfile` parameter) |
+    security runner verifier.max_history_steps = 4096; matrix runner verifier.max_history_steps = 16384
+(c) inputs used by published cases that RUNNERS.md lists neither for the runner (§4) nor as a global default key (§2)
+    init_verifier            {'binding_profile': 7}
+    issuer_role              {'require_custody_chain': 3}
+    journal_cas_fence        {'witness_readable': 1, 'store_readable': 1, 'witness_journal_id': 1, 'witness_commitment': 4, 'witness_pos': 4}
+    origin_status            {'expect_emancipated_by_majority': 2}
+    replay_journal_tamper    {'session_token_map': 2}
+(d) raw_wire object mode: order of expected_type / max_wire_bytes vs the pipeline
+    RUNNERS.md §4.1: If raw bytes/utf8: full `SPEC-01 §7` Steps 1–10. If decoded `object`: canonicalizes to JCS bytes (checking optional `<= max_wire_bytes` -> `WIRE_SIZE`) and runs Steps 6–10 (`expected_type` check at Step 6). |
+    valid card + unknown member, expected_type=seallink-manifest/1 -> reference ('REFUSE', 'WIRE_MEMBER'); RUNNERS.md order (type check at Step 6) -> ('REFUSE', 'WIRE_TYPE')
+    same object, max_wire_bytes=16 -> reference ('REFUSE', 'WIRE_MEMBER'); RUNNERS.md order (size checked while canonicalising) -> ('REFUSE', 'WIRE_SIZE')
+(e) RUNNERS.md §3.3 fixed order for verify_auth_challenge vs reference
+    RUNNERS.md §3.3: | Wire -> `network`/`genesis` (`CHAIN_MISMATCH`) -> `check_chain_observation` -> `_check_journal` -> `service_id`/`audience`/`channel_binding`/`issued_at..expires_at` (`AUTH_CHALLENGE_EXPIRED`) -> nonce anti-replay (`INVOKE_REPLAY`) -> name + universal origin/
+    baselines (named, provisional)                         -> (('ADMIT', None), ('ADMIT', None))
+    named, chain in_ibd=true                               -> ('REFUSE', 'CHAIN_UNHEALTHY')
+    named, nonce already used                              -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')   (RUNNERS.md row: INVOKE_REPLAY)
+    named, in_ibd=true AND nonce already used              -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')   (RUNNERS.md order: CHAIN_UNHEALTHY first)
+    provisional (no name), chain in_ibd=true               -> ('ADMIT', None)   (RUNNERS.md order: check_chain_observation is stage 3)
+(f) init_verifier
+    RUNNERS.md §4.2: Validates verifier constructor pins (bare strings without `NamePin` structure -> `REFUSE / ORIGIN_UNVERIFIED`). |
+    trusted_origin_issuer_pins = ["id/registry"] (bare valid NameStr) -> reference ('ADMIT', None)
+    published init_verifier REFUSE cases with NO pins at all (error is in enabled_modules / binding_profile): 8 -> codes ['ORIGIN_UNVERIFIED']
+CONFIRMED: reference runner uses a hidden seeded journal default (5 published cases), a 4096 history default vs documented 16384, 9 undocumented inputs used by published cases, and a raw_wire object-mode order that differs from RUNNERS.md

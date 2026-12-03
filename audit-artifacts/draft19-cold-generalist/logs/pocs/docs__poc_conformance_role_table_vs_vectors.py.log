@@ -1,0 +1,24 @@
+== CONFORMANCE.md
+  CONFORMANCE.md:11: ...ST** declare which of the following roles it implements and MUST pass every required specification section, registry invariant, JSON Schema, and conformance vector listed for that role....
+  CONFORMANCE.md:16: ...| **Tier 1 Verifier** | Core Wire + `SPEC-02`, `SPEC-03` (§1–4), `SPEC-04`, `SPEC-05`, `SPEC-06` (§1–4, §6) | All 10 normative `registry/*.json`, 15 `schemas/*.schema.json`, and `conformance/schemas/chainview.schema.json` | All `vectors/*.json` (including `trace-01` through `trace-04`, `security-conformance.json`, and `refusal-coverage-matrix.json`) executed per `vectors/RUNNERS.md` |...
+  CONFORMANCE.md:17: ...| **Effect Executor / Provider** | Tier 1 Verifier + `SPEC-07` (§1, §4), plus each supported `PROFILE-*.md` and any declared optional module below | All 10 normative `registry/*.json`, 15 `schemas/*.schema.json`, `conformance/schemas/chainview.schema.json`, and owning `profile-*.schema.json` | All `vectors/*.json` plus profile-specific traces (`trace-01`, `trace-03`, `trace-04`) |...
+  CONFORMANCE.md:26: ...- **Vector selection tags (`module` / `role`) & runner input contract:** Every vector case in `vectors/` ...
+
+== Selection keys present on vector cases
+  security-conformance.json case keys : ['expected_refusal', 'expected_verdict', 'id', 'inputs', 'module', 'note', 'rules', 'runner']
+  refusal-coverage-matrix.json keys   : ['code', 'expected_refusal', 'inputs', 'module', 'rule', 'runner']
+  wire-jcs-and-hashes.json: top-level 'role' selection tag present = False
+  constraints-and-schemas.json: top-level 'role' selection tag present = False
+  ledger-scripts-and-opreturn.json: top-level 'role' selection tag present = False
+  trace-01-mail-offline-revoke.json: top-level 'role' selection tag present = False
+  trace-02-guardian-succession-assent.json: top-level 'role' selection tag present = False
+  trace-03-delegation-pool-single-use.json: top-level 'role' selection tag present = False
+  trace-04-agent-guardian-intake.json: top-level 'role' selection tag present = False
+
+== `module = core` security cases a Tier-1 Verifier must pass: 1874
+  Tier-1 Required Specifications cell: Core Wire + `SPEC-02`, `SPEC-03` (§1–4), `SPEC-04`, `SPEC-05`, `SPEC-06` (§1–4, §6)
+  core cases on SPEC-03 §5/§6 entrypoints (RUNNERS.md §4.3): {'auth_challenge': 27, 'auth_upgrade': 16, 'owner_command': 26} = 69
+  core refusal-matrix cases on those entrypoints: [('AUTH_CHALLENGE_EXPIRED', 'auth_challenge'), ('AUTH_CHALLENGE_INVALID', 'auth_challenge'), ('AUTH_KEY_UNPINNED', 'auth_challenge'), ('DEVICE_UNAUTHORIZED', 'owner_command')]
+  core cases whose invocation action is a profile action: {'mail': 216, 'agent': 97, 'com.example': 1}
+  core cases tagged with SPEC-03 §5-6 / SPEC-07 / profile rules: {'SL-MAIL-003': 6, 'SL-IDEN-011': 36, 'SL-IDEN-010': 42, 'SL-SERV-001': 9, 'SL-AGNT-004': 3, 'SL-AGNT-003': 6, 'SL-AGNT-001': 2, 'SL-MAIL-001': 2, 'SL-AGNT-002': 5, 'SL-AGNT-005': 1, 'SL-MAIL-004': 1, 'SL-SERV-003': 6, 'SL-SERV-004': 2, 'SL-MAIL-002': 7}
+CONFIRMED: CONFORMANCE.md requires a Tier-1 Verifier to pass ALL vectors while listing only SPEC-03 §1-4 / SPEC-06 §1-4,§6 and no SPEC-07/profiles as required specifications (69 core cases exercise SPEC-03 §5-6, 313 core cases exercise mail/agent profile actions), and the `role` vector selection tag it advertises exists on no vector

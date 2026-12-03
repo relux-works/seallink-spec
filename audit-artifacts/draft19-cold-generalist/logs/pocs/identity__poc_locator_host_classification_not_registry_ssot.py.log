@@ -1,0 +1,18 @@
+interpreter: Python 3.14.4
+  https://192.0.2.1/x                  registry-lists-only: valid       reference: WIRE_STRING <- refused ONLY by ipaddress.is_global (not in any registry list)
+  https://198.51.100.7/x               registry-lists-only: valid       reference: WIRE_STRING <- refused ONLY by ipaddress.is_global (not in any registry list)
+  https://203.0.113.9/x                registry-lists-only: valid       reference: WIRE_STRING <- refused ONLY by ipaddress.is_global (not in any registry list)
+  https://[2001:db8::1]/x              registry-lists-only: valid       reference: WIRE_STRING <- refused ONLY by ipaddress.is_global (not in any registry list)
+  https://[2001:2::1]/x                registry-lists-only: valid       reference: WIRE_STRING <- refused ONLY by ipaddress.is_global (not in any registry list)
+  https://[2001:10::1]/x               registry-lists-only: valid       reference: WIRE_STRING <- refused ONLY by ipaddress.is_global (not in any registry list)
+  https://[3fff::1]/x                  registry-lists-only: valid       reference: WIRE_STRING <- refused ONLY by ipaddress.is_global (not in any registry list)
+  https://8.8.8.8/x                    registry-lists-only: valid       reference: valid       
+  https://[2606:4700:4700::1111]/x     registry-lists-only: valid       reference: valid       
+  https://127.0.0.1/x                  registry-lists-only: WIRE_STRING reference: WIRE_STRING 
+  https://[2001:20::1]/x               registry-lists-only: WIRE_STRING reference: WIRE_STRING 
+published d17-mut-uri-https-ipv6-blocked: url=https://[2001:db8::1]/x expected=WIRE_STRING reference=('REFUSE', 'WIRE_STRING'); registry-lists-only verdict would be valid
+name value with nostr.relays = wss://relay.example.com -> ('ADMIT', None)
+name value with nostr.relays = wss://[2001:db8::1]     -> ('REFUSE', 'NAME_VALUE_INVALID')   (registry-lists-only: valid)
+name value with nostr.relays = wss://[3fff::1]         -> ('REFUSE', 'NAME_VALUE_INVALID')   (registry-lists-only: valid)
+illustration — same name value, interpreter table without 3fff::/20 (pre-RFC 9637 CPython): ('ADMIT', None); current interpreter: ('REFUSE', 'NAME_VALUE_INVALID')
+CONFIRMED: the reference refuses registry-unlisted ranges via ipaddress.is_global (needed by vector d17-mut-uri-https-ipv6-blocked), so host classification — and with it NAME_VALUE_INVALID for nostr.relays — is not determined by registry/locator-schemes.json

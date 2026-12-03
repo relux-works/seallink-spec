@@ -1,0 +1,13 @@
+prose/companion documents defining a journal entry kind 'boundary': NONE (0 files)
+schema JournalEntry kinds: ['boundary', 'closure', 'log-head', 'manifest-head', 'migration-applied', 'nonce', 'recovery', 'reservation', 'session-state', 'session-use', 'settlement', 'statement-head']
+schema recovery.required = ['fenced_at', 'prev_write_token', 'new_write_token', 'boundary_height', 'boundary_header_time']   (prose :209 lists only fenced_at, boundary_height, boundary_header_time)
+schema boundary.required = ['block_height', 'block_hash', 'header_time']
+published vector d19-mc1-cas-rec-boundary-7200-still-fenced: seeds ['recovery'], expects ('REFUSE', 'JOURNAL_FENCED'), reference -> ('REFUSE', 'JOURNAL_FENCED'), rules=['SL-GRNT-008']
+published vector d19-mc1-cas-bnd-entry-7200-still-fenced: seeds ['recovery', 'boundary'], expects ('REFUSE', 'JOURNAL_FENCED'), reference -> ('REFUSE', 'JOURNAL_FENCED'), rules=['SL-GRNT-008']
+published vector d19-mc1-cas-bnd-entry-7201-cleared-admit: seeds ['recovery', 'boundary'], expects ('ADMIT', None), reference -> ('ADMIT', None), rules=['SL-GRNT-008']
+published vector d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store: iat=1795220000 >= boundary_header_time=1795219910 (cut-off not applicable), burned-uncertain invocation re-presented -> expects ('REFUSE', 'INVOKE_REPLAY'), reference -> ('REFUSE', 'INVOKE_REPLAY')   (prose :212 + :146 read as UNCERTAIN)
+1. recovery(boundary_header_time = fenced_at + 7200) accepted at pos 1; check_continuity() = JOURNAL_FENCED; cut-offs = (None, None)
+2. boundary(header_time = fenced_at + 7250) accepted at pos 2; check_continuity() = None; cut-offs = (750003, 1795219960)
+3. invocation with iat = recovery.boundary_header_time + 10 (< boundary.header_time): REFUSE INVOKE_REPLAY
+3. invocation with iat = boundary.header_time: ADMIT None
+CONFIRMED: journal kind 'boundary' and the two-step recovery/boundary cut-off semantics are mandated by schema+vectors+reference but defined nowhere in prose

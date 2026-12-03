@@ -1,0 +1,10 @@
+a. rebracket_tip = list: check_chain_observation -> EXCEPTION AttributeError: 'list' object has no attribute 'get' | check_rebracket -> CHAIN_CLOCK_ERROR
+b. tip_height = "750000" (string): check_chain_observation -> None (accepted)
+c. ChainViewLineage.required = ['registration', 'updates']; properties never read/written by verifier or adapter: ['expired', 'expires_at_height']
+d. reference reads tx.opreturn_value_sat (not in closed ChainViewTx): True; reads rebracket_tip.clock_watermark (not in closed schema): True
+e. registry keys: critical_forward_only_reserved_range='0x15..0x1f', critical_reserved_range='0x15..0x1f'
+f. case id '...-same-h-admit' expects (REFUSE, CHAIN_TX_CONSTRUCTION)
+g. one linkage input per leaf (272 WU each): <= 1470 leaves in a standard tx, <= 14705 in a full block, spec allows N <= 65536 (prose present: True)
+h. clock_source = operational_memory on main: check_chain_observation -> None (accepted); SPEC-02:173 demands durability: True
+sub-checks: {'a': True, 'b': True, 'c': True, 'd': True, 'e': True, 'f': True, 'g': True, 'h': True}
+CONFIRMED: eight low-severity ledger-slice drifts reproduce (non-dict rebracket_tip crash, string tip_height accepted, schema/prose/reference field drift, duplicate registry key, stale vector id, physically unreachable 0x02 grant batch size, non-durable clock source accepted on main)

@@ -1,0 +1,25 @@
+(a) per-set mapping, SPEC-03:87
+  [DIFF] verify_set_entry(auth) set-head-sha-mismatch               prose=AUTH_KEY_UNPINNED        reference=MANIFEST_MISMATCH | published vector expects MANIFEST_MISMATCH
+  [DIFF] verify_set_entry(auth) set-head-seq-mismatch               prose=AUTH_KEY_UNPINNED        reference=MANIFEST_MISMATCH | published vector expects MANIFEST_MISMATCH
+  [DIFF] verify_set_entry(auth) set-head-net-mismatch               prose=AUTH_KEY_UNPINNED        reference=MANIFEST_MISMATCH | published vector expects MANIFEST_MISMATCH
+  [DIFF] verify_set_entry(auth) set-proof-leaf-mismatch             prose=AUTH_KEY_UNPINNED        reference=MANIFEST_MISMATCH | published vector expects MANIFEST_MISMATCH
+  [DIFF] verify_set_entry(auth) set-proof-root-mismatch             prose=AUTH_KEY_UNPINNED        reference=MANIFEST_MISMATCH | published vector expects MANIFEST_MISMATCH
+  [DIFF] verify_set_entry(devices) tampered Merkle sibling          prose=DEVICE_UNAUTHORIZED      reference=MANIFEST_MISMATCH
+  [DIFF] verify_set_entry(devices) 17 steps                         prose=DEVICE_UNAUTHORIZED      reference=MANIFEST_MISMATCH
+  [DIFF] owner-command: tampered Merkle sibling (devices)           prose=DEVICE_UNAUTHORIZED      reference=MANIFEST_MISMATCH
+  [DIFF] owner-command: 17-step proof (devices)                     prose=DEVICE_UNAUTHORIZED      reference=MANIFEST_MISMATCH
+  [DIFF] owner-command: head.seq mismatch (devices)                 prose=DEVICE_UNAUTHORIZED      reference=MANIFEST_MISMATCH | published vector expects MANIFEST_MISMATCH (d7-oc-wrong-device-list-owner-refuse family)
+  [same] auth-challenge: tampered Merkle sibling (auth)             prose=AUTH_KEY_UNPINNED        reference=AUTH_KEY_UNPINNED | published vector expects AUTH_KEY_UNPINNED
+(b) schema-invalid manifest, SPEC-03:166
+  [same] control: hash-pinned valid manifest                        prose=None                     reference=None
+  [DIFF] hash-pinned manifest with unknown member                   prose=MANIFEST_MISMATCH        reference=WIRE_MEMBER
+  [DIFF] hash-pinned manifest, service.endpoint = loopback          prose=MANIFEST_MISMATCH        reference=WIRE_STRING
+  [DIFF] inline manifest: unknown member AND not the pinned hash    prose=MANIFEST_MISMATCH        reference=WIRE_MEMBER
+(c) owner-command without any owner manifest, SPEC-03:190 vs SPEC-07:75
+  [DIFF] owner-command: owner_manifest missing                      prose=DEVICE_UNAUTHORIZED      reference=MANIFEST_UNAVAILABLE
+(d) migration activate, SPEC-07:44 ('MANIFEST_* propagate verbatim')
+  [same] source manifest unavailable                                prose=MANIFEST_UNAVAILABLE     reference=MANIFEST_UNAVAILABLE
+  [same] source manifest hash mismatch                              prose=MANIFEST_MISMATCH        reference=MANIFEST_MISMATCH
+  [DIFF] dest manifest unavailable                                  prose=MANIFEST_UNAVAILABLE     reference=SERVICE_MIGRATION_INVALID | published vector expects SERVICE_MIGRATION_INVALID (d17-mut-mig-missing-dest-manifest-refuse)
+  [DIFF] dest manifest hash mismatch                                prose=MANIFEST_MISMATCH        reference=SERVICE_MIGRATION_INVALID
+CONFIRMED: 16 probes return a refusal code different from the one the cited prose sentence mandates (per-set mapping, schema-invalid manifest, owner-command missing manifest, migration dest manifest)

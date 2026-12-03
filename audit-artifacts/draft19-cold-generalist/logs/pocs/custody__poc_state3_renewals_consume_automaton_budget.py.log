@@ -1,0 +1,11 @@
+== Part 1: plain renewals by the State-3 former guardian vs the iteration cap (max_automaton_steps=4 -> cap 32) ==
+     0 frame-less renewals of id/child-leo in [749611, 749744) -> ('ADMIT_AUTONOMOUS', None)
+    28 frame-less renewals of id/child-leo in [749611, 749744) -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+    40 frame-less renewals of id/child-leo in [749611, 749744) -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+== Part 2: cost of one evaluation at the DEFAULT budget (max_automaton_steps=1024) ==
+    30 renewals -> ('ADMIT_AUTONOMOUS', None)  0.20s
+    60 renewals -> ('ADMIT_AUTONOMOUS', None)  0.70s
+   120 renewals -> ('ADMIT_AUTONOMOUS', None)  2.65s
+   4x more renewals -> x13.0 verification time (linear would be x4)
+
+CONFIRMED: frame-less State-3 renewals of B_1 are scheduled automaton heights - 28 of them exhaust a 32-iteration cap (ORIGIN_STATUS_INCOMPLETE, recovery blocked) and verification time grows super-linearly at the default budget

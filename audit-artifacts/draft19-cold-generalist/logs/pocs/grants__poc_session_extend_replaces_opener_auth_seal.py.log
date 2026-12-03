@@ -1,0 +1,9 @@
+control: open by A, nobody extends, A's auth seal is revoked
+  open by device-A            -> ADMIT; journaled opener_auth_seal = 4a951fdc3ad7.. (seal_A=4a951fdc3ad7.. seal_B=2bfa9f8d63b3..)
+  seal_A spent (mempool); bearer use with device-A's token -> REFUSE SESSION_INVALID
+attack path: open by A, extend by B, A's auth seal is revoked
+  open by device-A            -> ADMIT; journaled opener_auth_seal = 4a951fdc3ad7.. (seal_A=4a951fdc3ad7.. seal_B=2bfa9f8d63b3..)
+  extend by device-B          -> ADMIT None; session-state(extend).opener_auth_seal = 2bfa9f8d63b3..
+  seal_A spent (mempool); bearer use with device-A's token -> ADMIT None
+  after the revocation: another extend by device-B -> ADMIT None; device-A's token again -> ADMIT None
+CONFIRMED: extend by another enrolled auth key overwrites opener_auth_seal; the opener's token survives revocation of the opener's auth seal

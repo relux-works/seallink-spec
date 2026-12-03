@@ -1,0 +1,14 @@
+single faults: {'stale': ('REFUSE', 'CHAIN_TIP_STALE'), 'bad_wire': ('REFUSE', 'WIRE_MEMBER'), 'bad_policy': ('REFUSE', 'WIRE_MEMBER'), 'bad_target': ('REFUSE', 'TICKET_PROOF_INVALID'), 'dup_notary': ('REFUSE', 'ARTIFACT_POLICY_DENIED'), 'lost_journal': ('REFUSE', 'JOURNAL_LOST')}
+(a) two simultaneous faults - RUNNERS.md:126 fixed order vs reference:
+    lost_journal + bad_wire      RUNNERS first refusal = JOURNAL_LOST             reference = ('REFUSE', 'WIRE_MEMBER')
+    lost_journal + bad_policy    RUNNERS first refusal = JOURNAL_LOST             reference = ('REFUSE', 'WIRE_MEMBER')
+    stale + bad_wire             RUNNERS first refusal = CHAIN_TIP_STALE          reference = ('REFUSE', 'WIRE_MEMBER')
+    stale + bad_policy           RUNNERS first refusal = CHAIN_TIP_STALE          reference = ('REFUSE', 'WIRE_MEMBER')
+    dup_notary + bad_wire        RUNNERS first refusal = ARTIFACT_POLICY_DENIED   reference = ('REFUSE', 'WIRE_MEMBER')
+    dup_notary + bad_target      RUNNERS first refusal = ARTIFACT_POLICY_DENIED   reference = ('REFUSE', 'TICKET_PROOF_INVALID')
+(b) inner-refusal mapping - profile §2 item 5 says TICKET_PROOF_INVALID for both:
+    eternal release anchor at depth 19 with operator_min_depth=20 -> reference ('REFUSE', 'CHAIN_DEPTH_INSUFFICIENT')
+    eternal release anchor violating Witness Profile W           -> reference ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+(c) _PROPAGATE_HARD_ERRS = ['LOG_COMPROMISED', 'CRED_ISSUER_CLOSED', 'JOURNAL_LOST', 'JOURNAL_FENCED', 'CHAIN_MISMATCH', 'CHAIN_VOID', 'CHAIN_UNHEALTHY', 'CHAIN_DISAGREEMENT', 'CHAIN_CLOCK_ERROR', 'CHAIN_TIP_STALE', 'CHAIN_DEPTH_INSUFFICIENT', 'CHAIN_TX_CONSTRUCTION']
+    not in registry/refusal-codes.json: ['CHAIN_VOID', 'CHAIN_DISAGREEMENT']; propagated but absent from profile:42 list: ['CHAIN_DEPTH_INSUFFICIENT', 'CHAIN_TX_CONSTRUCTION']
+CONFIRMED: reference verify_artifact_ticket returns a different first refusal than the RUNNERS.md §3.3 fixed order on 6/6 two-fault inputs, propagates CHAIN_DEPTH_INSUFFICIENT / CHAIN_TX_CONSTRUCTION that profile §2 item 5 maps to TICKET_PROOF_INVALID, and its propagate-set names two unregistered codes

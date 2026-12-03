@@ -1,0 +1,5 @@
+[a-transfer-non-utf8-value     ] Tier-1 adapter history_truncated=True first_error_height=750011 -> resolve_name REFUSE NAME_HISTORY_UNAVAILABLE | Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+[b-registrar-fu-non-utf8-value ] Tier-1 adapter history_truncated=True first_error_height=750010 -> resolve_name REFUSE NAME_HISTORY_UNAVAILABLE | Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+[c-control-transfer-not-json   ] Tier-1 adapter history_truncated=None first_error_height=None -> resolve_name ADMIT | Tier-2 page -> ADMIT
+[d-transfer-non-minimal-push   ] Tier-1 adapter history_truncated=True first_error_height=750011 -> resolve_name REFUSE NAME_HISTORY_UNAVAILABLE | Tier-2 page -> REFUSE TICKET_PROOF_INVALID
+CONFIRMED: a 3-byte non-UTF-8 name value (or a non-minimally pushed value) on a seller-signed transfer or a registrar-funded FIRSTUPDATE makes the registration permanently unresolvable in Tier-1 (NAME_HISTORY_UNAVAILABLE) and Tier-2 (TICKET_PROOF_INVALID) despite the clean owner self-updates that follow; SPEC-02 §3.3 item 3 requires such updates to be inert

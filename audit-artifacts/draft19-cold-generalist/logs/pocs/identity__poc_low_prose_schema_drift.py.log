@@ -1,0 +1,17 @@
+L1 TransportBindingSubject.required=['transport', 'endpoint', 'key_alg', 'key_hex']; SPEC-03:95 has an 'endpoint absent' branch: True
+L2 MigrationExportBundle schema properties=['dest_accept_stmt', 'fencing_statement', 'holder_assent', 'inventory', 'source_journal_commitment', 'source_journal_pos']; SPEC-07:36 closed list mentions holder_assent/dest_accept_stmt: False
+L3 validate_locator_uri(magnet:?xt=urn:btih:0123456789abcdef0123456789ab...&mt=...) = False; SPEC-03:168 lists `mt=`: False
+L4 export item 'docs\\..\\notes.txt'              -> REFUSED (SERVICE_MIGRATION_INVALID)
+L4 export item 'Keys/msg-2026-001.eml'            -> REFUSED (SERVICE_MIGRATION_INVALID)
+L4 export item 'Secrets/msg-2026-002.eml'         -> REFUSED (SERVICE_MIGRATION_INVALID)
+L4 export item 'slides/q3-review.key'             -> REFUSED (SERVICE_MIGRATION_INVALID)
+L4 export item 'backup/id_rsa'                    -> accepted
+L4 export item 'backup/wallet.dat'                -> accepted
+L4 export item 'backup/server.pem.bak'            -> accepted
+L5 ADR-022 says seq cache is outside FencedJournal: True; ADR-018 says `link.nostr`: True; schema link members=['cred', 'grant', 'notary', 'origin', 'release']
+L6 auth-upgrade ADMIT details keys=['account_id', 'upgraded_name']; named auth-challenge ADMIT details keys=['name', 'owner_policy', 'registration']
+L7 card schema has operator/seq/replaces: True; SPEC-03:91 mentions `operator`/`replaces`: False
+L8 RUNNERS.md mentions 'card': False; vectors using origin_bundle.card: ['branch-origin-card-kind-mismatch', 'd8-mk-origin-card-non-dict', 'd8-mk-origin-card-name-mismatch']; vectors with a manifest.sets.card pin: 0; reference has verify_card: False
+L9 spent AuthEntry seal: manifest available -> (refusal, journaled closures) = ('SEAL_SPENT', 1); manifest withheld -> ('MANIFEST_UNAVAILABLE', 0)
+summary: {'L1': True, 'L2': True, 'L3': True, 'L4': True, 'L5': True, 'L6': True, 'L7': True, 'L8': True, 'L9': True}
+CONFIRMED: 9/9 low-severity prose/schema/registry/ADR/vector drifts reproduce (L1-L9)

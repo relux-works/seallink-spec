@@ -1,0 +1,19 @@
+[valid-0x0b] OP_RETURN on the P1->P2 SIGHASH_ALL rotation: 6a05534c4e4b0b2a01cbb3973d9feb338b57fb25cacc0ad3377f9e280d5dc87751ac38208b0a617c8abb710b000000000000
+    Tier-1 (real adapter lineage, history_truncated=None) resolve_name -> ADMIT; _compromised_breaks=[]
+    Tier-2 verify_tier2_name_history_page -> ADMIT None; authorized slnk frames=['0x0b']
+[0x0b-hc-above-inclusion] OP_RETURN on the P1->P2 SIGHASH_ALL rotation: 6a05534c4e4b0b2a01cbb3973d9feb338b57fb25cacc0ad3377f9e280d5dc87751ac38208b0a617c8aae730b000000000000
+    Tier-1 (real adapter lineage, history_truncated=None) resolve_name -> ADMIT; _compromised_breaks=[]
+    Tier-2 verify_tier2_name_history_page -> REFUSE TICKET_PROOF_INVALID; authorized slnk frames=[]
+[0x0b-hc-below-registration] OP_RETURN on the P1->P2 SIGHASH_ALL rotation: 6a05534c4e4b0b2a01cbb3973d9feb338b57fb25cacc0ad3377f9e280d5dc87751ac38208b0a617c8ab9710b000000000000
+    Tier-1 (real adapter lineage, history_truncated=None) resolve_name -> ADMIT; _compromised_breaks=[]
+    Tier-2 verify_tier2_name_history_page -> REFUSE TICKET_PROOF_INVALID; authorized slnk frames=[]
+[malformed-slnk] OP_RETURN on the P1->P2 SIGHASH_ALL rotation: 6a05534c4e4b0b020102
+    Tier-1 (real adapter lineage, history_truncated=None) resolve_name -> ADMIT; _compromised_breaks=[]
+    Tier-2 verify_tier2_name_history_page -> REFUSE TICKET_PROOF_INVALID; authorized slnk frames=[]
+[reserved-0x06] OP_RETURN on the P1->P2 SIGHASH_ALL rotation: 6a05534c4e4b062201000000000000000000000000000000000000000000000000000000000000000000
+    Tier-1 (real adapter lineage, history_truncated=None) resolve_name -> ADMIT; _compromised_breaks=[]
+    Tier-2 verify_tier2_name_history_page -> REFUSE TICKET_PROOF_INVALID; authorized slnk frames=[]
+
+published vector d11-release-0x0b-break-exact-hc-closed (0x0b on a self-update)      -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+same vector, the 0x0b update additionally rotates owner_policy (still SIGHASH_ALL)  -> ('ADMIT', None)
+CONFIRMED: SLNK frames on a SIGHASH_ALL owner_policy rotation are inert in Tier-1 (resolve_name ADMIT, 0x0b break ignored, release at h_anchor>=h_c ADMITs) but evaluated in Tier-2 (0x0b surfaced; bad h_c / malformed / reserved frame => permanent TICKET_PROOF_INVALID)

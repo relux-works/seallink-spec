@@ -1,0 +1,43 @@
+.github/workflows/release.yml:28: accepted release tag names : ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$
+.github/workflows/release.yml:69: Go+Rust gate applies only to : ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$
+.github/workflows/release.yml:71-86: embedded gate script (16 lines), key checks:
+   .github/workflows/release.yml:73: mp = pathlib.Path("conformance/independent-verification.json")
+   .github/workflows/release.yml:77: if doc.get("tag") != tag or doc.get("commit") != commit:
+   .github/workflows/release.yml:81: if lang not in impls or impls[lang].get("status") != "pass":
+   .github/workflows/release.yml:84: if doc.get("vector_suite_sha256") != exp_suites:
+   .github/workflows/release.yml:85: raise SystemExit("ERROR: independent-verification.json vector_suite_sha256 does not match tagged vectors/*.json")
+
+== B. Which signed tag names reach the gate?
+   v1.0.0-draft.19    accepted_by_release_workflow=True  dual_impl_gate_enforced=False
+   v1.0.0-rc1         accepted_by_release_workflow=True  dual_impl_gate_enforced=True
+   v1.0.0             accepted_by_release_workflow=True  dual_impl_gate_enforced=True
+   v1.0.0-rc.1        accepted_by_release_workflow=True  dual_impl_gate_enforced=False
+   v1.0.0-rc1.1       accepted_by_release_workflow=True  dual_impl_gate_enforced=False
+   v1.0.0-rc-1        accepted_by_release_workflow=False dual_impl_gate_enforced=False
+   v1.0.0-pre1        accepted_by_release_workflow=True  dual_impl_gate_enforced=False
+   v1.0.0-beta.1      accepted_by_release_workflow=True  dual_impl_gate_enforced=False
+   v1.0.0-final       accepted_by_release_workflow=True  dual_impl_gate_enforced=False
+   v1.0.1-rc.2        accepted_by_release_workflow=True  dual_impl_gate_enforced=False
+   -> non-draft tag names published WITHOUT the gate: ['v1.0.0-rc.1', 'v1.0.0-rc1.1', 'v1.0.0-pre1', 'v1.0.0-beta.1', 'v1.0.0-final', 'v1.0.1-rc.2']
+
+== A. Can a tagged commit carry a manifest naming its own commit hash?
+   attempt 1: manifest.commit=215a683c410f  TAG_COMMIT=20b330fc61b5  gate exit=1: ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/215a683c410f430abbd8f683d5490302df2759d4 vs v1.0.0-rc1/20b330fc61b5e3a4ac13da11a1b96b01d98a4295
+   attempt 2: manifest.commit=20b330fc61b5  TAG_COMMIT=cee54d56e7d7  gate exit=1: ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/20b330fc61b5e3a4ac13da11a1b96b01d98a4295 vs v1.0.0-rc1/cee54d56e7d7bb38ae2106e8244da6a315155f76
+   attempt 3: manifest.commit=cee54d56e7d7  TAG_COMMIT=ee6ff6a30f2f  gate exit=1: ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/cee54d56e7d7bb38ae2106e8244da6a315155f76 vs v1.0.0-rc1/ee6ff6a30f2faab3551589ef7fd7f8c9c278a8d4
+   attempt 4: manifest.commit=ee6ff6a30f2f  TAG_COMMIT=c512008640dc  gate exit=1: ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/ee6ff6a30f2faab3551589ef7fd7f8c9c278a8d4 vs v1.0.0-rc1/c512008640dca3e495da54e9ad32e10b1d2737eb
+   attempt 5: manifest.commit=c512008640dc  TAG_COMMIT=a4d748868cfa  gate exit=1: ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/c512008640dca3e495da54e9ad32e10b1d2737eb vs v1.0.0-rc1/a4d748868cfa034182a69429268cf6aded18e73a
+
+== C. What the gate accepts once tag/commit match (hypothetically): a 5-key self-declaration
+   manifest keys: ['commit', 'implementations', 'tag', 'vector_suite_sha256']  implementations: [{'language': 'go', 'status': 'pass'}, {'language': 'rust', 'status': 'pass'}]
+   gate exit=0: OK: RC/Final independent Go + Rust conformance manifest verified for v1.0.0-rc1 @ c512008640dca3e495da54e9ad32e10b1d2737eb.
+
+== What the governance documents say the gate requires
+   CONFORMANCE.md:64: ...c and JSON stacks built strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS.md`) pass **100%** of all 9 `vectors/*.json` suites with byte-identical NDJSON outputs (identical object IDs, digests, content addresses, refusal codes, and journal commitments) alongside ...
+   OPEN-QUESTIONS.md:21: ...emas/`, `registry/`, and `vectors/RUNNERS.md` (without reading the Python reference verifier) and pass **100%** of all 9 `vectors/*.json` suites with byte-identical NDJSON alongside live two-node `nc28.0` regtest execution of `conformance/traces-regtest/run_traces_regtest.py` (**T...
+   decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:29: ...tract.schema.json` (58 closed runners, zero empty `{}` subschemas, zero Python-only fixture shortcuts). Freezing `v1.0.0-rc1` (and final `v1.0.0`) is mechanically gated in `release.yml` on signed **`conformance/independent-verification.json`** proving **both** blind clean-room **Go and Rust** i...
+   occurrences of 'NDJSON' where an output format would have to be defined: {'vectors/RUNNERS.md': 0, 'schemas/*.json': 0, 'tools/*.py': 0, '.github/workflows/*.yml': 0, 'README.md': 0}
+   occurrences of 'independent-verification' outside release.yml/ADR-037:   {'CONFORMANCE.md': 0, 'OPEN-QUESTIONS.md': 0, 'README.md': 0, 'vectors/RUNNERS.md': 0, 'schemas/*.json': 0, 'conformance/floor.json': 0, 'tools/*.py': 0}
+   gate script mentions ndjson/trace/regtest/signature: {'ndjson': False, 'trace': False, 'regtest': False, 'sig': False}
+
+== D. .github/workflows/deploy-site.yml:30: `workflow_dispatch` entry point; occurrences of 'independent-verification' / 'rc[0-9]' gate in deploy-site.yml: 0 / 0 (a signed rc/final tag can be deployed to seallink.org with live $id schemas without the dual-impl manifest)
+CONFIRMED: release.yml's rc1 dual-impl gate (a) cannot pass because the in-tree manifest must contain its own commit hash, (b) is skipped for accepted non-draft tag names such as v1.0.0-rc.1, and (c) checks only a self-declared status + vector hashes, not the byte-identical-NDJSON / Traces 01-09 conditions stated in CONFORMANCE.md, OPEN-QUESTIONS.md and ADR-037 (NDJSON format and manifest schema are undefined)

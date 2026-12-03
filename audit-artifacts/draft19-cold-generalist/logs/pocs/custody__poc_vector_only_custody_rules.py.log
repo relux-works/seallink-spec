@@ -1,0 +1,20 @@
+== (i) pre-offer custody break on B_2 ==
+   B_2 update h=749400 sighash=None owner_authored=True custody_broken=False value:-
+   B_2 update h=749420 sighash=[2] owner_authored=False custody_broken=True value:-
+   B_2 update h=749450 sighash=[1] owner_authored=True custody_broken=False value:-
+   B_2 update h=749644 sighash=[1] owner_authored=True custody_broken=False value:link.origin
+   0x13 @749500; T_offer = clean SIGHASH_ALL self-update @749450 by the incoming owner; Step 3 @749644
+   published expectation: ADMIT_AUTONOMOUS id/alice-v1 rejected | reference: ('ADMIT_AUTONOMOUS', None) {'capacity': 'autonomous', 'active': 'id/alice-v1', 'recovery_burned': False, 'recovery_events': [], 'rebind_events': ['rejected']}
+   control (same history, 749420 transfer signed SIGHASH_ALL): {'capacity': 'autonomous', 'active': 'id/alice-v2', 'recovery_burned': False, 'recovery_events': [], 'rebind_events': ['promoted']}
+== (ii) second on-chain-valid T_rec while the first 0x0c is pending ==
+   T_rec b0d59d76 @h=749600: valid 0x0c frame=True WitnessProfileW=True continuation_outputs=1
+   T_rec 25416e42 @h=749650: valid 0x0c frame=True WitnessProfileW=True continuation_outputs=1
+   delay_blocks = 144 -> first 0x0c pending during [749600, 749744)
+   published expectation: expect_recovery_burned = True | reference: {'capacity': 'ward', 'active': 'id/d17-b03-b2', 'recovery_burned': True, 'recovery_events': ['recovery_burned', 'promoted'], 'rebind_events': []}
+== (iii) 0x13 becomes inert at a binding-count cap coupled to the step-budget knob ==
+   vector as published (max_automaton_steps=2, at_height=749750): {'capacity': 'autonomous', 'active': 'id/alice-v2', 'recovery_burned': False, 'recovery_events': [], 'rebind_events': ['promoted', 'rejected']}
+   same chain, max_automaton_steps=3                            : RECOVERY_FORBIDDEN
+   same chain, default max_automaton_steps=1024                 : RECOVERY_FORBIDDEN
+   cap formula in reference: min(257, max(2, max_automaton_steps)) -> 257 bindings at defaults; prose: none
+
+CONFIRMED: published vectors pin three custody rules missing from/contradicting prose: (i) pre-offer custody break on B_2 voids 0x13, (ii) a valid 2nd T_rec during a pending 0x0c burns recovery, (iii) 0x13 turns inert at a binding-count cap tied to max_automaton_steps

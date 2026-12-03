@@ -1,0 +1,5 @@
+majority T = 2000000000; former guardian's 0x10 on id/child-leo @ 749610 with block MTP 2000000050 (>= T: True)
+bundle A (majority opening disclosed): {'verdict': 'ADMIT_AUTONOMOUS', 'active_binding': 'id/child-leo-rec', 'binding_id': '618a594ff02f', 'effective_owner_is_K_s': False, 'recovery_events': ['promoted']}
+bundle B (majority opening withheld) : {'verdict': 'ADMIT_AUTONOMOUS', 'active_binding': 'id/child-leo', 'binding_id': '8bf83d8c00cf', 'effective_owner_is_K_s': True, 'recovery_events': ['cancelled_restored']}
+
+CONFIRMED: same confirmed chain, two definitive verdicts - with the majority opening the origin is ADMIT_AUTONOMOUS on id/child-leo-rec (veto void), without it ADMIT_AUTONOMOUS on the superseded id/child-leo (veto honoured)

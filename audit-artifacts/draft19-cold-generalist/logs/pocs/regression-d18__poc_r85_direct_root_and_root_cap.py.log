@@ -1,0 +1,13 @@
+[vector] d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse: rules=['SL-GRNT-010'] expected=(REFUSE, GRANT_CHILD_WIDER)
+         proof_path len=1, root q.max=5, pool.max=10
+[ref] reference verdict: ('REFUSE', 'GRANT_CHILD_WIDER');  same pipeline without the depth-1 R8.5 re-check (prose §2.2 ceiling only): ('REFUSE', 'QUOTA_EXCEEDED')
+[rules] SL-AUTH-006 declared in spec/profiles/CONFORMANCE: False
+[spec] 9. **Re-delegation checks (depth 2, `§3`):** Check in strict order: parent delegation rights & depth `<= 2` (`GRANT_NOT_...
+
+[spec] definitions of root_cap(q): NONE; cap(g, q) definition present: True
+[R8.5] root caps sharing q: [10, 4], pool 8, rows*cap = 4*2 = 8 -> reference (max) accepts: True; min reading accepts: False; sum reading accepts: True
+[ref] direct use via cap A (q.max 10): ('ADMIT', None)  -> ceiling max(0, 10-8)=2
+[ref] direct use via cap B (q.max 4):  ('REFUSE', 'QUOTA_EXCEEDED')  -> reference ceiling max(0, 4-8)=0; with root_cap=max(10,4) the §2.2 ceiling would be 2 -> ADMIT
+
+results: {'part1': True, 'part2': True}
+CONFIRMED: depth-1 delegating-root R8.5 behaviour is fixed only by a vector citing an undeclared rule (prose yields QUOTA_EXCEEDED, vector GRANT_CHILD_WIDER), and root_cap(q) is undefined - the reference itself uses MAX for validation but per-capability max for the direct ceiling

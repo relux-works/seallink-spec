@@ -1,0 +1,21 @@
+== Side (1): defective target burns recovery, B_k stays alive
+  spec/SPEC-04-origin-and-guardianship.md:62: ...ct >= h_13 + D`), `OP_NAME_FIRSTUPDATE` (`updates[0]`) **MUST** be self-funded (`firstupdate_self_funded == true`, spending a native SegWit `OP_NAME_NEW` with identical trailing script and strict `SIGHASH_ALL`) AND **MUST** commit `{"link":{"origin":"<origin_id_64hex>"}}` (refusing **`ORIGIN_BINDING_INVALID`** on `binding_seal` or burning recovery on `recovery_seal` if absent, non-self-funded, or mismatched) so cold ...
+  decisions/ADR-021-80-byte-self-describing-0x13-and-0x0c-recovery.md:36: ...   - Any malformed `0x0c` (Profile W failure, missing continuation, `FIRSTUPDATE > h_r`, invalid preimage — never poisoned by a trailing-whitespace duplicate of a valid preimage) **burns only `recovery_seal` (`recovery_burned = True`)** while keeping active binding `B_k` alive (`6a`). The legacy `state3_locked_tail` waiver is **removed** (`D19-DEC-2D`),...
+== Side (2): burn only on on-chain T_rec defects; defective target => ORIGIN_BINDING_INVALID after promotion
+  spec/SPEC-04-origin-and-guardianship.md:208: ..._burned`! `recovery_burned` triggers **strictly** from confirmed on-chain `T_rec` defects: Witness Profile `W` failure, missing/invalid `0x0c` `OP_RETURN` frame, or count of `both_of_2(disposer_pk, arbiter_pk)` continuation outputs `!= 1`....
+  spec/SPEC-04-origin-and-guardianship.md:212: ...runcated; `ORIGIN_BINDING_INVALID` if the presented active `B_k` JSON violates `object_id`, `seq`, `supersedes_binding_id`, `h_firstupdate <= h_rec`, `firstupdate_self_funded == true`, script, or `link.origin == origin_id`)....
+  spec/SPEC-04-origin-and-guardianship.md:225: ...)` | Admits **`B_{k+1}`** strictly once valid matching off-chain `B_{k+1}` (`id == H`) and clean target lineage are presented (`ORIGIN_STATUS_INCOMPLETE` if `B_{k+1}` withheld or truncated; `ORIGIN_BINDING_INVALID` if `B_{k+1}` violates invariants); `B_k` permanently superseded. |...
+
+== Published vector d17-b02-recovery-firstupdate-non-self-funded-burns
+   note: D19-DEC-2B / D17-B02: On-chain-valid 0x0c promotes unconditionally; candidate whose sole update is a non-self-funded OP_NAME_FIRSTUPDATE refuses ORIGIN_BINDING_INVALID (zero split-brain rollback).
+   oracle verdict with candidate B_2 presented : ('REFUSE', 'ORIGIN_BINDING_INVALID')   (expected ('REFUSE', 'ORIGIN_BINDING_INVALID'))
+   same chain, only the OLD binding B_1 presented: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')   <- B_1 is NOT 'kept alive'
+   historical sweep (at_height -> refusal, recovery_burned):
+      h=749700: refusal=RECOVERY_FORBIDDEN recovery_burned=None
+      h=749800: refusal=ORIGIN_BINDING_INVALID recovery_burned=None
+      h=749900: refusal=ORIGIN_BINDING_INVALID recovery_burned=None
+      h=750000: refusal=ORIGIN_BINDING_INVALID recovery_burned=None
+      h=750100: refusal=ORIGIN_BINDING_INVALID recovery_burned=None
+
+== Contrast: a real on-chain T_rec defect (branch-recovery-bad-0x0c-tx): ('ADMIT_WARD', None), expect_recovery_burned=True  <- this is what 'burn + keep B_k' looks like
+CONFIRMED: SPEC-04 §2.2(3) and ADR-021 say a defective recovery target burns recovery_seal and preserves B_k, while SPEC-04 §6, the reference and vector d17-b02-recovery-firstupdate-non-self-funded-burns promote the recovery and then refuse ORIGIN_BINDING_INVALID with B_k superseded (opposite custody outcomes)

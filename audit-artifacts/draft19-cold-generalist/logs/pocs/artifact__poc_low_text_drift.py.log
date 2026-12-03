@@ -1,0 +1,6 @@
+(a) schema:63 says SIGHASH_ALL: True; registry/object-types.json:454 says SIGHASH_ALL: True; profile:84 accepts other sighash types: True; vector d11-tier2-spv-non-sighash-all-owner-authored-false-admit -> ('ADMIT', None)
+(b) profile:58 says recent_11_times 'if present': True; schema TrustedHeaderCheckpoint.required contains it: True
+(c) registry optional_params for 'sha256': ['media_type', 'filename']; ticket with params={'not_a_registered_param': 'x', 'filename': 'attacker-chosen-name.exe'} (differs from the notarized identities) -> ('ADMIT', None)
+(d) vector id 'd12-b3-auxpow-parent-bip9-bit8-admit' expects ('REFUSE', 'TICKET_PROOF_INVALID')
+(e) reference: nVersion=2 @ main height 100 valid=False, nVersion=1 valid=True; profile:94 conditions chain_id on height >= nLegacyBlocksBefore: True; profile states 'only nVersion == 1 may omit the chain id': False
+CONFIRMED: 5 editorial drifts confirmed: stale 'SIGHASH_ALL' descriptions (schema + registry), recent_11_times optional-vs-required, registry optional_params not enforced / ticket params unauthenticated, vector id '...-admit' expecting REFUSE, pre-19200 IsLegacy rule missing from prose

@@ -1,0 +1,7 @@
+registry/actions.json risk_class: mail/send=1 (every capability of the backing grant is Class 1)
+tip_age=3600s  verify_session_open -> ADMIT None  journal=['manifest-head', 'session-state']   | check_chain_observation: Class1=None Class2=None
+tip_age=4000s  verify_session_open -> ADMIT None  journal=['manifest-head', 'session-state']   | check_chain_observation: Class1=CHAIN_TIP_STALE Class2=None
+tip_age=5400s  verify_session_open -> ADMIT None  journal=['manifest-head', 'session-state']   | check_chain_observation: Class1=CHAIN_TIP_STALE Class2=None
+tip_age=5401s  verify_session_open -> REFUSE CHAIN_TIP_STALE  journal=[]   | check_chain_observation: Class1=CHAIN_TIP_STALE Class2=CHAIN_TIP_STALE
+published vectors: session_open steps=79, of which with 3600<tip_age<=5400: 0; verdict cases=14, in band: 0
+CONFIRMED: session-open is admitted (and journaled) up to tip_age 5400 s although prose/RUNNERS default to Class 1 (3600 s); no vector pins either

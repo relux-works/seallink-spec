@@ -1,0 +1,17 @@
+== Part 1: published vectors require ADMIT where the literal prose order says ORIGIN_STATUS_INCOMPLETE ==
+d12-h1-unknown-preimage-0x13-ignored-on-ward-admit
+   owner-authored 0x13 with unprovable b2_reg: {'on': 'id/child-leo', 'h_13': 749500, 'sighash': [1], 'delay': 144, 'b2_reg_lineage_in_chainview': False, 'b2_txid_in_txs': False, 'b2_txid_in_absent_txids': False}
+   published expectation: ADMIT_WARD None | reference: ('ADMIT_WARD', None)
+d11-0x13-awaiting-activation-forbids-second-0x13
+   owner-authored 0x13 with unprovable b2_reg: {'on': 'id/alice-v2', 'h_13': 749750, 'sighash': [1], 'delay': 144, 'b2_reg_lineage_in_chainview': False, 'b2_txid_in_txs': False, 'b2_txid_in_absent_txids': False}
+   published expectation: ADMIT_AUTONOMOUS None | reference: ('ADMIT_AUTONOMOUS', None)
+
+== Part 2: same chain, three node-local views of b2_reg_txid; a valid 0x0c recovery follows the 0x13 ==
+node answers RPC -5 (txid in absent_txids)                  -> ('ADMIT_AUTONOMOUS', None) (0x13 inert, recovery promoted)
+node holds the tx UNCONFIRMED in its mempool (in txs)       -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+node holds it only in a stale block (adapter emits nothing) -> ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+adapter _get_raw_tx: RPC -5 -> None | absent_txids = ['cb2bc90d'] (only the -5 txid)
+adapter _get_raw_tx: mempool tx -> returned unconfirmed: True
+adapter _get_raw_tx: tx known only from a non-active block -> None and NOT in absent_txids: True
+
+CONFIRMED: (1) vectors/reference evaluate 0x13 preconditions before b2_reg existence, contradicting the 'First, check ...' order of SPEC-04 §6.1; (2) a b2_reg_txid known only unconfirmed/stale is neither absent nor inert -> ORIGIN_STATUS_INCOMPLETE that also blocks a valid 0x0c recovery, while a node answering RPC -5 admits

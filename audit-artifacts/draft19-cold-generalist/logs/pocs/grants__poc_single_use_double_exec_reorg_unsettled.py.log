@@ -1,0 +1,9 @@
+single_use grant 8e97a0d583d8..  tip height 750010; chain A tip ad031c77e0.. has T1; chain B tip adf637dad9.. has T2
+1. I1 + T1 on chain A                         -> ADMIT None (reserved); effect #1 starts
+2. crash + witness-verified restart, retry I1  -> UNCERTAIN None (as specified)
+   I2 while chain still shows T1               -> REFUSE SEAL_SPENT
+3. 1-block reorg (T2 wins), I2 + T2 on chain B -> ADMIT None (reserved); effect #2 starts
+   journal now holds 2 single_use reservations for the same grant: [('f78564667a', '18127f3959'), ('f3f6651797', '621bd35c60')]
+control a: uncertain settlement of I1 committed (ADMIT), then reorg + I2 -> REFUSE INVOKE_REPLAY
+control b: recovery entry after I1's reservation, then reorg + I2                -> REFUSE INVOKE_REPLAY
+CONFIRMED: while invocation I1 of a single_use grant is reserved-but-unsettled, a re-orged 0x11 spend lets a second invocation I2 be admitted (two effects, one single_use grant)

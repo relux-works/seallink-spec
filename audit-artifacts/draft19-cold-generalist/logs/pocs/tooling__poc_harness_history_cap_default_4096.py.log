@@ -1,0 +1,12 @@
+tools/build_security_suite.py:76: max_history_steps=inp.get("max_history_steps", 4096),
+vectors/RUNNERS.md:40: | Max name-history walk entries | `profile.max_name_history_entries` | `16384` (consensus `LedgerBindingProfile` paramet
+Tier1Verifier() default max_history_steps = 16384
+  lineage of  4096 owner-authored updates, consensus-16384  -> ('ADMIT', None)
+  lineage of  4096 owner-authored updates, harness-default  -> ('ADMIT', None)
+  lineage of  4097 owner-authored updates, consensus-16384  -> ('ADMIT', None)
+  lineage of  4097 owner-authored updates, harness-default  -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+  lineage of 16384 owner-authored updates, consensus-16384  -> ('ADMIT', None)
+  lineage of 16385 owner-authored updates, consensus-16384  -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+published runner-dispatched cases: longest name lineage = 13 updates; explicit max_history_steps overrides = [('bnd-name-history-exact-max-steps-admit', 2)]
+
+CONFIRMED: the conformance harness evaluates every vector with a 4096-entry name-history cap (RUNNERS.md and SPEC-02 say consensus 16384); a 4097-entry lineage is NAME_HISTORY_UNAVAILABLE under the harness but ADMIT under the consensus value, and no published vector pins the 16384/16385 boundary

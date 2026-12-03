@@ -1,0 +1,7 @@
+holder=id/alice service_type=mail label=work source=id/msrc-poc-stale dest=id/mdst-poc-stale
+  1. activate current migration  (journal_pos=10, id=e45e2fa9) -> ('ADMIT', None)
+  2. replay the same migration_id                                    -> ('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  3. activate OLDER migration    (journal_pos=5,  id=1d2ea088) -> ('ADMIT', None)
+     migration-applied: {'holder_name': 'id/alice', 'inventory_sha256': '90b705ae', 'migration_id': 'e45e2fa9', 'recorded_at': 1795220010, 'source_name': 'id/msrc-poc-stale'}
+     migration-applied: {'holder_name': 'id/alice', 'inventory_sha256': '45571552', 'migration_id': '1d2ea088', 'recorded_at': 1795220010, 'source_name': 'id/msrc-poc-stale'}
+CONFIRMED: a stale fully-signed migration (lower journal_pos) for the same holder/service_type/label/source/dest is ADMITted after the current one; uniqueness is per migration_id only and migration-applied records carry no label/journal_pos

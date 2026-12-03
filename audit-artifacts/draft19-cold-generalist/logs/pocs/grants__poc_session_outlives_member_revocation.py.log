@@ -1,0 +1,8 @@
+parent template recipient_rule.mode = member_class (operator id/alice); child recipient = id/bob-member
+session open by the member                         -> ADMIT None
+bearer use, member-entry seal unspent              -> ('ADMIT', None)
+member-entry seal spent (mempool):
+  signed invocation by the same recipient          -> ('REFUSE', 'GRANT_CHILD_WIDER')
+  session extend by the same recipient             -> ('REFUSE', 'GRANT_CHILD_WIDER')
+  bearer use with the already-issued token         -> ('ADMIT', None)   (session-use entries journaled: 2)
+CONFIRMED: per-use bearer verification does not re-check member_class membership; a revoked member's token stays valid until session exp

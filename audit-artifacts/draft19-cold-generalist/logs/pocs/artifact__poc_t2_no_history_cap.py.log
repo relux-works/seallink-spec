@@ -1,0 +1,11 @@
+verifier: max_history_steps=3 (default profile.max_name_history_entries=16384); history has 5 confirmed updates
+Tier-1 resolve_name (5 updates > cap 3) -> REFUSE NAME_HISTORY_UNAVAILABLE
+Tier-2 single page with 5 updates -> ADMIT None
+Tier-2 page updates [0, 1] (expected_cursor=None) -> ADMIT None
+Tier-2 page updates [2, 3] (expected_cursor=set) -> ADMIT None
+Tier-2 page updates [4] (expected_cursor=set) -> ADMIT None
+Tier-2 verifier-carried cursor walk verified 5 updates; returned cursor keys carry no counter
+verify_tier2_name_history_page references the history bound: False
+NameHistoryCursor fields: ['height', 'name', 'owner_policy', 'registration', 'registration_height', 'txid', 'vout'] (additionalProperties=False)
+PROFILE-artifact-v1.md mentions 16384 / max_name_history_entries: False
+CONFIRMED: Tier-1 refuses a history longer than the name-history bound (NAME_HISTORY_UNAVAILABLE) while Tier-2 admits it (single page and cursor walk); the Tier-2 prose, verifier and cursor schema have no cumulative bound

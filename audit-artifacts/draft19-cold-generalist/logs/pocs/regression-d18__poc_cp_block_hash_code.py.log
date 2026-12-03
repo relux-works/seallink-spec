@@ -1,0 +1,7 @@
+spec/SPEC-05-contracts-and-credentials.md:182: ...s_count`** [`Uint53`], and optional **`root_log_id`** [`Hex64`]) strictly after reaching `required_depth` and confirming `cp_tx.block_hash` (missing `block_hash` refuses `CHAIN_UNHEALTHY`)
+vector d12-mut-cp-missing-block-hash-chain-unhealthy: runner=log_checkpoint expected=(REFUSE, CRED_ANCHOR_MISSING) journal_present=True
+  checkpoint tx fields: ['block_time', 'confirmed_height', 'inputs', 'opreturn_hex', 'outputs'] (confirmed_height=749200, block_hash present=False)
+  note: SL-LDGR-015 / SPEC-02 §2.2: Checkpoint tx lacking a verified 64-hex block_hash in chain.blocks is unconfirmed -> CRED_ANCHOR_MISSING.
+  reference harness result: ('REFUSE', 'CRED_ANCHOR_MISSING')
+  registry CRED_ANCHOR_MISSING: Signed-form credential or notary anchor (0x09 / 0x04) missing or below required depth.
+CONFIRMED: SPEC-05:182 mandates CHAIN_UNHEALTHY for a 0x14 tx missing block_hash, but vector d12-mut-cp-missing-block-hash-chain-unhealthy (and the reference) require CRED_ANCHOR_MISSING

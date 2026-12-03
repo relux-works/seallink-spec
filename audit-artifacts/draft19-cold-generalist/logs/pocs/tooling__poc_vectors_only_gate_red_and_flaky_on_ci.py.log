@@ -1,0 +1,9 @@
+committed gate thresholds (ci.yml / release.yml matrix): {'refusal-return': '98.5', 'wrong-code': '99.3', 'boundary': '99.5', 'logic': '99.3'}
+published claims (CHANGELOG.md draft.19 entry): {'boundary': '356/357', 'logic': '638/641', 'wrong-code': '749/753', 'refusal-return': '934/948'}, '0 timeouts'
+tools/mutation_audit.py:1272: timeout_s=120.0,
+  GitHub attempt 1, mode=boundary: 351/357 = 98.3% in 1293.3s on 4 workers; timeouts=6 | gate 99.5% -> FAIL | claimed 356/357 -> NOT reproduced | every miss is a timeout: True
+  GitHub attempt 1, mode=logic: 633/641 = 98.8% in 1747.3s on 4 workers; timeouts=8 | gate 99.3% -> FAIL | claimed 638/641 -> NOT reproduced | every miss is a timeout: True
+  jobs skipped in the Release run because of the failed gate: ['Bundle & Publish Release', 'Deploy seallink.org (Post-Gate)']
+  GitHub attempt 2 (re-run, same sha fe8cc22), mode=boundary: 356/357 = 99.7% in 1100.1s; timeouts=0 -> gate pass -> release published
+
+CONFIRMED: on the unmodified tag the vectors-only mutation gate failed in both the Release run (boundary 98.3% < 99.5%) and the CI run (logic 98.8% < 99.3%) purely through 120 s per-mutant timeouts (publish + deploy skipped); an unchanged re-run then scored 356/357 with 0 timeouts and published the release — the gate verdict depends on runner speed, not on the tree

@@ -1,0 +1,12 @@
+SPEC-01:74 verifier list : `admit_and_reserve`, `verify_session_open`, `verify_owner_command`, `verify_statement`, `verify_auth_challenge`, `verify_auth_upgrade`
+SPEC-01:74 normative tail: An unconfigured or mismatched `expected_rp_id` MUST fail closed **`WIRE_SIGNATURE`**.
+RUNNERS.md §3.3          : `sets.auth` `AuthEntryProof` + seal + signature & FIDO2 `expected_rp_id`/`expected_hosts` (`WIRE_SIGNATURE`) -> post-auth `manifest-head` + `nonce` jo
+registry AUTH_CHALLENGE_INVALID: Wrong audience, rp_id mismatch, reused/unknown nonce, provisional policy failure, or upgrade binding mismatch.
+
+published case                                                 runner          vector expects           reference returns        SPEC-01:74
+d16-b04-fido2-expected-rp-id-mismatch-refuse                   auth_challenge  AUTH_CHALLENGE_INVALID   AUTH_CHALLENGE_INVALID   WIRE_SIGNATURE
+d15-hw-auth-challenge-fido2-rpid-service-mismatch-refuse       auth_challenge  AUTH_CHALLENGE_INVALID   AUTH_CHALLENGE_INVALID   WIRE_SIGNATURE
+d15-hw-auth-upgrade-fido2-bad-rpid-refuse                      auth_upgrade    AUTH_CHALLENGE_INVALID   AUTH_CHALLENGE_INVALID   WIRE_SIGNATURE
+d17-mut-owner-cmd-fido2-rp-mismatch-refuse                     owner_command   WIRE_SIGNATURE           WIRE_SIGNATURE           WIRE_SIGNATURE
+d19-mc6-stmt-expected-pol-fido2-rpid-mismatch-refuse           statement       WIRE_SIGNATURE           WIRE_SIGNATURE           WIRE_SIGNATURE
+CONFIRMED: published vectors + reference refuse a mismatched FIDO2 rp_id on auth-challenge/auth-upgrade with AUTH_CHALLENGE_INVALID while SPEC-01 §4.1 rule 1 (and RUNNERS.md §3.3) mandate WIRE_SIGNATURE

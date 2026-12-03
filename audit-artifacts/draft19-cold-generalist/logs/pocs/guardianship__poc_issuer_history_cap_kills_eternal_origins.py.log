@@ -1,0 +1,9 @@
+consensus cap (LedgerBindingProfile.max_name_history_entries) = 16384;  origin anchored at h_origin = 749000, tip = 750600
+issuer id/civil-registry: published lineage has 2 entries; all added updates are confirmed at >= 749400 (> h_origin)
+
+issuer lineage = 16384 entries : live tip -> ADMIT_WARD   [15 s]
+issuer lineage = 16385 entries : live tip -> ORIGIN_UNVERIFIED
+                               historical at_height=749350 (16383 of the updates did not exist yet) -> ORIGIN_UNVERIFIED
+                               historical_existence_only (eternal-credential subject path)        -> ORIGIN_UNVERIFIED
+
+CONFIRMED: the issuer's 16385th name update (confirmed long after h_origin) turns its 'eternal' origin certificate ORIGIN_UNVERIFIED at tip, at historical heights and on the historical_existence_only path — irreversibly

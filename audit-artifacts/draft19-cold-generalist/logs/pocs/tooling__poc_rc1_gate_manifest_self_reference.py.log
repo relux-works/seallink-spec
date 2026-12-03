@@ -1,0 +1,13 @@
+gate extracted verbatim from .github/workflows/release.yml (heredoc opens at line 70, 16 lines)
+fields the gate reads from the manifest: ['commit', 'implementations', 'language', 'status', 'tag', 'vector_suite_sha256']
+evidence-binding constructs present in the gate (signature / NDJSON digest / regtest trace): NONE
+  attempt 0: manifest.commit=f3546394e58a  tagged commit=d469470b0dc6  gate exit=1  -> ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/f3546394e58a156795642cc320f09e8c3de3a5cd 
+  attempt 1: manifest.commit=d469470b0dc6  tagged commit=20d5f79a1237  gate exit=1  -> ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/d469470b0dc641eb29e5d68dc81b95dc56adfba1 
+  attempt 2: manifest.commit=20d5f79a1237  tagged commit=35def9e485b4  gate exit=1  -> ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/20d5f79a123748481075098ae7704b41f076a143 
+  attempt 3: manifest.commit=35def9e485b4  tagged commit=4fed52b5ccdf  gate exit=1  -> ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/35def9e485b4f0691c2e11948c5cf464ba534bb5 
+  attempt 4: manifest.commit=4fed52b5ccdf  tagged commit=bf55cb00918d  gate exit=1  -> ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/4fed52b5ccdf85d9b94932cbe433d2ea75c0ec42 
+  attempt 5: manifest.commit=bf55cb00918d  tagged commit=60266f718cba  gate exit=1  -> ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/bf55cb00918d888062443dfb8127dc30489138cf 
+  attempt 6: manifest.commit=60266f718cba  tagged commit=439e96f71075  gate exit=1  -> ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/60266f718cbac1c68a80d5b608ead27107f1da9f 
+  attempt 7: manifest.commit=439e96f71075  tagged commit=9311b068f27c  gate exit=1  -> ERROR: independent-verification.json tag/commit mismatch: v1.0.0-rc1/439e96f710755bb8896e8e1660c94228abb63176 
+
+CONFIRMED: release.yml:77 demands manifest.commit == the commit that contains the manifest (hash self-reference) — the RC/Final gate rejects every correctly-filled manifest, so `v1.0.0-rc1` cannot be published by this workflow as written

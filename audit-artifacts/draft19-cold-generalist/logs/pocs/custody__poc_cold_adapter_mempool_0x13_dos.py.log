@@ -1,0 +1,11 @@
+== (a) third-party mempool transactions ==
+baseline: names=['id/honest'] node_reachable=True rpc_calls=16 check_chain_observation=None
+with 64 unconfirmed stranger txs carrying SLNK 0x13 frames:
+   names discovered=64 node_reachable=False rpc_calls=2867 (name_history=64, getrawtransaction=2715)
+   Tier1Verifier.check_chain_observation -> CHAIN_UNHEALTHY
+with ONE such mempool tx: names=['d/unrelated-00', 'id/honest'] node_reachable=True rpc_calls=136 (x8.5 vs baseline; grows with the victim-unrelated name's history length)
+== (b) lawful 70-hop voluntary rebind chain vs the hard-coded 64-pass discovery cap ==
+   chain of 70 confirmed 0x13 hops, max_hint_names=1000: discovered=65 node_reachable=False
+   same chain entered 10 hops later (60 hops left)        : discovered=61 node_reachable=True
+
+CONFIRMED: 64 stranger mempool txs with SLNK 0x13 OP_RETURNs flip every cold ChainView to node_reachable=False (CHAIN_UNHEALTHY) and one such tx forces foreign name-history downloads; rebind chains longer than 64 hops are unbuildable regardless of max_hint_names

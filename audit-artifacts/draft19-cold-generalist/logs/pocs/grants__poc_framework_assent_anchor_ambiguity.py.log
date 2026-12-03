@@ -1,0 +1,7 @@
+all four assents (2 contract + 2 framework): issued_at=1795220000 expires_at=1795400000; grant 0x01 anchor block_time=1795220000; now0=1795220010
+day 0, framework not 0x07-anchored                      -> ('ADMIT', None)
+day 5, framework not 0x07-anchored                      -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+day 5, presenter adds framework_anchor_txid (0x07)       -> ('ADMIT', None)
+day 5, same contract WITHOUT a framework (0x01 fallback) -> ('ADMIT', None)
+published vectors with a framework_contract: 17; expecting ADMIT: 1; ADMIT with framework_anchor_txid: 0; ADMIT with framework assents older than 72 h: 0
+CONFIRMED: the reference lets an un-0x07-anchored framework lapse after 72 h (live assent freshness) while the bound contract survives via the grant's 0x01 anchor; prose does not say so and no vector pins it

@@ -1,0 +1,9 @@
+published negative vectors for ScriptPolicy compilation: 1 -> ['either-of-2-2of2-branch-a-forbidden']
+  vector: a is dict (m=2, n=2), b is str; canonical_JCS(a) < canonical_JCS(b)? False
+  reference on the published vector            : REFUSE CHAIN_SCRIPT_UNSUPPORTED
+  same vector with a = 1-of-2 (ban irrelevant) : REFUSE CHAIN_SCRIPT_UNSUPPORTED   <- still refused => the vector exercises the ORDERING rule
+  canonically ordered either_of_2(a = 2-of-2 object, b = 2-of-3 object): REFUSE CHAIN_SCRIPT_UNSUPPORTED
+  arbiter_or_both(a=p1, b=p2, arbiter = same 2-of-3)                   : OK 635221027f28d369743671bd287d16720fda49c40794c33ff53ee999f...
+  either_of_2 script as it would compile WITHOUT the ban == arbiter_or_both script: True
+  occurrences of a canonically ordered either_of_2 with a = 2-of-2 in ALL vectors/*.json: 0
+CONFIRMED: the sole D19-DEC-7D negative vector is rejected by the pair-ordering rule (it stays rejected with a 1-of-2 branch a); the canonically ordered either_of_2(2-of-2, object) that really collides with arbiter_or_both is covered by no vector

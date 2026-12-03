@@ -1,0 +1,7 @@
+PROFILE-mail lines mentioning body_sha256: [82]; lines that bind it to the transmitted bytes with a MUST: NONE
+PROFILE-agent lines binding raw bytes to arguments.message_sha256: [95]
+mail/send, signed body_sha256=8de3d8770605393a.. size_bytes=10, transmitted: approved body (10 B)       sha256=8de3d8770605393a.. len=  10 -> ADMIT None reserved=[('seallink/count', '1'), ('seallink/bytes', '10')]
+mail/send, signed body_sha256=8de3d8770605393a.. size_bytes=10, transmitted: different 5000-byte body   sha256=06fab090f894b6e8.. len=5000 -> ADMIT None reserved=[('seallink/count', '1'), ('seallink/bytes', '10')]
+reference: raw_message_bytes hash check occurrences=1, guarded by action == 'agent/guardian-message': True
+vectors: occurrences of 'body_sha256' inside a where-predicate context in security-conformance.json: 0
+CONFIRMED: a mail/send whose transmitted body differs from signed body_sha256/size_bytes is admitted; PROFILE-mail has no MUST binding them and no vector exists

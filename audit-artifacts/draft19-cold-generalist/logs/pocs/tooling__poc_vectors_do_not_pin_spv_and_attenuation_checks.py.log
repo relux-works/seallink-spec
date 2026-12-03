@@ -1,0 +1,9 @@
+S1 merkle-branch root ignored          [tools/seallink_ref.py:3840 verify_btc_merkle_branch] -> ALL PUBLISHED VECTORS STILL PASS
+S2 coinbase-branch check weakened      [tools/seallink_ref.py:3981 verify_segwit_name_update_proof] -> ALL PUBLISHED VECTORS STILL PASS
+S3 auxpow merkle size/nonce            [tools/seallink_ref.py:4436 verify_namecoin_auxpow] -> ALL PUBLISHED VECTORS STILL PASS
+S4 auxpow mm-header position           [tools/seallink_ref.py:4427 verify_namecoin_auxpow] -> ALL PUBLISHED VECTORS STILL PASS
+S5 any child eq narrows parent eq      [tools/seallink_ref.py:2951 narrows_predicate] -> ALL PUBLISHED VECTORS STILL PASS
+C0 control: schnorr_verify always True [schnorr_verify] -> oracle red: wire negative sigset 'sigset-tampered-sig' expected WIRE_SIGNATURE, got (True, 'OK')
+(elapsed 35s; oracle = speclint.verify_all_vectors over all 9 suites, schema validation on)
+
+CONFIRMED: with Merkle-root comparison, coinbase-branch verification, AuxPoW slot checks or eq-predicate attenuation disabled, all 9 published vector suites still pass (the control sabotage is detected) — passing 100% of the vectors does not show a clean-room verifier implements these checks

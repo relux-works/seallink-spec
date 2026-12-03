@@ -1,0 +1,16 @@
+published name values carrying a NIP-05 name other than '_': 0
+grant recent_block height = 749990; poisoned update at 749100, repaired at 749110
+control (add clean NIP-05 '_' at 749100, remove at 749110): mail/read invocation -> ('ADMIT', None)
+[names.bob == org's own link.grant key]
+   while published (tip)                           : resolve_name -> ('REFUSE', 'NAME_VALUE_INVALID')
+   after repair: resolve_name                       -> ('ADMIT', None)
+   after repair: link.grant at tip (statement path) -> ('ADMIT', None)
+   after repair: grant role walk (recent_block)     -> ('REFUSE', 'NAME_VALUE_INVALID')
+   after repair: full mail/read invocation          -> ('REFUSE', 'NAME_VALUE_INVALID')
+[names.bob == off-curve 64-hex (ff..ff)]
+   while published (tip)                           : resolve_name -> ('REFUSE', 'NAME_VALUE_INVALID')
+   after repair: resolve_name                       -> ('ADMIT', None)
+   after repair: link.grant at tip (statement path) -> ('ADMIT', None)
+   after repair: grant role walk (recent_block)     -> ('REFUSE', 'NAME_VALUE_INVALID')
+   after repair: full mail/read invocation          -> ('REFUSE', 'NAME_VALUE_INVALID')
+CONFIRMED: a NIP-05 names entry other than '_' (prose: not read) makes the reference refuse NAME_VALUE_INVALID, and one such historical owner-authored update permanently refuses every grant of the registration

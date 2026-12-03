@@ -1,0 +1,17 @@
+RUNNERS.md:122: | **verify_auth_challenge / verify_auth_upgrade (SPEC-03 §5)** | Wire -> network/genesis (CHAIN_MISMATCH) -> check_chain_observation -> _check_journal -> service_id/audience/channel_binding/issued_at..expires_at (AUTH_CHALLENGE_EXPIRED) -> nonce anti-replay (INVOKE_REPLAY) -> name + universal origin/w
+RUNNERS.md:123: | **verify_owner_command / verify_statement (SPEC-03 §3, §6)** | Wire -> network/genesis -> check_chain_observation -> _check_journal -> foreign-verifier ban (DEVICE_UNAUTHORIZED) -> time window (INVOKE_TIME_INVALID) -> name + universal origin/ward gate + pre-auth resolve_manifest(record_head=false) -> sets.
+- owner-command: is_foreign_service=true AND node unreachable
+     RUNNERS.md §3.3 order => CHAIN_UNHEALTHY          reference => ('REFUSE', 'DEVICE_UNAUTHORIZED')
+- statement: foreign own-host kind AND now < not_before
+     RUNNERS.md §3.3 order => DEVICE_UNAUTHORIZED      reference => ('REFUSE', 'INVOKE_TIME_INVALID')
+- auth-challenge (provisional, valid) AND node unreachable
+     RUNNERS.md §3.3 order => CHAIN_UNHEALTHY          reference => ('ADMIT', None)
+- auth-challenge (named): unknown nonce AND node unreachable
+     RUNNERS.md §3.3 order => CHAIN_UNHEALTHY          reference => ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+- refusal-coverage-matrix case AUTH_CHALLENGE_INVALID: nonce record used=[True], expected_refusal=AUTH_CHALLENGE_INVALID
+     RUNNERS.md §3.3 order => INVOKE_REPLAY            reference => ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+- auth-challenge: expired AND nonce already used
+     RUNNERS.md §3.3 order => AUTH_CHALLENGE_EXPIRED   reference => ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+- published d13-h6-owner-command-missing-owner-manifest-refuse: journal in inputs=False, expected_target_executor in inputs=False
+     RUNNERS.md §3.3 order (journal before any DEVICE_UNAUTHORIZED stage) => JOURNAL_LOST; vector expects DEVICE_UNAUTHORIZED; reference => ('REFUSE', 'DEVICE_UNAUTHORIZED')
+CONFIRMED: in 7/7 probes the reference (and SPEC-03 §5/§6, and 2 published vectors) return a different verdict than the 'fixed normative validation order' of RUNNERS.md §3.3 rows for auth-challenge/upgrade and owner-command/statement

@@ -1,0 +1,17 @@
+positive fixtures examined (same set the speclint gate treats as positive): 594
+
+I1_mtp_decreases_with_height: 584 positive fixtures violate it (7 of them are sequential-trace states)
+  - sec[disposer-rotation-with-new-vacant-admits]: MTP(748000)=1795220000 [names[id/parent-a].NAME_FIRSTUPDATE@22b81e6f5c] > MTP(750100)=1795219900 [tip_median_time_past]
+  - sec[emancipation-handover-completed-admits-autonomous]: MTP(748000)=1795220000 [names[id/parent-a].NAME_FIRSTUPDATE@22b81e6f5c] > MTP(750100)=1795219900 [tip_median_time_past]
+  - sec[owner-command-ed25519-admit]: MTP(748000)=1795220000 [names[id/mail-host-a].NAME_FIRSTUPDATE@fb47e4cac8] > MTP(750010)=1795219900 [tip_median_time_past]
+  - sec[owner-command-p256-low-s-admit]: MTP(748000)=1795220000 [names[id/mail-host-a].NAME_FIRSTUPDATE@fb47e4cac8] > MTP(750010)=1795219900 [tip_median_time_past]
+
+I3_name_chain_not_linear: 1 positive fixtures violate it (0 of them are sequential-trace states)
+  - sec[d17-mut-0x13-delay-max-35000-promotes]: names[id/alice-v1]: NAME_UPDATE@764600 spends 59e21ceb12:0 but previous name output is 59e21ceb12:1
+
+I4_update_after_expiry: 3 positive fixtures violate it (0 of them are sequential-trace states)
+  - sec[d11-bnd-b2-update-exact-expiry-gap-rejected]: names[id/alice-v1]: NAME_UPDATE@785500 is 36485 blocks after previous update (>= 36000)  (+1 more)
+  - sec[d11-bnd-b2-expired-at-exact-h13-rejected]: names[id/alice-v1]: NAME_UPDATE@785500 is 36485 blocks after previous update (>= 36000)
+  - sec[d17-mut-b2-exact-expiry-gap-refuse]: names[id/alice-v1]: NAME_UPDATE@785410 is 36395 blocks after previous update (>= 36000)  (+1 more)
+
+CONFIRMED: 584/594 published positive fixtures are not mineable (e.g. MTP(11) decreasing with height) yet `speclint` passes with 0 errors — the D19-DEC-10A gate does not enforce the property it is credited with

@@ -1,0 +1,12 @@
+mode=standard tip_age= 3600s -> reference ('ADMIT', None)
+mode=standard tip_age= 3601s -> reference ('ADMIT', None)
+mode=standard tip_age= 5400s -> reference ('ADMIT', None)
+mode=standard tip_age= 5401s -> reference ('REFUSE', 'CHAIN_TIP_STALE')
+mode=hardened tip_age= 3600s -> reference ('ADMIT', None)
+mode=hardened tip_age= 3601s -> reference ('REFUSE', 'CHAIN_TIP_STALE')
+mode=hardened tip_age= 5400s -> reference ('REFUSE', 'CHAIN_TIP_STALE')
+mode=hardened tip_age= 5401s -> reference ('REFUSE', 'CHAIN_TIP_STALE')
+published artifact_ticket vectors: 59; distinct tip ages (s): [10]; expecting CHAIN_TIP_STALE: 0
+profile §2 (lines 21-46) names the risk class / 3600 / 5400 for tickets: False
+RUNNERS.md:126 / :190 (verify_artifact_ticket rows) mention a risk class: False; RUNNERS.md:52 default: | Risk class for chain freshness | `risk_class` | `1` (`3600s` max tip age; Clas
+CONFIRMED: reference admits standard-mode tickets up to tip_age 5400 s (Class 2) and hardened only up to 3600 s (Class 1); neither the profile nor RUNNERS.md states this (RUNNERS default is Class 1) and no ticket vector has a tip older than 10 s

@@ -1,0 +1,8 @@
+auth_upgrade vectors: 24; ADMIT: 7; ADMIT without expected_account_id: 5; REFUSE vectors with account_id mismatch: 0
+attacker's own cell in the published vector: account_id='prov-2'; forged upgrade account_id='victim-cell-777'
+  runner contract (published inputs, forged account_id)      -> ('ADMIT', None)
+  verify_auth_upgrade, expected_account_id omitted           -> ('ADMIT', None, {'upgraded_name': 'id/alice', 'account_id': 'victim-cell-777'})
+  verify_auth_upgrade, expected_account_id='prov-2'   (local pin) -> ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+seal-revoked auth key, named challenge (id/alice)          -> ('REFUSE', 'SEAL_SPENT')
+same key, same service nonce record, payload without `name` -> ('ADMIT', None)
+CONFIRMED: with the runner-contract inputs the reference ADMITs an auth-upgrade whose signed account_id names another cell and returns that attacker-chosen account_id (check only behind an optional, untested expected_account_id); and a seal-revoked auth key is ADMITted again by omitting `name`

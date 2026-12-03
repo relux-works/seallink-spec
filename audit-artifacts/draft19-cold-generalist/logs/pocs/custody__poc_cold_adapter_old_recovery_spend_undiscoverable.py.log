@@ -1,0 +1,6 @@
+recovery_seal created @10, T_rec (0x0c) @265 (256-block span)            -> {'node_reachable': True, 'spend_found': True, 'check_chain_observation': None}
+recovery_seal created @10, T_rec (0x0c) @266 (257-block span)            -> {'node_reachable': False, 'spend_found': False, 'check_chain_observation': 'CHAIN_UNHEALTHY'}
+same, with out-of-band API hint extra_spend_hints={(seal,0): T_rec}      -> {'node_reachable': True, 'spend_found': True, 'check_chain_observation': None}
+origin_bundle key lists (SPEC-04:35, RUNNERS.md §3.1) contain no recovery/spend txid field: True
+
+CONFIRMED: without an out-of-band spend hint the reference cold observer turns a recovery_seal spend 257+ blocks after seal creation into node_reachable=False (CHAIN_UNHEALTHY); the origin_bundle has no field to carry the T_rec txid
