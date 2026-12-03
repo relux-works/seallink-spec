@@ -12,7 +12,8 @@ at a height <= h_13+D-1 therefore returns `ORIGIN_STATUS_INCOMPLETE` for every l
   * an "unavailable"-authorship update.
 The cancel / intercept that the prose says resolves the rebind "immediately" is never reached, B_1 is not
 restored, and a valid 0x0c recovery cannot mature. Three published vectors MANDATE this outcome with the 0x10
-cancel confirmed 50..93 blocks BEFORE the poison.
+cancel confirmed 50..93 blocks BEFORE the poison. The `0x15..0x1f` test is not even bounded below: a reserved
+frame that sits in B_2's history BEFORE T_offer (S6/S7) kills the origin the moment the 0x13 confirms.
 
 Attack (ADR-021's own threat model): thief with hot key P_1 emits T_offer on his own B_2 + T_rebind (0x13).
 Owner cancels with 0x10 / institutions intercept with 0x0c exactly as designed. Thief then publishes ONE 0x15
@@ -162,6 +163,21 @@ def add_b2_0x15(fx: dict[str, Any], h: int) -> None:
     })
 
 
+def insert_pre_offer_0x15(fx: dict[str, Any], h: int) -> None:
+    """B_2 history: FIRSTUPDATE @749400 -> [owner-authored 0x15 frame @h] -> T_offer @749450 (poison predates the offer)."""
+    ups = fx["chain"]["names"]["id/alice-v2"]["updates"]
+    fu, offer = ups[0], ups[1]
+    fr = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x15, 0x22, 0x01]) + bytes.fromhex(h32("old-c15")) + bytes([0x00])).hex()
+    tx = h32("b2-pre-offer-0x15")
+    ups.insert(1, {
+        "confirmed_height": h, "op": "NAME_UPDATE", "opreturn_hex": fr,
+        "output_script_hex": offer["output_script_hex"], "owner_policy": fx["_b2_pol"],
+        "prev_input": {"sighash_bytes": [1], "txid": fu["txid"], "vout": fu["vout"], "witness_policy": fx["_b2_pol"]},
+        "txid": tx, "vout": 0,
+    })
+    offer["prev_input"] = {"sighash_bytes": [1], "txid": tx, "vout": 0, "witness_policy": fx["_b2_pol"]}
+
+
 def add_intercept(fx: dict[str, Any], h: int) -> None:
     sk = sl.deterministic_privkey("custody-02:rescue")
     pol3 = {"kind": "key", "pk": sl.compressed_pubkey(sk)}
@@ -222,9 +238,19 @@ def part_attack() -> bool:
     fx["chain"]["names"]["id/alice-v2"].update({"history_truncated": True, "first_error_height": 749644})
     res["C3"] = run(inp(fx, expect_active_name="id/alice-rescue"))
     print("C3 control : same B_2 corruption one block later (@749644 = h_13+D)             ->", res["C3"])
+    print("-- one-shot variant: the thief's B_2 already carries a 0x15 frame @749420, i.e. BEFORE T_offer @749450 --")
+    fx = base(); insert_pre_offer_0x15(fx, 749420); add_b1_cancel(fx, 749510)
+    res["S6"] = run(inp(fx, expect_active_name="id/alice-v1"))
+    print("S6 attack  : 0x13 @749500, owner 0x10 cancel @749510                            ->", res["S6"])
+    fx = base(); insert_pre_offer_0x15(fx, 749420); add_intercept(fx, 749510)
+    res["S7"] = run(inp(fx, expect_active_name="id/alice-rescue"))
+    print("S7 attack  : 0x13 @749500, valid 0x0c intercept @749510                         ->", res["S7"])
+    fx = base(); insert_pre_offer_0x15(fx, 749420); add_b1_cancel(fx, 749510)
+    res["C4"] = run(inp(fx, at_height=749499))
+    print("C4 control : same chain evaluated at_height 749499 (one block before the 0x13)  ->", res["C4"])
     inc = ("REFUSE", "ORIGIN_STATUS_INCOMPLETE")
     adm = ("ADMIT_AUTONOMOUS", None)
-    return res["C1"] == adm and res["C2"] == adm and res["C3"] == adm and all(res[k] == inc for k in ("S1", "S2", "S3", "S4", "S5"))
+    return all(res[k] == adm for k in ("C1", "C2", "C3", "C4")) and all(res[k] == inc for k in ("S1", "S2", "S3", "S4", "S5", "S6", "S7"))
 
 
 def main() -> int:
@@ -232,7 +258,7 @@ def main() -> int:
     ok2 = part_attack()
     print()
     if ok1 and ok2:
-        print("CONFIRMED: a B_2-side 0x15 frame / unparseable update inside [h_13, h_13+D) bricks the origin (ORIGIN_STATUS_INCOMPLETE) even after the 0x13 was already cancelled by 0x10 or intercepted by a valid 0x0c; 3 published vectors mandate it")
+        print("CONFIRMED: a B_2-side 0x15 frame (anywhere <= h_13+D-1, even before T_offer) or unparseable update inside the window bricks the origin (ORIGIN_STATUS_INCOMPLETE) even after the 0x13 was already cancelled by 0x10 or intercepted by a valid 0x0c; 3 published vectors mandate it")
         return 0
     print("NOT REPRODUCED: part1=%s part2=%s" % (ok1, ok2))
     return 1

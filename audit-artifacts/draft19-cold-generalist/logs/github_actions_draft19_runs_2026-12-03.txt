@@ -80,3 +80,14 @@ workflow=CI ref=main sha=fe8cc226fa1f4105bb15206e7299936c70227b0c attempt=1 stat
 2026-12-03T13:57:47.4962631Z   [verifier|logic         |timeout      ] L 8560 [_check_smt_denial] or->and                      | or sp["role"] != role
 2026-12-03T13:57:47.4964528Z   [verifier|logic         |timeout      ] L 8735 [_memoize_stack] or->and                      | if ex_head is not None and (rem == ex_head["max_seq"] or tid == ex_head["checkpoint_txid"]):
 2026-12-03T13:57:47.9955963Z ##[error]Process completed with exit code 1.
+
+# ---- attempt 2 (re-run of the failed job on the UNCHANGED tree), captured 2026-12-03T14:36:49Z ----
+run 47115707636 workflow=Release sha=fe8cc226fa1f4105bb15206e7299936c70227b0c attempt=2 status=completed conclusion=success
+  success	Honest Vectors-Only Mutation Audit (verifier / boundary)	2026-12-03T14:10:55Z	2026-12-03T14:31:05Z
+  success	Bundle & Publish Release	2026-12-03T14:31:08Z	2026-12-03T14:31:40Z
+  success	Deploy seallink.org (Post-Gate) / Verify Signed Tag & Build seallink.org Static Site (No Secrets)	2026-12-03T14:31:43Z	2026-12-03T14:34:12Z
+  success	Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	2026-12-03T14:34:15Z	2026-12-03T14:34:40Z
+2026-12-03T14:31:01.9292848Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 1100.1s (4 workers): 356/357 killed (99.7%) | semantic_fail=356, exception=0, timeout=0, not_killed=1.
+2026-12-03T14:31:01.9294247Z Surviving / unkilled sites:
+2026-12-03T14:31:01.9295775Z   [verifier|boundary      |survived     ] L  190 [_compile_spk_safe] >=->>                        | if isinstance(sh, str) and len(sh) >= 2 and len(sh) % 2 == 0:
+release v1.0.0-draft.19 publishedAt=2026-12-03T14:31:36Z target=fe8cc226fa1f4105bb15206e7299936c70227b0c

@@ -2,11 +2,13 @@
 """GRANTS-03 PoC: the reference does not follow the "exact deterministic order" of SPEC-06 §4/§5/§6.5.
 Five doubly-invalid inputs for which a prose-following clean-room executor emits a different
 (verdict, refusal_code) - and in one case a different journal - than tools/seallink_verifier.py.
-A scan of the published suites found no case pinning either order: 0 of 340 `invocation` cases
-(security-conformance + refusal matrix) combine a foreign (network, genesis) with an expired window
-or executor mismatch; 0 `session_lifecycle` steps replay a nonce after `exp`; none of the 17 cases
-that seed a `recovery` entry re-presents an invocation that already has a cached terminal receipt.
-So the Go/Rust dual-implementation gate cannot notice which order an implementation chose.
+For (a), (b), (e) a scan of the published suites found no case pinning either order: 0 of 340
+`invocation` cases (security-conformance + refusal matrix) combine a foreign (network, genesis) with an
+expired window or executor mismatch; 0 `session_lifecycle` steps replay a nonce after `exp`; none of the
+17 cases that seed a `recovery` entry re-presents an invocation that already has a cached terminal
+receipt - so the Go/Rust gate cannot notice which order an implementation chose.  For the session-open
+order there is worse: published vector d19-mc6-so-missing-leaf-grant-before-nonce-refuse (b') REQUIRES
+the reference order, i.e. a prose-faithful clean-room implementation FAILS a published vector.
 
 Each sub-case first shows that every fault ALONE produces the code the prose assigns to its step,
 then presents both faults together.
@@ -18,6 +20,8 @@ then presents both faults together.
 (b) seallink-session-open/1: (grant_id, nonce) replay vs wall-clock window
     prose  spec/SPEC-06-grants-and-delegation.md:179       "Check order ...: ... recovery_epoch_cutoff & single-use (grant_id, nonce) replay (INVOKE_REPLAY ...), wall-clock window ... (SESSION_INVALID), ..."
     code   tools/seallink_verifier.py:13957-13981          window (SESSION_INVALID) -> executor -> grants -> nonce replay
+    vector vectors/security-conformance.json               d19-mc6-so-missing-leaf-grant-before-nonce-refuse REQUIRES SESSION_INVALID for a
+                                                           replayed nonce + missing leaf grant, i.e. the opposite of the prose order (b')
 (c) Step 10a issuer-name-expiry bound vs Step 10c issuance frame
     prose  spec/SPEC-06-grants-and-delegation.md:159,161   10a "... not_after_height <= issuer_name_expiry_at_issuance ... -> GRANT_WINDOW_CLOSED" precedes 10c frame check
     code   tools/seallink_verifier.py:14315-14366          frame / recency / funding first, expiry bound afterwards
@@ -130,6 +134,25 @@ def case_b():
            (r2.verdict, r2.refusal_code), ("REFUSE", "INVOKE_REPLAY"))
 
 
+def case_b_vector():
+    print("(b') PUBLISHED vector d19-mc6-so-missing-leaf-grant-before-nonce-refuse pins the reference order against the prose order")
+    import json
+    import build_security_suite as bss
+    with open(os.path.join(REPO, "vectors", "security-conformance.json")) as fh:
+        c = next(x for x in json.load(fh)["cases"] if x["id"] == "d19-mc6-so-missing-leaf-grant-before-nonce-refuse")
+    st = c["inputs"]["steps"][0]
+    sp = st["session_open"]["payload"]
+    seeded = c["inputs"]["journal"].get("nonces", {})
+    present = {sl.object_id(g["payload"]) for g in st["bundle"]["grants"]}
+    missing = [pe["grant_id"][:10] for pe in sp["proof_path"] if pe["grant_id"] not in present]
+    got = bss.execute_security_case(copy.deepcopy(c))
+    print(f"    journal seed already holds nonce {sp['nonce'][:12]}..: {sp['nonce'] in seeded} (replay) ; proof_path grants missing from bundle: {missing}")
+    print(f"    vector step expects {(st['want_verdict'], st.get('want_refusal'))}; case verdict on reference = {got}; note: {c['note'][-78:]}")
+    differs = sp["nonce"] in seeded and bool(missing) and st.get("want_refusal") == "SESSION_INVALID" and got == ("ADMIT", None)
+    RESULTS.append(("b'", differs))
+    print(f"    BOTH : vector/reference = ('REFUSE', 'SESSION_INVALID')   prose order (:179 replay before grant lookup) = ('REFUSE', 'INVOKE_REPLAY')   {'DIVERGES' if differs else 'same'}")
+
+
 def case_c():
     print("(c) root grant: not_after_height > issuer_name_expiry_at_issuance AND 0x01 frame commits something else")
     def mk(bad_window=False, bad_frame=False):
@@ -204,12 +227,12 @@ def case_e():
 
 
 def main() -> int:
-    for fn in (case_a, case_b, case_c, case_d, case_e):
+    for fn in (case_a, case_b, case_b_vector, case_c, case_d, case_e):
         fn()
     bad = [t for t, d in RESULTS if not d]
     print("summary:", ", ".join(f"{t}={'DIVERGES' if d else 'same'}" for t, d in RESULTS))
     if not bad:
-        print("CONFIRMED: 6/6 doubly-invalid inputs get a different (verdict, refusal_code) from the reference than SPEC-06's stated check order prescribes")
+        print(f"CONFIRMED: {len(RESULTS)}/{len(RESULTS)} doubly-invalid inputs get a different (verdict, refusal_code) from the reference than SPEC-06's stated check order prescribes (one of them is a published vector)")
         return 0
     print(f"NOT REPRODUCED: sub-cases without divergence: {bad}")
     return 1

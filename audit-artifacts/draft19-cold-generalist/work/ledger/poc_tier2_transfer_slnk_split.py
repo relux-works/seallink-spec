@@ -124,7 +124,34 @@ def tier1(opret: bytes | None):
     return ("ADMIT", None, (len(out["_compromised_breaks"]), len(out["_recovery_cancels"]))) if err is None else ("REFUSE", err, None)
 
 
+def tier2_extra_output(extra_spk: bytes | None, transfer: bool):
+    """Second, independent parity break: tools/seallink_ref.py:4044-4054 counts every non-witness-program output whose
+    script starts with 0x51/0x52/0x53 as a "name output" and requires exactly one that parses.  A bare multisig output
+    (`OP_1 <pk> OP_1 OP_CHECKMULTISIG` = 51 21 .. 51 ae) in the same tx therefore kills the Tier-2 proof, although the
+    profile prose never states such a rule and Tier-1 identifies the name output by `name_history` (txid, vout) —
+    ChainViewConfirmedNameUpdate cannot even represent the other outputs of the transaction."""
+    name = "id/t2-bare"
+    pr, hdr = bd11._build_synthetic_spv_proof("lp-bare", POL1, [O1["sk"]], name, "{}", block_height=750010, block_time=1795220000,
+                                             new_owner_pol=(POL2 if transfer else None), opreturns=[extra_spk] if extra_spk else None)
+    prev_txid = sl.parse_raw_tx(bytes.fromhex(pr["prevout_tx_hex"]))["txid"]
+    reg = {"txid": prev_txid, "vout": 0}
+    cursor = {"height": 750009, "name": name, "owner_policy": POL1, "registration": reg, "registration_height": 750009, "txid": prev_txid, "vout": 0}
+    page = bd13._mk_t2_page(name, [pr], registration=reg, headers=[{"header_hex": hdr.hex(), "height": 750010}],
+                            cursor_height=750009, cursor_txid=prev_txid, cursor_vout=0, cursor_owner_policy=POL1, has_more=False)
+    if transfer:
+        page["final_owner_policy"] = POL2
+    v = sv.Tier1Verifier(pinned_network="regtest", pinned_genesis=GEN, enabled_modules=["core", "artifact-notarization"])
+    r = v.verify_tier2_name_history_page(page, POL2 if transfer else POL1, expected_cursor=cursor)
+    return r.verdict, r.refusal_code
+
+
 def main() -> int:
+    bare = bytes([0x51, 0x21]) + bytes.fromhex(O1["comp"]) + bytes([0x51, 0xAE])
+    b_ctrl, b_self, b_xfer = tier2_extra_output(None, False), tier2_extra_output(bare, False), tier2_extra_output(bare, True)
+    print("extra output in the name-update tx: bare 1-of-1 multisig `51 21 <pk> 51 ae` (starts with 0x51 like OP_NAME_NEW)")
+    print(f"  Tier-2: control {b_ctrl} | self-update + bare multisig output {b_self} | TRANSFER + bare multisig output {b_xfer}")
+    print("  Tier-1: name output is addressed by (txid, vout); ChainViewConfirmedNameUpdate has no field for sibling outputs -> unaffected")
+    bare_ok = b_ctrl == ("ADMIT", None) and b_self == ("REFUSE", "TICKET_PROOF_INVALID") and b_xfer == ("REFUSE", "TICKET_PROOF_INVALID")
     print("transfer tx = SIGHASH_ALL OP_NAME_UPDATE P1 -> P2 authored by departing owner P1; then clean SIGHASH_ALL self-update by P2")
     rows = {}
     for label, fr in FRAMES:
@@ -132,7 +159,8 @@ def main() -> int:
         rows[label] = (t1, t2)
         print(f"  {label:40s} Tier-1 resolve_name: {t1[0]} {t1[1] or ''} (0x0b breaks, 0x10 cancels)={t1[2]} | Tier-2 page: {t2[0]} {t2[1] or ''} (owner_authored, owner_rotated, slnk_frame)={t2[2]}")
     ok = (
-        rows["no OP_RETURN (control)"][0][0] == "ADMIT" and rows["no OP_RETURN (control)"][1][0] == "ADMIT"
+        bare_ok
+        and rows["no OP_RETURN (control)"][0][0] == "ADMIT" and rows["no OP_RETURN (control)"][1][0] == "ADMIT"
         and all(rows[k][0][:2] == ("ADMIT", None) for k in rows)                                   # Tier-1: inert in every case
         and rows["reserved action 0x06 frame"][1][:2] == ("REFUSE", "TICKET_PROOF_INVALID")
         and rows["truncated 0x0b frame"][1][:2] == ("REFUSE", "TICKET_PROOF_INVALID")

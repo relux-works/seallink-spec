@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-IDENTITY-09 — `seallink-auth-upgrade/1`: the provisional cell (`account_id`) that gets bound to the name is
+IDENTITY-08 — `seallink-auth-upgrade/1`: the provisional cell (`account_id`) that gets bound to the name is
 taken from the client-signed payload; the verifier-local pin `expected_account_id` is optional, prose never
 requires the check, and no published vector tests a mismatch.
 
@@ -18,6 +18,12 @@ Citations
   * vectors/security-conformance.json — auth_upgrade ADMIT vectors mostly omit `expected_account_id`; no REFUSE
     vector exercises an account mismatch (compare `trust_root_pin` / `expected_target_executor`, which are
     mandatory local pins for owner commands, SPEC-03:190).
+
+Second gap shown below (same section of the spec): nothing says that a cell that has been upgraded to a name stops
+accepting key-only (nameless) challenges, and the service-issued nonce record carries no named/provisional intent
+(spec/SPEC-03-identity-and-custody.md:178-181).  A key whose `sets.auth` seal is spent is refused `SEAL_SPENT` in
+named mode (published `d13-c2-auth-proof-spent-seal-refuse`) but the very same key and nonce record ADMIT when the
+client simply omits `name` — revocation of an auth key is only effective if the service insists on named mode.
 
 Scenario
 --------
@@ -99,10 +105,24 @@ def main() -> int:
     ok &= (r_runner == ("ADMIT", None) and r_omit[:2] == ("ADMIT", None) and r_omit[2].get("account_id") == "victim-cell-777"
            and r_pin[:2] == ("REFUSE", "AUTH_CHALLENGE_INVALID"))
 
+    # second gap: named -> key-only downgrade with a seal-revoked key
+    sc = cases["d13-c2-auth-proof-spent-seal-refuse"]
+    rk = sl.deterministic_privkey("d13:c2-auth-decoy")
+    sp_ = sc["inputs"]["challenge"]["payload"]
+    assert sl.xonly_pubkey(rk) == sp_["auth_pubkey"], "fixture key drifted"
+    named = bss.execute_security_case(copy.deepcopy(sc))
+    down = copy.deepcopy(sc)
+    down["inputs"]["challenge"] = sl.sign_envelope({k: val for k, val in sp_.items() if k != "name"}, [rk])
+    down["inputs"].pop("auth_proof", None)
+    nameless = bss.execute_security_case(down)
+    print(f"seal-revoked auth key, named challenge ({sp_['name']})          -> {named}")
+    print(f"same key, same service nonce record, payload without `name` -> {nameless}")
+    ok &= named == ("REFUSE", "SEAL_SPENT") and nameless == ("ADMIT", None)
+
     if ok:
         print("CONFIRMED: with the runner-contract inputs the reference ADMITs an auth-upgrade whose signed account_id names "
-              "another cell and returns that attacker-chosen account_id; the binding check exists only behind an optional, "
-              "untested expected_account_id")
+              "another cell and returns that attacker-chosen account_id (check only behind an optional, untested "
+              "expected_account_id); and a seal-revoked auth key is ADMITted again by omitting `name`")
         return 0
     print("NOT REPRODUCED: account binding is enforced")
     return 1

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-IDENTITY-08 — refusal codes for manifest / set-proof failures: prose (SPEC-03 §3.1, §4, §6.1; SPEC-07 §2.2, §3)
+IDENTITY-07 — refusal codes for manifest / set-proof failures: prose (SPEC-03 §3.1, §4, §6.1; SPEC-07 §2.2, §3)
 disagrees with itself, with the reference and with published vectors.
 
 Citations

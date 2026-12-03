@@ -143,6 +143,38 @@ def main() -> int:
                 and utxo in (None, "")
             )
             all_ok = all_ok and ok
+
+        # arbiter_or_both (an OwnerScriptPolicy): "both parties" branch with a DER-SHAPED truthy selector ending in 0x81.
+        # tools/nc_rpc_adapter.py:_extract_sighash_bytes would read that selector as a non-SIGHASH_ALL signature.
+        sk_a, sk_b = sorted([sl.deterministic_privkey("ledger-live:a"), sl.deterministic_privkey("ledger-live:b")], key=sl.compressed_pubkey)
+        pol_ab = {"kind": "branch", "template": "arbiter_or_both",
+                  "keys": {"a": sl.compressed_pubkey(sk_a), "b": sl.compressed_pubkey(sk_b), "arbiter": sl.compressed_pubkey(sl.deterministic_privkey("ledger-live:arb"))}}
+        spk_ab, ws_ab = sl.compile_script_policy(pol_ab)
+        addr_ab = cli("decodescript", ws_ab.hex(), wallet=False)["segwit"]["address"]
+        fund_txid = cli("sendtoaddress", addr_ab, "0.01")
+        cli("generatetoaddress", 1, addr)
+        ftx = cli("getrawtransaction", fund_txid, True, wallet=False)
+        vout = next(o["n"] for o in ftx["vout"] if o["scriptPubKey"]["hex"] == spk_ab.hex())
+        vins = [{"prev_txid": fund_txid, "prev_vout": vout, "script_sig": b"", "sequence": 0xFFFFFFFD}]
+        vouts = [(950_000, ret_spk)]
+        unsigned = sl.parse_raw_tx(bd11._encode_raw_tx(2, vins, vouts))
+        sighash = sl.compute_bip143_sighash(unsigned, 0, ws_ab, 1_000_000, 0x01)
+        sig_a, sig_b = bd11._ecdsa_sign_bip66(sighash, sk_a), bd11._ecdsa_sign_bip66(sighash, sk_b)
+        der_like = bytes.fromhex("3006020101020101") + b"\x81"
+        tx_canon = bd11._encode_raw_tx(2, vins, vouts, witnesses=[[b"", sig_a, sig_b, b"\x01", ws_ab]])
+        tx_mal = bd11._encode_raw_tx(2, vins, vouts, witnesses=[[b"", sig_a, sig_b, der_like, ws_ab]])
+        d_c = cli("decoderawtransaction", tx_canon.hex(), wallet=False)
+        d_m = cli("decoderawtransaction", tx_mal.hex(), wallet=False)
+        acc_c = cli("testmempoolaccept", [tx_canon.hex()], wallet=False)[0]
+        acc_m = cli("testmempoolaccept", [tx_mal.hex()], wallet=False)[0]
+        cli("generateblock", addr, [tx_mal.hex()], wallet=False)
+        mined = cli("getrawtransaction", d_m["txid"], True, wallet=False)
+        import nc_rpc_adapter as nca  # noqa: E402  (repo adapter helper, pure function)
+        sh_bytes = nca._extract_sighash_bytes(mined["vin"][0]["txinwitness"])
+        print(f"--- arbiter_or_both both-branch: canonical selector '01' vs DER-shaped truthy selector {der_like.hex()!r}")
+        print(f"    same txid: {d_c['txid'] == d_m['txid']}; testmempoolaccept canonical allowed={acc_c.get('allowed')}, malleated allowed={acc_m.get('allowed')} ({acc_m.get('reject-reason')!r})")
+        print(f"    generateblock([malleated]) -> confirmations={mined.get('confirmations')}; adapter _extract_sighash_bytes(mined witness) = {sh_bytes}  (both real signatures are SIGHASH_ALL)")
+        all_ok = all_ok and d_c["txid"] == d_m["txid"] and acc_c.get("allowed") is True and acc_m.get("allowed") is False and mined.get("confirmations", 0) >= 1 and sh_bytes == [1, 1, 0x81]
         if all_ok:
             print("CONFIRMED: Namecoin Core nc28.0 consensus accepts non-minimal OP_IF selectors (`00` for false, `02` for true) on the SealLink single_use_1_of_2 P2WSH script when mined, mempool policy rejects them, and txid is unchanged -> any block producer can rewrite the selector of a third party's transaction")
             return 0

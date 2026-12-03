@@ -122,6 +122,14 @@ def scenario(extend_by_b: bool):
                                 target="mailbox:id/alice:work", arguments={"folder": "Invoices", "message_id": "m1"},
                                 actual_message_meta={"folder": "Invoices"}, executor_cfg=fx["executor_cfg"])
     print(f"  seal_A spent (mempool); bearer use with device-A's token -> {r.verdict} {r.refusal_code}")
+    if extend_by_b:
+        # device-B (not revoked) can keep the stolen token alive for as long as it keeps extending
+        r_e2 = v.verify_session_open(session_open(fx, gid, itx, "extend", "poc2-extend-2", k_b["sk"], sid),
+                                     {"grants": [g], "manifests": mans, "recipient_auth_proof": pf_b}, sv.ChainView(ch), j, fx["executor_cfg"])
+        r_u2 = v.verify_bearer_session(tok, "slot:poc2", sv.ChainView(ch), j, grant_env=g, presented_manifests=mans, action="mail/read",
+                                       target="mailbox:id/alice:work", arguments={"folder": "Invoices", "message_id": "m2"},
+                                       actual_message_meta={"folder": "Invoices"}, executor_cfg=fx["executor_cfg"])
+        print(f"  after the revocation: another extend by device-B -> {r_e2.verdict} {r_e2.refusal_code}; device-A's token again -> {r_u2.verdict} {r_u2.refusal_code}")
     return r.verdict, r.refusal_code, j.sessions_by_id[sid]["opener_auth_seal"]["txid"] == seal_b["txid"]
 
 

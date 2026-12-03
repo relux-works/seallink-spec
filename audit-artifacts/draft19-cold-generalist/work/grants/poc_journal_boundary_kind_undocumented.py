@@ -20,6 +20,9 @@ Normative citations
 * vectors/security-conformance.json          d19-mc1-cas-rec-boundary-7200-still-fenced, d19-mc1-cas-bnd-entry-7200-still-fenced,
                                              d19-mc1-cas-bnd-entry-7201-cleared-admit, d19-mc1-jcf-noew-recovery-fenced (rules tag: SL-GRNT-008 = receipts)
 
+* spec/SPEC-06-grants-and-delegation.md:212  burn: "marking those invocations `uncertain`" - yet vector d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store
+                                             demands REFUSE INVOKE_REPLAY (not UNCERTAIN) when such an invocation is re-presented
+
 What a clean-room implementer cannot derive from prose (each shown below on the reference):
  1. a `recovery` entry whose own boundary does not satisfy the inequality must be journaled (not rejected);
  2. a `boundary` entry kind exists and un-fences;
@@ -97,6 +100,16 @@ def main() -> int:
         kinds_used = [e["kind"] for e in c["inputs"].get("initial_entries", [])]
         print(f"published vector {cid}: seeds {kinds_used}, expects {(c['expected_verdict'], c['expected_refusal'])}, reference -> {got}, rules={c['rules']}")
         vec_ok &= got == (c["expected_verdict"], c["expected_refusal"])
+
+    # A burned reservation re-presented after recovery: prose :212 says such invocations are "mark[ed] `uncertain`"
+    # (Step 5.6 answer for uncertain = UNCERTAIN), the published vector demands REFUSE INVOKE_REPLAY.
+    cb = cases["d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store"]
+    got_b = bss.execute_security_case(copy.deepcopy(cb))
+    iat_b = cb["inputs"]["invocation"]["payload"]["iat"]
+    bt_b = [e["body"]["boundary_header_time"] for e in cb["inputs"]["journal"]["initial_entries"] if e["kind"] == "recovery"][0]
+    print(f"published vector {cb['id']}: iat={iat_b} >= boundary_header_time={bt_b} (cut-off not applicable), burned-uncertain invocation re-presented "
+          f"-> expects {(cb['expected_verdict'], cb['expected_refusal'])}, reference -> {got_b}   (prose :212 + :146 read as UNCERTAIN)")
+    vec_ok &= got_b == ("REFUSE", "INVOKE_REPLAY") and iat_b >= bt_b
 
     # Reference state machine on a concrete timeline
     f = rm._base_invocation_fixture()

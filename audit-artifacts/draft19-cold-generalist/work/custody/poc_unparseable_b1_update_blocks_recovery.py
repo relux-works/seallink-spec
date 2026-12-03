@@ -240,6 +240,21 @@ def main() -> int:
     lin_late["history_truncated"], lin_late["first_error_height"] = True, 749744  # == h_rec + delay (already promoted)
     r_late = run(lin_late)
     print("control: same corruption at 749744 (= h_rec+D)  :", r_late)
+    # fix direction: the SAME legacy-P2PKH update carried as a COMPLETE history entry with the schema-legal
+    # `owner_policy.kind = "unsupported_script"` (ChainViewOwnerPolicy) - a form the reference adapter never emits
+    lin_fix = copy.deepcopy(clean)
+    lin_fix["updates"].append({
+        "block_hash": hash_by_height[h_bad], "block_time": 2000000060, "confirmed_height": h_bad, "op": "NAME_UPDATE",
+        "output_script_hex": txs[bad_b]["vout"][0]["scriptPubKey"]["hex"],
+        "owner_policy": {"kind": "unsupported_script", "spk_hex": p2pkh.hex()},
+        "prev_input": {"sighash_bytes": [1], "txid": last["txid"], "vout": last["vout"], "witness_policy": w2_pol},
+        "txid": bad_b, "vout": 0,
+    })
+    c_fix = copy.deepcopy(base)
+    c_fix["inputs"]["chain"]["names"][NAME] = lin_fix
+    c_fix["inputs"]["chain"]["blocks"].setdefault(hash_by_height[h_bad], h_bad)
+    r_fix = bss.execute_security_case(c_fix)
+    print("fix direction: (b) as complete `unsupported_script` entry instead of truncation:", r_fix)
 
     ok = (
         faithful
@@ -252,6 +267,7 @@ def main() -> int:
         and sweep[749744] == ("REFUSE", "ORIGIN_STATUS_INCOMPLETE")
         and sweep[tip] == ("REFUSE", "ORIGIN_STATUS_INCOMPLETE")
         and r_late == ("ADMIT_AUTONOMOUS", None)
+        and r_fix == ("ADMIT_AUTONOMOUS", None)
     )
     print()
     if ok:

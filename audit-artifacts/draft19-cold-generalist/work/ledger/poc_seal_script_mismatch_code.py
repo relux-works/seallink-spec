@@ -12,7 +12,7 @@ CITATIONS
     "SEAL_UNAVAILABLE (or CHAIN_DEPTH_INSUFFICIENT / CHAIN_SCRIPT_UNSUPPORTED)"  (three codes, five conditions, no mapping)
   * tools/seallink_verifier.py:2627-2628 (evaluate_seal) and 2680-2681 (evaluate_single_use_seal):
     script mismatch -> SEAL_UNAVAILABLE
-  * vectors/RUNNERS.md:120 (§3.3) promises "100% deterministic refusal-code agreement across independent
+  * vectors/RUNNERS.md:116 (§3.3) promises "100% deterministic refusal-code agreement across independent
     clean-room implementations"
   * vectors/security-conformance.json: none of the 47 `seal` / `single_use_seal` cases has an on-chain script that
     differs from the compiled policy (only *uncompilable* policies are covered -> CHAIN_SCRIPT_UNSUPPORTED).

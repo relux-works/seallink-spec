@@ -1,0 +1,19 @@
+# Live observation of https://seallink.org before/after the v1.0.0-draft.19 production deploy (lead auditor, session 4ada8464)
+#
+# BEFORE  (2026-12-03 ~13:59Z; site badge v1.0.0-draft.18; draft.19 Release run attempt 1 had failed, nothing deployed yet)
+#   GET https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md          -> 200, 1042171 bytes, sha256 4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a
+#   GET https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md.sha256   -> 4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a  seallink-spec-v1.0.0-draft.18.md
+#   GET https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html        -> 308 (pretty-URL redirect to the existing page)
+#   GitHub Release v1.0.0-draft.18 assets: md.sha256 = 4650ef19...f275a ; html.sha256 = 77b996b0...6fdc
+#   Prediction made by poc_site_archive_mutates_published_bundles.py at ~14:00Z: md becomes ec636a2d13a8...f01fb0, html disappears
+#
+# Release run 47115707636 attempt 2 (unchanged tree): publish 14:31:36Z, 'Deploy seallink.org to Cloudflare Pages' completed 14:34:40Z
+#
+# AFTER   (2026-12-03T14:35:39Z)
+site badge: badge">v1.0.0-draft.19
+GET https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md -> 200, 1272393 bytes, sha256 ec636a2d13a834e09a456f7f98e1e389dc8c822d94b31267b967f49e77f01fb0
+GET https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md.sha256 -> ec636a2d13a834e09a456f7f98e1e389dc8c822d94b31267b967f49e77f01fb0  seallink-spec-v1.0.0-draft.18.md
+GET https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html -> 404
+GET https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html.sha256 -> 404
+GET https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json -> sha256 4c9299103513ecc172db73bc7a242028a62b643ef4f444b8d9a8b9c202a82019  (tag blob sha256: 4c9299103513ecc172db73bc7a242028a62b643ef4f444b8d9a8b9c202a82019)
+control: draft.19 live md sha256 fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed ; GitHub Release asset: fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed

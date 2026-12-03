@@ -26,7 +26,7 @@ codes on every row marked DIFF below.  None of these inputs is pinned by any vec
 Scenario
 --------
 Run each input through the reference (`Tier1Verifier.verify_wire_bytes`) and through a 40-line prose-faithful
-alternative classifier, show they agree on all 33+13+22 published raw vectors and disagree on the unpinned rows.
+alternative classifier, show they agree on all 72 published raw-byte vectors and disagree on the unpinned rows.
 """
 from __future__ import annotations
 

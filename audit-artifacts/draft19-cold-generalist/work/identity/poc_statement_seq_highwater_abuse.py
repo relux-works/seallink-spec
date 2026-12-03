@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-IDENTITY-05 — the per-scope statement `seq` high-water is shared by all signer classes, has no reset,
+IDENTITY-04 — the per-scope statement `seq` high-water is shared by all signer classes, has no reset,
 and is stateful-only:
   (a) the lowest-privilege own-host signer (unattended L1 device, `presence = "none"`, `ceiling = 1`) can burn a
       scope forever with one `seq = 2^53-1` statement — the owner's own `link.grant` statements for that scope
       are then refused `MANIFEST_ROLLBACK`, and revoking the device does not heal it;
   (b) a cold verifier (no journal) accepts a superseded statement that a stateful verifier refuses
       (cold-vs-stateful split; rotated transport keys stay acceptable to cold verifiers);
-  (c) GUIDE-01's "overlapping grace validity during key rollover" cannot work for stateful verifiers.
+  (c) GUIDE-01's "overlapping grace validity during key rollover" cannot work for stateful verifiers;
+  (d) GUIDE-01's "rotation without frequent OP_NAME_UPDATE ... in the provider's certs set" is impossible: every
+      statement added to `sets.certs` changes the set head, the manifest hash and therefore the on-chain `m.h`.
 
 Citations
 ---------
@@ -116,6 +118,16 @@ def main() -> int:
     print(f"   stateful verifier: new key (seq 2) -> {s_new}; old key (seq 1, still inside its validity window) -> {s_old}")
     print(f"   cold verifier    : superseded old key (seq 1) -> {c_old}")
     ok &= s_new == ("ADMIT", None) and s_old == ("REFUSE", "MANIFEST_ROLLBACK") and c_old == ("ADMIT", None)
+
+    print("== (d) GUIDE-01:99 'rotation without frequent OP_NAME_UPDATE ... in the provider's certs set' ==")
+    head1, _ = rm.make_salted_cert_set("id/alice", [old])
+    head2, _ = rm.make_salted_cert_set("id/alice", [old, new])
+    h1, h2 = sl.content_addr(head1), sl.content_addr(head2)
+    man1 = {"network": "main", "owner": "id/alice", "seq": 1, "sets": {"certs": {"seq": 1, "sha256": h1}}, "type": "seallink-manifest/1"}
+    man2 = {"network": "main", "owner": "id/alice", "seq": 1, "sets": {"certs": {"seq": 1, "sha256": h2}}, "type": "seallink-manifest/1"}
+    print(f"   certs head with [seq1] = {h1[:16]}.. ; with [seq1, seq2] = {h2[:16]}.. ; manifest hash {sl.content_addr(man1)[:16]}.. -> "
+          f"{sl.content_addr(man2)[:16]}.. (the on-chain m.h pin must change, i.e. one OP_NAME_UPDATE per added statement)")
+    ok &= h1 != h2 and sl.content_addr(man1) != sl.content_addr(man2)
 
     if ok:
         print("CONFIRMED: one seq=2^53-1 statement from an L1 unattended device permanently blocks the owner's link.grant "

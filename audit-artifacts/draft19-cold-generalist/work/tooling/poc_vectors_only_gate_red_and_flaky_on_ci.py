@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""PoC (CI / release tooling): at the audited tag the project's own gates are RED, and the "honest --vectors-only"
-mutation gate is wall-clock dependent — its first (un-retried) execution on GitHub's runners missed the committed
-thresholds by timeouts, so `v1.0.0-draft.19` was not published, and the numbers in CHANGELOG/README/release notes
-are not what CI measured.
+"""PoC (CI / release tooling): the "honest --vectors-only" mutation gate is wall-clock dependent. On the audited tag its
+first execution on GitHub's runners FAILED both the Release run and the CI run purely through per-mutant timeouts
+(publish + deploy skipped); the failed jobs were then re-run on the UNCHANGED tree and the Release run passed and
+published `v1.0.0-draft.19`. A gate whose verdict flips on a retry is not evidence about the tree.
 
 Citations
   CHANGELOG.md:5-6                         claims `--vectors-only`: boundary 356/357 [99.7%], logic 638/641 [99.5%], "0 timeouts"
@@ -14,8 +14,9 @@ Evidence (captured from GitHub Actions on 2026-12-03, file logs/github_actions_d
   Release run 47115707636 (ref v1.0.0-draft.19 @ fe8cc22), attempt 1: `verifier / boundary` 351/357 = 98.3% < 99.5%
       (6 timeouts) -> job failed -> `Bundle & Publish Release` and `Deploy seallink.org` SKIPPED.
   CI run 47115690853 (main @ fe8cc22), attempt 1: `verifier / logic` 633/641 = 98.8% < 99.3% (8 timeouts) -> failed.
-  The same modes passed in the sibling run (boundary passed in CI, logic passed in Release) on identical code, and
-  both failed jobs were simply re-run (attempt 2) without any change — i.e. the gate outcome is not a function of the tree.
+  The same modes passed in the sibling run (boundary passed in CI, logic passed in Release) on identical code.
+  Release run 47115707636, attempt 2 (re-run of the failed job, same sha fe8cc22, no change): `verifier / boundary`
+      356/357 = 99.7%, timeout=0 -> success -> release published 2026-12-03T14:31:36Z, seallink.org deployed 14:34:40Z.
 
 This script parses the captured evidence (or, with --online, re-fetches attempt 1 via `gh`) and checks it against
 the thresholds and claims in the tree. Exit 0 + CONFIRMED when CI measured kill rates below both the gate thresholds
@@ -61,8 +62,10 @@ def main() -> int:
         if not os.path.isfile(ev):
             print("NOT REPRODUCED: evidence file missing (run with --online)")
             return 1
-        txt = open(ev, encoding="utf-8").read()
-        txt = txt[txt.index("attempt 1 (first, un-retried execution)"):]
+        full = open(ev, encoding="utf-8").read()
+        txt = full[full.index("attempt 1 (first, un-retried execution)"):]
+        att2 = txt[txt.index("attempt 2 (re-run"):] if "attempt 2 (re-run" in txt else ""
+        txt = txt[:txt.index("attempt 2 (re-run")] if att2 else txt
 
     # thresholds committed in the tree
     ci = open(os.path.join(repo, ".github", "workflows", "ci.yml"), encoding="utf-8").read()
@@ -92,11 +95,21 @@ def main() -> int:
     if not args.online:
         print(f"  jobs skipped in the Release run because of the failed gate: {skipped}")
         ok &= len(skipped) == 2
+    flipped = False
+    if not args.online and att2:
+        m2 = re.search(r"sha=([0-9a-f]{40}) attempt=2 status=completed conclusion=success", att2)
+        r2 = re.search(r"mode=boundary, strict_semantic=True, vectors_only=True\] complete in ([0-9.]+)s \((\d+) workers\): (\d+)/(\d+) killed "
+                       r"\(([0-9.]+)%\) \| semantic_fail=(\d+), exception=(\d+), timeout=(\d+)", att2)
+        if m2 and r2:
+            print(f"  GitHub attempt 2 (re-run, same sha {m2.group(1)[:7]}), mode=boundary: {r2.group(3)}/{r2.group(4)} = {r2.group(5)}% "
+                  f"in {r2.group(1)}s; timeouts={r2.group(8)} -> gate pass -> release published")
+            flipped = int(r2.group(8)) == 0 and float(r2.group(5)) >= float(thr["boundary"])
     print()
     if ok and seen >= 2:
         print("CONFIRMED: on the unmodified tag the vectors-only mutation gate failed in both the Release run (boundary 98.3% < 99.5%) and the "
-              "CI run (logic 98.8% < 99.3%) purely through 120 s per-mutant timeouts; the release was not published and the claimed "
-              "356/357, 638/641, '0 timeouts' figures are not what CI measured")
+              "CI run (logic 98.8% < 99.3%) purely through 120 s per-mutant timeouts (publish + deploy skipped)"
+              + ("; an unchanged re-run then scored 356/357 with 0 timeouts and published the release — the gate verdict depends on runner speed, not on the tree"
+                 if flipped else "; the published '0 timeouts' figures are not what CI measured on first execution"))
         return 0
     print("NOT REPRODUCED")
     return 1

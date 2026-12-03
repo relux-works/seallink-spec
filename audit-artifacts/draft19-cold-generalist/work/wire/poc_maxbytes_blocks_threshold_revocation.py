@@ -6,7 +6,7 @@ schema-legal, correctly signed envelope under a role ThresholdPolicy the spec ex
 Claim
 -----
 `seallink-end/1`, `seallink-log-revocation/1` and `seallink-log-reinstatement/1` are capped at 8192 bytes
-(registry/object-types.json:204, :408, :419) although each of them carries the issuer role policy TWICE
+(registry/object-types.json:209, :407, :418) although each of them carries the issuer role policy TWICE
 (`payload.issuer.role_policy` = RoleIssuerPin, schemas/common.schema.json `RoleIssuerPin`, and
 `signatures.policy`) plus >= m signature entries.  SPEC-01 §4.2 rule 1 (spec/SPEC-01-wire-and-crypto.md:122)
 allows `1 <= m <= len(policy.pks) <= 32`, and SPEC-01 §4.2 rule 5 (:126) sizes the ward envelopes at 131072 B

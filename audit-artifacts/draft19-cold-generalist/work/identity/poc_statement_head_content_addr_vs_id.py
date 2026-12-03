@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-IDENTITY-06 — `statement-head` anti-rollback watermark: prose says `(seq, statement_content_addr)`,
+IDENTITY-05 — `statement-head` anti-rollback watermark: prose says `(seq, statement_content_addr)`,
 the closed journal schema and the reference use `statement_id` -> different verdicts for a re-signed
 (or differently co-signed) identical payload, and a different journal wire record.
 

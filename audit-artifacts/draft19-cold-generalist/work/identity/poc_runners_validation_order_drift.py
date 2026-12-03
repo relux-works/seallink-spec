@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-IDENTITY-07 — the "fixed normative validation order" rows of vectors/RUNNERS.md §3.3 for
+IDENTITY-06 — the "fixed normative validation order" rows of vectors/RUNNERS.md §3.3 for
 `verify_auth_challenge` / `verify_auth_upgrade` and `verify_owner_command` / `verify_statement` disagree with
 SPEC-03 §5/§6, with the reference, and with published vectors.
 

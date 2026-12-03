@@ -22,8 +22,13 @@ assent to any contract whose `contract_id` was 0x07-anchored (by anyone) while t
 current.  A later 0x0b(role="grant", h_c) does not help unless h_c <= that anchor height, which
 would also kill every genuine contract of the victim concluded since.
 
+The same gap needs no compromised key at all (variant D): a counterparty who 0x07-anchors a proposal inside the
+first signer's validity window can "accept" it months later by simply back-dating `issued_at`/`expires_at` of
+his own assent - the 72 h TTL of SPEC-05 §2.2 does not bound when a contract is actually concluded.
+
 Normative citations
 -------------------
+* spec/SPEC-05-contracts-and-credentials.md:27   autonomous name_pin party: signing_policy must match link.grant "at the contract anchor height"
 * spec/SPEC-05-contracts-and-credentials.md:41   contract is concluded when every party_id is covered by a valid assent
 * spec/SPEC-05-contracts-and-credentials.md:45   assents verified "at h_anchor"; "h_anchor < h_c survives"
 * spec/SPEC-05-contracts-and-credentials.md:46   freshness evaluated against the anchor block time only
@@ -169,6 +174,29 @@ def run(label, with_0x0b, with_assent_output=False, h_c=H_ROT):
     return r_hist.verdict, r_live.verdict
 
 
+def late_acceptance():
+    """Variant D - no key compromise at all: the 72 h assent TTL does not bound WHEN the last party accepts."""
+    f, c, cid, ch, anchor, k_old, mal = build(False)
+    bt = ch["txs"][anchor]["block_time"]
+    # Alice's GENUINE one-hour offer, signed while K_old was her link.grant key; Mallory 0x07-anchors the proposal himself.
+    offer = assent(cid, "client-1", "client", k_old["sk"], bt - 100, bt + 3600, "id/alice")
+    later = copy.deepcopy(ch)
+    for key in ("now", "tip_header_time", "tip_first_sight", "clock_watermark", "tip_median_time_past"):
+        if key in later:
+            later[key] += 30 * 86400                      # 30 days pass; Mallory has not signed anything yet
+    v = sv.Tier1Verifier(pinned_network="main", pinned_genesis=G, enforce_schemas=True, require_jsonschema=True)
+    j = sv.FencedJournal(rm._h32("poc-assent-j-late"), chain_scope=("main", G))
+    honest = assent(cid, "worker-1", "worker", mal["sk"], later["now"] - 10, later["now"] + 3600)
+    backdated = assent(cid, "worker-1", "worker", mal["sk"], bt - 100, bt + 3600)
+    r_honest = v.verify_contract_assents(c, [offer, honest], None, sv.ChainView(later), contract_anchor_txid=anchor, journal=j)
+    r_back = v.verify_contract_assents(c, [offer, backdated], None, sv.ChainView(later), contract_anchor_txid=anchor, journal=j)
+    print("--- D: late acceptance, no compromised key (Alice's offer expired 30 days ago; counterparty signs today)")
+    print(f"    Alice's offer: issued_at={bt - 100} expires_at={bt + 3600}; 0x07 anchor block_time={bt}; now={later['now']} (+30 d)")
+    print(f"    counterparty assent dated truthfully (issued_at = now - 10)      -> {r_honest.verdict} {r_honest.refusal_code}")
+    print(f"    same counterparty assent with back-dated issued_at/expires_at  -> {r_back.verdict} {r_back.refusal_code}")
+    return (r_honest.verdict, r_honest.refusal_code), (r_back.verdict, r_back.refusal_code)
+
+
 def main() -> int:
     src = open(os.path.join(REPO, "tools", "seallink_verifier.py"), encoding="utf-8").read()
     n_ao = src.count("assent_output")
@@ -177,12 +205,14 @@ def main() -> int:
     b = run("B: rotation + 0x0b(role=grant, K_old, h_c=rotation height > anchor height)", with_0x0b=True)
     b2 = run("B2 (control): 0x0b with h_c == anchor height -> break is recognised, but only by also killing every genuine assent since", with_0x0b=True, h_c=H_ANCHOR)
     c = run("C: contract declares assent_output, the 0x07 anchor never spends it", with_0x0b=False, with_assent_output=True)
-    ok = a == ("ADMIT", "REFUSE") and b == ("ADMIT", "REFUSE") and b2[0] == "REFUSE" and c[0] == "ADMIT" and n_ao == 0
+    d = late_acceptance()
+    ok = (a == ("ADMIT", "REFUSE") and b == ("ADMIT", "REFUSE") and b2[0] == "REFUSE" and c[0] == "ADMIT" and n_ao == 0
+          and d == (("REFUSE", "CONTRACT_ASSENT_INVALID"), ("ADMIT", None)))
     if ok:
-        print("CONFIRMED: a rotated-out (even 0x0b-broken) link.grant key forges a back-dated autonomous-party assent to any contract_id "
-              "that anyone 0x07-anchored earlier; assent_output is never verified")
+        print("CONFIRMED: autonomous-party assents are not time-bound - a rotated-out (even 0x0b-broken) link.grant key, or simply a late "
+              "counterparty, back-dates an assent to any contract_id that anyone 0x07-anchored earlier; assent_output is never verified")
         return 0
-    print(f"NOT REPRODUCED: got A={a} B={b} B2={b2} C={c} assent_output_refs={n_ao}")
+    print(f"NOT REPRODUCED: got A={a} B={b} B2={b2} C={c} D={d} assent_output_refs={n_ao}")
     return 1
 
 

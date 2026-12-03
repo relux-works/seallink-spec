@@ -2,15 +2,18 @@ node: /Satoshi:28.0.0/ | chain: regtest | peers: 0 | policy: -acceptnonstdtxn=0
 SealLink single_use_1_of_2 witnessScript: 632102137076e1de107af7316c04530d6dc8f515e1e3dbd695d31a8e837c960c7c8b98ac67210221d91e137b50240d7a874ea05702dda62f5dbc7207a2dc6ae763d26e9b783866ac68
 P2WSH scriptPubKey: 0020073dce89e39354bec7ac1e1157afec4005be7d6dce6ee79bf89d2c2c437f6a68 address: ncrt1qqu7uaz0rjd2ta3avrcg40tlvgqzmultdeehw0xlcn5kzcsmldf5qsmmhjn
 --- grantee (OP_ELSE): canonical selector '' vs malleated selector '00'
-    txid canonical  = 5ee4eb9a92067f3d84fc34429b60f1fa106f43550e2d08a43611124a49f061ad  wtxid = 2e9e34a4b7870f917962a6c01f93ccd9c463bc36f9923a82490c1fb44dc80ed3
-    txid malleated  = 5ee4eb9a92067f3d84fc34429b60f1fa106f43550e2d08a43611124a49f061ad  wtxid = 630d914ccaec0014598950122e21fe65ae32a6839f053e5f01dfd948c7d8a933
+    txid canonical  = e6d42654dbbc066b86212ae9fbe3453923b9352194fe7ada7be237021fa22f78  wtxid = fa2786b52e4fcd7263fb7cb2ad5f47c57d56b815e258845de4feeeccc9f40a4a
+    txid malleated  = e6d42654dbbc066b86212ae9fbe3453923b9352194fe7ada7be237021fa22f78  wtxid = 859b23464513039604e131721892d63a827c4f8b451bfe3d5321d3ca11a389cc
     testmempoolaccept canonical : allowed=True
     testmempoolaccept malleated : allowed=False reject-reason='non-mandatory-script-verify-flag (OP_IF/NOTIF argument must be minimal)'
-    generateblock([malleated]) -> block 123d2657eeeccab697a9cdcf3094113e1b438ab2f0e8e778151e24d9d969fa2c; tx confirmations=1 txinwitness[1]='00'; gettxout(seal)=null (spent)
+    generateblock([malleated]) -> block 24a35dc2570ded6176da40a1593b22748b6898f9947f35273fbc6c55d63abfe9; tx confirmations=1 txinwitness[1]='00'; gettxout(seal)=null (spent)
 --- issuer  (OP_IF): canonical selector '01' vs malleated selector '02'
-    txid canonical  = 32fa3c5248b5f6b42f83dfbc71e3b3f90c91143826104e86f40031455e4242a9  wtxid = 2cfa8241af9579dc905f6ffc3416eeb8a1053f70c885b32f5d77dcbdce36f8d6
-    txid malleated  = 32fa3c5248b5f6b42f83dfbc71e3b3f90c91143826104e86f40031455e4242a9  wtxid = 0395fb92891a2d65c37438eb2b552f7d8f451016405eda0d697e0cd43b78c0e1
+    txid canonical  = 4f7cd70c9943f13c09a7a201ac5e39cc3e44246133e20c50e77eb2bdf6428f5d  wtxid = 1834174a09fc620a083a77fff2f90eb764f00dfd9fe3fb9d8b763972386cfc2b
+    txid malleated  = 4f7cd70c9943f13c09a7a201ac5e39cc3e44246133e20c50e77eb2bdf6428f5d  wtxid = f38cd6175c33a19859b7944f7e67d5868a2f6cdaa12b79bbcc7e616f5bf488b4
     testmempoolaccept canonical : allowed=True
     testmempoolaccept malleated : allowed=False reject-reason='non-mandatory-script-verify-flag (OP_IF/NOTIF argument must be minimal)'
-    generateblock([malleated]) -> block 8c9cf5c62f3ef94057dce5196af324d991838b22995b8f867991831209b136cd; tx confirmations=1 txinwitness[1]='02'; gettxout(seal)=null (spent)
+    generateblock([malleated]) -> block d8d948033116e5c06942d37a0e9af49be6fe99fccb8cc81458a3b50c2d75ac5e; tx confirmations=1 txinwitness[1]='02'; gettxout(seal)=null (spent)
+--- arbiter_or_both both-branch: canonical selector '01' vs DER-shaped truthy selector '300602010102010181'
+    same txid: True; testmempoolaccept canonical allowed=True, malleated allowed=False ('non-mandatory-script-verify-flag (OP_IF/NOTIF argument must be minimal)')
+    generateblock([malleated]) -> confirmations=1; adapter _extract_sighash_bytes(mined witness) = [1, 1, 129]  (both real signatures are SIGHASH_ALL)
 CONFIRMED: Namecoin Core nc28.0 consensus accepts non-minimal OP_IF selectors (`00` for false, `02` for true) on the SealLink single_use_1_of_2 P2WSH script when mined, mempool policy rejects them, and txid is unchanged -> any block producer can rewrite the selector of a third party's transaction

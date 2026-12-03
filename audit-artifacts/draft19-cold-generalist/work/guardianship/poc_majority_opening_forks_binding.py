@@ -26,6 +26,10 @@ Normative citations (tag v1.0.0-draft.19)
   `majority_unix` for life" (capacity/1 paths);  :193 "strictly sticky at the `origin_id` level"
 - spec/SPEC-04-origin-and-guardianship.md:246  "Every verifier with the same blockchain view agrees 100% on
   `(active_id, active_seq, active_reg, ...)` with zero split-brain"
+- decisions/ADR-019-guardianship-in-core-and-one-way-capacity.md:29 and
+  decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md:33  "Once confirmed in sticky adult
+  `State 4`, autonomous evaluations no longer depend on `OQ-001` or `majority_unix` disclosure" (unqualified; false for
+  the majority path, see step 0)
 - tools/seallink_verifier.py:5437-5439  opening absent -> `majority_opening_missing = True` (deferred, not refused)
 - tools/seallink_verifier.py:5692-5695  `locked_by_maj = (opened_majority is not None) and ...`  (no opening -> no lockout)
 - tools/seallink_verifier.py:6570-6572  the deferred refusal is skipped as soon as `is_autonomous` is set
@@ -75,7 +79,10 @@ CASE_ID = "d10-h6-rotated-former-guardian-w1-to-w2-still-locked-out-0x10"
 suite = json.load(open(os.path.join(ROOT, "vectors", "security-conformance.json")))
 case = next(c for c in suite["cases"] if c["id"] == CASE_ID)
 chain = copy.deepcopy(case["inputs"]["chain"])
+pristine_chain = copy.deepcopy(case["inputs"]["chain"])
 bundle_T = copy.deepcopy(case["inputs"]["origin_bundle"])
+pristine_bundle_noT = {k: v for k, v in copy.deepcopy(case["inputs"]["origin_bundle"]).items()
+                       if k not in ("opened_majority_unix", "majority_salt_hex")}
 pins = case["inputs"]["trusted_origin_issuer_pins"]
 op = bundle_T["origin"]["payload"]
 origin_id = sl.object_id(op)
@@ -165,12 +172,21 @@ def run(label: str, bundle: dict):
     return st
 
 
+# ---- step 0: the PUBLISHED case, nothing added — a State-4 adult emancipated on the calendar-majority path
+_st0, err0 = verifier.verify_origin_and_status(pristine_bundle_noT, sv.ChainView(pristine_chain))
+print("step 0 — published case as-is (State 4 reached via post-majority 0x0c, no capacity/1):")
+print(f"  with the opening    -> published expectation {case['expected_verdict']}")
+print(f"  opening WITHHELD    -> {'REFUSE ' + err0 if err0 else 'ADMIT'}   "
+      "(ADR-019:29 / ADR-020:33 promise State-4 adults never disclose majority_unix; on this path they must, for life)")
+print()
+print(f"step 1 — same chain + capacity/1 @ {H_CAP} + handover of the OLD name")
 print(f"origin_id = {origin_id}   (majority T = {T}; 0x10 block_time = T+50; capacity/1 @ {H_CAP})")
 st_T = run("presenter A: opening PRESENTED", bundle_T)
 st_N = run("presenter B: opening WITHHELD", bundle_noT)
 
 ok = (
-    st_T is not None and st_N is not None
+    err0 == "ORIGIN_STATUS_INCOMPLETE"
+    and st_T is not None and st_N is not None
     and st_T["capacity"] == "autonomous" and st_N["capacity"] == "autonomous"
     and st_T["origin_id"] == st_N["origin_id"] == origin_id
     and st_T["effective_binding"]["registration"] != st_N["effective_binding"]["registration"]

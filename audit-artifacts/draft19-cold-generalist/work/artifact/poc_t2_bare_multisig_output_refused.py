@@ -255,7 +255,7 @@ def _verbose_tx(raw, blk, tip_h):
     return d
 
 
-def tier1_resolve(verifier, name, history, extra_txs, expected_pol, reg):
+def tier1_resolve(verifier, name, history, extra_txs, expected_pol, reg, seed_policies=()):
     """history: [(raw_tx, block)] in chain order; extra_txs: [(raw_tx, block)] (e.g. the NAME_NEW tx).
     Returns (lineage_built_by_real_adapter, resolve_name_record, resolve_name_error)."""
     tip = history[-1][1]
@@ -295,7 +295,8 @@ def tier1_resolve(verifier, name, history, extra_txs, expected_pol, reg):
         raise RuntimeError("unexpected rpc " + method)
 
     obs = nca.ColdNamecoinObserver(rpc, [], network="regtest", clock_mode="regtest_deterministic")
-    lins = obs._discover_name_lineages(name, {}, {}, {})
+    seeds = {sl.compile_script_policy(p)[0].hex(): p for p in seed_policies}   # ScriptPolicy preimages from wire pins
+    lins = obs._discover_name_lineages(name, seeds, {}, {})
     assert len(lins) == 1, lins
     lin = lins[0]
     chain = sv.ChainView({

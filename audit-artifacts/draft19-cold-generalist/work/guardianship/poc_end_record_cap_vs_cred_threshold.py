@@ -16,7 +16,7 @@ new: `SUBJECT_ENDED`), so the cap has to be right before rc1.
 
 Normative citations (tag v1.0.0-draft.19)
 -----------------------------------------
-- registry/object-types.json:244  `seallink-end/1` ... `"max_bytes": 8192`   (line of the `seallink-end/1` entry)
+- registry/object-types.json:204-209  `"type": "seallink-end/1"` ... `"max_bytes": 8192`
 - schemas/common.schema.json  `$defs/ThresholdPolicy` (`m` <= 32, `pks` maxItems 32), `$defs/SignatureSet` (`sigs` maxItems 32)
 - schemas/guardian.schema.json  `$defs/EndRecord` (`payload.issuer` = `RoleIssuerPin` incl. `role_policy`)
 - spec/SPEC-01-wire-and-crypto.md:122  "`policy.m` MUST satisfy `1 <= m <= len(policy.pks) <= 32`"

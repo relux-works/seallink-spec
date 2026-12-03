@@ -10,11 +10,11 @@ Shown by running the real reference runner (tools/build_security_suite.py::execu
  (a) Hidden default journal.  For `auth_upgrade` and `session_lifecycle` an ABSENT `journal` input silently
      becomes a fresh empty journal with a reference-private seeded id (build_security_suite.py:546 `_h32("au-j")`,
      :831 `_h32("sl-j")`), whereas an explicit `null` means "no journal".  RUNNERS.md lists `journal` as optional
-     for both runners (lines 164, 211) and gives no default (§2 table has no `journal` row); SPEC-03 §5
+     for both runners (lines 167, 209) and gives no default (§2 table has no `journal` row); SPEC-03 §5
      (spec/SPEC-03-identity-and-custody.md:178) says "omitting `journal` refuses `JOURNAL_LOST` uniformly".
      Published case `d13-c2-auth-upgrade-audience-mismatch-refuse` omits `journal` and expects
      AUTH_CHALLENGE_INVALID; a harness that passes "no journal" gets JOURNAL_LOST.
- (b) Default drift.  RUNNERS.md §2 (line 38): max name-history walk entries default `16384`; the security runner
+ (b) Default drift.  RUNNERS.md §2 (line 40): max name-history walk entries default `16384`; the security runner
      constructs the verifier with `max_history_steps = 4096` (build_security_suite.py:76) while the matrix runner
      (build_refusal_matrix.py:1622-1631) leaves the profile default 16384.
  (c) Inputs that published cases use but RUNNERS.md never lists for that runner (neither in the §4 runner
@@ -24,6 +24,19 @@ Shown by running the real reference runner (tools/build_security_suite.py::execu
      (build_security_suite.py:332-336, seallink_verifier.py:1948-1954), so an object that is both of the wrong
      type and schema-invalid yields WIRE_MEMBER, not WIRE_TYPE, and an oversize + invalid object yields the
      pipeline code, not WIRE_SIZE.
+ (e) RUNNERS.md §3.3 "Fixed Normative Validation Order" row for `verify_auth_challenge` / `verify_auth_upgrade`
+     (line 122: "Wire -> network/genesis -> check_chain_observation -> _check_journal -> service_id/... ->
+     nonce anti-replay (INVOKE_REPLAY) -> ...") does not describe the reference, nor SPEC-03 §5 item 1
+     (spec/SPEC-03-identity-and-custody.md:178, "AUTH_CHALLENGE_INVALID on any mismatch or unknown/reused
+     nonce"): a reused nonce refuses AUTH_CHALLENGE_INVALID (never INVOKE_REPLAY), the challenge-record check
+     runs BEFORE chain observation (seallink_verifier.py:4094-4110 vs :4168), and provisional key-only auth
+     never calls check_chain_observation at all.
+ (f) `init_verifier`: RUNNERS.md §4.2 (line 151) says "bare strings without NamePin structure -> REFUSE /
+     ORIGIN_UNVERIFIED"; SPEC-04 §2 (spec/SPEC-04-origin-and-guardianship.md:35) says "bare name strings remain a
+     backwards-compatible shorthand", the runner-contract `TrustedOriginIssuerPin` is `oneOf [NameStr, object]`
+     and the reference ADMITs a bare valid NameStr.  The runner also maps EVERY constructor error to
+     ORIGIN_UNVERIFIED (build_security_suite.py:60-61), so published cases mandate ORIGIN_UNVERIFIED for an invalid
+     `enabled_modules` list or an invalid `binding_profile` - behaviour RUNNERS.md never mentions.
 """
 from __future__ import annotations
 
@@ -108,7 +121,7 @@ def main() -> int:
     ok &= sec_default == 4096 and mat_default == 16384 and "`16384`" in row
 
     # ---------------------------------------------------------------- (c) undocumented inputs used by published cases
-    print("(c) inputs used by published cases that RUNNERS.md §4 does not list for the runner")
+    print("(c) inputs used by published cases that RUNNERS.md lists neither for the runner (§4) nor as a global default key (§2)")
     table = {}
     for line in md.split("\n"):
         m = re.match(r"\| `([a-z0-9_]+)` \| ([^|]+) \| ([^|]*) \| ([^|]*) \| ", line)
@@ -142,6 +155,48 @@ def main() -> int:
     got_s = bss.execute_security_case(case_s)
     print(f"    same object, max_wire_bytes=16 -> reference {got_s}; RUNNERS.md order (size checked while canonicalising) -> ('REFUSE', 'WIRE_SIZE')")
     ok &= got_t == ("REFUSE", "WIRE_MEMBER") and got_s == ("REFUSE", "WIRE_MEMBER")
+
+    # ---------------------------------------------------------------- (e) RUNNERS.md §3.3 auth order row
+    print("(e) RUNNERS.md §3.3 fixed order for verify_auth_challenge vs reference")
+    row122 = next(ln for ln in md.split("\n") if ln.startswith("| **`verify_auth_challenge` / `verify_auth_upgrade`"))
+    print("    RUNNERS.md §3.3:", row122[row122.index("| Wire"):][:260])
+    named = by_id["d13-c2-auth-salted-p256-admit"]
+    prov = by_id["bnd-auth-challenge-ttl-exact-120-admit"]
+    assert "name" in named["inputs"]["challenge"]["payload"] and "name" not in prov["inputs"]["challenge"]["payload"]
+
+    def unhealthy(cx):
+        cx = copy.deepcopy(cx)
+        cx["inputs"]["chain"]["in_ibd"] = True
+        return cx
+
+    def used_nonce(cx):
+        cx = copy.deepcopy(cx)
+        cx["inputs"]["journal"]["auth_nonces"][cx["inputs"]["challenge"]["payload"]["nonce"]]["used"] = True
+        return cx
+
+    r_base = (bss.execute_security_case(named), bss.execute_security_case(prov))
+    r_unh = bss.execute_security_case(unhealthy(named))
+    r_used = bss.execute_security_case(used_nonce(named))
+    r_both = bss.execute_security_case(used_nonce(unhealthy(named)))
+    r_prov_unh = bss.execute_security_case(unhealthy(prov))
+    print(f"    baselines (named, provisional)                         -> {r_base}")
+    print(f"    named, chain in_ibd=true                               -> {r_unh}")
+    print(f"    named, nonce already used                              -> {r_used}   (RUNNERS.md row: INVOKE_REPLAY)")
+    print(f"    named, in_ibd=true AND nonce already used              -> {r_both}   (RUNNERS.md order: CHAIN_UNHEALTHY first)")
+    print(f"    provisional (no name), chain in_ibd=true               -> {r_prov_unh}   (RUNNERS.md order: check_chain_observation is stage 3)")
+    ok &= (r_unh == ("REFUSE", "CHAIN_UNHEALTHY") and r_used == ("REFUSE", "AUTH_CHALLENGE_INVALID") and r_both == ("REFUSE", "AUTH_CHALLENGE_INVALID")
+           and r_prov_unh == ("ADMIT", None) and "INVOKE_REPLAY" in row122)
+
+    # ---------------------------------------------------------------- (f) init_verifier
+    print("(f) init_verifier")
+    row151 = next(ln for ln in md.split("\n") if ln.startswith("| `init_verifier`"))
+    print("    RUNNERS.md §4.2:", row151[row151.index("Validates"):][:120])
+    r_bare = bss.execute_security_case({"runner": "init_verifier", "module": "core", "inputs": {"trusted_origin_issuer_pins": ["id/registry"]}})
+    print(f"    trusted_origin_issuer_pins = [\"id/registry\"] (bare valid NameStr) -> reference {r_bare}")
+    non_pin = [(x["id"], x["expected_refusal"]) for x in sec if x["runner"] == "init_verifier" and x["expected_verdict"] == "REFUSE"
+               and not x["inputs"].get("trusted_origin_issuer_pins")]
+    print(f"    published init_verifier REFUSE cases with NO pins at all (error is in enabled_modules / binding_profile): {len(non_pin)} -> codes {sorted(set(c for _, c in non_pin))}")
+    ok &= r_bare == ("ADMIT", None) and "bare strings" in row151 and len(non_pin) >= 5 and {c for _, c in non_pin} == {"ORIGIN_UNVERIFIED"}
 
     if ok:
         print(f"CONFIRMED: reference runner uses a hidden seeded journal default (5 published cases), a 4096 history default vs documented 16384, {n_undoc} undocumented inputs used by published cases, and a raw_wire object-mode order that differs from RUNNERS.md")
