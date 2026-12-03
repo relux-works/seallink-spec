@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-05 — `0x13` "fail-closed missing b2_reg" (D19-DEC-2C): (1) the prose evaluation ORDER contradicts
+"""CUSTODY-08 — `0x13` "fail-closed missing b2_reg" (D19-DEC-2C): (1) the prose evaluation ORDER contradicts
 published vectors and SPEC-02; (2) the positive-evidence list has holes (mempool-only / stale-block txid) that
 turn an inert frame into an unrecoverable `ORIGIN_STATUS_INCOMPLETE`.
 

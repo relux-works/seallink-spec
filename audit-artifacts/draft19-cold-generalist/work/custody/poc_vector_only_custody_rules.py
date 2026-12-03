@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-06 — custody-determining rules that exist only in the reference + published vectors and are absent
+"""CUSTODY-09 — custody-determining rules that exist only in the reference + published vectors and are absent
 from (or contradict) the normative prose. A prose-following clean-room implementation reaches a DIFFERENT
 definitive custody state on the same confirmed chain.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-08 — the same on-chain event on the ACTIVE bound name gives opposite definitive verdicts depending on
+"""CUSTODY-10 — the same on-chain event on the ACTIVE bound name gives opposite definitive verdicts depending on
 how the binding was entered (initial/recovery `0x0c` vs voluntary `0x13`), and neither matches the one rule the
 prose states.
 

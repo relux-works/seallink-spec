@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-04a — inert/rejected 0x13 frames consume the automaton's hidden `8 x max_automaton_steps` iteration
+"""CUSTODY-05a — inert/rejected 0x13 frames consume the automaton's hidden `8 x max_automaton_steps` iteration
 cap; 8190 of them (default budget) permanently brick the origin INCLUDING every later 0x0c recovery.
 
 Claim

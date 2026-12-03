@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-04c — in State 3 every plain update of the ward's name by the (veto-less) former guardian is a
+"""CUSTODY-05c — in State 3 every plain update of the ward's name by the (veto-less) former guardian is a
 scheduled automaton height: plain renewals alone exhaust the hidden iteration cap and make verification cost
 grow super-linearly.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-02 — after ANY accepted 0x13, the holder of b2_reg keeps a kill switch over the origin until h_13+D-1,
+"""CUSTODY-03 — after ANY accepted 0x13, the holder of b2_reg keeps a kill switch over the origin until h_13+D-1,
 even when the rebind was ALREADY cancelled (0x10) or intercepted (0x0c) on chain.
 
 Claim
@@ -8,7 +8,7 @@ While `pending_reb` is open the reference looks AHEAD over the whole window `[h_
 `b2_reg` lineage *before* it processes any earlier 0x10 cancel or 0x0c intercept. Any of the following on `b2_reg`
 at a height <= h_13+D-1 therefore returns `ORIGIN_STATUS_INCOMPLETE` for every later evaluation, forever:
   * an owner-authored reserved-critical frame `0x15..0x1f`,
-  * `history_truncated` (one unparseable `name_update`, see CUSTODY-01),
+  * `history_truncated` (one unparseable `name_update`, see CUSTODY-02),
   * an "unavailable"-authorship update.
 The cancel / intercept that the prose says resolves the rebind "immediately" is never reached, B_1 is not
 restored, and a valid 0x0c recovery cannot mature. Three published vectors MANDATE this outcome with the 0x10

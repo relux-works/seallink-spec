@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-03 — the 42/74-byte `0x0c` frame is not self-describing, so the "100% chain-only" automaton is not
+"""CUSTODY-04 — the 42/74-byte `0x0c` frame is not self-describing, so the "100% chain-only" automaton is not
 chain-only for recovery, and a matured 0x0c whose off-chain preimage is unknown or fails ANY off-chain
 invariant is a permanent, unrecoverable dead end in the reference.
 

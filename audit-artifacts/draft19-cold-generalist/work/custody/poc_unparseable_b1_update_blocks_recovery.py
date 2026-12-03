@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-01 — one unparseable update on the active name B_1 permanently blocks every 0x0c recovery.
+"""CUSTODY-02 — one unparseable update on the active name B_1 permanently blocks every 0x0c recovery.
 
 Claim
 -----

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-10 — "cleanly rescuing" a hostile voluntary rebind by 0x0c only works against a PASSIVE thief: once a
+"""CUSTODY-11 — "cleanly rescuing" a hostile voluntary rebind by 0x0c only works against a PASSIVE thief: once a
 0x13 has matured, the owner of `b2_reg` holds the 0x10 veto over every later dual-party recovery.
 
 Claim

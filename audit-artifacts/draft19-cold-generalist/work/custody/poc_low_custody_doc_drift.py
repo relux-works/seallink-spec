@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-11 (LOW) — editorial / documentation drift in the custody slice, checked mechanically.
+"""CUSTODY-13 (LOW) — editorial / documentation drift in the custody slice, checked mechanically.
 
  L1  ADR-021 line 35: an unknown-preimage 0x0c "with >= 2 continuation outputs failing closed"; normative prose
      (SPEC-04 lines 208, 226), reference and vectors: continuation count != 1 burns recovery and B_k keeps

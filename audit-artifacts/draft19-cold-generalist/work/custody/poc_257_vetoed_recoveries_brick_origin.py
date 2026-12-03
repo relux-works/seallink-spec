@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-04b — 257 recovery-seal spends hit an undocumented hop cap: a colluding disposer+arbiter pair
+"""CUSTODY-05b — 257 recovery-seal spends hit an undocumented hop cap: a colluding disposer+arbiter pair
 permanently bricks an origin whose owner correctly vetoes EVERY hostile 0x0c with 0x10.
 
 Claim

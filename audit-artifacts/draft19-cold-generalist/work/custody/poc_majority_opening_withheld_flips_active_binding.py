@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CUSTODY-09 — the State-3 `0x10` lockout is decided from the presenter-supplied `opened_majority_unix`;
+"""CUSTODY-06 — the State-3 `0x10` lockout is decided from the presenter-supplied `opened_majority_unix`;
 withholding it turns a void former-guardian veto into a valid one. Because State-4 adults "MUST NOT" be asked
 for that opening, two bundles for the SAME confirmed chain yield two DIFFERENT definitive active bindings.
 
