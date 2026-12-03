@@ -1,0 +1,206 @@
+{
+  "go_commit": "d219b555a47cf21409fae096068132c18b7c9586",
+  "rust_commit": "a19f3e96286994c7d11bd5d6e0ec7e0ccdb87b6b",
+  "go_rows": 2712,
+  "rust_rows": 2725,
+  "go_sha256": "5f5a61da3550bf45610829a1fc32cadc754fb73718c02036f61b8503dde14104",
+  "rust_sha256": "6be7cd9fcf0fa2f46e4c7b55628759ae2568a364c5a747a2d15244ff7d9e2f7b",
+  "byte_identical": false,
+  "suites": {
+    "wire-jcs-and-hashes": {
+      "go_rows": 106,
+      "rust_rows": 119,
+      "fixture_sha256": "c312dd295ddb9a26f1965270d4ac24bfbf65a32c0a8bbf37f8e63660433c82f9",
+      "joined_units": 106,
+      "identity": {
+        "exact": 93,
+        "alias": 10,
+        "grouped": 3
+      },
+      "counts": {
+        "assertion_agreement": 106
+      },
+      "go_bytes_sha256": "9b4e169839ad508c7ef0cbcbaa5f51453c9f6577269d9029bfcb8d7690edb449",
+      "rust_bytes_sha256": "9ab5867a4891a521468669df39cb8b32412ac115b35cff57838a99826821d410",
+      "byte_identical": false,
+      "go_projection_sha256": "53afa6f0ac11b6a65c9221c4f9aeeb7017be29451ed940ca8c00bc21351af674",
+      "rust_projection_sha256": "53afa6f0ac11b6a65c9221c4f9aeeb7017be29451ed940ca8c00bc21351af674",
+      "projections_equal": true
+    },
+    "ledger-scripts-and-opreturn": {
+      "go_rows": 65,
+      "rust_rows": 65,
+      "fixture_sha256": "3833f83d6cd2e04f1dc0e795cfaa2484b69706f5e2f922a6aca01f28da34c403",
+      "joined_units": 65,
+      "identity": {
+        "exact": 62,
+        "alias": 3
+      },
+      "counts": {
+        "assertion_agreement": 65
+      },
+      "go_bytes_sha256": "5f9678edc3f50ebedfb4ce28cdf55271eb42826479bab2331116f4fec3486f97",
+      "rust_bytes_sha256": "2987db48e18dcf609a0a8bf0c58a4e0e9d392edc356a86a8af8e3ade5a07aa3c",
+      "byte_identical": false,
+      "go_projection_sha256": "559b1ef64adf5ef944ad994473724c2bce0a5429f045de8e7a28e192034f5cd0",
+      "rust_projection_sha256": "559b1ef64adf5ef944ad994473724c2bce0a5429f045de8e7a28e192034f5cd0",
+      "projections_equal": true
+    },
+    "constraints-and-schemas": {
+      "go_rows": 42,
+      "rust_rows": 42,
+      "fixture_sha256": "32a0b1829f6290968b5566e9b935432086a97967be1bf1d7cbf578dae68432ba",
+      "joined_units": 42,
+      "identity": {
+        "exact": 42
+      },
+      "counts": {
+        "assertion_agreement": 42
+      },
+      "go_bytes_sha256": "fe7289744afbaa025809b91ea19c5a423413af1d1e8fcaa1b3bda81a52cca931",
+      "rust_bytes_sha256": "391b3960f5c6165b2acc4f31430a7fb18bd34101d612971d9e81eeca7fa5008d",
+      "byte_identical": false,
+      "go_projection_sha256": "55ca385c7d5163eff62055c43e973630f4ccebceade5de2ecaecea597af672cc",
+      "rust_projection_sha256": "55ca385c7d5163eff62055c43e973630f4ccebceade5de2ecaecea597af672cc",
+      "projections_equal": true
+    },
+    "refusal-coverage-matrix": {
+      "go_rows": 90,
+      "rust_rows": 90,
+      "fixture_sha256": "2ad6969321adf08591b759d154ff5ae493a433e6fe7a29201f53ae87ee3d0c81",
+      "joined_units": 90,
+      "identity": {
+        "exact": 90
+      },
+      "counts": {
+        "protocol_agreement": 57,
+        "protocol_disagreement": 29,
+        "protocol_unimplemented": 4
+      },
+      "go_bytes_sha256": "e6d0ac5df758e619ede016c0037a831f13ce7f2b5af9417e044ad96cff11a420",
+      "rust_bytes_sha256": "b56dc26fccc9f61122c9ceb039fafc878408eededad917154db2067f8391fa8a",
+      "byte_identical": false,
+      "go_projection_sha256": "c93f57d2703710430f4a7e8e5422c9877c79dafcb53f38b362e33eb46d32a90b",
+      "rust_projection_sha256": "f77f1a7c6c8a561a1c463f46558675003aadfdce6143851aa7a76cbcbc15034b",
+      "projections_equal": false
+    },
+    "security-conformance": {
+      "go_rows": 2405,
+      "rust_rows": 2405,
+      "fixture_sha256": "19e700357c860b45c5c76379089289f69cad79eb896d243cbb9eac39d90f60cb",
+      "joined_units": 2405,
+      "identity": {
+        "exact": 2405
+      },
+      "counts": {
+        "protocol_disagreement": 453,
+        "protocol_agreement": 1541,
+        "protocol_unimplemented": 379,
+        "protocol_harness_failure": 32
+      },
+      "go_bytes_sha256": "d1886a35db26c927b017d1d0562d25cbec7173e846a86681e0c85614050e2647",
+      "rust_bytes_sha256": "8bd1e3fd6f34be799506ba3c123fbdffba772e20031deb2ac4c6e7a7810103c1",
+      "byte_identical": false,
+      "go_projection_sha256": "30330fe516ac83e5a34738d9862c2e9b19edbb186da3c6fabe21e797cd5670f7",
+      "rust_projection_sha256": "4f8714efd9775992dbe13dee1ecd7e925f9845c610c05612aee7aeb9ce0cc17b",
+      "projections_equal": false
+    },
+    "trace-01-mail-offline-revoke": {
+      "go_rows": 1,
+      "rust_rows": 1,
+      "fixture_sha256": "ff94ab8a96c983a83e764a3a151ad108beb65bd67bea7a67ec0c89587ff09758",
+      "joined_units": 1,
+      "identity": {
+        "exact": 1
+      },
+      "counts": {
+        "assertion_agreement": 1
+      },
+      "go_bytes_sha256": "3b7474dadf4de44176780641b681b5ecc95a8655c6567537d22002ab734902dc",
+      "rust_bytes_sha256": "2838bb894d6458e1418267d835e283da0482c53dbdb5c16989d21a249e3a4493",
+      "byte_identical": false,
+      "go_projection_sha256": "0127143d11ab17eac37e755b8aabf3cdd16943ba5fd383dbdc71277478261947",
+      "rust_projection_sha256": "0127143d11ab17eac37e755b8aabf3cdd16943ba5fd383dbdc71277478261947",
+      "projections_equal": true
+    },
+    "trace-02-guardian-succession-assent": {
+      "go_rows": 1,
+      "rust_rows": 1,
+      "fixture_sha256": "bedb35e70784a7b1962f5dce5f2a03723035bc8e732a059e535dc9f9417267e4",
+      "joined_units": 1,
+      "identity": {
+        "exact": 1
+      },
+      "counts": {
+        "assertion_disagreement": 1
+      },
+      "go_bytes_sha256": "410840aa4b844f09d2b164e469b3044757ee9c75b99ca23d937b9a1bb7f6ec3c",
+      "rust_bytes_sha256": "61b291d6f01e791abf289fd8a4ec0cd3e199bdfb5a1881fa46dbb9924394ae85",
+      "byte_identical": false,
+      "go_projection_sha256": "1cf0c350e058b33c027edbf1c5c8803ed8df652e28594837df045bcd3a920129",
+      "rust_projection_sha256": "d461fdbbc966816ec58f3d3d96c1cf06089b01de378c9330905a7696e1c236f3",
+      "projections_equal": false
+    },
+    "trace-03-delegation-pool-single-use": {
+      "go_rows": 1,
+      "rust_rows": 1,
+      "fixture_sha256": "280252eef4e520eeb72948d2513de1259a522ce0be5c631915b340093ee7731d",
+      "joined_units": 1,
+      "identity": {
+        "exact": 1
+      },
+      "counts": {
+        "assertion_agreement": 1
+      },
+      "go_bytes_sha256": "4885659f3146756d309a5336b4583ae238473e661cdac14884f96cc1c5871882",
+      "rust_bytes_sha256": "79faf359e69ae810467c4c7a55f6fcd1a32b6bfdc5a9303622c79993740a2721",
+      "byte_identical": false,
+      "go_projection_sha256": "b8bccbb858917918135a0c79b72cfd56b9c39549fa0615e97b2ebe30f1f7ca10",
+      "rust_projection_sha256": "b8bccbb858917918135a0c79b72cfd56b9c39549fa0615e97b2ebe30f1f7ca10",
+      "projections_equal": true
+    },
+    "trace-04-agent-guardian-intake": {
+      "go_rows": 1,
+      "rust_rows": 1,
+      "fixture_sha256": "03200e628a8e2d4787c453d0a2875b0e5a320843fee484ba0072e431f1820107",
+      "joined_units": 1,
+      "identity": {
+        "exact": 1
+      },
+      "counts": {
+        "assertion_unimplemented": 1
+      },
+      "go_bytes_sha256": "85a659d0287caa73a9efb3ac1e41717fc110d40d26a46354077861494651232f",
+      "rust_bytes_sha256": "cdec0d2c254f11b59720ef498384e97537c01c6e2013ecd08ca9a5f93fecd3db",
+      "byte_identical": false,
+      "go_projection_sha256": "1a152748fb68b3e17564f953b5b5cccb65d2eb09125aec97a5a6fe5b5bbdc611",
+      "rust_projection_sha256": "332cc5e8ff8f268f23d9c8eb61142b490d96abe4fa78e4dc1a5489d49f749e9d",
+      "projections_equal": false
+    }
+  },
+  "counts": {
+    "assertion_agreement": 215,
+    "protocol_agreement": 1598,
+    "protocol_disagreement": 482,
+    "protocol_unimplemented": 383,
+    "protocol_harness_failure": 32,
+    "assertion_disagreement": 1,
+    "assertion_unimplemented": 1
+  },
+  "canonical_equal_but_both_failed": 169,
+  "go_harness_failures": 31,
+  "rust_harness_failures": 11,
+  "go_statuses": {
+    "pass": 1907,
+    "fail": 805
+  },
+  "rust_statuses": {
+    "pass": 1967,
+    "fail": 374,
+    "unimplemented": 384
+  },
+  "aligned_rows": 2712,
+  "aligned_sha256": "2341be903bcc25d64f50cad45958b6a63fb13ce55060150e94fdada44aca1869",
+  "divergences_rows": 1084,
+  "divergences_sha256": "48cc55606a0a5bcde5a60c4301f22614c8d48eda0de788cb843b839816a21edf"
+}

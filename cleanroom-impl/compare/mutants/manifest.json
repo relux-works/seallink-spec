@@ -1,0 +1,201 @@
+[
+  {
+    "suite": "wire-jcs-and-hashes",
+    "id": "jcs-utf16-key-order",
+    "kind": "input",
+    "pointer": "/jcs_positive/0/input_utf8",
+    "before_present": true,
+    "before": "{\"a\":1,\"b\":\"line1\",\"🔒\":\"surrogate-pair\",\"\":\"private\"}",
+    "after": "{\"a\":1,\"b\":\"line1\",\"🔒\":\"surrogate-pair\",\"\":\"private\"} "
+  },
+  {
+    "suite": "wire-jcs-and-hashes",
+    "id": "fsverity-13b",
+    "kind": "input",
+    "pointer": "/artifact_and_log_primitives/fsverity_sha256_linux/1/data_hex",
+    "before_present": true,
+    "before": "5365616c4c696e6b2076312e30",
+    "after": "0365616c4c696e6b2076312e30"
+  },
+  {
+    "suite": "ledger-scripts-and-opreturn",
+    "id": "reserved-action-0x06",
+    "kind": "input",
+    "pointer": "/opreturn_negative/0/script_hex",
+    "before_present": true,
+    "before": "6a05534c4e4b062201bc61624b1725cd047c96def4e9b16dc24b3c0b96c18c03acd85bfc90f5abeacd00",
+    "after": "6a05534c4e4b012201bc61624b1725cd047c96def4e9b16dc24b3c0b96c18c03acd85bfc90f5abeacd00"
+  },
+  {
+    "suite": "ledger-scripts-and-opreturn",
+    "id": "bip68-csv-16",
+    "kind": "input",
+    "pointer": "/bip68_csv_golden/0/policy/delay_blocks",
+    "before_present": true,
+    "before": 16,
+    "after": 17
+  },
+  {
+    "suite": "constraints-and-schemas",
+    "id": "eq-str-ok",
+    "kind": "input",
+    "pointer": "/predicate_matches/0/arg",
+    "before_present": true,
+    "before": "Invoices",
+    "after": "Changed"
+  },
+  {
+    "suite": "constraints-and-schemas",
+    "id": "eq-str-fail",
+    "kind": "input",
+    "pointer": "/predicate_matches/1/arg",
+    "before_present": true,
+    "before": "Personal",
+    "after": "Invoices"
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "id": "WIRE_JSON",
+    "kind": "input",
+    "pointer": "/cases/80/inputs/raw_hex",
+    "before_present": true,
+    "before": "efbbbf7b2261223a317d",
+    "after": "7b7d"
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "id": "CHAIN_FRAME_INVALID",
+    "kind": "input",
+    "pointer": "/cases/7/inputs/script_hex",
+    "before_present": true,
+    "before": "6a05534c4e4b062201e08b7e949eca20a3e4763f917d6c0d61773b5cb7b0aedffdbb8292781b077b7c00",
+    "after": "6a05534c4e4b012201e08b7e949eca20a3e4763f917d6c0d61773b5cb7b0aedffdbb8292781b077b7c00"
+  },
+  {
+    "suite": "refusal-coverage-matrix",
+    "id": "WIRE_TYPE",
+    "kind": "oracle",
+    "pointer": "/cases/88/expected_refusal",
+    "before_present": true,
+    "before": "WIRE_TYPE",
+    "after": "WIRE_JSON"
+  },
+  {
+    "suite": "security-conformance",
+    "id": "d19-dec2a-0x13-82b-vout-70000-admit",
+    "kind": "input",
+    "pointer": "/cases/1776/inputs/script_pubkey_hex",
+    "before_present": true,
+    "before": "6a05534c4e4b134a01ca4776313f46ba983a16dd456ebab0f89a40e55ae57265edf65895e4b8b3758486bd9328338ccf73818d37fe926972bba2ec0b0c9e14d5477e59d4d4b733f7ef70110100f003000000",
+    "after": "6a05534c4e4b134a01ca4776313f46ba983a16dd456ebab0f89a40e55ae57265edf65895e4b8b3758486bd9328338ccf73818d37fe926972bba2ec0b0c9e14d5477e59d4d4b733f7ef70110100f0030000"
+  },
+  {
+    "suite": "security-conformance",
+    "id": "d19-dec6-federation-disclosure-fields-match-admit",
+    "kind": "input",
+    "pointer": "/cases/1788/inputs/peer_ctx/disclosure_fields/dob",
+    "before_present": true,
+    "before": "7731ee361335fad7f425760a027b9d7e0b0fbd640675c71c9b334ec2679cbed7",
+    "after": "0731ee361335fad7f425760a027b9d7e0b0fbd640675c71c9b334ec2679cbed7"
+  },
+  {
+    "suite": "security-conformance",
+    "id": "d10-h11-federation-wrong-hop-actor-refuse",
+    "kind": "input",
+    "pointer": "/cases/684/inputs/enabled_modules",
+    "before_present": false,
+    "before": null,
+    "after": [
+      "core"
+    ]
+  },
+  {
+    "suite": "security-conformance",
+    "id": "d17-dec2-0x13-legacy-34b-frame-refuse",
+    "kind": "oracle",
+    "pointer": "/cases/1399/expected_refusal",
+    "before_present": true,
+    "before": "CHAIN_FRAME_INVALID",
+    "after": "CHAIN_TX_CONSTRUCTION"
+  },
+  {
+    "suite": "trace-01-mail-offline-revoke",
+    "id": "trace-01-mail-offline-revoke",
+    "kind": "input",
+    "pointer": "/grant/object/payload/not_after_height",
+    "before_present": true,
+    "before": 760000,
+    "after": 759999,
+    "trace_assertion": "grant/canonical_jcs"
+  },
+  {
+    "suite": "trace-01-mail-offline-revoke",
+    "id": "trace-01-mail-offline-revoke",
+    "kind": "oracle",
+    "pointer": "/grant/content_addr",
+    "before_present": true,
+    "before": "7b268fe688467d7d5ed7f19fec7de72506f2a939a2c544322cafba2f0e751de4",
+    "after": "0b268fe688467d7d5ed7f19fec7de72506f2a939a2c544322cafba2f0e751de4",
+    "trace_assertion": "grant/content_addr"
+  },
+  {
+    "suite": "trace-02-guardian-succession-assent",
+    "id": "trace-02-guardian-succession-assent",
+    "kind": "input",
+    "pointer": "/origin/object/payload/request_sha256",
+    "before_present": true,
+    "before": "e901b027ac2e8f0b7a0a0d083f1ae2f0433eb5369acfee337573319749598fff",
+    "after": "0901b027ac2e8f0b7a0a0d083f1ae2f0433eb5369acfee337573319749598fff",
+    "trace_assertion": "origin/canonical_jcs"
+  },
+  {
+    "suite": "trace-02-guardian-succession-assent",
+    "id": "trace-02-guardian-succession-assent",
+    "kind": "oracle",
+    "pointer": "/origin/content_addr",
+    "before_present": true,
+    "before": "5e583041c981e53494c23c7bdd003b7e619e5bbc168da867521ac1610c03596e",
+    "after": "0e583041c981e53494c23c7bdd003b7e619e5bbc168da867521ac1610c03596e",
+    "trace_assertion": "origin/content_addr"
+  },
+  {
+    "suite": "trace-03-delegation-pool-single-use",
+    "id": "trace-03-delegation-pool-single-use",
+    "kind": "input",
+    "pointer": "/parent_grant/object/payload/not_after_height",
+    "before_present": true,
+    "before": 760000,
+    "after": 759999,
+    "trace_assertion": "parent_grant/canonical_jcs"
+  },
+  {
+    "suite": "trace-03-delegation-pool-single-use",
+    "id": "trace-03-delegation-pool-single-use",
+    "kind": "oracle",
+    "pointer": "/parent_grant/content_addr",
+    "before_present": true,
+    "before": "1c4d7e75e7b0425b1d261650aea39e3d758621ab508b847a01e64fc0344b403d",
+    "after": "0c4d7e75e7b0425b1d261650aea39e3d758621ab508b847a01e64fc0344b403d",
+    "trace_assertion": "parent_grant/content_addr"
+  },
+  {
+    "suite": "trace-04-agent-guardian-intake",
+    "id": "trace-04-agent-guardian-intake",
+    "kind": "input",
+    "pointer": "/ward_grant_valid/object/payload/not_after_height",
+    "before_present": true,
+    "before": 760000,
+    "after": 759999,
+    "trace_assertion": "ward_grant_valid/canonical_jcs"
+  },
+  {
+    "suite": "trace-04-agent-guardian-intake",
+    "id": "trace-04-agent-guardian-intake",
+    "kind": "oracle",
+    "pointer": "/ward_grant_valid/content_addr",
+    "before_present": true,
+    "before": "13875b4282e7913aa03b8ed39904ddc456119092bfe7f95a5f5a02e72b997f23",
+    "after": "03875b4282e7913aa03b8ed39904ddc456119092bfe7f95a5f5a02e72b997f23",
+    "trace_assertion": "ward_grant_valid/content_addr"
+  }
+]
