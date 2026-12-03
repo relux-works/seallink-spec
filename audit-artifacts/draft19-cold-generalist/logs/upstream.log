@@ -1,0 +1,8 @@
+Local release archive: namecoin-28.0-arm64-apple-darwin.tar.gz 73fc7596a344d50dd0cea6d6d6eaa097de5926c74a93b3964ae9d5614e3e47a0
+Rose Turing 73fc7596a344d50dd0cea6d6d6eaa097de5926c74a93b3964ae9d5614e3e47a0  namecoin-28.0-arm64-apple-darwin.tar.gz https://raw.githubusercontent.com/namecoin/guix.sigs/9a4df23a6ce1ab79b140e7d16f914881e5de406e/28.0/Rose%20Turing/noncodesigned.SHA256SUMS
+mjgill89 73fc7596a344d50dd0cea6d6d6eaa097de5926c74a93b3964ae9d5614e3e47a0  namecoin-28.0-arm64-apple-darwin.tar.gz https://raw.githubusercontent.com/namecoin/guix.sigs/9a4df23a6ce1ab79b140e7d16f914881e5de406e/28.0/mjgill89/noncodesigned.SHA256SUMS
+The extracted test binaries received macOS ad-hoc signatures after the archive checksum check.
+src/validation.cpp 207c23be57f839671fd2380facde158e8d68a4d3172da8451e9e63051a139f67
+src/consensus/tx_verify.cpp 585f343fd52ac90bb6db32ef9b3b2de4b7543ab999e1115bb0c421f1a3f48671
+src/auxpow.cpp 11eddd557015147813c24f27f5546d39b54aac392e03a998fb82f9506ca2a99b
+src/pow.cpp e24bda8b6a23666c5592c3a9964b01f312cd0ff08e4e2f25bfffbfd873d032b9

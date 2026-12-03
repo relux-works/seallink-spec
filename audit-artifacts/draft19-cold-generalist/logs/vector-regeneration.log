@@ -1,0 +1,2 @@
+PYTHONHASHSEED=1: all nine generated suites match tagged bytes
+PYTHONHASHSEED=42: all nine generated suites match tagged bytes

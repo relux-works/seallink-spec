@@ -1,0 +1,5 @@
+Good "git" signature for ivan@relux.works with ED25519 key SHA256:3swSgS2fvB5Powqco8FjJRIlfqDoMyhPjcQXU5FFxjs
+Archiver returned normally with 15 schema files.
+md: published=4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a, rebuilt=ec636a2d13a834e09a456f7f98e1e389dc8c822d94b31267b967f49e77f01fb0; sidecar=True
+html: published=77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc, rebuilt=None; sidecar=False
+Caught exceptions: ["NameError: name '_page' is not defined"]

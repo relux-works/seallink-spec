@@ -1,0 +1,1 @@
+PASS: All 9 SealLink traces (19/19 OP_RETURN actions + 240-sat P2A) verified live via ColdNamecoinObserver on Namecoin Core /Satoshi:28.0.0/ regtest in 1295.65s -> audit-artifacts/draft19-cold-generalist/logs/live-traces.json

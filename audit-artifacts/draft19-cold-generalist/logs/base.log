@@ -1,0 +1,13 @@
+2ae07f086491f7561988b8301bedc9840c2656a4
+fe8cc226fa1f4105bb15206e7299936c70227b0c
+efbe61b3b3217a58894163782efe01b04629dc6e
+Good "git" signature for ivan@relux.works with ED25519 key SHA256:3swSgS2fvB5Powqco8FjJRIlfqDoMyhPjcQXU5FFxjs
+object fe8cc226fa1f4105bb15206e7299936c70227b0c
+type commit
+tag v1.0.0-draft.19
+tagger Ivan Oparin <ivan@relux.works> 1796304377 +0400
+
+fe8cc226fa1f4105bb15206e7299936c70227b0c	refs/heads/main
+Python 3.12.15
+jsonschema 4.23.0
+Good "git" signature for ivan@relux.works with ED25519 key SHA256:3swSgS2fvB5Powqco8FjJRIlfqDoMyhPjcQXU5FFxjs

@@ -1,0 +1,251 @@
+{
+  "observed_utc": "2026-12-03T14:26:41+00:00",
+  "runs": [
+    {
+      "name": "CI",
+      "id": 47115690853,
+      "run_attempt": 2,
+      "status": "in_progress",
+      "conclusion": null,
+      "head_sha": "fe8cc226fa1f4105bb15206e7299936c70227b0c",
+      "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853",
+      "jobs": [
+        {
+          "name": "Honest Vectors-Only Mutation Audit (verifier / logic)",
+          "id": 144314315865,
+          "status": "in_progress",
+          "conclusion": null,
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314315865"
+        },
+        {
+          "name": "Mutation Audit (ref / refusal-return)",
+          "id": 144314316181,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314316181"
+        },
+        {
+          "name": "Honest Vectors-Only Mutation Audit (verifier / boundary)",
+          "id": 144314316651,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314316651"
+        },
+        {
+          "name": "Mutation Audit (ref / boundary)",
+          "id": 144314317730,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314317730"
+        },
+        {
+          "name": "Mutation Audit (ref / logic)",
+          "id": 144314317962,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314317962"
+        },
+        {
+          "name": "Mutation Audit (adapter / boundary)",
+          "id": 144314318157,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314318157"
+        },
+        {
+          "name": "Mutation Audit (verifier / logic)",
+          "id": 144314318405,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314318405"
+        },
+        {
+          "name": "Honest Vectors-Only Mutation Audit (verifier / refusal-return)",
+          "id": 144314318508,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314318508"
+        },
+        {
+          "name": "Mutation Audit (adapter / refusal-return)",
+          "id": 144314319387,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314319387"
+        },
+        {
+          "name": "Mutation Audit (adapter / logic)",
+          "id": 144314319590,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314319590"
+        },
+        {
+          "name": "Mutation Audit (verifier / boundary)",
+          "id": 144314320286,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314320286"
+        },
+        {
+          "name": "Mutation Audit (verifier / refusal-return)",
+          "id": 144314320343,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314320343"
+        },
+        {
+          "name": "Mutation Audit (verifier / wrong-code)",
+          "id": 144314382018,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314382018"
+        },
+        {
+          "name": "Mutation Audit (ref / wrong-code)",
+          "id": 144314396158,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314396158"
+        },
+        {
+          "name": "Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check",
+          "id": 144314423199,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314423199"
+        },
+        {
+          "name": "Honest Vectors-Only Mutation Audit (verifier / wrong-code)",
+          "id": 144314424089,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144314424089"
+        }
+      ]
+    },
+    {
+      "name": "Release",
+      "id": 47115707636,
+      "run_attempt": 2,
+      "status": "in_progress",
+      "conclusion": null,
+      "head_sha": "fe8cc226fa1f4105bb15206e7299936c70227b0c",
+      "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636",
+      "jobs": [
+        {
+          "name": "Honest Vectors-Only Mutation Audit (verifier / boundary)",
+          "id": 144314334963,
+          "status": "in_progress",
+          "conclusion": null,
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314334963"
+        },
+        {
+          "name": "Honest Vectors-Only Mutation Audit (verifier / refusal-return)",
+          "id": 144314337008,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314337008"
+        },
+        {
+          "name": "Mutation Audit (ref / wrong-code)",
+          "id": 144314337935,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314337935"
+        },
+        {
+          "name": "Mutation Audit (verifier / boundary)",
+          "id": 144314337993,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314337993"
+        },
+        {
+          "name": "Mutation Audit (ref / refusal-return)",
+          "id": 144314338684,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314338684"
+        },
+        {
+          "name": "Mutation Audit (verifier / logic)",
+          "id": 144314338984,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314338984"
+        },
+        {
+          "name": "Mutation Audit (ref / boundary)",
+          "id": 144314339488,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314339488"
+        },
+        {
+          "name": "Mutation Audit (adapter / boundary)",
+          "id": 144314339498,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314339498"
+        },
+        {
+          "name": "Mutation Audit (verifier / wrong-code)",
+          "id": 144314339721,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314339721"
+        },
+        {
+          "name": "Mutation Audit (adapter / logic)",
+          "id": 144314339867,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314339867"
+        },
+        {
+          "name": "Mutation Audit (adapter / refusal-return)",
+          "id": 144314340272,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314340272"
+        },
+        {
+          "name": "Mutation Audit (ref / logic)",
+          "id": 144314403288,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314403288"
+        },
+        {
+          "name": "Mutation Audit (verifier / refusal-return)",
+          "id": 144314413064,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314413064"
+        },
+        {
+          "name": "Honest Vectors-Only Mutation Audit (verifier / logic)",
+          "id": 144314421978,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314421978"
+        },
+        {
+          "name": "Spec Lint, Tag Signature & Executable Verifier",
+          "id": 144314445846,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314445846"
+        },
+        {
+          "name": "Honest Vectors-Only Mutation Audit (verifier / wrong-code)",
+          "id": 144314451921,
+          "status": "completed",
+          "conclusion": "success",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144314451921"
+        }
+      ]
+    }
+  ]
+}

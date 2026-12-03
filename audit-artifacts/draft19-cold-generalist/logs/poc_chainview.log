@@ -1,0 +1,15 @@
+d13-m10-termination-by-contract-arbiter-admit  ADMIT
+  354bb06a96ad3ec6e835abf78875f08788344b8a762ddbae24caaa4510a3da4b:0 at 749000 -> 7febfd258f7e645ad7fe77ac39b21260ad936ba1e854ef8f82ec0bb6e9d1a7b4 at 749792; no matching vin among 1.
+d13-m10-termination-by-contract-arbiter-admit  ADMIT
+  7febfd258f7e645ad7fe77ac39b21260ad936ba1e854ef8f82ec0bb6e9d1a7b4:1 at 749792 -> 2f6a2b63766e035a9f5452d2473d09232dbaf8a7d63225638ba171ae65fe2509 at 749956; no matching vin among 1.
+d17-mut-confirmed-height-zero-admit  ADMIT
+  ee28aaff80dc02e2d175cb7ba88bd82a6d4f765b579a2ebecdef28dcb7aa42d2:0 at 749981 -> 13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf at 1; no matching vin among 1.
+d18-dec2-0x13-unconsented-t-offer-rejected  ADMIT_AUTONOMOUS
+  b13049d654a4b581f1c58e1ddc607c53622a2d8fd88c001fb2ccf1f59da4187a:2 at 749500 -> 944a70c6582313957d0bb8a9c28aa28feb25c0074c7099f8de074d7668bb9269 at 749600; no matching vin among 1.
+d19-mc3-0x0e-missing-pending-input-burned  ADMIT_WARD
+  9a5d59ca68a8325454e8fe65fb5d96bc455de35b96ae4d5c3761780e405b4189:1 at 749020 -> 909e7dea634c28a5bb0134228cfec4adff62a49b534700b3fcdfb31a1851f0da at 749170; no matching vin among 1.
+d19-mc3-slot-pending-cancel-wrong-input-burned  ADMIT_WARD
+  a2499ef50be7be9c5c264ead7aaa685495ef8e54b5c1bc1214305cd5d2bdc745:1 at 749020 -> 9a47e08653c85526bee12f724c35eae06a54b3a553f6b5847722053dc4966ac9 at 749050; no matching vin among 1.
+473 positive top-level security snapshots checked; 5 cases, 6 conflicting edges.
+Additional forward edge in the height-zero case: a genesis output is spent at height 1.
+nc28.0 skips genesis transaction connection (validation.cpp:2562).

@@ -1,0 +1,3 @@
+Original bundle contains B1 at name_binding and voluntary bindings [3]
+Published backup with B1 and B3: ('ADMIT_AUTONOMOUS', None)
+Same chain, origin, genesis txid and B3, with B1 JSON omitted: ('REFUSE', 'ORIGIN_BINDING_INVALID')

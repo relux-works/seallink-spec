@@ -1,0 +1,4 @@
+Outer vectors-only oracle reaches execute_traces_and_matrix and its built-in Python mutation checks.
+floor.json vectors_only.verifier: {'all': 99.0, 'boundary': 99.5, 'logic': 99.3, 'wrong-code': 99.3, 'refusal-return': 98.5}
+Mutator reads mutation_min_sites from the file. Percent acceptance comes from its CLI.
+This checks oracle composition and configuration wiring. It does not measure an alternative kill count.

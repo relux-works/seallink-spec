@@ -1,0 +1,5 @@
+observed-traces.json: OK
+trace-07-tier2-spv-fixture.json: OK
+README.md: OK
+p2a_peer.py: OK
+observed-result.json: OK

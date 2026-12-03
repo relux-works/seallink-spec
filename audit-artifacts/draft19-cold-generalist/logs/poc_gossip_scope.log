@@ -1,0 +1,9 @@
+Published control includes a signed log_id and state_seq=2. Expected: ARTIFACT_POLICY_DENIED
+Deferred fields: (prp['role'], ak_pr, dk, int(prp['state_seq']))
+Head keys:
+  ('notary', n_key, f'act:{act_id}|*')
+  ('notary', n_key, f'target:{target_id}|*')
+  ('notary', tn_key, f'target:{target_id}|*')
+  ('release', rak, f'rel:{rel_id_opt}|*')
+Comparison lookup: (g_role, g_ak, g_dk)
+Neither the originating log ID nor an authenticated lineage reaches the numeric comparison.

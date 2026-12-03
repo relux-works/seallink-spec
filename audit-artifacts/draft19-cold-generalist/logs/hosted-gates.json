@@ -1,0 +1,292 @@
+[
+  {
+    "id": 47115690853,
+    "name": "CI",
+    "head_sha": "fe8cc226fa1f4105bb15206e7299936c70227b0c",
+    "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 144285949909,
+        "name": "Honest Vectors-Only Mutation Audit (verifier / wrong-code)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285949909",
+        "result_line": "2026-12-03T13:31:43.4356721Z Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=True] complete in 233.6s (4 workers): 749/753 killed (99.5%) | semantic_fail=749, exception=0, timeout=0, not_killed=4."
+      },
+      {
+        "id": 144285950392,
+        "name": "Mutation Audit (ref / refusal-return)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950392",
+        "result_line": "2026-12-03T13:32:25.4594911Z Mutation audit [target=ref, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 283.3s (4 workers): 465/465 killed (100.0%) | semantic_fail=465, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950465,
+        "name": "Honest Vectors-Only Mutation Audit (verifier / logic)",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950465",
+        "result_line": "2026-12-03T13:57:47.4950881Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 1747.3s (4 workers): 633/641 killed (98.8%) | semantic_fail=633, exception=0, timeout=8, not_killed=8."
+      },
+      {
+        "id": 144285950470,
+        "name": "Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950470"
+      },
+      {
+        "id": 144285950506,
+        "name": "Mutation Audit (verifier / wrong-code)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950506",
+        "result_line": "2026-12-03T13:31:57.6720628Z Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 231.8s (4 workers): 753/753 killed (100.0%) | semantic_fail=753, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950521,
+        "name": "Mutation Audit (adapter / boundary)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950521",
+        "result_line": "2026-12-03T13:26:40.5348280Z Mutation audit [target=adapter, mode=boundary, strict_semantic=True, vectors_only=False] complete in 11.1s (4 workers): 59/59 killed (100.0%) | semantic_fail=59, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950565,
+        "name": "Mutation Audit (verifier / refusal-return)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950565",
+        "result_line": "2026-12-03T13:31:14.5545642Z Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 193.8s (4 workers): 948/948 killed (100.0%) | semantic_fail=948, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950568,
+        "name": "Honest Vectors-Only Mutation Audit (verifier / refusal-return)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950568",
+        "result_line": "2026-12-03T13:32:45.2251222Z Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=True] complete in 311.6s (4 workers): 934/948 killed (98.5%) | semantic_fail=934, exception=0, timeout=0, not_killed=14."
+      },
+      {
+        "id": 144285950577,
+        "name": "Mutation Audit (adapter / refusal-return)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950577",
+        "result_line": "2026-12-03T13:26:45.0640497Z Mutation audit [target=adapter, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 8.6s (4 workers): 29/29 killed (100.0%) | semantic_fail=29, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950616,
+        "name": "Honest Vectors-Only Mutation Audit (verifier / boundary)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950616",
+        "result_line": "2026-12-03T13:39:18.8412872Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 702.0s (4 workers): 356/357 killed (99.7%) | semantic_fail=356, exception=0, timeout=0, not_killed=1."
+      },
+      {
+        "id": 144285950636,
+        "name": "Mutation Audit (ref / logic)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950636",
+        "result_line": "2026-12-03T13:29:22.5193276Z Mutation audit [target=ref, mode=logic, strict_semantic=True, vectors_only=False] complete in 78.2s (4 workers): 203/203 killed (100.0%) | semantic_fail=203, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950773,
+        "name": "Mutation Audit (ref / boundary)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950773",
+        "result_line": "2026-12-03T13:33:26.5837577Z Mutation audit [target=ref, mode=boundary, strict_semantic=True, vectors_only=False] complete in 283.4s (4 workers): 275/275 killed (100.0%) | semantic_fail=275, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950797,
+        "name": "Mutation Audit (verifier / logic)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950797",
+        "result_line": "2026-12-03T13:42:28.7206891Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=False] complete in 889.2s (4 workers): 641/641 killed (100.0%) | semantic_fail=641, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950982,
+        "name": "Mutation Audit (verifier / boundary)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950982",
+        "result_line": "2026-12-03T13:42:58.7848489Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=False] complete in 898.8s (4 workers): 357/357 killed (100.0%) | semantic_fail=357, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285950984,
+        "name": "Mutation Audit (adapter / logic)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285950984",
+        "result_line": "2026-12-03T13:26:50.5839492Z Mutation audit [target=adapter, mode=logic, strict_semantic=True, vectors_only=False] complete in 20.2s (4 workers): 66/66 killed (100.0%) | semantic_fail=66, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144285951019,
+        "name": "Mutation Audit (ref / wrong-code)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115690853/job/144285951019",
+        "result_line": "2026-12-03T13:28:12.2079862Z Mutation audit [target=ref, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 30.2s (4 workers): 159/159 killed (100.0%) | semantic_fail=159, exception=0, timeout=0, not_killed=0."
+      }
+    ]
+  },
+  {
+    "id": 47115707636,
+    "name": "Release",
+    "head_sha": "fe8cc226fa1f4105bb15206e7299936c70227b0c",
+    "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636",
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "jobs": [
+      {
+        "id": 144286001169,
+        "name": "Spec Lint, Tag Signature & Executable Verifier",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144286001169"
+      },
+      {
+        "id": 144289531582,
+        "name": "Honest Vectors-Only Mutation Audit (verifier / wrong-code)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531582",
+        "result_line": "2026-12-03T13:37:36.4907680Z Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=True] complete in 235.6s (4 workers): 749/753 killed (99.5%) | semantic_fail=749, exception=0, timeout=0, not_killed=4."
+      },
+      {
+        "id": 144289531586,
+        "name": "Honest Vectors-Only Mutation Audit (verifier / boundary)",
+        "status": "completed",
+        "conclusion": "failure",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531586",
+        "result_line": "2026-12-03T13:55:47.6565164Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 1293.3s (4 workers): 351/357 killed (98.3%) | semantic_fail=351, exception=0, timeout=6, not_killed=6."
+      },
+      {
+        "id": 144289531613,
+        "name": "Honest Vectors-Only Mutation Audit (verifier / refusal-return)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531613",
+        "result_line": "2026-12-03T13:39:46.8472571Z Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=True] complete in 367.0s (4 workers): 934/948 killed (98.5%) | semantic_fail=934, exception=0, timeout=0, not_killed=14."
+      },
+      {
+        "id": 144289531619,
+        "name": "Honest Vectors-Only Mutation Audit (verifier / logic)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531619",
+        "result_line": "2026-12-03T13:50:41.4362669Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 1023.8s (4 workers): 638/641 killed (99.5%) | semantic_fail=638, exception=0, timeout=0, not_killed=3."
+      },
+      {
+        "id": 144289531743,
+        "name": "Mutation Audit (ref / refusal-return)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531743",
+        "result_line": "2026-12-03T13:40:19.7948404Z Mutation audit [target=ref, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 382.0s (4 workers): 465/465 killed (100.0%) | semantic_fail=465, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531748,
+        "name": "Mutation Audit (ref / boundary)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531748",
+        "result_line": "2026-12-03T13:39:20.2239670Z Mutation audit [target=ref, mode=boundary, strict_semantic=True, vectors_only=False] complete in 284.8s (4 workers): 275/275 killed (100.0%) | semantic_fail=275, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531754,
+        "name": "Mutation Audit (verifier / boundary)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531754",
+        "result_line": "2026-12-03T13:46:45.3450811Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=False] complete in 802.0s (4 workers): 357/357 killed (100.0%) | semantic_fail=357, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531787,
+        "name": "Mutation Audit (verifier / refusal-return)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531787",
+        "result_line": "2026-12-03T13:38:08.8941808Z Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 256.2s (4 workers): 948/948 killed (100.0%) | semantic_fail=948, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531790,
+        "name": "Mutation Audit (ref / wrong-code)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531790",
+        "result_line": "2026-12-03T13:34:22.7414009Z Mutation audit [target=ref, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 30.9s (4 workers): 159/159 killed (100.0%) | semantic_fail=159, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531848,
+        "name": "Mutation Audit (verifier / logic)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531848",
+        "result_line": "2026-12-03T13:50:06.5459325Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=False] complete in 977.0s (4 workers): 641/641 killed (100.0%) | semantic_fail=641, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531868,
+        "name": "Mutation Audit (adapter / logic)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531868",
+        "result_line": "2026-12-03T13:32:26.5353505Z Mutation audit [target=adapter, mode=logic, strict_semantic=True, vectors_only=False] complete in 12.2s (4 workers): 66/66 killed (100.0%) | semantic_fail=66, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531884,
+        "name": "Mutation Audit (ref / logic)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531884",
+        "result_line": "2026-12-03T13:35:14.7747600Z Mutation audit [target=ref, mode=logic, strict_semantic=True, vectors_only=False] complete in 82.5s (4 workers): 203/203 killed (100.0%) | semantic_fail=203, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531888,
+        "name": "Mutation Audit (adapter / refusal-return)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531888",
+        "result_line": "2026-12-03T13:32:29.1652673Z Mutation audit [target=adapter, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 5.3s (4 workers): 29/29 killed (100.0%) | semantic_fail=29, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531906,
+        "name": "Mutation Audit (verifier / wrong-code)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531906",
+        "result_line": "2026-12-03T13:37:34.3767243Z Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 204.4s (4 workers): 753/753 killed (100.0%) | semantic_fail=753, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144289531928,
+        "name": "Mutation Audit (adapter / boundary)",
+        "status": "completed",
+        "conclusion": "success",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144289531928",
+        "result_line": "2026-12-03T13:33:03.0043867Z Mutation audit [target=adapter, mode=boundary, strict_semantic=True, vectors_only=False] complete in 18.4s (4 workers): 59/59 killed (100.0%) | semantic_fail=59, exception=0, timeout=0, not_killed=0."
+      },
+      {
+        "id": 144304458493,
+        "name": "Bundle & Publish Release",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144304458493"
+      },
+      {
+        "id": 144304458863,
+        "name": "Deploy seallink.org (Post-Gate)",
+        "status": "completed",
+        "conclusion": "skipped",
+        "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47115707636/job/144304458863"
+      }
+    ]
+  }
+]

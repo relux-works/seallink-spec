@@ -1,0 +1,7 @@
+observed-traces.json: 9 traces, height 1147, 19 recomputed txids and directly decoded action bytes, {'confirmed': 19}; runner counted 67 matching outputs.
+live-traces.json: 9 traces, height 1147, 19 recomputed txids and directly decoded action bytes, {'confirmed': 19}; runner counted 67 matching outputs.
+MatrixCase: 15 closed runner input branches.
+SecurityCase: 43 closed runner input branches.
+45 distinct runner labels across both documents.
+38 consecutively numbered ADR files.
+281 ADR relative link paths resolve. All 62 cited rule IDs occur in normative documents.

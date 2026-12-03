@@ -1,0 +1,14 @@
+CI  https://github.com/relux-works/seallink-spec/actions/runs/47115690853  attempt 1  failure
+  verifier wrong-code       749/753  99.5%  timeouts=0 exceptions=0  success
+  verifier logic            633/641  98.8%  timeouts=8 exceptions=0  failure
+  verifier refusal-return   934/948  98.5%  timeouts=0 exceptions=0  success
+  verifier boundary         356/357  99.7%  timeouts=0 exceptions=0  success
+  full 3955/3955, vectors-only 2672/2699
+Release  https://github.com/relux-works/seallink-spec/actions/runs/47115707636  attempt 1  failure
+  verifier wrong-code       749/753  99.5%  timeouts=0 exceptions=0  success
+  verifier boundary         351/357  98.3%  timeouts=6 exceptions=0  failure
+  verifier refusal-return   934/948  98.5%  timeouts=0 exceptions=0  success
+  verifier logic            638/641  99.5%  timeouts=0 exceptions=0  success
+  Bundle & Publish Release  skipped
+  Deploy seallink.org (Post-Gate)  skipped
+  full 3955/3955, vectors-only 2672/2699

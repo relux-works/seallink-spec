@@ -1,0 +1,5 @@
+d12-b8-unchanged-rec-after-rotation-not-fraud-refuse
+Same log, adjacent checkpoints 4 and 5. Both included SMT proofs verify.
+Same record a62f325e4461336edab20e585ee87da022b9d3dbc510a2465d8d2f64bcc4905e; state_seq 2 -> 2.
+SPEC-05 line 203 literal (3c) = true; line 208 consequence = durable LOG_COMPROMISED.
+Published expected result = REFUSE CHAIN_FRAME_INVALID

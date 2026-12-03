@@ -1,0 +1,10 @@
+Lower bound from hex text alone = 32 * (64 + 64 + 128) = 8192 bytes.
+ 1-of-1  seallink-end/1                  1118 B /  8192 B  schema=pass signatures=pass wire=pass
+ 1-of-1  seallink-log-revocation/1       1046 B /  8192 B  schema=pass signatures=pass wire=pass
+ 1-of-1  seallink-log-reinstatement/1    1143 B /  8192 B  schema=pass signatures=pass wire=pass
+ 1-of-1  seallink-log-checkpoint/1       1551 B / 16384 B  schema=pass signatures=pass wire=pass
+32-of-32 seallink-end/1                 11815 B /  8192 B  schema=pass signatures=pass wire=WIRE_SIZE
+32-of-32 seallink-log-revocation/1      11743 B /  8192 B  schema=pass signatures=pass wire=WIRE_SIZE
+32-of-32 seallink-log-reinstatement/1   11840 B /  8192 B  schema=pass signatures=pass wire=WIRE_SIZE
+32-of-32 seallink-log-checkpoint/1      12248 B / 16384 B  schema=pass signatures=pass wire=pass
+Ward grant with 8 distinct 32-of-32 signer groups: 73483 / 131072 bytes, 256 slot-bound signatures and wire pass.

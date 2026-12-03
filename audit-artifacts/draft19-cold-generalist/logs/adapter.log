@@ -1,0 +1,1 @@
+nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 82B 0x13 cold maturity MTP + D19-FIX-04 #1..#6 + D19-DEC-2A/2C)
