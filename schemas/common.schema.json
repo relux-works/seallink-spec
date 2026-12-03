@@ -210,9 +210,9 @@
       "type": "string",
       "minLength": 9,
       "maxLength": 512,
-      "pattern": "^https://[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)?$",
+      "pattern": "^https://[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?\\[\\]@!$&'()*+,;=%-]*)?$",
       "not": { "pattern": "\n" },
-      "description": "Strict printable-ASCII HTTPS URI forbidding userinfo (@), backslash, whitespace, non-ASCII, and query/fragment inside authority."
+      "description": "Strict printable-ASCII HTTPS URI forbidding userinfo (@), '#' fragment, backslash, whitespace, non-ASCII, and query/fragment inside authority (SPEC-01 §7, D20-DEC-9)."
     },
     "LocatorUri": {
       "type": "string",
@@ -233,9 +233,9 @@
       "type": "string",
       "minLength": 7,
       "maxLength": 512,
-      "pattern": "^wss://[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)?$",
+      "pattern": "^wss://[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?\\[\\]@!$&'()*+,;=%-]*)?$",
       "not": { "pattern": "\n" },
-      "description": "Strict TLS-only Nostr relay URI (wss:// only; forbids cleartext ws://, userinfo '@', backslash, whitespace, and non-ASCII)."
+      "description": "Strict TLS-only Nostr relay URI (wss:// only; forbids cleartext ws://, userinfo '@', '#' fragment, backslash, whitespace, and non-ASCII; SPEC-01 §7, D20-DEC-9)."
     },
     "Outpoint": {
       "type": "object",
@@ -328,16 +328,7 @@
               "properties": {
                 "a": {
                   "$ref": "#/$defs/BranchKeySpec",
-                  "not": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": ["m", "pks"],
-                    "properties": {
-                      "m": { "const": 2 },
-                      "pks": { "maxItems": 2 }
-                    }
-                  },
-                  "description": "Branch 'a' MUST NOT be a 2-of-2 multisig (canonical form is arbiter_or_both, D19-DEC-7D)."
+                  "description": "Branch 'a' syntax accepts any BranchKeySpec at Step 8; Step 9b.6 semantically rejects a 2-of-2 multisig on branch 'a' with CHAIN_SCRIPT_UNSUPPORTED (canonical form is arbiter_or_both, SPEC-02 §3.1, D20-DEC-9)."
                 },
                 "b": { "$ref": "#/$defs/BranchKeySpec" }
               }
@@ -421,16 +412,7 @@
               "properties": {
                 "a": {
                   "$ref": "#/$defs/BranchKeySpec",
-                  "not": {
-                    "type": "object",
-                    "additionalProperties": false,
-                    "required": ["m", "pks"],
-                    "properties": {
-                      "m": { "const": 2 },
-                      "pks": { "maxItems": 2 }
-                    }
-                  },
-                  "description": "Branch 'a' MUST NOT be a 2-of-2 multisig (canonical form is arbiter_or_both, D19-DEC-7D)."
+                  "description": "Branch 'a' syntax accepts any BranchKeySpec at Step 8; Step 9b.6 semantically rejects a 2-of-2 multisig on branch 'a' with CHAIN_SCRIPT_UNSUPPORTED (canonical form is arbiter_or_both, SPEC-02 §3.1, D20-DEC-9)."
                 },
                 "b": { "$ref": "#/$defs/BranchKeySpec" }
               }
@@ -946,6 +928,30 @@
               "hash": { "$ref": "#/$defs/Hex64" }
             }
           }
+        }
+      }
+    },
+    "ClaimObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value"],
+      "description": "Canonical salted selective-disclosure claim object committed via H_tag('seallink-clause/1', salt_32B || canonical_JCS(claim_obj)) inside Origin.claims.identity_commitments[key] and Credential.claim_commitments[key] (SPEC-01 §5, D20-FIX-23).",
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+          "not": { "pattern": "\n" }
+        },
+        "value": {
+          "oneOf": [
+            { "type": "string", "maxLength": 4096, "not": { "pattern": "\n" } },
+            { "type": "boolean" },
+            { "$ref": "#/$defs/Uint53" },
+            { "type": "array", "maxItems": 64, "items": { "not": { "type": "null" } } },
+            { "type": "object", "maxProperties": 64, "additionalProperties": { "not": { "type": "null" } } }
+          ]
         }
       }
     }

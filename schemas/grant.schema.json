@@ -297,22 +297,52 @@
                     }
                   }
                 },
-                "if": {
-                  "required": ["template"],
-                  "properties": {
-                    "template": {
-                      "required": ["notary_mode"],
-                      "properties": { "notary_mode": { "const": "optional_stop" } }
+                "allOf": [
+                  {
+                    "if": {
+                      "required": ["template"],
+                      "properties": {
+                        "template": {
+                          "required": ["notary_mode"],
+                          "properties": { "notary_mode": { "const": "optional_stop" } }
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "ranges": {
+                          "items": { "required": ["stop_txid", "stop_first", "stop_script_policy"] }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "if": {
+                      "required": ["template"],
+                      "properties": {
+                        "template": {
+                          "required": ["notary_mode"],
+                          "properties": { "notary_mode": { "const": "none" } }
+                        }
+                      }
+                    },
+                    "then": {
+                      "properties": {
+                        "ranges": {
+                          "items": {
+                            "not": {
+                              "anyOf": [
+                                { "required": ["stop_txid"] },
+                                { "required": ["stop_first"] },
+                                { "required": ["stop_script_policy"] }
+                              ]
+                            }
+                          }
+                        }
+                      }
                     }
                   }
-                },
-                "then": {
-                  "properties": {
-                    "ranges": {
-                      "items": { "required": ["stop_txid", "stop_first", "stop_script_policy"] }
-                    }
-                  }
-                }
+                ]
               }
             }
           },

@@ -18,7 +18,7 @@
 
 > **Recently closed:** `OQ-005` (**Hardware device & recipient algorithms**) was closed in `v1.0.0-draft.15` and cleanly partitioned in `v1.0.0-draft.16`: deterministic 103-byte OpenSSH `ssh-ed25519` (`PROTOCOL.sshsig` `-n seallink-v1` / `sha512`) sits in Core `mti_v1`, while WebAuthn/CTAP2 `fido2-es256` & `fido2-eddsa` (`rp_id`, canonical `presence ∈ {"up", "uv"}`, strict I-JSON & origin enforcement) constitute the 5th official Optional Module **`webauthn-fido2`** (`SPEC-01 §4.1`, `CONFORMANCE.md §1.1`).
 >
-> **Pre-`v1.0.0-rc1` Blind Dual-Impl Gate:** Before freezing `v1.0.0-rc1`, **both** independent clean-room verifiers (**Go and Rust**) MUST be implemented strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS.md` (without reading the Python reference verifier) and pass **100%** of all 9 `vectors/*.json` suites with byte-identical NDJSON alongside live two-node `nc28.0` regtest execution of `conformance/traces-regtest/run_traces_regtest.py` (**Traces 01–09**).
+> **Pre-`v1.0.0-rc1` Blind Dual-Impl Gate:** Before freezing `v1.0.0-rc1`, **both** independent clean-room verifiers (**Go and Rust**) MUST be implemented strictly from `spec/`, `schemas/`, `registry/`, and `vectors/RUNNERS.md` (without reading the Python reference verifier) and pass **100%** of all 9 `vectors/*.json` suites with byte-identical canonical NDJSON (`vectors/RUNNERS.md §7`, verified via cycle-free `normative_tree_sha256` in `conformance/independent-verification.json`) alongside live two-node `nc28.0` regtest execution of `conformance/traces-regtest/run_traces_regtest.py` (**Traces 01–09**).
 
 ---
 
@@ -30,7 +30,7 @@
 | `OQ-011` | `SPEC-02 §4` (`SL-LDGR-008`) | `S` (block header future-timestamp bound) | **`600` seconds — `decided`** | Promoted in `v1.0.0-draft.19`: verifier-owned config (never overridable by `ChainViewSnapshot`, `SL-LDGR-015`); Namecoin consensus vs clock skew tolerances. |
 | `OQ-012` | `SPEC-02 §4` (`SL-LDGR-008`) | `K` (grant `recent_block` recency ceiling) | **`432` blocks (~72 h) — `decided`** | Frozen in `v1.0.0-draft.7`: balances offline signing ceremonies against bounded replay/history walks. |
 | `OQ-013` | `SPEC-02 §4` (`SL-LDGR-008`) | Risk Class 1 / Class 2 `tip_age` cutoffs | **`3600s` / `5400s` — `decided`** | Promoted in `v1.0.0-draft.19`: Namecoin block-interval tail distribution (9.88 min mean); also Tier-2 SPV default `max_tip_age_seconds = 5400s`. |
-| `OQ-014` | `SPEC-03 §6` (`SL-IDEN-012`) | Host trust-root admin override delay `D` | **`1008` blocks (~7 d) — `decided`** | Promoted in `v1.0.0-draft.19`: incident response window for human owners. |
+| `OQ-014` | `SPEC-03 §6` (`SL-IDEN-012`) | Host trust-root admin override delay `D` | **`1008` blocks (~7 d) — `decided`** | Promoted in `v1.0.0-draft.19` and finalized in `SPEC-03 §6`: fresh `override_id`, `effective_height = h_start + 1008`, and durable `root-cancel` cancel marker (`SL-IDEN-012`). |
 | `OQ-015` | `SPEC-04 §6` (`SL-ORIG-013`) | Dual-party `name_recovery` minimum delay | **`144` blocks min (`1008` recommended) — `decided`** | Promoted in `v1.0.0-draft.19`: live-owner liveness & cancellation window. |
 
 ---

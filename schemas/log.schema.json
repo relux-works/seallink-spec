@@ -188,7 +188,7 @@
             "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
             "seq": {
               "$ref": "common.schema.json#/$defs/PositiveUint53",
-              "description": "Hard verifier-enforced sequence cap seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096 on both cold and stateful paths, D19-DEC-1A); operators rotate via terminal handover before reaching seq = 4096."
+              "description": "Hard verifier-enforced sequence cap 1 <= seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096, or whenever seq == 4096 with terminal == false, on both cold and stateful paths; schema retains PositiveUint53 so Mode 4b structured seq > 4096 fraud proofs remain schema-valid, D20-DEC-3)."
             },
             "prev_checkpoint_id": {
               "$ref": "common.schema.json#/$defs/Hex64",
@@ -343,10 +343,17 @@
     "TrustedEpochAnchor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["log_id", "issuer_name", "issuer_registration", "genesis_seal_outpoint", "checkpoint_state_id", "checkpoint_txid", "denials_root"],
-      "description": "Policy-pinned verified 0x14 epoch boundary checkpoint stopping cold traversal and counting handover hops (<= 64) and UTXO steps (<= 16384) strictly upward from the pinned epoch (SPEC-05 §6, D19-DEC-1A).",
+      "required": [
+        "log_id", "root_log_id", "seq", "terminal",
+        "issuer_name", "issuer_registration", "genesis_seal_outpoint",
+        "checkpoint_state_id", "checkpoint_txid", "denials_root"
+      ],
+      "description": "Strictly policy-pinned (NEVER accepted from untrusted presenter log_ctx) verified 0x14 epoch boundary checkpoint stopping cold/warm traversal and counting handover hops (<= 64) and UTXO steps (<= 16384) strictly upward from the pinned epoch (SPEC-05 §6, D20-DEC-2).",
       "properties": {
         "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "root_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "seq": { "type": "integer", "minimum": 1, "maximum": 4096 },
+        "terminal": { "type": "boolean" },
         "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
         "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
         "genesis_seal_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
@@ -354,21 +361,49 @@
         "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
         "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-        "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" }
+        "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "next_log_vout": { "type": "integer", "const": 1 },
+        "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+        "handover_next_vout": { "type": "integer", "const": 1 },
+        "handover_next_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
       },
       "dependentRequired": {
         "predecessor_log_id": ["predecessor_terminal_denials_root"],
-        "predecessor_terminal_denials_root": ["predecessor_log_id"]
-      }
+        "predecessor_terminal_denials_root": ["predecessor_log_id"],
+        "next_log_vout": ["next_log_policy"],
+        "next_log_policy": ["next_log_vout"],
+        "handover_next_vout": ["handover_next_policy"],
+        "handover_next_policy": ["handover_next_vout"]
+      },
+      "allOf": [
+        {
+          "if": { "required": ["terminal"], "properties": { "terminal": { "const": false } } },
+          "then": { "not": { "anyOf": [{ "required": ["handover_next_vout"] }, { "required": ["handover_next_policy"] }] } },
+          "else": { "not": { "anyOf": [{ "required": ["next_log_vout"] }, { "required": ["next_log_policy"] }] } }
+        },
+        {
+          "if": { "required": ["seq"], "properties": { "seq": { "const": 4096 } } },
+          "then": { "properties": { "terminal": { "const": true } } }
+        }
+      ]
     },
     "PredecessorTerminalCheckpoint": {
       "type": "object",
       "additionalProperties": false,
       "required": ["checkpoint", "checkpoint_txid"],
-      "description": "Authenticated terminal checkpoint of a predecessor log in a handover chain (maxItems 64).",
+      "description": "Authenticated terminal checkpoint of a predecessor log in a handover chain (maxItems 64), with optional stateful catch-up/reorg proofs when >= 2 checkpoints were skipped or reorged before handover (D20-DEC-2, D20-DEC-9).",
       "properties": {
         "checkpoint": { "$ref": "#/$defs/LogCheckpoint" },
-        "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" }
+        "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "head_inclusion_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" },
+        "reorg_prev_checkpoint": { "$ref": "#/$defs/LogCheckpoint" },
+        "reorg_prev_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "reorg_prev_checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" }
+      },
+      "dependentRequired": {
+        "reorg_prev_checkpoint": ["reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"],
+        "reorg_prev_checkpoint_txid": ["reorg_prev_checkpoint", "reorg_prev_checkpoints_proof"],
+        "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"]
       }
     },
     "StateRecordInclusion": {
@@ -526,7 +561,7 @@
               "minLength": 2,
               "maxLength": 131072,
               "not": { "pattern": "\n" },
-              "description": "Optional raw preimage hex bytes whose SHA-256 equals the 0x14 OP_RETURN commitment on cp_next_txid when the dishonest log anchored a wire-invalid or schema-invalid checkpoint (e.g. WIRE_DUPLICATE); mutually exclusive with cp_next (D19-DEC-1B)."
+              "description": "Optional raw preimage hex bytes whose SHA-256 equals the 0x14 OP_RETURN commitment on cp_next_txid when the dishonest log anchored a wire-invalid or schema-invalid checkpoint (e.g. WIRE_DUPLICATE); mutually exclusive with cp_next and strictly requires authenticated cp_prev + cp_prev_txid (D20-DEC-1)."
             },
             "cp_next_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
             "cp_prev": { "$ref": "#/$defs/LogCheckpoint" },
@@ -551,6 +586,7 @@
           "dependentRequired": {
             "cp_prev": ["cp_prev_txid"],
             "cp_prev_txid": ["cp_prev"],
+            "cp_next_raw_hex": ["cp_prev", "cp_prev_txid"],
             "peaks": ["cp_prev", "cp_prev_txid"]
           }
         }

@@ -317,7 +317,7 @@
     "OriginBundle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed presentation-layer origin bundle ABI (RUNNERS.md \u00a73.1).",
+      "description": "Closed presentation-layer origin bundle ABI (RUNNERS.md §3.1).",
       "properties": {
         "origin": {
           "type": "object"
@@ -408,7 +408,7 @@
     "Bundle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed invocation/session supporting evidence bundle ABI (RUNNERS.md \u00a72.2).",
+      "description": "Closed invocation/session supporting evidence bundle ABI (RUNNERS.md §2.2).",
       "properties": {
         "grants": {
           "oneOf": [
@@ -512,13 +512,19 @@
         },
         "runtime_config_sha256": {
           "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "assent_anchors": {
+          "type": "object"
+        },
+        "framework_assent_anchors": {
+          "type": "object"
         }
       }
     },
     "ExecutorCfg": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed executor local configuration ABI (RUNNERS.md \u00a72.2).",
+      "description": "Closed executor local configuration ABI (RUNNERS.md §2.2).",
       "properties": {
         "name": {
           "$ref": "common.schema.json#/$defs/NameStr"
@@ -641,15 +647,38 @@
         "target_state_inclusion": {
           "type": "object"
         },
-        "trusted_epoch_anchor": {
-          "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+        "head_inclusion_proof": {
+          "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
+        },
+        "reorg_prev_checkpoint": {
+          "$ref": "log.schema.json#/$defs/LogCheckpoint"
+        },
+        "reorg_prev_checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "reorg_prev_checkpoints_proof": {
+          "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
         }
+      },
+      "dependentRequired": {
+        "reorg_prev_checkpoint": [
+          "reorg_prev_checkpoint_txid",
+          "reorg_prev_checkpoints_proof"
+        ],
+        "reorg_prev_checkpoint_txid": [
+          "reorg_prev_checkpoint",
+          "reorg_prev_checkpoints_proof"
+        ],
+        "reorg_prev_checkpoints_proof": [
+          "reorg_prev_checkpoint",
+          "reorg_prev_checkpoint_txid"
+        ]
       }
     },
     "FederationPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed federated screening & disclosure policy ABI (SPEC-07 \u00a73).",
+      "description": "Closed federated screening & disclosure policy ABI (SPEC-07 §3).",
       "properties": {
         "federation_id": {
           "type": "string",
@@ -713,13 +742,23 @@
         },
         "trust_root_pin": {
           "$ref": "common.schema.json#/$defs/NamePin"
+        },
+        "disclosure_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "runtime_config_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
         }
       }
     },
     "FederationPeerCtx": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed federated screening peer context ABI (SPEC-07 \u00a73).",
+      "description": "Closed federated screening peer context ABI (SPEC-07 §3).",
       "properties": {
         "phase": {
           "type": "string",
@@ -824,6 +863,18 @@
           "additionalProperties": {
             "$ref": "common.schema.json#/$defs/Hex64"
           }
+        },
+        "issuer_origin_bundle": {
+          "$ref": "#/$defs/OriginBundle"
+        },
+        "recipient_origin_bundle": {
+          "$ref": "#/$defs/OriginBundle"
+        },
+        "assent_anchors": {
+          "type": "object"
+        },
+        "framework_assent_anchors": {
+          "type": "object"
         }
       }
     },
@@ -957,7 +1008,7 @@
           "minLength": 1
         },
         "chain": {
-          "type": "object"
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
         },
         "invocation": {
           "type": "object"
@@ -1028,7 +1079,7 @@
           ]
         },
         "chain": {
-          "type": "object"
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
         },
         "session_open": {
           "type": "object"
@@ -1192,7 +1243,7 @@
           ]
         },
         "chain": {
-          "type": "object"
+          "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
         },
         "expect_slot_states": {
           "type": "object",
@@ -1654,7 +1705,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "enabled_modules": {
                     "type": "array",
@@ -1719,7 +1770,7 @@
                     "type": "object"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "contract": {
                     "type": "object"
@@ -1750,6 +1801,18 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
+                  "assent_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "assent_batch_proof": {
+                    "$ref": "common.schema.json#/$defs/MerkleProof"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
                     }
                   }
                 }
@@ -1791,7 +1854,7 @@
                     "type": "object"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "challenge": {
                     "type": "object"
@@ -1843,6 +1906,16 @@
                   "service_id": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "upgraded_accounts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
                   }
                 }
               }
@@ -1889,7 +1962,7 @@
                     ]
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "contract_env": {
                     "type": "object"
@@ -1934,6 +2007,38 @@
                   },
                   "token": {
                     "type": "string"
+                  },
+                  "framework_disclosed_clauses": {
+                    "type": "object"
+                  },
+                  "raw_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_input_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_brief_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "executed_resource_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "not": {
+                      "pattern": "\n"
+                    }
                   }
                 }
               }
@@ -1976,7 +2081,7 @@
                     ]
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "credential": {
                     "type": "object"
@@ -1992,6 +2097,12 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -2023,9 +2134,13 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": [
-                      "object",
-                      "null"
+                    "oneOf": [
+                      {
+                        "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "enabled_modules": {
@@ -2099,7 +2214,7 @@
                     "$ref": "#/$defs/Bundle"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "enabled_modules": {
                     "type": "array",
@@ -2127,6 +2242,35 @@
                   },
                   "use_txid": {
                     "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "raw_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_input_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_brief_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "executed_resource_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "not": {
+                      "pattern": "\n"
+                    }
                   }
                 }
               }
@@ -2157,7 +2301,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "checkpoint": {
                     "type": "object"
@@ -2191,6 +2335,24 @@
                   },
                   "expect_cumulative_entries_count": {
                     "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "head_inclusion_proof": {
+                    "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "reorg_prev_checkpoint": {
+                    "$ref": "log.schema.json#/$defs/LogCheckpoint"
+                  },
+                  "reorg_prev_checkpoint_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "reorg_prev_checkpoints_proof": {
+                    "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
                   }
                 }
               }
@@ -2223,9 +2385,13 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": [
-                      "object",
-                      "null"
+                    "oneOf": [
+                      {
+                        "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "enabled_modules": {
@@ -2307,7 +2473,7 @@
                     ]
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "journal": {
                     "$ref": "#/$defs/JournalSeed"
@@ -2320,6 +2486,15 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "withdrawal_doc": {
+                    "type": "object"
                   }
                 }
               }
@@ -2381,7 +2556,7 @@
                     "$ref": "common.schema.json#/$defs/Hex64"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "origin_bundle": {
                     "$ref": "#/$defs/OriginBundle"
@@ -2427,7 +2602,7 @@
                     }
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "command": {
                     "type": "object"
@@ -2477,6 +2652,9 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
                   }
                 }
               }
@@ -2675,7 +2853,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "enabled_modules": {
                     "type": "array",
@@ -2753,7 +2931,7 @@
                     "type": "object"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "contract": {
                     "type": "object"
@@ -2787,6 +2965,12 @@
                     "type": "array",
                     "items": {
                       "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
                     }
                   }
                 }
@@ -2827,7 +3011,7 @@
                     "type": "object"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "challenge": {
                     "type": "object"
@@ -2888,6 +3072,16 @@
                   "service_id": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "upgraded_accounts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
                   }
                 }
               }
@@ -2923,7 +3117,7 @@
                     "type": "object"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "enabled_modules": {
                     "type": "array",
@@ -2994,6 +3188,9 @@
                   },
                   "upgrade": {
                     "type": "object"
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
                   }
                 }
               }
@@ -3040,7 +3237,7 @@
                     ]
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "contract_env": {
                     "type": "object"
@@ -3103,6 +3300,38 @@
                   },
                   "token": {
                     "type": "string"
+                  },
+                  "framework_disclosed_clauses": {
+                    "type": "object"
+                  },
+                  "raw_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_input_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_brief_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "executed_resource_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "not": {
+                      "pattern": "\n"
+                    }
                   }
                 }
               }
@@ -3136,7 +3365,7 @@
                     "type": "object"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "device_proof": {
                     "type": "object"
@@ -3181,6 +3410,29 @@
                   },
                   "statement": {
                     "type": "object"
+                  },
+                  "allowed_fido2_origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expected_hosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "expected_rp_id": {
+                    "type": "string"
+                  },
+                  "trust_root_pin": {
+                    "type": "object"
                   }
                 }
               }
@@ -3208,7 +3460,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "rebracket": {
                     "type": "boolean"
@@ -3264,7 +3516,7 @@
                     "$ref": "#/$defs/Bundle"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "executor_cfg": {
                     "$ref": "#/$defs/ExecutorCfg"
@@ -3391,7 +3643,7 @@
                     }
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "contract": {
                     "type": "object"
@@ -3457,7 +3709,7 @@
                     ]
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "credential": {
                     "type": "object"
@@ -3503,6 +3755,12 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -3533,9 +3791,13 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": [
-                      "object",
-                      "null"
+                    "oneOf": [
+                      {
+                        "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "enabled_modules": {
@@ -3617,7 +3879,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "name": {
                     "$ref": "common.schema.json#/$defs/NameStr"
@@ -3732,7 +3994,7 @@
                     "$ref": "#/$defs/Bundle"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "enabled_modules": {
                     "type": "array",
@@ -3788,6 +4050,35 @@
                   },
                   "write_token": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "raw_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_input_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "raw_brief_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$",
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "executed_resource_path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "not": {
+                      "pattern": "\n"
+                    }
                   }
                 }
               }
@@ -3822,7 +4113,7 @@
                     "$ref": "common.schema.json#/$defs/Uint53"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "envelope": {
                     "type": "object"
@@ -4039,7 +4330,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "checkpoint": {
                     "type": "object"
@@ -4115,6 +4406,15 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "head_inclusion_proof": {
+                    "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -4143,7 +4443,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "expect_zero_closures": {
                     "type": "boolean"
@@ -4177,6 +4477,12 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -4208,7 +4514,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "expected_owner_policy": {
                     "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
@@ -4286,9 +4592,13 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": [
-                      "object",
-                      "null"
+                    "oneOf": [
+                      {
+                        "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "dest_accept_stmt": {
@@ -4434,7 +4744,7 @@
                     "$ref": "common.schema.json#/$defs/Uint53"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "check_manifest": {
                     "type": "boolean"
@@ -4545,7 +4855,7 @@
                     ]
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "contract_obj": {
                     "type": "object"
@@ -4585,6 +4895,15 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "withdrawal_doc": {
+                    "type": "object"
                   }
                 }
               }
@@ -4652,7 +4971,7 @@
                     "$ref": "common.schema.json#/$defs/Uint53"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "expect_active_name": {
                     "type": "string"
@@ -4739,7 +5058,7 @@
                     }
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "command": {
                     "type": "object"
@@ -4795,6 +5114,9 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
                   }
                 }
               }
@@ -4946,7 +5268,7 @@
                     ]
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "expected_log_id": {
                     "$ref": "common.schema.json#/$defs/Hex64"
@@ -4971,6 +5293,12 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -5118,7 +5446,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "required_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
@@ -5236,7 +5564,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "entry_proof": {
                     "type": "object"
@@ -5315,7 +5643,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "check_balances": {
                     "type": "array",
@@ -5376,7 +5704,7 @@
                     "$ref": "#/$defs/Bundle"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "executor_cfg": {
                     "$ref": "#/$defs/ExecutorCfg"
@@ -5424,7 +5752,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "invocation_content_addr": {
                     "$ref": "common.schema.json#/$defs/Hex64"
@@ -5471,7 +5799,7 @@
                     }
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "device_proof": {
                     "type": "object"
@@ -5543,6 +5871,20 @@
                     "items": {
                       "type": "string"
                     }
+                  },
+                  "executor_cfg": {
+                    "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "local_host_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "not": {
+                      "pattern": "\n"
+                    }
+                  },
+                  "pending_override": {
+                    "type": "object"
                   }
                 }
               }
@@ -5572,7 +5914,7 @@
                 ],
                 "properties": {
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "contract": {
                     "type": "object"
@@ -5707,6 +6049,17 @@
                   },
                   "expect_final_owner_policy": {
                     "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
+                  },
+                  "expect_entries_seen": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16384
+                  },
+                  "expect_writer_verified": {
+                    "type": "boolean"
+                  },
+                  "require_writer": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -5748,7 +6101,7 @@
                     "$ref": "#/$defs/Bundle"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "drop_receipt_blob_on_restart": {
                     "type": "boolean"
@@ -5809,7 +6162,7 @@
                     "$ref": "common.schema.json#/$defs/Hex64"
                   },
                   "chain": {
-                    "type": "object"
+                    "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
                   "contract": {
                     "type": "object"
@@ -5847,7 +6200,7 @@
         },
         "version": {
           "type": "string",
-          "pattern": "^1\\.0\\.0-draft\\.[0-9]+$"
+          "pattern": "^1\\.0\\.0(-(draft\\.[0-9]+|rc\\.?[0-9]+))?$"
         },
         "description": {
           "type": "string",
@@ -5886,7 +6239,7 @@
         },
         "version": {
           "type": "string",
-          "pattern": "^1\\.0\\.0-draft\\.[0-9]+$"
+          "pattern": "^1\\.0\\.0(-(draft\\.[0-9]+|rc\\.?[0-9]+))?$"
         },
         "description": {
           "type": "string",
@@ -5906,32 +6259,76 @@
       }
     },
     "TrustedOriginIssuerPin": {
-      "oneOf": [
-        {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Cold-rotation-invariant trusted origin issuer pin requiring explicit (name, registration) with optional valid_from_height (SPEC-04 §1, D20-DEC-9).",
+      "required": [
+        "name",
+        "registration"
+      ],
+      "properties": {
+        "name": {
           "$ref": "common.schema.json#/$defs/NameStr"
         },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "name"
-          ],
-          "properties": {
-            "name": {
-              "$ref": "common.schema.json#/$defs/NameStr"
-            },
-            "registration": {
-              "$ref": "common.schema.json#/$defs/Outpoint"
-            },
-            "owner_policy": {
-              "$ref": "common.schema.json#/$defs/OwnerScriptPolicy"
-            },
-            "valid_from_height": {
-              "$ref": "common.schema.json#/$defs/Uint53"
-            }
-          }
+        "registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "valid_from_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
         }
-      ]
+      }
+    },
+    "CanonicalNdjsonRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Canonical single-line Restricted-JCS NDJSON conformance output row emitted by speclint --emit-ndjson and Go/Rust clean-room runners (RUNNERS.md §7, D20-DEC-10).",
+      "required": [
+        "id",
+        "ok",
+        "refusal_code",
+        "suite",
+        "verdict"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "refusal_code": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^(|[A-Z][A-Z0-9_]{3,63})$",
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "suite": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "PASS",
+            "ADMIT",
+            "ADMIT_WARD",
+            "ADMIT_AUTONOMOUS",
+            "REFUSE",
+            "UNCERTAIN"
+          ]
+        }
+      }
     }
   }
 }

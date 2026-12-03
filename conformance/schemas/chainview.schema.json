@@ -217,16 +217,21 @@
         "outputs": {
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/ChainViewOutput" },
-          "description": "Authoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN); positive fixtures MUST populate indexed outputs rather than bare opreturn_hex."
+          "description": "Authoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN). Extraction precedence for OP_RETURN frames is strictly opreturns[] > 6a outputs{} > deprecated opreturn_hex; positive fixtures MUST populate indexed outputs rather than bare opreturn_hex."
         },
         "opreturn_hex": {
           "type": "string",
           "pattern": "^([0-9a-f]{2})*$",
           "maxLength": 20000,
           "not": { "pattern": "\n" },
-          "description": "Deprecated bare OP_RETURN shortcut retained for negative malformed-frame test fixtures only; positive fixtures and adapters MUST use indexed outputs['0']."
+          "description": "Deprecated bare OP_RETURN shortcut (lowest precedence after opreturns[] and 6a outputs{}) retained for negative malformed-frame test fixtures only; positive fixtures and adapters MUST use indexed outputs['0']."
         },
-        "opreturns": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ChainViewOpReturn" } }
+        "opreturns": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "#/$defs/ChainViewOpReturn" },
+          "description": "Explicit OP_RETURN output list (highest extraction precedence over 6a outputs{} and deprecated opreturn_hex)."
+        }
       },
       "if": { "required": ["confirmed_height"] },
       "then": { "required": ["block_hash"] }
@@ -297,7 +302,8 @@
             "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
             "now": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
             "header_time": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
-            "first_sight": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" }
+            "first_sight": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+            "clock_watermark": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" }
           }
         },
         "comparison_peers": {
@@ -319,7 +325,7 @@
         "absent_txids": {
           "type": "array",
           "items": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
-          "description": "Transaction IDs positively proven non-existent by a txindex=1 node (RPC -5), enabling fail-closed inertness verification on 0x13 b2_reg_txid (D19-DEC-2C)."
+          "description": "Transaction IDs positively proven non-existent by a txindex=1 node (RPC -5), enabling fail-closed inertness verification on 0x13 b2_reg_txid and 78-byte 0x0c target_reg_txid (D19-DEC-2C, D20-DEC-8)."
         },
         "names": {
           "type": "object",

@@ -48,7 +48,7 @@
                 "not": { "pattern": "\n" }
               },
               "additionalProperties": { "$ref": "common.schema.json#/$defs/Hex64" },
-              "description": "Optional per-attribute salted selective-disclosure commitments H_tag('seallink-clause/1', salt_32B || JCS(claim_obj)) using an independent 32-byte CSPRNG salt per attribute."
+              "description": "Optional per-attribute salted selective-disclosure commitments H_tag('seallink-clause/1', salt_32B || JCS(claim_obj)) using canonical common.schema.json#/$defs/ClaimObject (claim_obj.key == map key) and an independent 32-byte CSPRNG salt per attribute (SPEC-01 §5)."
             }
           }
         },

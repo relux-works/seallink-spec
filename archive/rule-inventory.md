@@ -55,11 +55,11 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-LDGR-001` | `decided` | Abstract `ChainView` ledger interface decoupling core semantics from specific node RPC | `tools/seallink_verifier.py`, `CONFORMANCE.md §3`, `trace-01`–`trace-04` |
 | `SL-LDGR-002` | `open` | Verifier conformance tiers (Tier 1 full tx-indexed node `decided`; Tier 2 SPV `open`: `OQ-002`) | `CONFORMANCE.md §1, §3`, `OPEN-QUESTIONS.md` (`OQ-002`) |
 | `SL-LDGR-003` | `decided` | Namecoin Binding Profile v1 chain pins (mainnet genesis, `36000`-block expiry, `520`B value cap) | `refusal-coverage-matrix.json` (`CHAIN_MISMATCH`, `NAME_EXPIRED`), `trace-01` |
-| `SL-LDGR-004` | `decided` | Closed `ScriptPolicy` templates (`P2WPKH`, `P2WSH` multisig, `single_use_1_of_2`, `guardian_slot_*`, `recovery_delayed_transfer`) | `ledger-scripts-and-opreturn.json`, `refusal-coverage-matrix.json` (`CHAIN_SCRIPT_UNSUPPORTED`) |
+| `SL-LDGR-004` | `decided` | Closed `ScriptPolicy` templates (`P2WPKH`, `P2WSH` multisig, `single_use_1_of_2`, `either_of_2`, `both_of_2`, `arbiter_or_both`, `guardian_slot_pending`, `BranchKeySpec`) | `ledger-scripts-and-opreturn.json`, `refusal-coverage-matrix.json` (`CHAIN_SCRIPT_UNSUPPORTED`) |
 | `SL-LDGR-005` | `decided` | Three Namecoin output prefix grammars (`NAME_NEW`, `NAME_FIRSTUPDATE`, `NAME_UPDATE`) and pre-spend verification | `ledger-scripts-and-opreturn.json`, `refusal-coverage-matrix.json` |
 | `SL-LDGR-006` | `decided` | No covenant renewal-only branch on unmodified Namecoin; multisig controls full `NAME_UPDATE` | `SPEC-02 §3.2`, `ledger-scripts-and-opreturn.json`, `GUIDE-01 §2` |
 | `SL-LDGR-007` | `decided` | Author/writer verification: spent previous name input with strict `SIGHASH_ALL` (`0x01`) | `trace-01`, `refusal-coverage-matrix.json` (`NAME_WRITER_UNVERIFIED`), mutation audit |
-| `SL-LDGR-008` | `open` | Consistent observation bracket, `>= 1` healthy comparison node (`CHAIN_UNHEALTHY`), dual `tip_age`, recency `(R, R+K]` (algorithm `decided`; constants `open`: `OQ-010..013`) | `trace-01`, `refusal-coverage-matrix.json`, `security-conformance.json`, mutation audit |
+| `SL-LDGR-008` | `decided` | Consistent observation bracket, `>= 1` healthy comparison node (`CHAIN_UNHEALTHY`), dual `tip_age` (`3600s` Class 1 / `5400s` Class 2), `LAG = 1`, `S = 600s`, recency `(R, R+K]` (`K = 432`; `OQ-010..013` `decided`) | `trace-01`, `refusal-coverage-matrix.json`, `security-conformance.json`, mutation audit |
 | `SL-LDGR-009` | `decided` | Witness Construction Profile `W` (SegWit inputs, non-malleable txid, adjacent `seal_vout + 1` linkage) | `ledger-scripts-and-opreturn.json`, `refusal-coverage-matrix.json` (`CHAIN_TX_CONSTRUCTION`), mutation audit |
 | `SL-LDGR-010` | `decided` | Framed `SLNK` (`534c4e4b`) `OP_RETURN` grammar, action bytes `0x01`–`0x14`, reserved `0x06` refusal, strictly forward-only criticality (`0x15..0x1f` -> `ORIGIN_STATUS_INCOMPLETE`; `0x20..0x2f` advisory) | `ledger-scripts-and-opreturn.json`, `registry/opreturn-actions.json`, `refusal-coverage-matrix.json` (`CHAIN_FRAME_INVALID`), `security-conformance.json` |
 | `SL-LDGR-011` | `decided` | Unified three-valued seal state (`unspent` / `revoked` / `unavailable`; mempool spends revoke immediately) | `trace-01`, `trace-03`, `refusal-coverage-matrix.json` (`SEAL_SPENT`, `SEAL_UNAVAILABLE`) |
@@ -73,7 +73,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | Rule ID | Status | Normative Requirement | Primary Verification / Conformance Coverage |
 | --- | :-: | --- | --- |
 | `SL-IDEN-001` | `decided` | Namecoin name value encoded as canonical JCS within strict 520-byte budget | `schemas/name-value.schema.json`, `refusal-coverage-matrix.json` (`NAME_VALUE_INVALID`) |
-| `SL-IDEN-002` | `decided` | Strict top-level name value members (`link`, `m`, `nostr`) blocking duplicate keys and 71 Unicode case-fold aliases (`WIRE_DUPLICATE`) | `schemas/name-value.schema.json`, `trace-01`–`trace-04`, `security-conformance.json` |
+| `SL-IDEN-002` | `decided` | Strict top-level name value members (`link`, `m`, `nostr`) blocking duplicate keys and 87 Unicode case-fold aliases (`WIRE_DUPLICATE`) | `schemas/name-value.schema.json`, `trace-01`–`trace-04`, `security-conformance.json` |
 | `SL-IDEN-003` | `decided` | Multi-role keys, on-chain role-policy hash pins (`{"p":...}`), cross-role key & policy-pin disjointness, and uniform `origin` commitment | `schemas/name-value.schema.json`, `trace-02`, `refusal-coverage-matrix.json` (`NAME_ROLE_CHANGED`, `ORIGIN_UNVERIFIED`) |
 | `SL-IDEN-004` | `decided` | Name history walk resolving historical role policies at anchor height and recency window | `trace-01`, `refusal-coverage-matrix.json` (`NAME_HISTORY_UNAVAILABLE`, `NAME_ROLE_CHANGED`), `security-conformance.json` |
 | `SL-IDEN-005` | `decided` | Closed 25-role key taxonomy, custody tiers, and cold `emergency_fee_reserve` separation | `registry/key-roles.json`, `speclint.py` cross-registry check, `GUIDE-01 §1` |
@@ -105,7 +105,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-ORIG-014` | `decided` | Delayed recovery activation (`0x0c` + CSV), live-owner `0x10` `RECOVERY_CANCEL` veto restoring `B_k`, and post-delay promotion to `B_{k+1}` with `next_recovery_vout` | `trace-02` (both positive continuation branches), `refusal-coverage-matrix.json` (`RECOVERY_FORBIDDEN`) |
 | `SL-ORIG-015` | `decided` | Roster transitions (`seallink-guardian-roster/1`, `0x0f`), slot actions (`retain_active`, `retain_vacant`, `new_vacant`), and ban on retaining slots across `disposer_pk`/`arbiter_pk` rotation | `trace-02`, `constraints-and-schemas.json`, `security-conformance.json`, mutation audit |
 | `SL-ORIG-016` | `decided` | Structural guardianship consistency invariants (`n_slots`, quorum ordering, key/policy bounds, slot-action coherence) | `constraints-and-schemas.json` (6 negative vectors), `security-conformance.json`, `seallink_ref.py` |
-| `SL-ORIG-017` | `decided` | Voluntary name rebinding (`0x13 VOLUNTARY_REBIND`): discriminated `binding_mode`, `T_offer`/`T_rebind` (`nVersion=0x7100`), 5-subphase deterministic automaton (`1->2->3->4->4b`), `awaiting_activation` Step 3 gate, `first_error_height` isolation, full `NamePin` check in `verify_assent` | `security-conformance.json`, `conformance/traces-regtest/` (Trace 06), `tools/seallink_verifier.py` |
+| `SL-ORIG-017` | `decided` | Voluntary name rebinding (`0x13 VOLUNTARY_REBIND`): discriminated `binding_mode`, 82-byte self-describing `0x13` & 78-byte self-describing `0x0c`, `T_offer`/`T_rebind` (`nVersion=0x7100`), 6-subphase deterministic automaton (`1->2->2b->3->4->4b`), `awaiting_activation` Step 3 gate, `first_error_height` isolation, full `NamePin` check in `verify_assent` | `security-conformance.json`, `conformance/traces-regtest/` (Trace 06), `tools/seallink_verifier.py` |
 
 ### 1.6 Contracts, Credentials, Notaries, and Verdicts (`SPEC-05`)
 
@@ -129,7 +129,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 
 | Rule ID | Status | Normative Requirement | Primary Verification / Conformance Coverage |
 | --- | :-: | --- | --- |
-| `SL-GRNT-001` | `decided` | Universal `seallink-grant/1` (`<= 65536` bytes) across all actors and service profiles | `schemas/grant.schema.json`, `trace-01`, `trace-03`, `trace-04` |
+| `SL-GRNT-001` | `decided` | Universal `seallink-grant/1` (`<= 131072` bytes) across all actors and service profiles | `schemas/grant.schema.json`, `trace-01`, `trace-03`, `trace-04` |
 | `SL-GRNT-002` | `decided` | Three recipient modes (`key` `DeviceKeySpec`, `name` via presentation-bundle `sets.auth` + optional `min_presence`, `group` `DeviceThresholdPolicy`) authenticated prior to receipt cache lookup | `trace-01` (`name` via `sets.auth`), `trace-03` (`key`), `trace-04`, `refusal-coverage-matrix.json`, `security-conformance.json` |
 | `SL-GRNT-003` | `decided` | Concrete `executor` binding vs. stateless `executor_ref` matching | `trace-01`, `refusal-coverage-matrix.json` (`GRANT_EXECUTOR_MISMATCH`, `GRANT_EXECUTOR_REF_FORBIDDEN`), `security-conformance.json` |
 | `SL-GRNT-004` | `decided` | Validity block window `[not_before_height, not_after_height)`, optional `not_after_unix`, `min_depth <= 1440`, and revocation modes (`seal` vs. root `window_only <= 12` blocks) | `refusal-coverage-matrix.json` (`GRANT_WINDOW_CLOSED`, `GRANT_CLOSED`, `WIRE_INTEGER`), `security-conformance.json` |
@@ -154,7 +154,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-SERV-004` | `decided` | Two-phase federated screening (zero PII) and L2-gated Contour A targeted disclosure | `refusal-coverage-matrix.json` (`FEDERATION_POLICY_DENIED`), `security-conformance.json`, `tools/seallink_verifier.py` |
 | `SL-SERV-005` | `decided` | SLIP extension registration checklists for new service profiles, actions, quotas, contracts, and credentials | `SLIP-TEMPLATE.md`, `registry/service-types.json`, `SPEC-07 §4` |
 
-### 1.9 Standard Domain Profiles (`PROFILE-mail-v1`, `PROFILE-agent-v1`)
+### 1.9 Standard Domain Profiles (`PROFILE-mail-v1`, `PROFILE-agent-v1`, `PROFILE-artifact-v1`)
 
 | Rule ID | Status | Normative Requirement | Primary Verification / Conformance Coverage |
 | --- | :-: | --- | --- |
@@ -173,7 +173,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `SL-ARTF-002` | `decided` | Canonical `target_id` enforcement & `fsverity-sha256` fixed `salt_hex = ""` parameter validation in artifact tickets | `registry/artifact-schemes.json`, `schemas/log.schema.json`, `security-conformance.json` |
 | `SL-ARTF-003` | `decided` | Artifact ticket Gatekeeper policy (`standard`/`hardened`, `bootstrap_expires_at` ban in `hardened`, provisional gossip deny-wins, `release_floor`, `m-of-n` quorum) | `schemas/profile-artifact.schema.json`, `refusal-coverage-matrix.json` (`ARTIFACT_POLICY_DENIED`), `security-conformance.json` |
 | `SL-ARTF-004` | `decided` | Present notarization `verdict ∈ {"pass","fail","inconclusive"}` semantics, `target:` SMT veto, and mandatory absent-notary veto proofs in `hardened` mode | `schemas/profile-artifact.schema.json`, `security-conformance.json` |
-| `SL-ARTF-005` | `decided` | Consensus-exact 7-check Tier-2 `SegWitNameUpdateProof` (anti-64B leaf forgery, coinbase depth `D_tree`, BIP-141 last commitment, `wtxid[0]==00*32`, stripped BIP-143 `scriptCode` + varint, strict BIP-66 DER + `SIGHASH_ALL` accepting high-S) | `schemas/profile-artifact.schema.json`, `security-conformance.json`, `conformance/traces-regtest/` (Trace 07) |
+| `SL-ARTF-005` | `decided` | Consensus-exact 7-check Tier-2 `SegWitNameUpdateProof` & `LegacyFirstUpdateProof` (anti-64B leaf forgery, coinbase depth `D_tree <= 32`, BIP-141 last commitment, `wtxid[0]==00*32`, exact `OP_NAME_*` locator, stripped BIP-143 `scriptCode` + varint, consensus-exact BIP-66 DER accepting high-S & historical non-`SIGHASH_ALL`, `entries_seen <= 16384`, `writer_verified`) | `schemas/profile-artifact.schema.json`, `security-conformance.json`, `conformance/traces-regtest/` (Trace 07) |
 | `SL-ARTF-006` | `decided` | Namecoin AuxPoW (`CAuxPow::check`, `chain_id = 0x0001`, `fabe6d6d`, `GetExpectedIndex`) and difficulty retarget (`[302400, 4838400]`, `fPowNoRetargeting` on `regtest`) | `schemas/profile-artifact.schema.json`, `security-conformance.json`, `tools/seallink_ref.py` |
 
 ---
@@ -193,7 +193,7 @@ Every rule ID and refusal code below is mechanically validated by `tools/speclin
 | `LIP-0021 O3.2` | Three distinct Namecoin prefix grammars (`NAME_NEW`, `NAME_FIRSTUPDATE`, `NAME_UPDATE`) | `SL-LDGR-005` | `decided` | `ledger-scripts-and-opreturn.json` |
 | `LIP-0021 O3.3` | Owner authorship requires spent previous name input + strict `SIGHASH_ALL` (`0x01`) | `SL-LDGR-007` | `decided` | `trace-01`, `refusal-coverage-matrix.json` |
 | `LIP-0021 O3.5`, `LIP-0010`, `LIP-0027` | Three-valued seal semantics (`unspent` / `revoked` / `unavailable`; missing != unspent) | `SL-ARCH-002`, `SL-LDGR-011` | `decided` | `trace-01`, `trace-03` |
-| `LIP-0022` | Tip snapshot bracket, `>= 1` healthy comparison node (`CHAIN_UNHEALTHY`), dual `tip_age` (`first_sight`), recency `(R, R+K]` | `SL-LDGR-008` | `decided` *(constants `open`: `OQ-010..013`)* | `trace-01`, `security-conformance.json` |
+| `LIP-0022` | Tip snapshot bracket, `>= 1` healthy comparison node (`CHAIN_UNHEALTHY`), dual `tip_age` (`first_sight`), recency `(R, R+K]` | `SL-LDGR-008` | `decided` (`OQ-010..013` `decided`) | `trace-01`, `security-conformance.json` |
 | `LIP-0023` | Witness construction profile `W`, non-malleable SegWit inputs, linkage `seal_vout + 1` | `SL-LDGR-009` | `decided` | `ledger-scripts-and-opreturn.json`, `refusal-coverage-matrix.json` |
 | `LIP-0002` | `single_use_1_of_2` branch attribution (issuer revoke vs grantee use), input-first scan | `SL-LDGR-004`, `SL-LDGR-012`, `SL-GRNT-006` | `decided` | `trace-03`, `conformance/traces-regtest/` |
 | `LIP-0003` | Batch anchor `0x02` Merkle commitment | `SL-LDGR-014` | `decided` | `ledger-scripts-and-opreturn.json` |
