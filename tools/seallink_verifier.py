@@ -2802,13 +2802,38 @@ class Tier1Verifier:
         """
         u = updates[idx]
         u_pol = u.get("owner_policy")
-        if isinstance(u_pol, dict) and u_pol.get("kind") == "unknown_unspent_spk":
+        u_is_unknown_spk = isinstance(u_pol, dict) and u_pol.get("kind") == "unknown_unspent_spk"
+        if u_is_unknown_spk:
+            u_spk_unk = _compile_spk_safe(u_pol)
+            if idx == 0 or u_spk_unk is None:
+                return {
+                    "status": "unavailable",
+                    "owner_authored": False,
+                    "prev_owner_sighash_all": False,
+                    "same_owner": False,
+                    "custody_broken": False,
+                }
+            prev_u = updates[idx - 1]
+            auth_s = self._owner_authorship_status(u, prev_u)
+            prev_spk_unk = _compile_spk_safe(prev_u.get("owner_policy"))
+            # Cryptographically proven on-chain transfer to a DIFFERENT unspent SPK (u_spk != prev_spk)
+            # is deterministically non-owner-authored (same_owner=False) — NEVER brick B_1/names with 'unavailable'!
+            if auth_s == "unavailable" or prev_spk_unk is None or u_spk_unk == prev_spk_unk:
+                return {
+                    "status": "unavailable",
+                    "owner_authored": False,
+                    "prev_owner_sighash_all": False,
+                    "same_owner": False,
+                    "custody_broken": False,
+                }
+            prev_all = (auth_s == "yes")
             return {
-                "status": "unavailable",
+                "status": "ok",
                 "owner_authored": False,
-                "prev_owner_sighash_all": False,
+                "prev_owner_sighash_all": prev_all,
                 "same_owner": False,
-                "custody_broken": False,
+                "custody_broken": (not prev_all),
+                "owner_spk": u_spk_unk,
             }
         try:
             u_spk, _ = sl.compile_script_policy(u_pol)
@@ -4998,15 +5023,18 @@ class Tier1Verifier:
                 prev_h = int(updates[idx - 1]["confirmed_height"])
                 if uh >= prev_h + self._name_expiry_blocks(chain):
                     return "invalid"
+            # D19-DEC-2C: Check on-chain B_2 scriptPubKey invariance BEFORE authorship 'unavailable' check so an unspent
+            # transfer to an alien SPK (unknown_unspent_spk with spk_hex != b2_spk_hex) deterministically aborts 0x13 as
+            # 'invalid' instead of bricking B_1 forever with ORIGIN_STATUS_INCOMPLETE!
+            if uh >= invariant_from_h:
+                u_spk_b = _compile_spk_safe(u.get("owner_policy"))
+                if u_spk_b is None or u_spk_b.hex() != b2_spk_hex:
+                    return "invalid"
             cls_u = self._classify_name_update_authorship(updates, idx)
             if idx > 0:
                 if cls_u["status"] == "unavailable":
                     return "incomplete"
                 if cls_u["status"] != "ok" or cls_u["custody_broken"]:
-                    return "invalid"
-            if uh >= invariant_from_h:
-                u_spk_b = _compile_spk_safe(u.get("owner_policy"))
-                if u_spk_b is None or u_spk_b.hex() != b2_spk_hex:
                     return "invalid"
             try:
                 parsed_u = sl.parse_name_output(bytes.fromhex(u["output_script_hex"]))

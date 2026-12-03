@@ -133,9 +133,11 @@ def _validate_chainview_snapshot(ch_dict: dict[str, Any]) -> str | None:
 
 
 def _collect_artifact_hashes() -> dict[str, str]:
-    """Record exact SHA-256 digests of reference tools and schemas for provenance in observed-traces.json."""
+    """Record exact SHA-256 digests of reference tools, runner script, registries, and schemas for provenance in observed-traces.json."""
     out: dict[str, str] = {}
     targets = [
+        REPO_ROOT / "conformance" / "traces-regtest" / "run_traces_regtest.py",
+        REPO_ROOT / "registry" / "opreturn-actions.json",
         REPO_ROOT / "tools" / "seallink_ref.py",
         REPO_ROOT / "tools" / "seallink_verifier.py",
         REPO_ROOT / "tools" / "nc_rpc_adapter.py",
@@ -400,6 +402,7 @@ class RegtestCluster:
         self.fund_addr = ""
         self.genesis_hash = ""
         self.coinbase_pool: list[dict[str, Any]] = []
+        self.observed_txids: list[str] = []
         # A-14: Dedicated least-privilege read-only RPC credentials for Node B ColdNamecoinObserver
         self.obs_user = "seallink_obs"
         self.obs_password = "seallink-regtest-readonly-obs-pass"
@@ -609,6 +612,8 @@ class RegtestCluster:
     def broadcast_and_wait_peer(self, raw_hex: str) -> str:
         txid = self.rpc(0, "sendrawtransaction", raw_hex)
         assert self.until(lambda: txid in self.rpc(1, "getrawmempool"), limit=180.0), f"tx {txid} not observed in peer B mempool"
+        if txid not in self.observed_txids:
+            self.observed_txids.append(txid)
         return txid
 
     def split_funding(self, count: int, each_sat: int = 50_000_000) -> list[dict[str, Any]]:
@@ -1523,10 +1528,50 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
         [(SEAL_SAT, vac_spk), (f_orig[4]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
     )
     cl.broadcast_and_wait_peer(halt_raw)
-    cl.mine(1)
+
+    # D19-DEC-4 live verification:
+    # (a) Mempool halt spend (depth 0 < operator_min_depth=2) persists durable SEAL_SPENT closure (slot 1 == 'halted');
+    # (b) Mined at depth 1 (< 2) stays 'halted' with 0 duplicate closures;
+    # (c) After split_funding mines 1 more block (depth 2 >= 2, before 0x0f), SAME journal cleanly advances rev-1 slot 1 -> 'vacant'!
+    reg_pin_t2_pre = {k: origin_env["payload"]["issuer"][k] for k in ("name", "owner_policy", "registration")}
+    ob_halt_d19 = {
+        "guardian_assents": [g1_assent],
+        "guardian_records": [g1_rec],
+        "initial_guardian_disclosures": {"1": {"salt_hex": g1_salt}},
+        "majority_salt_hex": maj_salt,
+        "name_binding": binding,
+        "name_binding_txid": anc0c_txid,
+        "opened_majority_unix": maj_unix,
+        "origin": origin_env,
+        "origin_anchor_txid": anc09_txid,
+        "recovery_bindings": [],
+        "roster_records": [],
+    }
+    v_halt_d2 = sv.Tier1Verifier(
+        pinned_network="regtest",
+        pinned_genesis=cl.genesis_hash,
+        operator_min_depth=2,
+        trusted_origin_issuer_pins=[reg_pin_t2_pre],
+        require_jsonschema=True,
+        require_observation_bracket=True,
+    )
+    j_halt_d19 = sv.FencedJournal(sl.sha256(b"t2-d19-dec4-halt-j").hex(), chain_scope=("regtest", cl.genesis_hash))
+    ch_halt_mem = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[ob_halt_d19]))
+    st_halt_d1, err_halt_d1 = v_halt_d2.verify_origin_and_status(ob_halt_d19, ch_halt_mem, journal=j_halt_d19)
+    assert err_halt_d1 is None and st_halt_d1 is not None, f"Trace 02 D19-DEC-4 mempool halt failed: {err_halt_d1}"
+    assert st_halt_d1["slots"][1]["state"] == "halted" and len(j_halt_d19.closures) >= 1, (
+        f"Trace 02 D19-DEC-4 expected durable halted slot + closure, got state={st_halt_d1['slots']} closures={len(j_halt_d19.closures)}"
+    )
+    cl.mine(1)  # halt_txid depth = 1 (< 2)
 
     # 0x0f Roster transition to revision 2 (effective_delay_blocks == appointment_delay_blocks per B-15!)
-    f_more = cl.split_funding(6, each_sat=2_000_000)
+    f_more = cl.split_funding(6, each_sat=2_000_000)  # mines 1 block -> halt_txid depth == 2 >= 2!
+    ch_halt_d6 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[ob_halt_d19]))
+    st_halt_d6, err_halt_d6 = v_halt_d2.verify_origin_and_status(ob_halt_d19, ch_halt_d6, journal=j_halt_d19)
+    assert err_halt_d6 is None and st_halt_d6 is not None and st_halt_d6["slots"][1]["state"] == "vacant", (
+        f"Trace 02 D19-DEC-4 expected confirmed vacant at depth >= 2, got {(st_halt_d6, err_halt_d6)}"
+    )
+
     roster2_p = {
         "arbiter_pk": arb["comp"],
         "challenger_pk": chal["comp"],
@@ -1925,6 +1970,12 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
         "verdicts": {
             "ward_self_assent": {"verdict": r_self.verdict, "refusal_code": r_self.refusal_code},
             "halted_guardian_assent": {"verdict": r_old.verdict, "refusal_code": r_old.refusal_code},
+            "d19_dec4_durable_halted_to_vacant_reappoint": {
+                "shallow_state": st_halt_d1["slots"][1]["state"],
+                "closures_written": len(j_halt_d19.closures),
+                "confirmed_depth6_state": st_halt_d6["slots"][1]["state"],
+                "reappointed_guardian_assent": r_new.verdict,
+            },
             "csv_activated_successor_assent": {"verdict": r_new.verdict, "outcome": r_new.outcome},
             "historical_ward_contract_survives_0x0f_and_key_rot": {"verdict": r_hist_ok.verdict, "outcome": r_hist_ok.outcome},
             "historical_ward_contract_unanchored_assent_refused": {"verdict": r_hist_unanchored.verdict, "refusal_code": r_hist_unanchored.refusal_code},
@@ -3262,7 +3313,7 @@ def run_trace_06(cl: RegtestCluster) -> dict[str, Any]:
         b2_reg_vout=b2_rec["registration"]["vout"],
         delay_blocks=144,
     )
-    assert len(op13_spk) == 80, f"Expected 80-byte standard 0x13 scriptPubKey, got {len(op13_spk)}"
+    assert len(op13_spk) == 82, f"Expected 82-byte standard 0x13 scriptPubKey (D19-DEC-2A), got {len(op13_spk)}"
     b1_rebind_spk = sl.encode_name_output("NAME_UPDATE", b1_own["p2wpkh_spk"], name=b"id/t6-alice-v1", value=b"{}")
     t_rebind_txid, t_rebind_raw = build_signed_tx(
         [
@@ -3937,21 +3988,36 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         "updates": [fu_spv, upd_spv, rot1_spv, rot2_spv],
     }
 
-    # Verdict 8 (BLK-8 / D14-B08): REAL mined 4-step chained nc28.0 Tier-2 page anchored to TrustedHeaderCheckpoint (with recent_11_times MTP(11)) & wire headers[] (P2WPKH -> P2WSH 2-of-2 cold rotation!) -> ADMIT!
-    r_spv_ok = v_art.verify_tier2_name_history_page(tier2_page, not_pol, trusted_checkpoint=tc_h_lo)
+    # Verdict 8 (BLK-8 / D14-B08 / D19-DEC-9A): REAL mined 4-step chained nc28.0 Tier-2 page anchored to TrustedHeaderCheckpoint (with recent_11_times MTP(11)) & wire headers[] (P2WPKH -> P2WSH 2-of-2 cold rotation!) -> ADMIT!
+    # D19-DEC-9A: Cold-rotated terminal Page-1 derives P_1 from witness and verifies final_owner_policy == expected_owner_policy (not_pol2 -> ADMIT; stale pre-rotation not_pol -> TICKET_PROOF_INVALID)!
+    r_spv_ok = v_art.verify_tier2_name_history_page(tier2_page, not_pol2, trusted_checkpoint=tc_h_lo, expected_registration=not_rec["registration"])
     assert r_spv_ok.verdict == "ADMIT", f"Trace 07 REAL mined 4-step nc28.0 Tier-2 SPV page failed: {r_spv_ok}"
+    r_spv_stale_pol = v_art.verify_tier2_name_history_page(tier2_page, not_pol, trusted_checkpoint=tc_h_lo, expected_registration=not_rec["registration"])
+    assert (r_spv_stale_pol.verdict, r_spv_stale_pol.refusal_code) == ("REFUSE", "TICKET_PROOF_INVALID"), (
+        f"Trace 07 D19-DEC-9A stale pre-rotation expected_owner_policy must refuse TICKET_PROOF_INVALID, got {r_spv_stale_pol}"
+    )
+    r_spv_bad_reg = v_art.verify_tier2_name_history_page(
+        tier2_page, not_pol2, trusted_checkpoint=tc_h_lo, expected_registration={"txid": sl.sha256(b"t7-wrong-reg").hex(), "vout": 0}
+    )
+    assert (r_spv_bad_reg.verdict, r_spv_bad_reg.refusal_code) == ("REFUSE", "TICKET_PROOF_INVALID"), (
+        f"Trace 07 D19-DEC-9B expected_registration mismatch must refuse TICKET_PROOF_INVALID, got {r_spv_bad_reg}"
+    )
     v_upds = r_spv_ok.details["verified_updates"]
     oa_flags = [u["owner_authored"] for u in v_upds]
     assert oa_flags == [False, True, False, True], f"Trace 07 BLK-8 owner_authored flags expected [False, True, False, True], got {oa_flags}"
     assert r_spv_ok.details["final_owner_policy"] == not_pol2, f"Trace 07 final_owner_policy mismatch: {r_spv_ok.details}"
 
-    # Verdict 9 (BLK-8 / M-14 / D14-B08): 2-page Tier-2 pagination across P2WPKH -> P2WSH 2-of-2 rotation carrying BOTH next_cursor.owner_policy -> cursor_owner_policy AND next_header_checkpoint -> trusted_checkpoint!
+    # Verdict 9 (BLK-8 / M-14 / D14-B08 / D19-FIX-18): 2-page Tier-2 pagination across P2WPKH -> P2WSH 2-of-2 rotation carrying BOTH next_cursor (binding name+registration+owner_policy) AND next_header_checkpoint!
     p1_headers = [h for h in contiguous_headers if h["height"] <= rot1_spv["block_height"]]
     p2_headers = [h for h in contiguous_headers if h["height"] >= rot1_spv["block_height"]]
     tier2_page_1 = {
         "genesis": cl.genesis_hash, "has_more": True, "headers": p1_headers,
         "limit": 3, "name": "id/t7-notary-1", "network": "regtest",
-        "next_cursor": {"height": rot1_spv["block_height"], "owner_policy": not_pol2, "registration_height": fu_spv["block_height"], "txid": rot_tx1, "vout": 0},
+        "next_cursor": {
+            "height": rot1_spv["block_height"], "name": "id/t7-notary-1",
+            "owner_policy": not_pol2, "registration": not_rec["registration"],
+            "registration_height": fu_spv["block_height"], "txid": rot_tx1, "vout": 0,
+        },
         "registration": not_rec["registration"],
         "type": "seallink-tier2-name-history/1",
         "updates": [fu_spv, upd_spv, rot1_spv],
@@ -3965,7 +4031,7 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         "type": "seallink-tier2-name-history/1",
         "updates": [rot2_spv],
     }
-    r_spv_p1 = v_art.verify_tier2_name_history_page(tier2_page_1, not_pol, trusted_checkpoint=tc_h_lo)
+    r_spv_p1 = v_art.verify_tier2_name_history_page(tier2_page_1, not_pol2, trusted_checkpoint=tc_h_lo, expected_registration=not_rec["registration"])
     assert r_spv_p1.verdict == "ADMIT", f"Trace 07 Tier-2 page 1 failed: {r_spv_p1}"
     assert r_spv_p1.details["final_owner_policy"] == not_pol2
     r_spv_p2 = v_art.verify_tier2_name_history_page(
@@ -3973,6 +4039,7 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         not_pol2,
         trusted_checkpoint=r_spv_p1.details["next_header_checkpoint"],
         expected_cursor=r_spv_p1.details["next_cursor"],
+        expected_registration=not_rec["registration"],
     )
     assert r_spv_p2.verdict == "ADMIT", f"Trace 07 Tier-2 page 2 (P2WSH 2-of-2 + next_header_checkpoint + expected_cursor resume) failed: {r_spv_p2}"
     assert [u["owner_authored"] for u in r_spv_p2.details["verified_updates"]] == [True]
@@ -4083,6 +4150,7 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
             "post_rotation_k1_to_k2_p2wsh_state_inclusion_revocation": {"verdict": r_rot_rev.verdict, "refusal_code": r_rot_rev.refusal_code},
             "post_rotation_unchanged_rec_no_false_fraud": {"verdict": r_no_fp.verdict, "refusal_code": r_no_fp.refusal_code},
             "real_mined_nc28_4step_p2wsh_tier2_spv_page": {"verdict": r_spv_ok.verdict, "outcome": r_spv_ok.outcome},
+            "d19_dec9a_live_cold_rotation_spv_post_policy": {"verdict": r_spv_ok.verdict, "stale_pre_rot_refusal": r_spv_stale_pol.refusal_code, "bad_reg_refusal": r_spv_bad_reg.refusal_code},
             "real_mined_nc28_2page_p2wsh_tier2_pagination": {"page1": r_spv_p1.verdict, "page2": r_spv_p2.verdict},
             "tier2_module_core_only_gating": {"verdict": r_spv_core.verdict, "refusal_code": r_spv_core.refusal_code},
             "d17_b15_p2wsh_branch_either_of_2_cold_recovery": {"verdict": "ADMIT", "owner_policy_kind": "branch", "template": "either_of_2"},
@@ -4374,7 +4442,11 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     )
     assert r_reinst.verdict == "ADMIT", f"Trace 08 reinstatement expected ADMIT, got {r_reinst}"
 
-    # H-02: Honest RBF reorg via invalidateblock -> same checkpoint_state_id mined in a different tx MUST update journal without false LOG_COMPROMISED!
+    # H-02 + D19-FIX-02: Honest RBF reorg via invalidateblock at non-(2^k+1) seq=3 -> same checkpoint_state_id mined in a different tx
+    # MUST update journal physical anchor WITHOUT false LOG_COMPROMISED AND MUST preserve authenticated checkpoints_peaks[] & cumulative_entries_count!
+    peaks_before_rbf = list(j_cred.log_heads[cred_log_id]["checkpoints_peaks"])
+    cum_before_rbf = int(j_cred.log_heads[cred_log_id]["cumulative_entries_count"])
+    assert len(peaks_before_rbf) >= 1
     cl.rpc(0, "invalidateblock", blk_cp3)
     cl.rpc(1, "invalidateblock", blk_cp3)
     cp3_rbf_tx, cp3_rbf_raw = build_signed_tx(
@@ -4388,6 +4460,13 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     ch_rbf = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3], extra_txids=[cp3_rbf_tx]))
     r_rbf_ok = v_core.verify_log_checkpoint(cp3, cp3_rbf_tx, ch_rbf, journal=j_cred)
     assert r_rbf_ok.verdict == "ADMIT", f"Trace 08 H-02 honest RBF reorg must NOT self-kill log, got {r_rbf_ok}"
+    assert j_cred.log_heads[cred_log_id]["checkpoint_txid"] == cp3_rbf_tx
+    assert j_cred.log_heads[cred_log_id]["checkpoints_peaks"] == peaks_before_rbf, (
+        f"Trace 08 D19-FIX-02 honest same-seq RBF dropped checkpoints_peaks: {j_cred.log_heads[cred_log_id]['checkpoints_peaks']} vs {peaks_before_rbf}"
+    )
+    assert int(j_cred.log_heads[cred_log_id]["cumulative_entries_count"]) == cum_before_rbf, (
+        f"Trace 08 D19-FIX-02 honest same-seq RBF dropped cumulative_entries_count: {j_cred.log_heads[cred_log_id]['cumulative_entries_count']} vs {cum_before_rbf}"
+    )
 
     # H-03: Rotate id/t8-univ link.cred K1->K2 with queued K1-signed record anchored in cp4 -> Mode 3d MUST NOT falsely convict!
     rev_q_key = f"cred:{sl.sha256(b't8-queued-cred').hex()}|*"
@@ -4420,6 +4499,7 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     fi += 1
     cl.broadcast_and_wait_peer(cp4_raw)
     cl.mine(1)
+    h_cp4 = cl.rpc(1, "getblockcount")
     ch_rot = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3, cp4, rev_q], extra_txids=[cp3_rbf_tx, cp4_tx]))
     fraud_q_rot = {
         "checkpoints_proof": sl.rfc9162_inclusion_proof(cl3, 2),
@@ -4539,6 +4619,40 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
     r_brk_post = v_core.verify_credential(dip_brk, dip_brk_tx, ch_brk)
     assert (r_brk_post.verdict, r_brk_post.refusal_code) == ("REFUSE", "CRED_ISSUER_CLOSED"), (
         f"Trace 08 L4-24 live on-chain 0x0B expected CRED_ISSUER_CLOSED, got {r_brk_post}"
+    )
+
+    # D19-DEC-1C + D19-DEC-1D live verification:
+    # (1) 0x0b(role="cred") MUST NOT kill the 0x14 checkpoint spine (cp4 still verifies statelessly as historical checkpoint)!
+    ch_cp4_post_cred_brk = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp4], extra_txids=[cp4_tx]))
+    r_1c_spine_ok = v_core.verify_log_checkpoint(cp4, cp4_tx, ch_cp4_post_cred_brk, is_head=False)
+    assert r_1c_spine_ok.verdict == "ADMIT", f"Trace 08 D19-DEC-1C 0x0b(role='cred') must NOT kill 0x14 spine, got {r_1c_spine_ok}"
+    # (2) REAL on-chain 0x0b(role="log_seal", log_id=cred_log_id, h_c=h_cp4) inside OP_NAME_UPDATE freezes the log at h_cp4:
+    #     cp4 (>= h_cp4) MUST refuse CRED_ISSUER_CLOSED, while cp3_rbf (< h_cp4) ADMITS as frozen EOL head (is_head=True)!
+    brk_ls_p = {
+        "genesis": cl.genesis_hash,
+        "h_c": h_cp4,
+        "issuer": {"name": "id/t8-univ", "registration": univ_rec["registration"]},
+        "log_id": cred_log_id,
+        "name_input": {"txid": univ_rec["current_txid"], "vout": univ_rec["current_vout"]},
+        "role": "log_seal",
+        "type": "seallink-credential-break/1",
+    }
+    brk_ls_spk = sl.encode_opreturn(0x0B, sl.signing_digest(brk_ls_p).hex(), h_c=h_cp4)
+    brk_ls_tx, _ = cl.update_name_p2wpkh(
+        univ_rec,
+        "id/t8-univ",
+        univ_own,
+        {"link": {"cred": univ_c3["xonly"]}},
+        extra_outputs=[(0, brk_ls_spk)],
+    )
+    ch_ls_freeze = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[cp3, cp4], extra_txids=[cp3_rbf_tx, cp4_tx]))
+    r_1d_cp4_closed = v_core.verify_log_checkpoint(cp4, cp4_tx, ch_ls_freeze, is_head=False)
+    assert (r_1d_cp4_closed.verdict, r_1d_cp4_closed.refusal_code) == ("REFUSE", "CRED_ISSUER_CLOSED"), (
+        f"Trace 08 D19-DEC-1D cp4 at h_cp4 >= h_c expected CRED_ISSUER_CLOSED, got {r_1d_cp4_closed}"
+    )
+    r_1d_cp3_frozen_head = v_core.verify_log_checkpoint(cp3, cp3_rbf_tx, ch_ls_freeze, is_head=True)
+    assert r_1d_cp3_frozen_head.verdict == "ADMIT", (
+        f"Trace 08 D19-DEC-1D cp3_rbf at < h_c expected ADMIT as frozen EOL head, got {r_1d_cp3_frozen_head}"
     )
 
     # B-08 (offline supplementary check): Iterative _verify_0x14_utxo_chain at seq=1005 (proving zero RecursionError!)
@@ -4876,17 +4990,21 @@ def run_trace_08(cl: RegtestCluster) -> dict[str, Any]:
         "cred_log_id": cred_log_id,
         "live_0x0b_cred_0x09_txid": dip_brk_tx,
         "live_0x0b_break_txid": brk_tx,
+        "live_0x0b_log_seal_break_txid": brk_ls_tx,
         "ssh_keygen_binary_used": ssh_used_binary,
         "verdicts": {
             "b05_log_tracked_post_subject_expiry": {"verdict": r_b05_admit.verdict},
             "q7f_reversible_log_entry_revoked": {"verdict": r_q7f_rev.verdict, "refusal_code": r_q7f_rev.refusal_code},
             "cred_reinstatement_admit": {"verdict": r_reinst.verdict},
-            "h02_honest_rbf_reorg_admit": {"verdict": r_rbf_ok.verdict},
+            "h02_honest_rbf_reorg_admit": {"verdict": r_rbf_ok.verdict, "peaks_preserved": len(peaks_before_rbf), "cumulative_preserved": cum_before_rbf},
             "h03_queued_rotation_no_false_fraud": {"verdict": r_h03_nofraud.verdict, "refusal_code": r_h03_nofraud.refusal_code},
             "b06_absent_slot_fraud_admit": {"verdict": r_b06_fraud.verdict},
             "b06_post_fraud_log_compromised": {"verdict": r_b06_post.verdict, "refusal_code": r_b06_post.refusal_code},
             "l4_24_pre_0x0b_credential_admit": {"verdict": r_brk_pre.verdict},
             "l4_24_live_0x0b_cred_issuer_closed": {"verdict": r_brk_post.verdict, "refusal_code": r_brk_post.refusal_code},
+            "d19_dec1c_0x0b_cred_preserves_0x14_spine": {"verdict": r_1c_spine_ok.verdict},
+            "d19_dec1d_0x0b_log_seal_cp4_closed": {"verdict": r_1d_cp4_closed.verdict, "refusal_code": r_1d_cp4_closed.refusal_code},
+            "d19_dec1d_0x0b_log_seal_cp3_frozen_head": {"verdict": r_1d_cp3_frozen_head.verdict},
             "h05_operator_min_depth_6_unconf": {"verdict": r_d6_unconf.verdict, "refusal_code": r_d6_unconf.refusal_code},
             "h05_operator_min_depth_6_admit": {"verdict": r_d6_ok.verdict},
             "d20_cert_entry_proof_admit": {"verdict": r_c20_ok.verdict},
@@ -5725,17 +5843,17 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             if tok not in name_ops and not tok.endswith("_") and tok.startswith(ref_prefixes) and tok not in reg_codes:
                 raise AssertionError(f"Unregistered refusal code literal {tok!r} at line {ln_no}")
 
-    # Exercise 80B 0x13 frame (#2), D17-B15 P2WSH branch owner_policy recovery, Trace 01 Q5, and Trace 08 constructors offline!
+    # Exercise 82B 0x13 frame (D19-DEC-2A, u32 b2_reg_vout incl. > 65535), D17-B15 P2WSH branch owner_policy recovery, Trace 01 Q5, and Trace 08 constructors offline!
     op13_sc = sl.encode_opreturn(
         0x13,
         sl.sha256(b"sc-b2-cand").hex(),
         b2_reg_txid_hex=sl.sha256(b"sc-b2-reg").hex(),
-        b2_reg_vout=0,
+        b2_reg_vout=70000,
         delay_blocks=144,
     )
-    assert len(op13_sc) == 80, f"Expected 80-byte 0x13 scriptPubKey, got {len(op13_sc)}"
+    assert len(op13_sc) == 82, f"Expected 82-byte 0x13 scriptPubKey (D19-DEC-2A), got {len(op13_sc)}"
     dec13_sc = sl.decode_opreturn(op13_sc)
-    assert dec13_sc["action"] == "0x13" and dec13_sc["delay_blocks"] == 144 and dec13_sc["b2_reg_vout"] == 0
+    assert dec13_sc["action"] == "0x13" and dec13_sc["delay_blocks"] == 144 and dec13_sc["b2_reg_vout"] == 70000
 
     bk1, bk2, bk3 = kp("sc-br1"), kp("sc-br2"), kp("sc-br3")
     bpol_sc = {
@@ -5967,10 +6085,107 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             f"Stale observed-traces.json artifact_sha256 (mismatched keys: "
             f"{sorted(k for k in set(exp_art) | set(got_art or {}) if exp_art.get(k) != (got_art or {}).get(k))})"
         )
+        # D19-FIX-22: Cryptographically re-decode EVERY one of the 19/19 Node B raw txs recorded in live_opreturn_provenance!
+        opret_reg_sc = json.loads((REPO_ROOT / "registry" / "opreturn-actions.json").read_text(encoding="utf-8"))
+        exp_v1_sc = sorted(a["code"] for a in opret_reg_sc["actions"] if a.get("status") != "reserved")
+        prov_sc = obs_doc.get("live_opreturn_provenance")
+        assert isinstance(prov_sc, dict) and sorted(prov_sc.keys()) == exp_v1_sc and len(prov_sc) == 19, (
+            f"live_opreturn_provenance must prove all 19/19 non-reserved actions, got {sorted((prov_sc or {}).keys())}"
+        )
+        for code_sc, rec_sc in prov_sc.items():
+            raw_b = bytes.fromhex(rec_sc["raw_tx_hex"])
+            ptx = sl.parse_raw_tx(raw_b)
+            assert ptx["txid"] == rec_sc["txid"], f"Provenance txid mismatch for {code_sc}"
+            vout_i = int(rec_sc["vout"])
+            assert 0 <= vout_i < len(ptx["vout"]), f"Provenance vout OOB for {code_sc}"
+            spk_b = ptx["vout"][vout_i]["script_pubkey"]
+            assert sl.is_slnk_opreturn(spk_b), f"Provenance output {code_sc} is not SLNK OP_RETURN"
+            dec_f = sl.decode_opreturn(spk_b)
+            assert dec_f["action"] == code_sc, f"Provenance action mismatch: expected {code_sc}, got {dec_f['action']}"
+            assert rec_sc.get("observation") in ("confirmed", "mempool"), f"Invalid observation tag for {code_sc}"
+        assert obs_doc.get("live_opreturn_actions_covered") == exp_v1_sc and obs_doc.get("live_opreturn_actions_count") == 19
 
-    art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + artifact_sha256 verified"
-    print(f"run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 80B 0x13 + D17-B15 branch + Trace 01/08 gates + {art_note})")
+    art_note = "artifact check skipped" if skip_artifact_check else "SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified"
+    print(f"run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + {art_note})")
     return 0
+
+
+def _scan_node_b_opreturn_provenance(cl: RegtestCluster) -> tuple[list[str], dict[str, int], dict[str, dict[str, Any]]]:
+    """D19-FIX-22: Dynamically decode ALL confirmed blocks + mempool txs from Node B read-only RPC to prove 19/19 OP_RETURN coverage."""
+    obs_rpc = nca.make_cli_rpc(
+        cl.bin_dir,
+        cl.dirs[1],
+        cl.ports[1],
+        regtest=True,
+        rpcuser=cl.obs_user,
+        rpcpassword=cl.obs_password,
+    )
+    tip_h = int(obs_rpc("getblockchaininfo")["blocks"])
+    counts: dict[str, int] = {}
+    provenance: dict[str, dict[str, Any]] = {}
+    seen_txids: set[str] = set()
+
+    def _inspect_raw_tx(raw_hex: str, *, observation: str, block_height: int | None, block_hash: str | None) -> None:
+        ptx = sl.parse_raw_tx(bytes.fromhex(raw_hex))
+        txid = ptx["txid"]
+        if txid in seen_txids:
+            return
+        seen_txids.add(txid)
+        for v_idx, out in enumerate(ptx["vout"]):
+            spk = out["script_pubkey"]
+            if not sl.is_slnk_opreturn(spk):
+                continue
+            try:
+                dec = sl.decode_opreturn(spk)
+            except Exception:
+                continue
+            code = dec.get("action")
+            if not isinstance(code, str):
+                continue
+            counts[code] = counts.get(code, 0) + 1
+            if code not in provenance:
+                rec: dict[str, Any] = {
+                    "observation": observation,
+                    "raw_tx_hex": raw_hex,
+                    "txid": txid,
+                    "vout": v_idx,
+                }
+                if block_height is not None:
+                    rec["block_height"] = block_height
+                if block_hash is not None:
+                    rec["block_hash"] = block_hash
+                provenance[code] = rec
+
+    # Scan every confirmed block on Node B's active chain (verbosity=2 includes tx.hex)
+    for h in range(1, tip_h + 1):
+        bh = obs_rpc("getblockhash", h)
+        blk = obs_rpc("getblock", bh, 2)
+        for tx_obj in blk.get("tx", []):
+            raw_hex = tx_obj.get("hex")
+            if isinstance(raw_hex, str) and raw_hex:
+                _inspect_raw_tx(raw_hex, observation="confirmed", block_height=h, block_hash=bh)
+
+    # Also inspect Node B's current mempool (e.g., mempool-only revocation spends)
+    for m_txid in obs_rpc("getrawmempool"):
+        if m_txid in seen_txids:
+            continue
+        raw_hex = obs_rpc("getrawtransaction", m_txid, False)
+        if isinstance(raw_hex, str) and raw_hex:
+            _inspect_raw_tx(raw_hex, observation="mempool", block_height=None, block_hash=None)
+
+    # Finally inspect any broadcast txid still indexed on Node B (e.g., orphaned before RBF) if still missing an action
+    for o_txid in cl.observed_txids:
+        if o_txid in seen_txids:
+            continue
+        try:
+            raw_hex = obs_rpc("getrawtransaction", o_txid, False)
+        except Exception:
+            continue
+        if isinstance(raw_hex, str) and raw_hex:
+            _inspect_raw_tx(raw_hex, observation="mempool", block_height=None, block_hash=None)
+
+    covered = sorted(provenance.keys())
+    return covered, dict(sorted(counts.items())), dict(sorted(provenance.items()))
 
 
 def main() -> int:
@@ -6004,12 +6219,9 @@ def main() -> int:
         elapsed = round(time.monotonic() - t0, 2)
         opret_reg = json.loads((REPO_ROOT / "registry" / "opreturn-actions.json").read_text(encoding="utf-8"))
         expected_v1_actions = sorted(a["code"] for a in opret_reg["actions"] if a.get("status") != "reserved")
-        live_actions_covered = sorted({
-            "0x01", "0x02", "0x03", "0x04", "0x05", "0x07", "0x08", "0x09", "0x0a",
-            "0x0b", "0x0c", "0x0d", "0x0e", "0x0f", "0x10", "0x11", "0x12", "0x13", "0x14",
-        })
+        live_actions_covered, live_action_counts, live_action_provenance = _scan_node_b_opreturn_provenance(cl)
         assert live_actions_covered == expected_v1_actions and len(live_actions_covered) == 19, (
-            f"Expected 19/19 non-reserved OP_RETURN actions, got {live_actions_covered} vs {expected_v1_actions}"
+            f"Expected 19/19 dynamically decoded non-reserved OP_RETURN actions from Node B, got {live_actions_covered} vs {expected_v1_actions}"
         )
         report = {
             "suite": "seallink-nc28-live-traces-regtest",
@@ -6017,6 +6229,8 @@ def main() -> int:
             "artifact_sha256": _collect_artifact_hashes(),
             "live_opreturn_actions_covered": live_actions_covered,
             "live_opreturn_actions_count": len(live_actions_covered),
+            "live_opreturn_action_counts": live_action_counts,
+            "live_opreturn_provenance": live_action_provenance,
             "chain": "regtest",
             "policy": "standard (-acceptnonstdtxn=0 -txindex=1 -namehistory=1), two loopback-only nodes (node A writer outbound -> node B read-only cold observer with -disablewallet=1 and -rpcwhitelistdefault=0)",
             "node_b_rpcwhitelist": cl.obs_whitelist.split(","),
