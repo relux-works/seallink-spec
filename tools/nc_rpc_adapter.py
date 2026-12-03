@@ -148,32 +148,22 @@ def _extract_slnk_opreturn_hex(vouts: list[dict[str, Any]]) -> str | None:
     return slnk_frames[0]["script_pubkey_hex"]
 
 
-def _extract_sighash_bytes(txinwitness: list[str]) -> list[int]:
-    """Extract trailing sighash bytes strictly from BIP-66 DER ECDSA signatures in `txinwitness[:-1]` (`L4-18`)."""
-    if not isinstance(txinwitness, list) or len(txinwitness) < 2:
+def _extract_sighash_bytes(txinwitness: list[str], *, prevout_spk_hex: str | None = None) -> list[int]:
+    """Extract trailing sighash bytes strictly from template-position BIP-66 DER ECDSA signatures (`L4-18`, `D20-DEC-4`)."""
+    sig_items = sl.extract_witness_signature_items(txinwitness, prevout_spk_hex=prevout_spk_hex)
+    if not sig_items:
         return []
     out: list[int] = []
-    for item in txinwitness[:-1]:
-        if not isinstance(item, str) or len(item) < 18 or len(item) % 2 != 0:
-            continue
-        try:
-            raw = bytes.fromhex(item)
-        except ValueError:
-            continue
+    for raw in sig_items:
         parsed = sl.parse_bip66_der_sig(raw)
-        if parsed is not None:
-            out.append(parsed[2])
+        if parsed is None:
+            return []
+        out.append(parsed[2])
     return out
 
 
 def _is_hex64(val: Any) -> bool:
-    if not isinstance(val, str) or len(val) != 64:
-        return False
-    try:
-        bytes.fromhex(val)
-    except ValueError:
-        return False
-    return True
+    return isinstance(val, str) and bool(sl.HEX64_RE.fullmatch(val))
 
 
 def _is_uint32(val: Any) -> bool:
@@ -183,8 +173,9 @@ def _is_uint32(val: Any) -> bool:
 def _is_rpc_not_found(exc: Exception) -> bool:
     """Return True strictly for deterministic Namecoin/Bitcoin JSON-RPC -5 object-not-found errors.
 
-    D19-FIX-04 #6: Bare HTTP 404 (without an explicit JSON-RPC -5 error code/message) and all
-    transport/auth/proxy/method errors MUST return False so they fail closed as node_reachable=False.
+    D19-FIX-04 #6 / D20-FIX-09 #5: Bare HTTP 404, bare '-5:' timestamps/hostnames, '-txindex=0'
+    'no such mempool transaction', and all transport/auth/proxy/method errors MUST return False
+    so they fail closed as node_reachable=False.
     """
     msg = str(exc).lower()
     if (
@@ -192,8 +183,12 @@ def _is_rpc_not_found(exc: Exception) -> bool:
         or "timeout" in msg
         or "timed out" in msg
         or "connection" in msg
+        or "broken pipe" in msg
+        or "eof" in msg
+        or "reset" in msg
         or "401" in msg
         or "403" in msg
+        or "429" in msg
         or "500" in msg
         or "502" in msg
         or "503" in msg
@@ -203,7 +198,6 @@ def _is_rpc_not_found(exc: Exception) -> bool:
     has_rpc_minus5 = (
         "error code: -5" in msg
         or "error code -5" in msg
-        or "-5:" in msg
         or '"code":-5' in msg
         or '"code": -5' in msg
     )
@@ -213,7 +207,6 @@ def _is_rpc_not_found(exc: Exception) -> bool:
         has_rpc_minus5
         or "block not found" in msg
         or "no such mempool or blockchain transaction" in msg
-        or "no such mempool transaction" in msg
     )
 
 
@@ -228,6 +221,7 @@ def _collect_wire_hints(
     continuation_vouts_by_frame: dict[tuple[str, str], set[int]],
     log_outpoints: set[tuple[str, int]] | None = None,
     log_genesis_outpoints: set[tuple[str, int]] | None = None,
+    log_genesis_by_txid: dict[str, tuple[str, int]] | None = None,
     recovery_delays: set[int] | None = None,
     used_parent_ordinals: dict[str, set[int]] | None = None,
     delegate_ranges_by_grant: dict[str, list[dict[str, Any]]] | None = None,
@@ -257,6 +251,7 @@ def _collect_wire_hints(
                 continuation_vouts_by_frame=continuation_vouts_by_frame,
                 log_outpoints=log_outpoints,
                 log_genesis_outpoints=log_genesis_outpoints,
+                log_genesis_by_txid=log_genesis_by_txid,
                 recovery_delays=recovery_delays,
                 used_parent_ordinals=used_parent_ordinals,
                 delegate_ranges_by_grant=delegate_ranges_by_grant,
@@ -377,29 +372,61 @@ def _collect_wire_hints(
             txids.add(obj["stop_txid"])
         if standalone_ranges is not None:
             standalone_ranges.append(obj)
-    # Explicitly track next_log_vout UTXO liveness on any presented 0x14 checkpoint + txid pair
-    # D19-FIX-04 #1: Route 0x14 log chain outpoints (genesis_seal_outpoint + next_log_vout) into the dedicated
-    # 4096-hop log walk (log_outpoints / log_genesis_outpoints), NEVER into the generic 257-hop seal BFS!
-    for cp_k, tx_k in (
-        ("checkpoint", "checkpoint_txid"),
-        ("head_checkpoint", "head_checkpoint_txid"),
-        ("release_checkpoint", "release_checkpoint_txid"),
-        ("release_head_checkpoint", "release_head_checkpoint_txid"),
+    # Explicitly track head next_log_vout / handover_next_vout UTXO liveness on presented 0x14 checkpoints
+    # D19-FIX-04 #1 & D20-FIX-09 #3:
+    # - Route 0x14 log chain outpoints into the dedicated 4096-hop log walk, NEVER into generic 257-hop seal BFS.
+    # - Track handover_next_vout when terminal is True.
+    # - Only enqueue historical `checkpoint`/`release_checkpoint` when the corresponding `head_checkpoint` is absent
+    #   on `obj`, so >256-block-old historical inclusion checkpoints in tickets never trigger SPENDER_SCAN_LIMIT_EXCEEDED!
+    # - Map each checkpoint txid -> genesis_seal_outpoint for per-log `trusted_log_heads` scoping.
+    for cp_k, tx_k, head_k in (
+        ("head_checkpoint", "head_checkpoint_txid", None),
+        ("release_head_checkpoint", "release_head_checkpoint_txid", None),
+        ("checkpoint", "checkpoint_txid", "head_checkpoint"),
+        ("release_checkpoint", "release_checkpoint_txid", "release_head_checkpoint"),
+        ("cp_a", "cp_a_txid", "__no_enqueue__"),
+        ("cp_b", "cp_b_txid", "__no_enqueue__"),
+        ("cp_next", "cp_next_txid", "__no_enqueue__"),
+        ("cp_prev", "cp_prev_txid", "__no_enqueue__"),
     ):
         cp_o = obj.get(cp_k)
         tx_o = obj.get(tx_k)
+        if not (isinstance(cp_o, dict) and isinstance(cp_o.get("payload"), dict) and _is_hex64(tx_o)):
+            continue
+        cp_pl = cp_o["payload"]
+        txids.add(tx_o)
+        g_op = cp_pl.get("genesis_seal_outpoint")
         if (
-            isinstance(cp_o, dict)
-            and isinstance(cp_o.get("payload"), dict)
-            and cp_o["payload"].get("terminal") is False
-            and _is_uint32(cp_o["payload"].get("next_log_vout"))
-            and _is_hex64(tx_o)
+            log_genesis_by_txid is not None
+            and isinstance(g_op, dict)
+            and _is_hex64(g_op.get("txid"))
+            and _is_uint32(g_op.get("vout"))
         ):
+            log_genesis_by_txid[tx_o] = (g_op["txid"], int(g_op["vout"]))
+        if head_k == "__no_enqueue__" or (head_k is not None and obj.get(head_k) is not None):
+            continue
+        cont_v: int | None = None
+        if cp_pl.get("terminal") is False and _is_uint32(cp_pl.get("next_log_vout")):
+            cont_v = int(cp_pl["next_log_vout"])
+        elif cp_pl.get("terminal") is True and _is_uint32(cp_pl.get("handover_next_vout")):
+            cont_v = int(cp_pl["handover_next_vout"])
+        if cont_v is not None:
             if log_outpoints is not None:
-                log_outpoints.add((tx_o, int(cp_o["payload"]["next_log_vout"])))
+                log_outpoints.add((tx_o, cont_v))
             else:
-                outpoints.add((tx_o, int(cp_o["payload"]["next_log_vout"])))
-            txids.add(tx_o)
+                outpoints.add((tx_o, cont_v))
+    # Also map TrustedEpochAnchor checkpoint_txid -> genesis_seal_outpoint
+    if (
+        log_genesis_by_txid is not None
+        and _is_hex64(obj.get("checkpoint_txid"))
+        and isinstance(obj.get("genesis_seal_outpoint"), dict)
+        and _is_hex64(obj["genesis_seal_outpoint"].get("txid"))
+        and _is_uint32(obj["genesis_seal_outpoint"].get("vout"))
+    ):
+        log_genesis_by_txid[obj["checkpoint_txid"]] = (
+            obj["genesis_seal_outpoint"]["txid"],
+            int(obj["genesis_seal_outpoint"]["vout"]),
+        )
 
     # Explicit txid references in proof_path / origin_bundle / log checkpoints & fraud proofs
     for tk in (
@@ -434,6 +461,7 @@ def _collect_wire_hints(
             continuation_vouts_by_frame=continuation_vouts_by_frame,
             log_outpoints=log_outpoints,
             log_genesis_outpoints=log_genesis_outpoints,
+            log_genesis_by_txid=log_genesis_by_txid,
             recovery_delays=recovery_delays,
             used_parent_ordinals=used_parent_ordinals,
             delegate_ranges_by_grant=delegate_ranges_by_grant,
@@ -756,8 +784,8 @@ class ColdNamecoinObserver:
             "clock_source": clock_src,
         }
 
-    def _check_txindex(self) -> bool:
-        """Query `getindexinfo` to verify `-txindex=1` is actually enabled & synced (`A-11`)."""
+    def _check_txindex(self, tip_height: int | None = None) -> bool:
+        """Query `getindexinfo` to verify `-txindex=1` is enabled, synced, and caught up to `tip_height` (`A-11`, `D20-FIX-09 #6`)."""
         try:
             idx_info = self.read_rpc("getindexinfo")
         except Exception:
@@ -765,7 +793,13 @@ class ColdNamecoinObserver:
         if not isinstance(idx_info, dict):
             return False
         txi = idx_info.get("txindex")
-        return isinstance(txi, dict) and bool(txi.get("synced", False))
+        if not isinstance(txi, dict) or not bool(txi.get("synced", False)):
+            return False
+        if tip_height is not None:
+            bbh = txi.get("best_block_height")
+            if isinstance(bbh, bool) or not isinstance(bbh, int) or bbh < tip_height:
+                return False
+        return True
 
     def _poll_comparison_peers(self, tip_height: int) -> list[dict[str, Any]]:
         """Poll each comparison peer and verify its active block hash at `tip_height` (`A-11`)."""
@@ -803,9 +837,31 @@ class ColdNamecoinObserver:
                 self._active_hash_by_height[height] = str(self.read_rpc("getblockhash", height))
             except RuntimeError as exc:
                 msg = str(exc).lower()
-                # D19-FIX-04 #6: Only treat deterministic out-of-range height (-8) as non-fatal None;
-                # propagate timeouts and all other RPC errors to _hdr_rpc_failed -> node_reachable=False!
-                if not ("block height out of range" in msg or "error code: -8" in msg or "error code -8" in msg or "-8:" in msg):
+                # D19-FIX-04 #6 / D20-FIX-09 #5: Only treat deterministic out-of-range height (-8) as non-fatal None;
+                # reject transport/HTTP/timeout errors and bare '-8:' tokens -> _hdr_rpc_failed -> node_reachable=False!
+                is_transport_err = (
+                    "method not found" in msg
+                    or "timeout" in msg
+                    or "timed out" in msg
+                    or "connection" in msg
+                    or "broken pipe" in msg
+                    or "eof" in msg
+                    or "reset" in msg
+                    or "401" in msg
+                    or "403" in msg
+                    or "429" in msg
+                    or "500" in msg
+                    or "502" in msg
+                    or "503" in msg
+                    or "504" in msg
+                )
+                has_rpc_minus8 = (
+                    "error code: -8" in msg
+                    or "error code -8" in msg
+                    or '"code":-8' in msg
+                    or '"code": -8' in msg
+                )
+                if is_transport_err or ("404" in msg and not has_rpc_minus8) or not ("block height out of range" in msg or has_rpc_minus8):
                     self._hdr_rpc_failed = True
                 return None
         return self._active_hash_by_height[height]
@@ -1236,31 +1292,47 @@ class ColdNamecoinObserver:
                 found_child_for_parent = True
                 if depth == 0:
                     found_root_spender = True
-                # Derive witness_policy (P2WPKH or P2WSH multisig/branch, M-6 / D17-B15) if parent had unknown_unspent_spk
+                # Derive witness_policy (P2WPKH or P2WSH multisig/branch, M-6 / D17-B15 / D20-DEC-5 / D20-FIX-09 #4) if parent had unknown_unspent_spk
                 wit_pol = parent_rec.get("owner_policy")
                 wit = spent_vin.get("txinwitness", [])
-                if isinstance(wit_pol, dict) and wit_pol.get("kind") == "unknown_unspent_spk":
-                    if len(wit) == 2 and len(wit[1]) == 66 and sl.is_valid_compressed_pubkey(wit[1]):
+                parent_spk_hex: str | None = None
+                if isinstance(wit_pol, dict) and wit_pol.get("kind") == "unknown_unspent_spk" and isinstance(wit_pol.get("spk_hex"), str):
+                    parent_spk_hex = wit_pol["spk_hex"]
+                    is_p_p2wpkh = len(parent_spk_hex) == 44 and parent_spk_hex.startswith("0014")
+                    is_p_p2wsh = len(parent_spk_hex) == 68 and parent_spk_hex.startswith("0020")
+                    resolved_pol: dict[str, Any] | None = None
+                    if is_p_p2wpkh and isinstance(wit, list) and len(wit) == 2 and isinstance(wit[1], str) and len(wit[1]) == 66 and sl.is_valid_compressed_pubkey(wit[1]):
                         cand = {"kind": "key", "pk": wit[1]}
                         cand_spk_hex = sl.compile_script_policy(cand)[0].hex()
-                        if cand_spk_hex == wit_pol.get("spk_hex"):
-                            wit_pol = cand
-                            parent_rec["owner_policy"] = cand
+                        if cand_spk_hex == parent_spk_hex:
+                            resolved_pol = cand
                             policies_by_spk.setdefault(cand_spk_hex, cand)
-                    elif len(wit) >= 3 and isinstance(wit[-1], str):
+                    elif is_p_p2wsh and isinstance(wit, list) and len(wit) >= 1 and isinstance(wit[-1], str):
                         try:
                             cand_pol = sl.parse_p2wsh_owner_policy(bytes.fromhex(wit[-1]))
                             if isinstance(cand_pol, dict):
                                 cand_pol_spk = sl.compile_script_policy(cand_pol)[0].hex()
-                                if cand_pol_spk == wit_pol.get("spk_hex"):
-                                    wit_pol = cand_pol
-                                    parent_rec["owner_policy"] = cand_pol
+                                if cand_pol_spk == parent_spk_hex:
+                                    resolved_pol = cand_pol
                                     policies_by_spk.setdefault(cand_pol_spk, cand_pol)
                         except ValueError:
                             pass
+                    if resolved_pol is not None:
+                        wit_pol = resolved_pol
+                        parent_rec["owner_policy"] = resolved_pol
+                    elif (not is_p_p2wpkh and not is_p_p2wsh) or (isinstance(wit, list) and len(wit) >= 1):
+                        # D20-FIX-09 #4: Spent non-SealLink P2WSH (e.g. P2WSH(OP_TRUE)) or non-SegWit MUST be unsupported_script!
+                        wit_pol = {"kind": "unsupported_script"}
+                        parent_rec["owner_policy"] = wit_pol
+                elif isinstance(wit_pol, dict) and wit_pol.get("kind") in ("key", "multisig", "branch"):
+                    try:
+                        parent_spk_hex = sl.compile_script_policy(wit_pol)[0].hex()
+                    except (ValueError, KeyError, TypeError):
+                        parent_spk_hex = None
 
                 parsed_any_for_name = False
                 saw_unparseable_name_out = False
+                name_b_exp = name.encode("utf-8")
                 for vo in mtx.get("vout", []):
                     m_spk_hex = vo.get("scriptPubKey", {}).get("hex", "")
                     if not m_spk_hex:
@@ -1269,27 +1341,27 @@ class ColdNamecoinObserver:
                         m_spk_b = bytes.fromhex(m_spk_hex)
                     except ValueError:
                         continue
-                    # H-4 / R12-M2: Skip standard SegWit/Taproot/P2A witness programs (e.g. 51024e73) before name-op check!
+                    # H-4 / R12-M2 / D20-FIX-17: Skip witness programs & bare multisig using exact Namecoin CNameScript parser!
                     if sl.is_witness_program_script(m_spk_b):
                         continue
-                    try:
-                        parsed_m = sl.parse_name_output(m_spk_b)
-                    except ValueError:
-                        # R2-A-03: Namecoin name-op prefix (OP_NAME_NEW=51 / OP_NAME_FIRSTUPDATE=52 / OP_NAME_UPDATE=53) failing parse MUST fail closed!
-                        if m_spk_hex.startswith(("51", "52", "53")):
-                            saw_unparseable_name_out = True
+                    parsed_m = sl.parse_name_output_raw(m_spk_b)
+                    if parsed_m is None:
                         continue
-                    if parsed_m.get("op") != "NAME_UPDATE" or parsed_m.get("name") != name:
+                    if parsed_m.get("op") != "NAME_UPDATE" or parsed_m.get("name_bytes") != name_b_exp:
                         continue
                     parsed_any_for_name = True
                     t_spk_hex = parsed_m["trailing_script_pubkey"]
-                    m_owner_pol = policies_by_spk.get(t_spk_hex) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
+                    is_sw_v0_m = (len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startswith("0020"))
+                    if not is_sw_v0_m:
+                        m_owner_pol: dict[str, Any] = {"kind": "unsupported_script"}
+                    else:
+                        m_owner_pol = policies_by_spk.get(t_spk_hex) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
                     mu: dict[str, Any] = {
                         "op": "NAME_UPDATE",
                         "output_script_hex": m_spk_hex,
                         "owner_policy": m_owner_pol,
                         "prev_input": {
-                            "sighash_bytes": _extract_sighash_bytes(wit),
+                            "sighash_bytes": _extract_sighash_bytes(wit, prevout_spk_hex=parent_spk_hex),
                             "txid": p_txid,
                             "vout": p_vout,
                             "witness_policy": wit_pol,
@@ -1418,8 +1490,17 @@ class ColdNamecoinObserver:
             try:
                 spk_b = bytes.fromhex(spk_hex)
                 is_firstupdate_prefix = spk_b.startswith(b"\x52")
-                parsed = sl.parse_name_output(spk_b)
+                # D20-DEC-5 / D20-FIX-09 #4: Binary-safe parse separates consensus-valid legacy/non-UTF-8
+                # name outputs (owner_policy={"kind": "unsupported_script"}, history_truncated=False) from
+                # genuine RPC/corrupt history truncation!
+                parsed = sl.parse_name_output_raw(spk_b)
             except ValueError:
+                parsed = None
+            if (
+                parsed is None
+                or parsed.get("op") not in ("NAME_FIRSTUPDATE", "NAME_UPDATE")
+                or parsed.get("name_bytes") != name.encode("utf-8")
+            ):
                 enriched.append((h_conf, idx, b_time, txd, vout_n, None, True, is_firstupdate_prefix))
                 continue
             enriched.append((h_conf, idx, b_time, txd, vout_n, parsed, False, False))
@@ -1476,33 +1557,47 @@ class ColdNamecoinObserver:
                 _h0, _bt0, prev_txd, prev_vout, prev_parsed = lin[pos]
                 _h1, _bt1, next_txd, _nv, _np = lin[pos + 1]
                 t_spk_hex = prev_parsed["trailing_script_pubkey"]
+                is_sw_v0_p = (len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startswith("0020"))
+                if not is_sw_v0_p:
+                    derived_pols[pos] = {"kind": "unsupported_script"}
+                    continue
                 spent_vin = next(
                     (v for v in next_txd.get("vin", []) if v.get("txid") == prev_txd["txid"] and int(v.get("vout", -1)) == prev_vout),
                     None,
                 )
                 if spent_vin:
                     wit = spent_vin.get("txinwitness", [])
-                    if len(wit) == 2 and len(wit[1]) == 66 and sl.is_valid_compressed_pubkey(wit[1]):
+                    is_p2wpkh_p = len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")
+                    is_p2wsh_p = len(t_spk_hex) == 68 and t_spk_hex.startswith("0020")
+                    resolved_p: dict[str, Any] | None = None
+                    if is_p2wpkh_p and isinstance(wit, list) and len(wit) == 2 and isinstance(wit[1], str) and len(wit[1]) == 66 and sl.is_valid_compressed_pubkey(wit[1]):
                         cand = {"kind": "key", "pk": wit[1]}
                         if sl.compile_script_policy(cand)[0].hex() == t_spk_hex:
-                            derived_pols[pos] = cand
+                            resolved_p = cand
                             policies_by_spk.setdefault(t_spk_hex, cand)
-                    elif len(wit) >= 3 and isinstance(wit[-1], str):
+                    elif is_p2wsh_p and isinstance(wit, list) and len(wit) >= 1 and isinstance(wit[-1], str):
                         try:
                             cand_pol = sl.parse_p2wsh_owner_policy(bytes.fromhex(wit[-1]))
                             if isinstance(cand_pol, dict) and sl.compile_script_policy(cand_pol)[0].hex() == t_spk_hex:
-                                derived_pols[pos] = cand_pol
+                                resolved_p = cand_pol
                                 policies_by_spk.setdefault(t_spk_hex, cand_pol)
                         except ValueError:
                             pass
+                    if resolved_p is not None:
+                        derived_pols[pos] = resolved_p
+                    elif isinstance(wit, list) and len(wit) >= 1:
+                        # D20-DEC-5 / D20-FIX-09 #4: Spent non-SealLink P2WSH (e.g. P2WSH(OP_TRUE)) MUST be unsupported_script!
+                        derived_pols[pos] = {"kind": "unsupported_script"}
 
             updates_v: list[dict[str, Any]] = []
             for pos, (h_conf, b_time, txd, vout_n, parsed) in enumerate(lin):
                 out_spk_hex = next(o["scriptPubKey"]["hex"] for o in txd["vout"] if int(o["n"]) == vout_n)
                 t_spk_hex = parsed["trailing_script_pubkey"]
-                owner_pol = derived_pols.get(pos) or policies_by_spk.get(t_spk_hex)
-                if owner_pol is None:
-                    owner_pol = {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
+                is_sw_v0_u = (len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startswith("0020"))
+                if not is_sw_v0_u:
+                    owner_pol: dict[str, Any] = {"kind": "unsupported_script"}
+                else:
+                    owner_pol = derived_pols.get(pos) or policies_by_spk.get(t_spk_hex) or {"kind": "unknown_unspent_spk", "spk_hex": t_spk_hex}
                 u_obj: dict[str, Any] = {
                     "confirmed_height": h_conf,
                     "op": parsed["op"],
@@ -1532,13 +1627,11 @@ class ColdNamecoinObserver:
                         pspk_h = pout_f.get("scriptPubKey", {}).get("hex", "")
                         try:
                             pspk_b = bytes.fromhex(pspk_h)
-                            if sl.is_witness_program_script(pspk_b):
-                                continue
-                            p_new = sl.parse_name_output(pspk_b)
                         except ValueError:
                             continue
-                        if p_new.get("op") == "NAME_NEW" and p_new.get("trailing_script_pubkey") == t_spk_hex:
-                            sh_f = _extract_sighash_bytes(vin_f.get("txinwitness", []))
+                        p_new = sl.parse_name_output_raw(pspk_b)
+                        if p_new is not None and p_new.get("op") == "NAME_NEW" and p_new.get("trailing_script_pubkey") == t_spk_hex and is_sw_v0_u:
+                            sh_f = _extract_sighash_bytes(vin_f.get("txinwitness", []), prevout_spk_hex=t_spk_hex)
                             if sh_f and all(b == 0x01 for b in sh_f):
                                 fu_self = True
                             break
@@ -1550,13 +1643,14 @@ class ColdNamecoinObserver:
                     u_obj["block_time"] = b_time
                 if updates_v:
                     prev_u = updates_v[-1]
+                    prev_t_spk_hex = lin[pos - 1][4]["trailing_script_pubkey"]
                     spent_vin = next(
                         (v for v in txd.get("vin", []) if v.get("txid") == prev_u["txid"] and int(v.get("vout", -1)) == prev_u["vout"]),
                         None,
                     )
                     if spent_vin is not None:
                         u_obj["prev_input"] = {
-                            "sighash_bytes": _extract_sighash_bytes(spent_vin.get("txinwitness", [])),
+                            "sighash_bytes": _extract_sighash_bytes(spent_vin.get("txinwitness", []), prevout_spk_hex=prev_t_spk_hex),
                             "txid": prev_u["txid"],
                             "vout": prev_u["vout"],
                             "witness_policy": prev_u["owner_policy"],
@@ -1598,10 +1692,14 @@ class ColdNamecoinObserver:
 
         if not lineages_out and pre_lineage_error:
             first_it = raw_hist[0] if isinstance(raw_hist[0], dict) else {}
+            raw_ftx = first_it.get("txid")
+            raw_fv = first_it.get("vout", 0)
+            safe_ftx = raw_ftx if _is_hex64(raw_ftx) else ("0" * 64)
+            safe_fv = int(raw_fv) if _is_uint32(raw_fv) else 0
             lineages_out.append({
                 "first_error_height": pre_lineage_err_h if pre_lineage_err_h is not None else 0,
                 "history_truncated": True,
-                "registration": {"txid": str(first_it.get("txid", "0" * 64)), "vout": int(first_it.get("vout", 0))},
+                "registration": {"txid": safe_ftx, "vout": safe_fv},
                 "updates": [],
             })
         return lineages_out
@@ -1614,7 +1712,7 @@ class ColdNamecoinObserver:
     ) -> list[int]:
         """Derive continuation outputs strictly from the spender's SLNK frame + verified record vout
         fields (pending_vout, active_vout, next_roster_vout, new_vacant_vout, next_status_vout,
-        next_recovery_vout, fixed 0x0e vout 0) or frameless halt/P2A policy matches."""
+        next_recovery_vout, fixed 0x0e vout 0) or known-seal-policy matches (D20-FIX-09 #7)."""
         vouts = spender.get("vout", [])
         out_by_n = {int(o["n"]): o.get("scriptPubKey", {}).get("hex", "") for o in vouts}
         selected: set[int] = set()
@@ -1632,13 +1730,9 @@ class ColdNamecoinObserver:
                 elif dec["action"] == "0x14" and 1 in out_by_n and out_by_n[1] != sl.P2A_SCRIPTPUBKEY.hex():
                     # BLK-2 / D14-B12: Non-terminal or handover 0x14 checkpoint places continuation at vout=1 (reject P2A EOL sentinel as continuation)!
                     selected.add(1)
-        else:
-            # Frameless spend (e.g. active/pending halt returning vacant_seal at vout 0, or P2A CPFP anchor)
-            if 0 in out_by_n:
-                selected.add(0)
 
-        # D19-FIX-04 #2: Follow outputs whose on-chain scriptPubKey matches a known seal ScriptPolicy,
-        # NEVER enqueue anyone-can-spend P2A (51024e73) CPFP anchor outputs into the spend BFS!
+        # D19-FIX-04 #2 / D20-FIX-09 #7: Follow outputs whose on-chain scriptPubKey matches a known seal ScriptPolicy
+        # (covering guardian vacant_seal frameless returns WITHOUT chasing arbitrary wallet change outputs!).
         p2a_hex = sl.P2A_SCRIPTPUBKEY.hex()
         for n, spk_hex in out_by_n.items():
             if spk_hex != p2a_hex and spk_hex in policies_by_spk:
@@ -1651,7 +1745,7 @@ class ColdNamecoinObserver:
                 b = bytes.fromhex(h)
             except ValueError:
                 return False
-            return (not sl.is_witness_program_script(b)) and h.startswith(("52", "53"))
+            return sl.is_name_op_script(b)
 
         return [
             n
@@ -1695,6 +1789,7 @@ class ColdNamecoinObserver:
         target_outpoints: set[tuple[str, int]] = set(extra_outpoints or [])
         log_outpoints: set[tuple[str, int]] = set()
         log_genesis_outpoints: set[tuple[str, int]] = set()
+        log_genesis_by_txid: dict[str, tuple[str, int]] = {}
         trusted_log_head_set: set[str] = {t for t in (trusted_log_heads or []) if _is_hex64(t)}
         target_txids: set[str] = set(extra_txids or [])
         target_blocks: set[str] = set(extra_block_hashes or [])
@@ -1720,6 +1815,7 @@ class ColdNamecoinObserver:
                 continuation_vouts_by_frame=continuation_vouts_by_frame,
                 log_outpoints=log_outpoints,
                 log_genesis_outpoints=log_genesis_outpoints,
+                log_genesis_by_txid=log_genesis_by_txid,
                 recovery_delays=recovery_delays,
                 used_parent_ordinals=used_parent_ordinals,
                 delegate_ranges_by_grant=delegate_ranges_by_grant,
@@ -1736,6 +1832,7 @@ class ColdNamecoinObserver:
                 continuation_vouts_by_frame=continuation_vouts_by_frame,
                 log_outpoints=log_outpoints,
                 log_genesis_outpoints=log_genesis_outpoints,
+                log_genesis_by_txid=log_genesis_by_txid,
                 recovery_delays=recovery_delays,
                 used_parent_ordinals=used_parent_ordinals,
                 delegate_ranges_by_grant=delegate_ranges_by_grant,
@@ -1773,7 +1870,7 @@ class ColdNamecoinObserver:
             tip_time = start_s["header_time"]
             now_ts = start_s["now"]
             comp_peers = self._poll_comparison_peers(tip_h)
-            txindex_ok = self._check_txindex()
+            txindex_ok = self._check_txindex(tip_h)
             absent_sink = absent_txids if txindex_ok else None
 
             mempool_ids = list(self.read_rpc("getrawmempool"))
@@ -1821,22 +1918,42 @@ class ColdNamecoinObserver:
             all_log_ops = log_outpoints | log_genesis_outpoints
             target_op_txids = {tx_id for tx_id, _ in (target_outpoints | all_log_ops)}
             seed_ref_txids = target_txids | target_op_txids | trusted_log_head_set
-            log_back_q: list[tuple[dict[str, Any], int]] = []
+            p2a_hex_s2b = sl.P2A_SCRIPTPUBKEY.hex()
+
+            def _vin_spends_non_p2a_log_slot(vin_obj: dict[str, Any]) -> bool:
+                v_tx = vin_obj.get("txid")
+                v_n = vin_obj.get("vout", -1)
+                if not isinstance(v_tx, str) or isinstance(v_n, bool) or not isinstance(v_n, int):
+                    return False
+                if v_tx not in seed_ref_txids:
+                    return False
+                if v_n != 1 and (v_tx, v_n) not in all_log_ops:
+                    return False
+                ref_tx = collected_txs.get(v_tx)
+                if isinstance(ref_tx, dict):
+                    ref_out = next((o for o in ref_tx.get("vout", []) if int(o.get("n", -1)) == v_n), None)
+                    if isinstance(ref_out, dict) and ref_out.get("scriptPubKey", {}).get("hex") == p2a_hex_s2b:
+                        return False
+                return True
+
+            log_back_q: list[tuple[dict[str, Any], int, str]] = []
             mempool_log_seeds = 0
             for tid_c, txd in collected_txs.items():
                 if not _is_0x14_tx(txd):
                     continue
                 if tid_c not in mempool_set or tid_c in seed_ref_txids:
-                    log_back_q.append((txd, 0))
+                    log_back_q.append((txd, 0, tid_c))
                 elif mempool_log_seeds < max_mempool_log_seeds and any(
-                    vin.get("txid") in seed_ref_txids for vin in txd.get("vin", [])
+                    _vin_spends_non_p2a_log_slot(vin) for vin in txd.get("vin", [])
                 ):
-                    log_back_q.append((txd, 0))
+                    log_back_q.append((txd, 0, tid_c))
                     mempool_log_seeds += 1
-            seen_log_back: set[str] = {txd["txid"] for txd, _ in log_back_q}
+            seen_log_back: set[str] = {txd["txid"] for txd, _, _ in log_back_q}
+            reached_trusted_seeds: set[str] = set()
             while log_back_q:
-                cur_ltx, lhop = log_back_q.pop(0)
+                cur_ltx, lhop, seed_tid = log_back_q.pop(0)
                 if cur_ltx.get("txid") in trusted_log_head_set:
+                    reached_trusted_seeds.add(seed_tid)
                     continue
                 if lhop >= max_log_chain_hops:
                     continue
@@ -1847,6 +1964,8 @@ class ColdNamecoinObserver:
                         continue
                     if pv != 1 and (ptx_id, pv) not in target_outpoints and (ptx_id, pv) not in all_log_ops:
                         continue
+                    if ptx_id in trusted_log_head_set:
+                        reached_trusted_seeds.add(seed_tid)
                     if ptx_id in seen_log_back:
                         continue
                     ptx_obj = collected_txs.get(ptx_id) or self._get_raw_tx(
@@ -1858,9 +1977,24 @@ class ColdNamecoinObserver:
                         collected_txs[ptx_id] = ptx_obj
                         seen_log_back.add(ptx_id)
                         if ptx_id not in trusted_log_head_set:
-                            log_back_q.append((ptx_obj, lhop + 1))
+                            log_back_q.append((ptx_obj, lhop + 1, seed_tid))
                     elif (ptx_id, pv) in all_hint_outpoints:
                         collected_txs[ptx_id] = ptx_obj
+
+            # D20-FIX-09 #3: Per-log scoping for trusted_log_heads — only suppress genesis_seal_outpoints
+            # belonging to logs actually covered by trusted_log_heads, NEVER blinding unrelated logs!
+            covered_log_genesis_ops: set[tuple[str, int]] = set()
+            for cov_tid in reached_trusted_seeds | trusted_log_head_set:
+                g_cov = log_genesis_by_txid.get(cov_tid)
+                if g_cov is not None:
+                    covered_log_genesis_ops.add(g_cov)
+            for tlh_id in trusted_log_head_set:
+                tlh_obj = collected_txs.get(tlh_id)
+                if isinstance(tlh_obj, dict):
+                    for vin_t in tlh_obj.get("vin", []):
+                        v_op = (vin_t.get("txid"), int(vin_t.get("vout", -1)))
+                        if v_op in log_genesis_outpoints:
+                            covered_log_genesis_ops.add(v_op)
 
             # 3. Build initial spent_map strictly from verified active-chain txs & live mempool (A-10)
             spent_map: dict[tuple[str, int], str] = {}
@@ -1874,24 +2008,23 @@ class ColdNamecoinObserver:
                         spent_map[(vin["txid"], int(vin["vout"]))] = txd["txid"]
 
             # 4. Cold-discover spend chains following exact signed continuation output indices
-            # D19-FIX-04 #1 & #2: Generic seals use max_spend_hops (257); 0x14 log chains (genesis_seal_outpoint,
-            # next_log_vout, trusted_log_heads) use dedicated max_log_chain_hops (4096) and NEVER enqueue P2A!
+            # D19-FIX-04 #1 & #2 / D20-FIX-09 #3: Generic seals use max_spend_hops (257); 0x14 log chains use
+            # dedicated max_log_chain_hops (4096), per-log trusted_log_heads scoping, and NEVER enqueue P2A!
             p2a_hex_s4 = sl.P2A_SCRIPTPUBKEY.hex()
             queue: list[tuple[str, int, int, bool]] = [(txid, vout, 0, False) for txid, vout in sorted(target_outpoints)]
             for txid, vout in sorted(log_outpoints):
                 queue.append((txid, vout, 0, True))
-            # Only enqueue genesis_seal_outpoint when not already superseded by a caller trusted_log_head
-            if not trusted_log_head_set:
-                for txid, vout in sorted(log_genesis_outpoints):
+            for txid, vout in sorted(log_genesis_outpoints):
+                if (txid, vout) not in covered_log_genesis_ops:
                     queue.append((txid, vout, 0, True))
-            else:
-                for tlh_txid in sorted(trusted_log_head_set):
-                    tlh_tx = collected_txs.get(tlh_txid)
-                    if isinstance(tlh_tx, dict) and _is_0x14_tx(tlh_tx):
-                        v1_tlh = next((o for o in tlh_tx.get("vout", []) if int(o.get("n", -1)) == 1), None)
-                        if isinstance(v1_tlh, dict) and v1_tlh.get("scriptPubKey", {}).get("hex") != p2a_hex_s4:
-                            queue.append((tlh_txid, 1, 0, True))
+            for tlh_txid in sorted(trusted_log_head_set):
+                tlh_tx = collected_txs.get(tlh_txid)
+                if isinstance(tlh_tx, dict) and _is_0x14_tx(tlh_tx):
+                    v1_tlh = next((o for o in tlh_tx.get("vout", []) if int(o.get("n", -1)) == 1), None)
+                    if isinstance(v1_tlh, dict) and v1_tlh.get("scriptPubKey", {}).get("hex") != p2a_hex_s4:
+                        queue.append((tlh_txid, 1, 0, True))
             visited_ops: set[tuple[str, int]] = set()
+            step4_discovered_txids: set[str] = set()
             utxo_rpc_failed = False
             spend_hints_map = dict(extra_spend_hints or {})
             while queue:
@@ -1932,7 +2065,7 @@ class ColdNamecoinObserver:
                         om_b = bytes.fromhex(om_hex)
                     except ValueError:
                         om_b = b""
-                    if (not sl.is_witness_program_script(om_b)) and om_hex.startswith(("52", "53")):
+                    if sl.is_name_op_script(om_b):
                         continue
                 if (op_txid, op_vout) in spent_map:
                     spender = collected_txs.get(spent_map[(op_txid, op_vout)])
@@ -1955,6 +2088,7 @@ class ColdNamecoinObserver:
                 if spender is not None:
                     stxid = spender["txid"]
                     collected_txs[stxid] = spender
+                    step4_discovered_txids.add(stxid)
                     spent_map[(op_txid, op_vout)] = stxid
                     child_is_log = is_log_chain or _is_0x14_tx(spender)
                     for next_vout in self._continuation_vouts_for_spender(spender, continuation_vouts_by_frame, policies_by_spk):
@@ -1962,19 +2096,43 @@ class ColdNamecoinObserver:
                 elif absent:
                     absent_outpoints.add((op_txid, op_vout))
 
-            # 4b. D17-B01 (#2) + D18-B03 + D19-DEC-2A/2C + D19-FIX-04 #3:
-            # Bounded fixed-point cold discovery of self-describing 82B 0x13 chains (A -> B -> C)
-            # even when off-chain candidate B_k JSON was withheld by a hostile presenter!
-            # NEVER silently break with node_reachable=True on max_hint_names or pass-limit exhaustion!
-            seen_13_txids: set[str] = set()
+            # 4b. D17-B01 (#2) + D18-B03 + D19-DEC-2A/2C + D19-FIX-04 #3 + D20-DEC-8 + D20-FIX-09 #1/#2:
+            # Bounded fixed-point cold discovery of self-describing 82B 0x13 (from tracked confirmed NAME_UPDATE
+            # lineages + explicit target_txids) and 78B 0x0c (from Step 4 tracked recovery/binding seal spends
+            # + explicit target_txids) even when off-chain B_k JSON is withheld.
+            # NEVER scan arbitrary unconfirmed mempool txs (eliminates global mempool 0x13 DoS)!
+            seen_rebind_txids: set[str] = set()
             rebind_budget_exhausted = False
-            max_reb_passes = max(1, min(64, max_hint_names))
+            max_reb_passes = max(1, int(max_hint_names))
+
+            def _iter_step4b_candidates() -> list[tuple[str, dict[str, Any], set[str]]]:
+                cands: list[tuple[str, dict[str, Any], set[str]]] = []
+                cand_seen: set[str] = set()
+                # (a) Confirmed NAME_UPDATE txs inside tracked lineages (0x13 voluntary rebinds)
+                for lins in name_regs_view.values():
+                    for lin in lins:
+                        for u_ent in lin.get("updates", []):
+                            if u_ent.get("op") != "NAME_UPDATE":
+                                continue
+                            utx = u_ent.get("txid")
+                            if isinstance(utx, str) and utx not in seen_rebind_txids and utx not in cand_seen:
+                                t_obj = collected_txs.get(utx)
+                                if isinstance(t_obj, dict) and "blockhash" in t_obj:
+                                    cands.append((utx, t_obj, {"0x13"}))
+                                    cand_seen.add(utx)
+                # (b) Confirmed Step 4 tracked seal spenders & explicit target_txids (0x0c recovery/binding + explicit 0x13)
+                for stx_id in sorted(step4_discovered_txids | target_txids):
+                    if stx_id in seen_rebind_txids or stx_id in cand_seen:
+                        continue
+                    t_obj = collected_txs.get(stx_id)
+                    if isinstance(t_obj, dict) and "blockhash" in t_obj:
+                        cands.append((stx_id, t_obj, {"0x0c", "0x13"}))
+                        cand_seen.add(stx_id)
+                return cands
+
             for _reb_pass in range(max_reb_passes):
                 rebind_b2_names_to_discover: set[str] = set()
-                for txd_13 in list(collected_txs.values()):
-                    t13_id = txd_13.get("txid")
-                    if not isinstance(t13_id, str) or t13_id in seen_13_txids:
-                        continue
+                for t13_id, txd_13, allowed_acts in _iter_step4b_candidates():
                     opret_13 = _extract_slnk_opreturn_hex(txd_13.get("vout", []))
                     if opret_13 is None:
                         continue
@@ -1982,10 +2140,11 @@ class ColdNamecoinObserver:
                         dec_13 = sl.decode_opreturn(bytes.fromhex(opret_13))
                     except ValueError:
                         continue
-                    if dec_13.get("action") != "0x13":
+                    act_13 = dec_13.get("action")
+                    if act_13 not in allowed_acts:
                         continue
-                    seen_13_txids.add(t13_id)
-                    # Harvest P2WPKH/P2WSH owner_policy preimages from tx13 inputs (e.g. T_offer consent_utxo)
+                    seen_rebind_txids.add(t13_id)
+                    # Harvest P2WPKH/P2WSH owner_policy preimages from tx13/tx0c inputs (e.g. T_offer consent_utxo)
                     for vin13 in txd_13.get("vin", []):
                         wit13 = vin13.get("txinwitness", [])
                         if len(wit13) == 2 and isinstance(wit13[1], str) and len(wit13[1]) == 66 and sl.is_valid_compressed_pubkey(wit13[1]):
@@ -2001,8 +2160,12 @@ class ColdNamecoinObserver:
                                     policies_by_spk.setdefault(sl.compile_script_policy(c13_w)[0].hex(), c13_w)
                             except ValueError:
                                 pass
-                    b2_tid = dec_13["b2_reg_txid"]
-                    b2_v = int(dec_13["b2_reg_vout"])
+                    if act_13 == "0x13":
+                        b2_tid = dec_13["b2_reg_txid"]
+                        b2_v = int(dec_13["b2_reg_vout"])
+                    else:
+                        b2_tid = dec_13["reg_txid"]
+                        b2_v = int(dec_13["reg_vout"])
                     b2_txd = collected_txs.get(b2_tid) or self._get_raw_tx(
                         b2_tid, allow_mempool=True, mempool_set=mempool_set, absent_txids_out=absent_sink
                     )
@@ -2014,13 +2177,16 @@ class ColdNamecoinObserver:
                         b2_spk_hex = b2_out.get("scriptPubKey", {}).get("hex", "")
                         try:
                             b2_spk_b = bytes.fromhex(b2_spk_hex)
-                            if not sl.is_witness_program_script(b2_spk_b):
-                                b2_parsed = sl.parse_name_output(b2_spk_b)
-                                if b2_parsed.get("op") == "NAME_FIRSTUPDATE" and isinstance(b2_parsed.get("name"), str):
-                                    if b2_parsed["name"] not in name_regs_view:
-                                        rebind_b2_names_to_discover.add(b2_parsed["name"])
                         except ValueError:
-                            pass
+                            b2_spk_b = b""
+                        b2_parsed = sl.parse_name_output_raw(b2_spk_b)
+                        if b2_parsed is not None and b2_parsed.get("op") == "NAME_FIRSTUPDATE":
+                            try:
+                                b2_nm_str = b2_parsed["name_bytes"].decode("utf-8")
+                            except (UnicodeDecodeError, KeyError):
+                                b2_nm_str = ""
+                            if b2_nm_str and b2_nm_str not in name_regs_view:
+                                rebind_b2_names_to_discover.add(b2_nm_str)
                 if not rebind_b2_names_to_discover:
                     break
                 for b2_nm in sorted(rebind_b2_names_to_discover):
@@ -2036,11 +2202,8 @@ class ColdNamecoinObserver:
                 if rebind_budget_exhausted:
                     break
             else:
-                # Pass limit reached: verify whether any newly discovered 0x13 still points to an undiscovered b2_nm!
-                for txd_13 in list(collected_txs.values()):
-                    t13_id = txd_13.get("txid")
-                    if not isinstance(t13_id, str) or t13_id in seen_13_txids:
-                        continue
+                # Pass limit reached: verify whether any newly discovered tracked confirmed 0x13/0x0c still remains!
+                for _t13_id, txd_13, allowed_acts in _iter_step4b_candidates():
                     opret_13 = _extract_slnk_opreturn_hex(txd_13.get("vout", []))
                     if opret_13 is None:
                         continue
@@ -2048,9 +2211,31 @@ class ColdNamecoinObserver:
                         dec_13 = sl.decode_opreturn(bytes.fromhex(opret_13))
                     except ValueError:
                         continue
-                    if dec_13.get("action") == "0x13":
+                    if dec_13.get("action") in allowed_acts:
                         rebind_budget_exhausted = True
                         break
+
+            # D20-FIX-09 #2: Backfill any unknown_unspent_spk policies in already-discovered lineages using
+            # owner_policy preimages harvested during Step 4b!
+            if policies_by_spk:
+                for lins in name_regs_view.values():
+                    for lin in lins:
+                        for lst_k in ("updates", "mempool_updates"):
+                            for u_bf in lin.get(lst_k, []):
+                                if not isinstance(u_bf, dict):
+                                    continue
+                                op_bf = u_bf.get("owner_policy")
+                                if isinstance(op_bf, dict) and op_bf.get("kind") == "unknown_unspent_spk":
+                                    spk_bf = op_bf.get("spk_hex")
+                                    if isinstance(spk_bf, str) and spk_bf in policies_by_spk:
+                                        u_bf["owner_policy"] = policies_by_spk[spk_bf]
+                                pi_bf = u_bf.get("prev_input")
+                                if isinstance(pi_bf, dict):
+                                    wp_bf = pi_bf.get("witness_policy")
+                                    if isinstance(wp_bf, dict) and wp_bf.get("kind") == "unknown_unspent_spk":
+                                        wspk_bf = wp_bf.get("spk_hex")
+                                        if isinstance(wspk_bf, str) and wspk_bf in policies_by_spk:
+                                            pi_bf["witness_policy"] = policies_by_spk[wspk_bf]
 
             known_txids = set(collected_txs.keys())
             funding_prevouts: dict[str, dict[str, Any]] = {}
@@ -2226,7 +2411,7 @@ class ColdNamecoinObserver:
             fresh["tip_median_time_past"] = re_start["mediantime"]
         else:
             fresh.pop("tip_median_time_past", None)
-        fresh["txindex"] = self._check_txindex()
+        fresh["txindex"] = self._check_txindex(re_start["height"])
         fresh["comparison_peers"] = self._poll_comparison_peers(re_start["height"])
 
         mempool_ids = list(self.read_rpc("getrawmempool"))
@@ -2648,7 +2833,7 @@ def self_test() -> None:
         "confirmations": 5,
         "vin": [],
         "vout": [
-            {"n": 0, "value": 0.0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0C, "33" * 32).hex()}},
+            {"n": 0, "value": 0.0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0C, "33" * 32, reg_txid_hex=fu2_txid, reg_vout=0).hex()}},
         ],
     }
     hdrs = {
@@ -3267,7 +3452,13 @@ def self_test() -> None:
     fake_non_der = "30deadbeefdeadbeefdeadbeef01"
     assert _extract_sighash_bytes([fake_sig]) == []  # < 2 elements -> no trailing script/pubkey
     assert _extract_sighash_bytes([fake_non_der, pk1]) == []  # non-DER starting with 0x30 rejected!
-    assert _extract_sighash_bytes([fake_sig, fake_sig]) == [0x01]  # trailing element excluded!
+    assert _extract_sighash_bytes([fake_sig, pk1]) == [0x01]  # valid P2WPKH witness
+    assert _extract_sighash_bytes([fake_sig, fake_sig]) == []  # D20-DEC-4: trailing element is not a pubkey or SealLink P2WSH template
+    _su_d20_pol = {"kind": "branch", "template": "single_use_1_of_2", "keys": {"grantee": pk1, "issuer": pk2}}
+    _su_d20_ws = sl.compile_script_policy(_su_d20_pol)[1]
+    assert _su_d20_ws is not None
+    _der_sel_81 = "30440220" + ("11" * 32) + "0220" + ("22" * 32) + "81"
+    assert _extract_sighash_bytes([fake_sig, _der_sel_81, _su_d20_ws.hex()]) == [0x01]  # DER-shaped truthy selector ignored!
     # Schema-valid delegated parent grant using delegate.groups[*].ranges with 1-based ordinals!
     big_range_txid = hashlib.sha256(b"big-range").hexdigest()
     big_stop_txid = hashlib.sha256(b"big-stop").hexdigest()
@@ -3588,7 +3779,7 @@ def self_test() -> None:
     obs_no_h = ColdNamecoinObserver(lambda m, *a: ["bad-entry"] if (m == "name_history" and a[0] == "id/no-h") else mock_rpc_d17(m, *a), [("peer-a", mock_compare_rpc)], network="regtest", allow_local_clock_for_testing=True, clock_mode="regtest_deterministic")
     cv_noh = obs_no_h.build_chain_view(extra_names=["id/no-h"])
     assert cv_noh["names"]["id/no-h"]["first_error_height"] == 0
-    assert obs_d17._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": "zz"}}]}, {}, {}) == [0]
+    assert obs_d17._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": "zz"}}]}, {}, {}) == []
 
     # Verify non-0x14 tx (op_h is None) MUST NOT trigger backward 0x14 walk along vout=1!
     non14_parent = hashlib.sha256(b"non14-parent").hexdigest()
@@ -3608,7 +3799,7 @@ def self_test() -> None:
     mem_14_parent = hashlib.sha256(b"good-14-mem-parent").hexdigest()
     txs[bad_14_txid] = {"txid": bad_14_txid, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": "6a05534c4e4b140100"}}]}
     txs[mem_14_parent] = {"txid": mem_14_parent, "blockhash": b200, "confirmations": 5, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x14, "54" * 32).hex()}}, {"n": 1, "scriptPubKey": {"hex": spk1.hex()}}]}
-    txs[mem_14_txid] = {"txid": mem_14_txid, "vin": [{"txid": mem_14_parent, "vout": 1}, {"txid": seal_txid, "vout": 0}], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x14, "55" * 32).hex()}}]}
+    txs[mem_14_txid] = {"txid": mem_14_txid, "vin": [{"txid": mem_14_parent, "vout": 1}, {"txid": seal_txid, "vout": 1}], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x14, "55" * 32).hex()}}]}
     state["mempool"] = [bad_14_txid, mem_14_txid]
     cv_m14_0 = obs_d17.build_chain_view(extra_txids=[seal_txid], max_mempool_log_seeds=0, max_log_chain_hops=1)
     assert mem_14_parent not in cv_m14_0["txs"]
@@ -3647,7 +3838,7 @@ def self_test() -> None:
     tx_0c_h0 = hashlib.sha256(b"tx-0c-h0").hexdigest()
     txs[reb13_d1] = {"txid": reb13_d1, "blockhash": b200, "confirmations": 5, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, "66" * 32, b2_reg_txid_hex=fu2_txid, b2_reg_vout=0, delay_blocks=1).hex()}}]}
     txs[reb13_dmax] = {"txid": reb13_dmax, "blockhash": gen, "confirmations": 525602, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, "77" * 32, b2_reg_txid_hex=fu2_txid, b2_reg_vout=0, delay_blocks=525600).hex()}}]}
-    txs[tx_0c_h0] = {"txid": tx_0c_h0, "blockhash": gen, "confirmations": 525602, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0C, "88" * 32).hex()}}]}
+    txs[tx_0c_h0] = {"txid": tx_0c_h0, "blockhash": gen, "confirmations": 525602, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0C, "88" * 32, reg_txid_hex=fu2_txid, reg_vout=0).hex()}}]}
     # Quiet height 0 via extra_block_heights=[0], tip_h=204 via unified maturity loop, quiet height 201 via 0x13/0x0c delay_blocks=1
     obs_d17._invalidate_caches()
     cv_eb0 = obs_d17.build_chain_view(extra_block_heights=[0])
@@ -3733,7 +3924,7 @@ def self_test() -> None:
     assert obs_d17._active_confirmed_height("ff" * 32, allow_not_found=False) is None
     assert obs_d17._hdr_rpc_failed is True
     obs_d17._hdr_rpc_failed = False
-    for nf_msg in ("error code -5: missing", "-5: missing", "block not found", "no such mempool or blockchain transaction"):
+    for nf_msg in ("error code -5: missing", '{"code":-5,"message":"missing"}', "block not found", "no such mempool or blockchain transaction"):
         obs_nf = ColdNamecoinObserver(
             lambda m, *a, _em=nf_msg: (_ for _ in ()).throw(RuntimeError(_em)) if m == "getblockheader" else mock_rpc_d17(m, *a),
             [("peer-a", mock_compare_rpc)], network="regtest", allow_local_clock_for_testing=True, clock_mode="regtest_deterministic",
@@ -3741,8 +3932,8 @@ def self_test() -> None:
         obs_nf._hdr_rpc_failed = False
         assert obs_nf._active_confirmed_height("ee" * 32, allow_not_found=True) is None
         assert obs_nf._hdr_rpc_failed is False
-    # D19-FIX-04 #6: Generic HTTP 404 / bare 'not found' without JSON-RPC -5 MUST fail closed (_hdr_rpc_failed=True)!
-    for bad404 in ("HTTP 404 Not Found", "item not found"):
+    # D19-FIX-04 #6 / D20-FIX-09 #5: Generic HTTP 404, bare '-5:', & '-txindex=0' 'no such mempool transaction' MUST fail closed!
+    for bad404 in ("HTTP 404 Not Found", "item not found", "rpc-5: broken pipe", "12:00:00-5:00", "no such mempool transaction"):
         obs_b404 = ColdNamecoinObserver(
             lambda m, *a, _em=bad404: (_ for _ in ()).throw(RuntimeError(_em)) if m == "getblockheader" else mock_rpc_d17(m, *a),
             [("peer-a", mock_compare_rpc)], network="regtest", allow_local_clock_for_testing=True, clock_mode="regtest_deterministic",
@@ -3754,7 +3945,7 @@ def self_test() -> None:
     # 26d. _extract_opreturns, _extract_sighash_bytes, _collect_wire_hints, _expand_delegate_range_outpoints
     assert _extract_opreturns([{"n": 0, "scriptPubKey": {"hex": spk1.hex()}}, {"n": 1, "scriptPubKey": {"hex": 123}}]) == []
     assert _extract_sighash_bytes("not-a-list") == []  # type: ignore[arg-type]
-    assert _extract_sighash_bytes([123, "30", "301", fake_sig, pk1]) == [0x01]  # type: ignore[list-item]
+    assert _extract_sighash_bytes([123, "30", "301", fake_sig, pk1]) == []  # type: ignore[list-item]
     cv_f26: dict[tuple[str, str], set[int]] = {}
     rd_26: set[int] = set()
     ops_26: set[tuple[str, int]] = set()
@@ -3807,7 +3998,7 @@ def self_test() -> None:
     ) == []
     assert obs_d17._continuation_vouts_for_spender(
         {"vout": [{"n": 0, "scriptPubKey": {"hex": wit_v2_hex}}, {"n": 1, "scriptPubKey": {"hex": name_out_hex}}]},
-        {}, {name_out_hex: pol1},
+        {}, {wit_v2_hex: pol1, name_out_hex: pol1},
     ) == [0]
 
     # 26f. _discover_mempool_name_updates: wrong-name mempool spend -> unparseable, P2WPKH unknown_unspent_spk recovery, missing_mempool_txs spent frontier -> unparseable!
@@ -4373,8 +4564,8 @@ def self_test() -> None:
     _obs_ev._sample_tip()
     assert "mem_tx" not in _obs_ev._tx_cache and "stale_tx" not in _obs_ev._tx_cache and "kept_tx" in _obs_ev._tx_cache
 
-    # (iii) _get_active_blockhash deterministic -8 error variants leave _hdr_rpc_failed=False
-    for _err8 in ("block height out of range", "error code: -8", "error code -8", "-8: bad height"):
+    # (iii) _get_active_blockhash deterministic -8 error variants leave _hdr_rpc_failed=False (D20-FIX-09 #5: bare '-8:' fails closed!)
+    for _err8 in ("block height out of range", "error code: -8", "error code -8", '{"code":-8,"message":"bad height"}'):
         def _mk_err8(msg8: str) -> RpcFn:
             def _fn(m: str, *a: Any) -> Any:
                 if m == "getblockhash":
@@ -4384,6 +4575,12 @@ def self_test() -> None:
         _obs_e8 = ColdNamecoinObserver(_mk_err8(_err8), [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
         _obs_e8._hdr_rpc_failed = False
         assert _obs_e8._get_active_blockhash(999999) is None and _obs_e8._hdr_rpc_failed is False
+    _obs_e8_bad = ColdNamecoinObserver(
+        lambda m, *a: (_ for _ in ()).throw(RuntimeError("HTTP 404 from rpc-8: timed out")) if m == "getblockhash" else mock_rpc_d17(m, *a),
+        [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True,
+    )
+    _obs_e8_bad._hdr_rpc_failed = False
+    assert _obs_e8_bad._get_active_blockhash(999999) is None and _obs_e8_bad._hdr_rpc_failed is True
 
     # (iv) _get_raw_tx orphaned-block and unconfirmed allow_mempool/mempool_set guards (L897, L900, L902)
     _orph_tid = hashlib.sha256(b"d19-orph-tid").hexdigest()
@@ -4452,13 +4649,13 @@ def self_test() -> None:
         _nh_lins = _obs_nhe._discover_name_lineages("id/err-mask", {}, {}, {})
         assert len(_nh_lins) == 1 and _nh_lins[0].get("history_truncated") is True
     def _mock_pre_err(m: str, *a: Any) -> Any:
-        if m == "name_history" and a[0] == "id/pre-err":
+        if m == "name_history" and a[0] == "id/s70k":
             return [{"txid": "not-found", "vout": 0, "height": 140}, {"txid": _fu_s70k, "vout": 0, "height": 150}]
         if m == "getrawtransaction" and a[0] == "not-found":
             raise RuntimeError("error code: -5: No such mempool or blockchain transaction")
         return _mock_70k(m, *a)
     _obs_pe = ColdNamecoinObserver(_mock_pre_err, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
-    _pe_lins = _obs_pe._discover_name_lineages("id/pre-err", {spk1.hex(): pol1}, {}, {})
+    _pe_lins = _obs_pe._discover_name_lineages("id/s70k", {spk1.hex(): pol1}, {}, {})
     assert len(_pe_lins) == 1 and _pe_lins[0].get("history_truncated") is True and _pe_lins[0]["registration"]["txid"] == _fu_s70k
 
     # (viii) _continuation_vouts_for_spender / _is_non_continuation_spk L1647 (both OP_RETURN 6a* and P2A 51024e73 excluded)
@@ -4532,10 +4729,160 @@ def self_test() -> None:
     _cv_pw = ColdNamecoinObserver(_mock_pw13, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_names=["id/pw13"])
     assert _cv_pw["node_reachable"] is True and _cv_pw["names"]["id/b2pw"]["updates"][0]["owner_policy"] == _pol_1of1
 
+    # 30. Draft.20 Wave-3 Regression Suite (D20-FIX-09 #1..#9 + D20-DEC-4/5/8)
+    # 30a. D20-FIX-09 #1: 70 unconfirmed mempool 0x13 txs MUST NOT exhaust Step 4b or flip node_reachable=False!
+    _mp_dos_txs: dict[str, dict[str, Any]] = {}
+    for _di in range(70):
+        _dtid = hashlib.sha256(f"d20-mp13-dos-{_di}".encode()).hexdigest()
+        _dfu = hashlib.sha256(f"d20-mp13-tgt-{_di}".encode()).hexdigest()
+        _mp_dos_txs[_dtid] = {
+            "txid": _dtid, "version": 0x7100, "vin": [],
+            "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, f"{_di:064x}", b2_reg_txid_hex=_dfu, b2_reg_vout=0, delay_blocks=3).hex()}}],
+        }
+    def _mock_mp_dos(m: str, *a: Any) -> Any:
+        if m == "getrawmempool":
+            return list(_mp_dos_txs.keys())
+        if m == "getrawtransaction" and a[0] in _mp_dos_txs:
+            return _mp_dos_txs[a[0]]
+        return mock_rpc_d17(m, *a)
+    _cv_dos = ColdNamecoinObserver(_mock_mp_dos, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_names=["id/school"])
+    assert _cv_dos["node_reachable"] is True, "Mempool 0x13 flood MUST NOT trip rebind_budget_exhausted!"
+
+    # 30b. D20-FIX-09 #2: Step 4b backfills already-discovered b2_name owner_policy from harvested tx13 preimages!
+    _cv_pw_bf = ColdNamecoinObserver(_mock_pw13, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_names=["id/b2pw", "id/pw13"])
+    assert _cv_pw_bf["node_reachable"] is True and _cv_pw_bf["names"]["id/b2pw"]["updates"][0]["owner_policy"] == _pol_1of1
+
+    # 30c. D20-FIX-09 #3: Per-log trusted_log_heads scoping (Log A anchor does NOT suppress Log B genesis!) + handover_next_vout + historical checkpoint non-enqueue
+    _lb_gen = hashlib.sha256(b"d20-logb-gen").hexdigest()
+    _lb_cp1 = hashlib.sha256(b"d20-logb-cp1").hexdigest()
+    _lb_txs = {
+        _lb_gen: {"txid": _lb_gen, "blockhash": b200, "confirmations": 5, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": spk2.hex()}}]},
+        _lb_cp1: {
+            "txid": _lb_cp1, "blockhash": b204, "confirmations": 1,
+            "vin": [{"txid": _lb_gen, "vout": 0, "sequence": 0xFFFFFFFF, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk2]}],
+            "vout": [
+                {"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x14, "66" * 32).hex()}},
+                {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": spk2.hex()}},
+            ],
+        },
+    }
+    def _mock_multilog(m: str, *a: Any) -> Any:
+        if m == "getrawtransaction" and a[0] in _lb_txs:
+            return _lb_txs[a[0]]
+        if m == "gettxout" and a[0] == _lb_gen and a[1] == 0:
+            return None
+        if m == "gettxout" and a[0] == _lb_cp1 and a[1] == 1:
+            return {"confirmations": 1, "scriptPubKey": {"hex": spk2.hex()}}
+        if m == "getblock" and a[0] == b204:
+            return {"hash": b204, "tx": [_lb_txs[_lb_cp1]]}
+        if m == "getblock" and a[0] == b200:
+            return {"hash": b200, "tx": [_lb_txs[_lb_gen]]}
+        return _mock_l300(m, *a)
+    _wo_multi = [
+        {"head_checkpoint_txid": _l300_ids[-1], "head_checkpoint": {"payload": {"genesis_seal_outpoint": {"txid": _l300_gen, "vout": 0}, "next_log_vout": 1, "terminal": False}},
+         "checkpoint_txid": _l300_ids[0], "checkpoint": {"payload": {"genesis_seal_outpoint": {"txid": _l300_gen, "vout": 0}, "next_log_vout": 1, "terminal": False}}},
+        {"genesis_seal_outpoint": {"txid": _lb_gen, "vout": 0}},
+    ]
+    _cv_ml = ColdNamecoinObserver(_mock_multilog, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=_wo_multi, trusted_log_heads=[_l300_ids[289]], max_log_chain_hops=20)
+    assert _cv_ml["node_reachable"] is True and _l300_ids[0] in _cv_ml["txs"] and _l300_ids[1] not in _cv_ml["txs"] and _lb_cp1 in _cv_ml["txs"]
+    # Verify terminal handover_next_vout collected into log_outpoints
+    _ho_lops: set[tuple[str, int]] = set()
+    _collect_wire_hints(
+        {"head_checkpoint_txid": _lb_cp1, "head_checkpoint": {"payload": {"terminal": True, "handover_next_vout": 1}}},
+        names=set(), policies_by_spk={}, outpoints=set(), txids=set(), block_hashes=set(), continuation_vouts_by_frame={}, log_outpoints=_ho_lops,
+    )
+    assert (_lb_cp1, 1) in _ho_lops
+
+    # 30d. D20-FIX-09 #4 & D20-DEC-5: Hostile legacy P2PKH OP_NAME_UPDATE & spent P2WSH(OP_TRUE) emit unsupported_script with history_truncated=False!
+    _p2pkh_tail = bytes.fromhex("76a914" + ("44" * 20) + "88ac")
+    _op_true_ws = b"\x51"
+    _p2wsh_optrue = b"\x00\x20" + sl.sha256(_op_true_ws)
+    _fu_h4 = hashlib.sha256(b"d20-h4-fu").hexdigest()
+    _u_optrue = hashlib.sha256(b"d20-h4-optrue").hexdigest()
+    _u_p2pkh = hashlib.sha256(b"d20-h4-p2pkh").hexdigest()
+    _txs_h4 = {
+        _fu_h4: {"txid": _fu_h4, "version": 0x7100, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", spk1, name=b"id/h4", rand=b"\x01" * 20, value=b"{}").hex()}}]},
+        _u_optrue: {"txid": _u_optrue, "version": 0x7100, "blockhash": b151, "confirmations": 54, "vin": [{"txid": _fu_h4, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk1]}], "vout": [{"n": 0, "scriptPubKey": {"hex": (b"\x53\x05id/h4\x02{}\x6d\x75" + _p2wsh_optrue).hex()}}]},
+        _u_p2pkh: {"txid": _u_p2pkh, "version": 0x7100, "blockhash": b200, "confirmations": 5, "vin": [{"txid": _u_optrue, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [_op_true_ws.hex()]}], "vout": [{"n": 0, "scriptPubKey": {"hex": (b"\x53\x05id/h4\x02\xff\xfe\x6d\x75" + _p2pkh_tail).hex()}}]},
+    }
+    def _mock_h4(m: str, *a: Any) -> Any:
+        if m == "getrawtransaction" and a[0] in _txs_h4:
+            return _txs_h4[a[0]]
+        if m == "name_history" and a[0] == "id/h4":
+            return [{"txid": _fu_h4, "vout": 0, "height": 150}, {"txid": _u_optrue, "vout": 0, "height": 151}, {"txid": _u_p2pkh, "vout": 0, "height": 200}]
+        return mock_rpc_d17(m, *a)
+    _cv_h4 = ColdNamecoinObserver(_mock_h4, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_names=["id/h4"])
+    _h4_rec = _cv_h4["names"]["id/h4"]
+    assert _h4_rec.get("history_truncated") is not True and len(_h4_rec["updates"]) == 3
+    assert _h4_rec["updates"][1]["owner_policy"] == {"kind": "unsupported_script"}, _h4_rec["updates"][1]
+    assert _h4_rec["updates"][2]["owner_policy"] == {"kind": "unsupported_script"}, _h4_rec["updates"][2]
+
+    # 30e. D20-FIX-09 #6: _check_txindex(tip_h) fails closed when best_block_height < tip_h!
+    _obs_lag = ColdNamecoinObserver(
+        lambda m, *a: {"txindex": {"synced": True, "best_block_height": 203}} if m == "getindexinfo" else mock_rpc_d17(m, *a),
+        [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True,
+    )
+    assert _obs_lag._check_txindex(203) is True and _obs_lag._check_txindex(204) is False
+
+    # 30f. D20-FIX-09 #7: Frameless wallet change vout 0 does NOT chase unknown outputs past max_spend_hops!
+    _obs_fl = ColdNamecoinObserver(_noop_rpc, [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    assert _obs_fl._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": other_spk.hex()}}]}, {}, {spk1.hex(): pol1}) == []
+    assert _obs_fl._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": spk1.hex()}}]}, {}, {spk1.hex(): pol1}) == [0]
+
+    # 30g. D20-FIX-09 #8: Mempool 0x14 sweeping P2A vout=2 MUST NOT trigger backward 0x14 walk!
+    _p2a_src = hashlib.sha256(b"d20-p2a-src").hexdigest()
+    _p2a_m14 = hashlib.sha256(b"d20-p2a-m14").hexdigest()
+    _p2a_par = hashlib.sha256(b"d20-p2a-par").hexdigest()
+    _txs_p2a8 = {
+        _p2a_src: {"txid": _p2a_src, "blockhash": b200, "confirmations": 5, "vin": [], "vout": [{"n": 2, "value_sat": 240, "scriptPubKey": {"hex": sl.P2A_SCRIPTPUBKEY.hex()}}]},
+        _p2a_par: {"txid": _p2a_par, "blockhash": b200, "confirmations": 5, "vin": [], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x14, "91" * 32).hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]},
+        _p2a_m14: {"txid": _p2a_m14, "vin": [{"txid": _p2a_par, "vout": 1}, {"txid": _p2a_src, "vout": 2}], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x14, "92" * 32).hex()}}]},
+    }
+    def _mock_p2a8(m: str, *a: Any) -> Any:
+        if m == "getrawmempool":
+            return [_p2a_m14]
+        if m == "getrawtransaction" and a[0] in _txs_p2a8:
+            return _txs_p2a8[a[0]]
+        return mock_rpc_d17(m, *a)
+    _cv_p2a8 = ColdNamecoinObserver(_mock_p2a8, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_txids=[_p2a_src])
+    assert _p2a_par not in _cv_p2a8["txs"]
+
+    # 30h. D20-FIX-09 #9 & D20-DEC-8: _is_hex64 strict lowercase, non-int pre_lineage_error vout safety, & cold 78B 0x0c target discovery!
+    assert _is_hex64("A" * 64) is False and _is_hex64(("a" * 62) + " \n") is False
+    _obs_badv = ColdNamecoinObserver(
+        lambda m, *a: [{"txid": "bad", "vout": "not-an-int", "height": 100}] if m == "name_history" else mock_rpc_d17(m, *a),
+        [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True,
+    )
+    _badv_lins = _obs_badv._discover_name_lineages("id/badv", {}, {}, {})
+    assert len(_badv_lins) == 1 and _badv_lins[0]["history_truncated"] is True and _badv_lins[0]["registration"] == {"txid": "0" * 64, "vout": 0}
+    # Cold 78B 0x0c recovery spend discovers withheld target name id/rec0c-tgt!
+    _r0c_seal = hashlib.sha256(b"d20-r0c-seal").hexdigest()
+    _r0c_tgt_fu = hashlib.sha256(b"d20-r0c-tgt-fu").hexdigest()
+    _r0c_sp = hashlib.sha256(b"d20-r0c-spend").hexdigest()
+    _txs_r0c = {
+        _r0c_seal: {"txid": _r0c_seal, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]},
+        _r0c_tgt_fu: {"txid": _r0c_tgt_fu, "version": 0x7100, "blockhash": b151, "confirmations": 54, "vin": [], "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", spk2, name=b"id/rec0c-tgt", rand=b"\x02" * 20, value=b"{}").hex()}}]},
+        _r0c_sp: {
+            "txid": _r0c_sp, "blockhash": b200, "confirmations": 5,
+            "vin": [{"txid": _r0c_seal, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk1]}],
+            "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0C, "ab" * 32, reg_txid_hex=_r0c_tgt_fu, reg_vout=0).hex()}}],
+        },
+    }
+    def _mock_r0c(m: str, *a: Any) -> Any:
+        if m == "getrawtransaction" and a[0] in _txs_r0c:
+            return _txs_r0c[a[0]]
+        if m == "gettxout" and a[0] == _r0c_seal and a[1] == 0:
+            return None
+        if m == "name_history" and a[0] == "id/rec0c-tgt":
+            return [{"txid": _r0c_tgt_fu, "vout": 0, "height": 151}]
+        return mock_rpc_d17(m, *a)
+    _cv_r0c = ColdNamecoinObserver(_mock_r0c, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_outpoints=[(_r0c_seal, 0)], extra_spend_hints={(_r0c_seal, 0): _r0c_sp})
+    assert _cv_r0c["node_reachable"] is True and "id/rec0c-tgt" in _cv_r0c["names"]
+
 
 if __name__ == "__main__":
     self_test()
     print(
         "nc_rpc_adapter self_test PASS "
-        "(multi-reg + pending_vout=2 + 0x14 next_log_vout + 82B 0x13 cold maturity MTP + D19-FIX-04 #1..#6 + D19-DEC-2A/2C)"
+        "(D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + 78B 0x0c cold discovery)"
     )
