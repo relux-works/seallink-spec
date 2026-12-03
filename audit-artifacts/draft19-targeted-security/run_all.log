@@ -1,0 +1,186 @@
+======================================================================
+SealLink v1.0.0-draft.19 Targeted Adversarial Security Audit — PoC Suite
+Base commit : fe8cc226fa1f4105bb15206e7299936c70227b0c
+Target ref  : v1.0.0-draft.19 (fe8cc226fa1f4105bb15206e7299936c70227b0c)
+Python      : /opt/homebrew/bin/python3.11 (Python 3.11.17)
+UTC time    : 2026-12-03T20:08:26Z
+======================================================================
+
+>>> Running poc_b01_mode4_raw_hex_kill_switch.py
+[NEG] Honest victim log 4b42d12aeb58220a... cp1 verified cleanly: ADMIT
+[POS-1] Unprivileged Mode 4 kill-switch ADMITTED & killed victim log -> LOG_COMPROMISED
+[POS-2] Handover seq==1 Mode 4 cp_next_raw_hex unreachable: REFUSE CHAIN_FRAME_INVALID
+PASS: B-01 reproduced cleanly.
+    [OK] poc_b01_mode4_raw_hex_kill_switch.py (exit 0)
+>>> Running poc_b02_untrusted_epoch_anchor_and_zombie.py
+[NEG-1] Without presenter anchor, rogue checkpoint refused: REFUSE LOG_COMPROMISED
+[POS-1] Presenter-supplied log_ctx['trusted_epoch_anchor'] BYPASSED log_seal, expected_log_id=L0, & LOG_COMPROMISED: ADMIT
+[POS-2] Untrusted malformed log_ctx['trusted_epoch_anchor'] crashed verifier: AttributeError: 'str' object has no attribute 'get'
+[NEG-2] Cold walk without anchor rejects forged seq=500 L1_zombie: REFUSE CHAIN_FRAME_INVALID
+[POS-3] Policy-pinned TrustedEpochAnchor ADMITTED post-terminal L1_zombie with forged seq=500: ADMIT
+PASS: B-02 reproduced cleanly.
+    [OK] poc_b02_untrusted_epoch_anchor_and_zombie.py (exit 0)
+>>> Running poc_b03_guardian_halted_resurrection.py
+[NEG-A] Same-slot eviction stays halted: slot1=halted (closures=['guardian_slot:7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c525de820cd77fe46f53:1:90ba9f98630b2c83c509cd1b256d6fe4a1594f17d1d859a35c85a85f530ce856:0'])
+[POS-A] 0x0f Slot 1->2 renumbering RESURRECTED halted guardian: slot2=active (same aop 90ba9f98630b...)
+[POS-B] Depth-1 confirmed active->vacant wrote 0 closures -> 1-block reorg RESURRECTED slot1=active
+[POS-C] absent_from_utxo wrote 0 closures -> reorg RESURRECTED slot1=active
+PASS: B-03 reproduced cleanly.
+    [OK] poc_b03_guardian_halted_resurrection.py (exit 0)
+>>> Running poc_b04_hostile_b1_bricks_0x0c.py
+[NEG] Clean B_1 allows 0x0c promotion onto id/alice-rec
+[POS-1] Legacy P2PKH on B_1 -> nc_rpc_adapter sets history_truncated=True, first_error_height=11 -> 0x0c BRICKED (ORIGIN_STATUS_INCOMPLETE)
+[POS-2] Complete-history P2WSH(OP_TRUE) on B_1 (history_truncated=False) -> unknown_unspent_spk -> 0x0c BRICKED (ORIGIN_STATUS_INCOMPLETE)
+PASS: B-04 reproduced cleanly.
+    [OK] poc_b04_hostile_b1_bricks_0x0c.py (exit 0)
+>>> Running poc_b05_mempool_0x13_dos_kill_switch.py
+[NEG] Clean mempool (0 spam txs): node_reachable=True, names=0
+[POS] 65 unconfirmed mempool 0x13 spam txs: node_reachable=False (CHAIN_UNHEALTHY!), forced_names=64
+PASS: B-05 reproduced cleanly.
+    [OK] poc_b05_mempool_0x13_dos_kill_switch.py (exit 0)
+>>> Running poc_b06_rc1_release_gate_deadlock.py
+[POS-1] SHA-1 fixed-point deadlock verified: embedded commit=2425ec50103a != TAG_COMMIT=053bf6b3a7bc
+[NEG] Gate regex '^v[0-9]+\\.[0-9]+\\.[0-9]+(-rc[0-9]+)?$' matches v1.0.0-rc1 and v1.0.0
+[POS-2] SemVer dot-form tag 'v1.0.0-rc.1' completely bypasses gate regex '^v[0-9]+\\.[0-9]+\\.[0-9]+(-rc[0-9]+)?$'
+[POS-3] independent-verification.json gate is completely absent from .github/workflows/deploy-site.yml
+PASS: B-06 reproduced cleanly.
+    [OK] poc_b06_rc1_release_gate_deadlock.py (exit 0)
+>>> Running poc_b07_deploy_site_tag_isolation.py
+[POS-1] Non-isolated python3 puts CWD ('') at sys.path[0]; [NEG-1] -I excludes CWD (False)
+[POS-2] build_site.py:1012 shutil.copytree(..., symlinks=False) dereferenced symlink outside well-known/
+[NEG-2] Explicit symlink guard detects symlink inside well-known/ before copy
+PASS: B-07 reproduced cleanly.
+    [OK] poc_b07_deploy_site_tag_isolation.py (exit 0)
+>>> Running poc_h01_0x0b_log_seal_bypasses.py
+[NEG-A] Unscoped 0x0b(log_seal, h_c=749985) blocks L1 at h=749990: CRED_ISSUER_CLOSED
+[POS-A1] Cold bypass: 0x0b(log_seal, log_id=L0, h_c=749985) ADMITTED successor L1 at h=749990: ADMIT
+[POS-A2] Cold vs Warm split-brain on backdated 0x0b(log_id=L0, h_c=749979): cold=CRED_ISSUER_CLOSED, warm=ADMIT
+[POS-B] Mode 4 cp_prev=L0_term bypassed 0x0b(log_id=L1) (L1=CRED_ISSUER_CLOSED) & KILLED honest L0 (ADMIT)
+[POS-C] Post-expiry name bypassed unscoped 0x0b(log_seal, h_c=749990) via Mode 4 -> ADMIT (LOG_COMPROMISED)
+[POS-D] _check_vout1_liveness failed OPEN under 0x0b(log_seal) with omitted spender tx -> superseded cp1 ADMIT
+[POS-E] Backdated 0x0b deadlock: cold(cp1)=ADMIT, warm(cp2)=CRED_ISSUER_CLOSED, warm(cp1)=CHAIN_FRAME_INVALID
+[POS-F] ClosureSubject schema rejects role='log_seal' / log_id: WIRE_MEMBER
+PASS: H-01 reproduced cleanly.
+    [OK] poc_h01_0x0b_log_seal_bypasses.py (exit 0)
+>>> Running poc_h02_reorg_skips_log_integrity.py
+[NEG] Non-orphaned seq=4 catches forged prev_checkpoint_id / rewritten C1,C2: REFUSE LOG_COMPROMISED
+[POS] Orphaned seq=3->4 SKIPPED all 3 checks & ADMITTED rewritten C1,C2 + forged prev_cp + count=99999 (peaks=[])
+PASS: H-02 reproduced cleanly.
+    [OK] poc_h02_reorg_skips_log_integrity.py (exit 0)
+>>> Running poc_h03_stateful_log_deadlocks.py
+[NEG-A] Cold verifier admits honest L1(seq=3 term) -> L2(seq=1): ADMIT
+[POS-A] Missed >=2 checkpoints before handover DEADLOCKED stateful verifier: path1=CHAIN_FRAME_INVALID, path2=CHAIN_FRAME_INVALID, path3_persisted_max_seq=1
+[POS-B] Warm handover L3->L4 after TrustedEpochAnchor(L2) FAILED: REFUSE CHAIN_FRAME_INVALID
+[POS-C] Honest terminal RBF left stale handover_next_outpoint (156aa4a7f382...) -> warm L2(seq=2) FAILED: CHAIN_FRAME_INVALID
+[POS-D] schemas/profile-artifact.schema.json omits reorg_prev_checkpoint/reorg_prev_checkpoints_proof
+PASS: H-03 reproduced cleanly.
+    [OK] poc_h03_stateful_log_deadlocks.py (exit 0)
+>>> Running poc_h04_state4_0x10_split_brain.py
+[NEG] Verifier A (with majority opening) rejects locked-out 0x10 -> active=id/ward-b2 (autonomous)
+[POS] Verifier B (omitting majority opening) FAILED OPEN on 0x10 -> SPLIT-BRAIN active=id/child-leo (autonomous)
+PASS: H-04 reproduced cleanly.
+    [OK] poc_h04_state4_0x10_split_brain.py (exit 0)
+>>> Running poc_h05_mempool_b2_reg_txid_split_brain.py
+[NEG] Node B (mempool tx evicted -> absent_txids): 0x13 inert -> promotes id/alice-rescue
+[POS] Node A (b2_reg_txid in mempool): 0x0c rescue BLOCKED -> ORIGIN_STATUS_INCOMPLETE (cross-node split-brain!)
+PASS: H-05 reproduced cleanly.
+    [OK] poc_h05_mempool_b2_reg_txid_split_brain.py (exit 0)
+>>> Running poc_h06_ward_entrypoints_drop_origin_bundles.py
+[NEG] Direct verify_origin_and_status(..., origin_bundles_by_oid=obs_map): slot2=active
+[POS-1] verify_statement(..., origin_bundles_by_oid=obs_map) DROPPED origin_bundles_by_oid -> REFUSE GUARDIAN_INACTIVE
+[POS-2] Verified all 6 ward entrypoints ([7501, 11470, 11781, 13195, 14603, 15318]) omit origin_bundles_by_oid on verify_origin_and_status()
+PASS: H-06 reproduced cleanly.
+    [OK] poc_h06_ward_entrypoints_drop_origin_bundles.py (exit 0)
+>>> Running poc_h07_tier2_slnk_transfer_bricking.py
+[NEG] Tier-1 resolve_name ignores malformed SLNK on A->B ownership transfer: ADMIT
+[POS-1] Tier-2 verify_tier2_name_history_page PERMANENTLY BRICKED id/bought: REFUSE TICKET_PROOF_INVALID
+[POS-2] 0x0b on A->B transfer: Tier-1 breaks=0 (inert) vs Tier-2 emitted slnk_frame=0x0b (owner_authored=False)
+PASS: H-07 reproduced cleanly.
+    [OK] poc_h07_tier2_slnk_transfer_bricking.py (exit 0)
+>>> Running poc_h08_session_extend_resurrects_revoked_token.py
+[NEG] After K1's seal1 spent, token T halted immediately: REFUSE SESSION_INVALID
+[POS] K2 extend overwrote opener_auth_seal (seal1 -> seal2) & RESURRECTED revoked bearer token T: ADMIT
+PASS: H-08 reproduced cleanly.
+    [OK] poc_h08_session_extend_resurrects_revoked_token.py (exit 0)
+>>> Running poc_h09_gossip_deferral_ignores_log_id.py
+[NEG] Same-log L1 gossip state_seq=2 (== head state_seq=2) refused: ARTIFACT_POLICY_DENIED
+[POS-1] L1 state_seq=2 SUPPRESSED brand-new gossip revocation from separate log L2 (state_seq=1): ADMIT
+[POS-2] Unpinned secondary log L2 gossip FALSELY VETOED clean pinned log L1: ARTIFACT_POLICY_DENIED
+PASS: H-09 reproduced cleanly.
+    [OK] poc_h09_gossip_deferral_ignores_log_id.py (exit 0)
+>>> Running poc_h10_adapter_false_absent_txids_and_bfs_dos.py
+[NEG-A] _is_rpc_not_found('rpc-4: broken pipe') == False
+[POS-A1] _is_rpc_not_found FALSELY returned True for 'rpc-5: broken pipe', 'upstream-5: HTTP 429', and -txindex=0 error!
+[POS-A2] Async txindex lag (best_block_height=198 < tip=200): txindex=True, node_reachable=True, and real confirmed b2_reg_txid marked in absent_txids!
+[POS-B] 260-hop frameless spend from revoked seal hit hop > 257 -> node_reachable=False (CHAIN_UNHEALTHY masks SEAL_SPENT!)
+[POS-C] Step 2b P2A vout=2 mempool sweeper forced backward walk of ALL 15 unrelated attacker txs!
+PASS: H-10 reproduced cleanly.
+    [OK] poc_h10_adapter_false_absent_txids_and_bfs_dos.py (exit 0)
+>>> Running poc_h11_build_site_archived_crash_and_mutation_blindspots.py
+[POS-A] _extract_archived_release('v1.0.0-draft.18') extracted 15 schemas ([NEG-A] tag valid) but generated 0 HTML files (silent NameError on `_page`)!
+[POS-B1] refusal-return finds 948 static sites ([NEG-B]) but MISSES 234 dynamic `return VerifierResult('REFUSE', var)` sites!
+[POS-B2] logic skips Assign/AnnAssign BoolOps (161 across verifier+adapter), including nc_rpc_adapter observation brackets at lines [2396, 2133]!
+[POS-B3] _is_short_circuit_guard suppressed 463 multi-clause `if` BoolOp sites in seallink_verifier.py!
+PASS: H-11 reproduced cleanly.
+    [OK] poc_h11_build_site_archived_crash_and_mutation_blindspots.py (exit 0)
+>>> Running poc_m01_gatekeeper_hard_errs_masks_veto.py
+[POS-1] _PROPAGATE_HARD_ERRS contains dead unregistered codes 'CHAIN_VOID' & 'CHAIN_DISAGREEMENT' (real: CHAIN_OBSERVATION_VOID, CHAIN_NODE_DISAGREEMENT)
+[NEG] [veto, shallow] returns global deny-wins: ARTIFACT_POLICY_DENIED
+[POS-2] [shallow, veto] propagated CHAIN_DEPTH_INSUFFICIENT early, MASKING ARTIFACT_POLICY_DENIED veto!
+PASS: M-01 reproduced cleanly.
+    [OK] poc_m01_gatekeeper_hard_errs_masks_veto.py (exit 0)
+>>> Running poc_m02_utxo_cache_vout_bypass_and_crashes.py
+[NEG-A] Standalone verify_log_checkpoint rejects prev_log_outpoint.vout==2: CHAIN_FRAME_INVALID
+[POS-A] Shared _verified_nodes cache BYPASSED vout!=1 check -> ADMITTED prev_log_outpoint.vout==2!
+[POS-B] Remote AssertionError at seallink_verifier.py:10195 reproduced with policy TrustedEpochAnchor(L1) + L0 item!
+[POS-C] Remote TypeError at seallink_verifier.py:10130 reproduced with untrusted log_ctx['checkpoint'].payload.seq=None!
+[POS-D] Remote TypeError at seallink_ref.py:3419 reproduced with hashes=None!
+PASS: M-02 reproduced cleanly.
+    [OK] poc_m02_utxo_cache_vout_bypass_and_crashes.py (exit 0)
+>>> Running poc_m03_speclint_physical_consistency_gaps.py
+[NEG] tools/speclint.py --vectors-only --require-jsonschema exits 0 (0 physical-consistency errors reported)
+[POS-1] Positive ADMIT vector `d17-mut-confirmed-height-zero-admit`: output confirmed at h=749981 spent by tx at h=1 (749980 blocks earlier!)
+[POS-2] Missed by speclint Physical-Consistency Gate: ORPHAN_SPENT_BY(h_sp<h_out)=7, FWD_SPENT_BY_MISMATCH=39, REV_UNMARKED_SPEND=2482, TOTAL_SPENT_MISMATCH=2521, backward_step_MTP=0
+PASS: M-03 reproduced cleanly.
+    [OK] poc_m03_speclint_physical_consistency_gaps.py (exit 0)
+>>> Running poc_m04_adapter_b2_refresh_and_rpc_gaps.py
+[NEG-A] build_chain_view(extra_names=['id/a1']): Step 4b discovers id/a2 with owner_policy=key
+[POS-A] build_chain_view(extra_names=['id/a1','id/a2']): Step 4b skipped refresh -> id/a2 stuck at unknown_unspent_spk!
+[POS-B] _collect_wire_hints omits terminal=True handover_next_vout=1 from log_outpoints & global `if not trusted_log_head_set:` suppresses uncached logs!
+[NEG-C] 'HTTP 404 from rpc-7: timed out' properly sets _hdr_rpc_failed=True
+[POS-C] 'HTTP 404 from rpc-8: timed out' matched bare '-8:' -> masked error with _hdr_rpc_failed=False!
+PASS: M-04 reproduced cleanly.
+    [OK] poc_m04_adapter_b2_refresh_and_rpc_gaps.py (exit 0)
+>>> Running poc_m05_origin_edge_bounds_and_caps.py
+[NEG-A] origin_tx Profile W violation properly returns: CHAIN_TX_CONSTRUCTION
+[POS-A] binding_seal spend Profile W violation returned ORIGIN_BINDING_INVALID instead of normative CHAIN_TX_CONSTRUCTION!
+[POS-B] Valid 23781-byte raw-bytes seallink-origin/1 (limit=65536B) silently DROPPED by hardcoded 16384B limit!
+[POS-C] Confirmed: 257th 0x13 silently returns inert (None, False) at L5916-5917; status_seal loop (L5316-5424) omits 256-transition bound
+PASS: M-05 reproduced cleanly.
+    [OK] poc_m05_origin_edge_bounds_and_caps.py (exit 0)
+>>> Running poc_m06_tier2_cursor_and_regtest_gaps.py
+[NEG-A] 7-field expected_cursor (with name+reg) rejects forged terminal page: TICKET_PROOF_INVALID
+[POS-A] 5-field expected_cursor ADMITTED forged terminal page: details['name']='id/forged-other-name' (forged reg ff..ff:99 accepted!)
+[POS-B] Unseeded regtest Page 1 ADMITTED with len(recent_11_times)=2 -> Page 2 DEADLOCKED: TICKET_PROOF_INVALID!
+PASS: M-06 reproduced cleanly.
+    [OK] poc_m06_tier2_cursor_and_regtest_gaps.py (exit 0)
+>>> Running poc_m07_build_site_backslash_url_bypass.py
+[NEG] //evil.example and javascript: properly stripped to plain text: '<p>click</p>'
+[POS-1] Backslash protocol-relative URLs (/\evil.example, \/evil.example, \\evil.example) BYPASSED D19-FIX-19 -> clickable <a href>!
+[POS-2] build_site.py _headers rules cover /schemas/* but OMIT /conformance/schemas/* (chainview.schema.json)
+PASS: M-07 reproduced cleanly.
+    [OK] poc_m07_build_site_backslash_url_bypass.py (exit 0)
+>>> Running poc_l01_spec_schema_hygiene_divergences.py
+[POS-A] validate_https_uri accepts '#frag' despite SPEC-01 §7 forbidding '#' fragment
+[POS-B] either_of_2(a=2-of-2): Step 8 schema returns WIRE_MEMBER (while SPEC-02 §3.1 & compile_script_policy specify CHAIN_SCRIPT_UNSUPPORTED)
+[POS-C] schemas/log.schema.json LogCheckpoint.payload.seq={'$ref': 'common.schema.json#/$defs/PositiveUint53', 'description': 'Hard verifier-enforced sequence cap seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096 on both cold and stateful paths, D19-DEC-1A); operators rotate via terminal handover before reaching seq = 4096.'} lacks `maximum: 4096` (contradicts SPEC-05 §6:154)
+[POS-D] _is_0x0e_guardian_csv_branch raised unhandled ValueError on non-hex witness item
+[POS-E] nc_rpc_adapter._is_hex64 accepts whitespace ('a'*62 + '  ') and uppercase ('A'*64)
+[POS-F] check_guardian_policy_integers accepts bool (True); seallink_verifier.py uses Python 3.10+ .bit_count()
+[POS-G] speclint.py stale-version check targets draft.* only & omits chainview.schema.json from 4 schema loops
+PASS: L-01 reproduced cleanly.
+    [OK] poc_l01_spec_schema_hygiene_divergences.py (exit 0)
+
+======================================================================
+SUMMARY: 26 PASSED / 0 FAILED (total 26 PoCs)
+======================================================================
