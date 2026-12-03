@@ -1,0 +1,82 @@
+# captured 2026-12-03T14:16:32Z; GitHub Actions runs for tag v1.0.0-draft.19 / main@fe8cc22 (relux-works/seallink-spec)
+## run list (latest 6)
+47115707636	Release	push	v1.0.0-draft.19	fe8cc22	in_progress		2026-12-03T13:26:24Z
+47115690853	CI	push	main	fe8cc22	in_progress		2026-12-03T13:26:19Z
+46885690285	Release	push	v1.0.0-draft.18	4522c4b	completed	success	2026-12-02T12:53:32Z
+46885671184	CI	push	main	4522c4b	completed	success	2026-12-02T12:53:25Z
+46725805605	CI	push	main	d918c3e	completed	success	2026-12-01T19:23:43Z
+46686038422	CI	push	main	da4a53e	completed	success	2026-12-01T16:00:55Z
+
+## run 47115707636 jobs
+workflow=Release ref=v1.0.0-draft.19 sha=fe8cc226fa1f4105bb15206e7299936c70227b0c conclusion=
+  	Honest Vectors-Only Mutation Audit (verifier / boundary)	2026-12-03T14:10:55Z	0001-01-01T00:00:00Z
+  success	Honest Vectors-Only Mutation Audit (verifier / refusal-return)	2026-12-03T13:32:09Z	2026-12-03T13:39:50Z
+  success	Mutation Audit (ref / wrong-code)	2026-12-03T13:32:10Z	2026-12-03T13:34:26Z
+  success	Mutation Audit (verifier / boundary)	2026-12-03T13:32:09Z	2026-12-03T13:46:48Z
+  success	Mutation Audit (ref / refusal-return)	2026-12-03T13:32:10Z	2026-12-03T13:40:23Z
+  success	Mutation Audit (verifier / logic)	2026-12-03T13:32:09Z	2026-12-03T13:50:08Z
+  success	Mutation Audit (ref / boundary)	2026-12-03T13:32:30Z	2026-12-03T13:39:23Z
+  success	Mutation Audit (adapter / boundary)	2026-12-03T13:32:32Z	2026-12-03T13:33:05Z
+  success	Mutation Audit (verifier / wrong-code)	2026-12-03T13:32:30Z	2026-12-03T13:37:37Z
+  success	Mutation Audit (adapter / logic)	2026-12-03T13:32:09Z	2026-12-03T13:32:28Z
+  success	Mutation Audit (adapter / refusal-return)	2026-12-03T13:32:09Z	2026-12-03T13:32:30Z
+  success	Mutation Audit (ref / logic)	2026-12-03T13:32:09Z	2026-12-03T13:35:16Z
+  success	Mutation Audit (verifier / refusal-return)	2026-12-03T13:32:09Z	2026-12-03T13:38:13Z
+  success	Honest Vectors-Only Mutation Audit (verifier / logic)	2026-12-03T13:32:10Z	2026-12-03T13:50:45Z
+  success	Spec Lint, Tag Signature & Executable Verifier	2026-12-03T13:26:26Z	2026-12-03T13:32:07Z
+  success	Honest Vectors-Only Mutation Audit (verifier / wrong-code)	2026-12-03T13:32:09Z	2026-12-03T13:37:39Z
+## run 47115707636 failed-step log excerpt
+
+## run 47115690853 jobs
+workflow=CI ref=main sha=fe8cc226fa1f4105bb15206e7299936c70227b0c conclusion=
+  	Honest Vectors-Only Mutation Audit (verifier / logic)	2026-12-03T14:10:54Z	0001-01-01T00:00:00Z
+  success	Mutation Audit (ref / refusal-return)	2026-12-03T13:26:22Z	2026-12-03T13:32:28Z
+  success	Honest Vectors-Only Mutation Audit (verifier / boundary)	2026-12-03T13:26:22Z	2026-12-03T13:39:21Z
+  success	Mutation Audit (ref / boundary)	2026-12-03T13:26:22Z	2026-12-03T13:33:29Z
+  success	Mutation Audit (ref / logic)	2026-12-03T13:26:22Z	2026-12-03T13:29:25Z
+  success	Mutation Audit (adapter / boundary)	2026-12-03T13:26:22Z	2026-12-03T13:26:43Z
+  success	Mutation Audit (verifier / logic)	2026-12-03T13:26:22Z	2026-12-03T13:42:31Z
+  success	Honest Vectors-Only Mutation Audit (verifier / refusal-return)	2026-12-03T13:26:22Z	2026-12-03T13:32:49Z
+  success	Mutation Audit (adapter / refusal-return)	2026-12-03T13:26:23Z	2026-12-03T13:26:48Z
+  success	Mutation Audit (adapter / logic)	2026-12-03T13:26:22Z	2026-12-03T13:26:52Z
+  success	Mutation Audit (verifier / boundary)	2026-12-03T13:26:23Z	2026-12-03T13:43:03Z
+  success	Mutation Audit (verifier / refusal-return)	2026-12-03T13:26:22Z	2026-12-03T13:31:18Z
+  success	Mutation Audit (verifier / wrong-code)	2026-12-03T13:26:22Z	2026-12-03T13:32:00Z
+  success	Mutation Audit (ref / wrong-code)	2026-12-03T13:26:22Z	2026-12-03T13:28:14Z
+  success	Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check	2026-12-03T13:26:22Z	2026-12-03T13:33:55Z
+  success	Honest Vectors-Only Mutation Audit (verifier / wrong-code)	2026-12-03T13:26:22Z	2026-12-03T13:31:46Z
+## run 47115690853 failed-step log excerpt
+
+# ---- attempt 1 (first, un-retried execution) evidence, captured 2026-12-03T14:17:03Z ----
+## run 47115707636 attempt 1 summary
+workflow=Release ref=v1.0.0-draft.19 sha=fe8cc226fa1f4105bb15206e7299936c70227b0c attempt=1 status=completed conclusion=failure
+  failure	Honest Vectors-Only Mutation Audit (verifier / boundary)	2026-12-03T13:32:09Z	2026-12-03T13:55:50Z
+  skipped	Bundle & Publish Release	2026-12-03T13:55:50Z	2026-12-03T13:55:50Z
+  skipped	Deploy seallink.org (Post-Gate)	2026-12-03T13:55:50Z	2026-12-03T13:55:50Z
+## run 47115707636 attempt 1 failed-step log excerpt
+2026-12-03T13:32:14.0710297Z ##[group]Run python3 tools/mutation_audit.py --target verifier --mode "boundary" --strict-semantic --vectors-only --min-kill-pct "99.5"
+2026-12-03T13:55:47.6565164Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 1293.3s (4 workers): 351/357 killed (98.3%) | semantic_fail=351, exception=0, timeout=6, not_killed=6.
+2026-12-03T13:55:47.6569094Z Surviving / unkilled sites:
+2026-12-03T13:55:47.6570060Z   [verifier|boundary      |timeout      ] L  190 [_compile_spk_safe] >=->>                        | if isinstance(sh, str) and len(sh) >= 2 and len(sh) % 2 == 0:
+2026-12-03T13:55:47.6572504Z   [verifier|boundary      |timeout      ] L 8267 [_authenticate_predecessor_chain] >->>=                        | pt_p["seq"] > self._MAX_0X14_SEQ
+2026-12-03T13:55:47.6574235Z   [verifier|boundary      |timeout      ] L 9024 [verify_log_checkpoint] >->>=                        | eff_ex_head = ex_head if (ex_head is not None and not ex_head_orphaned and p["seq"] > ex_head["max_seq"]) else
+2026-12-03T13:55:47.6576144Z   [verifier|boundary      |timeout      ] L 9421 [_auth_cp] >->>=                        | if not allow_seq_above_cap and cp_p["seq"] > self._MAX_0X14_SEQ:
+2026-12-03T13:55:47.6577613Z   [verifier|boundary      |timeout      ] L 9500 [_auth_cp] >->>=                        | if ex_f is not None and not ex_f.get("terminal") and cp_p["seq"] > ex_f["max_seq"]:
+2026-12-03T13:55:47.6579069Z   [verifier|boundary      |timeout      ] L14354 [_verify_issuance_anchor_live] >=->>                        | if ph_t is None or ph_t >= a_h:
+2026-12-03T13:55:48.4547351Z ##[error]Process completed with exit code 1.
+## run 47115690853 attempt 1 summary
+workflow=CI ref=main sha=fe8cc226fa1f4105bb15206e7299936c70227b0c attempt=1 status=completed conclusion=failure
+  failure	Honest Vectors-Only Mutation Audit (verifier / logic)	2026-12-03T13:26:22Z	2026-12-03T13:57:49Z
+## run 47115690853 attempt 1 failed-step log excerpt
+2026-12-03T13:26:39.2745749Z ##[group]Run python3 tools/mutation_audit.py --target verifier --mode "logic" --strict-semantic --vectors-only --min-kill-pct "99.3"
+2026-12-03T13:57:47.4950881Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 1747.3s (4 workers): 633/641 killed (98.8%) | semantic_fail=633, exception=0, timeout=8, not_killed=8.
+2026-12-03T13:57:47.4952305Z Surviving / unkilled sites:
+2026-12-03T13:57:47.4953264Z   [verifier|logic         |timeout      ] L  378 [_is_opaque_user_map] and->or                      | if key == "params" and parent_key == "artifact_identity":
+2026-12-03T13:57:47.4954732Z   [verifier|logic         |timeout      ] L  380 [_is_opaque_user_map] and->or                      | if root_type == "seallink-card/1" and key == "avatars":
+2026-12-03T13:57:47.4956101Z   [verifier|logic         |timeout      ] L  729 [_normalize_qkey] and->or                      | if len(parts) == 4 and all(parts):
+2026-12-03T13:57:47.4957328Z   [verifier|logic         |timeout      ] L 6910 [trace_slot] or->and                      | or ap_pol.get("template") != "either_of_2"
+2026-12-03T13:57:47.4959617Z   [verifier|logic         |timeout      ] L 8270 [_authenticate_predecessor_chain] or->and                      | or pt_p["terminal"] is not True
+2026-12-03T13:57:47.4961169Z   [verifier|logic         |timeout      ] L 8497 [_verify_state_record_inclusion_height] or->and                      | or not _same_actor_reg(icp["issuer"], issuer_pin)
+2026-12-03T13:57:47.4962631Z   [verifier|logic         |timeout      ] L 8560 [_check_smt_denial] or->and                      | or sp["role"] != role
+2026-12-03T13:57:47.4964528Z   [verifier|logic         |timeout      ] L 8735 [_memoize_stack] or->and                      | if ex_head is not None and (rem == ex_head["max_seq"] or tid == ex_head["checkpoint_txid"]):
+2026-12-03T13:57:47.9955963Z ##[error]Process completed with exit code 1.

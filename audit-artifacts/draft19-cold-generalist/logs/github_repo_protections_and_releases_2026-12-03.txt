@@ -1,0 +1,17 @@
+# captured 2026-12-03T14:16:20Z with a write-scoped (non-admin) token; repo relux-works/seallink-spec
+## GET /repos/relux-works/seallink-spec/rulesets
+[]
+## GET /repos/relux-works/seallink-spec/environments
+{"total_count":0,"environments":[]}
+## GET /repos/relux-works/seallink-spec/rules/branches/main (active rules for main)
+[]
+## GET /repos/relux-works/seallink-spec (visibility / caller permissions)
+{"caller_permissions":{"admin":false,"maintain":false,"pull":true,"push":true,"triage":true},"default_branch":"main","visibility":"public"}
+
+## releases (latest 4)
+SealLink Specification v1.0.0-draft.18	Pre-release	v1.0.0-draft.18	2026-12-02T13:51:08Z
+SealLink Specification v1.0.0-draft.16	Pre-release	v1.0.0-draft.16	2026-11-29T23:21:03Z
+SealLink Specification v1.0.0-draft.15	Pre-release	v1.0.0-draft.15	2026-11-28T13:52:23Z
+SealLink Specification v1.0.0-draft.14	Pre-release	v1.0.0-draft.14	2026-11-27T21:03:15Z
+## gh release view v1.0.0-draft.19
+release not found

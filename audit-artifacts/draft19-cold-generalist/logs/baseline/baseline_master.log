@@ -1,0 +1,33 @@
+gen1 rc=0
+diff1 lines: 0
+gen42 rc=0
+seed diff rc=0
+diff42 lines: 0
+=== adapter_selftest: python3 tools/nc_rpc_adapter.py
+rc=0 (adapter_selftest)
+nc_rpc_adapter self_test PASS (multi-reg + pending_vout=2 + 0x14 next_log_vout + 82B 0x13 cold maturity MTP + D19-FIX-04 #1..#6 + D19-DEC-2A/2C)
+0.20s 54784KB
+=== traces_selfcheck: python3 conformance/traces-regtest/run_traces_regtest.py --self-check
+rc=0 (traces_selfcheck)
+run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+0.48s 91692KB
+traces sha rc=0
+p2a sha rc=0
+=== bundle_check: python3 tools/build_bundle.py --version fe8cc22 --check
+rc=0 (bundle_check)
+OK: bundle determinism check passed (2 independent builds identical: 1325917 bytes, sha256=aad39ec1f2a8ab8e15677d0d0935e5bd1fe340d440c899920c55a27a158d6c8e)
+0.79s 435164KB
+=== site_smoke: python3 tools/build_site.py --version fe8cc22 --archive-tags none --out /tmp/claude-1001/s/391411962084/scratchpad/site-smoke
+rc=0 (site_smoke)
+Built seallink.org static site (144 files, version=fe8cc22, archived=0, header_rules=38, externalized_vectors=1, max_file=2,574,829 B [releases/fe8cc22/vectors/refusal-coverage-matrix.json], bundle_sha256=aad39ec1f2a8ab8e15677d0d0935e5bd1fe340d440c899920c55a27a158d6c8e) -> /tmp/claude-1001/s/391411962084/scratchpad/site-smoke
+0.93s 454896KB
+=== verifier_selftest: python3 tools/seallink_verifier.py
+rc=0 (verifier_selftest)
+seallink_verifier self_test PASS (16 Wave-2/4 regression suites: D18 + D19-DEC-1..9 + D19-FIX-01..21)
+4.64s 142860KB
+=== ref_selftest: python3 tools/seallink_ref.py
+rc=0 (ref_selftest)
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+0.37s 48356KB
+final status lines: 0
+BASELINE_DONE
