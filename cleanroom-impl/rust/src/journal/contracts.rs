@@ -1,0 +1,212 @@
+use super::*;
+use crate::{constraints, ledger, origin, wire};
+const TERMS: &str = "CONTRACT_TERMS_MISMATCH";
+const CONFIG: &str = "CONTRACT_CONFIG_MISMATCH";
+
+fn nested(outer: &Value, inner: &Value) -> bool {
+    outer["not_before_height"]
+        .as_u64()
+        .is_none_or(|lo| inner["not_before_height"].as_u64().is_some_and(|n| n >= lo))
+        && outer["not_after_height"]
+            .as_u64()
+            .is_none_or(|hi| inner["not_after_height"].as_u64().is_some_and(|n| n <= hi))
+}
+fn same_pin(a: &Value, b: &Value) -> bool {
+    a["name"] == b["name"]
+        && !a["name"].is_null()
+        && a["registration"] == b["registration"]
+        && ledger::compile(&a["owner_policy"])
+            .ok()
+            .zip(ledger::compile(&b["owner_policy"]).ok())
+            .is_some_and(|(x, y)| x.0 == y.0)
+}
+fn participants(grant: &Value, c: &Value) -> Check {
+    let issuer = &grant["issuer"];
+    let r = &grant["recipient"];
+    let is_issuer = |p: &Value| {
+        same_pin(&p["name_pin"], issuer)
+            || p.get("name_pin").is_none()
+                && p["signing_policy"] == issuer["role_policy"]
+                && !issuer["role_policy"].is_null()
+    };
+    let is_recipient = |p: &Value| match r["mode"].as_str() {
+        Some("name") => same_pin(&p["name_pin"], r),
+        Some("key") => {
+            r["alg"].as_str().unwrap_or("bip340") == "bip340"
+                && p["signing_policy"] == json!({"m":1,"pks":[r["key"]]})
+        }
+        Some("group") => p["signing_policy"] == r["threshold"],
+        _ => false,
+    };
+    let ps = arr(&c["parties"]);
+    if !ps.iter().any(|a| {
+        is_issuer(a)
+            && ps
+                .iter()
+                .any(|b| a["party_id"] != b["party_id"] && is_recipient(b))
+    }) {
+        return Err(TERMS.into());
+    }
+    Ok(())
+}
+fn cap_narrows(cap: &Value, base: &Value) -> bool {
+    if cap["target"] != base["target"] || cap["action"] != base["action"] {
+        return false;
+    }
+    if base["where"].as_object().is_some_and(|m| {
+        m.iter().any(|(k, v)| {
+            cap["where"]
+                .get(k)
+                .is_none_or(|c| !constraints::narrows(c, v))
+        })
+    }) {
+        return false;
+    }
+    arr(&base["quotas"]).iter().all(|q| {
+        arr(&cap["quotas"]).iter().any(|child| {
+            ["kind", "resource", "unit", "window"]
+                .iter()
+                .all(|k| child[*k] == q[*k])
+                && child["max"]
+                    .as_str()
+                    .and_then(|s| s.parse::<u64>().ok())
+                    .zip(q["max"].as_str().and_then(|s| s.parse::<u64>().ok()))
+                    .is_some_and(|(a, b)| a <= b)
+        })
+    })
+}
+fn terms(grant: &Value, c: &Value, disclosures: &Value, i: &Value) -> Check {
+    if let Some(config) = c.get("config_sha256") {
+        let runtime = i["executor_cfg"]
+            .get("runtime_config_sha256")
+            .or_else(|| i["bundle"].get("runtime_config_sha256"));
+        if runtime != Some(config) {
+            return Err(CONFIG.into());
+        }
+    }
+    let indices = arr(&c["machine_clause_indices"]);
+    let mut allowed = vec![];
+    for n in indices {
+        let index = n.as_u64().ok_or(TERMS)? as usize;
+        let d = &disclosures[index.to_string()];
+        let clause = &d["clause"];
+        let mut bytes = hex::decode(d["salt_hex"].as_str().ok_or(TERMS)?).map_err(|_| TERMS)?;
+        if bytes.len() != 32 {
+            return Err(TERMS.into());
+        }
+        bytes.extend(jcs(clause));
+        if c["clause_commitments"][index] != hex::encode(tagged("seallink-clause/1", &bytes)) {
+            return Err(TERMS.into());
+        }
+        wire::schema("schemas/contract.schema.json#/$defs/ClauseObject", clause)
+            .map_err(|_| TERMS)?;
+        let rules = clause.get("machine_terms").ok_or(TERMS)?;
+        if !nested(rules, grant) {
+            return Err(TERMS.into());
+        }
+        if rules
+            .get("config_sha256")
+            .is_some_and(|v| v != &c["config_sha256"])
+        {
+            return Err(CONFIG.into());
+        }
+        allowed.extend(arr(&rules["capabilities"]));
+    }
+    if !indices.is_empty()
+        && arr(&grant["capabilities"])
+            .iter()
+            .any(|cap| !allowed.iter().any(|a| cap_narrows(cap, a)))
+    {
+        return Err(TERMS.into());
+    }
+    Ok(())
+}
+fn presented<'a>(i: &'a Value, j: &Journal, key: &str, id: &Value) -> Check<&'a Value> {
+    let subject = json!({"subject_kind":"contract","subject_id":id});
+    if j.closures.contains_key(&format!("contract:{}", need(id)?))
+        || j.closures.contains_key(&object_id(&subject))
+    {
+        return Err("SEAL_SPENT".into());
+    }
+    let c = i["bundle"].get(key).ok_or("CONTRACT_NOT_PRESENTED")?;
+    if object_id(c) != id.as_str().ok_or("CONTRACT_ID_MISMATCH")? {
+        return Err("CONTRACT_ID_MISMATCH".into());
+    }
+    Ok(c)
+}
+fn verify(i: &Value, j: &mut Journal, grant: &Value, c: &Value, framework: bool) -> Check {
+    let mut ctx = i.clone();
+    let b = &i["bundle"];
+    let (k, ak, dk) = if framework {
+        (
+            "framework_assents",
+            "framework_anchor_txid",
+            "framework_disclosed_clauses",
+        )
+    } else {
+        (
+            "contract_assents",
+            "contract_anchor_txid",
+            "disclosed_clauses",
+        )
+    };
+    ctx["contract"] = c.clone();
+    ctx["assents"] = b[k].clone();
+    ctx["journal"] = j.domain_seed();
+    for key in ["origin_bundle", "origin_bundles_by_oid", "manifests"] {
+        if let Some(v) = b.get(key) {
+            ctx[key] = v.clone()
+        }
+    }
+    if let Some(anchor) = b.get(ak) {
+        ctx["contract_anchor_txid"] = anchor.clone()
+    }
+    origin::run("contract_assents", &ctx)?;
+    let seal = c.get("seal").ok_or("CONTRACT_SEAL_MISSING")?;
+    let txid = seal["txid"].as_str().ok_or("CONTRACT_SEAL_MISSING")?;
+    let out = ledger::output(
+        &i["chain"]["txs"][txid],
+        seal["vout"].as_u64().ok_or("CONTRACT_SEAL_MISSING")?,
+    )
+    .ok_or("CONTRACT_SEAL_MISSING")?;
+    if out["script_pubkey_hex"] != hex::encode(ledger::compile(&seal["script_policy"])?.0) {
+        return Err("CONTRACT_SEAL_MISSING".into());
+    }
+    ctx["seal"] = seal.clone();
+    ctx["required_depth"] = json!(grant["min_depth"]
+        .as_u64()
+        .unwrap_or(1)
+        .max(i["operator_min_depth"].as_u64().unwrap_or(1)));
+    if let Err(e) = ledger::run("seal", &ctx) {
+        if e == "SEAL_SPENT" {
+            j.record_closure(&json!({"subject":{"subject_kind":"contract","subject_id":object_id(c)},"cause":"SEAL_SPENT","observed_at":i["chain"]["now"],"observed_height":i["chain"]["tip_height"]}))?;
+        }
+        return Err(e);
+    }
+    participants(grant, c)?;
+    if !nested(&c["window"], grant) {
+        return Err(TERMS.into());
+    }
+    if c["window"]["not_after_unix"]
+        .as_u64()
+        .is_some_and(|t| i["chain"]["now"].as_u64().is_some_and(|h| h >= t))
+    {
+        return Err("GRANT_WINDOW_CLOSED".into());
+    }
+    terms(grant, c, &b[dk], i)
+}
+pub(super) fn check(i: &Value, j: &mut Journal, grant: &Value) -> Check {
+    let c = presented(i, j, "contract", &grant["contract_id"])?;
+    let fw = c
+        .get("framework_id")
+        .map(|id| presented(i, j, "framework_contract", id))
+        .transpose()?;
+    if fw.is_some_and(|f| f.get("framework_id").is_some() || !nested(&f["window"], &c["window"])) {
+        return Err(TERMS.into());
+    }
+    verify(i, j, grant, c, false)?;
+    if let Some(f) = fw {
+        verify(i, j, grant, f, true)?
+    }
+    Ok(())
+}

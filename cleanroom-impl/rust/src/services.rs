@@ -1,0 +1,789 @@
+//! SPEC-07 cooperative cut-over and federated screening runners.
+use crate::{
+    identity::{chain_binding, check_object, resolve_pin},
+    journal::Journal,
+    ledger, origin,
+    primitives::{jcs, object_id, signing_digest, tagged},
+    unsupported, wire, Outcome,
+};
+use serde_json::{json, Value};
+use std::sync::LazyLock;
+const MIG: &str = "SERVICE_MIGRATION_INVALID";
+const FED: &str = "FEDERATION_POLICY_DENIED";
+type Check<T = ()> = Result<T, String>;
+fn array(v: &Value) -> &[Value] {
+    v.as_array().map(Vec::as_slice).unwrap_or(&[])
+}
+fn pin(v: &Value) -> Value {
+    json!({"name":v["name"],"registration":v["registration"],"owner_policy":v["owner_policy"]})
+}
+fn natural(v: &Value, code: &str) -> Check<u64> {
+    v.as_u64().ok_or_else(|| code.into())
+}
+fn journal(i: &Value) -> Check<Journal> {
+    if i["journal"].is_null() {
+        return Err("JOURNAL_LOST".into());
+    }
+    Journal::from_seed(&i["journal"], i)
+}
+fn migration_error(s: String) -> String {
+    if s.starts_with("UNIMPLEMENTED")
+        || [
+            "CHAIN_",
+            "NAME_",
+            "MANIFEST_",
+            "ORIGIN_",
+            "JOURNAL_",
+            "GUARDIAN_",
+            "WARD_",
+            "SUBJECT_",
+            "CRED_",
+        ]
+        .iter()
+        .any(|p| s.starts_with(p))
+    {
+        s
+    } else {
+        MIG.into()
+    }
+}
+fn portable(item: &Value) -> bool {
+    let forbidden_media = [
+        "application/x-pem-file",
+        "application/pkcs8",
+        "application/x-pkcs12",
+        "application/x-x509-key",
+        "application/vnd.seallink.secret",
+    ];
+    let media = item["media_type"]
+        .as_str()
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let path = item["path"].as_str().unwrap_or("");
+    if path.is_empty()
+        || path.chars().chain(media.chars()).any(|c| c.is_control())
+        || forbidden_media.contains(&media.as_str())
+        || item["size_bytes"]
+            .as_str()
+            .is_none_or(|v| v.parse::<u64>().is_err())
+    {
+        return false;
+    }
+    let path = path.replace('\\', "/");
+    let mut segments = vec![];
+    for part in path.split('/') {
+        match part {
+            "" | "." => continue,
+            ".." => {
+                if segments.pop().is_none() {
+                    return false;
+                }
+            }
+            _ => {
+                segments.push(
+                    part.trim()
+                        .trim_end_matches(['.', ' ', '\t'])
+                        .trim()
+                        .to_lowercase(),
+                );
+            }
+        }
+    }
+    let Some(filename) = segments.last() else {
+        return false;
+    };
+    !segments
+        .iter()
+        .any(|seg| [".seallink", "seallink-secrets", "secrets", "keys"].contains(&seg.as_str()))
+        && !filename.starts_with(".env.")
+        && ![
+            ".pem",
+            ".key",
+            ".p12",
+            ".pfx",
+            ".jks",
+            ".keystore",
+            ".seed",
+            ".mnemonic",
+            ".env",
+        ]
+        .iter()
+        .any(|ext| filename.ends_with(ext))
+}
+fn receipt_policy(man: &Value) -> Check<Value> {
+    let key = man["service"]["receipt_key"].as_str().ok_or(MIG)?;
+    Ok(json!({"m":1,"pks":[key]}))
+}
+fn statement(
+    i: &Value,
+    env: &Value,
+    typ: &str,
+    p: &Value,
+    issuer: &Value,
+    policy: &Value,
+) -> Check {
+    check_object(env, "seallink-statement/1", i).map_err(|e| {
+        if e == "CHAIN_SCRIPT_UNSUPPORTED" {
+            MIG.into()
+        } else {
+            migration_error(e)
+        }
+    })?;
+    let s = &env["payload"];
+    let now = natural(&i["chain"]["now"], MIG)?;
+    if s["network"] != p["network"]
+        || s["genesis"] != p["genesis"]
+        || s["statement_kind"] != typ
+        || &s["issuer"] != issuer
+        || &env["signatures"]["policy"] != policy
+        || now < natural(&s["not_before"], MIG)?
+        || s["not_after"].as_u64().is_some_and(|t| t <= now)
+    {
+        return Err(MIG.into());
+    }
+    let subject = &s["subject"];
+    if ["migration_id", "holder", "inventory_sha256"]
+        .iter()
+        .any(|k| subject[k] != p[k])
+    {
+        return Err(MIG.into());
+    }
+    Ok(())
+}
+fn confirmed_height(c: &Value, tx: &Value) -> Option<u64> {
+    let h = tx["confirmed_height"].as_u64()?;
+    let b = tx["block_hash"].as_str()?;
+    (c["blocks"][b].as_u64() == Some(h) && h <= c["tip_height"].as_u64()?).then_some(h)
+}
+fn closed_predecessor(c: &Value, s: &Value, d: u64) -> Check {
+    let txid = s["txid"].as_str().ok_or(MIG)?;
+    let tx = &c["txs"][txid];
+    let v = natural(&s["vout"], MIG)?;
+    let out = ledger::output(tx, v).ok_or(MIG)?;
+    let script = ledger::compile(&s["script_policy"]).map_err(|_| MIG)?;
+    if confirmed_height(c, tx).is_none() || out["script_pubkey_hex"] != hex::encode(script.0) {
+        return Err(MIG.into());
+    }
+    let tip = natural(&c["tip_height"], MIG)?;
+    let spent = c["txs"].as_object().into_iter().flatten().any(|(_, t)| {
+        confirmed_height(c, t).is_some_and(|h| tip - h + 1 >= d)
+            && array(&t["inputs"])
+                .iter()
+                .any(|f| f["prev_txid"] == txid && f["prev_vout"] == v)
+    });
+    if !spent {
+        return Err(MIG.into());
+    }
+    Ok(())
+}
+fn migration(i: &Value) -> Outcome {
+    let env = &i["migration"];
+    let p = &env["payload"];
+    check_object(env, "seallink-migration/1", i)?;
+    let stage = match i["mode"].as_str().unwrap_or("activate") {
+        "stage" => true,
+        "activate" => false,
+        _ => return Err(MIG.into()),
+    };
+    let dest = &p["dest_executor"];
+    let source = &p["source_executor"];
+    let holder = &p["holder"];
+    if (!stage || !i["local_executor_pin"].is_null()) && &i["local_executor_pin"] != dest {
+        return Err("GRANT_EXECUTOR_MISMATCH".into());
+    }
+    let c = &i["chain"];
+    if c.is_null() {
+        return Err(MIG.into());
+    }
+    chain_binding(p, i)?;
+    ledger::observation(i)?;
+    let mut journal = journal(i)?;
+    let b = &i["export_bundle"];
+    wire::schema(
+        "schemas/invocation.schema.json#/$defs/MigrationExportBundle",
+        b,
+    )
+    .map_err(|_| MIG)?;
+    let source_res = resolve_pin(i, &source["name"], source, &Value::Null, true)?;
+    let source_policy = receipt_policy(&source_res.manifest.ok_or("MANIFEST_UNAVAILABLE")?)?;
+    if env["signatures"]["policy"] != source_policy {
+        return Err("WIRE_SIGNATURE".into());
+    }
+    resolve_pin(i, &dest["name"], dest, &Value::Null, false)?;
+    let inv = &b["inventory"];
+    if inv["holder_name"] != holder["name"]
+        || ["migration_id", "service_type", "label"]
+            .iter()
+            .any(|k| inv[k] != p[k])
+        || inv["items"]
+            .as_array()
+            .is_none_or(|a| !a.iter().all(portable))
+        || object_id(inv) != p["inventory_sha256"].as_str().unwrap_or("")
+        || b["source_journal_pos"] != p["journal_pos"]
+        || b["source_journal_commitment"] != p["journal_commitment"]
+    {
+        return Err(MIG.into());
+    }
+    if stage {
+        return Ok("ADMIT");
+    }
+    let f = &b["fencing_statement"];
+    statement(i, f, "migration-fence", p, source, &source_policy)?;
+    let fs = &f["payload"]["subject"];
+    if fs["dest_executor"] != *dest
+        || ["source_journal_pos", "source_journal_commitment"]
+            .iter()
+            .any(|k| fs[k] != b[k])
+    {
+        return Err(MIG.into());
+    }
+    for s in fs["predecessor_grant_seals"].as_array().ok_or(MIG)? {
+        closed_predecessor(c, s, i["operator_min_depth"].as_u64().unwrap_or(1))?
+    }
+    let h = i.get("holder_assent").unwrap_or(&b["holder_assent"]);
+    check_object(h, "seallink-assent/1", i).map_err(migration_error)?;
+    let hp = &h["payload"];
+    let now = natural(&c["now"], MIG)?;
+    let issued = natural(&hp["issued_at"], MIG)?;
+    let expires = natural(&hp["expires_at"], MIG)?;
+    if hp["network"] != p["network"]
+        || hp["genesis"] != p["genesis"]
+        || hp["target_type"] != "seallink-migration/1"
+        || hp["target_id"] != object_id(p)
+        || hp["party_name"] != holder["name"]
+        || issued > now
+        || expires <= now
+        || expires - issued > 259200
+    {
+        return Err(MIG.into());
+    }
+    let hres = resolve_pin(i, &holder["name"], holder, &Value::Null, true)?;
+    if h.get("guardian_approvals").is_some() {
+        return Err(MIG.into());
+    }
+    let mut signer = holder.clone();
+    signer["role_policy"] = h["signatures"]["policy"].clone();
+    origin::issuer(
+        i,
+        h,
+        &signer,
+        "grant",
+        natural(&c["tip_height"], MIG)?,
+        false,
+    )
+    .map_err(migration_error)?;
+    if !hres.manifest.as_ref().is_some_and(|m| {
+        array(&m["providers"]).iter().any(|pr| {
+            pr["label"] == p["label"]
+                && pr["service_type"] == p["service_type"]
+                && &pr["provider"] == dest
+        })
+    }) {
+        return Err("SERVICE_PROVIDER_UNBOUND".into());
+    }
+    let dr = resolve_pin(i, &dest["name"], dest, &Value::Null, true).map_err(|s| {
+        if s == "MANIFEST_UNAVAILABLE" {
+            MIG.into()
+        } else {
+            s
+        }
+    })?;
+    let dp = receipt_policy(&dr.manifest.ok_or(MIG)?)?;
+    let accept = i.get("dest_accept_stmt").unwrap_or(&b["dest_accept_stmt"]);
+    statement(i, accept, "migration-accept", p, dest, &dp)?;
+    if &accept["payload"]["subject"]["source_executor"] != source {
+        return Err(MIG.into());
+    }
+    if array(&i["journal"]["migrations_applied"]).contains(&p["migration_id"])
+        || array(&i["journal"]["initial_entries"]).iter().any(|e| {
+            e["kind"] == "migration-applied" && e["body"]["migration_id"] == p["migration_id"]
+        })
+    {
+        return Err(MIG.into());
+    }
+    journal.append("migration-applied",&json!({"migration_id":p["migration_id"],"holder_name":holder["name"],"source_name":source["name"],"inventory_sha256":p["inventory_sha256"],"recorded_at":now}))?;
+    Ok("ADMIT")
+}
+
+pub(crate) fn cap_narrows(child: &Value, parent: &Value) -> bool {
+    if child["target"] != parent["target"] || child["action"] != parent["action"] {
+        return false;
+    }
+    if parent["where"].as_object().is_some_and(|map| {
+        map.iter()
+            .any(|(k, p)| !crate::constraints::narrows(&child["where"][k], p))
+    }) {
+        return false;
+    }
+    array(&parent["quotas"]).iter().all(|pq| {
+        array(&child["quotas"]).iter().any(|cq| {
+            ["kind", "resource", "unit", "window"]
+                .iter()
+                .all(|k| cq[k] == pq[k])
+                && cq["max"]
+                    .as_str()
+                    .and_then(|v| v.parse::<u64>().ok())
+                    .zip(pq["max"].as_str().and_then(|v| v.parse::<u64>().ok()))
+                    .is_some_and(|(a, b)| a <= b)
+        })
+    })
+}
+fn nested_window(inner: &Value, outer: &Value) -> bool {
+    inner["not_before_height"].as_u64() >= outer["not_before_height"].as_u64()
+        && outer["not_after_height"]
+            .as_u64()
+            .is_none_or(|end| inner["not_after_height"].as_u64().is_some_and(|h| h <= end))
+}
+fn participant(c: &Value, actor: &Value, policy: &Value) -> Option<usize> {
+    array(&c["parties"]).iter().position(|p| {
+        if let Some(v) = p.get("name_pin") {
+            *v == pin(actor)
+        } else {
+            !policy.is_null() && &p["signing_policy"] == policy
+        }
+    })
+}
+fn contract(i: &Value, p: &Value, ctx: &Value, j: &Journal) -> Check {
+    const TERMS: &str = "CONTRACT_TERMS_MISMATCH";
+    let Some(id) = p.get("contract_id") else {
+        return Ok(());
+    };
+    let mut target = id;
+    let mut layers = vec![];
+    for label in ["contract", "framework_contract"] {
+        if j.closures.values().any(|b| {
+            b["subject"]["subject_kind"] == "contract" && &b["subject"]["subject_id"] == target
+        }) {
+            return Err("SEAL_SPENT".into());
+        }
+        let c = ctx.get(label).ok_or("CONTRACT_NOT_PRESENTED")?;
+        check_object(c, "seallink-contract/1", i)?;
+        chain_binding(c, i)?;
+        if target != &object_id(c) {
+            return Err("CONTRACT_ID_MISMATCH".into());
+        }
+        if c["window"]["not_after_unix"]
+            .as_u64()
+            .is_some_and(|t| i["chain"]["now"].as_u64().is_some_and(|now| now >= t))
+        {
+            return Err("GRANT_WINDOW_CLOSED".into());
+        }
+        if label == "framework_contract" && c["config_sha256"] != ctx["contract"]["config_sha256"] {
+            return Err("CONTRACT_CONFIG_MISMATCH".into());
+        }
+        layers.push((label, c));
+        if let Some(fw) = c.get("framework_id") {
+            if label == "framework_contract" {
+                return Err(TERMS.into());
+            }
+            target = fw
+        } else {
+            break;
+        }
+    }
+    for (label, c) in layers {
+        let mut q = i.clone();
+        q["contract"] = c.clone();
+        q["assents"] = ctx[if label == "contract" {
+            "contract_assents"
+        } else {
+            "framework_assents"
+        }]
+        .clone();
+        origin::run("contract_assents", &q)?;
+        let seal = c.get("seal").ok_or("CONTRACT_SEAL_MISSING")?;
+        let txid = seal["txid"].as_str().ok_or("CONTRACT_SEAL_MISSING")?;
+        let tx = &i["chain"]["txs"][txid];
+        let output = ledger::output(tx, natural(&seal["vout"], "CONTRACT_SEAL_MISSING")?)
+            .ok_or("CONTRACT_SEAL_MISSING")?;
+        let spk = ledger::compile(&seal["script_policy"])
+            .map_err(|_| "CONTRACT_SEAL_MISSING")?
+            .0;
+        if output["script_pubkey_hex"] != hex::encode(spk) {
+            return Err("CONTRACT_SEAL_MISSING".into());
+        }
+        q["seal"] = seal.clone();
+        ledger::run("seal", &q)?;
+        let inner = if label == "contract" {
+            p
+        } else {
+            &ctx["contract"]["window"]
+        };
+        if !nested_window(inner, &c["window"]) {
+            return Err(TERMS.into());
+        }
+        let r = &p["recipient"];
+        let rpol = if r["mode"] == "key" {
+            json!({"m":1,"pks":[r["key"]]})
+        } else {
+            r["policy"].clone()
+        };
+        let issuer = participant(c, &p["issuer"], &p["issuer"]["role_policy"]);
+        let recipient = participant(c, r, &rpol);
+        if issuer.is_none() || recipient.is_none() || issuer == recipient {
+            return Err(TERMS.into());
+        }
+        let mut caps = vec![];
+        let disclosures = &ctx[if label == "contract" {
+            "disclosed_clauses"
+        } else {
+            "framework_disclosed_clauses"
+        }];
+        for idx in array(&c["machine_clause_indices"]) {
+            let n = natural(idx, TERMS)? as usize;
+            let d = &disclosures[n.to_string()];
+            let clause = &d["clause"];
+            let salt = hex::decode(d["salt_hex"].as_str().ok_or(TERMS)?).map_err(|_| TERMS)?;
+            if salt.len() != 32
+                || c["clause_commitments"][n]
+                    != hex::encode(tagged("seallink-clause/1", &[salt, jcs(clause)].concat()))
+                || wire::schema("schemas/contract.schema.json#/$defs/ClauseObject", clause).is_err()
+            {
+                return Err(TERMS.into());
+            }
+            let mt = clause.get("machine_terms").ok_or(TERMS)?;
+            if !nested_window(p, mt) {
+                return Err(TERMS.into());
+            }
+            if mt
+                .get("config_sha256")
+                .is_some_and(|h| h != &c["config_sha256"])
+            {
+                return Err("CONTRACT_CONFIG_MISMATCH".into());
+            }
+            caps.extend(array(&mt["capabilities"]));
+        }
+        if !array(&c["machine_clause_indices"]).is_empty()
+            && !array(&p["capabilities"])
+                .iter()
+                .all(|cap| caps.iter().any(|pc| cap_narrows(cap, pc)))
+        {
+            return Err(TERMS.into());
+        }
+        if c.get("config_sha256")
+            .is_some_and(|hash| hash != &ctx["runtime_config_sha256"])
+        {
+            return Err("CONTRACT_CONFIG_MISMATCH".into());
+        }
+    }
+    Ok(())
+}
+fn screening(p: &Value, pol: &Value, peer: &Value) -> Check {
+    let id = peer["peer_id"].as_str().ok_or(FED)?;
+    if !array(&pol["trusted_peers"]).contains(&json!(id)) {
+        return Err(FED.into());
+    }
+    let r = &p["recipient"];
+    match r["mode"].as_str() {
+        Some("name") if r["name"] == id => {}
+        Some("key" | "group") => {
+            let policy = if r["mode"] == "key" {
+                let mut v = json!({"m":1,"pks":[r["key"]]});
+                for k in ["alg", "rp_id"] {
+                    if let Some(a) = r.get(k) {
+                        v[k] = a.clone()
+                    }
+                }
+                v
+            } else {
+                r["policy"].clone()
+            };
+            if pol["trusted_peer_keys"][id] != policy {
+                return Err(FED.into());
+            }
+        }
+        _ => return Err(FED.into()),
+    }
+    static ACTIONS: LazyLock<Value> = LazyLock::new(|| {
+        serde_json::from_str(include_str!("../../../registry/actions.json"))
+            .expect("actions registry")
+    });
+    for cap in p["capabilities"]
+        .as_array()
+        .filter(|a| !a.is_empty())
+        .ok_or(FED)?
+    {
+        let action = array(&ACTIONS["actions"])
+            .iter()
+            .find(|a| a["action"] == cap["action"])
+            .ok_or(FED)?;
+        if action["external_mutation"] != false
+            || array(&cap["quotas"]).is_empty()
+            || array(&cap["quotas"]).iter().any(|q| q["max"] == "0")
+        {
+            return Err(FED.into());
+        }
+    }
+    Ok(())
+}
+fn pii(i: &Value, p: &Value, pol: &Value, peer: &Value) -> Outcome {
+    let cmd = &peer["approval_command"];
+    let cp = &cmd["payload"];
+    let a = &cp["arguments"];
+    let hops = array(&peer["route_hops"]);
+    let r = &p["recipient"]["name"];
+    if p["recipient"]["mode"] != "name"
+        || cp["command"] != "approve-pii-disclosure"
+        || cp["level"] != 2
+        || cp["target_executor"] != pol["local_executor_name"]
+        || a["grant_id"] != object_id(p)
+        || a["recipient_name"] != *r
+        || a["route_mode"] != "direct"
+        || a["fields_sha256"].is_null()
+        || hops.len() != 1
+        || hops[0]["actor"] != *r
+        || hops[0]["role"] != "counterparty"
+        || peer
+            .get("fields_sha256")
+            .is_some_and(|f| f != &a["fields_sha256"])
+    {
+        return Err(FED.into());
+    }
+    if let Some(fields) = peer.get("disclosure_fields") {
+        let valid = fields.as_object().is_some_and(|m| {
+            !m.is_empty()
+                && m.iter().all(|(k, v)| {
+                    !k.is_empty()
+                        && !k.chars().any(|c| {
+                            c.is_control()
+                                || matches!((c as u32) & 0xffff, 0xfffe | 0xffff)
+                                || (0xfdd0..=0xfdef).contains(&(c as u32))
+                        })
+                        && wire::schema("schemas/common.schema.json#/$defs/Hex64", v).is_ok()
+                })
+        });
+        let body = json!({"fields":fields,"holder":pol["trust_root_pin"]["name"],"recipient":r,"vault":pol["local_executor_name"]});
+        if !valid
+            || a["fields_sha256"] != hex::encode(tagged("seallink-pii-disclosure/1", &jcs(&body)))
+        {
+            return Err(FED.into());
+        }
+    }
+    if peer.get("manifests").is_some_and(|v| !v.is_object()) {
+        return Err(FED.into());
+    }
+    let mut q = i.clone();
+    for k in ["manifests", "origin_bundle", "device_proof"] {
+        if let Some(v) = peer.get(k) {
+            q[k] = v.clone()
+        }
+    }
+    let holder = &pol["trust_root_pin"];
+    let resolved = resolve_pin(&q, &holder["name"], holder, &Value::Null, false)?;
+    let mh = resolved.value["m"]["h"]
+        .as_str()
+        .ok_or("MANIFEST_UNAVAILABLE")?;
+    let manifests = peer
+        .get("manifests")
+        .and_then(Value::as_object)
+        .ok_or("MANIFEST_UNAVAILABLE")?;
+    q["owner_manifest"] = manifests
+        .get(mh)
+        .or_else(|| manifests.get(holder["name"].as_str().unwrap_or("")))
+        .ok_or("MANIFEST_UNAVAILABLE")?
+        .clone();
+    q["command"] = cmd.clone();
+    q["trust_root_pin"] = pol["trust_root_pin"].clone();
+    q["expected_target_executor"] = pol["local_executor_name"].clone();
+    q["is_foreign_service"] = json!(false);
+    crate::identity::run("owner_command", &q)
+}
+fn federation(i: &Value) -> Outcome {
+    let pol = &i["policy"];
+    let peer = &i["peer_ctx"];
+    let grant = &i["grant"];
+    let p = &grant["payload"];
+    let c = &i["chain"];
+    let phase = peer["phase"].as_str().ok_or(FED)?;
+    if !["pii_disclosure", "screening"].contains(&phase)
+        || pol["trust_root_pin"] != pin(&p["issuer"])
+        || phase == "pii_disclosure" && !pol["local_executor_name"].is_string()
+    {
+        return Err(FED.into());
+    }
+    check_object(grant, "seallink-grant/1", i)?;
+    chain_binding(p, i)?;
+    ledger::observation(i)?;
+    let journal = journal(i)?;
+    if p["executor"].is_null() {
+        return Err(FED.into());
+    }
+    if pol
+        .get("local_executor_name")
+        .is_some_and(|e| e != &p["executor"]["name"])
+    {
+        return Err("GRANT_EXECUTOR_MISMATCH".into());
+    }
+    if pol
+        .get("local_executor")
+        .is_some_and(|executor| executor != &p["executor"])
+    {
+        return Err("GRANT_EXECUTOR_MISMATCH".into());
+    }
+    let rev = &p["revocation"];
+    let s = &rev["seal"];
+    if rev["mode"] != "seal" || rev["kind"] != "revocable" {
+        return Err(FED.into());
+    }
+    let tip = natural(&c["tip_height"], "CHAIN_UNHEALTHY")?;
+    let recent = c["blocks"]
+        .get(p["recent_block"].as_str().ok_or("CHAIN_RECENCY_INVALID")?)
+        .and_then(Value::as_u64)
+        .ok_or("CHAIN_RECENCY_INVALID")?;
+    let gid = object_id(p);
+    let issuer = &p["issuer"];
+    let seal_pin = json!({"txid":s["txid"],"vout":s["vout"]});
+    for b in journal.closures.values() {
+        let sub = &b["subject"];
+        match sub["subject_kind"].as_str() {
+            Some("grant") if sub["subject_id"] == gid => return Err("GRANT_CLOSED".into()),
+            Some("seal") if sub["outpoint"] == seal_pin => return Err("SEAL_SPENT".into()),
+            Some("role")
+                if sub["name"] == issuer["name"]
+                    && sub["registration"] == issuer["registration"]
+                    && sub["role"] == "grant"
+                    && sub["policy_sha256"] == object_id(&issuer["role_policy"]) =>
+            {
+                if b["cause"] == "NAME_ROLE_CHANGED"
+                    && sub["retired_before_height"]
+                        .as_u64()
+                        .is_some_and(|h| recent < h)
+                {
+                    return Err("NAME_ROLE_CHANGED".into());
+                }
+                if b["cause"] == "CRED_ISSUER_CLOSED"
+                    && sub["cutoff_height"].as_u64().is_some_and(|h| h <= tip)
+                {
+                    return Err("CRED_ISSUER_CLOSED".into());
+                }
+            }
+            _ => {}
+        }
+    }
+    let mut q = i.clone();
+    for k in ["origin_bundle", "origin_bundles_by_oid", "manifests"] {
+        if let Some(v) = peer.get(k) {
+            q[k] = v.clone()
+        }
+    }
+    if !grant["guardian_approvals"].is_null() {
+        if phase == "pii_disclosure" {
+            return Err("WARD_AUTONOMOUS_FORBIDDEN".into());
+        }
+        if q["origin_bundle"].is_null() && q["origin_bundles_by_oid"].is_null() {
+            return Err("ORIGIN_UNVERIFIED".into());
+        }
+        return Err(unsupported("guardian screening grant authority"));
+    }
+    q["check_role"] = json!("grant");
+    q["presented_role_policy"] = issuer["role_policy"].clone();
+    q["recent_block_height"] = json!(recent);
+    let source_auth = origin::issuer(&q, grant, issuer, "grant", tip, false);
+    if source_auth
+        .as_ref()
+        .is_err_and(|e| e == "CRED_ISSUER_CLOSED")
+    {
+        source_auth.clone()?
+    }
+    resolve_pin(&q, &issuer["name"], issuer, &Value::Null, false)?;
+    source_auth?;
+    q.as_object_mut().unwrap().remove("check_role");
+    if p["recipient"]["mode"] == "name" {
+        let r = &p["recipient"];
+        resolve_pin(&q, &r["name"], r, &Value::Null, false)?;
+    }
+    if tip < natural(&p["not_before_height"], "GRANT_WINDOW_CLOSED")?
+        || tip >= natural(&p["not_after_height"], "GRANT_WINDOW_CLOSED")?
+        || recent > natural(&p["not_before_height"], "GRANT_WINDOW_CLOSED")?
+        || p["not_after_unix"]
+            .as_u64()
+            .is_some_and(|t| c["now"].as_u64().is_none_or(|now| now >= t))
+    {
+        return Err("GRANT_WINDOW_CLOSED".into());
+    }
+    let txid = peer["issuance_txid"]
+        .as_str()
+        .ok_or("CHAIN_FRAME_INVALID")?;
+    let tx = &c["txs"][txid];
+    let h = confirmed_height(c, tx).ok_or("CHAIN_FRAME_INVALID")?;
+    let mut prep = json!({"type":"seallink-issuance/1","grant_id":gid,"grant_content_addr":object_id(grant),"genesis":p["genesis"]});
+    if let Some(id) = p.get("contract_id") {
+        prep["contract_id"] = id.clone()
+    }
+    let frame = ledger::frame_from_tx(tx)?;
+    let digest = hex::encode(signing_digest(&prep));
+    let anchored = match frame["action"].as_str() {
+        Some("0x01") => frame["commitment"] == digest,
+        Some("0x02") if p.get("parent").is_none() => {
+            let proof = &peer["batch_proof"];
+            proof["leaf_digest"] == digest
+                && frame["commitment"]
+                    .as_str()
+                    .is_some_and(|r| ledger::batch_verify(proof, r))
+        }
+        _ => false,
+    };
+    if !anchored {
+        return Err("CHAIN_FRAME_INVALID".into());
+    }
+    if p.get("parent").is_some() || p.get("delegate").is_some() {
+        return Err(unsupported("federation delegation checks"));
+    }
+    if h <= recent || h - recent > 432 {
+        return Err("CHAIN_RECENCY_INVALID".into());
+    }
+    let required = i["operator_min_depth"]
+        .as_u64()
+        .unwrap_or(1)
+        .max(p["min_depth"].as_u64().unwrap_or(1));
+    if tip - h + 1 < required {
+        return Err("CHAIN_DEPTH_INSUFFICIENT".into());
+    }
+    let vout = natural(&s["vout"], "CHAIN_TX_CONSTRUCTION")?
+        .checked_add(1)
+        .ok_or("CHAIN_TX_CONSTRUCTION")?;
+    if !array(&tx["inputs"])
+        .iter()
+        .any(|x| x["prev_txid"] == s["txid"] && x["prev_vout"] == vout)
+    {
+        return Err("CHAIN_TX_CONSTRUCTION".into());
+    }
+    ledger::witness_profile(c, tx)?;
+    let seal_txid = s["txid"].as_str().ok_or("CHAIN_TX_CONSTRUCTION")?;
+    ledger::funding_heights(c, tx, h, &[(seal_txid, vout)])?;
+    ledger::funding_heights(c, &c["txs"][seal_txid], h, &[])?;
+    let mut historical = q.clone();
+    historical["at_height"] = json!(h);
+    let r = resolve_pin(&historical, &issuer["name"], issuer, &Value::Null, false)?;
+    let expiry = if c["network"] == "regtest" { 30 } else { 36000 };
+    if p["not_after_height"]
+        .as_u64()
+        .is_none_or(|end| end > r.height.saturating_add(expiry))
+    {
+        return Err("GRANT_WINDOW_CLOSED".into());
+    }
+    q["seal"] = s.clone();
+    q["required_depth"] = json!(required);
+    ledger::run("seal", &q)?;
+    contract(i, p, peer, &journal)?;
+    if phase == "screening" {
+        screening(p, pol, peer)?;
+        return Ok("ADMIT");
+    }
+    pii(i, p, pol, peer)
+}
+pub fn run(runner: &str, i: &Value) -> Outcome {
+    let module = match runner {
+        "migration" => "service-migration",
+        "federation" => "federated-screening",
+        _ => return Err(unsupported(runner)),
+    };
+    if !array(&i["enabled_modules"]).contains(&json!(module)) {
+        return Err("ACTION_UNSUPPORTED".into());
+    }
+    if runner == "migration" {
+        migration(i)
+    } else {
+        federation(i)
+    }
+}
