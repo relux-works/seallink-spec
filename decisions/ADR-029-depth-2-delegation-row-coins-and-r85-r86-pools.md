@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(`OQ-012` `K = 432`: `decided`)*
 - **Chapter:** E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)
-- **History:** `draft.1` -> `draft.4` (`row` coins, `R8.5`/`R8.6`) -> `draft.7` (`K = 432`, `recipient_rule`) -> `draft.15`–`draft.17` (`not_after_unix`, `min_depth`, `required_quotas`)
+- **History:** `draft.1` -> `draft.4` (`row` coins, `R8.5`/`R8.6`) -> `draft.7` (`K = 432`, `recipient_rule`) -> `draft.15`–`draft.17` (`not_after_unix`, `min_depth`, `required_quotas`) -> `draft.19` (`D19-DEC-5` strict `0x02` `ph_i < a_h` funding; per-group `stop` coin alignment)
 - **Normative Anchors:** [`SPEC-06 §1–§3`](../spec/SPEC-06-grants-and-delegation.md), `SL-ARCH-005`, `SL-GRNT-004`, `SL-GRNT-009`..`SL-GRNT-012`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)
 - **Related ADRs:** [ADR-004](ADR-004-utxo-seals-and-typed-opreturn-actions.md), [ADR-015](ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md), [ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md), [ADR-030](ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md)
 
@@ -28,7 +28,7 @@ Organizations and users often delegate a bounded budget to an orchestrator or te
 
 Freeze **strictly bounded depth-2 delegation** (`root -> child`, `SPEC-06 §3`):
 
-1. **Atomic `row` coins + `stop` coin:** A delegatable root grant commits a finite pool of `row` coins (disjoint ordinal ranges under `R8.5`/`R8.6`) plus a single `stop` coin. Every depth-2 child MUST atomically spend a distinct `row` coin via **`0x01`** (batch `0x02` forbidden) and satisfy optional `required_act` notary attestation.
+1. **Atomic `row` coins + per-group `stop` coins:** A delegatable root grant commits `delegate.groups[]`, each defining a finite disjoint ordinal range of `row` coins (under `R8.5`/`R8.6`) and a per-group `stop` coin (spending a group's `stop` coin halts all children minted in that group, while spending the root grant's own `revocation.seal` halts the entire delegation tree). Every depth-2 child MUST atomically spend a distinct `row` coin via **`0x01`** (batch `0x02` forbidden; and standalone `0x02` enforces strict `ph_i < a_h` funding without sibling-linkage exceptions per `D19-DEC-5`) and satisfy optional `required_act` notary attestation.
 2. **Total monotonic attenuation (`SL-ARCH-005`):** Child grants MUST narrow capabilities, predicates (`narrows_predicate`), quotas (enforcing `required_quotas`), whole-parent pool sums (`R8.5`/`R8.6`), `recipient_rule` (`exact_key` / `exact_name` / `member_class` with monotonic `presence`/`min_presence`), confirmation depth (`leaf.min_depth >= root.min_depth`), height window (`not_after_height <= issuer_name_expiry_at_issuance`, `SL-GRNT-004`), and calendar `not_after_unix`.
 3. **Frozen recency ceiling (`OQ-012`):** `K = 432` blocks (~72 hours) balances offline cold-signing ceremonies against bounded replay/history walks.
 

@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
-- **History:** `draft.5` (`0x0b`) -> `draft.12` (`BLK-6` registration-bound across cold rotations) -> `draft.17` (`L5-M09` lower bound `registration_height`)
+- **History:** `draft.5` (`0x0b`) -> `draft.12` (`BLK-6` registration-bound across cold rotations) -> `draft.17` (`L5-M09` lower bound `registration_height`) -> `draft.19` (`D19-DEC-1C` non-retroactive isolation from `0x14` checkpoint spine; `D19-DEC-1D` owner freeze `0x0b(role="log_seal", log_id?)`)
 - **Normative Anchors:** [`SPEC-05 §4.1`](../spec/SPEC-05-contracts-and-credentials.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-CONT-009`
 - **Related ADRs:** [ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-020](ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md)
 
@@ -28,7 +28,7 @@ When a hot operational role key (`link.cred`, `link.notary`, `link.grant`, or `l
 
 Standardize the 50-byte script (42-byte payload) **`0x0b KEY_COMPROMISE_BREAK`** `OP_RETURN` frame (`version(1B) || typed_digest(seallink-credential-break/1)(32B) || h_c_le64(8B) || loc_type(1B=0x00)`), authenticated strictly by an `owner_authored` (`SIGHASH_ALL`) `OP_NAME_UPDATE`:
 
-1. **Policy & registration scoped:** `seallink-credential-break/1` commits `(genesis, issuer: {name, registration}, role, compromised_policy, h_c, name_input)`. Anchors signed by `compromised_policy` at `< h_c` survive; anchors at `>= h_c` refuse `CRED_ISSUER_CLOSED`. Neighboring policies (`K_1`, `K_3`) are unaffected, and registration binding survives cold `owner_policy` rotations.
+1. **Policy & registration scoped (`D19-DEC-1C`, `D19-DEC-1D`):** `seallink-credential-break/1` commits `(genesis, issuer: {name, registration}, role, compromised_policy, h_c, name_input)` with `role ∈ {"cred", "notary", "grant", "release", "log_seal"}` (plus optional `log_id` for `role = "log_seal"`). For content roles (`cred`/`notary`/`grant`/`release`), anchors signed by `compromised_policy` at `< h_c` survive while anchors at `>= h_c` refuse `CRED_ISSUER_CLOSED`, and `0x0b` on a content role is **strictly isolated** from retroactively invalidating an already-anchored `0x14` checkpoint spine (`D19-DEC-1C`, preserving honest historical entries `< h_c` across routine handovers). To freeze a compromised `0x14` log directly from the name owner's cold key without requiring `log_seal` custody, the owner emits **`0x0b(role="log_seal", log_id?)`** (`D19-DEC-1D`), freezing new log checkpoints at `>= h_c` cleanly. Neighboring policies (`K_1`, `K_3`) are unaffected, and registration binding survives cold `owner_policy` rotations.
 2. **Physical height bounds:** Verifiers accept `0x0b` strictly when **`registration_height <= h_c <= confirmed_height`** (ignoring out-of-range frames).
 
 ## Consequences and Trade-offs

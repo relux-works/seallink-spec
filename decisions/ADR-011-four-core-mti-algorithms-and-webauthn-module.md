@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(OpenSSH `sk-*` / ECDSA SSH & PQC: `Deferred to v2 / SLIP`)*
 - **Chapter:** B. Wire Format, Cryptography & Schemas
-- **History:** `draft.3` (`p256`/`ed25519`) -> `draft.15` (`OQ-005` hardware wrappers) -> `draft.16` (extracted `webauthn-fido2`) -> `draft.17` (local `expected_rp_id`, CBOR §4.2.1, I-JSON `<= 16`)
+- **History:** `draft.3` (`p256`/`ed25519`) -> `draft.15` (`OQ-005` hardware wrappers) -> `draft.16` (extracted `webauthn-fido2`) -> `draft.17` (local `expected_rp_id`, CBOR §4.2.1, I-JSON `<= 16`) -> `draft.19` (`D19-FIX-11` non-web-only `allowed_origins` & combined CBOR tag+container depth `<= 16`, `D19-FIX-12` strict `RpIdStr` check)
 - **Normative Anchors:** [`SPEC-01 §4.1`](../spec/SPEC-01-wire-and-crypto.md), [`CONFORMANCE.md §1.1`](../CONFORMANCE.md), [`registry/crypto-algorithms.json`](../registry/crypto-algorithms.json), `SL-WIRE-012`
 - **Related ADRs:** [ADR-009](ADR-009-restricted-jcs-canonical-wire-encoding.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md), [ADR-036](ADR-036-canonical-device-key-specs-and-local-time-constants.md)
 
@@ -34,7 +34,7 @@ Partition `OQ-005` cleanly into **4 Core `mti_v1` algorithms** and a **5th Optio
    - `p256` (NIST P-256 ECDSA, compressed 33B pubkey, strict low-S raw 64B `r||s` over 32B `digest`),
    - `ed25519` (RFC 8032 strict cofactorless, rejecting small-order/non-canonical points and `S >= L`),
    - `ssh-ed25519` (deterministic 103B `PROTOCOL.sshsig` preimage: `b"SSHSIG" || str("seallink-v1") || str("") || str("sha512") || str(SHA512(digest32))`, verified live against stock OpenSSH `ssh-keygen -Y sign -n seallink-v1`).
-2. **Optional Module `webauthn-fido2` (`fido2-es256`, `fido2-eddsa`):** Disabled by default (`ACTION_UNSUPPORTED` on Step 9a). When enabled, enforces unconditional `UP = 1`, `AT = 0`, exact 37B (`ED = 0`) or strict RFC 8949 §4.2.1 deterministic CBOR map depth `<= 16` (`ED = 1`), strict I-JSON depth `<= 16` `clientDataJSON` (no BOM, duplicates, noncharacters, `NaN`/`Infinity`, `crossOrigin != true`, no `topOrigin`), strict `https://` origin binding to IPv4-free RFC-1035 `rp_id`, client-side DER-to-raw low-S normalization, and mandatory **locally configured `expected_rp_id`** on all 4 non-auth entrypoints (closing `D17-B13` cross-RP confused deputy).
+2. **Optional Module `webauthn-fido2` (`fido2-es256`, `fido2-eddsa`):** Disabled by default (`ACTION_UNSUPPORTED` on Step 9a). When enabled, enforces unconditional `UP = 1`, `AT = 0`, exact 37B (`ED = 0`) or strict RFC 8949 §4.2.1 deterministic CBOR map with combined tag+container depth `<= 16` (`ED = 1`, `D19-FIX-11`), strict I-JSON depth `<= 16` `clientDataJSON` (no BOM, duplicates, noncharacters, `NaN`/`Infinity`, `crossOrigin != true`, no `topOrigin`), strict `https://` origin binding to IPv4-free RFC-1035 `rp_id` (validated strictly against `RpIdStr`, with `allowed_origins` restricted exclusively to non-web native app origins such as `android:apk-key-hash:...` and rejecting `https://` web URLs per `D19-FIX-11`/`D19-FIX-12`), client-side DER-to-raw low-S normalization, and mandatory **locally configured `expected_rp_id`** on all 4 non-auth entrypoints (closing `D17-B13` cross-RP confused deputy).
 
 ## Consequences and Trade-offs
 

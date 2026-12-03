@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** B. Wire Format, Cryptography & Schemas
-- **History:** `draft.1` -> closed-schema parity hardened across `draft.7`–`draft.17`
+- **History:** `draft.1` -> closed-schema parity hardened across `draft.7`–`draft.17` -> `draft.19` (`D19-DEC-7A` `128 KB` ward envelope `max_bytes`; explicit `name-value.schema.json` `SL-IDEN-002` coexistence note)
 - **Normative Anchors:** [`SPEC-01 §3`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-010`, `SL-WIRE-011`, [`schemas/`](../schemas/)
 - **Related ADRs:** [ADR-009](ADR-009-restricted-jcs-canonical-wire-encoding.md), [ADR-013](ADR-013-portable-three-stage-wire-pipeline.md), [ADR-014](ADR-014-ten-normative-ssot-registries-and-core-isolation.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md)
 
@@ -29,7 +29,7 @@ Signed objects in SealLink participate simultaneously in logical references (`gr
    - **Object Identifier (`id` / `object_id`):** `SHA256(payload_bytes)` — signature-independent logical identifier over canonical JCS `payload` (or full document for unsigned objects).
    - **Typed Signing Digest (`digest` / `signing_digest`):** BIP-340 tagged hash `H_tag(payload.type, payload_bytes)` where `H_tag(tag, msg) = SHA256(SHA256(tag) || SHA256(tag) || msg)` using exact ASCII `payload.type` — per-type domain-separated 32-byte signing input.
    - **Content Address (`content_addr`):** `SHA256(signed_bytes)` — exact SHA-256 content address of the complete canonical JCS signed envelope (used for retrieval pins and signed-form on-chain anchors).
-2. **Strictly closed Draft 2020-12 JSON Schemas (`SL-WIRE-010`):** All 14 wire schemas enforce `additionalProperties: false` (or `unevaluatedProperties: false` on `allOf` compositions) and reject populated `extensions` (`WIRE_MEMBER`), verified mechanically by `speclint.py`.
+2. **Strictly closed Draft 2020-12 JSON Schemas (`SL-WIRE-010`) & calibrated byte caps (`D19-DEC-7A`):** All closed wire schemas enforce `additionalProperties: false` (or `unevaluatedProperties: false` on `allOf` compositions) and reject populated `extensions` (`WIRE_MEMBER`), verified mechanically by `speclint.py` (with the explicit, intentional exception of `schemas/name-value.schema.json`, which retains `additionalProperties: true` at the Namecoin name-value root so SealLink `link` records coexist peacefully with non-SealLink Namecoin fields per `SL-IDEN-002`). To accommodate full `8 × 32`-key guardian approval sets without shrinking `ThresholdPolicy <= 32`, `max_bytes` for the 4 ward-signable envelopes (`contract`, `grant`, `manifest`, `statement`) is calibrated to `131,072 B` (`128 KB`).
 
 ## Consequences and Trade-offs
 

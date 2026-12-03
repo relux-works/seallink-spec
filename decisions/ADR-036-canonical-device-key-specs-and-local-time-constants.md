@@ -1,8 +1,8 @@
 # ADR-036: Canonical `DeviceKeySpec` / `DeviceEntryKeySpec` (Zero Dual Encodings) and Verifier-Owned Time Constants (`OQ-010`–`OQ-015`)
 
-- **Status:** `Accepted (v1.0)` *(`OQ-010/011/013/014/015` empirical calibration before mainnet `chain-tested`: `Open provisional`)*
+- **Status:** `Accepted (v1.0)` *(`OQ-010/011/012/013/014/015`: all `decided` in `draft.19`)*
 - **Chapter:** F. Profiles, Modularity, Operations & Conformance
-- **History:** `draft.1` -> `draft.7` (`OQ-012 K=432` decided) -> `draft.16` (`Q7c` `DeviceKeySpec`/`DeviceEntryKeySpec`, removed `presence: bool` & explicit `"declared"`) -> `draft.17` (`SL-LDGR-015` verifier-owned `LAG`/`S`)
+- **History:** `draft.1` -> `draft.7` (`OQ-012 K=432` decided) -> `draft.16` (`Q7c` `DeviceKeySpec`/`DeviceEntryKeySpec`, removed `presence: bool` & explicit `"declared"`) -> `draft.17` (`SL-LDGR-015` verifier-owned `LAG`/`S`) -> `draft.19` (`OQ-010/011/013/014/015` promoted to `decided` in `OPEN-QUESTIONS.md §2`; Tier-2 SPV default `max_tip_age_seconds = 5400s`)
 - **Normative Anchors:** [`schemas/common.schema.json`](../schemas/common.schema.json), [`SPEC-02 §4`](../spec/SPEC-02-ledger-and-names.md), [`OPEN-QUESTIONS.md §2`](../OPEN-QUESTIONS.md), `SL-LDGR-008`, `SL-LDGR-015`
 - **Related ADRs:** [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-016](ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md), [ADR-029](ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md)
 
@@ -30,13 +30,13 @@ Two subtle consistency bugs surfaced during `draft.15` audits: (1) copying 6-alg
    - **`DeviceKeySpec`** (`AuthEntry`, `Grant.recipient(key)`, `RecipientRule(exact_key)`): omits `alg` for `bip340`; **forbids** `presence` on non-FIDO2 algorithms; **requires** `rp_id` + `presence ∈ {"up", "uv"}` on `fido2-*`.
    - **`DeviceEntryKeySpec`** (`DeviceEntry` in `sets.devices`): **requires** `presence ∈ {"none", "declared"}` on non-FIDO2 (with `ceiling <= 1` enforced when `presence == "none"`), and **requires** `rp_id` + `presence ∈ {"up", "uv"}` on `fido2-*`.
    - Monotonic presence order `none (0) < declared (1) < up (2) < uv (3)` rejects delegation weakening across `exact_key` / `exact_name` / `member_class` with **`GRANT_CHILD_WIDER`** (`SPEC-06 §3`), rejects live assertion/presence violations with **`WIRE_SIGNATURE`**, and rejects unattended `presence == "none"` L2 device commands with **`DEVICE_UNAUTHORIZED`**.
-2. **Verifier-owned provisional constants (`OPEN-QUESTIONS.md §2`):** `LAG = 1` (`OQ-010`), `S = 600s` (`OQ-011`), `tip_age = 3600s/5400s` (`OQ-013`), host override `D = 1008` (`OQ-014`), and `name_recovery` min delay `144` (`OQ-015`) are strictly local verifier configuration (never input-overridable).
+2. **Verifier-owned decided constants (`OPEN-QUESTIONS.md §2`, promoted in `draft.19`):** `LAG = 1` (`OQ-010`), `S = 600s` (`OQ-011`), `K = 432` (`OQ-012`), Risk Class 1/2 `tip_age = 3600s/5400s` plus Tier-2 SPV default `max_tip_age_seconds = 5400s` (`OQ-013`), host override `D = 1008` (`OQ-014`), and `name_recovery` min delay `144` (`1008` recommended, `OQ-015`) are locked as `decided` local verifier defaults (never overridable by untrusted `ChainViewSnapshot` inputs per `SL-LDGR-015`).
 
 ## Consequences and Trade-offs
 
-- **Benefits:** Zero dual wire encodings, ~500 fewer lines of schema duplication, uniform `WIRE_SIGNATURE` refusal semantics, and safe local calibration of operational timeouts without touching wire schemas.
+- **Benefits:** Zero dual wire encodings, ~500 fewer lines of schema duplication, uniform `WIRE_SIGNATURE` refusal semantics, and frozen verifier-owned operational defaults without snapshot tampering risk.
 - **Costs / Accepted Limits:** Two distinct `$defs` (`DeviceKeySpec` vs. `DeviceEntryKeySpec`) reflect the genuine semantic difference between unattended daemons (`DeviceEntry`) and interactive auth/grant keys.
 
 ## Reconsideration / Evolution Path (`v2` / SLIP)
 
-Key-spec schemas are frozen for v1.0. Operational numbers `OQ-010/011/013/014/015` may be empirically tuned between `rc1` and `v1.0` without any wire-format change.
+Key-spec schemas and v1.0 operational defaults `OQ-010`–`OQ-015` are decided for v1.0; future `LedgerBindingProfile` SLIPs can specify alternative block-time constants for non-Namecoin ledgers without wire-format changes.

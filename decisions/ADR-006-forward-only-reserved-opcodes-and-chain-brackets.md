@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** A. Architecture, L1 Ledger & Threat Model
-- **History:** `draft.6` (observation brackets) -> `draft.10` (`0x15`–`0x2f` split) -> `draft.16` (removal of retroactive `0x1b`–`0x1f`) -> `draft.17` (`blocks[block_hash] == confirmed_height`)
+- **History:** `draft.6` (observation brackets) -> `draft.10` (`0x15`–`0x2f` split) -> `draft.16` (removal of retroactive `0x1b`–`0x1f`) -> `draft.17` (`blocks[block_hash] == confirmed_height`) -> `draft.19` (`D19-DEC-2C` fail-closed `ChainView.absent_txids` non-existence attestation)
 - **Normative Anchors:** [`SPEC-02 §2.2, §4, §5.2`](../spec/SPEC-02-ledger-and-names.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-LDGR-008`, `SL-LDGR-015`
 - **Related ADRs:** [ADR-004](ADR-004-utxo-seals-and-typed-opreturn-actions.md), [ADR-023](ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md), [ADR-036](ADR-036-canonical-device-key-specs-and-local-time-constants.md)
 
@@ -26,8 +26,8 @@ Two subtle Ledger-layer threats surfaced across `draft.10`–`draft.16`: (1) how
 
 ## Decision
 
-1. **Opcode reservation split (`registry/opreturn-actions.json`):** Collapse `0x1b`–`0x1f` into a single strictly **`critical_forward_only`** range **`0x15`–`0x1f`**: any unknown opcode in `0x15`–`0x1f` confirmed at `h_frame` fails closed (`CHAIN_FRAME_INVALID`) for live operations and anchors at `h_anchor >= h_frame`, while preserving historical proofs anchored strictly at `h_anchor < h_frame`. Range **`0x20`–`0x2f`** remains **`advisory_ignorable`**.
-2. **Observation brackets & active-block binding (`SPEC-02 §2.2, §4`, `SL-LDGR-015`):** Require `blocks[tx.block_hash] == tx.confirmed_height` for every confirmed transaction, enforce dual tip-age (`max(now - tip_header_time, now - tip_first_sight)`), monotonic `clock_watermark`, comparison-node `LAG`, and an opening/closing observation bracket (`require_observation_bracket = True`) with unified `decision_now` in `pre_effect_recheck`.
+1. **Opcode reservation split (`registry/opreturn-actions.json`):** Collapse `0x1b`–`0x1f` into a single strictly **`critical_forward_only`** range **`0x15`–`0x1f`**: any unknown opcode in `0x15`–`0x1f` confirmed at `h_frame` fails closed (**`ORIGIN_STATUS_INCOMPLETE`**) for live operations and anchors at `h_anchor >= h_frame`, while preserving historical proofs anchored strictly at `h_anchor < h_frame` (whereas reserved `0x06` or unknown opcodes outside `0x15`–`0x2f` refuse `CHAIN_FRAME_INVALID`). Range **`0x20`–`0x2f`** remains **`advisory_ignorable`**.
+2. **Observation brackets, active-block binding, & `absent_txids` (`SPEC-02 §2.2, §4`, `SL-LDGR-015`, `D19-DEC-2C`):** Require `blocks[tx.block_hash] == tx.confirmed_height` for every confirmed transaction, enforce dual tip-age (`max(now - tip_header_time, now - tip_first_sight)`), monotonic `clock_watermark`, comparison-node `LAG`, an opening/closing observation bracket (`require_observation_bracket = True`) with unified `decision_now` in `pre_effect_recheck`, and explicit `ChainView.absent_txids` non-existence attestation (so missing `0x13` target `b2_reg_txid` lookups fail closed `CHAIN_DATA_MISSING` unless explicitly proven absent on-chain).
 
 ## Consequences and Trade-offs
 
