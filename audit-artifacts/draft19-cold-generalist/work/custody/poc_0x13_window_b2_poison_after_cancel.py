@@ -13,7 +13,10 @@ at a height <= h_13+D-1 therefore returns `ORIGIN_STATUS_INCOMPLETE` for every l
 The cancel / intercept that the prose says resolves the rebind "immediately" is never reached, B_1 is not
 restored, and a valid 0x0c recovery cannot mature. Three published vectors MANDATE this outcome with the 0x10
 cancel confirmed 50..93 blocks BEFORE the poison. The `0x15..0x1f` test is not even bounded below: a reserved
-frame that sits in B_2's history BEFORE T_offer (S6/S7) kills the origin the moment the 0x13 confirms.
+frame that sits in B_2's history BEFORE T_offer (S6/S7) kills the origin the moment the 0x13 confirms. And the
+prose-mandated "truncated b2_reg at h_13 -> fail closed" test (SPEC-04 lines 237, 260; verifier 5946-5947) runs
+BEFORE the consent test, so an UNCONSENTED 0x13 naming any stranger registration whose lineage is truncated
+has the same effect (S8): one transaction by the P_1 holder, zero cooperation, recovery blocked forever.
 
 Attack (ADR-021's own threat model): thief with hot key P_1 emits T_offer on his own B_2 + T_rebind (0x13).
 Owner cancels with 0x10 / institutions intercept with 0x0c exactly as designed. Thief then publishes ONE 0x15
@@ -201,6 +204,24 @@ def add_intercept(fx: dict[str, Any], h: int) -> None:
     fx["origin_bundle"]["recovery_bindings"] = [b3]
 
 
+def unconsented_0x13_to_truncated_stranger(*, truncated: bool) -> dict[str, Any]:
+    """P_1 holder writes ONE owner-authored 0x13 (delay 144) naming a stranger's registration; no T_offer, no consent input."""
+    fx = base()
+    pol = {"kind": "key", "pk": sl.compressed_pubkey(sl.deterministic_privkey("custody-02:stranger"))}
+    reg = {"txid": h32("stranger-reg"), "vout": 0}
+    fx["chain"]["names"]["d/stranger"] = sv.make_name_history("d/stranger", reg, pol, {}, first_height=749100, update_height=749200)
+    if truncated:  # e.g. the stranger once wrote a binary value / moved the name to a legacy script at 749300
+        fx["chain"]["names"]["d/stranger"].update({"history_truncated": True, "first_error_height": 749300})
+    frame = sl.encode_opreturn(0x13, h32("arbitrary-cand"), b2_reg_txid_hex=reg["txid"], b2_reg_vout=0, delay_blocks=144).hex()
+    fx["chain"]["names"]["id/alice-v1"]["updates"][-1]["opreturn_hex"] = frame
+    tx13 = fx["chain"]["txs"][fx["_t_rebind_txid"]]
+    tx13["opreturn_hex"] = frame
+    tx13["inputs"] = [i for i in tx13["inputs"] if i["prev_txid"] != fx["_t_offer_txid"]]
+    fx["chain"]["txs"][fx["_t_offer_txid"]]["outputs"]["2"].pop("spent_by_txid", None)
+    fx["origin_bundle"]["voluntary_rebind_bindings"] = []
+    return fx
+
+
 def inp(fx: dict[str, Any], **kw: Any) -> dict[str, Any]:
     d = {"chain": fx["chain"], "origin_bundle": fx["origin_bundle"], "trusted_origin_issuer_pins": fx["trusted_origin_issuer_pins"]}
     d.update(kw)
@@ -248,9 +269,16 @@ def part_attack() -> bool:
     fx = base(); insert_pre_offer_0x15(fx, 749420); add_b1_cancel(fx, 749510)
     res["C4"] = run(inp(fx, at_height=749499))
     print("C4 control : same chain evaluated at_height 749499 (one block before the 0x13)  ->", res["C4"])
+    print("-- zero-consent variant (prose-mandated, SPEC-04:237/260): an UNCONSENTED 0x13 naming any registration whose lineage is truncated <= h_13 --")
+    fx = unconsented_0x13_to_truncated_stranger(truncated=True); add_intercept(fx, 749510)
+    res["S8"] = run(inp(fx, expect_active_name="id/alice-rescue"))
+    print("S8 attack  : 0x13 @749500 (no T_offer, stranger's name truncated @749300) + valid 0x0c @749510 ->", res["S8"])
+    fx = unconsented_0x13_to_truncated_stranger(truncated=False); add_intercept(fx, 749510)
+    res["C5"] = run(inp(fx, expect_active_name="id/alice-rescue"))
+    print("C5 control : same, stranger's lineage complete (0x13 inert: no consent) + valid 0x0c @749510   ->", res["C5"])
     inc = ("REFUSE", "ORIGIN_STATUS_INCOMPLETE")
     adm = ("ADMIT_AUTONOMOUS", None)
-    return all(res[k] == adm for k in ("C1", "C2", "C3", "C4")) and all(res[k] == inc for k in ("S1", "S2", "S3", "S4", "S5", "S6", "S7"))
+    return all(res[k] == adm for k in ("C1", "C2", "C3", "C4", "C5")) and all(res[k] == inc for k in ("S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"))
 
 
 def main() -> int:

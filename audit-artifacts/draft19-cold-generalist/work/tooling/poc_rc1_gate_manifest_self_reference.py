@@ -6,7 +6,7 @@ Citations
   .github/workflows/release.yml:42-43   TAG_COMMIT = refs/tags/<TAG>^{commit}; `git checkout --detach TAG_COMMIT`
   .github/workflows/release.yml:69-88   for ^vX.Y.Z(-rcN)?$ tags: read `conformance/independent-verification.json`
                                         FROM THE CHECKED-OUT TAG TREE and require doc["commit"] == TAG_COMMIT (line 77)
-  CHANGELOG.md:34                       "unified the v1.0.0-rc1 independent Go AND Rust dual-implementation gate in
+  CHANGELOG.md:19                       "unified the v1.0.0-rc1 independent Go AND Rust dual-implementation gate in
                                         CONFORMANCE.md/OPEN-QUESTIONS.md/.github/workflows/release.yml"
 
 A git commit id is a hash over (tree, parents, author, committer, message); the tree hashes the manifest blob. So the

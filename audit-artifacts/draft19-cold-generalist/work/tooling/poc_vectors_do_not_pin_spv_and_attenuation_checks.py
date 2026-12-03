@@ -7,10 +7,10 @@ slot, or a delegation check where ANY child `eq` "narrows" a parent `eq` all pas
 Why it matters for the freeze
   CONFORMANCE.md:64 / OPEN-QUESTIONS.md:21  the rc1 gate is "Go and Rust pass 100% of all 9 vectors/*.json suites";
   the vectors are therefore the ONLY oracle for the clean-room implementations (they cannot run Python `self_test()`).
-  CHANGELOG.md:6-7  reports `--vectors-only` 24.1% (266/1102) on tools/seallink_ref.py and describes the survivors as
+  CHANGELOG.md:7  reports `--vectors-only` 24.1% (266/1102) on tools/seallink_ref.py and describes the survivors as
   "generator/signer/raw-tx/CAuxPow/CBOR edge sites" — the lead auditor's own run (logs/mutation_ref_vectors_only.json:
   266/1102, 520 uncovered + 288 covered-but-surviving) shows they include the verification predicates below.
-  .github/workflows/ci.yml:91-117  runs `--vectors-only` for `verifier` only; `conformance/floor.json:60-62` ("ref": 24.0)
+  .github/workflows/ci.yml:91-117  runs `--vectors-only` for `verifier` only; `conformance/floor.json:58-60` ("ref": {"all": 24.0})
   is read by nothing.
 
 Sabotaged checks (exact single-token edits of tools/seallink_ref.py, applied in memory only; each equals a mutant that

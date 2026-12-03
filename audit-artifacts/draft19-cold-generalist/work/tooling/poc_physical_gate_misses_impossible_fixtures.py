@@ -3,7 +3,7 @@
 that cannot exist on any Namecoin chain.
 
 Claim under test
-  CHANGELOG.md:3-4 / :33  "upgrading every positive conformance fixture and sequential trace (trace-01..04) to a
+  CHANGELOG.md:7 / :19    "upgrading every positive conformance fixture and sequential trace (trace-01..04) to a
   100% physically mineable single active Namecoin UTXO chain (enforced mechanically by tools/speclint.py)" ...
   "enforcing single-active-UTXO mineability, funding_h < spend_h, indexed outputs[], and consistent block MTPs".
 

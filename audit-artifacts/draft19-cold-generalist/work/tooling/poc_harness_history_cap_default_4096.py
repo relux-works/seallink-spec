@@ -10,7 +10,7 @@ Citations
   vectors/RUNNERS.md:40                 default "Max name-history walk entries | profile.max_name_history_entries | 16384"
   tools/seallink_verifier.py:1529,1764  profile / verifier default 16384
   tools/build_security_suite.py:76      harness: `max_history_steps=inp.get("max_history_steps", 4096)`
-  CHANGELOG.md:18-19                    D19-DEC-3 "lifted consensus LedgerBindingProfile.max_name_history_entries to 16384"
+  CHANGELOG.md:12                       D19-DEC-3 "lifted consensus LedgerBindingProfile.max_name_history_entries to 16384"
 
 Method: take the published ADMIT case `d7-b01-control-owner-mailbox-admit`, lengthen the issuer's owner-authored
 `SIGHASH_ALL` update chain (all else unchanged), and execute it (a) through the reference harness with its default

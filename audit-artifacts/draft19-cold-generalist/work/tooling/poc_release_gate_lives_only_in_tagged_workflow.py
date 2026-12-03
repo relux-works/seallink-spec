@@ -10,7 +10,7 @@ Citations
   .github/workflows/release.yml:262-274  job `deploy_site` forwards `secrets.CLOUDFLARE_API_TOKEN`
   .github/workflows/deploy-site.yml:30-35 `workflow_dispatch` — dispatchable from any ref's copy of the file
   .github/workflows/deploy-site.yml:161-180 job `deploy` consumes the Cloudflare secrets with no `environment:`
-  CHANGELOG.md:44-45                     "Blocked tag-name replay spoofing ... eliminated tag-mutation TOCTOU"
+  CHANGELOG.md:26                        "Blocked tag-name replay spoofing ... eliminated tag-mutation TOCTOU"
 
 Consequence: any principal with repository write access (it need not hold the ALLOWED_SIGNERS key — e.g. an
 automation/bot account) can push `refs/tags/v1.0.0` (or dispatch `deploy-site` from a branch) pointing at a commit

@@ -4,7 +4,7 @@
 Citations
   conformance/floor.json:2        description: "Minimum monotonic conformance floors enforced by tools/speclint.py and
                                   tools/mutation_audit.py"
-  conformance/floor.json:45-64    `mutation_min_kill_pct` (full 100.0; vectors_only verifier 98.5..99.5; ref "all": 24.0)
+  conformance/floor.json:44-62    `mutation_min_kill_pct` (full 100.0; vectors_only verifier 98.5..99.5; ref "all": 24.0)
   tools/mutation_audit.py:154-160 `_load_min_sites_floor()` reads ONLY `mutation_min_sites`
   tools/mutation_audit.py:1494    exit status depends solely on the CLI flag `--min-kill-pct`
   tools/speclint.py:2087-2105     floor checks: counts only (and a non-int / missing key silently disables its check)

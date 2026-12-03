@@ -5,7 +5,7 @@ first execution on GitHub's runners FAILED both the Release run and the CI run p
 published `v1.0.0-draft.19`. A gate whose verdict flips on a retry is not evidence about the tree.
 
 Citations
-  CHANGELOG.md:5-6                         claims `--vectors-only`: boundary 356/357 [99.7%], logic 638/641 [99.5%], "0 timeouts"
+  CHANGELOG.md:7                           claims `--vectors-only`: boundary 356/357 [99.7%], logic 638/641 [99.5%], "0 timeouts"
   .github/workflows/ci.yml:91-117          vectors-only job matrix + per-mode `--min-kill-pct` (98.5 / 99.3 / 99.5 / 99.3)
   .github/workflows/release.yml:151-182    same matrix gating `publish` (line 186 `needs: [...]`)
   tools/mutation_audit.py:1272             every mutant's forked oracle gets `timeout_s=120.0`
