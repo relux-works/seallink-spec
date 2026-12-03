@@ -1,0 +1,10 @@
+[EXTRACTED] release.yml:28 outer_re = ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$
+[EXTRACTED] release.yml:69 rc_re    = ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$
+[EXPLOIT] tag=v1.0.0-rc.1      -> outer_allowed=True, rc_gate_enforced=False
+[EXPLOIT] tag=v1.0.0-rc.2      -> outer_allowed=True, rc_gate_enforced=False
+[EXPLOIT] tag=v1.0.0-beta.1    -> outer_allowed=True, rc_gate_enforced=False
+[EXPLOIT] tag=v1.0.0-alpha.1   -> outer_allowed=True, rc_gate_enforced=False
+[EXPLOIT] tag=v1.0.0-pre1      -> outer_allowed=True, rc_gate_enforced=False
+[CONTROL] tag=v1.0.0-rc1       -> outer_allowed=True, rc_gate_enforced=True
+[CONTROL] tag=v1.0.0           -> outer_allowed=True, rc_gate_enforced=True
+PASS: PoC M-02 reproduced dotted RC / non-draft prerelease bypass of release.yml Go+Rust gate.

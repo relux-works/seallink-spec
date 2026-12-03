@@ -1,0 +1,6 @@
+[PHASE 1] Rev 1 mempool halt observed -> slot 1 state='halted', closures=['guardian_slot:03d2e5779352bc15e9d3b246789265fe3e08ce72fe576329db749900a4f45476:1:b4cd51df66fda124ac58925ae7c2a90fc45589316c6be08c9dc3e226d63e1e51:1']
+[PHASE 2] Rev 1 after halt eviction   -> slot 1 state='halted'
+[EXPLOIT] Rev 2 renumbered to slot 2  -> slot 2 state='active' (RESURRECTED!)
+[IMPACT]  verify_ward_approvals(revoked G1 in slot 2) -> ok=True, code=None, details={'derived_event_class': 'routine_read', 'verified_slots': [2], 'verified_guardians': ['id/g1'], 'verified_revision': 2}
+[CONTROL] Rev 2 same slot 1           -> slot 1 state='halted', ward_approvals=(False, GUARDIAN_INACTIVE)
+PASS: PoC M-01 reproduced durable halted guardian resurrection via 0x0f slot renumbering + negative control verified.

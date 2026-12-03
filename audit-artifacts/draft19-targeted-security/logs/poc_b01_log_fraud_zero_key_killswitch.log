@@ -1,0 +1,7 @@
+[EXPLOIT] verify_log_fraud(zero-key Mode 4) -> verdict=ADMIT, code=None, details={'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'invalid_checkpoint_chain', 'fraud_proven': True, 'log_id': '5bfd6e60ac5d68dd61f24f4f624140f8db3030df0aff0d2e29f55e29d0246e4c'}
+[IMPACT]  post-attack verify_log_checkpoint -> verdict=REFUSE, code=LOG_COMPROMISED
+[IMPACT]  post-attack verify_credential     -> verdict=REFUSE, code=LOG_COMPROMISED
+[EXPLOIT] arbitrary notary log_id kill      -> verdict=ADMIT, details={'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'invalid_checkpoint_chain', 'fraud_proven': True, 'log_id': '1ebe14c40698625da15f9ac30d065491d6a4924a42d0b73923e5d5c616630576'}
+[CONTROL] valid checkpoint bytes in raw_hex -> verdict=REFUSE, code=CHAIN_FRAME_INVALID
+[CONTROL] parsed cp_next with spoofed gen   -> verdict=REFUSE, code=CHAIN_FRAME_INVALID
+PASS: PoC B-01 reproduced zero-key global 0x14 log kill-switch + negative controls verified.

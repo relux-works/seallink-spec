@@ -1,0 +1,4 @@
+[L-01a BUG]     verify_federation_disclosure(origin-bound guardian) -> verdict=REFUSE, code=GUARDIAN_INACTIVE
+[L-01a CONTROL] verify_federation_disclosure(plain guardian)        -> verdict=ADMIT
+[L-01b DRIFT]   SPEC-05 §6 claims schema enforces seq<=4096, but schemas/log.schema.json seq={'$ref': 'common.schema.json#/$defs/PositiveUint53', 'description': 'Hard verifier-enforced sequence cap seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096 on both cold and stateful paths, D19-DEC-1A); operators rotate via terminal handover before reaching seq = 4096.'}
+PASS: PoC L-01 reproduced L-01a & L-01b residual discrepancies + negative controls verified.

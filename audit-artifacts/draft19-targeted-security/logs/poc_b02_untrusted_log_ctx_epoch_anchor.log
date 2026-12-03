@@ -1,0 +1,5 @@
+[CONTROL] clean log_ctx (expected_log_id=L0, L0 closed) -> verdict=REFUSE, code=LOG_COMPROMISED
+[EXPLOIT] log_ctx['trusted_epoch_anchor'] (verify_credential) -> verdict=ADMIT, details={'denial_key': 'cred:3133a26d16f6b61cf0a72be7b1baf9939f4fe9072eda6d136351797dc7159b17|*', 'frozen_by_log_seal': False, 'head_denials_root': 'eb70f696a4410a79b11b5d39d4ed57f16bf79a5dda3a630a98afcfc3caccdd16', 'head_height': 70, 'item_height': 70, 'log_id': '9685f36f51b7850f433a02983ff8ee2e3558ec5cfd73807cf441453e3bf5f3fb', 'pred_cps_by_lid': {}, 'valid_log_ids': ['916f2fc859895af4a58ae8887f3a5b95fed2af1756870b167abe3603e7fd608f', '9685f36f51b7850f433a02983ff8ee2e3558ec5cfd73807cf441453e3bf5f3fb']}
+[CONTROL] clean notary log_ctx -> verdict=REFUSE, code=LOG_COMPROMISED
+[EXPLOIT] injected notary log_ctx['trusted_epoch_anchor'] -> verdict=ADMIT
+PASS: PoC B-02 reproduced untrusted log_ctx['trusted_epoch_anchor'] full 0x14 bypass + negative controls verified.
