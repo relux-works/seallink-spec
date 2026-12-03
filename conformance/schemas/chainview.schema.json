@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.18/conformance/schemas/chainview.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.19/conformance/schemas/chainview.schema.json",
   "title": "SealLink Conformance Harness ChainView Observation Snapshot ABI",
   "description": "Test-harness and cold-adapter ChainView observation snapshot ABI (SPEC-02 §2.2, SL-LDGR-015). Intentionally kept outside normative wire schemas/ because ChainViewSnapshot is a local verifier adapter interface, not an on-the-wire signed protocol object.",
   "$ref": "#/$defs/ChainViewSnapshot",
@@ -10,9 +10,9 @@
       "additionalProperties": false,
       "required": ["hash", "height"],
       "properties": {
-        "hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
-        "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "now": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" }
+        "hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
+        "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "now": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" }
       }
     },
     "ChainViewComparisonPeer": {
@@ -24,8 +24,8 @@
           "properties": {
             "id": { "type": "string", "minLength": 1, "maxLength": 128, "not": { "pattern": "\n" } },
             "healthy": { "const": true },
-            "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-            "hash_at_tip": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" }
+            "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+            "hash_at_tip": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" }
           }
         },
         {
@@ -35,8 +35,8 @@
           "properties": {
             "id": { "type": "string", "minLength": 1, "maxLength": 128, "not": { "pattern": "\n" } },
             "healthy": { "const": false },
-            "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-            "hash_at_tip": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" }
+            "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+            "hash_at_tip": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" }
           }
         }
       ]
@@ -47,13 +47,13 @@
       "required": ["script_pubkey_hex", "value_sat"],
       "properties": {
         "script_pubkey_hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 20000, "not": { "pattern": "\n" } },
-        "value_sat": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Vout" }
+        "value_sat": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Vout" }
       }
     },
     "ChainViewOwnerPolicy": {
       "oneOf": [
-        { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/ScriptPolicy" },
+        { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/ScriptPolicy" },
         {
           "type": "object",
           "additionalProperties": false,
@@ -79,8 +79,8 @@
       "additionalProperties": false,
       "required": ["txid", "vout", "sighash_bytes", "witness_policy"],
       "properties": {
-        "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
-        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Vout" },
+        "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
+        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Vout" },
         "sighash_bytes": {
           "type": "array",
           "maxItems": 32,
@@ -96,12 +96,12 @@
       "description": "Confirmed active-chain name history update requiring both confirmed_height and block_hash (D19-FIX-20).",
       "properties": {
         "op": { "type": "string", "enum": ["NAME_FIRSTUPDATE", "NAME_UPDATE"] },
-        "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
-        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Vout" },
-        "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+        "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
+        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Vout" },
+        "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
         "block_time": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53",
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53",
           "description": "BIP-113 median time past MTP(11) of the confirming block (never single-block header.time)."
         },
         "version": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
@@ -119,12 +119,12 @@
       "required": ["op", "txid", "vout", "output_script_hex", "owner_policy"],
       "properties": {
         "op": { "type": "string", "enum": ["NAME_FIRSTUPDATE", "NAME_UPDATE"] },
-        "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
-        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Vout" },
-        "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+        "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
+        "vout": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Vout" },
+        "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
         "block_time": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53",
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53",
           "description": "BIP-113 median time past MTP(11) of the confirming block (never single-block header.time)."
         },
         "version": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
@@ -146,7 +146,7 @@
           "additionalProperties": false,
           "required": ["unparseable"],
           "properties": {
-            "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+            "txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
             "unparseable": { "const": true }
           }
         }
@@ -157,12 +157,12 @@
       "additionalProperties": false,
       "required": ["registration", "updates"],
       "properties": {
-        "registration": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Outpoint" },
+        "registration": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Outpoint" },
         "updates": { "type": "array", "items": { "$ref": "#/$defs/ChainViewConfirmedNameUpdate" } },
         "expired": { "type": "boolean" },
-        "expires_at_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
+        "expires_at_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
         "history_truncated": { "type": "boolean" },
-        "first_error_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
+        "first_error_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
         "mempool_updates": { "type": "array", "items": { "$ref": "#/$defs/ChainViewMempoolUpdate" } }
       }
     },
@@ -171,7 +171,7 @@
       "additionalProperties": false,
       "required": ["prev_txid", "prev_vout"],
       "properties": {
-        "prev_txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+        "prev_txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
         "prev_vout": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
         "script_sig_hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 20000, "not": { "pattern": "\n" } },
         "sequence": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
@@ -195,8 +195,8 @@
       "required": ["script_pubkey_hex"],
       "properties": {
         "script_pubkey_hex": { "type": "string", "pattern": "^([0-9a-f]{2})*$", "maxLength": 20000, "not": { "pattern": "\n" } },
-        "value_sat": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "spent_by_txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+        "value_sat": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "spent_by_txid": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
         "absent_from_utxo": { "type": "boolean" }
       }
     },
@@ -204,12 +204,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
+        "confirmed_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
         "in_mempool": { "type": "boolean" },
         "mempool": { "type": "boolean" },
-        "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+        "block_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
         "block_time": {
-          "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53",
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53",
           "description": "BIP-113 median time past MTP(11) of the confirming block (never single-block header.time)."
         },
         "version": { "type": "integer", "minimum": 0, "maximum": 4294967295 },
@@ -238,8 +238,8 @@
       "properties": {
         "start": { "$ref": "#/$defs/ChainViewTipRef" },
         "end": { "$ref": "#/$defs/ChainViewTipRef" },
-        "tip_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
-        "tip_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" }
+        "tip_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
+        "tip_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" }
       }
     },
     "ChainViewSnapshot": {
@@ -252,23 +252,23 @@
         "observation_bracket", "comparison_peers", "blocks", "txs", "names"
       ],
       "properties": {
-        "network": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Network" },
-        "genesis": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
-        "tip_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "tip_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
-        "tip_header_time": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "tip_first_sight": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "tip_median_time_past": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "now": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-        "clock_watermark": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
+        "network": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Network" },
+        "genesis": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
+        "tip_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "tip_hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
+        "tip_header_time": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "tip_first_sight": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "tip_median_time_past": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "now": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+        "clock_watermark": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
         "clock_source": { "type": "string", "enum": ["operational_utc", "operational_persisted", "operational_memory", "regtest_deterministic"] },
         "credible_utc_interval": {
           "type": "array",
           "minItems": 2,
           "maxItems": 2,
-          "items": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" }
+          "items": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" }
         },
-        "best_header_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
+        "best_header_height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
         "in_ibd": { "type": "boolean" },
         "txindex": { "type": "boolean" },
         "node_reachable": { "type": "boolean" },
@@ -280,7 +280,7 @@
             "consistent": { "type": "boolean" },
             "start": { "$ref": "#/$defs/ChainViewTipRef" },
             "end": { "$ref": "#/$defs/ChainViewTipRef" },
-            "attempts": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/PositiveUint53" },
+            "attempts": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/PositiveUint53" },
             "pre_effect_rechecked": { "type": "boolean" },
             "pre_effect_start": { "$ref": "#/$defs/ChainViewTipRef" },
             "pre_effect_end": { "$ref": "#/$defs/ChainViewTipRef" },
@@ -293,11 +293,11 @@
           "additionalProperties": false,
           "required": ["hash", "height"],
           "properties": {
-            "hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
-            "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-            "now": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-            "header_time": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" },
-            "first_sight": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" }
+            "hash": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
+            "height": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+            "now": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+            "header_time": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" },
+            "first_sight": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" }
           }
         },
         "comparison_peers": {
@@ -306,11 +306,11 @@
         },
         "blocks": {
           "type": "object",
-          "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" }
+          "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" }
         },
         "block_times": {
           "type": "object",
-          "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Uint53" }
+          "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Uint53" }
         },
         "txs": {
           "type": "object",
@@ -318,7 +318,7 @@
         },
         "absent_txids": {
           "type": "array",
-          "items": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/common.schema.json#/$defs/Hex64" },
+          "items": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/common.schema.json#/$defs/Hex64" },
           "description": "Transaction IDs positively proven non-existent by a txindex=1 node (RPC -5), enabling fail-closed inertness verification on 0x13 b2_reg_txid (D19-DEC-2C)."
         },
         "names": {
@@ -334,7 +334,7 @@
         },
         "manifests": {
           "type": "object",
-          "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.18/schemas/manifest.schema.json" }
+          "additionalProperties": { "$ref": "https://seallink.org/releases/v1.0.0-draft.19/schemas/manifest.schema.json" }
         }
       }
     }

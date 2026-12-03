@@ -101,19 +101,30 @@ def _normative_registry_files(root: Path = ROOT) -> list[Path]:
     return files
 
 
-def build_bundle(version: str) -> str:
-    spec_files = sorted((ROOT / "spec").glob("SPEC-*.md"))
-    profile_files = sorted((ROOT / "profiles").glob("PROFILE-*.md"))
+def build_bundle(version: str, root: Path = ROOT) -> str:
+    root = root.resolve()
+    spec_files = sorted((root / "spec").glob("SPEC-*.md"))
+    profile_files = sorted((root / "profiles").glob("PROFILE-*.md"))
     governance_files = [
-        p for p in (ROOT / "CONFORMANCE.md", ROOT / "OPEN-QUESTIONS.md", ROOT / "SLIP-TEMPLATE.md")
+        p for p in (root / "CONFORMANCE.md", root / "OPEN-QUESTIONS.md", root / "SLIP-TEMPLATE.md")
         if p.exists()
     ]
-    registry_files = _normative_registry_files(ROOT)
-    # Exclude conformance test-harness schema (runner-contract.schema.json) from the human-readable spec Markdown bundle; keep strictly the 14 normative wire schemas.
-    schema_files = sorted(p for p in (ROOT / "schemas").glob("*.schema.json") if p.name != "runner-contract.schema.json")
-    guide_files = sorted((ROOT / "guides").glob("GUIDE-*.md"))
-    inventory_file = ROOT / "archive" / "rule-inventory.md"
-    vector_files = sorted((ROOT / "vectors").glob("*.json"))
+    registry_files = _normative_registry_files(root)
+    wire_schema_files = sorted(p for p in (root / "schemas").glob("*.schema.json") if p.name != "runner-contract.schema.json")
+    # D19-FIX-19 (R184 L-2): Also include companion conformance schemas & RUNNERS.md contract!
+    conformance_schema_files = [
+        p
+        for p in (
+            root / "schemas" / "runner-contract.schema.json",
+            root / "conformance" / "schemas" / "chainview.schema.json",
+        )
+        if p.is_file()
+    ]
+    schema_files = wire_schema_files + conformance_schema_files
+    runners_file = root / "vectors" / "RUNNERS.md"
+    guide_files = sorted((root / "guides").glob("GUIDE-*.md"))
+    inventory_file = root / "archive" / "rule-inventory.md"
+    vector_files = sorted((root / "vectors").glob("*.json"))
 
     parts: list[str] = []
 
@@ -131,40 +142,43 @@ def build_bundle(version: str) -> str:
     toc.append("**Part I — Normative Core Specifications**")
     for p in spec_files:
         title = first_heading(p)
-        toc.append(f"- [{title}](#{github_anchor(title)}) (`{p.relative_to(ROOT)}`)")
+        toc.append(f"- [{title}](#{github_anchor(title)}) (`{p.relative_to(root)}`)")
 
     if profile_files:
         toc.append("\n**Part II — Standard Profiles**")
         for p in profile_files:
             title = first_heading(p)
-            toc.append(f"- [{title}](#{github_anchor(title)}) (`{p.relative_to(ROOT)}`)")
+            toc.append(f"- [{title}](#{github_anchor(title)}) (`{p.relative_to(root)}`)")
 
     if governance_files:
         toc.append("\n**Part III — Conformance, Open Questions, and SLIP Governance**")
         for p in governance_files:
             title = first_heading(p)
-            toc.append(f"- [{title}](#{github_anchor(title)}) (`{p.relative_to(ROOT)}`)")
+            toc.append(f"- [{title}](#{github_anchor(title)}) (`{p.relative_to(root)}`)")
 
     toc.append("\n**Part IV — Machine-Readable Registries (Normative SSOT)**")
     for p in registry_files:
         heading = f"Registry: {p.name}"
-        toc.append(f"- [{heading}](#{github_anchor(heading)}) (`{p.relative_to(ROOT)}`)")
+        toc.append(f"- [{heading}](#{github_anchor(heading)}) (`{p.relative_to(root)}`)")
 
-    toc.append("\n**Part V — Formal Wire JSON Schemas (Normative SSOT)**")
+    toc.append("\n**Part V — Formal Wire & Conformance JSON Schemas (Normative SSOT)**")
     for p in schema_files:
         heading = f"Schema: {p.name}"
-        toc.append(f"- [{heading}](#{github_anchor(heading)}) (`{p.relative_to(ROOT)}`)")
+        toc.append(f"- [{heading}](#{github_anchor(heading)}) (`{p.relative_to(root)}`)")
 
-    if guide_files:
-        toc.append("\n**Part VI — Informative Implementation Guides**")
+    if guide_files or runners_file.is_file():
+        toc.append("\n**Part VI — Informative Implementation Guides & Conformance Runner Contract**")
         for p in guide_files:
             title = first_heading(p)
-            toc.append(f"- [{title}](#{github_anchor(title)}) (`{p.relative_to(ROOT)}`)")
+            toc.append(f"- [{title}](#{github_anchor(title)}) (`{p.relative_to(root)}`)")
+        if runners_file.is_file():
+            title = first_heading(runners_file)
+            toc.append(f"- [{title}](#{github_anchor(title)}) (`{runners_file.relative_to(root)}`)")
 
     if inventory_file.exists():
         title = first_heading(inventory_file)
         toc.append("\n**Appendix A — Migration Traceability**")
-        toc.append(f"- [{title}](#{github_anchor(title)}) (`{inventory_file.relative_to(ROOT)}`)")
+        toc.append(f"- [{title}](#{github_anchor(title)}) (`{inventory_file.relative_to(root)}`)")
 
     if vector_files:
         toc.append("\n**Appendix B — Conformance Vector Manifest**")
@@ -197,21 +211,24 @@ def build_bundle(version: str) -> str:
     for p in registry_files:
         parsed = json.loads(p.read_text(encoding="utf-8"))
         pretty = json.dumps(parsed, indent=2, ensure_ascii=False)
-        parts.append(f"### Registry: {p.name}\n\n*Source:* `{p.relative_to(ROOT)}`\n\n```json\n{pretty}\n```\n")
+        parts.append(f"### Registry: {p.name}\n\n*Source:* `{p.relative_to(root)}`\n\n```json\n{pretty}\n```\n")
 
     # Part V: Schemas
-    parts.append("---\n\n## Part V — Formal Wire JSON Schemas (Normative SSOT)\n")
+    parts.append("---\n\n## Part V — Formal Wire & Conformance JSON Schemas (Normative SSOT)\n")
     for p in schema_files:
         parsed = json.loads(p.read_text(encoding="utf-8"))
         pretty = json.dumps(parsed, indent=2, ensure_ascii=False)
-        parts.append(f"### Schema: {p.name}\n\n*Source:* `{p.relative_to(ROOT)}`\n\n```json\n{pretty}\n```\n")
+        parts.append(f"### Schema: {p.name}\n\n*Source:* `{p.relative_to(root)}`\n\n```json\n{pretty}\n```\n")
 
-    # Part VI: Guides
-    if guide_files:
-        parts.append("---\n\n## Part VI — Informative Implementation Guides\n")
+    # Part VI: Guides & Runner Contract
+    if guide_files or runners_file.is_file():
+        parts.append("---\n\n## Part VI — Informative Implementation Guides & Conformance Runner Contract\n")
         for p in guide_files:
             parts.append("---\n")
             parts.append(shift_headings(p.read_text(encoding="utf-8"), shift=1))
+        if runners_file.is_file():
+            parts.append("---\n")
+            parts.append(shift_headings(runners_file.read_text(encoding="utf-8"), shift=1))
 
     # Appendix A: Rule Inventory
     if inventory_file.exists():
@@ -238,13 +255,14 @@ def build_bundle(version: str) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build single-file SealLink specification Markdown bundle.")
-    parser.add_argument("--version", default="v1.0.0-draft.18", help="Release version label (e.g. v1.0.0-draft.18)")
+    parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
+    parser.add_argument("--version", default="v1.0.0-draft.19", help="Release version label (e.g. v1.0.0-draft.19)")
     parser.add_argument("--out", help="Output path for bundled Markdown file")
     parser.add_argument("--sha256-out", help="Optional path to write SHA-256 checksum file")
-    parser.add_argument("--check", action="store_true", help="Build in memory and verify non-empty deterministic output without writing")
+    parser.add_argument("--check", action="store_true", help="Build twice independently in memory and verify non-empty byte-identical SHA-256 determinism (D19-FIX-19)")
     args = parser.parse_args()
 
-    bundle = build_bundle(args.version)
+    bundle = build_bundle(args.version, root=args.root)
     bundle_bytes = bundle.encode("utf-8")
     digest = hashlib.sha256(bundle_bytes).hexdigest()
 
@@ -252,7 +270,12 @@ def main() -> int:
         if len(bundle_bytes) < 10000:
             print(f"ERROR: Bundle unexpectedly small ({len(bundle_bytes)} bytes)", file=sys.stderr)
             return 1
-        print(f"OK: bundle check passed ({len(bundle_bytes)} bytes, sha256={digest})")
+        bundle_2 = build_bundle(args.version, root=args.root).encode("utf-8")
+        digest_2 = hashlib.sha256(bundle_2).hexdigest()
+        if bundle_2 != bundle_bytes or digest_2 != digest:
+            print(f"ERROR: Non-deterministic bundle build detected ({digest} != {digest_2})", file=sys.stderr)
+            return 1
+        print(f"OK: bundle determinism check passed (2 independent builds identical: {len(bundle_bytes)} bytes, sha256={digest})")
         return 0
 
     if not args.out:

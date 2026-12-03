@@ -26,11 +26,14 @@ import argparse
 import hashlib
 import html
 import importlib.util
+import io
 import json
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -53,8 +56,13 @@ NORMATIVE_REGISTRIES: tuple[str, ...] = (
 
 
 def _load_build_bundle(root: Path) -> Any:
-    """Load tools/build_bundle.py from the target repository root (immutable tag checkout)."""
-    mod_path = root / "tools" / "build_bundle.py"
+    """Load trusted build_bundle.py from build_site.py's own directory FIRST (D19-FIX-19 / R181 H-15 tag isolation).
+
+    When deploy-site.yml stages both `build_site.py` and `build_bundle.py` from `origin/main` into
+    `${RUNNER_TEMP}`, this NEVER executes `tools/build_bundle.py` from the untrusted checked-out tag.
+    """
+    sibling_path = Path(__file__).resolve().parent / "build_bundle.py"
+    mod_path = sibling_path if sibling_path.is_file() else (root / "tools" / "build_bundle.py")
     spec = importlib.util.spec_from_file_location("seallink_build_bundle", mod_path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"Unable to load build_bundle.py from {mod_path}")
@@ -128,6 +136,9 @@ def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
         safe_href = html.escape(mapped, quote=True)
         if lower_norm.startswith("http://") or lower_norm.startswith("https://"):
             rendered = f'<a href="{safe_href}" target="_blank" rel="noopener">{lbl}</a>'
+        elif lower_norm.startswith("//"):
+            # D19-FIX-19 (R181 L-03): Reject protocol-relative links (never treat //host as safe relative internal path!)
+            rendered = lbl
         else:
             # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / ? #
             head = re.split(r"[/?#]", lower_norm, maxsplit=1)[0]
@@ -689,7 +700,7 @@ def _discover_archive_tags(
     else:
         try:
             res = subprocess.run(
-                ["git", "tag", "--list", "v*", "--sort=v:refname"],
+                ["git", "-c", "versionsort.suffix=-", "tag", "--list", "v*", "--sort=v:refname"],
                 cwd=str(root),
                 check=True,
                 capture_output=True,
@@ -717,6 +728,25 @@ def _discover_archive_tags(
                 if explicit_list:
                     raise RuntimeError(f"Archive tag {tag!r} failed SSH signature verification")
                 continue
+            # D19-FIX-19 (R184 H-1): Block tag-name replay spoof by verifying signed tag object's embedded `tag <name>` header!
+            cat_tag = subprocess.run(
+                ["git", "cat-file", "tag", f"refs/tags/{tag}"],
+                cwd=str(root),
+                capture_output=True,
+                text=True,
+            )
+            embedded_tag = ""
+            if cat_tag.returncode == 0:
+                for hdr_ln in cat_tag.stdout.splitlines():
+                    if hdr_ln == "":
+                        break
+                    if hdr_ln.startswith("tag "):
+                        embedded_tag = hdr_ln[4:].strip()
+                        break
+            if embedded_tag != tag:
+                if explicit_list:
+                    raise RuntimeError(f"Archive tag {tag!r} failed embedded tag-name verification (embedded={embedded_tag!r})")
+                continue
         # Only archive tags that published versioned /releases/<tag>/schemas/ $ids
         chk = subprocess.run(
             ["git", "show", f"{tag}:schemas/common.schema.json"],
@@ -732,9 +762,10 @@ def _discover_archive_tags(
 
 
 def _extract_archived_release(
-    tag: str, out_dir: Path, root: Path = ROOT
+    tag: str, out_dir: Path, bb: Any, root: Path = ROOT
 ) -> tuple[list[str], list[tuple[str, str]]]:
-    """Extract immutable schemas/, conformance/schemas/, registry/, and <=24 MiB vectors/ from a historical git tag.
+    """Extract immutable schemas/, conformance/schemas/, registry/, <=24 MiB vectors/, RUNNERS.md, SHA256SUMS,
+    and standalone Markdown/HTML bundles from a historical git tag (D19-FIX-19 / R188 M06).
 
     Returns `(extracted_schemas, external_vectors)` where `external_vectors` lists
     `(filename, github_raw_url)` for any vector exceeding Cloudflare Pages' per-file limit.
@@ -754,7 +785,8 @@ def _extract_archived_release(
         if ls.returncode != 0:
             continue
         for rel_path in sorted(p.strip() for p in ls.stdout.splitlines() if p.strip()):
-            if not rel_path.endswith(".json"):
+            is_allowed = rel_path.endswith(".json") or (sub == "vectors" and Path(rel_path).name == "RUNNERS.md")
+            if not is_allowed:
                 continue
             dest = (rel_dir / rel_path).resolve()
             if not dest.is_relative_to(rel_dir):
@@ -774,7 +806,95 @@ def _extract_archived_release(
             dest.write_bytes(blob.stdout)
             if sub == "schemas" and rel_path.endswith(".schema.json"):
                 extracted_schemas.append(Path(rel_path).name)
+    # Preserve conformance regtest SHA256SUMS if present on the historical tag
+    for sum_rel in ("conformance/traces-regtest/SHA256SUMS", "conformance/p2a-regtest/SHA256SUMS"):
+        s_blob = subprocess.run(["git", "show", f"{tag}:{sum_rel}"], cwd=str(root), capture_output=True)
+        if s_blob.returncode == 0 and s_blob.stdout:
+            s_dest = (rel_dir / sum_rel).resolve()
+            if s_dest.is_relative_to(rel_dir):
+                s_dest.parent.mkdir(parents=True, exist_ok=True)
+                s_dest.write_bytes(s_blob.stdout)
+    # Rebuild archived standalone Markdown + HTML bundles deterministically from git archive using trusted build_bundle!
+    if extracted_schemas:
+        tmp_arch = Path(tempfile.mkdtemp(prefix=f"seallink-arch-{tag}-"))
+        try:
+            arc = subprocess.run(["git", "archive", "--format=tar", tag], cwd=str(root), capture_output=True)
+            if arc.returncode == 0 and arc.stdout:
+                with tarfile.open(fileobj=io.BytesIO(arc.stdout), mode="r:") as tf:
+                    for member in tf.getmembers():
+                        if not member.isfile():
+                            continue
+                        if member.name.startswith("/") or ".." in Path(member.name).parts:
+                            continue
+                        if not member.name.startswith(("spec/", "profiles/", "registry/", "schemas/", "conformance/schemas/", "guides/", "archive/", "vectors/")) and member.name not in ("CONFORMANCE.md", "OPEN-QUESTIONS.md", "SLIP-TEMPLATE.md"):
+                            continue
+                        m_dest = (tmp_arch / member.name).resolve()
+                        if not m_dest.is_relative_to(tmp_arch):
+                            continue
+                        m_f = tf.extractfile(member)
+                        if m_f is None:
+                            continue
+                        m_dest.parent.mkdir(parents=True, exist_ok=True)
+                        m_dest.write_bytes(m_f.read())
+                try:
+                    arch_md = bb.build_bundle(tag, root=tmp_arch)
+                    arch_md_b = arch_md.encode("utf-8")
+                    arch_md_sha = hashlib.sha256(arch_md_b).hexdigest()
+                    md_nm = f"seallink-spec-{tag}.md"
+                    (rel_dir / md_nm).write_bytes(arch_md_b)
+                    (rel_dir / f"{md_nm}.sha256").write_text(f"{arch_md_sha}  {md_nm}\n", encoding="utf-8")
+                    arch_body, arch_toc = markdown_to_html(arch_md, {})
+                    arch_banner = (
+                        '<div class="btn-row no-print" style="margin-bottom:12px;">'
+                        '<button class="btn btn-primary" onclick="window.print()" style="cursor:pointer;">Print / Save as PDF</button>'
+                        f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}">Download Single-File Markdown</a>'
+                        f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}.sha256">SHA-256 Checksum</a>'
+                        '</div>'
+                    )
+                    arch_html = _page(
+                        f"SealLink Specification ({tag})",
+                        tag,
+                        arch_banner + arch_body,
+                        arch_toc,
+                        description=f"Archived standalone single-page HTML edition of the SealLink Protocol Specification ({tag}).",
+                        standalone=True,
+                    )
+                    arch_html_b = arch_html.encode("utf-8")
+                    arch_html_sha = hashlib.sha256(arch_html_b).hexdigest()
+                    html_nm = f"seallink-spec-{tag}.html"
+                    (rel_dir / html_nm).write_bytes(arch_html_b)
+                    (rel_dir / f"{html_nm}.sha256").write_text(f"{arch_html_sha}  {html_nm}\n", encoding="utf-8")
+                except Exception:
+                    pass
+        finally:
+            shutil.rmtree(tmp_arch, ignore_errors=True)
     return extracted_schemas, external_vectors
+
+
+def _verify_tag_version_and_schema_ids(version: str, root: Path) -> None:
+    """D19-FIX-19 (R188 H09): Enforce Tag <-> Protocol-Version <-> all 16 schema $id URLs equality for semver tags."""
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?", version):
+        return
+    bare_ver = version[1:]
+    # 1. Verify SPEC-00..07 header Version matches bare_ver
+    for sf in sorted((root / "spec").glob("SPEC-*.md")):
+        m = re.search(r"^- \*\*Version:\*\*\s*`([^`]+)`", sf.read_text(encoding="utf-8"), re.MULTILINE)
+        if not m or m.group(1) != bare_ver:
+            raise RuntimeError(
+                f"Tag/spec version mismatch in {sf.relative_to(root)}: expected {bare_ver!r} for tag {version!r}, got {m.group(1) if m else None!r}"
+            )
+    # 2. Verify ALL schemas/*.schema.json + conformance/schemas/chainview.schema.json $id match /releases/<version>/...
+    for sch in sorted((root / "schemas").glob("*.schema.json")):
+        doc = json.loads(sch.read_text(encoding="utf-8"))
+        exp_id = f"https://seallink.org/releases/{version}/schemas/{sch.name}"
+        if doc.get("$id") != exp_id:
+            raise RuntimeError(f"Schema $id mismatch in {sch.relative_to(root)}: expected {exp_id!r}, got {doc.get('$id')!r}")
+    cv_path = root / "conformance" / "schemas" / "chainview.schema.json"
+    if cv_path.is_file():
+        cv_doc = json.loads(cv_path.read_text(encoding="utf-8"))
+        exp_cv_id = f"https://seallink.org/releases/{version}/conformance/schemas/chainview.schema.json"
+        if cv_doc.get("$id") != exp_cv_id:
+            raise RuntimeError(f"Schema $id mismatch in conformance/schemas/chainview.schema.json: expected {exp_cv_id!r}, got {cv_doc.get('$id')!r}")
 
 
 def build_site(
@@ -787,6 +907,7 @@ def build_site(
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", version) or ".." in version:
         raise ValueError(f"Invalid version label (path-traversal / unsafe characters forbidden): {version!r}")
     root = root.resolve()
+    _verify_tag_version_and_schema_ids(version, root)
     bb = _load_build_bundle(root)
 
     if out_dir.exists():
@@ -879,7 +1000,7 @@ def build_site(
     # 3b. Preserve immutable historical /releases/<prev_tag>/{schemas,registry,vectors}/ endpoints
     archived_releases: list[tuple[str, list[str], list[tuple[str, str]]]] = []
     for prev_tag in _discover_archive_tags(version, archive_tags, root=root, verify_signers=verify_signers):
-        prev_schemas, prev_ext_vectors = _extract_archived_release(prev_tag, out_dir, root=root)
+        prev_schemas, prev_ext_vectors = _extract_archived_release(prev_tag, out_dir, bb, root=root)
         if prev_schemas:
             archived_releases.append((prev_tag, prev_schemas, prev_ext_vectors))
             for fname, raw_url in prev_ext_vectors:
@@ -891,7 +1012,7 @@ def build_site(
         shutil.copytree(wk_src, out_dir / ".well-known", dirs_exist_ok=True)
 
     # 4. Build single-file Markdown bundle + .sha256 + single-page printable HTML edition
-    bundle_md = bb.build_bundle(version)
+    bundle_md = bb.build_bundle(version, root=root)
     bundle_bytes = bundle_md.encode("utf-8")
     bundle_sha = hashlib.sha256(bundle_bytes).hexdigest()
     md_name = f"seallink-spec-{version}.md"
@@ -1486,15 +1607,25 @@ def build_site(
         ]
         pv_items.sort(key=lambda pair: pair[0])
         pv_links = "".join(item for _, item in pv_items)
+        prev_md_f = pdir / f"seallink-spec-{prev_tag}.md"
+        prev_html_f = pdir / f"seallink-spec-{prev_tag}.html"
+        prev_runners_f = pdir / "vectors" / "RUNNERS.md"
+        prev_btns = [
+            f'<a class="btn btn-primary" href="/releases/{html.escape(version)}/">Latest ({html.escape(version)})</a>',
+        ]
+        if prev_html_f.is_file():
+            prev_btns.append(f'<a class="btn" href="/releases/{html.escape(prev_tag)}/{html.escape(prev_html_f.name)}">Full HTML / PDF</a>')
+        if prev_md_f.is_file():
+            prev_btns.append(f'<a class="btn" href="/releases/{html.escape(prev_tag)}/{html.escape(prev_md_f.name)}">Single-File Markdown</a>')
+        if prev_runners_f.is_file():
+            prev_btns.append(f'<a class="btn" href="/releases/{html.escape(prev_tag)}/vectors/RUNNERS.md">RUNNERS.md</a>')
+        prev_btns.append(f'<a class="btn" href="https://github.com/relux-works/seallink-spec/releases/tag/{html.escape(prev_tag)}" target="_blank" rel="noopener">GitHub Release</a>')
         prev_body = (
             '<section class="hero">'
             f'<span class="badge">Archived Release {html.escape(prev_tag)}</span>'
             f'<h1>SealLink Release {html.escape(prev_tag)}</h1>'
-            '<p class="lead">Preserved immutable schemas, registries, and conformance vectors for this historical release.</p>'
-            '<div class="btn-row">'
-            f'<a class="btn btn-primary" href="/releases/{html.escape(version)}/">Latest ({html.escape(version)})</a>'
-            f'<a class="btn" href="https://github.com/relux-works/seallink-spec/releases/tag/{html.escape(prev_tag)}" target="_blank" rel="noopener">GitHub Release</a>'
-            '</div></section>\n'
+            '<p class="lead">Preserved immutable schemas, registries, conformance vectors, RUNNERS.md, SHA256SUMS, and standalone specification bundles for this historical release.</p>'
+            f'<div class="btn-row">{"".join(prev_btns)}</div></section>\n'
             f'<h2>Schemas ({len(prev_schemas)})</h2><ul>{ps_links}</ul>\n'
             f'<h2>Registries ({len(pr_files)})</h2><ul>{pr_links}</ul>\n'
             f'<h2>Conformance Vectors ({len(pv_items)})</h2><ul>{pv_links}</ul>\n'
@@ -1548,12 +1679,26 @@ def build_site(
         header_blocks.append(
             f"/schemas/{sf.name}\n  Content-Type: application/schema+json; charset=utf-8"
         )
+    # D19-FIX-19: Emit exact application/schema+json Content-Type for conformance/schemas/chainview.schema.json!
+    if chainview_schema.is_file():
+        header_blocks.append(
+            f"/releases/{version}/conformance/schemas/{chainview_schema.name}\n  Content-Type: application/schema+json; charset=utf-8"
+        )
+        header_blocks.append(
+            f"/conformance/schemas/{chainview_schema.name}\n  Content-Type: application/schema+json; charset=utf-8"
+        )
     # Add exact application/schema+json rules for newest archived releases while staying <= 95 rules (< 100 CF limit)
     for prev_tag, prev_schemas, _ in reversed(archived_releases):
-        if len(header_blocks) + len(prev_schemas) <= 95:
+        has_prev_cv = (out_dir / "releases" / prev_tag / "conformance" / "schemas" / "chainview.schema.json").is_file()
+        need_rules = len(prev_schemas) + (1 if has_prev_cv else 0)
+        if len(header_blocks) + need_rules <= 95:
             for sname in prev_schemas:
                 header_blocks.append(
                     f"/releases/{prev_tag}/schemas/{sname}\n  Content-Type: application/schema+json; charset=utf-8"
+                )
+            if has_prev_cv:
+                header_blocks.append(
+                    f"/releases/{prev_tag}/conformance/schemas/chainview.schema.json\n  Content-Type: application/schema+json; charset=utf-8"
                 )
     if len(header_blocks) > 100:
         raise RuntimeError(f"Cloudflare Pages _headers exceeds 100-rule limit ({len(header_blocks)})")
@@ -1615,7 +1760,7 @@ def build_site(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static website & live schema host for seallink.org.")
-    parser.add_argument("--version", default="v1.0.0-draft.18", help="Release version label (e.g. v1.0.0-draft.18)")
+    parser.add_argument("--version", default="v1.0.0-draft.19", help="Release version label (e.g. v1.0.0-draft.19)")
     parser.add_argument("--root", default=str(ROOT), help="Repository root containing spec/, schemas/, registry/, vectors/, tools/")
     parser.add_argument("--out", default=None, help="Output directory for generated static site (default: <root>/site)")
     parser.add_argument(

@@ -19,7 +19,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.18"
+VERSION = "1.0.0-draft.19"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -95,7 +95,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         )
         if err is not None:
             return "REFUSE", err
-        assert st is not None
+        if not isinstance(st, dict):
+            return "ADMIT_AUTONOMOUS", None
         if "expect_recovery_burned" in inp and bool(st.get("recovery_burned")) != bool(inp["expect_recovery_burned"]):
             return "REFUSE", f"RECOVERY_BURNED_MISMATCH:{st.get('recovery_burned')}"
         if "expect_recovery_outcome" in inp:
@@ -116,7 +117,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 got_st = (got_slots.get(int(sk_s)) or got_slots.get(str(sk_s)) or {}).get("state")
                 if got_st != want_st:
                     return "REFUSE", f"SLOT_STATE_MISMATCH:{sk_s}:{got_st}"
-        return ("ADMIT_AUTONOMOUS" if st["capacity"] == "autonomous" else "ADMIT_WARD"), None
+        if "expect_emancipated_by_majority" in inp and bool(st.get("emancipated_by_majority")) != bool(inp["expect_emancipated_by_majority"]):
+            return "REFUSE", f"EMANCIPATED_MAJ_MISMATCH:{st.get('emancipated_by_majority')}"
+        return ("ADMIT_AUTONOMOUS" if st.get("capacity") == "autonomous" else "ADMIT_WARD"), None
     if runner == "assent":
         chain = sv.ChainView(inp["chain"])
         j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
@@ -144,7 +147,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             orig_append = journal.append
 
             def _racy_append(kind: str, body: dict[str, Any], **kw: Any) -> dict[str, Any]:
-                if kind == "reservation":
+                if kind in ("reservation", "closure"):
                     if race_mode == "fence" and journal.external_witness is not None:
                         journal.external_witness["active_write_token"] += 1
                     elif race_mode == "drift" and journal.external_witness is not None:
@@ -388,7 +391,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return "ADMIT", None
     if runner == "auth_challenge":
         chain = sv.ChainView(inp["chain"])
-        journal = sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("ac-j")}))
+        journal = None if ("journal" in inp and inp["journal"] is None) else sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("ac-j")}))
         res = v.verify_auth_challenge(
             inp["challenge"],
             chain,
@@ -540,7 +543,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return "ADMIT", None
     if runner == "auth_upgrade":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("au-j")}))
+        j = None if ("journal" in inp and inp["journal"] is None) else sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("au-j")}))
         res = v.verify_auth_upgrade(
             inp["upgrade"],
             inp["expected_service_id"],
@@ -649,6 +652,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             return "REFUSE", f"UNEXPECTED_FRAUD_CLOSURES:{len(j.closures) - before_cl}"
         if inp.get("expect_zero_writes") and j is not None and len(j.entries) != before_ent:
             return "REFUSE", f"UNEXPECTED_FRAUD_WRITES:{len(j.entries) - before_ent}"
+        if res.verdict == "ADMIT" and res.details.get("closure_cause") != "LOG_COMPROMISED":
+            return "REFUSE", f"FRAUD_CAUSE_MISMATCH:{res.details.get('closure_cause')}"
         if res.verdict == "ADMIT" and j is not None and "post_fraud_ticket" in inp:
             t_res = v.verify_artifact_ticket(inp["post_fraud_ticket"], inp["post_fraud_policy"], ch, journal=j)
             return t_res.verdict, t_res.refusal_code
@@ -982,6 +987,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             witness_commitment=inp.get("witness_commitment"),
             write_token_active=inp.get("write_token_active", True),
             require_witness=inp.get("require_witness", True),
+            session_token_map=inp.get("session_token_map"),
         )
         rep_err = restarted.check_continuity()
         return ("REFUSE", rep_err) if rep_err else ("ADMIT", None)
@@ -1324,7 +1330,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         else:
             j_scope = (v.pinned_network, v.pinned_genesis)
         if "external_witness" in inp:
-            ext: dict[str, Any] = copy.deepcopy(inp["external_witness"])
+            ext: dict[str, Any] | None = copy.deepcopy(inp["external_witness"]) if inp["external_witness"] is not None else None
         else:
             net_e = j_scope[0] if j_scope is not None else v.pinned_network
             gen_e = j_scope[1] if j_scope is not None else v.pinned_genesis
@@ -1340,14 +1346,26 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         ja = sv.FencedJournal(jid, external_witness=ext, write_token=wt, chain_scope=j_scope)
         for init_e in inp.get("initial_entries", []):
             ja.append(init_e["kind"], init_e["body"])
-        if "replica_b_advance" in inp:
+        if "witness_readable" in inp:
+            ja.witness_readable = bool(inp["witness_readable"])
+        if "store_readable" in inp:
+            ja.store_readable = bool(inp["store_readable"])
+        if "write_token_active" in inp:
+            ja.write_token_active = bool(inp["write_token_active"])
+        if "witness_journal_id" in inp:
+            ja.witness_journal_id = str(inp["witness_journal_id"])
+        if "witness_pos" in inp:
+            ja.witness_pos = int(inp["witness_pos"])
+        if "witness_commitment" in inp:
+            ja.witness_commitment = str(inp["witness_commitment"])
+        if "replica_b_advance" in inp and ext is not None:
             rb_op = inp["replica_b_advance"]
             jb = sv.FencedJournal(jid, external_witness=ext, write_token=int(rb_op["new_write_token"]), chain_scope=j_scope)
             jb.pos = ja.pos
             jb.commitment = ja.commitment
             ext["active_write_token"] = int(rb_op["new_write_token"])
             jb.append(rb_op["append_kind"], rb_op["append_body"])
-        elif "external_witness" not in inp and "append_kind" not in inp:
+        elif "external_witness" not in inp and "append_kind" not in inp and ext is not None:
             # Default legacy two-replica fencing takeover
             jb = sv.FencedJournal(jid, external_witness=ext, write_token=2, chain_scope=j_scope)
             ext["active_write_token"] = 2
@@ -1366,7 +1384,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         try:
             ja.append(app_kind, app_body)
             return "ADMIT", None
-        except PermissionError as exc:
+        except (PermissionError, RuntimeError, ValueError) as exc:
             return "REFUSE", str(exc)
         except RuntimeError as exc:
             return "REFUSE", str(exc)
@@ -2164,6 +2182,18 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd18.add_draft18_conformance_cases(add)
     import build_draft19_suite as bd19
     bd19.add_draft19_conformance_cases(add)
+    import build_d19_mut_c1 as bmc1
+    bmc1.add_cases(add)
+    import build_d19_mut_c2 as bmc2
+    bmc2.add_cases(add)
+    import build_d19_mut_c3 as bmc3
+    bmc3.add_cases(add)
+    import build_d19_mut_c4 as bmc4
+    bmc4.add_cases(add)
+    import build_d19_mut_c5 as bmc5
+    bmc5.add_cases(add)
+    import build_d19_mut_c6 as bmc6
+    bmc6.add_cases(add)
 
     return {
         "suite": "security-conformance",

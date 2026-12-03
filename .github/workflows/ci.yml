@@ -28,6 +28,17 @@ jobs:
       - name: Run specification consistency, schema, and vector linter
         run: python3 tools/speclint.py --require-jsonschema
 
+      - name: Verify two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42, D19-FIX-19)
+        run: |
+          PYTHONHASHSEED=1 python3 tools/gen_vectors.py
+          sha256sum vectors/*.json > /tmp/sl-ci-seed1.sha
+          git diff --exit-code -- vectors/
+          PYTHONHASHSEED=42 python3 tools/gen_vectors.py
+          sha256sum vectors/*.json > /tmp/sl-ci-seed42.sha
+          diff -u /tmp/sl-ci-seed1.sha /tmp/sl-ci-seed42.sha
+          git diff --exit-code -- vectors/
+          rm -f /tmp/sl-ci-seed1.sha /tmp/sl-ci-seed42.sha
+
       - name: Run offline Namecoin cold-observer RPC adapter self-test
         run: python3 tools/nc_rpc_adapter.py
 
@@ -74,3 +85,33 @@ jobs:
 
       - name: Run ${{ matrix.target }} ${{ matrix.mode }} strict-semantic mutation audit (100% kill bar)
         run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100
+
+  vectors_only_mutation_audit:
+    name: Honest Vectors-Only Mutation Audit (verifier / ${{ matrix.mode }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - mode: refusal-return
+            min_pct: "98.5"
+          - mode: wrong-code
+            min_pct: "99.3"
+          - mode: boundary
+            min_pct: "99.5"
+          - mode: logic
+            min_pct: "99.3"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install hash-pinned JSON Schema validator
+        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+
+      - name: Run verifier ${{ matrix.mode }} --vectors-only strict-semantic mutation audit (D19-DEC-10B)
+        run: python3 tools/mutation_audit.py --target verifier --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --min-kill-pct "${{ matrix.min_pct }}"

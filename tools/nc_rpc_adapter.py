@@ -311,7 +311,8 @@ def _collect_wire_hints(
                 if payload.get("terminal") is False and _is_uint32(payload.get("next_log_vout")):
                     continuation_vouts_by_frame.setdefault(("0x14", ca), set()).add(payload["next_log_vout"])
                 elif payload.get("terminal") is True and _is_uint32(payload.get("handover_next_vout")):
-                    continuation_vouts_by_frame.setdefault(("0x14", ca), set()).add(payload["handover_next_vout"])
+                    if isinstance(payload.get("handover_next_vout"), int):
+                        continuation_vouts_by_frame.setdefault(("0x14", ca), set()).add(payload["handover_next_vout"])
         # L4-19: Track delegated grant parent ordinals & ranges for lazy per-ordinal outpoint expansion
         if ptype == "seallink-grant/1":
             par_obj = payload.get("parent")
@@ -1858,7 +1859,7 @@ class ColdNamecoinObserver:
                         seen_log_back.add(ptx_id)
                         if ptx_id not in trusted_log_head_set:
                             log_back_q.append((ptx_obj, lhop + 1))
-                    elif (ptx_id, pv) in target_outpoints or (ptx_id, pv) in all_log_ops or ptx_id in target_txids:
+                    elif (ptx_id, pv) in all_hint_outpoints:
                         collected_txs[ptx_id] = ptx_obj
 
             # 3. Build initial spent_map strictly from verified active-chain txs & live mempool (A-10)
@@ -2456,6 +2457,7 @@ def self_test() -> None:
         [
             {"payload": {"type": "seallink-guardian/1", "activation_mode": "appointed", "pending_vout": 0x100000000, "active_vout": 0}, "signatures": {"sigs": []}},
             {"payload": {"type": "seallink-grant/1", "next_status_vout": 1, "parent": {"grant_id": "22" * 32, "ordinal": 0x100000000}}, "signatures": {"sigs": []}},
+            {"payload": {"type": "seallink-log-checkpoint/1", "terminal": "invalid", "handover_next_vout": 7}, "signatures": {"sigs": []}},
             {"type": "seallink-other/1", "next_recovery_vout": 2},
             {"txid": "not-hex", "vout": 0},
         ],
@@ -2463,17 +2465,23 @@ def self_test() -> None:
         continuation_vouts_by_frame=_hc, used_parent_ordinals=_hord,
     )
     assert not _hc and not _ho and not _hord, f"Unexpected hints collected from mismatched types: {(_hc, _ho, _hord)}"
-    # make_cli_rpc TimeoutExpired -> RuntimeError contract (L102)
+    # make_cli_rpc TimeoutExpired -> RuntimeError & empty stdout -> None contracts (L102, L107)
     orig_sub_run = subprocess.run
     try:
         def _fake_timeout(*_a: Any, **_kw: Any) -> Any:
             raise subprocess.TimeoutExpired(cmd="namecoin-cli", timeout=1)
         subprocess.run = _fake_timeout  # type: ignore[assignment]
         _assert_raises(RuntimeError, make_cli_rpc(Path("/bin"), Path("/tmp"), 18332), "getblockchaininfo")
+        def _fake_empty(*_a: Any, **_kw: Any) -> Any:
+            return subprocess.CompletedProcess(args=["namecoin-cli"], returncode=0, stdout="   \n", stderr="")
+        subprocess.run = _fake_empty  # type: ignore[assignment]
+        assert make_cli_rpc(Path("/bin"), Path("/tmp"), 18332)("gettxout", "00" * 32, 0) is None
     finally:
         subprocess.run = orig_sub_run  # type: ignore[assignment]
-    # ColdNamecoinObserver clock_mode / credible_utc_interval boundary checks (L477, L520, L521)
+    # ColdNamecoinObserver clock_mode / credible_utc_interval / regtest local-clock boundary checks (L477, L519, L520, L521)
     _noop_rpc = lambda m, *a: {}
+    _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", allow_local_clock_for_testing=True)
+    _assert_raises(ValueError, ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="mainnet", allow_local_clock_for_testing=True)
     _assert_raises(ValueError, ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="invalid", allow_local_clock_for_testing=True)
     _obs_utc0 = _assert_ok(ColdNamecoinObserver, _noop_rpc, [("p", _noop_rpc)], network="regtest", clock_mode="regtest_deterministic", credible_utc_interval_fn=lambda: (0, 0))
     assert _assert_ok(_obs_utc0._resolve_credible_utc_interval, None, 100) == [0, 0]
@@ -2919,9 +2927,9 @@ def self_test() -> None:
     state["name_hist_rpc_err"] = True
     state["corrupt_second_reg"] = True
     cv_nh = obs.build_chain_view(extra_names=["id/rpc-err", "id/no-method", "id/no-history-flag", "id/missing", "id/school"], extra_policies=[pol1, pol2])
-    assert cv_nh["names"]["id/rpc-err"].get("history_truncated") is True
-    assert cv_nh["names"]["id/no-method"].get("history_truncated") is True
-    assert cv_nh["names"]["id/no-history-flag"].get("history_truncated") is True
+    assert "id/rpc-err" in cv_nh["names"] and cv_nh["names"]["id/rpc-err"].get("history_truncated") is True
+    assert "id/no-method" in cv_nh["names"] and cv_nh["names"]["id/no-method"].get("history_truncated") is True
+    assert "id/no-history-flag" in cv_nh["names"] and cv_nh["names"]["id/no-history-flag"].get("history_truncated") is True
     assert "id/missing" not in cv_nh["names"]
     assert v_strict.resolve_name("id/rpc-err", sv.ChainView(cv_nh))[1] == "NAME_HISTORY_UNAVAILABLE"
     assert v_strict.resolve_name("id/no-method", sv.ChainView(cv_nh))[1] == "NAME_HISTORY_UNAVAILABLE"
@@ -4328,6 +4336,201 @@ def self_test() -> None:
         return mock_rpc_d17(m, *a)
     _cv_70k = ColdNamecoinObserver(_mock_70k, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_names=["id/s70k"])
     assert _cv_70k["node_reachable"] is True and "id/b70k" in _cv_70k["names"] and _cv_70k["names"]["id/b70k"]["registration"]["vout"] == 70000
+
+    # 29h. Targeted D19-DEC-10B mutation-audit coverage for adapter transport, cache, mempool, lineage & P2WSH-0x13 edge cases
+    # (i) _is_rpc_not_found transport/auth/gateway error masks even alongside -5 text
+    for _bad_tok in ("connection", "401", "502", "503", "504"):
+        assert _is_rpc_not_found(RuntimeError(f"error code: -5 {_bad_tok} reset")) is False
+
+    # (ii) _sample_tip shallow reorg evicts BOTH unconfirmed tx (no blockhash) AND stale-block tx from _tx_cache
+    _bh_reorg_a = hashlib.sha256(b"reorg-bh-a").hexdigest()
+    _bh_reorg_b = hashlib.sha256(b"reorg-bh-b").hexdigest()
+    _bh_reorg_206 = hashlib.sha256(b"reorg-bh-206").hexdigest()
+    _reorg_stage = {"step": 0}
+    def _mock_reorg_evict(m: str, *a: Any) -> Any:
+        if m == "getblockchaininfo":
+            if _reorg_stage["step"] == 0:
+                return {"chain": "regtest", "blocks": 205, "bestblockhash": _bh_reorg_a, "mediantime": 1700001000, "initialblockdownload": False}
+            return {"chain": "regtest", "blocks": 206, "bestblockhash": _bh_reorg_206, "mediantime": 1700001600, "initialblockdownload": False}
+        if m == "getblockhash" and a[0] == 205:
+            return _bh_reorg_a
+        if m == "getblockheader":
+            bh_q = a[0]
+            if bh_q == _bh_reorg_a:
+                return {"height": 205, "time": 1700001000, "mediantime": 1700001000, "confirmations": 1, "previousblockhash": b200}
+            if bh_q == _bh_reorg_206:
+                return {"height": 206, "time": 1700001600, "mediantime": 1700001600, "confirmations": 1, "previousblockhash": _bh_reorg_a}
+            if bh_q == _bh_reorg_b:
+                return {"height": 206, "time": 1700001600, "mediantime": 1700001600, "confirmations": -1, "previousblockhash": _bh_reorg_a}
+        return mock_rpc_d17(m, *a)
+    _obs_ev = ColdNamecoinObserver(_mock_reorg_evict, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    _obs_ev._sample_tip()
+    _obs_ev._hdr_cache[_bh_reorg_b] = {"height": 206, "time": 1700001600}
+    _obs_ev._tx_cache["mem_tx"] = {"txid": "mem_tx"}
+    _obs_ev._tx_cache["stale_tx"] = {"txid": "stale_tx", "blockhash": _bh_reorg_b}
+    _obs_ev._tx_cache["kept_tx"] = {"txid": "kept_tx", "blockhash": b150}
+    _reorg_stage["step"] = 1
+    _obs_ev._sample_tip()
+    assert "mem_tx" not in _obs_ev._tx_cache and "stale_tx" not in _obs_ev._tx_cache and "kept_tx" in _obs_ev._tx_cache
+
+    # (iii) _get_active_blockhash deterministic -8 error variants leave _hdr_rpc_failed=False
+    for _err8 in ("block height out of range", "error code: -8", "error code -8", "-8: bad height"):
+        def _mk_err8(msg8: str) -> RpcFn:
+            def _fn(m: str, *a: Any) -> Any:
+                if m == "getblockhash":
+                    raise RuntimeError(msg8)
+                return mock_rpc_d17(m, *a)
+            return _fn
+        _obs_e8 = ColdNamecoinObserver(_mk_err8(_err8), [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+        _obs_e8._hdr_rpc_failed = False
+        assert _obs_e8._get_active_blockhash(999999) is None and _obs_e8._hdr_rpc_failed is False
+
+    # (iv) _get_raw_tx orphaned-block and unconfirmed allow_mempool/mempool_set guards (L897, L900, L902)
+    _orph_tid = hashlib.sha256(b"d19-orph-tid").hexdigest()
+    _unconf_tid = hashlib.sha256(b"d19-unconf-tid").hexdigest()
+    def _mock_raw_g(m: str, *a: Any) -> Any:
+        if m == "getrawtransaction" and a[0] == _orph_tid:
+            return {"txid": _orph_tid, "blockhash": _bh_reorg_b, "confirmations": -1, "vin": [], "vout": []}
+        if m == "getrawtransaction" and a[0] == _unconf_tid:
+            return {"txid": _unconf_tid, "vin": [], "vout": []}
+        if m == "getblockheader" and a[0] == _bh_reorg_b:
+            return {"height": 206, "confirmations": -1, "time": 1700001600, "mediantime": 1700001600}
+        return mock_rpc_d17(m, *a)
+    _obs_rg = ColdNamecoinObserver(_mock_raw_g, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    assert _obs_rg._get_raw_tx(_orph_tid, allow_mempool=True, mempool_set=None) is None
+    assert _obs_rg._get_raw_tx(_unconf_tid, allow_mempool=False, mempool_set={_unconf_tid}) is None
+    assert _obs_rg._get_raw_tx(_unconf_tid, allow_mempool=True, mempool_set=set()) is None
+
+    # (v) _find_spender_cold L1061: both branches of `mempool_raced or _check_utxo_unspent(include_mempool=False)`
+    def _mock_rbf_only_confirmed(m: str, *a: Any) -> Any:
+        if m == "gettxout" and a[0] == ghost_seal_txid and a[1] == 0:
+            include_mp = bool(a[2]) if len(a) >= 3 else True
+            return None if include_mp else {"confirmations": 5, "scriptPubKey": {"hex": spk1.hex()}}
+        if m == "gettxspendingprevout":
+            return []
+        return mock_rpc_d17(m, *a)
+    _obs_rbf_c = ColdNamecoinObserver(_mock_rbf_only_confirmed, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    _assert_raises(RuntimeError, _obs_rbf_c._find_spender_cold, ghost_seal_txid, 0, 204, 204, {}, mempool_set=set())
+    def _mock_rbf_only_race(m: str, *a: Any) -> Any:
+        if m == "gettxout" and a[0] == ghost_seal_txid and a[1] == 0:
+            return None
+        if m == "gettxspendingprevout":
+            return [{"txid": ghost_seal_txid, "vout": 0, "spendingtxid": _rbf_m1}]
+        if m == "getrawtransaction" and a[0] == _rbf_m1:
+            raise RuntimeError("error code: -5: No such mempool or blockchain transaction")
+        return mock_rpc_d17(m, *a)
+    _obs_rbf_r = ColdNamecoinObserver(_mock_rbf_only_race, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    _assert_raises(RuntimeError, _obs_rbf_r._find_spender_cold, ghost_seal_txid, 0, 204, 204, {}, mempool_set=set())
+
+    # (vi) _discover_mempool_name_updates L1316: when a valid mempool child spends frontier AND an unrelated mempool tx failed to fetch, do NOT emit spurious unparseable=True!
+    _mp_child_tid = hashlib.sha256(b"d19-mp-child").hexdigest()
+    _mp_child_tx = {
+        "txid": _mp_child_tid,
+        "version": 0x7100,
+        "vin": [{"txid": _fu_s70k, "vout": 0, "sequence": 0xFFFFFFFF, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk1]}],
+        "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", spk1, name=b"id/s70k", value=v1_b).hex()}}],
+    }
+    def _mock_mp_child(m: str, *a: Any) -> Any:
+        if m == "gettxout" and a[0] == _fu_s70k and a[1] == 0:
+            return None  # spent in mempool by _mp_child_tx
+        if m == "gettxout" and a[0] == _mp_child_tid and a[1] == 0:
+            return {"confirmations": 0, "scriptPubKey": {"hex": spk1.hex()}}
+        return _mock_70k(m, *a)
+    _obs_mpc = ColdNamecoinObserver(_mock_mp_child, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    _mp_res = _obs_mpc._discover_mempool_name_updates("id/s70k", {"txid": _fu_s70k, "vout": 0}, {spk1.hex(): pol1}, {_mp_child_tid: _mp_child_tx}, missing_mempool_txs=True)
+    assert len(_mp_res) == 1 and _mp_res[0]["txid"] == _mp_child_tid and not any(x.get("unparseable") for x in _mp_res)
+
+    # (vii) _discover_name_lineages L1347-1350 (name not found combined with method/not-enabled/403/forbidden) & L1598 (pre_lineage_error followed by valid lineage)
+    for _nh_err in ("name not found: method not found", "name not found: not enabled", "name not found: HTTP 403", "name not found: forbidden"):
+        def _mk_nh_err(em: str) -> RpcFn:
+            def _fn(m: str, *a: Any) -> Any:
+                if m == "name_history":
+                    raise RuntimeError(em)
+                return mock_rpc_d17(m, *a)
+            return _fn
+        _obs_nhe = ColdNamecoinObserver(_mk_nh_err(_nh_err), [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+        _nh_lins = _obs_nhe._discover_name_lineages("id/err-mask", {}, {}, {})
+        assert len(_nh_lins) == 1 and _nh_lins[0].get("history_truncated") is True
+    def _mock_pre_err(m: str, *a: Any) -> Any:
+        if m == "name_history" and a[0] == "id/pre-err":
+            return [{"txid": "not-found", "vout": 0, "height": 140}, {"txid": _fu_s70k, "vout": 0, "height": 150}]
+        if m == "getrawtransaction" and a[0] == "not-found":
+            raise RuntimeError("error code: -5: No such mempool or blockchain transaction")
+        return _mock_70k(m, *a)
+    _obs_pe = ColdNamecoinObserver(_mock_pre_err, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True)
+    _pe_lins = _obs_pe._discover_name_lineages("id/pre-err", {spk1.hex(): pol1}, {}, {})
+    assert len(_pe_lins) == 1 and _pe_lins[0].get("history_truncated") is True and _pe_lins[0]["registration"]["txid"] == _fu_s70k
+
+    # (viii) _continuation_vouts_for_spender / _is_non_continuation_spk L1647 (both OP_RETURN 6a* and P2A 51024e73 excluded)
+    assert _obs_pe._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": "6a04deadbeef"}}]}, {}, {}) == []
+    assert _obs_pe._continuation_vouts_for_spender({"vout": [{"n": 0, "scriptPubKey": {"hex": sl.P2A_SCRIPTPUBKEY.hex()}}]}, {}, {}) == []
+
+    # (ix) build_chain_view step 2b L1828: unconfirmed 0x14 tx passed via extra_txids walks back to its confirmed 0x14 parent
+    _l14_par = hashlib.sha256(b"d19-l14-par").hexdigest()
+    _l14_mp = hashlib.sha256(b"d19-l14-mp").hexdigest()
+    _op14_hex = sl.encode_opreturn(0x14, "88" * 32).hex()
+    _txs_14mp = {
+        _l14_par: {
+            "txid": _l14_par, "blockhash": b200, "confirmations": 5, "vin": [],
+            "vout": [
+                {"n": 0, "value_sat": 0, "scriptPubKey": {"hex": _op14_hex}},
+                {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}},
+            ],
+        },
+        _l14_mp: {
+            "txid": _l14_mp,
+            "vin": [{"txid": _l14_par, "vout": 1, "sequence": 0xFFFFFFFF, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk1]}],
+            "vout": [
+                {"n": 0, "value_sat": 0, "scriptPubKey": {"hex": _op14_hex}},
+                {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}},
+            ],
+        },
+    }
+    def _mock_14mp(m: str, *a: Any) -> Any:
+        if m == "getrawmempool":
+            return [_l14_mp]
+        if m == "getrawtransaction" and a[0] in _txs_14mp:
+            return _txs_14mp[a[0]]
+        if m == "gettxout" and a[0] == _l14_mp and a[1] == 1:
+            return {"confirmations": 0, "scriptPubKey": {"hex": spk1.hex()}}
+        return mock_rpc_d17(m, *a)
+    _cv_14mp = ColdNamecoinObserver(_mock_14mp, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_txids=[_l14_mp])
+    assert _l14_par in _cv_14mp["txs"] and _l14_mp in _cv_14mp["txs"]
+
+    # (x) build_chain_view step 4b L1996: 3-item P2WSH witness (1-of-2 multisig) inside 0x13 input harvests owner_policy
+    _pol_1of1 = {"kind": "multisig", "m": 1, "pks": sorted([pk1, pk2])}
+    _spk_1of1, _ws_1of1 = sl.compile_script_policy(_pol_1of1)
+    assert _ws_1of1 is not None
+    _fu_pw = hashlib.sha256(b"d19-fu-pw").hexdigest()
+    _tx13_pw = hashlib.sha256(b"d19-tx13-pw").hexdigest()
+    _fu_b2pw = hashlib.sha256(b"d19-fu-b2pw").hexdigest()
+    _consent_pw = hashlib.sha256(b"d19-consent-pw").hexdigest()
+    _txs_pw = {
+        _consent_pw: {"txid": _consent_pw, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": _spk_1of1.hex()}}]},
+        _fu_pw: {"txid": _fu_pw, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", spk1, name=b"id/pw13", rand=b"\x43" * 20, value=v1_b).hex()}}]},
+        _fu_b2pw: {"txid": _fu_b2pw, "blockhash": b151, "confirmations": 54, "vin": [], "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _spk_1of1, name=b"id/b2pw", rand=b"\x44" * 20, value=v1_b).hex()}}]},
+        _tx13_pw: {
+            "txid": _tx13_pw, "version": 0x7100, "blockhash": b200, "confirmations": 5,
+            "vin": [
+                {"txid": _fu_pw, "vout": 0, "sequence": 0xFFFFFFFF, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk1]},
+                {"txid": _consent_pw, "vout": 0, "sequence": 0xFFFFFFFF, "scriptSig": {"hex": ""}, "txinwitness": ["", fake_sig, _ws_1of1.hex()]},
+            ],
+            "vout": [
+                {"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, "79" * 32, b2_reg_txid_hex=_fu_b2pw, b2_reg_vout=0, delay_blocks=3).hex()}},
+                {"n": 1, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", spk1, name=b"id/pw13", value=v1_b).hex()}},
+            ],
+        },
+    }
+    def _mock_pw13(m: str, *a: Any) -> Any:
+        if m == "getrawtransaction" and a[0] in _txs_pw:
+            return _txs_pw[a[0]]
+        if m == "name_history" and a[0] == "id/pw13":
+            return [{"txid": _fu_pw, "vout": 0, "height": 150}, {"txid": _tx13_pw, "vout": 1, "height": 200}]
+        if m == "name_history" and a[0] == "id/b2pw":
+            return [{"txid": _fu_b2pw, "vout": 0, "height": 151}]
+        return mock_rpc_d17(m, *a)
+    _cv_pw = ColdNamecoinObserver(_mock_pw13, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_names=["id/pw13"])
+    assert _cv_pw["node_reachable"] is True and _cv_pw["names"]["id/b2pw"]["updates"][0]["owner_policy"] == _pol_1of1
 
 
 if __name__ == "__main__":

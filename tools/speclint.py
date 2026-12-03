@@ -24,13 +24,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+ROOT = Path(os.environ.get("SEALLINK_ROOT", str(Path(__file__).resolve().parent.parent))).resolve()
+_THIS_DIR = str(Path(__file__).resolve().parent)
+if _THIS_DIR not in sys.path:
+    sys.path.insert(0, _THIS_DIR)
+_ROOT_TOOLS = str(ROOT / "tools")
+if _ROOT_TOOLS not in sys.path:
+    sys.path.append(_ROOT_TOOLS)
 
 import build_refusal_matrix as rm
 import build_security_suite as sec
@@ -1279,24 +1285,28 @@ def main() -> int:
 
     # 0. Reference crypto, verifier, & cold RPC adapter self-tests (skipped under --vectors-only)
     if not args.vectors_only:
-        try:
-            sl.self_test()
-        except AssertionError as exc:
-            errors.append(f"seallink_ref.self_test failed: {exc}")
-        if args.fail_fast and errors:
-            print(f"ERROR: {errors[0]}")
-            return 1
-        try:
-            sv.self_test()
-        except AssertionError as exc:
-            errors.append(f"seallink_verifier.self_test failed: {exc}")
-        if args.fail_fast and errors:
-            print(f"ERROR: {errors[0]}")
-            return 1
+        import traceback as _tb_mod
+        for _st_label, _st_fn in (
+            ("seallink_ref.self_test", sl.self_test),
+            ("seallink_verifier.self_test", sv.self_test),
+        ):
+            try:
+                _st_fn()
+            except AssertionError as exc:
+                _frames = _tb_mod.extract_tb(exc.__traceback__)
+                if not _frames or _frames[-1].name not in ("self_test", "_self_test_impl", "run_verifier_mutation_tests"):
+                    raise
+                errors.append(f"{_st_label} failed: {exc}")
+            if args.fail_fast and errors:
+                print(f"ERROR: {errors[0]}")
+                return 1
         import nc_rpc_adapter as nca
         try:
             nca.self_test()
         except AssertionError as exc:
+            _frames = _tb_mod.extract_tb(exc.__traceback__)
+            if not _frames or _frames[-1].name not in ("self_test", "_self_test_impl"):
+                raise
             errors.append(f"nc_rpc_adapter.self_test failed: {exc}")
         if args.fail_fast and errors:
             print(f"ERROR: {errors[0]}")

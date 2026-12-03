@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.18/schemas/runner-contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.19/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
   "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
   "oneOf": [
@@ -853,7 +853,7 @@
           "$ref": "common.schema.json#/$defs/Uint53"
         },
         "max_name_history_entries": {
-          "$ref": "common.schema.json#/$defs/PositiveUint53"
+          "$ref": "common.schema.json#/$defs/Uint53"
         },
         "supports_namecoin_tier2_spv": {
           "type": "boolean"
@@ -1815,7 +1815,14 @@
                     "type": "string"
                   },
                   "journal": {
-                    "$ref": "#/$defs/JournalSeed"
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/JournalSeed"
+                      }
+                    ]
                   },
                   "manifests": {
                     "type": "object",
@@ -2853,7 +2860,14 @@
                     "type": "string"
                   },
                   "journal": {
-                    "$ref": "#/$defs/JournalSeed"
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/JournalSeed"
+                      }
+                    ]
                   },
                   "manifests": {
                     "type": "object",
@@ -2950,7 +2964,14 @@
                     "minLength": 1
                   },
                   "journal": {
-                    "$ref": "#/$defs/JournalSeed"
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/JournalSeed"
+                      }
+                    ]
                   },
                   "manifests": {
                     "type": "object",
@@ -3658,10 +3679,7 @@
                     "$ref": "#/$defs/LedgerBindingProfileCfg"
                   },
                   "enabled_modules": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/ModuleTag"
-                    }
+                    "description": "Constructor enabled_modules input (may include intentionally malformed values in negative init_verifier tests)."
                   },
                   "pinned_genesis": {
                     "$ref": "common.schema.json#/$defs/Hex64"
@@ -3670,11 +3688,7 @@
                     "type": "string"
                   },
                   "trusted_origin_issuer_pins": {
-                    "type": "array",
-                    "description": "Constructor input pins (may include intentionally malformed objects in negative init_verifier tests).",
-                    "items": {
-                      "type": "object"
-                    }
+                    "description": "Constructor input pins (may include intentionally malformed values in negative init_verifier tests)."
                   }
                 }
               }
@@ -3896,7 +3910,14 @@
                     "$ref": "#/$defs/ChainScope"
                   },
                   "external_witness": {
-                    "$ref": "#/$defs/ExternalWitness"
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/ExternalWitness"
+                      }
+                    ]
                   },
                   "initial_entries": {
                     "type": "array",
@@ -3910,11 +3931,29 @@
                   "replica_b_advance": {
                     "$ref": "#/$defs/JournalCasFenceReplicaOp"
                   },
+                  "store_readable": {
+                    "type": "boolean"
+                  },
                   "use_closure_helper": {
+                    "type": "boolean"
+                  },
+                  "witness_commitment": {
+                    "type": "string"
+                  },
+                  "witness_journal_id": {
+                    "type": "string"
+                  },
+                  "witness_pos": {
+                    "type": "integer"
+                  },
+                  "witness_readable": {
                     "type": "boolean"
                   },
                   "write_token": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "write_token_active": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -4618,6 +4657,9 @@
                   "expect_active_name": {
                     "type": "string"
                   },
+                  "expect_emancipated_by_majority": {
+                    "type": "boolean"
+                  },
                   "expect_rebind_outcome": {
                     "type": "string",
                     "enum": [
@@ -4980,6 +5022,12 @@
                   "require_witness": {
                     "type": "boolean"
                   },
+                  "session_token_map": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "common.schema.json#/$defs/Hex64"
+                    }
+                  },
                   "witness_commitment": {
                     "$ref": "common.schema.json#/$defs/Hex64"
                   },
@@ -5143,6 +5191,19 @@
                     "minItems": 1,
                     "items": {
                       "$ref": "#/$defs/SessionLifecycleStep"
+                    }
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "oneOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NameStr"
+                        },
+                        {
+                          "$ref": "#/$defs/TrustedOriginIssuerPin"
+                        }
+                      ]
                     }
                   }
                 }
@@ -5639,7 +5700,7 @@
                     ]
                   },
                   "max_tip_age_seconds": {
-                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                    "$ref": "common.schema.json#/$defs/Uint53"
                   },
                   "expected_registration": {
                     "$ref": "common.schema.json#/$defs/Outpoint"

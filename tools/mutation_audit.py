@@ -46,6 +46,7 @@ import sys
 import tempfile
 import time
 import tokenize
+import traceback
 from pathlib import Path
 from typing import Any
 
@@ -73,6 +74,73 @@ EC_IDENTITY_FUNCS = frozenset({
     "_p256_point_add",
     "_p256_point_mul",
 })
+# Conformance vector test harnesses whose AssertionError checks enforce JSON vector expectations (`expect_*`), even under `--vectors-only`.
+HARNESS_FILES = frozenset({
+    "build_security_suite.py",
+    "build_refusal_matrix.py",
+    "speclint.py",
+})
+
+
+def _is_fallthrough_unsafe_if(test_node: ast.AST) -> bool:
+    """Return True iff deleting a `return` inside `if <test_node>:` would fall through into undefined/key-missing/wrong-type state.
+
+    Used ONLY to choose between `false_tuple_clear`/`clear_code_none` vs `pass` in `refusal-return` (NEVER skips any mutation site,
+    and NEVER used by `logic` mode!).
+    """
+    if isinstance(test_node, ast.UnaryOp) and isinstance(test_node.op, ast.Not):
+        inner = test_node.operand
+        if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name) and inner.func.id in ("isinstance", "hasattr", "callable"):
+            return True
+        if isinstance(inner, ast.Name):
+            # Exclude boolean validation flags (ok_*, is_*, etc.) where fallthrough continues with valid dict state.
+            if not inner.id.startswith(("ok_", "is_", "has_", "valid_", "match")):
+                return True
+    if isinstance(test_node, ast.Compare):
+        # Strictly `x is None` or `k not in d` (NEVER `err is not None`, which falls through safely on `pass`!)
+        if len(test_node.ops) == 1 and isinstance(test_node.ops[0], ast.Is):
+            if isinstance(test_node.comparators[0], ast.Constant) and test_node.comparators[0].value is None:
+                return True
+        if any(isinstance(op, ast.NotIn) for op in test_node.ops):
+            return True
+    if isinstance(test_node, ast.BoolOp) and isinstance(test_node.op, ast.Or):
+        # Only treat `or` as fallthrough-unsafe if ALL branches are type/null/missing-key guards
+        # (so `target_h is None or eval_h >= ...` safely falls through on the numeric branch!).
+        return all(_is_fallthrough_unsafe_if(v) for v in test_node.values)
+    return False
+
+
+def _guarded_null_names(test_node: ast.AST) -> set[str]:
+    """Return variable names guarded against None/empty/wrong-type in an `if` condition (including any `or` branch)."""
+    names: set[str] = set()
+    clauses = test_node.values if (isinstance(test_node, ast.BoolOp) and isinstance(test_node.op, ast.Or)) else [test_node]
+    for cl in clauses:
+        if isinstance(cl, ast.Compare) and len(cl.ops) == 1 and isinstance(cl.ops[0], ast.Is):
+            if isinstance(cl.left, ast.Name) and isinstance(cl.comparators[0], ast.Constant) and cl.comparators[0].value is None:
+                names.add(cl.left.id)
+        elif isinstance(cl, ast.UnaryOp) and isinstance(cl.op, ast.Not):
+            inner = cl.operand
+            if isinstance(inner, ast.Name):
+                names.add(inner.id)
+            elif isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name) and inner.func.id == "isinstance" and inner.args:
+                if isinstance(inner.args[0], ast.Name):
+                    names.add(inner.args[0].id)
+    return names
+
+
+def _stmt_uses_name_as_nonnull(stmt: ast.AST, var_name: str) -> bool:
+    """Return True if `stmt` dereferences `var_name` or passes `var_name` to a function call expecting non-None."""
+    if _expr_dereferences_name(stmt, var_name):
+        return True
+    for sub in ast.walk(stmt):
+        if isinstance(sub, ast.Call):
+            if any(isinstance(a, ast.Name) and a.id == var_name for a in sub.args):
+                return True
+        elif isinstance(sub, (ast.Set, ast.List, ast.Tuple)):
+            # e.g. `frozenset({exp_rp})` passed to FIDO2 verify
+            if any(isinstance(e, ast.Name) and e.id == var_name for e in sub.elts):
+                return True
+    return False
 
 
 def _load_registered_refusal_codes() -> set[str]:
@@ -105,16 +173,20 @@ def _strip_line_comment(raw_line: str) -> str:
 
 
 def _is_null_or_type_guard(test_node: ast.AST) -> bool:
-    """Return True iff `test_node` is purely a Python null/type/truthiness safety guard (e.g. `x is None`, `not isinstance(...)`, `not x`)."""
+    """Return True iff `test_node` is strictly a Python null/type safety guard (e.g. `x is None`, `isinstance(...)`, `hasattr(...)`).
+
+    D19-DEC-10B: NEVER treat independent boolean flags (`not flag`, `flag_a`) or membership checks as null/type guards.
+    """
     if isinstance(test_node, ast.UnaryOp) and isinstance(test_node.op, ast.Not):
         inner = test_node.operand
-        if isinstance(inner, (ast.Name, ast.Attribute, ast.Subscript)):
-            return True
         if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name) and inner.func.id in ("isinstance", "hasattr", "callable"):
             return True
+        return False
     if isinstance(test_node, ast.Compare):
-        if any(isinstance(op, (ast.Is, ast.IsNot, ast.In, ast.NotIn)) for op in test_node.ops):
-            return True
+        if len(test_node.ops) == 1 and isinstance(test_node.ops[0], (ast.Is, ast.IsNot)):
+            if isinstance(test_node.comparators[0], ast.Constant) and test_node.comparators[0].value is None:
+                return True
+        return False
     if isinstance(test_node, ast.Call) and isinstance(test_node.func, ast.Name) and test_node.func.id in ("isinstance", "hasattr", "callable"):
         return True
     if isinstance(test_node, ast.BoolOp):
@@ -122,20 +194,68 @@ def _is_null_or_type_guard(test_node: ast.AST) -> bool:
     return False
 
 
-def _is_short_circuit_guard_operand(expr: ast.AST) -> bool:
-    """Return True when `expr` is a Python short-circuit safety guard whose connective inversion triggers TypeError/AttributeError/IndexError/KeyError."""
-    if _is_null_or_type_guard(expr):
-        return True
-    if isinstance(expr, (ast.Name, ast.Attribute, ast.Subscript)):
-        return True
-    # Length/bounds guard like `len(x) > 0`, `len(x) >= 2`, `pos < len(buf)`, `pos + 2 <= len(buf)`
-    if isinstance(expr, ast.Compare):
-        has_len = any(
-            isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "len"
-            for n in ast.walk(expr)
-        )
-        if has_len:
+def _expr_dereferences_name(expr: ast.AST, var_name: str) -> bool:
+    """Return True iff `expr` dereferences `var_name` in a way that fails if `var_name` is None/empty/wrong-type."""
+    for sub in ast.walk(expr):
+        if isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name) and sub.value.id == var_name:
             return True
+        if isinstance(sub, ast.Subscript) and isinstance(sub.value, ast.Name) and sub.value.id == var_name:
+            return True
+        if isinstance(sub, ast.Call):
+            if isinstance(sub.func, ast.Name) and sub.func.id == var_name:
+                return True
+            if isinstance(sub.func, ast.Name) and sub.func.id in ("len", "int", "bytes", "str", "list", "dict", "set"):
+                if any(isinstance(a, ast.Name) and a.id == var_name for a in sub.args):
+                    return True
+        if isinstance(sub, (ast.Compare, ast.BinOp)):
+            # `x > 0`, `x + 1` fail with TypeError if x is None
+            if any(isinstance(c, ast.Name) and c.id == var_name for c in ast.iter_child_nodes(sub)):
+                if not (isinstance(sub, ast.Compare) and all(isinstance(op, (ast.Is, ast.IsNot, ast.Eq, ast.NotEq)) for op in sub.ops)):
+                    return True
+    return False
+
+
+def _is_short_circuit_guard(lhs: ast.AST, rhs: ast.AST) -> bool:
+    """Return True ONLY when `lhs` genuinely guards `rhs` against TypeError/AttributeError/IndexError/KeyError.
+
+    D19-DEC-10B: Closes the boolean-flag AST blind spot — independent boolean flags (e.g. `is_head and ...`,
+    `require_custody_chain and ...`, `not ignore_role_break and ...`) are NO LONGER excluded!
+    """
+    if _is_null_or_type_guard(lhs):
+        return True
+    # Key membership guard `k in d` (or `k in obj.attr`) ONLY when `rhs` actually subscripts `d[k]` / `obj.attr[k]`
+    if isinstance(lhs, ast.Compare) and len(lhs.ops) == 1 and isinstance(lhs.ops[0], (ast.In, ast.NotIn)):
+        target_c = lhs.comparators[0]
+        if isinstance(target_c, (ast.Name, ast.Attribute)):
+            tc_dump = ast.dump(target_c)
+            if any(
+                isinstance(n, ast.Subscript) and ast.dump(n.value) == tc_dump
+                for n in ast.walk(rhs)
+            ):
+                return True
+        return False
+    # Length/bounds guard like `pos < len(buf)` ONLY when `rhs` subscripts a buffer/sequence
+    if isinstance(lhs, ast.Compare):
+        len_targets: set[str] = set()
+        for n in ast.walk(lhs):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "len" and n.args:
+                if isinstance(n.args[0], ast.Name):
+                    len_targets.add(n.args[0].id)
+        if len_targets and any(
+            isinstance(n, ast.Subscript) and isinstance(n.value, ast.Name) and n.value.id in len_targets
+            for n in ast.walk(rhs)
+        ):
+            return True
+        return False
+    # Truthiness guard `x and x.foo` or `not x or x[0]` ONLY when `x` is actually dereferenced in `rhs`!
+    cand = lhs.operand if isinstance(lhs, ast.UnaryOp) and isinstance(lhs.op, ast.Not) else lhs
+    if isinstance(cand, ast.Name) and _expr_dereferences_name(rhs, cand.id):
+        return True
+    if isinstance(cand, (ast.Attribute, ast.Subscript)):
+        cand_src = ast.dump(cand)
+        for sub in ast.walk(rhs):
+            if isinstance(sub, (ast.Attribute, ast.Subscript)) and ast.dump(sub.value) == cand_src:
+                return True
     return False
 
 
@@ -191,8 +311,9 @@ def _collect_bool_logic_positions(tree: ast.AST, text: str) -> set[tuple[int, in
         vals = bo.values
         for i in range(len(vals) - 1):
             lhs, rhs = vals[i], vals[i + 1]
-            # Skip direct Python short-circuit safety guards where inverting connective inevitably crashes with AttributeError/TypeError/IndexError/KeyError
-            if _is_short_circuit_guard_operand(lhs) or _is_null_or_type_guard(rhs):
+            # Skip direct Python short-circuit safety guards where inverting connective inevitably crashes with AttributeError/TypeError/IndexError/KeyError.
+            # Check ALL preceding operands vals[0..i] against rhs so multi-clause `isinstance(v, dict) and check1(v) and check2(v)` doesn't crash on later clauses!
+            if any(_is_short_circuit_guard(prev, rhs) for prev in vals[: i + 1]) or _is_null_or_type_guard(rhs):
                 continue
             l_end = (lhs.end_lineno or lhs.lineno, lhs.end_col_offset or 0)
             r_start = (rhs.lineno, rhs.col_offset)
@@ -201,6 +322,29 @@ def _collect_bool_logic_positions(tree: ast.AST, text: str) -> set[tuple[int, in
                     allowed.add((t.start[0], t.start[1]))
                     break
     return allowed
+
+
+def _collect_self_test_line_ranges(repo_root: Path) -> dict[str, list[tuple[int, int]]]:
+    """Map resolved tool filenames to [(start_ln, end_ln), ...] of self_test() functions (incl. nested assertion helpers)."""
+    ranges: dict[str, list[tuple[int, int]]] = {}
+    for rel in TARGET_FILES.values():
+        p = (repo_root / rel).resolve()
+        if not p.is_file():
+            continue
+        try:
+            tr = ast.parse(p.read_text(encoding="utf-8"))
+        except SyntaxError:
+            continue
+        spans: list[tuple[int, int]] = []
+        for nd in ast.walk(tr):
+            if isinstance(nd, (ast.FunctionDef, ast.AsyncFunctionDef)) and nd.name in (
+                "self_test",
+                "_self_test_impl",
+                "run_verifier_mutation_tests",
+            ):
+                spans.append((nd.lineno, nd.end_lineno or nd.lineno))
+        ranges[p.name] = spans
+    return ranges
 
 
 def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_key: str = "verifier") -> list[dict[str, Any]]:
@@ -222,8 +366,16 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
     null_guard_ret_none_lines: set[int] = set()
     no_fallthrough_ret_lines: set[int] = set()
     while_lt_lines: set[int] = set()
+    fn_ret_kind: dict[str, str] = {}
+    stmt_span_by_line: dict[int, tuple[int, int]] = {}
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            if node.returns is not None:
+                ann_s = ast.unparse(node.returns)
+                if "tuple[int" in ann_s:
+                    fn_ret_kind[node.name] = "int"
+                elif "tuple[dict" in ann_s:
+                    fn_ret_kind[node.name] = "dict"
             if node.name in SKIP_FUNCTIONS:
                 for ln_s in range(node.lineno, (node.end_lineno or node.lineno) + 1):
                     skip_lines.add(ln_s)
@@ -238,8 +390,15 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                     if isinstance(st.value, ast.Constant) and st.value.value is None:
                         except_ret_none_lines.add(st.lineno)
         elif isinstance(node, ast.If):
-            if _is_null_or_type_guard(node.test):
+            if _is_fallthrough_unsafe_if(node.test):
                 for st in node.body:
+                    if isinstance(st, ast.Return):
+                        no_fallthrough_ret_lines.add(st.lineno)
+                        if isinstance(st.value, ast.Constant) and st.value.value is None:
+                            null_guard_ret_none_lines.add(st.lineno)
+            # `else: return ...` often guards variables bound only in the `if`/`elif` branches (avoid UnboundLocalError on `pass`).
+            if node.orelse and not (len(node.orelse) == 1 and isinstance(node.orelse[0], ast.If)):
+                for st in node.orelse:
                     if isinstance(st, ast.Return):
                         no_fallthrough_ret_lines.add(st.lineno)
                         if isinstance(st.value, ast.Constant) and st.value.value is None:
@@ -250,6 +409,62 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
             for st in ast.walk(node):
                 if isinstance(st, ast.Return):
                     no_fallthrough_ret_lines.add(st.lineno)
+        # Mark any `if ...: return ...` immediately followed by `assert ...` as no-fallthrough (avoids production AssertionError on `pass`).
+        for attr_b in ("body", "orelse", "finalbody"):
+            stmts_b = getattr(node, attr_b, None)
+            if isinstance(stmts_b, list):
+                for st_b in stmts_b:
+                    if isinstance(st_b, ast.stmt) and not isinstance(st_b, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                        lo_s = st_b.lineno
+                        hi_s = st_b.end_lineno or lo_s
+                        for ln_i in range(lo_s, hi_s + 1):
+                            prev_sp = stmt_span_by_line.get(ln_i)
+                            if prev_sp is None or (hi_s - lo_s) < (prev_sp[1] - prev_sp[0]):
+                                stmt_span_by_line[ln_i] = (lo_s, hi_s)
+                for idx_b in range(len(stmts_b) - 1):
+                    cur_s = stmts_b[idx_b]
+                    nxt_s = stmts_b[idx_b + 1]
+                    if not isinstance(cur_s, ast.If):
+                        continue
+                    unsafe_nxt = isinstance(nxt_s, ast.Assert)
+                    # Guarded variable dereferenced in next statement (e.g. `if b_nrec is None or ...: return ...` -> `b_nrec["updates"]`)
+                    if not unsafe_nxt:
+                        g_names = _guarded_null_names(cur_s.test)
+                        if any(_stmt_uses_name_as_nonnull(nxt_s, gn) for gn in g_names):
+                            unsafe_nxt = True
+                        # Tuple-unpack paired `ok_x, val = ...` followed by `if not ok_x or ...: return ...` -> `val.get(...)`
+                        elif idx_b > 0 and isinstance(stmts_b[idx_b - 1], ast.Assign):
+                            prev_a = stmts_b[idx_b - 1]
+                            if (
+                                len(prev_a.targets) == 1
+                                and isinstance(prev_a.targets[0], ast.Tuple)
+                                and len(prev_a.targets[0].elts) == 2
+                                and all(isinstance(e, ast.Name) for e in prev_a.targets[0].elts)
+                            ):
+                                ok_nm = prev_a.targets[0].elts[0].id  # type: ignore[union-attr]
+                                val_nm = prev_a.targets[0].elts[1].id  # type: ignore[union-attr]
+                                if ok_nm in g_names and _stmt_uses_name_as_nonnull(nxt_s, val_nm):
+                                    unsafe_nxt = True
+                    # Tuple unpack guarded by `len(x) != N` (`if len(parts) != 2: return None` -> `host, port_s = parts`)
+                    if not unsafe_nxt and isinstance(nxt_s, ast.Assign) and len(nxt_s.targets) == 1 and isinstance(nxt_s.targets[0], ast.Tuple):
+                        if isinstance(nxt_s.value, ast.Name):
+                            unp_nm = nxt_s.value.id
+                            if any(
+                                isinstance(n, ast.Call)
+                                and isinstance(n.func, ast.Name)
+                                and n.func.id == "len"
+                                and n.args
+                                and isinstance(n.args[0], ast.Name)
+                                and n.args[0].id == unp_nm
+                                for n in ast.walk(cur_s.test)
+                            ):
+                                unsafe_nxt = True
+                    if unsafe_nxt:
+                        for st_r in cur_s.body:
+                            if isinstance(st_r, ast.Return):
+                                no_fallthrough_ret_lines.add(st_r.lineno)
+                                if isinstance(st_r.value, ast.Constant) and st_r.value.value is None:
+                                    null_guard_ret_none_lines.add(st_r.lineno)
 
     def _vr_verdict(expr: ast.AST | None) -> str | None:
         if (
@@ -319,16 +534,16 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                         elif isinstance(e0, ast.Constant) and e0.value in ("revoked", "unavailable") and len(ret_val.elts) == 3:
                             mut_kind = "active_seal"
                         elif is_false_tuple:
-                            if target_key == "ref":
-                                mut_kind = "false_tuple"
-                            elif ln in no_fallthrough_ret_lines:
-                                mut_kind = "clear_code_none"
+                            if target_key == "ref" or ln in no_fallthrough_ret_lines:
+                                mut_kind = "false_tuple_clear" if target_key != "ref" else "false_tuple"
                                 mut_extra["arity"] = len(ret_val.elts)
                             else:
                                 mut_kind = "pass"
                         elif ln in no_fallthrough_ret_lines:
                             mut_kind = "clear_code_none"
                             mut_extra["arity"] = len(ret_val.elts)
+                            if isinstance(e0, ast.Constant) and e0.value is None and len(ret_val.elts) == 2:
+                                mut_extra["ret_val_kind"] = fn_ret_kind.get(fn_at_line[ln], "dict")
                     sites.append({
                         "target": target_key,
                         "file": rel_file,
@@ -385,7 +600,7 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                     mk_ft = "admit_vr_tuple"
                     ex_ft: dict[str, Any] = {"arity": len(ret_val.elts)}
                 elif target_key != "ref" and ln in no_fallthrough_ret_lines and not all(isinstance(e, ast.Constant) for e in ret_val.elts):
-                    mk_ft = "clear_second_none"
+                    mk_ft = "false_tuple_clear"
                     ex_ft = {"arity": len(ret_val.elts)}
                 else:
                     mk_ft = "false_tuple" if (target_key == "ref" or ln in no_fallthrough_ret_lines) else "pass"
@@ -491,6 +706,10 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                     "text": raw_line.strip()[:110],
                 })
 
+    for s_item in sites:
+        sp_lo, sp_hi = stmt_span_by_line.get(s_item["line"], (s_item["line"], s_item.get("end_line", s_item["line"])))
+        s_item["stmt_lo"] = min(sp_lo, s_item["line"])
+        s_item["stmt_hi"] = max(sp_hi, s_item.get("end_line", s_item["line"]))
     sites.sort(key=lambda r: (r["target"], r["op"], r["line"], r.get("c0", 0)))
     return sites
 
@@ -521,8 +740,12 @@ def _apply_mutation(orig_lines: list[str], site: dict[str, Any]) -> str:
         elif mk == "clear_code_none":
             block = "\n".join(orig_lines[lidx : end_lidx + 1])
             code_lit = f'"{site["code"]}"'
-            if " if " in block and int(site.get("arity", 2)) == 2:
-                mut_lines[lidx : end_lidx + 1] = [indent + "return None, None  # MUTANT"]
+            rvk = site.get("ret_val_kind")
+            if rvk in ("dict", "int") and int(site.get("arity", 2)) == 2:
+                ok_stub = "0" if rvk == "int" else "{}"
+                mut_lines[lidx : end_lidx + 1] = [indent + f"return {ok_stub}, None  # MUTANT"]
+            elif " if " in block and int(site.get("arity", 2)) == 2:
+                mut_lines[lidx : end_lidx + 1] = [indent + "return {}, None  # MUTANT"]
             elif code_lit in block:
                 mut_lines[lidx : end_lidx + 1] = block.replace(code_lit, "None", 1).splitlines()
             else:
@@ -533,6 +756,13 @@ def _apply_mutation(orig_lines: list[str], site: dict[str, Any]) -> str:
                 mut_lines[lidx : end_lidx + 1] = [indent + "return False, None, {}  # MUTANT"]
             else:
                 mut_lines[lidx : end_lidx + 1] = [indent + "return False, None  # MUTANT"]
+        elif mk == "false_tuple_clear":
+            # Flip leading False -> True and clear refusal code -> None (true semantic fail-open bypass preserving tuple arity!)
+            arity = int(site.get("arity", 2))
+            if arity == 3:
+                mut_lines[lidx : end_lidx + 1] = [indent + "return True, None, {}  # MUTANT"]
+            else:
+                mut_lines[lidx : end_lidx + 1] = [indent + "return True, None  # MUTANT"]
         elif mk == "false_tuple":
             # Flip leading False -> True inside tuple return (preserves tuple arity for strict semantic bypass!)
             block = "\n".join(orig_lines[lidx : end_lidx + 1])
@@ -545,28 +775,46 @@ def _apply_mutation(orig_lines: list[str], site: dict[str, Any]) -> str:
     return "\n".join(mut_lines) + "\n"
 
 
-def _oracle_cmd(py_exe: str, target_key: str) -> list[str]:
+def _oracle_cmd(py_exe: str, target_key: str, *, vectors_only: bool = False) -> list[str]:
     if target_key == "adapter":
         return [py_exe, "-B", "tools/nc_rpc_adapter.py"]
-    return [py_exe, "-B", "tools/speclint.py", "--require-jsonschema", "--fail-fast"]
+    cmd = [py_exe, "-B", "tools/speclint.py", "--require-jsonschema", "--fail-fast"]
+    if vectors_only:
+        cmd.append("--vectors-only")
+    return cmd
 
 
-def _classify_outcome(proc: subprocess.CompletedProcess[str]) -> tuple[str, str]:
+def _classify_outcome(proc: subprocess.CompletedProcess[str], *, vectors_only: bool = False) -> tuple[str, str]:
     combined = (proc.stdout + "\n" + proc.stderr).strip()
     tail = combined.splitlines()[-1][:140] if combined else ""
     if proc.returncode == 0:
         return "survived", tail
     if "Traceback (most recent call last):" in combined:
+        # D19-DEC-10B: Unhandled production AssertionError is ALWAYS runtime exception, NEVER semantic_fail!
+        # Harness assertions (build_security_suite/build_refusal_matrix/speclint) are always semantic_fail;
+        # self_test() assertions count as semantic_fail only when not vectors_only.
         if "AssertionError" in combined:
-            return "semantic_fail", tail
+            tb_frames = re.findall(r'File "([^"]+)", line (\d+), in ([A-Za-z0-9_<>]+)', combined)
+            if tb_frames:
+                fpath_s, lno_s, fn_s = tb_frames[-1]
+                fname_key = Path(fpath_s).name
+                lno = int(lno_s)
+                if fname_key in HARNESS_FILES:
+                    return "semantic_fail", tail
+                if not vectors_only:
+                    st_spans = _SHARED_FORK_STATE.get("self_test_ranges", {}).get(fname_key, [])
+                    if fn_s in ("self_test", "_self_test_impl", "run_verifier_mutation_tests") or any(
+                        lo <= lno <= hi for lo, hi in st_spans
+                    ):
+                        return "semantic_fail", tail
         return "exception", tail
     return "semantic_fail", tail
 
 
-def _run_baseline(target_keys: list[str], py_exe: str) -> tuple[bool, str]:
+def _run_baseline(target_keys: list[str], py_exe: str, *, vectors_only: bool = False) -> tuple[bool, str]:
     checked_cmds: set[tuple[str, ...]] = set()
     for tk in target_keys:
-        cmd = tuple(_oracle_cmd(py_exe, tk))
+        cmd = tuple(_oracle_cmd(py_exe, tk, vectors_only=vectors_only))
         if cmd in checked_cmds:
             continue
         checked_cmds.add(cmd)
@@ -625,17 +873,22 @@ def _preload_schema_store(repo_copy: Path) -> dict[str, Any] | None:
 _SHARED_FORK_STATE: dict[str, Any] = {}
 
 
-def _collect_verifier_line_hints(
+def _collect_target_coverage_and_hints(
+    target_key: str,
     preloaded_vectors: dict[str, dict[str, Any]],
     preloaded_schema_store: dict[str, Any],
-) -> dict[int, list[tuple[str, int]]]:
-    """Run one isolated forked pass with Python sys.monitoring to map each verifier line to its most targeted covering cases.
+    reg_codes: set[str],
+    *,
+    collect_full_coverage: bool = False,
+) -> tuple[dict[int, list[tuple[str, int]]], set[int]]:
+    """Run one isolated forked pass with Python sys.monitoring to map target lines to targeted cases & exact executed lines.
 
-    Pure ordering hint: every non-killed mutant STILL runs the 100% full unmodified oracle before any 'survived'.
-    Running in a forked child keeps `seallink_verifier` strictly unimported in the parent process.
+    When `collect_full_coverage=True` (used for `--vectors-only`), ALSO executes traces + constraints (+ wire/ledger for `ref`)
+    so `covered_lines` is the exact set of executed lines of the entire deterministic `--vectors-only` oracle. Any statement
+    strictly inside a function body with 0 executed lines in `[stmt_lo, stmt_hi]` is mathematically guaranteed `survived`!
     """
-    if not hasattr(os, "fork") or not hasattr(sys, "monitoring"):
-        return {}
+    if not hasattr(os, "fork") or not hasattr(sys, "monitoring") or target_key not in ("verifier", "ref"):
+        return {}, set()
     r_fd, w_fd = os.pipe()
     pid = os.fork()
     if pid == 0:
@@ -645,11 +898,13 @@ def _collect_verifier_line_hints(
         os.dup2(devnull, 2)
         os.close(devnull)
         line_hits: dict[int, list[tuple[int, str, int]]] = {}
+        all_covered: set[int] = set()
         try:
             os.chdir(str(ROOT))
             sys.dont_write_bytecode = True
             if str(ROOT / "tools") not in sys.path:
                 sys.path.insert(0, str(ROOT / "tools"))
+            import seallink_ref as sl  # type: ignore[import-not-found]
             import seallink_verifier as sv  # type: ignore[import-not-found]
             if hasattr(sv, "_SCHEMA_REGISTRY_STATE"):
                 sv._SCHEMA_REGISTRY_STATE = {
@@ -658,15 +913,17 @@ def _collect_verifier_line_hints(
                 }
             import build_refusal_matrix as rm  # type: ignore[import-not-found]
             import build_security_suite as bss  # type: ignore[import-not-found]
-            sv_file = os.path.realpath(sv.__file__ or "")
+            import speclint as sp  # type: ignore[import-not-found]
+            tgt_file = os.path.realpath((sv.__file__ if target_key == "verifier" else sl.__file__) or "")
             tool_id = sys.monitoring.PROFILER_ID
             sys.monitoring.use_tool_id(tool_id, "seallink_mut_hints")
             cur_lines: set[int] = set()
             _disable = sys.monitoring.DISABLE
 
             def _on_line(code: Any, lineno: int) -> Any:
-                if code.co_filename == sv_file or os.path.realpath(code.co_filename) == sv_file:
+                if code.co_filename == tgt_file or os.path.realpath(code.co_filename) == tgt_file:
                     cur_lines.add(lineno)
+                    all_covered.add(lineno)
                     return None
                 return _disable
 
@@ -693,13 +950,28 @@ def _collect_verifier_line_hints(
                 for ln in cur_lines:
                     line_hits.setdefault(ln, []).append((n_cov, "sec", idx))
 
+            if collect_full_coverage:
+                # Also cover constraints, traces, and (for ref) wire/ledger golden vectors so `all_covered` is 100% complete!
+                errs_cov: list[str] = []
+                if target_key == "ref":
+                    sp.verify_all_vectors(preloaded_vectors, reg_codes, True, errs_cov, fail_fast=False)
+                else:
+                    if "constraints-and-schemas.json" in preloaded_vectors:
+                        t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
+                        for neg in preloaded_vectors["constraints-and-schemas.json"].get("negative_semantic_fixtures", []):
+                            t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
+                    # Traces (matrix & security already ran above!)
+                    trace_vecs = {k: v for k, v in preloaded_vectors.items() if k.startswith("trace-")}
+                    if trace_vecs:
+                        sp.execute_traces_and_matrix(trace_vecs, reg_codes, True, errs_cov, fail_fast=False)
+
             sys.monitoring.set_events(tool_id, 0)
             sys.monitoring.free_tool_id(tool_id)
             compact: dict[str, list[list[Any]]] = {}
             for ln, entries in line_hits.items():
                 entries.sort(key=lambda t: (t[0], t[1], t[2]))
                 compact[str(ln)] = [[kind, idx] for _, kind, idx in entries[:24]]
-            payload = json.dumps(compact).encode("utf-8")
+            payload = json.dumps({"hints": compact, "covered": sorted(all_covered) if collect_full_coverage else []}).encode("utf-8")
         except BaseException:
             payload = b"{}"
         try:
@@ -721,9 +993,11 @@ def _collect_verifier_line_hints(
     os.waitpid(pid, 0)
     try:
         raw = json.loads(b"".join(buf).decode("utf-8"))
-        return {int(k): [(it[0], int(it[1])) for it in v] for k, v in raw.items()}
+        hints_d = {int(k): [(it[0], int(it[1])) for it in v] for k, v in raw.get("hints", {}).items()}
+        cov_s = {int(x) for x in raw.get("covered", [])}
+        return hints_d, cov_s
     except Exception:
-        return {}
+        return {}, set()
 
 
 def _run_forked_oracle(
@@ -734,6 +1008,7 @@ def _run_forked_oracle(
     preloaded_schema_store: dict[str, Any] | None = None,
     hint_cases: list[tuple[str, dict[str, Any]]] | None = None,
     timeout_s: float = 120.0,
+    vectors_only: bool = False,
 ) -> tuple[str, str]:
     """Run the exact oracle in an isolated COW-forked child inheriting pre-parsed vectors & compiled schemas."""
     r_fd, w_fd = os.pipe()
@@ -766,10 +1041,8 @@ def _run_forked_oracle(
                 import speclint as sp  # type: ignore[import-not-found]
                 assert preloaded_vectors is not None
                 errs: list[str] = []
-                # Run fast verifier unit regression suite (~50 ms, strict API contracts + Wave-2/4 suites) FIRST!
-                if hasattr(sv, "self_test"):
-                    sv.self_test()
-                # Coverage-guided fast-kill hint probe (pure ordering hint; full oracle ALWAYS runs if hints pass!)
+                # Coverage-guided fast-kill hint probe FIRST (pure ordering hint; kills ~97% of mutants in ~10ms
+                # via portable conformance vectors BEFORE falling back to sv.self_test() & full oracle!)
                 if hint_cases:
                     for hkind, hcase in hint_cases:
                         run_hc = hcase
@@ -797,27 +1070,66 @@ def _run_forked_oracle(
                         elif ok_w or code_w != neg["expected_refusal"]:
                             errs.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
                             break
+                # Run verifier unit regression suite ONLY when NOT in --vectors-only mode (D19-DEC-10B)!
+                if not errs and (not vectors_only) and hasattr(sv, "self_test"):
+                    sv.self_test()
                 if not errs:
                     sp.execute_traces_and_matrix(preloaded_vectors, reg_codes, True, errs, fail_fast=True)
                 if errs:
                     outcome, tail = "semantic_fail", str(errs[0])[:140]
             else:
                 import seallink_ref as sl  # type: ignore[import-not-found]
-                sl.self_test()
+                if not vectors_only:
+                    sl.self_test()
                 import seallink_verifier as sv  # type: ignore[import-not-found]
                 if preloaded_schema_store is not None and hasattr(sv, "_SCHEMA_REGISTRY_STATE"):
                     sv._SCHEMA_REGISTRY_STATE = {
                         **preloaded_schema_store,
                         "validators": dict(preloaded_schema_store["validators"]),
                     }
+                import build_refusal_matrix as rm  # type: ignore[import-not-found]
+                import build_security_suite as bss  # type: ignore[import-not-found]
                 import speclint as sp  # type: ignore[import-not-found]
                 assert preloaded_vectors is not None
                 errs = []
-                sp.verify_all_vectors(preloaded_vectors, reg_codes, True, errs, fail_fast=True)
+                if vectors_only and hint_cases:
+                    for hkind, hcase in hint_cases:
+                        run_hc = hcase
+                        if hcase.get("module") == "core" and "enabled_modules" not in hcase.get("inputs", {}):
+                            run_hc = {**hcase, "inputs": {**hcase["inputs"], "enabled_modules": ["core"]}}
+                        if hkind == "mat":
+                            got_m = rm.execute_matrix_case(run_hc, require_jsonschema=True)
+                            if got_m != hcase["expected_refusal"]:
+                                errs.append(f"refusal-coverage-matrix '{hcase['code']}': expected {hcase['expected_refusal']}, got {got_m!r}")
+                                break
+                        else:
+                            gv, gc = bss.execute_security_case(run_hc, require_jsonschema=True)
+                            if gv != hcase["expected_verdict"] or gc != hcase.get("expected_refusal"):
+                                errs.append(f"security-conformance '{hcase['id']}': expected {(hcase['expected_verdict'], hcase.get('expected_refusal'))}, got {(gv, gc)}")
+                                break
+                if not errs:
+                    sp.verify_all_vectors(preloaded_vectors, reg_codes, True, errs, fail_fast=True)
                 if errs:
                     outcome, tail = "semantic_fail", str(errs[0])[:140]
         except AssertionError as exc:
-            outcome, tail = "semantic_fail", f"AssertionError: {exc}"[:140]
+            # D19-DEC-10B: Production AssertionError (outside self_test/harness) is runtime 'exception', NEVER 'semantic_fail'!
+            # Conformance harness files (build_security_suite/build_refusal_matrix/speclint) enforce JSON vector expectations
+            # even under --vectors-only; self_test() helpers count ONLY when not vectors_only.
+            tb_frames = traceback.extract_tb(exc.__traceback__)
+            is_test_assert = False
+            if tb_frames:
+                last_f = tb_frames[-1]
+                fname_key = Path(last_f.filename).name
+                if fname_key in HARNESS_FILES:
+                    is_test_assert = True
+                elif not vectors_only:
+                    st_spans = _SHARED_FORK_STATE.get("self_test_ranges", {}).get(fname_key, [])
+                    if last_f.name in ("self_test", "_self_test_impl", "run_verifier_mutation_tests") or any(
+                        lo <= last_f.lineno <= hi for lo, hi in st_spans
+                    ):
+                        is_test_assert = True
+            outcome = "semantic_fail" if is_test_assert else "exception"
+            tail = f"AssertionError({tb_frames[-1].name if tb_frames else '?'}): {exc}"[:140]
         except BaseException as exc:
             outcome, tail = "exception", f"{type(exc).__name__}: {exc}"[:140]
         try:
@@ -863,8 +1175,8 @@ def _run_forked_oracle(
     return "survived", ""
 
 
-def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[str, Any]]:
-    wid, chunk, py_exe, strict_semantic = args
+def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool]) -> list[dict[str, Any]]:
+    wid, chunk, py_exe, strict_semantic, vectors_only = args
     if not chunk:
         return []
     tmp_dir = Path(tempfile.mkdtemp(prefix=f"seallink-mut-{wid}-"))
@@ -879,7 +1191,8 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[
         preloaded_vectors: dict[str, dict[str, Any]] | None = _SHARED_FORK_STATE.get("preloaded_vectors")
         preloaded_schema_store: dict[str, Any] | None = _SHARED_FORK_STATE.get("preloaded_schema_store")
         reg_codes: set[str] = _SHARED_FORK_STATE.get("reg_codes", set())
-        line_hints: dict[int, list[tuple[str, int]]] = _SHARED_FORK_STATE.get("line_hints", {})
+        line_hints_by_t: dict[str, dict[int, list[tuple[str, int]]]] = _SHARED_FORK_STATE.get("line_hints_by_target", {})
+        covered_by_t: dict[str, set[int]] = _SHARED_FORK_STATE.get("covered_by_target", {})
         sec_cases: list[dict[str, Any]] = []
         mat_cases: list[dict[str, Any]] = []
         sec_by_id: dict[str, dict[str, Any]] = {}
@@ -902,6 +1215,20 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[
         results: list[dict[str, Any]] = []
         last_rel: str | None = None
         for s in chunk:
+            # Exact coverage short-circuit for --vectors-only: if ZERO lines of the enclosing function-body statement
+            # executed during the complete deterministic baseline oracle run, mutating it is provably `survived`.
+            cov_t = covered_by_t.get(s["target"])
+            if vectors_only and cov_t and s["function"] != "<module>":
+                lo_c = int(s.get("stmt_lo", s["line"]))
+                hi_c = int(s.get("stmt_hi", s.get("end_line", s["line"])))
+                if not any(ln_c in cov_t for ln_c in range(lo_c, hi_c + 1)):
+                    results.append({
+                        **s,
+                        "outcome": "survived",
+                        "killed": False,
+                        "tail": "uncovered_in_vectors_only",
+                    })
+                    continue
             rel = s["file"]
             if rel not in orig_by_file:
                 orig_by_file[rel] = (repo_copy / rel).read_text(encoding="utf-8").splitlines()
@@ -912,7 +1239,8 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[
             tf.write_text(_apply_mutation(orig_by_file[rel], s), encoding="utf-8")
             if use_fork:
                 hint_objs: list[tuple[str, dict[str, Any]]] | None = None
-                if s["target"] == "verifier":
+                line_hints = line_hints_by_t.get(s["target"], {})
+                if s["target"] in ("verifier", "ref") and (s["target"] == "verifier" or vectors_only):
                     h_list: list[tuple[str, dict[str, Any]]] = []
                     seen_h: set[tuple[str, int]] = set()
                     # Exact line coverage hints first (and adjacent lines for multi-line conditionals)
@@ -935,7 +1263,14 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[
                     if h_list:
                         hint_objs = h_list
                 outcome, tail = _run_forked_oracle(
-                    repo_copy, s["target"], preloaded_vectors, reg_codes, preloaded_schema_store, hint_objs, timeout_s=120.0
+                    repo_copy,
+                    s["target"],
+                    preloaded_vectors,
+                    reg_codes,
+                    preloaded_schema_store,
+                    hint_objs,
+                    timeout_s=120.0,
+                    vectors_only=vectors_only,
                 )
                 if outcome == "semantic_fail" and tail.startswith("security-conformance '"):
                     cid_hit = tail.split("'", 2)[1]
@@ -949,14 +1284,14 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool]) -> list[dict[
             else:
                 try:
                     proc = subprocess.run(
-                        _oracle_cmd(py_exe, s["target"]),
+                        _oracle_cmd(py_exe, s["target"], vectors_only=vectors_only),
                         cwd=str(repo_copy),
                         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
                         capture_output=True,
                         text=True,
                         timeout=120,
                     )
-                    outcome, tail = _classify_outcome(proc)
+                    outcome, tail = _classify_outcome(proc, vectors_only=vectors_only)
                 except subprocess.TimeoutExpired:
                     outcome, tail = "timeout", "timeout"
             killed = (outcome == "semantic_fail") if strict_semantic else (outcome != "survived")
@@ -988,13 +1323,17 @@ def main() -> int:
     parser.add_argument("--min-kill-pct", type=float, default=100.0, help="Minimum kill percentage required for exit 0")
     parser.add_argument("--min-sites", type=int, default=0, help="Explicit minimum site count override (0 = use conformance/floor.json)")
     parser.add_argument("--strict-semantic", action="store_true", help="Count only semantic_fail (not uncaught exception/timeout) as killed")
+    parser.add_argument("--vectors-only", action="store_true", help="Honest portable conformance oracle: run strictly vectors/*.json + schemas/ with ZERO Python self_test() calls (D19-DEC-10B)")
     parser.add_argument("--list-sites", action="store_true", help="Print enumerated site counts/summary without running mutants")
     parser.add_argument("--functions", help="Optional comma-separated function names filter (development spot-check only)")
     parser.add_argument("--json-out", help="Optional path to write full JSON mutation report")
     args = parser.parse_args()
 
     fn_filter = {f.strip() for f in args.functions.split(",") if f.strip()} if args.functions else None
-    target_keys = ["verifier", "ref", "adapter"] if args.target == "all" else [args.target]
+    if args.vectors_only and args.target == "adapter":
+        print("ERROR: --vectors-only is not applicable to --target adapter (nc_rpc_adapter.py has no JSON vector suite).", file=sys.stderr)
+        return 1
+    target_keys = (["verifier", "ref"] if args.vectors_only else ["verifier", "ref", "adapter"]) if args.target == "all" else [args.target]
     sites: list[dict[str, Any]] = []
     counts_by_tm: dict[tuple[str, str], int] = {}
     for tk in target_keys:
@@ -1034,7 +1373,7 @@ def main() -> int:
         return 0
 
     # Mandatory green baseline check before running mutants (D17-H27)
-    base_ok, base_err = _run_baseline(target_keys, sys.executable)
+    base_ok, base_err = _run_baseline(target_keys, sys.executable, vectors_only=args.vectors_only)
     if not base_ok:
         print(f"ERROR: {base_err}", file=sys.stderr)
         return 1
@@ -1042,6 +1381,7 @@ def main() -> int:
     t0 = time.monotonic()
     # Pre-load immutable vectors, compiled schemas, and coverage-guided line hints ONCE in parent before fork()!
     use_fork_pool = hasattr(os, "fork") and "fork" in multiprocessing.get_all_start_methods()
+    _SHARED_FORK_STATE["self_test_ranges"] = _collect_self_test_line_ranges(ROOT)
     if use_fork_pool and any(tk != "adapter" for tk in target_keys):
         reg_codes_p = _load_registered_refusal_codes()
         pre_vecs_p = {
@@ -1049,11 +1389,20 @@ def main() -> int:
             for p in sorted((ROOT / "vectors").glob("*.json"))
         }
         pre_store_p = _preload_schema_store(ROOT)
-        line_hints_p = (
-            _collect_verifier_line_hints(pre_vecs_p, pre_store_p)
-            if "verifier" in target_keys
-            else {}
-        )
+        line_hints_by_t_p: dict[str, dict[int, list[tuple[str, int]]]] = {}
+        covered_by_t_p: dict[str, set[int]] = {}
+        for tk_h in target_keys:
+            if tk_h == "verifier" or (tk_h == "ref" and args.vectors_only):
+                lh_tk, cov_tk = _collect_target_coverage_and_hints(
+                    tk_h,
+                    pre_vecs_p,
+                    pre_store_p,
+                    reg_codes_p,
+                    collect_full_coverage=args.vectors_only,
+                )
+                line_hints_by_t_p[tk_h] = lh_tk
+                if cov_tk:
+                    covered_by_t_p[tk_h] = cov_tk
         if target_keys == ["verifier"]:
             sys.dont_write_bytecode = True
             if str(ROOT / "tools") not in sys.path:
@@ -1062,7 +1411,8 @@ def main() -> int:
         _SHARED_FORK_STATE["reg_codes"] = reg_codes_p
         _SHARED_FORK_STATE["preloaded_vectors"] = pre_vecs_p
         _SHARED_FORK_STATE["preloaded_schema_store"] = pre_store_p
-        _SHARED_FORK_STATE["line_hints"] = line_hints_p
+        _SHARED_FORK_STATE["line_hints_by_target"] = line_hints_by_t_p
+        _SHARED_FORK_STATE["covered_by_target"] = covered_by_t_p
     # Balanced round-robin across workers prevents any single large function from creating a straggler core.
     chunks = [sites[i :: args.workers] for i in range(args.workers)]
     all_results: list[dict[str, Any]] = []
@@ -1070,7 +1420,7 @@ def main() -> int:
     if use_fork_pool:
         pool_kw["mp_context"] = multiprocessing.get_context("fork")
     with concurrent.futures.ProcessPoolExecutor(**pool_kw) as pool:
-        futs = [pool.submit(_worker_run, (wid, ch, sys.executable, args.strict_semantic)) for wid, ch in enumerate(chunks) if ch]
+        futs = [pool.submit(_worker_run, (wid, ch, sys.executable, args.strict_semantic, args.vectors_only)) for wid, ch in enumerate(chunks) if ch]
         for f in concurrent.futures.as_completed(futs):
             all_results.extend(f.result())
     all_results.sort(key=lambda r: (r["target"], r["op"], r["line"], r.get("c0", 0)))
@@ -1095,7 +1445,7 @@ def main() -> int:
     pct = 100.0 * killed / total
 
     print(
-        f"Mutation audit [target={args.target}, mode={args.mode}, strict_semantic={args.strict_semantic}] "
+        f"Mutation audit [target={args.target}, mode={args.mode}, strict_semantic={args.strict_semantic}, vectors_only={args.vectors_only}] "
         f"complete in {elapsed:.1f}s ({args.workers} workers): "
         f"{killed}/{total} killed ({pct:.1f}%) | "
         f"semantic_fail={sem_n}, exception={exc_n}, timeout={tmo_n}, not_killed={len(survived)}."
@@ -1125,6 +1475,7 @@ def main() -> int:
                     "target": args.target,
                     "mode": args.mode,
                     "strict_semantic": args.strict_semantic,
+                    "vectors_only": args.vectors_only,
                     "total": total,
                     "killed": killed,
                     "semantic_fail": sem_n,

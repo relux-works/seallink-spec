@@ -1,6 +1,6 @@
 # PROFILE-payment-v1: Universal Payment Endpoints, Anti-Spam Proof-of-Payment, and L1 PSBT Handshakes
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.18`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.19`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate for a post-v1.0 Standard Profile SLIP (`SPEC-07 §4`).
 - **Profile Section Kind:** `org.seallink.payment/endpoints` (carried via `seallink-statement/1`, `statement_kind = "profile-section"` in depth-20 `manifest.sets.certs`)
 - **Exploratory Companion Registry:** [`profiles/drafts/registry/payment-schemes.json`](registry/payment-schemes.json) *(strictly non-normative until promoted via a post-v1.0 SLIP)*

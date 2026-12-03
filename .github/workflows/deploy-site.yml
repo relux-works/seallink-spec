@@ -4,17 +4,23 @@ name: Deploy seallink.org
 # workflow_call from Release (strictly AFTER lint + 100% mutation_audit + publish)
 # or explicit workflow_dispatch so commits on main and unverified tags never mutate
 # already-published immutable /releases/<tag>/ endpoints.
-# Supply-chain isolation (D18-B13):
-#   1. ALLOWED_SIGNERS, build_site.py, and requirements-ci.txt are extracted strictly
-#      via `git show origin/main:...` (never from the untrusted checked-out ref).
-#   2. Build runs in a zero-secret job uploading an immutable site artifact;
+# Supply-chain isolation (D18-B13 / D19-FIX-19):
+#   1. ALLOWED_SIGNERS, speclint.py, build_bundle.py, build_site.py, and requirements-ci.txt
+#      are extracted strictly via `git show origin/main:...` into ${RUNNER_TEMP} (complete tag isolation).
+#   2. Tag signature + embedded tag-name replay check + optional tag_commit TOCTOU pin + Tag<->$id equality.
+#   3. Build runs in a zero-secret job uploading an immutable site artifact;
 #      Cloudflare credentials exist ONLY in the separate `deploy` job.
 on:
   workflow_call:
     inputs:
       version:
-        description: "Immutable release tag to publish (e.g. v1.0.0-draft.18)"
+        description: "Immutable release tag to publish (e.g. v1.0.0-draft.19)"
         required: true
+        type: string
+      tag_commit:
+        description: "Optional verified tag commit SHA pinned by Release workflow (eliminates TOCTOU)"
+        required: false
+        default: ""
         type: string
     secrets:
       CLOUDFLARE_API_TOKEN:
@@ -43,10 +49,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Stage trusted publisher script, signers, and hash-pinned deps strictly from origin/main
+      - name: Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
         run: |
           git fetch --no-tags origin main --depth=1
-          git show origin/main:tools/build_site.py > "${RUNNER_TEMP}/build_site.py"
+          for f in speclint.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do
+            git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/${f}"
+          done
           git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
           git show origin/main:tools/requirements-ci.txt > "${RUNNER_TEMP}/requirements-ci.txt"
 
@@ -54,13 +62,14 @@ jobs:
         id: ver
         env:
           INPUT_VERSION: ${{ inputs.version }}
+          INPUT_TAG_COMMIT: ${{ inputs.tag_commit }}
         run: |
           if [[ -n "${INPUT_VERSION}" ]]; then
             TAG="${INPUT_VERSION}"
           elif [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF_NAME}"
           else
-            TAG=$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)
+            TAG=$(git -c versionsort.suffix=- tag --list 'v*' --sort=-v:refname | head -n 1 || true)
           fi
           if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$ ]]; then
             echo "ERROR: deploy-site requires a valid semver release tag (got '${TAG}')." >&2
@@ -72,8 +81,17 @@ jobs:
             echo "ERROR: release tag 'refs/tags/${TAG}' does not exist in git history; refusing to deploy untagged commit." >&2
             exit 1
           fi
-          # Fail-closed SSH signature verification against origin/main ALLOWED_SIGNERS (D17-H26 / D18-B13)
+          if [[ -n "${INPUT_TAG_COMMIT}" && "${TAG_COMMIT}" != "${INPUT_TAG_COMMIT}" ]]; then
+            echo "ERROR: tag_commit TOCTOU mismatch: resolved ${TAG_COMMIT} != pinned ${INPUT_TAG_COMMIT}." >&2
+            exit 1
+          fi
+          # Fail-closed SSH signature verification + embedded tag-name replay guard (D17-H26 / D18-B13 / D19-FIX-19)
           git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${TAG}"
+          EMBEDDED_TAG=$(git cat-file tag "refs/tags/${TAG}" | sed -n 's/^tag //p' | head -n 1)
+          if [[ "${EMBEDDED_TAG}" != "${TAG}" ]]; then
+            echo "ERROR: tag-name replay mismatch (embedded='${EMBEDDED_TAG}', ref='${TAG}')." >&2
+            exit 1
+          fi
           git checkout --detach "${TAG_COMMIT}"
           HEAD_COMMIT=$(git rev-parse HEAD)
           if [[ "${HEAD_COMMIT}" != "${TAG_COMMIT}" ]]; then
@@ -90,8 +108,8 @@ jobs:
       - name: Install hash-pinned JSON Schema validator
         run: python3 -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
 
-      - name: Validate tagged specification before deploy
-        run: python3 tools/speclint.py --require-jsonschema
+      - name: Validate tagged specification using origin/main speclint (complete tag isolation)
+        run: SEALLINK_ROOT="$PWD" python3 "${RUNNER_TEMP}/speclint.py" --require-jsonschema
 
       - name: Build static site, archived releases & live schema endpoints
         env:

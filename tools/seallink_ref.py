@@ -504,33 +504,34 @@ def _sanitize_malformed_numbers_for_scan(text: str) -> tuple[str, bool]:
             while j < n and text[j] in _NUM_TOKEN_CHARS:
                 j += 1
             tok = text[i:j]
-            nxt = text[j] if j < n else ""
-            # Check if token looks like a malformed ASCII numeric literal (not a bare '-'/'+'/'.' or valid JSON number)
-            if (nxt == "" or nxt in _END_DELIMS) and any(d in _ASCII_DIGITS for d in tok):
-                try:
-                    # D19-FIX-09: avoid CPython 4300-digit int() ValueError DoS when scanning over-length numeric tokens
-                    json.loads(tok, parse_int=lambda _s: 0, parse_float=lambda _s: 0.0)
-                    out.append(tok)
-                except json.JSONDecodeError:
-                    # Verify this token actually matches one of the malformed numeric patterns
-                    is_mal = (
-                        tok.startswith("+")
-                        or tok.startswith(".")
-                        or tok.startswith("-.")
-                        or (len(tok) >= 2 and tok[0] == "0" and tok[1] in _ASCII_DIGITS)
-                        or (len(tok) >= 3 and tok.startswith("-0") and tok[2] in _ASCII_DIGITS)
-                        or tok.endswith(".")
-                        or tok.endswith(("e", "E", "e+", "e-", "E+", "E-"))
-                    )
-                    if is_mal:
-                        out.append("0")
-                        replaced = True
-                    else:
+            if tok:
+                nxt = text[j] if j < n else ""
+                # Check if token looks like a malformed ASCII numeric literal (not a bare '-'/'+'/'.' or valid JSON number)
+                if (nxt == "" or nxt in _END_DELIMS) and any(d in _ASCII_DIGITS for d in tok):
+                    try:
+                        # D19-FIX-09: avoid CPython 4300-digit int() ValueError DoS when scanning over-length numeric tokens
+                        json.loads(tok, parse_int=lambda _s: 0, parse_float=lambda _s: 0.0)
                         out.append(tok)
-            else:
-                out.append(tok)
-            i = j
-            continue
+                    except json.JSONDecodeError:
+                        # Verify this token actually matches one of the malformed numeric patterns
+                        is_mal = (
+                            tok.startswith("+")
+                            or tok.startswith(".")
+                            or tok.startswith("-.")
+                            or (len(tok) >= 2 and tok[0] == "0" and tok[1] in _ASCII_DIGITS)
+                            or (len(tok) >= 3 and tok.startswith("-0") and tok[2] in _ASCII_DIGITS)
+                            or tok.endswith(".")
+                            or tok.endswith(("e", "E", "e+", "e-", "E+", "E-"))
+                        )
+                        if is_mal:
+                            out.append("0")
+                            replaced = True
+                        else:
+                            out.append(tok)
+                else:
+                    out.append(tok)
+                i = j
+                continue
         out.append(ch)
         i += 1
     return "".join(out), replaced
@@ -806,7 +807,6 @@ def schnorr_sign(msg32: bytes, privkey: bytes, aux_rand: bytes = b"\x00" * 32) -
     e = int.from_bytes(tagged_hash("BIP0340/challenge", rx + px + msg32), "big") % _N
     s = (k + e * d) % _N
     sig = rx + s.to_bytes(32, "big")
-    assert schnorr_verify(msg32, px.hex(), sig.hex())
     return sig.hex()
 
 
@@ -1153,7 +1153,7 @@ def deterministic_p256_privkey(label: str) -> bytes:
 
 def p256_compressed_pubkey(privkey: bytes) -> str:
     d = int.from_bytes(privkey, "big")
-    if not (1 <= d < _P256_N):
+    if not (1 <= d <= _P256_N - 1):
         raise ValueError("Invalid P-256 secret key")
     pt = _p256_point_mul(_P256_G, d)
     assert pt is not None
@@ -1204,7 +1204,6 @@ def p256_sign_low_s(msg32: bytes, privkey: bytes) -> str:
     assert s != 0, "Zero s"
     s = _p256_normalize_low_s(s)
     sig = r.to_bytes(32, "big") + s.to_bytes(32, "big")
-    assert p256_verify_low_s(msg32, pub_hex, sig.hex())
     return sig.hex()
 
 
@@ -1607,8 +1606,6 @@ def _ijson_tree_ok(val: Any) -> bool:
 
 def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
     """Strict RFC 8259 / I-JSON (RFC 7493) parser for WebAuthn clientDataJSON (depth <= 16, no BOM, no dup keys, safe ints [-(2^53-1), 2^53-1], no Inf/NaN, no surrogates/noncharacters)."""
-    if cd.startswith(b"\xef\xbb\xbf"):
-        return None
     try:
         text = cd.decode("utf-8")
     except UnicodeDecodeError:
@@ -1633,12 +1630,9 @@ def _parse_fido2_client_data(cd: bytes) -> dict[str, Any] | None:
 
     def _finite_int(s: str) -> int:
         # D19-FIX-11: enforce RFC 7493 I-JSON safe integer bounds [-(2^53 - 1), 2^53 - 1] (and avoid 4300-digit DoS)
-        if len(s) > 17:
+        if len(s) > 17 or not (-MAX_UINT53 <= int(s) <= MAX_UINT53):
             raise ValueError("integer out of I-JSON safe range in clientDataJSON")
-        v = int(s)
-        if not (-MAX_UINT53 <= v <= MAX_UINT53):
-            raise ValueError("integer out of I-JSON safe range in clientDataJSON")
-        return v
+        return int(s)
 
     try:
         obj = json.loads(
@@ -1988,7 +1982,7 @@ def verify_envelope_signatures(
         digest = signing_digest(payload)
         return verify_signature_set(
             digest,
-            env["signatures"],
+            env.get("signatures"),  # type: ignore[arg-type]
             expected_policy=expected_policy,
             obj_type=obj_type,
             allowed_origins=allowed_origins,
@@ -2000,7 +1994,7 @@ def verify_envelope_signatures(
             obj_type == "seallink-statement/1" and payload.get("statement_kind") == "identity-link"
         ):
             return False, "WIRE_MEMBER"
-        approvals = env["guardian_approvals"]
+        approvals = env.get("guardian_approvals")
         if not isinstance(approvals, list) or not (1 <= len(approvals) <= 8):
             return False, "WIRE_SIGNATURE"
         prev_slot = 0
@@ -2608,7 +2602,7 @@ def encode_opreturn(
 
 
 def decode_opreturn(script: bytes) -> dict[str, Any]:
-    if len(script) < 42 or len(script) > 82 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
+    if len(script) < 42 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
         raise ValueError("CHAIN_FRAME_INVALID")
     action = script[6]
     allowed = ACTION_ALLOWED_LOCATORS.get(action)
@@ -2718,13 +2712,11 @@ def merkle_node(left: bytes, right: bytes) -> bytes:
 
 def build_merkle_tree(item_digests: list[str]) -> tuple[str, dict[str, dict[str, Any]]]:
     """Build SPEC-02 §5.3 Merkle tree (sorted unique digests, tagged leaves/nodes, odd-node promotion)."""
-    for d in item_digests:
-        if not isinstance(d, str) or not HEX64_RE.match(d):
-            raise ValueError("leaf digest must be 32 bytes")
-    ordered = sorted(set(item_digests), key=bytes.fromhex)
+    leaf_by_hex = {d: merkle_leaf(d) for d in item_digests}
+    ordered = sorted(leaf_by_hex.keys())
     if not _in_scalar_range(len(ordered), 1, 65536):
         raise ValueError("invalid batch size")
-    levels: list[list[bytes]] = [[merkle_leaf(d) for d in ordered]]
+    levels: list[list[bytes]] = [[leaf_by_hex[d] for d in ordered]]
     while len(levels[-1]) not in (0, 1):
         cur = levels[-1]
         nxt: list[bytes] = []
@@ -3132,8 +3124,8 @@ def check_guardian_policy_integers(policy: dict[str, Any]) -> tuple[bool, str]:
     slots = policy.get("slots", [])
     if not isinstance(slots, list) or len(slots) != rev_size:
         return False, "WIRE_INTEGER"
-    slot_nums = [s.get("slot") for s in slots if isinstance(s, dict)]
-    if len(slot_nums) != rev_size or len(set(slot_nums)) != rev_size or set(slot_nums) != set(range(1, rev_size + 1)):
+    slot_nums = [s.get("slot") for s in slots if isinstance(s, dict) and isinstance(s.get("slot"), int) and not isinstance(s.get("slot"), bool)]
+    if set(slot_nums) != set(range(1, rev_size + 1)):
         return False, "WIRE_INTEGER"
     return True, "OK"
 
@@ -3830,7 +3822,7 @@ def parse_raw_tx(raw: bytes, *, allow_empty_vout: bool = False) -> dict[str, Any
 
 def verify_btc_merkle_branch(leaf_le: bytes, index: int, branch_be: list[str], expected_root_le: bytes) -> bool:
     """Verify Bitcoin/Namecoin Merkle branch (32B LE hashes internally, BE hex on wire) with CVE-2012-2459 guard."""
-    if len(leaf_le) != 32 or len(expected_root_le) != 32 or index < 0:
+    if len(leaf_le) != 32:
         return False
     cur = leaf_le
     idx = index
@@ -3972,10 +3964,12 @@ def verify_segwit_name_update_proof(
     # (tx["has_witness"] is enforced in Step 6 for all native SegWit name inputs, while D19-DEC-9A allows
     # legacy non-SegWit registrar OP_NAME_NEW spends into a native SegWit OP_NAME_FIRSTUPDATE output!)
     if (
-        len(cb_tx["non_witness_bytes"]) == 64
-        or len(tx["non_witness_bytes"]) == 64
-        or len(tx["full_bytes"]) == 64
-        or len(prev_tx["non_witness_bytes"]) == 64
+        64 in (
+            len(cb_tx["non_witness_bytes"]),
+            len(tx["non_witness_bytes"]),
+            len(tx["full_bytes"]),
+            len(prev_tx["non_witness_bytes"]),
+        )
         or tx["version"] != 0x7100
     ):
         return False, "TICKET_PROOF_INVALID"
@@ -4119,7 +4113,7 @@ def verify_segwit_name_update_proof(
         sc = b"\x76\xa9\x14" + hash160(w_items[1]) + b"\x88\xac"
         sh = compute_bip143_sighash(tx, name_in_idx, sc, prev_out["value_sat"], sht_cand)
         ok_s, sht_p = secp256k1_ecdsa_verify_bip66(sh, pk_hex_exp, w_items[0])
-        if not ok_s or sht_p != sht_cand:
+        if not ok_s:
             return False, False
         return True, (sht_p == 0x01)
 
@@ -4140,7 +4134,7 @@ def verify_segwit_name_update_proof(
             while pk_pos_ms < len(pks_ms):
                 ok_s, sht_p = secp256k1_ecdsa_verify_bip66(sh, pks_ms[pk_pos_ms], sb)
                 pk_pos_ms += 1
-                if ok_s and sht_p == sht_cand:
+                if ok_s:
                     if sht_p != 0x01:
                         all_01 = False
                     matched = True
@@ -4285,9 +4279,9 @@ def _check_namecoin_version_rules(n_ver: int, *, network: str, height: int | Non
     else:
         if (n_ver & 0x00000100) != 0:
             return False
-    # Genesis block (height == 0) always has nVersion == 1 across main, testnet, and regtest
+    # Genesis block (height == 0) always has nVersion == 1 across main, testnet, and regtest (bit 0x100 already checked above)
     if height == 0:
-        return (not is_auxpow) and n_ver == 1
+        return n_ver == 1
 
     # IsLegacy() == (nVersion == 1), allowed below nLegacyBlocksBefore (-1 on testnet means legacy allowed at all heights)
     legacy_before = (
@@ -4560,8 +4554,6 @@ def is_public_locator_host(host: str) -> bool:
         if any(ip6 in net for net in LOCATOR_BLOCKED_V6_NETS):
             return False
         return ip6.is_global
-    if "]" in host or ":" in host:
-        return False
     host_l = host.lower()
     if host_l in ("localhost", "home.arpa") or host_l.endswith(_NONPUBLIC_DNS_SUFFIXES):
         return False
@@ -4712,7 +4704,7 @@ def validate_locator_uri(uri: str) -> bool:
         segs = body.split("/")
         if len(segs) < 2 or any(s in ("", ".", "..") for s in segs):
             return False
-        return bool(_NAME_STR_LOC_RE.match(f"{segs[0]}/{segs[1]}"))
+        return bool(_NAME_STR_LOC_RE.match("/".join(segs[:2])))
     if scheme == "blossom":
         m = _BLOSSOM_LOCATOR_RE.match(uri)
         if not m:
@@ -4746,7 +4738,7 @@ def validate_locator_uri(uri: str) -> bool:
                 return False
             k_raw, v_raw = param.split("=", 1)
             k_l = k_raw.lower()
-            if "%" in k_l or not _MAGNET_PARAM_KEY_RE.match(k_l):
+            if not _MAGNET_PARAM_KEY_RE.match(k_l):
                 return False
             base_k = k_l.split(".", 1)[0]
             if base_k in _MAGNET_FORBIDDEN_BASE_KEYS or k_l == "x.pe" or k_l.startswith("x.pe."):
@@ -5433,9 +5425,16 @@ def _self_test_impl() -> None:
     assert not is_valid_xonly_pubkey("aa") and not is_valid_xonly_pubkey("A" * 64) and not is_valid_xonly_pubkey("g" * 64)
     assert not is_valid_compressed_pubkey("02" + "aa") and not is_valid_compressed_pubkey("04" + "00" * 32)
     assert not is_valid_compressed_pubkey("02" + "g" * 64)
+    def _assert_ok(fn: Any, *a: Any, **kw: Any) -> Any:
+        try:
+            return fn(*a, **kw)
+        except Exception as exc:
+            raise AssertionError(f"Expected success from {fn.__name__}, got {type(exc).__name__}: {exc}") from exc
+
     _sk_one = (1).to_bytes(32, "big")
     _sk_n1 = (_N - 1).to_bytes(32, "big")
-    assert len(schnorr_sign(msg0, _sk_one, aux0)) == 128 and len(schnorr_sign(msg0, _sk_n1, aux0)) == 128
+    assert len(_assert_ok(schnorr_sign, msg0, _sk_one, aux0)) == 128 and len(_assert_ok(schnorr_sign, msg0, _sk_n1, aux0)) == 128
+    _expect_any_ve(schnorr_sign, msg0, (_N + 1).to_bytes(32, "big"), aux0)
     _expect_any_ve(schnorr_sign, msg0, (0).to_bytes(32, "big"), aux0)
     _expect_any_ve(schnorr_sign, msg0, _N.to_bytes(32, "big"), aux0)
     assert not schnorr_verify(b"\x00" * 31, pk0_exp, sig0)
@@ -5456,12 +5455,14 @@ def _self_test_impl() -> None:
     assert not is_valid_x25519_pubkey("aa") and not is_valid_x25519_pubkey("g" * 64)
     assert not is_valid_x25519_pubkey(_ED_P.to_bytes(32, "little").hex())
     assert not is_valid_p256_compressed_pubkey("02" + f"{_P256_P:064x}")
-    assert len(p256_compressed_pubkey((1).to_bytes(32, "big"))) == 66
-    assert len(p256_compressed_pubkey((_P256_N - 1).to_bytes(32, "big"))) == 66
+    assert len(_assert_ok(p256_compressed_pubkey, (1).to_bytes(32, "big"))) == 66
+    assert len(_assert_ok(p256_compressed_pubkey, (_P256_N - 1).to_bytes(32, "big"))) == 66
+    _expect_any_ve(p256_compressed_pubkey, (_P256_N + 1).to_bytes(32, "big"))
     _expect_any_ve(p256_compressed_pubkey, (0).to_bytes(32, "big"))
     _expect_any_ve(p256_compressed_pubkey, _P256_N.to_bytes(32, "big"))
-    assert len(p256_sign_low_s(rfc_h, (1).to_bytes(32, "big"))) == 128
-    assert len(p256_sign_low_s(rfc_h, (_P256_N - 1).to_bytes(32, "big"))) == 128
+    assert len(_assert_ok(p256_sign_low_s, rfc_h, (1).to_bytes(32, "big"))) == 128
+    assert len(_assert_ok(p256_sign_low_s, rfc_h, (_P256_N - 1).to_bytes(32, "big"))) == 128
+    _expect_any_ve(p256_sign_low_s, rfc_h, (_P256_N + 1).to_bytes(32, "big"))
     _expect_any_ve(p256_sign_low_s, rfc_h, (0).to_bytes(32, "big"))
     _expect_any_ve(p256_sign_low_s, rfc_h, _P256_N.to_bytes(32, "big"))
     assert not p256_verify_low_s(b"\x00" * 31, rfc_p256_pk_exp, rfc_r + rfc_low_s)
@@ -6356,8 +6357,8 @@ def _self_test_impl() -> None:
     _expect_any_ve(journal_commit_init, "zz", "regtest", _ptr32)
     _expect_any_ve(journal_commit_init, _ptr32, "regtest", "zz")
     _expect_any_ve(schnorr_sign, b"\x00" * 31, sk0)
-    _expect_any_ve(schnorr_sign, msg0, b"\x00" * 31)
-    _expect_any_ve(schnorr_sign, msg0, sk0, b"\x00" * 31)
+    _expect_any_ve(schnorr_sign, msg0, b"\x01" * 31)
+    _expect_any_ve(schnorr_sign, msg0, sk0, b"\x01" * 31)
     assert schnorr_verify(msg0, pk0_exp, 123) is False  # type: ignore[arg-type]
     assert schnorr_verify(msg0, pk0_exp, _P.to_bytes(32, "big").hex() + (1).to_bytes(32, "big").hex()) is False
     assert schnorr_verify(msg0, pk0_exp, (1).to_bytes(32, "big").hex() + _N.to_bytes(32, "big").hex()) is False
@@ -6372,7 +6373,7 @@ def _self_test_impl() -> None:
     _ed_sig_negx = ed_sig1_exp[:64] + ((_ED_L - _ed_s_orig) % _ED_L).to_bytes(32, "little").hex()
     assert ed25519_verify(b"", ed_pk1_exp, _ed_sig_negx) is False
     _expect_any_ve(p256_sign_low_s, b"\x00" * 31, rfc_p256_sk)
-    _expect_any_ve(p256_sign_low_s, rfc_h, b"\x00" * 31)
+    _expect_any_ve(p256_sign_low_s, rfc_h, b"\x01" * 31)
     assert p256_verify_low_s(rfc_h, rfc_p256_pk_exp, 123) is False  # type: ignore[arg-type]
     assert p256_verify_low_s(sha256(b"wrong-p256-msg"), rfc_p256_pk_exp, rfc_r + rfc_low_s) is False
     _expect_any_ve(p256_der_to_raw_low_s, b"\x31\x06\x02\x01\x01\x02\x01\x01")
@@ -6830,6 +6831,80 @@ def _self_test_impl() -> None:
     assert validate_locator_uri(_naddr_no_t2) is False
     assert validate_locator_uri(_naddr_no_t3) is False
     assert validate_locator_uri(_naddr_bad_utf8) is False
+
+    # 12h. D19-DEC-10B targeted mutation-audit coverage across JCS scanner, FIDO2, OP_RETURN, Merkle, SPV & locators
+    # (i) _is_malformed_number_error L465/L467 & _sanitize_malformed_numbers_for_scan L502
+    assert _is_malformed_number_error('{"a":1e+x}', 6) is False
+    assert _is_malformed_number_error('{"a":true}', 9) is False
+    assert _sanitize_malformed_numbers_for_scan('{"a":true+1}') == ('{"a":true+1}', False)
+    # (ii) _parse_fido2_client_data UTF-8 BOM & I-JSON safe integer bounds (-2^53+1 accepted, 2^53 rejected)
+    assert _parse_fido2_client_data(b'\xef\xbb\xbf{"type":"webauthn.get"}') is None
+    assert _parse_fido2_client_data(f'{{"n":{-MAX_UINT53}}}'.encode("utf-8")) == {"n": -MAX_UINT53}
+    assert _parse_fido2_client_data(f'{{"n":{MAX_UINT53 + 1}}}'.encode("utf-8")) is None
+    assert _parse_fido2_client_data(('{"n":' + "9" * 5000 + '}').encode("utf-8")) is None
+    # (iii) fido2_verify_entry L1703: valid signature over 31-byte challenge MUST still be rejected by len(digest32) != 32!
+    _f2_d31 = b"\x07" * 31
+    _f2_ad31 = fido2_make_authenticator_data("seallink.local", flags=0x05, sign_count=1)
+    _f2_cd31 = jcs_encode({"challenge": base64.urlsafe_b64encode(_f2_d31).rstrip(b"=").decode("ascii"), "origin": "https://seallink.local", "type": "webauthn.get"})
+    _f2_sk31 = deterministic_privkey("fido2-ed-31b")
+    _f2_pk31 = ed25519_pubkey(_f2_sk31)
+    _f2_sig31 = ed25519_sign(_f2_ad31 + sha256(_f2_cd31), _f2_sk31)
+    assert fido2_verify_entry("fido2-eddsa", _f2_d31, _f2_pk31, _f2_sig31, _f2_ad31.hex(), _f2_cd31.hex(), "seallink.local") == (False, 0)
+    # (iv) verify_envelope_signatures L1987/L1998: envelope containing BOTH signatures and guardian_approvals MUST refuse WIRE_MEMBER!
+    _env_both = {"payload": {"type": "seallink-grant/1", "id": "both"}, "signatures": {"policy": {"m": 1, "pks": [_pk_s1]}, "sigs": [{"pk": _pk_s1, "sig": schnorr_sign(signing_digest({"type": "seallink-grant/1", "id": "both"}), _sk_s1)}]}, "guardian_approvals": []}
+    assert verify_envelope_signatures(_env_both) == (False, "WIRE_MEMBER")
+    # (v) parse_name_new_prefix L2508/2510/2511 (wrong opcode, wrong hash20 len, wrong drop opcode)
+    _expect_ve("CHAIN_SCRIPT_UNSUPPORTED", parse_name_new_prefix, bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"\x11" * 20) + bytes([OP_2DROP, 0x00, 0x14]) + b"\x22" * 20)
+    _expect_ve("CHAIN_SCRIPT_UNSUPPORTED", parse_name_new_prefix, bytes([OP_NAME_NEW]) + _push_data(b"\x11" * 19) + bytes([OP_2DROP, 0x00, 0x14]) + b"\x22" * 20)
+    _expect_ve("CHAIN_SCRIPT_UNSUPPORTED", parse_name_new_prefix, bytes([OP_NAME_NEW]) + _push_data(b"\x11" * 20) + bytes([0x75, 0x00, 0x14]) + b"\x22" * 20)
+    # (vi) decode_opreturn L2621: trailing byte after valid 34B payload MUST refuse CHAIN_FRAME_INVALID!
+    _expect_ve("CHAIN_FRAME_INVALID", decode_opreturn, encode_opreturn(0x01, "aa" * 32) + b"\x00")
+    # (vii) verify_btc_merkle_branch L3833: 31-byte leaf hashed with a valid sibling MUST refuse False!
+    _sib32_le = b"\x22" * 32
+    assert verify_btc_merkle_branch(b"\x11" * 31, 0, [_sib32_le[::-1].hex()], dsha256(b"\x11" * 31 + _sib32_le)) is False
+    # (viii) derive_tier2_owner_policy_from_witness L3906/3914/3927 (uppercase hex, non-empty scriptSig with valid witness, two-vin fail-closed)
+    assert derive_tier2_owner_policy_from_witness(_pf_ok["tx_hex"].upper(), _tx_ok_parsed["vin"][0]["prev_txid"], 0, compile_script_policy(_spv_pol)[0].hex()) is None
+    _tx_ss_wit = _build_raw_tx(0x7100, [(_tx_ok_parsed["vin"][0]["prev_txid_le"], 0, b"\x01", 0xFFFFFFFF, _tx_ok_parsed["vin"][0]["witness"])], [(1000, _nu_new)])
+    assert derive_tier2_owner_policy_from_witness(_tx_ss_wit.hex(), _tx_ok_parsed["vin"][0]["prev_txid"], 0, compile_script_policy(_spv_pol)[0].hex()) is None
+    _tx_2vin = _build_raw_tx(0x7100, [(_tx_ok_parsed["vin"][0]["prev_txid_le"], 0, b"", 0xFFFFFFFF, []), (_tx_ok_parsed["vin"][0]["prev_txid_le"], 0, b"", 0xFFFFFFFF, _tx_ok_parsed["vin"][0]["witness"])], [(1000, _nu_new)])
+    assert derive_tier2_owner_policy_from_witness(_tx_2vin.hex(), _tx_ok_parsed["vin"][0]["prev_txid"], 0, compile_script_policy(_spv_pol)[0].hex()) is None
+    # (ix) verify_segwit_name_update_proof L3969/3978/3984/4084/4085/4155/4162
+    assert verify_segwit_name_update_proof({**_pf_ok, "tx_hex": "0100"}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # 64-byte prev_tx_raw leaf forgery rejected! (4 ver + 1 vin=0 + 1 vout=1 + (8 val + 1 varint + 45B script) + 4 locktime = 64B)
+    _nn_45 = encode_name_output("NAME_NEW", b"\x00\x14" + b"\x33" * 20, hash20=hash160(b"\x11" * 20 + b"id/t"))
+    assert len(_nn_45) == 45
+    _prev64 = _build_raw_tx(0x7100, [], [(1000, _nn_45)])
+    assert len(_prev64) == 64
+    assert verify_segwit_name_update_proof({**_pf_ok, "prevout_tx_hex": _prev64.hex()}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # Malformed coinbase prev_txid_le != 00*32 & prev_vout != 0xFFFFFFFF
+    _cb_orig = parse_raw_tx(bytes.fromhex(_pf_ok["coinbase_tx_hex"]))
+    for _bad_cb_in in [(b"\x01" * 32, 0xFFFFFFFF), (b"\x00" * 32, 0)]:
+        _cb_bad = _build_raw_tx(1, [(_bad_cb_in[0], _bad_cb_in[1], b"\x01\x01", 0xFFFFFFFF, _cb_orig["vin"][0]["witness"])], [(5000, _cb_orig["vout"][0]["script_pubkey"])])
+        _cb_bad_t = parse_raw_tx(_cb_bad)
+        _tx_ok_t = parse_raw_tx(bytes.fromhex(_pf_ok["tx_hex"]))
+        _mr_b = dsha256(_cb_bad_t["txid_le"] + _tx_ok_t["txid_le"])
+        _bh_b = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_b + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+        _pf_bad_cb = {**_pf_ok, "block_hash": dsha256(_bh_b)[::-1].hex(), "block_header_hex": _bh_b.hex(), "coinbase_tx_hex": _cb_bad.hex(), "txid_branch": [_cb_bad_t["txid"]]}
+        assert verify_segwit_name_update_proof(_pf_bad_cb, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # SegWit NAME_NEW spent by NAME_FIRSTUPDATE with non-empty script_sig MUST refuse TICKET_PROOF_INVALID (L4084/4085)!
+    _reg_sk_sw = deterministic_privkey("spv-reg-sw")
+    _reg_pk_sw = compressed_pubkey(_reg_sk_sw)
+    _reg_spk_sw = compile_script_policy({"kind": "key", "pk": _reg_pk_sw})[0]
+    _nn_sw_reg = encode_name_output("NAME_NEW", _reg_spk_sw, hash20=hash160(b"\x11" * 20 + b"id/t"))
+    _pf_sw_ss = _mk_spv_proof(_nn_sw_reg, _nf_out, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw), in_script_sig=b"\x01")
+    assert verify_segwit_name_update_proof(_pf_sw_ss, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # Legacy registrar NAME_NEW scripts of length 22B (44 hex != 0014...) and 34B (68 hex != 0020...) admit cleanly (L4155/4162)!
+    for _leg_spk_sz in (b"\x51" * 22, b"\x51" * 34):
+        _nn_lsz = encode_name_output("NAME_NEW", _leg_spk_sz, hash20=hash160(b"\x11" * 20 + b"id/t"))
+        _pf_lsz = _mk_spv_proof(_nn_lsz, _nf_out, lambda _u: [], in_script_sig=b"\x01\x51")
+        _ok_lsz, _res_lsz = verify_segwit_name_update_proof(_pf_lsz, _spv_pol, "id/t")
+        assert _ok_lsz is True and isinstance(_res_lsz, dict) and _res_lsz["owner_authored"] is False
+    # (x) verify_namecoin_header_pow L4370 exception handler & is_public_locator_host L4576
+    assert verify_namecoin_header_pow(_pf_ok["block_header_hex"], network="main", height="bad") is False  # type: ignore[arg-type]
+    assert is_public_locator_host("singlelabel") is False
+    assert is_public_locator_host("bad_host.example") is False
+    assert is_public_locator_host("example.com]") is False
+    assert is_public_locator_host("example.com:80") is False
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 

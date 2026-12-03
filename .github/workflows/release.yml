@@ -33,11 +33,58 @@ jobs:
           git fetch --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}" --force
           git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
           git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${TAG}"
+          # D19-FIX-19 (R184 H-1): Block tag-name replay spoof by asserting signed tag object's embedded `tag` header == TAG!
+          EMBEDDED_TAG=$(git cat-file tag "refs/tags/${TAG}" | sed -n 's/^tag //p' | head -n 1)
+          if [[ "${EMBEDDED_TAG}" != "${TAG}" ]]; then
+            echo "ERROR: tag-name replay mismatch (embedded='${EMBEDDED_TAG}', ref='${TAG}')" >&2
+            exit 1
+          fi
           TAG_COMMIT=$(git rev-parse --verify "refs/tags/${TAG}^{commit}")
           git checkout --detach "${TAG_COMMIT}"
           if [[ "$(git rev-parse HEAD)" != "${TAG_COMMIT}" ]]; then
             echo "ERROR: HEAD does not match verified tag commit ${TAG_COMMIT}" >&2
             exit 1
+          fi
+          # D19-FIX-19 (R188 H09): Enforce Tag <-> Protocol-Version <-> all 16 schema $id URL equality!
+          BARE_VER="${TAG#v}"
+          python3 - "${TAG}" "${BARE_VER}" <<'PY'
+          import json, pathlib, re, sys
+          tag, bare = sys.argv[1], sys.argv[2]
+          for sf in sorted(pathlib.Path("spec").glob("SPEC-*.md")):
+              m = re.search(r"^- \*\*Version:\*\*\s*`([^`]+)`", sf.read_text(encoding="utf-8"), re.MULTILINE)
+              if not m or m.group(1) != bare:
+                  raise SystemExit(f"ERROR: {sf} Version={m.group(1) if m else None!r} != tag {bare!r}")
+          for sch in sorted(pathlib.Path("schemas").glob("*.schema.json")):
+              doc = json.loads(sch.read_text(encoding="utf-8"))
+              exp = f"https://seallink.org/releases/{tag}/schemas/{sch.name}"
+              if doc.get("$id") != exp:
+                  raise SystemExit(f"ERROR: {sch} $id={doc.get('$id')!r} != {exp!r}")
+          cv = json.loads(pathlib.Path("conformance/schemas/chainview.schema.json").read_text(encoding="utf-8"))
+          exp_cv = f"https://seallink.org/releases/{tag}/conformance/schemas/chainview.schema.json"
+          if cv.get("$id") != exp_cv:
+              raise SystemExit(f"ERROR: chainview.schema.json $id={cv.get('$id')!r} != {exp_cv!r}")
+          print(f"OK: Tag {tag} matches all specs and 16 schema $id URLs.")
+          PY
+          # D19-DEC-10C: For non-draft RC/Final tags (^vX.Y.Z(-rcN)?$), require signed independent Go + Rust verification manifest!
+          if [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$ ]]; then
+            python3 - "${TAG}" "${TAG_COMMIT}" <<'PY'
+          import hashlib, json, pathlib, sys
+          tag, commit = sys.argv[1], sys.argv[2]
+          mp = pathlib.Path("conformance/independent-verification.json")
+          if not mp.is_file():
+              raise SystemExit(f"ERROR: RC/Final tag {tag} requires {mp} proving independent Go + Rust clean-room conformance (D19-DEC-10C)")
+          doc = json.loads(mp.read_text(encoding="utf-8"))
+          if doc.get("tag") != tag or doc.get("commit") != commit:
+              raise SystemExit(f"ERROR: independent-verification.json tag/commit mismatch: {doc.get('tag')}/{doc.get('commit')} vs {tag}/{commit}")
+          impls = {r.get("language"): r for r in doc.get("implementations", []) if isinstance(r, dict)}
+          for lang in ("go", "rust"):
+              if lang not in impls or impls[lang].get("status") != "pass":
+                  raise SystemExit(f"ERROR: independent-verification.json missing passing {lang} clean-room entry for {tag}")
+          exp_suites = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(pathlib.Path("vectors").glob("*.json"))}
+          if doc.get("vector_suite_sha256") != exp_suites:
+              raise SystemExit("ERROR: independent-verification.json vector_suite_sha256 does not match tagged vectors/*.json")
+          print(f"OK: RC/Final independent Go + Rust conformance manifest verified for {tag} @ {commit}.")
+          PY
           fi
           echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
@@ -51,6 +98,17 @@ jobs:
 
       - name: Run specification consistency, schema, and vector linter
         run: python3 tools/speclint.py --require-jsonschema
+
+      - name: Verify two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42, D19-FIX-19)
+        run: |
+          PYTHONHASHSEED=1 python3 tools/gen_vectors.py
+          sha256sum vectors/*.json > /tmp/sl-rel-seed1.sha
+          git diff --exit-code -- vectors/
+          PYTHONHASHSEED=42 python3 tools/gen_vectors.py
+          sha256sum vectors/*.json > /tmp/sl-rel-seed42.sha
+          diff -u /tmp/sl-rel-seed1.sha /tmp/sl-rel-seed42.sha
+          git diff --exit-code -- vectors/
+          rm -f /tmp/sl-rel-seed1.sha /tmp/sl-rel-seed42.sha
 
       - name: Run offline Namecoin cold-observer RPC adapter self-test
         run: python3 tools/nc_rpc_adapter.py
@@ -90,9 +148,42 @@ jobs:
       - name: Run ${{ matrix.target }} ${{ matrix.mode }} strict-semantic mutation audit (100% kill bar)
         run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100
 
+  vectors_only_mutation_audit:
+    name: Honest Vectors-Only Mutation Audit (verifier / ${{ matrix.mode }})
+    needs: [lint]
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - mode: refusal-return
+            min_pct: "98.5"
+          - mode: wrong-code
+            min_pct: "99.3"
+          - mode: boundary
+            min_pct: "99.5"
+          - mode: logic
+            min_pct: "99.3"
+    steps:
+      - name: Checkout verified tag commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.lint.outputs.tag_commit }}
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install hash-pinned JSON Schema validator
+        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+
+      - name: Run verifier ${{ matrix.mode }} --vectors-only strict-semantic mutation audit (D19-DEC-10B)
+        run: python3 tools/mutation_audit.py --target verifier --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --min-kill-pct "${{ matrix.min_pct }}"
+
   publish:
     name: Bundle & Publish Release
-    needs: [lint, mutation_audit]
+    needs: [lint, mutation_audit, vectors_only_mutation_audit]
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -141,7 +232,7 @@ jobs:
         run: |
           SHA_MD=$(awk '{print $1}' "dist/seallink-spec-${TAG}.md.sha256")
           SHA_HTML=$(awk '{print $1}' "dist/seallink-spec-${TAG}.html.sha256")
-          FLAGS=(--title "SealLink Specification ${TAG}")
+          FLAGS=(--title "SealLink Specification ${TAG}" --target "${{ needs.lint.outputs.tag_commit }}")
           if [[ "${PRERELEASE}" == "true" ]]; then
             FLAGS+=(--prerelease)
           fi
@@ -160,8 +251,8 @@ jobs:
           - Conformance Requirements (5 Optional Modules incl. \`webauthn-fido2\`), Open Questions (\`OQ-005\` closed), and SLIP Template
           - Machine-Readable Registries (\`registry/*.json\`: exact 10 normative SSOT registries + exploratory \`profiles/drafts/registry/payment-schemes.json\`)
           - Formal Draft 2020-12 Wire JSON Schemas (\`schemas/*.schema.json\`: 14 closed wire schemas + companion conformance harness \`runner-contract.schema.json\`, plus \`conformance/schemas/chainview.schema.json\`) — live at \`https://seallink.org/releases/${TAG}/schemas/\`
-          - Informative Guides (\`GUIDE-01\`), Clean-Room Conformance Runner Contract (\`vectors/RUNNERS.md\`), Complete 123-Rule Inventory (mechanically checked against \`registry/refusal-codes.json\`), and Conformance Vector Manifest (9 deterministic suites with zero-waiver Witness Profile \`W\` across all positive fixtures, exact 10 normative SSOT registries with automated \`SL-ARCH-010\` prose-vs-registry/schema parity, symmetric BIP-340 tagged \`FencedJournal\` commitments [\`D18-DEC-1\`], 80-byte self-describing \`0x13 VOLUNTARY_REBIND\` with on-chain \`T_offer\` consent spend & zero-split-brain on-chain \`awaiting_activation\` [\`D18-DEC-2\`], O(log N) RFC 9162 \`checkpoints_peaks[]\` \`0x14\` handover [\`D18-DEC-3\`], strict confirmed funding ancestry [\`D18-DEC-4\`], Tier-2 SPV Page-1 pre-registration bridge & \`registration_height\` cursor [\`D18-DEC-5\`], mandatory \`service-migration\` \`label\` [\`D18-DEC-6\`], chain-abstracted \`MTP(11)\` assent freshness [\`D18-DEC-7\`], 4 deterministic \`mti_v1\` Core signature schemes [\`bip340\`, \`p256\`, \`ed25519\`, \`ssh-ed25519\` 103B \`PROTOCOL.sshsig\`], 5th official optional module \`webauthn-fido2\` [\`fido2-es256\`/\`fido2-eddsa\` with strict RFC 8949 §4.2.1 CBOR depth \`<= 16\` & no int/float numeric key duplicates, strict ASCII \`https://\` origin/allowlist & subdomain-safe \`expected_hosts\`], 309 standalone crypto/logic checks, 1879 live verifier checks across 1762 module-tagged \`security-conformance.json\` cases [\`core\`: 1338, \`artifact-notarization\`: 148, \`webauthn-fido2\`: 74, \`bearer-sessions\`: 70, \`service-migration\`: 68, \`federated-screening\`: 64] and 90/90 module-tagged \`refusal-coverage-matrix.json\` cases, 12143 Draft 2020-12 schema checks, 39/39 exercised object types, hardened cold-observer RPC adapter \`tools/nc_rpc_adapter.py\`, and triple-file 4-mode strict-semantic AST mutation audits via \`tools/mutation_audit.py --target all --strict-semantic --min-kill-pct 100\`: \`seallink_verifier.py\` \`907/907\` \`refusal-return\` + \`693/693\` \`wrong-code\` + \`317/317\` \`boundary\` + \`466/466\` \`logic\` = \`2383/2383\` [100.0%], \`seallink_ref.py\` \`459/459\` \`refusal-return\` + \`154/154\` \`wrong-code\` + \`269/269\` \`boundary\` + \`126/126\` \`logic\` = \`1008/1008\` [100.0%], and \`nc_rpc_adapter.py\` \`24/24\` \`refusal-return\` + \`58/58\` \`boundary\` + \`26/26\` \`logic\` = \`108/108\` [100.0%] — \`3499/3499\` total, \`0\` exceptions, \`0\` survivors)
-          - Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`conformance/p2a-regtest/\`) and live **9-trace** cold-observer end-to-end proof (\`conformance/traces-regtest/\`: **89 live cold-observed \`Tier1Verifier\` verdicts** + **4 cleanly separated \`offline_supplementary_checks\`**, **19/19 non-reserved v1.0 \`OP_RETURN\` action bytes [\`0x01\`–\`0x14\` excl. \`0x06\`]**, exact **\`240 sat\` P2A dust floor** with live \`239 sat\` \`dust\` rejection, \`final_tip_height: 1145\`, \`1179.64 s\`, Traces 01–09 covering all \`draft.18\` upgrades incl. cold stop-coin discovery, \`0x14\` \`L_0 -> L_1\` handover, \`service-migration\` with \`label\`, \`arbiter_or_both\` \`0x08\` branches, \`0x02\`/\`0x03\`/\`0x04\`/\`0x05\`/\`0x0a\`, and \`0x13\` \`aborted_b2_invalid\`, with \`SHA256SUMS\` and \`artifact_sha256\` verified)
+          - Informative Guides (\`GUIDE-01\`), Clean-Room Conformance Runner Contract (\`vectors/RUNNERS.md\`), Complete 123-Rule Inventory (mechanically checked against \`registry/refusal-codes.json\`), and Conformance Vector Manifest (9 deterministic suites verified byte-identical across \`PYTHONHASHSEED=1\` and \`42\` with mechanically enforced single-active-UTXO Physical-Consistency Gate [\`D19-DEC-10A\`] & zero-waiver Witness Profile \`W\` across all positive fixtures, exact 10 normative SSOT registries with automated \`SL-ARCH-010\` prose-vs-registry/schema parity, all \`draft.19\` ratified decisions [\`D19-DEC-1\`–\`D19-DEC-10\`] & 23 engineering bugfixes [\`D19-FIX-01\`–\`D19-FIX-23\`] incl. 82-byte self-describing \`0x13 VOLUNTARY_REBIND\` with \`offer_vout\` & purely on-chain \`B_2\` invariance, \`0x0b(role="log_seal")\` owner freeze & reorg-safe \`checkpoints_peaks[]\`, unified custody continuity & sticky adult State-4 privacy, durable \`halted\` guardian re-appointment, restart-idempotent bearer sessions with \`opener_auth_seal\`, deferred gossip supersession, strict UTF-8 wire validation [\`SL-WIRE-005\` / \`WIRE_STRING\`, keeping \`registry/refusal-codes.json\` at exact 90/90], 329 standalone crypto/logic checks, 2522 live verifier checks across 2405 module-tagged \`security-conformance.json\` cases [\`core\`: 1874, \`artifact-notarization\`: 182, \`bearer-sessions\`: 98, \`webauthn-fido2\`: 88, \`federated-screening\`: 83, \`service-migration\`: 80] and 90/90 module-tagged \`refusal-coverage-matrix.json\` cases, 15852 Draft 2020-12 schema checks, 39/39 exercised object types, hardened cold-observer RPC adapter \`tools/nc_rpc_adapter.py\`, full 4-mode strict-semantic AST mutation audits via \`tools/mutation_audit.py --target all --mode all --strict-semantic --min-kill-pct 100\`: \`seallink_verifier.py\` \`948/948\` \`refusal-return\` + \`753/753\` \`wrong-code\` + \`357/357\` \`boundary\` + \`641/641\` \`logic\` = \`2699/2699\` [100.0%], \`seallink_ref.py\` \`465/465\` \`refusal-return\` + \`159/159\` \`wrong-code\` + \`275/275\` \`boundary\` + \`203/203\` \`logic\` = \`1102/1102\` [100.0%], and \`nc_rpc_adapter.py\` \`29/29\` \`refusal-return\` + \`59/59\` \`boundary\` + \`66/66\` \`logic\` = \`154/154\` [100.0%] — \`3955/3955\` total, \`0\` exceptions, \`0\` survivors, PLUS honest \`--vectors-only\` 4-mode strict-semantic verifier audit: \`2677/2699\` [99.2%], \`0\` exceptions, \`0\` timeouts)
+          - Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`conformance/p2a-regtest/\`) and live **9-trace** cold-observer end-to-end proof (\`conformance/traces-regtest/\`: **94 live cold-observed \`Tier1Verifier\` verdicts** + **4 cleanly separated \`offline_supplementary_checks\`**, **19/19 non-reserved v1.0 \`OP_RETURN\` action bytes [\`0x01\`–\`0x14\` excl. \`0x06\`, 67 raw txs dynamically decoded from Node B with full \`live_opreturn_provenance\`]**, exact **\`240 sat\` P2A dust floor** with live \`239 sat\` \`dust\` rejection, \`final_tip_height: 1147\`, \`1128.05 s\`, Traces 01–09 covering all \`draft.19\` upgrades incl. 82B \`0x13\`, \`0x0b(log_seal)\` + reorg \`peaks[]\` retention, durable \`halted\` re-appointment, and live Trace 07 Tier-2 cold-rotation SPV, with \`SHA256SUMS\` and \`artifact_sha256\` verified)
 
           **SHA-256 (\`seallink-spec-${TAG}.md\`):** \`${SHA_MD}\`  
           **SHA-256 (\`seallink-spec-${TAG}.html\`):** \`${SHA_HTML}\`
@@ -177,6 +268,7 @@ jobs:
     uses: ./.github/workflows/deploy-site.yml
     with:
       version: ${{ github.ref_name }}
+      tag_commit: ${{ needs.lint.outputs.tag_commit }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
