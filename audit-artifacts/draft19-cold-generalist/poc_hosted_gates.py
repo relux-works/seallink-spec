@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Check the signed revision's two hosted mutation runs. --fetch retrieves pinned attempt 1."""
+"""Check both attempts of the pinned CI and Release mutation runs, offline by default."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -11,6 +12,7 @@ DIR = Path(__file__).resolve().parent
 SLUG = "relux-works/seallink-spec"
 BASE = "fe8cc226fa1f4105bb15206e7299936c70227b0c"
 RUNS = (47115690853, 47115707636)
+RETRIED = {47115690853: 144314315865, 47115707636: 144314334963}
 SUMMARY = re.compile(r"Mutation audit \[target=(\w+), mode=([\w-]+), strict_semantic=True, "
                      r"vectors_only=(True|False)\].*?: (\d+)/(\d+) killed \(([\d.]+)%\) "
                      r"\| semantic_fail=(\d+), exception=(\d+), timeout=(\d+), not_killed=(\d+)")
@@ -71,10 +73,60 @@ def describe(rows):
         print(f"  full {totals[False][0]}/{totals[False][1]}, vectors-only {totals[True][0]}/{totals[True][1]}")
 
 
+def fetch_retries():
+    rows = []
+    for run_id in RUNS:
+        path = f"runs/{run_id}/attempts/2"
+        run = json.loads(api(path))
+        row = {k: run[k] for k in ("id", "name", "head_sha", "html_url", "run_attempt", "status", "conclusion")}
+        assert row["head_sha"] == BASE and row["run_attempt"] == 2
+        jobs = json.loads(api(path + "/jobs?per_page=100"))
+        assert len(jobs["jobs"]) == jobs["total_count"]
+        row["jobs"] = []
+        for job in jobs["jobs"]:
+            record = {k: job[k] for k in ("id", "name", "status", "conclusion", "html_url")}
+            if job["id"] == RETRIED[run_id] and job["status"] == "completed":
+                record = fetch_job(job)
+            row["jobs"].append(record)
+        rows.append(row)
+    return {"observed_utc": datetime.now(timezone.utc).replace(microsecond=0).isoformat(), "runs": rows}
+
+
+def describe_retries(first, snapshot):
+    print(f"Second attempts observed at {snapshot['observed_utc']}")
+    for retry in snapshot["runs"]:
+        initial = next(run for run in first if run["id"] == retry["id"])
+        assert retry["head_sha"] == BASE and retry["run_attempt"] == 2
+        job = next(j for j in retry["jobs"] if j["id"] == RETRIED[retry["id"]])
+        print(f"  {retry['name']}: {retry['status']} / {retry['conclusion']}")
+        if "result_line" in job:
+            results = {j["name"]: j["result_line"] for j in initial["jobs"]
+                       if "Vectors-Only" in j["name"]}
+            assert job["name"] in results
+            results[job["name"]] = job["result_line"]
+            counts = [SUMMARY.search(line) for line in results.values()]
+            assert all(counts)
+            kills = sum(int(m.group(4)) for m in counts)
+            sites = sum(int(m.group(5)) for m in counts)
+            assert sites == 2699
+            print(f"  {job['result_line']}")
+            print(f"  Effective four-mode count with the completed retry: {kills}/{sites}")
+        for j in retry["jobs"]:
+            if "Deploy" in j["name"] or "Publish" in j["name"]:
+                print(f"  {j['name']}: {j['status']} / {j['conclusion']}")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--fetch", action="store_true", help="Print fresh JSON from GitHub for these exact run attempts")
-    if parser.parse_args().fetch:
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--fetch", action="store_true", help="Print JSON for the first attempts")
+    modes.add_argument("--fetch-retries", action="store_true", help="Print JSON for the two second attempts")
+    args = parser.parse_args()
+    if args.fetch:
         print(json.dumps(fetch(), indent=2))
+    elif args.fetch_retries:
+        print(json.dumps(fetch_retries(), indent=2))
     else:
-        describe(json.loads((DIR / "logs/hosted-gates.json").read_bytes()))
+        first = json.loads((DIR / "logs/hosted-gates.json").read_bytes())
+        describe(first)
+        describe_retries(first, json.loads((DIR / "logs/hosted-latest.json").read_bytes()))

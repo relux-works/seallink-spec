@@ -56,6 +56,7 @@ def main():
     actions = json.loads((ROOT / "registry/opreturn-actions.json").read_bytes())["actions"]
     expected = {int(action["code"], 16) for action in actions if action["status"] != "reserved"}
     paths = (ROOT / "conformance/traces-regtest/observed-traces.json", HERE / "logs/live-traces.json")
+    examples = []
     for path in paths:
         report = json.loads(path.read_bytes())
         observations = Counter()
@@ -67,6 +68,7 @@ def main():
             assert script[6] == int(code, 16) and script[7] == len(script) - 8 and script[8] == 1
             decoded.add(script[6])
             observations[record["observation"]] += 1
+        examples.append({key: item["txid"] for key, item in report["live_opreturn_provenance"].items()})
         assert decoded == expected and len(decoded) == 19
         assert report["node_b_rpcwhitelist_enforced"] and report["stopped_all_owned_processes"]
         traces = [k for k in report if k.startswith("trace_")]
@@ -76,6 +78,8 @@ def main():
         print(f"{path.name}: {len(traces)} traces, height {report['final_tip_height']}, "
               f"{len(decoded)} recomputed txids and directly decoded action bytes, {dict(observations)}; "
               f"runner counted {sum(report['live_opreturn_action_counts'].values())} matching outputs.")
+    distinct = sum(examples[0][code] != examples[1][code] for code in examples[0])
+    print(f"{distinct} of {len(expected)} representative transaction IDs differ between the two runs.")
     schema = json.loads((ROOT / "schemas/runner-contract.schema.json").read_bytes())
     names = set()
     for name in ("MatrixCase", "SecurityCase"):

@@ -1,5 +1,6 @@
 observed-traces.json: 9 traces, height 1147, 19 recomputed txids and directly decoded action bytes, {'confirmed': 19}; runner counted 67 matching outputs.
 live-traces.json: 9 traces, height 1147, 19 recomputed txids and directly decoded action bytes, {'confirmed': 19}; runner counted 67 matching outputs.
+17 of 19 representative transaction IDs differ between the two runs.
 MatrixCase: 15 closed runner input branches.
 SecurityCase: 43 closed runner input branches.
 45 distinct runner labels across both documents.

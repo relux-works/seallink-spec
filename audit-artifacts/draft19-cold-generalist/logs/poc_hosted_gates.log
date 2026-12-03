@@ -12,3 +12,13 @@ Release  https://github.com/relux-works/seallink-spec/actions/runs/47115707636  
   Bundle & Publish Release  skipped
   Deploy seallink.org (Post-Gate)  skipped
   full 3955/3955, vectors-only 2672/2699
+Second attempts observed at 2026-12-03T14:43:03+00:00
+  CI: completed / failure
+  2026-12-03T14:41:31.9498567Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 1725.0s (4 workers): 632/641 killed (98.6%) | semantic_fail=632, exception=0, timeout=9, not_killed=9.
+  Effective four-mode count with the completed retry: 2671/2699
+  Release: completed / success
+  2026-12-03T14:31:01.9292848Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 1100.1s (4 workers): 356/357 killed (99.7%) | semantic_fail=356, exception=0, timeout=0, not_killed=1.
+  Effective four-mode count with the completed retry: 2677/2699
+  Bundle & Publish Release: completed / success
+  Deploy seallink.org (Post-Gate) / Verify Signed Tag & Build seallink.org Static Site (No Secrets): completed / success
+  Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages: completed / success

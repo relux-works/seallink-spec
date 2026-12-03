@@ -4,4 +4,5 @@ manifest value e469c9730226b407ceeebb4e18d74e7976042518 -> commit containing it 
 RC gate checks manifest tag, containing commit, language statuses and input suite digests.
 deploy_site direct needs=[publish], reads needs.lint.outputs.tag_commit.
 Called workflow makes comparison conditional on a nonempty input.
+Published deployment job recorded a version and an empty INPUT_TAG_COMMIT.
 Runner-contract root accepts the two input documents: RefusalMatrixDocument, SecurityConformanceDocument

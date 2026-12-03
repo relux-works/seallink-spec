@@ -50,6 +50,10 @@ def main():
     assert '[[ -n "${INPUT_TAG_COMMIT}" &&' in deploy
     print(f"deploy_site direct needs=[{dependencies}], reads needs.lint.outputs.tag_commit.")
     print("Called workflow makes comparison conditional on a nonempty input.")
+    deploy_log = (Path(__file__).resolve().parent / "logs/deployment-input.log").read_text()
+    assert re.search(r"INPUT_VERSION: v1\.0\.0-draft\.19$", deploy_log, re.M)
+    assert re.search(r"INPUT_TAG_COMMIT:[ \t]*$", deploy_log, re.M)
+    print("Published deployment job recorded a version and an empty INPUT_TAG_COMMIT.")
     contract = (ROOT / "vectors/RUNNERS.md").read_text()
     gate_doc = (ROOT / "CONFORMANCE.md").read_text()
     schema = json.loads((ROOT / "schemas/runner-contract.schema.json").read_bytes())

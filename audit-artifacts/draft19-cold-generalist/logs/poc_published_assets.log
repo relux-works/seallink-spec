@@ -1,0 +1,8 @@
+Observation at 2026-12-03T14:38:08+00:00 with the same user agent for both clients.
+v1.0.0-draft.18 md           urllib: 200, 1272393 bytes, ec636a2d13a834e09a456f7f98e1e389dc8c822d94b31267b967f49e77f01fb0
+v1.0.0-draft.18 html         urllib: 404, 0 bytes, no asset
+v1.0.0-draft.19 md           urllib: 200, 1325925 bytes, fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed
+v1.0.0-draft.19 html         urllib: 200, 1826056 bytes, dd8494dbdc9b5a35fa2a58f91547d2508986de5518a97f5fe156de365bde9f3c
+v1.0.0-draft.19 html         curl  : curl success, 1825689 bytes, 193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99
+v1.0.0-draft.19 html.sha256  urllib: 200, 101 bytes, 78ec838196ada88c47f56309ee206fc8d467bcd9428483977587841335452616
+Removing the single 367-byte Cloudflare Insights script line restores the exact published HTML digest.

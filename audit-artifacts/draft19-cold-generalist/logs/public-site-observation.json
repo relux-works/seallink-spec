@@ -1,0 +1,68 @@
+{
+  "observed_utc": "2026-12-03T14:38:08+00:00",
+  "user_agent": "SealLink-public-release-audit",
+  "responses": [
+    {
+      "tag": "v1.0.0-draft.18",
+      "asset": "md",
+      "client": "urllib",
+      "url": "https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md",
+      "status": 200,
+      "cache_control": "public, max-age=31536000, immutable",
+      "bytes": 1272393,
+      "sha256": "ec636a2d13a834e09a456f7f98e1e389dc8c822d94b31267b967f49e77f01fb0"
+    },
+    {
+      "tag": "v1.0.0-draft.18",
+      "asset": "html",
+      "client": "urllib",
+      "url": "https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html",
+      "status": 404
+    },
+    {
+      "tag": "v1.0.0-draft.19",
+      "asset": "md",
+      "client": "urllib",
+      "url": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.md",
+      "status": 200,
+      "cache_control": "public, max-age=31536000, immutable",
+      "bytes": 1325925,
+      "sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed"
+    },
+    {
+      "tag": "v1.0.0-draft.19",
+      "asset": "html",
+      "client": "urllib",
+      "url": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html",
+      "status": 200,
+      "cache_control": "public, max-age=31536000, immutable",
+      "bytes": 1826056,
+      "sha256": "dd8494dbdc9b5a35fa2a58f91547d2508986de5518a97f5fe156de365bde9f3c",
+      "beacon_lines": 1,
+      "beacon_bytes": 367,
+      "without_beacon_sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99"
+    },
+    {
+      "tag": "v1.0.0-draft.19",
+      "asset": "html",
+      "client": "curl",
+      "url": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html",
+      "bytes": 1825689,
+      "sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+      "beacon_lines": 0,
+      "beacon_bytes": 0,
+      "without_beacon_sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99"
+    },
+    {
+      "tag": "v1.0.0-draft.19",
+      "asset": "html.sha256",
+      "client": "urllib",
+      "url": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html.sha256",
+      "status": 200,
+      "cache_control": "public, max-age=31536000, immutable",
+      "bytes": 101,
+      "sha256": "78ec838196ada88c47f56309ee206fc8d467bcd9428483977587841335452616",
+      "declared_sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99"
+    }
+  ]
+}
