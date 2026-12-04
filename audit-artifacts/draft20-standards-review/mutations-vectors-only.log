@@ -1,0 +1,7 @@
+Mutation audit [target=all, mode=all, strict_semantic=True, vectors_only=True] complete in 2100.7s (8 workers): 3489/4819 killed (72.4%) | semantic_fail=3489, exception=22, timeout=0, not_killed=1330.
+  * tools/seallink_ref.py       :  516/1223 ( 42.2%) [semantic_fail=516, exception=22, timeout=0, survived=685]
+  * tools/seallink_verifier.py  : 2973/3596 ( 82.7%) [semantic_fail=2973, exception=0, timeout=0, survived=623]
+  - boundary       :  571/ 701 ( 81.5%) [semantic_fail=571, exception=7, timeout=0, survived=123]
+  - logic          : 1015/1233 ( 82.3%) [semantic_fail=1015, exception=0, timeout=0, survived=218]
+  - refusal-return : 1128/1838 ( 61.4%) [semantic_fail=1128, exception=15, timeout=0, survived=695]
+  - wrong-code     :  775/1047 ( 74.0%) [semantic_fail=775, exception=0, timeout=0, survived=272]

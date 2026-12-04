@@ -1,0 +1,88 @@
+{
+  "vectors_only": {
+    "ref": {
+      "refusal-return": {
+        "total": 493,
+        "semantic_fail": 101,
+        "exception": 15,
+        "timeout": 0,
+        "survived": 377,
+        "minimum_pct": 20.0
+      },
+      "wrong-code": {
+        "total": 182,
+        "semantic_fail": 35,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 147,
+        "minimum_pct": 19.0
+      },
+      "boundary": {
+        "total": 300,
+        "semantic_fail": 200,
+        "exception": 7,
+        "timeout": 0,
+        "survived": 93,
+        "minimum_pct": 66.0
+      },
+      "logic": {
+        "total": 248,
+        "semantic_fail": 180,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 68,
+        "minimum_pct": 72.0
+      },
+      "all": {
+        "total": 1223,
+        "semantic_fail": 516,
+        "exception": 22,
+        "timeout": 0,
+        "survived": 685,
+        "minimum_pct": 42.0
+      }
+    },
+    "verifier": {
+      "refusal-return": {
+        "total": 1345,
+        "semantic_fail": 1027,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 318,
+        "minimum_pct": 76.0
+      },
+      "wrong-code": {
+        "total": 865,
+        "semantic_fail": 740,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 125,
+        "minimum_pct": 85.0
+      },
+      "boundary": {
+        "total": 401,
+        "semantic_fail": 371,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 30,
+        "minimum_pct": 92.0
+      },
+      "logic": {
+        "total": 985,
+        "semantic_fail": 835,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 150,
+        "minimum_pct": 84.5
+      },
+      "all": {
+        "total": 3596,
+        "semantic_fail": 2973,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 623,
+        "minimum_pct": 82.5
+      }
+    }
+  }
+}
