@@ -45,10 +45,12 @@ Exercises on real nc28.0 regtest:
               owner — verified from ONE cold-observer `ChainView` proving simultaneously:
               live new owner `ADMIT`, live old-owner pin `NAME_OWNER_MISMATCH`, historical
               eternal diploma `ADMIT`, and post-expiry anchor `NAME_EXPIRED`.
-  - Trace 06: Live 80-byte self-describing `0x13 VOLUNTARY_REBIND` (`72 B` payload,
-              `80 B <= 83 B` standard `OP_RETURN` relayed live under `-acceptnonstdtxn=0`:
-              `T_offer` -> `T_rebind` -> quiet maturity -> Step 3 activation) and alien
-              legacy `P2PKH` hijack isolation.
+  - Trace 06: Live 78-byte self-describing `0x0c NAME_BINDING` + 82-byte self-describing
+              `0x13 VOLUNTARY_REBIND` (`74 B` payload, `82 B <= 83 B` standard `OP_RETURN`
+              relayed live under `-acceptnonstdtxn=0`: `T_offer` -> `T_rebind` -> quiet
+              maturity -> Step 3 activation), alien legacy `P2PKH` hijack isolation, hostile
+              unrelated `0x13` mempool noise immunity (`D20-FIX-09`), and minimal
+              `{origin/1, active B_3}` lifetime backup without `B_1`/`B_2` JSON (`D20-DEC-8`).
   - Trace 07: Live `0x14 LOG_CHECKPOINT` (`release` + `notary` logs with transitive
               `checkpoint_state_id(payload)` `prev_checkpoint_id`/`C_i`, no `denials_delta_root`),
               `PROFILE-artifact-v1` Gatekeeper `hardened`, post-rotation `StateRecordInclusion`,
@@ -88,6 +90,7 @@ from decimal import Decimal
 import hashlib
 import hmac
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -376,6 +379,19 @@ def op_return_spk(action_byte: int, digest_hex: str) -> bytes:
     return sl.encode_opreturn(action_byte, digest_hex)
 
 
+def encode_0c_spk(binding_obj: dict[str, Any]) -> bytes:
+    """Build exact 78-byte self-describing 0x0c NAME_BINDING scriptPubKey (D20-DEC-8)."""
+    reg = binding_obj["registration"]
+    spk = sl.encode_opreturn(
+        0x0C,
+        sl.object_id(binding_obj),
+        reg_txid_hex=reg["txid"],
+        reg_vout=int(reg["vout"]),
+    )
+    assert len(spk) == 78, f"Expected 78-byte 0x0c scriptPubKey (D20-DEC-8), got {len(spk)}"
+    return spk
+
+
 # ============================================================================
 # 2. Two-Node Loopback-Only Namecoin Core nc28.0 Harness + Live RPC ChainView
 # ============================================================================
@@ -416,6 +432,13 @@ class RegtestCluster:
             self.obs_whitelist
             + ",getbestblockhash,getblockcount,getpeerinfo,invalidateblock,name_show,reconsiderblock,stop"
         )
+        # R19-3 RPC hygiene: store admin credentials in mode-0600 conf file (never expose -rpcpassword in process argv!)
+        self.admin_conf = self.dirs[1] / "admin-cli.conf"
+        self.admin_conf.write_text(
+            f"rpcuser={self.admin_user}\nrpcpassword={self.admin_password}\n",
+            encoding="utf-8",
+        )
+        os.chmod(self.admin_conf, 0o600)
 
     @staticmethod
     def _rpcauth_line(username: str, password: str, salt_hex: str) -> str:
@@ -457,7 +480,7 @@ class RegtestCluster:
             "-stdin",
         ]
         if node == 1:
-            cmd.extend([f"-rpcuser={self.admin_user}", f"-rpcpassword={self.admin_password}"])
+            cmd.append(f"-conf={self.admin_conf}")
         if wait:
             cmd.extend(["-rpcwait", "-rpcwaittimeout=25"])
         cmd.append(method)
@@ -608,6 +631,16 @@ class RegtestCluster:
         blocks = self.rpc(0, "generatetoaddress", n, self.fund_addr)
         assert self.until(lambda: self.rpc(1, "getbestblockhash") == blocks[-1], limit=180.0), "peer B did not sync mined block"
         return blocks
+
+    def mine_raw_txs(self, raw_txs: list[str], txids: list[str] | None = None) -> str:
+        """Mine consensus-valid (possibly non-standard, e.g. non-minimal OP_IF CastToBool) raw transactions via generateblock and sync Node B."""
+        res = self.rpc(0, "generateblock", self.fund_addr, raw_txs)
+        bh = res["hash"]
+        assert self.until(lambda: self.rpc(1, "getbestblockhash") == bh, limit=180.0), "peer B did not sync generateblock"
+        for tid in txids or []:
+            if tid not in self.observed_txids:
+                self.observed_txids.append(tid)
+        return bh
 
     def broadcast_and_wait_peer(self, raw_hex: str) -> str:
         txid = self.rpc(0, "sendrawtransaction", raw_hex)
@@ -1416,7 +1449,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
             {"txid": seals_txid, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": bind_seal},
             f_orig[2],
         ],
-        [(0, op_return_spk(0x0C, sl.object_id(binding))), (f_orig[2]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        [(0, encode_0c_spk(binding)), (f_orig[2]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
     )
     cl.broadcast_and_wait_peer(anc0c_raw)
     cl.mine(1)
@@ -1533,7 +1566,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     # (a) Mempool halt spend (depth 0 < operator_min_depth=2) persists durable SEAL_SPENT closure (slot 1 == 'halted');
     # (b) Mined at depth 1 (< 2) stays 'halted' with 0 duplicate closures;
     # (c) After split_funding mines 1 more block (depth 2 >= 2, before 0x0f), SAME journal cleanly advances rev-1 slot 1 -> 'vacant'!
-    reg_pin_t2_pre = {k: origin_env["payload"]["issuer"][k] for k in ("name", "owner_policy", "registration")}
+    reg_pin_t2_pre = {k: origin_env["payload"]["issuer"][k] for k in ("name", "registration")}
     ob_halt_d19 = {
         "guardian_assents": [g1_assent],
         "guardian_records": [g1_rec],
@@ -1562,6 +1595,10 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     assert st_halt_d1["slots"][1]["state"] == "halted" and len(j_halt_d19.closures) >= 1, (
         f"Trace 02 D19-DEC-4 expected durable halted slot + closure, got state={st_halt_d1['slots']} closures={len(j_halt_d19.closures)}"
     )
+    # D20-FIX-06: Durable guardian_slot closure is keyed by immutable (origin_id, outpoint) so it survives 0x0f slot renumbering!
+    assert j_halt_d19.lookup_closure(
+        {"origin_id": origin_id, "outpoint": {"txid": init12_txid, "vout": 0}, "subject_kind": "guardian_slot"}
+    ) is not None, "Trace 02 D20-FIX-06 durable guardian_slot closure missing immutable (origin_id, outpoint) key!"
     cl.mine(1)  # halt_txid depth = 1 (< 2)
 
     # 0x0f Roster transition to revision 2 (effective_delay_blocks == appointment_delay_blocks per B-15!)
@@ -1717,7 +1754,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
         ],
         [
             (SEAL_SAT, rec_spk),
-            (0, op_return_spk(0x0C, cand_b2_id)),
+            (0, encode_0c_spk(cand_b2)),
             (f_more[3]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
         ],
     )
@@ -1771,7 +1808,7 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     ch_dict = cl.new_cold_observer(rpc_counter=t2_ctr).build_chain_view(wire_objects=[origin_bundle], extra_txids=[hist_0x07_txid, hist_assent_0x01_txid])
     assert t2_ctr.get("getblockchaininfo", 0) >= 2 and ch_dict["observation_bracket"]["consistent"] is True
     ch = sv.ChainView(ch_dict)
-    reg_pin_t2 = {k: origin_env["payload"]["issuer"][k] for k in ("name", "owner_policy", "registration")}
+    reg_pin_t2 = {k: origin_env["payload"]["issuer"][k] for k in ("name", "registration")}
     v = sv.Tier1Verifier(
         pinned_network="regtest",
         pinned_genesis=cl.genesis_hash,
@@ -1931,6 +1968,33 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
     r_adult_s4 = v.verify_assent(assent_adult_s4, adult_contract, origin_bundle_s4, ch_s4)
     assert r_adult_s4.verdict == "ADMIT", f"Trace 02 Decision 1B State-4 autonomous assent failed: {r_adult_s4}"
 
+    # D20-DEC-6 live proof: Anchored autonomous contract assent (0x07 + 0x01) MUST require on-chain assent_anchor_txid!
+    adult_cid = sl.object_id(adult_contract)
+    ad_07_tx, ad_07_raw = build_signed_tx(
+        [f_s4[2]],
+        [(0, op_return_spk(0x07, adult_cid)), (f_s4[2]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    f_ad_ass = cl.split_funding(1, each_sat=2_000_000)[0]
+    ad_01_tx, ad_01_raw = build_signed_tx(
+        [f_ad_ass],
+        [(0, op_return_spk(0x01, sl.content_addr(assent_adult_s4))), (f_ad_ass["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(ad_07_raw)
+    cl.broadcast_and_wait_peer(ad_01_raw)
+    ad_blk = cl.mine(1)[0]
+    h_ad_07 = cl.rpc(1, "getblockcount")
+    t_ad_07 = int(cl.rpc(1, "getblockheader", ad_blk)["time"])
+    ch_ad_anc = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[origin_bundle_s4], extra_txids=[ad_07_tx, ad_01_tx]))
+    r_ad_unanc = v.verify_assent(assent_adult_s4, adult_contract, origin_bundle_s4, ch_ad_anc, anchor_height=h_ad_07, anchor_time=t_ad_07)
+    assert (r_ad_unanc.verdict, r_ad_unanc.refusal_code) == ("REFUSE", "CONTRACT_ASSENT_INVALID"), (
+        f"Trace 02 D20-DEC-6 unanchored autonomous assent expected CONTRACT_ASSENT_INVALID, got {r_ad_unanc}"
+    )
+    r_ad_anc_ok = v.verify_assent(
+        assent_adult_s4, adult_contract, origin_bundle_s4, ch_ad_anc,
+        anchor_height=h_ad_07, anchor_time=t_ad_07, assent_anchor_txid=ad_01_tx,
+    )
+    assert r_ad_anc_ok.verdict == "ADMIT", f"Trace 02 D20-DEC-6 anchored autonomous assent expected ADMIT, got {r_ad_anc_ok}"
+
     return {
         "decision_6a_branch_key_spec_2of3_verified": True,
         "p2wsh_2of3_namepsbt_update": p2wsh_psbt_proof,
@@ -1980,6 +2044,9 @@ def run_trace_02(cl: RegtestCluster) -> dict[str, Any]:
             "historical_ward_contract_survives_0x0f_and_key_rot": {"verdict": r_hist_ok.verdict, "outcome": r_hist_ok.outcome},
             "historical_ward_contract_unanchored_assent_refused": {"verdict": r_hist_unanchored.verdict, "refusal_code": r_hist_unanchored.refusal_code},
             "decision_1b_state4_emancipated_autonomous_assent": {"verdict": r_adult_s4.verdict, "outcome": r_adult_s4.outcome},
+            "d20_fix06_immutable_guardian_slot_closure": True,
+            "d20_dec6_anchored_autonomous_assent_unanchored": {"verdict": r_ad_unanc.verdict, "refusal_code": r_ad_unanc.refusal_code},
+            "d20_dec6_anchored_autonomous_assent_anchored": {"verdict": r_ad_anc_ok.verdict, "outcome": r_ad_anc_ok.outcome},
         },
     }
 
@@ -2071,7 +2138,11 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
             (SEAL_SAT, cl.fund_key["p2wpkh_spk"]),  # vout 9: linkage for child #1
             (SEAL_SAT, cseal_spk),           # vout 10: child #2 (row 2) seal
             (SEAL_SAT, cl.fund_key["p2wpkh_spk"]),  # vout 11: linkage for child #2
-            (f[0]["value_sat"] - 1_500_000 - 11 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
+            (SEAL_SAT, su1_spk),             # vout 12: D20-DEC-4 single_use_1_of_2 #3 (CastToBool selector="00" + 0x11)
+            (SEAL_SAT, cl.fund_key["p2wpkh_spk"]),  # vout 13: linkage for su_c0
+            (SEAL_SAT, su2_spk),             # vout 14: D20-DEC-4 single_use_1_of_2 #4 (CastToBool selector="02" revoke)
+            (SEAL_SAT, cl.fund_key["p2wpkh_spk"]),  # vout 15: linkage for su_c1
+            (f[0]["value_sat"] - 1_500_000 - 15 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
         ],
     )
     cl.broadcast_and_wait_peer(seals_raw)
@@ -2174,6 +2245,8 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
 
     g1_env, g1_id = _mk_su_grant(2, su1_pol, "su1")
     g2_env, g2_id = _mk_su_grant(4, su2_pol, "su2")
+    gc0_env, gc0_id = _mk_su_grant(12, su1_pol, "su1")
+    gc1_env, gc1_id = _mk_su_grant(14, su2_pol, "su2")
     gp_rev = {
         "capabilities": [{
             "action": "mail/send",
@@ -2221,14 +2294,17 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     iss_c2_txid, iss_c2_raw = _issue_child_spending_row(c2_env, c2_gid, 1, 11)
     iss1_txid, iss1_raw = _issue(g1_env, g1_id, 3)
     iss2_txid, iss2_raw = _issue(g2_env, g2_id, 5)
+    issc0_txid, issc0_raw = _issue(gc0_env, gc0_id, 13)
+    issc1_txid, issc1_raw = _issue(gc1_env, gc1_id, 15)
     issr_txid, issr_raw = _issue(grev_env, grev_id, 1)
     cl.mine(1)
 
     # Child #1 single_use: Grantee spends single_use_1_of_2 via BRANCH 0 (selector=b"") + 0x11 OP_RETURN!
+    su1_body = b"su1-body"
     inv1_env = sl.sign_envelope(
         {
             "action": "mail/send",
-            "arguments": {"body_sha256": sl.sha256(b"su1-body").hex(), "size_bytes": "128", "subject": "SU1", "to": "su1@example.com"},
+            "arguments": {"body_sha256": sl.sha256(su1_body).hex(), "size_bytes": str(len(su1_body)), "subject": "SU1", "to": "su1@example.com"},
             "executor": exec_ref,
             "exp": tip_time + 1200,
             "genesis": cl.genesis_hash,
@@ -2260,6 +2336,46 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     )
     cl.broadcast_and_wait_peer(rev2_raw)
     cl.mine(1)
+
+    # D20-DEC-4 live consensus proof: Non-minimal OP_IF witness selectors b"\x00" (false -> branch 0 + 0x11)
+    # and b"\x02" (true -> branch 1 issuer revoke) are rejected by relay MINIMALIF policy (`testmempoolaccept`),
+    # yet ACCEPTED by Namecoin nc28.0 consensus (`generateblock` + Node B sync) and verified cleanly via CastToBool!
+    c0_body = b"c0-body"
+    inv_c0_env = sl.sign_envelope(
+        {
+            "action": "mail/send",
+            "arguments": {"body_sha256": sl.sha256(c0_body).hex(), "size_bytes": str(len(c0_body)), "subject": "C0", "to": "c0@example.com"},
+            "executor": exec_ref,
+            "exp": tip_time + 1200,
+            "genesis": cl.genesis_hash,
+            "iat": tip_time - 10,
+            "network": "regtest",
+            "nonce": sl.sha256(b"t3-c0-n").hex(),
+            "proof_path": [{"grant_id": gc0_id, "issuance_txid": issc0_txid}],
+            "target": "mailbox:id/t3-alice:su1",
+            "type": "seallink-invocation/1",
+        },
+        [agent_req["sk"]],
+    )
+    use_c0_txid, use_c0_raw = build_signed_tx(
+        [
+            {"txid": seals_txid, "vout": 12, "value_sat": SEAL_SAT, "kind": "p2wsh_single_key_branch", "witness_script": su1_ws, "signer": su_gr1, "selectors": [b"\x00"]},
+            f[7],
+        ],
+        [
+            (0, op_return_spk(0x11, sl.content_addr(inv_c0_env))),
+            (f[7]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
+        ],
+    )
+    rev_c1_txid, rev_c1_raw = build_signed_tx(
+        [{"txid": seals_txid, "vout": 14, "value_sat": SEAL_SAT, "kind": "p2wsh_single_key_branch", "witness_script": su2_ws, "signer": su_iss, "selectors": [b"\x02"]}],
+        [(SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    tma_c0 = cl.rpc(0, "testmempoolaccept", [use_c0_raw])[0]
+    tma_c1 = cl.rpc(0, "testmempoolaccept", [rev_c1_raw])[0]
+    assert tma_c0["allowed"] is False and "op_if/notif argument must be minimal" in str(tma_c0.get("reject-reason", "")).lower(), f"Expected MINIMALIF mempool rejection on 0x00 selector, got {tma_c0}"
+    assert tma_c1["allowed"] is False and "op_if/notif argument must be minimal" in str(tma_c1.get("reject-reason", "")).lower(), f"Expected MINIMALIF mempool rejection on 0x02 selector, got {tma_c1}"
+    cl.mine_raw_txs([use_c0_raw, rev_c1_raw], [use_c0_txid, rev_c1_txid])
 
     # R17-8 M-3: Negative control — 239-sat P2A output (1 sat below 240-sat nc28.0 dust floor) MUST be rejected as dust!
     p2a_239_parent_txid, p2a_239_parent_raw = build_signed_tx(
@@ -2309,8 +2425,8 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
 
     # Build LIVE ChainView via fresh ColdNamecoinObserver (ZERO writer state!)
     ch_dict = cl.new_cold_observer().build_chain_view(
-        wire_objects=[parent_env, c1_env, c2_env, g1_env, g2_env, grev_env, inv1_env],
-        extra_txids=[iss_par_txid, iss_c1_txid, iss_c2_txid, iss1_txid, iss2_txid, issr_txid, use1_txid],
+        wire_objects=[parent_env, c1_env, c2_env, g1_env, g2_env, gc0_env, gc1_env, grev_env, inv1_env, inv_c0_env],
+        extra_txids=[iss_par_txid, iss_c1_txid, iss_c2_txid, iss1_txid, iss2_txid, issc0_txid, issc1_txid, issr_txid, use1_txid, use_c0_txid, rev_c1_txid],
         manifests=t3_manifests,
     )
     ch = sv.ChainView(ch_dict)
@@ -2440,7 +2556,7 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
         [host_rcpt["sk"]],
     )
     # D8-M3 + R3 Blocker #2: True two-phase self-contained single_use restart recovery strictly from JournalEntry[] + witness!
-    p1_su1 = v.admit_and_reserve(inv1_env, {"grants": [g1_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, use_txid=use1_txid)
+    p1_su1 = v.admit_and_reserve(inv1_env, {"grants": [g1_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, use_txid=use1_txid, raw_body_bytes=su1_body)
     assert p1_su1.verdict == "ADMIT" and len(p1_su1.journal_writes) == 1, f"Trace 03 su1 Phase 1 failed: {p1_su1}"
     assert p1_su1.journal_writes[0]["entry"]["body"].get("single_use") is True and p1_su1.journal_writes[0]["entry"]["body"].get("use_txid") == use1_txid
     restarted_j = sv.FencedJournal.replay_persisted_entries(
@@ -2462,14 +2578,15 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
     assert p2_su1.journal_writes[0]["entry"]["kind"] == "settlement" and p2_su1.journal_writes[0]["entry"]["body"].get("single_use_consumed") is True and p2_su1.journal_writes[0]["entry"]["body"].get("use_txid") == use1_txid
     r_su1 = p2_su1
     inv1_replay = sl.sign_envelope({**inv1_env["payload"], "nonce": sl.sha256(b"t3-su1-replay").hex()}, [agent_req["sk"]])
-    r_su1_rep = v.verify_invocation(inv1_replay, {"grants": [g1_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, use_txid=use1_txid)
+    r_su1_rep = v.verify_invocation(inv1_replay, {"grants": [g1_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, use_txid=use1_txid, raw_body_bytes=su1_body)
     assert (r_su1_rep.verdict, r_su1_rep.refusal_code) == ("REFUSE", "INVOKE_REPLAY"), f"Trace 03 su1 replay got {r_su1_rep}"
 
     # 3. Single-use #2 branch-1 issuer revoke -> SEAL_SPENT -> GRANT_CLOSED
+    su2_body = b"su2-body"
     inv2_env = sl.sign_envelope(
         {
             "action": "mail/send",
-            "arguments": {"body_sha256": sl.sha256(b"su2-body").hex(), "size_bytes": "128", "subject": "SU2", "to": "su2@example.com"},
+            "arguments": {"body_sha256": sl.sha256(su2_body).hex(), "size_bytes": str(len(su2_body)), "subject": "SU2", "to": "su2@example.com"},
             "executor": exec_ref,
             "exp": ch.now + 600,
             "genesis": cl.genesis_hash,
@@ -2482,17 +2599,41 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
         },
         [agent_req["sk"]],
     )
-    r_su2 = v.verify_invocation(inv2_env, {"grants": [g2_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg)
+    r_su2 = v.verify_invocation(inv2_env, {"grants": [g2_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, raw_body_bytes=su2_body)
     assert (r_su2.verdict, r_su2.refusal_code) == ("REFUSE", "SEAL_SPENT"), f"Trace 03 su2 got {r_su2}"
     inv2_sub = sl.sign_envelope({**inv2_env["payload"], "nonce": sl.sha256(b"t3-su2-n2").hex()}, [agent_req["sk"]])
-    r_su2_sub = v.verify_invocation(inv2_sub, {"grants": [g2_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg)
+    r_su2_sub = v.verify_invocation(inv2_sub, {"grants": [g2_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, raw_body_bytes=su2_body)
     assert (r_su2_sub.verdict, r_su2_sub.refusal_code) == ("REFUSE", "GRANT_CLOSED"), f"Trace 03 su2 sub got {r_su2_sub}"
 
+    # 3b. D20-DEC-4 live CastToBool checks: non-minimal "00" (0x11 ADMIT) and "02" (issuer revoke SEAL_SPENT)!
+    r_c0_admit = v.admit_and_reserve(inv_c0_env, {"grants": [gc0_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, use_txid=use_c0_txid, raw_body_bytes=c0_body)
+    assert r_c0_admit.verdict == "ADMIT", f"Trace 03 D20-DEC-4 CastToBool 0x00 selector expected ADMIT, got {r_c0_admit}"
+    c1_body = b"c1-body"
+    inv_c1_env = sl.sign_envelope(
+        {
+            "action": "mail/send",
+            "arguments": {"body_sha256": sl.sha256(c1_body).hex(), "size_bytes": str(len(c1_body)), "subject": "C1", "to": "c1@example.com"},
+            "executor": exec_ref,
+            "exp": ch.now + 600,
+            "genesis": cl.genesis_hash,
+            "iat": ch.now - 10,
+            "network": "regtest",
+            "nonce": sl.sha256(b"t3-c1-n1").hex(),
+            "proof_path": [{"grant_id": gc1_id, "issuance_txid": issc1_txid}],
+            "target": "mailbox:id/t3-alice:su2",
+            "type": "seallink-invocation/1",
+        },
+        [agent_req["sk"]],
+    )
+    r_c1_rev = v.verify_invocation(inv_c1_env, {"grants": [gc1_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, raw_body_bytes=c1_body)
+    assert (r_c1_rev.verdict, r_c1_rev.refusal_code) == ("REFUSE", "SEAL_SPENT"), f"Trace 03 D20-DEC-4 CastToBool 0x02 selector expected SEAL_SPENT, got {r_c1_rev}"
+
     # 4. TRUC v3 P2A-boosted revocation observed in peer B mempool -> SEAL_SPENT!
+    p2a_body = b"p2a-body"
     inv_p2a = sl.sign_envelope(
         {
             "action": "mail/send",
-            "arguments": {"body_sha256": sl.sha256(b"p2a-body").hex(), "size_bytes": "128", "subject": "P2A", "to": "p2a@example.com"},
+            "arguments": {"body_sha256": sl.sha256(p2a_body).hex(), "size_bytes": str(len(p2a_body)), "subject": "P2A", "to": "p2a@example.com"},
             "executor": exec_ref,
             "exp": ch.now + 600,
             "genesis": cl.genesis_hash,
@@ -2505,7 +2646,7 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
         },
         [agent_req["sk"]],
     )
-    r_p2a = v.verify_invocation(inv_p2a, {"grants": [grev_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg)
+    r_p2a = v.verify_invocation(inv_p2a, {"grants": [grev_env], "manifests": t3_manifests}, ch, restarted_j, exec_cfg, raw_body_bytes=p2a_body)
     assert (r_p2a.verdict, r_p2a.refusal_code) == ("REFUSE", "SEAL_SPENT"), f"Trace 03 P2A mempool revoke got {r_p2a}"
 
     # Mine block and verify BOTH TRUC v3 package txs confirm on peer B!
@@ -2549,6 +2690,8 @@ def run_trace_03(cl: RegtestCluster) -> dict[str, Any]:
             "single_use_branch_0_replay": {"verdict": r_su1_rep.verdict, "refusal_code": r_su1_rep.refusal_code},
             "single_use_branch_1_revoke": {"verdict": r_su2.verdict, "refusal_code": r_su2.refusal_code},
             "single_use_branch_1_subsequent": {"verdict": r_su2_sub.verdict, "refusal_code": r_su2_sub.refusal_code},
+            "d20_dec4_cast_to_bool_00_mempool_rejected_consensus_admit": {"mempool_allowed": tma_c0["allowed"], "verdict": r_c0_admit.verdict},
+            "d20_dec4_cast_to_bool_02_mempool_rejected_consensus_revoke": {"mempool_allowed": tma_c1["allowed"], "verdict": r_c1_rev.verdict, "refusal_code": r_c1_rev.refusal_code},
             "p2a_mempool_revocation": {"verdict": r_p2a.verdict, "refusal_code": r_p2a.refusal_code},
         },
     }
@@ -2699,7 +2842,7 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
             {"txid": seals_txid, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": bind_seal},
             f[2],
         ],
-        [(0, op_return_spk(0x0C, sl.object_id(binding))), (f[2]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        [(0, encode_0c_spk(binding)), (f[2]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
     )
     cl.broadcast_and_wait_peer(anc0c_raw)
 
@@ -2818,7 +2961,7 @@ def run_trace_04(cl: RegtestCluster) -> dict[str, Any]:
     )
     assert t4_ctr.get("getblockchaininfo", 0) >= 2 and ch_dict["observation_bracket"]["consistent"] is True
     ch = sv.ChainView(ch_dict)
-    reg_pin_t4 = {k: origin_env["payload"]["issuer"][k] for k in ("name", "owner_policy", "registration")}
+    reg_pin_t4 = {k: origin_env["payload"]["issuer"][k] for k in ("name", "registration")}
     v = sv.Tier1Verifier(
         pinned_network="regtest",
         pinned_genesis=cl.genesis_hash,
@@ -3253,7 +3396,7 @@ def run_trace_06(cl: RegtestCluster) -> dict[str, Any]:
     b1_id = sl.object_id(b1_obj)
     anc0c_txid, anc0c_raw = build_signed_tx(
         [{"txid": seals_txid, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": bseal_k}, f[2]],
-        [(0, op_return_spk(0x0C, b1_id)), (f[2]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        [(0, encode_0c_spk(b1_obj)), (f[2]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
     )
     cl.broadcast_and_wait_peer(anc0c_raw)
     cl.mine(1)
@@ -3290,7 +3433,7 @@ def run_trace_06(cl: RegtestCluster) -> dict[str, Any]:
     # 5. Build voluntary NameBinding B_2 (delay_blocks=144) and broadcast T_rebind with NON-DEFAULT vin/vout order!
     #    vin[0]=fee, vin[1]=consent_utxo (T_offer:1), vin[2]=B_1 name UTXO
     #    vout[0]=change, vout[1]=OP_NAME_UPDATE B_1 value="{}" preserving b1_pol,
-    #    vout[2]=OP_RETURN 0x13 (80-byte self-describing frame: cand_id || b2_reg_txid || b2_reg_vout || delay_blocks || loc_type=0x00)
+    #    vout[2]=OP_RETURN 0x13 (82-byte self-describing frame: cand_id || b2_reg_txid || b2_reg_vout(u32) || delay_blocks(u32) || loc_type=0x00)
     b2_obj = {
         "binding_mode": "voluntary",
         "consent_outpoint": {"txid": t_offer_txid, "vout": 1},
@@ -3346,7 +3489,7 @@ def run_trace_06(cl: RegtestCluster) -> dict[str, Any]:
         pinned_network="regtest",
         pinned_genesis=cl.genesis_hash,
         operator_min_depth=1,
-        trusted_origin_issuer_pins=[reg_pin],
+        trusted_origin_issuer_pins=[{"name": reg_pin["name"], "registration": reg_pin["registration"]}],
         require_jsonschema=True,
         require_observation_bracket=True,
     )
@@ -3419,7 +3562,15 @@ def run_trace_06(cl: RegtestCluster) -> dict[str, Any]:
     shown_hij = cl.rpc(1, "name_show", "id/t6-alice-v1")
     assert shown_hij["txid"] == fu_hij_txid
 
-    # 8. Build ONE single cold-observer ChainView from Node B at final tip and verify ALL 4 final verdicts!
+    # D20-FIX-09 live proof: Unrelated hostile 0x13 mempool noise MUST NOT cause ColdNamecoinObserver Step 4b CHAIN_UNHEALTHY!
+    noise_op13 = sl.encode_opreturn(0x13, sl.sha256(b"t6-noise-b2").hex(), b2_reg_txid_hex=sl.sha256(b"t6-noise-reg").hex(), b2_reg_vout=0, delay_blocks=144)
+    noise_txid, noise_raw = build_signed_tx(
+        [f[7]],
+        [(0, noise_op13), (f[7]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    cl.broadcast_and_wait_peer(noise_raw)
+
+    # 8. Build ONE single cold-observer ChainView from Node B at final tip (with unrelated 0x13 in mempool!) and verify ALL 4 final verdicts!
     ch_fin_dict = cl.new_cold_observer().build_chain_view(wire_objects=[ob, dip_b1], extra_txids=[dip_b1_txid])
     assert len(ch_fin_dict["name_registrations"]["id/t6-alice-v1"]) == 2, "Expected 2 lineages on id/t6-alice-v1 (B_1 + alien P2PKH)"
     assert str(h_maturity) in ch_fin_dict.get("block_times", {}), "Quiet maturity MTP must persist in final cold ChainView!"
@@ -3486,10 +3637,74 @@ def run_trace_06(cl: RegtestCluster) -> dict[str, Any]:
         },
         [b1_gr["sk"]],
     )
-    r_ass_hij = v.verify_assent(ass_hij, c_hij, ob, ch_fin)
-    assert (r_ass_hij.verdict, r_ass_hij.refusal_code) == ("REFUSE", "NAME_HISTORY_UNAVAILABLE"), (
-        f"Trace 06 superseded/P2PKH-hijacked B_1 live assent should fail closed with NAME_HISTORY_UNAVAILABLE, got {r_ass_hij}"
+    # D20-DEC-5 live proof: Observed alien legacy P2PKH re-registration MUST NOT set history_truncated=True (emits unsupported_script cleanly -> NAME_OWNER_MISMATCH)!
+    hij_lin = ch_fin_dict["name_registrations"]["id/t6-alice-v1"][1]
+    assert not hij_lin.get("history_truncated") and hij_lin["updates"][0]["owner_policy"]["kind"] == "unsupported_script", (
+        f"Trace 06 D20-DEC-5 expected complete observed unsupported_script lineage (history_truncated=False), got {hij_lin}"
     )
+    r_ass_hij = v.verify_assent(ass_hij, c_hij, ob, ch_fin)
+    assert (r_ass_hij.verdict, r_ass_hij.refusal_code) == ("REFUSE", "NAME_OWNER_MISMATCH"), (
+        f"Trace 06 superseded/P2PKH-hijacked B_1 live assent should fail closed with NAME_OWNER_MISMATCH (D20-DEC-5), got {r_ass_hij}"
+    )
+
+    # 9. D20-DEC-8 live proof: Second voluntary rebind B_2 -> B_3 (seq=3) and TRUE minimal lifetime backup
+    #    {origin/1, active B_3} with ZERO B_1 JSON and ZERO B_2 JSON (cold-discovered strictly from 78B 0x0c + 82B 0x13)!
+    b3_own, b3_gr = kp("t6-b3-own"), kp("t6-b3-gr")
+    b3_pol = {"kind": "key", "pk": b3_own["comp"]}
+    f_b3 = cl.split_funding(2, each_sat=3_000_000)
+    # Keep B_2 fresh before registering B_3 (~15 blocks)
+    cl.update_name_p2wpkh(b2_rec, "id/t6-alice-v2", b2_own, {"link": {"grant": b2_gr["xonly"], "origin": oid}})
+    n_b3 = cl.register_names_batch([
+        {"name": "id/t6-alice-v3", "owner_policy": b3_pol, "owner_kp": b3_own, "self_fund": True, "value_obj": {}, "rand_label": "t6-b3"},
+    ])
+    b3_rec = n_b3["id/t6-alice-v3"]
+    t_off3_tx, _ = cl.update_name_p2wpkh(b3_rec, "id/t6-alice-v3", b3_own, {}, extra_outputs=[(SEAL_SAT, b3_own["p2wpkh_spk"])])
+    b3_obj = {
+        "binding_mode": "voluntary", "consent_outpoint": {"txid": t_off3_tx, "vout": 1}, "delay_blocks": 144,
+        "genesis": cl.genesis_hash, "name": "id/t6-alice-v3", "network": "regtest", "origin_id": oid,
+        "owner_policy": b3_pol, "registration": b3_rec["registration"], "seq": 3,
+        "supersedes_binding_id": b2_id, "type": "seallink-name-binding/1",
+    }
+    b3_id = sl.object_id(b3_obj)
+    op13_b3 = sl.encode_opreturn(0x13, b3_id, b2_reg_txid_hex=b3_rec["registration"]["txid"], b2_reg_vout=b3_rec["registration"]["vout"], delay_blocks=144)
+    b2_reb_spk = sl.encode_name_output("NAME_UPDATE", b2_own["p2wpkh_spk"], name=b"id/t6-alice-v2", value=b"{}")
+    t_reb3_tx, t_reb3_raw = build_signed_tx(
+        [
+            f_b3[0],
+            {"txid": t_off3_tx, "vout": 1, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": b3_own},
+            {"txid": b2_rec["current_txid"], "vout": b2_rec["current_vout"], "value_sat": MIN_NAME_SAT, "kind": "p2wpkh", "signer": b2_own},
+        ],
+        [(f_b3[0]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]), (MIN_NAME_SAT, b2_reb_spk), (0, op13_b3)],
+        version=NAMECOIN_TX_VERSION,
+    )
+    cl.broadcast_and_wait_peer(t_reb3_raw)
+    cl.mine(1)
+    h_13_b3 = cl.rpc(1, "getblockcount")
+    h_mat_b3 = h_13_b3 + 144
+    while cl.rpc(1, "getblockcount") < h_mat_b3:
+        rem3 = h_mat_b3 - cl.rpc(1, "getblockcount")
+        if rem3 > 20:
+            cl.mine(19)
+            cl.update_name_p2wpkh(b3_rec, "id/t6-alice-v3", b3_own, {})
+        else:
+            if rem3 > 5:
+                cl.mine(rem3 - 2)
+                cl.update_name_p2wpkh(b3_rec, "id/t6-alice-v3", b3_own, {})
+                rem3 = h_mat_b3 - cl.rpc(1, "getblockcount")
+            if rem3 > 0:
+                cl.mine(rem3)
+    step3_b3_tx, _ = cl.update_name_p2wpkh(b3_rec, "id/t6-alice-v3", b3_own, {"link": {"grant": b3_gr["xonly"], "origin": oid}})
+    ob_b3_minimal = {
+        "name_binding_txid": anc0c_txid,
+        "origin": orig_env,
+        "origin_anchor_txid": anc09_txid,
+        "recovery_bindings": [],
+        "voluntary_rebind_bindings": [b3_obj],
+    }
+    ch_b3_dict = cl.new_cold_observer().build_chain_view(wire_objects=[ob_b3_minimal])
+    st_b3, err_b3 = v.verify_origin_and_status(ob_b3_minimal, sv.ChainView(ch_b3_dict))
+    assert err_b3 is None and st_b3 is not None and st_b3["capacity"] == "autonomous", f"Trace 06 D20-DEC-8 minimal B_3 without B_1/B_2 JSON failed: {(st_b3, err_b3)}"
+    assert st_b3["binding"]["name"] == "id/t6-alice-v3" and st_b3["binding"]["seq"] == 3, f"Expected active B_3 seq=3, got {st_b3['binding']}"
 
     return {
         "cold_observer_adapter": "tools/nc_rpc_adapter.py:ColdNamecoinObserver",
@@ -3509,6 +3724,9 @@ def run_trace_06(cl: RegtestCluster) -> dict[str, Any]:
         "b2_step3_activation_txid": step3_txid,
         "b2_step3_activation_height": h_act,
         "alien_p2pkh_hijack_firstupdate_txid": fu_hij_txid,
+        "hostile_mempool_0x13_noise_txid": noise_txid,
+        "b3_rebind_txid": t_reb3_tx,
+        "b3_step3_activation_txid": step3_b3_tx,
         "cold_discovered_b1_lineages": len(ch_fin_dict["name_registrations"]["id/t6-alice-v1"]),
         "verdicts": {
             "in_delay_window_d144": {"verdict": "REFUSE", "refusal_code": err_win},
@@ -3518,6 +3736,8 @@ def run_trace_06(cl: RegtestCluster) -> dict[str, Any]:
             "historical_b1_diploma_after_rebind_and_hijack": {"verdict": r_dip_fin.verdict, "outcome": r_dip_fin.outcome},
             "post_rebind_b2_assent": {"verdict": r_ass_b2.verdict, "outcome": r_ass_b2.outcome},
             "superseded_b1_after_alien_p2pkh_hijack_assent": {"verdict": r_ass_hij.verdict, "refusal_code": r_ass_hij.refusal_code},
+            "d20_fix09_unrelated_mempool_0x13_noise_immune": True,
+            "d20_dec8_minimal_b3_without_b1_b2_json": {"verdict": "ADMIT_AUTONOMOUS", "active_name": st_b3["binding"]["name"], "active_seq": st_b3["binding"]["seq"]},
         },
     }
 
@@ -3725,8 +3945,8 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         "allow_reinstatement": False, "mode": "hardened", "quorum_m": 1,
         "release_floor": {"works.relux/curator-cli": 10}, "require_release": True,
         "required_claims": ["seallink.org/build-repro"],
-        "trusted_notaries": [{"log_id": not_log_id, "notary_pin": not_pin}],
-        "trusted_release_issuers": [{"allowed_product_prefixes": ["works.relux/"], "issuer_pin": rel_pin, "log_id": rel_log_id}],
+        "trusted_notaries": [{"log_id": not_log_id, "notary_pin": {"name": not_pin["name"], "registration": not_pin["registration"]}}],
+        "trusted_release_issuers": [{"allowed_product_prefixes": ["works.relux/"], "issuer_pin": {"name": rel_pin["name"], "registration": rel_pin["registration"]}, "log_id": rel_log_id}],
     }
 
     v_art = sv.Tier1Verifier(
@@ -3886,6 +4106,36 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         f"Trace 07 B8 unchanged rec_b==rec_a after rotation must NOT be fraud, got {r_no_fp}"
     )
 
+    # D20-DEC-2 live proof: Policy-only closed TrustedEpochAnchor (seq=2, terminal=False, root_log_id=not_log_id) -> ADMIT cp4, reject mismatched seq=3!
+    tea_not_cp2 = {
+        "checkpoint_state_id": not_cp2_oid, "checkpoint_txid": not_cp2_tx,
+        "denials_root": sl.SMT_EMPTY_ROOT, "genesis_seal_outpoint": not_gen_op,
+        "issuer_name": "id/t7-notary-1", "issuer_registration": not_rec["registration"],
+        "log_id": not_log_id, "next_log_policy": not_seal_pol, "next_log_vout": 1,
+        "root_log_id": not_log_id, "seq": 2, "terminal": False,
+    }
+    r_tea_ok = v_art.verify_log_checkpoint(not_cp4, not_cp4_tx, ch3, trusted_epoch_anchor=tea_not_cp2)
+    assert r_tea_ok.verdict == "ADMIT", f"Trace 07 D20-DEC-2 TEA cp2->cp4 expected ADMIT, got {r_tea_ok}"
+    r_tea_badseq = v_art.verify_log_checkpoint(not_cp4, not_cp4_tx, ch3, trusted_epoch_anchor={**tea_not_cp2, "seq": 3})
+    assert (r_tea_badseq.verdict, r_tea_badseq.refusal_code) == ("REFUSE", "CHAIN_FRAME_INVALID"), (
+        f"Trace 07 D20-DEC-2 TEA seq mismatch expected CHAIN_FRAME_INVALID, got {r_tea_badseq}"
+    )
+
+    # D20-DEC-9 / D20-FIX-15 live proof: Gatekeeper stateful skip-catchup seq=2 -> seq=4 via head_inclusion_proof!
+    # j_log_rep already persisted not_cp2 (seq=2) from Verdict 3 (tkt_ok @ ch1); skip seq=3 straight to terminal cp4 (seq=4)!
+    assert j_log_rep.log_heads[not_log_id]["max_seq"] == 2
+    tkt_rev_skip = copy.deepcopy(tkt_rev_rot)
+    tkt_rev_skip["notarizations"][0]["head_inclusion_proof"] = sl.rfc9162_inclusion_proof(not_l3, 1)
+    r_gk_skip = v_art.verify_artifact_ticket(tkt_rev_skip, gk_pol, ch3, journal=j_log_rep)
+    assert (r_gk_skip.verdict, r_gk_skip.refusal_code) == ("REFUSE", "ARTIFACT_POLICY_DENIED"), (
+        f"Trace 07 D20-FIX-15 Gatekeeper skip-catchup seq=2->4 expected ARTIFACT_POLICY_DENIED, got {r_gk_skip}"
+    )
+    assert j_log_rep.log_heads[not_log_id]["max_seq"] == 2, "D20-FIX-15(b): Refused Gatekeeper ticket MUST NOT mutate log-head!"
+    r_cp4_skip = v_art.verify_log_checkpoint(not_cp4, not_cp4_tx, ch3, journal=j_log_rep, head_inclusion_proof=sl.rfc9162_inclusion_proof(not_l3, 1))
+    assert r_cp4_skip.verdict == "ADMIT" and j_log_rep.log_heads[not_log_id]["max_seq"] == 4, (
+        f"Trace 07 D20-DEC-9 stateful checkpoint skip-catchup seq=2->4 expected ADMIT, got {r_cp4_skip}"
+    )
+
     # 6. Extract a REAL MINED 4-STEP CHAINED Tier-2 SPV page (OP_NAME_FIRSTUPDATE -> OP_NAME_UPDATE -> P2WPKH->P2WSH 2-of-2 rotation -> P2WSH self-update + wire headers[] + 2-page cursor pagination) from Node B's 9-method rpcwhitelist!
     obs_rpc = nca.make_cli_rpc(cl.bin_dir, cl.dirs[1], cl.ports[1], regtest=True, rpcuser=cl.obs_user, rpcpassword=cl.obs_password)
 
@@ -4014,9 +4264,10 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         "genesis": cl.genesis_hash, "has_more": True, "headers": p1_headers,
         "limit": 3, "name": "id/t7-notary-1", "network": "regtest",
         "next_cursor": {
-            "height": rot1_spv["block_height"], "name": "id/t7-notary-1",
+            "entries_seen": 3, "height": rot1_spv["block_height"], "name": "id/t7-notary-1",
             "owner_policy": not_pol2, "registration": not_rec["registration"],
             "registration_height": fu_spv["block_height"], "txid": rot_tx1, "vout": 0,
+            "writer_verified": False,
         },
         "registration": not_rec["registration"],
         "type": "seallink-tier2-name-history/1",
@@ -4149,6 +4400,9 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
             "fresh_verifier_stale_cp2_head_rejected": {"verdict": r_stale_fresh.verdict, "refusal_code": r_stale_fresh.refusal_code},
             "post_rotation_k1_to_k2_p2wsh_state_inclusion_revocation": {"verdict": r_rot_rev.verdict, "refusal_code": r_rot_rev.refusal_code},
             "post_rotation_unchanged_rec_no_false_fraud": {"verdict": r_no_fp.verdict, "refusal_code": r_no_fp.refusal_code},
+            "d20_dec2_policy_only_tea_admit": {"verdict": r_tea_ok.verdict},
+            "d20_dec2_policy_only_tea_badseq_refused": {"verdict": r_tea_badseq.verdict, "refusal_code": r_tea_badseq.refusal_code},
+            "d20_fix15_gatekeeper_skip_catchup_seq2_to_4": {"ticket_verdict": r_gk_skip.verdict, "ticket_refusal": r_gk_skip.refusal_code, "zero_writes_on_refusal": True, "cp4_skip_admit": r_cp4_skip.verdict},
             "real_mined_nc28_4step_p2wsh_tier2_spv_page": {"verdict": r_spv_ok.verdict, "outcome": r_spv_ok.outcome},
             "d19_dec9a_live_cold_rotation_spv_post_policy": {"verdict": r_spv_ok.verdict, "stale_pre_rot_refusal": r_spv_stale_pol.refusal_code, "bad_reg_refusal": r_spv_bad_reg.refusal_code},
             "real_mined_nc28_2page_p2wsh_tier2_pagination": {"page1": r_spv_p1.verdict, "page2": r_spv_p2.verdict},
@@ -5441,7 +5695,9 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
         wire_objects=[not_rv_env, cred_rv_env, c_both, c_arb, c_forge, term_both, term_arb, term_forge],
         extra_txids=[not_rv_tx, cred_rv_tx, wd05_tx, wd0a_tx, term08_both_tx, term08_arb_tx, term08_forge_tx],
     ))
-    r_05_rev = v_core.verify_notary_act(not_rv_env, not_rv_tx, ch_92b)
+    r_05_rev = v_core.verify_notary_act(not_rv_env, not_rv_tx, ch_92b, withdrawal_doc=wd_not_doc)
+    r_05_badwd = v_core.verify_notary_act(not_rv_env, not_rv_tx, ch_92b, withdrawal_doc={**wd_not_doc, "cause_sha256": sl.sha256(b"t9-wrong-cause").hex()})
+    assert (r_05_badwd.verdict, r_05_badwd.refusal_code) == ("REFUSE", "CHAIN_FRAME_INVALID"), f"Trace 09 D20-FIX-16 0x05 bad withdrawal_doc got {r_05_badwd}"
     r_0a_rev = v_core.verify_credential(cred_rv_env, cred_rv_tx, ch_92b, withdrawal_doc=wd_cred_doc)
     r_08_both = v_core.verify_termination(term_both, c_both, ch_92b, spend_txid=term08_both_tx)
     r_08_arb = v_core.verify_termination(term_arb, c_arb, ch_92b, spend_txid=term08_arb_tx)
@@ -5569,6 +5825,48 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     r_l1_2 = v_core.verify_log_checkpoint(l1_cp2, l1_cp2_tx, ch_ho_4, journal=j_ho)
     assert r_l1_2.verdict == "ADMIT", f"Trace 09 L_1 stateful peaks cp2 failed: {r_l1_2}"
     assert len(j_ho.log_heads[l1_id]["checkpoints_peaks"]) == 1 and j_ho.log_heads[l1_id]["cumulative_entries_count"] == 2
+
+    # D20-DEC-2 live proof: Terminal handover TrustedEpochAnchor (l0_cp2 -> l1_cp2) preserves root_log_id == l0_id!
+    tea_l0_term = {
+        "checkpoint_state_id": sl.checkpoint_state_id(l0_cp2["payload"]), "checkpoint_txid": l0_cp2_tx,
+        "denials_root": l0_cp2["payload"]["denials_root"], "genesis_seal_outpoint": l0_gen_op,
+        "handover_next_policy": l1_seal_pol, "handover_next_vout": 1,
+        "issuer_name": "id/t9-notary", "issuer_registration": not_rec["registration"],
+        "log_id": l0_id, "root_log_id": l0_id, "seq": 2, "terminal": True,
+    }
+    j_ho_tea = sv.FencedJournal(sl.sha256(b"t9-j-ho-tea").hex(), chain_scope=("regtest", cl.genesis_hash))
+    r_l1_tea = v_core.verify_log_checkpoint(l1_cp2, l1_cp2_tx, ch_ho_4, journal=j_ho_tea, trusted_epoch_anchor=tea_l0_term)
+    assert r_l1_tea.verdict == "ADMIT" and j_ho_tea.log_heads[l1_id]["root_log_id"] == l0_id, (
+        f"Trace 09 D20-DEC-2 terminal handover TEA failed: {(r_l1_tea, j_ho_tea.log_heads)}"
+    )
+
+    # D20-DEC-1 live proof: Mode 4 bare-genesis cp_next_raw_hex without cp_prev MUST refuse WIRE_MEMBER!
+    r_m4_bare = v_core.verify_log_fraud({
+        "cp_next_raw_hex": "deadbeef", "cp_next_txid": l1_cp1_tx, "fraud_mode": "invalid_checkpoint_chain",
+        "genesis": cl.genesis_hash, "genesis_seal_outpoint": l1_gen_op, "log_id": l1_id,
+        "network": "regtest", "role": "notary", "type": "seallink-log-fraud/1",
+    }, ch_ho_4)
+    assert (r_m4_bare.verdict, r_m4_bare.refusal_code) == ("REFUSE", "WIRE_MEMBER"), f"Trace 09 D20-DEC-1 bare Mode 4 got {r_m4_bare}"
+
+    # D20-FIX-11 live proof: Real on-chain 0x0b(role="log_seal", log_id=l0_id) on id/t9-notary propagates across L_0 -> L_1 handover!
+    h_ho_pre_brk = cl.rpc(1, "getblockcount")
+    brk_ls_doc = {
+        "genesis": cl.genesis_hash, "h_c": h_ho_pre_brk - 2,
+        "issuer": {"name": "id/t9-notary", "registration": not_rec["registration"]},
+        "log_id": l0_id, "name_input": {"txid": not_rec["current_txid"], "vout": not_rec["current_vout"]},
+        "role": "log_seal", "type": "seallink-credential-break/1",
+    }
+    op0b_ls_spk = sl.encode_opreturn(0x0B, sl.signing_digest(brk_ls_doc).hex(), h_c=h_ho_pre_brk - 2)
+    not_brk_tx, _ = cl.update_name_p2wpkh(
+        not_rec, "id/t9-notary", not_own, {"link": {"notary": not_rk["xonly"]}},
+        extra_outputs=[(0, op0b_ls_spk)],
+    )
+    ch_ho_brk = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[l0_cp2, l1_cp2], extra_txids=[l0_cp2_tx, l1_cp2_tx, not_brk_tx]))
+    j_ho_brk = sv.FencedJournal(sl.sha256(b"t9-j-ho-brk").hex(), chain_scope=("regtest", cl.genesis_hash))
+    r_l1_frozen = v_core.verify_log_checkpoint(l1_cp2, l1_cp2_tx, ch_ho_brk, journal=j_ho_brk, trusted_epoch_anchor=tea_l0_term)
+    assert (r_l1_frozen.verdict, r_l1_frozen.refusal_code) == ("REFUSE", "CRED_ISSUER_CLOSED"), (
+        f"Trace 09 D20-FIX-11 0x0b(log_seal, L_0) handover propagation expected CRED_ISSUER_CLOSED, got {r_l1_frozen}"
+    )
 
     # ------------------------------------------------------------------------
     # 9.4 Live service-migration (stage -> fence -> activate with mandatory label="work", D18-DEC-6)
@@ -5703,7 +6001,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     b1_id9 = sl.object_id(b1_obj9)
     o9_0c_tx, o9_0c_raw = build_signed_tx(
         [{"txid": o9_seals_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": bs9_k}, f9[fi9]],
-        [(0, op_return_spk(0x0C, b1_id9)), (f9[fi9]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        [(0, encode_0c_spk(b1_obj9)), (f9[fi9]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
     )
     fi9 += 1
     cl.broadcast_and_wait_peer(o9_0c_raw)
@@ -5759,7 +6057,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     }
     v_o9 = sv.Tier1Verifier(
         pinned_network="regtest", pinned_genesis=cl.genesis_hash, operator_min_depth=1,
-        trusted_origin_issuer_pins=[r9_pin], require_jsonschema=True, require_observation_bracket=True,
+        trusted_origin_issuer_pins=[{"name": r9_pin["name"], "registration": r9_pin["registration"]}], require_jsonschema=True, require_observation_bracket=True,
     )
     ch_o9 = sv.ChainView(cl.new_cold_observer().build_chain_view(wire_objects=[ob9]))
     st_o9, err_o9 = v_o9.verify_origin_and_status(ob9, ch_o9)
@@ -5798,12 +6096,16 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
             "live_0x04_notary_eternal_admit": {"verdict": r_04_et.verdict},
             "live_0x04_notary_revocable_pre_admit": {"verdict": r_04_rv_pre.verdict},
             "live_0x05_notary_withdrawal_for_cause": {"verdict": r_05_rev.verdict, "refusal_code": r_05_rev.refusal_code},
+            "d20_fix16_0x05_bad_withdrawal_doc_refused": {"verdict": r_05_badwd.verdict, "refusal_code": r_05_badwd.refusal_code},
             "live_revocable_cred_pre_admit": {"verdict": r_cred_rv_pre.verdict},
             "live_0x0a_cred_withdrawal_for_cause": {"verdict": r_0a_rev.verdict, "refusal_code": r_0a_rev.refusal_code},
             "live_0x08_arbiter_or_both_both_together_admit": {"verdict": r_08_both.verdict},
             "live_0x08_arbiter_or_both_arbiter_admit": {"verdict": r_08_arb.verdict},
             "live_0x08_arbiter_or_both_branch_forgery_refused": {"verdict": r_08_forge.verdict, "refusal_code": r_08_forge.refusal_code},
             "live_0x14_handover_l0_to_l1_peaks_admit": {"l0_cp2": r_l0_2.verdict, "l1_cp1": r_l1_1.verdict, "l1_cp2": r_l1_2.verdict, "l1_peaks_len": len(j_ho.log_heads[l1_id]["checkpoints_peaks"]), "l1_cumulative": j_ho.log_heads[l1_id]["cumulative_entries_count"]},
+            "d20_dec2_terminal_handover_tea_root_log_id": {"verdict": r_l1_tea.verdict, "root_log_id_matches_l0": j_ho_tea.log_heads[l1_id]["root_log_id"] == l0_id},
+            "d20_dec1_bare_genesis_mode4_refused": {"verdict": r_m4_bare.verdict, "refusal_code": r_m4_bare.refusal_code},
+            "d20_fix11_0x0b_log_seal_handover_propagation": {"verdict": r_l1_frozen.verdict, "refusal_code": r_l1_frozen.refusal_code},
             "live_service_migration_stage_admit": {"verdict": r_mig_stage.verdict},
             "live_service_migration_wrong_label_refused": {"verdict": r_mig_badlbl.verdict, "refusal_code": r_mig_badlbl.refusal_code},
             "live_service_migration_activate_admit": {"verdict": r_mig_act.verdict},
@@ -5813,7 +6115,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
 
 
 def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
-    """Offline AST + schema + verifier dry-run of Trace 01 Q5, 80B 0x13, D17-B15 branch policy, Trace 08 constructors, and provenance checks without requiring namecoind."""
+    """Offline AST + schema + verifier dry-run of Trace 01 Q5, 78B 0x0c, 82B 0x13, D17-B15 branch policy, Trace 08 constructors, and provenance checks without requiring namecoind."""
     import ast
     import re
 
@@ -5843,7 +6145,16 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             if tok not in name_ops and not tok.endswith("_") and tok.startswith(ref_prefixes) and tok not in reg_codes:
                 raise AssertionError(f"Unregistered refusal code literal {tok!r} at line {ln_no}")
 
-    # Exercise 82B 0x13 frame (D19-DEC-2A, u32 b2_reg_vout incl. > 65535), D17-B15 P2WSH branch owner_policy recovery, Trace 01 Q5, and Trace 08 constructors offline!
+    # Exercise 78B 0x0c frame (D20-DEC-8) and 82B 0x13 frame (D19-DEC-2A, u32 b2_reg_vout incl. > 65535), D17-B15 P2WSH branch owner_policy recovery, Trace 01 Q5, and Trace 08 constructors offline!
+    op0c_sc = sl.encode_opreturn(
+        0x0C,
+        sl.sha256(b"sc-b1-cand").hex(),
+        reg_txid_hex=sl.sha256(b"sc-b1-reg").hex(),
+        reg_vout=70001,
+    )
+    assert len(op0c_sc) == 78, f"Expected 78-byte 0x0c scriptPubKey (D20-DEC-8), got {len(op0c_sc)}"
+    dec0c_sc = sl.decode_opreturn(op0c_sc)
+    assert dec0c_sc["action"] == "0x0c" and dec0c_sc["reg_vout"] == 70001
     op13_sc = sl.encode_opreturn(
         0x13,
         sl.sha256(b"sc-b2-cand").hex(),
@@ -6166,23 +6477,33 @@ def _scan_node_b_opreturn_provenance(cl: RegtestCluster) -> tuple[list[str], dic
                 _inspect_raw_tx(raw_hex, observation="confirmed", block_height=h, block_hash=bh)
 
     # Also inspect Node B's current mempool (e.g., mempool-only revocation spends)
-    for m_txid in obs_rpc("getrawmempool"):
+    mempool_txids = set(obs_rpc("getrawmempool"))
+    for m_txid in sorted(mempool_txids):
         if m_txid in seen_txids:
             continue
         raw_hex = obs_rpc("getrawtransaction", m_txid, False)
         if isinstance(raw_hex, str) and raw_hex:
             _inspect_raw_tx(raw_hex, observation="mempool", block_height=None, block_hash=None)
 
-    # Finally inspect any broadcast txid still indexed on Node B (e.g., orphaned before RBF) if still missing an action
+    # Finally inspect any broadcast txid still indexed on Node B if still missing an action (R19-3: never mislabel historical txindex fallback as "mempool"!)
     for o_txid in cl.observed_txids:
         if o_txid in seen_txids:
             continue
         try:
-            raw_hex = obs_rpc("getrawtransaction", o_txid, False)
+            tx_v = obs_rpc("getrawtransaction", o_txid, True)
         except Exception:
             continue
+        raw_hex = tx_v.get("hex") if isinstance(tx_v, dict) else None
         if isinstance(raw_hex, str) and raw_hex:
-            _inspect_raw_tx(raw_hex, observation="mempool", block_height=None, block_hash=None)
+            bh_o = tx_v.get("blockhash") if isinstance(tx_v, dict) else None
+            if isinstance(bh_o, str) and bh_o:
+                try:
+                    h_o = int(obs_rpc("getblockheader", bh_o)["height"])
+                except Exception:
+                    h_o = None
+                _inspect_raw_tx(raw_hex, observation="confirmed", block_height=h_o, block_hash=bh_o)
+            elif o_txid in mempool_txids:
+                _inspect_raw_tx(raw_hex, observation="mempool", block_height=None, block_hash=None)
 
     covered = sorted(provenance.keys())
     return covered, dict(sorted(counts.items())), dict(sorted(provenance.items()))
