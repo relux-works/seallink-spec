@@ -1,6 +1,6 @@
 # Инженерная приёмка SealLink v1.0.0-draft.20
 
-**Вердикт — NO-GO для заморозки v1.0.0-rc1, даже если Go и Rust воспроизведут все 2 857 строк эталона. Обнаружено пять блокеров.** Четыре затрагивают решения верификатора, пятый — сам контракт независимой приёмки. Формулы, предикаты и идентификаторы расходятся на одних и тех же входных данных.
+**Вердикт — NO-GO для заморозки v1.0.0-rc1, даже если Go и Rust воспроизведут все 2 857 строк эталона. Обнаружено пять блокеров.** Остальные замечания: 5 High, 4 Medium и 6 Low. Четыре затрагивают решения верификатора, пятый — сам контракт независимой приёмки. Формулы, предикаты и идентификаторы расходятся на одних и тех же входных данных.
 
 База — подписанный тег `v1.0.0-draft.20`, коммит `e28f381ac290cb6ac3a0d2368449585fa0393f85`, дерево `a8a424f6f69c564cd4e9e0e4abc1fa869be6ca64`. Ветка доставки — `audit/draft20-standards-review`. Все номера строк исходников относятся к этой ревизии. Для точного совпадения с тегом использован отдельный клон. Дата проверки — 4 декабря 2026 года.
 
@@ -55,6 +55,51 @@
 
 Линтер сопоставляет конкретные представления одного требования, в частности SSHSIG, URI, закрытие схем, внутренние домены и предикаты действий. Он не выполняет формальную проверку эквивалентности всей прозы с кодом. Именно семантические расхождения B1–B5 остаются видимыми при успешном результате SL-ARCH-010. [SPEC-00:111](../../spec/SPEC-00-architecture.md#L111), [speclint:1840](../../tools/speclint.py#L1840).
 
+### Статус ADR-001…038
+
+Статус относится к проверенному положению ADR. Ссылки в [подробной матрице](release.md#реестр-архитектурных-решений) ведут также на соответствующие строки индекса и нормативного источника.
+
+| ADR | Статус приёмки |
+|---|---|
+| [ADR-001](../../decisions/ADR-001-namecoin-utxo-ledger-and-multichain.md#L29) | Тезис согласован |
+| [ADR-002](../../decisions/ADR-002-institutional-neutrality-and-no-global-ca.md#L28) | Тезис согласован |
+| [ADR-003](../../decisions/ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md#L27) | Тезис согласован |
+| [ADR-004](../../decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.md#L26) | Тезис согласован |
+| [ADR-005](../../decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md#L28) | Тезис согласован |
+| [ADR-006](../../decisions/ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md#L27) | Частично. Классификация alien script подтверждена в наблюдателе. Строгий разбор чужого исторического значения на SPV-пути нарушает сквозной паритет (Blocker). [История имени](chain.md) |
+| [ADR-007](../../decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md#L28) | Частично. Запрос URI при отсутствии пути описан иначе, чем его принимают схема и парсер (Low). [Грамматика query](recovery.md) |
+| [ADR-008](../../decisions/ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.md#L26) | Тезис согласован |
+| [ADR-009](../../decisions/ADR-009-restricted-jcs-canonical-wire-encoding.md#L27) | Тезис согласован |
+| [ADR-010](../../decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md#L26) | Частично. Три хеша и новые лимиты конвертов согласованы. Публичная проверка страницы Tier-2 применяет 1 MiB вместо 4 MiB (Blocker). [Лимит страницы](recovery.md) |
+| [ADR-011](../../decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.md#L28) | Тезис согласован |
+| [ADR-012](../../decisions/ADR-012-strict-key-role-separation-and-bip340-authority.md#L27) | Тезис согласован |
+| [ADR-013](../../decisions/ADR-013-portable-three-stage-wire-pipeline.md#L26) | Частично. Последовательность этапов отражена в ADR. Предварительный предел при ожидаемом типе Tier-2 даёт преждевременный WIRE_SIZE (Blocker). [Вызовы wire validator](recovery.md) |
+| [ADR-014](../../decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.md#L27) | Правило приоритета и состав реестров согласованы. Обнаружены нарушения сквозной синхронизации в других ADR, в частности по реестровому лимиту Tier-2. [Реестр и его применение](recovery.md) |
+| [ADR-015](../../decisions/ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.md#L28) | Тезис согласован |
+| [ADR-016](../../decisions/ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md#L28) | Тезис согласован |
+| [ADR-017](../../decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md#L27) | Частично. Бюджет 520 B подтверждён. Исторические байты и итоговая проверка последнего owner-authored значения обрабатываются по-разному в зависимости от уровня и пагинации (Blocker). [История имени](chain.md) |
+| [ADR-018](../../decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md#L27) | Тезис согласован |
+| [ADR-019](../../decisions/ADR-019-guardianship-in-core-and-one-way-capacity.md#L26) | Тезис согласован |
+| [ADR-020](../../decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md#L28) | Тезис согласован |
+| [ADR-021](../../decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md#L29) | Тезис согласован |
+| [ADR-022](../../decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.md#L28) | Тезис согласован |
+| [ADR-023](../../decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md#L27) | Тезис согласован |
+| [ADR-024](../../decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md#L27) | Тезис согласован |
+| [ADR-025](../../decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.md#L25) | Частично. Симметричный anchor подтверждён. Самостоятельный публичный вызов assent применяет историческое время в live-режиме (High). [Проверка ассентов](chain.md) |
+| [ADR-026](../../decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md#L27) | Частично. Формула Mode 3 после handover расходится с кодом (Blocker). Catch-up теряет peaks; cold walk может закончиться до подтверждения policy pin (High). Есть ошибочная метка решения (Low). [Проверка журнала](logs.md) |
+| [ADR-027](../../decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md#L28) | Частично. Для Tier-2 установлены расхождения при парсинге, пагинации и выборе лимита 4 MiB (Blocker). Профильные пределы названы пределами консенсуса Namecoin (Medium). [История](chain.md), [размеры](recovery.md) |
+| [ADR-028](../../decisions/ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.md#L27) | Частично. Строгое сравнение gossip подтверждено. Сохранение состояния при пропусках затрагивает используемый Gatekeeper путь checkpoint (High). Положительное наблюдение о потере peaks собрано на общем верификаторе. [Catch-up и четыре вызывающих пути](logs.md) |
+| [ADR-029](../../decisions/ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md#L27) | Тезис согласован |
+| [ADR-030](../../decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md#L28) | Частично. Для window_only нормативный алгоритм не описывает отказ за отдельный batch_proof, который уже выдаёт эталон (Medium). [Область grant](chain.md) |
+| [ADR-031](../../decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md#L27) | Частично. Формат журнала и привязка к цепи подтверждены. Запись log-head после скачка не сохраняет вычислимые peaks (High). [Наблюдение после seq 2 → 4](logs.md) |
+| [ADR-032](../../decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md#L27) | Тезис согласован |
+| [ADR-033](../../decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md#L26) | Частично. Доказана проверка config_sha256, но при extend backing grant проверяется раньше уже закреплённого opener (High). [Порядок вызовов](recovery.md) |
+| [ADR-034](../../decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md#L27) | Тезис согласован |
+| [ADR-035](../../decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md#L27) | Частично. Guard доверенного якоря и сохранение peaks при продолжении требуют доработки (High). Формулировки расходятся на точном пределе 16 384 записей (Low). [Якорь](logs.md), [граница префикса](chain.md) |
+| [ADR-036](../../decisions/ADR-036-canonical-device-key-specs-and-local-time-constants.md#L27) | Тезис согласован |
+| [ADR-037](../../decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md#L27) | Частично. Целевая планка dual-impl подтверждена. Переносимый контракт результата расходится со схемой матрицы и эталонными байтами (Blocker). [Фактические строки](release-gate.log) |
+| [ADR-038](../../decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md#L27) | Частично. Пять исторических HTML расходятся с файлами исходных релизов (High). Изоляция Python игнорирует фиксированные seed (Low). [Сверка архивов](site.md), [эксперимент](hashseed.log) |
+
 ## Воспроизведённые проверки
 
 | Проверка | Наблюдение |
@@ -63,6 +108,7 @@
 | Канонический NDJSON | cmp вернул 0. Оба файла по 424 757 B, 2 857 строк, SHA-256 `82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87`. В ветке оставлена одна [побайтовая копия](canonical.ndjson). |
 | seallink_ref и nc_rpc_adapter | Оба self-test завершились с кодом 0. [ref](ref.log), [adapter](adapter.log) |
 | Генераторы | В отдельном чистом клоне девять JSON пересозданы с фактически установленными PYTHONHASHSEED=1 и =42. По обоим запускам git diff --exit-code = 0, списки SHA-256 равны. [Лог и девять хешей](generator.log) |
+| Полный локальный strict-semantic mutation audit | 4 986/4 986 (100%). Verifier 3 596/3 596, ref 1 223/1 223, adapter 167/167. Ни одного исключения, таймаута или выжившего мутанта. Все четыре оператора учтены; у adapter отсутствуют сайты wrong-code. [Лог](mutations-full.log), [результаты и пороги](mutations-full.json) |
 | Локальный vectors-only mutation audit | verifier 2 973/3 596 (82,7%), ref 516/1 223 (42,2%). Исключения: 0 и 22 соответственно. Строго семантические результаты всех восьми пар цель/оператор и агрегаты проходят floor.json, таймаутов 0. [Лог](mutations-vectors-only.log), [таблица по операторам](mutations-vectors-only.json) |
 | Физическая согласованность | Независимый обход 636 положительных снимков: 0 убываний на 6 834 соседних парах MTP, 0 нарушений временного порядка на 7 385 сравнениях, 0 разногласий в обоих направлениях между входом и указателем расхода. Четыре внешних prevout и две отсутствующие транзакции-spender в сравнения не входят. [Результат](physical.log), [метод](physical.py) |
 | Бандл | Две независимые сборки дали 1 425 974 B, SHA-256 `91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a`. [Лог](bundle.log) |
@@ -89,9 +135,11 @@
 
 Сначала согласовать правила B1–B5 и внести в переносимый корпус проверки, различающие расходящиеся исходы. После изменения нормативных файлов и векторов заново сформировать три NDJSON и манифест для новой ревизии. Текущие суммы фиксируют проверенный draft.20 и не могут удостоверять изменённый RC. Устойчивость локальных журналов, происхождение архивов и замечания High имеют отдельные проверяемые критерии в профильных отчётах.
 
-## Локальные прогоны длительных проверок
+## Перепроверка результатов мутаций
 
-На дату этой промежуточной редакции полный mutation_audit выполняет цель verifier. Вариант vectors-only и двухнодовый regtest завершены. Расхождение по числу исключений ref дополнительно проверяется на Python 3.12. Успешные GitHub Release и CI на той же ревизии записаны как отдельное внешнее свидетельство. [Идентификаторы и результаты заданий](published-ci.json).
+Полный аудит, переносимый аудит и повторная проверка ref завершились с кодом 0. У всех 1 223 сайтов ref на macOS arm64 получились одинаковые классификации на Python 3.12.13 и 3.13.18. Из 22 исключений семь пришлись на boundary и 15 на refusal-return. Остальные 685 необнаруженных мутаций ref вернули survived. Это исключения в изменённых копиях программы; базовые проверки успешно прошли до мутаций. [Повтор на 3.12](mutations-ref-python312.log), [исходные сводки](mutations-vectors-only.log).
+
+В качестве внешней контрольной точки GitHub показывает успешные 20/20 заданий Release и 17/17 заданий CI для e28f381. Числители семантических срабатываний выше взяты из локальных запусков. [Идентификаторы заданий GitHub](published-ci.json).
 
 ## Команды повторного прогона
 

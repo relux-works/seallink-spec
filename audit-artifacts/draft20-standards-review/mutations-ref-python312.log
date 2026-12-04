@@ -1,0 +1,7 @@
+CPython 3.12.13, macOS arm64, tools/requirements-ci.txt
+Mutation audit [target=ref, mode=all, strict_semantic=True, vectors_only=True] complete in 770.1s (6 workers): 516/1223 killed (42.2%) | semantic_fail=516, exception=22, timeout=0, not_killed=707.
+  - boundary       :  200/ 300 ( 66.7%) [semantic_fail=200, exception=7, timeout=0, survived=93]
+  - logic          :  180/ 248 ( 72.6%) [semantic_fail=180, exception=0, timeout=0, survived=68]
+  - refusal-return :  101/ 493 ( 20.5%) [semantic_fail=101, exception=15, timeout=0, survived=377]
+  - wrong-code     :   35/ 182 ( 19.2%) [semantic_fail=35, exception=0, timeout=0, survived=147]
+Unique ref mutation sites matched across CPython 3.12.13 and 3.13.18: 1223; same per-site outcomes: True

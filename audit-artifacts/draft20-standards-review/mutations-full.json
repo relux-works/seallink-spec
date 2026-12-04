@@ -1,0 +1,122 @@
+{
+  "full": {
+    "adapter": {
+      "refusal-return": {
+        "total": 33,
+        "semantic_fail": 33,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "boundary": {
+        "total": 60,
+        "semantic_fail": 60,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "logic": {
+        "total": 74,
+        "semantic_fail": 74,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "all": {
+        "total": 167,
+        "semantic_fail": 167,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      }
+    },
+    "ref": {
+      "refusal-return": {
+        "total": 493,
+        "semantic_fail": 493,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "wrong-code": {
+        "total": 182,
+        "semantic_fail": 182,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "boundary": {
+        "total": 300,
+        "semantic_fail": 300,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "logic": {
+        "total": 248,
+        "semantic_fail": 248,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "all": {
+        "total": 1223,
+        "semantic_fail": 1223,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      }
+    },
+    "verifier": {
+      "refusal-return": {
+        "total": 1345,
+        "semantic_fail": 1345,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "wrong-code": {
+        "total": 865,
+        "semantic_fail": 865,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "boundary": {
+        "total": 401,
+        "semantic_fail": 401,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "logic": {
+        "total": 985,
+        "semantic_fail": 985,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      },
+      "all": {
+        "total": 3596,
+        "semantic_fail": 3596,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "minimum_pct": 100.0
+      }
+    }
+  }
+}
