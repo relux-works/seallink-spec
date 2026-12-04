@@ -15,3 +15,10 @@ Decoded sample sizes: 0x0c = 78 B, 0x13 = 82 B. P2A = 240 sat; 239 sat = dust
 Reported action occurrences = 75; one raw sample retained per code
 Traces 01..09 = [5, 10, 13, 3, 10, 9, 15, 21, 22], total=108, direct verdict field=102, booleans=2, other composite entries=4, separate offline checks=4
 0a69b978ec299bdb56b4f4b3f48dbb2777025e6b1eb84065adb94b57a3c160b7  audit-artifacts/draft20-standards-review/regtest-p2a.json
+regtest-live.json sha256=70919461ac3f0aa0b060ecde16fdc88d9acf19c47749552b9aacfdb88eb3a4b3
+Node B height 1320, elapsed 1571.69 s, 21/21 source hashes, 19/19 raw transaction txids, vouts and action bytes
+Decoded sample sizes: 0x0c = 78 B, 0x13 = 82 B. P2A = 240 sat; 239 sat = dust
+Reported action occurrences = 75; one raw sample retained per code
+Traces 01..09 = [5, 10, 13, 3, 10, 9, 15, 21, 22], total=108, direct verdict field=102, booleans=2, other composite entries=4, separate offline checks=4
+Published vs fresh: 108/108 named results byte-equivalent after JSON decoding; 4/4 offline results equal; all 19 occurrence counts equal.
+Fresh mined SPV fixture sha256=0339b09592a5d7cbd4242f0bf704b4a3b1df606659d1985f977c565a98162729

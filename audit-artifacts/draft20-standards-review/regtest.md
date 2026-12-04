@@ -1,5 +1,9 @@
 # Namecoin Core 28 и трассы 01–09
 
+## Независимый двухнодовый прогон
+
+Официальный runner из чистого `git archive e28f381` завершился с кодом **0** на двух локальных Namecoin Core **v28.0.0** за **1571,69 с**. Высота B — **1320**. Все 108 именованных результатов девяти трасс и четыре отдельных офлайн-результата совпали с опубликованными после декодирования JSON. Совпали все 19 счётчиков действий (75 выходов). Из свежего отчёта независимо повторно разобраны 19 raw-транзакций, хэш txid, индекс vout и код действия у каждой совпали. Оба узла штатно остановлены. Данные свежей цепи, включая txid, отличаются от архивных. [Полный результат](regtest-live.json) · [Новый SPV fixture](regtest-live-spv.json) · [Вывод runner](regtest-live.log) · [Хэши, числа и перепроверка](regtest-evidence.log).
+
 ## Опубликованные свидетельства
 
 В теге обе ведомости `SHA256SUMS` совпали с файлами, 2/2 в `conformance/traces-regtest/` и 3/3 в `conformance/p2a-regtest/`. Отдельно пересчитаны 21/21 значения `artifact_sha256` в `observed-traces.json`. Они связывают опубликованный прогон с исходным кодом, реестром действий и схемами. `git diff --exit-code v1.0.0-draft.19 v1.0.0-draft.20 -- conformance/p2a-regtest` завершился с кодом 0. [Исходная таблица хэшей](../../conformance/traces-regtest/observed-traces.json#L2) · [Журнал проверки](regtest-evidence.log).
@@ -35,9 +39,14 @@ python3 -I -B conformance/traces-regtest/run_traces_regtest.py --self-check
 python3 -I -B audit-artifacts/draft20-standards-review/check_regtest_evidence.py \
     conformance/traces-regtest/observed-traces.json
 run_dir=$(mktemp -d)
+# Для отдельного P2A также нужны coincurve 21.0.0 и test/functional из nc28.0.
+python3 -I -B conformance/p2a-regtest/p2a_peer.py \
+    --bin-dir "$NAMECOIN_BIN_DIR" --framework-dir "$NAMECOIN_FUNCTIONAL_DIR" \
+    --output-dir "$run_dir/p2a"
+cmp conformance/p2a-regtest/observed-result.json "$run_dir/p2a/p2a-peers-01.json"
 python3 -I -B conformance/traces-regtest/run_traces_regtest.py \
     --bin-dir "$NAMECOIN_BIN_DIR" --output-json "$run_dir/regtest-live.json" \
     --spv-fixture-out "$run_dir/regtest-live-spv.json"
 python3 -I -B audit-artifacts/draft20-standards-review/check_regtest_evidence.py \
-    "$run_dir/regtest-live.json"
+    "$run_dir/regtest-live.json" --compare conformance/traces-regtest/observed-traces.json
 ```

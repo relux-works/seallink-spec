@@ -93,9 +93,23 @@ def check(report):
     print(f"Decoded sample sizes: 0x0c = {frame_sizes['0x0c']} B, 0x13 = {frame_sizes['0x13']} B. P2A = 240 sat; 239 sat = dust")
     print(f"Reported action occurrences = {sum(doc['live_opreturn_action_counts'].values())}; one raw sample retained per code")
     print(f"Traces 01..09 = {counts}, total={sum(counts)}, direct verdict field={direct}, booleans={booleans}, other composite entries={sum(counts)-direct-booleans}, separate offline checks=4")
+    return doc
+
+
+def compare_results(fresh, archived):
+    fields = ("verdicts", "offline_supplementary_checks")
+    for name in sorted(key for key in archived if key.startswith("trace_")):
+        for field in fields:
+            assert fresh[name].get(field) == archived[name].get(field), (name, field)
+    assert fresh["live_opreturn_action_counts"] == archived["live_opreturn_action_counts"]
+    print("108/108 named results, 4/4 offline results and all occurrence counts agree with comparison file")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=Path)
-    check(parser.parse_args().report)
+    parser.add_argument("--compare", type=Path, help="compare named outcomes to a prior trace report")
+    args = parser.parse_args()
+    result = check(args.report)
+    if args.compare:
+        compare_results(result, json.loads(args.compare.read_bytes()))

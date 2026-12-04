@@ -1,0 +1,7 @@
+synthetic source only; enumerator site counts {'boundary': 5, 'logic': 4, 'refusal-return': 2, 'wrong-code': 2}
+1 ternary: distinct registered code tokens: actual=['WIRE_JSON', 'WIRE_SIZE'] expected=['WIRE_JSON', 'WIRE_SIZE']
+2 dynamic: refusal-return: actual=['REFUSE(dynamic)'] expected=['REFUSE(dynamic)']
+3a Assign: semantic and: actual=['and'] expected=['and']
+3b AnnAssign: semantic or: actual=['or'] expected=['or']
+4 trailing: independent clauses listed, guarded dereference excluded: actual=['marked', 'count > 0'] expected=['marked', 'count > 0']
+PASS 4/4 classes; no mutation applied or executed

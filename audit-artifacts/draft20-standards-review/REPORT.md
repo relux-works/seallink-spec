@@ -66,6 +66,8 @@
 | Бандл | Две независимые сборки дали 1 425 974 B, SHA-256 `91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a`. [Лог](bundle.log) |
 | Подписанный сайт | Команда с --archive-tags auto и --verify-signers создала 831 файл. 58/58 ответов сайта совпали с этой локальной сборкой. Отдельное сравнение с оригиналами релизов обнаружило пять архивных расхождений. Все запрошенные адреса решений и схем проверены. [Endpoint, статус, SHA и происхождение](site.md) |
 | Регрессионный корпус nc28.0 | В теге проверены оба SHA256SUMS, 21/21 записей artifact_sha256 и 19/19 action bytes по сырым транзакциям. Diff поддерева conformance/p2a-regtest против draft.19 пуст. [Лог](regtest-evidence.log), [трассы](regtest.md) |
+| Новые девять трасс на двух локальных узлах nc28.0 | Код 0, высота 1320, время 1 571,69 с. 108 именованных результатов и четыре дополнительных проверки семантически совпали с релизом. Свежие исходные транзакции подтвердили 19/19 action bytes, размеры 78/82 B и P2A 239/240 sat. Отдельная пара узлов побайтово воспроизвела опубликованный P2A control. [Сравнение и условия запуска](regtest.md), [свежие данные](regtest-live.json), [SPV](regtest-live-spv.json) |
+| Четыре класса AST | Перечислитель выделил оба кода тернарного выражения, динамический REFUSE, булевы Assign и AnnAssign и независимую часть составного условия. Тот же контроль проверяет исключение защищённого разыменования. [Прямое наблюдение](ast-sites.log) |
 
 ## Dry-run заморозки
 
@@ -87,4 +89,43 @@
 
 ## Локальные прогоны длительных проверок
 
-В промежуточном коммите два полных процесса mutation_audit (full и vectors-only) и новый двухнодовый regtest ещё выполняются. Успешные GitHub Release и CI на той же ревизии записаны как отдельное внешнее свидетельство. [Идентификаторы и результаты заданий](published-ci.json).
+В этой редакции оба локальных процесса mutation_audit (full и vectors-only) выполняют цель verifier. Двухнодовый regtest завершён. Успешные GitHub Release и CI на той же ревизии записаны как отдельное внешнее свидетельство. [Идентификаторы и результаты заданий](published-ci.json).
+
+## Команды повторного прогона
+
+Из корня ветки приёмки. Локально использовались CPython 3.13.18 для speclint и мутаций и зависимости из хешированного tools/requirements-ci.txt. Опубликованный GitHub workflow запрашивает Python 3.12. Для site и проверок истории нужен клон со всеми тегами.
+
+```sh
+set -eu
+run=$(mktemp -d)
+python3.13 -m venv "$run/venv"
+py="$run/venv/bin/python"
+"$py" -I -m pip install --require-hashes -r tools/requirements-ci.txt
+"$py" -I tools/speclint.py --require-jsonschema --emit-ndjson "$run/full.ndjson"
+"$py" -I tools/speclint.py --require-jsonschema --vectors-only --emit-ndjson "$run/vo.ndjson"
+cmp "$run/full.ndjson" "$run/vo.ndjson"
+"$py" -I tools/seallink_ref.py
+"$py" -I tools/nc_rpc_adapter.py
+"$py" -I tools/build_bundle.py --version v1.0.0-draft.20 --check
+"$py" -I tools/build_site.py --version v1.0.0-draft.20 --archive-tags auto \
+  --verify-signers ALLOWED_SIGNERS --out "$run/site"
+"$py" -I audit-artifacts/draft20-standards-review/check_release.py "$run/full.ndjson"
+"$py" -I tools/mutation_audit.py --target all --mode all --strict-semantic \
+  --workers 8 --min-kill-pct 100 --json-out "$run/mutation-full.json"
+"$py" -I tools/mutation_audit.py --target all --mode all --strict-semantic \
+  --workers 8 --vectors-only --json-out "$run/mutation-vo.json"
+"$py" -I audit-artifacts/draft20-standards-review/summarize_mutations.py \
+  "$run/mutation-full.json" "$run/mutation-vo.json"
+git clone --quiet --local --branch v1.0.0-draft.20 . "$run/generation"
+(
+  cd "$run/generation"
+  for seed in 1 42; do
+    PYTHONHASHSEED=$seed "$py" tools/gen_vectors.py
+    git diff --exit-code -- vectors/
+    shasum -a 256 vectors/*.json > "$run/seed-$seed.sha"
+  done
+  cmp "$run/seed-1.sha" "$run/seed-42.sha"
+)
+```
+
+Команды для двух узлов, проверки подписей, HTTP и исходных архивов приведены в [трассах](regtest.md) и [проверке сайта](site.md).

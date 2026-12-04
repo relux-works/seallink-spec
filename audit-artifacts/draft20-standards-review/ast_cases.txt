@@ -1,0 +1,15 @@
+def ternary(blue):
+    return "WIRE_JSON" if blue else "WIRE_SIZE"
+
+def dynamic(code):
+    return VerifierResult("REFUSE", code)
+
+def assigned(left, right):
+    complete = left > 0 and right > 0
+
+def annotated(left, right):
+    complete: bool = left > 0 or right > 0
+
+def trailing(parcel, marked, count):
+    if parcel is not None and marked and parcel.ready and count > 0:
+        return 1
