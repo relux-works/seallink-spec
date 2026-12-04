@@ -1,0 +1,155 @@
+Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 323.0s (5 workers): 835/985 killed (84.8%) | semantic_fail=835, exception=0, timeout=0, not_killed=150.
+
+Surviving / unkilled sites:
+  [verifier|logic         |survived     ] L  729 [_normalize_qkey] and->or                      | if all(isinstance(p, str) and p for p in vals):
+  [verifier|logic         |survived     ] L  734 [_normalize_qkey] and->or                      | if len(parts) == 4 and all(parts):
+  [verifier|logic         |survived     ] L  910 [_validate_entry_fallback] and->or                      | if ln["account"] == "row" and "row_ordinal" not in ln:
+  [verifier|logic         |survived     ] L  912 [_validate_entry_fallback] and->or                      | if body["outcome"] == "uncertain" and ln["released"] != "0":
+  [verifier|logic         |survived     ] L  922 [_validate_entry_fallback] or->and                      | if ("sets" in body and (not isinstance(body["sets"], dict) or not body["sets"])) or (
+  [verifier|logic         |survived     ] L  922 [_validate_entry_fallback] or->and                      | if ("sets" in body and (not isinstance(body["sets"], dict) or not body["sets"])) or (
+  [verifier|logic         |survived     ] L  923 [_validate_entry_fallback] or->and                      | "removed_sets" in body and (not isinstance(body["removed_sets"], dict) or not body["removed_sets"])
+  [verifier|logic         |survived     ] L 1131 [replay_persisted_entries] and->or                      | j.write_token_active = (external_witness.get("active_write_token") == j.write_token) and write_token_active
+  [verifier|logic         |survived     ] L 1167 [check_continuity] and->or                      | self.write_token_active = (ew.get("active_write_token") == self.write_token) and self.write_token_active
+  [verifier|logic         |survived     ] L 1309 [append] or->and                      | or (int(body["seq"]) == int(prev_sh_chk["seq"]) and body["statement_id"] != prev_sh_chk["statement_id"])
+  [verifier|logic         |survived     ] L 1309 [append] and->or                      | or (int(body["seq"]) == int(prev_sh_chk["seq"]) and body["statement_id"] != prev_sh_chk["statement_id"])
+  [verifier|logic         |survived     ] L 3129 [resolve_name] or->and                      | if (parsed_no or {}).get("name_bytes") != name.encode("utf-8") or (parsed_no or {}).get("trailing_script_pubke
+  [verifier|logic         |survived     ] L 3290 [resolve_role_policy] and->or                      | if has_baseline and uh > recent_block_height:
+  [verifier|logic         |survived     ] L 3541 [_scan_confirmed_0x0b_breaks] or->and                      | or updates[0].get("op") != "NAME_FIRSTUPDATE"
+  [verifier|logic         |survived     ] L 3562 [_scan_confirmed_0x0b_breaks] or->and                      | if slnk_u is not None or bad_u:
+  [verifier|logic         |survived     ] L 3576 [_scan_confirmed_0x0b_breaks] or->and                      | if dec["h_c"] > int(uh_conf) or dec["h_c"] < reg_h:
+  [verifier|logic         |survived     ] L 4007 [verify_set_entry] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+  [verifier|logic         |survived     ] L 4264 [_resolve_fido2_expected_rp_id] and->or                      | if isinstance(ex_rp, str) and ex_rp:
+  [verifier|logic         |survived     ] L 4353 [verify_auth_challenge] or->and                      | or nonce in journal.nonces
+  [verifier|logic         |survived     ] L 4367 [verify_auth_challenge] or->and                      | if account_upgraded or (rec.get("account_id") in up_set) or (p["auth_pubkey"] in up_set):
+  [verifier|logic         |survived     ] L 4429 [verify_auth_challenge] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+  [verifier|logic         |survived     ] L 4563 [verify_auth_upgrade] or->and                      | or p["account_id"] != eff_acc_id
+  [verifier|logic         |survived     ] L 4564 [verify_auth_upgrade] or->and                      | or ("auth", nonce) in journal.nonces
+  [verifier|logic         |survived     ] L 4565 [verify_auth_upgrade] or->and                      | or nonce in journal.nonces
+  [verifier|logic         |survived     ] L 4627 [verify_auth_upgrade] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+  [verifier|logic         |survived     ] L 4778 [verify_owner_command] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+  [verifier|logic         |survived     ] L 4885 [verify_owner_command] or->and                      | or ps_res.details.get("statement_id") != args_pa.get("statement_id")
+  [verifier|logic         |survived     ] L 5371 [_check_b2_step3_activated_onchain] and->or                      | if uh >= since_h and cls_u["owner_authored"]:
+  [verifier|logic         |survived     ] L 5735 [_tx_bt] and->or                      | if at_height is not None and self._is_genuine_mempool_tx(stx):
+  [verifier|logic         |survived     ] L 5744 [_tx_bt] or->and                      | if (stx.get("inputs") and not self._tx_spends_outpoint(stx, cur_status_seal)) or not self._tx_satisfies_witnes
+  [verifier|logic         |survived     ] L 5749 [_tx_bt] and->or                      | if end_caddr is not None and end_caddr == dec_s["commitment"]:
+  [verifier|logic         |survived     ] L 5788 [_tx_bt] and->or                      | if cap_caddr is not None and cap_caddr == dec_s["commitment"]:
+  [verifier|logic         |survived     ] L 6009 [_inspect_active_rec_seal] and->or                      | if at_height is not None and self._is_genuine_mempool_tx(rtx):
+  [verifier|logic         |survived     ] L 6514 [_validate_0x13_onchain] or->and                      | or ("version" in tx13 and tx13["version"] != 0x7100)
+  [verifier|logic         |survived     ] L 6601 [_validate_0x13_onchain] or->and                      | if h_off_tx != h_offer or ("version" in offer_tx and offer_tx["version"] != 0x7100):
+  [verifier|logic         |survived     ] L 6698 [_apply_0x10_cancel_reb] or->and                      | if c_b1 == "INCOMPLETE" or c_b2 == "INCOMPLETE":
+  [verifier|logic         |survived     ] L 6705 [_apply_0x10_cancel_reb] and->or                      | if assert_binding_id is not None and assert_binding_id == pending_reb["cand_id"]:
+  [verifier|logic         |survived     ] L 6922 [_add_cand] and->or                      | if assert_binding_id is not None and assert_binding_id == prev_id_rb:
+  [verifier|logic         |survived     ] L 7655 [trace_slot] and->or                      | and (not stx.get("inputs") or self._tx_spends_outpoint(stx, pop))
+  [verifier|logic         |survived     ] L 7656 [trace_slot] and->or                      | and self._tx_satisfies_witness_w(stx, chain)
+  [verifier|logic         |survived     ] L 8231 [_check_anchored_assent] and->or                      | and assent_batch_proof.get("leaf_digest") == acaddr
+  [verifier|logic         |survived     ] L 8233 [_check_anchored_assent] and->or                      | and sl.verify_merkle_proof(assent_batch_proof)
+  [verifier|logic         |survived     ] L 8593 [verify_credential] and->or                      | if seal_h is not None and out:
+  [verifier|logic         |survived     ] L 8755 [verify_notary_act] and->or                      | if seal_h is not None and out:
+  [verifier|logic         |survived     ] L 8768 [verify_notary_act] or->and                      | or wd_res.get("credential_id") != act_id
+  [verifier|logic         |survived     ] L 8769 [verify_notary_act] or->and                      | or wd_res.get("genesis") != self.pinned_genesis
+  [verifier|logic         |survived     ] L 8851 [_validate_trusted_epoch_anchor] or->and                      | if not isinstance(iss_n_v, str) or not iss_n_v:
+  [verifier|logic         |survived     ] L 8877 [_validate_trusted_epoch_anchor] or->and                      | or anchor["root_log_id"] == anchor["log_id"]
+  [verifier|logic         |survived     ] L 8888 [_validate_trusted_epoch_anchor] or->and                      | if term_v is True or isinstance(anchor["next_log_vout"], bool) or anchor["next_log_vout"] != 1 or not isinstan
+  [verifier|logic         |survived     ] L 8899 [_validate_trusted_epoch_anchor] or->and                      | if term_v is False or isinstance(anchor["handover_next_vout"], bool) or anchor["handover_next_vout"] != 1 or n
+  [verifier|logic         |survived     ] L 9051 [_verify_0x14_tx_layout_and_spend] or->and                      | and ((prev_out.get("spent_by_txid") == cp_txid) or self._tx_spends_outpoint(cp_tx, prev_op))
+  [verifier|logic         |survived     ] L 9134 [_authenticate_predecessor_chain] or->and                      | or pta_res["payload"]["terminal"] is not True
+  [verifier|logic         |survived     ] L 9289 [_authenticate_predecessor_chain] or->and                      | or ex_anc["terminal"] is not True
+  [verifier|logic         |survived     ] L 9290 [_authenticate_predecessor_chain] or->and                      | or ex_anc.get("issuer_name") != issuer_pin["name"]
+  [verifier|logic         |survived     ] L 9291 [_authenticate_predecessor_chain] or->and                      | or ex_anc.get("issuer_registration") != issuer_pin["registration"]
+  [verifier|logic         |survived     ] L 9388 [_authenticate_predecessor_chain] or->and                      | if first_pred_dr is None or (expected_first_denials_root is not None and first_pred_dr != expected_first_denia
+  [verifier|logic         |survived     ] L 9646 [_is_0x14_seal_chain_ancestor] or->and                      | if not isinstance(anc_txid, str) or not isinstance(desc_txid, str) or anc_txid == desc_txid:
+  [verifier|logic         |survived     ] L 9809 [_memoize_stack] and->or                      | and rem == anc_stop_seq
+  [verifier|logic         |survived     ] L 9810 [_memoize_stack] and->or                      | and (anc_next_spk is None or v1_out.get("script_pubkey_hex") == anc_next_spk)
+  [verifier|logic         |survived     ] L 9903 [verify_log_checkpoint] or->and                      | if p["seq"] > self._MAX_0X14_SEQ or (p["seq"] == self._MAX_0X14_SEQ and p["terminal"] is not True):
+  [verifier|logic         |survived     ] L10088 [verify_log_checkpoint] or->and                      | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+  [verifier|logic         |survived     ] L10116 [verify_log_checkpoint] and->or                      | and cp_state_id == ex_state_id_chk
+  [verifier|logic         |survived     ] L10578 [verify_log_fraud] and->or                      | if isinstance(first_pc_lid, str) and first_pc_lid == pp_h.get("predecessor_log_id"):
+  [verifier|logic         |survived     ] L10900 [_check_fraud_ancestry] and->or                      | if allow_same_seq and a_seq == b_seq and a_sid == sl.checkpoint_state_id(b_p):
+  [verifier|logic         |survived     ] L10940 [_check_fraud_ancestry] and->or                      | smt_omitted = "rec_b" not in f_res and "rec_b_raw_hex" not in f_res
+  [verifier|logic         |survived     ] L10949 [_check_fraud_ancestry] and->or                      | and rbp["genesis"] == self.pinned_genesis
+  [verifier|logic         |survived     ] L10950 [_check_fraud_ancestry] and->or                      | and rbp["role"] == role
+  [verifier|logic         |survived     ] L10951 [_check_fraud_ancestry] and->or                      | and rbp["log_id"] in valid_lids
+  [verifier|logic         |survived     ] L10952 [_check_fraud_ancestry] and->or                      | and rbp["denial_key"] == rp["denial_key"]
+  [verifier|logic         |survived     ] L10953 [_check_fraud_ancestry] and->or                      | and _same_actor_reg(rbp["issuer"], rp["issuer"])
+  [verifier|logic         |survived     ] L11014 [_check_fraud_ancestry] or->and                      | or rbp["genesis"] != self.pinned_genesis
+  [verifier|logic         |survived     ] L11015 [_check_fraud_ancestry] or->and                      | or rbp["role"] != role
+  [verifier|logic         |survived     ] L11016 [_check_fraud_ancestry] or->and                      | or rbp["log_id"] not in valid_lids
+  [verifier|logic         |survived     ] L11017 [_check_fraud_ancestry] or->and                      | or rbp["denial_key"] != spb["key_str"]
+  [verifier|logic         |survived     ] L11018 [_check_fraud_ancestry] or->and                      | or not _same_actor_reg(rbp["issuer"], cp_b["payload"]["issuer"])
+  [verifier|logic         |survived     ] L11019 [_check_fraud_ancestry] or->and                      | or rbp["type"] != "seallink-log-revocation/1"
+  [verifier|logic         |survived     ] L11020 [_check_fraud_ancestry] or->and                      | or rbp["state_seq"] != 1
+  [verifier|logic         |survived     ] L11087 [_check_fraud_ancestry] or->and                      | or rbp["genesis"] != self.pinned_genesis
+  [verifier|logic         |survived     ] L11088 [_check_fraud_ancestry] or->and                      | or rbp["role"] != role
+  [verifier|logic         |survived     ] L11089 [_check_fraud_ancestry] or->and                      | or rbp["log_id"] not in valid_lids
+  [verifier|logic         |survived     ] L11090 [_check_fraud_ancestry] or->and                      | or rbp["denial_key"] != spa["key_str"]
+  [verifier|logic         |survived     ] L11091 [_check_fraud_ancestry] or->and                      | or not _same_actor_reg(rbp["issuer"], cp_a["payload"]["issuer"])
+  [verifier|logic         |survived     ] L11092 [_check_fraud_ancestry] or->and                      | or over_jump_abs
+  [verifier|logic         |survived     ] L11093 [_check_fraud_ancestry] or->and                      | or (
+  [verifier|logic         |survived     ] L11095 [_check_fraud_ancestry] or->and                      | and (rbp["type"] != "seallink-log-revocation/1" or rbp["state_seq"] != 1)
+  [verifier|logic         |survived     ] L11127 [_check_fraud_ancestry] and->or                      | rev_ok = "rec_b" not in f_res and "rec_b_raw_hex" not in f_res
+  [verifier|logic         |survived     ] L11144 [_check_fraud_ancestry] or->and                      | or rbp["genesis"] != self.pinned_genesis
+  [verifier|logic         |survived     ] L11145 [_check_fraud_ancestry] or->and                      | or rbp["role"] != role
+  [verifier|logic         |survived     ] L11146 [_check_fraud_ancestry] or->and                      | or rbp["log_id"] not in valid_lids
+  [verifier|logic         |survived     ] L11147 [_check_fraud_ancestry] or->and                      | or rbp["denial_key"] != rap["denial_key"]
+  [verifier|logic         |survived     ] L11156 [_check_fraud_ancestry] or->and                      | if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:
+  [verifier|logic         |survived     ] L11156 [_check_fraud_ancestry] or->and                      | if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:
+  [verifier|logic         |survived     ] L11225 [_check_fraud_ancestry] or->and                      | or (
+  [verifier|logic         |survived     ] L11229 [_check_fraud_ancestry] or->and                      | or np_c["denials_root"] != np_c["predecessor_terminal_denials_root"]
+  [verifier|logic         |survived     ] L11256 [_check_fraud_ancestry] or->and                      | or k != pp_c["seq"] + 1
+  [verifier|logic         |survived     ] L11257 [_check_fraud_ancestry] or->and                      | or k > self._MAX_0X14_SEQ
+  [verifier|logic         |survived     ] L11258 [_check_fraud_ancestry] or->and                      | or (k == self._MAX_0X14_SEQ and np_c["terminal"] is not True)
+  [verifier|logic         |survived     ] L11344 [_verify_log_tracked_item] and->or                      | is_cp_head = head_cp is cp and head_cp_txid == cp_txid
+  [verifier|logic         |survived     ] L11516 [_verify_log_tracked_item] or->and                      | is_eol_final = (hp_final["terminal"] and "handover_next_policy" not in hp_final) or head_frozen_by_log_seal
+  [verifier|logic         |survived     ] L11774 [_pick_ob_for_actor] and->or                      | and any(_same_actor_reg(prp["issuer"], tr["issuer_pin"]) for tr in trusted_rel_issuers)
+  [verifier|logic         |survived     ] L11834 [_pick_ob_for_actor] or->and                      | lineage_hit = 1 if ((tr_lid_v in rel_cand_lids) or (tr_tea_lid in rel_cand_lids)) else 0
+  [verifier|logic         |survived     ] L12136 [_pick_ob_for_actor] or->and                      | is_eol_abs = (hp_a["terminal"] and "handover_next_policy" not in hp_a) or bool(h_res.details.get("frozen_by_lo
+  [verifier|logic         |survived     ] L12243 [verify_tier2_name_history_page] or->and                      | or pp["network"] != self.pinned_network
+  [verifier|logic         |survived     ] L12454 [_compile_t2_owner_spk] or->and                      | or expected_cursor["name"] != pp["name"]
+  [verifier|logic         |survived     ] L12455 [_compile_t2_owner_spk] or->and                      | or expected_cursor["registration"] != pp["registration"]
+  [verifier|logic         |survived     ] L12468 [_compile_t2_owner_spk] or->and                      | or pp.get("cursor_txid") != expected_cursor["txid"]
+  [verifier|logic         |survived     ] L12469 [_compile_t2_owner_spk] or->and                      | or pp.get("cursor_vout") != expected_cursor["vout"]
+  [verifier|logic         |survived     ] L12525 [_compile_t2_owner_spk] and->or                      | is_final_terminal_upd = (not pp.get("has_more")) and (idx == len(pp["updates"]) - 1)
+  [verifier|logic         |survived     ] L12609 [_compile_t2_owner_spk] or->and                      | or nc.get("name") != pp["name"]
+  [verifier|logic         |survived     ] L12610 [_compile_t2_owner_spk] or->and                      | or nc.get("registration") != pp["registration"]
+  [verifier|logic         |survived     ] L12611 [_compile_t2_owner_spk] or->and                      | or nc.get("entries_seen") != entries_seen
+  [verifier|logic         |survived     ] L12612 [_compile_t2_owner_spk] or->and                      | or nc.get("writer_verified") is not writer_verified
+  [verifier|logic         |survived     ] L12616 [_compile_t2_owner_spk] or->and                      | if nc["height"] != prev_h_u or nc["txid"] != expected_prev[0] or nc["vout"] != expected_prev[1]:
+  [verifier|logic         |survived     ] L12616 [_compile_t2_owner_spk] or->and                      | if nc["height"] != prev_h_u or nc["txid"] != expected_prev[0] or nc["vout"] != expected_prev[1]:
+  [verifier|logic         |survived     ] L12626 [_compile_t2_owner_spk] or->and                      | or nc["height"] != prev_h_u
+  [verifier|logic         |survived     ] L12627 [_compile_t2_owner_spk] or->and                      | or nc["txid"] != expected_prev[0]
+  [verifier|logic         |survived     ] L12628 [_compile_t2_owner_spk] or->and                      | or nc["vout"] != expected_prev[1]
+  [verifier|logic         |survived     ] L12657 [_compile_t2_owner_spk] or->and                      | if final_owner_pol is None or final_owner_spk != init_owner_spk:
+  [verifier|logic         |survived     ] L13235 [verify_statement] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+  [verifier|logic         |survived     ] L13298 [verify_statement] or->and                      | elif ("alg" not in expected_policy or expected_policy.get("alg") == "bip340") and skind not in ("migration-acc
+  [verifier|logic         |survived     ] L13298 [verify_statement] and->or                      | elif ("alg" not in expected_policy or expected_policy.get("alg") == "bip340") and skind not in ("migration-acc
+  [verifier|logic         |survived     ] L13339 [verify_statement] or->and                      | if is_foreign_service or skind in self._PRIVILEGED_STATEMENT_KINDS:
+  [verifier|logic         |survived     ] L13482 [verify_statement] or->and                      | or ov_id != sp["subject"].get("override_id")
+  [verifier|logic         |survived     ] L13483 [verify_statement] or->and                      | or ov_host != sp["subject"].get("host_id")
+  [verifier|logic         |survived     ] L14112 [admit_and_reserve] or->and                      | if not isinstance(executed_resource_path, str) or executed_resource_path != args_at.get("resource_path"):
+  [verifier|logic         |survived     ] L14381 [_evaluate_contract_seal] or->and                      | if not tx or conf_h is None or (out or {}).get("script_pubkey_hex") != exp_spk.hex():
+  [verifier|logic         |survived     ] L15008 [_verify_backing_grant_chain] or->and                      | if n_rc.startswith("CHAIN_") or n_rc.startswith("JOURNAL_") or n_rc in (
+  [verifier|logic         |survived     ] L15758 [verify_session_open] and->or                      | and q.get("unit") == rq["unit"]
+  [verifier|logic         |survived     ] L15759 [verify_session_open] and->or                      | and (exp_res is None or q.get("resource") == exp_res)
+  [verifier|logic         |survived     ] L16561 [verify_bearer_session] or->and                      | if not isinstance(executed_resource_path, str) or executed_resource_path != arguments.get("resource_path"):
+  [verifier|logic         |survived     ] L16768 [verify_migration] or->and                      | if self.binding_profile is None or mp["network"] != self.pinned_network or mp["genesis"] != self.pinned_genesi
+  [verifier|logic         |survived     ] L16799 [verify_migration] or->and                      | has_ob_any = origin_bundle is not None or bool(origin_bundles_by_oid)
+  [verifier|logic         |survived     ] L16916 [_is_mig_propagate_err] or->and                      | or rc.startswith("CHAIN_")
+  [verifier|logic         |survived     ] L16917 [_is_mig_propagate_err] or->and                      | or rc in ("MANIFEST_ROLLBACK", "CRED_ISSUER_CLOSED", "SUBJECT_ENDED")
+  [verifier|logic         |survived     ] L16945 [_is_mig_propagate_err] or->and                      | or fsp.get("statement_kind") != "migration-fence"
+  [verifier|logic         |survived     ] L16946 [_is_mig_propagate_err] or->and                      | or not _name_pin_equal(fsp.get("issuer"), src)
+  [verifier|logic         |survived     ] L16947 [_is_mig_propagate_err] or->and                      | or fsubj.get("migration_id") != mid
+  [verifier|logic         |survived     ] L16948 [_is_mig_propagate_err] or->and                      | or not _name_pin_equal(fsubj.get("holder"), mp["holder"])
+  [verifier|logic         |survived     ] L16949 [_is_mig_propagate_err] or->and                      | or not _name_pin_equal(fsubj.get("dest_executor"), dest)
+  [verifier|logic         |survived     ] L16950 [_is_mig_propagate_err] or->and                      | or fsubj.get("source_journal_pos") != mp["journal_pos"]
+  [verifier|logic         |survived     ] L16968 [_is_mig_propagate_err] or->and                      | or (p_out or {}).get("script_pubkey_hex") != p_spk.hex()
+  [verifier|logic         |survived     ] L16969 [_is_mig_propagate_err] or->and                      | or not self._tx_satisfies_witness_w(p_cre, chain)
+  [verifier|logic         |survived     ] L16970 [_is_mig_propagate_err] or->and                      | or not p_sp_tx
+  [verifier|logic         |survived     ] L17234 [verify_federation_disclosure] or->and                      | if not isinstance(le_name_p2, str) or not le_name_p2:
+  [verifier|logic         |survived     ] L17462 [verify_federation_disclosure] or->and                      | or peer_id_p2 != rcpt_f["name"]
+  [verifier|logic         |survived     ] L17525 [verify_federation_disclosure] and->or                      | and cp.get("command") == "approve-pii-disclosure"
+  [verifier|logic         |survived     ] L17526 [verify_federation_disclosure] and->or                      | and cargs.get("grant_id") == gid
+  [verifier|logic         |survived     ] L17527 [verify_federation_disclosure] and->or                      | and cargs.get("route_mode") == "direct"
+  [verifier|logic         |survived     ] L17528 [verify_federation_disclosure] and->or                      | and cargs.get("recipient_name") == rcpt_f["name"]
+  [verifier|logic         |survived     ] L17529 [verify_federation_disclosure] and->or                      | and cargs.get("fields_sha256") == exp_fsha
+wall=421.54s user=1179.33s
+exit=0

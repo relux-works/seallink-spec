@@ -1,0 +1,14 @@
+Claimed closed:
+  A1  multi-code ternary: both literals wrong-code sites         sites on the line for ['wrong-code']: 2 (need >= 2)  -> enumerated   [(3, {'refusal-return': 1, 'wrong-code': 2}, {})]
+  A2  dynamic VerifierResult("REFUSE", var)                      sites on the line for ['refusal-return']: 1 (need >= 1)  -> enumerated   [(5, {'refusal-return': 1}, {'logic': 1})]
+  A3  boolean Assign / AnnAssign BoolOp                          sites on the line for ['logic']: 2 (need >= 2)  -> enumerated   [(6, {'logic': 1}, {'logic': 1}), (7, {'logic': 1}, {'logic': 1})]
+  A4  trailing clause after a null guard (`... and flag == 2`)   sites on the line for ['logic']: 1 (need >= 1)  -> enumerated   [(8, {'logic': 1}, {'refusal-return': 1, 'wrong-code': 1})]
+Residual (not claimed):
+  R1  inline `if c: return REFUSE` on one line                   sites on the line for ['refusal-return', 'wrong-code']: 0 (need >= 1)  -> NOT ENUMERATED   [(10, {}, {})]
+  R2  refusal code assigned to a variable                        sites on the line for ['wrong-code']: 0 (need >= 1)  -> NOT ENUMERATED   [(11, {}, {'boundary': 1})]
+  R3  `x is not None and x.seq > 4096` connective                sites on the line for ['logic']: 0 (need >= 1)  -> NOT ENUMERATED   [(12, {'boundary': 1}, {'refusal-return': 1})]
+  R4  `while a < 5 and b < 7` connective / `<` operators         sites on the line for ['logic', 'boundary']: 0 (need >= 1)  -> NOT ENUMERATED   [(14, {}, {})]
+  R5  `==` / `!=` comparison operators                           sites on the line for ['boundary']: 0 (need >= 1)  -> NOT ENUMERATED   [(16, {'logic': 1}, {'refusal-return': 1, 'wrong-code': 1})]
+  R6  numeric limit constant 16384 (only `>` is swapped)         sites on the line for ['boundary']: 1 (need >= 2)  -> NOT ENUMERATED   [(18, {'boundary': 1}, {'refusal-return': 1, 'wrong-code': 1})]
+
+BLIND-SPOT-CHECK: claimed 4/4 closed; residual 6/6 not enumerated

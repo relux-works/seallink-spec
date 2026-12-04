@@ -1,0 +1,323 @@
+Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=True] complete in 112.4s (5 workers): 1027/1345 killed (76.4%) | semantic_fail=1027, exception=0, timeout=0, not_killed=318.
+
+Surviving / unkilled sites:
+  [verifier|refusal-return|survived     ] L  165 [validate_against_schema] raise RuntimeError           | raise RuntimeError("jsonschema package is required for Draft 2020-12 schema enforcement")
+  [verifier|refusal-return|survived     ] L  166 [validate_against_schema] return None                  | return None
+  [verifier|refusal-return|survived     ] L  279 [_parse_service_origin] return None                  | return None
+  [verifier|refusal-return|survived     ] L  736 [_normalize_qkey] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  886 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  902 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  905 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  909 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  911 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  913 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  916 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  920 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  925 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  928 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L  931 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L 1293 [append] WIRE_INTEGER                 | raise ValueError("WIRE_INTEGER")
+  [verifier|refusal-return|survived     ] L 1298 [append] SESSION_INVALID              | raise ValueError("SESSION_INVALID")
+  [verifier|refusal-return|survived     ] L 1311 [append] MANIFEST_ROLLBACK            | raise ValueError("MANIFEST_ROLLBACK")
+  [verifier|refusal-return|survived     ] L 1743 [name_expiry_blocks] raise ValueError             | raise ValueError(f"unregistered network in ChainView: {self.network}")
+  [verifier|refusal-return|survived     ] L 1919 [_name_expiry_blocks] raise ValueError             | raise ValueError("unregistered LedgerBindingProfile")
+  [verifier|refusal-return|survived     ] L 2013 [verify_wire_bytes] return (False, ...)          | return False, err
+  [verifier|refusal-return|survived     ] L 2388 [_is_bracket_consistent] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2437 [check_chain_observation] CHAIN_UNHEALTHY              | return "CHAIN_UNHEALTHY"
+  [verifier|refusal-return|survived     ] L 2455 [check_chain_observation] CHAIN_CLOCK_ERROR            | return "CHAIN_CLOCK_ERROR"
+  [verifier|refusal-return|survived     ] L 2482 [check_rebracket] CHAIN_CLOCK_ERROR            | return "CHAIN_CLOCK_ERROR"
+  [verifier|refusal-return|survived     ] L 2484 [check_rebracket] CHAIN_OBSERVATION_VOID       | return "CHAIN_OBSERVATION_VOID"
+  [verifier|refusal-return|survived     ] L 2523 [_is_der_sighash_all] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2595 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2598 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2601 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2607 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2610 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2625 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2628 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2634 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2637 [_tx_satisfies_witness_w] return False                 | return False
+  [verifier|refusal-return|survived     ] L 2762 [evaluate_single_use_seal] SEAL_UNAVAILABLE             | return "unavailable", "SEAL_UNAVAILABLE", None
+  [verifier|refusal-return|survived     ] L 2993 [_parse_update_value_jcs_only] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+  [verifier|refusal-return|survived     ] L 3051 [resolve_name] NAME_HISTORY_UNAVAILABLE     | return None, "NAME_HISTORY_UNAVAILABLE"
+  [verifier|refusal-return|survived     ] L 3072 [resolve_name] NAME_HISTORY_UNAVAILABLE     | return None, "NAME_HISTORY_UNAVAILABLE"
+  [verifier|refusal-return|survived     ] L 3128 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+  [verifier|refusal-return|survived     ] L 3130 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+  [verifier|refusal-return|survived     ] L 3289 [resolve_role_policy] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+  [verifier|refusal-return|survived     ] L 3534 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|refusal-return|survived     ] L 3545 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|refusal-return|survived     ] L 3549 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|refusal-return|survived     ] L 3552 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|refusal-return|survived     ] L 3563 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|refusal-return|survived     ] L 3646 [_origin_bundle_references_reg] return False                 | return False
+  [verifier|refusal-return|survived     ] L 3967 [_verify_salted_set_entry_proof] SEAL_SPENT                   | return None, "SEAL_SPENT"
+  [verifier|refusal-return|survived     ] L 4003 [verify_set_entry] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L 4006 [verify_set_entry] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L 4036 [verify_set_entry] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr)
+  [verifier|refusal-return|survived     ] L 4075 [verify_set_entry] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err)
+  [verifier|refusal-return|survived     ] L 4286 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR            | return "CHAIN_CLOCK_ERROR"
+  [verifier|refusal-return|survived     ] L 4297 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR            | return "CHAIN_CLOCK_ERROR"
+  [verifier|refusal-return|survived     ] L 4341 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L 4428 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L 4437 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", nerr)
+  [verifier|refusal-return|survived     ] L 4454 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr)
+  [verifier|refusal-return|survived     ] L 4479 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err)
+  [verifier|refusal-return|survived     ] L 4494 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L 4541 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L 4623 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", code_sig)
+  [verifier|refusal-return|survived     ] L 4626 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L 4634 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", nerr)
+  [verifier|refusal-return|survived     ] L 4655 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr)
+  [verifier|refusal-return|survived     ] L 4680 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err)
+  [verifier|refusal-return|survived     ] L 4692 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L 4756 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L 4789 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", nerr)
+  [verifier|refusal-return|survived     ] L 4891 [verify_owner_command] MANIFEST_MISMATCH            | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+  [verifier|refusal-return|survived     ] L 4896 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err)
+  [verifier|refusal-return|survived     ] L 4901 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_sh_err)
+  [verifier|refusal-return|survived     ] L 4916 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L 4938 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_sc_err)
+  [verifier|refusal-return|survived     ] L 5096 [_check_emancipation_handover] return (False, ...)          | return False, None
+  [verifier|refusal-return|survived     ] L 5240 [_is_0x0e_guardian_csv_branch] return False                 | return False
+  [verifier|refusal-return|survived     ] L 5242 [_is_0x0e_guardian_csv_branch] return False                 | return False
+  [verifier|refusal-return|survived     ] L 5354 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+  [verifier|refusal-return|survived     ] L 5358 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+  [verifier|refusal-return|survived     ] L 5377 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+  [verifier|refusal-return|survived     ] L 5382 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+  [verifier|refusal-return|survived     ] L 5400 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|refusal-return|survived     ] L 5402 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 5405 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|refusal-return|survived     ] L 5411 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|refusal-return|survived     ] L 5414 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 5423 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|refusal-return|survived     ] L 5426 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|refusal-return|survived     ] L 5428 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|refusal-return|survived     ] L 5431 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 5433 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|refusal-return|survived     ] L 5580 [_tx_bt] CHAIN_TX_CONSTRUCTION        | return None, "CHAIN_TX_CONSTRUCTION"
+  [verifier|refusal-return|survived     ] L 5594 [_tx_bt] CHAIN_TX_CONSTRUCTION        | return None, "CHAIN_TX_CONSTRUCTION"
+  [verifier|refusal-return|survived     ] L 5619 [_tx_bt] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|refusal-return|survived     ] L 5648 [_tx_bt] CHAIN_TX_CONSTRUCTION        | return None, "CHAIN_TX_CONSTRUCTION"
+  [verifier|refusal-return|survived     ] L 6005 [_inspect_active_rec_seal] ORIGIN_STATUS_INCOMPLETE     | return None, None, None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 6304 [_abort_rec_invalid] return None                  | return None
+  [verifier|refusal-return|survived     ] L 6309 [_abort_rec_invalid] return None                  | return None
+  [verifier|refusal-return|survived     ] L 6314 [_abort_rec_invalid] return None                  | return None
+  [verifier|refusal-return|survived     ] L 6331 [_abort_rec_invalid] return None                  | return None
+  [verifier|refusal-return|survived     ] L 6335 [_abort_rec_invalid] return None                  | return None
+  [verifier|refusal-return|survived     ] L 6364 [_abort_rec_invalid] return None                  | return None
+  [verifier|refusal-return|survived     ] L 6372 [_abort_rec_invalid] return None                  | return None
+  [verifier|refusal-return|survived     ] L 6651 [_apply_0x10_cancel_rec] return (False, ...)          | return False, None
+  [verifier|refusal-return|survived     ] L 6662 [_apply_0x10_cancel_rec] ORIGIN_STATUS_INCOMPLETE     | return False, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 6699 [_apply_0x10_cancel_reb] ORIGIN_STATUS_INCOMPLETE     | return False, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 6880 [_add_cand] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 7067 [_add_cand] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 7094 [_add_cand] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 7128 [_add_cand] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 7790 [trace_slot] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 7795 [trace_slot] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|refusal-return|survived     ] L 7959 [verify_ward_approvals] return (False, ...)          | return False, cb_err, {}
+  [verifier|refusal-return|survived     ] L 7962 [verify_ward_approvals] return (False, ...)          | return False, j_err, {}
+  [verifier|refusal-return|survived     ] L 8084 [verify_ward_approvals] return (False, ...)          | return False, code_s, {}
+  [verifier|refusal-return|survived     ] L 8168 [verify_assent] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L 8171 [verify_assent] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L 8270 [_check_anchored_assent] REFUSE(dynamic)              | return VerifierResult("REFUSE", wnerr)
+  [verifier|refusal-return|survived     ] L 8303 [_check_anchored_assent] REFUSE(dynamic)              | return VerifierResult("REFUSE", pnerr)
+  [verifier|refusal-return|survived     ] L 8369 [verify_contract_assents] REFUSE(dynamic)              | return VerifierResult("REFUSE", c_res)
+  [verifier|refusal-return|survived     ] L 8376 [verify_contract_assents] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L 8450 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", w_res)
+  [verifier|refusal-return|survived     ] L 8463 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L 8466 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L 8525 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", serr)
+  [verifier|refusal-return|survived     ] L 8615 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L 8660 [verify_notary_act] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L 8663 [verify_notary_act] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L 8671 [verify_notary_act] REFUSE(dynamic)              | return VerifierResult("REFUSE", co_res)
+  [verifier|refusal-return|survived     ] L 8783 [verify_notary_act] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L 8806 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8816 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8837 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8841 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8845 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8847 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8849 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8852 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8864 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8868 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8879 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8882 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8886 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8889 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8893 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8897 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8900 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8904 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 8941 [_check_closures_behind_anchor] LOG_COMPROMISED              | return "LOG_COMPROMISED"
+  [verifier|refusal-return|survived     ] L 9033 [_verify_0x14_tx_layout_and_spend] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9097 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9113 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err), {}
+  [verifier|refusal-return|survived     ] L 9142 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9144 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9147 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9155 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9158 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9207 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err2), {}
+  [verifier|refusal-return|survived     ] L 9248 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err3), {}
+  [verifier|refusal-return|survived     ] L 9267 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err4), {}
+  [verifier|refusal-return|survived     ] L 9293 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9317 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err5), {}
+  [verifier|refusal-return|survived     ] L 9330 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9341 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_f_err), {}
+  [verifier|refusal-return|survived     ] L 9343 [_authenticate_predecessor_chain] CRED_ISSUER_CLOSED           | return False, VerifierResult("REFUSE", "CRED_ISSUER_CLOSED"), {}
+  [verifier|refusal-return|survived     ] L 9907 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L 9915 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", jerr)
+  [verifier|refusal-return|survived     ] L 9924 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", anc_cl_cp)
+  [verifier|refusal-return|survived     ] L 9951 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", i_err)
+  [verifier|refusal-return|survived     ] L10045 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10059 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", freeze_err)
+  [verifier|refusal-return|survived     ] L10091 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10169 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10189 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10250 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10264 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10293 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10456 [_should_persist_lh] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_hop_err)
+  [verifier|refusal-return|survived     ] L10463 [_should_persist_lh] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10515 [verify_log_fraud] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L10518 [verify_log_fraud] REFUSE(dynamic)              | return VerifierResult("REFUSE", jerr)
+  [verifier|refusal-return|survived     ] L10530 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10533 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10538 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10555 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10622 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10805 [_check_rec_sig_window] return (False, ...)          | return False, first_non_conclusive
+  [verifier|refusal-return|survived     ] L10853 [_resolve_rec_b_height] CHAIN_FRAME_INVALID          | return None, "CHAIN_FRAME_INVALID", None
+  [verifier|refusal-return|survived     ] L10929 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", r_err)
+  [verifier|refusal-return|survived     ] L10969 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err2)
+  [verifier|refusal-return|survived     ] L11045 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err_g)
+  [verifier|refusal-return|survived     ] L11103 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err_abs)
+  [verifier|refusal-return|survived     ] L11159 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err)
+  [verifier|refusal-return|survived     ] L11169 [_check_fraud_ancestry] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11173 [_check_fraud_ancestry] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11181 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", e_p)
+  [verifier|refusal-return|survived     ] L11188 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", e_p)
+  [verifier|refusal-return|survived     ] L11204 [_check_fraud_ancestry] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11283 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L11324 [_verify_log_tracked_item] WIRE_MEMBER                  | return False, "WIRE_MEMBER", {}
+  [verifier|refusal-return|survived     ] L11343 [_verify_log_tracked_item] return (False, ...)          | return False, proof_err, {}
+  [verifier|refusal-return|survived     ] L11491 [_verify_log_tracked_item] return (False, ...)          | return False, proof_err, {}
+  [verifier|refusal-return|survived     ] L11501 [_verify_log_tracked_item] return (False, ...)          | return False, proof_err, {}
+  [verifier|refusal-return|survived     ] L11589 [verify_release] REFUSE(dynamic)              | return VerifierResult("REFUSE", w_res)
+  [verifier|refusal-return|survived     ] L11597 [verify_release] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L11600 [verify_release] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L11685 [verify_artifact_ticket] REFUSE(dynamic)              | return VerifierResult("REFUSE", jerr)
+  [verifier|refusal-return|survived     ] L11690 [verify_artifact_ticket] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L11843 [_pick_ob_for_actor] ARTIFACT_POLICY_DENIED       | return VerifierResult("REFUSE", "ARTIFACT_POLICY_DENIED")
+  [verifier|refusal-return|survived     ] L11845 [_pick_ob_for_actor] ARTIFACT_POLICY_DENIED       | return VerifierResult("REFUSE", "ARTIFACT_POLICY_DENIED")
+  [verifier|refusal-return|survived     ] L12061 [_pick_ob_for_actor] REFUSE(dynamic)              | return VerifierResult("REFUSE", n_res.refusal_code)
+  [verifier|refusal-return|survived     ] L12213 [_pick_ob_for_actor] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_gt_err)
+  [verifier|refusal-return|survived     ] L12444 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|refusal-return|survived     ] L12450 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|refusal-return|survived     ] L12491 [_compile_t2_owner_spk] NAME_HISTORY_UNAVAILABLE     | return VerifierResult("REFUSE", "NAME_HISTORY_UNAVAILABLE")
+  [verifier|refusal-return|survived     ] L12531 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|refusal-return|survived     ] L12617 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|refusal-return|survived     ] L12620 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|refusal-return|survived     ] L12630 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|refusal-return|survived     ] L12660 [_compile_t2_owner_spk] NAME_WRITER_UNVERIFIED       | return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
+  [verifier|refusal-return|survived     ] L12699 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", v_res)
+  [verifier|refusal-return|survived     ] L12703 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", c_res)
+  [verifier|refusal-return|survived     ] L12716 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L12720 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L12730 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", pv_res)
+  [verifier|refusal-return|survived     ] L12749 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", pscode)
+  [verifier|refusal-return|survived     ] L12757 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", scode)
+  [verifier|refusal-return|survived     ] L12806 [_verify_0x08_witness_branch] return False                 | return False
+  [verifier|refusal-return|survived     ] L12820 [_verify_0x08_witness_branch] return False                 | return False
+  [verifier|refusal-return|survived     ] L12851 [verify_termination] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_res)
+  [verifier|refusal-return|survived     ] L12855 [verify_termination] REFUSE(dynamic)              | return VerifierResult("REFUSE", c_res)
+  [verifier|refusal-return|survived     ] L12868 [verify_termination] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L12871 [verify_termination] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L12923 [_verify_0x08_spend] REFUSE(dynamic)              | return VerifierResult("REFUSE", oerr)
+  [verifier|refusal-return|survived     ] L12982 [_verify_0x08_spend] REFUSE(dynamic)              | return VerifierResult("REFUSE", pnerr)
+  [verifier|refusal-return|survived     ] L13094 [verify_cert_entry_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_ce)
+  [verifier|refusal-return|survived     ] L13144 [verify_member_entry_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_me)
+  [verifier|refusal-return|survived     ] L13198 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L13214 [verify_statement] DEVICE_UNAUTHORIZED          | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+  [verifier|refusal-return|survived     ] L13244 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", nerr)
+  [verifier|refusal-return|survived     ] L13312 [verify_statement] CRED_ISSUER_CLOSED           | return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
+  [verifier|refusal-return|survived     ] L13324 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err_ep)
+  [verifier|refusal-return|survived     ] L13325 [verify_statement] CRED_ISSUER_CLOSED           | return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
+  [verifier|refusal-return|survived     ] L13340 [verify_statement] DEVICE_UNAUTHORIZED          | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+  [verifier|refusal-return|survived     ] L13342 [verify_statement] DEVICE_UNAUTHORIZED          | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+  [verifier|refusal-return|survived     ] L13371 [verify_statement] DEVICE_UNAUTHORIZED          | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+  [verifier|refusal-return|survived     ] L13410 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr_mig)
+  [verifier|refusal-return|survived     ] L13422 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", scode)
+  [verifier|refusal-return|survived     ] L13456 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err_st)
+  [verifier|refusal-return|survived     ] L13485 [verify_statement] MANIFEST_MISMATCH            | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+  [verifier|refusal-return|survived     ] L13488 [verify_statement] MANIFEST_MISMATCH            | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+  [verifier|refusal-return|survived     ] L13490 [verify_statement] INVOKE_TIME_INVALID          | return VerifierResult("REFUSE", "INVOKE_TIME_INVALID")
+  [verifier|refusal-return|survived     ] L13519 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_st)
+  [verifier|refusal-return|survived     ] L13532 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", sh_jerr)
+  [verifier|refusal-return|survived     ] L13867 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_cb)
+  [verifier|refusal-return|survived     ] L13874 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_fb)
+  [verifier|refusal-return|survived     ] L13881 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_rm)
+  [verifier|refusal-return|survived     ] L13890 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_mv)
+  [verifier|refusal-return|survived     ] L14110 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED     | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+  [verifier|refusal-return|survived     ] L14113 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED     | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+  [verifier|refusal-return|survived     ] L14141 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+  [verifier|refusal-return|survived     ] L14254 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err2)
+  [verifier|refusal-return|survived     ] L14260 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_ar)
+  [verifier|refusal-return|survived     ] L14342 [_match_capability_where] return False                 | return False
+  [verifier|refusal-return|survived     ] L14348 [_match_capability_where] return False                 | return False
+  [verifier|refusal-return|survived     ] L14594 [_verify_contract_and_framework] CONTRACT_CONFIG_MISMATCH     | return False, VerifierResult("REFUSE", "CONTRACT_CONFIG_MISMATCH"), {}
+  [verifier|refusal-return|survived     ] L14699 [_verify_backing_grant_chain] WIRE_MEMBER                  | return False, VerifierResult("REFUSE", "WIRE_MEMBER"), {}
+  [verifier|refusal-return|survived     ] L15295 [commit_result] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L15378 [commit_result] WIRE_MEMBER                  | return VerifierResult("REFUSE", "WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L15380 [commit_result] WIRE_MEMBER                  | return VerifierResult("REFUSE", "WIRE_MEMBER")
+  [verifier|refusal-return|survived     ] L15460 [commit_result] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+  [verifier|refusal-return|survived     ] L15575 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L15578 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L15602 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", rg)
+  [verifier|refusal-return|survived     ] L15788 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err)
+  [verifier|refusal-return|survived     ] L15832 [verify_session_open] SESSION_INVALID              | return VerifierResult("REFUSE", "SESSION_INVALID")
+  [verifier|refusal-return|survived     ] L15838 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", ex_serr)
+  [verifier|refusal-return|survived     ] L15857 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_so)
+  [verifier|refusal-return|survived     ] L15895 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+  [verifier|refusal-return|survived     ] L16007 [_verify_issuance_anchor_live] CHAIN_TX_CONSTRUCTION        | return "CHAIN_TX_CONSTRUCTION"
+  [verifier|refusal-return|survived     ] L16376 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L16409 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", oa_serr)
+  [verifier|refusal-return|survived     ] L16429 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", hard_err)
+  [verifier|refusal-return|survived     ] L16512 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err_bs)
+  [verifier|refusal-return|survived     ] L16533 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err_bs)
+  [verifier|refusal-return|survived     ] L16559 [verify_bearer_session] INVOKE_CONSTRAINT_FAILED     | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+  [verifier|refusal-return|survived     ] L16562 [verify_bearer_session] INVOKE_CONSTRAINT_FAILED     | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+  [verifier|refusal-return|survived     ] L16616 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", fw_cl_err_bs)
+  [verifier|refusal-return|survived     ] L16676 [_bucket_for] REFUSE(dynamic)              | return VerifierResult("REFUSE", str(exc))
+  [verifier|refusal-return|survived     ] L16711 [_bucket_for] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_bs)
+  [verifier|refusal-return|survived     ] L16726 [_bucket_for] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+  [verifier|refusal-return|survived     ] L16774 [verify_migration] REFUSE(dynamic)              | return VerifierResult("REFUSE", cb_err)
+  [verifier|refusal-return|survived     ] L16777 [verify_migration] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L16780 [verify_migration] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+  [verifier|refusal-return|survived     ] L16914 [_is_mig_propagate_err] MANIFEST_ROLLBACK            | return isinstance(rc, str) and ( rc.startswith("JOURNAL_") or rc.startswith("CHAIN_") or rc in ("MANIFEST_ROLL
+  [verifier|refusal-return|survived     ] L16939 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", f_res.refusal_code)
+  [verifier|refusal-return|survived     ] L17001 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", h_nerr)
+  [verifier|refusal-return|survived     ] L17039 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", wgerr)
+  [verifier|refusal-return|survived     ] L17045 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err_h)
+  [verifier|refusal-return|survived     ] L17081 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", jh_cerr)
+  [verifier|refusal-return|survived     ] L17111 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", d_merr)
+  [verifier|refusal-return|survived     ] L17129 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", s_res.refusal_code)
+  [verifier|refusal-return|survived     ] L17150 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_m)
+  [verifier|refusal-return|survived     ] L17154 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", sh_jerr_m)
+  [verifier|refusal-return|survived     ] L17171 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+  [verifier|refusal-return|survived     ] L17192 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", g_res)
+  [verifier|refusal-return|survived     ] L17201 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", cb_err)
+  [verifier|refusal-return|survived     ] L17216 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L17414 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", r_nerr_f)
+  [verifier|refusal-return|survived     ] L17427 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err_rf)
+  [verifier|refusal-return|survived     ] L17479 [verify_federation_disclosure] FEDERATION_POLICY_DENIED     | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+  [verifier|refusal-return|survived     ] L17483 [verify_federation_disclosure] FEDERATION_POLICY_DENIED     | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+  [verifier|refusal-return|survived     ] L17486 [verify_federation_disclosure] FEDERATION_POLICY_DENIED     | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+  [verifier|refusal-return|survived     ] L17501 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", ac_parsed)
+  [verifier|refusal-return|survived     ] L17536 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_f)
+  [verifier|refusal-return|survived     ] L17548 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+wall=172.12s user=365.44s
+exit=0

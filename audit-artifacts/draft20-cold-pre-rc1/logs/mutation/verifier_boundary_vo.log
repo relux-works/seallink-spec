@@ -1,0 +1,35 @@
+Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 194.7s (5 workers): 371/401 killed (92.5%) | semantic_fail=371, exception=0, timeout=0, not_killed=30.
+
+Surviving / unkilled sites:
+  [verifier|boundary      |survived     ] L  191 [_compile_spk_safe] >=->>                        | if isinstance(sh, str) and len(sh) >= 2 and len(sh) % 2 == 0:
+  [verifier|boundary      |survived     ] L 1292 [append] <-><=                        | if self.recovery_fenced_at is not None and int(body["fenced_at"]) < self.recovery_fenced_at:
+  [verifier|boundary      |survived     ] L 1308 [append] <-><=                        | int(body["seq"]) < int(prev_sh_chk["seq"])
+  [verifier|boundary      |survived     ] L 1370 [append] <-><=                        | if ex_hc_ls is not None and (nw_hc_ls is None or int(nw_hc_ls) < int(ex_hc_ls)):
+  [verifier|boundary      |survived     ] L 2898 [_classify_name_update_authorship] >->>=                        | "custody_broken": (idx > 0),
+  [verifier|boundary      |survived     ] L 3290 [resolve_role_policy] >->>=                        | if has_baseline and uh > recent_block_height:
+  [verifier|boundary      |survived     ] L 3618 [_log_seal_freeze_cutoff] <=-><                        | if min_hc is None or brk["h_c"] <= min_hc:
+  [verifier|boundary      |survived     ] L 3625 [_log_seal_freeze_cutoff] <-><=                        | if min_hc is None or brk["h_c"] < min_hc:
+  [verifier|boundary      |survived     ] L 4294 [_check_provisional_auth_clock] <-><=                        | or rb_now < now_chk
+  [verifier|boundary      |survived     ] L 4295 [_check_provisional_auth_clock] <-><=                        | or rb_now < rb_wm
+  [verifier|boundary      |survived     ] L 5410 [_verify_active_binding_custody_and_owner] >=->>                        | if uh >= int(updates[idx - 1]["confirmed_height"]) + self._name_expiry_blocks(chain):
+  [verifier|boundary      |survived     ] L 5427 [_verify_active_binding_custody_and_owner] >=->>                        | if eval_h >= int(updates[-1]["confirmed_height"]) + self._name_expiry_blocks(chain):
+  [verifier|boundary      |survived     ] L 5950 [_has_in_range] <-><=                        | return pos < len(sorted_hs) and sorted_hs[pos] <= hi
+  [verifier|boundary      |survived     ] L 6312 [_abort_rec_invalid] >->>=                        | if h_rtx_chk > h_r:
+  [verifier|boundary      |survived     ] L 6469 [_validate_0x13_onchain] >=->>                        | if len(seen_binding_regs) >= 257:
+  [verifier|boundary      |survived     ] L 6605 [_validate_0x13_onchain] >=->>                        | if offer_idx >= 1 and offer_tx.get("inputs") and not self._tx_spends_outpoint(
+  [verifier|boundary      |survived     ] L 7028 [_add_cand] >->>=                        | and (em_order_idx is None or idx13 > em_order_idx)
+  [verifier|boundary      |survived     ] L 8844 [_validate_trusted_epoch_anchor] <=-><                        | if isinstance(seq_v, bool) or not isinstance(seq_v, int) or not (1 <= seq_v <= self._MAX_0X14_SEQ):
+  [verifier|boundary      |survived     ] L 9342 [_authenticate_predecessor_chain] >=->>                        | if anc_f_hc is not None and any(ah >= anc_f_hc for ah in anc_confirmed_heights):
+  [verifier|boundary      |survived     ] L10088 [verify_log_checkpoint] <=-><                        | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+  [verifier|boundary      |survived     ] L10156 [verify_log_checkpoint] >=->>                        | and int(ex_head["confirmed_height"]) >= freeze_hc
+  [verifier|boundary      |survived     ] L11154 [_check_fraud_ancestry] >=->>                        | over_jump_inc = delta_inc is not None and delta_inc >= 0 and rbp["state_seq"] > rap["state_seq"] + delta_inc
+  [verifier|boundary      |survived     ] L12490 [_compile_t2_owner_spk] >->>=                        | if entries_seen + len(pp["updates"]) > self.max_history_steps:
+  [verifier|boundary      |survived     ] L13311 [verify_statement] >=->>                        | if hc_ep is None or chain.tip_height >= int(hc_ep):
+  [verifier|boundary      |survived     ] L13314 [verify_statement] >=->>                        | if ep_min_hc is not None and chain.tip_height >= ep_min_hc:
+  [verifier|boundary      |survived     ] L13446 [verify_statement] >=->>                        | if min_hc_st is not None and chain.tip_height >= min_hc_st:
+  [verifier|boundary      |survived     ] L13481 [verify_statement] <-><=                        | or h_start_ov < 0
+  [verifier|boundary      |survived     ] L13489 [verify_statement] >=->>                        | if chain.tip_height >= eff_h_ov:
+  [verifier|boundary      |survived     ] L16909 [verify_migration] <=-><                        | or (prev_mig_pos is not None and int(mp["journal_pos"]) <= prev_mig_pos)
+  [verifier|boundary      |survived     ] L17064 [_is_mig_propagate_err] >=->>                        | if h_min_hc is not None and chain.tip_height >= h_min_hc:
+wall=264.07s user=581.50s
+exit=0

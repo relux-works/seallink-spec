@@ -1,0 +1,130 @@
+Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=True] complete in 90.9s (5 workers): 740/865 killed (85.5%) | semantic_fail=740, exception=0, timeout=0, not_killed=125.
+
+Surviving / unkilled sites:
+  [verifier|wrong-code    |survived     ] L  736 [_normalize_qkey] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  886 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  902 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  905 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  909 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  911 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  913 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  916 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  920 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  925 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  928 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L  931 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L 1293 [append] WIRE_INTEGER->WIRE_JSON      | raise ValueError("WIRE_INTEGER")
+  [verifier|wrong-code    |survived     ] L 1298 [append] SESSION_INVALID->WIRE_JSON   | raise ValueError("SESSION_INVALID")
+  [verifier|wrong-code    |survived     ] L 1311 [append] MANIFEST_ROLLBACK->WIRE_JSON | raise ValueError("MANIFEST_ROLLBACK")
+  [verifier|wrong-code    |survived     ] L 1626 [_record_closure_checked] WIRE_SIZE->WIRE_JSON         | return None, code_v if code_v in REGISTERED_REFUSAL_CODES else "WIRE_SIZE"
+  [verifier|wrong-code    |survived     ] L 2437 [check_chain_observation] CHAIN_UNHEALTHY->WIRE_JSON   | return "CHAIN_UNHEALTHY"
+  [verifier|wrong-code    |survived     ] L 2455 [check_chain_observation] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+  [verifier|wrong-code    |survived     ] L 2482 [check_rebracket] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+  [verifier|wrong-code    |survived     ] L 2484 [check_rebracket] CHAIN_OBSERVATION_VOID->WIRE_JSON | return "CHAIN_OBSERVATION_VOID"
+  [verifier|wrong-code    |survived     ] L 2762 [evaluate_single_use_seal] SEAL_UNAVAILABLE->WIRE_JSON  | return "unavailable", "SEAL_UNAVAILABLE", None
+  [verifier|wrong-code    |survived     ] L 2993 [_parse_update_value_jcs_only] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+  [verifier|wrong-code    |survived     ] L 3051 [resolve_name] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return None, "NAME_HISTORY_UNAVAILABLE"
+  [verifier|wrong-code    |survived     ] L 3072 [resolve_name] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return None, "NAME_HISTORY_UNAVAILABLE"
+  [verifier|wrong-code    |survived     ] L 3128 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+  [verifier|wrong-code    |survived     ] L 3130 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+  [verifier|wrong-code    |survived     ] L 3289 [resolve_role_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+  [verifier|wrong-code    |survived     ] L 3545 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|wrong-code    |survived     ] L 3549 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|wrong-code    |survived     ] L 3552 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|wrong-code    |survived     ] L 3563 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+  [verifier|wrong-code    |survived     ] L 4286 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+  [verifier|wrong-code    |survived     ] L 4297 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+  [verifier|wrong-code    |survived     ] L 4891 [verify_owner_command] MANIFEST_MISMATCH->WIRE_JSON | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+  [verifier|wrong-code    |survived     ] L 5400 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|wrong-code    |survived     ] L 5402 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 5405 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|wrong-code    |survived     ] L 5411 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|wrong-code    |survived     ] L 5414 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 5423 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|wrong-code    |survived     ] L 5426 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|wrong-code    |survived     ] L 5428 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|wrong-code    |survived     ] L 5431 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 5433 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|wrong-code    |survived     ] L 5529 [verify_origin_and_status] ORIGIN_UNVERIFIED->WIRE_JSON | return None, "ORIGIN_UNVERIFIED"
+  [verifier|wrong-code    |survived     ] L 5580 [_tx_bt] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return None, "CHAIN_TX_CONSTRUCTION"
+  [verifier|wrong-code    |survived     ] L 5594 [_tx_bt] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return None, "CHAIN_TX_CONSTRUCTION"
+  [verifier|wrong-code    |survived     ] L 5619 [_tx_bt] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+  [verifier|wrong-code    |survived     ] L 5648 [_tx_bt] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return None, "CHAIN_TX_CONSTRUCTION"
+  [verifier|wrong-code    |survived     ] L 5775 [_tx_bt] CRED_ISSUER_CLOSED->WIRE_JSON | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+  [verifier|wrong-code    |survived     ] L 5775 [_tx_bt] JOURNAL_FENCED->WIRE_JSON    | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+  [verifier|wrong-code    |survived     ] L 5775 [_tx_bt] JOURNAL_LOST->WIRE_JSON      | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+  [verifier|wrong-code    |survived     ] L 5814 [_tx_bt] CRED_ISSUER_CLOSED->WIRE_JSON | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+  [verifier|wrong-code    |survived     ] L 5814 [_tx_bt] JOURNAL_FENCED->WIRE_JSON    | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+  [verifier|wrong-code    |survived     ] L 5814 [_tx_bt] JOURNAL_LOST->WIRE_JSON      | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+  [verifier|wrong-code    |survived     ] L 6005 [_inspect_active_rec_seal] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, None, None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 6699 [_apply_0x10_cancel_reb] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return False, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 6880 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 7067 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 7094 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 7128 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 7790 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 7795 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+  [verifier|wrong-code    |survived     ] L 7838 [trace_slot] CRED_ISSUER_CLOSED->WIRE_JSON | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+  [verifier|wrong-code    |survived     ] L 7838 [trace_slot] JOURNAL_FENCED->WIRE_JSON    | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+  [verifier|wrong-code    |survived     ] L 7838 [trace_slot] JOURNAL_LOST->WIRE_JSON      | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+  [verifier|wrong-code    |survived     ] L 7838 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+  [verifier|wrong-code    |survived     ] L 8941 [_check_closures_behind_anchor] LOG_COMPROMISED->WIRE_JSON   | return "LOG_COMPROMISED"
+  [verifier|wrong-code    |survived     ] L 9033 [_verify_0x14_tx_layout_and_spend] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9097 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9142 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9144 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9147 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9155 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9158 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9293 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9330 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9343 [_authenticate_predecessor_chain] CRED_ISSUER_CLOSED->WIRE_JSON | return False, VerifierResult("REFUSE", "CRED_ISSUER_CLOSED"), {}
+  [verifier|wrong-code    |survived     ] L10045 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10091 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10189 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10530 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10533 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10538 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10555 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10622 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11169 [_check_fraud_ancestry] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11173 [_check_fraud_ancestry] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11204 [_check_fraud_ancestry] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11324 [_verify_log_tracked_item] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER", {}
+  [verifier|wrong-code    |survived     ] L11843 [_pick_ob_for_actor] ARTIFACT_POLICY_DENIED->WIRE_JSON | return VerifierResult("REFUSE", "ARTIFACT_POLICY_DENIED")
+  [verifier|wrong-code    |survived     ] L11845 [_pick_ob_for_actor] ARTIFACT_POLICY_DENIED->WIRE_JSON | return VerifierResult("REFUSE", "ARTIFACT_POLICY_DENIED")
+  [verifier|wrong-code    |survived     ] L12444 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|wrong-code    |survived     ] L12450 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|wrong-code    |survived     ] L12491 [_compile_t2_owner_spk] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return VerifierResult("REFUSE", "NAME_HISTORY_UNAVAILABLE")
+  [verifier|wrong-code    |survived     ] L12531 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|wrong-code    |survived     ] L12617 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|wrong-code    |survived     ] L12620 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|wrong-code    |survived     ] L12630 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+  [verifier|wrong-code    |survived     ] L12660 [_compile_t2_owner_spk] NAME_WRITER_UNVERIFIED->WIRE_JSON | return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
+  [verifier|wrong-code    |survived     ] L13214 [verify_statement] DEVICE_UNAUTHORIZED->WIRE_JSON | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+  [verifier|wrong-code    |survived     ] L13312 [verify_statement] CRED_ISSUER_CLOSED->WIRE_JSON | return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
+  [verifier|wrong-code    |survived     ] L13325 [verify_statement] CRED_ISSUER_CLOSED->WIRE_JSON | return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
+  [verifier|wrong-code    |survived     ] L13340 [verify_statement] DEVICE_UNAUTHORIZED->WIRE_JSON | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+  [verifier|wrong-code    |survived     ] L13342 [verify_statement] DEVICE_UNAUTHORIZED->WIRE_JSON | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+  [verifier|wrong-code    |survived     ] L13371 [verify_statement] DEVICE_UNAUTHORIZED->WIRE_JSON | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+  [verifier|wrong-code    |survived     ] L13485 [verify_statement] MANIFEST_MISMATCH->WIRE_JSON | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+  [verifier|wrong-code    |survived     ] L13488 [verify_statement] MANIFEST_MISMATCH->WIRE_JSON | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+  [verifier|wrong-code    |survived     ] L13490 [verify_statement] INVOKE_TIME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_TIME_INVALID")
+  [verifier|wrong-code    |survived     ] L14110 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+  [verifier|wrong-code    |survived     ] L14113 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+  [verifier|wrong-code    |survived     ] L14594 [_verify_contract_and_framework] CONTRACT_CONFIG_MISMATCH->WIRE_JSON | return False, VerifierResult("REFUSE", "CONTRACT_CONFIG_MISMATCH"), {}
+  [verifier|wrong-code    |survived     ] L14699 [_verify_backing_grant_chain] WIRE_MEMBER->WIRE_JSON       | return False, VerifierResult("REFUSE", "WIRE_MEMBER"), {}
+  [verifier|wrong-code    |survived     ] L15378 [commit_result] WIRE_MEMBER->WIRE_JSON       | return VerifierResult("REFUSE", "WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L15380 [commit_result] WIRE_MEMBER->WIRE_JSON       | return VerifierResult("REFUSE", "WIRE_MEMBER")
+  [verifier|wrong-code    |survived     ] L15832 [verify_session_open] SESSION_INVALID->WIRE_JSON   | return VerifierResult("REFUSE", "SESSION_INVALID")
+  [verifier|wrong-code    |survived     ] L16007 [_verify_issuance_anchor_live] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return "CHAIN_TX_CONSTRUCTION"
+  [verifier|wrong-code    |survived     ] L16559 [verify_bearer_session] INVOKE_CONSTRAINT_FAILED->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+  [verifier|wrong-code    |survived     ] L16562 [verify_bearer_session] INVOKE_CONSTRAINT_FAILED->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+  [verifier|wrong-code    |survived     ] L16917 [_is_mig_propagate_err] MANIFEST_ROLLBACK->WIRE_JSON | return isinstance(rc, str) and ( rc.startswith("JOURNAL_") or rc.startswith("CHAIN_") or rc in ("MANIFEST_ROLL
+  [verifier|wrong-code    |survived     ] L16917 [_is_mig_propagate_err] CRED_ISSUER_CLOSED->WIRE_JSON | return isinstance(rc, str) and ( rc.startswith("JOURNAL_") or rc.startswith("CHAIN_") or rc in ("MANIFEST_ROLL
+  [verifier|wrong-code    |survived     ] L16917 [_is_mig_propagate_err] SUBJECT_ENDED->WIRE_JSON     | return isinstance(rc, str) and ( rc.startswith("JOURNAL_") or rc.startswith("CHAIN_") or rc in ("MANIFEST_ROLL
+  [verifier|wrong-code    |survived     ] L17479 [verify_federation_disclosure] FEDERATION_POLICY_DENIED->WIRE_JSON | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+  [verifier|wrong-code    |survived     ] L17483 [verify_federation_disclosure] FEDERATION_POLICY_DENIED->WIRE_JSON | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+  [verifier|wrong-code    |survived     ] L17486 [verify_federation_disclosure] FEDERATION_POLICY_DENIED->WIRE_JSON | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+wall=150.90s user=286.36s
+exit=0

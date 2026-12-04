@@ -75,6 +75,7 @@ def main() -> int:
         n_envs = int(api(f"repos/{args.slug}/environments").get("total_count", -1))
         immutable = api(f"repos/{args.slug}/releases/tags/v1.0.0-draft.20", ".immutable")
         push = api(f"repos/{args.slug}", ".permissions.push")
+        main_protected = api(f"repos/{args.slug}/branches/main", ".protected")
         src = "live gh api"
     else:
         ev = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "logs", "github", "github_repo_protections_2026-12-04.txt")
@@ -91,17 +92,23 @@ def main() -> int:
         n_envs = int(json.loads(after("seallink-spec/environments"))["total_count"])
         immutable = json.loads(after("immutable flag"))["immutable"]
         push = json.loads(after("token permissions on the repo"))["push"]
+        ev2 = os.path.join(os.path.dirname(ev), "branch_main_protection_2026-12-04.txt")
+        main_protected = json.loads(open(ev2, encoding="utf-8").read().split("\n")[1])["protected"] if os.path.isfile(ev2) else None
         src = os.path.relpath(ev, args.repo)
     print(f"\nrepository rulesets (needed to restrict who may create/move/delete `v*` tags): {n_rules}   [{src}]")
     print(f"active rules on branch main: {n_main}")
     print(f"deployment environments (needed to gate the Cloudflare token behind reviewers / tag patterns): {n_envs}")
     print(f"GitHub Release v1.0.0-draft.20 `immutable`: {immutable}")
     print(f"the (non-admin, non-signer) credential used for this audit has push permission: {push}")
+    sig_src = _grep(rel, r"git show origin/main:ALLOWED_SIGNERS")
+    print(f"branch `main` protected: {main_protected}  — yet release.yml:{sig_src[0][0] if sig_src else '?'} takes the tag-signature trust root from "
+          f"`origin/main:ALLOWED_SIGNERS`, so a write-access principal can add its own key on main and then sign a release tag that passes every gate step")
     print()
-    if structural and n_rules == 0 and n_main == 0 and n_envs == 0 and immutable is False:
-        print("CONFIRMED: tag-signature enforcement exists only as steps of the workflow carried by the pushed ref; with 0 rulesets, "
-              "0 protected environments and mutable releases, a write-access principal without the signer key can run a stripped "
-              "workflow with the Cloudflare deploy token, or move tags / replace release assets directly")
+    if structural and n_rules == 0 and n_main == 0 and n_envs == 0 and immutable is False and main_protected is False:
+        print("CONFIRMED: tag-signature enforcement exists only as steps of the workflow carried by the pushed ref, and its trust root "
+              "(ALLOWED_SIGNERS on an unprotected `main`) is writable by any write-access principal; with 0 rulesets, 0 protected "
+              "environments and mutable releases, such a principal can run a stripped workflow with the Cloudflare deploy token, add "
+              "its own signing key, or move tags / replace release assets directly")
         return 0
     print("NOT REPRODUCED: a server-side protection exists or the workflow structure differs")
     return 1

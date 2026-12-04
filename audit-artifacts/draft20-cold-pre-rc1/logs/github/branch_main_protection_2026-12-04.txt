@@ -1,0 +1,6 @@
+## GET repos/relux-works/seallink-spec/branches/main (.protected, .protection)  2026-12-04T18:40:18Z
+{"commit":"e28f381ac290cb6ac3a0d2368449585fa0393f85","name":"main","protected":false,"protection":{"enabled":false,"required_status_checks":{"checks":[],"contexts":[],"enforcement_level":"off"}}}
+## GET repos/relux-works/seallink-spec/git/matching-refs/tags/v1.0.0-draft.20
+{"ref":"refs/tags/v1.0.0-draft.20","sha":"1d191db5894c378440d572cc2910787eae30f064","type":"tag"}
+## ALLOWED_SIGNERS history on main
+a0c9ab7 2026-11-27 U fix: close all 33 confirmed v1.0.0-draft.12 audit findings (8 Blocker, 11 High, 14 Medium/Low)

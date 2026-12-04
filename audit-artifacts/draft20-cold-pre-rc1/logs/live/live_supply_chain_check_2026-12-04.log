@@ -1,4 +1,4 @@
-# live supply-chain check at 2026-12-04T17:41:09Z; repo=seallink-spec-draft20-cold-pre-rc1-4ada8464; bodies -> /tmp/claude-1001/s/391411962084/scratchpad/d20/live/bodies
+# live supply-chain check at 2026-12-04T18:04:36Z; repo=seallink-spec-draft20-cold-pre-rc1-4ada8464; bodies -> /tmp/claude-1001/s/391411962084/scratchpad/d20/live/bodies
 
 ## 1. Release bundles: seallink.org vs GitHub Release
 --- v1.0.0-draft.20 .md: GitHub asset sha256 curl=91a5ad385e17183c urllib=91a5ad385e17183c size=1425974 | .sha256 asset=91a5ad385e17183c | gh API digest=91a5ad385e17183c
@@ -98,4 +98,20 @@ OK        v1.0.0-draft.16 .html: seallink.org archive byte-identical to GitHub a
 OK        v1.0.0-draft.18 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=4650ef1987c6efc1 gh=4650ef1987c6efc1]
 OK        v1.0.0-draft.18 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=77b996b06d225a7c gh=77b996b06d225a7c]
 
-LIVE-CHECK: 58 OK, 12 DEVIATION
+## 5. Client User-Agent matrix on a canonical schema $id URL (same URL, same instant)
+    Python-urllib/3.12                 HTTP 403 text/plain; charset=UTF-8  body=b'error code: 1010\n'
+    Python-urllib/3.14                 HTTP 403 text/plain; charset=UTF-8  body=b'error code: 1010\n'
+    python-requests/2.32.3             HTTP 200 application/schema+json; charset=utf-8
+    Go-http-client/2.0                 HTTP 200 application/schema+json; charset=utf-8
+    reqwest/0.12                       HTTP 200 application/schema+json; charset=utf-8
+    Wget/1.24.5                        HTTP 200 application/schema+json; charset=utf-8
+    curl/8.18.0                        HTTP 200 application/schema+json; charset=utf-8
+    node                               HTTP 200 application/schema+json; charset=utf-8
+    axios/1.7.2                        HTTP 200 application/schema+json; charset=utf-8
+    Java/21.0.1                        HTTP 200 application/schema+json; charset=utf-8
+    okhttp/4.12.0                      HTTP 200 application/schema+json; charset=utf-8
+    Mozilla/5.0 (X11; Linux x86_64)    HTTP 200 application/schema+json; charset=utf-8
+    urllib.request.urlopen() with its default User-Agent -> HTTP 403
+DEVIATION schema $id URL is retrievable by stock HTTP clients incl. Python urllib's default User-Agent  [blocked: ['Python-urllib/3.12', 'Python-urllib/3.14']; urllib default: HTTP 403]
+
+LIVE-CHECK: 58 OK, 13 DEVIATION

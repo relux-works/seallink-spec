@@ -145,6 +145,17 @@ class Ctx:
 
 
 # ---------------------------------------------------------------------- manifest (the gate's own algorithm, re-implemented)
+def ensure_ndjson(c: "Ctx", flavor: str) -> Path:
+    """Canonical Python NDJSON of the release-prep tree (what the gate recomputes live), cached per flavor."""
+    prep = c.work / f"prep-{flavor}"
+    ndjson = c.work / f"prep-{flavor}.ndjson"
+    if not ndjson.exists():
+        tmp = ndjson.with_suffix(".tmp")
+        sh([sys.executable, "-I", "tools/speclint.py", "--require-jsonschema", "--emit-ndjson", str(tmp)], cwd=prep)
+        tmp.rename(ndjson)
+    return ndjson
+
+
 def tree_digest(d: Path) -> str:
     tracked = subprocess.check_output(
         ["git", "ls-files", "-z", "spec/", "profiles/", "schemas/", "registry/", "conformance/schemas/",
@@ -333,9 +344,7 @@ def run_scenario(c: Ctx, flavor: str, name: str, full_deploy: bool = False) -> d
     maint = sd / "maint"
     git(["clone", "-q", "--shared", str(prep), str(maint)], cwd=sd)
     git(["checkout", "-q", "main"], cwd=maint)
-    ndjson = c.work / f"prep-{flavor}.ndjson"
-    if not ndjson.exists():
-        sh([sys.executable, "-I", "tools/speclint.py", "--require-jsonschema", "--emit-ndjson", str(ndjson)], cwd=prep)
+    ndjson = ensure_ndjson(c, flavor)
     m = mut(good_manifest(maint, tag, ndjson))
     if m is not None:
         (maint / "conformance" / "independent-verification.json").write_text(json.dumps(m, indent=2, sort_keys=True) + "\n")
@@ -392,7 +401,7 @@ def cmd_cycle(c: Ctx, flavor: str):
     if d.exists():
         shutil.rmtree(d)
     git(["clone", "-q", "--shared", str(prep), str(d)], cwd=c.work)
-    ndjson = c.work / f"prep-{flavor}.ndjson"
+    ndjson = ensure_ndjson(c, flavor)
     before = tree_digest(d)
     c0 = git(["rev-parse", "HEAD"], cwd=d).stdout.strip()
     m = good_manifest(d, tag, ndjson)
@@ -440,6 +449,8 @@ def main() -> int:
         print("\n".join(r["log"]))
         return 0 if r["as_expected"] else 1
     flavors = a.flavors.split(",")
+    for f in flavors:
+        ensure_ndjson(c, f)
     jobs = [(f, n) for f in flavors for n in SCENARIOS]
     with concurrent.futures.ThreadPoolExecutor(max_workers=a.jobs) as ex:
         rs = list(ex.map(lambda fn: run_scenario(c, fn[0], fn[1], full_deploy=a.full_deploy), jobs))

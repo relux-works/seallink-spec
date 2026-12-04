@@ -180,6 +180,7 @@ def main() -> int:
     ap.add_argument("--repo")
     ap.add_argument("--out", default="")
     ap.add_argument("--tags-all", action="store_true")
+    ap.add_argument("--ua-matrix", action="store_true")
     a = ap.parse_args()
     repo = Path(a.repo).resolve() if a.repo else find_repo(Path(__file__).resolve().parent)
     out = Path(a.out or (Path(os.environ.get("TMPDIR", "/tmp")) / "seallink-live-check")).resolve()
@@ -247,6 +248,24 @@ def main() -> int:
                 s = curl(f"{SITE}/releases/{t}/{name}", out / f"arch__{name}", True)
                 rep.row(s["status"] == "200" and s["sha256"] == digs[name], f"{t} .{ext}: seallink.org archive byte-identical to GitHub asset",
                         f"HTTP {s['status']} site={s['sha256'][:16]} gh={digs[name][:16]}")
+
+    if a.ua_matrix:
+        rep.note("\n## 5. Client User-Agent matrix on a canonical schema $id URL (same URL, same instant)")
+        url = f"{SITE}/releases/{TAG}/schemas/common.schema.json"
+        blocked = []
+        for ua in ("Python-urllib/3.12", "Python-urllib/3.14", "python-requests/2.32.3", "Go-http-client/2.0", "reqwest/0.12", "Wget/1.24.5",
+                   "curl/8.18.0", "node", "axios/1.7.2", "Java/21.0.1", "okhttp/4.12.0", "Mozilla/5.0 (X11; Linux x86_64)"):
+            cp = subprocess.run(["curl", "-sS", "--max-time", "60", "-o", str(out / "ua_body"), "-A", ua, "-w", "%{http_code}\t%{content_type}", url],
+                                capture_output=True, text=True)
+            code, ctype = (cp.stdout.split("\t") + [""])[:2]
+            body = (out / "ua_body").read_bytes()[:60]
+            rep.note(f"    {ua:34s} HTTP {code} {ctype}" + (f"  body={body!r}" if code != "200" else ""))
+            if code != "200":
+                blocked.append(ua)
+        d0 = py(url, out / "ua_urllib_default", ua=None)
+        rep.note(f"    urllib.request.urlopen() with its default User-Agent -> HTTP {d0['status']}")
+        rep.row(not blocked and d0["status"] == "200", "schema $id URL is retrievable by stock HTTP clients incl. Python urllib's default User-Agent",
+                f"blocked: {blocked}; urllib default: HTTP {d0['status']}")
 
     print(f"\nLIVE-CHECK: {rep.ok} OK, {rep.dev} DEVIATION")
     return 0 if rep.dev == 0 else 1

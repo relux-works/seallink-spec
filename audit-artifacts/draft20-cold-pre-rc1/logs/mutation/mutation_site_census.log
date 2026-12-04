@@ -1,0 +1,170 @@
+
+## tools/seallink_verifier.py   enumerated sites: {'boundary': 401, 'logic': 985, 'refusal-return': 1345, 'wrong-code': 865}
+  registered refusal-code string literals :  1755   mutated by `wrong-code`:   865   NOT mutated:   890
+        715  in self-test / harness helper (excluded by design)
+        117  assignment inside a function (`code = "CODE"`, tuple/dict value)
+         44  comparison operand (`x == "CODE"`, `in (...)`)
+          9  module-level table / constant
+          5  default argument / decorator
+  refusing return/raise statements        :  1419   mutated by `refusal-return`:  1345   NOT mutated:    74
+         71  `return None` classified as tail / except / null-guard (excluded by design)
+          2  `return VerifierResult(<non-literal verdict>, …)` / other call
+          1  raise KeyError (not ValueError/RuntimeError/PermissionError, no code literal)
+  < <= > >= operators                     :   405   mutated by `boundary`:   401   (== / != never mutated: 1502)
+  and / or connectives                    :  2406   mutated by `logic`:   985
+        806  MUTATED      if-test
+        145  MUTATED      assign-value
+         15  MUTATED      return-value
+         10  MUTATED      call-argument
+          7  MUTATED      ternary-test
+          2  MUTATED      comprehension
+        997  not mutated  if-test / boolean-valued
+        137  not mutated  assign-value / boolean-valued
+         62  not mutated  call-argument / boolean-valued
+         56  not mutated  assign-value / value-fallback (`a or default`)
+         49  not mutated  ternary-test / boolean-valued
+         45  not mutated  return-value / boolean-valued
+         30  not mutated  call-argument / value-fallback (`a or default`)
+         24  not mutated  comprehension / boolean-valued
+         11  not mutated  assert / boolean-valued
+          2  not mutated  return-value / value-fallback (`a or default`)
+          2  not mutated  other / value-fallback (`a or default`)
+          2  not mutated  while-test / boolean-valued
+          2  not mutated  ternary-test / value-fallback (`a or default`)
+          1  not mutated  if-test / value-fallback (`a or default`)
+          1  not mutated  comprehension / value-fallback (`a or default`)
+
+## tools/seallink_ref.py   enumerated sites: {'boundary': 300, 'logic': 248, 'refusal-return': 493, 'wrong-code': 182}
+  registered refusal-code string literals :   521   mutated by `wrong-code`:   182   NOT mutated:   339
+        329  in self-test / harness helper (excluded by design)
+          6  argument of a call statement (`errs.append("CODE")`, helper call)
+          4  inside a compound-statement header / assert
+  refusing return/raise statements        :   552   mutated by `refusal-return`:   493   NOT mutated:    59
+         58  `return None` classified as tail / except / null-guard (excluded by design)
+          1  raise _JsonConstantError (not ValueError/RuntimeError/PermissionError, no code literal)
+  < <= > >= operators                     :   315   mutated by `boundary`:   300   (== / != never mutated: 581)
+  and / or connectives                    :   601   mutated by `logic`:   248
+        208  MUTATED      if-test
+         19  MUTATED      assign-value
+         15  MUTATED      return-value
+          4  MUTATED      call-argument
+          2  MUTATED      ternary-test
+        299  not mutated  if-test / boolean-valued
+         25  not mutated  return-value / boolean-valued
+         11  not mutated  call-argument / boolean-valued
+          6  not mutated  assign-value / boolean-valued
+          5  not mutated  comprehension / boolean-valued
+          3  not mutated  while-test / boolean-valued
+          2  not mutated  return-value / value-fallback (`a or default`)
+          2  not mutated  call-argument / value-fallback (`a or default`)
+
+## tools/nc_rpc_adapter.py   enumerated sites: {'boundary': 60, 'logic': 74, 'refusal-return': 33}
+  registered refusal-code string literals :    22   mutated by `wrong-code`:     0   NOT mutated:    22
+         22  in self-test / harness helper (excluded by design)
+  refusing return/raise statements        :    39   mutated by `refusal-return`:    33   NOT mutated:     6
+          6  `return None` classified as tail / except / null-guard (excluded by design)
+  < <= > >= operators                     :    60   mutated by `boundary`:    60   (== / != never mutated: 97)
+  and / or connectives                    :   275   mutated by `logic`:    74
+         54  MUTATED      if-test
+         12  MUTATED      assign-value
+          4  MUTATED      return-value
+          4  MUTATED      comprehension
+        152  not mutated  if-test / boolean-valued
+         12  not mutated  call-argument / boolean-valued
+          9  not mutated  assign-value / value-fallback (`a or default`)
+          6  not mutated  call-argument / value-fallback (`a or default`)
+          5  not mutated  assign-value / boolean-valued
+          4  not mutated  return-value / boolean-valued
+          4  not mutated  ternary-test / boolean-valued
+          3  not mutated  other / value-fallback (`a or default`)
+          3  not mutated  comprehension / boolean-valued
+          2  not mutated  comprehension / value-fallback (`a or default`)
+          1  not mutated  return-value / value-fallback (`a or default`)
+
+## Probing 36 un-enumerated refusal-code literals with the FULL oracle (same substitution the `wrong-code` operator uses)
+  SURVIVED tools/seallink_verifier.py:7748 [trace_slot] SEAL_SPENT -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | "SEAL_SPENT",
+  killed   tools/seallink_verifier.py:16293 [_validate_session_backing_grant] CRED_ISSUER_CLOSED -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | "CRED_ISSUER_CLOSED",
+  killed   tools/seallink_verifier.py:14829 [_verify_backing_grant_chain] CRED_ISSUER_CLOSED -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | "CRED_ISSUER_CLOSED",
+  killed   tools/seallink_verifier.py:13004 [verify_termination] CRED_ISSUER_CLOSED -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | cl_t = journal.lookup_closure(role_subj_t, cause="CRED_ISSUER_CLOSED")
+  killed   tools/seallink_verifier.py:10245 [verify_log_checkpoint] LOG_COMPROMISED -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | "LOG_COMPROMISED",
+  killed   tools/seallink_verifier.py:13440 [verify_statement] CRED_ISSUER_CLOSED -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | cl_st = journal.lookup_closure(role_subj_st, cause="CRED_ISSUER_CLOSED")
+  killed   tools/seallink_verifier.py:4045 [verify_set_entry] MANIFEST_MISMATCH -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | unpinned_err="MANIFEST_MISMATCH",
+  SURVIVED tools/seallink_verifier.py:11744 [verify_artifact_ticket] CHAIN_NODE_DISAGREEMENT -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | "CHAIN_NODE_DISAGREEMENT",
+  killed   tools/seallink_verifier.py:12091 [verify_artifact_ticket] TICKET_PROOF_INVALID -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | first_non_veto_err = "TICKET_PROOF_INVALID"
+  SURVIVED tools/seallink_verifier.py:12014 [verify_artifact_ticket] TICKET_PROOF_INVALID -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | proof_err="TICKET_PROOF_INVALID",
+  SURVIVED tools/seallink_verifier.py:13669 [_check_target_authority] SERVICE_PROVIDER_UNBOUND -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | err_mb = "SERVICE_PROVIDER_UNBOUND" if o_merr == "MANIFEST_UNAVAILABLE" else (o_merr or "S
+  SURVIVED tools/seallink_verifier.py:11354 [_verify_log_tracked_item] CRED_ISSUER_CLOSED -> WIRE_JSON | assignment inside a function (`code = "CODE"`, tuple/dict value) | "CRED_ISSUER_CLOSED",
+  killed   tools/seallink_verifier.py:11303 [_verify_log_tracked_item] CHAIN_FRAME_INVALID -> WIRE_JSON | default argument / decorator | proof_err: str = "CHAIN_FRAME_INVALID",
+  SURVIVED tools/seallink_verifier.py:9532 [_check_smt_denial] LOG_ENTRY_REVOKED -> WIRE_JSON | default argument / decorator | revoked_err: str = "LOG_ENTRY_REVOKED",
+  killed   tools/seallink_verifier.py:9531 [_check_smt_denial] CHAIN_FRAME_INVALID -> WIRE_JSON | default argument / decorator | proof_err: str = "CHAIN_FRAME_INVALID",
+  SURVIVED tools/seallink_verifier.py:11304 [_verify_log_tracked_item] LOG_ENTRY_REVOKED -> WIRE_JSON | default argument / decorator | revoked_err: str = "LOG_ENTRY_REVOKED",
+  killed   tools/seallink_verifier.py:11306 [_verify_log_tracked_item] CRED_WINDOW_CLOSED -> WIRE_JSON | default argument / decorator | heartbeat_err: str = "CRED_WINDOW_CLOSED",
+  SURVIVED tools/seallink_verifier.py:10484 [<module>] WIRE_DUPLICATE -> WIRE_JSON | module-level table / constant | "WIRE_DUPLICATE",
+  SURVIVED tools/seallink_verifier.py:10491 [<module>] NAME_VALUE_INVALID -> WIRE_JSON | module-level table / constant | "NAME_VALUE_INVALID",
+  SURVIVED tools/seallink_verifier.py:10490 [<module>] NAME_NOT_FOUND -> WIRE_JSON | module-level table / constant | "NAME_NOT_FOUND",
+  killed   tools/seallink_verifier.py:10485 [<module>] CHAIN_SCRIPT_UNSUPPORTED -> WIRE_JSON | module-level table / constant | "CHAIN_SCRIPT_UNSUPPORTED",
+  SURVIVED tools/seallink_verifier.py:10486 [<module>] NAME_OWNER_MISMATCH -> WIRE_JSON | module-level table / constant | "NAME_OWNER_MISMATCH",
+  SURVIVED tools/seallink_verifier.py:10487 [<module>] NAME_ROLE_CHANGED -> WIRE_JSON | module-level table / constant | "NAME_ROLE_CHANGED",
+  SURVIVED tools/seallink_verifier.py:10489 [<module>] CRED_ISSUER_CLOSED -> WIRE_JSON | module-level table / constant | "CRED_ISSUER_CLOSED",
+  killed   tools/seallink_verifier.py:10483 [<module>] WIRE_SIGNATURE -> WIRE_JSON | module-level table / constant | "WIRE_SIGNATURE",
+  SURVIVED tools/seallink_verifier.py:10488 [<module>] NAME_WRITER_UNVERIFIED -> WIRE_JSON | module-level table / constant | "NAME_WRITER_UNVERIFIED",
+  SURVIVED tools/seallink_ref.py:378 [_collect_depth_and_value_errors] WIRE_NUMBER -> WIRE_JSON | argument of a call statement (`errs.append("CODE")`, helper call) | errs.add("WIRE_NUMBER")
+  SURVIVED tools/seallink_ref.py:393 [_collect_depth_and_value_errors] WIRE_STRING -> WIRE_JSON | argument of a call statement (`errs.append("CODE")`, helper call) | errs.add("WIRE_STRING")
+  killed   tools/seallink_ref.py:384 [_collect_depth_and_value_errors] WIRE_STRING -> WIRE_JSON | argument of a call statement (`errs.append("CODE")`, helper call) | errs.add("WIRE_STRING")
+  killed   tools/seallink_ref.py:373 [_collect_depth_and_value_errors] WIRE_VALUE -> WIRE_JSON | argument of a call statement (`errs.append("CODE")`, helper call) | errs.add("WIRE_VALUE")
+  SURVIVED tools/seallink_ref.py:396 [_collect_depth_and_value_errors] WIRE_VALUE -> WIRE_JSON | argument of a call statement (`errs.append("CODE")`, helper call) | errs.add("WIRE_VALUE")
+  killed   tools/seallink_ref.py:642 [jcs_validate] WIRE_NUMBER -> WIRE_JSON | argument of a call statement (`errs.append("CODE")`, helper call) | val_errs.add("WIRE_NUMBER")
+  killed   tools/seallink_ref.py:644 [jcs_validate] WIRE_STRING -> WIRE_JSON | inside a compound-statement header / assert | for code in ("WIRE_SIZE", "WIRE_VALUE", "WIRE_NUMBER", "WIRE_STRING"):
+  SURVIVED tools/seallink_ref.py:644 [jcs_validate] WIRE_SIZE -> WIRE_JSON | inside a compound-statement header / assert | for code in ("WIRE_SIZE", "WIRE_VALUE", "WIRE_NUMBER", "WIRE_STRING"):
+  killed   tools/seallink_ref.py:644 [jcs_validate] WIRE_NUMBER -> WIRE_JSON | inside a compound-statement header / assert | for code in ("WIRE_SIZE", "WIRE_VALUE", "WIRE_NUMBER", "WIRE_STRING"):
+  killed   tools/seallink_ref.py:644 [jcs_validate] WIRE_VALUE -> WIRE_JSON | inside a compound-statement header / assert | for code in ("WIRE_SIZE", "WIRE_VALUE", "WIRE_NUMBER", "WIRE_STRING"):
+
+  18/36 probed un-enumerated literals SURVIVE the full oracle (speclint incl. self-tests and meta-tests)
+
+## Probing 42 boolean-valued connectives that the `logic` operator skips (and <-> or), FULL oracle
+  exception tools/seallink_verifier.py:17188 [verify_federation_disclosure] or -> and (if-test) | if not isinstance(policy, dict) or not isinstance(peer_ctx, dict):
+  exception tools/seallink_verifier.py:10022 [verify_log_checkpoint] and -> or (if-test) | if ex_head is not None and isinstance(ex_head.get("root_log_id"), str):
+  exception tools/seallink_verifier.py:10701 [_auth_cp] and -> or (if-test) | if f_hc is not None and h_c >= f_hc:
+  exception tools/seallink_verifier.py:3199 [resolve_name] or -> and (if-test) | if at_height is None or int(uh_conf) <= at_height:
+  survived  tools/seallink_verifier.py:4292 [_check_provisional_auth_clock] or -> and (if-test) | or not isinstance(rb_wm, int)
+  exception tools/seallink_verifier.py:2145 [_check_wire_semantics_pre_key] and -> or (if-test) | if isinstance(w, dict) and "not_after_height" in w and w["not_after_height"] <= w["not_before_height
+  survived  tools/seallink_verifier.py:9840 [_verify_0x14_utxo_chain] and -> or (if-test) | if isinstance(cand_tid, str) and self._decode_opreturn_tx(cand_tx, chain=chain, expected_action="0x1
+  exception tools/seallink_verifier.py:2173 [_check_wire_semantics_pre_key] and -> or (if-test) | if isinstance(av, dict) and isinstance(av.get("locators"), list):
+  survived  tools/seallink_verifier.py:9216 [_authenticate_predecessor_chain] or -> and (if-test) | or ex_pred["role"] != role
+  survived  tools/seallink_verifier.py:14489 [_verify_contract_and_framework] or -> and (if-test) | and ("not_after_height" not in cw_chk or cw_chk["not_after_height"] > fww["not_after_height"])
+  survived  tools/seallink_verifier.py:6301 [_promote_pending_rec] or -> and (if-test) | if rec_name is None or cand_nrec_0c is None:
+  killed    tools/seallink_verifier.py:215 [_same_actor_reg] and -> or (return-value) | return isinstance(a, dict) and isinstance(b, dict) and a.get("name") == b.get("name") and a.get("reg
+  exception tools/seallink_verifier.py:528 [_collect_curve_key_errors] and -> or (if-test) | if fn is not None and isinstance(obj.get("key_hex"), str) and not fn(obj["key_hex"]):
+  killed    tools/seallink_verifier.py:3084 [resolve_name] or -> and (if-test) | if not isinstance(pinp, dict) or pinp.get("txid") != updates[idx - 1].get("txid") or pinp.get("vout"
+  exception tools/seallink_ref.py:2924 [encode_opreturn] or -> and (if-test) | or not (0 <= delay_blocks <= 0xFFFFFFFF)
+  survived  tools/seallink_ref.py:4601 [verify_legacy_firstupdate_proof] or -> and (if-test) | or not isinstance(cb_tx_hex, str) or not HEX_EVEN_LOWER_RE.match(cb_tx_hex)
+  exception tools/seallink_ref.py:1758 [fido2_verify_entry] and -> or (if-test) | if "crossOrigin" in cd_obj and cd_obj["crossOrigin"] is not False:
+  killed    tools/seallink_ref.py:2952 [decode_opreturn] or -> and (if-test) | if len(script) < 42 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
+  killed    tools/seallink_ref.py:4359 [verify_segwit_name_update_proof] or -> and (if-test) | not isinstance(tx_index, int) or isinstance(tx_index, bool) or tx_index < 1
+  killed    tools/seallink_ref.py:4359 [verify_segwit_name_update_proof] or -> and (if-test) | not isinstance(tx_index, int) or isinstance(tx_index, bool) or tx_index < 1
+  exception tools/seallink_ref.py:1018 [ed25519_verify] or -> and (if-test) | if a_pt is None or r_pt is None or _ed_is_small_order(a_pt) or _ed_is_small_order(r_pt):
+  killed    tools/seallink_ref.py:4871 [verify_namecoin_auxpow] or -> and (if-test) | if not isinstance(header_hex, str) or len(header_hex) != 160 or not HEX_EVEN_LOWER_RE.match(header_h
+  killed    tools/seallink_ref.py:4493 [_verify_p2wsh_multisig_witness] or -> and (if-test) | if len(w_items) != m_req + 2 or w_items[0] != b"" or w_items[-1] != ws_bytes:
+  killed    tools/seallink_ref.py:2944 [encode_opreturn] or -> and (if-test) | if not isinstance(pointer_hex, str) or not HEX64_RE.match(pointer_hex):
+  survived  tools/seallink_ref.py:4888 [verify_namecoin_auxpow] or -> and (if-test) | or not isinstance(pcb_hex, str) or not HEX_EVEN_LOWER_RE.match(pcb_hex)
+  killed    tools/seallink_ref.py:873 [is_valid_rp_id] and -> or (return-value) | return isinstance(rp_id, str) and 3 <= len(rp_id) <= 253 and bool(RP_ID_RE.match(rp_id))
+  killed    tools/seallink_ref.py:2882 [encode_opreturn] or -> and (if-test) | or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)
+  killed    tools/seallink_ref.py:4795 [_check_namecoin_version_rules] or -> and (if-test) | if legacy_before != -1 and (height is None or height >= legacy_before):
+  killed    tools/nc_rpc_adapter.py:1182 [_txd_to_view] and -> or (if-test) | if prev_vout == 1 and prev_op_h is not None:
+  killed    tools/nc_rpc_adapter.py:536 [_expand_delegate_range_outpoints] and -> or (if-test) | if _is_hex64(txid) and _is_uint32(first) and isinstance(cnt, int) and not isinstance(cnt, bool) and 
+  exception tools/nc_rpc_adapter.py:2296 [build_chain_view] or -> and (if-test) | if h_tx is None or not isinstance(opret_h, str):
+  exception tools/nc_rpc_adapter.py:285 [_collect_wire_hints] and -> or (if-test) | and (
+  killed    tools/nc_rpc_adapter.py:895 [_active_confirmed_height] and -> or (if-test) | if "confirmations" in hdr and int(hdr["confirmations"]) <= 0:
+  killed    tools/nc_rpc_adapter.py:421 [_collect_wire_hints] or -> and (if-test) | if head_k == "__no_enqueue__" or (head_k is not None and obj.get(head_k) is not None):
+  killed    tools/nc_rpc_adapter.py:536 [_expand_delegate_range_outpoints] and -> or (if-test) | if _is_hex64(txid) and _is_uint32(first) and isinstance(cnt, int) and not isinstance(cnt, bool) and 
+  killed    tools/nc_rpc_adapter.py:1733 [_continuation_vouts_for_spender] and -> or (if-test) | elif dec["action"] == "0x14" and 1 in out_by_n and out_by_n[1] != sl.P2A_SCRIPTPUBKEY.hex():
+  exception tools/nc_rpc_adapter.py:902 [_active_confirmed_height] and -> or (if-test) | if isinstance(raw_mt, int) and not isinstance(raw_mt, bool) and raw_mt > 0:
+  exception tools/nc_rpc_adapter.py:2050 [build_chain_view] and -> or (if-test) | and not isinstance(u_trunc.get("confirmations"), bool)
+  survived  tools/nc_rpc_adapter.py:1469 [_discover_name_lineages] and -> or (ternary-test) | hint_h = int(raw_h) if isinstance(raw_h, int) and not isinstance(raw_h, bool) else 10**12
+  killed    tools/nc_rpc_adapter.py:1170 [_txd_to_view] and -> or (assign-value) | prev_out_present = known_txids is not None and prev_txid in known_txids
+  exception tools/nc_rpc_adapter.py:2483 [pre_effect_recheck] and -> or (if-test) | if tx_entry and str(op_vout) in tx_entry.get("outputs", {}):
+  exception tools/nc_rpc_adapter.py:887 [_active_confirmed_height] and -> or (if-test) | if confirmations is not None and int(confirmations) <= 0:
+
+  outcomes of 42 skipped connectives under the full oracle: {'exception': 16, 'survived': 8, 'killed': 18}
+
+CENSUS: 1047/2298 registered refusal-code literals in the three audited files are `wrong-code` mutation sites; 185 literals outside self-test helpers are never mutated
