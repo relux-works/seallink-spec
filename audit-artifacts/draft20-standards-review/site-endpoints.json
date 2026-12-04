@@ -1,0 +1,1059 @@
+[
+  {
+    "path": "/decisions/",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/decisions/",
+    "bytes": 29077,
+    "sha256": "dfa1726379d1d412fe28a89696f1f737e4d6b57d9ae3092a0bc8da0206c6ea43",
+    "local_sha256": "dfa1726379d1d412fe28a89696f1f737e4d6b57d9ae3092a0bc8da0206c6ea43",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=0, must-revalidate",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/decisions/ADR-021-self-describing-0x13-and-0x0c-recovery",
+    "bytes": 16371,
+    "sha256": "0cfaaff3f004a4f95253762dba7bc4c01a25ed3c7b91a18380213f7388de905d",
+    "local_sha256": "0cfaaff3f004a4f95253762dba7bc4c01a25ed3c7b91a18380213f7388de905d",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=0, must-revalidate",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/",
+    "bytes": 5246,
+    "sha256": "76e4bf8053cfa131797205f4d62a6b38aefbff133478723ec4a06055afbe7f33",
+    "local_sha256": "76e4bf8053cfa131797205f4d62a6b38aefbff133478723ec4a06055afbe7f33",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/conformance/schemas/chainview.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/conformance/schemas/chainview.schema.json",
+    "bytes": 19503,
+    "sha256": "b15f22b54d26fc01b9e82d4b864ce83ef438e58afd89cad1f48ea4bb0232a057",
+    "local_sha256": "b15f22b54d26fc01b9e82d4b864ce83ef438e58afd89cad1f48ea4bb0232a057",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/conformance/schemas/chainview.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/conformance/schemas/chainview.schema.json",
+    "bytes": 19503,
+    "sha256": "b15f22b54d26fc01b9e82d4b864ce83ef438e58afd89cad1f48ea4bb0232a057",
+    "local_sha256": "b15f22b54d26fc01b9e82d4b864ce83ef438e58afd89cad1f48ea4bb0232a057",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=300",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10",
+    "bytes": 935956,
+    "sha256": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+    "local_sha256": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.md",
+    "bytes": 665732,
+    "sha256": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+    "local_sha256": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11",
+    "bytes": 1076672,
+    "sha256": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+    "local_sha256": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11.md",
+    "bytes": 768478,
+    "sha256": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+    "local_sha256": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12",
+    "bytes": 1121927,
+    "sha256": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+    "local_sha256": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12.md",
+    "bytes": 802645,
+    "sha256": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+    "local_sha256": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13",
+    "bytes": 1226517,
+    "sha256": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+    "local_sha256": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13.md",
+    "bytes": 882105,
+    "sha256": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+    "local_sha256": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14",
+    "bytes": 1276619,
+    "sha256": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+    "local_sha256": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14.md",
+    "bytes": 921925,
+    "sha256": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+    "local_sha256": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15",
+    "bytes": 1383521,
+    "sha256": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+    "local_sha256": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15.md",
+    "bytes": 1002235,
+    "sha256": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+    "local_sha256": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16",
+    "bytes": 1331788,
+    "sha256": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+    "local_sha256": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16.md",
+    "bytes": 962811,
+    "sha256": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+    "local_sha256": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17",
+    "bytes": 1410052,
+    "sha256": "5e979e5865ec84b3513c4bd3b7c9693e6ed821d237b6a81cea23f880702f01a4",
+    "local_sha256": "5e979e5865ec84b3513c4bd3b7c9693e6ed821d237b6a81cea23f880702f01a4",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": null,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17.md",
+    "bytes": 1023103,
+    "sha256": "c737899116e6dd868fd3301d50052c5b6318d046b4e6aa47d0bfac900141d314",
+    "local_sha256": "c737899116e6dd868fd3301d50052c5b6318d046b4e6aa47d0bfac900141d314",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": null,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18",
+    "bytes": 1442622,
+    "sha256": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+    "local_sha256": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md",
+    "bytes": 1042171,
+    "sha256": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+    "local_sha256": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19",
+    "bytes": 1825689,
+    "sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+    "local_sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.md",
+    "bytes": 1325925,
+    "sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+    "local_sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.2/seallink-spec-v1.0.0-draft.2.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.2/seallink-spec-v1.0.0-draft.2",
+    "bytes": 637050,
+    "sha256": "a1cbf34050fece1aaf9a11ddd8548188265a8dd2a45b54d6e42d96eeaa3e315c",
+    "local_sha256": "a1cbf34050fece1aaf9a11ddd8548188265a8dd2a45b54d6e42d96eeaa3e315c",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": null,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.2/seallink-spec-v1.0.0-draft.2.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.2/seallink-spec-v1.0.0-draft.2.md",
+    "bytes": 441383,
+    "sha256": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+    "local_sha256": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20",
+    "bytes": 1958056,
+    "sha256": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+    "local_sha256": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md",
+    "bytes": 1425974,
+    "sha256": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+    "local_sha256": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3",
+    "bytes": 696494,
+    "sha256": "08c07aefb61c83a23e0f63db7a9639d00e72585415d511a95c6b2e3d4553a643",
+    "local_sha256": "08c07aefb61c83a23e0f63db7a9639d00e72585415d511a95c6b2e3d4553a643",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1",
+    "release_asset_equal": false,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.md",
+    "bytes": 480389,
+    "sha256": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+    "local_sha256": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4",
+    "bytes": 700868,
+    "sha256": "9be8198366a6c0a6b48aaae550f1c2b4fa41829e5fa4be26d758e42ea7c37791",
+    "local_sha256": "9be8198366a6c0a6b48aaae550f1c2b4fa41829e5fa4be26d758e42ea7c37791",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068",
+    "release_asset_equal": false,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4.md",
+    "bytes": 484730,
+    "sha256": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+    "local_sha256": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5",
+    "bytes": 704629,
+    "sha256": "325b6dd9d54cd6fc9d93031086900e99065076ad2dd51d5b9976851c166d1de7",
+    "local_sha256": "325b6dd9d54cd6fc9d93031086900e99065076ad2dd51d5b9976851c166d1de7",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071",
+    "release_asset_equal": false,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5.md",
+    "bytes": 487867,
+    "sha256": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+    "local_sha256": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6",
+    "bytes": 707700,
+    "sha256": "3c4ce23114c4ae9b66be897234e1c1461bf99ac3d9060de54864d9b53c961bd6",
+    "local_sha256": "3c4ce23114c4ae9b66be897234e1c1461bf99ac3d9060de54864d9b53c961bd6",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7",
+    "release_asset_equal": false,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6.md",
+    "bytes": 490276,
+    "sha256": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+    "local_sha256": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7",
+    "bytes": 842766,
+    "sha256": "9e7472daaf02e14a796f40f5375a4c31749e7e91bd074f3df29b922ee953eb7b",
+    "local_sha256": "9e7472daaf02e14a796f40f5375a4c31749e7e91bd074f3df29b922ee953eb7b",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe",
+    "release_asset_equal": false,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7.md",
+    "bytes": 592638,
+    "sha256": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+    "local_sha256": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8",
+    "bytes": 897271,
+    "sha256": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+    "local_sha256": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8.md",
+    "bytes": 636128,
+    "sha256": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+    "local_sha256": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9.html",
+    "http": [
+      308,
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9",
+    "bytes": 905908,
+    "sha256": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+    "local_sha256": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+    "equal": true,
+    "content_type": "text/html; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9.md",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9.md",
+    "bytes": 642878,
+    "sha256": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+    "local_sha256": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+    "equal": true,
+    "content_type": "text/markdown; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*",
+    "release_asset_sha256": "sha256:e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+    "release_asset_equal": true,
+    "sidecar_http": [
+      200
+    ],
+    "sidecar_equal": true
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/card.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/card.schema.json",
+    "bytes": 3169,
+    "sha256": "d903310356ab8bc2952bdb3911068af284a2bc4e1809afef3530540f113b280e",
+    "local_sha256": "d903310356ab8bc2952bdb3911068af284a2bc4e1809afef3530540f113b280e",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/common.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/common.schema.json",
+    "bytes": 37445,
+    "sha256": "37cd0f7a5c61942c8a06cb2e516bb810b87bb60fd94df440f00be0f3aed3bf2a",
+    "local_sha256": "37cd0f7a5c61942c8a06cb2e516bb810b87bb60fd94df440f00be0f3aed3bf2a",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/contract.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/contract.schema.json",
+    "bytes": 12785,
+    "sha256": "0bef3e2e407f54b0973554c2920f9b26a64cb7fd268ea84ebc5f0b2b8ac9b57f",
+    "local_sha256": "0bef3e2e407f54b0973554c2920f9b26a64cb7fd268ea84ebc5f0b2b8ac9b57f",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/credential.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/credential.schema.json",
+    "bytes": 15171,
+    "sha256": "4d55b5c2a7c21a617b05c654f5c16f5413127eb11ee0761d656d9367e04c745b",
+    "local_sha256": "4d55b5c2a7c21a617b05c654f5c16f5413127eb11ee0761d656d9367e04c745b",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/grant.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/grant.schema.json",
+    "bytes": 19441,
+    "sha256": "a2d5b52c2dcb9302a6ec0ada28c53e32183bff40f948ae2dc444adee39cd6482",
+    "local_sha256": "a2d5b52c2dcb9302a6ec0ada28c53e32183bff40f948ae2dc444adee39cd6482",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/guardian.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/guardian.schema.json",
+    "bytes": 15885,
+    "sha256": "51ca3d129cd4db0a143738e57cebcf668deb638182996e21af52abab0d72c0c9",
+    "local_sha256": "51ca3d129cd4db0a143738e57cebcf668deb638182996e21af52abab0d72c0c9",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/invocation.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/invocation.schema.json",
+    "bytes": 58891,
+    "sha256": "4ffb6cc29c8283e7036ada6a1397bf647573d7a19022c76b8512eace7d9c7aa4",
+    "local_sha256": "4ffb6cc29c8283e7036ada6a1397bf647573d7a19022c76b8512eace7d9c7aa4",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/log.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/log.schema.json",
+    "bytes": 30022,
+    "sha256": "430d639c10d3a5baea988ede7025acc8046afe7c7f89d7b1cca60a148edfe688",
+    "local_sha256": "430d639c10d3a5baea988ede7025acc8046afe7c7f89d7b1cca60a148edfe688",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/manifest.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/manifest.schema.json",
+    "bytes": 34575,
+    "sha256": "6d658076e8d802c8df6dbff8d6cba4229c8b03b6233f95accce407046a9aae42",
+    "local_sha256": "6d658076e8d802c8df6dbff8d6cba4229c8b03b6233f95accce407046a9aae42",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/name-value.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/name-value.schema.json",
+    "bytes": 4097,
+    "sha256": "054d984e64e9fccf70681f4ab79e1ce3243c952c4d52df28fde3bfb727a25e79",
+    "local_sha256": "054d984e64e9fccf70681f4ab79e1ce3243c952c4d52df28fde3bfb727a25e79",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/origin.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/origin.schema.json",
+    "bytes": 7892,
+    "sha256": "4c71b8f9970fc5429cabd992506a2723375e0b960c225dbd8b9b758313fe13e2",
+    "local_sha256": "4c71b8f9970fc5429cabd992506a2723375e0b960c225dbd8b9b758313fe13e2",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/profile-agent.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/profile-agent.schema.json",
+    "bytes": 7283,
+    "sha256": "b8d974b996ebb42bd96328f7d0a98d0a3985475e37345da215a5dc23fc79d763",
+    "local_sha256": "b8d974b996ebb42bd96328f7d0a98d0a3985475e37345da215a5dc23fc79d763",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/profile-artifact.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/profile-artifact.schema.json",
+    "bytes": 22379,
+    "sha256": "e39068ac20eda729e2fd3930330854b354fb3b11ea0abf6545dc37e7fbc6bae4",
+    "local_sha256": "e39068ac20eda729e2fd3930330854b354fb3b11ea0abf6545dc37e7fbc6bae4",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/profile-mail.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/profile-mail.schema.json",
+    "bytes": 4706,
+    "sha256": "2e7f80088af16fad05ee098ca27a772fba56cc05ebb07b8b3aaf1e33c1aa7843",
+    "local_sha256": "2e7f80088af16fad05ee098ca27a772fba56cc05ebb07b8b3aaf1e33c1aa7843",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  },
+  {
+    "path": "/releases/v1.0.0-draft.20/schemas/runner-contract.schema.json",
+    "http": [
+      200
+    ],
+    "final": "https://seallink.org/releases/v1.0.0-draft.20/schemas/runner-contract.schema.json",
+    "bytes": 191094,
+    "sha256": "687680298898a95917bd774af65ad3d3d4977b6277d9c3a40f57cdd4588441f5",
+    "local_sha256": "687680298898a95917bd774af65ad3d3d4977b6277d9c3a40f57cdd4588441f5",
+    "equal": true,
+    "content_type": "application/schema+json; charset=utf-8",
+    "cache_control": "public, max-age=31536000, immutable",
+    "access_control_allow_origin": "*"
+  }
+]

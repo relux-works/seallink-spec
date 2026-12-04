@@ -1,0 +1,43 @@
+schemas/card.schema.json: https://json-schema.org/draft/2020-12/schema, 1 definitions
+schemas/common.schema.json: https://json-schema.org/draft/2020-12/schema, 60 definitions
+schemas/contract.schema.json: https://json-schema.org/draft/2020-12/schema, 8 definitions
+schemas/credential.schema.json: https://json-schema.org/draft/2020-12/schema, 4 definitions
+schemas/grant.schema.json: https://json-schema.org/draft/2020-12/schema, 4 definitions
+schemas/guardian.schema.json: https://json-schema.org/draft/2020-12/schema, 6 definitions
+schemas/invocation.schema.json: https://json-schema.org/draft/2020-12/schema, 14 definitions
+schemas/log.schema.json: https://json-schema.org/draft/2020-12/schema, 15 definitions
+schemas/manifest.schema.json: https://json-schema.org/draft/2020-12/schema, 16 definitions
+schemas/name-value.schema.json: https://json-schema.org/draft/2020-12/schema, 1 definitions
+schemas/origin.schema.json: https://json-schema.org/draft/2020-12/schema, 0 definitions
+schemas/profile-agent.schema.json: https://json-schema.org/draft/2020-12/schema, 10 definitions
+schemas/profile-artifact.schema.json: https://json-schema.org/draft/2020-12/schema, 11 definitions
+schemas/profile-mail.schema.json: https://json-schema.org/draft/2020-12/schema, 8 definitions
+schemas/runner-contract.schema.json: https://json-schema.org/draft/2020-12/schema, 29 definitions
+conformance/schemas/chainview.schema.json: https://json-schema.org/draft/2020-12/schema, 14 definitions
+Schema documents: 16
+seallink-end/1: 16384 bytes
+seallink-log-revocation/1: 16384 bytes
+seallink-log-reinstatement/1: 16384 bytes
+seallink-tier2-name-history/1: 4194304 bytes
+parent_coinbase_hex: 2000000
+SegWitNameUpdateProof {'tx_hex': 800000, 'prevout_tx_hex': 800000, 'coinbase_tx_hex': 800000}
+LegacyFirstUpdateProof {'tx_hex': 800000, 'prevout_tx_hex': 800000, 'coinbase_tx_hex': 800000}
+tools/seallink_verifier.py:12237 self._verify_object_wire(page_obj, expected_type='seallink-tier2-name-history/1')
+tools/seallink_verifier.py:2087 self.verify_wire_bytes(raw, allowed_fido2_origins=allowed_fido2_origins)
+tools/seallink_verifier.py:1973 max_b = max_bytes_override if max_bytes_override is not None else 1048576
+tools/seallink_verifier.py:15698 verify_session_open -> _verify_backing_grant_chain
+tools/seallink_verifier.py:15833 verify_session_open -> evaluate_seal
+published vector d18-dec5-tier2-page1-pre-registration-bridge-admit expects ADMIT / None
+published vector d20-dec8-78b-0x0c-frame-valid-decode-admit expects ADMIT / None
+published vector d20-dec8-0x0c-aborted-rec-invalid-preserves-b1-and-allows-later-0x0c-admit expects ADMIT_WARD / None
+published vector d20-dec8-minimal-backup-active-b2-without-b1-json-admit expects ADMIT_WARD / None
+published vector d20-dec9-log-seq-4096-nonterminal-refuse expects REFUSE / CHAIN_FRAME_INVALID
+published vector d20-dec9-32of32-16kb-end-wire-admit expects ADMIT / None
+published vector d20-dec9-32of32-16kb-log-revocation-wire-admit expects ADMIT / None
+published vector d20-dec9-32of32-16kb-log-reinstatement-wire-admit expects ADMIT / None
+published vector d20-dec9-grant-stop-coin-in-notary-mode-none-refuse expects REFUSE / WIRE_MEMBER
+published vector d20-dec9-statement-head-signer-class-device-cannot-dos-role-admit expects ADMIT / None
+published vector d20-fix13-session-extend-revoked-opener-auth-seal-refuse expects ADMIT / None
+published vector d20-dec9-tier2-legacy-firstupdate-no-witness-commit-admit expects ADMIT / None
+published vector d20-dec9-migration-same-label-stale-pos-refuse expects REFUSE / SERVICE_MIGRATION_INVALID
+published vector d20-dec9-migration-distinct-label-pos-1-admit expects ADMIT / None

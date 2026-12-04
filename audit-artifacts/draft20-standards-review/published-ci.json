@@ -1,0 +1,429 @@
+{
+  "api": "https://api.github.com/repos/relux-works/seallink-spec/actions/runs?head_sha=e28f381ac290cb6ac3a0d2368449585fa0393f85",
+  "runs": [
+    {
+      "name": "Release",
+      "event": "push",
+      "head_branch": "v1.0.0-draft.20",
+      "head_sha": "e28f381ac290cb6ac3a0d2368449585fa0393f85",
+      "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "jobs": [
+        {
+          "id": 145166941617,
+          "name": "Spec Lint, Tag Signature & Executable Verifier",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:50:04Z",
+          "completed_at": "2026-12-04T16:01:41Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145166941617",
+          "steps": {
+            "Run specification consistency, schema, vector linter, and emit canonical Python NDJSON": "success",
+            "Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145174697243,
+          "name": "Honest Vectors-Only Mutation Audit (ref / all)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:44Z",
+          "completed_at": "2026-12-04T16:22:19Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697243",
+          "steps": {
+            "Run ref all --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145174697250,
+          "name": "Honest Vectors-Only Mutation Audit (verifier / logic)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:02:23Z",
+          "completed_at": "2026-12-04T16:24:48Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697250",
+          "steps": {
+            "Run verifier logic --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145174697269,
+          "name": "Honest Vectors-Only Mutation Audit (verifier / boundary)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:43Z",
+          "completed_at": "2026-12-04T16:08:02Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697269",
+          "steps": {
+            "Run verifier boundary --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145174697396,
+          "name": "Honest Vectors-Only Mutation Audit (verifier / wrong-code)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:43Z",
+          "completed_at": "2026-12-04T16:07:35Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697396",
+          "steps": {
+            "Run verifier wrong-code --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145174697398,
+          "name": "Honest Vectors-Only Mutation Audit (verifier / refusal-return)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:43Z",
+          "completed_at": "2026-12-04T16:08:40Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697398",
+          "steps": {
+            "Run verifier refusal-return --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145174697437,
+          "name": "Mutation Audit (ref / boundary)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:43Z",
+          "completed_at": "2026-12-04T16:05:50Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697437",
+          "steps": {
+            "Run ref boundary strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697459,
+          "name": "Mutation Audit (adapter / boundary)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:43Z",
+          "completed_at": "2026-12-04T16:02:10Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697459",
+          "steps": {
+            "Run adapter boundary strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697515,
+          "name": "Mutation Audit (adapter / refusal-return)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:44Z",
+          "completed_at": "2026-12-04T16:02:06Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697515",
+          "steps": {
+            "Run adapter refusal-return strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697529,
+          "name": "Mutation Audit (verifier / boundary)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:43Z",
+          "completed_at": "2026-12-04T16:40:15Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697529",
+          "steps": {
+            "Run verifier boundary strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697531,
+          "name": "Mutation Audit (adapter / logic)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:43Z",
+          "completed_at": "2026-12-04T16:02:22Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697531",
+          "steps": {
+            "Run adapter logic strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697573,
+          "name": "Mutation Audit (ref / refusal-return)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:44Z",
+          "completed_at": "2026-12-04T16:08:42Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697573",
+          "steps": {
+            "Run ref refusal-return strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697596,
+          "name": "Mutation Audit (verifier / wrong-code)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:44Z",
+          "completed_at": "2026-12-04T16:20:34Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697596",
+          "steps": {
+            "Run verifier wrong-code strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697636,
+          "name": "Mutation Audit (verifier / logic)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:43Z",
+          "completed_at": "2026-12-04T17:12:11Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697636",
+          "steps": {
+            "Run verifier logic strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697657,
+          "name": "Mutation Audit (ref / wrong-code)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:01:44Z",
+          "completed_at": "2026-12-04T16:05:00Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697657",
+          "steps": {
+            "Run ref wrong-code strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697661,
+          "name": "Mutation Audit (ref / logic)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:02:11Z",
+          "completed_at": "2026-12-04T16:06:17Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697661",
+          "steps": {
+            "Run ref logic strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145174697739,
+          "name": "Mutation Audit (verifier / refusal-return)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T16:02:08Z",
+          "completed_at": "2026-12-04T16:59:19Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697739",
+          "steps": {
+            "Run verifier refusal-return strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145220794550,
+          "name": "Bundle & Publish Release",
+          "conclusion": "success",
+          "started_at": "2026-12-04T17:12:13Z",
+          "completed_at": "2026-12-04T17:12:28Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145220794550",
+          "steps": {}
+        },
+        {
+          "id": 145220987726,
+          "name": "Deploy seallink.org (Post-Gate) / Verify Signed Tag & Build seallink.org Static Site (No Secrets)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T17:12:30Z",
+          "completed_at": "2026-12-04T17:15:20Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145220987726",
+          "steps": {}
+        },
+        {
+          "id": 145222842680,
+          "name": "Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages",
+          "conclusion": "success",
+          "started_at": "2026-12-04T17:15:23Z",
+          "completed_at": "2026-12-04T17:15:52Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145222842680",
+          "steps": {}
+        }
+      ]
+    },
+    {
+      "name": "CI",
+      "event": "push",
+      "head_branch": "main",
+      "head_sha": "e28f381ac290cb6ac3a0d2368449585fa0393f85",
+      "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "jobs": [
+        {
+          "id": 145166901044,
+          "name": "Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T15:57:29Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166901044",
+          "steps": {
+            "Run specification consistency, schema, vector linter, and canonical NDJSON parity check": "success"
+          }
+        },
+        {
+          "id": 145166901373,
+          "name": "Mutation Audit (adapter / refusal-return)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T15:50:03Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166901373",
+          "steps": {
+            "Run adapter refusal-return strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166901536,
+          "name": "Honest Vectors-Only Mutation Audit (ref / all)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T16:10:11Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166901536",
+          "steps": {
+            "Run ref all --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145166902890,
+          "name": "Mutation Audit (verifier / logic)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T16:59:29Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902890",
+          "steps": {
+            "Run verifier logic strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166902892,
+          "name": "Mutation Audit (verifier / wrong-code)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:47Z",
+          "completed_at": "2026-12-04T16:05:52Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902892",
+          "steps": {
+            "Run verifier wrong-code strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166902899,
+          "name": "Mutation Audit (verifier / refusal-return)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T16:30:11Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902899",
+          "steps": {
+            "Run verifier refusal-return strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166902915,
+          "name": "Mutation Audit (verifier / boundary)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T16:28:12Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902915",
+          "steps": {
+            "Run verifier boundary strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166902917,
+          "name": "Mutation Audit (ref / boundary)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T15:55:27Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902917",
+          "steps": {
+            "Run ref boundary strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166902918,
+          "name": "Honest Vectors-Only Mutation Audit (verifier / boundary)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T16:00:33Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902918",
+          "steps": {
+            "Run verifier boundary --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145166902952,
+          "name": "Mutation Audit (ref / wrong-code)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:47Z",
+          "completed_at": "2026-12-04T15:54:41Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902952",
+          "steps": {
+            "Run ref wrong-code strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166902977,
+          "name": "Honest Vectors-Only Mutation Audit (verifier / logic)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:47Z",
+          "completed_at": "2026-12-04T16:12:03Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902977",
+          "steps": {
+            "Run verifier logic --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145166902983,
+          "name": "Mutation Audit (ref / logic)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T15:53:57Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902983",
+          "steps": {
+            "Run ref logic strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166902988,
+          "name": "Mutation Audit (adapter / logic)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:50:20Z",
+          "completed_at": "2026-12-04T15:50:51Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902988",
+          "steps": {
+            "Run adapter logic strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166902992,
+          "name": "Honest Vectors-Only Mutation Audit (verifier / wrong-code)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:50:54Z",
+          "completed_at": "2026-12-04T15:57:01Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166902992",
+          "steps": {
+            "Run verifier wrong-code --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        },
+        {
+          "id": 145166903007,
+          "name": "Mutation Audit (adapter / boundary)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:47Z",
+          "completed_at": "2026-12-04T15:50:19Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166903007",
+          "steps": {
+            "Run adapter boundary strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166903027,
+          "name": "Mutation Audit (ref / refusal-return)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:50:34Z",
+          "completed_at": "2026-12-04T15:54:39Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166903027",
+          "steps": {
+            "Run ref refusal-return strict-semantic mutation audit (100% kill bar)": "success"
+          }
+        },
+        {
+          "id": 145166903043,
+          "name": "Honest Vectors-Only Mutation Audit (verifier / refusal-return)",
+          "conclusion": "success",
+          "started_at": "2026-12-04T15:49:46Z",
+          "completed_at": "2026-12-04T15:58:56Z",
+          "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47369115134/job/145166903043",
+          "steps": {
+            "Run verifier refusal-return --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)": "success"
+          }
+        }
+      ]
+    }
+  ]
+}

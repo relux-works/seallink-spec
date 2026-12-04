@@ -1,0 +1,13 @@
+{
+  "forward_disagreement": 0,
+  "forward_edges_compared": 7391,
+  "heights_compared": 7385,
+  "mtp_adjacent_pairs": 6834,
+  "mtp_decrease": 0,
+  "prevout_unmaterialized": 4,
+  "reverse_disagreement": 0,
+  "reverse_edges_compared": 7385,
+  "snapshots": 636,
+  "spender_before_output": 0,
+  "spender_tx_unmaterialized": 2
+}

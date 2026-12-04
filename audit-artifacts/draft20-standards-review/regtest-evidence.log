@@ -1,0 +1,17 @@
+observed-traces.json: OK
+trace-07-tier2-spv-fixture.json: OK
+README.md: OK
+p2a_peer.py: OK
+observed-result.json: OK
+conformance/p2a-regtest draft.19..draft.20 git diff --exit-code = 0
+run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+Namecoin Core version v28.0.0
+Namecoin Core RPC client version v28.0.0
+86b85483da23c83f7de134a5bf28bad8e3c6a8dbfe2af71a5e889a7b1547787f  namecoind
+5cccdfe19aef6b427373c200bda72d4dd66b5be2c5f93b7e8b08b9d6a81fdd4d  namecoin-cli
+observed-traces.json sha256=11bd8975dbfee98e1a60858a22ec3ae7e13cedf21af73957de26d3ec8d84eb0c
+Node B height 1320, elapsed 1353.94 s, 21/21 source hashes, 19/19 raw transaction txids, vouts and action bytes
+Decoded sample sizes: 0x0c = 78 B, 0x13 = 82 B. P2A = 240 sat; 239 sat = dust
+Reported action occurrences = 75; one raw sample retained per code
+Traces 01..09 = [5, 10, 13, 3, 10, 9, 15, 21, 22], total=108, direct verdict field=102, booleans=2, other composite entries=4, separate offline checks=4
+0a69b978ec299bdb56b4f4b3f48dbb2777025e6b1eb84065adb94b57a3c160b7  audit-artifacts/draft20-standards-review/regtest-p2a.json

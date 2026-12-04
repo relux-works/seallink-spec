@@ -1,0 +1,29 @@
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Wrote vectors/wire-jcs-and-hashes.json (141291 bytes)
+Wrote vectors/ledger-scripts-and-opreturn.json (42107 bytes)
+Wrote vectors/constraints-and-schemas.json (73133 bytes)
+Wrote vectors/trace-01-mail-offline-revoke.json (57976 bytes)
+Wrote vectors/trace-02-guardian-succession-assent.json (234547 bytes)
+Wrote vectors/trace-03-delegation-pool-single-use.json (117589 bytes)
+Wrote vectors/trace-04-agent-guardian-intake.json (96952 bytes)
+Wrote vectors/refusal-coverage-matrix.json (2700599 bytes)
+Wrote vectors/security-conformance.json (94532901 bytes)
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Wrote vectors/wire-jcs-and-hashes.json (141291 bytes)
+Wrote vectors/ledger-scripts-and-opreturn.json (42107 bytes)
+Wrote vectors/constraints-and-schemas.json (73133 bytes)
+Wrote vectors/trace-01-mail-offline-revoke.json (57976 bytes)
+Wrote vectors/trace-02-guardian-succession-assent.json (234547 bytes)
+Wrote vectors/trace-03-delegation-pool-single-use.json (117589 bytes)
+Wrote vectors/trace-04-agent-guardian-intake.json (96952 bytes)
+Wrote vectors/refusal-coverage-matrix.json (2700599 bytes)
+Wrote vectors/security-conformance.json (94532901 bytes)
+35a2880967cb62dd8276b31620161cf4610d6f1c9e71c1c401d64f6c44cb301d  vectors/constraints-and-schemas.json
+2b09adeff74fc7c609ee0a7badf909195895dce6553bba3a5d854a4ceba6a247  vectors/ledger-scripts-and-opreturn.json
+946a7f0a52233a14c591cd004f87f425e4b0440f02f6ed4c8adb9d95ad888004  vectors/refusal-coverage-matrix.json
+c1e76a0d4f1f0d90ab59a4e1287501ad10fb8144c265af18393f74e922fb0053  vectors/security-conformance.json
+84d6ea25a226558e63a6496fc3e84dc8f91e9e7360268783265bc00d09375d8c  vectors/trace-01-mail-offline-revoke.json
+e40e174fee1d880b2d60de67ebd35246b4cef6739a84bfb4209cb23084a54118  vectors/trace-02-guardian-succession-assent.json
+c0784804efa97f529fe7d6b9387a7c8b3ca6fa6a0dcbbbe9d84e5b2a34aaf5ba  vectors/trace-03-delegation-pool-single-use.json
+7e079554127db834ca27db8854eda26c49cae4f4f422b0a18d4c846c6c57a448  vectors/trace-04-agent-guardian-intake.json
+dcf22cc58efce2cf6e781f25c1506f3cee54948c2d3df3c52334739d91801dc0  vectors/wire-jcs-and-hashes.json

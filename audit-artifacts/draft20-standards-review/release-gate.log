@@ -1,0 +1,28 @@
+normative files 68 sha256 e54126a4971dd90d70254e125cd8b5ec2e1379c244c20f29782a1103ff5e77fe manifest excluded
+ADR index 38 unique targets 38 resolved local relative paths 281
+release v1.0.0-draft.20 version/schema: exit=0 OK: Tag v1.0.0-draft.20 matches all specs and 16 schema $id URLs.
+release v1.0.0-draft.20 Go+Rust: exit=0 (draft exemption)
+release v1.0.0-rc1 version/schema: exit=1 ERROR: spec/SPEC-00-architecture.md Version='1.0.0-draft.20' != tag '1.0.0-rc1'
+release v1.0.0-rc1 Go+Rust: exit=1 ERROR: Non-draft tag v1.0.0-rc1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+release v1.0.0-rc.1 version/schema: exit=1 ERROR: spec/SPEC-00-architecture.md Version='1.0.0-draft.20' != tag '1.0.0-rc.1'
+release v1.0.0-rc.1 Go+Rust: exit=1 ERROR: Non-draft tag v1.0.0-rc.1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+release v1.0.0-beta.1 version/schema: exit=1 ERROR: spec/SPEC-00-architecture.md Version='1.0.0-draft.20' != tag '1.0.0-beta.1'
+release v1.0.0-beta.1 Go+Rust: exit=1 ERROR: Non-draft tag v1.0.0-beta.1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+release v1.0.0 version/schema: exit=1 ERROR: spec/SPEC-00-architecture.md Version='1.0.0-draft.20' != tag '1.0.0'
+release v1.0.0 Go+Rust: exit=1 ERROR: Non-draft tag v1.0.0 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+deploy-site v1.0.0-draft.20 version/schema: exit=0 OK: Tag v1.0.0-draft.20 matches all specs and 16 schema $id URLs.
+deploy-site v1.0.0-draft.20 Go+Rust: exit=0 (draft exemption)
+deploy-site v1.0.0-rc1 version/schema: exit=1 ERROR: spec/SPEC-00-architecture.md Version='1.0.0-draft.20' != tag '1.0.0-rc1'
+deploy-site v1.0.0-rc1 Go+Rust: exit=1 ERROR: Non-draft tag v1.0.0-rc1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+deploy-site v1.0.0-rc.1 version/schema: exit=1 ERROR: spec/SPEC-00-architecture.md Version='1.0.0-draft.20' != tag '1.0.0-rc.1'
+deploy-site v1.0.0-rc.1 Go+Rust: exit=1 ERROR: Non-draft tag v1.0.0-rc.1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+deploy-site v1.0.0-beta.1 version/schema: exit=1 ERROR: spec/SPEC-00-architecture.md Version='1.0.0-draft.20' != tag '1.0.0-beta.1'
+deploy-site v1.0.0-beta.1 Go+Rust: exit=1 ERROR: Non-draft tag v1.0.0-beta.1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+deploy-site v1.0.0 version/schema: exit=1 ERROR: spec/SPEC-00-architecture.md Version='1.0.0-draft.20' != tag '1.0.0'
+deploy-site v1.0.0 Go+Rust: exit=1 ERROR: Non-draft tag v1.0.0 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+d20-full.ndjson 82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87 rows 2857 per suite {'constraints-and-schemas.json': 68, 'ledger-scripts-and-opreturn.json': 81, 'refusal-coverage-matrix.json': 90, 'security-conformance.json': 2463, 'trace-01-mail-offline-revoke.json': 4, 'trace-02-guardian-succession-assent.json': 8, 'trace-03-delegation-pool-single-use.json': 9, 'trace-04-agent-guardian-intake.json': 4, 'wire-jcs-and-hashes.json': 130}
+matrix cases 90 declared id 0 output ids equal cases[].code True
+WIRE_MEMBER in matrix result {'id': 'WIRE_MEMBER', 'ok': True, 'refusal_code': 'WIRE_MEMBER', 'suite': 'refusal-coverage-matrix.json', 'verdict': 'REFUSE'}
+matrix example rc-wire-member present False
+REFUSE with empty refusal_code 8 example [{'id': 'predicate_matches#eq-str-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}]
+direct nested id {'id': 'artifact_and_log_primitives.rfc9162_checkpoints_tree#0', 'ok': True, 'refusal_code': '', 'suite': 'wire-jcs-and-hashes.json', 'verdict': 'PASS'}
