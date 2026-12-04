@@ -1,0 +1,1232 @@
+use crate::{ledger, primitives as crypto, wire, Outcome};
+use serde_json::{json, Value};
+use std::collections::HashSet;
+
+const HISTORY: &str = "NAME_HISTORY_UNAVAILABLE";
+const INVALID: &str = "NAME_VALUE_INVALID";
+const SCRIPT: &str = "CHAIN_SCRIPT_UNSUPPORTED";
+const ORIGIN: &str = "ORIGIN_UNVERIFIED";
+const MAIN: &str = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770";
+const MAX_UINT: u64 = 9_007_199_254_740_991;
+
+fn unknown<T>(reason: &str) -> Result<T, String> {
+    Err(format!("UNIMPLEMENTED: {reason}"))
+}
+fn arr(v: &Value) -> &[Value] {
+    v.as_array().map(Vec::as_slice).unwrap_or_default()
+}
+fn outpoint(u: &Value) -> Value {
+    json!({"txid":u["txid"], "vout":u["vout"]})
+}
+fn schema(path: &str, v: &Value) -> bool {
+    wire::schema(path, v).is_ok()
+}
+fn canonical_owner(p: &Value) -> Result<Vec<u8>, String> {
+    if p["kind"] == "unknown_unspent_spk" {
+        return Err(HISTORY.into());
+    }
+    if !schema("schemas/common.schema.json#/$defs/OwnerScriptPolicy", p) {
+        return Err(SCRIPT.into());
+    }
+    Ok(ledger::compile(p)?.0)
+}
+
+fn trusted_pin(pin: &Value) -> bool {
+    let Some(mut obj) = pin.as_object().cloned() else {
+        return false;
+    };
+    if obj
+        .remove("valid_from_height")
+        .is_some_and(|h| !schema("schemas/common.schema.json#/$defs/Uint53", &h))
+    {
+        return false;
+    }
+    schema(
+        "schemas/common.schema.json#/$defs/ActorRegistrationPin",
+        &Value::Object(obj),
+    )
+}
+fn constructor(i: &Value) -> Outcome {
+    let net = i["pinned_network"].as_str().unwrap_or("main");
+    let genesis = i["pinned_genesis"].as_str().unwrap_or(MAIN);
+    if !schema("schemas/common.schema.json#/$defs/Hex64", &json!(genesis))
+        || (net == "main" && genesis != MAIN)
+    {
+        return Err("CHAIN_MISMATCH".into());
+    }
+    if let Some(mods) = i.get("enabled_modules") {
+        let allowed = [
+            "core",
+            "bearer-sessions",
+            "service-migration",
+            "federated-screening",
+            "artifact-notarization",
+            "webauthn-fido2",
+        ];
+        let list = mods.as_array().ok_or(ORIGIN)?;
+        if !list.contains(&json!("core"))
+            || list
+                .iter()
+                .any(|m| !m.as_str().is_some_and(|s| allowed.contains(&s)))
+        {
+            return Err(ORIGIN.into());
+        }
+    }
+    if let Some(pins) = i.get("trusted_origin_issuer_pins") {
+        for pin in pins.as_array().ok_or(ORIGIN)? {
+            if !trusted_pin(pin) {
+                return Err(ORIGIN.into());
+            }
+        }
+    }
+    if let Some(bp) = i.get("binding_profile") {
+        let n = bp["network"].as_str().ok_or(ORIGIN)?;
+        let reg = bp["is_regtest"].as_bool().ok_or(ORIGIN)?;
+        let uint = |k: &str| {
+            bp[k]
+                .as_u64()
+                .filter(|n| *n > 0 && *n <= MAX_UINT)
+                .ok_or(ORIGIN)
+        };
+        let expiry = uint("name_expiry_blocks")?;
+        let delay = uint("voluntary_rebind_max_delay_blocks")?;
+        let recency = uint("recency_window_blocks")?;
+        if n != net || (!reg && delay > expiry.saturating_sub(1000)) {
+            return Err(ORIGIN.into());
+        }
+        if matches!(n, "main" | "regtest") {
+            // SPEC-02 §2.1 fixes these profile constants for both registered Namecoin networks.
+            if reg != (n == "regtest")
+                || expiry != if reg { 30 } else { 36000 }
+                || delay != 35000
+                || recency != 432
+                || bp
+                    .get("max_name_history_entries")
+                    .is_some_and(|v| v != 16384)
+                || bp
+                    .get("block_time_lag_slack_seconds")
+                    .is_some_and(|v| v != 7200)
+                || bp
+                    .get("supports_namecoin_tier2_spv")
+                    .is_some_and(|v| v != true)
+            {
+                return Err(ORIGIN.into());
+            }
+        } else {
+            // Non-Namecoin local profiles keep their own bounded constants and
+            // must use a qualified network name. No main/regtest defaults are
+            // inferred from a substring of that name.
+            if !schema("schemas/common.schema.json#/$defs/Network", &json!(n))
+                || bp.as_object().is_none_or(|m| {
+                    m.keys().any(|k| {
+                        !matches!(
+                            k.as_str(),
+                            "network"
+                                | "is_regtest"
+                                | "name_expiry_blocks"
+                                | "recency_window_blocks"
+                                | "voluntary_rebind_max_delay_blocks"
+                                | "block_time_lag_slack_seconds"
+                                | "max_name_history_entries"
+                                | "supports_namecoin_tier2_spv"
+                        )
+                    })
+                })
+                || bp
+                    .get("block_time_lag_slack_seconds")
+                    .is_some_and(|v| v.as_u64().is_none_or(|n| n > MAX_UINT))
+                || bp
+                    .get("max_name_history_entries")
+                    .is_some_and(|v| v.as_u64().is_none_or(|n| n == 0 || n > MAX_UINT))
+                || bp
+                    .get("supports_namecoin_tier2_spv")
+                    .is_some_and(|v| !v.is_boolean())
+            {
+                return Err(ORIGIN.into());
+            }
+        }
+    } else if !matches!(net, "main" | "regtest") {
+        return Err("CHAIN_MISMATCH".into());
+    }
+    Ok("ADMIT")
+}
+
+pub struct Resolved {
+    pub origin_capacity: Option<&'static str>,
+    pub anchoring_txid: Value,
+    pub registration: Value,
+    pub owner_policy: Value,
+    pub value: Value,
+    pub height: u64,
+    pub manifest: Option<Value>,
+}
+
+fn keys<'a>(v: &'a Value, result: &mut Vec<&'a str>) {
+    match v {
+        Value::String(s) if s.len() == 66 => result.push(&s[2..]),
+        Value::Object(obj) => {
+            for value in obj.values() {
+                keys(value, result)
+            }
+        }
+        Value::Array(objects) => {
+            for value in objects {
+                keys(value, result)
+            }
+        }
+        _ => {}
+    }
+}
+fn policy_hash(pin: &Value) -> Option<String> {
+    if let Some(k) = pin.as_str() {
+        Some(crypto::object_id(&json!({"m":1,"pks":[k]})))
+    } else {
+        pin["p"].as_str().map(str::to_owned)
+    }
+}
+fn check_disjoint(
+    value: &Value,
+    owner: &Value,
+    manifest: &Value,
+    expanded: Option<(&str, &Value)>,
+) -> Result<(), String> {
+    let mut known = Vec::new();
+    keys(owner, &mut known);
+    let mut hashes = HashSet::new();
+    let mut dormant = Vec::new();
+    let link = &value["link"];
+    for role in ["grant", "cred", "notary", "release"] {
+        let Some(pin) = link.get(role) else { continue };
+        let hash = policy_hash(pin).ok_or(INVALID)?;
+        if !hashes.insert(hash.clone()) {
+            return Err(INVALID.into());
+        }
+        let policy = expanded
+            .filter(|(r, _)| *r == role)
+            .map(|(_, p)| p)
+            .or_else(|| manifest["role_policies"].get(role));
+        if let Some(policy) = policy {
+            if crypto::object_id(policy) != hash {
+                return Err("WIRE_SIGNATURE".into());
+            }
+            known.extend(arr(&policy["pks"]).iter().filter_map(|k| k.as_str()));
+        } else if let Some(k) = pin.as_str() {
+            known.push(k);
+        } else {
+            dormant.push(hash);
+        }
+    }
+    if let Some(k) = value["nostr"]
+        .as_str()
+        .or_else(|| value["nostr"]["names"]["_"].as_str())
+    {
+        known.push(k);
+    }
+    if let Some(k) = manifest["service"]["receipt_key"].as_str() {
+        known.push(k);
+    }
+    let mut seen = HashSet::new();
+    for key in known {
+        if !seen.insert(key) || dormant.contains(&crypto::object_id(&json!({"m":1,"pks":[key]}))) {
+            return Err(INVALID.into());
+        }
+    }
+    Ok(())
+}
+fn value_from(parsed: &Value, policy: &Value) -> Result<Value, String> {
+    let raw = parsed["value"].as_str().ok_or(INVALID)?.as_bytes();
+    if raw.len() > 520 {
+        return Err(INVALID.into());
+    }
+    let value = if raw.is_empty() {
+        json!({})
+    } else {
+        wire::parse_jcs(raw).map_err(|e| {
+            if e == "WIRE_DUPLICATE" {
+                e
+            } else {
+                INVALID.into()
+            }
+        })?
+    };
+    static RAW_SCHEMA: &str = include_str!("../contract/schemas/name-value.schema.json");
+    static ALIASES: std::sync::LazyLock<Value> = std::sync::LazyLock::new(|| {
+        serde_json::from_str::<Value>(RAW_SCHEMA).unwrap()["propertyNames"]["not"]["enum"].clone()
+    });
+    if value
+        .as_object()
+        .is_some_and(|o| o.keys().any(|k| arr(&ALIASES).contains(&json!(k))))
+    {
+        return Err("WIRE_DUPLICATE".into());
+    }
+    if !schema("schemas/name-value.schema.json", &value) {
+        return Err(INVALID.into());
+    }
+    for urls in value["nostr"]["relays"]
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.values())
+    {
+        if arr(urls).iter().any(|u| {
+            !u.as_str()
+                .is_some_and(|uri| wire::locator(uri, Some("wss")))
+        }) {
+            return Err(INVALID.into());
+        }
+    }
+    check_disjoint(&value, policy, &Value::Null, None)?;
+    Ok(value)
+}
+fn lineage<'a>(chain: &'a Value, name: &str, reg: &Value) -> Result<&'a Value, String> {
+    let live = chain["names"].get(name);
+    if live.is_some_and(|l| l["history_truncated"] == true && arr(&l["updates"]).is_empty()) {
+        return Err(HISTORY.into());
+    }
+    if live.is_none()
+        && arr(&chain["name_registrations"][name])
+            .iter()
+            .any(|l| l["history_truncated"] == true && arr(&l["updates"]).is_empty())
+    {
+        return Err(HISTORY.into());
+    }
+    if reg.is_null() {
+        return live.ok_or_else(|| "NAME_NOT_FOUND".into());
+    }
+    if let Some(match_reg) = live.filter(|l| l["registration"] == *reg) {
+        return Ok(match_reg);
+    }
+    arr(&chain["name_registrations"][name])
+        .iter()
+        .find(|l| l["registration"] == *reg)
+        .ok_or_else(|| {
+            if live.is_none() && chain["name_registrations"].get(name).is_none() {
+                "NAME_NOT_FOUND".into()
+            } else {
+                "NAME_OWNER_MISMATCH".into()
+            }
+        })
+}
+fn is_signed(u: &Value, prev: &Value) -> Result<bool, String> {
+    let input = &u["prev_input"];
+    if input["witness_policy"]["kind"] == "unknown_unspent_spk" {
+        return Err(HISTORY.into());
+    }
+    let sigs = arr(&input["sighash_bytes"]);
+    Ok(input["txid"] == prev["txid"]
+        && input["vout"] == prev["vout"]
+        && input["witness_policy"] == prev["owner_policy"]
+        && !sigs.is_empty()
+        && sigs.iter().all(|v| v == 1))
+}
+
+fn history_frames(u: &Value, reg_height: u64) -> Result<Vec<Value>, String> {
+    let mut frames = Vec::new();
+    let mut scan = |script: &Value, sats: &Value| -> Result<(), String> {
+        let bytes = hex::decode(script.as_str().ok_or("CHAIN_FRAME_INVALID")?)
+            .map_err(|_| "CHAIN_FRAME_INVALID")?;
+        if !ledger::slnk(&bytes) {
+            return Ok(());
+        }
+        let frame = ledger::decode_frame(&bytes)?;
+        if frame.is_null() {
+            return Ok(());
+        }
+        if sats != 0 || !frames.is_empty() {
+            return Err("CHAIN_FRAME_INVALID".into());
+        }
+        if frame["action"] == "0x0b"
+            && frame["h_c"]
+                .as_u64()
+                .is_none_or(|h| h < reg_height || h > u["confirmed_height"].as_u64().unwrap_or(0))
+        {
+            return Err("CHAIN_FRAME_INVALID".into());
+        }
+        frames.push(frame);
+        Ok(())
+    };
+    if let Some(records) = u.get("opreturns") {
+        for r in records.as_array().ok_or("CHAIN_FRAME_INVALID")? {
+            scan(&r["script_pubkey_hex"], &r["value_sat"])?;
+        }
+    } else if let Some(raw) = u.get("opreturn_hex") {
+        scan(raw, &json!(0))?;
+    }
+    Ok(frames)
+}
+struct Update<'a> {
+    u: &'a Value,
+    h: u64,
+    authored: bool,
+    signed: bool,
+    value: Value,
+    frames: Vec<Value>,
+}
+
+/// A ChainView may project only selected transactions. When both the name
+/// history and an indexed input list exist, the two records identify one spend.
+pub fn missing_name_input(chain: &Value, update: &Value) -> bool {
+    let Some(prev) = update.get("prev_input") else {
+        return false;
+    };
+    let Some(id) = update["txid"].as_str() else {
+        return false;
+    };
+    chain["txs"][id]["inputs"].as_array().is_some_and(|inputs| {
+        !inputs
+            .iter()
+            .any(|inp| inp["prev_txid"] == prev["txid"] && inp["prev_vout"] == prev["vout"])
+    })
+}
+
+fn read_update<'a>(
+    u: &'a Value,
+    name: &str,
+    prev: Option<&Value>,
+    target: bool,
+    requirement: bool,
+    reg_height: u64,
+) -> Result<Update<'a>, String> {
+    let policy = &u["owner_policy"];
+    let spk = canonical_owner(policy)?;
+    let h = u["confirmed_height"].as_u64().unwrap_or(u64::MAX);
+    let signed = if let Some(p) = prev {
+        is_signed(u, p)?
+    } else {
+        u["firstupdate_self_funded"] == true
+    };
+    let authored = signed && prev.is_none_or(|p| p["owner_policy"] == *policy);
+    // An inert transfer may carry invalid data pushes. Classify it by the native
+    // locking suffix and the verified previous input rather than trusting its value.
+    let script_error = if target { SCRIPT } else { HISTORY };
+    let bytes = hex::decode(u["output_script_hex"].as_str().ok_or(script_error)?)
+        .map_err(|_| script_error)?;
+    let parsed = ledger::name_prefix(&bytes);
+    if !bytes.ends_with(&spk) {
+        return Err(script_error.into());
+    }
+    if requirement && prev.is_some_and(|p| outpoint(p) != outpoint(&u["prev_input"])) {
+        return Err(HISTORY.into());
+    }
+    let value = if authored {
+        let p = parsed.map_err(|e| if e == INVALID { e } else { script_error.into() })?;
+        if p["name"] != name
+            || p["op"] != u["op"]
+            || p["trailing_script_pubkey"] != hex::encode(spk)
+        {
+            return Err(script_error.into());
+        }
+        value_from(&p, policy)?
+    } else {
+        json!({})
+    };
+    let frames = if authored {
+        history_frames(u, reg_height)?
+    } else {
+        Vec::new()
+    };
+    Ok(Update {
+        u,
+        h,
+        signed,
+        authored,
+        value,
+        frames,
+    })
+}
+
+pub fn resolve_party(i: &Value) -> Result<Resolved, String> {
+    let resolved = resolve(i)?;
+    if resolved.origin_capacity == Some("ward") {
+        return Err("WARD_AUTONOMOUS_FORBIDDEN".into());
+    }
+    Ok(resolved)
+}
+pub fn resolve(i: &Value) -> Result<Resolved, String> {
+    ledger::observation(i)?;
+    if i["check_manifest"] == true && !i["journal"].is_null() {
+        crate::journal::continuity(&i["journal"], i)?;
+    }
+    resolve_inner(i, false).map(|v| v.0)
+}
+pub fn breaks(i: &Value) -> Result<Vec<(Value, Value)>, String> {
+    ledger::observation(i)?;
+    resolve_inner(i, false).map(|v| v.1)
+}
+fn resolve_inner(
+    i: &Value,
+    origin_internal: bool,
+) -> Result<(Resolved, Vec<(Value, Value)>), String> {
+    let chain = &i["chain"];
+    let name = i["name"].as_str().ok_or("NAME_NOT_FOUND")?;
+    if i["at_height"].is_null() && !i["expected_registration"].is_null() {
+        if let Some(live) = chain["names"].get(name) {
+            if live["history_truncated"] == true && arr(&live["updates"]).is_empty() {
+                return Err(HISTORY.into());
+            }
+            if live["registration"] != i["expected_registration"] {
+                return Err("NAME_OWNER_MISMATCH".into());
+            }
+        }
+    }
+    let line = lineage(chain, name, &i["expected_registration"])?;
+    let tip = chain["tip_height"].as_u64().ok_or(HISTORY)?;
+    let at = i["at_height"].as_u64().unwrap_or(tip);
+    let hist = arr(&line["updates"]);
+    let first = hist.first().ok_or(HISTORY)?;
+    let start = first["confirmed_height"].as_u64().ok_or(HISTORY)?;
+    let role = i["check_role"].as_str();
+    let prefix = hist
+        .iter()
+        .filter(|u| u["confirmed_height"].as_u64().is_some_and(|h| h <= at))
+        .count();
+    if line["history_truncated"] == true
+        || line["first_error_height"].as_u64().is_some_and(|h| h <= at)
+        || prefix > 16384
+        || prefix as u64 > i["max_history_steps"].as_u64().unwrap_or(16384)
+        || first["op"] != "NAME_FIRSTUPDATE"
+        || outpoint(first) != line["registration"]
+    {
+        return Err(HISTORY.into());
+    }
+    let target = hist
+        .iter()
+        .rposition(|u| u["confirmed_height"].as_u64().is_some_and(|h| h <= at))
+        .ok_or(HISTORY)?;
+    let mut visited = Vec::new();
+    let mut origins = HashSet::new();
+    let mut saw_rebind = false;
+    let mut breaks = Vec::new();
+    for (n, u) in hist.iter().enumerate() {
+        let prev = n.checked_sub(1).map(|p| &hist[p]);
+        // Authenticated compromise breaks can affect older anchored signatures.
+        let later_break = u["opreturn_hex"]
+            .as_str()
+            .is_some_and(|s| s.starts_with("6a05534c4e4b0b"))
+            || arr(&u["opreturns"]).iter().any(|r| {
+                r["script_pubkey_hex"]
+                    .as_str()
+                    .is_some_and(|s| s.starts_with("6a05534c4e4b0b"))
+            });
+        if n > target && role.is_none() && !later_break {
+            continue;
+        }
+        let h = u["confirmed_height"].as_u64().ok_or(HISTORY)?;
+        let bh = u["block_hash"].as_str().ok_or(HISTORY)?;
+        if chain["blocks"][bh] != h
+            || h > tip
+            || prev.is_some_and(|p| p["confirmed_height"].as_u64().is_none_or(|p| p > h))
+            || (n > 0 && u["op"] != "NAME_UPDATE")
+        {
+            return Err(HISTORY.into());
+        }
+        if let Some(indexed) = u["txid"].as_str().and_then(|id| chain["txs"].get(id)) {
+            if indexed["block_hash"] != u["block_hash"]
+                || indexed["confirmed_height"] != u["confirmed_height"]
+            {
+                return Err(HISTORY.into());
+            }
+            if let Some(out) = u["vout"].as_u64().and_then(|n| ledger::output(indexed, n)) {
+                if out["script_pubkey_hex"] != u["output_script_hex"] {
+                    return Err(HISTORY.into());
+                }
+            }
+        }
+        if missing_name_input(chain, u) {
+            return Err(HISTORY.into());
+        }
+        let step = read_update(
+            u,
+            name,
+            prev,
+            n == target,
+            i["require_history"] != false,
+            start,
+        )?;
+        if n <= target && step.authored {
+            if let Some(origin) = step.value["link"]["origin"].as_str() {
+                origins.insert(origin.to_owned());
+            }
+        }
+        for f in &step.frames {
+            if f["action"] == "0x0b" {
+                breaks.push((u.clone(), f.clone()));
+            }
+            if n <= target && f["action"] == "0x13" {
+                saw_rebind = true;
+            }
+            if n <= target && f["critical_scope"] == "forward_only" {
+                return Err("ORIGIN_STATUS_INCOMPLETE".into());
+            }
+        }
+        if n <= target {
+            visited.push(step);
+        }
+    }
+    let selected = visited.last().ok_or(HISTORY)?;
+    if at
+        >= selected.h.saturating_add(if chain["network"] == "regtest" {
+            30
+        } else {
+            36000
+        })
+    {
+        return Err("NAME_EXPIRED".into());
+    }
+    if let Some(pol) = i.get("expected_owner_policy") {
+        canonical_owner(pol)?;
+        if selected.u["owner_policy"] != *pol {
+            return Err("NAME_OWNER_MISMATCH".into());
+        }
+    }
+    if i["require_writer"] != false && !selected.authored {
+        return Err("NAME_WRITER_UNVERIFIED".into());
+    }
+    let mut capacity = None;
+    if !origin_internal && (!origins.is_empty() || saw_rebind || !i["origin_bundle"].is_null()) {
+        if origins.len() > 1 {
+            return Err(ORIGIN.into());
+        }
+        let mut ctx = i.clone();
+        if let Some(id) = origins.iter().next() {
+            if let Some(bundle) = i["origin_bundles_by_oid"].get(id) {
+                ctx["origin_bundle"] = bundle.clone();
+            }
+        }
+        if ctx["origin_bundle"].is_null() {
+            return Err(if saw_rebind {
+                "ORIGIN_STATUS_INCOMPLETE"
+            } else {
+                ORIGIN
+            }
+            .into());
+        }
+        let subject = &ctx["origin_bundle"]["origin"]["payload"];
+        if origins.iter().any(|id| *id != crypto::object_id(subject)) {
+            return Err(ORIGIN.into());
+        }
+        let pin = json!({"name":name,"registration":line["registration"],"owner_policy":selected.u["owner_policy"]});
+        for k in [
+            "check_role",
+            "check_manifest",
+            "presented_role_policy",
+            "expected_owner_policy",
+            "expected_registration",
+            "historical_existence_only",
+        ] {
+            ctx.as_object_mut().unwrap().remove(k);
+        }
+        let status = origin_for(&ctx, Some(&pin))?;
+        capacity = Some(if status == "ADMIT_WARD" {
+            "ward"
+        } else {
+            "autonomous"
+        });
+    }
+    if let Some(role) = role {
+        validate_role(i, name, role, &visited, line, start)?;
+    }
+    let mut result = Resolved {
+        origin_capacity: capacity,
+        anchoring_txid: selected.u["txid"].clone(),
+        value: selected.value.clone(),
+        registration: line["registration"].clone(),
+        owner_policy: selected.u["owner_policy"].clone(),
+        height: selected.h,
+        manifest: None,
+    };
+    if i["check_manifest"] == true {
+        result.manifest = Some(manifest(i, &result)?);
+    }
+    Ok((result, breaks))
+}
+
+fn validate_role(
+    i: &Value,
+    name: &str,
+    role: &str,
+    steps: &[Update],
+    line: &Value,
+    start: u64,
+) -> Result<(), String> {
+    let sel = steps.last().ok_or(HISTORY)?;
+    let last_writer = steps
+        .iter()
+        .rev()
+        .take_while(|s| s.u["owner_policy"] == sel.u["owner_policy"])
+        .find(|s| s.authored)
+        .ok_or("NAME_ROLE_CHANGED")?;
+    let baseline = policy_hash(&last_writer.value["link"][role]).ok_or("NAME_ROLE_CHANGED")?;
+    let since = i["recent_block_height"].as_u64();
+    if let Some(since) = since {
+        let first = steps.iter().rposition(|s| s.h <= since).ok_or(HISTORY)?;
+        for step in &steps[first..] {
+            if step.u["owner_policy"] != sel.u["owner_policy"] {
+                return Err("NAME_OWNER_MISMATCH".into());
+            }
+            if step.authored && policy_hash(&step.value["link"][role]).as_ref() != Some(&baseline) {
+                return Err("NAME_ROLE_CHANGED".into());
+            }
+        }
+    }
+    if i["at_height"].is_null() {
+        let mut prev = sel.u;
+        for u in arr(&line["mempool_updates"]) {
+            if u["unparseable"] == true {
+                return Err(HISTORY.into());
+            }
+            let step = read_update(u, name, Some(prev), true, true, start)?;
+            if step.signed && u["owner_policy"] != sel.u["owner_policy"] {
+                return Err("NAME_OWNER_MISMATCH".into());
+            }
+            if step.authored && policy_hash(&step.value["link"][role]).as_ref() != Some(&baseline) {
+                return Err("NAME_ROLE_CHANGED".into());
+            }
+            prev = u;
+        }
+    }
+    let presented = i.get("presented_role_policy");
+    if selected_policy_needed(&sel.value["link"][role], presented)
+        && presented.is_none_or(|p| crypto::object_id(p) != baseline)
+    {
+        return Err("WIRE_SIGNATURE".into());
+    }
+    if let Some(policy) = presented {
+        check_disjoint(
+            &sel.value,
+            &sel.u["owner_policy"],
+            &Value::Null,
+            Some((role, policy)),
+        )?;
+    }
+    Ok(())
+}
+fn selected_policy_needed(pin: &Value, presented: Option<&Value>) -> bool {
+    pin.is_object() || presented.is_some()
+}
+
+fn manifest(i: &Value, resolved: &Resolved) -> Result<Value, String> {
+    let name = i["name"].as_str().ok_or("MANIFEST_UNAVAILABLE")?;
+    let head = &resolved.value["m"];
+    let hash = head["h"].as_str().ok_or("MANIFEST_UNAVAILABLE")?;
+    let m = i["manifests"]
+        .get(hash)
+        .or_else(|| i["manifests"].get(name))
+        .or_else(|| i["chain"]["manifests"].get(hash))
+        .ok_or("MANIFEST_UNAVAILABLE")?;
+    if m["network"] != i["chain"]["network"]
+        || m["owner"] != name
+        || m["type"] != "seallink-manifest/1"
+        || m["seq"] != head["s"]
+        || crypto::object_id(m) != hash
+    {
+        return Err("MANIFEST_MISMATCH".into());
+    }
+    wire::run(&json!({"object":m,"enabled_modules":i["enabled_modules"]}))?;
+    check_disjoint(&resolved.value, &resolved.owner_policy, m, None)?;
+    for (role, p) in m["role_policies"].as_object().into_iter().flatten() {
+        if policy_hash(&resolved.value["link"][role]).as_deref() != Some(&crypto::object_id(p)) {
+            return Err("MANIFEST_MISMATCH".into());
+        }
+    }
+    if !i["journal"].is_null() {
+        let mut journal = crate::journal::Journal::from_seed(&i["journal"], i)?;
+        if let Some(body) =
+            crate::identity::manifest_body(i, resolved, m, &resolved.anchoring_txid)?
+        {
+            if i["record_head"] != false {
+                journal.append("manifest-head", &body)?;
+            }
+        }
+    }
+    Ok(m.clone())
+}
+
+fn check_chain_scope(obj: &Value, c: &Value) -> Result<(), String> {
+    let p = obj.get("payload").unwrap_or(obj);
+    if p["network"] != c["network"] || p["genesis"] != c["genesis"] {
+        return Err("CHAIN_MISMATCH".into());
+    }
+    Ok(())
+}
+fn ingress(obj: &Value, kind: &str, i: &Value) -> Result<(), String> {
+    wire::run(&json!({"object":obj,"expected_type":kind,"enabled_modules":i["enabled_modules"]}))?;
+    check_chain_scope(obj, &i["chain"])
+}
+fn signature(env: &Value, policy: &Value, i: &Value) -> Result<(), String> {
+    if env["signatures"]["policy"] != *policy
+        || !crypto::check_set(
+            &env["signatures"],
+            &crypto::signing_digest(&env["payload"]),
+            i,
+        )
+    {
+        return Err("WIRE_SIGNATURE".into());
+    }
+    Ok(())
+}
+fn anchored<'a>(
+    i: &'a Value,
+    id: &Value,
+    action: &str,
+    digest: &str,
+    code: &str,
+) -> Result<(&'a Value, u64), String> {
+    let chain = &i["chain"];
+    let tx = chain["txs"].get(id.as_str().ok_or(code)?).ok_or(code)?;
+    let h = tx["confirmed_height"].as_u64().ok_or(code)?;
+    let tip = chain["tip_height"].as_u64().ok_or(code)?;
+    let bh = tx["block_hash"].as_str().ok_or(code)?;
+    if h > tip || chain["blocks"][bh] != h {
+        return Err(code.into());
+    }
+    if tip - h + 1 < i["operator_min_depth"].as_u64().unwrap_or(1).max(1) {
+        return Err("CHAIN_DEPTH_INSUFFICIENT".into());
+    }
+    let frame = ledger::frame_from_tx(tx)?;
+    if frame["action"] != action || frame["commitment"] != digest {
+        return Err(code.into());
+    }
+    if action != "0x03" {
+        ledger::witness_profile(chain, tx)?;
+    }
+    Ok((tx, h))
+}
+fn verdict(i: &Value) -> Outcome {
+    let contract = &i["contract"];
+    let env = &i["verdict"];
+    ingress(contract, "seallink-contract/1", i)?;
+    ingress(env, "seallink-verdict/1", i)?;
+    ledger::observation(i)?;
+    let p = &env["payload"];
+    let moderation = &contract["moderation"];
+    let key = &moderation["moderator_key"];
+    let policy = json!({"m":1,"pks":[key]});
+    let invariant = |v: &Value| {
+        v["contract_id"] == crypto::object_id(contract)
+            && v["rules_sha256"] == moderation["rules_sha256"]
+    };
+    if key.is_null() || !invariant(p) {
+        return Err("CONTRACT_TERMS_MISMATCH".into());
+    }
+    signature(env, &policy, i)?;
+    let ord = p["ordinal"].as_u64().ok_or("CONTRACT_TERMS_MISMATCH")?;
+    if ord > 1 {
+        let prev = i.get("prev_verdict").ok_or("CONTRACT_TERMS_MISMATCH")?;
+        ingress(prev, "seallink-verdict/1", i)?;
+        let q = &prev["payload"];
+        signature(prev, &policy, i)?;
+        if !invariant(q)
+            || p["grant_id"] != q["grant_id"]
+            || q["ordinal"] != ord - 1
+            || p["prev_verdict_id"] != crypto::object_id(q)
+        {
+            return Err("CONTRACT_TERMS_MISMATCH".into());
+        }
+    } else if p.get("prev_verdict_id").is_some() {
+        return Err("CONTRACT_TERMS_MISMATCH".into());
+    }
+    if let Some(id) = i.get("anchor_txid") {
+        anchored(
+            i,
+            id,
+            "0x03",
+            &hex::encode(crypto::signing_digest(p)),
+            "CHAIN_FRAME_INVALID",
+        )?;
+    }
+    Ok("ADMIT")
+}
+
+fn role_closure(
+    i: &Value,
+    pin: &Value,
+    role: &str,
+    h: u64,
+    breaks: &[(Value, Value)],
+) -> Result<(), String> {
+    let policy = &pin["role_policy"];
+    for (u, f) in breaks {
+        if h < f["h_c"].as_u64().ok_or("CHAIN_FRAME_INVALID")? {
+            continue;
+        }
+        let obj = json!({"type":"seallink-credential-break/1","genesis":i["chain"]["genesis"],"issuer":{"name":pin["name"],"registration":pin["registration"]},
+            "role":role,"compromised_policy":policy,"name_input":outpoint(&u["prev_input"]),"h_c":f["h_c"]});
+        if f["commitment"] == hex::encode(crypto::signing_digest(&obj)) {
+            return Err("CRED_ISSUER_CLOSED".into());
+        }
+    }
+    let journal = &i["journal"];
+    let entries = arr(&journal["initial_entries"])
+        .iter()
+        .filter(|e| e["kind"] == "closure")
+        .map(|e| &e["body"]);
+    for closure in entries.chain(arr(&journal["closures"])).chain(
+        journal["closures"]
+            .as_object()
+            .into_iter()
+            .flat_map(|map| map.values()),
+    ) {
+        let s = &closure["subject"];
+        if closure["cause"] == "CRED_ISSUER_CLOSED"
+            && s["subject_kind"] == "role"
+            && s["name"] == pin["name"]
+            && s["registration"] == pin["registration"]
+            && s["role"] == role
+            && s["policy_sha256"] == crypto::object_id(policy)
+            && s["cutoff_height"]
+                .as_u64()
+                .is_some_and(|cutoff| h >= cutoff)
+        {
+            return Err("CRED_ISSUER_CLOSED".into());
+        }
+    }
+    Ok(())
+}
+
+pub(crate) fn issuer(
+    i: &Value,
+    env: &Value,
+    pin: &Value,
+    role: &str,
+    h: u64,
+    require_custody: bool,
+) -> Result<(), String> {
+    issuer_at(i, env, pin, role, h, require_custody, h)
+}
+pub(crate) fn issuer_at(
+    i: &Value,
+    env: &Value,
+    pin: &Value,
+    role: &str,
+    h: u64,
+    require_custody: bool,
+    compromise_height: u64,
+) -> Result<(), String> {
+    verify_issuer(
+        i,
+        env,
+        pin,
+        role,
+        h,
+        require_custody,
+        Some(compromise_height),
+    )
+}
+// Authority-spine callers omit the retroactive content-key cutoff only after
+// verifying the dedicated UTXO spend, frame commitment and Profile W.
+fn verify_issuer(
+    i: &Value,
+    env: &Value,
+    pin: &Value,
+    role: &str,
+    h: u64,
+    require_custody: bool,
+    cutoff: Option<u64>,
+) -> Result<(), String> {
+    let mut args = i.clone();
+    args["name"] = pin["name"].clone();
+    args["expected_registration"] = pin["registration"].clone();
+    args["expected_owner_policy"] = pin["owner_policy"].clone();
+    args["at_height"] = json!(h);
+    // Resolve ownership and origin at the signature height. Role closure evaluation
+    // consults subsequent 0x0b frames under this same registration.
+    if let Some(o) = args.as_object_mut() {
+        o.remove("check_role");
+        o.remove("check_manifest");
+    }
+    if require_custody {
+        let l = lineage(
+            &i["chain"],
+            pin["name"].as_str().ok_or("NAME_NOT_FOUND")?,
+            &pin["registration"],
+        )?;
+        for pair in arr(&l["updates"]).windows(2) {
+            let (prev, u) = (&pair[0], &pair[1]);
+            if u["confirmed_height"]
+                .as_u64()
+                .is_none_or(|height| height > h)
+            {
+                break;
+            }
+            if u["owner_policy"] != prev["owner_policy"] && !is_signed(u, prev)? {
+                return Err("NAME_WRITER_UNVERIFIED".into());
+            }
+        }
+    }
+    args.as_object_mut().unwrap().retain(|k, _| {
+        !k.starts_with("expect_") && k != "assert_binding_id" && k != "historical_existence_only"
+    });
+    let (resolved, breaks) = resolve_inner(&args, false)?;
+    if role == "grant" && resolved.origin_capacity == Some("ward") {
+        return Err("WARD_AUTONOMOUS_FORBIDDEN".into());
+    }
+    if let Some(compromise_height) = cutoff {
+        role_closure(i, pin, role, compromise_height, &breaks)?;
+    }
+    let observed = &resolved.value["link"][role];
+    if policy_hash(observed).as_deref() != Some(&crypto::object_id(&pin["role_policy"])) {
+        return Err("WIRE_SIGNATURE".into());
+    }
+    check_disjoint(
+        &resolved.value,
+        &resolved.owner_policy,
+        &Value::Null,
+        Some((role, &pin["role_policy"])),
+    )?;
+    signature(env, &pin["role_policy"], i)
+}
+
+fn origin_status(i: &Value) -> Outcome {
+    origin_for(i, None)
+}
+// A single resolution may recursively authenticate issuers and guardians in
+// several sibling branches. The bound applies to each active ancestry, not
+// all origin IDs ever touched by the call.
+thread_local! { static ANCESTORS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) }; }
+struct Ancestry;
+impl Drop for Ancestry {
+    fn drop(&mut self) {
+        ANCESTORS.with_borrow_mut(|path| {
+            path.pop();
+        });
+    }
+}
+pub(crate) fn durable_status(i: &Value, journal: &mut crate::journal::Journal) -> Outcome {
+    let mut ctx = i.clone();
+    ctx["journal"] = journal.domain_seed();
+    origin_for_inner(&ctx, None, Some(journal))
+}
+pub(crate) fn guardian_snapshot(i: &Value, eval: u64) -> Result<Value, String> {
+    state::slots::evaluate(i, &i["origin_bundle"]["origin"]["payload"], eval)
+}
+fn origin_for(i: &Value, required_pin: Option<&Value>) -> Outcome {
+    origin_for_inner(i, required_pin, None)
+}
+fn origin_for_inner(
+    i: &Value,
+    required_pin: Option<&Value>,
+    journal: Option<&mut crate::journal::Journal>,
+) -> Outcome {
+    let chain = &i["chain"];
+    let b = &i["origin_bundle"];
+    let env = b.get("origin").ok_or(ORIGIN)?;
+    let p = &env["payload"];
+    let oid = crypto::object_id(p);
+    let entered = ANCESTORS.with_borrow_mut(|path| {
+        if path.len() > 8 || path.contains(&oid) {
+            false
+        } else {
+            path.push(oid.clone());
+            true
+        }
+    });
+    if !entered {
+        return Err(ORIGIN.into());
+    }
+    let _active = Ancestry;
+    ingress(env, "seallink-origin/1", i)?;
+    let spine_outpoints = [
+        p.get("status_seal"),
+        p["guardian_policy"].get("roster_seal"),
+        p["name_recovery"].get("recovery_seal"),
+    ]
+    .into_iter()
+    .flatten()
+    .chain(
+        arr(&p["guardian_policy"]["slots"])
+            .iter()
+            .filter_map(|s| s.get("vacant_utxo")),
+    )
+    .filter_map(|v| Some((v["txid"].as_str()?.to_owned(), v["vout"].as_u64()?)))
+    .collect();
+    ledger::observation_with_spines(i, &spine_outpoints)?;
+    if b.get("recovery_bindings").is_some_and(|ds| !ds.is_array())
+        || b.get("voluntary_rebind_bindings")
+            .is_some_and(|ds| !ds.is_array())
+    {
+        return Err("ORIGIN_STATUS_INCOMPLETE".into());
+    }
+    if i["journal"]["closures"]
+        .as_object()
+        .into_iter()
+        .flat_map(|m| m.values())
+        .chain(
+            arr(&i["journal"]["initial_entries"])
+                .iter()
+                .filter(|e| e["kind"] == "closure")
+                .map(|e| &e["body"]),
+        )
+        .any(|cl| {
+            cl["cause"] == "SUBJECT_ENDED"
+                && cl["subject"]["subject_kind"] == "origin"
+                && cl["subject"]["subject_id"] == oid
+        })
+    {
+        return Err("SUBJECT_ENDED".into());
+    }
+    let (_, h) = anchored(
+        i,
+        &b["origin_anchor_txid"],
+        "0x09",
+        &crypto::object_id(env),
+        ORIGIN,
+    )?;
+    let eval = i["at_height"]
+        .as_u64()
+        .or_else(|| chain["tip_height"].as_u64())
+        .ok_or(ORIGIN)?;
+    if eval < h {
+        return Err(ORIGIN.into());
+    }
+    let pin = &p["issuer"];
+    let trusted = arr(&i["trusted_origin_issuer_pins"]).iter().any(|t| {
+        trusted_pin(t)
+            && t["name"] == pin["name"]
+            && t["registration"] == pin["registration"]
+            && t["valid_from_height"].as_u64().unwrap_or(0) <= h
+    });
+    if !trusted {
+        return Err(ORIGIN.into());
+    }
+    let mut auth = i.clone();
+    auth.as_object_mut().unwrap().remove("origin_bundle");
+
+    issuer(&auth, env, pin, "cred", h, true).map_err(|e| {
+        if e == "NAME_NOT_FOUND" || e == "NAME_OWNER_MISMATCH" {
+            ORIGIN.into()
+        } else {
+            e
+        }
+    })?;
+    let bind_tx_id = b["name_binding_txid"]
+        .as_str()
+        .ok_or("ORIGIN_BINDING_INVALID")?;
+    let bind_tx = chain["txs"]
+        .get(bind_tx_id)
+        .ok_or("ORIGIN_BINDING_INVALID")?;
+    let frame = ledger::frame_from_tx(bind_tx).map_err(|_| "ORIGIN_BINDING_INVALID")?;
+    let initial_id = frame["commitment"]
+        .as_str()
+        .ok_or("ORIGIN_BINDING_INVALID")?;
+    let (tbind, hbind) = anchored(
+        i,
+        &b["name_binding_txid"],
+        "0x0c",
+        initial_id,
+        "ORIGIN_BINDING_INVALID",
+    )?;
+    // The registration comes from committed bytes; a superseded initial
+    // document is neither a source of consensus state nor a required input.
+    let bind = json!({"origin_id":oid,"name":p["claims"]["intended_name"],
+        "owner_policy":p["claims"]["intended_owner_policy"],
+        "registration":{"txid":frame["reg_txid"],"vout":frame["reg_vout"]}});
+    if hbind > eval
+        || !arr(&tbind["inputs"]).iter().any(|inp| {
+            inp["prev_txid"] == p["binding_seal"]["txid"]
+                && inp["prev_vout"] == p["binding_seal"]["vout"]
+        })
+    {
+        return Err("ORIGIN_BINDING_INVALID".into());
+    }
+    let line = lineage(
+        chain,
+        bind["name"].as_str().ok_or("ORIGIN_BINDING_INVALID")?,
+        &bind["registration"],
+    )
+    .map_err(|_| "ORIGIN_BINDING_INVALID")?;
+    let first = arr(&line["updates"])
+        .first()
+        .ok_or("ORIGIN_BINDING_INVALID")?;
+    let fu = first["confirmed_height"]
+        .as_u64()
+        .ok_or("ORIGIN_BINDING_INVALID")?;
+    if fu <= h
+        || fu > hbind
+        || first["firstupdate_self_funded"] != true
+        || first["owner_policy"] != bind["owner_policy"]
+    {
+        return Err("ORIGIN_BINDING_INVALID".into());
+    }
+    let initial = read_update(first, bind["name"].as_str().unwrap(), None, true, true, fu)?;
+    if initial.value["link"]["origin"] != oid {
+        return Err("ORIGIN_BINDING_INVALID".into());
+    }
+    if let Some(card) = b.get("card") {
+        if card["kind"] != p["origin_class"] {
+            return Err(ORIGIN.into());
+        }
+    }
+    state::finish(
+        i,
+        p,
+        &bind,
+        initial_id,
+        eval,
+        hbind,
+        line,
+        required_pin,
+        journal,
+    )
+}
+
+fn historical_rereg(i: &Value) -> Outcome {
+    let mut q = i.clone();
+    q["expected_registration"] = i["new_registration"].clone();
+    q["expected_owner_policy"] = i["new_owner_policy"].clone();
+    resolve(&q)?;
+    q["expected_registration"] = i["old_registration"].clone();
+    q["expected_owner_policy"] = i["old_owner_policy"].clone();
+    match resolve(&q) {
+        Err(e) if e == "NAME_OWNER_MISMATCH" => {}
+        Err(e) => return Err(e),
+        Ok(_) => return Err("POSTCONDITION: retired registration resolved live".into()),
+    }
+    let mut credential = i.clone();
+    credential["credential"] = i["old_credential"].clone();
+    credential["anchor_txid"] = i["old_anchor_txid"].clone();
+    crate::logs::run("credential", &credential)?;
+    credential["credential"] = i["post_expiry_credential"].clone();
+    credential["anchor_txid"] = i["post_expiry_anchor_txid"].clone();
+    match crate::logs::run("credential", &credential) {
+        Err(e) if e == "NAME_EXPIRED" => Ok("ADMIT"),
+        Err(e) => Err(e),
+        Ok(_) => Err("POSTCONDITION: credential after name expiry accepted".into()),
+    }
+}
+pub fn run(runner: &str, i: &Value) -> Outcome {
+    match runner {
+        "init_verifier" => constructor(i),
+        "name_resolve" => resolve(i).map(|_| "ADMIT"),
+        "historical_rereg" => historical_rereg(i),
+        "origin_status" => origin_status(i),
+        "issuer_role" => {
+            ledger::observation(i)?;
+            if !i["journal"].is_null() {
+                crate::journal::continuity(&i["journal"], i)?;
+            }
+            let h = if i["resolve_at_tip"] == true {
+                &i["chain"]["tip_height"]
+            } else {
+                &i["anchor_height"]
+            };
+            let role = i["role"].as_str().ok_or("WIRE_MEMBER")?;
+            issuer(
+                i,
+                &i["envelope"],
+                &i["issuer_pin"],
+                role,
+                h.as_u64().ok_or(HISTORY)?,
+                i["require_custody_chain"] == true,
+            )?;
+            Ok("ADMIT")
+        }
+        "verdict" => verdict(i),
+        "assent" | "contract_assents" | "termination" => contracts::run(runner, i),
+        _ => unknown(runner),
+    }
+}
+
+mod contracts;
+pub(crate) use contracts::verify_ward;
+
+mod state;
