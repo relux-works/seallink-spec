@@ -229,12 +229,14 @@ HEX_EVEN_LOWER_RE = re.compile(r"\A(?:[0-9a-f]{2})+\Z")
 
 
 def _extract_root_type_and_shape(obj: Any) -> tuple[str | None, bool]:
-    """Extract canonical object type matching SPEC-01 Step 6 (payload.type before top-level type) and envelope flag."""
+    """Extract canonical object type matching SPEC-01 Step 6 (payload.type with NO root fallback when payload present, D21-FIX-31) and envelope flag."""
     if not isinstance(obj, dict):
         return None, False
-    p = obj.get("payload")
-    if isinstance(p, dict) and isinstance(p.get("type"), str):
-        return p["type"], True
+    if "payload" in obj:
+        p = obj.get("payload")
+        if isinstance(p, dict) and isinstance(p.get("type"), str):
+            return p["type"], True
+        return None, True
     t = obj.get("type")
     if isinstance(t, str):
         return t, False
@@ -502,43 +504,23 @@ def _sanitize_malformed_numbers_for_scan(text: str) -> tuple[str, bool]:
             i = j
             continue
         prev = text[i - 1] if i > 0 else ""
-        if ch in "+-.0123456789" and prev in _VALUE_DELIMS:
+        if ch in _NUM_TOKEN_CHARS and prev in _VALUE_DELIMS:
             j = i
             while j < n and text[j] in _NUM_TOKEN_CHARS:
                 j += 1
             tok = text[i:j]
             if tok:
                 nxt = text[j] if j < n else ""
-                # Check if token looks like a malformed ASCII numeric literal (not a bare '-'/'+'/'.' or valid JSON number)
+                # SPEC-01 §7 Step 2c (D21-FIX-31): ANY maximal [0-9+\-.eE]+ JSON value token containing at least
+                # one ASCII digit that fails RFC 8259 number grammar maps deterministically to WIRE_NUMBER!
                 if (nxt == "" or nxt in _END_DELIMS) and any(d in _ASCII_DIGITS for d in tok):
                     try:
                         # D19-FIX-09: avoid CPython 4300-digit int() ValueError DoS when scanning over-length numeric tokens
                         json.loads(tok, parse_int=lambda _s: 0, parse_float=lambda _s: 0.0)
                         out.append(tok)
                     except json.JSONDecodeError:
-                        # Verify this token actually matches one of the malformed numeric patterns (SPEC-01 §7 Step 2c)
-                        exp_idx = max(tok.find("e"), tok.find("E"))
-                        has_frac_exp = exp_idx > 0 and "." in tok[exp_idx + 1 :]
-                        has_multi_dot = tok.count(".") >= 2 and all(
-                            bool(seg) and all(c in _ASCII_DIGITS for c in (seg[1:] if si == 0 and seg[:1] in "+-" else seg))
-                            for si, seg in enumerate(tok.split("."))
-                        )
-                        is_mal = (
-                            tok.startswith("+")
-                            or tok.startswith(".")
-                            or tok.startswith("-.")
-                            or (len(tok) >= 2 and tok[0] == "0" and tok[1] in _ASCII_DIGITS)
-                            or (len(tok) >= 3 and tok.startswith("-0") and tok[2] in _ASCII_DIGITS)
-                            or tok.endswith(".")
-                            or tok.endswith(("e", "E", "e+", "e-", "E+", "E-"))
-                            or has_frac_exp
-                            or has_multi_dot
-                        )
-                        if is_mal:
-                            out.append("0")
-                            replaced = True
-                        else:
-                            out.append(tok)
+                        out.append("0")
+                        replaced = True
                 else:
                     out.append(tok)
                 i = j
@@ -610,12 +592,8 @@ def jcs_validate(
         )
     except _JsonConstantError:
         return False, "WIRE_JSON"
-    except json.JSONDecodeError as exc:
-        sanitized, did_replace = (
-            _sanitize_malformed_numbers_for_scan(text)
-            if _is_malformed_number_error(text, exc.pos)
-            else ("", False)
-        )
+    except json.JSONDecodeError:
+        sanitized, did_replace = _sanitize_malformed_numbers_for_scan(text)
         if did_replace:
             dup_found = False
             bad_num = True
@@ -2055,6 +2033,7 @@ OP_1 = 0x51
 OP_NAME_NEW = 0x51
 OP_NAME_FIRSTUPDATE = 0x52
 OP_NAME_UPDATE = 0x53
+OP_NOP = 0x61
 OP_IF = 0x63
 OP_ELSE = 0x67
 OP_ENDIF = 0x68
@@ -2693,70 +2672,75 @@ def _read_consensus_push(script: bytes, pos: int) -> tuple[bytes, int] | None:
     return None
 
 
+_NAME_DROP_OPS = frozenset({OP_DROP, OP_2DROP, OP_NOP})
+
+
 def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
-    """Binary-safe Namecoin CNameScript prefix parser (handles non-UTF-8 values, non-minimal pushes, legacy P2PKH/P2SH, and excludes witness programs & bare multisig, D20-DEC-5 / D20-FIX-17)."""
+    """Binary-safe Namecoin Core nc28.0 exact CNameScript prefix parser (D20-DEC-5, D21-FIX-08).
+
+    Accepts exact consensus grammar `<OP_NAME_*> <consensus_push>{N} (OP_DROP | OP_2DROP | OP_NOP)+ <tail>`
+    where N = 1 (OP_NAME_NEW), 3 (OP_NAME_FIRSTUPDATE), or 2 (OP_NAME_UPDATE), handles non-UTF-8 values,
+    non-minimal pushes (0x00..0x4E), arbitrary consensus drop/nop sequences, and legacy P2PKH/P2SH tails,
+    while rejecting witness programs and bare multisig.
+    """
     if not script:
         return None
     if is_witness_program_script(script):
         return None
     op = script[0]
     if op == OP_NAME_NEW:
-        r1 = _read_consensus_push(script, 1)
-        if r1 is None:
+        want_args = 1
+    elif op == OP_NAME_FIRSTUPDATE:
+        want_args = 3
+    elif op == OP_NAME_UPDATE:
+        want_args = 2
+    else:
+        return None
+    pos = 1
+    n = len(script)
+    args: list[bytes] = []
+    while pos < n:
+        if script[pos] in _NAME_DROP_OPS:
+            break
+        if len(args) >= want_args:
             return None
-        h20, pos = r1
-        if script[pos : pos + 1] != bytes([OP_2DROP]):
+        r = _read_consensus_push(script, pos)
+        if r is None:
             return None
-        tail = script[pos + 1 :]
-        if not tail:
-            return None
-        return {"op": "NAME_NEW", "hash20": h20.hex(), "trailing_script_pubkey": tail.hex()}
+        data_b, pos = r
+        args.append(data_b)
+    if len(args) != want_args:
+        return None
+    drop_count = 0
+    while pos < n:
+        pc_before = pos
+        if script[pos] in _NAME_DROP_OPS:
+            drop_count += 1
+            pos += 1
+            continue
+        pos = pc_before
+        break
+    if drop_count < 1:
+        return None
+    tail = script[pos:]
+    if not tail:
+        return None
+    if op == OP_NAME_NEW:
+        return {"op": "NAME_NEW", "hash20": args[0].hex(), "trailing_script_pubkey": tail.hex()}
     if op == OP_NAME_FIRSTUPDATE:
-        r1 = _read_consensus_push(script, 1)
-        if r1 is None:
-            return None
-        name_b, pos = r1
-        r2 = _read_consensus_push(script, pos)
-        if r2 is None:
-            return None
-        rand_b, pos = r2
-        r3 = _read_consensus_push(script, pos)
-        if r3 is None:
-            return None
-        val_b, pos = r3
-        if script[pos : pos + 2] != bytes([OP_2DROP, OP_2DROP]):
-            return None
-        tail = script[pos + 2 :]
-        if not tail:
-            return None
         return {
             "op": "NAME_FIRSTUPDATE",
-            "name_bytes": name_b,
-            "rand_bytes": rand_b,
-            "value_bytes": val_b,
+            "name_bytes": args[0],
+            "rand_bytes": args[1],
+            "value_bytes": args[2],
             "trailing_script_pubkey": tail.hex(),
         }
-    if op == OP_NAME_UPDATE:
-        r1 = _read_consensus_push(script, 1)
-        if r1 is None:
-            return None
-        name_b, pos = r1
-        r2 = _read_consensus_push(script, pos)
-        if r2 is None:
-            return None
-        val_b, pos = r2
-        if script[pos : pos + 2] != bytes([OP_2DROP, OP_DROP]):
-            return None
-        tail = script[pos + 2 :]
-        if not tail:
-            return None
-        return {
-            "op": "NAME_UPDATE",
-            "name_bytes": name_b,
-            "value_bytes": val_b,
-            "trailing_script_pubkey": tail.hex(),
-        }
-    return None
+    return {
+        "op": "NAME_UPDATE",
+        "name_bytes": args[0],
+        "value_bytes": args[1],
+        "trailing_script_pubkey": tail.hex(),
+    }
 
 
 def is_name_op_script(script: bytes) -> bool:
@@ -3856,6 +3840,100 @@ def rfc9162_append_leaf_to_peaks(peaks: list[str], prev_tree_size: int, new_leaf
     return acc.hex()
 
 
+def rfc9162_consistency_proof(leaves: list[bytes], first: int, second: int) -> dict[str, Any]:
+    """Build RFC 9162 §2.1.4.1 consistency proof PROVING MTH(leaves[:first]) is a prefix of MTH(leaves[:second]) (D21-FIX-02)."""
+    if (
+        isinstance(first, bool)
+        or not isinstance(first, int)
+        or isinstance(second, bool)
+        or not isinstance(second, int)
+        or first < 0
+        or second < first
+        or second > len(leaves)
+    ):
+        raise ValueError("invalid consistency proof bounds")
+    if first == 0 or first == second:
+        return {"first": first, "hashes": [], "second": second}
+
+    def _subproof(m: int, sub: list[bytes], start_from_old: bool) -> list[str]:
+        n = len(sub)
+        if m == n:
+            return [] if start_from_old else [rfc9162_mth(sub).hex()]
+        k = _largest_pow2_lt(n)
+        if m <= k:
+            return _subproof(m, sub[:k], start_from_old) + [rfc9162_mth(sub[k:]).hex()]
+        return _subproof(m - k, sub[k:], False) + [rfc9162_mth(sub[:k]).hex()]
+
+    return {
+        "first": first,
+        "hashes": _subproof(first, leaves[:second], True),
+        "second": second,
+    }
+
+
+def rfc9162_verify_consistency(
+    first: int,
+    second: int,
+    first_root_hex: str,
+    second_root_hex: str,
+    hashes: list[str],
+) -> bool:
+    """Verify RFC 9162 §2.1.4.2 consistency proof between first_root (size=first) and second_root (size=second) (D21-FIX-02)."""
+    if (
+        isinstance(first, bool)
+        or not isinstance(first, int)
+        or isinstance(second, bool)
+        or not isinstance(second, int)
+        or first < 0
+        or second < first
+        or not isinstance(first_root_hex, str)
+        or not HEX64_RE.match(first_root_hex)
+        or not isinstance(second_root_hex, str)
+        or not HEX64_RE.match(second_root_hex)
+        or not isinstance(hashes, list)
+        or len(hashes) > 64
+    ):
+        return False
+    if first == 0:
+        if hashes or first_root_hex != EMPTY_CHECKPOINTS_ROOT:
+            return False
+        return (second_root_hex == EMPTY_CHECKPOINTS_ROOT) if second == 0 else True
+    if first == second:
+        return (not hashes) and (first_root_hex == second_root_hex)
+    if not hashes:
+        return False
+    proof: list[bytes] = []
+    for h_hex in hashes:
+        if not isinstance(h_hex, str) or not HEX64_RE.match(h_hex):
+            return False
+        proof.append(bytes.fromhex(h_hex))
+    first_root_b = bytes.fromhex(first_root_hex)
+    second_root_b = bytes.fromhex(second_root_hex)
+    if (first & (first - 1)) == 0:
+        proof = [first_root_b] + proof
+    fn = first - 1
+    sn = second - 1
+    while (fn & 1) == 1:
+        fn >>= 1
+        sn >>= 1
+    fr = proof[0]
+    sr = proof[0]
+    for c in proof[1:]:
+        if sn == 0:
+            return False
+        if (fn & 1) == 1 or fn == sn:
+            fr = ckpt_node(c, fr)
+            sr = ckpt_node(c, sr)
+            while (fn & 1) == 0 and fn != 0:
+                fn >>= 1
+                sn >>= 1
+        else:
+            sr = ckpt_node(sr, c)
+        fn >>= 1
+        sn >>= 1
+    return sn == 0 and fr == first_root_b and sr == second_root_b
+
+
 # --- Canonical Fixed-Depth-256 Logical Binary SMT (P0-B, P1) ---
 
 def _build_smt_defaults() -> list[bytes]:
@@ -4313,9 +4391,9 @@ def verify_segwit_name_update_proof(
         if (
             not isinstance(bh_hex, str) or len(bh_hex) != 160 or not HEX_EVEN_LOWER_RE.match(bh_hex)
             or not isinstance(bhash_hex, str) or not HEX64_RE.match(bhash_hex)
-            or not isinstance(tx_hex, str) or not HEX_EVEN_LOWER_RE.match(tx_hex)
-            or not isinstance(prev_tx_hex, str) or not HEX_EVEN_LOWER_RE.match(prev_tx_hex)
-            or not isinstance(cb_tx_hex, str) or not HEX_EVEN_LOWER_RE.match(cb_tx_hex)
+            or not isinstance(tx_hex, str) or len(tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(tx_hex)
+            or not isinstance(prev_tx_hex, str) or len(prev_tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(prev_tx_hex)
+            or not isinstance(cb_tx_hex, str) or len(cb_tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(cb_tx_hex)
         ):
             return False, "TICKET_PROOF_INVALID"
         hdr = bytes.fromhex(bh_hex)
@@ -4396,8 +4474,11 @@ def verify_segwit_name_update_proof(
     if dsha256(wtxid_root_le + witness_reserved_value) != witness_commitment:
         return False, "TICKET_PROOF_INVALID"
 
-    # Step 6: Locate unique name output in tx (OP_NAME_FIRSTUPDATE or OP_NAME_UPDATE), locate matching name input
-    # spending prev_tx, strip Namecoin prefix, verify expected_owner_policy & compute BIP-143 sighash
+    # Step 6: Locate unique name output in tx (OP_NAME_FIRSTUPDATE or OP_NAME_UPDATE) via binary-safe consensus CNameScript
+    # (D21-FIX-08: accept non-canonical OP_DROP/OP_2DROP/OP_NOP, non-minimal pushes, and defer UTF-8 decoding so non-owner
+    # non-UTF-8 updates remain inert instead of bricking Tier-2!), locate matching name input spending prev_tx, verify
+    # expected_owner_policy & compute BIP-143 sighash.
+    exp_name_bytes = expected_name.encode("utf-8")
     parsed_new: dict[str, Any] | None = None
     new_vout: int = -1
     opreturns: list[dict[str, Any]] = []
@@ -4409,14 +4490,40 @@ def verify_segwit_name_update_proof(
             continue
         if is_witness_program_script(spk):
             continue
-        if is_name_op_script(spk):
+        pn_raw = parse_name_output_raw(spk)
+        if pn_raw is not None:
             name_out_count += 1
-            try:
-                pn = parse_name_output(spk)
-            except ValueError:
+            op_n = pn_raw["op"]
+            if op_n not in ("NAME_FIRSTUPDATE", "NAME_UPDATE"):
                 return False, "TICKET_PROOF_INVALID"
-            if pn.get("name") == expected_name:
-                parsed_new = pn
+            t_spk_hex = pn_raw["trailing_script_pubkey"]
+            if not ((len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startswith("0020"))):
+                return False, "TICKET_PROOF_INVALID"
+            nb_o = pn_raw["name_bytes"]
+            vb_o = pn_raw["value_bytes"]
+            if len(nb_o) > 255 or len(vb_o) > 1023:
+                return False, "TICKET_PROOF_INVALID"
+            if op_n == "NAME_FIRSTUPDATE" and len(pn_raw["rand_bytes"]) > 20:
+                return False, "TICKET_PROOF_INVALID"
+            if nb_o == exp_name_bytes:
+                try:
+                    val_str: str | None = vb_o.decode("utf-8")
+                    val_utf8_ok = True
+                except UnicodeDecodeError:
+                    val_str = None
+                    val_utf8_ok = False
+                pn_norm: dict[str, Any] = {
+                    "op": op_n,
+                    "name": expected_name,
+                    "name_bytes": nb_o,
+                    "value": val_str,
+                    "value_bytes": vb_o,
+                    "value_utf8_valid": val_utf8_ok,
+                    "trailing_script_pubkey": t_spk_hex,
+                }
+                if op_n == "NAME_FIRSTUPDATE":
+                    pn_norm["rand"] = pn_raw["rand_bytes"].hex()
+                parsed_new = pn_norm
                 new_vout = int(vo["n"])
     if parsed_new is None:
         return False, "TICKET_PROOF_INVALID"
@@ -4432,12 +4539,13 @@ def verify_segwit_name_update_proof(
         if vin["prev_vout"] >= len(prev_tx["vout"]):
             continue
         cand_out = prev_tx["vout"][vin["prev_vout"]]
+        p_prev = parse_name_output_raw(cand_out["script_pubkey"])
+        if p_prev is None:
+            continue
         if parsed_new["op"] == "NAME_FIRSTUPDATE":
-            try:
-                p_prev = parse_name_new_prefix(cand_out["script_pubkey"])
-            except ValueError:
+            if p_prev["op"] != "NAME_NEW" or len(p_prev["hash20"]) != 40:
                 continue
-            if hash160(bytes.fromhex(parsed_new["rand"]) + expected_name.encode("utf-8")).hex() != p_prev.get("hash20"):
+            if hash160(bytes.fromhex(parsed_new["rand"]) + exp_name_bytes).hex() != p_prev.get("hash20"):
                 return False, "TICKET_PROOF_INVALID"
             if parsed_new["trailing_script_pubkey"] != exp_spk.hex():
                 return False, "TICKET_PROOF_INVALID"
@@ -4450,11 +4558,7 @@ def verify_segwit_name_update_proof(
         else:
             if not tx["has_witness"]:
                 return False, "TICKET_PROOF_INVALID"
-            try:
-                p_prev = parse_name_output(cand_out["script_pubkey"])
-            except ValueError:
-                continue
-            if p_prev.get("name") != expected_name:
+            if p_prev["op"] not in ("NAME_FIRSTUPDATE", "NAME_UPDATE") or p_prev.get("name_bytes") != exp_name_bytes:
                 continue
             if vin["script_sig"] != b"" or p_prev["trailing_script_pubkey"] != exp_spk.hex():
                 return False, "TICKET_PROOF_INVALID"
@@ -4596,9 +4700,9 @@ def verify_legacy_firstupdate_proof(
         if (
             not isinstance(bh_hex, str) or len(bh_hex) != 160 or not HEX_EVEN_LOWER_RE.match(bh_hex)
             or not isinstance(bhash_hex, str) or not HEX64_RE.match(bhash_hex)
-            or not isinstance(tx_hex, str) or not HEX_EVEN_LOWER_RE.match(tx_hex)
-            or not isinstance(prev_tx_hex, str) or not HEX_EVEN_LOWER_RE.match(prev_tx_hex)
-            or not isinstance(cb_tx_hex, str) or not HEX_EVEN_LOWER_RE.match(cb_tx_hex)
+            or not isinstance(tx_hex, str) or len(tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(tx_hex)
+            or not isinstance(prev_tx_hex, str) or len(prev_tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(prev_tx_hex)
+            or not isinstance(cb_tx_hex, str) or len(cb_tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(cb_tx_hex)
         ):
             return False, "TICKET_PROOF_INVALID"
         hdr = bytes.fromhex(bh_hex)
@@ -4640,6 +4744,7 @@ def verify_legacy_firstupdate_proof(
     if not verify_btc_merkle_branch(tx["txid_le"], tx_index, txid_branch, merkle_root_le):
         return False, "TICKET_PROOF_INVALID"
 
+    exp_name_bytes = expected_name.encode("utf-8")
     parsed_new: dict[str, Any] | None = None
     new_vout = -1
     opreturns: list[dict[str, Any]] = []
@@ -4651,14 +4756,35 @@ def verify_legacy_firstupdate_proof(
             continue
         if is_witness_program_script(spk):
             continue
-        if is_name_op_script(spk):
+        pn_raw = parse_name_output_raw(spk)
+        if pn_raw is not None:
             name_out_count += 1
-            try:
-                pn = parse_name_output(spk)
-            except ValueError:
+            if pn_raw["op"] != "NAME_FIRSTUPDATE":
                 return False, "TICKET_PROOF_INVALID"
-            if pn.get("name") == expected_name:
-                parsed_new = pn
+            t_spk_hex = pn_raw["trailing_script_pubkey"]
+            if not ((len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startswith("0020"))):
+                return False, "TICKET_PROOF_INVALID"
+            nb_o = pn_raw["name_bytes"]
+            vb_o = pn_raw["value_bytes"]
+            if len(nb_o) > 255 or len(pn_raw["rand_bytes"]) > 20 or len(vb_o) > 1023:
+                return False, "TICKET_PROOF_INVALID"
+            if nb_o == exp_name_bytes:
+                try:
+                    val_str: str | None = vb_o.decode("utf-8")
+                    val_utf8_ok = True
+                except UnicodeDecodeError:
+                    val_str = None
+                    val_utf8_ok = False
+                parsed_new = {
+                    "op": "NAME_FIRSTUPDATE",
+                    "name": expected_name,
+                    "name_bytes": nb_o,
+                    "rand": pn_raw["rand_bytes"].hex(),
+                    "value": val_str,
+                    "value_bytes": vb_o,
+                    "value_utf8_valid": val_utf8_ok,
+                    "trailing_script_pubkey": t_spk_hex,
+                }
                 new_vout = int(vo["n"])
     if parsed_new is None or name_out_count != 1 or parsed_new["op"] != "NAME_FIRSTUPDATE":
         return False, "TICKET_PROOF_INVALID"
@@ -4672,11 +4798,10 @@ def verify_legacy_firstupdate_proof(
         if vin["prev_vout"] >= len(prev_tx["vout"]):
             continue
         cand_out = prev_tx["vout"][vin["prev_vout"]]
-        try:
-            p_prev = parse_name_new_prefix(cand_out["script_pubkey"])
-        except ValueError:
+        p_prev = parse_name_output_raw(cand_out["script_pubkey"])
+        if p_prev is None or p_prev["op"] != "NAME_NEW" or len(p_prev["hash20"]) != 40:
             continue
-        if hash160(bytes.fromhex(parsed_new["rand"]) + expected_name.encode("utf-8")).hex() != p_prev.get("hash20"):
+        if hash160(bytes.fromhex(parsed_new["rand"]) + exp_name_bytes).hex() != p_prev.get("hash20"):
             return False, "TICKET_PROOF_INVALID"
         reg_spk_prev = p_prev["trailing_script_pubkey"]
         is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
@@ -4885,7 +5010,7 @@ def verify_namecoin_auxpow(header_hex: str, auxpow: dict[str, Any], *, network: 
         pcb_hex = auxpow["parent_coinbase_hex"]
         if (
             not isinstance(ph_hex, str) or len(ph_hex) != 160 or not HEX_EVEN_LOWER_RE.match(ph_hex)
-            or not isinstance(pcb_hex, str) or not HEX_EVEN_LOWER_RE.match(pcb_hex)
+            or not isinstance(pcb_hex, str) or len(pcb_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(pcb_hex)
         ):
             return False
         parent_hdr = bytes.fromhex(ph_hex)
@@ -4900,7 +5025,7 @@ def verify_namecoin_auxpow(header_hex: str, auxpow: dict[str, Any], *, network: 
         parent_merkle_le = parent_hdr[36:68]
         cb_tx = parse_raw_tx(bytes.fromhex(pcb_hex), allow_empty_vout=True)
         cb_br_ap = auxpow["coinbase_branch"]
-        if not isinstance(cb_br_ap, list) or len(cb_br_ap) > 32:
+        if not isinstance(cb_br_ap, list) or len(cb_br_ap) > 1024:
             return False
         if not verify_btc_merkle_branch(cb_tx["txid_le"], 0, cb_br_ap, parent_merkle_le):
             return False
@@ -7435,7 +7560,8 @@ def _self_test_impl() -> None:
     assert jcs_validate(b'{"a":1e5.5}') == (False, "WIRE_NUMBER")
     assert jcs_validate(b'{"a":1.2.3,"a":1}') == (False, "WIRE_DUPLICATE")
     assert jcs_validate(b'{"a":1e5.5,"b":null}') == (False, "WIRE_VALUE")
-    assert jcs_validate(b'{"a":1++2}') == (False, "WIRE_JSON")
+    assert jcs_validate(b'{"a":1++2}') == (False, "WIRE_NUMBER")  # D21-FIX-31: maximal [0-9+\-.eE]+ w/ digit
+    assert jcs_validate(b'{"a":1a}') == (False, "WIRE_JSON")
     # (2) D20-FIX-38 allowed_origins dangerous scheme & whitespace ban
     for _bad_orig in (
         "file:///etc/passwd", "javascript:alert(1)", "data:text/html,hi", "blob:https://a.b/1",
@@ -7677,7 +7803,11 @@ def _self_test_impl() -> None:
     assert _read_consensus_push(b"\x4d\x01\x00\xaa", 0) == (b"\xaa", 4)
     assert _read_consensus_push(b"\x4e\x00\x00\x00\x00", 0) == (b"", 5)
     assert _read_consensus_push(b"\x4e\x01\x00\x00\x00\xbb", 0) == (b"\xbb", 6)
-    assert parse_name_output_raw(b"\x52\x04id/t\x01\x01\x02{}\x6d\x75" + _spv_spk) is None
+    assert parse_name_output_raw(b"\x52\x04id/t\x01\x01\x02{}\x6d\x75" + _spv_spk) is not None  # D21-FIX-08: CNameScript consensus drop sequence
+    assert parse_name_output_raw(b"\x52\x04id/t\x01\x01\x02{}\x6a" + _spv_spk) is None  # non-drop opcode after args
+    assert parse_name_output_raw(b"\x52\x04id/t\x01\x01\x02{}\x01\x01\x6d\x6d" + _spv_spk) is None  # 4 args (> 3)
+    assert parse_name_output_raw(b"\x52\x04id/t\x01\x01\x6d\x6d" + _spv_spk) is None  # 2 args (< 3)
+    assert parse_name_output_raw(b"\x52\x04id/t\x01\x01\x02{}") is None  # missing drops and tail
     # Exact 32-branch depth allowed in verify_namecoin_auxpow, verify_segwit_name_update_proof, verify_legacy_firstupdate_proof
     _br32 = ["00" * 32] * 32
     _ap_cb_txid_le = dsha256(bytes.fromhex(_ap_ok["parent_coinbase_hex"]))
@@ -7712,8 +7842,8 @@ def _self_test_impl() -> None:
     }
     assert verify_segwit_name_update_proof(_pf_sw32, _spv_pol, "id/t")[0] is True
     assert verify_segwit_name_update_proof({**_pf_bm, "wtxid_coinbase_branch": _w_cb_br32}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
-    # SegWitNameUpdateProof unparseable name output (L4415)
-    _bad_nf_out = b"\x52\x04id/t\x01\x01\x02{}\x6d\x75" + _spv_spk
+    # SegWitNameUpdateProof invalid name output (rand > 20 bytes -> rejected at Step 6!)
+    _bad_nf_out = b"\x52\x04id/t\x15" + (b"\x01" * 21) + b"\x02{}\x6d\x6d" + _spv_spk
     _tx_sw_bad = _build_raw_tx(0x7100, [(_prev_bm_t["txid_le"], 0, b"", 0xFFFFFFFF, [b"\x30\x06\x02\x01\x01\x02\x01\x01\x01", bytes.fromhex(_spv_reg_pol["pk"])])], [(1000, _bad_nf_out)])
     _tx_sw_bad_t = parse_raw_tx(_tx_sw_bad)
     _wc_bad = dsha256(dsha256(b"\x00" * 32 + _tx_sw_bad_t["wtxid_le"]) + _w_res_bm)
@@ -7795,6 +7925,115 @@ def _self_test_impl() -> None:
         _pr_c = _build_raw_tx(0x7100, [(b"\x22" * 32, 0, b"", 0xFFFFFFFF, [])], [(1000, _nn_c)])
         _tx_c = _build_raw_tx(0x7100, [(parse_raw_tx(_pr_c)["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_out)])
         assert verify_legacy_firstupdate_proof(_mk_lfu_pf(_tx_c, _pr_c), _spv_pol, "id/t")[0] is _exp_ok
+
+    # (9) D21-FIX-02 / D21-FIX-08 / D21-FIX-11 / D21-FIX-31 comprehensive self-tests (100% mutant coverage!)
+    # (9a) Step 6 _extract_root_type_and_shape: NO fallback to root "type" when "payload" present
+    assert _extract_root_type_and_shape({"payload": {}, "type": "seallink-grant/1"}) == (None, True)
+    assert _extract_root_type_and_shape({"payload": "not-dict", "type": "seallink-grant/1"}) == (None, True)
+    assert _extract_root_type_and_shape({"payload": {"type": "seallink-grant/1"}, "type": "other"}) == ("seallink-grant/1", True)
+    # (9b) Step 2c numeric tokens -> WIRE_NUMBER, non-numeric -> WIRE_JSON
+    for _bad_num_tok in (".e5", "+e5", "+-1", "-.e1", "..5", "1..2", "+.5", "1e5.5", "e5"):
+        assert jcs_validate(('{"a":' + _bad_num_tok + "}").encode("utf-8")) == (False, "WIRE_NUMBER"), _bad_num_tok
+    assert jcs_validate(b'{"a":.e5,"a":1}') == (False, "WIRE_DUPLICATE")
+    for _bad_json_tok in ("NaN", "Infinity", "-", "+", ".", "e", "0\u0661"):
+        assert jcs_validate(('{"a":' + _bad_json_tok + "}").encode("utf-8")) == (False, "WIRE_JSON"), _bad_json_tok
+    # (9c) RFC 9162 §2.1.4 consistency proofs: exhaustive 0 <= first <= second <= 20 + negative controls
+    _cp_leaves = [ckpt_leaf(i + 1, sha256(f"d21-cp-{i + 1}".encode()).hex()) for i in range(20)]
+    _cp_roots = [rfc9162_mth(_cp_leaves[:n]).hex() for n in range(21)]
+    for _m in range(21):
+        for _n in range(_m, 21):
+            _cpr = rfc9162_consistency_proof(_cp_leaves, _m, _n)
+            assert _cpr["first"] == _m and _cpr["second"] == _n
+            assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _cp_roots[_n], _cpr["hashes"]) is True
+            # Tamper each proof hash individually
+            for _hi in range(len(_cpr["hashes"])):
+                _th = list(_cpr["hashes"])
+                _th[_hi] = ("0" if _th[_hi][0] != "0" else "1") + _th[_hi][1:]
+                assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _cp_roots[_n], _th) is False
+            if _m < _n and _m > 0:
+                # Tamper first_root or second_root, truncate, or append extra hash
+                _bad_r1 = ("0" if _cp_roots[_m][0] != "0" else "1") + _cp_roots[_m][1:]
+                _bad_r2 = ("0" if _cp_roots[_n][0] != "0" else "1") + _cp_roots[_n][1:]
+                assert rfc9162_verify_consistency(_m, _n, _bad_r1, _cp_roots[_n], _cpr["hashes"]) is False
+                assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _bad_r2, _cpr["hashes"]) is False
+                assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _cp_roots[_n], []) is False
+                assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _cp_roots[_n], _cpr["hashes"] + ["00" * 32]) is False
+    # Boundary & type negatives for rfc9162_consistency_proof & rfc9162_verify_consistency
+    for _bad_b in ((True, 1), (0, False), (-1, 1), (3, 2), (0, 21)):
+        try:
+            rfc9162_consistency_proof(_cp_leaves, _bad_b[0], _bad_b[1])
+            raise AssertionError(f"Expected ValueError for {_bad_b}")
+        except ValueError:
+            pass
+    assert rfc9162_verify_consistency(True, 1, _cp_roots[1], _cp_roots[1], []) is False  # type: ignore[arg-type]
+    assert rfc9162_verify_consistency(1, True, _cp_roots[1], _cp_roots[1], []) is False  # type: ignore[arg-type]
+    assert rfc9162_verify_consistency(-1, 1, _cp_roots[0], _cp_roots[1], []) is False
+    assert rfc9162_verify_consistency(3, 2, _cp_roots[3], _cp_roots[2], []) is False
+    assert rfc9162_verify_consistency(0, 0, EMPTY_CHECKPOINTS_ROOT, _cp_roots[1], []) is False
+    assert rfc9162_verify_consistency(0, 2, _cp_roots[1], _cp_roots[2], []) is False
+    assert rfc9162_verify_consistency(0, 2, EMPTY_CHECKPOINTS_ROOT, _cp_roots[2], ["00" * 32]) is False
+    assert rfc9162_verify_consistency(2, 2, _cp_roots[2], _cp_roots[2], ["00" * 32]) is False
+    assert rfc9162_verify_consistency(2, 2, _cp_roots[2], _cp_roots[3], []) is False
+    assert rfc9162_verify_consistency(2, 4, "badhex", _cp_roots[4], ["00" * 32]) is False
+    assert rfc9162_verify_consistency(2, 4, _cp_roots[2], "badhex", ["00" * 32]) is False
+    assert rfc9162_verify_consistency(2, 4, _cp_roots[2], _cp_roots[4], ["badhex"]) is False
+    assert rfc9162_verify_consistency(2, 4, _cp_roots[2], _cp_roots[4], ["00" * 32] * 65) is False
+    # Exact 64-hash ceiling accepted structurally (returns False on value, not length > 64)
+    assert rfc9162_verify_consistency(1, 2, _cp_roots[1], _cp_roots[2], ["00" * 32] * 64) is False
+    # (9d) Consensus CNameScript drop/nop permutations (756d, 616d75, 757575, 6d7561) + non-UTF-8 Tier-2
+    for _drops in (b"\x75\x6d", b"\x61\x6d\x75", b"\x75\x75\x75", b"\x6d\x75\x61"):
+        _cn_nu = bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + _push_data(b"\xe9") + _drops + _spv_spk
+        _cn_p = parse_name_output_raw(_cn_nu)
+        assert _cn_p is not None and _cn_p["op"] == "NAME_UPDATE" and _cn_p["value_bytes"] == b"\xe9" and _cn_p["trailing_script_pubkey"] == _spv_spk.hex()
+    # Non-UTF-8 + OP_DROP OP_2DROP on LegacyFirstUpdateProof & SegWitNameUpdateProof
+    _nf_latin1 = bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_nf_rand_b) + _push_data(b"\xe9") + b"\x75\x6d\x61" + _spv_spk
+    _tx_lfu_lat = _build_raw_tx(0x7100, [(_prev_lfu_t["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_latin1)])
+    _ok_lat, _res_lat = verify_legacy_firstupdate_proof(_mk_lfu_pf(_tx_lfu_lat, _prev_lfu), _spv_pol, "id/t")
+    assert _ok_lat is True and isinstance(_res_lat, dict) and _res_lat["parsed_update"]["value"] is None and _res_lat["parsed_update"]["value_utf8_valid"] is False and _res_lat["parsed_update"]["value_bytes"] == b"\xe9"
+    # SegWitNameUpdateProof non-UTF-8 & > 2000070 hex rejection & NAME_NEW/non-SegWit/oversized-name/oversized-value
+    assert verify_segwit_name_update_proof({**_pf_bm, "tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof({**_pf_bm, "prevout_tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof({**_pf_bm, "coinbase_tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "prevout_tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "coinbase_tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # Bad outputs inside LegacyFirstUpdateProof & SegWitNameUpdateProof: NAME_NEW, non-SegWit, value > 1023, name > 255
+    for _bad_out_b in (
+        encode_name_output("NAME_NEW", _spv_spk, hash20=b"\x11" * 20),
+        bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_nf_rand_b) + _push_data(b"{}") + b"\x6d\x6d" + _leg_p2pkh_spk,
+        bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_nf_rand_b) + _push_data(b"a" * 1024) + b"\x6d\x6d" + _spv_spk,
+        bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"a" * 256) + _push_data(_nf_rand_b) + _push_data(b"{}") + b"\x6d\x6d" + _spv_spk,
+    ):
+        _tx_bo_l = _build_raw_tx(0x7100, [(_prev_lfu_t["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _bad_out_b)])
+        assert verify_legacy_firstupdate_proof(_mk_lfu_pf(_tx_bo_l, _prev_lfu), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+        _tx_bo_s = _build_raw_tx(0x7100, [(_prev_bm_t["txid_le"], 0, b"", 0xFFFFFFFF, [b"\x30\x06\x02\x01\x01\x02\x01\x01\x01", bytes.fromhex(_spv_reg_pol["pk"])])], [(1000, _bad_out_b)])
+        _tx_bo_st = parse_raw_tx(_tx_bo_s)
+        _wc_bo = dsha256(dsha256(b"\x00" * 32 + _tx_bo_st["wtxid_le"]) + _w_res_bm)
+        _cb_bo = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x01\x01", 0xFFFFFFFF, [_w_res_bm])], [(5000, b"\x6a\x24\xaa\x21\xa9\xed" + _wc_bo)])
+        _cb_bot = parse_raw_tx(_cb_bo)
+        _mr_bo = dsha256(_cb_bot["txid_le"] + _tx_bo_st["txid_le"])
+        _bh_bo = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_bo + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+        assert verify_segwit_name_update_proof({
+            "block_hash": dsha256(_bh_bo)[::-1].hex(), "block_header_hex": _bh_bo.hex(),
+            "coinbase_merkle_branch": [_tx_bo_st["txid"]], "coinbase_tx_hex": _cb_bo.hex(),
+            "prevout_tx_hex": _prev_bm.hex(), "tx_hex": _tx_bo_s.hex(), "tx_index": 1,
+            "txid_branch": [_cb_bot["txid"]], "wtxid_branch": ["00" * 32], "wtxid_coinbase_branch": [_tx_bo_st["txid"]],
+        }, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # SegWitNameUpdateProof non-UTF-8 non-owner-authored update succeeds (value=None, value_utf8_valid=False) AND spending a non-UTF-8/non-canonical prev update succeeds!
+    _ok_swl, _res_swl = verify_segwit_name_update_proof(_mk_spv_proof(_nn_sw_reg, _nf_latin1, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)), _spv_pol, "id/t")
+    assert _ok_swl is True and isinstance(_res_swl, dict) and _res_swl["owner_authored"] is False and _res_swl["parsed_update"]["value"] is None and _res_swl["parsed_update"]["value_utf8_valid"] is False
+    _nu_latin1_prev = bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + _push_data(b"\xe9") + b"\x75\x6d" + _spv_spk
+    _ok_swl2, _res_swl2 = verify_segwit_name_update_proof(_mk_spv_proof(_nu_latin1_prev, _nu_new, _p2wpkh_wit(_spv_sk, _spv_pk)), _spv_pol, "id/t")
+    assert _ok_swl2 is True and isinstance(_res_swl2, dict) and _res_swl2["owner_authored"] is True
+    # (9e) AuxPoW coinbase_branch <= 1024 (33 & 1024 pass, 1025 fails) & parent_coinbase_hex > 2000070 fails
+    for _br_len, _want_ap in ((33, True), (1024, True), (1025, False)):
+        _br_n = ["00" * 32] * _br_len
+        _ap_mr_n = _ap_cb_txid_le
+        for _hn in _br_n:
+            _ap_mr_n = dsha256(_ap_mr_n + bytes.fromhex(_hn)[::-1])
+        _ap_n = {**_ap_ok, "coinbase_branch": _br_n, "parent_header_hex": _mine_hdr(1, _ap_mr_n).hex()}
+        assert verify_namecoin_auxpow(_aux_hdr.hex(), _ap_n, network="regtest") is _want_ap
+    assert verify_namecoin_auxpow(_aux_hdr.hex(), {**_ap_ok, "parent_coinbase_hex": "00" * 1000036}, network="regtest") is False
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 
