@@ -1,0 +1,11 @@
+  [ok]   tools/seallink_verifier.py:6715 hidden ceiling; :7093-7094 exhaustion -> ORIGIN_STATUS_INCOMPLETE
+  [ok]   SPEC-04 promises inert frames are free; no loop ceiling is stated
+  [ok]   ADR-035 (walk ceilings) does not list it either
+    N =     0 inert 0x13 on the active ward name B_1 (ceiling 1088): ADMIT_WARD active=id/child-leo-ok2 seq=2 recovery=['aborted_rec_invalid', 'promoted']  (0.1s)
+    N =  1000 inert 0x13 on the active ward name B_1 (ceiling 1088): ADMIT_WARD active=id/child-leo-ok2 seq=2 recovery=['aborted_rec_invalid', 'promoted']  (0.1s)
+    N =  1100 inert 0x13 on the active ward name B_1 (ceiling 1088): REFUSE ORIGIN_STATUS_INCOMPLETE recovery=[]  (0.1s)
+  [ok]   control: with 0 or 1000 inert frames the later valid 0x0c recovery promotes (ADMIT id/child-leo-ok2)
+  [ok]   1100 inert frames by the B_1 key holder exhaust the hidden ceiling: the valid recovery never takes effect (ORIGIN_STATUS_INCOMPLETE)
+    default ceiling with the fixed consensus parameters: max(16384*4, 1024*16) + 1024 = 66560 scheduled heights
+
+CONFIRMED: inert 0x13 frames are not free: they consume the undocumented automaton loop ceiling (default 66560) whose exhaustion is a permanent ORIGIN_STATUS_INCOMPLETE, contrary to SPEC-04 §6.1 'zero charge ... and no DoS'.

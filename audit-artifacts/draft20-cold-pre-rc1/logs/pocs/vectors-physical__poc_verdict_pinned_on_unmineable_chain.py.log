@@ -1,0 +1,30 @@
+SPEC-02:51  '... Operational renewals MUST confirm at or before height `h + D - 1` ...'
+SPEC-04:238  'T_offer ... OP_NAME_UPDATE ... (`nVersion = 0x7100`) on `B_2.registration` ... B_2 ... MUST remain un-expired'
+
+[E1] d11-bnd-b2-update-exact-expiry-gap-rejected  runner=origin_status expected=(ADMIT_AUTONOMOUS, None) asserts expect_rebind_outcome='rejected'
+     names[id/alice-v2]: NAME_FIRSTUPDATE@749400 -> NAME_UPDATE@785400  gap=36000 (D=36000) => update confirmed in the block where the name expires: NOT MINEABLE
+     reference on published fixture            : ('ADMIT_AUTONOMOUS', None)
+     reference with the update 1 block earlier : ('REFUSE', 'ORIGIN_BINDING_INVALID')   (gap = D-1, mineable)
+
+[E2] d17-mut-b2-exact-expiry-gap-refuse  runner=origin_status expected=(ADMIT_AUTONOMOUS, None) asserts expect_rebind_outcome='rejected'
+     names[id/alice-v2]: NAME_FIRSTUPDATE@749400 -> NAME_UPDATE@785400  gap=36000 (D=36000) => update confirmed in the block where the name expires: NOT MINEABLE
+     reference on published fixture            : ('ADMIT_AUTONOMOUS', None)
+     reference with the update 1 block earlier : ('REFUSE', 'REBIND_OUTCOME_MISMATCH:promoted')   (gap = D-1, mineable)
+
+[V1] d11-0x13-t-offer-bad-nversion-restores-b1  runner=origin_status expected=(ADMIT_AUTONOMOUS, None) asserts expect_rebind_outcome='rejected'
+     txs[4f0935411ee3] version=2, confirmed_height=749500, name inputs ['1a2394efb60d:0'], name outputs ['0'] => Namecoin CheckNameTransaction rejects any non-0x7100 tx with name in/outputs: NOT MINEABLE
+     reference on published fixture       : ('ADMIT_AUTONOMOUS', None)
+     reference with nVersion = 0x7100     : ('REFUSE', 'ORIGIN_BINDING_INVALID')
+
+[V2] d11-0x13-t-rebind-bad-nversion-restores-b1  runner=origin_status expected=(ADMIT_AUTONOMOUS, None) asserts expect_rebind_outcome='rejected'
+     txs[1ccbc33b529d] version=2, confirmed_height=749600, name inputs ['a0f0d931ea30:0'], name outputs [] => Namecoin CheckNameTransaction rejects any non-0x7100 tx with name in/outputs: NOT MINEABLE
+     reference on published fixture       : ('ADMIT_AUTONOMOUS', None)
+     reference with nVersion = 0x7100     : ('REFUSE', 'ORIGIN_BINDING_INVALID')
+
+[W1] d19-mc3-v13-tx13-bad-witness-w-rejected  runner=origin_status expected=(ADMIT_AUTONOMOUS, None) asserts expect_rebind_outcome='rejected'
+     txs[053644ccd7ee] (h=749500) in[0] spends prevout script 0014339643d337f9... (native P2WPKH) with script_sig_hex='00' => consensus SCRIPT_ERR_WITNESS_MALLEATED: NOT MINEABLE
+     reference on published fixture       : ('ADMIT_AUTONOMOUS', None)
+     reference with empty scriptSig       : ('REFUSE', 'REBIND_OUTCOME_MISMATCH:promoted')
+
+per-case reproduction: [('E1', True), ('E2', True), ('V1', True), ('V2', True), ('W1', True)]
+CONFIRMED: 5 published positive vectors (E1, E2, V1, V2, W1) pin their expected outcome on a confirmed tx Namecoin cannot mine; making only that tx mineable changes the reference's outcome

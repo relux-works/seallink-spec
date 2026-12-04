@@ -1,0 +1,14 @@
+rules mentioned in normative md: 123
+inventory rows: 123
+in spec not in inventory: []
+in inventory not in spec: []
+inventory statuses: Counter({'decided': 118, 'open': 5})
+STATUS MISMATCH SL-GRNT-014 inventory open line 145 spec {'decided'}
+non-decided inventory row SL-GRNT-014 open 145 spec: {'decided'}
+STATUS MISMATCH SL-IDEN-009 inventory open line 83 spec {'decided'}
+non-decided inventory row SL-IDEN-009 open 83 spec: {'decided'}
+STATUS MISMATCH SL-LDGR-002 inventory open line 56 spec {'decided'}
+non-decided inventory row SL-LDGR-002 open 56 spec: {'decided'}
+STATUS MISMATCH SL-LDGR-013 inventory open line 67 spec {'decided'}
+non-decided inventory row SL-LDGR-013 open 67 spec: {'decided'}
+non-decided inventory row SL-ORIG-010 open 101 spec: {'open'}

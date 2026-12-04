@@ -1,0 +1,36 @@
+reference NDJSON reference-speclint-emit.ndjson: 2857 rows sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87
+
+[1] vectors/RUNNERS.md:291: ...ity-conformance.json`):** Emit one row per entry in `cases[]` in exact array order using `id = case["id"]` (`verdict ∈ {"ADMIT", "ADMIT_WARD", "ADMIT_AUTONOMOUS", "UNCERTAIN", "REFUSE"}`)....
+    schemas/runner-contract.schema.json#/$defs/MatrixCase: additionalProperties=false, properties=['code', 'expected_refusal', 'inputs', 'module', 'rule', 'runner']
+    matrix cases without `id`: 90/90; reference row ids = case['code'] for 90/90 rows (e.g. ['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED'])
+
+[2] §7.3 'Normative Sample Output': 3 rows, 2 absent from the reference:
+    ABSENT  {"id":"jcs_negative#nonchar-fdd0","ok":true,"refusal_code":"WIRE_STRING","suite":"wire-jcs-and-hashes.json","verdict":"REFUSE"}
+    ABSENT  {"id":"rc-wire-member","ok":true,"refusal_code":"WIRE_MEMBER","suite":"refusal-coverage-matrix.json","verdict":"REFUSE"}
+    present {"id":"trace-01#step-1","ok":true,"refusal_code":"","suite":"trace-01-mail-offline-revoke.json","verdict":"ADMIT"}
+
+[3] document-only echo: 2791 rows sha256=96d7656c36539d98... byte-identical=False; reference rows not reproduced: 240/2857
+    G01:   90  matrix row id: §7.2 says id = case["id"], MatrixCase has no `id` member (closed schema); reference uses case["code"]; §7.3 sample shows a third form `
+    G02:   59  direct suites: nested objects become emitter-named pseudo-sections (`artifact_and_log_primitives.<sub>`, `namecoin_prefix_scripts.negative|positive`, 
+    G03:   20  direct suites: object-valued sections get emitter-invented row ids (`#0`, `#root`, `#proof-<i>`, `#init`, `#2of3_ab`, `#<height>`, `#entry_0x01`, hard
+    G05:   36  direct suites: verdict/refusal_code of vectors with boolean or implicit expectations are emitter constants (REFUSE+"" / GRANT_CHILD_WIDER / WIRE_SIGNA
+    G06:   17  negative_chainview_schema_fixtures: vector records expected_refusal=WIRE_MEMBER, reference row hard-codes CHAIN_UNHEALTHY with ok=true
+    G07:    1  negative_semantic_fixtures stage=post_wire_mechanical_check: vector records GRANT_TEXT_FORBIDDEN (RUNNERS.md §5.3: 'tests the Step 11c check'), refere
+    G08:    8  trace-02: row set/order (8 rows: assent_verdicts x3, co-tenant, 2 rows per recovery branch) and ADMIT_WARD verdicts are defined only by speclint.py
+    G09:    9  trace-03: row set/order (9 rows: step_a..f, rollback, child_2 x2; r85/r86 checks emit none) defined only by speclint.py
+    echo + speclint-only conventions: sha256=82ca338f075bd27b... byte-identical=True
+    suites reproduced exactly by the document-only reading: ['security-conformance.json', 'trace-01-mail-offline-revoke.json', 'trace-04-agent-guardian-intake.json']
+
+[4] vectors/RUNNERS.md:274: ...  - `refusal_code` (`string`): exact observed registered refusal code (e.g. `"WIRE_MEMBER"`, `"SEAL_SPENT"`) when refused, OR empty string **`""`** when not re...
+    reference rows with verdict=REFUSE and refusal_code="": 8 e.g. ['predicate_matches#eq-str-fail', 'predicate_matches#in-fail', 'predicate_matches#not-in-fail']
+
+[5] vectors/RUNNERS.md:233: ...- `cpfp_anchor`: standard 4-byte `P2A` (`51024e73`) witness v1 anchor script and dust floor (`240` sat; o...  -> reference rows for cpfp_anchor: 0
+
+[6] trace-02-guardian-succession-assent.json: reference 8 rows ['REFUSE/WARD_AUTONOMOUS_FORBIDDEN', 'REFUSE/GUARDIAN_INACTIVE', 'ADMIT/-', 'ADMIT/-', 'ADMIT_WARD/-', 'REFUSE/RECOVERY_FORBIDDEN', 'ADMIT_WARD/-', 'REFUSE/ORIGIN_BINDING_INVALID']
+    a reading of §6.2 yields 10 rows ['ADMIT_WARD/-', 'ADMIT_WARD/-', 'ADMIT_WARD/-', 'ADMIT_WARD/-', 'REFUSE/WARD_AUTONOMOUS_FORBIDDEN', 'REFUSE/GUARDIAN_INACTIVE', 'ADMIT/-', 'ADMIT/-', 'ADMIT_WARD/-', 'ADMIT_WARD/-']
+
+[6] trace-03-delegation-pool-single-use.json: reference 9 rows ['REFUSE/CHAIN_DEPTH_INSUFFICIENT', 'UNCERTAIN/-', 'ADMIT/-', 'REFUSE/WIRE_SIGNATURE', 'ADMIT/-', 'REFUSE/INVOKE_REPLAY', 'REFUSE/QUOTA_EXCEEDED', 'REFUSE/SEAL_SPENT', 'REFUSE/GRANT_CLOSED']
+    a reading of §6.3 yields 12 rows ['ADMIT/-', 'REFUSE/GRANT_CHILD_WIDER', 'REFUSE/GRANT_ROW_INVALID', 'REFUSE/CHAIN_DEPTH_INSUFFICIENT', 'UNCERTAIN/-', 'ADMIT/-', 'REFUSE/WIRE_SIGNATURE', 'ADMIT/-', 'REFUSE/INVOKE_REPLAY', 'REFUSE/QUOTA_EXCEEDED', 'REFUSE/SEAL_SPENT', 'REFUSE/GRANT_CLOSED']
+    vectors/RUNNERS.md:255: §6.1 says every trace-01 step runs verify_invocation; steps without an invocation: [3] (keys: ['chain_patch', 'expected_seal_refusal', 'journal_write', 'name', 'spend_txid', 'step'])
+
+CONFIRMED: RUNNERS.md §7 cannot be reproduced from the documents - a literal reading misses 240/2857 reference rows, §7.2 names an `id` the closed MatrixCase forbids, 2/3 'normative sample' rows are absent, and 8 REFUSE rows carry an empty refusal_code; only speclint.py's conventions reproduce sha256 82ca338f075bd27b...

@@ -1,0 +1,6 @@
+normative_tree_sha256 before adding the manifest : 9a3ba3423bdd822fff23b41af130ea273a02d6d8979d159ce44f57a68ff3342a
+normative_tree_sha256 after  adding the manifest : 9a3ba3423bdd822fff23b41af130ea273a02d6d8979d159ce44f57a68ff3342a
+commit before/after                                : 4cf8def95bbc / f4360cfc5dd4
+manifest recomputed on the commit that contains it == manifest committed : True
+manifest mentions its own commit id (f4360cfc5dd4…) or its parent (4cf8def95bbc…)  : False
+CYCLE-FREE: adding conformance/independent-verification.json changes neither normative_tree_sha256 nor any other gate input; no fixed point is required

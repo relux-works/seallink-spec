@@ -1,0 +1,18 @@
+  SPEC-03:102: ...if `device_proof` is supplied OR `signatures.policy.alg` is present, the statement enters the `"device"` signer path...
+  SPEC-03:114: ...| `"root-rotate"` | **`link.grant` (`bip340` `SignatureSet`) ONLY** — NEVER device key | Forbidden (`DEVICE_UNAUTHORIZED`)...
+  SPEC-03:112: ...Ward: **`guardian_approvals[]` ONLY**...
+  SPEC-03:196: ...failing closed `DEVICE_UNAUTHORIZED` on foreign verifiers, device signers...
+  tools/seallink_verifier.py:13493-13507: signer_class = 'device' if device_proof is not None or signatures.policy.alg ...
+
+== Scenario A: root-rotate A->B->A, host back on P0
+  S1, S2 admitted; replay S1 (role)                       -> all steps as wanted (replay = MANIFEST_ROLLBACK): ('ADMIT', None)
+  S1, S2 admitted; replay S1 with device_proof={} + pin -> all steps as wanted (replay = ADMIT):             ('ADMIT', None)
+  direct API S1                           -> ADMIT  None               signer_class=role new_role_policy=551b4ad2b5a2..
+  direct API S2                           -> ADMIT  None               signer_class=role new_role_policy=ff3dd5d92d98..
+  direct API replay S1                    -> REFUSE MANIFEST_ROLLBACK  signer_class=None new_role_policy=551b4ad2b5a2..
+  direct API replay S1 + device_proof={}  -> ADMIT  None               signer_class=device new_role_policy=551b4ad2b5a2..
+
+== Scenario B: ward identity-link (guardian_approvals path)
+  journal role-head at seq 2; present seq 1                 -> ('REFUSE', 'MANIFEST_ROLLBACK')
+  same + device_proof={} + trust_root_pin=ward          -> ('ADMIT', None)
+CONFIRMED: a junk presenter-supplied device_proof moves a role-signed root-rotate / guardian-approved statement into the empty 'device' statement-head partition, so a superseded root-rotate (A->B->A) and a lower-seq ward identity-link are ADMITTED instead of MANIFEST_ROLLBACK (prose: device signer path => DEVICE_UNAUTHORIZED)

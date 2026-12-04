@@ -1,0 +1,10 @@
+positive security cases with firstupdate_self_funded=true contradicted by the materialised FIRSTUPDATE tx: 101
+prevout scripts actually spent by those FIRSTUPDATE txs: {'0014339643d337f9': 141}
+cases whose reference verdict changes when the flag follows the tx data: 47 {'origin_status': 45, 'invocation': 1, 'notary_act': 1}
+   bnd-recovery-cancel-at-exact-deadline-not-cancelled-and-tip-eq-deadline-promotes [origin_status] expected ADMIT_WARD -> REFUSE/ORIGIN_BINDING_INVALID (names ['id/child-leo'])
+   d8-h29-full-history-0x10-survives-later-update-admit-ward [origin_status] expected ADMIT_WARD -> REFUSE/ORIGIN_BINDING_INVALID (names ['id/child-leo'])
+   d9-m5-0x10-at-exact-deadline-with-block-time-too-late-promotes [origin_status] expected ADMIT_WARD -> REFUSE/ORIGIN_BINDING_INVALID (names ['id/child-leo'])
+   d11-0x13-phase4b-same-block-0x10-cancel-on-b2-admit [origin_status] expected ADMIT_AUTONOMOUS -> REFUSE/ORIGIN_BINDING_INVALID (names ['id/alice-v1', 'id/alice-v2'])
+   d11-0x13-0x0c-same-block-phase4-wins-no-burn [origin_status] expected ADMIT_AUTONOMOUS -> REFUSE/ORIGIN_BINDING_INVALID (names ['id/alice-v1', 'id/alice-v2'])
+   d11-0x13-awaiting-activation-allows-emergency-0x0c-admit [origin_status] expected ADMIT_AUTONOMOUS -> REFUSE/ORIGIN_BINDING_INVALID (names ['id/alice-v1', 'id/alice-v2'])
+CONFIRMED: 101 positive vectors assert a self-funded FIRSTUPDATE that their own tx data (and Namecoin consensus) contradict; 47 of them only ADMIT because the verifier trusts the flag over the transaction

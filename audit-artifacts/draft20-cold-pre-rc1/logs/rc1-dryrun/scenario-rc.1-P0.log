@@ -1,0 +1,36 @@
+## scenario P0-valid-manifest on v1.0.0-rc.1 (expect gate PASS)
+    tag v1.0.0-rc.1 -> 439404518fe5 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  144.8s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=0    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | OK: Non-draft Go + Rust + Python canonical NDJSON parity verified for v1.0.0-rc.1 (2857 cases, ndjson=82ca338f075bd27b..., tree=4fd5f13f99db9755...).
+    - [lint] rc=0  152.5s  Verify two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42, D19-FIX-19)
+          | Wrote vectors/refusal-coverage-matrix.json (2700595 bytes)
+          | Wrote vectors/security-conformance.json (94532897 bytes)
+    - [lint] rc=0    0.2s  Run offline Namecoin cold-observer RPC adapter self-test
+          | nc_rpc_adapter self_test PASS (D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + 78B 0x0c cold discovery)
+    - [lint] rc=0    0.5s  Run offline regtest trace runner AST, schema, and verifier self-check
+          | run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+    - [lint] rc=0    0.0s  Verify regtest trace evidence SHA256SUMS
+          | observed-traces.json: OK
+          | trace-07-tier2-spv-fixture.json: OK
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-P0-valid-manifest/origin
+          |  * branch            main       -> FETCH_HEAD
+    - [build] rc=0    0.4s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=0   78.6s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | PASS: 0 errors.
+          | OK: deploy-site RC/Final Go + Rust parity verified for v1.0.0-rc.1.
+    => AS EXPECTED: release gate rc=0, deploy-site gate rc=0

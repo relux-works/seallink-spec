@@ -1,0 +1,39 @@
+A. What the tag promises / what the reference does
+  [ok]   SPEC-04:208 '100% pure function of blockchain data alone'; SPEC-04:210 'transitions deterministically to aborted_rec_invalid'
+  [ok]   SPEC-04:252 'making retroactive repudiation impossible'
+  [ok]   SPEC-03:44 strict name-value validation 'applies strictly to the evaluated target update' (not defined for automaton transitions)
+  [ok]   tools/seallink_verifier.py:6349 (0x0c target) and :5662 (initial B_1): strict-vs-lenient chosen by len(ALL updates) > 1
+
+B. Recovery ceremony on the D20-DEC-8 vector fixture (ward, B_1 = id/child-leo healthy, delay 144)
+  [ok]   target FIRSTUPDATE value is <= 520 B valid Restricted JCS with link.origin == origin_id (only SL-IDEN-003 disjointness is violated)
+
+  Phase 1 — chain as of tip 750100 (456 blocks after maturity 749644); T has 1 update
+    live tip 750100   : ADMIT_WARD active=id/child-leo seq=1  recovery_events=['aborted_rec_invalid', 'aborted_rec_invalid']
+    at_height 749700  : ADMIT_WARD active=id/child-leo seq=1  recovery_events=['aborted_rec_invalid', 'aborted_rec_invalid']
+    at_height 750100  : ADMIT_WARD active=id/child-leo seq=1  recovery_events=['aborted_rec_invalid', 'aborted_rec_invalid']
+    assert_binding_id=B_1 : ADMIT_WARD active=id/child-leo seq=1
+  [ok]   every verifier reports the 0x0c as aborted_rec_invalid and ADMITs B_1 (live and historical)
+
+  Phase 2 — 556 blocks after maturity the key holder of T posts ONE ordinary NAME_UPDATE (750200); nothing else changes
+    live tip 750300   : ADMIT_WARD active=id/child-leo-ok2 seq=2  recovery_events=['aborted_rec_invalid', 'promoted']
+    at_height 749700  : ADMIT_WARD active=id/child-leo-ok2 seq=2  recovery_events=['aborted_rec_invalid', 'promoted']
+    at_height 750100  : ADMIT_WARD active=id/child-leo-ok2 seq=2  recovery_events=['aborted_rec_invalid', 'promoted']
+    assert_binding_id=B_1 at_height 750100 : REFUSE ORIGIN_BINDING_INVALID
+  [ok]   the SAME heights (749700, 750100) now evaluate to promoted / active = T: the decided abort was rewritten retroactively
+  [ok]   acts admitted under B_1 between 749644 and 750200 are now refused ORIGIN_BINDING_INVALID (retroactive repudiation)
+
+  Phase 3 — the live owner of B_1 cannot veto any more (the [h_rec, h_rec+delay) window closed 700 blocks ago)
+    B_1 owner posts 0x10(H) at 750350 -> ADMIT_WARD active=id/child-leo-ok2 seq=2  recovery_events=['aborted_rec_invalid', 'promoted']
+  [ok]   a late 0x10 does not restore B_1: the identity moved to T without any open veto window
+
+  Controls
+    non-JCS FIRSTUPDATE value, 1 update : ADMIT_WARD active=id/child-leo seq=1 ['aborted_rec_invalid', 'aborted_rec_invalid']
+    non-JCS FIRSTUPDATE value, 2 updates: ADMIT_WARD active=id/child-leo seq=1 ['aborted_rec_invalid', 'aborted_rec_invalid']
+  [ok]   control: a target that fails even the JCS-only rule stays aborted (stable)
+
+C. Same pattern on the initial binding B_1 (verify_origin_and_status initial 0x0c check)
+    at_height 749012, B_1 has 1 update in the snapshot        : REFUSE ORIGIN_BINDING_INVALID
+    at_height 749012, snapshot also holds the 749015 renewal  : ADMIT_WARD active=id/child-leo seq=1
+  [ok]   initial binding: REFUSE ORIGIN_BINDING_INVALID at height 749012 becomes ADMIT at the same height once a later renewal exists
+
+CONFIRMED: the 0x0c maturity verdict (aborted_rec_invalid vs promoted) and the initial-binding verdict depend on updates confirmed AFTER the evaluated height, so a recovery every verifier reported as aborted is later promoted retroactively with no veto window.

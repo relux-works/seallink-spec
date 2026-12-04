@@ -1,0 +1,36 @@
+== A. SL-LDGR-008 / OQ-010..013
+  spec/SPEC-02-ledger-and-names.md:169: ...ent decision executes inside one **consistent observation** (`SL-LDGR-008`, `decided`):...
+  OPEN-QUESTIONS.md:29: OQ-010 -> `decided` (rules ['SL-LDGR-008', 'SL-LDGR-015'])
+  OPEN-QUESTIONS.md:30: OQ-011 -> `decided` (rules ['SL-LDGR-008', 'SL-LDGR-015'])
+  OPEN-QUESTIONS.md:31: OQ-012 -> `decided` (rules ['SL-LDGR-008'])
+  OPEN-QUESTIONS.md:32: OQ-013 -> `decided` (rules ['SL-LDGR-008'])
+  OPEN-QUESTIONS.md:33: OQ-014 -> `decided` (rules ['SL-IDEN-012', 'SL-IDEN-012'])
+  OPEN-QUESTIONS.md:34: OQ-015 -> `decided` (rules ['SL-ORIG-013'])
+  OPEN-QUESTIONS.md:1: ...# SealLink Open Questions and Provisional Parameters...
+  OPEN-QUESTIONS.md:4: ...:** Authoritative registry of every unresolved design item, provisional numeric constant, deferred extension, and unprofiled sta...
+  README.md:62: ...-QUESTIONS.md](OPEN-QUESTIONS.md) — Authoritative registry of all `open` rules, provisional numeric constants, and unprofiled service types....
+  decisions/README.md:116: ...3. **Open items:** Active unresolved profiles, provisional constants, and deferred `v2` boundaries remain tracked normatively in [`OPEN-QUESTIONS.md...
+  spec/SPEC-00-architecture.md:115: ...ive requirement) or `open` (explicitly unresolved and tracked in `OPEN-QUESTIONS.md`; readers MUST fail closed on any unprofiled open constr...
+
+== B. Which rules are `open`?
+  spec/ state token `open`           : ['SL-ORIG-010']
+  spec/ `decided ... / open ...` hybrid: ['SL-GRNT-014', 'SL-IDEN-009', 'SL-LDGR-002', 'SL-LDGR-013']
+      spec/SPEC-04-origin-and-guardianship.md:173: `SL-ORIG-010`, `open` time-interval oracle profile; safety rule `decided`
+      spec/SPEC-06-grants-and-delegation.md:195: `SL-GRNT-014`, `decided` state machine / `open` witness wire transport in `OPEN-QUESTIONS.md`
+      spec/SPEC-03-identity-and-custody.md:157: `SL-IDEN-009`, `decided` cascade / `open` domain-binding verification profile in `OPEN-QUESTIONS.md`
+      spec/SPEC-02-ledger-and-names.md:24: `SL-LDGR-002`, `decided` Tier 1 / `open` Tier 2
+      spec/SPEC-02-ledger-and-names.md:307: `SL-LDGR-013`, `decided` format / `open` production propagation qualification
+  archive/rule-inventory.md `open`   : ['SL-GRNT-014', 'SL-IDEN-009', 'SL-LDGR-002', 'SL-LDGR-013', 'SL-ORIG-010']
+  OPEN-QUESTIONS.md §1 `open` rows   : ['SL-GRNT-014', 'SL-IDEN-009', 'SL-LDGR-002', 'SL-LDGR-004', 'SL-LDGR-013', 'SL-ORIG-010']
+  -> open OQ with no `open` rule anywhere: OQ-007 (OPEN-QUESTIONS.md:17) names SL-LDGR-004: spec/SPEC-02-ledger-and-names.md:77 `decided`, archive/rule-inventory.md:58 `decided`
+  state token differs spec vs inventory for 4 rules: ['SL-GRNT-014', 'SL-IDEN-009', 'SL-LDGR-002', 'SL-LDGR-013']
+
+== C. Inventory restates superseded normative facts
+  spec/SPEC-06-grants-and-delegation.md:13: ...A `seallink-grant/1` (`<= 131072` bytes, `schemas/grant.schema.json`)...
+  registry/object-types.json: seallink-grant/1 max_bytes = 131072
+  spec/SPEC-04-origin-and-guardianship.md:257: ...3. **Deterministic 6-subphase per-height order (`1 -> 2 -> 2b -> 3 -> 4 -> 4b`, zero `tx...
+  schemas/common.schema.json branch templates: ['arbiter_or_both', 'both_of_2', 'either_of_2', 'guardian_slot_pending', 'single_use_1_of_2']
+  schemas/name-value.schema.json propertyNames.not.enum: 87 aliases
+  spec/SPEC-03-identity-and-custody.md:17: ...— refusing duplicate keys and all 87 Unicode simple case-fold and Latin ligature aliases of `link`, `m`, and `nostr` (71 case-fold + 16 ligature for...
+  archive/rule-inventory.md:9: ...Every rule ID and refusal code below is mechanically validated by `tools/speclint.py` against `spec/SPEC-*.md`, `profiles/PROFILE-*.md`, and `registry/refusal-codes.json`....
+NOT REPRODUCED

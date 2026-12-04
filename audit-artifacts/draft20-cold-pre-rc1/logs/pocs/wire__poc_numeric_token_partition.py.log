@@ -1,0 +1,17 @@
+repo: /home/agent/seallink-spec-draft20-cold-pre-rc1-4ada8464
+  spec/SPEC-01-wire-and-crypto.md:202: ...matches any of: leading `+` (`+1`, `+.5`), leading `.` or `-.` (`.5`, `-.5`), leading zero followed by digit (`01`, `00`, `-01`), trailing `.` (`1.`, `-1.`), incomplete exponent (`1e`, `1E`, `1e+`, `1e-`), or extra-dot/fractional-exponent numeric token (`1e5.5`, `1.2.3`). Any non-numeric JSON syntax error (unterminated string, t...
+  numeric tokens pinned by jcs_negative: 1.5=WIRE_NUMBER, 1.=WIRE_NUMBER, .5=WIRE_NUMBER, -.5=WIRE_NUMBER, +1=WIRE_NUMBER, 1e=WIRE_NUMBER, 01=WIRE_NUMBER, -1=WIRE_NUMBER, 9007199254740992=WIRE_NUMBER, 999999999999...(5000 digits)=WIRE_NUMBER
+  token    prose Step 2c  reference    pinned?
+  +1       WIRE_NUMBER    WIRE_NUMBER  WIRE_NUMBER
+  .5       WIRE_NUMBER    WIRE_NUMBER  WIRE_NUMBER
+  1.       WIRE_NUMBER    WIRE_NUMBER  WIRE_NUMBER
+  1e       WIRE_NUMBER    WIRE_NUMBER  WIRE_NUMBER
+  01       WIRE_NUMBER    WIRE_NUMBER  WIRE_NUMBER
+  1.2.3    WIRE_NUMBER    WIRE_NUMBER  -
+  .e5      WIRE_NUMBER    WIRE_JSON    -  <-- DIVERGES
+  +e5      WIRE_NUMBER    WIRE_JSON    -  <-- DIVERGES
+  +-1      WIRE_NUMBER    WIRE_JSON    -  <-- DIVERGES
+  -.e1     WIRE_NUMBER    WIRE_JSON    -  <-- DIVERGES
+  ..5      WIRE_NUMBER    WIRE_JSON    -  <-- DIVERGES
+  1..2     WIRE_NUMBER    WIRE_JSON    -  <-- DIVERGES
+CONFIRMED: tokens ['.e5', '+e5', '+-1', '-.e1', '..5', '1..2'] satisfy the Step 2c 'leading +/./-. or extra-dot' clauses (prose -> WIRE_NUMBER) but the reference returns WIRE_JSON, and no vector pins them, so prose-following and reference-following verifiers emit different first refusals

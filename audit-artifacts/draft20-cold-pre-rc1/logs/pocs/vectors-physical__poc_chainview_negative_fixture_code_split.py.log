@@ -1,0 +1,24 @@
+vectors/constraints-and-schemas.json negative_chainview_schema_fixtures: 17 fixtures, expected_refusal = {'WIRE_MEMBER': 17}
+tools/speclint.py:1405  _emit_ndjson_row(ndjson_rows, vname, f"negative_chainview_schema_fixtures#{neg_cv['id']}", ok_ncv, "REFUSE" if ok_ncv else "PASS", "CHAIN_UNHEALTHY" if ok_ncv else "")
+   -> constant refusal_code 'CHAIN_UNHEALTHY' for every fixture; loop 1399-1406 compares expected_refusal: False (sibling negative_schema_fixtures loop does, line 1394)
+RUNNERS.md mentions negative_chainview_schema_fixtures: False
+
+fixture                                      vector       NDJSON           SPEC-02 prose           
+chainview-missing-txindex                    WIRE_MEMBER  (CHAIN_UNHEALTHY) CHAIN_UNHEALTHY (:63)   
+chainview-missing-in-ibd                     WIRE_MEMBER  (CHAIN_UNHEALTHY) CHAIN_UNHEALTHY (:63)   
+chainview-missing-node-reachable             WIRE_MEMBER  (CHAIN_UNHEALTHY) CHAIN_UNHEALTHY (:63)   
+chainview-missing-best-header-height         WIRE_MEMBER  (CHAIN_UNHEALTHY) CHAIN_UNHEALTHY (:63)   
+chainview-missing-clock-watermark            WIRE_MEMBER  (CHAIN_UNHEALTHY) CHAIN_CLOCK_ERROR (:64) 
+chainview-missing-observation-bracket        WIRE_MEMBER  (CHAIN_UNHEALTHY) CHAIN_OBSERVATION_VOID (:66)
+chainview-invalid-network-testnet            WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-nonhex-output-spk                  WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-nondict-observation-bracket        WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-nondict-rebracket-tip              WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-healthy-peer-missing-hash-at-tip   WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-confirmed-tx-missing-block-hash    WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-name-update-nonhex-output-script   WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-tx-nonlist-inputs                  WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-tx-bad-sequence-str                WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-tx-odd-witness-hex                 WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+chainview-tx-nonhex-prevout-spk              WIRE_MEMBER  (CHAIN_UNHEALTHY) -                       
+CONFIRMED: all 17 negative ChainView-ABI fixtures declare WIRE_MEMBER, the canonical NDJSON emits CHAIN_UNHEALTHY for every one (never checking the declared code), and SPEC-02 assigns field-specific codes to 6 of them

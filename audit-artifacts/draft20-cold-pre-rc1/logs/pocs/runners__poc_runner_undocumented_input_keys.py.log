@@ -1,0 +1,22 @@
+harness-level key names used by runner-suite vectors: 355; named in NO normative text: 17
+   account_upgraded         cases=  1 read-by=['build_security_suite.py', 'build_refusal_matrix.py']  verdict-dependent=1 ['d20-fix23-account-upgraded-nameless-challenge-refuse']  at=['']
+   anchoring_txid_active    cases=  3 read-by=['seallink_verifier.py']  verdict-dependent=0 []  at=['journal/manifest_heads']
+   expect_closures_delta    cases= 11 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['steps']
+   expect_entries_delta     cases= 13 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['steps']
+   expect_pos               cases=  1 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['extra_commits']
+   expect_root_log_id       cases=  3 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['']
+   federation_id            cases=  7 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy']
+   local_executor           cases=  5 read-by=['seallink_verifier.py']  verdict-dependent=1 ['d16-mut-federation-local-executor-mismatch-refuse']  at=['policy']
+   paired_statement         cases=  2 read-by=['build_security_suite.py']  verdict-dependent=1 ['d20-fix22-own-host-policy-apply-ca-mismatch-refuse']  at=['']
+   peer_min_tier            cases=  7 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy']
+   peer_policies            cases=  5 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy']
+   peer_tier                cases=  6 read-by=['NOTHING']  verdict-dependent=0 []  at=['peer_ctx']
+   pii_contour              cases=  7 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy']
+   quota_key                cases=  3 read-by=['seallink_verifier.py', 'speclint.py']  verdict-dependent=3 ['QUOTA_EXCEEDED', 'd19-mc1-agent-session-start-debits-starts-quota']  at=['journal/quotas_used']
+   reg_key                  cases=  6 read-by=['seallink_verifier.py']  verdict-dependent=6 ['MANIFEST_ROLLBACK', 'bnd-manifest-seq-eq-prev-same-sha-admit']  at=['journal/manifest_heads']
+   require_contour_a        cases= 33 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy', 'steps/policy']
+   restart_before           cases=  2 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['extra_commits']
+
+keys read by no tool at all (inert, yet admitted by the closed schema and populated in vectors): ['federation_id', 'peer_min_tier', 'peer_policies', 'peer_tier', 'pii_contour', 'require_contour_a']
+
+CONFIRMED: 17 input keys used by published runner cases are named in no normative text; removing them changes 12 published verdicts, and 6 of them are read by no code at all.

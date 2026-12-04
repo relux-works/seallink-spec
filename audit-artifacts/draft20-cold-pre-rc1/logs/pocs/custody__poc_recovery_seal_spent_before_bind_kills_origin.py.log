@@ -1,0 +1,10 @@
+  [ok]   SPEC-04:215 'inspect ... regardless of rec_spend_h < cur_h' (no outcome); SPEC-04:274 'malformed spend of recovery_seal burns only future recovery'
+  [ok]   tools/seallink_verifier.py:6721-6722: spend before the automaton cursor (cur_h starts at h_bind) -> ORIGIN_STATUS_INCOMPLETE
+    d17-mut-0x10-cancel-rebind-rec-spent-before-b1: REFUSE ORIGIN_STATUS_INCOMPLETE   (vector expects REFUSE ORIGIN_STATUS_INCOMPLETE)
+  [ok]   d17-mut-0x10-cancel-rebind-rec-spent-before-b1 -> REFUSE ORIGIN_STATUS_INCOMPLETE
+      same chain, tip + 50000 blocks: REFUSE ORIGIN_STATUS_INCOMPLETE
+  [ok]   permanent: no later event can change it (the loop refuses before reaching any later height)
+    d17-mut-0x10-cancel-rebind-rec-spent-at-exact-b1: ADMIT_AUTONOMOUS active=id/alice-v1 seq=1   (vector expects ADMIT_AUTONOMOUS )
+  [ok]   d17-mut-0x10-cancel-rebind-rec-spent-at-exact-b1 -> ADMIT
+
+CONFIRMED: a recovery_seal spend before h_bind (only disposer+arbiter can make it) permanently kills the origin with ORIGIN_STATUS_INCOMPLETE — an outcome stated nowhere in the prose, pinned only by a d17 mutation vector, and contrary to SPEC-04 §7.

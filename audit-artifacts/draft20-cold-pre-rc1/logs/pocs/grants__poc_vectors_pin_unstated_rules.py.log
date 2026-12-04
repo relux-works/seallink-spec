@@ -1,0 +1,33 @@
+loading vectors/security-conformance.json ...
+
+SPEC-06:180 op=open text order: required_quotas(QUOTA_EXCEEDED)@354 < exp<=not_after_unix(SESSION_INVALID)@603 < 'run the complete §4 chain'@730; contains the word 'order'? False
+
+(1) session-open at decision_now == not_after_unix
+ d16-bnd-session-open-grant-not-after-unix-exact-eq-refuse: want=GRANT_WINDOW_CLOSED; decision_now=1795220110 not_after_unix(min)=1795220110 session.exp=1795220170 -> 'exp <= not_after_unix' violated too: True
+  reference run: ('ADMIT', None)  expected: ('ADMIT', None)  step wants: [('REFUSE', 'GRANT_WINDOW_CLOSED')]  -> reproduces
+ d16-bnd-session-open-contract-not-after-unix-exact-eq-refuse: want=GRANT_WINDOW_CLOSED; decision_now=1795220010 not_after_unix(min)=1795220010 session.exp=1795220070 -> 'exp <= not_after_unix' violated too: True
+  reference run: ('ADMIT', None)  expected: ('ADMIT', None)  step wants: [('REFUSE', 'GRANT_WINDOW_CLOSED')]  -> reproduces
+ d16-bnd-session-open-framework-not-after-unix-exact-eq-refuse: want=GRANT_WINDOW_CLOSED; decision_now=1795220010 not_after_unix(min)=1795220010 session.exp=1795220070 -> 'exp <= not_after_unix' violated too: True
+  reference run: ('ADMIT', None)  expected: ('ADMIT', None)  step wants: [('REFUSE', 'GRANT_WINDOW_CLOSED')]  -> reproduces
+
+(2) agent/session-backed open, contract without config_sha256, quotas = []
+ d13-mk-session-open-agent-session-missing-config-sha256-refuse: want=CONTRACT_CONFIG_MISMATCH; capabilities=['agent/session']; registry required_quotas(agent/session)=[{'kind': 'seallink/count', 'resource': '{target}', 'unit': 'starts'}]; session.quotas=[] -> op=open required-quota rule (QUOTA_EXCEEDED) violated too: True
+  reference run: ('ADMIT', None)  expected: ('ADMIT', None)  step wants: [('REFUSE', 'CONTRACT_CONFIG_MISMATCH')]  -> reproduces
+
+(3) SPEC-06:157: 9. **Re-delegation checks (depth 2, `§3`):** Check in strict order: parent delegation rights & depth `<= 2` (`GRANT_NOT_...
+    SPEC-06:69: ...caps direct `own` usage at `max(0, root_cap - pool_max)`...
+ d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse: want=GRANT_CHILD_WIDER; proof_path length=1; (root_cap, pool_max, prose direct ceiling)=[(5, 10, 0)] -> prose-derived first failure would be QUOTA_EXCEEDED (ceiling 0): True
+  reference run: ('REFUSE', 'GRANT_CHILD_WIDER')  expected: ('REFUSE', 'GRANT_CHILD_WIDER')  step wants: []  -> reproduces
+ d19-mc6-so-depth1-r85-pool-exceeds-cap-refuse: want=GRANT_CHILD_WIDER; proof_path length=1; (root_cap, pool_max, prose direct ceiling)=[(5, 10, 0)] -> prose-derived first failure would be QUOTA_EXCEEDED (ceiling 0): True
+  reference run: ('ADMIT', None)  expected: ('ADMIT', None)  step wants: [('REFUSE', 'GRANT_CHILD_WIDER')]  -> reproduces
+
+(4) PROFILE-mail:64: ...For **both `executor_ref` and concrete `executor` grants**, `<owner_name>`'s confirmed `seallink-manifest/1` MUST bind this provider's exact `NamePin` for `("mail", <labe...
+    SPEC-06:30: ...non-self-hosted mail executors MUST verify BOTH ... ; prose lines defining an executor_cfg 'self_hosted' flag: []
+ d19-mc6-target-auth-self-hosted-no-manifest-admit: want=ADMIT; concrete executor=True; manifests presented=False; executor_cfg.self_hosted=True -> PROFILE-mail rule would refuse SERVICE_PROVIDER_UNBOUND: True
+  reference run: ('ADMIT', None)  expected: ('ADMIT', None)  step wants: []  -> reproduces
+
+(5) SPEC-06 lines mentioning require_seal: []; SPEC-07:93 lists the property with no semantics; SPEC-06:46: '...MUST refuse window_only by default (GRANT_SEAL_REQUIRED) unless local executor policy explicitly opts in for that action...'
+ bnd-window-only-forbidden-on-require-seal-action-even-when-allowed: allow_window_only=True; action=mail/send require_seal=True; want=GRANT_SEAL_REQUIRED
+  reference run: ('REFUSE', 'GRANT_SEAL_REQUIRED')  expected: ('REFUSE', 'GRANT_SEAL_REQUIRED')  step wants: []  -> reproduces
+
+CONFIRMED: 8 published vectors (3 x d16 session-open not_after_unix, d13 session-open config, 2 x depth-1 R8.5, self-hosted mailbox, require_seal vs window_only opt-in) require a first refusal / verdict that SPEC-06 + PROFILE-mail do not state (textual order or the stated rule gives SESSION_INVALID / QUOTA_EXCEEDED / SERVICE_PROVIDER_UNBOUND / ADMIT instead).

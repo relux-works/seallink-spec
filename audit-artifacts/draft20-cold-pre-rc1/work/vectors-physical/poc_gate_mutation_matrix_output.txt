@@ -1,0 +1,65 @@
+repository gate: tools/speclint.py lines 2112-2392, dispatch lines 2394-2454
+base A: d10-m1-notary-0x0b-before-hc-admit             runner=notary_act   expected=ADMIT | gate errors=0 audit hard rules=[] reference=('ADMIT', None)
+base B: bnd-name-history-exact-max-steps-admit         runner=name_resolve expected=ADMIT | gate errors=0 audit hard rules=[] reference=('ADMIT', None)
+base C: bnd-chain-obs-now-eq-watermark-admit           runner=chain_obs    expected=ADMIT | gate errors=0 audit hard rules=[] reference=('ADMIT', None)
+
+id   base injected impossibility                                                           gate    audit rule(s)                      reference verdict on mutant
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+B1   A    two block hashes at one height                                                   CAUGHT  BLK-HEIGHT-DUP                     ADMIT
+B2   A    block above the tip                                                              CAUGHT  BLK-ABOVE-TIP                      ADMIT
+B3   A    blocks[tip_hash] != tip_height                                                   CAUGHT  BLK-TIP-MISMATCH                   REFUSE/CHAIN_OBSERVATION_VOID
+B4   A    genesis hash listed at height 700000                                             MISSED  BLK-GENESIS                        ADMIT
+B5   A    best_header_height below tip_height                                              MISSED  BLK-HEADER-BELOW-TIP               ADMIT
+O1   A    bracket start != tip                                                             CAUGHT  OBS-BRACKET                        REFUSE/CHAIN_OBSERVATION_VOID
+O2   A    bracket consistent=false                                                         MISSED  OBS-BRACKET                        REFUSE/CHAIN_OBSERVATION_VOID
+O3   A    healthy peer on another hash                                                     MISSED  OBS-PEER                           REFUSE/CHAIN_NODE_DISAGREEMENT
+O4   A    healthy peer 3 blocks behind yet holds the tip hash                              MISSED  OBS-PEER-BEHIND                    ADMIT
+O5   A    header lag 5 > LAG                                                               MISSED  OBS-HEALTH                         REFUSE/CHAIN_UNHEALTHY
+O6   A    tip first seen in the future                                                     MISSED  CLK-FIRSTSIGHT                     ADMIT
+T1   A    tip MTP 3600 s after the tip's own header time                                   MISSED  MTP-TIP-GT-HEADER                  ADMIT
+T2   A    MTP decreases with height                                                        CAUGHT  MTP-DECREASING                     ADMIT
+T3   A    block MTP above tip MTP                                                          CAUGHT  MTP-ABOVE-TIP,MTP-DECREASING       ADMIT
+T4   A    two MTP values for one height                                                    CAUGHT  MTP-CONFLICT                       ADMIT
+T6   A    block_times carries an MTP for a height above the tip                            MISSED  MTP-ABOVE-TIP-HEIGHT               ADMIT
+C1   C    positive chain_obs case: active block above the tip (waived: allow_bad_blocks)   MISSED  BLK-ABOVE-TIP                      ADMIT
+C2   C    positive chain_obs case: confirmed tx above the tip (waived: allow_bad_blocks)   MISSED  TX-ABOVE-TIP                       ADMIT
+T5   A    ancestor MTP above the tip header time (tip MTP moved with it)                   MISSED  MTP-GT-TIP-HEADER,MTP-TIP-GT-HEADER ADMIT
+X1   A    confirmed_height above tip                                                       CAUGHT  TX-ABOVE-TIP                       ADMIT
+X2   A    block_hash not on the active chain                                               CAUGHT  TX-BLOCK-UNBOUND                   ADMIT
+X3   A    confirmed tx also flagged in_mempool                                             MISSED  TX-STATE                           ADMIT
+X4   A    confirmed txid also listed in absent_txids                                       MISSED  TX-ABSENT-PRESENT                  ADMIT
+X5   A    tx with an explicitly empty inputs[]                                             MISSED  TX-EMPTY-INPUTS                    ADMIT
+S1   A    spender confirmed below the output it spends                                     CAUGHT  SPEND-BEFORE-OUTPUT                ADMIT
+S2   A    confirmed tx spends parent flagged in_mempool:true                               CAUGHT  SPEND-CONF-OF-UNCONF               ADMIT
+S3   A    confirmed tx spends unconfirmed parent (no flag)                                 MISSED  SPEND-CONF-OF-UNCONF               ADMIT
+S4   A    confirmed tx spends parent flagged mempool:true                                  MISSED  SPEND-CONF-OF-UNCONF               ADMIT
+S5   A    spent_by_txid names a tx that has no such input                                  CAUGHT  SPEND-NO-INPUT                     ADMIT
+S6   A    spent_by_txid names a txid that is in absent_txids                               MISSED  SPEND-OF-ABSENT                    ADMIT
+S8   A    consumed output not marked spent (unspent and spent at once)                     CAUGHT  SPEND-REVERSE-MISSING              ADMIT
+S9   A    second CONFIRMED spender of one outpoint                                         CAUGHT  SPEND-DOUBLE                       ADMIT
+S10  A    second, UNCONFIRMED spender of an outpoint already spent in a block              MISSED  SPEND-DOUBLE                       ADMIT
+S11  A    confirmed tx spends an OP_RETURN output                                          MISSED  SPEND-OPRETURN                     ADMIT
+S12  A    confirmed tx spends an output of a txid proven absent                            MISSED  SPEND-OF-ABSENT                    ADMIT
+S13  A    tx lists the same outpoint twice                                                 MISSED  SPEND-DUP-INPUT                    ADMIT
+S14  A    tx spends its own output                                                         CAUGHT  SPEND-CYCLE                        ADMIT
+S15  A    P2WPKH spend whose witness key does not hash to the prevout program              MISSED  WIT-PROGRAM-MISMATCH               ADMIT
+S16  A    version-2 tx, relative-locktime input (sequence=144) confirmed 10 blocks after i MISSED  BIP68-IMMATURE                     ADMIT
+S17  A    outputs worth more than the inputs                                               MISSED  VALUE-INFLATION                    ADMIT
+N1   B    resolved name: update confirmed BEFORE the registration it spends                MISSED  NAME-ORDER                         ADMIT
+N2   B    resolved name: prev_input does not spend the previous name output                CAUGHT  NAME-LINEAR                        REFUSE/NAME_HISTORY_UNAVAILABLE
+N3   B    resolved name: NAME_UPDATE exactly D=36000 blocks after previous update (expired MISSED  NAME-EXPIRED-GAP                   ADMIT
+N4   B    resolved name: update above the tip                                              CAUGHT  NAME-ABOVE-TIP                     REFUSE/NAME_HISTORY_UNAVAILABLE
+N5   B    resolved name: update block_hash not on the active chain                         MISSED  NAME-BLOCK-UNBOUND                 REFUSE/NAME_HISTORY_UNAVAILABLE
+N6   B    resolved name: registration outpoint != updates[0]                               MISSED  NAME-REG                           REFUSE/NAME_HISTORY_UNAVAILABLE
+N7   B    resolved name: lineage starts with NAME_UPDATE                                   MISSED  NAME-FIRSTOP,NAME-SCRIPT           REFUSE/NAME_HISTORY_UNAVAILABLE
+N8   A    superseded name output still listed unspent (next update tx not materialised)    MISSED  NAME-COIN-UNSPENT                  ADMIT
+N9   A    active name output spent by a confirmed NON-name tx                              MISSED  NAME-COIN-SPENT                    ADMIT
+N10  A    name history and txs disagree on the confirming height                           CAUGHT  NAME-TX-MISMATCH                   REFUSE/NAME_HISTORY_UNAVAILABLE
+N11  A    materialised NAME_FIRSTUPDATE spends a bare P2WPKH coin, no OP_NAME_NEW          MISSED  NAME-FIRSTUPDATE-NO-NAMENEW        ADMIT
+N12  A    version-2 (non-Namecoin) tx creates and spends name outputs                      MISSED  NAME-TX-VERSION                    ADMIT
+N13  A    name output locks 0 base units (< 0.01 NMC)                                      MISSED  NAME-GREEDY                        ADMIT
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+mutants: 53   gate CAUGHT: 18   gate MISSED: 35   MISSED and reference still ADMITs: 29
+gate MISSED                 : B4 B5 O2 O3 O4 O5 O6 T1 T6 C1 C2 T5 X3 X4 X5 S3 S4 S6 S10 S11 S12 S13 S15 S16 S17 N1 N3 N5 N6 N7 N8 N9 N11 N12 N13
+MISSED + reference ADMIT    : B4 B5 O4 O6 T1 T6 C1 C2 T5 X3 X4 X5 S3 S4 S6 S10 S11 S12 S13 S15 S16 S17 N1 N3 N8 N9 N11 N12 N13
+CONFIRMED: 35/53 single-fault physically impossible mutants of a published positive fixture pass the D20-FIX-19 gate with 0 errors (29 of them are still ADMITted by the reference verifier)

@@ -1,0 +1,13 @@
+vectors/RUNNERS.md:54: | Name resolution writer check | `require_writer` | `true` |
+vectors/RUNNERS.md:192: optional inputs include `require_writer`: True
+tools/build_security_suite.py:738: require_writer=inp.get("require_writer", False),
+tier2_name_history vectors: 131; vectors that set require_writer explicitly: 0
+as published: all 131 pass with the reference's hidden default require_writer=False (33 ADMIT)
+with RUNNERS §2 default require_writer=true: 6 vectors change outcome:
+  d11-tier2-spv-non-sighash-all-owner-authored-false-admit: expected ADMIT/None -> REFUSE/NAME_WRITER_UNVERIFIED
+  d12-b4-tier2-firstupdate-registrar-funded-admit: expected ADMIT/None -> REFUSE/NAME_WRITER_UNVERIFIED
+  d13-blk8-tier2-header-future-2h-exact-admit: expected ADMIT/None -> REFUSE/NAME_WRITER_UNVERIFIED
+  d14-b08-tier2-terminal-trailing-rotation-final-policy-admit: expected ADMIT/None -> REFUSE/NAME_WRITER_UNVERIFIED
+  d19-mc4-t2-page1-cold-rotation-exact-2-updates-admit: expected ADMIT/None -> REFUSE/NAME_WRITER_UNVERIFIED
+  d20-dec9-tier2-legacy-firstupdate-no-witness-commit-admit: expected ADMIT/None -> REFUSE/NAME_WRITER_UNVERIFIED
+CONFIRMED: 6 tier2_name_history vectors pass only under an unstated require_writer=false default that contradicts the RUNNERS §2 default (true); no Tier-2 vector pins either value

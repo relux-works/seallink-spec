@@ -1,0 +1,19 @@
+  (D/R chain: 0x07@749520 block_time=1795220000, fresh 0x07@754325 block_time=1797809010, decision_now=1797812010; offer valid 1795219900..1795223600)
+  H1 honest, K_old rotated after anchor                              -> ('ADMIT', None)
+  H2 honest, 0x0b h_c=749700 > h_anchor                              -> ('ADMIT', None)
+  H3 honest, 0x0b h_c=749520 == h_anchor (break covers it)           -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+  A retired K_old: draft.19 attack (no assent anchor)                -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  A retired K_old: forgery anchored now (h=750005 > h_anchor)        -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  A retired K_old: forgery + fresh 0x07 now (h=750006)               -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  A retired K_old: live unanchored mode                              -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  B retired K_old + 0x0b(h_c=749700): draft.19 attack (no assent anchor) -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  B retired K_old + 0x0b(h_c=749700): forgery anchored now (h=750005 > h_anchor) -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  B retired K_old + 0x0b(h_c=749700): forgery + fresh 0x07 now (h=750006) -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  B retired K_old + 0x0b(h_c=749700): live unanchored mode           -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  D late counterparty: back-dated assent anchored now                -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  D late counterparty: + fresh 0x07 now                              -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  R residual: hidden pre-committed acceptance revealed after 30 d    -> ('ADMIT', None)
+
+  honest controls as specified: True;  back-dating variants admitted: none
+  residual R: a counterparty who commits a hidden assent hash before h_anchor keeps the choice to reveal it later (('ADMIT', None)); not back-dating, but the 'free option' wording at SPEC-05:59 overstates the guarantee
+NOT REPRODUCED: every draft.19 B-4 back-dating variant (retired key, 0x0b-broken key, late counterparty) and its D20-DEC-6 workarounds (late anchor, fresh 0x07, live mode) is refused; honest anchored contracts survive rotation and h_c > h_anchor (B-4 FIXED)

@@ -1,0 +1,31 @@
+== prose
+  spec/SPEC-02-ledger-and-names.md:63: ...`, `bool`, `bool` | ALL four fields are REQUIRED (omitted or non-conforming type fails closed `CHAIN_UNHEALTHY`). MUST satisfy `node_reachable == true`, `in_ibd == false`, `txindex == true` (verified via `getindexinfo`), a...
+  spec/SPEC-02-ledger-and-names.md:64: ...d `clock_watermark` are ALL REQUIRED (`CHAIN_CLOCK_ERROR` if omitted). `now < clock_watermark` refuses `CHAIN_CLOCK_ERROR`; `tip_header_time - now > S` refuses `CHAIN_CLOCK_ERROR`...
+  spec/SPEC-02-ledger-and-names.md:66: ... downstream stages. Missing bracket, `consistent != true`, `start != end`, or `start != (tip_hash, tip_height)` ALWAYS refuses `CHAIN_OBSERVATION_VOID` (even if `rebra...
+  vectors/RUNNERS.md:239: §5.3 mentions negative_chainview_schema_fixtures: False
+  vectors/RUNNERS.md:243: ...n-mechanical-mail`) tests the `SPEC-06 §4 Step 11c` mechanical-action `GRANT_TEXT_FORBIDDEN` check rather than `SPEC-01 §7`....
+
+== (a) negative_chainview_schema_fixtures: vector expected | reference NDJSON row | reference check_chain_observation()
+  chainview-missing-txindex                      vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-missing-in-ibd                       vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-missing-node-reachable               vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-missing-best-header-height           vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-missing-clock-watermark              vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_CLOCK_ERROR
+  chainview-missing-observation-bracket          vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_OBSERVATION_VOID
+  chainview-invalid-network-testnet              vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_MISMATCH
+  chainview-nonhex-output-spk                    vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-nondict-observation-bracket          vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_OBSERVATION_VOID
+  chainview-nondict-rebracket-tip                vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=EXC AttributeError
+  chainview-healthy-peer-missing-hash-at-tip     vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-confirmed-tx-missing-block-hash      vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-name-update-nonhex-output-script     vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-tx-nonlist-inputs                    vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-tx-bad-sequence-str                  vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-tx-odd-witness-hex                   vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-tx-nonhex-prevout-spk                vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  -> 17/17 rows: ok=true although refusal_code != vector expected_refusal; reference runtime codes on the same objects: {'CHAIN_UNHEALTHY': 5, 'CHAIN_CLOCK_ERROR': 1, 'CHAIN_OBSERVATION_VOID': 2, 'CHAIN_MISMATCH': 1, 'ADMIT(None)': 7, 'EXC AttributeError': 1}
+
+== (b) negative_semantic_fixtures with stage=post_wire_mechanical_check
+  grant-terms-text-on-mechanical-mail: vector expected_refusal=GRANT_TEXT_FORBIDDEN | ndjson verdict=PASS refusal_code='' ok=True
+
+CONFIRMED: 18 gate NDJSON rows are ok=true with a refusal_code different from the vector's own expected_refusal (17x WIRE_MEMBER->CHAIN_UNHEALTHY, GRANT_TEXT_FORBIDDEN->PASS/''); SPEC-02 §2.2 and the reference runtime give still other codes, so no document-faithful implementation can emit these rows.

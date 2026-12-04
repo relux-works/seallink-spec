@@ -1,0 +1,8 @@
+published pin shape: ['name', 'registration']
+name 'id/civil-registry': R0 registered h=710000 (expired), R1 re-registered h=748000 by another key and signs the origin
+  pin {name, registration: R1}  (published)          -> ('ADMIT_WARD', None)
+  pin {name, registration: R0}  (operator meant R0)  -> ('REFUSE', 'ORIGIN_UNVERIFIED')
+  pin "<name>" bare NameStr shorthand                -> ('REFUSE', 'ORIGIN_UNVERIFIED (init_verifier: pin rejected)')
+  pin {name} registration omitted                    -> ('REFUSE', 'ORIGIN_UNVERIFIED (init_verifier: pin rejected)')
+  pin {name, registration: R0, owner_policy}         -> ('REFUSE', 'ORIGIN_UNVERIFIED (init_verifier: pin rejected)')
+NOT REPRODUCED: draft.20 rejects bare-name / registration-less / owner_policy pins at construction and an R0 pin refuses the R1-signed origin (ORIGIN_UNVERIFIED) - H-4 fixed in prose, runner-contract schema and reference

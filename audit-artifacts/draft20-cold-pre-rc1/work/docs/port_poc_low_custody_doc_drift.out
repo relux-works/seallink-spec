@@ -1,0 +1,14 @@
+L1 ADR-021 still says 'failing closed': False; ADR-021 now says '>= 2 continuation outputs ... burn only recovery_seal': True; reference on d17-mut-0x0c-unknown-two-cont-outputs-refuse: ('ADMIT', True)
+L2 ADR-021 file name: ADR-021-self-describing-0x13-and-0x0c-recovery.md
+L3 SPEC-04 origin_bundle key list: ['origin', 'origin_anchor_txid', 'name_binding_txid', 'name_binding', 'recovery_bindings', 'voluntary_rebind_bindings', 'guardian_records', 'guardian_assents', 'roster_records', 'capacity_record', 'end_record', 'card', 'opened_majority_unix', 'majority_salt_hex', 'initial_guardian_disclosures']
+   name_binding_txid in SPEC-04 list: True; guardian_assents: True; RUNNERS §3.1 mentions card: True; name_binding_txid: True
+   bundle without name_binding_txid -> ('REFUSE', 'ORIGIN_BINDING_INVALID') (with it: ('ADMIT_WARD', None)); pending_recovery_binding read by code: True, documented: False
+L4 origin_status vector ids contradicting their expectation: 4
+      ('d8-r2g01-confirmed-0x0c-invalid-preimage-seq-burns-b1-survives', 'REFUSE', 'ORIGIN_BINDING_INVALID')
+      ('d13-mk-unknown-preimage-0x13-before-deadline-incomplete', 'REFUSE', 'RECOVERY_FORBIDDEN')
+      ('d16-mut-origin-still-pending-unknown-0x0c-incomplete', 'REFUSE', 'RECOVERY_FORBIDDEN')
+      ('d17-b03-unknown-0x0c-two-continuation-outputs-incomplete', 'ADMIT_WARD', None)
+L5 harness default max_history_steps: 16384; RUNNERS.md documents: None; Tier1Verifier() default: 16384
+
+per-item: {'L1': 'FIXED', 'L2': 'FIXED', 'L3': 'STILL OPEN', 'L4': 'STILL OPEN', 'L5': 'FIXED'}
+CONFIRMED: draft.19 custody doc-drift items still open on this tree: ['L3', 'L4'] (fixed: ['L1', 'L2', 'L5'])

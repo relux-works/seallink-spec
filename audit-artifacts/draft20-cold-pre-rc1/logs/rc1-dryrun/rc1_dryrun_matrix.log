@@ -1,0 +1,548 @@
+## scenario P0-valid-manifest on v1.0.0-rc1 (expect gate PASS)
+    tag v1.0.0-rc1 -> 199967ce34dc pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.3s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  171.7s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=0    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | OK: Non-draft Go + Rust + Python canonical NDJSON parity verified for v1.0.0-rc1 (2857 cases, ndjson=82ca338f075bd27b..., tree=9a3ba3423bdd822f...).
+    - [lint] rc=0  230.9s  Verify two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42, D19-FIX-19)
+          | Wrote vectors/refusal-coverage-matrix.json (2700594 bytes)
+          | Wrote vectors/security-conformance.json (94532896 bytes)
+    - [lint] rc=0    0.4s  Run offline Namecoin cold-observer RPC adapter self-test
+          | nc_rpc_adapter self_test PASS (D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + 78B 0x0c cold discovery)
+    - [lint] rc=0    1.0s  Run offline regtest trace runner AST, schema, and verifier self-check
+          | run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+    - [lint] rc=0    0.0s  Verify regtest trace evidence SHA256SUMS
+          | observed-traces.json: OK
+          | trace-07-tier2-spv-fixture.json: OK
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.1s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-P0-valid-manifest/origin
+          |  * branch            main       -> FETCH_HEAD
+    - [build] rc=0    0.1s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=0  107.6s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | PASS: 0 errors.
+          | OK: deploy-site RC/Final Go + Rust parity verified for v1.0.0-rc1.
+    => AS EXPECTED: release gate rc=0, deploy-site gate rc=0
+
+## scenario N1-no-manifest on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> 4cf8def95bbc pushed to throw-away origin; manifest: absent
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.3s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  166.1s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.0s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: Non-draft tag v1.0.0-rc1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-N1-no-manifest/origin
+          |  * branch            main       -> FETCH_HEAD
+    - [build] rc=0    0.3s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=1  119.6s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | PASS: 0 errors.
+          | ERROR: Non-draft tag v1.0.0-rc1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+    => AS EXPECTED: release gate rc=1, deploy-site gate rc=1
+
+## scenario N2-go-ndjson-mismatch on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> abb5d8ef4830 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.3s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-N2-go-ndjson-mismatch/origin
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at abb5d8e conformance: independent-verification.json for v1.0.0-rc1 (N2-go-ndjson-mismatch, LOCAL DRY-RUN)
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  175.8s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: go canonical_ndjson_sha256 (abababababababababababababababababababababababababababababababab) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-N2-go-ndjson-mismatch/origin
+    - [build] rc=0    0.1s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at abb5d8e conformance: independent-verification.json for v1.0.0-rc1 (N2-go-ndjson-mismatch, LOCAL DRY-RUN)
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=1  103.8s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 10/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 row
+          | PASS: 0 errors.
+          | ERROR: go canonical NDJSON parity mismatch vs live Python
+    => AS EXPECTED: release gate rc=1, deploy-site gate rc=1
+
+## scenario N3-rust-ndjson-mismatch on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> fdf6a7d1a091 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.4s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-N3-rust-ndjson-mismatch/origin
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at fdf6a7d conformance: independent-verification.json for v1.0.0-rc1 (N3-rust-ndjson-mismatch, LOCAL DRY-RUN)
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  178.9s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: rust canonical_ndjson_sha256 (cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.1s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-N3-rust-ndjson-mismatch/origin
+    - [build] rc=0    0.4s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at fdf6a7d conformance: independent-verification.json for v1.0.0-rc1 (N3-rust-ndjson-mismatch, LOCAL DRY-RUN)
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=1  148.8s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 10/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 row
+          | PASS: 0 errors.
+          | ERROR: rust canonical NDJSON parity mismatch vs live Python
+    => AS EXPECTED: release gate rc=1, deploy-site gate rc=1
+
+## scenario N4-go-total-cases-mismatch on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> 41fc32775876 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.4s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-N4-go-total-cases-mismatch/origin
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at 41fc327 conformance: independent-verification.json for v1.0.0-rc1 (N4-go-total-cases-mismatch, LOCAL DRY-RUN)
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  204.6s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows
+          | PASS: 0 errors.
+    - [lint] rc=1    0.3s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: go total_cases (2856) != live Python (2857)
+    => AS EXPECTED: release gate rc=1
+
+## scenario N5-rust-status-fail on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> 42e25f10767b pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.1s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  236.4s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json missing passing rust clean-room entry for v1.0.0-rc1
+    => AS EXPECTED: release gate rc=1
+
+## scenario N6-rust-entry-missing on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> f611fdccefab pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.3s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  226.0s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json missing passing rust clean-room entry for v1.0.0-rc1
+    => AS EXPECTED: release gate rc=1
+
+## scenario N7-manifest-tag-mismatch on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> 28b80d81d559 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.4s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-N7-manifest-tag-mismatch/origin
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at 28b80d8 conformance: independent-verification.json for v1.0.0-rc1 (N7-manifest-tag-mismatch, LOCAL DRY-RUN)
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  180.3s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows
+          | PASS: 0 errors.
+    - [lint] rc=1    0.0s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json tag mismatch: 'v1.0.0-draft.20' != 'v1.0.0-rc1'
+    => AS EXPECTED: release gate rc=1
+
+## scenario N8-stale-normative-tree-digest on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> 6be63f7de43c pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.3s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  209.5s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.1s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json normative_tree_sha256 mismatch: '0000000000000000000000000000000000000000000000000000000000000000' != '9a3ba3423bdd822fff23b41af130ea273a02d6d8979d159ce44f57a68ff3342a'
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc1-N8-stale-normative-tree-digest/origin
+          |  * branch            main       -> FETCH_HEAD
+    - [build] rc=0    0.3s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=1   82.8s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | PASS: 0 errors.
+          | ERROR: independent-verification.json normative_tree_sha256 mismatch
+    => AS EXPECTED: release gate rc=1, deploy-site gate rc=1
+
+## scenario N9-stale-vector-suite-digest on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> e4afb12b1be3 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.3s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  205.2s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json vector_suite_sha256 does not match tagged vectors/*.json
+    => AS EXPECTED: release gate rc=1
+
+## scenario N10-stale-live-traces-digest on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> 8e10b06d5ed3 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  176.6s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json live_traces_sha256 mismatch: '2222222222222222222222222222222222222222222222222222222222222222' != '10d10d2de9d214513f5cca104c80cf2c1b4680017caa839fdddd8358fbaa821e'
+    => AS EXPECTED: release gate rc=1
+
+## scenario N11-go-toolchain-empty on v1.0.0-rc1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc1 -> 68da75526336 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.3s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  145.4s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json go entry missing required field 'toolchain'
+    => AS EXPECTED: release gate rc=1
+
+## scenario P0-valid-manifest on v1.0.0-rc.1 (expect gate PASS)
+    tag v1.0.0-rc.1 -> 439404518fe5 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  144.8s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=0    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | OK: Non-draft Go + Rust + Python canonical NDJSON parity verified for v1.0.0-rc.1 (2857 cases, ndjson=82ca338f075bd27b..., tree=4fd5f13f99db9755...).
+    - [lint] rc=0  152.5s  Verify two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42, D19-FIX-19)
+          | Wrote vectors/refusal-coverage-matrix.json (2700595 bytes)
+          | Wrote vectors/security-conformance.json (94532897 bytes)
+    - [lint] rc=0    0.2s  Run offline Namecoin cold-observer RPC adapter self-test
+          | nc_rpc_adapter self_test PASS (D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + 78B 0x0c cold discovery)
+    - [lint] rc=0    0.5s  Run offline regtest trace runner AST, schema, and verifier self-check
+          | run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+    - [lint] rc=0    0.0s  Verify regtest trace evidence SHA256SUMS
+          | observed-traces.json: OK
+          | trace-07-tier2-spv-fixture.json: OK
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-P0-valid-manifest/origin
+          |  * branch            main       -> FETCH_HEAD
+    - [build] rc=0    0.4s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=0   78.6s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | PASS: 0 errors.
+          | OK: deploy-site RC/Final Go + Rust parity verified for v1.0.0-rc.1.
+    => AS EXPECTED: release gate rc=0, deploy-site gate rc=0
+
+## scenario N1-no-manifest on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> b016b78cdd63 pushed to throw-away origin; manifest: absent
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  148.0s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.0s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: Non-draft tag v1.0.0-rc.1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-N1-no-manifest/origin
+          |  * branch            main       -> FETCH_HEAD
+    - [build] rc=0    0.2s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=1   79.2s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | PASS: 0 errors.
+          | ERROR: Non-draft tag v1.0.0-rc.1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+    => AS EXPECTED: release gate rc=1, deploy-site gate rc=1
+
+## scenario N2-go-ndjson-mismatch on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> 745977d45c3b pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-N2-go-ndjson-mismatch/origin
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at 745977d conformance: independent-verification.json for v1.0.0-rc.1 (N2-go-ndjson-mismatch, LOCAL DRY-RUN)
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  145.9s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: go canonical_ndjson_sha256 (abababababababababababababababababababababababababababababababab) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-N2-go-ndjson-mismatch/origin
+    - [build] rc=0    0.2s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at 745977d conformance: independent-verification.json for v1.0.0-rc.1 (N2-go-ndjson-mismatch, LOCAL DRY-RUN)
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=1   78.4s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 10/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 row
+          | PASS: 0 errors.
+          | ERROR: go canonical NDJSON parity mismatch vs live Python
+    => AS EXPECTED: release gate rc=1, deploy-site gate rc=1
+
+## scenario N3-rust-ndjson-mismatch on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> 4e61663861f2 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.1s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-N3-rust-ndjson-mismatch/origin
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at 4e61663 conformance: independent-verification.json for v1.0.0-rc.1 (N3-rust-ndjson-mismatch, LOCAL DRY-RUN)
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  143.1s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: rust canonical_ndjson_sha256 (cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-N3-rust-ndjson-mismatch/origin
+    - [build] rc=0    0.2s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at 4e61663 conformance: independent-verification.json for v1.0.0-rc.1 (N3-rust-ndjson-mismatch, LOCAL DRY-RUN)
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=1   77.9s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 10/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 row
+          | PASS: 0 errors.
+          | ERROR: rust canonical NDJSON parity mismatch vs live Python
+    => AS EXPECTED: release gate rc=1, deploy-site gate rc=1
+
+## scenario N4-go-total-cases-mismatch on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> a0aad32af670 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-N4-go-total-cases-mismatch/origin
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at a0aad32 conformance: independent-verification.json for v1.0.0-rc.1 (N4-go-total-cases-mismatch, LOCAL DRY-RUN)
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  143.0s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: go total_cases (2856) != live Python (2857)
+    => AS EXPECTED: release gate rc=1
+
+## scenario N5-rust-status-fail on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> 9392a8f92dd4 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  143.6s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json missing passing rust clean-room entry for v1.0.0-rc.1
+    => AS EXPECTED: release gate rc=1
+
+## scenario N6-rust-entry-missing on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> a71fa703e08d pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  141.3s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json missing passing rust clean-room entry for v1.0.0-rc.1
+    => AS EXPECTED: release gate rc=1
+
+## scenario N7-manifest-tag-mismatch on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> ce79a67506d5 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-N7-manifest-tag-mismatch/origin
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+          | HEAD is now at ce79a67 conformance: independent-verification.json for v1.0.0-rc.1 (N7-manifest-tag-mismatch, LOCAL DRY-RUN)
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  147.3s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows
+          | PASS: 0 errors.
+    - [lint] rc=1    0.0s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json tag mismatch: 'v1.0.0-draft.20' != 'v1.0.0-rc.1'
+    => AS EXPECTED: release gate rc=1
+
+## scenario N8-stale-normative-tree-digest on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> 427fb4f56691 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.0s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  159.0s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.1s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json normative_tree_sha256 mismatch: '0000000000000000000000000000000000000000000000000000000000000000' != '4fd5f13f99db97552f5cd0f3b2b79dfdba5aa0e3bb20e58d9584ed78834a32c8'
+    - [build] SKIP (uses: actions/checkout) Checkout repository
+    - [build] rc=0    0.0s  Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+          | From file:///tmp/claude-1001/s/391411962084/scratchpad/d20/rc/work/scn-rc.1-N8-stale-normative-tree-digest/origin
+          |  * branch            main       -> FETCH_HEAD
+    - [build] rc=0    0.3s  Resolve and cryptographically verify immutable release tag
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [build] SKIP (uses: actions/setup-python) Set up Python
+    - [build] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [build] rc=1   99.7s  Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+          | PASS: 0 errors.
+          | ERROR: independent-verification.json normative_tree_sha256 mismatch
+    => AS EXPECTED: release gate rc=1, deploy-site gate rc=1
+
+## scenario N9-stale-vector-suite-digest on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> b25ba0cafeb5 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.2s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  162.3s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json vector_suite_sha256 does not match tagged vectors/*.json
+    => AS EXPECTED: release gate rc=1
+
+## scenario N10-stale-live-traces-digest on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> 010a782e8611 pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.3s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  177.7s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json live_traces_sha256 mismatch: '2222222222222222222222222222222222222222222222222222222222222222' != 'e5b4e0a05b8952b74bb26ca94aa397ac4681110d905c2851e540138744a971e8'
+    => AS EXPECTED: release gate rc=1
+
+## scenario N11-go-toolchain-empty on v1.0.0-rc.1 (expect gate FAIL-CLOSED)
+    tag v1.0.0-rc.1 -> c24aba5b16aa pushed to throw-away origin; manifest: present
+    - [lint] SKIP (uses: actions/checkout) Checkout tagged source
+    - [lint] rc=0    0.1s  Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+          | OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+          | Good "git" signature for dryrun-signer@example.invalid with ED25519 key SHA256:1L7PDgrQlmE5U5w2KDYN03tk2u6fOqkbzhfZm/yy2bI
+    - [lint] SKIP (uses: actions/setup-python) Set up Python
+    - [lint] SKIP (pip install, local environment used) Install hash-pinned JSON Schema validator
+    - [lint] rc=0  137.4s  Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
+          | PASS: 0 errors.
+          | PASS: 0 errors.
+    - [lint] rc=1    0.2s  Enforce cycle-free RC/Final Go + Rust independent conformance gate (D20-DEC-10)
+          | ERROR: independent-verification.json go entry missing required field 'toolchain'
+    => AS EXPECTED: release gate rc=1
+
+| tag | scenario | expected | release.yml gate | lint job | deploy-site.yml gate | as expected |
+| --- | --- | --- | --- | --- | --- | --- |
+| `v1.0.0-rc1` | P0-valid-manifest | pass | rc=0 | all steps pass | rc=0 | yes |
+| `v1.0.0-rc1` | N1-no-manifest | fail closed | rc=1 | stopped | rc=1 | yes |
+| `v1.0.0-rc1` | N2-go-ndjson-mismatch | fail closed | rc=1 | stopped | rc=1 | yes |
+| `v1.0.0-rc1` | N3-rust-ndjson-mismatch | fail closed | rc=1 | stopped | rc=1 | yes |
+| `v1.0.0-rc1` | N4-go-total-cases-mismatch | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc1` | N5-rust-status-fail | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc1` | N6-rust-entry-missing | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc1` | N7-manifest-tag-mismatch | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc1` | N8-stale-normative-tree-digest | fail closed | rc=1 | stopped | rc=1 | yes |
+| `v1.0.0-rc1` | N9-stale-vector-suite-digest | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc1` | N10-stale-live-traces-digest | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc1` | N11-go-toolchain-empty | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc.1` | P0-valid-manifest | pass | rc=0 | all steps pass | rc=0 | yes |
+| `v1.0.0-rc.1` | N1-no-manifest | fail closed | rc=1 | stopped | rc=1 | yes |
+| `v1.0.0-rc.1` | N2-go-ndjson-mismatch | fail closed | rc=1 | stopped | rc=1 | yes |
+| `v1.0.0-rc.1` | N3-rust-ndjson-mismatch | fail closed | rc=1 | stopped | rc=1 | yes |
+| `v1.0.0-rc.1` | N4-go-total-cases-mismatch | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc.1` | N5-rust-status-fail | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc.1` | N6-rust-entry-missing | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc.1` | N7-manifest-tag-mismatch | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc.1` | N8-stale-normative-tree-digest | fail closed | rc=1 | stopped | rc=1 | yes |
+| `v1.0.0-rc.1` | N9-stale-vector-suite-digest | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc.1` | N10-stale-live-traces-digest | fail closed | rc=1 | stopped | n/a | yes |
+| `v1.0.0-rc.1` | N11-go-toolchain-empty | fail closed | rc=1 | stopped | n/a | yes |
+
+RC-DRY-RUN: 24/24 scenarios behaved as expected

@@ -1,0 +1,42 @@
+ledger slice — COLD candidate list (written BEFORE opening any draft.19 regression seed)
+Target: v1.0.0-draft.20 @ e28f381.  Sources read so far: SPEC-02 (all), PROFILE-artifact §3, registry/opreturn-actions.json,
+schemas (profile-artifact Tier-2 defs, name-value, chainview), vectors/ledger-scripts-and-opreturn.json, RUNNERS.md §2/§4/§5.2,
+ADR-004/005/006/017/027, d19->d20 diff of the slice files, tools/seallink_ref.py + seallink_verifier.py + nc_rpc_adapter.py
+(ledger / name-history / Tier-2 parts), live Namecoin Core nc28.0 regtest experiments E1..E5.
+
+C1  Tier-2 per-field hex caps are relay-policy numbers, not consensus: coinbase_tx_hex <= 800000 (400 kB).  A block producer can
+    confirm a victim's name update in a block whose coinbase is > 400 kB (LIVE: accepted by nc28.0, E1) -> no schema-valid page
+    can ever carry that update -> registration permanently unverifiable by Tier-2.  tx_hex / prevout_tx_hex same cap: owner /
+    previous owner + miner (LIVE E2: 420 kB name_update mined).
+C2  AuxPoW coinbase_branch <= 32 (schema + prose "CAuxPow::check" rule) is NOT a Namecoin consensus rule (LIVE E4: 33 and 1000
+    accepted by nc28.0).  One such header makes the header chain un-carriable for every Tier-2 client that has to cross it.
+C3  parent_coinbase_hex <= 2000000: consistent with consensus ONLY because AuxPoW bytes count toward the 1 MB base block size
+    (LIVE E3: 990 kB accepted, 1.00005 MB rejected); chain_branch <= 30 matches consensus (LIVE E5).  Not stated in the prose;
+    witness-serialised parent coinbase accepted by consensus (LIVE) - which serialisation goes on the wire is unspecified.
+C4  ADR-027 / CHANGELOG call 800k/2M "real Namecoin consensus wire caps" - false for 800k (MAX_STANDARD_TX_WEIGHT).
+C5  Tier-2 reference parses every update with the STRICT name-output parser -> non-UTF-8 value / non-minimal push on a
+    NON-owner-authored update (transfer, registrar FIRSTUPDATE) => TICKET_PROOF_INVALID forever, while prose (SPEC-02 §3.3(3),
+    PROFILE §3) says such values are inert in Tier-2 and Tier-1 reference treats them as inert.  Tier-1 ADMIT / Tier-2 REFUSE.
+C6  Tier-2 has no proof form for alien-script hops (P2PKH / P2SH / non-{key,multisig} P2WSH) that Tier-1 now walks through as
+    `unsupported_script`; names whose history contains such a hop are Tier-1-resolvable but Tier-2-dead.  Not stated.
+C7  Owner-authored non-JCS / >520 B historical value bricks the registration permanently (NAME_VALUE_INVALID at every later
+    height), including for a later owner.  Previous owner can brick before transfer; own typo is unrecoverable.  Honesty.
+C8  Consensus name-script grammar (CNameScript) is looser than SPEC-02 §3.2 "exact" grammar (any run of OP_DROP/OP_2DROP/OP_NOP
+    after the args).  Reference adapter maps such a consensus-valid update to history_truncated=true (NAME_HISTORY_UNAVAILABLE
+    forever) instead of `unsupported_script`.  To verify live.
+C9  16384 bound: permanent live cliff; NAME_HISTORY_UNAVAILABLE (availability-class code) for a permanent condition; no 0x13
+    escape once reached; non-origin names have no migration path.  Zero negative vector in Tier-1 and Tier-2; the
+    "counted over confirmed_height <= at_height" rule has no vector at all.
+C10 RUNNERS §2 default require_writer=true vs reference tier2 runner default False: 6/33 Tier-2 ADMIT vectors flip.
+    No Tier-2 vector for NAME_WRITER_UNVERIFIED or NAME_HISTORY_UNAVAILABLE (D20-DEC-5 additions untested).
+C11 "max_name_history_entries ... NOT an operator-configurable constructor knob" vs runner input `max_history_steps`.
+C12 Tier-2 first-refusal order not in RUNNERS §3.3; prose order (updates then tip age) != reference (tip age before updates).
+C13 ChainViewPrevInput.sighash_bytes / witness_policy: required ABI fields with no prose definition.
+C14 vectors/ledger...: cast_to_bool_checks section not described in RUNNERS §5.2; no positive frame vector for 0x03/0x05/0x08/0x0a;
+    decoded key names (reg_txid, reg_vout, h_c, critical_scope, advisory) undocumented.
+C15 CHANGELOG D20-DEC-4 cites "SPEC-02 §2.3" (does not exist); nVersion>=2 for 0x0e only in the §3.4 constants table.
+C16 §6.1 "SEAL_UNAVAILABLE (or CHAIN_DEPTH_INSUFFICIENT on shallow depth)" - which one when is not stated.
+C17 D20-DEC-4 malleability: to test - selector re-encodings + high-S on every template through adapter + verifier.
+C18 Tier-2 does not apply Tier-1's history-based dual link.origin detection (ORIGIN_UNVERIFIED) - parity scope.
+Clean so far: B.1 frame lengths (prose = registry = vectors = reference = live traces), 80/80 primitive vectors reproduce
+from a prose-only implementation.

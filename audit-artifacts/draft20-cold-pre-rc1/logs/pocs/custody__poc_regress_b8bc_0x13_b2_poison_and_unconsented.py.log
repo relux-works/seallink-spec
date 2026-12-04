@@ -1,0 +1,24 @@
+B-8(b): B_2 poison after a same-block 0x10 cancel (vector d11-0x13-phase4b-same-block-0x10-cancel-on-b2-admit)
+    published                                   : ADMIT_AUTONOMOUS active=id/alice-v1 seq=1 rebind=['cancelled_restored'] recovery=[]
+    b2 truncated at 749610 (10 blocks after cancel): ADMIT_AUTONOMOUS active=id/alice-v1 seq=1 rebind=['cancelled_restored'] recovery=[]
+    b2 0x15 forward-only frame at 749610        : ADMIT_AUTONOMOUS active=id/alice-v1 seq=1 rebind=['cancelled_restored'] recovery=[]
+    b2 truncated at 749743 (deadline - 1)       : ADMIT_AUTONOMOUS active=id/alice-v1 seq=1 rebind=['cancelled_restored'] recovery=[]
+  [ok]   B-8(b) cancel variant: post-cancel B_2 poison no longer bricks B_1 (ADMIT id/alice-v1, cancelled_restored)
+
+B-8(b): B_2 poison after a 0x0c intercept (vector d11-0x13-0x0c-intercept-phase3-wins-no-burn)
+    published                                   : ADMIT_AUTONOMOUS active=id/alice-rec seq=2 rebind=['intercepted_by_0x0c'] recovery=['promoted']
+    b2 truncated at 749630 (10 blocks after intercept): ADMIT_AUTONOMOUS active=id/alice-rec seq=2 rebind=['intercepted_by_0x0c'] recovery=['promoted']
+    b2 truncated at 749743 (0x13 deadline - 1)  : ADMIT_AUTONOMOUS active=id/alice-rec seq=2 rebind=['intercepted_by_0x0c'] recovery=['promoted']
+  [ok]   B-8(b) intercept variant: post-intercept B_2 poison no longer blocks the 0x0c rescue (ADMIT id/alice-rec)
+
+B-8(c): unconsented 0x13 naming a truncated registration, then a valid disposer+arbiter 0x0c rescue
+    removed consent input(s) [('a427866f759f', 2)]; frame now names 6c46ce020518:0
+    at_height 749599 (before the frame)         : ADMIT_AUTONOMOUS active=id/alice-v1 seq=1 rebind=[] recovery=[]
+    at_height 749600 (frame block)              : REFUSE ORIGIN_STATUS_INCOMPLETE rebind=[] recovery=[]
+    at_height 749764 (0x0c rescue maturity)     : REFUSE ORIGIN_STATUS_INCOMPLETE rebind=[] recovery=[]
+    live tip 749900                             : REFUSE ORIGIN_STATUS_INCOMPLETE rebind=[] recovery=[]
+    control: same unconsented frame, stranger lineage complete: ADMIT_AUTONOMOUS active=id/alice-rec seq=2 rebind=['rejected'] recovery=['promoted']
+  [ok]   control: with a complete target lineage the unconsented 0x13 is inert and the rescue promotes
+  [ok]   B-8(c): ONE unconsented 0x13 naming a truncated lineage still makes the origin ORIGIN_STATUS_INCOMPLETE from h_13 on, and the valid 0x0c rescue never takes effect
+
+CONFIRMED: B-8(b) is FIXED on draft.20 (post-cancel / post-intercept B_2 poison admits), but B-8(c) is STILL OPEN: one unconsented 0x13 by the B_1 key holder naming a truncated registration fails closed before the consent check and permanently blocks the disposer+arbiter rescue (ORIGIN_STATUS_INCOMPLETE).

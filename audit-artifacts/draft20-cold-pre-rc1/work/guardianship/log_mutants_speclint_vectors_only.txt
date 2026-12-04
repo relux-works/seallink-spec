@@ -1,0 +1,53 @@
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant=m11_roster_effective_boundary_inclusive speclint_rc=1 secs=68 errors=2
+ERROR: security-conformance 'bnd-roster-exact-effective-delay-admit': expected ('ADMIT', None), got ('REFUSE', 'GUARDIAN_QUORUM_UNMET')
+FAILED with 1 error(s).
+ 1 file changed, 2 insertions(+)
+mutant=m14_mempool_unclean_active_spend_not_burning speclint_rc=0 secs=94 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant=m2_zero_authority_walk_stops speclint_rc=0 secs=73 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant=m6_absent_from_utxo_no_closure speclint_rc=0 secs=124 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+mutant=m9_pin_registration_optional_and_bare_namestr speclint_rc=0 secs=129 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+mutant=m12_slot_spend_at_eff_h_belongs_to_next_revision speclint_rc=0 secs=68 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+mutant=m15_disclosure_mismatch_origin_unverified_noop speclint_rc=0 secs=89 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant=m3_retain_active_excludes_zero_authority speclint_rc=0 secs=72 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant=m7_assent_fail_burns_0x12 speclint_rc=1 secs=121 errors=3
+ERROR: security-conformance 'd19-mc2-ga-bad-genesis': expected ('ADMIT_WARD', None), got ('REFUSE', 'SLOT_STATE_MISMATCH:1:contested_burned')
+FAILED with 2 error(s).
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+mutant=m13_min_appoint_height_exclusive speclint_rc=1 secs=69 errors=2
+ERROR: security-conformance 'd7-bnd-b15-exact-min-appoint-height-and-slot-depth-2-admit': expected ('ADMIT', None), got ('REFUSE', 'GUARDIAN_INACTIVE')
+FAILED with 1 error(s).
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+mutant=m1_guardian_record_issuer_0x0b_not_isolated speclint_rc=0 secs=86 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+mutant=m5_no_pre_advance_closure_on_deep_confirmed speclint_rc=0 secs=70 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ 1 file changed, 2 insertions(+), 4 deletions(-)
+mutant=m8_missing_grec_incomplete speclint_rc=0 secs=102 errors=0
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+PASS: 0 errors.
+ALLDONE

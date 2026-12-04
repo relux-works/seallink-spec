@@ -1,0 +1,10 @@
+Normative text vs reference:
+  spec/SPEC-05-contracts-and-credentials.md:46: ... using `framework_anchor_txid` when `0x07`-anchored, else the bound child contract's `contract_anchor_txid` (`D20-FIX-23`), and failing closed with **`CHAIN_FRAME_INVALID`** whenever a confirmed anchor transaction ...
+  tools/seallink_verifier.py:14451: ...            fw_atxid = bundle.get("framework_anchor_txid")...
+  tools/seallink_verifier.py:14473: ...                anchor_height=fw_anchor_height,...
+
+X  framework NOT 0x07-anchored; child 0x07 at h=749520 block_time=1795220000; assents valid 1795219900..1795400000; decision_now=1795420010 (+55.5 h)
+   reference admit_and_reserve                                         -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+   SPEC-05:46 evaluation (framework assents at child's anchor, anchors) -> ('ADMIT', None)
+C  control: same flow, framework 0x07-anchored at h=749450              -> ('ADMIT', None)
+CONFIRMED: for a framework without its own 0x07 the reference judges framework assents against decision_now (REFUSE after 72 h) while SPEC-05:46 prescribes the child contract's anchor (ADMIT) — honest framework flows split between prose- and reference-conformant verifiers

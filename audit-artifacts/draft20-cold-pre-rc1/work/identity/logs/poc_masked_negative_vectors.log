@@ -1,0 +1,17 @@
+  d13-c2-statement-device-multisig-refuse
+     published -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at verify_statement:13232 (if device_proof is not None and trust_root_pin is None:)
+     + trust_root_pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at :13342 (if len(sig_pol["pks"]) != 1:)
+  d14-b06-statement-privileged-root-rotate-device-refuse
+     published -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at verify_statement:13232 (if device_proof is not None and trust_root_pin is None:)
+     + trust_root_pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at :13340 (if is_foreign_service or skind in self._PRIVILEGED_STATEMENT_KINDS:)
+  d14-b06-statement-config-section-l1-ceiling-refuse
+     published -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at verify_statement:13232 (if device_proof is not None and trust_root_pin is None:)
+     + trust_root_pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at :13371 (if matched["ceiling"] < 2:)
+  d19-mc6-stmt-device-1of2-multisig-refuse
+     published -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at verify_statement:13232 (if device_proof is not None and trust_root_pin is None:)
+     + trust_root_pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at :13342 (if len(sig_pol["pks"]) != 1:)
+  d13-h6-owner-command-missing-owner-manifest-refuse
+     published -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at verify_owner_command:4748 (if not expected_target_executor or p["target_executor"] != expected_target_executor:)
+     + expected_target_executor/journal/trust_root_pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED') at :4827 (if derr:)
+CONFIRMED: 5 published negative identity vectors refuse at an earlier gate (missing trust_root_pin / missing expected_target_executor) and never exercise the check they are named for
+exit=0

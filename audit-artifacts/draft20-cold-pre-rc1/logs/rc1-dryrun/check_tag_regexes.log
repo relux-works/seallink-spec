@@ -1,0 +1,35 @@
+release.yml validity : ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$
+deploy-site validity : ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$
+release.yml draft-exemption (gate skipped when it matches): ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$
+deploy-site draft-exemption: ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$
+
+probe                    valid(rel) valid(dep) gate(rel)  gate(dep) 
+'v1.0.0-rc1'             True       True       GATED      GATED      
+'v1.0.0-rc.1'            True       True       GATED      GATED      
+'v1.0.0-rc.01'           True       True       GATED      GATED      
+'v1.0.0-RC1'             False      False      GATED      GATED      
+'v1.0.0'                 True       True       GATED      GATED      
+'v1.0.1'                 True       True       GATED      GATED      
+'v2.0.0'                 True       True       GATED      GATED      
+'v1.0.0-beta.1'          True       True       GATED      GATED      
+'v1.0.0-final'           True       True       GATED      GATED      
+'v1.0.0-rc1.draft.1'     True       True       GATED      GATED      
+'v1.0.0-draft.21'        True       True       skipped    skipped    
+'v1.0.0-draft.0'         True       True       skipped    skipped    
+'v1.0.0-draft.020'       True       True       skipped    skipped    
+'v1.0.0-draft.21.1'      True       True       GATED      GATED      
+'v1.0.0-draft'           True       True       GATED      GATED      
+'v1.0.0-draft.'          True       True       GATED      GATED      
+'v1.0.0-draft.1-rc1'     False      False      GATED      GATED      
+'v1.0.0-draftx.1'        True       True       GATED      GATED      
+'v1.0.0-draft.1a'        True       True       GATED      GATED      
+'v01.0.0-draft.1'        True       True       skipped    skipped    
+'v1.0.0-.draft.1'        True       True       GATED      GATED      
+'v1.0.0-draft..1'        True       True       GATED      GATED      
+'v1.0.0-draft.1\n'       False      False      GATED      GATED      
+'1.0.0-rc1'              False      False      GATED      GATED      
+'v1.0.0-rc1 '            False      False      GATED      GATED      
+'v1.0.0+build.1'         False      False      GATED      GATED      
+'v1.0.0-rc_1'            False      False      GATED      GATED      
+
+TAG-REGEX: 27 probe names, 0 accepted-but-ungated non-draft names or release/deploy disagreements []

@@ -1,0 +1,29 @@
+vectors/RUNNERS.md:117: '... the owning spec/SPEC-*.md and profiles/PROFILE-*.md sections are authoritative over this summary table'
+vectors/RUNNERS.md:123: | **`verify_auth_challenge` / `verify_auth_upgrade` (`SPEC-03 §5`)** | Wire -> `network`/`genesis` (`CHAIN_MISMATCH`) -> unconditional `clock_watermark` (`CHAIN_CLOCK_ERROR`) & `check_chain_observation` -> mandatory `_check_journal` (`JOURNAL_LOST` / `JOURNAL_FENCED`) -> `expected_account_id` (mandatory on `auth-upgrade`, upgrad...
+vectors/RUNNERS.md:124: | **`verify_owner_command` / `verify_statement` (`SPEC-03 §3, §6`)** | Wire -> `is_foreign_service` (`DEVICE_UNAUTHORIZED`) -> `network`/`genesis` (`CHAIN_MISMATCH`) -> `target_executor == expected_target_executor` (`DEVICE_UNAUTHORIZED`) -> `check_chain_observation` -> mandatory `_check_journal` (`...
+vectors/RUNNERS.md:127: | **`verify_artifact_ticket` (`PROFILE-artifact-v1 §2`)** | Optional-module gate -> `journal.check_continuity()` -> `check_chain_observation(risk_class=1 if hardened else 2)` (`CHAIN_OBSERVATION_VOID`, `CHAIN_MISMATCH`, `CHAIN_UNHEALTHY`, `CHAIN_NODE_DISAGREEMENT`, `CHAIN_CLOCK_ERROR`, `CHAIN_TIP_ST...
+spec/SPEC-03-identity-and-custody.md:178 (auth-challenge) mentions check_chain_observation: False; 'unknown/reused nonce' -> AUTH_CHALLENGE_INVALID: True
+
+probe | RUNNERS.md (draft.20 row) | normative prose | reference
+  A: DEVICE_UNAUTHORIZED      | DEVICE_UNAUTHORIZED (SPEC-03:190)                    | DEVICE_UNAUTHORIZED      consistent
+  B: INVOKE_REPLAY            | INVOKE_REPLAY (SPEC-03:190)                          | INVOKE_REPLAY            consistent
+  C: DEVICE_UNAUTHORIZED      | (not stated)                                         | INVOKE_TIME_INVALID      DIVERGES
+  D: INVOKE_REPLAY            | AUTH_CHALLENGE_INVALID (SPEC-03:178)                 | AUTH_CHALLENGE_INVALID   DIVERGES
+  E: CHAIN_UNHEALTHY          | ADMIT (SPEC-03 §5.3: clock_watermark only)           | ADMIT                    DIVERGES
+  F: CHAIN_UNHEALTHY          | AUTH_CHALLENGE_INVALID (SPEC-03:178, no chain observation) | AUTH_CHALLENGE_INVALID   DIVERGES
+  G: JOURNAL_FENCED           | JOURNAL_FENCED (PROFILE-artifact §2: journal FIRST)  | WIRE_MEMBER              DIVERGES
+  H: ARTIFACT_POLICY_DENIED   | ARTIFACT_POLICY_DENIED (PROFILE-artifact §2(1))      | TICKET_PROOF_INVALID     DIVERGES
+
+published refusal-coverage-matrix case AUTH_CHALLENGE_INVALID: auth_nonces used=[True], expected_refusal=AUTH_CHALLENGE_INVALID; RUNNERS row's nonce anti-replay stage code: INVOKE_REPLAY
+tools/seallink_verifier.py:4300-4497: verify_auth_challenge returns INVOKE_REPLAY: False; check_chain_observation at line(s) [4426] guarded by: if "name" in p:
+
+verify_origin_and_status (tools/seallink_verifier.py:5459-7943) calls check_chain_observation: False; §3.3 has no row for it; published origin_status vectors whose chain FAILS observation (even at Class 2) yet expect another outcome: 7
+    d8-r2g05-non-retroactive-0x10-before-t-stays-cancelled-after-t: chain observation -> CHAIN_OBSERVATION_VOID; vector expects (REFUSE, RECOVERY_FORBIDDEN)
+    d14-b10-emancipation-majority-exact-time-boundary-admit: chain observation -> CHAIN_TIP_STALE; vector expects (ADMIT_AUTONOMOUS, None)
+    d17-mut-0x13-delay-min-144-promotes: chain observation -> CHAIN_UNHEALTHY; vector expects (ADMIT_AUTONOMOUS, None)
+    d17-mut-0x13-delay-max-35000-promotes: chain observation -> CHAIN_NODE_DISAGREEMENT; vector expects (ADMIT_AUTONOMOUS, None)
+    d17-mut-0x10-same-block-as-emancipation-locked-out: chain observation -> CHAIN_NODE_DISAGREEMENT; vector expects (ADMIT_AUTONOMOUS, None)
+    d17-mut-state3-truncated-tail-cap-eq-eff-start-lock-refuse: chain observation -> CHAIN_OBSERVATION_VOID; vector expects (REFUSE, ORIGIN_STATUS_INCOMPLETE)
+    d17-mut-state3-truncated-tail-maj-eq-bt-lock-refuse: chain observation -> CHAIN_OBSERVATION_VOID; vector expects (REFUSE, ORIGIN_STATUS_INCOMPLETE)
+
+CONFIRMED: on draft.20 the §3.3 rows still disagree with SPEC-03/PROFILE-artifact and/or the reference in probes ['C', 'D', 'E', 'F', 'G', 'H'] (owner_command probes A/B are now consistent), the auth row's 'nonce anti-replay (INVOKE_REPLAY)' contradicts SPEC-03:178 and the published matrix case AUTH_CHALLENGE_INVALID, and 7 origin_status vectors pin an unstated 'no chain observation' rule.

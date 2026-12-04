@@ -1,0 +1,10 @@
+== Operator guidance
+== Normative text
+  spec/SPEC-05-contracts-and-credentials.md:165: operator MUST rule: At most 1 SMT state transition per `denial_key` per checkpoint:
+  spec/SPEC-05-contracts-and-credentials.md:166: operator MUST rule: No distinct `checkpoint_state_id` per `(log_id, seq)` across reorgs:
+  (the hand-over deadline is not one of the operator MUST rules)
+== Published vectors through the oracle
+  d19-dec1a-log-seq-4096-admit: seq=4096 terminal=True handover=True -> ('ADMIT', None)
+  d19-dec1a-log-seq-4097-refuse: seq=4097 terminal=True -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+  d19-mc5-fraud-m4b-seq4096-to-4097-admit: C5 L9526/L10109/L10110: Mode 4b fraud cp_prev(seq=4096) -> cp_next(seq=4097 > 4096) admits LOG_COMPROMISED. -> fraud proof verdict ('ADMIT', None)
+NOT REPRODUCED

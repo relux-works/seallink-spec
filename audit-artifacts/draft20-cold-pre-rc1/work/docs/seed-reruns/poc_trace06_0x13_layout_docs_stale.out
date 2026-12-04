@@ -1,0 +1,16 @@
+== Normative layout (draft.19)
+  spec/SPEC-02-ledger-and-names.md:235: ...<version:1B = 0x01> || <cand_id:32B> || <b2_reg_txid:32B> || <b2_reg_vout_le32:4B> || <delay_blocks_le32:4B> || <loc_type:1B = 0x00>...
+  registry/opreturn-actions.json:251: script_bytes=82 custom_payload_format=version(1B=0x01) || cand_id(32B) || b2_reg_txid(32B) || b2_reg_vout_le32(4B) || delay_blocks_le32(4B) || loc_type(1B=0x00)
+== Documents of the same tag that still describe the 80-byte layout as current
+  decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md  <- file name (title inside says '82-Byte')
+== The evidence the README documents
+  conformance/traces-regtest/observed-traces.json: t_rebind_0x13_spk_bytes=82
+  decoded T_rebind a2814e7778796166...: script_len=82 push=0x4a (74 B payload) version=0x01 b2_reg_vout_le32=0 delay_blocks_le32=144 loc_type=0x00
+== Reference encoder / decoder on both layouts
+  seallink_ref.encode_opreturn(0x13, ...) -> 82 bytes (equals on-chain frame: True)
+  README-layout frame (version||cand[32]||txid[32]||vout[2]||delay[4]||loc) = 80 bytes / 72 B payload -> seallink_ref.decode_opreturn: ValueError(CHAIN_FRAME_INVALID)
+== Per-trace verdict counts: README vs evidence
+  conformance/traces-regtest/README.md:26: Trace 07 says 15 live verdicts; observed-traces.json has 15
+  conformance/traces-regtest/README.md:27: Trace 08 says 21 live verdicts; observed-traces.json has 21
+  conformance/traces-regtest/README.md:28: Trace 09 says 22 live verdicts; observed-traces.json has 22
+NOT REPRODUCED

@@ -1,0 +1,68 @@
+{
+ "name": "id/victim2",
+ "variant": "616d75",
+ "canonical_update_txid": "317afd47048bd7ff30138dae4b933b4fcacfdf8e3d183b494775e0dca68b71c4",
+ "name_show_before": {
+  "txid": "317afd47048bd7ff30138dae4b933b4fcacfdf8e3d183b494775e0dca68b71c4",
+  "vout": 0,
+  "height": 150,
+  "value": "{\"k\":2}"
+ },
+ "canonical_spk": "530a69642f76696374696d32077b226b223a337d6d75001410e896665038b2e7e027f90093f5baee826462f9",
+ "noncanonical_spk": "530a69642f76696374696d32077b226b223a337d616d75001410e896665038b2e7e027f90093f5baee826462f9",
+ "decoded_nameOp": {
+  "op": "name_update",
+  "name": "id/victim2",
+  "name_encoding": "ascii",
+  "value": "{\"k\":3}",
+  "value_encoding": "ascii"
+ },
+ "sign_complete": true,
+ "testmempoolaccept": [
+  {
+   "txid": "31c7cf236c0f36d20596409046d3089af24c5d85eaa4e8cb60e196283acd6e21",
+   "wtxid": "23562a8155940acbbdde5c6ff00de0024c2a7c707122d179a7d40392019cd80f",
+   "allowed": true,
+   "vsize": 311,
+   "fees": {
+    "base": 0.01,
+    "effective-feerate": 0.03215434,
+    "effective-includes": [
+     "23562a8155940acbbdde5c6ff00de0024c2a7c707122d179a7d40392019cd80f"
+    ]
+   }
+  }
+ ],
+ "sendrawtransaction": "31c7cf236c0f36d20596409046d3089af24c5d85eaa4e8cb60e196283acd6e21",
+ "confirmations": 1,
+ "mined_spk": "530a69642f76696374696d32077b226b223a337d616d75001410e896665038b2e7e027f90093f5baee826462f9",
+ "mined_height": 151,
+ "name_show_after": {
+  "value": "{\"k\":3}",
+  "txid": "31c7cf236c0f36d20596409046d3089af24c5d85eaa4e8cb60e196283acd6e21",
+  "vout": 0,
+  "height": 151
+ },
+ "name_history": [
+  {
+   "txid": "1021a0824d60b9a1ff733cd61a3884577bbbd027d6ee34607d5bda30776237c6",
+   "vout": 0,
+   "height": 149,
+   "value": "{\"k\":1}"
+  },
+  {
+   "txid": "317afd47048bd7ff30138dae4b933b4fcacfdf8e3d183b494775e0dca68b71c4",
+   "vout": 0,
+   "height": 150,
+   "value": "{\"k\":2}"
+  },
+  {
+   "txid": "31c7cf236c0f36d20596409046d3089af24c5d85eaa4e8cb60e196283acd6e21",
+   "vout": 0,
+   "height": 151,
+   "value": "{\"k\":3}"
+  }
+ ],
+ "followup_canonical_update_txid": "0d86c1250217481236cfa48f1b3271e30b11cda67eda5701d6495413685c0016",
+ "name_history_len_after_followup": 4
+}

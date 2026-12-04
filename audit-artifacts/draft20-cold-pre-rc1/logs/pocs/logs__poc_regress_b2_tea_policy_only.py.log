@@ -1,0 +1,9 @@
+L1 terminal denials_root non-empty: True ; L2 seq1 claims inherited root EMPTY: True
+P1 presenter anchor inside log_ctx (schemas on)          -> REFUSE WIRE_MEMBER
+P2 same, enforce_schemas=False                            -> REFUSE WIRE_MEMBER   (no anchor at all: REFUSE CHAIN_FRAME_INVALID)
+P3 presenter predecessor_chain (self-verifying)           -> REFUSE CHAIN_FRAME_INVALID
+P4 vector d19-mc5-sri-cross-handover-tea-admit: anchor top-level=True, inside log_ctx=False; LogCtx schema declares it=False (additionalProperties=False)
+C1 L1 durably closed + POLICY anchor at L2               -> REFUSE LOG_COMPROMISED
+R1 POLICY anchor = operator-published L2 anchor           -> item ADMIT ; with expected_log_id=L1 -> ADMIT ; L2 seq1 checkpoint -> ADMIT
+draft.19 B-2 presenter channel closed (P1..P4, C1): True
+CONFIRMED: B-2's presenter path is closed, but a verifier that pins the anchor its log operator publishes accepts a handover that dropped every inherited denial (ADMIT, even with expected_log_id = L1); anchor provenance is unspecified.

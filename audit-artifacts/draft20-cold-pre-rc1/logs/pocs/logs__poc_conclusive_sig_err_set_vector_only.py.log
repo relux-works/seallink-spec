@@ -1,0 +1,9 @@
+SPEC-05:212 conclusive set (7): ['CRED_ISSUER_CLOSED', 'NAME_NOT_FOUND', 'NAME_OWNER_MISMATCH', 'NAME_ROLE_CHANGED', 'NAME_VALUE_INVALID', 'NAME_WRITER_UNVERIFIED', 'WIRE_SIGNATURE']
+SPEC-05:212 transient set  (3): ['CHAIN_UNHEALTHY', 'NAME_HISTORY_UNAVAILABLE', 'ORIGIN_STATUS_INCOMPLETE']
+reference _CONCLUSIVE_FRAUD_SIG_ERRS (9): ['CHAIN_SCRIPT_UNSUPPORTED', 'CRED_ISSUER_CLOSED', 'NAME_NOT_FOUND', 'NAME_OWNER_MISMATCH', 'NAME_ROLE_CHANGED', 'NAME_VALUE_INVALID', 'NAME_WRITER_UNVERIFIED', 'WIRE_DUPLICATE', 'WIRE_SIGNATURE']
+reference-only conclusive codes: ['CHAIN_SCRIPT_UNSUPPORTED', 'WIRE_DUPLICATE'] ; CHAIN_SCRIPT_UNSUPPORTED mentioned anywhere on that line: False
+vector d19-mc5-fraud-sigwin-unsupported-script-admit: expected ADMIT None
+  title: D20-FIX-31(c): Intermediate unsupported_script update inside [h_a, h_b] is conclusive (cannot authorize a SealLink role key) and MUST NOT poison Mode 3 fraud proofs.
+  reference as shipped                          -> ('ADMIT', None)
+  same reference with the PROSE conclusive set  -> ('REFUSE', 'CHAIN_SCRIPT_UNSUPPORTED')
+CONFIRMED: the prose's 7-code conclusive set omits CHAIN_SCRIPT_UNSUPPORTED (and WIRE_DUPLICATE), yet vector d19-mc5-fraud-sigwin-unsupported-script-admit (log closure, ADMIT) passes only with the reference's 9-code set; with the prose set the same input yields ('REFUSE', 'CHAIN_SCRIPT_UNSUPPORTED').

@@ -1,0 +1,10 @@
+SPEC-04:41  '...verifies exact commitment equality (ORIGIN_UNVERIFIED on mismatch)'
+SPEC-04:130  '...reserving contested_burned strictly for confirmed on-chain UTXO/script structural defects!'
+SPEC-04:138  table row: initial_vacant + valid confirmed 0x12 for disclosed commitment -> active / zero_authority
+base case d20-dec4-cast-to-bool-00-80-guardian-0x0e-csv-admit: expected ADMIT_WARD slots={'1': 'active'} records=['initial', 'appointed']
+  baseline (full bundle)                                     -> ADMIT_WARD  (asserting slot1=active)
+  withhold initial_guardian_disclosures['1'] (private opening) -> ADMIT_WARD  (asserting slot1=contested_burned)
+  present a wrong salt for slot 1 disclosure                 -> ADMIT_WARD  (asserting slot1=contested_burned)
+  withhold the (superseded) 0x12 initial guardian record     -> ADMIT_WARD  (asserting slot1=contested_burned)
+    (same, withheld disclosure) does slot 1 still read 'active'? -> REFUSE SLOT_STATE_MISMATCH:1:contested_burned  (asserting slot1=active)
+CONFIRMED: withholding or mis-presenting purely off-chain items (the initial guardian's private disclosure or the superseded 0x12 record) makes the reference derive terminal contested_burned for a slot now held by a lawful 0x0d/0x0e successor while the origin still ADMITs as ward - contradicting SPEC-04 §2.1(5) ORIGIN_UNVERIFIED and §3.4(4) 'contested_burned strictly for confirmed on-chain defects'.

@@ -1,0 +1,4 @@
+[prep rc1] version string bumped in 74 tracked files
+[prep rc1] gen_vectors.py re-run on the bumped tree (70s); vectors diff vs sed-bump: 10 files (expected: the 9 version lines + RUNNERS.md)
+[prep rc1] live two-node regtest evidence regenerated on the bumped tree in 1295s
+[prep rc1] release-prep commit 4cf8def95bbc (live evidence: True)

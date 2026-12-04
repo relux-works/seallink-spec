@@ -1,0 +1,8 @@
+SPEC-04:146 table: active/zero_authority + absent_from_utxo -> halted  (found)
+SPEC-04:130 'reserving contested_burned strictly for confirmed on-chain UTXO/script structural defects'
+baseline slot 1: active at 8c99a8fb567dd0b8…:0
+(a) absent_from_utxo   cold verifier x2      -> ['contested_burned', 'contested_burned']
+(a) absent_from_utxo   same journal x3       -> ['contested_burned', 'halted', 'halted']
+(b) mempool non-clean spend, cold            -> contested_burned
+(b) same journal: while in mempool, after eviction -> ['contested_burned', 'halted']
+CONFIRMED: an active seal seen absent_from_utxo is contested_burned on first sight / for cold verifiers and halted on re-evaluation with a journal, whereas the SPEC-04 §3.4 table prescribes halted; the derived slot state depends on the verifier's observation history and on whether a journal is attached.

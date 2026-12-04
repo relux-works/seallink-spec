@@ -1,0 +1,17 @@
+[X] DOCS-03a: decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md:5 says ClosureSubject(role="log_seal"); schema role enum=['grant', 'cred', 'notary', 'release'], separate subject_kind='log_seal' alternative=True
+[X] DOCS-03b: decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md:29 statement-head fields subject_scope_key/statement_content_addr; schema statement-head body=['issuer_name', 'issuer_registration', 'scope_key', 'seq', 'signer_class', 'statement_id', 'statement_kind']; decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.md:5 says scope_key/statement_id
+[X] DOCS-03c: decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.md:37 lists non-existent entrypoint verify_auth_entry and omits verify_owner_command
+[X] DOCS-03d: conflicting decision-ID labels: ['ADR-026 FIX-12=seq4096 (CHANGELOG: DEC-3)', 'ADR-025 FIX-22=window_only ban (CHANGELOG/SPEC-06: DEC-6; SPEC-03/ADR-022: FIX-22=own-host)', 'ADR-024/026 DEC-7=16,384 B (CHANGELOG/ADR-010: DEC-9)', 'FIX-12: ADR-011 rp_id vs ADR-022 trust_root_pin', 'FIX-29: GUIDE-01 buried coins vs ADR-033 federated screening']; CHANGELOG defines D20-FIX ids only as ranges (no per-id list)
+[X] DOCS-03e: decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md:34 credits conformance/p2a-regtest/ with 240/<240-sat controls; its observed-result.json has p2a_value_sat=100000
+[X] DOCS-03g: decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md:29 uses field `hops`; SPEC-07:75, CONFORMANCE.md:32 and runner-contract.schema.json use `route_hops`
+[X] DOCS-03f: decisions/README.md:52 titles ADR-010 '16–128 KB ceilings'; registry max_bytes range 1024..4194304 (invocation 1048576, ticket 524288, log-fraud 262144, tier2 4194304)
+[X] DOCS-04a: CHANGELOG.md:7 / README.md:5 claim 100% closure of draft.19 findings (see FINDINGS §5 for draft.19 items still reproducing: poc_adr_contradicts_normative C/D/E, stale-ADR 8/9, L-10 c/f/h, L-11 L4)
+[X] DOCS-04b: decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:31 says portable vectors give clean-room impls 'the same killing coverage as the Python reference'; CHANGELOG:7 vectors-only = 82.7% verifier / 42.2% ref vs 100% full
+[X] DOCS-04c: decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:43 'floors ratchet strictly upward'; floor.json vectors_only.verifier.all 99.0 (draft.19) -> 82.5 (draft.20) with no CHANGELOG statement of the lowering
+[X] DOCS-04d: .github/workflows/release.yml:294/296 advertise drafts + payment-schemes.json in the compiled editions; tools/build_bundle.py includes neither (decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.md:18, decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md:32)
+[X] DOCS-05a: CHANGELOG.md:28 'ADR-021 renamed 80-byte -> 82-byte'; actual file decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md
+[X] DOCS-05b: CHANGELOG.md:13 garbled CSV rule '0 < (nSequence & 0xFFFF) >= delay_blocks'
+[X] DOCS-05c: profiles/README.md:7-9 Status `decided` vs PROFILE-*.md headers Status `draft` (README.md:42-49 uses `draft` for all specs)
+
+per-item: {'DOCS-03a': True, 'DOCS-03b': True, 'DOCS-03c': True, 'DOCS-03d': True, 'DOCS-03e': True, 'DOCS-03g': True, 'DOCS-03f': True, 'DOCS-04a': True, 'DOCS-04b': True, 'DOCS-04c': True, 'DOCS-04d': True, 'DOCS-05a': True, 'DOCS-05b': True, 'DOCS-05c': True}
+CONFIRMED: all 14 LOW documentation-drift items reproduce on this tree

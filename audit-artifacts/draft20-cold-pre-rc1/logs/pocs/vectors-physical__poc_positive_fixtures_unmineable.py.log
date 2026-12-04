@@ -1,0 +1,31 @@
+repository gate tools/speclint.py:2112-2392 (dispatch 2394-2454) over all 9 published suites: 0 error(s)
+ChainViews found: 2336 (constraints-and-schemas=17, refusal-coverage-matrix=75, security-conformance=2230, trace-01-mail-offline-revoke=4, trace-02-guardian-succession-assent=3, trace-03-delegation-pool-single-use=3, trace-04-agent-guardian-intake=4); POSITIVE (case/step expected ADMIT*): 630
+
+FIRST-ORDER consensus identities violated by POSITIVE ChainViews (ChainViews / distinct cases):
+  MTP-TIP-GT-HEADER              33 / 33   e.g. security-conformance::bnd-chain-obs-rc1-tip-age-exact-3600-admit; security-conformance::bnd-chain-obs-rc2-tip-age-exact-5400-admit; security-conforman
+  MTP-GT-TIP-HEADER              29 / 29   e.g. security-conformance::bnd-chain-obs-rc1-tip-age-exact-3600-admit; security-conformance::bnd-chain-obs-rc2-tip-age-exact-5400-admit; security-conforman
+  BT-ABOVE-TIP                    1 / 1    e.g. security-conformance::d17-mut-0x13-delay-min-144-promotes
+  BLK-HEADER-BELOW-TIP            2 / 2    e.g. security-conformance::d17-mut-0x10-same-block-as-emancipation-locked-out; security-conformance::d17-mut-0x13-delay-max-35000-promotes
+  NAME-EXPIRED-GAP                2 / 2    e.g. security-conformance::d11-bnd-b2-update-exact-expiry-gap-rejected; security-conformance::d17-mut-b2-exact-expiry-gap-refuse
+  NAME-TX-VERSION                 2 / 2    e.g. security-conformance::d11-0x13-t-offer-bad-nversion-restores-b1; security-conformance::d11-0x13-t-rebind-bad-nversion-restores-b1
+  NAME-FIRSTUPDATE-NO-NAMENEW   104 / 104  e.g. security-conformance::accept-0x0b-other-role-notary-unaffected; security-conformance::accept-0x0b-retired-key-a-before-cutoff-admit; security-conforma
+  NAME-GREEDY                    20 / 20   e.g. security-conformance::d11-0x13-awaiting-activation-forbids-second-0x13; security-conformance::d11-0x13-phase1-h-self-gt-h-promo-emancipates-and-rebind
+  WIT-PROGRAM-MISMATCH            3 / 3    e.g. security-conformance::d10-l1-migration-benign-prose-filename-stage-admit; security-conformance::d13-m10-termination-by-contract-arbiter-admit; securit
+  WIT-SCRIPTSIG                   1 / 1    e.g. security-conformance::d19-mc3-v13-tx13-bad-witness-w-rejected
+  VALUE-INFLATION                 2 / 2    e.g. security-conformance::d12-h1-post-emancipation-0x13-0x10-cancel-admit; security-conformance::d19-mc3-0x10-voluntary-rebind-same-block-as-emancipation-
+  NAME-COIN-UNSPENT              46 / 46   e.g. security-conformance::d11-0x13-awaiting-activation-forbids-second-0x13; security-conformance::d11-0x13-b2-owner-changed-before-h13-restores-b1; securi
+  NAME-COIN-SPENT                 8 / 8    e.g. security-conformance::d14-b10-0x0c-candidate-firstupdate-after-hr-aborted-admit; security-conformance::d14-b10-0x0c-candidate-firstupdate-exact-hr-adm
+  TX-EMPTY-INPUTS                 1 / 1    e.g. security-conformance::d17-mut-confirmed-height-zero-admit
+  COINBASE-MATURITY               1 / 1    e.g. security-conformance::d17-mut-confirmed-height-zero-admit
+  => 139 distinct positive cases/steps violate at least one first-order identity
+
+observation-level refusal conditions present in POSITIVE ChainViews:
+  OBS-HEALTH                      1   security-conformance::d17-mut-0x13-delay-min-144-promotes
+  OBS-PEER                        3   security-conformance::d17-mut-0x10-same-block-as-emancipation-locked-out; security-conformance::d17-mut-0x13-delay-max-35000-promotes; security-conformance::d17-mut-0x13-delay-min-144-promotes
+
+second-order identities (POSITIVE ChainViews):
+  MTP-EQ-TIP-HEADER             503 of 630
+  MTP-STALL                     629 of 630
+
+load-bearing (expected outcome decided by the impossible tx, see poc_verdict_pinned_on_unmineable_chain.py): ['security-conformance::d11-0x13-t-offer-bad-nversion-restores-b1', 'security-conformance::d11-0x13-t-rebind-bad-nversion-restores-b1', 'security-conformance::d11-bnd-b2-update-exact-expiry-gap-rejected', 'security-conformance::d17-mut-b2-exact-expiry-gap-refuse', 'security-conformance::d19-mc3-v13-tx13-bad-witness-w-rejected']
+CONFIRMED: the D20-FIX-19 gate reports 0 errors while 139 published positive cases/steps describe chains Namecoin cannot produce (e.g. 33 with tip MTP above the tip's own header time)

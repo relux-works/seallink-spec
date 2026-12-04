@@ -1,0 +1,15 @@
+repo: /home/agent/seallink-spec-draft20-cold-pre-rc1-4ada8464
+[1] negative_chainview_schema_fixtures: 17 fixtures, expected_refusal values ['WIRE_MEMBER']
+    tools/speclint.py:1405: _emit_ndjson_row(ndjson_rows, vname, f"negative_chainview_schema_fixtures#{neg_cv['id']}", ok_ncv, "REFUSE" if ok_ncv else "PASS", "CHAIN_UNHEALTHY" if ok_ncv else "")
+[2] post_wire_mechanical_check fixtures: [('grant-terms-text-on-mechanical-mail', 'GRANT_TEXT_FORBIDDEN')]
+    tools/speclint.py:1205: # Wire-valid; text ban enforced at Step 11c by mechanical effect executors  (row emitted as PASS / '' when wire-valid)
+    vectors/RUNNERS.md: ...Any entry tagged `"stage": "post_wire_mechanical_check"` (such as `grant-terms-text-on-mechanical-mail`) tests the `SPEC-06 §4 Step 11c` mechanical-action `GRANT_TEXT_FORBIDDEN` check rather than `SPE...
+[3] predicate rows:
+    tools/speclint.py:1199: _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_narrowing#{c['id']}", ok_pn, "PASS" if got_pn else "REFUSE", "" if got_pn else "GRANT_CHILD_WIDER")
+    tools/speclint.py:1192: _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_matches#{c['id']}", ok_pm, "PASS" if got_pm else "REFUSE")
+    vectors/RUNNERS.md:   - `refusal_code` (`string`): exact observed registered refusal code (e.g. `"WIRE_MEMBER"`, `"SEAL_SPENT"`) when refused, OR empty string **`""`** when not refused (NEVER `null`, keeping every NDJSON line 100% Restricted JCS!).
+[4] RUNNERS §7.2: - **Direct primitive suites (`constraints-and-schemas.json`, `ledger-scripts-and-opreturn.json`, `wire-jcs-and-hashes.json`):** Iterate top-level test sections in sorted key order, emitting one row per vector in exact array order using `id = "<section>#<vector
+    top-level keys of wire-jcs-and-hashes.json: ['artifact_and_log_primitives', 'claim_obj_golden', 'clause_commitment', 'description', 'device_signature_algorithms', 'ed25519_speccheck', 'fido2_wire_checks', 'jcs_html_escaping_goldens', 'jcs_negative', 'jcs_positive', 'journal_commit_vectors', 'suite', 'three_hashes_and_signatureset', 'version']
+    tools/speclint.py:782: _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"negative_signaturesets#{neg['id']}", ok_ns, "PASS" if ok_w e  ('negative_signaturesets' is nested in three_hashes_and_signatureset)
+[5] sections with NDJSON rows that RUNNERS §5.1/§5.3 never describe: ['claim_obj_golden', 'fido2_wire_checks', 'jcs_html_escaping_goldens', 'negative_chainview_schema_fixtures']
+CONFIRMED: 5/5 checks show canonical NDJSON rows of the direct wire suites are fixed by tools/speclint.py literals that the vectors/RUNNERS.md contract does not state and partly contradicts (WIRE_MEMBER fixtures emitted as CHAIN_UNHEALTHY, a GRANT_TEXT_FORBIDDEN fixture emitted as PASS)

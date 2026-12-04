@@ -1,0 +1,14 @@
+== H-5
+  d7-stmt-device-list-p256-admit                       published=('ADMIT', None) has trust_root_pin=True; without pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED'); pin of another actor -> ('REFUSE', 'NAME_OWNER_MISMATCH')
+  d14-b06-statement-config-section-l2-presence-admit   published=('ADMIT', None) has trust_root_pin=True; without pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED'); pin of another actor -> ('REFUSE', 'NAME_OWNER_MISMATCH')
+  d14-b06-statement-profile-l1-exact-ceiling-admit     published=('ADMIT', None) has trust_root_pin=True; without pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED'); pin of another actor -> ('REFUSE', 'NAME_OWNER_MISMATCH')
+  d15-hw-statement-fido2-up-admit                      published=('ADMIT', None) has trust_root_pin=True; without pin -> ('REFUSE', 'DEVICE_UNAUTHORIZED'); pin of another actor -> ('REFUSE', 'NAME_OWNER_MISMATCH')
+  published device-signed statement/cert vectors without a pin: 6, verdicts [('REFUSE', 'DEVICE_UNAUTHORIZED')]
+== H-6
+  d10-m1-statement-0x0b-compromised-refuse                   published=('REFUSE', 'CRED_ISSUER_CLOSED'); + expected_policy=own grant policy -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+  d19-mc6-stmt-role-closure-exact-cutoff-refuse              published=('REFUSE', 'CRED_ISSUER_CLOSED'); + expected_policy=own grant policy -> ('REFUSE', 'CRED_ISSUER_CLOSED')
+
+H-5: FIXED (pin mandatory with device_proof; vectors carry the pin; reference refuses without it)
+H-6: FIXED for bip340 expected_policy (0x0b + durable closure now checked in that branch)
+NOT REPRODUCED: H-5 and H-6 no longer reproduce on draft.20 (see IDENTITY-03 for the new signer_class defect on the expected_policy path)
+exit=1

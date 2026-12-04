@@ -1,0 +1,41 @@
+== README.md
+   UPPER-NOT-REFUSAL    NAME_NEW                                      line 45   norm
+   UPPER-NOT-REFUSAL    NAME_FIRSTUPDATE                              line 45   norm
+   UPPER-NOT-REFUSAL    NAME_UPDATE                                   line 45   norm
+   UPPER-NOT-REFUSAL    B_1                                           line 84   norm
+   UPPER-NOT-REFUSAL    B_3                                           line 84   norm
+== decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.md
+   UPPER-NOT-REFUSAL    SEAL_SPEND_EVIDENCE                           line 3    tools
+== decisions/ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md
+   TYPE-UNKNOWN         seallink-members-list/1                       line 13   nowhere
+== decisions/ADR-019-guardianship-in-core-and-one-way-capacity.md
+   UPPER-NOT-REFUSAL    B_1                                           line 29   norm
+   UPPER-NOT-REFUSAL    B_2                                           line 29   norm
+== decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.md
+   UPPER-NOT-REFUSAL    VOLUNTARY_REBIND                              line 1    norm
+   UPPER-NOT-REFUSAL    NAME_BINDING                                  line 1    norm
+   UPPER-NOT-REFUSAL    B_1                                           line 5    norm
+   UPPER-NOT-REFUSAL    B_2                                           line 5    norm
+   UPPER-NOT-REFUSAL    P_1                                           line 23   norm
+== decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md
+   UPPER-NOT-REFUSAL    KEY_COMPROMISE_BREAK                          line 1    norm
+   UPPER-NOT-REFUSAL    K_2                                           line 18   nowhere
+   UPPER-NOT-REFUSAL    K_1                                           line 18   nowhere
+   UPPER-NOT-REFUSAL    K_3                                           line 31   nowhere
+== decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md
+   SHORT-TYPE-UNKNOWN   attestation/1                                 line 3    nowhere
+   TYPE-UNKNOWN         seallink-attestation/1                        line 23   nowhere
+== decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md
+   UPPER-NOT-REFUSAL    T_1                                           line 25   nowhere
+   UPPER-NOT-REFUSAL    T_2                                           line 25   nowhere
+   UPPER-NOT-REFUSAL    T_3                                           line 25   nowhere
+== decisions/ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.md
+   SHORT-TYPE-UNKNOWN   book-release/1                                line 23   nowhere
+   SHORT-TYPE-UNKNOWN   binary-release/1                              line 23   nowhere
+   SHORT-TYPE-UNKNOWN   model-release/1                               line 23   nowhere
+== decisions/README.md
+   UPPER-NOT-REFUSAL    KEY_COMPROMISE_BREAK                          line 72   norm
+== guides/GUIDE-01-custody-and-signers.md
+   UPPER-NOT-REFUSAL    B_1                                           line 22   norm
+   UPPER-NOT-REFUSAL    PLACE_CONFLICT                                line 69   nowhere
+   UPPER-NOT-REFUSAL    PLACE_HELD                                    line 70   nowhere

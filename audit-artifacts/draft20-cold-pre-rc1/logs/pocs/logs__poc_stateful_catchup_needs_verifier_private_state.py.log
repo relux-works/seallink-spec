@@ -1,0 +1,10 @@
+[1] tip=749250  E admits act A at head cp1 -> ADMIT ; E's private journal log-head max_seq = 1
+[2] tip=750010  P2 presents act B (head cp5), COLD verifier -> ADMIT
+[3] same presentation, stateful E -> REFUSE CHAIN_FRAME_INVALID  details={}  journal writes=0
+[4] P2 adds a VALID head_inclusion_proof for seq 3 (wrong guess of E's state) -> REFUSE CHAIN_FRAME_INVALID
+[5] proof-for-seq -> verdict on E (E is privately at seq 1): {1: 'ADMIT', 2: 'REFUSE CHAIN_FRAME_INVALID', 3: 'REFUSE CHAIN_FRAME_INVALID'}
+[6] every catch-up site carries ONE CheckpointsInclusionProof object (not a list): True  ['LogCtx.head_inclusion_proof', 'NotarizationTicketEntry.head_inclusion_proof', 'AbsentNotaryProof.head_inclusion_proof', 'ArtifactTicket.release_head_inclusion_proof']
+[7] prose keys the proof to the verifier's `ex_head.max_seq` and says only 'the presenter MAY supply': True
+[8] PROFILE-artifact-v1 calls the catch-up proof 'optional' at 2 site(s)
+[9] vector d19-dec1b-stateful-jump-missing-proof-refuse: ex_head.block_hash on active chain (non-reorg case) = True, catch-up fields supplied = [], expected REFUSE CHAIN_FRAME_INVALID, reference -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+CONFIRMED: an honest head presentation ADMITted by a cold verifier is refused CHAIN_FRAME_INVALID by a stateful verifier >= 2 checkpoints behind unless the presenter supplies the one inclusion proof matching the verifier's private ex_head.max_seq (single slot, no disclosure channel).

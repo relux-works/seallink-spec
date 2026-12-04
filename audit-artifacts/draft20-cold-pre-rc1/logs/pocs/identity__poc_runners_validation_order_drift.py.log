@@ -1,0 +1,49 @@
+== Normative text (asserted present)
+  vectors/RUNNERS.md:117: ...every domain entrypoint MUST evaluate stages in this fixed order (returning the first refusal)...
+  vectors/RUNNERS.md:117: ...the owning `spec/SPEC-*.md` and `profiles/PROFILE-*.md` sections are authoritative over this summary table...
+  vectors/RUNNERS.md:123: ...unconditional `clock_watermark` (`CHAIN_CLOCK_ERROR`) & `check_chain_observation` -> mandatory `_check_journal`...
+  vectors/RUNNERS.md:123: ...-> nonce anti-replay (`INVOKE_REPLAY`) ->...
+  vectors/RUNNERS.md:124: ...Wire -> `is_foreign_service` (`DEVICE_UNAUTHORIZED`) -> `network`/`genesis` (`CHAIN_MISMATCH`)...
+  vectors/RUNNERS.md:124: ...-> mandatory `_check_journal` (`JOURNAL_LOST` / `JOURNAL_FENCED`) ->...
+  vectors/RUNNERS.md:124: ...mandatory `trust_root_pin` (`NAME_OWNER_MISMATCH` on `owner_command` and device-signed `statement`)...
+  vectors/RUNNERS.md:161: ...| `statement` | Security | `chain`, `statement` |...
+  spec/SPEC-03-identity-and-custody.md:178: ...(`AUTH_CHALLENGE_INVALID` on any mismatch or unknown/reused nonce), verifies `issued_at <= now < expires_at` (`AUTH_CHALLENGE_EXPIRED`)...
+  spec/SPEC-03-identity-and-custody.md:102: ...When a `FencedJournal` is supplied, verifiers durably persist...
+  spec/SPEC-02-ledger-and-names.md:178: ...and all entrypoints not explicitly listed as Class 2):** `tip_age <= 3600s`...
+  spec/SPEC-03-identity-and-custody.md:178-180 (auth §5.1-5.3) never mention check_chain_observation
+
+== verify_auth_challenge / verify_auth_upgrade (RUNNERS.md:123 vs SPEC-03:178-181)
+  (ii/iii) provisional (nameless) valid challenge, node unreachable
+        RUNNERS.md §3.3 => CHAIN_UNHEALTHY        SPEC => ADMIT (no observation in §5.1/5.3) reference/vector => ADMIT
+  (ii/iii) named challenge, unknown nonce AND node unreachable
+        RUNNERS.md §3.3 => CHAIN_UNHEALTHY        SPEC => AUTH_CHALLENGE_INVALID       reference/vector => AUTH_CHALLENGE_INVALID
+  (i) PUBLISHED refusal-coverage-matrix AUTH_CHALLENGE_INVALID (nonce record used=True)
+        RUNNERS.md §3.3 => INVOKE_REPLAY          SPEC => AUTH_CHALLENGE_INVALID       reference/vector => AUTH_CHALLENGE_INVALID
+  (i) PUBLISHED d14-b11-auth-upgrade-firstupdate-exact-depth-and-nonce-replay step 3 (replayed nonce)
+        RUNNERS.md §3.3 => INVOKE_REPLAY          SPEC => AUTH_CHALLENGE_INVALID       reference/vector => AUTH_CHALLENGE_INVALID
+  (ii/iii) challenge expired AND its nonce already used
+        RUNNERS.md §3.3 => AUTH_CHALLENGE_EXPIRED SPEC => AUTH_CHALLENGE_INVALID       reference/vector => AUTH_CHALLENGE_INVALID
+  (iii) named challenge, tip_age = 4000 s (Class 1 limit 3600 s per SPEC-02:178 / RUNNERS.md:52)
+        RUNNERS.md §3.3 => CHAIN_TIP_STALE        SPEC => CHAIN_TIP_STALE (Class 1)    reference/vector => ADMIT
+
+== verify_statement (RUNNERS.md:124 shared row vs SPEC-03 §3.1)
+  (iii) foreign verifier + own-host statement_kind AND now < not_before
+        RUNNERS.md §3.3 => DEVICE_UNAUTHORIZED    SPEC => (no order for statements)    reference/vector => INVOKE_TIME_INVALID
+  (i) PUBLISHED d13-c2-statement-device-multisig-refuse (device_proof, no trust_root_pin, local)
+        RUNNERS.md §3.3 => NAME_OWNER_MISMATCH    SPEC => (code unstated; :102 'requiring non-null') reference/vector => DEVICE_UNAUTHORIZED
+  (i) PUBLISHED d14-b06-statement-privileged-root-rotate-device-refuse (device_proof, no trust_root_pin, local)
+        RUNNERS.md §3.3 => NAME_OWNER_MISMATCH    SPEC => (code unstated; :102 'requiring non-null') reference/vector => DEVICE_UNAUTHORIZED
+  (i) PUBLISHED d14-b06-statement-config-section-l1-ceiling-refuse (device_proof, no trust_root_pin, local)
+        RUNNERS.md §3.3 => NAME_OWNER_MISMATCH    SPEC => (code unstated; :102 'requiring non-null') reference/vector => DEVICE_UNAUTHORIZED
+  (i) PUBLISHED d19-mc6-stmt-device-1of2-multisig-refuse (device_proof, no trust_root_pin, local)
+        RUNNERS.md §3.3 => NAME_OWNER_MISMATCH    SPEC => (code unstated; :102 'requiring non-null') reference/vector => DEVICE_UNAUTHORIZED
+  (i/ii) 17 PUBLISHED statement ADMIT vectors carry no journal (e.g. ['d7-obj-statement-transport-binding-admit', 'd7-bnd-stmt-not-before-eq-now-admit', 'd7-stmt-device-list-p256-admit']); RUNNERS.md:124 'mandatory _check_journal (JOURNAL_LOST)' => JOURNAL_LOST; SPEC-03:102 'When a FencedJournal is supplied' and RUNNERS.md:161 (journal optional) => ADMIT
+  (iii) foreign verifier + device-signed statement AND node unreachable
+        RUNNERS.md §3.3 => DEVICE_UNAUTHORIZED    SPEC => (no order for statements)    reference/vector => CHAIN_UNHEALTHY
+
+== Runner input contract (RUNNERS.md:167 documents `upgraded_accounts` for auth_challenge)
+  vectors/RUNNERS.md:167: ...`expect_registration`, `manifests`, `origin_bundle`, `upgraded_accounts`...
+  PUBLISHED d20-fix23-account-upgraded-nameless-challenge-refuse expects AUTH_CHALLENGE_INVALID via undocumented key `account_upgraded`; a harness reading only documented keys => ('ADMIT', None)
+
+13/13 probes differ from RUNNERS.md §3.3
+CONFIRMED: on draft.20, 13/13 probes contradict the RUNNERS.md:123/:124 'fixed normative validation order'; 6 of them are published vectors (matrix AUTH_CHALLENGE_INVALID, d14-b11 step 3, 4 no-pin device statements) plus 17 journal-less statement ADMIT vectors

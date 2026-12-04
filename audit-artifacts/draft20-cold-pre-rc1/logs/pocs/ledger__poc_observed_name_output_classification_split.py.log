@@ -1,0 +1,25 @@
+(1) Normative text
+  spec/SPEC-02-ledger-and-names.md:123: ...amecoin name script grammars:** A Namecoin name output `scriptPubKey` MUST match one of the three exact prefix forms followed immediately by a trailing native SegWit `scriptPubKey` (`P2WPKH` 22 bytes or `P2...
+  spec/SPEC-02-ledger-and-names.md:129: ...| `NAME_UPDATE` | `0x53` (`OP_NAME_UPDATE`) | `OP_NAME_UPDATE <name> <value> OP_2DROP OP_DROP <scriptPubKey>` |...
+  spec/SPEC-02-ledger-and-names.md:131: ...   - **Namecoin `nc28.0` data-push & `CNameScript` strictness:** Inside Namecoin name prefixes (`src/script/names.cpp` `CNameScript`), an empty value MUST...
+  spec/SPEC-02-ledger-and-names.md:69: ...5`):** when `namecoind` returns a complete confirmed name transaction carrying a non-UTF-8 value, non-minimal push, legacy `P2PKH` output, or spent non-template `P2WSH` (e.g., `P2WSH(OP_TRUE)`), adapters MUST parse name pushes as raw bytes and emit a complet...
+  spec/SPEC-02-ledger-and-names.md:133: ...ail closed (`NAME_HISTORY_UNAVAILABLE` / `ORIGIN_STATUS_INCOMPLETE`). Observed consensus-valid hostile scripts (`unsupported_script`) MUST remain present in `updates[]` with `history_truncated = false` (never silently dropped and never masquerading as missing RPC history)....
+  spec/SPEC-02-ledger-and-names.md:69: ...known_unspent_spk` when spent!) and **`history_truncated = false`** — reserving `history_truncated = true` strictly for missing/truncated RPC history or broken spend chains (`NAME_HISTORY_UNAVAILABLE`). Namecoin Core `nc28.0` RPC error codes `-1` / `-4` with mis...
+  tools/seallink_ref.py:2748: parse_name_output_raw requires exactly OP_2DROP OP_DROP: if script[pos : pos + 2] != bytes([OP_2DROP, OP_DROP]):
+  tools/seallink_ref.py:2795: parse_name_output_raw requires exactly OP_2DROP OP_DROP: if script[pos : pos + 2] != bytes([OP_2DROP, OP_DROP]):
+(2) S3 live name_history of id/s3-drops (node /Satoshi:28.0.0/):
+    h=278 1c56f8ec006f7e9f.. script=520b69642f73332d64726f70731408d72d7a04f043760227f2bb217d226b4d350aec027b7d6d6d001497bb530da91714282b3cb6e619e213825d15a029
+    h=279 bfefc0dbd4a464d7.. script=530b69642f73332d64726f7073027b7d6d75001497bb530da91714282b3cb6e619e213825d15a029
+    h=280 8fb16d3bf30717e4.. script=530b69642f73332d64726f7073027b7d75757500148ad0aed56bd831634541901b6a452f9e8ae18dc0
+    h=281 5ebfbc07f09a9e5f.. script=530b69642f73332d64726f7073027b7d6d7500148ad0aed56bd831634541901b6a452f9e8ae18dc0
+    h=282 00c7620d8385fd7a.. script=530b69642f73332d64726f7073027b7d6d7500148ad0aed56bd831634541901b6a452f9e8ae18dc0
+    h=281 spends the h=280 output with a 2-item P2WPKH witness: True
+    reference adapter lineage: heights=[278, 279, 281, 282] history_truncated=True first_error_height=280
+(3) S3 Tier-1 resolve_name verdicts (require_writer=true):
+    reference adapter (history_truncated=true)   tip 280/281/282 -> ['NAME_HISTORY_UNAVAILABLE', 'NAME_HISTORY_UNAVAILABLE', 'NAME_HISTORY_UNAVAILABLE']
+    prose: entry kept, unsupported_script        tip 280/281/282 -> ['CHAIN_SCRIPT_UNSUPPORTED', 'CHAIN_SCRIPT_UNSUPPORTED', 'ADMIT']
+    alt reading: entry kept, key(D2)             tip 280/281/282 -> ['NAME_WRITER_UNVERIFIED', 'ADMIT', 'ADMIT']
+(4) S1 h=214 transfer output: value=fffe trailing=0014efdb8c1ef997600a3277b72117a706e07e3c2cff reference adapter owner_policy=key
+    reference adapter (key)                      tip 214/215 -> ['NAME_WRITER_UNVERIFIED', 'ADMIT']
+    prose SPEC-02 §2.2/§3.2 (unsupported_script) tip 214/215 -> ['CHAIN_SCRIPT_UNSUPPORTED', 'CHAIN_SCRIPT_UNSUPPORTED']
+CONFIRMED: the same confirmed name histories get different Tier-1 verdicts depending on how one observed name output is classified (reference adapter vs literal SPEC-02 §2.2/§3.2), and the reference adapter turns a consensus-valid OP_DROP-run transfer into permanent NAME_HISTORY_UNAVAILABLE for the new owner

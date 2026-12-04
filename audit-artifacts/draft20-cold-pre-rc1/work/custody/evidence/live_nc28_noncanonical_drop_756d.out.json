@@ -1,0 +1,68 @@
+{
+ "name": "id/victim",
+ "variant": "756d",
+ "canonical_update_txid": "311545e100a4cc05298cb77aeccc8c369e65ccbcc156e3528d0c38bd309d6846",
+ "name_show_before": {
+  "txid": "311545e100a4cc05298cb77aeccc8c369e65ccbcc156e3528d0c38bd309d6846",
+  "vout": 1,
+  "height": 134,
+  "value": "{\"k\":2}"
+ },
+ "canonical_spk": "530969642f76696374696d077b226b223a337d6d75001403d6e42c65b2eacb703ced9eac8bc8071fa4810e",
+ "noncanonical_spk": "530969642f76696374696d077b226b223a337d756d001403d6e42c65b2eacb703ced9eac8bc8071fa4810e",
+ "decoded_nameOp": {
+  "op": "name_update",
+  "name": "id/victim",
+  "name_encoding": "ascii",
+  "value": "{\"k\":3}",
+  "value_encoding": "ascii"
+ },
+ "sign_complete": true,
+ "testmempoolaccept": [
+  {
+   "txid": "bed7990c41fea0ae2434250e438d64ffac17430110aebebc66ddf236e1691bef",
+   "wtxid": "54daf3f93bb4f06cf9b565426edaa68957ed680fd1b961edf2d934ac5947aeea",
+   "allowed": true,
+   "vsize": 309,
+   "fees": {
+    "base": 0.01,
+    "effective-feerate": 0.03236245,
+    "effective-includes": [
+     "54daf3f93bb4f06cf9b565426edaa68957ed680fd1b961edf2d934ac5947aeea"
+    ]
+   }
+  }
+ ],
+ "sendrawtransaction": "bed7990c41fea0ae2434250e438d64ffac17430110aebebc66ddf236e1691bef",
+ "confirmations": 1,
+ "mined_spk": "530969642f76696374696d077b226b223a337d756d001403d6e42c65b2eacb703ced9eac8bc8071fa4810e",
+ "mined_height": 135,
+ "name_show_after": {
+  "value": "{\"k\":3}",
+  "txid": "bed7990c41fea0ae2434250e438d64ffac17430110aebebc66ddf236e1691bef",
+  "vout": 0,
+  "height": 135
+ },
+ "name_history": [
+  {
+   "txid": "170147b84c32e611d24c987619e6bbc45dd39844a234fa13220921c4f0c8ecf8",
+   "vout": 0,
+   "height": 133,
+   "value": "{\"k\":1}"
+  },
+  {
+   "txid": "311545e100a4cc05298cb77aeccc8c369e65ccbcc156e3528d0c38bd309d6846",
+   "vout": 1,
+   "height": 134,
+   "value": "{\"k\":2}"
+  },
+  {
+   "txid": "bed7990c41fea0ae2434250e438d64ffac17430110aebebc66ddf236e1691bef",
+   "vout": 0,
+   "height": 135,
+   "value": "{\"k\":3}"
+  }
+ ],
+ "followup_canonical_update_txid": "8409439202e2834d61e05a317d76fa1517bac781326b74e0117d3819ec2654a1",
+ "name_history_len_after_followup": 4
+}

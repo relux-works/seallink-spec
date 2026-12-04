@@ -1,0 +1,14 @@
+member witness_policy     named in spec/profiles/RUNNERS: False  read by reference (get/[]): 4
+member expires_at_height  named in spec/profiles/RUNNERS: False  read by reference (get/[]): 0
+member expired            named in spec/profiles/RUNNERS: True   read by reference (get/[]): 0
+member mempool            named in spec/profiles/RUNNERS: True   read by reference (get/[]): 0
+member in_mempool         named in spec/profiles/RUNNERS: True   read by reference (get/[]): 1
+tools/seallink_verifier.py:4174-4178: man = presented_manifests[target_h] | elif name in presented_manifests: | man = presented_manifests[name] | else: | man = chain.raw.get("manifests", {}).get(target_h)
+
+(1) cases populating ChainViewPrevInput.witness_policy: 2102; verdicts that change when it is dropped: 1546 e.g. ['ARTIFACT_POLICY_DENIED', 'AUTH_KEY_UNPINNED', 'CHAIN_DEPTH_INSUFFICIENT']
+(2) cases populating ChainViewSnapshot.manifests: 1524; verdicts that change when it is dropped: 25 e.g. ['d7-obj-session-open-full-lifecycle-admit', 'd7-bnd-6b-session-open-and-bearer-all-boundaries-admit', 'd8-2a-session-use-durable-restart-and-non-widening-extend']
+
+(3) d20-fix11-0x0b-log-seal-survives-name-expired-refuse: note="D20-FIX-11 (R19-9 B-06): 0x0b(role='log_seal') freeze scan survives NAME_EXPIRED on the issuer's name, blockin"
+    snapshot expired=True, last update h=749990, tip=750010 -> SPEC-02 'live iff H < h + D' (D=36000): True; reference resolve_name error=None; verdict with expired=false: ('REFUSE', 'CRED_ISSUER_CLOSED') (expected CRED_ISSUER_CLOSED)
+
+CONFIRMED: ChainView ABI members decide published verdicts without normative meaning: dropping the prose-less `witness_policy` changes 1546 verdicts, `snapshot.manifests` 25; `expired` is ignored by the reference, so the D20-FIX-11 'name expired' vector actually runs against a live name.

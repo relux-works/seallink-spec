@@ -1,0 +1,44 @@
+== Prose (exact quotes asserted present)
+  spec/SPEC-03-identity-and-custody.md:87: ...domain-level missing set pin, `set_kind`, `head` mismatch, step-count, or Merkle inclusion failures map deterministically per set: `auth -> AUTH_KEY_UNPINNED`, `devices -> DEVICE_UNAUTHORIZED`, `certs -> MANIFEST_MISMATCH`, `members -> MANIFEST_MISMATCH`...
+  spec/SPEC-03-identity-and-custody.md:179: ...`proof` MUST have exact length **`16`** steps and verify inclusion of `H_tag("seallink-auth-entry/1", JCS(entry))` in `head.merkle_root` (`AUTH_KEY_UNPINNED` on mismatch)...
+  spec/SPEC-06-grants-and-delegation.md:24: ...missing or mismatched `recipient_auth_proof` refuses **`AUTH_KEY_UNPINNED`**...
+  spec/SPEC-03-identity-and-custody.md:166: ...so an explicitly presented empty `{}` MUST immediately refuse `MANIFEST_MISMATCH`...
+  spec/SPEC-03-identity-and-custody.md:166: ...and fails its hash pin or schema validation, verifiers MUST refuse **`MANIFEST_MISMATCH`** immediately. Missing bytes refuse `MANIFEST_UNAVAILABLE`...
+  spec/SPEC-03-identity-and-custody.md:190: ...(`DEVICE_UNAUTHORIZED` if `owner_manifest` or `sets.devices` is missing; `MANIFEST_MISMATCH` if hash/seq mismatches)...
+  spec/SPEC-07-services-and-portability.md:75: ...missing manifest fails closed `MANIFEST_UNAVAILABLE`...
+  spec/SPEC-07-services-and-portability.md:44: ...`MANIFEST_*` (including `MANIFEST_UNAVAILABLE` and `MANIFEST_ROLLBACK`)...
+  spec/SPEC-07-services-and-portability.md:44: ...propagate verbatim — NEVER swallowed into `SERVICE_MIGRATION_INVALID`...
+
+== A. Published vectors whose expected refusal contradicts SPEC-03:87 (prose-conformant simulation flips them)
+  [security] d13-mk-statement-device-list-manifest-mismatch-refuse      runner=statement     set=devices defect=head sha256!=pin+head.seq!=pin   vector/ref=MANIFEST_MISMATCH    SPEC-03:87 => DEVICE_UNAUTHORIZED
+  [security] d13-c2-device-head-owner-mismatch-refuse                   runner=owner_command set=devices defect=head.owner                       vector/ref=MANIFEST_MISMATCH    SPEC-03:87 => DEVICE_UNAUTHORIZED
+  [security] d19-mc2-set-head-sha-mismatch                              runner=set_entry     set=auth    defect=head sha256!=pin                 vector/ref=MANIFEST_MISMATCH    SPEC-03:87 => AUTH_KEY_UNPINNED
+  [security] d19-mc2-set-head-seq-mismatch                              runner=set_entry     set=auth    defect=head.seq!=pin                    vector/ref=MANIFEST_MISMATCH    SPEC-03:87 => AUTH_KEY_UNPINNED
+  [security] d19-mc2-set-head-net-mismatch                              runner=set_entry     set=auth    defect=head.network                     vector/ref=MANIFEST_MISMATCH    SPEC-03:87 => AUTH_KEY_UNPINNED
+  [security] d19-mc2-set-proof-leaf-mismatch                            runner=set_entry     set=auth    defect=step-count/leaf/root/Merkle      vector/ref=MANIFEST_MISMATCH    SPEC-03:87 => AUTH_KEY_UNPINNED
+  [security] d19-mc2-set-proof-root-mismatch                            runner=set_entry     set=auth    defect=step-count/leaf/root/Merkle      vector/ref=MANIFEST_MISMATCH    SPEC-03:87 => AUTH_KEY_UNPINNED
+  ambiguous (devices entry.owner/network mismatch, :87 silent; :190 says DEVICE_UNAUTHORIZED 'otherwise'):
+  [security] d7-oc-wrong-device-list-owner-refuse                       runner=owner_command set=devices defect=entry.owner                      vector/ref=MANIFEST_MISMATCH
+  [security] d7-stmt-device-list-unregistered-refuse                    runner=statement     set=devices defect=entry.owner                      vector/ref=MANIFEST_MISMATCH
+
+== B. SPEC-03:166 (D20-FIX-18): explicitly presented `{}` / schema-invalid manifest MUST refuse MANIFEST_MISMATCH
+  owner_command owner_manifest={}                         reference => WIRE_TYPE        SPEC-03:166 => MANIFEST_MISMATCH
+  owner_command owner_manifest=+unknown member            reference => WIRE_MEMBER      SPEC-03:166 => MANIFEST_MISMATCH
+  owner_command owner_manifest=seq=0                      reference => WIRE_MEMBER      SPEC-03:166 => MANIFEST_MISMATCH
+  name_resolve(check_manifest) presented manifest={}      reference => WIRE_TYPE        SPEC-03:166 => MANIFEST_MISMATCH
+  name_resolve(check_manifest) presented manifest=+unknown member reference => WIRE_MEMBER      SPEC-03:166 => MANIFEST_MISMATCH
+  published security vectors presenting a `{}` / schema-invalid manifest: 0 []
+
+== C. Owner-command / device-signed statement with the owner manifest unavailable on every channel
+  owner_command (owner-command-ed25519-admit minus manifest)             reference => MANIFEST_UNAVAILABLE   SPEC-03:190 => DEVICE_UNAUTHORIZED | SPEC-03:166, SPEC-07:75 => MANIFEST_UNAVAILABLE
+  statement device path (d7-stmt-device-list-p256-admit minus manifest)  reference => MANIFEST_UNAVAILABLE   SPEC-03:190 => DEVICE_UNAUTHORIZED | SPEC-03:166, SPEC-07:75 => MANIFEST_UNAVAILABLE
+  published d13-h6-owner-command-missing-owner-manifest-refuse expects DEVICE_UNAUTHORIZED; inputs=['chain', 'command', 'device_proof', 'is_foreign_service']
+  -> as published it exits at the target_executor gate (no expected_target_executor): ('REFUSE', 'DEVICE_UNAUTHORIZED'); with the three mandatory local inputs added: ('REFUSE', 'DEVICE_UNAUTHORIZED')
+
+== D. SPEC-07:44 (D20-FIX-16) MANIFEST_* propagate verbatim out of verify_migration
+  published d17-mut-mig-missing-dest-manifest-refuse: dest m.h=eb65eff86043495a.. available on any channel=False; expected=SERVICE_MIGRATION_INVALID; reference=SERVICE_MIGRATION_INVALID; SPEC-07:44 => MANIFEST_UNAVAILABLE
+  dest manifest unavailable                reference => SERVICE_MIGRATION_INVALID  SPEC-07:44 => MANIFEST_UNAVAILABLE
+  dest manifest fails hash pin             reference => SERVICE_MIGRATION_INVALID  SPEC-07:44 => MANIFEST_MISMATCH
+  holder manifest unavailable              reference => SERVICE_PROVIDER_UNBOUND   SPEC-07:44 => MANIFEST_UNAVAILABLE
+  source manifest unavailable (control)    reference => MANIFEST_UNAVAILABLE       SPEC-07:44 => MANIFEST_UNAVAILABLE
+CONFIRMED: 7 published vectors (5 auth-set, 2 devices-set) pin MANIFEST_MISMATCH where SPEC-03:87 mandates the per-set code, d17-mut-mig-missing-dest-manifest-refuse pins SERVICE_MIGRATION_INVALID against SPEC-07:44, and the reference contradicts SPEC-03:166 (WIRE_* for `{}`/schema-invalid manifests) and SPEC-07:44 (holder/dest manifest errors swallowed) on paths no vector reaches

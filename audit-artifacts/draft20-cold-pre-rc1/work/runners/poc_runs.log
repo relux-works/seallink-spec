@@ -1,0 +1,246 @@
+=================== ndjson_oracle_echo.py (18:51:42)
+[reference] using cached copy /home/agent/seallink-spec-draft20-cold-pre-rc1-4ada8464/audit-artifacts/draft20-cold-pre-rc1/work/runners/reference-speclint-emit.ndjson (pass --regenerate to rebuild it with tools/speclint.py)
+reference (speclint)    :  2857 rows  sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87  final-LF=True  all ok=true: True
+mode=doc  (RUNNERS.md)  :  2791 rows  sha256=96d7656c36539d9888dfec332eb43bbf227be8735ccce3cdd54ac521229f3124  byte-identical=False
+mode=resolved (speclint):  2857 rows  sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87  byte-identical=True
+
+suite                                          ref   doc doc==ref  resolved==ref
+constraints-and-schemas.json                    68    68 False     True
+ledger-scripts-and-opreturn.json                81    69 False     True
+refusal-coverage-matrix.json                    90    90 False     True
+security-conformance.json                     2463  2463 True      True
+trace-01-mail-offline-revoke.json                4     4 True      True
+trace-02-guardian-succession-assent.json         8    10 False     True
+trace-03-delegation-pool-single-use.json         9    12 False     True
+trace-04-agent-guardian-intake.json              4     4 True      True
+wire-jcs-and-hashes.json                       130    71 False     True
+
+reference rows NOT reproduced by the document-only reading: 240 of 2857
+  G01:   90 rows - matrix row id: §7.2 says id = case["id"], MatrixCase has no `id` member (closed schema); reference uses case["code"]; §7.3 sample shows a third form `rc-wire-member`
+  G02:   59 rows - direct suites: nested objects become emitter-named pseudo-sections (`artifact_and_log_primitives.<sub>`, `namecoin_prefix_scripts.negative|positive`, hoisted `negative_signaturesets`) and rows are sorted by that pseudo-section string, not by top-level key
+  G03:   20 rows - direct suites: object-valued sections get emitter-invented row ids (`#0`, `#root`, `#proof-<i>`, `#init`, `#2of3_ab`, `#<height>`, `#entry_0x01`, hard-coded key order for device_signature_algorithms)
+  G05:   36 rows - direct suites: verdict/refusal_code of vectors with boolean or implicit expectations are emitter constants (REFUSE+"" / GRANT_CHILD_WIDER / WIRE_SIGNATURE / WIRE_KEY / TICKET_PROOF_INVALID / CHAIN_FRAME_INVALID), nowhere in vectors or RUNNERS.md
+  G06:   17 rows - negative_chainview_schema_fixtures: vector records expected_refusal=WIRE_MEMBER, reference row hard-codes CHAIN_UNHEALTHY with ok=true
+  G07:    1 rows - negative_semantic_fixtures stage=post_wire_mechanical_check: vector records GRANT_TEXT_FORBIDDEN (RUNNERS.md §5.3: 'tests the Step 11c check'), reference row is PASS/""
+  G08:    8 rows - trace-02: row set/order (8 rows: assent_verdicts x3, co-tenant, 2 rows per recovery branch) and ADMIT_WARD verdicts are defined only by speclint.py
+  G09:    9 rows - trace-03: row set/order (9 rows: step_a..f, rollback, child_2 x2; r85/r86 checks emit none) defined only by speclint.py
+  rows the document-only reading emits that the reference does not (G04/G08/G09 and G01-G03 id forms): 103
+  G04: (no divergent row after guessing) - direct suites: sections that the document lists but that emit NO row (cpfp_anchor) / first reading emitted a row the reference does not
+  G10: (no divergent row after guessing) - trace-01 step 3 has no invocation/expected_verdict (seal observation step, `expected_seal_refusal`); §6.1 only describes verify_invocation steps
+  G11: (no divergent row after guessing) - `<trace_id>` is never defined (only the sample `trace-01#step-1` shows it is the first 8 characters of the file name)
+
+reference 'section' order in wire-jcs-and-hashes.json (note `negative_signaturesets`, a sub-key of
+`three_hashes_and_signatureset`, sorted as if it were a top-level section):
+   jcs_html_escaping_goldens, jcs_negative, jcs_positive, journal_commit_vectors, negative_signaturesets, three_hashes_and_signatureset
+
+RUNNERS.md §7.3 'Normative Sample Output' rows present in the reference file:
+   in RUNNERS.md=True  in reference NDJSON=False  {"id":"jcs_negative#nonchar-fdd0","ok":true,"refusal_code":"WIRE_STRING","suit...
+   in RUNNERS.md=True  in reference NDJSON=False  {"id":"rc-wire-member","ok":true,"refusal_code":"WIRE_MEMBER","suite":"refusal...
+   in RUNNERS.md=True  in reference NDJSON=True  {"id":"trace-01#step-1","ok":true,"refusal_code":"","suite":"trace-01-mail-off...
+reference rows with verdict=REFUSE and refusal_code="" (contradicts §7.1 field semantics): 8
+
+CONFIRMED: a literal reading of RUNNERS.md §7 misses 240/2857 reference rows (2/3 'normative sample' rows do not exist in the reference), while a zero-logic echo of the vectors with 8+ speclint-only conventions reproduces sha256 82ca338f075bd27b... byte-for-byte.
+exit=0
+=================== poc_ndjson_contract_gaps.py (18:51:43)
+reference NDJSON reference-speclint-emit.ndjson: 2857 rows sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87
+
+[1] vectors/RUNNERS.md:291: ...ity-conformance.json`):** Emit one row per entry in `cases[]` in exact array order using `id = case["id"]` (`verdict ∈ {"ADMIT", "ADMIT_WARD", "ADMIT_AUTONOMOUS", "UNCERTAIN", "REFUSE"}`)....
+    schemas/runner-contract.schema.json#/$defs/MatrixCase: additionalProperties=false, properties=['code', 'expected_refusal', 'inputs', 'module', 'rule', 'runner']
+    matrix cases without `id`: 90/90; reference row ids = case['code'] for 90/90 rows (e.g. ['ACTION_UNSUPPORTED', 'ARTIFACT_POLICY_DENIED'])
+
+[2] §7.3 'Normative Sample Output': 3 rows, 2 absent from the reference:
+    ABSENT  {"id":"jcs_negative#nonchar-fdd0","ok":true,"refusal_code":"WIRE_STRING","suite":"wire-jcs-and-hashes.json","verdict":"REFUSE"}
+    ABSENT  {"id":"rc-wire-member","ok":true,"refusal_code":"WIRE_MEMBER","suite":"refusal-coverage-matrix.json","verdict":"REFUSE"}
+    present {"id":"trace-01#step-1","ok":true,"refusal_code":"","suite":"trace-01-mail-offline-revoke.json","verdict":"ADMIT"}
+
+[3] document-only echo: 2791 rows sha256=96d7656c36539d98... byte-identical=False; reference rows not reproduced: 240/2857
+    G01:   90  matrix row id: §7.2 says id = case["id"], MatrixCase has no `id` member (closed schema); reference uses case["code"]; §7.3 sample shows a third form `
+    G02:   59  direct suites: nested objects become emitter-named pseudo-sections (`artifact_and_log_primitives.<sub>`, `namecoin_prefix_scripts.negative|positive`, 
+    G03:   20  direct suites: object-valued sections get emitter-invented row ids (`#0`, `#root`, `#proof-<i>`, `#init`, `#2of3_ab`, `#<height>`, `#entry_0x01`, hard
+    G05:   36  direct suites: verdict/refusal_code of vectors with boolean or implicit expectations are emitter constants (REFUSE+"" / GRANT_CHILD_WIDER / WIRE_SIGNA
+    G06:   17  negative_chainview_schema_fixtures: vector records expected_refusal=WIRE_MEMBER, reference row hard-codes CHAIN_UNHEALTHY with ok=true
+    G07:    1  negative_semantic_fixtures stage=post_wire_mechanical_check: vector records GRANT_TEXT_FORBIDDEN (RUNNERS.md §5.3: 'tests the Step 11c check'), refere
+    G08:    8  trace-02: row set/order (8 rows: assent_verdicts x3, co-tenant, 2 rows per recovery branch) and ADMIT_WARD verdicts are defined only by speclint.py
+    G09:    9  trace-03: row set/order (9 rows: step_a..f, rollback, child_2 x2; r85/r86 checks emit none) defined only by speclint.py
+    echo + speclint-only conventions: sha256=82ca338f075bd27b... byte-identical=True
+    suites reproduced exactly by the document-only reading: ['security-conformance.json', 'trace-01-mail-offline-revoke.json', 'trace-04-agent-guardian-intake.json']
+
+[4] vectors/RUNNERS.md:274: ...  - `refusal_code` (`string`): exact observed registered refusal code (e.g. `"WIRE_MEMBER"`, `"SEAL_SPENT"`) when refused, OR empty string **`""`** when not re...
+    reference rows with verdict=REFUSE and refusal_code="": 8 e.g. ['predicate_matches#eq-str-fail', 'predicate_matches#in-fail', 'predicate_matches#not-in-fail']
+
+[5] vectors/RUNNERS.md:233: ...- `cpfp_anchor`: standard 4-byte `P2A` (`51024e73`) witness v1 anchor script and dust floor (`240` sat; o...  -> reference rows for cpfp_anchor: 0
+
+[6] trace-02-guardian-succession-assent.json: reference 8 rows ['REFUSE/WARD_AUTONOMOUS_FORBIDDEN', 'REFUSE/GUARDIAN_INACTIVE', 'ADMIT/-', 'ADMIT/-', 'ADMIT_WARD/-', 'REFUSE/RECOVERY_FORBIDDEN', 'ADMIT_WARD/-', 'REFUSE/ORIGIN_BINDING_INVALID']
+    a reading of §6.2 yields 10 rows ['ADMIT_WARD/-', 'ADMIT_WARD/-', 'ADMIT_WARD/-', 'ADMIT_WARD/-', 'REFUSE/WARD_AUTONOMOUS_FORBIDDEN', 'REFUSE/GUARDIAN_INACTIVE', 'ADMIT/-', 'ADMIT/-', 'ADMIT_WARD/-', 'ADMIT_WARD/-']
+
+[6] trace-03-delegation-pool-single-use.json: reference 9 rows ['REFUSE/CHAIN_DEPTH_INSUFFICIENT', 'UNCERTAIN/-', 'ADMIT/-', 'REFUSE/WIRE_SIGNATURE', 'ADMIT/-', 'REFUSE/INVOKE_REPLAY', 'REFUSE/QUOTA_EXCEEDED', 'REFUSE/SEAL_SPENT', 'REFUSE/GRANT_CLOSED']
+    a reading of §6.3 yields 12 rows ['ADMIT/-', 'REFUSE/GRANT_CHILD_WIDER', 'REFUSE/GRANT_ROW_INVALID', 'REFUSE/CHAIN_DEPTH_INSUFFICIENT', 'UNCERTAIN/-', 'ADMIT/-', 'REFUSE/WIRE_SIGNATURE', 'ADMIT/-', 'REFUSE/INVOKE_REPLAY', 'REFUSE/QUOTA_EXCEEDED', 'REFUSE/SEAL_SPENT', 'REFUSE/GRANT_CLOSED']
+    vectors/RUNNERS.md:255: §6.1 says every trace-01 step runs verify_invocation; steps without an invocation: [3] (keys: ['chain_patch', 'expected_seal_refusal', 'journal_write', 'name', 'spend_txid', 'step'])
+
+CONFIRMED: RUNNERS.md §7 cannot be reproduced from the documents - a literal reading misses 240/2857 reference rows, §7.2 names an `id` the closed MatrixCase forbids, 2/3 'normative sample' rows are absent, and 8 REFUSE rows carry an empty refusal_code; only speclint.py's conventions reproduce sha256 82ca338f075bd27b...
+exit=0
+=================== poc_ndjson_expected_vs_emitted_codes.py (18:51:44)
+== prose
+  spec/SPEC-02-ledger-and-names.md:63: ...`, `bool`, `bool` | ALL four fields are REQUIRED (omitted or non-conforming type fails closed `CHAIN_UNHEALTHY`). MUST satisfy `node_reachable == true`, `in_ibd == false`, `txindex == true` (verified via `getindexinfo`), a...
+  spec/SPEC-02-ledger-and-names.md:64: ...d `clock_watermark` are ALL REQUIRED (`CHAIN_CLOCK_ERROR` if omitted). `now < clock_watermark` refuses `CHAIN_CLOCK_ERROR`; `tip_header_time - now > S` refuses `CHAIN_CLOCK_ERROR`...
+  spec/SPEC-02-ledger-and-names.md:66: ... downstream stages. Missing bracket, `consistent != true`, `start != end`, or `start != (tip_hash, tip_height)` ALWAYS refuses `CHAIN_OBSERVATION_VOID` (even if `rebra...
+  vectors/RUNNERS.md:239: §5.3 mentions negative_chainview_schema_fixtures: False
+  vectors/RUNNERS.md:243: ...n-mechanical-mail`) tests the `SPEC-06 §4 Step 11c` mechanical-action `GRANT_TEXT_FORBIDDEN` check rather than `SPEC-01 §7`....
+
+== (a) negative_chainview_schema_fixtures: vector expected | reference NDJSON row | reference check_chain_observation()
+  chainview-missing-txindex                      vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-missing-in-ibd                       vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-missing-node-reachable               vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-missing-best-header-height           vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-missing-clock-watermark              vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_CLOCK_ERROR
+  chainview-missing-observation-bracket          vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_OBSERVATION_VOID
+  chainview-invalid-network-testnet              vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_MISMATCH
+  chainview-nonhex-output-spk                    vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-nondict-observation-bracket          vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_OBSERVATION_VOID
+  chainview-nondict-rebracket-tip                vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=EXC AttributeError
+  chainview-healthy-peer-missing-hash-at-tip     vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=CHAIN_UNHEALTHY
+  chainview-confirmed-tx-missing-block-hash      vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-name-update-nonhex-output-script     vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-tx-nonlist-inputs                    vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-tx-bad-sequence-str                  vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-tx-odd-witness-hex                   vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  chainview-tx-nonhex-prevout-spk                vector=WIRE_MEMBER  ndjson=REFUSE/CHAIN_UNHEALTHY  ok=True  check_chain_observation=ADMIT(None)
+  -> 17/17 rows: ok=true although refusal_code != vector expected_refusal; reference runtime codes on the same objects: {'CHAIN_UNHEALTHY': 5, 'CHAIN_CLOCK_ERROR': 1, 'CHAIN_OBSERVATION_VOID': 2, 'CHAIN_MISMATCH': 1, 'ADMIT(None)': 7, 'EXC AttributeError': 1}
+
+== (b) negative_semantic_fixtures with stage=post_wire_mechanical_check
+  grant-terms-text-on-mechanical-mail: vector expected_refusal=GRANT_TEXT_FORBIDDEN | ndjson verdict=PASS refusal_code='' ok=True
+
+CONFIRMED: 18 gate NDJSON rows are ok=true with a refusal_code different from the vector's own expected_refusal (17x WIRE_MEMBER->CHAIN_UNHEALTHY, GRANT_TEXT_FORBIDDEN->PASS/''); SPEC-02 §2.2 and the reference runtime give still other codes, so no document-faithful implementation can emit these rows.
+exit=0
+=================== poc_runners_order_rows_d20.py (18:51:45)
+vectors/RUNNERS.md:117: '... the owning spec/SPEC-*.md and profiles/PROFILE-*.md sections are authoritative over this summary table'
+vectors/RUNNERS.md:123: | **`verify_auth_challenge` / `verify_auth_upgrade` (`SPEC-03 §5`)** | Wire -> `network`/`genesis` (`CHAIN_MISMATCH`) -> unconditional `clock_watermark` (`CHAIN_CLOCK_ERROR`) & `check_chain_observation` -> mandatory `_check_journal` (`JOURNAL_LOST` / `JOURNAL_FENCED`) -> `expected_account_id` (mandatory on `auth-upgrade`, upgrad...
+vectors/RUNNERS.md:124: | **`verify_owner_command` / `verify_statement` (`SPEC-03 §3, §6`)** | Wire -> `is_foreign_service` (`DEVICE_UNAUTHORIZED`) -> `network`/`genesis` (`CHAIN_MISMATCH`) -> `target_executor == expected_target_executor` (`DEVICE_UNAUTHORIZED`) -> `check_chain_observation` -> mandatory `_check_journal` (`...
+vectors/RUNNERS.md:127: | **`verify_artifact_ticket` (`PROFILE-artifact-v1 §2`)** | Optional-module gate -> `journal.check_continuity()` -> `check_chain_observation(risk_class=1 if hardened else 2)` (`CHAIN_OBSERVATION_VOID`, `CHAIN_MISMATCH`, `CHAIN_UNHEALTHY`, `CHAIN_NODE_DISAGREEMENT`, `CHAIN_CLOCK_ERROR`, `CHAIN_TIP_ST...
+spec/SPEC-03-identity-and-custody.md:178 (auth-challenge) mentions check_chain_observation: False; 'unknown/reused nonce' -> AUTH_CHALLENGE_INVALID: True
+
+probe | RUNNERS.md (draft.20 row) | normative prose | reference
+  A: DEVICE_UNAUTHORIZED      | DEVICE_UNAUTHORIZED (SPEC-03:190)                    | DEVICE_UNAUTHORIZED      consistent
+  B: INVOKE_REPLAY            | INVOKE_REPLAY (SPEC-03:190)                          | INVOKE_REPLAY            consistent
+  C: DEVICE_UNAUTHORIZED      | (not stated)                                         | INVOKE_TIME_INVALID      DIVERGES
+  D: INVOKE_REPLAY            | AUTH_CHALLENGE_INVALID (SPEC-03:178)                 | AUTH_CHALLENGE_INVALID   DIVERGES
+  E: CHAIN_UNHEALTHY          | ADMIT (SPEC-03 §5.3: clock_watermark only)           | ADMIT                    DIVERGES
+  F: CHAIN_UNHEALTHY          | AUTH_CHALLENGE_INVALID (SPEC-03:178, no chain observation) | AUTH_CHALLENGE_INVALID   DIVERGES
+  G: JOURNAL_FENCED           | JOURNAL_FENCED (PROFILE-artifact §2: journal FIRST)  | WIRE_MEMBER              DIVERGES
+  H: ARTIFACT_POLICY_DENIED   | ARTIFACT_POLICY_DENIED (PROFILE-artifact §2(1))      | TICKET_PROOF_INVALID     DIVERGES
+
+published refusal-coverage-matrix case AUTH_CHALLENGE_INVALID: auth_nonces used=[True], expected_refusal=AUTH_CHALLENGE_INVALID; RUNNERS row's nonce anti-replay stage code: INVOKE_REPLAY
+tools/seallink_verifier.py:4300-4497: verify_auth_challenge returns INVOKE_REPLAY: False; check_chain_observation at line(s) [4426] guarded by: if "name" in p:
+
+verify_origin_and_status (tools/seallink_verifier.py:5459-7943) calls check_chain_observation: False; §3.3 has no row for it; published origin_status vectors whose chain FAILS observation (even at Class 2) yet expect another outcome: 7
+    d8-r2g05-non-retroactive-0x10-before-t-stays-cancelled-after-t: chain observation -> CHAIN_OBSERVATION_VOID; vector expects (REFUSE, RECOVERY_FORBIDDEN)
+    d14-b10-emancipation-majority-exact-time-boundary-admit: chain observation -> CHAIN_TIP_STALE; vector expects (ADMIT_AUTONOMOUS, None)
+    d17-mut-0x13-delay-min-144-promotes: chain observation -> CHAIN_UNHEALTHY; vector expects (ADMIT_AUTONOMOUS, None)
+    d17-mut-0x13-delay-max-35000-promotes: chain observation -> CHAIN_NODE_DISAGREEMENT; vector expects (ADMIT_AUTONOMOUS, None)
+    d17-mut-0x10-same-block-as-emancipation-locked-out: chain observation -> CHAIN_NODE_DISAGREEMENT; vector expects (ADMIT_AUTONOMOUS, None)
+    d17-mut-state3-truncated-tail-cap-eq-eff-start-lock-refuse: chain observation -> CHAIN_OBSERVATION_VOID; vector expects (REFUSE, ORIGIN_STATUS_INCOMPLETE)
+    d17-mut-state3-truncated-tail-maj-eq-bt-lock-refuse: chain observation -> CHAIN_OBSERVATION_VOID; vector expects (REFUSE, ORIGIN_STATUS_INCOMPLETE)
+
+CONFIRMED: on draft.20 the §3.3 rows still disagree with SPEC-03/PROFILE-artifact and/or the reference in probes ['C', 'D', 'E', 'F', 'G', 'H'] (owner_command probes A/B are now consistent), the auth row's 'nonce anti-replay (INVOKE_REPLAY)' contradicts SPEC-03:178 and the published matrix case AUTH_CHALLENGE_INVALID, and 7 origin_status vectors pin an unstated 'no chain observation' rule.
+exit=0
+=================== poc_runner_hidden_defaults.py (18:51:47)
+(a) vectors/RUNNERS.md:54: | Name resolution writer check | `require_writer` | `true` |
+    tools/build_security_suite.py:738: require_writer=inp.get("require_writer", False),
+    tier2_name_history cases: 131, omitting require_writer: 131; published verdicts that change under the documented default: 6
+      d11-tier2-spv-non-sighash-all-owner-authored-false-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d12-b4-tier2-firstupdate-registrar-funded-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d13-blk8-tier2-header-future-2h-exact-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d14-b08-tier2-terminal-trailing-rotation-final-policy-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d19-mc4-t2-page1-cold-rotation-exact-2-updates-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d20-dec9-tier2-legacy-firstupdate-no-witness-commit-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+
+(b) vectors/RUNNERS.md:71: SPEC-06 §6`) prior to case execution. **Zero hidden default journal (`D20-FIX-21`):** omitting `inputs.journal` passes `journal = None` verbatim to the entrypoint (refusi
+    tools/build_security_suite.py:874: j = sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("sl-j")}))
+    all hidden default journals in the runner: [411, 567, 874, 1199] (auth_challenge, auth_upgrade, session_lifecycle, multi_step_journal); published cases relying on one: session_lifecycle x3
+    d13-h3-session-open-mail-send-missing-required-quota-refuse: case expects ('ADMIT', None); step-1 wants ('REFUSE', 'QUOTA_EXCEEDED'); documented journal=None -> ('REFUSE', 'JOURNAL_LOST') (reference verify_session_open(journal=None) -> ('EXC', "AttributeError: 'NoneType' object has no attribute 'recovery_boundary_header_time'"))
+    d13-h3-bearer-session-config-sha256-mismatch-refuse: case expects ('ADMIT', None); step-1 wants ('ADMIT', None); documented journal=None -> ('REFUSE', 'JOURNAL_LOST') (reference verify_session_open(journal=None) -> ('EXC', "AttributeError: 'NoneType' object has no attribute 'recovery_boundary_header_time'"))
+    d13-mk-session-open-agent-session-missing-config-sha256-refuse: case expects ('ADMIT', None); step-1 wants ('REFUSE', 'CONTRACT_CONFIG_MISMATCH'); documented journal=None -> ('REFUSE', 'JOURNAL_LOST') (reference verify_session_open(journal=None) -> ('EXC', "AttributeError: 'NoneType' object has no attribute 'recovery_boundary_header_time'"))
+
+(c) journal_cas_fence cases with external_witness ABSENT: 10; tools/build_security_suite.py:1406 synthesizes a witness
+    d8-g7-11-concurrent-writer-cas-fenced-journal-fenced: expected ('REFUSE', 'JOURNAL_FENCED'); with absent treated as 'no witness' (null) -> ('ADMIT', None)
+
+(d) vectors/RUNNERS.md:52: ss for chain freshness | `risk_class` | Per-entrypoint default: **`2` (`5400s`)** for `verify_session_open`, `verify_verdict`, and `verify_artifact_ticket(mode="standard")`; **`1` (`3600s`)
+    registry/actions.json risk_class: {'mail/list': 2, 'mail/read': 2, 'mail/send': 1, 'agent/brief': 2, 'agent/tool': 1, 'agent/session': 1, 'agent/guardian-message': 1}
+    tools/seallink_verifier.py:4426 (inside verify_auth_challenge): obs_err = self.check_chain_observation(chain, risk_class=2)
+    with the RUNNERS §2 Class-1 default: d10-l1-bearer-reorged-anchor-and-missing-target-refuse expected ('ADMIT', None) -> ('REFUSE', "SESSION_STEP_MISMATCH:class2-4000s-admit:('REFUSE', 'CHAIN_TIP_STALE')")
+    with the RUNNERS §2 Class-1 default: d20-fix23-risk-class2-agent-brief-4000s-tip-age-admit expected ('ADMIT', None) -> ('REFUSE', 'CHAIN_TIP_STALE')
+
+CONFIRMED: a runner that applies RUNNERS.md's documented defaults fails published vectors: 6 tier2 ADMITs (require_writer), 3 session_lifecycle cases (zero-hidden-journal rule), 1 CAS case (absent vs null witness), 2 risk-class cases (Class-1 row vs registry/actions.json).
+exit=0
+=================== poc_opaque_journal_seeds.py (18:52:02)
+JournalSeed member typing in schemas/runner-contract.schema.json:
+   closures             {"type": "object"}
+   nonces               {"oneOf": [{"type": "object"}, {"type": "array", "items": {"type": "string"}}]}
+   auth_nonces          {"type": "object"}
+   sessions             {"type": "object"}
+   manifest_heads       {"oneOf": [{"type": "array", "items": {"$ref": "#/$defs/ManifestHeadSeed"}}, {"type": "object"}]}
+   log_heads            {"type": "object"}
+   statement_heads      {"type": "object"}
+   migrations_applied   {"oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "object"}]}
+   receipt_store        {"type": "object"}
+vectors/RUNNERS.md: ... 1`), and optional pre-populated durable index snapshots (`closures`, `nonces` [explicitly scoped `(scope, nonce)` / `(grant_id, n...
+   key prefix 'role:CRED_ISSUER_CLOSED': in spec/profiles/RUNNERS=False in schemas=False
+   key prefix 'guardian_slot:': in spec/profiles/RUNNERS=False in schemas=False
+   key prefix 'contract:': in spec/profiles/RUNNERS=False in schemas=False
+   key prefix 'credential:': in spec/profiles/RUNNERS=False in schemas=False
+
+cases populating >=1 opaque snapshot member: 182
+cases whose expected (verdict, refusal) changes when those members are dropped: 104 (matrix 4, security 100)
+   by member: {'auth_nonces': 57, 'closures': 18, 'migrations_applied': 2, 'sessions': 11, 'log_heads': 16}
+   by runner: {'auth_challenge': 40, 'invocation': 6, 'log_checkpoint': 16, 'migration': 2, 'auth_upgrade': 16, 'session_lifecycle': 1, 'origin_status': 1, 'assent': 4, 'credential': 1, 'notary_act': 1, 'federation': 1, 'bearer_session': 11, 'multi_step_journal': 1, 'member_entry_proof': 1, 'name_resolve': 2}
+   e.g. matrix:AUTH_CHALLENGE_EXPIRED (auth_challenge) ['auth_nonces'] expected ('REFUSE', 'AUTH_CHALLENGE_EXPIRED') -> without snapshot ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   e.g. matrix:AUTH_KEY_UNPINNED (auth_challenge) ['auth_nonces'] expected ('REFUSE', 'AUTH_KEY_UNPINNED') -> without snapshot ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   e.g. matrix:GRANT_CLOSED (invocation) ['closures'] expected ('REFUSE', 'GRANT_CLOSED') -> without snapshot ('ADMIT', None)
+   e.g. matrix:LOG_COMPROMISED (log_checkpoint) ['closures'] expected ('REFUSE', 'LOG_COMPROMISED') -> without snapshot ('ADMIT', None)
+   e.g. security:branch-inv-journal-row-stopped-closure (invocation) ['closures'] expected ('REFUSE', 'GRANT_ROW_STOPPED') -> without snapshot ('ADMIT', None)
+   e.g. security:branch-inv-journal-role-changed-closure (invocation) ['closures'] expected ('REFUSE', 'NAME_ROLE_CHANGED') -> without snapshot ('ADMIT', None)
+   most common snapshot key shapes: ['auth_nonces:HEX', 'sessions:HEX', 'log_heads:HEX', 'closures:HEX', 'closures:credential:HEX', 'closures:log:HEX', 'closures:HEX:N', 'closures:contract:HEX']
+
+CONFIRMED: 104 gate verdicts (4 matrix + 100 security) depend on JournalSeed snapshot members that the closed runner contract types as bare objects and whose key/record grammar exists only in tools/seallink_verifier.py.
+exit=0
+=================== poc_runner_undocumented_input_keys.py (18:52:08)
+harness-level key names used by runner-suite vectors: 355; named in NO normative text: 17
+   account_upgraded         cases=  1 read-by=['build_security_suite.py', 'build_refusal_matrix.py']  verdict-dependent=1 ['d20-fix23-account-upgraded-nameless-challenge-refuse']  at=['']
+   anchoring_txid_active    cases=  3 read-by=['seallink_verifier.py']  verdict-dependent=0 []  at=['journal/manifest_heads']
+   expect_closures_delta    cases= 11 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['steps']
+   expect_entries_delta     cases= 13 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['steps']
+   expect_pos               cases=  1 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['extra_commits']
+   expect_root_log_id       cases=  3 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['']
+   federation_id            cases=  7 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy']
+   local_executor           cases=  5 read-by=['seallink_verifier.py']  verdict-dependent=1 ['d16-mut-federation-local-executor-mismatch-refuse']  at=['policy']
+   paired_statement         cases=  2 read-by=['build_security_suite.py']  verdict-dependent=1 ['d20-fix22-own-host-policy-apply-ca-mismatch-refuse']  at=['']
+   peer_min_tier            cases=  7 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy']
+   peer_policies            cases=  5 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy']
+   peer_tier                cases=  6 read-by=['NOTHING']  verdict-dependent=0 []  at=['peer_ctx']
+   pii_contour              cases=  7 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy']
+   quota_key                cases=  3 read-by=['seallink_verifier.py', 'speclint.py']  verdict-dependent=3 ['QUOTA_EXCEEDED', 'd19-mc1-agent-session-start-debits-starts-quota']  at=['journal/quotas_used']
+   reg_key                  cases=  6 read-by=['seallink_verifier.py']  verdict-dependent=6 ['MANIFEST_ROLLBACK', 'bnd-manifest-seq-eq-prev-same-sha-admit']  at=['journal/manifest_heads']
+   require_contour_a        cases= 33 read-by=['NOTHING']  verdict-dependent=0 []  at=['policy', 'steps/policy']
+   restart_before           cases=  2 read-by=['build_security_suite.py']  verdict-dependent=0 []  at=['extra_commits']
+
+keys read by no tool at all (inert, yet admitted by the closed schema and populated in vectors): ['federation_id', 'peer_min_tier', 'peer_policies', 'peer_tier', 'pii_contour', 'require_contour_a']
+
+CONFIRMED: 17 input keys used by published runner cases are named in no normative text; removing them changes 12 published verdicts, and 6 of them are read by no code at all.
+exit=0
+=================== poc_chainview_abi_semantics.py (18:52:13)
+member witness_policy     named in spec/profiles/RUNNERS: False  read by reference (get/[]): 4
+member expires_at_height  named in spec/profiles/RUNNERS: False  read by reference (get/[]): 0
+member expired            named in spec/profiles/RUNNERS: True   read by reference (get/[]): 0
+member mempool            named in spec/profiles/RUNNERS: True   read by reference (get/[]): 0
+member in_mempool         named in spec/profiles/RUNNERS: True   read by reference (get/[]): 1
+tools/seallink_verifier.py:4174-4178: man = presented_manifests[target_h] | elif name in presented_manifests: | man = presented_manifests[name] | else: | man = chain.raw.get("manifests", {}).get(target_h)
+
+(1) cases populating ChainViewPrevInput.witness_policy: 2102; verdicts that change when it is dropped: 1546 e.g. ['ARTIFACT_POLICY_DENIED', 'AUTH_KEY_UNPINNED', 'CHAIN_DEPTH_INSUFFICIENT']
+(2) cases populating ChainViewSnapshot.manifests: 1524; verdicts that change when it is dropped: 25 e.g. ['d7-obj-session-open-full-lifecycle-admit', 'd7-bnd-6b-session-open-and-bearer-all-boundaries-admit', 'd8-2a-session-use-durable-restart-and-non-widening-extend']
+
+(3) d20-fix11-0x0b-log-seal-survives-name-expired-refuse: note="D20-FIX-11 (R19-9 B-06): 0x0b(role='log_seal') freeze scan survives NAME_EXPIRED on the issuer's name, blockin"
+    snapshot expired=True, last update h=749990, tip=750010 -> SPEC-02 'live iff H < h + D' (D=36000): True; reference resolve_name error=None; verdict with expired=false: ('REFUSE', 'CRED_ISSUER_CLOSED') (expected CRED_ISSUER_CLOSED)
+
+CONFIRMED: ChainView ABI members decide published verdicts without normative meaning: dropping the prose-less `witness_policy` changes 1546 verdicts, `snapshot.manifests` 25; `expired` is ignored by the reference, so the D20-FIX-11 'name expired' vector actually runs against a live name.
+exit=0
+done

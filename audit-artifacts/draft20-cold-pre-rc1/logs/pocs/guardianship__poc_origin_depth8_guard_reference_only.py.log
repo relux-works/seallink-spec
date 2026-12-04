@@ -1,0 +1,6 @@
+normative statements of the nested-origin recursion bound:
+  spec/SPEC-04-origin-and-guardianship.md:130: ...e, `0x0b` compromise breaks, and the universal origin/end/ward gate (with cycle/depth guard `<= 8` via `_visited_oids`, `D20-FIX-07`). Whenever an inco
+reference guard: tools/seallink_verifier.py:5528: if origin_id in _visited_oids or len(_visited_oids) >= 8:
+  d20-a-fix07-depth8-origin-admit      expected=(ADMIT_AUTONOMOUS, None)  reference=('ADMIT_AUTONOMOUS', None)  'hops<=8' reading=('ADMIT_AUTONOMOUS', None)
+  d20-a-fix07-depth9-origin-refuse     expected=(REFUSE, ORIGIN_UNVERIFIED)  reference=('REFUSE', 'ORIGIN_UNVERIFIED')  'hops<=8' reading=('ADMIT_AUTONOMOUS', None)
+CONFIRMED: the nested-origin depth bound is defined only by the reference identifier `_visited_oids` (no edge set, counting rule or refusal code in prose); an equally valid 'depth <= 8 hops' reading flips the published depth-9 vector from REFUSE ORIGIN_UNVERIFIED to ADMIT.

@@ -1,0 +1,6 @@
+name_expiry_blocks = 36000; issuer last update 710000 -> expires at 746000; tip = 750010
+[1] after expiry, head cp2 (745900): no heartbeat -> ADMIT ; heartbeat_max_blocks=1000 -> REFUSE CRED_WINDOW_CLOSED
+[2] post-expiry EOL terminal cp3 (747000) -> REFUSE NAME_EXPIRED
+[3] item vs old head cp2 (vout 1 now spent by matured 0x14 cp3), no heartbeat -> REFUSE CHAIN_FRAME_INVALID ; vs cp3 -> REFUSE CHAIN_FRAME_INVALID
+[4] SPEC-05 §6 (lines 148-221) mentions NAME_EXPIRED 0x and 'renew' 0x; NAME_EXPIRED elsewhere in SPEC-05 at lines [105] (0x0b-frame scanning only)
+CONFIRMED: after issuer-name expiry a log can never checkpoint again (heartbeat verifiers refuse all items) and a post-expiry EOL attempt is refused NAME_EXPIRED while superseding the last head, killing every item for every verifier.

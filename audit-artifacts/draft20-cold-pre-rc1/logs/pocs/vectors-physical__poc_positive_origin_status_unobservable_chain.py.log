@@ -1,0 +1,10 @@
+d17-mut-0x13-delay-min-144-promotes  runner=origin_status expected=ADMIT_AUTONOMOUS
+   tip_height=749754 best_header_height=749800 (lag 46)  block_times above tip: [749800]  healthy peers (id, height, hash==tip): [('peer-1', 749800, False)]
+   reference runner verdict: ('ADMIT_AUTONOMOUS', None)   reference check_chain_observation on the same snapshot: CHAIN_UNHEALTHY
+d17-mut-0x13-delay-max-35000-promotes  runner=origin_status expected=ADMIT_AUTONOMOUS
+   tip_height=784610 best_header_height=749800 (BELOW TIP)  block_times above tip: -  healthy peers (id, height, hash==tip): [('peer-1', 749800, False)]
+   reference runner verdict: ('ADMIT_AUTONOMOUS', None)   reference check_chain_observation on the same snapshot: CHAIN_NODE_DISAGREEMENT
+d17-mut-0x10-same-block-as-emancipation-locked-out  runner=origin_status expected=ADMIT_AUTONOMOUS
+   tip_height=750120 best_header_height=750100 (BELOW TIP)  block_times above tip: -  healthy peers (id, height, hash==tip): [('peer-1', 750100, False)]
+   reference runner verdict: ('ADMIT_AUTONOMOUS', None)   reference check_chain_observation on the same snapshot: CHAIN_NODE_DISAGREEMENT
+CONFIRMED: 3/3 positive origin_status vectors carry snapshots that the reference's own SPEC-02 §4 observation check refuses

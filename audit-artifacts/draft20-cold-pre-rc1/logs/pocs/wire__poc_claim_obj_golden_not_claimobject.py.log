@@ -1,0 +1,8 @@
+repo: /home/agent/seallink-spec-draft20-cold-pre-rc1-4ada8464
+  spec/SPEC-01-wire-and-crypto.md:148: - **Canonical `claim_obj` schema (`schemas/common.schema.json#/$defs/ClaimObject`):** For per-attribute commitments in `Origin.claims.identity_commitments[k]` and `Credential.claim_commitments[k]`, `claim_obj` MUST be the closed 2-member Restricted-JCS object `{"key": "<k>", "value": <v>}` where `key` matches `^[a-z0-9][a-z0-9._...
+  vectors/wire-jcs-and-hashes.json#claim_obj_golden: claim_obj={"age_over_18": true, "country": "NL", "tier": 2} keys=['canonical_jcs', 'claim_obj', 'object_id']
+  golden claim_obj vs $defs/ClaimObject: WIRE_MEMBER
+  control {'key':'country','value':'NL'} vs $defs/ClaimObject: None
+  schemas that $ref ClaimObject: []
+  occurrences of 'claim_obj' in tools/seallink_ref.py + tools/seallink_verifier.py: 0
+CONFIRMED: the only claim_obj golden vector is not a ClaimObject (schema refuses it), pins no salted commitment, and no schema or reference path uses ClaimObject - the draft.19 M-10 fix is incomplete and the vector contradicts SPEC-01 §5

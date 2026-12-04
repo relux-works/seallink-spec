@@ -1,0 +1,3 @@
+# output of evidence/live_nc28_mempool_0x13_stranger_check.py against the private nc28.0 regtest node (2026-12-04)
+mempool 0x13 tx: 985bed8d6b38311af3e688047b5d63205e8e932ba3be8deee066e3e247743afe in mempool: True
+{"observe": "id/mp-clean (clean, unrelated)", "node_reachable": true, "names_in_view": ["id/mp-clean"], "rpc_calls": 14, "mempool_tx_in_view": true}

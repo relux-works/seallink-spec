@@ -1,0 +1,45 @@
+repo: /home/agent/seallink-spec-draft20-cold-pre-rc1-4ada8464
+[A] D20-DEC-9 32-of-32 BIP-340 types (maximal schema-valid payloads: 64-char network, 255-char name, 15-key owner multisig)
+  end_max 32-of-32 max                                                 13118 B  cap   16384  margin   +3266  schema=ok  wire=OK
+  end_max 32-of-32 (main, short name, P2WPKH owner)                    11839 B  cap   16384  margin   +4545  schema=ok  wire=OK
+  revocation_max 32-of-32 max                                          13197 B  cap   16384  margin   +3187  schema=ok  wire=OK
+  revocation_max 32-of-32 (main, short name, P2WPKH owner)             11918 B  cap   16384  margin   +4466  schema=ok  wire=OK
+  reinstatement_max 32-of-32 max                                       13200 B  cap   16384  margin   +3184  schema=ok  wire=OK
+  reinstatement_max 32-of-32 (main, short name, P2WPKH owner)          11921 B  cap   16384  margin   +4463  schema=ok  wire=OK
+  -> the 32-of-32 SignatureSet member alone is 8932 B (prose SPEC-01 §4.2(1) says '~11.8 KB' for the envelope)
+[B] other 32-of-32 role-signed types
+  guardian/1 appointed (SPEC-04 shapes, 64-char net)                   16099 B  cap   16384  margin    +285  schema=ok  wire=OK
+  guardian/1 appointed (SPEC-04 shapes, net=main)                      16039 B  cap   16384  margin    +345  schema=ok  wire=OK
+  capacity/1 max                                                       15312 B  cap   16384  margin   +1072  schema=ok  wire=OK
+  log-checkpoint/1 max (terminal + handover_next_*)                    14761 B  cap   16384  margin   +1623  schema=ok  wire=OK
+  log-checkpoint/1 max (non-terminal + next_log_*)                     14752 B  cap   16384  margin   +1632  schema=ok  wire=OK
+[C] ward 8 x 32-of-32 guardian_approvals[] (255-char guardian names, all payload strings at max)
+  assent/1 ward 8 x 32-of-32                                           75589 B  cap  131072  margin  +55483  schema=ok  wire=OK
+  termination/1 ward 8 x 32-of-32                                      83155 B  cap  131072  margin  +47917  schema=ok  wire=OK
+  -> one 32-of-32 GuardianApproval costs 9259 B; 8 approvals = 74072 B
+[D] seallink-member-entry/1 set leaf (SPEC-03 §2: roles[1..16] RoleTag <=64 chars, OwnerScriptPolicy, RevocableSeal, NameStr <=255)
+  member-entry/1 all maxima (64-char net)                               4179 B  cap    4096  margin     -83  schema=ok  wire=WIRE_SIZE
+  member-entry/1 all maxima (net=main)                                  4119 B  cap    4096  margin     -23  schema=ok  wire=WIRE_SIZE
+  member-entry/1 maxima but P2WPKH seal                                 3198 B  cap    4096  margin    +898  schema=ok  wire=OK
+[E] FIDO2 DeviceSignatureSet on seallink-session-open/1 (reference minimal assertion: 37-byte authData, ~170-byte clientDataJSON)
+  bip340       16-of-16   5082 B  wire=OK
+  bip340       20-of-20   6194 B  wire=OK
+  bip340       24-of-24   7306 B  wire=OK
+  bip340       25-of-25   7584 B  wire=OK
+  bip340       32-of-32   9530 B  wire=OK
+  -> largest m tried that fits for bip340: 32
+  fido2-es256  16-of-16  10905 B  wire=OK
+  fido2-es256  20-of-20  13461 B  wire=OK
+  fido2-es256  24-of-24  16017 B  wire=OK
+  fido2-es256  25-of-25  16656 B  wire=WIRE_SIZE
+  fido2-es256  32-of-32  21129 B  wire=WIRE_SIZE
+  -> largest m tried that fits for fido2-es256: 24
+  fido2-eddsa  16-of-16  10841 B  wire=OK
+  fido2-eddsa  20-of-20  13381 B  wire=OK
+  fido2-eddsa  24-of-24  15921 B  wire=OK
+  fido2-eddsa  25-of-25  16556 B  wire=WIRE_SIZE
+  fido2-eddsa  32-of-32  21001 B  wire=WIRE_SIZE
+  -> largest m tried that fits for fido2-eddsa: 24
+
+Summary of schema-valid maxima that exceed their registry cap: ['member-entry/1 schema maximum', 'session-open/1 fido2-es256 >= 25 signers', 'session-open/1 fido2-eddsa >= 25 signers']
+CONFIRMED: D20-DEC-9 32-of-32 BIP-340 envelopes fit (end/revocation/reinstatement <= 13.2 KB of 16384 B, ward 8x32 <= 83 KB of 131072 B), but schema-valid maxima exceed the registry cap for: member-entry/1 schema maximum; session-open/1 fido2-es256 >= 25 signers; session-open/1 fido2-eddsa >= 25 signers

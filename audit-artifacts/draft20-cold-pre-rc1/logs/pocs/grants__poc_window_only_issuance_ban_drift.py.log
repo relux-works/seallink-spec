@@ -1,0 +1,14 @@
+SPEC-06:46: ...`proof_path[0].issuance_txid` is **STRICTLY FORBIDDEN** on `window_only` grants (`WIRE_MEMBER`, preventing time-travel assent bypasses, `D20-DEC-6`). **Executors MUST refuse `...  [mentions batch_proof: False]
+SPEC-06:160: ...10b. If `revocation.mode = "window_only"`: forbid `proof_path[0].issuance_txid` (`WIRE_MEMBER`, `D20-DEC-6`) and enforce executor opt-in policy (`GRANT_SEAL_REQUIRED`)...  [mentions batch_proof: False]
+seallink_verifier.py:14698: if gp_wo["revocation"]["mode"] == "window_only" and ("issuance_txid" in pe_wo or "batch_proof" in pe_wo):   (Step 6 starts at :14701)
+
+V0 baseline window_only root, no issuance_txid/batch_proof       -> ('ADMIT', None)
+V1 + batch_proof only                 ref=('REFUSE', 'WIRE_MEMBER')   prose (only issuance_txid banned) -> ('ADMIT', None)
+V2 + issuance_txid, tip == not_after  ref=('REFUSE', 'WIRE_MEMBER')   prose (10a before 10b) -> ('REFUSE', 'GRANT_WINDOW_CLOSED')
+V3 + issuance_txid, grant closure     ref=('REFUSE', 'WIRE_MEMBER')   prose (6a before 10b)  -> ('REFUSE', 'GRANT_CLOSED')
+
+loading vectors/security-conformance.json + refusal-coverage-matrix.json for a census ...
+published cases presenting issuance_txid/batch_proof for a window_only ROOT grant: 0 []
+reference self_test() lines exercising the ban instead: [22453]
+
+CONFIRMED: the window_only proof_path ban differs between prose (issuance_txid only, Step 10b) and reference (issuance_txid or batch_proof, before Step 6) - 3/3 probes give a different (verdict, code) - and no published vector pins any of it.

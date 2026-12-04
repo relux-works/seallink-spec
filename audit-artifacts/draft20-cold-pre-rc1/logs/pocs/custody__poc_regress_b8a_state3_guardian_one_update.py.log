@@ -1,0 +1,29 @@
+== Part A: what ColdNamecoinObserver emits for id/child-leo ==
+clean history rebuilt by the adapter == published vector lineage: True
+   {"history_truncated": false, "first_error_height": null, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"]]}
+   (d) OP_DROP OP_2DROP (756d) @749620: sl.parse_name_output_raw -> None
+   (e) OP_NOP OP_2DROP OP_DROP (616d75) @749620: sl.parse_name_output_raw -> None
+   (f) OP_DROP OP_DROP OP_DROP (757575) @749620: sl.parse_name_output_raw -> None
+(a) non-UTF-8 value @749620 -> {"history_truncated": false, "first_error_height": null, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"], [749620, "key"]]}
+(b) legacy P2PKH name output @749620 -> {"history_truncated": false, "first_error_height": null, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"], [749620, "unsupported_script"]]}
+(c) non-template P2WSH hop @749620/749621 -> {"history_truncated": false, "first_error_height": null, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"], [749620, "unsupported_script"], [749621, "key"]]}
+(d) OP_DROP OP_2DROP (756d) @749620 -> {"history_truncated": true, "first_error_height": 749620, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"]]}
+(e) OP_NOP OP_2DROP OP_DROP (616d75) @749620 -> {"history_truncated": true, "first_error_height": 749620, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"]]}
+(f) OP_DROP OP_DROP OP_DROP (757575) @749620 -> {"history_truncated": true, "first_error_height": 749620, "updates": [[749005, "multisig"], [749015, "multisig"], [749500, "key"], [749610, "key"]]}
+
+== Part B: Tier1Verifier (origin_status) on the published State-3 recovery vector ==
+published vector as-is                         : ('ADMIT_AUTONOMOUS', None) (expected ADMIT_AUTONOMOUS)
+same, id/child-leo lineage rebuilt by adapter  : ('ADMIT_AUTONOMOUS', None)
+hostile former guardian: (a) non-UTF-8 value @749620               : ('ADMIT_AUTONOMOUS', None)
+hostile former guardian: (b) legacy P2PKH name output @749620      : ('ADMIT_AUTONOMOUS', None)
+hostile former guardian: (c) non-template P2WSH hop @749620/749621 : ('ADMIT_AUTONOMOUS', None)
+hostile former guardian: (d) OP_DROP OP_2DROP (756d) @749620       : ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+hostile former guardian: (e) OP_NOP OP_2DROP OP_DROP (616d75) @749620: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+hostile former guardian: (f) OP_DROP OP_DROP OP_DROP (757575) @749620: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+variant (d), at_height sweep                   : {749619: ('REFUSE', 'RECOVERY_FORBIDDEN'), 749620: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'), 749744: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'), 750100: ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')}
+control: same truncation at 749744 (= h_rec+D)  : ('ADMIT_AUTONOMOUS', None)
+fix direction: (d) as complete `unsupported_script` entry instead of truncation: ('ADMIT_AUTONOMOUS', None)
+
+draft.19 encodings (a)(b)(c) now complete entries + recovery ADMITs : True
+non-canonical DROP runs (d)(e)(f) truncate + recovery INCOMPLETE    : True
+CONFIRMED: B-8(a) is only partially fixed on draft.20 - the three draft.19 encodings now admit, but ONE update of B_1 with a consensus-valid non-canonical DROP/NOP run by the locked-out State-3 guardian still turns the valid matured 0x0c recovery into permanent ORIGIN_STATUS_INCOMPLETE (real adapter + real verifier, published vector)

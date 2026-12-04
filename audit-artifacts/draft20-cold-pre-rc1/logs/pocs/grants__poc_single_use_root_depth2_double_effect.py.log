@@ -1,0 +1,19 @@
+SPEC-06 §4 Step 5.6 (prose):
+  SPEC-06:146: ...if ANY grant in `proof_path` using `revocation.kind = "single_use"` already has an unsettled `reservation` under a **different** `invocation_id`, refuse **`INVOKE_REPLAY`** (`D20-FIX-13`, preventing 1-block reorg double-execution!...
+  seallink_verifier.py:13986: u_inv != inv_id and u_rec.get("single_use") is True and u_rec.get("grant_id") in ppath_gids
+  seallink_verifier.py:14289: if leaf_gp["revocation"].get("kind") == "single_use":
+  seallink_verifier.py:15457: set_body["closes_grant_id"] = grant_id
+
+DEPTH-2: single_use root exercised through child #1 (I1) and child #2 (I2):
+  [depth2] I1 on chain A           : ADMIT None outcome=reserved reservation.grant_id=child reservation.single_use=None
+  [depth2] (a) I2 after reorg, I1 UNSETTLED: ADMIT None
+  [depth2] commit I1                : ADMIT outcome=executed single_use_consumed=None closes_grant_id=None
+  [depth2] (b) I2 after reorg, I1 SETTLED  : ADMIT None outcome=executed; executed receipts in journal = 2
+
+CONTROL: the SAME single_use root invoked directly (proof_path = [root]):
+  [direct] I1 on chain A           : ADMIT None outcome=reserved reservation.grant_id=root reservation.single_use=True
+  [direct] (a) I2 after reorg, I1 UNSETTLED: REFUSE INVOKE_REPLAY
+  [direct] commit I1                : ADMIT outcome=executed single_use_consumed=True closes_grant_id=root
+  [direct] (b) I2 after reorg, I1 SETTLED  : REFUSE INVOKE_REPLAY outcome=refused; executed receipts in journal = 1
+
+CONFIRMED: a single_use root grant with delegate is admitted and executed TWICE (I1 via child 1, I2 via child 2) across a 1-block reorg, both while I1 is unsettled and after it settled, because the D20-FIX-13 guard and the SINGLE_USE_CONSUMED closure only track the leaf; the same grant invoked directly is refused INVOKE_REPLAY.

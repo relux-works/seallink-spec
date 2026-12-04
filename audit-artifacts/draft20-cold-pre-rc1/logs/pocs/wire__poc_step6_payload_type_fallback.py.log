@@ -1,0 +1,8 @@
+repo: /home/agent/seallink-spec-draft20-cold-pre-rc1-4ada8464
+  spec/SPEC-01-wire-and-crypto.md:210: 6. **Registered `type` check** (`SL-WIRE-010`, `registry/object-types.json`): if root contains `"payload"`, require `payload` is a JSON object (`WIRE_MEMBER` if `payload` is a non-object) and read `payload.type`; otherwise read root `type`. A missing, non-string, unregistered, or unexpected `type` refuses **`WIRE_TYPE`**.
+  tools/seallink_verifier.py:1983: obj_type = obj["payload"].get("type") if "type" in obj["payload"] else obj.get("type")
+  payload without type, root type registered         prose=WIRE_TYPE  reference=WIRE_MEMBER
+  payload without type, root type = unsigned card    prose=WIRE_TYPE  reference=WIRE_MEMBER
+  payload without type, no root type                 prose=WIRE_TYPE  reference=WIRE_TYPE
+  (pass --scan-vectors to confirm no vector pins this shape; loads the 94 MB security suite)
+CONFIRMED: reference Step 6 falls back to root `type` and refuses WIRE_MEMBER where SPEC-01 §7 Step 6 mandates WIRE_TYPE (2 case(s))

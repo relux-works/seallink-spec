@@ -1,0 +1,721 @@
+==============================================================================================================
+1. ChainViews found per suite (structural discovery: object carrying >= 9 of the 17 required ChainView members)
+==============================================================================================================
+suite                                           total  POSITIVE  REFUSE  UNCERTAIN  OTHER  patched  sch-bad
+constraints-and-schemas.json                       17         0      17          0      0        0       17
+ledger-scripts-and-opreturn.json                    0         0       0          0      0        0        0
+refusal-coverage-matrix.json                       75         0      75          0      0        0        0
+security-conformance.json                        2230       624    1605          1      0        0        0
+trace-01-mail-offline-revoke.json                   4         1       3          0      0        3        0
+trace-02-guardian-succession-assent.json            3         3       0          0      0        0        0
+trace-03-delegation-pool-single-use.json            3         1       2          0      0        2        0
+trace-04-agent-guardian-intake.json                 4         1       3          0      0        3        0
+wire-jcs-and-hashes.json                            0         0       0          0      0        0        0
+ALL                                              2336       630    1705          1      0        8       17
+duplicate JSON member names per suite: {'constraints-and-schemas.json': 0, 'ledger-scripts-and-opreturn.json': 0, 'refusal-coverage-matrix.json': 0, 'security-conformance.json': 0, 'trace-01-mail-offline-revoke.json': 0, 'trace-02-guardian-succession-assent.json': 0, 'trace-03-delegation-pool-single-use.json': 0, 'trace-04-agent-guardian-intake.json': 0, 'wire-jcs-and-hashes.json': 0}
+partial ChainView-like objects (5..8 required members): {}
+ChainViews at unexpected runner paths: {}
+
+==============================================================================================================
+2a. Tier A - invariants SPEC-02 §2.2 states verbatim (ABI schema, blocks 1:1 <= tip, block binding, MTP non-decreasing <= tip MTP, h_spender >= h_output, no mempool parent)
+==============================================================================================================
+rule                     | POSITIVE cv / cases    | REFUSE cv / cases      | UNCERTAIN cv/cases | OTHER
+ABI-SCHEMA               |         0 / 0          |        17 / 17         |       0 / 0        | 0
+BLK-ABOVE-TIP            |         0 / 0          |         3 / 3          |       0 / 0        | 0
+BLK-HASH-CONFLICT        |         0 / 0          |         2 / 2          |       0 / 0        | 0
+MTP-ABOVE-TIP            |         0 / 0          |        19 / 19         |       0 / 0        | 0
+MTP-CONFLICT             |         0 / 0          |        63 / 63         |       0 / 0        | 0
+MTP-DECREASING           |         0 / 0          |        50 / 50         |       0 / 0        | 0
+NAME-BLOCK-UNBOUND       |         0 / 0          |         2 / 2          |       0 / 0        | 0
+NAME-ORDER               |         0 / 0          |         4 / 4          |       0 / 0        | 0
+SPEND-BEFORE-OUTPUT      |         0 / 0          |         4 / 4          |       0 / 0        | 0
+SPEND-CONF-OF-UNCONF     |         0 / 0          |         1 / 1          |       0 / 0        | 0
+TX-ABOVE-TIP             |         0 / 0          |         1 / 1          |       0 / 0        | 0
+TX-BLOCK-UNBOUND         |         0 / 0          |         8 / 8          |       0 / 0        | 0
+
+==============================================================================================================
+2b. Tier B - first-order consensus facts not spelled out in SPEC-02 (spend linkage, double spend, MTP(tip) <= time(tip), name-coin rules, witness binding, BIP68, value)
+==============================================================================================================
+rule                     | POSITIVE cv / cases    | REFUSE cv / cases      | UNCERTAIN cv/cases | OTHER
+BLK-HEADER-BELOW-TIP     |         2 / 2          |         0 / 0          |       0 / 0        | 0
+BLK-TIP-MISMATCH         |         0 / 0          |         1 / 1          |       0 / 0        | 0
+MTP-GT-TIP-HEADER        |        29 / 29         |        28 / 28         |       0 / 0        | 0
+MTP-TIP-GT-HEADER        |        33 / 33         |        14 / 14         |       0 / 0        | 0
+NAME-COIN-SPENT          |         8 / 8          |        18 / 18         |       0 / 0        | 0
+NAME-COIN-UNSPENT        |        46 / 46         |        40 / 40         |       0 / 0        | 0
+NAME-EXPFLAG             |         0 / 0          |         1 / 1          |       0 / 0        | 0
+NAME-EXPIRED-GAP         |         2 / 2          |         2 / 2          |       0 / 0        | 0
+NAME-FIRSTOP             |         0 / 0          |         1 / 1          |       0 / 0        | 0
+NAME-FIRSTUPDATE-NO-NAMENEW |       104 / 103        |        73 / 73         |       0 / 0        | 0
+NAME-GREEDY              |        20 / 19         |         0 / 0          |       0 / 0        | 0
+NAME-LINEAR              |         0 / 0          |         3 / 3          |       0 / 0        | 0
+NAME-MULTI               |         0 / 0          |         5 / 5          |       0 / 0        | 0
+NAME-REG                 |         0 / 0          |         2 / 2          |       0 / 0        | 0
+NAME-SCRIPT              |         0 / 0          |         5 / 5          |       0 / 0        | 0
+NAME-TX-INPUT            |         0 / 0          |        13 / 13         |       0 / 0        | 0
+NAME-TX-MISMATCH         |         0 / 0          |         4 / 4          |       0 / 0        | 0
+NAME-TX-VERSION          |         2 / 2          |         0 / 0          |       0 / 0        | 0
+SPEND-CYCLE              |         0 / 0          |         1 / 1          |       0 / 0        | 0
+SPEND-DOUBLE             |         0 / 0          |        26 / 26         |       0 / 0        | 0
+SPEND-NO-INPUT           |         0 / 0          |        26 / 26         |       0 / 0        | 0
+SPEND-REVERSE-MISSING    |         0 / 0          |         3 / 3          |       0 / 0        | 0
+SPEND-REVERSE-OTHER      |         0 / 0          |        45 / 45         |       0 / 0        | 0
+TX-EMPTY-INPUTS          |         1 / 1          |         9 / 9          |       0 / 0        | 0
+TX-STATE                 |         0 / 0          |         1 / 1          |       0 / 0        | 0
+VALUE-INFLATION          |         2 / 2          |         0 / 0          |       0 / 0        | 0
+WIT-PROGRAM-MISMATCH     |         3 / 3          |        17 / 17         |       0 / 0        | 0
+WIT-SCRIPTSIG            |         1 / 1          |        10 / 10         |       0 / 0        | 0
+
+==============================================================================================================
+3. Observation-level conditions (verifier-refused by design; must be absent from POSITIVE fixtures)
+==============================================================================================================
+rule                     | POSITIVE cv / cases    | REFUSE cv / cases      | UNCERTAIN cv/cases | OTHER
+CLK-FIRSTSIGHT           |         0 / 0          |         1 / 1          |       0 / 0        | 0
+CLK-FUTURE               |         0 / 0          |         2 / 2          |       0 / 0        | 0
+CLK-WATERMARK            |         0 / 0          |         4 / 4          |       0 / 0        | 0
+OBS-BRACKET              |         0 / 0          |         8 / 8          |       0 / 0        | 0
+OBS-HEALTH               |         1 / 1          |        13 / 13         |       0 / 0        | 0
+OBS-PEER                 |         3 / 3          |        10 / 10         |       0 / 0        | 0
+OBS-REBRACKET            |         0 / 0          |         4 / 4          |       0 / 0        | 0
+
+==============================================================================================================
+4. Tier C - second-order (strictness-only) mineability facts
+==============================================================================================================
+rule                     | POSITIVE cv / cases    | REFUSE cv / cases      | UNCERTAIN cv/cases | OTHER
+COINBASE-MATURITY        |         1 / 1          |         0 / 0          |       0 / 0        | 0
+MTP-EQ-TIP-HEADER        |       503 / 453        |      1522 / 1483       |       1 / 1        | 0
+MTP-STALL                |       629 / 574        |      1684 / 1636       |       1 / 1        | 0
+
+==============================================================================================================
+5. Informational (incomplete materialisation, not impossibilities)
+==============================================================================================================
+rule                     | POSITIVE cv / cases    | REFUSE cv / cases      | UNCERTAIN cv/cases | OTHER
+BLK-TIP-MISSING          |         0 / 0          |        17 / 17         |       0 / 0        | 0
+MTP-MISSING              |         1 / 1          |        21 / 21         |       0 / 0        | 0
+NAME-PREV-MISSING        |         1 / 1          |         1 / 1          |       0 / 0        | 0
+NAME-TX-VOUT-UNLISTED    |        64 / 64         |        68 / 68         |       0 / 0        | 0
+SPEND-DANGLING           |         2 / 1          |        35 / 33         |       0 / 0        | 0
+TX-NO-OUTPUTS            |         0 / 0          |         7 / 7          |       0 / 0        | 0
+
+==============================================================================================================
+6. POSITIVE (ADMIT-class) ChainViews with hard violations - every one is a finding candidate
+==============================================================================================================
+- security-conformance::accept-0x0b-retired-key-a-before-cutoff-admit [credential] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/issuer-rot NAME_FIRSTUPDATE tx f98b5ec5c3c1 (h=748000, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::accept-0x0b-successor-key-b-survives-break-a [credential] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/issuer-rot NAME_FIRSTUPDATE tx f98b5ec5c3c1 (h=748000, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::accept-0x0b-other-role-notary-unaffected [issuer_role] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/issuer-rot NAME_FIRSTUPDATE tx f98b5ec5c3c1 (h=748000, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::bnd-chain-obs-rc1-tip-age-exact-3600-admit [chain_obs] expected=ADMIT
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220000 > tip_header_time=1795216410
+      MTP-GT-TIP-HEADER      MTP(748000)=1795220000 > tip_header_time=1795216410 although 748000 < tip_height=750010 (7 heights)
+- security-conformance::bnd-chain-obs-rc2-tip-age-exact-5400-admit [chain_obs] expected=ADMIT
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220000 > tip_header_time=1795214610
+      MTP-GT-TIP-HEADER      MTP(748000)=1795220000 > tip_header_time=1795214610 although 748000 < tip_height=750010 (7 heights)
+- security-conformance::bnd-recovery-cancel-at-exact-deadline-not-cancelled-and-tip-eq-deadline-promotes [origin_status] expected=ADMIT_WARD
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 83a6273b4a16 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d7-6a-branch-key-spec-native-p2wsh-2of3-admit [origin_status] expected=ADMIT_WARD
+      WIT-PROGRAM-MISMATCH   tx 90ba9f98630b in[0] SHA256(witnessScript) != P2WSH program of ff494fdada28:0
+- security-conformance::d7-bnd-majority-mtp-lt-t-admit-ward [origin_status] expected=ADMIT_WARD
+      MTP-TIP-GT-HEADER      tip_median_time_past=1999999999 > tip_header_time=1795220000
+- security-conformance::d7-bnd-emancipation-handover-seq2-2-updates-autonomous [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000000010 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(750044)=2000000010 > tip_header_time=1795220000 although 750044 < tip_height=750100 (1 heights)
+- security-conformance::d8-h29-full-history-0x10-survives-later-update-admit-ward [origin_status] expected=ADMIT_WARD
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 83a6273b4a16 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/child-leo update[2] output 343873436cf3:0 is superseded by update[3] but not marked spent
+      MTP-TIP-GT-HEADER      tip_median_time_past=1999990000 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749200)=1999990000 > tip_header_time=1795220000 although 749200 < tip_height=750500 (2 heights)
+- security-conformance::d8-mk-0x10-exact-h-cancel-eq-h-rec-and-eval-h [origin_status] expected=ADMIT_WARD
+      MTP-TIP-GT-HEADER      tip_median_time_past=1999999900 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749100)=1999999900 > tip_header_time=1795220000 although 749100 < tip_height=750100 (1 heights)
+- security-conformance::d8-mk-0x10-exact-h-cancel-eq-cap-h-locked-out [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=1999999900 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749110)=1999999900 > tip_header_time=1795220000 although 749110 < tip_height=750100 (3 heights)
+- security-conformance::d8-mk-0x10-exact-cancel-bt-eq-majority-locked-out [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000000100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749310)=2000000100 > tip_header_time=1795220000 although 749310 < tip_height=750100 (4 heights)
+- security-conformance::d9-m5-0x10-at-exact-deadline-with-block-time-too-late-promotes [origin_status] expected=ADMIT_WARD
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 83a6273b4a16 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d10-h5-post-majority-0x0c-handover-admits-autonomous [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000000600 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749744)=2000000000 > tip_header_time=1795220000 although 749744 < tip_height=750100 (1 heights)
+- security-conformance::d10-m9-emancipation-same-block-capacity-handover-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=1999999900 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749601)=1999999900 > tip_header_time=1795220000 although 749601 < tip_height=750100 (2 heights)
+- security-conformance::d10-h6-rotated-former-guardian-w1-to-w2-still-locked-out-0x10 [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000000600 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749744)=2000000100 > tip_header_time=1795220000 although 749744 < tip_height=750100 (6 heights)
+- security-conformance::d10-h6-state4-adult-can-cancel-rogue-0x0c [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000000600 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749810)=2000000300 > tip_header_time=1795220000 although 749810 < tip_height=750100 (5 heights)
+- security-conformance::d10-l1-slnk-0x13-forward-only-before-hframe-admit [credential] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/slnk-uni NAME_FIRSTUPDATE tx fcbf1a88e4fb (h=748000, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d10-l1-slnk-0x1b-forward-only-before-hframe-admit [credential] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/slnk-uni NAME_FIRSTUPDATE tx fcbf1a88e4fb (h=748000, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d10-l1-slnk-non-sighash-all-0x1b-inert-admit [credential] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/slnk-uni NAME_FIRSTUPDATE tx fcbf1a88e4fb (h=748000, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d10-l1-slnk-non-sighash-all-0x0b-bad-hc-inert-admit [credential] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/slnk-uni NAME_FIRSTUPDATE tx fcbf1a88e4fb (h=748000, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d10-l1-bearer-reorged-anchor-and-missing-target-refuse#steps[2]:class2-4000s-admit [session_lifecycle] expected=ADMIT
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220000 > tip_header_time=1795216010
+      MTP-GT-TIP-HEADER      MTP(748000)=1795220000 > tip_header_time=1795216010 although 748000 < tip_height=750010 (7 heights)
+- security-conformance::d10-l1-migration-benign-prose-filename-stage-admit [migration] expected=ADMIT
+      WIT-PROGRAM-MISMATCH   tx 371bf5e7b64a in[0] HASH160(witness pk) != P2WPKH program of 13ba8c1099dc:0
+- security-conformance::d11-0x13-voluntary-rebind-mode-none-exact-maturity-step3-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 7ce2e14cf3df (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 6c35fdafa652:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-0x13-voluntary-rebind-rotated-eff-pol-1-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 6c52ae500d9c (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output b10d4ed9761d:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-0x13-phase4b-same-block-0x10-cancel-on-b1-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 49208152649b (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-phase4b-same-block-0x10-cancel-on-b2-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx b18af5fcf98b (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 95c2a8022e12 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-0x0c-same-block-phase4-wins-no-burn [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 69b9438e3458 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 7954207fda5f (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-0x0c-intercept-phase3-wins-no-burn [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 0c726721abcd (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-awaiting-activation-allows-emergency-0x0c-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx c6cf9d17db7c (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 6b77ead433eb (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-awaiting-activation-forbids-second-0x13 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output ec69594fa91a:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 6dc5b9582a14 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[2] output ec69594fa91a:0 is superseded by update[3] but not marked spent
+- security-conformance::d11-0x13-b2-owner-changed-before-h13-restores-b1 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx f6141ec65392 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 24984a302123:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-0x13-b2-owner-changed-in-delay-restores-b1 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx c6dce7952472 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 09cb6df359eb:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-0x13-b2-premature-origin-in-delay-restores-b1 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx f4b40a80f211 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 2d8b643410f0:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-0x13-t-rebind-changes-b1-owner-policy-restores-b1 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 9f6e4acccf74 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-t-rebind-non-empty-value-restores-b1 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx f72d05c04211 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-t-rebind-bad-nversion-restores-b1 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-TX-VERSION        tx 1ccbc33b529d (version 2) spends a NAME_UPDATE output a0f0d931ea30:0 - only Namecoin-version (0x7100) txs may
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 8224d48bd962 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-t-offer-bad-nversion-restores-b1 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-TX-VERSION        tx 4f0935411ee3 (version 2) spends a NAME_FIRSTUPDATE output 1a2394efb60d:0 - only Namecoin-version (0x7100) txs may
+      NAME-TX-VERSION        tx 4f0935411ee3 (version 2) creates a NAME_UPDATE output - consensus requires version 0x7100
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx cfb71218b9b8 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 1a2394efb60d (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-0x13-phase1-h-self-gt-h-promo-emancipates-and-rebinds-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output 9353791989cd:0 locks 0 < 1000000 base units
+- security-conformance::d11-0x13-first-error-height-at-exact-deadline-isolated-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 7ce2e14cf3df (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 6c35fdafa652:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-0x13-resolve-name-before-h13-with-later-feh-admit [name_resolve] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 7ce2e14cf3df (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 6c35fdafa652:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-p01-verify-assent-active-b2-admit [assent] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 7ce2e14cf3df (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 6c35fdafa652:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-bnd-b2-corrupt-at-exact-h13-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 957a1d9b9e7e (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 329719aa0e72 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 4db6a616822e:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-bnd-b2-firstupdate-at-exact-h13-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx fdb7a76d3c30 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 3370e1321e2c (h=749600, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-bnd-b2-t-offer-at-exact-h13-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx ca9c510d47ea (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-bnd-b2-update-exact-expiry-gap-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 85188802f91d (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-EXPIRED-GAP       id/alice-v2 update[1] h=785400 is 36000 >= D=36000 blocks after update[0] h=749400 (name had expired)
+- security-conformance::d11-bnd-b2-t-offer-changes-policy-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx fde255f63e19 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-bnd-b2-expired-at-exact-h13-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 8d6e6f247663 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 772c68fe15ef (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-bnd-0x13-delay-exact-max-35000-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 4ec1442dba65 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 619d47a4f1ec:0 is superseded by update[2] but not marked spent
+- security-conformance::d11-bnd-p2cap-exact-boundary-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output 7b1d92d94b7d:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/bnd-p2cap-v3 NAME_FIRSTUPDATE tx 45f469d04b08 (h=749250, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-bnd-p2maj-exact-boundary-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output 8d9774b8b6bb:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/bnd-p2maj-brec NAME_FIRSTUPDATE tx ef5671ff434a (h=749150, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/bnd-p2maj-v3 NAME_FIRSTUPDATE tx 968300c36302 (h=749250, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000005000 > tip_header_time=2000004990
+- security-conformance::d11-bnd-p1cap-exact-boundary-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output 265ba9bec1d2:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/bnd-p1cap-v2 NAME_FIRSTUPDATE tx f86290930eff (h=749250, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d11-bnd-p1maj-exact-boundary-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output cf745f8895b7:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/bnd-p1maj-brec NAME_FIRSTUPDATE tx 0da896cccf97 (h=749050, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000005000 > tip_header_time=2000004990
+- security-conformance::d12-h1-pre-offer-b2-owner-rotation-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx b8c2bab674b8 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 24a9f015e44d (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[2] output f6ee2b9a4c18:0 is superseded by update[3] but not marked spent
+- security-conformance::d12-h1-non-sighash-all-0x13-inert-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx b82105797c26 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 947b821cf35a (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d12-h1-unknown-preimage-0x13-rescued-by-0x10-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx e8e50aa8fef8 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d12-h1-post-emancipation-0x13-0x10-cancel-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      VALUE-INFLATION        tx 7292168957ab outputs 1000000 sat > inputs 0 sat
+      NAME-GREEDY            name output 59cf014bb591:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/d12-em10-v2 NAME_FIRSTUPDATE tx e1b4887b61ab (h=749250, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d12-h1-invocation-after-cancelled-0x13-with-origin-bundle-admit [invocation] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 25a36767e632 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 4579a61ff4e9 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d12-mut-b2-step3-post-activation-exact-expiry-minus1-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 2e980af2239a (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output b77729d49c9e:0 is superseded by update[2] but not marked spent
+- security-conformance::d13-blk3-unknown-preimage-timely-0x10-before-mind-cancels [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 532ec926ba92 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 4f920dc6d5ff (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d13-h1a-canceled-0x13-eternal-notary-act-with-origin-bundle-admit [notary_act] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx f10ba7ef57bc (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx acd6d214a15d (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d13-h1b-repeated-0x13-after-b2-pre-offer-rotation-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output c8c28936aabc:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 6e9ae826b232 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx f7506feb66ac (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/d13-h1b-v3 update[1] output 6ea6dccefc83:0 is superseded by update[2] but not marked spent
+      (+ more: {'NAME-FIRSTUPDATE-NO-NAMENEW': 3})
+- security-conformance::d13-h10-clean-sighash-all-restores-writer-verified-admit [name_resolve] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/h10-restore NAME_FIRSTUPDATE tx 7baddab9f3bc (h=749900, firstupdate_self_funded=None) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/h10-restore update[1] output 6cdc3ef83e4f:0 is superseded by update[2] but not marked spent
+- security-conformance::d13-m10-termination-by-contract-arbiter-admit [termination] expected=ADMIT
+      WIT-PROGRAM-MISMATCH   tx a6562cf6fa99 in[0] SHA256(witnessScript) != P2WSH program of 90ba9f98630b:0
+- security-conformance::d13-mk-emancipation-self-renewal-at-exact-majority-block-time-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output 2e00194a99ba:0 locks 0 < 1000000 base units
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000000600 > tip_header_time=2000000540
+- security-conformance::d13-mk-automaton-steps-exact-budget-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 5291bdb3e740 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 2160955f0265:0 is superseded by update[2] but not marked spent
+- security-conformance::d14-b10-profile-w-p2wpkh-len2-non-sighash-all-burns-recovery [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 3190297fdc42 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-SPENT        id/alice-v1 active name output 2f6df15f20f4:0 is spent by confirmed tx cbea5c2b394b which is not in the name history
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 2a4354cabc2f (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d14-b10-0x0c-candidate-firstupdate-exact-hr-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 3190297fdc42 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-SPENT        id/alice-v1 active name output 2f6df15f20f4:0 is spent by confirmed tx cbea5c2b394b which is not in the name history
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 2a4354cabc2f (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d14-b10-0x0c-candidate-firstupdate-after-hr-aborted-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 3190297fdc42 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-SPENT        id/alice-v1 active name output 2f6df15f20f4:0 is spent by confirmed tx cbea5c2b394b which is not in the name history
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 2a4354cabc2f (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d14-b10-emancipation-cap-exact-height-boundary-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=1999990000 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749090)=1999990000 > tip_header_time=1795220000 although 749090 < tip_height=750100 (5 heights)
+- security-conformance::d14-b10-emancipation-majority-exact-time-boundary-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000003600 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749765)=2000000200 > tip_header_time=1795220000 although 749765 < tip_height=750100 (9 heights)
+- security-conformance::d14-b09-dual-party-0x0c-rescues-unknown-rebind-stalled [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx f04d9f08b2b8 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx abb2fde84d1b (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d14-m05-unknown-preimage-delay-over-35000-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 9f8d35fff55e (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 2be113b43595 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d16-h12-voluntary-rebind-delay-35001-namecoin-profile-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx a07ec1c4fd46 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 16bbac749b9d (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 8ae19542d260:0 is superseded by update[2] but not marked spent
+- security-conformance::d17-dec2-0x13-forged-b2-rescued-by-0x0c-shown-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx f19b0b5f3d1d (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx d139932236bc (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d17-dec2-0x13-forged-b2-rescued-by-0x0c-hidden-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx f19b0b5f3d1d (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx d139932236bc (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d17-dec2-0x13-unregistered-b2-reg-inert-b1-survives [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx b23d0b445d4b (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 622fea27b1c6 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d17-dec6d-termination-0x08-seal-spend-profile-w-admit [termination] expected=ADMIT
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice NAME_FIRSTUPDATE tx 845ebd8c0fd0 (h=748000, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-SPENT        id/alice update[0] output 845ebd8c0fd0:0 spent_by 6ef6463e483f, not by the next update d64a8e1b13e9
+- security-conformance::d17-mut-confirmed-height-zero-admit [seal] expected=ADMIT
+      TX-EMPTY-INPUTS        tx e7e435762ae7 carries an explicitly empty inputs[] list
+- security-conformance::d17-mut-ga-ttl-259200-admit [assent] expected=ADMIT
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749956)=1795220100 > tip_header_time=1795220000 although 749956 < tip_height=750100 (1 heights)
+- security-conformance::d17-mut-ga-guardian-name-missing-refuse [origin_status] expected=ADMIT_WARD
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749956)=1795220100 > tip_header_time=1795220000 although 749956 < tip_height=750100 (1 heights)
+- security-conformance::d17-mut-ga-guardian-rebound-unverified-refuse [origin_status] expected=ADMIT_WARD
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749956)=1795220100 > tip_header_time=1795220000 although 749956 < tip_height=750100 (1 heights)
+- security-conformance::d17-mut-ga-guardian-no-grant-role-refuse [origin_status] expected=ADMIT_WARD
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749956)=1795220100 > tip_header_time=1795220000 although 749956 < tip_height=750100 (1 heights)
+- security-conformance::d17-mut-ga-journal-closure-gt-hc-admit [assent] expected=ADMIT
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749956)=1795220100 > tip_header_time=1795220000 although 749956 < tip_height=750100 (1 heights)
+- security-conformance::d17-mut-trace-slot-0x0e-depth-6-of-6-admit [assent] expected=ADMIT
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749951)=1795220100 > tip_header_time=1795220000 although 749951 < tip_height=750100 (2 heights)
+- security-conformance::d17-mut-trace-slot-pending-to-vacant-depth-5-stays-pending [origin_status] expected=ADMIT_WARD
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749946)=1795220100 > tip_header_time=1795220000 although 749946 < tip_height=750100 (2 heights)
+- security-conformance::d17-mut-trace-slot-pending-to-vacant-depth-6-returns-vacant [origin_status] expected=ADMIT_WARD
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220100 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(749946)=1795220100 > tip_header_time=1795220000 although 749946 < tip_height=750100 (2 heights)
+- security-conformance::d17-mut-0x13-delay-min-144-promotes [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx ab8c4c18aa8f (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 5a5d15c153c0:0 is superseded by update[2] but not marked spent
+      OBS-PEER               healthy peer 'peer-1' hash_at_tip != tip_hash
+      OBS-PEER               healthy peer 'peer-1' height 749800 > tip_height 749754
+      OBS-HEALTH             best_header_height - tip_height = 46 > LAG=1
+- security-conformance::d17-mut-0x13-delay-max-35000-promotes [origin_status] expected=ADMIT_AUTONOMOUS
+      BLK-HEADER-BELOW-TIP   best_header_height=749800 < tip_height=784610
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 8476ef9f2647 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 26827503c05d:0 is superseded by update[2] but not marked spent
+      OBS-PEER               healthy peer 'peer-1' hash_at_tip != tip_hash
+- security-conformance::d17-mut-b2-offer-at-exact-h13-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 5cb5558c7384 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output bc4a32d4fdaf:0 is superseded by update[2] but not marked spent
+- security-conformance::d17-mut-b2-owner-rotated-at-exact-h13-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 2e5783c59768 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx c38e560ee9dc (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output f53b49bdaec3:0 is superseded by update[2] but not marked spent
+- security-conformance::d17-mut-b2-exact-expiry-gap-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 7263379efb3c (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 6723b72ee989 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-EXPIRED-GAP       id/alice-v2 update[1] h=785400 is 36000 >= D=36000 blocks after update[0] h=749400 (name had expired)
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output a18572914989:0 is superseded by update[2] but not marked spent
+- security-conformance::d17-mut-b2-exact-tail-expiry-at-promo-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-COIN-UNSPENT      id/alice-v1 update[1] output f2c71b9fca90:0 is superseded by update[2] but not marked spent
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 79835cc62bec (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d17-mut-b2-bad-origin-at-exact-promo-height-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 103ddc74a025 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output cfd684c97277:0 is superseded by update[2] but not marked spent
+- security-conformance::d17-mut-b2-offer-idx-owner-mismatch-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 43be401efdcd (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 8fab132a3ae5 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 217057cb6814:0 is superseded by update[2] but not marked spent
+- security-conformance::d17-mut-0x13-max-bindings-cap-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 5db5c243a23e (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d17-mut-automaton-inert-0x13-immune-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output 30811c061a97:0 locks 0 < 1000000 base units
+      NAME-GREEDY            name output 34ec078e53e0:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 8e50cda8afdb (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output b235a5f7ef46:0 is superseded by update[2] but not marked spent
+      (+ more: {'NAME-GREEDY': 9})
+- security-conformance::d17-mut-0x10-cancel-rebind-rec-spent-at-exact-b1 [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-COIN-SPENT        id/alice-v1 active name output ea269eb91293:0 is spent by confirmed tx 1c259147c765 which is not in the name history
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx c18faa2574be (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 4eebf0f89fbc:0 is superseded by update[2] but not marked spent
+- security-conformance::d17-mut-0x0c-unknown-two-cont-outputs-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output c66659f963c0:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 04b57cbfe2d4 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output f43d4940cf09:0 is superseded by update[2] but not marked spent
+- security-conformance::d17-mut-0x10-state3-cancel-at-exact-cap-h-locked-out [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output 0f4cd2101f25:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 83a6273b4a16 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/child-leo update[2] output 0f4cd2101f25:0 is superseded by update[3] but not marked spent
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220300 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(750070)=1795220300 > tip_header_time=1795220000 although 750070 < tip_height=750100 (2 heights)
+- security-conformance::d17-mut-0x10-state3-cancel-before-cap-h-cancels [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output 591e262ac114:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 83a6273b4a16 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/child-leo update[2] output 591e262ac114:0 is superseded by update[3] but not marked spent
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220300 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(750070)=1795220300 > tip_header_time=1795220000 although 750070 < tip_height=750100 (2 heights)
+- security-conformance::d17-mut-0x10-same-block-as-emancipation-locked-out [origin_status] expected=ADMIT_AUTONOMOUS
+      BLK-HEADER-BELOW-TIP   best_header_height=750100 < tip_height=750120
+      NAME-GREEDY            name output 153f382e2c54:0 locks 0 < 1000000 base units
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220200 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(750000)=1795220200 > tip_header_time=1795220000 although 750000 < tip_height=750120 (2 heights)
+      OBS-PEER               healthy peer 'peer-1' hash_at_tip != tip_hash
+- security-conformance::d18-dec2-0x13-unconsented-t-offer-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 9ddd0f1ab187 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d18-dec2-0x13-same-height-phase2b-activation-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx c44aaffaa625 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx dd45dcdc7ed8 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output a05c09e580c6:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-dec1c-0x0b-notary-does-not-kill-0x14-spine-admit [log_checkpoint] expected=ADMIT
+      NAME-GREEDY            name output 43b873fb672b:0 locks 0 < 1000000 base units
+- security-conformance::d19-dec1d-0x0b-log-seal-pre-hc-frozen-eol-admit [log_checkpoint] expected=ADMIT
+      NAME-GREEDY            name output 3c8b764d0d72:0 locks 0 < 1000000 base units
+- security-conformance::d19-dec2b-self-sufficient-b3-omitting-b2-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 665c24588778 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 03faecdc3833 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v3 update[1] output 8d4a051be8a4:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-dec2c-post-maturity-b2-key-rotation-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx abca42310eb5 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 961504dc6a8c (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output a82c37645a0f:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-dec3b-hostile-b1-0x15-does-not-brick-0x0c-recovery-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-GREEDY            name output fa54dbbde84b:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 492f4c525bd9 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx e00e7050eb43 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-dec10b-boundary-class1-3600-admit [chain_obs] expected=ADMIT
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220000 > tip_header_time=1795216410
+      MTP-GT-TIP-HEADER      MTP(748000)=1795220000 > tip_header_time=1795216410 although 748000 < tip_height=750010 (7 heights)
+- security-conformance::d19-dec10b-boundary-class2-5400-admit [chain_obs] expected=ADMIT
+      MTP-TIP-GT-HEADER      tip_median_time_past=1795220000 > tip_header_time=1795214610
+      MTP-GT-TIP-HEADER      MTP(748000)=1795220000 > tip_header_time=1795214610 although 748000 < tip_height=750010 (7 heights)
+- security-conformance::d19-mc3-em-state3-lockout-empty-updates-before-hq [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 83a6273b4a16 (h=749010, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-em-state3-lockout-latest-is-init-spk [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 83a6273b4a16 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-b2inv-exact-h-offer-spk-mismatch-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 7560f91cb78f (h=749450, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[2] output 11f9f665eb11:0 is superseded by update[3] but not marked spent
+- security-conformance::d19-mc3-b2inv-idx0-authorship-guard-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx b2d3501552a9 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx a433388fb7f8 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[0] output a433388fb7f8:0 is superseded by update[1] but not marked spent
+- security-conformance::d19-mc3-b2inv-pre-offer-custody-broken-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx f4699395be2e (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 806ee0a02c3f (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[2] output e5d4132e9981:0 is superseded by update[3] but not marked spent
+- security-conformance::d19-mc3-0x10-broken-custody-chain-ignored-rec-promotes [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-COIN-SPENT        id/alice-v1 update[1] output fa542b3c3b1c:0 spent_by c41450f4ad0c, not by the next update 22f85773dda2
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 97d65291f9f3 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-0x10-non-owner-authored-same-block-ignored [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx ce1f1fdaf747 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx dffce06fc252 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-0x10-voluntary-rebind-same-block-as-emancipation-cancels [origin_status] expected=ADMIT_AUTONOMOUS
+      VALUE-INFLATION        tx c506584c2c61 outputs 1000000 sat > inputs 0 sat
+      NAME-GREEDY            name output b50227530145:0 locks 0 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/leo-v2-49 NAME_FIRSTUPDATE tx 4b94ffa8dd4e (h=749990, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-idx-non-owner-malformed-slnk-inert-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-COIN-UNSPENT      id/alice-v1 update[2] output 3bcedbb378fd:0 is superseded by update[3] but not marked spent
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 1f02254007fb (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-collect-0x13-pre-hbind-ignored-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx fa7662e98838 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-SPENT        id/alice-v1 active name output 9e1f3940eaa9:0 is spent by confirmed tx af92cb989d67 which is not in the name history
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx fa6566181567 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-v13-b2-spk-change-at-exact-h13-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 42a30510bd05 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[0] output 42a30510bd05:0 is superseded by update[1] but not marked spent
+      NAME-COIN-UNSPENT      id/alice-v2 update[2] output ed6965f59663:0 is superseded by update[3] but not marked spent
+- security-conformance::d19-mc3-v13-consent-outpoint-vout-zero-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx e5ae7fdaf430 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 13c09f302537 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-v13-u13-version2-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx ecb469869b40 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 3527855fb9b8:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-mc3-v13-tx13-bad-witness-w-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      WIT-SCRIPTSIG          tx 053644ccd7ee in[0] spends native P2WPKH with non-empty scriptSig
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx cf7f77ce6d78 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 60426c73a057:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-mc3-v13-t-offer-non-owner-authored-rejected [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx e5bab8297210 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output ed4014d7ead2:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-mc3-apply-0x10-rec-no-cancel-zero-step-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx f07da0d5b2e4 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx f4036e579d78 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-apply-0x10-reb-no-cancel-zero-step-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 5b59bd62253c (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 71498c4857f1 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 3c93dd28848f:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-mc3-pending-reb-b2-truncated-post-cancel-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx a98a42fdbf78 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx e99b125b9dc3 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-pending-reb-b2-unavail-post-cancel-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 4ebbfd74ca49 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 1e53a293bd87:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-mc3-pending-reb-b2-fwd-0x15-post-cancel-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v1 NAME_FIRSTUPDATE tx 8ed4e1cdeb8e (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 46bd7c184465 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-rec-seal-257-hops-burns-admit [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-COIN-SPENT        id/alice-v1 active name output 3f8a0f2ce733:0 is spent by confirmed tx 63592676e51f which is not in the name history
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx e0c5cc648ad6 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- security-conformance::d19-mc3-s3-invariant-lo-bound-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 2b1d5a5a7290 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output ddd3e5b25e78:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-mc3-s3-invariant-hi-bound-refuse [origin_status] expected=ADMIT_AUTONOMOUS
+      NAME-FIRSTUPDATE-NO-NAMENEW id/alice-v2 NAME_FIRSTUPDATE tx 486a839e99d9 (h=749400, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+      NAME-COIN-UNSPENT      id/alice-v2 update[1] output 5c65182b0974:0 is superseded by update[2] but not marked spent
+- security-conformance::d19-mc3-emanc-rec-both-maj-and-cap-not-by-maj [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000000050 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(750154)=2000000050 > tip_header_time=1795220000 although 750154 < tip_height=750200 (1 heights)
+- security-conformance::d19-mc3-emanc-handover-both-maj-and-cap-not-by-maj [origin_status] expected=ADMIT_AUTONOMOUS
+      MTP-TIP-GT-HEADER      tip_median_time_past=2000000050 > tip_header_time=1795220000
+      MTP-GT-TIP-HEADER      MTP(750004)=2000000050 > tip_header_time=1795220000 although 750004 < tip_height=750010 (1 heights)
+- trace-02-guardian-succession-assent::trace-02#name_recovery:branch_a_timely_0x10_cancel_restores_b1 [trace] expected=ADMIT
+      NAME-GREEDY            name output 256b4b73ccf5:0 locks 1000 < 1000000 base units
+      NAME-GREEDY            name output 475d62a21519:0 locks 1000 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 351061827fb3 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+- trace-02-guardian-succession-assent::trace-02#name_recovery:branch_b_post_delay_recovery_promotes_b3 [trace] expected=ADMIT
+      NAME-GREEDY            name output 256b4b73ccf5:0 locks 1000 < 1000000 base units
+      NAME-GREEDY            name output 475d62a21519:0 locks 1000 < 1000000 base units
+      NAME-FIRSTUPDATE-NO-NAMENEW id/child-leo NAME_FIRSTUPDATE tx 351061827fb3 (h=749005, firstupdate_self_funded=True) lists 1 input(s), none spends an OP_NAME_NEW output
+total POSITIVE ChainViews with hard violations: 139
+
+==============================================================================================================
+7. REFUSE / UNCERTAIN ChainViews with hard violations: rule x expected_refusal (is the violation the tested cause?)
+==============================================================================================================
+ABI-SCHEMA               WIRE_MEMBER                    17  e.g. constraints-and-schemas::negative_chainview_schema_fixtures#chainview-missing-txindex; constraints-and-schemas::negative_chainview_schema_fixtures#chainview-missing-in-ibd; constraints-and-schemas::negative_chainview_schema_fixtur
+BLK-ABOVE-TIP            CRED_ANCHOR_MISSING             1  e.g. security-conformance::d19-mc1-tx-confirmed-height-gt-tip-refuse
+BLK-ABOVE-TIP            JOURNAL_FENCED                  1  e.g. security-conformance::d19-mc6-inv-closure-fence-ward-guardian-0x0b-refuse
+BLK-ABOVE-TIP            WIRE_SIGNATURE                  1  e.g. security-conformance::d19-mc6-ward-grant-wrong-guardian-key-refuse
+BLK-HASH-CONFLICT        CHAIN_DEPTH_INSUFFICIENT        1  e.g. security-conformance::d17-bs4-orphan-issuance-block-hash-refuse
+BLK-HASH-CONFLICT        CHAIN_OBSERVATION_VOID          1  e.g. security-conformance::d17-mut-chain-obs-tip-blocks-height-mismatch-refuse
+BLK-TIP-MISMATCH         CHAIN_OBSERVATION_VOID          1  e.g. security-conformance::d17-mut-chain-obs-tip-blocks-height-mismatch-refuse
+MTP-ABOVE-TIP            CHAIN_FRAME_INVALID             1  e.g. security-conformance::d19-mc2-policy-compromised-hc-gt-inc-refuse
+MTP-ABOVE-TIP            CHAIN_TIP_STALE                 1  e.g. security-conformance::d20-fix23-risk-class1-mail-send-4000s-tip-age-refuse
+MTP-ABOVE-TIP            GUARDIAN_INACTIVE              14  e.g. security-conformance::d17-mut-0x0e-csv-nonempty-scriptsig-refuse; security-conformance::d17-mut-0x0e-csv-missing-sequence-refuse; security-conformance::d17-mut-0x0e-csv-short-wit-len3-refuse
+MTP-ABOVE-TIP            NAME_HISTORY_UNAVAILABLE        1  e.g. security-conformance::d19-mc2-resolve-name-unavail-at-exact-height-refuse
+MTP-ABOVE-TIP            NAME_OWNER_MISMATCH             1  e.g. security-conformance::d19-mc2-resolve-role-future-unsup-script-refuse
+MTP-ABOVE-TIP            ORIGIN_STATUS_INCOMPLETE        1  e.g. security-conformance::d17-mut-state3-truncated-tail-cap-eq-eff-start-lock-refuse
+MTP-CONFLICT             CHAIN_DEPTH_INSUFFICIENT        1  e.g. security-conformance::d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse
+MTP-CONFLICT             CHAIN_FRAME_INVALID             4  e.g. security-conformance::d12-b8-unchanged-rec-after-rotation-not-fraud-refuse; security-conformance::d12-mut-state-rec-inc-bad-batch-proof-refuse; security-conformance::d12-mut-state-rec-inc-malformed-dict-refuse
+MTP-CONFLICT             CHAIN_MISMATCH                  4  e.g. security-conformance::d19-mc1-bind-chain-wpos-nonzero; security-conformance::d19-mc1-bind-chain-explicit-wc; security-conformance::d19-mc6-cfw-contract-genesis-mismatch-via-fed-refuse
+MTP-CONFLICT             CONTRACT_ASSENT_INVALID         1  e.g. security-conformance::d12-h5-assent-mempool-role-rotation-without-rbh-refuse
+MTP-CONFLICT             CONTRACT_CONFIG_MISMATCH        1  e.g. security-conformance::d19-mc6-cfw-fw-vs-contract-config-mismatch-via-fed-refuse
+MTP-CONFLICT             CRED_ISSUER_CLOSED              5  e.g. security-conformance::d10-m1-grant-0x0b-exact-hc-live-and-persisted-refuse#steps[0]:live-grant-0x0b-at-exact-hc; security-conformance::d10-m1-notary-0x0b-at-hc-refuse; security-conformance::d11-release-0x0b-break-exact-hc-closed
+MTP-CONFLICT             GUARDIAN_INACTIVE              11  e.g. security-conformance::d17-mut-0x0e-csv-nonempty-scriptsig-refuse; security-conformance::d17-mut-0x0e-csv-missing-sequence-refuse; security-conformance::d17-mut-0x0e-csv-short-wit-len3-refuse
+MTP-CONFLICT             JOURNAL_LOST                    2  e.g. security-conformance::d19-mc1-j-lh-non-dict; security-conformance::d19-mc1-j-lh-bad-peaks-type
+MTP-CONFLICT             ORIGIN_BINDING_INVALID         16  e.g. security-conformance::d11-0x13-assert-superseded-b1-refuse; security-conformance::d11-p01-verify-assent-superseded-b1-refuse-binding-invalid; security-conformance::d12-h1-post-step3-b2-corrupted-refuse
+MTP-CONFLICT             ORIGIN_STATUS_INCOMPLETE       11  e.g. security-conformance::d11-0x13-first-error-height-inside-window-incomplete; security-conformance::d11-0x13-resolve-name-at-h13-without-origin-incomplete; security-conformance::d12-mut-0x13-automaton-step-cap-incomplete
+MTP-CONFLICT             ORIGIN_UNVERIFIED               1  e.g. security-conformance::d20-a-fix07-depth9-origin-refuse
+MTP-CONFLICT             RECOVERY_FORBIDDEN              2  e.g. security-conformance::d11-0x13-delay-window-exact-minus1-refuse; security-conformance::d11-bnd-0x13-at-exact-eval-h-pending-recovery-forbidden
+MTP-CONFLICT             SEAL_SPENT                      1  e.g. security-conformance::d19-mc6-cfw-contract-closure-via-fed-refuse
+MTP-CONFLICT             SESSION_INVALID                 1  e.g. security-conformance::d10-b2-bearer-0x0b-exact-hc-live-and-persisted-refuse#steps[1]:live-0x0b-at-exact-hc
+MTP-CONFLICT             WIRE_TYPE                       2  e.g. security-conformance::d19-mc6-cfw-contract-bad-wire-via-fed-refuse; security-conformance::d19-mc6-cfw-fw-bad-wire-via-fed-refuse
+MTP-DECREASING           CHAIN_DEPTH_INSUFFICIENT        1  e.g. security-conformance::d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse
+MTP-DECREASING           CHAIN_FRAME_INVALID            13  e.g. security-conformance::d10-h3-name-history-0x06-frame-invalid; security-conformance::d10-h3-name-history-malformed-0x0b-frame-invalid; security-conformance::d10-h3-name-history-bad-loc-type-frame-invalid
+MTP-DECREASING           CHAIN_MISMATCH                  2  e.g. security-conformance::d19-mc6-cfw-contract-genesis-mismatch-via-fed-refuse; security-conformance::d19-mc6-cfw-fw-genesis-mismatch-via-fed-refuse
+MTP-DECREASING           CHAIN_TIP_STALE                 1  e.g. security-conformance::d20-fix23-risk-class1-mail-send-4000s-tip-age-refuse
+MTP-DECREASING           CHAIN_TX_CONSTRUCTION           3  e.g. security-conformance::d19-mc4-assent-contract-anchor-bad-witness-refuse; security-conformance::d19-mc6-cfw-fw-anchor-bad-witness-w-refuse; security-conformance::d19-mc6-cfw-contract-anchor-bad-witness-w-refuse
+MTP-DECREASING           CONTRACT_CONFIG_MISMATCH        1  e.g. security-conformance::d19-mc6-cfw-fw-vs-contract-config-mismatch-via-fed-refuse
+MTP-DECREASING           CONTRACT_TERMS_MISMATCH         1  e.g. security-conformance::d19-mc6-party-matches-actor-no-role-pol-refuse
+MTP-DECREASING           CRED_ANCHOR_MISSING             1  e.g. security-conformance::d19-mc1-tx-confirmed-height-gt-tip-refuse
+MTP-DECREASING           CRED_ISSUER_CLOSED              7  e.g. security-conformance::d9-b1-ward-assent-0x0b-grant-hc-exact-refuse; security-conformance::d9-b1-ward-assent-0x0b-grant-hc-plus-1-refuse; security-conformance::d10-m1-statement-0x0b-compromised-refuse
+MTP-DECREASING           GUARDIAN_INACTIVE               4  e.g. security-conformance::d10-m6-ward-approvals-pass1-inactive-beats-pass2-0x0b; security-conformance::d17-mut-trace-slot-0x0e-depth-5-of-6-refuse; security-conformance::d17-mut-trace-slot-active-to-vacant-depth-5-stays-active
+MTP-DECREASING           NAME_HISTORY_UNAVAILABLE        3  e.g. security-conformance::d11-bnd-resolve-name-at-height-eq-feh-unavailable; security-conformance::d11-bnd-resolve-name-truncated-at-height-lt-feh-unavailable; security-conformance::d19-mc2-resolve-name-unavail-at-exact-height-refuse
+MTP-DECREASING           NAME_OWNER_MISMATCH             1  e.g. security-conformance::d19-mc2-resolve-role-future-unsup-script-refuse
+MTP-DECREASING           ORIGIN_STATUS_INCOMPLETE        6  e.g. security-conformance::d10-f3-name-history-0x13-critical-reserved-incomplete; security-conformance::d10-f3-name-history-0x15-critical-reserved-incomplete; security-conformance::d11-mut-grant-unresolved-0x13-without-origin-incomplet
+MTP-DECREASING           RECOVERY_FORBIDDEN              2  e.g. security-conformance::d13-mk-unknown-preimage-0x13-before-deadline-incomplete; security-conformance::d14-b09-second-0x13-during-unknown-preimage-stalls-immediately
+MTP-DECREASING           SEAL_SPENT                      1  e.g. security-conformance::d19-mc6-cfw-contract-closure-via-fed-refuse
+MTP-DECREASING           WIRE_SIGNATURE                  1  e.g. security-conformance::d19-mc6-hist-role-pol-mismatch-signed-old-refuse
+MTP-DECREASING           WIRE_TYPE                       2  e.g. security-conformance::d19-mc6-cfw-contract-bad-wire-via-fed-refuse; security-conformance::d19-mc6-cfw-fw-bad-wire-via-fed-refuse
+MTP-GT-TIP-HEADER        CHAIN_TIP_STALE                 7  e.g. refusal-coverage-matrix::CHAIN_TIP_STALE; security-conformance::bnd-chain-obs-rc1-tip-age-3601-refuse; security-conformance::bnd-chain-obs-rc2-tip-age-5401-refuse
+MTP-GT-TIP-HEADER        GUARDIAN_INACTIVE              14  e.g. security-conformance::d17-mut-0x0e-csv-nonempty-scriptsig-refuse; security-conformance::d17-mut-0x0e-csv-missing-sequence-refuse; security-conformance::d17-mut-0x0e-csv-short-wit-len3-refuse
+MTP-GT-TIP-HEADER        GUARDIAN_TRANSFER_PENDING       2  e.g. security-conformance::d10-h5-childhood-0x0c-before-majority-no-auto-emancipation; security-conformance::d10-m9-emancipation-0x0c-overlapping-guardian-pubkey-refuse
+MTP-GT-TIP-HEADER        NAME_OWNER_MISMATCH             1  e.g. security-conformance::d19-mc2-resolve-role-future-unsup-script-refuse
+MTP-GT-TIP-HEADER        ORIGIN_STATUS_INCOMPLETE        1  e.g. security-conformance::d17-mut-state3-truncated-tail-cap-eq-eff-start-lock-refuse
+MTP-GT-TIP-HEADER        QUOTA_CLOCK_REGRESSION          1  e.g. security-conformance::d10-h9-bearer-args-schema-and-seconds-clock-regression-refuse#steps[4]:sec-clock-regression
+MTP-GT-TIP-HEADER        RECOVERY_FORBIDDEN              1  e.g. security-conformance::d8-r2g05-non-retroactive-0x10-before-t-stays-cancelled-after-t
+MTP-GT-TIP-HEADER        SESSION_INVALID                 1  e.g. security-conformance::d10-b2-bearer-after-grant-rotation-refuse#steps[1]:after-rotation
+MTP-TIP-GT-HEADER        CHAIN_TIP_STALE                 6  e.g. refusal-coverage-matrix::CHAIN_TIP_STALE; security-conformance::bnd-chain-obs-rc1-tip-age-3601-refuse; security-conformance::bnd-chain-obs-rc2-tip-age-5401-refuse
+MTP-TIP-GT-HEADER        GUARDIAN_TIME_BOUNDARY          1  e.g. security-conformance::d7-bnd-majority-mtp-eq-t-refuse
+MTP-TIP-GT-HEADER        GUARDIAN_TRANSFER_PENDING       4  e.g. security-conformance::d7-bnd-majority-tlow-eq-t-with-mtp-eq-t-emancipates; security-conformance::d8-1b-person-majority-custodian-transfer-without-capacity-refuse; security-conformance::d10-h5-childhood-0x0c-before-majority-no-auto
+MTP-TIP-GT-HEADER        QUOTA_CLOCK_REGRESSION          1  e.g. security-conformance::d10-h9-bearer-args-schema-and-seconds-clock-regression-refuse#steps[4]:sec-clock-regression
+MTP-TIP-GT-HEADER        RECOVERY_FORBIDDEN              1  e.g. security-conformance::d8-r2g05-non-retroactive-0x10-before-t-stays-cancelled-after-t
+MTP-TIP-GT-HEADER        SESSION_INVALID                 1  e.g. security-conformance::d10-b2-bearer-after-grant-rotation-refuse#steps[1]:after-rotation
+NAME-BLOCK-UNBOUND       NAME_HISTORY_UNAVAILABLE        1  e.g. security-conformance::d19-mc2-name-orphan-update-block
+NAME-BLOCK-UNBOUND       WIRE_MEMBER                     1  e.g. constraints-and-schemas::negative_chainview_schema_fixtures#chainview-name-update-nonhex-output-script
+NAME-COIN-SPENT          CHAIN_FRAME_INVALID             1  e.g. security-conformance::d17-dec6d-termination-0x08-unrelated-spend-refuse
+NAME-COIN-SPENT          CHAIN_MISMATCH                  2  e.g. security-conformance::d19-mc3-promote-rec-bad-network-refuse; security-conformance::d19-mc3-promote-rec-bad-genesis-refuse
+NAME-COIN-SPENT          GUARDIAN_QUORUM_UNMET           1  e.g. security-conformance::d13-mk-termination-guardian-approvals-for-autonomous-origin-refuse
+NAME-COIN-SPENT          ORIGIN_BINDING_INVALID          5  e.g. security-conformance::d19-mc3-promote-rec-bad-origin-id-refuse; security-conformance::d19-mc3-promote-rec-bad-supersedes-refuse; security-conformance::d19-mc3-promote-rec-bad-next-vout-refuse
+NAME-COIN-SPENT          ORIGIN_STATUS_INCOMPLETE        8  e.g. security-conformance::d14-b10-0x0c-candidate-name-history-missing-incomplete; security-conformance::d14-b09-indexed-events-excludes-exact-first-error-height; security-conformance::d17-mut-0x10-cancel-rebind-rec-spent-before-b1
+NAME-COIN-SPENT          RECOVERY_FORBIDDEN              1  e.g. security-conformance::d13-mk-rebound-pin-at-exact-h13-boundary-refuse
+NAME-COIN-UNSPENT        CONTRACT_ASSENT_INVALID         2  e.g. security-conformance::d12-h5-assent-mempool-role-rotation-without-rbh-refuse; security-conformance::d14-b10-assent-origin-party-name-mismatch-refuse
+NAME-COIN-UNSPENT        ORIGIN_BINDING_INVALID         22  e.g. security-conformance::d11-0x13-assert-superseded-b1-refuse; security-conformance::d11-p01-verify-assent-superseded-b1-refuse-binding-invalid; security-conformance::d11-bnd-b2-step3-exact-expiry-gap-refuse
+NAME-COIN-UNSPENT        ORIGIN_STATUS_INCOMPLETE       13  e.g. security-conformance::d11-0x13-first-error-height-inside-window-incomplete; security-conformance::d11-0x13-resolve-name-at-h13-without-origin-incomplete; security-conformance::d12-mut-0x13-automaton-step-cap-incomplete
+NAME-COIN-UNSPENT        RECOVERY_FORBIDDEN              3  e.g. security-conformance::d11-0x13-delay-window-exact-minus1-refuse; security-conformance::d11-0x13-phase3-0x10-cancel-assert-b2-refuse; security-conformance::d11-bnd-0x13-at-exact-eval-h-pending-recovery-forbidden
+NAME-EXPFLAG             CRED_ISSUER_CLOSED              1  e.g. security-conformance::d20-fix11-0x0b-log-seal-survives-name-expired-refuse
+NAME-EXPIRED-GAP         ORIGIN_BINDING_INVALID          2  e.g. security-conformance::d11-bnd-b2-step3-exact-expiry-gap-refuse; security-conformance::d19-mc3-s3-post-mat-expired-gap-refuse
+NAME-FIRSTOP             NAME_HISTORY_UNAVAILABLE        1  e.g. security-conformance::d19-mc2-name-u0-not-firstupdate
+NAME-FIRSTUPDATE-NO-NAMENEW CHAIN_FRAME_INVALID             1  e.g. security-conformance::d12-mut-0x13-collect-malformed-slnk-frame-invalid
+NAME-FIRSTUPDATE-NO-NAMENEW CHAIN_MISMATCH                  2  e.g. security-conformance::d19-mc3-promote-rec-bad-network-refuse; security-conformance::d19-mc3-promote-rec-bad-genesis-refuse
+NAME-FIRSTUPDATE-NO-NAMENEW CONTRACT_ASSENT_INVALID         2  e.g. security-conformance::d12-h5-assent-mempool-role-rotation-without-rbh-refuse; security-conformance::d14-b10-assent-origin-party-name-mismatch-refuse
+NAME-FIRSTUPDATE-NO-NAMENEW GUARDIAN_QUORUM_UNMET           1  e.g. security-conformance::d13-mk-termination-guardian-approvals-for-autonomous-origin-refuse
+NAME-FIRSTUPDATE-NO-NAMENEW ORIGIN_BINDING_INVALID         30  e.g. security-conformance::d11-0x13-awaiting-activation-refuse-binding-invalid; security-conformance::d11-0x13-assert-superseded-b1-refuse; security-conformance::d11-0x13-invalid-preimage-rejected-b1-survives
+NAME-FIRSTUPDATE-NO-NAMENEW ORIGIN_STATUS_INCOMPLETE       30  e.g. security-conformance::d11-0x13-preimage-withheld-incomplete; security-conformance::d11-0x13-first-error-height-inside-window-incomplete; security-conformance::d11-0x13-resolve-name-at-h13-without-origin-incomplete
+NAME-FIRSTUPDATE-NO-NAMENEW RECOVERY_FORBIDDEN              7  e.g. refusal-coverage-matrix::RECOVERY_FORBIDDEN; security-conformance::d11-0x13-delay-window-exact-minus1-refuse; security-conformance::d11-0x13-phase3-0x10-cancel-assert-b2-refuse
+NAME-LINEAR              NAME_HISTORY_UNAVAILABLE        2  e.g. security-conformance::branch-name-first-update-reg-mismatch; security-conformance::branch-name-broken-update-chain
+NAME-LINEAR              NAME_WRITER_UNVERIFIED          1  e.g. security-conformance::d19-mc2-auth-prev-vout-mismatch
+NAME-MULTI               CRED_REVOKED_FOR_CAUSE          2  e.g. security-conformance::d8-mk-credential-persisted-closure; security-conformance::d8-mk-notary-persisted-closure
+NAME-MULTI               GUARDIAN_INACTIVE               1  e.g. security-conformance::branch-ward-duplicate-guardian-registration
+NAME-MULTI               MANIFEST_MISMATCH               1  e.g. security-conformance::d14-b05-certset-head-issuer-mismatch-refuse
+NAME-MULTI               ORIGIN_BINDING_INVALID          1  e.g. security-conformance::d19-mc3-cand-fin-bad-name-refuse
+NAME-ORDER               NAME_HISTORY_UNAVAILABLE        1  e.g. security-conformance::d19-mc2-issuer-custody-unavail
+NAME-ORDER               ORIGIN_BINDING_INVALID          1  e.g. security-conformance::d19-mc3-em-state3-lockout-uncompilable-latest-owner
+NAME-ORDER               ORIGIN_STATUS_INCOMPLETE        2  e.g. security-conformance::d19-mc3-b2inv-idx0-expiry-guard-incomplete; security-conformance::d19-mc3-v13-b2-fu-exact-h13-incomplete
+NAME-REG                 NAME_HISTORY_UNAVAILABLE        2  e.g. security-conformance::branch-name-first-update-reg-mismatch; security-conformance::branch-name-registration-mismatch-u0
+NAME-SCRIPT              CHAIN_SCRIPT_UNSUPPORTED        1  e.g. security-conformance::branch-name-script-wrong-name
+NAME-SCRIPT              NAME_HISTORY_UNAVAILABLE        3  e.g. security-conformance::d8-mk-resolve-name-corrupt-hist-script; security-conformance::d11-bnd-resolve-name-at-height-eq-feh-unavailable; security-conformance::d11-bnd-resolve-name-truncated-at-height-lt-feh-unavailable
+NAME-SCRIPT              WIRE_MEMBER                     1  e.g. constraints-and-schemas::negative_chainview_schema_fixtures#chainview-name-update-nonhex-output-script
+NAME-TX-INPUT            CRED_ISSUER_CLOSED              7  e.g. security-conformance::d17-mut-0x0b-hc-eq-reg-height-compromised-refuse; security-conformance::d17-mut-term-party-0x0b-compromised-refuse; security-conformance::d19-dec1d-0x0b-log-seal-post-hc-refuse-closed
+NAME-TX-INPUT            GUARDIAN_INACTIVE               1  e.g. security-conformance::d17-mut-ga-0x0b-compromised-refuse
+NAME-TX-INPUT            GUARDIAN_QUORUM_UNMET           1  e.g. security-conformance::d13-mk-termination-guardian-approvals-for-autonomous-origin-refuse
+NAME-TX-INPUT            ORIGIN_BINDING_INVALID          1  e.g. security-conformance::d19-mc3-cand-fin-bad-owner-policy-refuse
+NAME-TX-INPUT            ORIGIN_STATUS_INCOMPLETE        2  e.g. security-conformance::d19-mc3-v13-seen-binding-regs-exact-cap-rejected; security-conformance::d19-mc6-fed-issuer-voluntary-rebind-no-origin-refuse
+NAME-TX-INPUT            RECOVERY_FORBIDDEN              1  e.g. security-conformance::d13-mk-rebound-pin-at-exact-h13-boundary-refuse
+NAME-TX-MISMATCH         ORIGIN_BINDING_INVALID          1  e.g. security-conformance::d19-mc3-cand-fin-bad-name-refuse
+NAME-TX-MISMATCH         ORIGIN_STATUS_INCOMPLETE        3  e.g. security-conformance::d19-mc3-v13-seen-binding-regs-exact-cap-rejected; security-conformance::d19-mc3-v13-b2-fu-exact-h13-incomplete; security-conformance::d19-mc3-v13-tx13-height-mismatch-rejected
+SPEND-BEFORE-OUTPUT      CHAIN_TX_CONSTRUCTION           2  e.g. security-conformance::d8-mk-h6-linkage-future-block-refuse; security-conformance::d19-mc6-ial-linkage-after-anchor-height-refuse
+SPEND-BEFORE-OUTPUT      SEAL_SPENT                      1  e.g. security-conformance::branch-inv-contract-seal-spent
+SPEND-BEFORE-OUTPUT      SESSION_INVALID                 1  e.g. security-conformance::d10-l1-bearer-anchor-exact-boundaries#steps[1]:ah-eq-rh-refuse
+SPEND-CONF-OF-UNCONF     CONTRACT_SEAL_MISSING           1  e.g. security-conformance::d19-mc6-term-0x08-seal-missing-refuse
+SPEND-CYCLE              CHAIN_FRAME_INVALID             1  e.g. security-conformance::d19-mc5-utxo-cycle-path-txids-refuse
+SPEND-DOUBLE             CHAIN_FRAME_INVALID            11  e.g. security-conformance::d12-b1-cross-issuer-log-id-forgery-cp-refuse; security-conformance::d14-b07-pred-chain-257-hops-refuse; security-conformance::d17-dec6d-termination-0x08-unrelated-spend-refuse
+SPEND-DOUBLE             CHAIN_RECENCY_INVALID           1  e.g. security-conformance::bnd-grant-recency-a-eq-r-refuse
+SPEND-DOUBLE             CHAIN_TX_CONSTRUCTION           1  e.g. security-conformance::d17-dec6d-termination-0x08-bad-profile-w-refuse
+SPEND-DOUBLE             FEDERATION_POLICY_DENIED        2  e.g. security-conformance::d9-m9-federation-missing-fields-sha256-refuse; security-conformance::d9-m9-federation-mismatched-recipient-name-refuse
+SPEND-DOUBLE             GRANT_CHILD_WIDER               2  e.g. security-conformance::bnd-delegation-same-action-wrong-target-refuse; security-conformance::bnd-delegation-child-not-before-earlier-than-root-refuse
+SPEND-DOUBLE             GRANT_EXECUTOR_MISMATCH         1  e.g. security-conformance::bnd-direct-grant-same-executor-name-wrong-key-refuse
+SPEND-DOUBLE             GRANT_SEAL_REQUIRED             1  e.g. security-conformance::bnd-window-only-forbidden-on-require-seal-action-even-when-allowed
+SPEND-DOUBLE             GRANT_TARGET_UNAUTHORIZED       1  e.g. security-conformance::d7-b03-guardians-of-ward-x-into-pinned-ward-y-refuse
+SPEND-DOUBLE             GRANT_WINDOW_CLOSED             1  e.g. security-conformance::bnd-grant-tip-eq-not-after-refuse
+SPEND-DOUBLE             MANIFEST_UNAVAILABLE            1  e.g. security-conformance::branch-inv-recipient-name-no-nostr
+SPEND-DOUBLE             ORIGIN_STATUS_INCOMPLETE        1  e.g. security-conformance::d13-mk-pre-0x0f-slot-walk-exhausted-incomplete
+SPEND-DOUBLE             ORIGIN_UNVERIFIED               1  e.g. security-conformance::d20-a-fix07-depth9-origin-refuse
+SPEND-DOUBLE             SEAL_SPENT                      1  e.g. security-conformance::branch-inv-contract-seal-spent
+SPEND-DOUBLE             WIRE_MEMBER                     1  e.g. security-conformance::d20-dec1-mode4-bare-genesis-cp-next-raw-hex-refuse
+SPEND-NO-INPUT           CHAIN_FRAME_INVALID             4  e.g. security-conformance::d19-mc5-pred-hop-eol-no-handover-pol-refuse; security-conformance::d19-mc5-utxo-exhead-alt-txid-refuse; security-conformance::d19-mc5-utxo-exhead-rem-mismatch-refuse
+SPEND-NO-INPUT           CHAIN_TX_CONSTRUCTION          13  e.g. security-conformance::d17-mut-witness-w-empty-inputs-refuse; security-conformance::d17-mut-witness-w-short-witness-refuse; security-conformance::d17-mut-witness-w-missing-prev-spk-refuse
+SPEND-NO-INPUT           GRANT_ROW_INVALID               1  e.g. refusal-coverage-matrix::GRANT_ROW_INVALID
+SPEND-NO-INPUT           GUARDIAN_INACTIVE               1  e.g. security-conformance::d17-mut-0x0e-csv-wrong-prevout-refuse
+SPEND-NO-INPUT           INVOKE_REPLAY                   3  e.g. security-conformance::d9-m3-single-use-self-contained-restart-commit-admit; security-conformance::d9-m3-single-use-auto-derived-use-txid-admit; security-conformance::d19-mc1-recovery-burns-unsettled-single-use
+SPEND-NO-INPUT           ORIGIN_STATUS_INCOMPLETE        1  e.g. refusal-coverage-matrix::ORIGIN_STATUS_INCOMPLETE
+SPEND-NO-INPUT           ORIGIN_UNVERIFIED               1  e.g. security-conformance::d10-l1-federation-ward-missing-origin-bundle-refuse
+SPEND-NO-INPUT           SEAL_SPENT                      1  e.g. security-conformance::d19-mc2-su-recovery-boundary-eq
+SPEND-NO-INPUT           WIRE_MEMBER                     1  e.g. security-conformance::d9-m3-commit-action-mismatch-from-reservation-refuse
+SPEND-REVERSE-MISSING    CHAIN_TX_CONSTRUCTION           3  e.g. security-conformance::d19-mc6-term-0x08-seal-tx-bad-witness-w-refuse; security-conformance::d19-mc6-cfw-fw-anchor-bad-witness-w-refuse; security-conformance::d19-mc6-cfw-contract-anchor-bad-witness-w-refuse
+SPEND-REVERSE-OTHER      ACTION_UNSUPPORTED              1  e.g. security-conformance::d10-h13-core-only-owner-command-pii-action-unsupported
+SPEND-REVERSE-OTHER      CHAIN_FRAME_INVALID            13  e.g. security-conformance::d10-l1-federation-screening-bad-issuance-anchor-refuse; security-conformance::d12-b1-cross-issuer-log-id-forgery-cp-refuse; security-conformance::d14-b07-pred-chain-257-hops-refuse
+SPEND-REVERSE-OTHER      CHAIN_RECENCY_INVALID           1  e.g. security-conformance::bnd-grant-recency-a-eq-r-refuse
+SPEND-REVERSE-OTHER      CHAIN_TX_CONSTRUCTION           1  e.g. security-conformance::d17-dec6d-termination-0x08-bad-profile-w-refuse
+SPEND-REVERSE-OTHER      CRED_ISSUER_CLOSED              2  e.g. security-conformance::d10-l1-federation-screening-0x0b-compromised-refuse; security-conformance::d10-l1-federation-0x0b-exact-tip-height-refuse
+SPEND-REVERSE-OTHER      DEVICE_UNAUTHORIZED             1  e.g. security-conformance::d10-m13-federation-pii-missing-device-list-device-unauthorized
+SPEND-REVERSE-OTHER      FEDERATION_POLICY_DENIED        7  e.g. security-conformance::d9-m9-federation-missing-fields-sha256-refuse; security-conformance::d9-m9-federation-mismatched-recipient-name-refuse; security-conformance::d10-h11-federation-wrong-hop-actor-refuse
+SPEND-REVERSE-OTHER      GRANT_CHILD_WIDER               2  e.g. security-conformance::bnd-delegation-same-action-wrong-target-refuse; security-conformance::bnd-delegation-child-not-before-earlier-than-root-refuse
+SPEND-REVERSE-OTHER      GRANT_EXECUTOR_MISMATCH         1  e.g. security-conformance::bnd-direct-grant-same-executor-name-wrong-key-refuse
+SPEND-REVERSE-OTHER      GRANT_SEAL_REQUIRED             1  e.g. security-conformance::bnd-window-only-forbidden-on-require-seal-action-even-when-allowed
+SPEND-REVERSE-OTHER      GRANT_TARGET_UNAUTHORIZED       1  e.g. security-conformance::d7-b03-guardians-of-ward-x-into-pinned-ward-y-refuse
+SPEND-REVERSE-OTHER      GRANT_WINDOW_CLOSED             2  e.g. security-conformance::bnd-grant-tip-eq-not-after-refuse; security-conformance::d10-h12-federation-pii-expired-grant-window-closed
+SPEND-REVERSE-OTHER      JOURNAL_LOST                    2  e.g. security-conformance::d10-m15-federation-missing-journal-refuse; security-conformance::d10-m15-federation-corrupt-journal-lost
+SPEND-REVERSE-OTHER      MANIFEST_UNAVAILABLE            1  e.g. security-conformance::branch-inv-recipient-name-no-nostr
+SPEND-REVERSE-OTHER      NAME_NOT_FOUND                  1  e.g. security-conformance::d10-h12-federation-pii-issuer-name-missing-refuse
+SPEND-REVERSE-OTHER      NAME_ROLE_CHANGED               1  e.g. security-conformance::d10-l1-federation-screening-rotated-role-refuse
+SPEND-REVERSE-OTHER      ORIGIN_BINDING_INVALID          1  e.g. security-conformance::d10-l1-federation-unrelated-origin-bundle-refuse
+SPEND-REVERSE-OTHER      ORIGIN_STATUS_INCOMPLETE        1  e.g. security-conformance::d13-mk-pre-0x0f-slot-walk-exhausted-incomplete
+SPEND-REVERSE-OTHER      ORIGIN_UNVERIFIED               1  e.g. security-conformance::d20-a-fix07-depth9-origin-refuse
+SPEND-REVERSE-OTHER      SEAL_SPENT                      2  e.g. security-conformance::branch-inv-contract-seal-spent; security-conformance::d10-h12-federation-pii-spent-seal-refuse
+SPEND-REVERSE-OTHER      WIRE_MEMBER                     1  e.g. security-conformance::d20-dec1-mode4-bare-genesis-cp-next-raw-hex-refuse
+SPEND-REVERSE-OTHER      WIRE_SIGNATURE                  1  e.g. security-conformance::d10-l1-federation-screening-forged-grant-sig-refuse
+TX-ABOVE-TIP             CRED_ANCHOR_MISSING             1  e.g. security-conformance::d19-mc1-tx-confirmed-height-gt-tip-refuse
+TX-BLOCK-UNBOUND         CHAIN_DEPTH_INSUFFICIENT        1  e.g. security-conformance::d17-bs4-orphan-issuance-block-hash-refuse
+TX-BLOCK-UNBOUND         ORIGIN_STATUS_INCOMPLETE        1  e.g. security-conformance::d20-fix32-missing-blocks-hash-on-status-seal-spend-refuse
+TX-BLOCK-UNBOUND         WIRE_MEMBER                     6  e.g. constraints-and-schemas::negative_chainview_schema_fixtures#chainview-nonhex-output-spk; constraints-and-schemas::negative_chainview_schema_fixtures#chainview-confirmed-tx-missing-block-hash; constraints-and-schemas::negative_chai
+TX-EMPTY-INPUTS          CHAIN_TX_CONSTRUCTION           9  e.g. security-conformance::d17-mut-witness-w-empty-inputs-refuse; security-conformance::d19-mc4-assent-contract-anchor-bad-witness-refuse; security-conformance::d19-mc4-assent-ward-0x01-bad-witness-refuse
+TX-STATE                 CONTRACT_SEAL_MISSING           1  e.g. security-conformance::d19-mc6-term-0x08-seal-missing-refuse
+WIT-PROGRAM-MISMATCH     ARTIFACT_POLICY_DENIED          1  e.g. security-conformance::d13-m5-gatekeeper-duplicate-trusted-notary-refuse
+WIT-PROGRAM-MISMATCH     CHAIN_FRAME_INVALID             1  e.g. security-conformance::d13-blk2-shadow-branch-via-vout2-refuse
+WIT-PROGRAM-MISMATCH     CHAIN_TX_CONSTRUCTION           9  e.g. security-conformance::d8-mk-h6-non-linkage-same-block-refuse; security-conformance::d17-bs1-prevout-witness-pk-mismatch-refuse; security-conformance::d17-mut-witness-w-p2wsh-sha256-mismatch-refuse
+WIT-PROGRAM-MISMATCH     JOURNAL_FENCED                  1  e.g. security-conformance::d19-mc6-inv-closure-fence-depth2-row-stopped-refuse
+WIT-PROGRAM-MISMATCH     ORIGIN_UNVERIFIED               2  e.g. security-conformance::d13-c2-stmt-ward-identity-link-missing-origin-refuse; security-conformance::d13-c2-stmt-ward-autonomous-hidden-origin-refuse
+WIT-PROGRAM-MISMATCH     SERVICE_MIGRATION_INVALID       2  e.g. security-conformance::d10-l1-migration-forbidden-pem-media-type-refuse; security-conformance::d10-l1-migration-bad-predecessor-script-policy-refuse
+WIT-PROGRAM-MISMATCH     TICKET_PROOF_INVALID            1  e.g. security-conformance::d13-m5-gatekeeper-notary-present-and-absent-overlap-refuse
+WIT-SCRIPTSIG            CHAIN_TX_CONSTRUCTION           8  e.g. refusal-coverage-matrix::CHAIN_TX_CONSTRUCTION; security-conformance::d17-logic-0x02-sib-bad-witw-same-h-refuse; security-conformance::d19-mc2-su-cre-bad-wit
+WIT-SCRIPTSIG            GUARDIAN_INACTIVE               1  e.g. security-conformance::d17-mut-0x0e-csv-nonempty-scriptsig-refuse
+WIT-SCRIPTSIG            SEAL_SPENT                      1  e.g. security-conformance::d19-mc2-su-branch-nonzero-scriptsig
+
+[written] run3/physical_audit.json

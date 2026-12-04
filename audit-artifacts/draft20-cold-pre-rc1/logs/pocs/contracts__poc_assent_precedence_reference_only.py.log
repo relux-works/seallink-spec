@@ -1,0 +1,25 @@
+Normative text:
+  CONFORMANCE.md:40: ...1. **Deterministic Refusal Ordering:** A conforming verifier MUST emit the exact first refusal code prescribed by `SPEC-01 §7` (Steps 1–10, including Step 8 `WIRE_MEMBER`, Step 9a `ACTION_UN...
+  spec/SPEC-05-contracts-and-credentials.md:43: ...icy` (`CONTRACT_ASSENT_INVALID` / `WIRE_SIGNATURE`). Per-assent wire validation runs strictly before party coverage checks; `verify_contract_assents` propagates all `CHAIN_*`, `JOURNAL_*`, `SUBJECT_ENDED`, `ORIGIN_*`, and `CRED_I...
+  spec/SPEC-05-contracts-and-credentials.md:43: ...ore party coverage checks; `verify_contract_assents` propagates all `CHAIN_*`, `JOURNAL_*`, `SUBJECT_ENDED`, `ORIGIN_*`, and `CRED_ISSUER_CLOSED` errors verbatim....
+  tools/seallink_verifier.py:8339: ...        aa_err_auto = _check_anchored_assent()...
+  tools/seallink_verifier.py:8272: ...                aa_err = _check_anchored_assent()...
+
+E1: autonomous anchor check moved first
+  d8-mk-assent-autonomous-retroactive-0x0b-refuse
+     expected=('REFUSE', 'CRED_ISSUER_CLOSED') reference=('REFUSE', 'CRED_ISSUER_CLOSED') mutant=('REFUSE', 'CONTRACT_ASSENT_INVALID') inputs: anchor_height=749500 assent_anchor_txid=no
+  d11-bnd-assent-unresolved-0x13-at-exact-anchor-height-incomplete
+     expected=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') reference=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') mutant=('REFUSE', 'CONTRACT_ASSENT_INVALID') inputs: anchor_height=749990 assent_anchor_txid=no
+
+E2: ward anchor check moved after guardian quorum
+  d19-mc4-assent-ward-0x01-bad-witness-refuse
+     expected=('REFUSE', 'CHAIN_TX_CONSTRUCTION') reference=('REFUSE', 'CHAIN_TX_CONSTRUCTION') mutant=('REFUSE', 'GUARDIAN_QUORUM_UNMET') inputs: anchor_height=749950 assent_anchor_txid=yes
+  d19-mc4-assent-ward-0x02-batch-bad-witness-refuse
+     expected=('REFUSE', 'CHAIN_TX_CONSTRUCTION') reference=('REFUSE', 'CHAIN_TX_CONSTRUCTION') mutant=('REFUSE', 'GUARDIAN_QUORUM_UNMET') inputs: anchor_height=749950 assent_anchor_txid=yes
+
+Part C: vector d20-quorum-ceil-1of2-of-3-1-approval-refuse (verify_assent -> ('REFUSE', 'GUARDIAN_QUORUM_UNMET')) wrapped into verify_contract_assents:
+  reference -> ('REFUSE', 'GUARDIAN_QUORUM_UNMET')   prose-literal propagation mutant E5 -> ('REFUSE', 'CONTRACT_ASSENT_INVALID')
+  running speclint --vectors-only on E5 (all 9 suites) ...
+     SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks)
+     PASS: 0 errors.
+CONFIRMED: 4 published vectors pin an assent check order (autonomous: anchor after name/0x0b; ward: anchor before guardian quorum) that no normative text states, and verify_contract_assents propagates GUARDIAN_* codes the prose list omits, unpinned by any vector

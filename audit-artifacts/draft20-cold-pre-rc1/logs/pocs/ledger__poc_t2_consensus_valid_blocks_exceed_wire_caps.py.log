@@ -1,0 +1,29 @@
+(1) Normative caps and their stated rationale
+  profiles/PROFILE-artifact-v1.md:54: ...n the wire (`BlockHeaderProof`, with `parent_coinbase_hex <= 2000000` hex chars [`1 MB`], `tx_hex`/`prevout_tx_hex`/`coinbase_tx_hex <= 800000` hex chars [`400 KB`], and `coinbase_branch <= 32`). Heights MUST be s...
+  profiles/PROFILE-artifact-v1.md:97: ...enever `fStrictChainId == true`** (`src/auxpow.cpp:40-50`), `len(chain_branch) <= 30` and **`len(coinbase_branch) <= 32`** (with 32-byte hashes), `parent_header` PoW `<= target(nBits...
+  profiles/PROFILE-artifact-v1.md:88: ...When validating 80-byte Namecoin block header chains (`BlockHeaderProof`, where `header_hex` is the exact first ...
+  decisions/ADR-027:31: ..._authored` parity with Tier-1 (ignoring third-party `SLNK` frames on ownership transfer), enforce real Namecoin consensus wire caps (`4 MiB` SegWit / `800k` hex / `2M` witness bytes) alongsid...
+  schemas/profile-artifact.schema.json: SegWitNameUpdateProof.coinbase_tx_hex.maxLength=800000, AuxPowProof.coinbase_branch.maxItems=32
+(2) Live nc28.0 evidence (node /Satoshi:28.0.0/ v280000, tip 282):
+  h=124 1bfb2a5b3c55d7fe.. confirmations=159 block=450741 B coinbase=450181 B auxpow.coinbase_branch=None
+  h=129 994d01f4c8296a06.. confirmations=154 block=1492 B coinbase=169 B auxpow.coinbase_branch=32
+  h=130 5ce3e2fa3f444948.. confirmations=153 block=1524 B coinbase=169 B auxpow.coinbase_branch=33
+  h=131 b2ec9d02971ca47a.. confirmations=152 block=32470 B coinbase=169 B auxpow.coinbase_branch=1000
+  h=132 ca90642da0115212.. confirmations=151 block=1428 B coinbase=169 B auxpow.coinbase_branch=0
+(3) Page A: Page-1 history of id/ledger-victim, update #2 confirmed in block 124 (450 kB coinbase)
+  coinbase_tx_hex lengths per update: [336, 900362]
+  schema Tier2NameHistoryPage errors: ['updates/1/coinbase_tx_hex maxLength=800000']
+  reference (as shipped)              : REFUSE/WIRE_MEMBER
+  reference, only schema caps lifted  : ADMIT/None entries_seen=2
+(4) Page B: header-only bridge 129..132 (crosses AuxPoW coinbase_branch 33 @130 and 1000 @131)
+  schema Tier2NameHistoryPage errors: ['headers/1/auxpow/coinbase_branch maxItems=32', 'headers/2/auxpow/coinbase_branch maxItems=32']
+  reference (as shipped)                                   : REFUSE/WIRE_MEMBER
+  reference, schema caps lifted                            : REFUSE/TICKET_PROOF_INVALID
+  reference, schema caps lifted + `len(coinbase_branch)>32` removed: ADMIT/None bridged_pre_registration
+  control bridge 132..134 (ordinary AuxPoW), as shipped    : ADMIT/None bridged_pre_registration
+(5) What nc28.0 consensus actually bounds (MAX_BLOCK_WEIGHT 4,000,000; stripped block incl. AuxPoW <= 1,000,000 B):
+  coinbase_tx (miner): stripped <= ~1,000,000 B -> <= ~2,000,000 hex   (cap 800,000 = MAX_STANDARD_TX_WEIGHT relay policy)
+  tx / prevout_tx (owner+miner, non-standard): total <= ~3,999,000 B -> <= ~8,000,000 hex (cap 800,000)
+  AuxPoW coinbase_branch (miner): no CAuxPow::check bound; only block size -> <= ~31,000 entries (cap 32)
+  AuxPoW chain_branch: <= 30 (consensus, matches cap); parent coinbase <= ~1,000,000 B (matches 2,000,000 hex cap)
+CONFIRMED: nc28.0 accepted blocks (450 kB coinbase; AuxPoW coinbase_branch 33/1000) whose name-update / header proofs no schema-valid Tier-2 page can carry -- the reference refuses them only because of the 800000-hex and coinbase_branch<=32 caps, which are not Namecoin consensus rules

@@ -1,0 +1,43 @@
+index rows 38
+ADR files 38
+numbering contiguous 1..38: True
+ADR-001 | idx-status ['Accepted (v1.0)', 'Deferred Extension'] | adr-status `Accepted (v1.0)` *(Cross-chain bridges: `Deferred to v2 / SLIP`)*
+ADR-002 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-003 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-004 | idx-status ['Accepted (v1.0)', 'Hold the Line'] | adr-status `Accepted (v1.0)` *(Collapsing into `RevocationRef` / single `SEAL_SPEND_EVIDENCE`: `Rejected — Hold the Line`)*
+ADR-005 | idx-status ['Accepted (v1.0)', 'Open OQ-006/007'] | adr-status `Accepted (v1.0)` *(`OQ-006` mainnet propagation: `Open`; `OQ-007` MPC: `Open non-blocking`)*
+ADR-006 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-007 | idx-status ['Accepted (v1.0)', 'Deferred Extension'] | adr-status `Accepted (v1.0)` *(`OQ-004` `.well-known` / DNSSEC domain binding: `Deferred to v2 / SLIP`)*
+ADR-008 | idx-status ['Accepted (v1.0)', 'Deferred Extension'] | adr-status `Accepted (v1.0)` *(Unlinkable ZK / BBS+ presentations: `Deferred to v2 / SLIP`)*
+ADR-009 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-010 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-011 | idx-status ['Accepted (v1.0)', 'Optional Module'] | adr-status `Accepted (v1.0)` *(OpenSSH `sk-*` / ECDSA SSH & PQC: `Deferred to v2 / SLIP`)*
+ADR-012 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+TIMELINE ADR-013 index `draft.16 -> draft.20` vs history min/max draft.1..draft.20
+ADR-013 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-014 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-015 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-016 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-017 | idx-status ['Accepted (v1.0)', 'Deferred Extension'] | adr-status `Accepted (v1.0)` *(Indirect `role_table`: `Deferred to v2 / SLIP`)*
+TIMELINE ADR-018 index `draft.16 -> draft.20` vs history min/max draft.1..draft.20
+ADR-018 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-019 | idx-status ['Accepted (v1.0)', 'Hold the Line'] | adr-status `Accepted (v1.0)` *(Reversible adult conservatorship: `Deferred to v2 / SLIP`)*
+ADR-020 | idx-status ['Accepted (v1.0)', 'Open OQ-001'] | adr-status `Accepted (v1.0)` *(`OQ-001` calendar time-interval oracle `[t_low, t_high]`: `Open`)*
+ADR-021 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-022 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-023 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-024 | idx-status ['Accepted (v1.0)', 'Hold the Line'] | adr-status `Accepted (v1.0)` *(Merging into `attestation/1` or merging `verdict/1` + `contract-ruling`: `Rejected — Hold the Line`)*
+ADR-025 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)` *(Ward `assent_output` path: `Rejected / Removed`)*
+ADR-026 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)` *(Offline Mode 1 `equivocation` & `denials_delta_root`: `Rejected / Removed`)*
+ADR-027 | idx-status ['Accepted (v1.0)', 'Open OQ-002'] | adr-status `Accepted (v1.0)` *(General Tier-2 UTXO verification for effect executors: `Deferred to v2 / SLIP`, `OQ-002`)*
+ADR-028 | idx-status ['Accepted (v1.0)', 'Optional Module'] | adr-status `Accepted (v1.0)` *(Optional module `artifact-notarization`)*
+ADR-029 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)` *(`OQ-012` `K = 432`: `decided`)*
+ADR-030 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-031 | idx-status ['Accepted (v1.0)', 'Open OQ-003'] | adr-status `Accepted (v1.0)` *(`OQ-003` external CAS witness wire protocol: `Open`)*
+ADR-032 | idx-status ['Accepted (v1.0)', 'Optional Module'] | adr-status `Accepted (v1.0)` *(Optional module `service-migration`)*
+ADR-033 | idx-status ['Accepted (v1.0)', 'Optional Module'] | adr-status `Accepted (v1.0)` *(Optional modules `federated-screening` and `bearer-sessions`)*
+ADR-034 | idx-status ['Accepted (v1.0)', 'Deferred Extension'] | adr-status `Accepted (v1.0)` *(6 reserved `open` `service_type`s in `OPEN-QUESTIONS.md §3`: `Deferred to SLIP`)*
+ADR-035 | idx-status ['Accepted (v1.0)', 'Deferred Extension'] | adr-status `Accepted (v1.0)` *(Cryptographic history compaction / ZK-rollups: `Deferred to v2 / SLIP`)*
+ADR-036 | idx-status ['Accepted (v1.0)', 'Decided OQ-010..015'] | adr-status `Accepted (v1.0)` *(`OQ-010/011/012/013/014/015`: all `decided` in `draft.19`)*
+ADR-037 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`
+ADR-038 | idx-status ['Accepted (v1.0)'] | adr-status `Accepted (v1.0)`

@@ -1,0 +1,26 @@
+repo: /home/agent/seallink-spec-draft20-cold-pre-rc1-4ada8464
+Normative inputs:
+  spec/SPEC-05-contracts-and-credentials.md:205: ...issuer` [or `cp_prev.issuer` / `cp_next.issuer` in Mode 4]; supporting `predecessor_chain <= 64` above `TrustedEpochAnchor`, performing ZERO journal mutations until fraud is completely proven, and failing closed `CRED_ANCHOR_MISSING` / `CHAIN_FRAME_INVALID` wh...
+  spec/SPEC-05-contracts-and-credentials.md:185: ...r work without counting against the 64-hop cold ceiling, OR via cold `predecessor_chain` `maxItems: 64` rejecting trailing unused hops, checking `FencedJournal` equivocation on every predecessor checkpoint and refusing `LOG_COMPROMISED` if any predecessor `log...
+  registry/object-types.json:429: ..."max_bytes": 262144,...
+  registry/object-types.json:212: ...minally and permanently closing guardianship and admission (16384 B cap accommodates full 32-of-32 BIP-340 threshold envelopes)."...
+  registry/object-types.json:410: ...cred:<id>|*, or target:<target_id>|* (strictly role-scoped; 16384 B cap accommodates full 32-of-32 BIP-340 threshold envelopes)."...
+  schemas/log.schema.json:455: ..."predecessor_chain": {...
+  schemas/log.schema.json:495: ..."predecessor_chain": {...
+
+registry cap(seallink-log-fraud/1) = 262144 B; global pre-parse ceiling = 1048576 B
+
+Smallest signed terminal checkpoint per role policy, and Mode-4 fraud proof with 64 predecessor hops:
+   1-of-1  checkpoint   1669 B | 64-hop proof   117280 B (schema=ok, wire=OK) | max hops that fit 262144 B: 64
+   3-of-3  checkpoint   2359 B | 64-hop proof   162820 B (schema=ok, wire=OK) | max hops that fit 262144 B: 64
+   3-of-5  checkpoint   2627 B | 64-hop proof   180508 B (schema=ok, wire=OK) | max hops that fit 262144 B: 64
+   5-of-5  checkpoint   3049 B | 64-hop proof   208360 B (schema=ok, wire=OK) | max hops that fit 262144 B: 64
+   7-of-7  checkpoint   3739 B | 64-hop proof   253900 B (schema=ok, wire=OK) | max hops that fit 262144 B: 64
+   8-of-8  checkpoint   4084 B | 64-hop proof   276670 B (schema=ok, wire=WIRE_SIZE) | max hops that fit 262144 B: 60
+   9-of-16 checkpoint   5367 B | 64-hop proof   361348 B (schema=ok, wire=WIRE_SIZE) | max hops that fit 262144 B: 45
+  16-of-16 checkpoint   6846 B | 64-hop proof   458962 B (schema=ok, wire=WIRE_SIZE) | max hops that fit 262144 B: 35
+  17-of-32 checkpoint   9201 B | 64-hop proof   614392 B (schema=ok, wire=WIRE_SIZE) | max hops that fit 262144 B: 26
+  32-of-32 checkpoint  12366 B | 64-hop proof   823282 B (schema=ok, wire=WIRE_SIZE) | max hops that fit 262144 B: 18
+
+32-of-32: 18 hops -> 249800 B wire=OK;  19 hops -> 262267 B wire=WIRE_SIZE
+CONFIRMED: a schema-valid seallink-log-fraud/1 with the 64 predecessor hops SPEC-05 says it supports is 823282 B at 32-of-32 (> 262144 B cap) and is refused WIRE_SIZE; only 18 hops fit at 32-of-32, and 64 hops fit only for role policies of <= ~7 signers

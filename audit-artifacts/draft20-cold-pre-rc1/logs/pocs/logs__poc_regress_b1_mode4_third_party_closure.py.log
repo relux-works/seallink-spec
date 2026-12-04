@@ -1,0 +1,20 @@
+A1  bare-genesis raw, victim log_id (schema on)                    -> REFUSE WIRE_MEMBER           LOG_COMPROMISED closures +0
+A1' same, enforce_schemas=False                                    -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A1'' bare-genesis raw, victim log_id + victim genesis outpoint     -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A2  attacker cp_prev + raw, victim log_id / victim genesis         -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A2' attacker cp_prev + raw, victim log_id / attacker genesis       -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A3  victim cp_prev + attacker tx spending P2A sibling vout 2       -> REFUSE CHAIN_TX_CONSTRUCTION LOG_COMPROMISED closures +0
+A3b victim cp_prev + Profile-W-clean attacker tx NOT spending the seal (vout 1) -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A4  honest handover H1term -> H2 seq1 as 4a, log_id = H1           -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A4' same, log_id = H2                                              -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A5  EOL terminal + attacker-signed structured zombie via P2A vout 1 -> REFUSE CHAIN_TX_CONSTRUCTION LOG_COMPROMISED closures +0
+A5' EOL terminal + raw garbage via P2A vout 1                      -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A6  attacker terminal handover + raw, log_id = victim H1           -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+A6' attacker terminal handover + raw, log_id = victim H2           -> REFUSE CHAIN_FRAME_INVALID   LOG_COMPROMISED closures +0
+victim act (live log) after all attempts      -> ADMIT
+victim act (retired EOL log, P2A spent)       -> ADMIT
+victim handover head H2                       -> ADMIT
+C1  operator's own malformed successor after non-terminal cp_prev -> ADMIT log_id==ctl-L: True
+C2a malformed spend of own handover output, naming L1            -> REFUSE CHAIN_FRAME_INVALID
+C2b same, naming computed successor L2                           -> ADMIT log_id==L2: True
+NOT REPRODUCED: draft.19 B-1 is FIXED on this tree: 0/13 third-party Mode 4 attempts produced a closure, victim objects still ADMIT, operator-made controls behave as specified (ok).

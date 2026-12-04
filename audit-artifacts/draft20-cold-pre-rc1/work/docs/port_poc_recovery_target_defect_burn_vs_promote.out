@@ -1,0 +1,7 @@
+SPEC-04 §2.2 aborted_rec_invalid text: True; SPEC-04 §6 text: True; ADR-021 text: True; old 'burning recovery' text present: False
+old vector id d17-b02-recovery-firstupdate-non-self-funded-burns present: False
+  d17-b02-recovery-firstupdate-non-self-funded-aborted-admit: reference ('ADMIT_WARD', None) (expects ('ADMIT_WARD', None)); recovery_burned=False
+  d14-b10-0x0c-candidate-firstupdate-after-hr-aborted-admit: reference ('ADMIT_AUTONOMOUS', None) (expects ('ADMIT_AUTONOMOUS', None)); recovery_burned=False
+  d20-dec8-0x0c-aborted-rec-invalid-preserves-b1-and-allows-later-0x0c-admit: reference ('ADMIT_WARD', None) (expects ('ADMIT_WARD', None)); recovery_burned=False
+  branch-recovery-bad-0x0c-tx: reference ('ADMIT_WARD', None) (expects ('ADMIT_WARD', None)); recovery_burned=True
+NOT REPRODUCED: prose (SPEC-04 §2.2 + §6), ADR-021, the renamed vectors and the reference now agree — defective 0x0c target => aborted_rec_invalid with B_k preserved (no burn); structural T_rec defect => recovery_burned with B_k preserved

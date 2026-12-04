@@ -1,0 +1,9 @@
+SCHEMA schemas/log.schema.json:189: LogCheckpoint.payload.seq = {"$ref": "common.schema.json#/$defs/PositiveUint53", "description": "Hard verifier-enforced sequence cap 1 <= seq <= 4096 per log epoch (verifiers MUST refuse CHAIN_FRAME_INVALID whenever seq > 4096, or whenever seq == 4096 with t
+SCHEMA common.schema.json#/$defs/PositiveUint53 = {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+SCHEMA schemas/invocation.schema.json:938: "max_seq": { "type": "integer", "minimum": 1, "maximum": 4096 },  (journal log-head only)
+
+VECTOR vectors/security-conformance.json case d19-dec1a-log-seq-4097-refuse: payload.seq=4097 expected=(REFUSE, CHAIN_FRAME_INVALID)
+Step 8 closed-schema validation of the seq=4097 checkpoint against the release schema: VALID (no WIRE_MEMBER)
+Reference wire ingress verify_wire_bytes (SPEC-01 §7 Steps 1..9b): accepted=True
+Published oracle on the full case: ('REFUSE', 'CHAIN_FRAME_INVALID')
+NOT REPRODUCED: schema bound present or behaviour differs

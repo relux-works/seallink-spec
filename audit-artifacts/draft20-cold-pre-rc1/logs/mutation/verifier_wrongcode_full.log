@@ -1,0 +1,3 @@
+Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 593.6s (4 workers): 865/865 killed (100.0%) | semantic_fail=865, exception=0, timeout=0, not_killed=0.
+wall=683.87s user=1748.87s
+exit=0

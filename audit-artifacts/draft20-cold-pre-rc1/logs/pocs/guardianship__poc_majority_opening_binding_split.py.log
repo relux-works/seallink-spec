@@ -1,0 +1,9 @@
+SPEC-04:177  adult privacy: MUST NOT require opening majority_unix
+SPEC-04:217  D20-FIX-04 fail-closed only if NOT 'already locked out by capacity/1'
+SPEC-04:217  State-4 adult MAY cancel a subsequent rogue 0x0c
+SPEC-04:177  calendar-majority 0x0c path needs block_times[h_promo] >= T
+bundles differ only in: ['majority_salt_hex', 'opened_majority_unix']
+T=2000000000 h_promo1=749244 (MTP 2000026400 >= T) h_cap=749300 h_rec2=749400 h_cancel=749450 h_promo2=749544 tip=749700
+A (opening presented): ADMIT capacity=autonomous active_binding=id/leo-adult seq=2 effective_owner_pk=02755d751d69f24d6b80886517b59504514b923d7d334f004b268e05f856354b81 emancipated_by_majority=True recovery_events=['promoted', 'cancelled_restored']
+B (opening withheld) : ADMIT capacity=autonomous active_binding=id/leo-thief seq=3 effective_owner_pk=03385ede017c2881b0cf713873987ecf062148350e80b0f2168e59cdde435e57a5 emancipated_by_majority=False recovery_events=['promoted', 'promoted']
+CONFIRMED: one confirmed chain admits two different autonomous bindings - B_2 (adult K2) when the optional majority opening is presented, B_3 (rogue disposer+arbiter recovery, thief K3) when it is withheld - because the D20-FIX-04 fail-closed rule is skipped once capacity/1 lock-out applies, although that lock-out is itself overridden by a T-dependent prior State-4 emancipation.

@@ -1,0 +1,7 @@
+gate block extracted verbatim from .github/workflows/release.yml:92 (48 lines)
+live Python NDJSON of this tree: 2857 rows, sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87 (== the value published for draft.20)
+  M1 placeholder Go/Rust entries, digests copied from Python     -> exit 0: OK: Non-draft Go + Rust + Python canonical NDJSON parity verified for v1.0.0-rc1 (2857 cases, ndjson=82ca338f075bd27b..., tree=e54126a4971dd90d...).
+  M2 Go digest != Python                                         -> exit 1: ERROR: go canonical_ndjson_sha256 (abababababababababababababababababababababababababababababababab) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+  M3 no manifest                                                 -> exit 1: ERROR: Non-draft tag v1.0.0-rc1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+
+CONFIRMED: the rc1 Go+Rust gate fails closed on a digest mismatch or a missing manifest, but PASSES a manifest whose Go and Rust entries are placeholders that copy the Python reference digest — it proves the manifest is current, not that any independent implementation exists or ran

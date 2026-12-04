@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/claude-1001/s/391411962084/scratchpad/d20/regress/audit-artifacts/draft19-cold-generalist/work/regression-d18/poc_adr_wire_contradictions.py", line 18, in <module>
+    import seallink_ref as sl  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'seallink_ref'

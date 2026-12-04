@@ -1,0 +1,47 @@
+A. Prose in the tag
+  [ok]   SPEC-02:123/129 normative grammar = three EXACT prefix forms (NAME_UPDATE = OP_2DROP OP_DROP only)
+  [ok]   SPEC-02:133 'Observed consensus-valid hostile scripts ... MUST remain present in updates[] with history_truncated = false'
+  [ok]   SPEC-04:213 hostile B_1 'MUST NEVER block maturation/promotion of a valid 0x0c recovery'
+  [ok]   SPEC-04:214 'Zero truncation waivers' -> truncated B_k history inside pending_rec ALWAYS ORIGIN_STATUS_INCOMPLETE
+  [ok]   SPEC-04:192 State 3: 'so a hostile former guardian cannot block handover recovery'
+
+B. Namecoin consensus grammar vs reference parser
+  nc28.0 name_history('id/victim') heights: [133, 134, 135, 136]
+    h=133 spk=520969642f76696374696d143234682e876d58afe2b2810145e5b8c571a3df91077b226b223a317d6d6d001403d6e42c65b2eacb703ced9eac8bc8071fa4810e
+       nc28.0 CNameScript -> name_firstupdate (address 001403d6e42c65b2eacb703ced9eac8bc8071fa4810e) | sl.parse_name_output_raw -> NAME_FIRSTUPDATE
+    h=134 spk=530969642f76696374696d077b226b223a327d6d75001403d6e42c65b2eacb703ced9eac8bc8071fa4810e
+       nc28.0 CNameScript -> name_update (address 001403d6e42c65b2eacb703ced9eac8bc8071fa4810e) | sl.parse_name_output_raw -> NAME_UPDATE
+    h=135 spk=530969642f76696374696d077b226b223a337d756d001403d6e42c65b2eacb703ced9eac8bc8071fa4810e
+       nc28.0 CNameScript -> name_update (address 001403d6e42c65b2eacb703ced9eac8bc8071fa4810e) | sl.parse_name_output_raw -> None
+    h=136 spk=530969642f76696374696d077b226b223a347d6d75001403d6e42c65b2eacb703ced9eac8bc8071fa4810e
+       nc28.0 CNameScript -> name_update (address 001403d6e42c65b2eacb703ced9eac8bc8071fa4810e) | sl.parse_name_output_raw -> NAME_UPDATE
+  [ok]   a name_update that nc28.0 mined, lists in name_history and treats as the live name coin is unparseable for the reference
+  [ok]   its only deviation is the DROP order: ... OP_DROP OP_2DROP <P2WPKH> (0x756d instead of 0x6d75)
+  [ok]   live log: testmempoolaccept allowed=true under -acceptnonstdtxn=0 (standard relay), then mined; follow-up canonical name_update spent it
+
+C. REAL ColdNamecoinObserver.build_chain_view on the recorded nc28.0 transcript
+  adapter lineage: history_truncated = True | first_error_height = 135 | update heights = [133, 134, 136] | node_reachable = True
+  [ok]   adapter marks the lineage history_truncated=True with first_error_height = height of the hostile update
+  [ok]   the hostile update is dropped from updates[] (prose: 'never silently dropped', 'MUST remain present ... history_truncated = false')
+
+D. Consequence in Tier1Verifier.verify_origin_and_status (vector d20-dec5-unsupported-script-b1-does-not-brick-0x0c-admit)
+  control (hostile B_1 update observed as unsupported_script, as shipped): ADMIT_WARD active=id/child-leo-rescued seq=2 ['promoted']
+  [ok]   control: recovery promotes B_2 despite a hostile B_1 (the D20-DEC-5 guarantee)
+  poison 50 blocks BEFORE T_rec (pre-emptive)      first_error_height=749050 at_height=749099: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison 50 blocks BEFORE T_rec (pre-emptive)      first_error_height=749050 at_height=749100: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison 50 blocks BEFORE T_rec (pre-emptive)      first_error_height=749050 at_height=749244: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison 50 blocks BEFORE T_rec (pre-emptive)      first_error_height=749050 live tip =750100: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison INSIDE the delay window                   first_error_height=749140 at_height=749139: REFUSE RECOVERY_FORBIDDEN
+  poison INSIDE the delay window                   first_error_height=749140 at_height=749140: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison INSIDE the delay window                   first_error_height=749140 at_height=749244: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison INSIDE the delay window                   first_error_height=749140 live tip =750100: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison at deadline-1 (last block of the window)  first_error_height=749243 at_height=749242: REFUSE RECOVERY_FORBIDDEN
+  poison at deadline-1 (last block of the window)  first_error_height=749243 at_height=749244: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison at deadline-1 (last block of the window)  first_error_height=749243 live tip =750100: REFUSE ORIGIN_STATUS_INCOMPLETE
+  poison at the deadline height (too late)         first_error_height=749244 at_height=749244: ADMIT_WARD active=id/child-leo-rescued seq=2
+  poison at the deadline height (too late)         first_error_height=749244 live tip =750100: ADMIT_WARD active=id/child-leo-rescued seq=2
+  poison inside window, tip=779100 (~7 months later, B_2 renewed by the subject): REFUSE ORIGIN_STATUS_INCOMPLETE
+  [ok]   every evaluation at tip >= max(h_rec, h_poison) with h_poison < h_rec + delay refuses ORIGIN_STATUS_INCOMPLETE — forever
+  [ok]   only a poison confirmed at/after the deadline is harmless (so the hostile holder has >= delay_blocks, i.e. >= 144 blocks, to land ONE tx)
+
+CONFIRMED: one standard nc28.0 NAME_UPDATE with a non-canonical DROP run on B_1 makes the reference observer emit history_truncated, and the custody automaton then refuses ORIGIN_STATUS_INCOMPLETE forever instead of promoting the 0x0c recovery (hostile B_1 holder keeps a permanent veto).

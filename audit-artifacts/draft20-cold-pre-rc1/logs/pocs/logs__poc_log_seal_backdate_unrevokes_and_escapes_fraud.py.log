@@ -1,0 +1,13 @@
+== Part A: revocation bypass by backdated log_seal freeze (cold owner key only) ==
+[A1] tip=749650, head cp4: revoked act A, allow_reinstatement=False -> REFUSE LOG_ENTRY_REVOKED   (journal head seq=4)
+[A2] tip=749650, presenter offers the stale pre-revocation head cp2 (cold verifier) -> REFUSE CHAIN_FRAME_INVALID   (stale head is refused, as designed)
+[A3] tip=750010 after 0x0b(log_seal, h_c=749350) @749700: same act, head cp2, COLD verifier, allow_reinstatement=False, heartbeat_max_blocks=6 -> ADMIT
+[A4] same, STATEFUL verifier whose journal already holds the revoking lineage (max_seq=4) -> ADMIT
+[A5] presenting the real last head cp4 (h=749500 >= h_c) -> REFUSE CRED_ISSUER_CLOSED
+== Part B: genuine deletion fraud escapes proof after a backdated freeze ==
+[B1] tip=749650: revoked act A against fraudulent head cp5 (leaf deleted) -> ADMIT   (the fraud pays off for cold verifiers)
+[B2] verifier V1 receives the Mode 3 (3a) proof before the freeze -> ADMIT closure=LOG_COMPROMISED closures=1
+[B3] verifier V2 receives the SAME proof after 0x0b(log_seal, h_c=749600) @749700 -> REFUSE CRED_ISSUER_CLOSED closures=1 of cause LOG_COMPROMISED=0
+[B4] frozen head cp4 on V1 (saw proof first) -> REFUSE LOG_COMPROMISED ; on V2 (saw freeze first) -> ADMIT   (permanent split between conformant verifiers)
+Part A reproduced: True ; Part B reproduced: True
+CONFIRMED: a backdated 0x0b(log_seal) freeze (cold owner key only) re-admits a revoked act (cold and stateful, allow_reinstatement=False, heartbeat exempt) and makes a genuine Mode 3 deletion fraud unprovable (CRED_ISSUER_CLOSED, zero closures), splitting verifiers by arrival order.

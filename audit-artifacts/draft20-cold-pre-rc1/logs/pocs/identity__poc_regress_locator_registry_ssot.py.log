@@ -1,0 +1,4 @@
+  registry CIDRs: 16 IPv4 + 22 IPv6; addresses tested 45194; reference != registry: 0 []
+  registry DNS names/suffixes accepted as public by the reference: []
+  (control) IPv4 addresses where Python ipaddress.is_global disagrees with the registry: 1268 -> the reference follows the registry
+NOT REPRODUCED: the reference's locator host classification equals the registry CIDR + DNS tables on every tested address

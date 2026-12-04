@@ -1,0 +1,14 @@
+lineage: 7 logs x 4 checkpoints = 21 seal hops; modelled per-call budget = 16 (ratio 16384/4096 = 4)
+[ctl] shipped budget 16384: oldest item (L0) -> ADMIT ; newest item (L6) -> ADMIT
+[a] cold, no anchor: L0 item -> REFUSE CHAIN_FRAME_INVALID ; L6 item -> REFUSE CHAIN_FRAME_INVALID
+[b] ADR-035:37 remedy 'pin a recent epoch expected_log_id' (= L6): L6 item -> REFUSE CHAIN_FRAME_INVALID
+[c] policy TrustedEpochAnchor at L5 terminal: L6 item -> ADMIT ; L0 item (behind anchor, full JSON chain supplied) -> REFUSE CHAIN_FRAME_INVALID
+[d] policy TrustedEpochAnchor at L0 terminal (the item's own epoch): L0 item -> REFUSE CHAIN_FRAME_INVALID  (18 hops above the anchor > 16)
+[e] L0 item under an anchor at every possible epoch terminal: {'L0': 'REFUSE CHAIN_FRAME_INVALID', 'L1': 'REFUSE CHAIN_FRAME_INVALID', 'L2': 'REFUSE CHAIN_FRAME_INVALID', 'L3': 'REFUSE CHAIN_FRAME_INVALID', 'L4': 'REFUSE CHAIN_FRAME_INVALID', 'L5': 'REFUSE CHAIN_FRAME_INVALID'}
+[f] causality controls with the shipped budget: anchor at L0 terminal -> ADMIT (so [d] is the budget) ; anchor at L5 terminal -> REFUSE CHAIN_FRAME_INVALID (behind-anchor refusal is independent of the budget)
+real-scale arithmetic (no anchor): walk = sum(seq_i - 1) over the lineage; 4 full epochs = 4 x 4095 = 16380 steps;
+  the 5th epoch exceeds 16384 at its seq 6 -> every item of the lineage is cold-unverifiable without an anchor;
+  1 checkpoint / block      : horizon reached after ~114 days
+  1 checkpoint / 6 blocks   : horizon reached after ~683 days
+  1 checkpoint / 144 blocks : horizon reached after ~16,385 days
+CONFIRMED: once the lineage above an item's epoch exceeds max_total_0x14_steps, no cold policy (none, expected_log_id, or a TrustedEpochAnchor at any epoch) verifies that item; only anchors after it work and they refuse it as 'behind anchor'.

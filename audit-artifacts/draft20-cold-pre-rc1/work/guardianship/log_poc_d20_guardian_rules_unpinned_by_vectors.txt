@@ -1,0 +1,18 @@
+m2_zero_authority_walk_stops                     SURVIVED (speclint PASS)           | D20-DEC-7: after a zero_authority tenure the slot walk MUST continue to lawful successors (SPEC-04:130, table :146-148)
+m3_retain_active_excludes_zero_authority         SURVIVED (speclint PASS)           | D20-DEC-7: zero_authority tenure is carried by 0x0f retain_active like an active slot (reference-only rule)
+m7_control_failed_assent_burns_0x12_slot         KILLED rc=1 (2 error lines)        | control: failed incoming assent on 0x12 -> zero_authority, not contested_burned (pinned by d19-mc2-ga-bad-genesis)
+                                                   first error: ERROR: security-conformance 'd19-mc2-ga-bad-target-type': expected ('ADMIT_WARD', None), got ('REFUSE', 'SLOT_STATE_MISMATCH:1:contested_burned')
+m8_missing_guardian_record_not_burned            SURVIVED (speclint PASS)           | GUARD-03: withheld (off-chain) guardian record for a confirmed 0x12/0x0d -> slot state (ref: contested_burned)
+m12_slot_spend_at_eff_h_moves_to_next_revision   SURVIVED (speclint PASS)           | SPEC-04:161 same-height ordering: a slot spend AT eff_h(R+1) is traced inside revision R ('strictly up to eff_h')
+m14_unconfirmed_unclean_active_spend_halts       SURVIVED (speclint PASS)           | GUARD-06: mempool non-clean spend of an active seal -> ref contested_burned vs prose 'strictly confirmed' (SPEC-04:130)
+m1_slot_issuer_0x0b_cred_not_isolated            SURVIVED (speclint PASS)           | D20-DEC-7: spent slot UTXO isolated from later 0x0b(role=cred) on the issuer (SPEC-04:47, :162)
+m5_no_pre_advance_closure_on_confirmed_halt      SURVIVED (speclint PASS)           | D20-FIX-06: persist SEAL_SPENT on (origin_id, active_outpoint) BEFORE advancing to vacant on confirmed halts (SPEC-04:128)
+m6_no_closure_on_absent_from_utxo                SURVIVED (speclint PASS)           | D20-FIX-06: persist SEAL_SPENT closure when active_outpoint is absent_from_utxo (SPEC-04:128, :146)
+m9_pin_registration_optional_bare_name_ok        SURVIVED (speclint PASS)           | D20-DEC-9: TrustedOriginIssuerPin MUST carry registration; bare name strings FORBIDDEN (SPEC-04:35, RUNNERS.md:152)
+m15_disclosure_mismatch_not_burned               SURVIVED (speclint PASS)           | GUARD-03: wrong initial-guardian disclosure -> slot state (prose: ORIGIN_UNVERIFIED; ref: contested_burned)
+m11_control_roster_eff_boundary_inclusive        KILLED rc=1 (1 error lines)        | control: roster takes effect at eval_h >= eff_h (bnd-roster-exact-effective-delay-admit)
+                                                   first error: ERROR: security-conformance 'bnd-roster-exact-effective-delay-admit': expected ('ADMIT', None), got ('REFUSE', 'GUARDIAN_QUORUM_UNMET')
+m13_control_min_appoint_height_exclusive         KILLED rc=1 (1 error lines)        | control: 0x0d on new_vacant allowed at h_app == eff_h (d7-bnd-b15-exact-min-appoint-height...)
+                                                   first error: ERROR: security-conformance 'd7-bnd-b15-exact-min-appoint-height-and-slot-depth-2-admit': expected ('ADMIT', None), got ('REFUSE', 'GUARDIAN_INACTIVE')
+CONFIRMED: 10/10 single-rule mutants of the draft.20 guardianship rules survive the full --vectors-only conformance run (m2_zero_authority_walk_stops, m3_retain_active_excludes_zero_authority, m8_missing_guardian_record_not_burned, m12_slot_spend_at_eff_h_moves_to_next_revision, m14_unconfirmed_unclean_active_spend_halts, m1_slot_issuer_0x0b_cred_not_isolated, m5_no_pre_advance_closure_on_confirmed_halt, m6_no_closure_on_absent_from_utxo, m9_pin_registration_optional_bare_name_ok, m15_disclosure_mismatch_not_burned) while the boundary controls are killed.
+exit=0

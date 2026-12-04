@@ -1,0 +1,24 @@
+A. The chain (recorded from nc28.0, -acceptnonstdtxn=0)
+  [ok]   66 self-updates of the tracked name, each carrying one 82-byte SLNK 0x13 frame, all passed testmempoolaccept (standard) and were mined
+  id/k5-b1: 67 confirmed name operations, 66 well-formed 0x13 frames, 66 distinct b2_reg_txid targets (other people's names)
+  [ok]   every frame names a different stranger registration; none carries a T_offer consent input (all are inert for any automaton)
+
+B. REAL ColdNamecoinObserver on that chain
+  default budget (max_hint_names=64): node_reachable=False names_in_view=64 rpc_calls=340 -> check_chain_observation = CHAIN_UNHEALTHY
+  [ok]   default cold observation of the tracked name is CHAIN_UNHEALTHY (every entry point refuses before looking at any object)
+  max_hint_names=128               : node_reachable=True names_in_view=67 rpc_calls=343 -> None
+  [ok]   control: only the name budget flips the verdict (the attacker scales linearly: one more tx per extra budget unit)
+  unrelated name on the same chain  : node_reachable=True names_in_view=1 rpc_calls=24 -> None
+  [ok]   D20-FIX-09 holds for strangers: confirmed 0x13 frames on an UNTRACKED name are not followed (1 name, no extra RPC)
+
+C. The automaton never needed those lineages (frames are inert before b2_reg is inspected)
+  vector d12-h1-unknown-preimage-0x13-ignored-on-ward-admit: ADMIT_WARD active=id/child-leo seq=1
+  recovered origin (B_2 active) whose superseded B_1 carries 70 such frames, b2 lineages absent from the view: ADMIT_WARD active=id/child-leo-ok2 seq=2
+  [ok]   Tier1Verifier ADMITs both: the only component that refuses is the adapter's global node_reachable=False
+
+D. Prose
+  [ok]   no normative text defines a name-discovery budget or what an adapter must do when it is exceeded
+  [ok]   SPEC-04 §6.1 item 4: 'post-rebind corruption of B_1 NEVER poisons completed B_2'
+  [ok]   SPEC-04 §6.1 item 1: an inert 0x13 causes 'no state transition, zero charge against MAX_AUTOMATON_STEPS, and no DoS'
+
+CONFIRMED: 64 standard self-updates with inert 0x13 frames on any tracked lineage (e.g. a superseded B_1) make the reference cold observer return node_reachable=False / CHAIN_UNHEALTHY for the whole view, although the automaton treats every one of those frames as inert.

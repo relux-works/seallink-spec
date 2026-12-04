@@ -1,0 +1,14 @@
+.github/workflows/release.yml:6  trigger: any pushed tag matching v*  -> GitHub runs the workflow file found at the pushed commit
+`git tag -v` (the only signature check) appears at: {'release.yml': [35], 'deploy-site.yml': [94], 'ci.yml': []}  -> all inside workflow files, none server-side
+jobs declaring a protected `environment:`: {'release.yml': [], 'deploy-site.yml': []}
+`contents: write` at release.yml lines [232]; Cloudflare secret referenced at {'release.yml': [317], 'deploy-site.yml': [230]}
+deploy-site.yml `workflow_dispatch` at lines [29] (dispatchable from any ref's copy of the file)
+
+repository rulesets (needed to restrict who may create/move/delete `v*` tags): 0   [audit-artifacts/draft20-cold-pre-rc1/logs/github/github_repo_protections_2026-12-04.txt]
+active rules on branch main: 0
+deployment environments (needed to gate the Cloudflare token behind reviewers / tag patterns): 0
+GitHub Release v1.0.0-draft.20 `immutable`: False
+the (non-admin, non-signer) credential used for this audit has push permission: True
+branch `main` protected: False  — yet release.yml:34 takes the tag-signature trust root from `origin/main:ALLOWED_SIGNERS`, so a write-access principal can add its own key on main and then sign a release tag that passes every gate step
+
+CONFIRMED: tag-signature enforcement exists only as steps of the workflow carried by the pushed ref, and its trust root (ALLOWED_SIGNERS on an unprotected `main`) is writable by any write-access principal; with 0 rulesets, 0 protected environments and mutable releases, such a principal can run a stripped workflow with the Cloudflare deploy token, add its own signing key, or move tags / replace release assets directly

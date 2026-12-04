@@ -1,0 +1,11 @@
+(a) SPEC-05:194 'ALL 4 head/handover sites' lists 5: ['LogCtx', 'PredecessorTerminalCheckpoint', 'NotarizationTicketEntry', 'AbsentNotaryProof', 'ArtifactTicket']
+(b) ADR-035:37 'pin a recent epoch `expected_log_id`' vs SPEC-05:155 'Alongside plain `expected_log_id` for short lineages'
+(c) `_log_seal_freeze_for_issuer` used at SPEC-05:[160, 215, 217, 218]; identifier exists in tools/seallink_verifier.py: True; defined in any other spec/profile: False
+(c) `_verified_nodes` used at SPEC-05:[176]; identifier exists in tools/seallink_verifier.py: True; defined in any other spec/profile: False
+(c) `ex_head_orphaned` used at SPEC-05:[189]; identifier exists in tools/seallink_verifier.py: True; defined in any other spec/profile: False
+(c) `pred_term_dr` used at SPEC-05:[214]; identifier exists in tools/seallink_verifier.py: True; defined in any other spec/profile: False
+(c) `cp_a_tail_seq` used at SPEC-05:[211]; identifier exists in tools/seallink_verifier.py: False; defined in any other spec/profile: False
+(c) `cur_op` used at SPEC-05:[176]; identifier exists in tools/seallink_verifier.py: True; defined in any other spec/profile: False
+(d) SPEC-05:154 promises Mode 4 closure for a non-terminal #4096; log_fraud vectors with cp_next seq=4096 terminal=false: []
+(c) undefined in normative text: ['_log_seal_freeze_for_issuer', '_verified_nodes', 'ex_head_orphaned', 'pred_term_dr', 'cp_a_tail_seq', 'cur_op']; of which reference-internal names: ['_log_seal_freeze_for_issuer', '_verified_nodes', 'ex_head_orphaned', 'pred_term_dr', 'cur_op']; defined nowhere at all: ['cp_a_tail_seq']
+CONFIRMED: 5 sites under a '4-site' rule, ADR-035 prescribes the wrong knob, reference-internal identifiers are normative terms, and the non-terminal-#4096 Mode 4 closure has no ADMIT vector.

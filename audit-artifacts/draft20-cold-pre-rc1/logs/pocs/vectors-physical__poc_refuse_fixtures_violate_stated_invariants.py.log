@@ -1,0 +1,12 @@
+tools/speclint.py:[2162] collects block_times MTP facts only for positive fixtures
+REFUSE/UNCERTAIN ChainViews violating a SPEC-02:68 MUST while expecting a non-chain code: 62
+expected codes: {'ORIGIN_BINDING_INVALID': 17, 'GUARDIAN_INACTIVE': 15, 'CRED_ISSUER_CLOSED': 9, 'RECOVERY_FORBIDDEN': 4, 'SEAL_SPENT': 2, 'SESSION_INVALID': 2, 'JOURNAL_LOST': 2, 'WIRE_TYPE': 2, 'WIRE_SIGNATURE': 2, 'CONTRACT_ASSENT_INVALID': 1, 'NAME_OWNER_MISMATCH': 1, 'CONTRACT_SEAL_MISSING': 1, 'CONTRACT_TERMS_MISMATCH': 1, 'CONTRACT_CONFIG_MISMATCH': 1, 'JOURNAL_FENCED': 1, 'ORIGIN_UNVERIFIED': 1}
+   security-conformance::branch-inv-contract-seal-spent  expects SEAL_SPENT  violates ['SPEND-BEFORE-OUTPUT']: tx fdef436aece0 confirmed at 749905 spends 13ba8c1099dc:1 confirmed at 749995
+   security-conformance::d10-a17-live-ward-assent-0x0b-compromised-refuse  expects CRED_ISSUER_CLOSED  violates ['MTP-DECREASING']: MTP(748000)=1795220000 > MTP(748980)=1795215000 (decreases by 5000 s with height)
+   security-conformance::d10-b2-bearer-0x0b-exact-hc-live-and-persisted-refuse#steps[1]:live-0x0b-at-exact-hc  expects SESSION_INVALID  violates ['MTP-CONFLICT']: height 750004 carries MTP values [1795215000, 1795220000]
+   security-conformance::d10-l1-bearer-anchor-exact-boundaries#steps[1]:ah-eq-rh-refuse  expects SESSION_INVALID  violates ['SPEND-BEFORE-OUTPUT']: tx 33425504179e confirmed at 749990 spends 13ba8c1099dc:1 confirmed at 749995
+   security-conformance::d10-m1-grant-0x0b-exact-hc-live-and-persisted-refuse#steps[0]:live-grant-0x0b-at-exact-hc  expects CRED_ISSUER_CLOSED  violates ['MTP-CONFLICT']: height 750010 carries MTP values [1795215000, 1795220000]
+   security-conformance::d10-m1-notary-0x0b-at-hc-refuse  expects CRED_ISSUER_CLOSED  violates ['MTP-CONFLICT']: height 748000 carries MTP values [1795215000, 1795220000]
+   security-conformance::d10-m1-statement-0x0b-compromised-refuse  expects CRED_ISSUER_CLOSED  violates ['MTP-DECREASING']: MTP(748000)=1795220000 > MTP(749890)=1795215000 (decreases by 5000 s with height)
+   security-conformance::d10-m6-ward-approvals-pass1-inactive-beats-pass2-0x0b  expects GUARDIAN_INACTIVE  violates ['MTP-DECREASING']: MTP(748000)=1795220000 > MTP(748980)=1795215000 (decreases by 5000 s with height)
+CONFIRMED: 62 negative vectors break a SPEC-02 §2.2 MUST unrelated to the refusal code they pin

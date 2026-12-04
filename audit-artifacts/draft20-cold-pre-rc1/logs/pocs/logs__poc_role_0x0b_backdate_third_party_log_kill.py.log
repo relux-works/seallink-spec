@@ -1,0 +1,7 @@
+[1] tip=749420 (no 0x0b yet)  verify_log_fraud(Mode 3 absent-slot, honest rec)  -> REFUSE CHAIN_FRAME_INVALID  closures=0
+[2] tip=750010 (0x0b(notary, K1, h_c=749250) confirmed @749500)  old act B (h_anchor=749200 < h_c) -> ADMIT
+    spine checkpoint cp3 (h=749400 >= h_c, signed K1) -> ADMIT   (spine is exempt from the role break)
+[3] same fraud proof after the break -> ADMIT  details={'fraud_proven': True, 'closure_cause': 'LOG_COMPROMISED', 'fraud_mode': 'illegal_reversion'}  new closures=1
+[4] old act B again (same verifier, after the third-party proof) -> REFUSE LOG_COMPROMISED
+    current head cp4 (signed by the NEW key K2) -> REFUSE LOG_COMPROMISED
+CONFIRMED: after an honest backdated 0x0b(role) break, a third party closes the honest log (LOG_COMPROMISED) with a Mode 3 proof built from the operator's own honest pre-publication revocation; pre-h_c acts die too.

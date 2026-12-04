@@ -1,0 +1,19 @@
+Shape of the two draft.20 vectors that were meant to pin the root comparisons:
+  honest proof: coinbase_merkle_branch and txid_branch both have 2 entries (depth-2 tree)
+  d20-s1-merkle-branch-wrong-root-matching-depth-refuse: txid_branch has 1 entry, coinbase_merkle_branch 2  -> refused by `len(txid_branch) != d_tree`
+  d20-s2-coinbase-merkle-branch-nonempty-bogus-refuse: coinbase_merkle_branch has 1 entry, txid_branch 2  -> d_tree = 1, refused by the same depth rule
+
+Part A — published vectors as the only oracle:
+  S1  Merkle root never compared                     [tools/seallink_ref.py:4208 verify_btc_merkle_branch] -> ALL 9 PUBLISHED VECTOR SUITES STILL PASS
+  S1' root compared with `or`                        [tools/seallink_ref.py:4208 verify_btc_merkle_branch] -> ALL 9 PUBLISHED VECTOR SUITES STILL PASS
+  S2  SegWit proof: coinbase branch root unchecked   [tools/seallink_ref.py:4349 verify_segwit_name_update_proof] -> ALL 9 PUBLISHED VECTOR SUITES STILL PASS
+  S2' legacy proof: coinbase branch root unchecked   [tools/seallink_ref.py:4630 verify_legacy_firstupdate_proof] -> ALL 9 PUBLISHED VECTOR SUITES STILL PASS
+  S3  SegWit proof: txid branch root unchecked       [tools/seallink_ref.py:4365 verify_segwit_name_update_proof] -> ALL 9 PUBLISHED VECTOR SUITES STILL PASS
+  C0  control: schnorr_verify always True            [schnorr_verify] -> oracle red: wire negative sigset 'sigset-tampered-sig' expected WIRE_SIGNATURE, got (True, 'OK')
+
+Part B — the missing vector (honest proof, first txid sibling corrupted, depth kept):
+  untouched reference : honest proof ('ADMIT', None), same-depth wrong sibling ('REFUSE', 'TICKET_PROOF_INVALID')
+  S1-sabotaged        : honest proof ('ADMIT', None), same-depth wrong sibling ('ADMIT', None), published S1 vector ('REFUSE', 'TICKET_PROOF_INVALID'), published S2 vector ('REFUSE', 'TICKET_PROOF_INVALID')
+(elapsed 55s)
+
+CONFIRMED: 5/5 Merkle-root sabotages leave all 9 published vector suites green (control detected); the draft.20 vectors d20-s1/d20-s2 are refused by the depth rule, so a verifier that never compares a Merkle branch with the header root passes 100% of the vectors yet admits a forged inclusion proof of the right depth

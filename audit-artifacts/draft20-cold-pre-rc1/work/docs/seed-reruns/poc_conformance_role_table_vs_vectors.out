@@ -1,0 +1,23 @@
+== CONFORMANCE.md
+  CONFORMANCE.md:11: ...ST** declare which of the following roles it implements and MUST pass every required specification section, registry invariant, JSON Schema, and conformance vector listed for that role....
+  CONFORMANCE.md:16: ...| **Tier 1 Verifier** | Core Wire + `SPEC-02`, `SPEC-03` (§1–6), `SPEC-04`, `SPEC-05`, `SPEC-06` (§1–4, §6), plus `PROFILE-mail-v1` / `PROFILE-agent-v1` action/constraint rules exercised by `core` vectors | All 10 normative `registry/*.json`, 15 `schemas/*.schema.json` (14 core + `runner-contract.schema.json`), and `conformance/schemas/chainview.schema.json` (= 16 total schemas) | All 9 `vectors/*.json` suites (including `trace-01` throu...
+  CONFORMANCE.md:17: ...| **Effect Executor / Provider** | Tier 1 Verifier + `SPEC-07` (§1, §4), plus each supported `PROFILE-*.md` and any declared optional module below | All 10 normative `registry/*.json`, 15 `schemas/*.schema.json`, `conformance/schemas/chainview.schema.json`, and owning `profile-*.schema.json` | All `vectors/*.json` plus profile-specific traces (`trace-01`, `trace-03`, `trace-04`) |...
+
+== Selection keys present on vector cases
+  security-conformance.json case keys : ['expected_refusal', 'expected_verdict', 'id', 'inputs', 'module', 'note', 'rules', 'runner']
+  refusal-coverage-matrix.json keys   : ['code', 'expected_refusal', 'inputs', 'module', 'rule', 'runner']
+  wire-jcs-and-hashes.json: top-level 'role' selection tag present = False
+  constraints-and-schemas.json: top-level 'role' selection tag present = False
+  ledger-scripts-and-opreturn.json: top-level 'role' selection tag present = False
+  trace-01-mail-offline-revoke.json: top-level 'role' selection tag present = False
+  trace-02-guardian-succession-assent.json: top-level 'role' selection tag present = False
+  trace-03-delegation-pool-single-use.json: top-level 'role' selection tag present = False
+  trace-04-agent-guardian-intake.json: top-level 'role' selection tag present = False
+
+== `module = core` security cases a Tier-1 Verifier must pass: 1914
+  Tier-1 Required Specifications cell: Core Wire + `SPEC-02`, `SPEC-03` (§1–6), `SPEC-04`, `SPEC-05`, `SPEC-06` (§1–4, §6), plus `PROFILE-mail-v1` / `PROFILE-agent-v1` action/constraint rules exercised by `core` vectors
+  core cases on SPEC-03 §5/§6 entrypoints (RUNNERS.md §4.3): {'auth_challenge': 29, 'auth_upgrade': 17, 'owner_command': 31} = 77
+  core refusal-matrix cases on those entrypoints: [('AUTH_CHALLENGE_EXPIRED', 'auth_challenge'), ('AUTH_CHALLENGE_INVALID', 'auth_challenge'), ('AUTH_KEY_UNPINNED', 'auth_challenge'), ('DEVICE_UNAUTHORIZED', 'owner_command')]
+  core cases whose invocation action is a profile action: {'mail': 218, 'agent': 104, 'com.example': 1}
+  core cases tagged with SPEC-03 §5-6 / SPEC-07 / profile rules: {'SL-MAIL-003': 6, 'SL-IDEN-011': 40, 'SL-IDEN-010': 43, 'SL-SERV-001': 9, 'SL-AGNT-004': 3, 'SL-AGNT-003': 6, 'SL-AGNT-001': 2, 'SL-MAIL-001': 2, 'SL-AGNT-002': 5, 'SL-AGNT-005': 1, 'SL-MAIL-004': 1, 'SL-SERV-003': 6, 'SL-SERV-004': 2, 'SL-MAIL-002': 7}
+NOT REPRODUCED

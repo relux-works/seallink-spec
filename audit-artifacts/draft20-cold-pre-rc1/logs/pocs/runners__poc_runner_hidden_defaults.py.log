@@ -1,0 +1,27 @@
+(a) vectors/RUNNERS.md:54: | Name resolution writer check | `require_writer` | `true` |
+    tools/build_security_suite.py:738: require_writer=inp.get("require_writer", False),
+    tier2_name_history cases: 131, omitting require_writer: 131; published verdicts that change under the documented default: 6
+      d11-tier2-spv-non-sighash-all-owner-authored-false-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d12-b4-tier2-firstupdate-registrar-funded-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d13-blk8-tier2-header-future-2h-exact-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d14-b08-tier2-terminal-trailing-rotation-final-policy-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d19-mc4-t2-page1-cold-rotation-exact-2-updates-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+      d20-dec9-tier2-legacy-firstupdate-no-witness-commit-admit: expected ('ADMIT', None) -> with require_writer=true ('REFUSE', 'NAME_WRITER_UNVERIFIED')
+
+(b) vectors/RUNNERS.md:71: SPEC-06 §6`) prior to case execution. **Zero hidden default journal (`D20-FIX-21`):** omitting `inputs.journal` passes `journal = None` verbatim to the entrypoint (refusi
+    tools/build_security_suite.py:874: j = sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("sl-j")}))
+    all hidden default journals in the runner: [411, 567, 874, 1199] (auth_challenge, auth_upgrade, session_lifecycle, multi_step_journal); published cases relying on one: session_lifecycle x3
+    d13-h3-session-open-mail-send-missing-required-quota-refuse: case expects ('ADMIT', None); step-1 wants ('REFUSE', 'QUOTA_EXCEEDED'); documented journal=None -> ('REFUSE', 'JOURNAL_LOST') (reference verify_session_open(journal=None) -> ('EXC', "AttributeError: 'NoneType' object has no attribute 'recovery_boundary_header_time'"))
+    d13-h3-bearer-session-config-sha256-mismatch-refuse: case expects ('ADMIT', None); step-1 wants ('ADMIT', None); documented journal=None -> ('REFUSE', 'JOURNAL_LOST') (reference verify_session_open(journal=None) -> ('EXC', "AttributeError: 'NoneType' object has no attribute 'recovery_boundary_header_time'"))
+    d13-mk-session-open-agent-session-missing-config-sha256-refuse: case expects ('ADMIT', None); step-1 wants ('REFUSE', 'CONTRACT_CONFIG_MISMATCH'); documented journal=None -> ('REFUSE', 'JOURNAL_LOST') (reference verify_session_open(journal=None) -> ('EXC', "AttributeError: 'NoneType' object has no attribute 'recovery_boundary_header_time'"))
+
+(c) journal_cas_fence cases with external_witness ABSENT: 10; tools/build_security_suite.py:1406 synthesizes a witness
+    d8-g7-11-concurrent-writer-cas-fenced-journal-fenced: expected ('REFUSE', 'JOURNAL_FENCED'); with absent treated as 'no witness' (null) -> ('ADMIT', None)
+
+(d) vectors/RUNNERS.md:52: ss for chain freshness | `risk_class` | Per-entrypoint default: **`2` (`5400s`)** for `verify_session_open`, `verify_verdict`, and `verify_artifact_ticket(mode="standard")`; **`1` (`3600s`)
+    registry/actions.json risk_class: {'mail/list': 2, 'mail/read': 2, 'mail/send': 1, 'agent/brief': 2, 'agent/tool': 1, 'agent/session': 1, 'agent/guardian-message': 1}
+    tools/seallink_verifier.py:4426 (inside verify_auth_challenge): obs_err = self.check_chain_observation(chain, risk_class=2)
+    with the RUNNERS §2 Class-1 default: d10-l1-bearer-reorged-anchor-and-missing-target-refuse expected ('ADMIT', None) -> ('REFUSE', "SESSION_STEP_MISMATCH:class2-4000s-admit:('REFUSE', 'CHAIN_TIP_STALE')")
+    with the RUNNERS §2 Class-1 default: d20-fix23-risk-class2-agent-brief-4000s-tip-age-admit expected ('ADMIT', None) -> ('REFUSE', 'CHAIN_TIP_STALE')
+
+CONFIRMED: a runner that applies RUNNERS.md's documented defaults fails published vectors: 6 tier2 ADMITs (require_writer), 3 session_lifecycle cases (zero-hidden-journal rule), 1 CAS case (absent vs null witness), 2 risk-class cases (Class-1 row vs registry/actions.json).

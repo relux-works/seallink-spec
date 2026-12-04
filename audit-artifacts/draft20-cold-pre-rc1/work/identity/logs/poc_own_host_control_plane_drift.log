@@ -1,0 +1,14 @@
+  SPEC-03:193: ...(3) `object_id(config_stmt.payload) == cmd.payload.arguments.statement_id` AND `config_stmt.payload.subject.body_sha256 == cmd.payload.arguments.config_sha256` [`DEVICE_UNAUTHORIZED`]...
+  SPEC-03:193: ...may issue `policy-apply` (paired with an L2- or `link.grant`-signed `seallink-statement/1` with `statement_kind = "config-section"`...
+  SPEC-03:196: ...persists `{override_id, host_id, proposed_trust_root, start_height, effective_height, state: "pending"}` durably...
+  RUNNERS.md:169: ...`policy-apply` enforces 3 equalities against `l2_statement` `config-section`...
+  vectors/RUNNERS.md: the string `paired_statement` occurs nowhere
+  schemas/manifest.schema.json Statement[config-section].subject: additionalProperties=False properties=['host_id', 'section']; payload has body_sha256=True
+
+(a) d20-fix22-own-host-policy-apply-ca-mismatch-refuse: only config_sha256 differs (equality 3); expected=MANIFEST_MISMATCH reference=MANIFEST_MISMATCH; SPEC-03:193 => DEVICE_UNAUTHORIZED
+(b) statement under documented key l2_statement: d20-fix22-own-host-policy-apply-admit ('ADMIT', None) -> ('REFUSE', 'DEVICE_UNAUTHORIZED'); d20-fix22-own-host-policy-apply-ca-mismatch-refuse ('REFUSE', 'MANIFEST_MISMATCH') -> ('REFUSE', 'DEVICE_UNAUTHORIZED')
+(c) policy-apply with NO paired config-section statement: reference => ('ADMIT', None)
+(e) root-cancel, override pending (tip 750010 < effective_height): prose field start_height => REFUSE MANIFEST_MISMATCH; reference field started_height => ADMIT None; after effective_height => REFUSE INVOKE_TIME_INVALID
+    published vectors containing a root-cancel statement: 0; containing pending_override: 0
+CONFIRMED: D20-FIX-22 own-host pairing/override is pinned by a vector against SPEC-03:193 (MANIFEST_MISMATCH vs DEVICE_UNAUTHORIZED), fed through an undocumented runner key, optional in the reference, names a schema-impossible field, and the root-cancel override uses a different field name than the prose with zero vectors
+exit=0

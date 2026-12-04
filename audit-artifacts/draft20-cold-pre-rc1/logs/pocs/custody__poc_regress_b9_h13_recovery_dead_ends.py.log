@@ -1,0 +1,21 @@
+B-9 (B): defective target (FIRSTUPDATE after h_rec) and retry — published vector d20-dec8-0x0c-aborted-rec-invalid-preserves-b1-and-allows-later-0x0c-admit
+    published                    : ADMIT_WARD active=id/child-leo-ok2 seq=2 rebind=[] recovery=['aborted_rec_invalid', 'promoted']
+    at_height 749400 (after abort): ADMIT_WARD active=id/child-leo seq=1 rebind=[] recovery=['aborted_rec_invalid']
+  [ok]   B-9(B): late-FIRSTUPDATE target -> aborted_rec_invalid with B_1 still admitting; a second 0x0c on the continuation seal promotes
+
+B-9 (A): first 0x0c matures with a GARBAGE commitment (no JSON preimage exists) over a valid target; later valid 0x0c
+    at_height 749400 (garbage binding active, no JSON exists): REFUSE ORIGIN_STATUS_INCOMPLETE rebind=[] recovery=[]
+    live tip (second 0x0c, JSON seq=3 supersedes H_g)          : ADMIT_WARD active=id/child-leo-ok2 seq=3 rebind=[] recovery=['promoted', 'promoted']
+  [ok]   B-9(A): a matured garbage-preimage 0x0c is no longer a dead end — the next 0x0c is evaluated on chain and promotes (only final B_k JSON needed)
+
+B-9 (C): honest rescue of a pending 0x13 confirms ONE block late (at h_13 + D) — vector d11-0x13-0x0c-intercept-phase3-wins-no-burn
+    0x0c at 749744 (= h_13 + D), passive thief: ADMIT_AUTONOMOUS active=id/alice-rec seq=3 rebind=['promoted'] recovery=['promoted']
+  [ok]   B-9(C): a one-block-late rescue now promotes (0x13 matures first, b2 veto denied while awaiting_activation)
+
+H-13: same late rescue, but the thief (owner of b2 = id/alice-v2) is ACTIVE
+    thief activates b2 at 749744 (Phase 2b) and posts 0x10(H_rec) on b2 at 749750: ADMIT_AUTONOMOUS active=id/alice-v2 seq=2 rebind=['promoted'] recovery=['cancelled_restored']
+    thief posts 0x10(H_rec) on b2 at 749750 while still awaiting_activation           : ADMIT_AUTONOMOUS active=id/alice-rec seq=3 rebind=['promoted'] recovery=['promoted']
+  [ok]   D20-FIX-05 holds while awaiting_activation: an un-activated thief's 0x10 is ignored
+  [ok]   H-13 residual: a thief who activates b2 in the maturity block regains the veto and keeps the origin (documented as an 'operational security boundary', SPEC-04 §6.1)
+
+CONFIRMED: B-9 dead ends (A)(B)(C) are FIXED on draft.20; H-13 is reduced to a documented boundary — an active thief who performs Step-3 activation in the maturity block (Phase 2b) still vetoes every later rescue, contrary to ADR-021's 'zero stolen-P_1 recovery deadlock'.

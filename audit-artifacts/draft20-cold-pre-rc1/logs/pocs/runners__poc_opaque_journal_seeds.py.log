@@ -1,0 +1,29 @@
+JournalSeed member typing in schemas/runner-contract.schema.json:
+   closures             {"type": "object"}
+   nonces               {"oneOf": [{"type": "object"}, {"type": "array", "items": {"type": "string"}}]}
+   auth_nonces          {"type": "object"}
+   sessions             {"type": "object"}
+   manifest_heads       {"oneOf": [{"type": "array", "items": {"$ref": "#/$defs/ManifestHeadSeed"}}, {"type": "object"}]}
+   log_heads            {"type": "object"}
+   statement_heads      {"type": "object"}
+   migrations_applied   {"oneOf": [{"type": "array", "items": {"type": "string"}}, {"type": "object"}]}
+   receipt_store        {"type": "object"}
+vectors/RUNNERS.md: ... 1`), and optional pre-populated durable index snapshots (`closures`, `nonces` [explicitly scoped `(scope, nonce)` / `(grant_id, n...
+   key prefix 'role:CRED_ISSUER_CLOSED': in spec/profiles/RUNNERS=False in schemas=False
+   key prefix 'guardian_slot:': in spec/profiles/RUNNERS=False in schemas=False
+   key prefix 'contract:': in spec/profiles/RUNNERS=False in schemas=False
+   key prefix 'credential:': in spec/profiles/RUNNERS=False in schemas=False
+
+cases populating >=1 opaque snapshot member: 182
+cases whose expected (verdict, refusal) changes when those members are dropped: 104 (matrix 4, security 100)
+   by member: {'auth_nonces': 57, 'closures': 18, 'migrations_applied': 2, 'sessions': 11, 'log_heads': 16}
+   by runner: {'auth_challenge': 40, 'invocation': 6, 'log_checkpoint': 16, 'migration': 2, 'auth_upgrade': 16, 'session_lifecycle': 1, 'origin_status': 1, 'assent': 4, 'credential': 1, 'notary_act': 1, 'federation': 1, 'bearer_session': 11, 'multi_step_journal': 1, 'member_entry_proof': 1, 'name_resolve': 2}
+   e.g. matrix:AUTH_CHALLENGE_EXPIRED (auth_challenge) ['auth_nonces'] expected ('REFUSE', 'AUTH_CHALLENGE_EXPIRED') -> without snapshot ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   e.g. matrix:AUTH_KEY_UNPINNED (auth_challenge) ['auth_nonces'] expected ('REFUSE', 'AUTH_KEY_UNPINNED') -> without snapshot ('REFUSE', 'AUTH_CHALLENGE_INVALID')
+   e.g. matrix:GRANT_CLOSED (invocation) ['closures'] expected ('REFUSE', 'GRANT_CLOSED') -> without snapshot ('ADMIT', None)
+   e.g. matrix:LOG_COMPROMISED (log_checkpoint) ['closures'] expected ('REFUSE', 'LOG_COMPROMISED') -> without snapshot ('ADMIT', None)
+   e.g. security:branch-inv-journal-row-stopped-closure (invocation) ['closures'] expected ('REFUSE', 'GRANT_ROW_STOPPED') -> without snapshot ('ADMIT', None)
+   e.g. security:branch-inv-journal-role-changed-closure (invocation) ['closures'] expected ('REFUSE', 'NAME_ROLE_CHANGED') -> without snapshot ('ADMIT', None)
+   most common snapshot key shapes: ['auth_nonces:HEX', 'sessions:HEX', 'log_heads:HEX', 'closures:HEX', 'closures:credential:HEX', 'closures:log:HEX', 'closures:HEX:N', 'closures:contract:HEX']
+
+CONFIRMED: 104 gate verdicts (4 matrix + 100 security) depend on JournalSeed snapshot members that the closed runner contract types as bare objects and whose key/record grammar exists only in tools/seallink_verifier.py.

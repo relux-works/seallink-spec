@@ -1,0 +1,9 @@
+spec/SPEC-02-ledger-and-names.md:38: ...llink-assent/1` freshness, `SPEC-05 §2.2`), **`max_name_history_entries`** (**fixed consensus parameter `= 16384`** for Namecoin Binding Profile v1 — NOT an operator-configurable constructor knob — counted **non-retroactively** over strictly entries of the target registration with `confirmed_height <= at_height`, or full lineage when `at_height` is omitted, so eternal origins and historical credentials neve...
+(1) scanned 2553 cases in vectors/*.json
+    cases setting max_history_steps: [('security-conformance.json', 'bnd-name-history-exact-max-steps-admit', 2, 'ADMIT')]
+    tier2 vectors with expected_cursor.entries_seen >= 16000: []
+    tier2 vectors expecting NAME_HISTORY_UNAVAILABLE: []
+    Tier-1 vectors whose ChainView lineage has > 16384 updates: []
+(2) d12-b4-tier2-cursor-pagination-admit: as published -> ('ADMIT', None); with expected_cursor.entries_seen=16384 -> ('REFUSE', 'NAME_HISTORY_UNAVAILABLE')
+(3) mutant 'count full lineage instead of confirmed_height <= at_height prefix': 569 history-walking vectors run, 0 fail -> []
+CONFIRMED: no vector pins the 16384 history bound (neither tier) nor its non-retroactive at_height counting; the only bound vector is an ADMIT that relies on a max_history_steps knob the prose forbids

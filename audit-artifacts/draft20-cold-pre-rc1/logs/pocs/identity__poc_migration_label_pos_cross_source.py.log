@@ -1,0 +1,13 @@
+  SPEC-07:43: ...AND for `(holder.name, service_type, label)` strictly monotonic `source_journal_pos` (refusing any earlier or stale `source_journal_pos <= prev_source_journal_pos` for that `(holder.name, service_type, label)` with `SERVICE_MIGRATION_INVALID`!)...
+  SPEC-07:45: ...(recording `{migration_id, holder_name, service_type, label, source_journal_pos}`)...
+  schemas/invocation.schema.json migration-applied body required = ['migration_id', 'holder_name', 'service_type', 'label', 'source_name', 'source_journal_pos', 'inventory_sha256', 'recorded_at']
+
+  base vector: holder=id/alice mail/work source=id/mail-host-a (journal_pos 5) -> dest=id/mail-host-b: ADMIT
+  dest journal: earlier migration of this label from id/provider-c (C's pos 1000000)     -> SERVICE_MIGRATION_INVALID  (honest return; positions of C and A are unrelated)
+  dest journal: earlier migration of this label from id/provider-c (C's pos 5 == A's)    -> SERVICE_MIGRATION_INVALID  (honest return)
+  dest journal: earlier migration of this label from id/provider-c (C's pos 4)           -> ADMIT                      (admitted only by accident of numbering)
+  dest journal: earlier migration from SAME source A at pos 4                            -> ADMIT                      (legit monotone)
+  dest journal: earlier migration from SAME source A at pos 5 (stale replay)             -> SERVICE_MIGRATION_INVALID  (stale)
+
+  with the per-label source_journal_pos rule DISABLED: 84 migration vectors run, 0 fail []
+CONFIRMED: SPEC-07:43's per-(holder, service_type, label) watermark compares journal positions of different source executors: an honest return migration is refused SERVICE_MIGRATION_INVALID while a cross-source stale one can be admitted, and no vector depends on the rule
