@@ -253,7 +253,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     of_b3_xy["origin_bundle"]["guardian_records"] = [g1_xy]
     of_b3_xy["origin_bundle"]["guardian_assents"] = [sl.sign_envelope({**of_b3_xy["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": sl.object_id(g1_xy_p)}, [of_b3_xy["_keys"]["g1_gr"]["sk"]])]
     of_b3_xy["chain"]["txs"][of_b3_xy["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_xy)).hex()
-    of_b3_xy["chain"]["txs"][of_b3_xy["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_b3_xy["origin_bundle"]["name_binding"])).hex()
+    of_b3_xy["chain"]["txs"][of_b3_xy["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_b3_xy["origin_bundle"]["name_binding"]).hex()
     of_b3_xy["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_xy)).hex()
     of_b3_xy["chain"]["names"]["id/child-leo"] = sv.make_name_history(
         "id/child-leo", of_b3_xy["origin_bundle"]["name_binding"]["registration"], of_b3_xy["origin_bundle"]["name_binding"]["owner_policy"],
@@ -738,8 +738,10 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     _reanchor(fx_b8, gp_b8)
     inv_b8 = copy.deepcopy(fx_b8["invocation"]["payload"])
     inv_b8["action"] = "mail/send"
-    inv_b8["arguments"] = {"body_sha256": _h32("b8-body"), "size_bytes": "12", "subject": "hi", "to": "bob@example.org"}
+    b8_body = b"hello world!"
+    inv_b8["arguments"] = {"body_sha256": sl.sha256(b8_body).hex(), "size_bytes": str(len(b8_body)), "subject": "hi", "to": "bob@example.org"}
     fx_b8["invocation"] = sl.sign_envelope(inv_b8, [fx_b8["_keys"]["agent_req"]["sk"]])
+    fx_b8["raw_body_hex"] = b8_body.hex()
     add(
         "d7-b08-quota-consuming-action-missing-required-quota-refuse",
         ["SL-MAIL-001", "SL-GRNT-007"],
@@ -805,6 +807,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     a1_w = sl.sign_envelope({**fx_b5_w["bundle"]["contract_assents"][0]["payload"], "target_id": cid_w}, [fx_b5_w["_keys"]["alice_gr"]["sk"]])
     a2_w = sl.sign_envelope({**fx_b5_w["bundle"]["contract_assents"][1]["payload"], "target_id": cid_w}, [fx_b5_w["_keys"]["agent_req"]["sk"]])
     fx_b5_w["bundle"]["contract_assents"] = [a1_w, a2_w]
+    rm.attach_assent_anchors(fx_b5_w["chain"], fx_b5_w["bundle"], [a1_w, a2_w], anchor_height=749500, tag="d7-r3b5-aa")
     gp_w = copy.deepcopy(fx_b5_w["bundle"]["grants"][0]["payload"])
     gp_w["contract_id"] = cid_w
     rm._reanchor_grant(fx_b5_w, gp_w)
@@ -834,7 +837,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     of_w1["origin_bundle"]["guardian_records"] = [g1_w1]
     of_w1["origin_bundle"]["guardian_assents"] = [sl.sign_envelope({**of_w1["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": sl.object_id(g1_w1_p)}, [of_w1["_keys"]["g1_gr"]["sk"]])]
     of_w1["chain"]["txs"][of_w1["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_w1)).hex()
-    of_w1["chain"]["txs"][of_w1["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_w1["origin_bundle"]["name_binding"])).hex()
+    of_w1["chain"]["txs"][of_w1["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_w1["origin_bundle"]["name_binding"]).hex()
     of_w1["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_w1)).hex()
     of_w1["chain"]["names"]["id/child-leo"] = sv.make_name_history(
         "id/child-leo", of_w1["origin_bundle"]["name_binding"]["registration"], of_w1["origin_bundle"]["name_binding"]["owner_policy"],
@@ -871,7 +874,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     ch_mw["txs"][w2_v1_tx] = {"confirmed_height": 748990, "outputs": {"0": {"script_pubkey_hex": _spk_hex(op_w2["guardian_policy"]["roster_seal"]["script_policy"]), "spent_by_txid": w2_g1_tx}}}
     ch_mw["txs"][w2_v2_tx] = {"confirmed_height": 748990, "outputs": {"0": {"script_pubkey_hex": _spk_hex(op_w2["guardian_policy"]["roster_seal"]["script_policy"])}}}
     ch_mw["txs"][w2_o_tx] = {"confirmed_height": 749000, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(o_w2)).hex(), "outputs": {}}
-    ch_mw["txs"][w2_nb_tx] = {"confirmed_height": 749010, "inputs": [rm.make_policy_input(w2_bseal_tx, 0, op_w2["binding_seal"]["script_policy"])], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(nb_w2)).hex(), "outputs": {}}
+    ch_mw["txs"][w2_nb_tx] = {"confirmed_height": 749010, "inputs": [rm.make_policy_input(w2_bseal_tx, 0, op_w2["binding_seal"]["script_policy"])], "opreturn_hex": rm.encode_0c(nb_w2).hex(), "outputs": {}}
     ch_mw["txs"][w2_g1_tx] = {"confirmed_height": 749100, "inputs": [sv.make_segwit_input(w2_v1_tx, 0)], "opreturn_hex": sl.encode_opreturn(0x12, sl.content_addr(g1_w2)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(g1_w2_p["active_policy"])}}}
     ob_w2 = {
         "guardian_assents": [ga1_w2],
@@ -1050,7 +1053,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     of_b13_ag["origin_bundle"]["opened_majority_unix"] = 1700000000  # Unauthenticated attacker-injected value in past!
     of_b13_ag["origin_bundle"].pop("majority_salt_hex", None)
     of_b13_ag["chain"]["txs"][of_b13_ag["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_ag)).hex()
-    of_b13_ag["chain"]["txs"][of_b13_ag["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_b13_ag["origin_bundle"]["name_binding"])).hex()
+    of_b13_ag["chain"]["txs"][of_b13_ag["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_b13_ag["origin_bundle"]["name_binding"]).hex()
     add(
         "d7-b13-unsalted-opened-majority-on-agent-ignored-stays-ward",
         ["SL-ORIG-011"],
@@ -1110,7 +1113,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         {
             "origin_bundle": of_b14["origin_bundle"],
             "chain": of_b14["chain"],
-            "trusted_origin_issuer_pins": of_b14["trusted_origin_issuer_pins"] + [{"name": "id/rogue-registry", "owner_policy": rogue_opol, "registration": rogue_reg}],
+            "trusted_origin_issuer_pins": of_b14["trusted_origin_issuer_pins"] + [{"name": "id/rogue-registry", "registration": rogue_reg}],
         },
         "REFUSE",
         "ORIGIN_STATUS_INCOMPLETE",
@@ -1212,7 +1215,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         of_6a["chain"]["txs"][sl_s["vacant_utxo"]["txid"]]["outputs"]["0"]["script_pubkey_hex"] = _spk_hex(vac_6a)
     of_6a["chain"]["txs"][of_6a["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_6a)).hex()
     rm.sync_ward_origin_link(of_6a, sl.object_id(op_6a))
-    of_6a["chain"]["txs"][of_6a["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_6a["origin_bundle"]["name_binding"])).hex()
+    of_6a["chain"]["txs"][of_6a["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_6a["origin_bundle"]["name_binding"]).hex()
     of_6a["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_6a)).hex()
     of_6a["chain"]["txs"][rm._h32("og1-init-0x12")]["outputs"]["0"]["script_pubkey_hex"] = _spk_hex(act_6a)
     add(
@@ -1380,6 +1383,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "auth_upgrade",
         {
             "upgrade": au_env,
+            "expected_account_id": "prov-cell-42",
             "expected_service_id": "mail.example.org",
             "expected_provisional_auth_pubkey": au_key["xonly"],
             "auth_proof": au_proofs[0],
@@ -1398,6 +1402,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "auth_upgrade",
         {
             "upgrade": au_bad_reg,
+            "expected_account_id": "prov-cell-42",
             "expected_service_id": "mail.example.org",
             "expected_provisional_auth_pubkey": au_key["xonly"],
             "auth_proof": au_proofs[0],
@@ -2149,18 +2154,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "CHAIN_CLOCK_ERROR",
         "A-9: regtest_deterministic clock_source on main network MUST refuse CHAIN_CLOCK_ERROR.",
     )
-    ch_br = copy.deepcopy(fx_sz["chain"])
-    ch_br.pop("rebracket_tip", None)
-    ch_br.pop("observation_bracket", None)
-    add(
-        "d7-r1b-rebracket-missing-with-require-bracket-refuse",
-        ["SL-LDGR-008"],
-        "chain_obs",
-        {"chain": ch_br, "rebracket": True, "require_observation_bracket": True},
-        "REFUSE",
-        "CHAIN_OBSERVATION_VOID",
-        "R1-B: check_rebracket with require_observation_bracket=True and missing rebracket_tip MUST refuse CHAIN_OBSERVATION_VOID.",
-    )
+    # (R1-B missing observation_bracket ABI negative moved to constraints-and-schemas.json#negative_chainview_schema_fixtures per D20-FIX-19)
 
     # --- Batch 2: Name Value, History Origins, Role/Mempool Continuity, Manifest Disjointness, Auth Challenge/Upgrade, Owner Command ---
     # 2a. Name history containing two distinct link.origin values -> ORIGIN_UNVERIFIED
@@ -2362,7 +2356,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-bnd-auth-upgrade-exact-120s-now-eq-iat-admit",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(au2_base["nonce"], now_au, now_au + 120, "d7-au2-j1"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope(au2_base, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_account_id": "prov-2", "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(au2_base["nonce"], now_au, now_au + 120, "d7-au2-j1"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope(au2_base, [au2_k["sk"]])},
         "ADMIT",
         None,
         "Exact boundary: auth-upgrade with expires_at - issued_at == 120 and now == issued_at admits (kills > 120 -> >= and now < iat -> <=).",
@@ -2371,7 +2365,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-bnd-auth-upgrade-exp-eq-iat-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n2"), now_au, now_au, "d7-au2-j2"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "expires_at": now_au, "nonce": _h32("d7-au2-n2")}, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_account_id": "prov-2", "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n2"), now_au, now_au, "d7-au2-j2"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "expires_at": now_au, "nonce": _h32("d7-au2-n2")}, [au2_k["sk"]])},
         "REFUSE",
         "AUTH_CHALLENGE_INVALID",
         "Exact boundary: auth-upgrade with expires_at == issued_at refuses AUTH_CHALLENGE_INVALID (kills <= -> <).",
@@ -2380,7 +2374,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-bnd-auth-upgrade-now-eq-exp-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n3"), now_au - 60, now_au, "d7-au2-j3"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "expires_at": now_au, "issued_at": now_au - 60, "nonce": _h32("d7-au2-n3")}, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_account_id": "prov-2", "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n3"), now_au - 60, now_au, "d7-au2-j3"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "expires_at": now_au, "issued_at": now_au - 60, "nonce": _h32("d7-au2-n3")}, [au2_k["sk"]])},
         "REFUSE",
         "AUTH_CHALLENGE_EXPIRED",
         "Exact boundary: auth-upgrade at now == expires_at refuses AUTH_CHALLENGE_EXPIRED (kills >= -> >).",
@@ -2390,7 +2384,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-obj-auth-upgrade-wrong-provisional-key-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_provisional_auth_pubkey": other_au_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n4"), now_au, now_au + 120, "d7-au2-j4"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "nonce": _h32("d7-au2-n4")}, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": fx_au2["chain"], "expected_account_id": "prov-2", "expected_provisional_auth_pubkey": other_au_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n4"), now_au, now_au + 120, "d7-au2-j4"), "manifests": {au2_man_h: au2_man}, "upgrade": sl.sign_envelope({**au2_base, "nonce": _h32("d7-au2-n4")}, [au2_k["sk"]])},
         "REFUSE",
         "AUTH_KEY_UNPINNED",
         "auth-upgrade with auth_pubkey != expected_provisional_auth_pubkey refuses AUTH_KEY_UNPINNED.",
@@ -2404,7 +2398,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "d7-obj-auth-upgrade-manifest-unpinned-auth-key-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": au2_proofs[0], "chain": ch_au_no, "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n5"), now_au, now_au + 120, "d7-au2-j5"), "manifests": {au2_man_nh: au2_man_noauth}, "upgrade": sl.sign_envelope({**au2_base, "nonce": _h32("d7-au2-n5")}, [au2_k["sk"]])},
+        {"auth_proof": au2_proofs[0], "chain": ch_au_no, "expected_account_id": "prov-2", "expected_provisional_auth_pubkey": au2_k["xonly"], "expected_service_id": "mail.example.org", "journal": _au2_j(_h32("d7-au2-n5"), now_au, now_au + 120, "d7-au2-j5"), "manifests": {au2_man_nh: au2_man_noauth}, "upgrade": sl.sign_envelope({**au2_base, "nonce": _h32("d7-au2-n5")}, [au2_k["sk"]])},
         "REFUSE",
         "AUTH_KEY_UNPINNED",
         "auth-upgrade when confirmed manifest lacks sets.auth pin refuses AUTH_KEY_UNPINNED.",
@@ -2783,7 +2777,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     }
     rec_tx_eh = _h32("d7-eh2-rec-tx")
     of_eh2["chain"]["txs"][rec_s_eh["txid"]]["outputs"]["0"]["spent_by_txid"] = rec_tx_eh
-    of_eh2["chain"]["txs"][rec_tx_eh] = {"confirmed_height": tip_md - 200, "inputs": [rm.make_policy_input(rec_s_eh["txid"], rec_s_eh["vout"], rec_s_eh["script_policy"])], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(cand_eh)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s_eh["script_policy"])}}}
+    of_eh2["chain"]["txs"][rec_tx_eh] = {"confirmed_height": tip_md - 200, "inputs": [rm.make_policy_input(rec_s_eh["txid"], rec_s_eh["vout"], rec_s_eh["script_policy"])], "opreturn_hex": rm.encode_0c(cand_eh).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s_eh["script_policy"])}}}
     of_eh2["chain"].setdefault("block_times", {})[str((tip_md - 200) + 144)] = of_eh2["_maj_unix"] + 10
     of_eh2["origin_bundle"]["recovery_bindings"] = [cand_eh]
     of_eh2["chain"]["credible_utc_interval"] = [of_eh2["_maj_unix"] + 100, of_eh2["_maj_unix"] + 200]
@@ -2974,8 +2968,8 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         device_head=dh_ok,
         extra_link={"grant": fx_au2["_keys"]["alice_gr"]["xonly"]},
     )
-    add("d7-stmt-device-list-p256-admit", ["SL-IDEN-006", "SL-WIRE-012"], "statement", {"chain": ch_st_dl, "device_proof": dp_ok[0], "owner_manifest": man_st_dl, "statement": stmt_dev_ok}, "ADMIT", None, "config-section statement signed by enrolled P-256 device (bound via confirmed manifest sets.devices salted proof) admits.")
-    add("d7-stmt-device-list-unregistered-refuse", ["SL-IDEN-006"], "statement", {"chain": ch_oc_bob, "device_proof": dp_bob_ent[0], "owner_manifest": man_oc_bob, "statement": stmt_dev_ok}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: statement signed by device whose DeviceEntry.owner mismatches refuses MANIFEST_MISMATCH via unified verify_set_entry.")
+    add("d7-stmt-device-list-p256-admit", ["SL-IDEN-006", "SL-WIRE-012"], "statement", {"chain": ch_st_dl, "device_proof": dp_ok[0], "owner_manifest": man_st_dl, "statement": stmt_dev_ok, "trust_root_pin": oc_pin_d7}, "ADMIT", None, "config-section statement signed by enrolled P-256 device (bound via confirmed manifest sets.devices salted proof) admits.")
+    add("d7-stmt-device-list-unregistered-refuse", ["SL-IDEN-006"], "statement", {"chain": ch_oc_bob, "device_proof": dp_bob_ent[0], "owner_manifest": man_oc_bob, "statement": stmt_dev_ok, "trust_root_pin": oc_pin_d7}, "REFUSE", "MANIFEST_MISMATCH", "draft.16: statement signed by device whose DeviceEntry.owner mismatches refuses MANIFEST_MISMATCH via unified verify_set_entry.")
 
     # --- Batch 5: Invocation (admit_and_reserve), commit_result, & Decision 6B Optional Modules ---
     # 5a. Invocation CHAIN_MISMATCH, iat == now ADMIT, grant CHAIN_MISMATCH, root_gp is child grant -> GRANT_NOT_DELEGABLE
@@ -3049,6 +3043,8 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
             fw_ass.append(sl.sign_envelope(ap_fw, [sk_a]))
         fx_f["bundle"]["contract_assents"] = new_ass
         fx_f["bundle"]["framework_assents"] = fw_ass
+        rm.attach_assent_anchors(fx_f["chain"], fx_f["bundle"], new_ass, anchor_height=749500, tag="d7-fw-sub-aa")
+        rm.attach_assent_anchors(fx_f["chain"], fx_f["bundle"], fw_ass, anchor_height=749500, anchor_key="framework_assent_anchors", tag="d7-fw-par-aa")
         gp_f = {**fx_f["bundle"]["grants"][0]["payload"], "contract_id": c_sub_id}
         g_f = sl.sign_envelope(gp_f, [fx_f["_keys"]["alice_gr"]["sk"]])
         gid_f = sl.object_id(gp_f)
@@ -3110,6 +3106,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         sl.sign_envelope({**a["payload"], "target_id": c_mt_id}, [fx_mt["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_mt["_keys"]["agent_req"]["sk"]])
         for a in fx_mt["bundle"]["contract_assents"]
     ]
+    rm.attach_assent_anchors(fx_mt["chain"], fx_mt["bundle"], fx_mt["bundle"]["contract_assents"], anchor_height=749500, tag="d7-mt-aa")
     gp_mt = {**gp_mt0, "contract_id": c_mt_id}
     g_mt = sl.sign_envelope(gp_mt, [fx_mt["_keys"]["alice_gr"]["sk"]])
     gid_mt = sl.object_id(gp_mt)
@@ -3128,6 +3125,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         sl.sign_envelope({**a["payload"], "target_id": c_nc_id}, [fx_nocfg["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_nocfg["_keys"]["agent_req"]["sk"]])
         for a in fx_nocfg["bundle"]["contract_assents"]
     ]
+    rm.attach_assent_anchors(fx_nocfg["chain"], fx_nocfg["bundle"], fx_nocfg["bundle"]["contract_assents"], anchor_height=749500, tag="d7-nocfg-aa")
     gp_nc = {**fx_nocfg["bundle"]["grants"][0]["payload"], "contract_id": c_nc_id}
     g_nc = sl.sign_envelope(gp_nc, [fx_nocfg["_keys"]["alice_gr"]["sk"]])
     gid_nc = sl.object_id(gp_nc)
@@ -3239,7 +3237,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     of_gm2["origin_bundle"]["guardian_records"] = [g1_gm2]
     of_gm2["origin_bundle"]["guardian_assents"] = [sl.sign_envelope({**of_gm2["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": sl.object_id(g1_gm2_p)}, [of_gm2["_keys"]["g1_gr"]["sk"]])]
     of_gm2["chain"]["txs"][of_gm2["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_gm2)).hex()
-    of_gm2["chain"]["txs"][of_gm2["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_gm2["origin_bundle"]["name_binding"])).hex()
+    of_gm2["chain"]["txs"][of_gm2["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_gm2["origin_bundle"]["name_binding"]).hex()
     of_gm2["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_gm2)).hex()
     of_gm2["chain"]["names"]["id/child-leo"] = sv.make_name_history("id/child-leo", of_gm2["origin_bundle"]["name_binding"]["registration"], of_gm2["origin_bundle"]["name_binding"]["owner_policy"], {"link": {"grant": of_gm2["_keys"]["ward_gr"]["xonly"], "origin": gm2_oid}}, first_height=749005, update_height=749010)
     fx_gm_w = copy.deepcopy(fx_gm_auto)
@@ -3483,7 +3481,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     of_s12["origin_bundle"]["guardian_records"] = [g1_s12]
     of_s12["origin_bundle"]["guardian_assents"] = [sl.sign_envelope({**of_s12["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": sl.object_id(g1_s12_p)}, [of_s12["_keys"]["g1_gr"]["sk"]])]
     of_s12["chain"]["txs"][of_s12["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_s12)).hex()
-    of_s12["chain"]["txs"][of_s12["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_s12["origin_bundle"]["name_binding"])).hex()
+    of_s12["chain"]["txs"][of_s12["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_s12["origin_bundle"]["name_binding"]).hex()
     of_s12["chain"]["txs"][init12_txid]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_s12)).hex()
     c_s12 = copy.deepcopy(of_s12["contract"])
     c_s12["parties"][0]["ward_origin_id"] = oid_s12
@@ -3544,7 +3542,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         "txid": _h32("d7-reg-0x0b-tx"),
         "vout": 0,
     })
-    add("d7-roster-0x0f-issuer-0x0b-compromised-refuse", ["SL-ORIG-015", "SL-CONT-009"], "origin_status", {"chain": of_r_0b["chain"], "origin_bundle": of_r_0b["origin_bundle"], "trusted_origin_issuer_pins": of_r_0b["trusted_origin_issuer_pins"]}, "REFUSE", "CRED_ISSUER_CLOSED", "SL-CONT-009: roster 0x0f record signed by cred policy compromised at h_c <= h_0x0f refuses CRED_ISSUER_CLOSED.")
+    add("d7-roster-0x0f-issuer-0x0b-isolated-admit", ["SL-ORIG-015", "SL-CONT-009"], "origin_status", {"chain": of_r_0b["chain"], "origin_bundle": of_r_0b["origin_bundle"], "trusted_origin_issuer_pins": of_r_0b["trusted_origin_issuer_pins"]}, "ADMIT_WARD", None, "D20-DEC-7 / D20-FIX-07: roster 0x0f record spending roster_seal at h >= h_c is UTXO-spine isolated from retroactive 0x0b(role='cred') and admits cleanly.")
 
     # F10 (L3247 wrong-code): standalone verify_notary_act with expected_child_binding mismatch -> NOTARY_REQUIRED
     add("d7-na-standalone-wrong-child-binding-refuse", ["SL-CONT-011"], "notary_act", {"anchor_txid": na_tx, "chain": fx_na["chain"], "expected_child_binding": {"child_grant_id": _h32("c-x"), "ordinal": 1, "parent_grant_id": _h32("p-x")}, "notary": na_ok}, "REFUSE", "NOTARY_REQUIRED", "Standalone verify_notary_act with expected_child_binding mismatch refuses NOTARY_REQUIRED.")

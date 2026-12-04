@@ -1061,20 +1061,22 @@ def add_cases(add: Callable[..., None]) -> None:
         "mailbox_bindings": {"mailbox:id/child-leo:work": {"origin_id": of_pma["_origin_id"]}},
         "runtime_config_sha256": pma1_cfg,
     }
+    pma1_bundle: dict[str, Any] = {
+        "contract": c_pma1,
+        "contract_assents": [ca_pma1_0, ca_pma1_1],
+        "disclosed_clauses": {},
+        "grants": [pma1_g],
+        "manifests": {sl.content_addr(pma1_leo_man): pma1_leo_man},
+        "origin_bundle": ob_pma1,
+    }
+    rm.attach_assent_anchors(ch_pma1, pma1_bundle, [ca_pma1_0, ca_pma1_1], anchor_height=750060, tag="c6-pma1-aa")
     add(
         "d19-mc6-party-matches-actor-no-role-pol-refuse",
         ["SL-CONT-003", "SL-ORIG-005"],
         "invocation",
         {
             "actual_message_meta": {"folder": "Invoices"},
-            "bundle": {
-                "contract": c_pma1,
-                "contract_assents": [ca_pma1_0, ca_pma1_1],
-                "disclosed_clauses": {},
-                "grants": [pma1_g],
-                "manifests": {sl.content_addr(pma1_leo_man): pma1_leo_man},
-                "origin_bundle": ob_pma1,
-            },
+            "bundle": pma1_bundle,
             "chain": ch_pma1,
             "executor_cfg": ecfg_pma1,
             "invocation": pma1_inv,
@@ -1657,12 +1659,14 @@ def add_cases(add: Callable[..., None]) -> None:
     ]
     gp_mna["contract_id"] = cid_mna
     g_mna, gid_mna, itx_mna = _reanchor_mail_grant(cfx_mna, gp_mna)
+    mna_bundle = {**cfx_mna["bundle"], "contract": c_mna, "contract_assents": ca_mna, "disclosed_clauses": {"0": {"clause": c0_mna, "salt_hex": csalt_mna}}, "grants": [g_mna]}
+    rm.attach_assent_anchors(cfx_mna["chain"], mna_bundle, ca_mna, anchor_height=749500, tag="c6-mna-aa")
     add(
         "d19-mc6-disclosed-clause-not-after-height-wider-refuse",
         ["SL-CONT-002"],
         "invocation",
         {
-            "bundle": {**cfx_mna["bundle"], "contract": c_mna, "contract_assents": ca_mna, "disclosed_clauses": {"0": {"clause": c0_mna, "salt_hex": csalt_mna}}, "grants": [g_mna]},
+            "bundle": mna_bundle,
             "chain": cfx_mna["chain"],
             "executor_cfg": cfx_mna["executor_cfg"],
             "invocation": cfx_mna["invocation"],
@@ -1915,10 +1919,11 @@ def add_cases(add: Callable[..., None]) -> None:
         q_c = {"kind": "seallink/count", "max": "5", "resource": "mailbox:id/alice:work", "unit": "messages", "window": "term"}
         gp_c["capabilities"] = [{"action": "mail/send", "quotas": [q_c], "target": "mailbox:id/alice:work"}]
         g_c, gid_c, itx_c = _reanchor_mail_grant(fx_c, gp_c)
+        b_cm = f"body-{tag:5s}"[:10].encode("utf-8").ljust(10, b"x")
         inv_c_p = {
             **fx_c["invocation"]["payload"],
             "action": "mail/send",
-            "arguments": {"body_sha256": _h32(f"cm-body-{tag}"), "size_bytes": "10", "subject": "hi", "to": "bob@example.org"},
+            "arguments": {"body_sha256": sl.sha256(b_cm).hex(), "size_bytes": str(len(b_cm)), "subject": "hi", "to": "bob@example.org"},
             "nonce": _h32(f"cm-n-{tag}"),
             "proof_path": [{"grant_id": gid_c, "issuance_txid": itx_c}],
         }
@@ -1943,7 +1948,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "type": "seallink-receipt/1",
         }
         rcpt_env = sl.sign_envelope(rcpt_p, [fx_c["_keys"]["host_rcpt"]["sk"]])
-        return {"bundle": fx_c["bundle"], "chain": fx_c["chain"], "executor_cfg": fx_c["executor_cfg"], "invocation": inv_c, "journal_id": _h32(f"cm-j-{tag}"), "receipt_env": rcpt_env}
+        return {"bundle": fx_c["bundle"], "chain": fx_c["chain"], "executor_cfg": fx_c["executor_cfg"], "invocation": inv_c, "journal_id": _h32(f"cm-j-{tag}"), "raw_body_hex": b_cm.hex(), "receipt_env": rcpt_env}
 
     # 9.1 L13862 (WIRE_MEMBER RR + WC): len(rcpt_settlements) != len(durable_res_lines)
     add(

@@ -480,7 +480,7 @@
     "tip_hash": "4554e70697ed3716583a0f5e90522a322e23d091b62d20c51859ddd6ad7663f4",
     "tip_header_time": 1795220000,
     "tip_height": 750010,
-    "tip_median_time_past": 1795219900,
+    "tip_median_time_past": 1795220000,
     "txindex": true,
     "txs": {
       "049462f9de891622ad8843550a9342555adab987a54326bb07c400fa17443d6c": {
@@ -869,7 +869,7 @@
         ],
         "outputs": {
           "0": {
-            "script_pubkey_hex": "6a05534c4e4b0c2201bdded1eac399909e48f64afc13eae2c7f27973b632caff02039d548e8c46896f00",
+            "script_pubkey_hex": "6a05534c4e4b0c4601bdded1eac399909e48f64afc13eae2c7f27973b632caff02039d548e8c46896fa06b44926b6076d2753eebdc3661e39e854b005d145619b55d9e5ca3267f72e20000000000",
             "value_sat": 0
           }
         }
@@ -1524,10 +1524,6 @@
   "trusted_origin_issuer_pins": [
     {
       "name": "id/agent-registry",
-      "owner_policy": {
-        "kind": "key",
-        "pk": "032f6a2997d39eb90bb699ee37777a1b38d238a2eb005ae99118f4943de2118989"
-      },
       "registration": {
         "txid": "e388f0fad563b16a3f06d8eeb2976309b7d943b385a13a0cf498d126701e416e",
         "vout": 0

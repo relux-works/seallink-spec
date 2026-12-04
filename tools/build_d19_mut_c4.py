@@ -945,9 +945,14 @@ def add_cases(add: Callable[..., None]) -> None:
         "checkpoint_txid": pred_term_tx,
         "denials_root": pred_dr,
         "genesis_seal_outpoint": pred_gen_op,
+        "handover_next_policy": eco_tea["seal_pol"],
+        "handover_next_vout": 1,
         "issuer_name": eco_tea["iss_name"],
         "issuer_registration": other_reg,
         "log_id": l1_other_lid,
+        "root_log_id": l1_other_lid,
+        "seq": 1,
+        "terminal": True,
     }
     ho_gen_tea = {"txid": pred_term_tx, "vout": 1}
     l2_tea_lid = sl.compute_log_id(
@@ -1974,6 +1979,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "recent_11_times": r11_2015,
     }
     cur_2014 = {
+        "entries_seen": 1,
         "height": 2014,
         "name": "id/mc4-t2-tw",
         "owner_policy": t2_p1,
@@ -1981,6 +1987,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "registration_height": 2014,
         "txid": _h32("tw-cur-tx"),
         "vout": 0,
+        "writer_verified": True,
     }
     pg_tw = {
         "cursor_height": 2014,
@@ -2023,6 +2030,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "recent_11_times": [t2_t0],
     }
     nc_ok_u1 = {
+        "entries_seen": 1,
         "height": 750010,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
@@ -2030,6 +2038,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "registration_height": 750010,
         "txid": u1_txid,
         "vout": 0,
+        "writer_verified": False,
     }
     add(
         "d19-mc4-t2-unseeded-with-updates-and-nhc-short-headers-refuse",
@@ -2160,6 +2169,7 @@ def add_cases(add: Callable[..., None]) -> None:
 
     # 7.13 Continuation page with tip height < cursor height (kills L11277 refusal-return & wrong-code)
     cur_hi = {
+        "entries_seen": 1,
         "height": 750015,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
@@ -2167,6 +2177,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "registration_height": 750010,
         "txid": _h32("cur-hi-tx"),
         "vout": 0,
+        "writer_verified": True,
     }
     pg_tip_low = {
         "cursor_height": 750015,
@@ -2196,6 +2207,7 @@ def add_cases(add: Callable[..., None]) -> None:
 
     # 7.14 & 7.15 next_cursor.name & next_cursor.registration mismatch (kills L11287, L11288, L11290)
     nc_ok_u1 = {
+        "entries_seen": 1,
         "height": 750010,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
@@ -2203,6 +2215,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "registration_height": 750010,
         "txid": u1_txid,
         "vout": 0,
+        "writer_verified": False,
     }
     add(
         "d19-mc4-t2-next-cursor-name-mismatch-refuse",
@@ -2235,6 +2248,7 @@ def add_cases(add: Callable[..., None]) -> None:
 
     # 7.16 Empty-updates continuation page with next_cursor.height mismatch (kills original c4.json L11306!)
     cur_eq = {
+        "entries_seen": 1,
         "height": 750010,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
@@ -2242,6 +2256,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "registration_height": 750010,
         "txid": u1_txid,
         "vout": 0,
+        "writer_verified": True,
     }
     pg_empty_bad_nc = {
         "cursor_height": 750010,

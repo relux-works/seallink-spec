@@ -211,13 +211,13 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     spk_short_13 = bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x13, len(pl_short_13)]) + pl_short_13
     spk_bad_loc_13 = spk_80_ok[:-1] + bytes([0x01])
     add(
-        "d17-dec2-0x13-80b-frame-valid-decode-admit",
+        "d17-dec2-0x13-82b-frame-valid-decode-admit",
         ["SL-LDGR-010", "SL-ORIG-017"],
         "opreturn_decode",
         {"script_pubkey_hex": spk_80_ok.hex()},
         "ADMIT",
         None,
-        "draft.17 (#2): 80-byte self-describing 0x13 OP_RETURN (72B payload, loc_type=0x00) decodes cleanly.",
+        "draft.17 (#2): 82-byte self-describing 0x13 OP_RETURN (74B payload, loc_type=0x00) decodes cleanly.",
     )
     add(
         "d17-dec2-0x13-legacy-34b-frame-refuse",
@@ -291,7 +291,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     ch_sb_resc["txs"][rtx_sb] = {
         "confirmed_height": 749660,
         "inputs": [rm.make_policy_input(rb_sb["_rec_seal_tx"], 0, rb_sb["_rec_pol"])],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b3_sb)).hex(),
+        "opreturn_hex": rm.encode_0c(b3_sb).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rb_sb["_rec_pol"])}},
     }
     ch_sb_resc["names"]["id/d17-sb-b3"] = sv.make_name_history(
@@ -966,13 +966,13 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     ch_b03_conc["txs"][rtx1_b03] = {
         "confirmed_height": 749600,
         "inputs": [rm.make_policy_input(rec_s_b03["txid"], 0, rec_pol_b03)],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b2_b03)).hex(),
+        "opreturn_hex": rm.encode_0c(b2_b03).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol_b03), "spent_by_txid": rtx2_b03}},
     }
     ch_b03_conc["txs"][rtx2_b03] = {
         "confirmed_height": 749650,  # BEFORE 749600 + 144 = 749744!
         "inputs": [rm.make_policy_input(rtx1_b03, 0, rec_pol_b03)],
-        "opreturn_hex": sl.encode_opreturn(0x0C, _h32("d17-b03-second-cand")).hex(),
+        "opreturn_hex": sl.encode_opreturn(0x0C, _h32("d17-b03-second-cand"), reg_txid_hex=_h32("d17-b03-second-cand-reg"), reg_vout=0).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol_b03)}},
     }
     ch_b03_conc["names"]["id/d17-b03-b2"] = sv.make_name_history("id/d17-b03-b2", b2_b03["registration"], b2_b03_pol, {"link": {"origin": of_b03["_origin_id"]}}, first_height=749590, update_height=749595)
@@ -993,7 +993,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     ch_b03_2out["txs"][rtx_2out] = {
         "confirmed_height": 749600,
         "inputs": [rm.make_policy_input(rec_s_b03["txid"], 0, rec_pol_b03)],
-        "opreturn_hex": sl.encode_opreturn(0x0C, _h32("d17-b03-unk-2out")).hex(),
+        "opreturn_hex": sl.encode_opreturn(0x0C, _h32("d17-b03-unk-2out"), reg_txid_hex=_h32("d17-b03-unk-2out-reg"), reg_vout=0).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol_b03)}, "1": {"script_pubkey_hex": _spk_hex(rec_pol_b03)}},
     }
     add(
@@ -1012,7 +1012,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     ch_b02_nsf["txs"][rtx_nsf] = {
         "confirmed_height": 749600,
         "inputs": [rm.make_policy_input(rec_s_b03["txid"], 0, rec_pol_b03)],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b2_b03)).hex(),
+        "opreturn_hex": rm.encode_0c(b2_b03).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol_b03)}},
     }
     ch_b02_nsf["names"]["id/d17-b03-b2"] = sv.make_name_history(
@@ -1020,13 +1020,13 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         first_height=749590, first_only=True, firstupdate_self_funded=False,
     )
     add(
-        "d17-b02-recovery-firstupdate-non-self-funded-burns",
+        "d17-b02-recovery-firstupdate-non-self-funded-aborted-admit",
         ["SL-ORIG-011", "SL-LDGR-007"],
         "origin_status",
-        {"chain": ch_b02_nsf, "origin_bundle": ob_b03_conc, "trusted_origin_issuer_pins": of_b03["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_BINDING_INVALID",
-        "D19-DEC-2B / D17-B02: On-chain-valid 0x0c promotes unconditionally; candidate whose sole update is a non-self-funded OP_NAME_FIRSTUPDATE refuses ORIGIN_BINDING_INVALID (zero split-brain rollback).",
+        {"chain": ch_b02_nsf, "expect_recovery_burned": False, "origin_bundle": ob_b03_conc, "trusted_origin_issuer_pins": of_b03["trusted_origin_issuer_pins"]},
+        "ADMIT_WARD",
+        None,
+        "D20-DEC-8 / D17-B02: Purely on-chain 78B 0x0c detects non-self-funded candidate OP_NAME_FIRSTUPDATE on chain, cleanly aborts (aborted_rec_invalid), and preserves B_1 active without burning recovery_seal.",
     )
 
     # 6.5 D17-H07 (mailbox_bindings missing & registration mismatch -> GRANT_TARGET_UNAUTHORIZED)
@@ -1081,17 +1081,18 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     fx_l322["chain"]["txs"][itx_322]["opreturn_hex"] = sl.encode_opreturn(0x01, _issuance_digest(g_322)).hex()
     fx_l322["bundle"]["grants"] = [g_322]
     fx_l322["executor_cfg"]["actions"] = ["mail/send"]
+    b_322_raw = b"x" * 50
     inv_322_under = sl.sign_envelope({
         **fx_l322["invocation"]["payload"],
         "action": "mail/send",
-        "arguments": {"body_sha256": _h32("d17-322-b"), "size_bytes": "50", "subject": "hi", "to": "bob@example.org"},
+        "arguments": {"body_sha256": sl.sha256(b_322_raw).hex(), "size_bytes": "50", "subject": "hi", "to": "bob@example.org"},
         "proof_path": [{"grant_id": gid_322, "issuance_txid": itx_322}],
     }, [fx_l322["_keys"]["agent_req"]["sk"]])
     add(
         "d17-l322-mail-send-underdeclared-size-bytes-refuse",
         ["SL-GRNT-006"],
         "invocation",
-        {**fx_l322, "actual_message_meta": {"size_bytes": 500}, "invocation": inv_322_under},
+        {**fx_l322, "actual_message_meta": {"size_bytes": 500}, "invocation": inv_322_under, "raw_body_hex": b_322_raw.hex()},
         "REFUSE",
         "QUOTA_EXCEEDED",
         "draft.17 (L3-22): mail/send declaring size_bytes=50 when actual_message_meta.size_bytes=500 MUST refuse QUOTA_EXCEEDED.",
@@ -1528,20 +1529,15 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     # ========================================================================
     # SECTION 9 (Cluster C): Witness Profile W, Chain Obs, Name History, Role Disjointness, Auth & Owner Command
     # ========================================================================
-    # 9.1 All _tx_satisfies_witness_w failure paths (placed on seal_tx so linkage_op does NOT shadow _tx_satisfies_witness_w!)
+    # 9.1 All schema-valid _tx_satisfies_witness_w failure paths (placed on seal_tx so linkage_op does NOT shadow _tx_satisfies_witness_w!)
+    # (Malformed non-dict/odd-hex/nonhex ChainView ABI negatives moved to negative_chainview_schema_fixtures per D20-FIX-19)
     _p2wsh_ws_spk = "0020" + sl.sha256(b"\x51").hex()
     for lbl_ww, bad_inputs in [
         ("empty-inputs", []),
-        ("non-dict-input", ["bad"]),
         ("short-witness", [{"prev_txid": _h32("ww-p"), "prev_vout": 0, "script_sig_hex": "", "witness": ["01"]}]),
-        ("odd-last-wit", [{"prev_txid": _h32("ww-p"), "prev_vout": 0, "script_sig_hex": "", "witness": ["30", "abc"]}]),
-        ("nonhex-last-wit", [{"prev_txid": _h32("ww-p"), "prev_vout": 0, "script_sig_hex": "", "witness": ["30", "zz"]}]),
         ("missing-prev-spk", [{"prev_txid": _h32("ww-missing"), "prev_vout": 0, "script_sig_hex": "", "witness": ["30", fx0["_alice_owner_pol"]["pk"]]}]),
-        ("nonhex-prev-spk", [{"prev_txid": _h32("ww-missing"), "prev_vout": 0, "prevout_script_pubkey_hex": "zz", "script_sig_hex": "", "witness": ["30", fx0["_alice_owner_pol"]["pk"]]}]),
         ("non-segwit-v0-spk", [{"prev_txid": _h32("ww-missing"), "prev_vout": 0, "prevout_script_pubkey_hex": "51024e73", "script_sig_hex": "", "witness": ["30", fx0["_alice_owner_pol"]["pk"]]}]),
         ("p2wsh-sha256-mismatch", [{"prev_txid": _h32("ww-missing"), "prev_vout": 0, "prevout_script_pubkey_hex": _p2wsh_ws_spk, "script_sig_hex": "", "witness": ["30", "52"]}]),
-        ("odd-sig-wit", [{"prev_txid": _h32("ww-missing"), "prev_vout": 0, "prevout_script_pubkey_hex": _spk_hex(fx0["_alice_owner_pol"]), "script_sig_hex": "", "witness": ["abc", fx0["_alice_owner_pol"]["pk"]]}]),
-        ("nonhex-sig-wit", [{"prev_txid": _h32("ww-missing"), "prev_vout": 0, "prevout_script_pubkey_hex": _spk_hex(fx0["_alice_owner_pol"]), "script_sig_hex": "", "witness": ["zz", fx0["_alice_owner_pol"]["pk"]]}]),
         ("bad-der-0x30", [{"prev_txid": _h32("ww-missing"), "prev_vout": 0, "prevout_script_pubkey_hex": _spk_hex(fx0["_alice_owner_pol"]), "script_sig_hex": "", "witness": ["30deadbeef", fx0["_alice_owner_pol"]["pk"]]}]),
         ("no-sig-in-wit", [{"prev_txid": _h32("ww-missing"), "prev_vout": 0, "prevout_script_pubkey_hex": _spk_hex(fx0["_alice_owner_pol"]), "script_sig_hex": "", "witness": ["", fx0["_alice_owner_pol"]["pk"]]}]),
     ]:
@@ -1558,15 +1554,13 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
             f"draft.17 (Blind Spot #1 Witness W): {lbl_ww} on seal_tx MUST refuse CHAIN_TX_CONSTRUCTION.",
         )
 
-    # 9.2 Chain observation wrong network (L1710/_check_chain_binding), tip_hash height mismatch (L2140), rebracket non-dict & watermark boundaries (L2237), _tx_confirmed_height h==0 (L1733)
+    # 9.2 Chain observation wrong network (L1710/_check_chain_binding), tip_hash height mismatch (L2140), watermark boundaries (L2237), _tx_confirmed_height h==0 (L1733)
     ch_net_mm = copy.deepcopy(fx0["chain"])
-    ch_net_mm["network"] = "testnet"
+    ch_net_mm["network"] = "nmc-test:other"
     add("d17-mut-chain-obs-network-mismatch-refuse", ["SL-LDGR-001"], "chain_obs", {"chain": ch_net_mm}, "REFUSE", "CHAIN_MISMATCH", "draft.17 (_check_chain_binding): Foreign chain network MUST refuse CHAIN_MISMATCH.")
     ch_tip_mm = copy.deepcopy(fx0["chain"])
     ch_tip_mm["blocks"][ch_tip_mm["tip_hash"]] = ch_tip_mm["tip_height"] - 1
     add("d17-mut-chain-obs-tip-blocks-height-mismatch-refuse", ["SL-LDGR-015"], "chain_obs", {"chain": ch_tip_mm}, "REFUSE", "CHAIN_OBSERVATION_VOID", "draft.17 (D17-B14): blocks[tip_hash] != tip_height MUST refuse CHAIN_OBSERVATION_VOID.")
-    ch_rb_bad = {**copy.deepcopy(fx0["chain"]), "rebracket_tip": "bad"}
-    add("d17-mut-rebracket-non-dict-refuse", ["SL-LDGR-015"], "chain_obs", {"chain": ch_rb_bad, "rebracket": True}, "REFUSE", "CHAIN_CLOCK_ERROR", "draft.17: Non-dict rebracket_tip MUST refuse CHAIN_CLOCK_ERROR.")
     ch_rb_wm = copy.deepcopy(fx0["chain"])
     ch_rb_wm["now"] = now0 - 100
     ch_rb_wm["clock_watermark"] = now0
@@ -1576,17 +1570,23 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     ch_rb_eq["clock_watermark"] = now0
     ch_rb_eq["rebracket_tip"] = {"first_sight": now0, "hash": ch_rb_eq["tip_hash"], "header_time": ch_rb_eq["tip_header_time"], "height": ch_rb_eq["tip_height"], "now": now0}
     add("d17-mut-rebracket-now-eq-watermark-admit", ["SL-LDGR-015"], "chain_obs", {"chain": ch_rb_eq, "rebracket": True}, "ADMIT", None, "draft.17 (L2237): rebracket_tip.now == clock_watermark admits cleanly.")
+    # Physically valid regtest seal at height 1 funded by regtest genesis block (height 0) coinbase without mainnet genesis spend (R19-5 H3)
     ch_h0_s = copy.deepcopy(fx0["chain"])
-    s_h0 = fx0["bundle"]["grants"][0]["payload"]["revocation"]["seal"]
+    gen_h0_net = "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"
+    ch_h0_s["network"] = "regtest"
+    ch_h0_s["genesis"] = gen_h0_net
     cb_h0_tx = _h32("d17-coinbase-h0")
+    s_h0_tx = _h32("d17-seal-h0-tx")
     cb_h0_pol = {"kind": "key", "pk": _kp("d17-cb-h0")["comp"]}
-    ch_h0_s["blocks"][GENESIS_MAIN] = 0
-    ch_h0_s["txs"][cb_h0_tx] = {"block_hash": GENESIS_MAIN, "confirmed_height": 0, "inputs": [], "outputs": {"0": {"script_pubkey_hex": _spk_hex(cb_h0_pol), "spent_by_txid": s_h0["txid"]}}}
-    ch_h0_s["txs"][s_h0["txid"]]["confirmed_height"] = 1
-    ch_h0_s["txs"][s_h0["txid"]]["block_hash"] = _h32("d17-blk-h1")
-    ch_h0_s["txs"][s_h0["txid"]]["inputs"] = [rm.make_policy_input(cb_h0_tx, 0, cb_h0_pol)]
-    ch_h0_s["blocks"][_h32("d17-blk-h1")] = 1
-    add("d17-mut-confirmed-height-zero-admit", ["SL-LDGR-015"], "seal", {"chain": ch_h0_s, "seal": s_h0}, "ADMIT", None, "draft.17 / D19-DEC-10A: Physically valid seal at height 1 funded by genesis coinbase tx at exact confirmed_height == 0 admits cleanly.")
+    s_h0_pol = fx0["bundle"]["grants"][0]["payload"]["revocation"]["seal"]["script_policy"]
+    s_h0_new = {"script_policy": s_h0_pol, "txid": s_h0_tx, "vout": 0}
+    ch_h0_s["blocks"] = {gen_h0_net: 0, _h32("d17-blk-h1"): 1, ch_h0_s["tip_hash"]: ch_h0_s["tip_height"]}
+    ch_h0_s["txs"] = {
+        cb_h0_tx: {"block_hash": gen_h0_net, "confirmed_height": 0, "inputs": [], "outputs": {"0": {"script_pubkey_hex": _spk_hex(cb_h0_pol), "spent_by_txid": s_h0_tx}}},
+        s_h0_tx: {"block_hash": _h32("d17-blk-h1"), "confirmed_height": 1, "inputs": [rm.make_policy_input(cb_h0_tx, 0, cb_h0_pol)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(s_h0_pol)}}},
+    }
+    ch_h0_s["names"] = {}
+    add("d17-mut-confirmed-height-zero-admit", ["SL-LDGR-015"], "seal", {"chain": ch_h0_s, "pinned_genesis": gen_h0_net, "pinned_network": "regtest", "seal": s_h0_new}, "ADMIT", None, "draft.17 / D20-FIX-19: Physically valid regtest seal at height 1 funded by genesis coinbase at exact confirmed_height == 0 admits cleanly.")
 
     # 9.3 Name history D17-B15 (unknown_unspent_spk at target/intermediate/at_height/mempool/custody), truncated empty reg, dormant pin disjointness, 0x0b h_c == reg_h boundary!
     ch_tr_empty = copy.deepcopy(fx0["chain"])
@@ -1755,8 +1755,8 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     }
     up_clk_env = sl.sign_envelope(up_clk_p, [p256_sk], alg="fido2-es256", rp_id="sso.example.org", origin="https://sso.example.org", fido2_flags=0x05)
     j_up_used = {"journal_id": _h32("d17-up-used")}
-    add("d17-mut-auth-upgrade-clock-regression-refuse", ["SL-LDGR-015"], "auth_upgrade", {"auth_proof": aps_f2[0], "chain": ch_ac_clk, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_rp_id": "sso.example.org", "expected_service_id": "id/sso-host", "journal": j_up_used, "manifests": {man_f2_h: man_f2}, "upgrade": up_clk_env}, "REFUSE", "CHAIN_CLOCK_ERROR", "draft.17 (L3793): AuthUpgrade with chain.now < clock_watermark MUST refuse CHAIN_CLOCK_ERROR before challenge check.", module="webauthn-fido2")
-    add("d17-mut-auth-upgrade-clock-eq-watermark-admit", ["SL-LDGR-015"], "auth_upgrade", {"auth_proof": aps_f2[0], "chain": ch_ac_eq, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_rp_id": "sso.example.org", "expected_service_id": "id/sso-host", "journal": _f2_j(n_up_clk, "id/sso-host", purpose="auth-upgrade"), "manifests": {man_f2_h: man_f2}, "upgrade": up_clk_env}, "ADMIT", None, "draft.17 (L3792): AuthUpgrade with exact chain.now == clock_watermark admits.", module="webauthn-fido2")
+    add("d17-mut-auth-upgrade-clock-regression-refuse", ["SL-LDGR-015"], "auth_upgrade", {"auth_proof": aps_f2[0], "chain": ch_ac_clk, "expected_account_id": "acct-1", "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_rp_id": "sso.example.org", "expected_service_id": "id/sso-host", "journal": j_up_used, "manifests": {man_f2_h: man_f2}, "upgrade": up_clk_env}, "REFUSE", "CHAIN_CLOCK_ERROR", "draft.17 (L3793): AuthUpgrade with chain.now < clock_watermark MUST refuse CHAIN_CLOCK_ERROR before challenge check.", module="webauthn-fido2")
+    add("d17-mut-auth-upgrade-clock-eq-watermark-admit", ["SL-LDGR-015"], "auth_upgrade", {"auth_proof": aps_f2[0], "chain": ch_ac_eq, "expected_account_id": "acct-1", "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_rp_id": "sso.example.org", "expected_service_id": "id/sso-host", "journal": _f2_j(n_up_clk, "id/sso-host", purpose="auth-upgrade"), "manifests": {man_f2_h: man_f2}, "upgrade": up_clk_env}, "ADMIT", None, "draft.17 (L3792): AuthUpgrade with exact chain.now == clock_watermark admits.", module="webauthn-fido2")
 
     # verify_owner_command: journal=None (L3966), trust_root_pin mismatch (L3980/4000), FIDO2 rp_id missing/mismatch (L4043), FIDO2 presence UV unsatisfied
     dev_f2_seal_tx = _h32("d17-dev-f2-s")

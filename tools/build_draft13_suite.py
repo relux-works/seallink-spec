@@ -927,7 +927,16 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_rot1_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot1["tx_hex"]))["txid"]
     pr_rot2_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot2["tx_hex"]))["txid"]
     pr_rot_reg = {"txid": sl.parse_raw_tx(bytes.fromhex(pr_rot1["prevout_tx_hex"]))["txid"], "vout": 0}
-    pr_rot_cur0 = {"height": 750009, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot_reg["txid"], "vout": 0}
+    pr_rot_cur0 = {"entries_seen": 1, "height": 750009, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot_reg["txid"], "vout": 0, "writer_verified": False}
+    pr_rot1_ntime = struct.unpack_from("<I", hdr_rot1, 68)[0]
+    pr_rot1_nbits = struct.unpack_from("<I", hdr_rot1, 72)[0]
+    pr_rot1_tc = {
+        "block_hash": sl.dsha256(hdr_rot1)[::-1].hex(),
+        "epoch_start_time": pr_rot1_ntime - 600,
+        "height": 750010,
+        "nbits_hex": f"{pr_rot1_nbits:08x}",
+        "recent_11_times": [pr_rot1_ntime - (10 - i) * 60 for i in range(11)],
+    }
     add(
         "d13-blk8-tier2-p2wsh-cold-rotation-page1-admit",
         ["SL-ARTF-005"],
@@ -950,10 +959,11 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"height": 750011, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot2_txid, "vout": 0},
+                next_cursor={"entries_seen": 3, "height": 750011, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot2_txid, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest",
+            "trusted_checkpoint": pr_rot1_tc,
         },
         "ADMIT",
         None,
@@ -979,10 +989,11 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0},
+                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
                 has_more=True,
             ),
             "pinned_network": "regtest",
+            "trusted_checkpoint": pr_rot1_tc,
         },
         "ADMIT",
         None,
@@ -995,7 +1006,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [True],
-            "expected_cursor": {"height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0},
+            "expected_cursor": {"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
             "expected_owner_policy": t2_p2,
             "page": _mk_t2_page(
                 "id/t2-p2wsh-rot",
@@ -1164,7 +1175,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 200, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "txid": _h32("t2-aux16-c"), "vout": 0},
+            "expected_cursor": {"entries_seen": 1, "height": 200, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p1,
             "page": pg_aux16,
             "pinned_network": "regtest",
@@ -1189,7 +1200,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 200, "name": pg_aux_ev["name"], "owner_policy": t2_p1, "registration": pg_aux_ev["registration"], "registration_height": 200, "txid": _h32("t2-aux-ev-c"), "vout": 0},
+            "expected_cursor": {"entries_seen": 1, "height": 200, "name": pg_aux_ev["name"], "owner_policy": t2_p1, "registration": pg_aux_ev["registration"], "registration_height": 200, "txid": _h32("t2-aux-ev-c"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p1,
             "page": pg_aux_ev,
             "pinned_network": "regtest",
@@ -1294,6 +1305,17 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     b2_u_h1b.insert(1, _mk_upd(b2_name_h1b, b2_pol_h1b, b"{}", rot_b2_tx, 749410, b2_u_h1b[0]["txid"], b2_old_pol_h1b))
     if len(b2_u_h1b) > 2 and "prev_input" in b2_u_h1b[2]:
         b2_u_h1b[2]["prev_input"]["txid"] = rot_b2_tx
+    t_off_h1b_tx = b2_u_h1b[2]["txid"]
+    ch_h1b["txs"][b2_u_h1b[0]["txid"]] = {
+        "confirmed_height": 749400,
+        "outputs": {"0": {"script_pubkey_hex": b2_u_h1b[0]["output_script_hex"], "spent_by_txid": rot_b2_tx}},
+    }
+    ch_h1b["txs"][rot_b2_tx] = {
+        "confirmed_height": 749410,
+        "inputs": [rm.make_policy_input(b2_u_h1b[0]["txid"], 0, b2_old_pol_h1b)],
+        "outputs": {"0": {"script_pubkey_hex": b2_u_h1b[1]["output_script_hex"], "spent_by_txid": t_off_h1b_tx}},
+    }
+    ch_h1b["txs"][t_off_h1b_tx]["inputs"] = [rm.make_policy_input(rot_b2_tx, 0, b2_pol_h1b)]
     # B_2 spends its name UTXO in b3_reb_tx at h=749800 (well after B_2 activated at 749644) together with B_3's T_offer
     b2_last_u = b2_u_h1b[-1]
     opret_b3_h1b = sl.encode_opreturn(0x13, sl.object_id(b3_bind_h1b), b2_reg_txid_hex=b3_reg_h1b["txid"], b2_reg_vout=b3_reg_h1b["vout"], delay_blocks=144).hex()
@@ -1324,7 +1346,19 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "confirmed_height": b2_last_u["confirmed_height"],
         "outputs": {str(b2_last_u["vout"]): {"script_pubkey_hex": _spk_hex(b2_pol_h1b), "spent_by_txid": b3_reb_tx}},
     }
-    ch_h1b["txs"][b3_off_tx] = {"confirmed_height": 749750, "outputs": {"1": {"script_pubkey_hex": _spk_hex(b3_pol_h1b), "spent_by_txid": b3_reb_tx}}, "version": 0x7100}
+    ch_h1b["txs"][b3_reg_h1b["txid"]] = {
+        "confirmed_height": 749700,
+        "outputs": {"0": {"script_pubkey_hex": ch_h1b["names"]["id/d13-h1b-v3"]["updates"][0]["output_script_hex"], "spent_by_txid": b3_off_tx}},
+    }
+    ch_h1b["txs"][b3_off_tx] = {
+        "confirmed_height": 749750,
+        "inputs": [rm.make_policy_input(b3_reg_h1b["txid"], 0, b3_pol_h1b)],
+        "outputs": {
+            "0": {"script_pubkey_hex": ch_h1b["names"]["id/d13-h1b-v3"]["updates"][1]["output_script_hex"]},
+            "1": {"script_pubkey_hex": _spk_hex(b3_pol_h1b), "spent_by_txid": b3_reb_tx},
+        },
+        "version": 0x7100,
+    }
     ch_h1b["txs"][b3_reb_tx] = {
         "confirmed_height": 749800,
         "inputs": [rm.make_policy_input(b2_last_u["txid"], b2_last_u["vout"], b2_pol_h1b), rm.make_policy_input(b3_off_tx, 1, b3_pol_h1b)],
@@ -1463,11 +1497,13 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     fx_h2["chain"]["txs"][gp_h2["roster_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = rtx_h2
     fx_h2["chain"]["txs"][rtx_h2] = {
         "confirmed_height": rtx_h2_height,
+        "inputs": [rm.make_policy_input(gp_h2["roster_seal"]["txid"], 0, vac_pol_h2)],
         "opreturn_hex": sl.encode_opreturn(0x0F, sl.content_addr(rost_h2)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(vac_pol_h2)}, "1": {"script_pubkey_hex": _spk_hex(vac_pol_h2), "spent_by_txid": dtx_h2}},
     }
     fx_h2["chain"]["txs"][dtx_h2] = {
         "confirmed_height": tip_h2 - delay_h2,
+        "inputs": [rm.make_policy_input(rtx_h2, 1, vac_pol_h2)],
         "opreturn_hex": sl.encode_opreturn(0x0D, sl.content_addr(g2_rec_h2)).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(pend_pol_h2), "spent_by_txid": etx_h2}},
     }
@@ -1596,14 +1632,15 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     c_h3c_id = sl.object_id(c_h3c_obj)
     fx_h3c["bundle"]["contract_assents"] = [
         sl.sign_envelope(
-            {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("d13-h3c-a1"), "party_id": "p-alice", "party_name": "id/alice", "party_role": "principal", "target_id": c_h3c_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
+            {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("d13-h3c-a1"), "party_id": "p-alice", "party_name": "id/alice", "party_role": "principal", "target_id": c_h3c_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
             [fx_h3c["_keys"]["alice_gr"]["sk"]],
         ),
         sl.sign_envelope(
-            {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("d13-h3c-a2"), "party_id": "p-agent", "party_role": "agent", "target_id": c_h3c_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
+            {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("d13-h3c-a2"), "party_id": "p-agent", "party_role": "agent", "target_id": c_h3c_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
             [fx_h3c["_keys"]["agent_req"]["sk"]],
         ),
     ]
+    rm.attach_assent_anchors(fx_h3c["chain"], fx_h3c["bundle"], fx_h3c["bundle"]["contract_assents"], anchor_height=749500, tag="d13-h3c-aa")
     slot_h3c = "slot-h3-cfg"
     so_h3c_p = {
         "executor": gp_h3c["executor"],
@@ -1805,11 +1842,12 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     man_h6_real = rm.bind_sets_manifest(ch_h6_man, "id/alice", al_o_pol_h6, al_reg_h6, device_head=dh_h6)
     man_h6_tampered = copy.deepcopy(man_h6_real)
     man_h6_tampered["seq"] = 99
+    al_pin_h6 = {"name": "id/alice", "owner_policy": al_o_pol_h6, "registration": al_reg_h6}
     add(
         "d13-h6-statement-device-tampered-manifest-refuse",
         ["SL-IDEN-008"],
         "statement",
-        {"chain": ch_h6_man, "device_proof": dp_h6[0], "owner_manifest": man_h6_tampered, "statement": st_h6},
+        {"chain": ch_h6_man, "device_proof": dp_h6[0], "owner_manifest": man_h6_tampered, "statement": st_h6, "trust_root_pin": al_pin_h6},
         "REFUSE",
         "MANIFEST_MISMATCH",
         "SL-IDEN-008 H-6: Device-signed verify_statement with owner_manifest mismatching on-chain m.h MUST refuse MANIFEST_MISMATCH.",
@@ -2091,7 +2129,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
             "notary_act": ae,
             "target_smt_proof": sl.smt_prove({}, f"target:{gk_tid}|*"),
         }
-        return entry, {"log_id": eco["log_id"], "notary_pin": {"name": eco["iss_name"], "owner_policy": eco["iss_pol"], "registration": eco["iss_reg"]}}
+        return entry, {"log_id": eco["log_id"], "notary_pin": {"name": eco["iss_name"], "registration": eco["iss_reg"]}}
 
     m5_ent1, m5_tn1 = _mint_m5_notary(gk_n1, "n1", "pass")
     m5_ent2, m5_tn2 = _mint_m5_notary(gk_n2, "n2", "fail")
@@ -2372,8 +2410,6 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(cred_mk_env)).hex(),
         "outputs": {},
     }
-    ob_bad_mk = copy.deepcopy(fx_h1a["origin_bundle"])
-    ob_bad_mk.pop("name_binding", None)
     add(
         "d13-mk-rebound-pin-at-exact-h13-boundary-refuse",
         ["SL-ORIG-017"],
@@ -2382,12 +2418,12 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
             "anchor_txid": cred_mk_anc,
             "chain": ch_mk_rb,
             "credential": cred_mk_env,
-            "origin_bundle": ob_bad_mk,
+            "origin_bundle": copy.deepcopy(fx_h1a["origin_bundle"]),
             "trusted_origin_issuer_pins": fx_h1a["trusted_origin_issuer_pins"],
         },
         "REFUSE",
-        "ORIGIN_BINDING_INVALID",
-        "SL-ORIG-017: _verify_rebound_pin MUST evaluate confirmed 0x13 at exact anchor height h_anchor == h_13 (<= boundary).",
+        "RECOVERY_FORBIDDEN",
+        "SL-ORIG-017 (D20-DEC-8): _verify_rebound_pin MUST evaluate confirmed 0x13 at exact anchor height h_anchor == h_13 (<= boundary), refusing RECOVERY_FORBIDDEN while 0x13 is in-flight before 0x10 cancel.",
     )
 
     # 2. _verify_rebound_pin ob is None when origin_bundles_by_oid lacks target oid -> ORIGIN_STATUS_INCOMPLETE
@@ -2461,7 +2497,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     ch_maj["txs"][maj_rtx] = {
         "confirmed_height": 749600,
         "inputs": [rm.make_policy_input(maj_rs_op["txid"], maj_rs_op["vout"], maj_rec_pol)],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(maj_b2)).hex(),
+        "opreturn_hex": rm.encode_0c(maj_b2).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(maj_rec_pol)}},
     }
     ob_maj["recovery_bindings"] = [maj_b2]
@@ -2578,7 +2614,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "SL-ORIG-017 D18-DEC-2: Pending 80B self-describing 0x13 inside [h_13, h_13 + D) MUST uniformly refuse RECOVERY_FORBIDDEN even if off-chain B_2 JSON is withheld.",
     )
 
-    # 6. Pre-0x0f trace_slot _walk_exhausted (2-tx vacant<->pending cycle on rev 1 before rev 2 roster_eff_h) -> ORIGIN_STATUS_INCOMPLETE
+    # 6. Pre-0x0f trace_slot _walk_exhausted (physically valid acyclic 259-hop chain on rev 1 before rev 2 roster_eff_h) -> ORIGIN_STATUS_INCOMPLETE
     fx_pre_cy = copy.deepcopy(fx_h2)
     gp_pcy = fx_pre_cy["origin_bundle"]["origin"]["payload"]["guardian_policy"]
     vac_pcy = gp_pcy["roster_seal"]["script_policy"]
@@ -2586,24 +2622,25 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     g_seal_pcy = _kp("d13-mk-pre-cy-gs")
     pend_pcy_pol = {"delay_blocks": gp_pcy["appointment_delay_blocks"], "keys": {"challenger": gp_pcy["challenger_pk"], "disposer": gp_pcy["disposer_pk"], "guardian": g_seal_pcy["comp"]}, "kind": "branch", "template": "guardian_slot_pending"}
     act_pcy_pol = {"keys": sl.canonical_branch_pair(gp_pcy["disposer_pk"], g_seal_pcy["comp"]), "kind": "branch", "template": "either_of_2"}
-    halt_pcy_tx = _h32("d13-mk-pre-cy-halt")
-    pend_pcy_tx = _h32("d13-mk-pre-cy-pend")
-    g_app_pcy_p = {
-        "activation_mode": "appointed", "active_policy": act_pcy_pol, "effective_delay_blocks": gp_pcy["appointment_delay_blocks"],
-        "genesis": GENESIS_MAIN, "guardian": g_pin_pcy, "issuer": fx_pre_cy["origin_bundle"]["origin"]["payload"]["issuer"],
-        "network": "main", "origin_id": fx_pre_cy["_origin_id"], "pending_policy": pend_pcy_pol, "pending_vout": 0,
-        "prev_outpoint": {"txid": halt_pcy_tx, "vout": 0}, "revision": 1, "slot": 1, "term": {"mode": "indefinite"}, "type": "seallink-guardian/1",
-    }
-    g_app_pcy = sl.sign_envelope(g_app_pcy_p, [fx_pre_cy["_keys"]["reg_cred"]["sk"]])
-    g_app_pcy_ass = sl.sign_envelope(
-        {"expires_at": fx_pre_cy["chain"]["now"] + 100000, "genesis": GENESIS_MAIN, "issued_at": fx_pre_cy["chain"]["now"] - 100, "network": "main", "nonce": _h32("d13-mk-pre-cy-ga"), "party_id": "g-pcy", "party_name": g_pin_pcy["name"], "party_role": "guardian", "target_id": sl.object_id(g_app_pcy_p), "target_type": "seallink-guardian/1", "type": "seallink-assent/1"},
-        [fx_pre_cy["_keys"]["g1_gr"]["sk"]],
-    )
-    fx_pre_cy["origin_bundle"]["guardian_records"].append(g_app_pcy)
-    fx_pre_cy["origin_bundle"]["guardian_assents"].append(g_app_pcy_ass)
-    fx_pre_cy["chain"]["txs"][rm._h32("og1-init-0x12")]["outputs"]["0"]["spent_by_txid"] = halt_pcy_tx
-    fx_pre_cy["chain"]["txs"][halt_pcy_tx] = {"confirmed_height": 749060, "outputs": {"0": {"script_pubkey_hex": _spk_hex(vac_pcy), "spent_by_txid": pend_pcy_tx}}}
-    fx_pre_cy["chain"]["txs"][pend_pcy_tx] = {"confirmed_height": 749061, "opreturn_hex": sl.encode_opreturn(0x0D, sl.content_addr(g_app_pcy)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(pend_pcy_pol), "spent_by_txid": halt_pcy_tx}}}
+    halt0_pcy = _h32("d13-mk-pre-cy-halt-0")
+    fx_pre_cy["chain"]["txs"][rm._h32("og1-init-0x12")]["outputs"]["0"]["spent_by_txid"] = halt0_pcy
+    prev_pcy_vac = halt0_pcy
+    for step_pcy in range(129):
+        pend_pcy_i = _h32(f"d13-mk-pre-cy-pend-{step_pcy}")
+        next_pcy_i = _h32(f"d13-mk-pre-cy-halt-{step_pcy + 1}")
+        g_app_pcy_p = {
+            "activation_mode": "appointed", "active_policy": act_pcy_pol, "effective_delay_blocks": gp_pcy["appointment_delay_blocks"],
+            "genesis": GENESIS_MAIN, "guardian": g_pin_pcy, "issuer": fx_pre_cy["origin_bundle"]["origin"]["payload"]["issuer"],
+            "network": "main", "origin_id": fx_pre_cy["_origin_id"], "pending_policy": pend_pcy_pol, "pending_vout": 0,
+            "prev_outpoint": {"txid": prev_pcy_vac, "vout": 0}, "revision": 1, "slot": 1, "term": {"mode": "indefinite"}, "type": "seallink-guardian/1",
+        }
+        g_app_pcy = sl.sign_envelope(g_app_pcy_p, [fx_pre_cy["_keys"]["reg_cred"]["sk"]])
+        fx_pre_cy["origin_bundle"]["guardian_records"].append(g_app_pcy)
+        h_pcy = 749060 + step_pcy
+        fx_pre_cy["chain"]["txs"][prev_pcy_vac] = {"confirmed_height": h_pcy, "outputs": {"0": {"script_pubkey_hex": _spk_hex(vac_pcy), "spent_by_txid": pend_pcy_i}}}
+        fx_pre_cy["chain"]["txs"][pend_pcy_i] = {"confirmed_height": h_pcy, "opreturn_hex": sl.encode_opreturn(0x0D, sl.content_addr(g_app_pcy)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(pend_pcy_pol), "spent_by_txid": next_pcy_i}}}
+        prev_pcy_vac = next_pcy_i
+    fx_pre_cy["chain"]["txs"][prev_pcy_vac] = {"confirmed_height": 749060 + 129, "outputs": {"0": {"script_pubkey_hex": _spk_hex(vac_pcy)}}}
     add(
         "d13-mk-pre-0x0f-slot-walk-exhausted-incomplete",
         ["SL-ORIG-014"],
@@ -2889,7 +2926,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 750009, "name": "id/t2-1of2", "owner_policy": t2_p1, "registration": {"txid": pr_1of2_prev_txid, "vout": 0}, "registration_height": 750009, "txid": pr_1of2_prev_txid, "vout": 0},
+            "expected_cursor": {"entries_seen": 1, "height": 750009, "name": "id/t2-1of2", "owner_policy": t2_p1, "registration": {"txid": pr_1of2_prev_txid, "vout": 0}, "registration_height": 750009, "txid": pr_1of2_prev_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p_1of2,
             "page": _mk_t2_page(
                 "id/t2-1of2", [pr_1of2_a, pr_1of2_b],
@@ -2916,7 +2953,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 registration=pr_rot_reg,
                 headers=[{"header_hex": hdr_rot1.hex(), "height": 750010}],
                 has_more=True,
-                next_cursor={"height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750010, "txid": pr_rot1_txid, "vout": 0},
+                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750010, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
             ),
             "pinned_network": "regtest",
         },
@@ -2986,7 +3023,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "d13-mk-statement-device-list-manifest-mismatch-refuse",
         ["SL-IDEN-008"],
         "statement",
-        {"chain": ch_h6_man, "device_proof": dp_h6_wrong, "owner_manifest": man_h6_real, "statement": st_h6},
+        {"chain": ch_h6_man, "device_proof": dp_h6_wrong, "owner_manifest": man_h6_real, "statement": st_h6, "trust_root_pin": al_pin_h6},
         "REFUSE",
         "MANIFEST_MISMATCH",
         "SL-IDEN-008: Device-signed statement with device_proof head mismatching owner_manifest.sets.devices MUST refuse MANIFEST_MISMATCH.",
@@ -2997,7 +3034,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "d13-mk-statement-device-key-unlisted-refuse",
         ["SL-IDEN-008"],
         "statement",
-        {"chain": ch_h6_man, "device_proof": dp_h6[0], "owner_manifest": man_h6_real, "statement": st_h6_unlisted},
+        {"chain": ch_h6_man, "device_proof": dp_h6[0], "owner_manifest": man_h6_real, "statement": st_h6_unlisted, "trust_root_pin": al_pin_h6},
         "REFUSE",
         "DEVICE_UNAUTHORIZED",
         "SL-IDEN-008: Device-signed statement signed by a key absent from disclosed DeviceEntry MUST refuse DEVICE_UNAUTHORIZED.",
@@ -3016,14 +3053,15 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     fx_so_nocfg["bundle"]["contract"] = c_nocfg_obj
     fx_so_nocfg["bundle"]["contract_assents"] = [
         sl.sign_envelope(
-            {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("d13-mk-nc-a1"), "party_id": "p-alice", "party_name": "id/alice", "party_role": "principal", "target_id": c_nocfg_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
+            {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("d13-mk-nc-a1"), "party_id": "p-alice", "party_name": "id/alice", "party_role": "principal", "target_id": c_nocfg_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
             [fx_so_nocfg["_keys"]["alice_gr"]["sk"]],
         ),
         sl.sign_envelope(
-            {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("d13-mk-nc-a2"), "party_id": "p-agent", "party_role": "agent", "target_id": c_nocfg_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
+            {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("d13-mk-nc-a2"), "party_id": "p-agent", "party_role": "agent", "target_id": c_nocfg_id, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
             [fx_so_nocfg["_keys"]["agent_req"]["sk"]],
         ),
     ]
+    rm.attach_assent_anchors(fx_so_nocfg["chain"], fx_so_nocfg["bundle"], fx_so_nocfg["bundle"]["contract_assents"], anchor_height=749500, tag="d13-mk-nc-aa")
     so_nocfg = sl.sign_envelope(
         {**so_h3c_p, "nonce": _h32("d13-mk-nc-so"), "proof_path": fx_so_nocfg["invocation"]["payload"]["proof_path"]},
         [fx_so_nocfg["_keys"]["agent_req"]["sk"]],
@@ -3360,7 +3398,7 @@ def _add_draft13_commit2_symmetry_cases(add: Callable[..., None], fx_ward_rev2: 
         "d13-c2-auth-upgrade-p256-audience-admit",
         ["SL-IDEN-010", "SL-WIRE-013"],
         "auth_upgrade",
-        {"auth_proof": auth_proofs_4[1], "chain": fx_c2["chain"], "expected_audience": "https://app.example.org/oidc", "expected_provisional_auth_alg": "p256", "expected_provisional_auth_pubkey": a_p256_pk, "expected_service_id": "sso.example.org", "journal": _ac_j(au_p256_p["nonce"], aud="https://app.example.org/oidc", purpose="auth-upgrade"), "manifests": {man_c2_h: man_c2}, "upgrade": au_p256_env},
+        {"auth_proof": auth_proofs_4[1], "chain": fx_c2["chain"], "expected_account_id": "prov-p256-1", "expected_audience": "https://app.example.org/oidc", "expected_provisional_auth_alg": "p256", "expected_provisional_auth_pubkey": a_p256_pk, "expected_service_id": "sso.example.org", "journal": _ac_j(au_p256_p["nonce"], aud="https://app.example.org/oidc", purpose="auth-upgrade"), "manifests": {man_c2_h: man_c2}, "upgrade": au_p256_env},
         "ADMIT",
         None,
         "Commit 2: seallink-auth-upgrade/1 using P-256 Secure Enclave key + audience + salted sets.auth proof admits.",
@@ -3369,7 +3407,7 @@ def _add_draft13_commit2_symmetry_cases(add: Callable[..., None], fx_ward_rev2: 
         "d13-c2-auth-upgrade-chain-mismatch-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": auth_proofs_4[1], "chain": fx_c2["chain"], "expected_provisional_auth_alg": "p256", "expected_provisional_auth_pubkey": a_p256_pk, "expected_service_id": "sso.example.org", "manifests": {man_c2_h: man_c2}, "upgrade": sl.sign_envelope({**au_p256_p, "genesis": _h32("bad-aug")}, [a_p256_sk], alg="p256")},
+        {"auth_proof": auth_proofs_4[1], "chain": fx_c2["chain"], "expected_account_id": "prov-p256-1", "expected_provisional_auth_alg": "p256", "expected_provisional_auth_pubkey": a_p256_pk, "expected_service_id": "sso.example.org", "journal": _ac_j(au_p256_p["nonce"], aud="https://app.example.org/oidc", purpose="auth-upgrade"), "manifests": {man_c2_h: man_c2}, "upgrade": sl.sign_envelope({**au_p256_p, "genesis": _h32("bad-aug")}, [a_p256_sk], alg="p256")},
         "REFUSE",
         "CHAIN_MISMATCH",
         "Commit 2: seallink-auth-upgrade/1 with mismatched genesis MUST refuse CHAIN_MISMATCH.",
@@ -3378,7 +3416,7 @@ def _add_draft13_commit2_symmetry_cases(add: Callable[..., None], fx_ward_rev2: 
         "d13-c2-auth-upgrade-audience-mismatch-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": auth_proofs_4[1], "chain": fx_c2["chain"], "expected_audience": "https://wrong.example.org", "expected_provisional_auth_alg": "p256", "expected_provisional_auth_pubkey": a_p256_pk, "expected_service_id": "sso.example.org", "manifests": {man_c2_h: man_c2}, "upgrade": au_p256_env},
+        {"auth_proof": auth_proofs_4[1], "chain": fx_c2["chain"], "expected_account_id": "prov-p256-1", "expected_audience": "https://wrong.example.org", "expected_provisional_auth_alg": "p256", "expected_provisional_auth_pubkey": a_p256_pk, "expected_service_id": "sso.example.org", "journal": _ac_j(au_p256_p["nonce"], aud="https://wrong.example.org", purpose="auth-upgrade"), "manifests": {man_c2_h: man_c2}, "upgrade": au_p256_env},
         "REFUSE",
         "AUTH_CHALLENGE_INVALID",
         "Commit 2: seallink-auth-upgrade/1 with mismatched audience MUST refuse AUTH_CHALLENGE_INVALID.",

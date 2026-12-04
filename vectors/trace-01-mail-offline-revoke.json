@@ -358,7 +358,7 @@
     "tip_hash": "6593c8af21ba5a03d7be803ecf2ce2dcc193d9fb988c5bf2bf809488d2391276",
     "tip_header_time": 1795220000,
     "tip_height": 750010,
-    "tip_median_time_past": 1795219900,
+    "tip_median_time_past": 1795220000,
     "txindex": true,
     "txs": {
       "14488cb04142fcc0a20465bf6aac1df48266543cf1b44629b0b63503df3a901f": {
@@ -416,7 +416,8 @@
             "script_pubkey_hex": "001450c97028903986968b473ff41b45fdbe60424bd0"
           },
           "1": {
-            "script_pubkey_hex": "001402eb96959a9ab32dbf7ae66b3c09805cb8976294"
+            "script_pubkey_hex": "001402eb96959a9ab32dbf7ae66b3c09805cb8976294",
+            "spent_by_txid": "c98fad2416b02739861c138b9e167cad9ef944143d553ff410905323d9b29018"
           }
         }
       },

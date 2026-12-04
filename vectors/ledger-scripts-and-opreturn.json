@@ -120,6 +120,53 @@
       "witness_script_hex": "632103b6fb5e620f4be7987ea6b240b5f731d5814691dd57429b68eb522a6bc0080b3bac6763210317cd08ee1ddf64a42d571d0cc99442f29d550c8b686a22590a637a282c85700fac6703ffff00b275210369e5deb1493971e5a903489ace178570c135b0c2099e70659654915f5ada1a82ac6868"
     }
   ],
+  "cast_to_bool_checks": [
+    {
+      "expected_bool": false,
+      "id": "empty-false",
+      "item_hex": ""
+    },
+    {
+      "expected_bool": false,
+      "id": "zero-byte-false",
+      "item_hex": "00"
+    },
+    {
+      "expected_bool": false,
+      "id": "two-zero-bytes-false",
+      "item_hex": "0000"
+    },
+    {
+      "expected_bool": false,
+      "id": "neg-zero-80-false",
+      "item_hex": "80"
+    },
+    {
+      "expected_bool": false,
+      "id": "zero-then-neg-zero-0080-false",
+      "item_hex": "0080"
+    },
+    {
+      "expected_bool": true,
+      "id": "one-01-true",
+      "item_hex": "01"
+    },
+    {
+      "expected_bool": true,
+      "id": "two-02-true",
+      "item_hex": "02"
+    },
+    {
+      "expected_bool": true,
+      "id": "neg-one-81-true",
+      "item_hex": "81"
+    },
+    {
+      "expected_bool": true,
+      "id": "nonmin-nonzero-0001-true",
+      "item_hex": "0001"
+    }
+  ],
   "cpfp_anchor": {
     "$comment": "Informative regtest evidence directory: conformance/p2a-regtest",
     "forbidden_bare_op_true_hex": "51",
@@ -533,11 +580,13 @@
         "action": "0x0c",
         "commitment": "f8bc35f1091ac0ec58ead7f6b05f310402b842f9229d4d53bbcc6ebefc9ae90c",
         "loc_type": "0x00",
+        "reg_txid": "2b90b99553c0c13f9ed694c3eaf053b495942dfa780ff7147210262d2ac43f17",
+        "reg_vout": 0,
         "version": 1
       },
       "id": "NAME_BINDING",
-      "script_bytes": 42,
-      "script_hex": "6a05534c4e4b0c2201f8bc35f1091ac0ec58ead7f6b05f310402b842f9229d4d53bbcc6ebefc9ae90c00"
+      "script_bytes": 78,
+      "script_hex": "6a05534c4e4b0c4601f8bc35f1091ac0ec58ead7f6b05f310402b842f9229d4d53bbcc6ebefc9ae90c2b90b99553c0c13f9ed694c3eaf053b495942dfa780ff7147210262d2ac43f170000000000"
     },
     {
       "action": "0x0d",
@@ -639,6 +688,20 @@
       "script_hex": "6a05534c4e4b1422013a04ec329c37710013dd29ecf577cc52914d72b7a6d398cf2ca2fa7988f4571f00"
     },
     {
+      "action": "0x0c",
+      "decoded": {
+        "action": "0x0c",
+        "commitment": "7e901eddbd0860460abf8f6ff689c1c3fecf0a20c04769cd3eabf643a9e248ab",
+        "loc_type": "0x00",
+        "reg_txid": "530d7cb542d7b42cfd22df71e37757b5c1f593e8ba298f29ba6ac11974ef01f7",
+        "reg_vout": 70000,
+        "version": 1
+      },
+      "id": "NAME_BINDING_VOUT_GT_65535",
+      "script_bytes": 78,
+      "script_hex": "6a05534c4e4b0c46017e901eddbd0860460abf8f6ff689c1c3fecf0a20c04769cd3eabf643a9e248ab530d7cb542d7b42cfd22df71e37757b5c1f593e8ba298f29ba6ac11974ef01f77011010000"
+    },
+    {
       "action": "0x13",
       "decoded": {
         "action": "0x13",
@@ -691,6 +754,11 @@
       "expected_refusal": "CHAIN_FRAME_INVALID",
       "id": "unallocated-action-0x30",
       "script_hex": "6a05534c4e4b300101"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "legacy-42b-0c-missing-target-reg",
+      "script_hex": "6a05534c4e4b0c2201a75bd897fd01520b94ae6efcb29e5ef3619e478dcec447d0eb6a270ac17f539000"
     },
     {
       "expected_refusal": "CHAIN_FRAME_INVALID",

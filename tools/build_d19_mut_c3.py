@@ -168,7 +168,7 @@ def _attach_0x0c_recovery(
     of["chain"]["txs"][tx_0c] = {
         "confirmed_height": h_r,
         "inputs": [rm.make_policy_input(rseal_tx, prev_rec_vout, rseal_pol)],
-        "opreturn_hex": sl.encode_opreturn(0x0C, cand_id).hex(),
+        "opreturn_hex": rm.encode_0c(cand).hex(),
         "outputs": {str(next_rec_vout): {"script_pubkey_hex": _spk_hex(rseal_pol)}},
     }
     if create_name:
@@ -248,7 +248,7 @@ def _build_0x0d_slot1_fixture(
     btx = of["origin_bundle"]["name_binding_txid"]
     of["chain"]["txs"][otx]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(origin_env)).hex()
     of["chain"]["txs"][otx]["outputs"] = {}
-    of["chain"]["txs"][btx]["opreturn_hex"] = sl.encode_opreturn(0x0C, b1_id).hex()
+    of["chain"]["txs"][btx]["opreturn_hex"] = rm.encode_0c(b1).hex()
     of["chain"]["txs"][btx]["outputs"] = {}
     of["chain"]["names"]["id/child-leo"] = sv.make_name_history(
         "id/child-leo", b1["registration"], b1["owner_policy"], {"link": {"origin": oid}},
@@ -689,21 +689,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "0x0e spent via valid Witness-W challenger branch [sig, '01', '', ws] MUST fail L4962 selector check -> contested_burned.",
     )
 
-    # 2.6 #137 (L4965 final return False): 0x0e tx has valid Witness-W input spending unrelated funding UTXO (NOT pending_outpoint)!
-    oth_k137 = _kp("0e137-oth")
-    oth_pol137 = {"kind": "key", "pk": oth_k137["comp"]}
-    oth_tx137 = _h32("0e137-oth-tx")
-    fx_137 = _build_0x0d_slot1_fixture("csv137", with_0x0e=True, omit_pop_in_0e=True, extra_0e_inputs_before=[rm.make_policy_input(oth_tx137, 0, oth_pol137)])
-    fx_137["of"]["chain"]["txs"][oth_tx137] = {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(oth_pol137), "spent_by_txid": fx_137["tx_0e"]}}}
-    add(
-        "d19-mc3-0x0e-missing-pending-input-burned",
-        ["SL-ORIG-007"],
-        "origin_status",
-        {"chain": fx_137["of"]["chain"], "expect_slot_states": {"1": "contested_burned"}, "origin_bundle": fx_137["of"]["origin_bundle"], "trusted_origin_issuer_pins": fx_137["of"]["trusted_origin_issuer_pins"]},
-        "ADMIT_WARD",
-        None,
-        "0x0e tx with valid Witness-W input not spending pending_outpoint MUST fall through L4965 -> contested_burned.",
-    )
+    # (2.6 #137 lying spent_by_txid moved to seallink_verifier.self_test() per D20-FIX-19 physical consistency)
 
     # =========================================================================
     # SECTION 3: _check_b2_onchain_invariant (#3-5, #35) & _check_b2_step3_activated_onchain (#36, #38-39, #139, #141)
@@ -933,7 +919,7 @@ def add_cases(add: Callable[..., None]) -> None:
     b1_42 = {**of_42["origin_bundle"]["name_binding"], "owner_policy": alt_pol_42}
     of_42["origin_bundle"]["name_binding"] = b1_42
     btx_42 = of_42["origin_bundle"]["name_binding_txid"]
-    of_42["chain"]["txs"][btx_42]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(b1_42)).hex()
+    of_42["chain"]["txs"][btx_42]["opreturn_hex"] = rm.encode_0c(b1_42).hex()
     of_42["chain"]["txs"][btx_42]["outputs"] = {}
     of_42["chain"]["names"]["id/child-leo"] = sv.make_name_history(
         "id/child-leo", b1_42["registration"], alt_pol_42, {"link": {"origin": of_42["_origin_id"]}},
@@ -1095,13 +1081,13 @@ def add_cases(add: Callable[..., None]) -> None:
 
     # 5.5 #51-#56 (L5806-5809, L5812-5813 or->and): Isolated single-field mutations on promoted 0x0c recovery_binding!
     k_alt_recpol = {"kind": "key", "pk": _kp("rec-wrong-nxt-pol")["comp"]}
-    for lbl_pm, ov_pm in [
-        ("origin-id", {"origin_id": _h32("wrong-rec-oid")}),
-        ("network", {"network": "regtest"}),
-        ("genesis", {"genesis": _h32("wrong-rec-gen")}),
-        ("supersedes", {"supersedes_binding_id": _h32("wrong-rec-sup")}),
-        ("next-vout", {"next_recovery_vout": 7}),
-        ("next-pol", {"next_recovery_policy": k_alt_recpol}),
+    for lbl_pm, ov_pm, want_pm_rc in [
+        ("origin-id", {"origin_id": _h32("wrong-rec-oid")}, "ORIGIN_BINDING_INVALID"),
+        ("network", {"network": "regtest"}, "CHAIN_MISMATCH"),
+        ("genesis", {"genesis": _h32("wrong-rec-gen")}, "CHAIN_MISMATCH"),
+        ("supersedes", {"supersedes_binding_id": _h32("wrong-rec-sup")}, "ORIGIN_BINDING_INVALID"),
+        ("next-vout", {"next_recovery_vout": 7}, "ORIGIN_BINDING_INVALID"),
+        ("next-pol", {"next_recovery_policy": k_alt_recpol}, "ORIGIN_BINDING_INVALID"),
     ]:
         rb_pm = bd11._build_autonomous_origin_rebind_fixture(f"mc3-pm-{lbl_pm}", h_offer=749450, h_13=749500, h_act=None, tip_h=749900)
         rb_pm["chain"]["names"]["id/alice-v1"]["updates"].pop()
@@ -1114,8 +1100,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "origin_status",
             {"chain": rb_pm["chain"], "origin_bundle": rb_pm["origin_bundle"], "trusted_origin_issuer_pins": rb_pm["trusted_origin_issuer_pins"]},
             "REFUSE",
-            "ORIGIN_BINDING_INVALID",
-            f"0x0c recovery candidate with isolated {lbl_pm} mismatch MUST refuse ORIGIN_BINDING_INVALID at maturity.",
+            want_pm_rc,
+            f"D20-DEC-8: 0x0c recovery candidate with isolated {lbl_pm} mismatch MUST refuse {want_pm_rc} at maturity.",
         )
 
     # 5.6 #146 & #164 (L5818 return ORIGIN_STATUS_INCOMPLETE -> None / WIRE_JSON): 0x0c candidate name absent from chain!
@@ -1241,17 +1227,36 @@ def add_cases(add: Callable[..., None]) -> None:
     }
     u_b2l8 = rb_8["chain"]["names"]["id/alice-v2"]["updates"][-1]
     rb_8["chain"]["names"]["id/alice-v2"]["updates"].append(_name_upd("id/alice-v2", rb_8["_b2_pol"], {}, txid=b3_reb8, height=749700, prev_txid=u_b2l8["txid"], prev_pol=rb_8["_b2_pol"], opreturn_hex=op13_8, version=0x7100))
-    rb_8["chain"]["txs"][b3_off8] = {"confirmed_height": 749660, "version": 0x7100, "outputs": {"1": {"script_pubkey_hex": _spk_hex(b3_pol8), "spent_by_txid": b3_reb8}}}
-    rb_8["chain"]["txs"][b3_reb8] = {"confirmed_height": 749700, "version": 0x7100, "inputs": [rm.make_policy_input(b3_off8, 1, b3_pol8)], "opreturn_hex": op13_8, "outputs": {}}
+    rb_8["chain"]["txs"][b3_reg8["txid"]] = {
+        "confirmed_height": 749650,
+        "outputs": {"0": {"script_pubkey_hex": rb_8["chain"]["names"]["id/alice-v3-8"]["updates"][0]["output_script_hex"], "spent_by_txid": b3_off8}},
+    }
+    rb_8["chain"]["txs"][b3_off8] = {
+        "confirmed_height": 749660, "version": 0x7100,
+        "inputs": [rm.make_policy_input(b3_reg8["txid"], 0, b3_pol8)],
+        "outputs": {
+            "0": {"script_pubkey_hex": rb_8["chain"]["names"]["id/alice-v3-8"]["updates"][1]["output_script_hex"]},
+            "1": {"script_pubkey_hex": _spk_hex(b3_pol8), "spent_by_txid": b3_reb8},
+        },
+    }
+    rb_8["chain"]["txs"][u_b2l8["txid"]] = {
+        "confirmed_height": u_b2l8["confirmed_height"],
+        "outputs": {"0": {"script_pubkey_hex": u_b2l8["output_script_hex"], "spent_by_txid": b3_reb8}},
+    }
+    rb_8["chain"]["txs"][b3_reb8] = {
+        "confirmed_height": 749700, "version": 0x7100,
+        "inputs": [rm.make_policy_input(u_b2l8["txid"], 0, rb_8["_b2_pol"]), rm.make_policy_input(b3_off8, 1, b3_pol8)],
+        "opreturn_hex": op13_8, "outputs": {},
+    }
     rb_8["origin_bundle"]["voluntary_rebind_bindings"].append(b3_obj8)
     add(
         "d19-mc3-v13-seen-binding-regs-exact-cap-rejected",
         ["SL-ORIG-017"],
         "origin_status",
-        {"at_height": 749750, "chain": rb_8["chain"], "expect_active_name": "id/alice-v2", "expect_rebind_outcome": "rejected", "max_automaton_steps": 2, "origin_bundle": rb_8["origin_bundle"], "trusted_origin_issuer_pins": rb_8["trusted_origin_issuer_pins"]},
-        "ADMIT_AUTONOMOUS",
-        None,
-        "2-hop 0x13 with max_automaton_steps=2 hits len(seen_binding_regs)==2 >= 2 (L5988) and rejects B_2->B_3 cleanly.",
+        {"at_height": 749750, "chain": rb_8["chain"], "max_automaton_steps": 2, "origin_bundle": rb_8["origin_bundle"], "trusted_origin_issuer_pins": rb_8["trusted_origin_issuer_pins"]},
+        "REFUSE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "D20-FIX-02(d): seen_binding_regs cap is decoupled from max_automaton_steps; exceeding max_automaton_steps=2 on 2-hop 0x13 MUST fail closed ORIGIN_STATUS_INCOMPLETE (zero split-brain).",
     )
 
     # 6.5 #9 (L6000 h_b2tx > h_13 -> >=): Missing b2_nrec, but b2_reg tx confirmed at EXACT h_13 with NAME_FIRSTUPDATE output -> ORIGIN_STATUS_INCOMPLETE!
@@ -1259,6 +1264,7 @@ def add_cases(add: Callable[..., None]) -> None:
     b2_reg_tx9 = rb_9["_b2"]["registration"]["txid"]
     fu_spk9 = rb_9["chain"]["names"]["id/alice-v2"]["updates"][0]["output_script_hex"]
     rb_9["chain"]["names"].pop("id/alice-v2")
+    rb_9["chain"]["txs"].pop(rb_9["_t_offer_txid"], None)
     rb_9["chain"]["txs"][b2_reg_tx9] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": fu_spk9}}}
     add(
         "d19-mc3-v13-missing-b2nrec-same-height-fu-incomplete",
@@ -1352,10 +1358,10 @@ def add_cases(add: Callable[..., None]) -> None:
         "d19-mc3-v13-b1-custody-broken-rejected",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_63["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_63["origin_bundle"], "trusted_origin_issuer_pins": rb_63["trusted_origin_issuer_pins"]},
-        "ADMIT_AUTONOMOUS",
-        None,
-        "0x13 preceded by broken-custody transfer on B_1 (status=ok, custody_broken=True) MUST be rejected by L6050.",
+        {"chain": rb_63["chain"], "origin_bundle": rb_63["origin_bundle"], "trusted_origin_issuer_pins": rb_63["trusted_origin_issuer_pins"]},
+        "REFUSE",
+        "ORIGIN_BINDING_INVALID",
+        "D20-FIX-23 (R19-4 M-33): Broken-custody transfer on initial B_1 (status=ok, custody_broken=True) MUST reject 0x13 AND refuse ORIGIN_BINDING_INVALID identically to voluntary bindings.",
     )
 
     rb_65 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-65", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700)
@@ -1367,10 +1373,10 @@ def add_cases(add: Callable[..., None]) -> None:
         "d19-mc3-v13-tx13-height-mismatch-rejected",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_65["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_65["origin_bundle"], "trusted_origin_issuer_pins": rb_65["trusted_origin_issuer_pins"]},
-        "ADMIT_AUTONOMOUS",
-        None,
-        "tx13 confirmed_height mismatching u13 confirmed_height MUST be rejected by L6067.",
+        {"chain": rb_65["chain"], "origin_bundle": rb_65["origin_bundle"], "trusted_origin_issuer_pins": rb_65["trusted_origin_issuer_pins"]},
+        "REFUSE",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "D20-FIX-02(d): Confirmed 0x13 tx13 missing confirmed_height/block_hash MUST fail closed ORIGIN_STATUS_INCOMPLETE (zero silent drop).",
         normalize_chain=False,
     )
 
@@ -1409,7 +1415,7 @@ def add_cases(add: Callable[..., None]) -> None:
     rb_147["origin_bundle"]["voluntary_rebind_bindings"] = []
     _, cid_147, _ = _attach_0x0c_recovery(rb_147, "ap147", rec_name="id/alice-rec-147", rec_pol={"kind": "key", "pk": _kp("ap147-r")["comp"]}, h_r=749600, h_fu=749580, h_self=749590)
     b1_u147 = rb_147["chain"]["names"]["id/alice-v1"]["updates"]
-    b1_u147.append(_name_upd("id/alice-v1", rb_147["_b1_pol"], {}, txid=_h32("ap147-fut"), height=749601, prev_txid=b1_u147[-1]["txid"], prev_pol={"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}))
+    b1_u147.append(_name_upd("id/alice-v1", rb_147["_b1_pol"], {}, txid=_h32("ap147-unav"), height=749600, prev_txid=b1_u147[-1]["txid"], prev_pol={"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}))
     b1_u147.append(_name_upd("id/alice-v1", rb_147["_b1_pol"], {}, txid=_h32("ap147-c10"), height=749600, prev_txid=b1_u147[-1]["txid"], prev_pol=rb_147["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x10, cid_147).hex()))
     add(
         "d19-mc3-apply-0x10-rec-incomplete-refuse",
@@ -1443,7 +1449,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # 7.3 #69 (L6201 or->and), #149 & #166 (L6202): Phase 4b _apply_0x10_cancel_reb with c_b1=="INCOMPLETE", c_b2=="NONE" at eval_h == h_13!
     rb_69 = bd11._build_autonomous_origin_rebind_fixture("mc3-ap69", h_offer=749450, h_13=749500, h_act=None, tip_h=749800)
     b1_u69 = rb_69["chain"]["names"]["id/alice-v1"]["updates"]
-    b1_u69.append(_name_upd("id/alice-v1", rb_69["_b1_pol"], {}, txid=_h32("ap69-fut"), height=749501, prev_txid=b1_u69[-1]["txid"], prev_vout=b1_u69[-1]["vout"], prev_pol={"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}))
+    b1_u69.append(_name_upd("id/alice-v1", rb_69["_b1_pol"], {}, txid=_h32("ap69-unav"), height=749500, prev_txid=b1_u69[-1]["txid"], prev_vout=b1_u69[-1]["vout"], prev_pol={"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}))
     b1_u69.append(_name_upd("id/alice-v1", rb_69["_b1_pol"], {}, txid=_h32("ap69-c10"), height=749500, prev_txid=b1_u69[-1]["txid"], prev_pol=rb_69["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x10, rb_69["_b2_id"]).hex()))
     add(
         "d19-mc3-apply-0x10-reb-b1-incomplete-refuse",
@@ -1507,7 +1513,8 @@ def add_cases(add: Callable[..., None]) -> None:
     leo_u71 = of_71["chain"]["names"]["id/child-leo"]["updates"]
     leo_u71.append(_name_upd("id/child-leo", k_s71a, val_leo_71, txid=_h32("em71-x"), height=750004, prev_txid=leo_u71[-1]["txid"], prev_pol=init_pol_71))
     leo_u71.append(_name_upd("id/child-leo", k_s71a, val_leo_71, txid=_h32("em71-s"), height=750005, prev_txid=leo_u71[-1]["txid"], prev_pol=k_s71a))
-    leo_u71.append(_name_upd("id/child-leo", k_s71b, val_leo_71, txid=_h32("em71-brk"), height=750006, prev_txid=leo_u71[-1]["txid"], prev_pol=k_s71a, sighash=[0x02]))
+    leo_u71.append(_name_upd("id/child-leo", k_s71b, val_leo_71, txid=_h32("em71-rot"), height=750006, prev_txid=leo_u71[-1]["txid"], prev_pol=k_s71a))
+    leo_u71.append(_name_upd("id/child-leo", k_s71b, val_leo_71, txid=_h32("em71-rot-ack"), height=750007, prev_txid=leo_u71[-1]["txid"], prev_pol=k_s71b))
     add(
         "d19-mc3-automaton-schedules-post-cap-self-update-sticky",
         ["SL-ORIG-011"],
@@ -1515,7 +1522,7 @@ def add_cases(add: Callable[..., None]) -> None:
         {"chain": of_71["chain"], "origin_bundle": of_71["origin_bundle"], "trusted_origin_issuer_pins": of_71["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "Post-cap same-policy self-update (is_policy_chg=False, is_post_cap=True) MUST be scheduled by L6249 so sticky State 4 latches before height 750006.",
+        "Post-cap same-policy self-update (is_policy_chg=False, is_post_cap=True) MUST be scheduled so sticky State 4 latches at 750005 before clean rotation to k_s71b at 750006.",
     )
 
     # 8.3 #72 (L6309 and->or): Already-autonomous ward (h_em=750005) rotates to init_pol at 750008, then back to subj_p2 at 750015 where 0x0c + 0x10 cancel happens!
@@ -1588,45 +1595,45 @@ def add_cases(add: Callable[..., None]) -> None:
     b1_u152 = rb_152["chain"]["names"]["id/alice-v1"]["updates"]
     b1_u152.append(_name_upd("id/alice-v1", rb_152["_b1_pol"], {}, txid=_h32("rb152-c10"), height=749550, prev_txid=b1_u152[-1]["txid"], prev_vout=b1_u152[-1]["vout"], prev_pol=rb_152["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x10, rb_152["_b2_id"]).hex()))
     add(
-        "d19-mc3-pending-reb-b2-truncated-in-window-incomplete",
+        "d19-mc3-pending-reb-b2-truncated-post-cancel-admit",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_152["chain"], "origin_bundle": rb_152["origin_bundle"], "trusted_origin_issuer_pins": rb_152["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "Truncated B_2 inside pending_reb window MUST refuse ORIGIN_STATUS_INCOMPLETE at L6280 even if B_1 later cancels with 0x10.",
+        {"chain": rb_152["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_152["origin_bundle"], "trusted_origin_issuer_pins": rb_152["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D20-FIX-02(a): B_2 truncated strictly AFTER B_1's 0x10 cancel (749600 > 749550) MUST NOT brick B_1.",
     )
 
-    # 8.7 #15 (L6282 ih <= win_end_r -> <), #153 & #169 (L6283): Unavailable B_2 at exact ih == win_end_r (749643) + 0x10 cancel on B_1 at 749550!
+    # 8.7 #15: Unavailable B_2 at exact ih == 749643 strictly AFTER B_1's 0x10 cancel at 749550 MUST NOT brick B_1 (D20-FIX-02(a))!
     rb_15 = bd11._build_autonomous_origin_rebind_fixture("mc3-rb15", h_offer=749450, h_13=749500, h_act=None, tip_h=749800)
     b2_u15 = rb_15["chain"]["names"]["id/alice-v2"]["updates"]
     b2_u15.append(_name_upd("id/alice-v2", rb_15["_b2_pol"], {}, txid=_h32("rb15-unav"), height=749643, prev_txid=b2_u15[-1]["txid"], prev_pol={"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}))
     b1_u15 = rb_15["chain"]["names"]["id/alice-v1"]["updates"]
     b1_u15.append(_name_upd("id/alice-v1", rb_15["_b1_pol"], {}, txid=_h32("rb15-c10"), height=749550, prev_txid=b1_u15[-1]["txid"], prev_vout=b1_u15[-1]["vout"], prev_pol=rb_15["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x10, rb_15["_b2_id"]).hex()))
     add(
-        "d19-mc3-pending-reb-b2-unavail-exact-win-end-incomplete",
+        "d19-mc3-pending-reb-b2-unavail-post-cancel-admit",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_15["chain"], "origin_bundle": rb_15["origin_bundle"], "trusted_origin_issuer_pins": rb_15["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "Unavailable authorship on B_2 at exact ih == win_end_r MUST refuse ORIGIN_STATUS_INCOMPLETE (kills L6282 <=->< and L6283 pass/wrong-code).",
+        {"chain": rb_15["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_15["origin_bundle"], "trusted_origin_issuer_pins": rb_15["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D20-FIX-02(a): Unavailable authorship on B_2 strictly AFTER B_1's 0x10 cancel (749643 > 749550) MUST NOT brick B_1.",
     )
 
-    # 8.8 #16 (L6284 ih <= win_end_r -> <): Forward-only 0x15 on B_2 at exact ih == win_end_r (749643) + 0x10 cancel on B_1 at 749550!
+    # 8.8 #16: Forward-only 0x15 on B_2 at exact ih == 749643 strictly AFTER B_1's 0x10 cancel at 749550 MUST NOT brick B_1 (D20-FIX-02(a))!
     rb_16 = bd11._build_autonomous_origin_rebind_fixture("mc3-rb16", h_offer=749450, h_13=749500, h_act=None, tip_h=749800)
     b2_u16 = rb_16["chain"]["names"]["id/alice-v2"]["updates"]
     b2_u16.append(_name_upd("id/alice-v2", rb_16["_b2_pol"], {}, txid=_h32("rb16-fwd"), height=749643, prev_txid=b2_u16[-1]["txid"], prev_pol=rb_16["_b2_pol"], opreturn_hex=_fwd_0x15("rb16")))
     b1_u16 = rb_16["chain"]["names"]["id/alice-v1"]["updates"]
     b1_u16.append(_name_upd("id/alice-v1", rb_16["_b1_pol"], {}, txid=_h32("rb16-c10"), height=749550, prev_txid=b1_u16[-1]["txid"], prev_vout=b1_u16[-1]["vout"], prev_pol=rb_16["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x10, rb_16["_b2_id"]).hex()))
     add(
-        "d19-mc3-pending-reb-b2-fwd-0x15-exact-win-end-incomplete",
+        "d19-mc3-pending-reb-b2-fwd-0x15-post-cancel-admit",
         ["SL-ORIG-017", "SL-LDGR-010"],
         "origin_status",
-        {"chain": rb_16["chain"], "origin_bundle": rb_16["origin_bundle"], "trusted_origin_issuer_pins": rb_16["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "Forward-only 0x15 on B_2 at exact ih == win_end_r MUST refuse ORIGIN_STATUS_INCOMPLETE at L6284.",
+        {"chain": rb_16["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_16["origin_bundle"], "trusted_origin_issuer_pins": rb_16["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D20-FIX-02(a): Forward-only 0x15 on B_2 strictly AFTER B_1's 0x10 cancel (749643 > 749550) MUST NOT brick B_1.",
     )
 
     # 8.9 #17, #18, #154, #170 (L6298-6299 cur_h <= ih <= next_h_bound): Monotonic dummy rejected 0x13 at 749643 (so cur_h=749644) + unavailable B_1 at 749644 == cur_h == next_h_bound (deadline)!
@@ -1977,28 +1984,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "0x0e spend committing to wrong guardian_id MUST burn slot 1 to contested_burned (L7029).",
     )
 
-    # 9.7 #110 (L7060 and->or) & #111 (L7061 and->or): Pending_delay -> vacant cancel tx NOT spending pop (#110) / bad Witness W (#111) -> contested_burned!
-    fx_110 = _build_0x0d_slot1_fixture("pvac110", with_0x0e=False)
-    oth_k110 = _kp("pvac110-oth")
-    oth_pol110 = {"kind": "key", "pk": oth_k110["comp"]}
-    oth_tx110 = _h32("pvac110-oth-tx")
-    can_tx110 = _h32("pvac110-can")
-    fx_110["of"]["chain"]["txs"][oth_tx110] = {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(oth_pol110), "spent_by_txid": can_tx110}}}
-    fx_110["of"]["chain"]["txs"][fx_110["tx_0d"]]["outputs"]["1"]["spent_by_txid"] = can_tx110
-    fx_110["of"]["chain"]["txs"][can_tx110] = {
-        "confirmed_height": 749050,
-        "inputs": [rm.make_policy_input(oth_tx110, 0, oth_pol110)],
-        "outputs": {"0": {"script_pubkey_hex": _spk_hex(fx_110["vac_pol"])}},
-    }
-    add(
-        "d19-mc3-slot-pending-cancel-wrong-input-burned",
-        ["SL-ORIG-007"],
-        "origin_status",
-        {"chain": fx_110["of"]["chain"], "expect_slot_states": {"1": "contested_burned"}, "origin_bundle": fx_110["of"]["origin_bundle"], "trusted_origin_issuer_pins": fx_110["of"]["trusted_origin_issuer_pins"]},
-        "ADMIT_WARD",
-        None,
-        "pending_delay -> vacant cancel tx not spending pending_outpoint MUST burn slot 1 (L7060).",
-    )
+    # (9.7 #110 lying spent_by_txid moved to seallink_verifier.self_test() per D20-FIX-19; keep #111 bad Witness W!)
 
     fx_111 = _build_0x0d_slot1_fixture("pvac111", with_0x0e=False)
     can_tx111 = _h32("pvac111-can")
@@ -2269,7 +2255,7 @@ def add_cases(add: Callable[..., None]) -> None:
         rb_46["chain"]["txs"][nxt_tx] = {
             "confirmed_height": h_i,
             "inputs": [rm.make_policy_input(cur_rtx_46, 0, rpol_46)],
-            "opreturn_hex": sl.encode_opreturn(0x0C, cid_i).hex(),
+            "opreturn_hex": rm.encode_0c(cand_i).hex(),
             "outputs": {"0": {"script_pubkey_hex": r_spk_46}},
         }
         rb_46["chain"]["names"][nm_i] = {
@@ -2290,13 +2276,13 @@ def add_cases(add: Callable[..., None]) -> None:
         prev_bid_46 = cid_i
     rb_46["origin_bundle"]["recovery_bindings"] = rec_bnds_46
     add(
-        "d19-mc3-rec-seal-257-hops-incomplete",
+        "d19-mc3-rec-seal-257-hops-burns-admit",
         ["SL-ORIG-014"],
         "origin_status",
-        {"chain": rb_46["chain"], "max_automaton_steps": 1024, "origin_bundle": rb_46["origin_bundle"], "trusted_origin_issuer_pins": rb_46["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "257 chained promoted 0x0c recovery_seal transitions hit len(seen_rec_ops)==257 cap -> ORIGIN_STATUS_INCOMPLETE (L5646).",
+        {"chain": rb_46["chain"], "expect_recovery_burned": True, "max_automaton_steps": 1024, "origin_bundle": rb_46["origin_bundle"], "trusted_origin_issuer_pins": rb_46["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D20-FIX-03: 257th 0x0c recovery_seal hop transitions cleanly to recovery_burned=True while preserving active B_k (zero split-brain / DoS).",
     )
 
     # 11.2 #112 (L7159 or->and): 257 chained 0x0f roster transitions (1-slot retain_vacant for speed!) -> ORIGIN_STATUS_INCOMPLETE!

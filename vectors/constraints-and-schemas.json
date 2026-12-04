@@ -1,5 +1,762 @@
 {
   "description": "All 7 Constraint Algebra predicates (match + conservative narrowing), negative schema/semantic fixtures with uniform Step 8 WIRE_MEMBER and deterministic Step 9a/9b refusal codes, and SL-ORIG-016 guardianship consistency fixtures.",
+  "negative_chainview_schema_fixtures": [
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-missing-txindex",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-missing-in-ibd",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-missing-node-reachable",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-missing-best-header-height",
+      "object": {
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-missing-clock-watermark",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-missing-observation-bracket",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-invalid-network-testnet",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "testnet",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-nonhex-output-spk",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {
+          "44cf1939116c90306bed5532d23f104204e7fdd3417335da901bb807ac531594": {
+            "block_hash": "2e01170b0ad9887c93e708c6e303823ba3f27a2939b25c3561f09de9a8e53f16",
+            "confirmed_height": 750000,
+            "outputs": {
+              "0": {
+                "script_pubkey_hex": "6azz"
+              }
+            }
+          }
+        }
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-nondict-observation-bracket",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": "invalid",
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-nondict-rebracket-tip",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "rebracket_tip": "bad",
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-healthy-peer-missing-hash-at-tip",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "healthy": true,
+            "height": 750010,
+            "id": "observer-bad"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-confirmed-tx-missing-block-hash",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {
+          "f7683ce56c5c471398e044f575709a38b1a5a7c0c2c5888ef2e6d7e55fa1c24e": {
+            "confirmed_height": 750000,
+            "outputs": {}
+          }
+        }
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-name-update-nonhex-output-script",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {
+          "id/bad": {
+            "registration": {
+              "txid": "0938a0eb3a30be00392d2645dfcd3d7220bf4d857ec1b306e75937a416ccccf0",
+              "vout": 0
+            },
+            "updates": [
+              {
+                "block_hash": "2e01170b0ad9887c93e708c6e303823ba3f27a2939b25c3561f09de9a8e53f16",
+                "confirmed_height": 750000,
+                "op": "NAME_FIRSTUPDATE",
+                "output_script_hex": "zzzz",
+                "owner_policy": {
+                  "kind": "key",
+                  "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+                },
+                "txid": "0938a0eb3a30be00392d2645dfcd3d7220bf4d857ec1b306e75937a416ccccf0",
+                "vout": 0
+              }
+            ]
+          }
+        },
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {}
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-tx-nonlist-inputs",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {
+          "ac166a694b04217208d17764c49badcab39bfbfdc2a6b6bd3c09e6da66fb1879": {
+            "block_hash": "2e01170b0ad9887c93e708c6e303823ba3f27a2939b25c3561f09de9a8e53f16",
+            "confirmed_height": 750000,
+            "inputs": "bad",
+            "outputs": {}
+          }
+        }
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-tx-bad-sequence-str",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {
+          "c21b62a22b97f794a98f6024f7dd5eab36446646137ca6948d996d0d9b1cb27c": {
+            "block_hash": "2e01170b0ad9887c93e708c6e303823ba3f27a2939b25c3561f09de9a8e53f16",
+            "confirmed_height": 750000,
+            "inputs": [
+              {
+                "prev_txid": "3d8278cc97243eb73307280420ac714f0d47acd0431ac013f02044d6a8d5d21d",
+                "prev_vout": 0,
+                "sequence": "notint"
+              }
+            ],
+            "outputs": {}
+          }
+        }
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-tx-odd-witness-hex",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {
+          "65dee20541b52c77bc40aca6e0ba9a2e10cec8ef2de85e5dfb2617b716ae9898": {
+            "block_hash": "2e01170b0ad9887c93e708c6e303823ba3f27a2939b25c3561f09de9a8e53f16",
+            "confirmed_height": 750000,
+            "inputs": [
+              {
+                "prev_txid": "3d8278cc97243eb73307280420ac714f0d47acd0431ac013f02044d6a8d5d21d",
+                "prev_vout": 0,
+                "witness": [
+                  "abc"
+                ]
+              }
+            ],
+            "outputs": {}
+          }
+        }
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "chainview-tx-nonhex-prevout-spk",
+      "object": {
+        "best_header_height": 750010,
+        "blocks": {},
+        "clock_watermark": 1795219000,
+        "comparison_peers": [
+          {
+            "hash_at_tip": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "healthy": true,
+            "height": 750010,
+            "id": "p1"
+          }
+        ],
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "in_ibd": false,
+        "names": {},
+        "network": "main",
+        "node_reachable": true,
+        "now": 1795220010,
+        "observation_bracket": {
+          "consistent": true,
+          "end": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          },
+          "start": {
+            "hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+            "height": 750010
+          }
+        },
+        "tip_first_sight": 1795220005,
+        "tip_hash": "68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7",
+        "tip_header_time": 1795220000,
+        "tip_height": 750010,
+        "txindex": true,
+        "txs": {
+          "e79f43fc85e27b54fc791aae08a54e19fe41f86d314e5f0da290f27d25bd1925": {
+            "block_hash": "2e01170b0ad9887c93e708c6e303823ba3f27a2939b25c3561f09de9a8e53f16",
+            "confirmed_height": 750000,
+            "inputs": [
+              {
+                "prev_txid": "3d8278cc97243eb73307280420ac714f0d47acd0431ac013f02044d6a8d5d21d",
+                "prev_vout": 0,
+                "prevout_script_pubkey_hex": "zz"
+              }
+            ],
+            "outputs": {}
+          }
+        }
+      },
+      "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+    }
+  ],
   "negative_guardian_consistency_fixtures": [
     {
       "expected_refusal": "WIRE_INTEGER",
@@ -867,6 +1624,122 @@
         }
       },
       "schema": "schemas/grant.schema.json"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "log-fraud-bare-cp-next-raw-hex-without-cp-prev",
+      "object": {
+        "cp_next_raw_hex": "deadbeef",
+        "cp_next_txid": "d2bda919d10bae3827acc2c71a6fc52501b452b965ca79f95a69e0b43ef559a5",
+        "fraud_mode": "invalid_checkpoint_chain",
+        "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+        "genesis_seal_outpoint": {
+          "txid": "dc649c17d087e565c86e1d6517eed09c9204495025c3cc56962b682d09de15e9",
+          "vout": 0
+        },
+        "log_id": "399b811b10c4cf368010d6429f5f9c52de38418545f8f24cae695cca667b2820",
+        "network": "main",
+        "role": "notary",
+        "type": "seallink-log-fraud/1"
+      },
+      "schema": "schemas/log.schema.json#/$defs/LogFraudProof"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "tea-missing-seq-terminal-root-log-id",
+      "object": {
+        "checkpoint_state_id": "69536cfd911f1981ed4a3ee108a343909a917064411c37697fe08d26cc1a300e",
+        "checkpoint_txid": "740fbc82b58dd39dd880e051466c48bc8b6dd40579c4422982825c2debd00e1c",
+        "denials_root": "eb70f696a4410a79b11b5d39d4ed57f16bf79a5dda3a630a98afcfc3caccdd16",
+        "genesis_seal_outpoint": {
+          "txid": "4479f518032b780603d77e7d0af9dc1ccda331509f0e1e1613e908b9cf25ac53",
+          "vout": 0
+        },
+        "issuer_name": "id/notary-1",
+        "issuer_registration": {
+          "txid": "d15dbe90653166533bfbfbb46b15223c9996f29a68ab973fc5f05e02b9a91565",
+          "vout": 0
+        },
+        "log_id": "6426f36ad5df3340a251c356e3c26370812ed35201783898fea2b86083b6c505"
+      },
+      "schema": "schemas/log.schema.json#/$defs/TrustedEpochAnchor"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "trusted-origin-issuer-pin-extra-owner-policy",
+      "object": {
+        "name": "id/civil-registry",
+        "owner_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "registration": {
+          "txid": "2d7e966828d15e12e59c9e3c90e2848237bdfc1b24a9e71ef5b469606b1e509a",
+          "vout": 0
+        }
+      },
+      "schema": "schemas/runner-contract.schema.json#/$defs/TrustedOriginIssuerPin"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "log-ctx-smuggled-trusted-epoch-anchor",
+      "object": {
+        "trusted_epoch_anchor": {
+          "checkpoint_state_id": "b01da37c423b0ac3812bad6d5e0692edc2d25bf28c20863cbcd624c275a29026",
+          "checkpoint_txid": "e89eb3531d5a6de60fe39c19c1c058b070a8a5fad5ab199e8a4fc854957ad5cb",
+          "denials_root": "eb70f696a4410a79b11b5d39d4ed57f16bf79a5dda3a630a98afcfc3caccdd16",
+          "genesis_seal_outpoint": {
+            "txid": "bd54957a992d21eeb5c0a87e776d467d9aefcbae7029ce9dbccf80ff8f75813c",
+            "vout": 0
+          },
+          "issuer_name": "id/notary-1",
+          "issuer_registration": {
+            "txid": "e9b96e19ac7e7a9a641c98366cef09a6a75a7509366812b6e53fa9c442913ed0",
+            "vout": 0
+          },
+          "log_id": "8f2ca3efe9000c694ce008e4ad58f702d05f42361b1bf0606f22e4b556d89346",
+          "root_log_id": "8f2ca3efe9000c694ce008e4ad58f702d05f42361b1bf0606f22e4b556d89346",
+          "seq": 1,
+          "terminal": false
+        }
+      },
+      "schema": "schemas/runner-contract.schema.json#/$defs/LogCtx"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "actor-registration-pin-extra-owner-policy",
+      "object": {
+        "name": "id/notary-1",
+        "owner_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "registration": {
+          "txid": "981c83d6141da5d7f266cdb29f8224e311aba18fe88358e748388d84767b0b2b",
+          "vout": 0
+        }
+      },
+      "schema": "schemas/common.schema.json#/$defs/ActorRegistrationPin"
+    },
+    {
+      "expected_refusal": "WIRE_MEMBER",
+      "id": "name-history-cursor-missing-entries-seen",
+      "object": {
+        "height": 750010,
+        "name": "id/notary-1",
+        "owner_policy": {
+          "kind": "key",
+          "pk": "0373f19ec1dfff674a2bf39a8c279d71719b11d29980a10fb77589323cec9ef6bc"
+        },
+        "registration": {
+          "txid": "a8c3afae017e805dc75d877065adfa2388cf58664f5a09e1c05677a8303dce9b",
+          "vout": 0
+        },
+        "registration_height": 750000,
+        "txid": "1cb0d9f09401ed213b655e24350f842755fc291cc2e25cd5c6315f15382f0f72",
+        "vout": 0
+      },
+      "schema": "schemas/profile-artifact.schema.json#/$defs/NameHistoryCursor"
     }
   ],
   "negative_semantic_fixtures": [
@@ -1382,6 +2255,36 @@
       "id": "hash-eq-diff-fail",
       "parent": {
         "hash_eq": "b25ca59e1f9fe09e2494ebd0ca4b811caccc7b65aee7ace34fd3b57314806bdc"
+      }
+    },
+    {
+      "child": {
+        "eq": "Personal"
+      },
+      "expected": false,
+      "id": "eq-diff-value-fail",
+      "parent": {
+        "eq": "Invoices"
+      }
+    },
+    {
+      "child": {
+        "eq": 1
+      },
+      "expected": false,
+      "id": "eq-int-vs-bool-type-fail",
+      "parent": {
+        "eq": true
+      }
+    },
+    {
+      "child": {
+        "prefix": "Invoices"
+      },
+      "expected": false,
+      "id": "prefix-cannot-narrow-eq-fail",
+      "parent": {
+        "eq": "Invoices"
       }
     }
   ],

@@ -289,7 +289,28 @@
         "initial_entries": {
           "type": "array",
           "items": {
-            "$ref": "invocation.schema.json#/$defs/JournalEntry"
+            "anyOf": [
+              {
+                "$ref": "invocation.schema.json#/$defs/JournalEntry"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "body"
+                ],
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "body": {
+                    "type": "object"
+                  }
+                }
+              }
+            ]
           }
         },
         "recovery_epoch_cutoff": {
@@ -317,7 +338,7 @@
     "OriginBundle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed presentation-layer origin bundle ABI (RUNNERS.md §3.1).",
+      "description": "Closed presentation-layer origin bundle ABI (RUNNERS.md \u00a73.1).",
       "properties": {
         "origin": {
           "type": "object"
@@ -408,7 +429,7 @@
     "Bundle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed invocation/session supporting evidence bundle ABI (RUNNERS.md §2.2).",
+      "description": "Closed invocation/session supporting evidence bundle ABI (RUNNERS.md \u00a72.2).",
       "properties": {
         "grants": {
           "oneOf": [
@@ -524,7 +545,7 @@
     "ExecutorCfg": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed executor local configuration ABI (RUNNERS.md §2.2).",
+      "description": "Closed executor local configuration ABI (RUNNERS.md \u00a72.2).",
       "properties": {
         "name": {
           "$ref": "common.schema.json#/$defs/NameStr"
@@ -678,7 +699,7 @@
     "FederationPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed federated screening & disclosure policy ABI (SPEC-07 §3).",
+      "description": "Closed federated screening & disclosure policy ABI (SPEC-07 \u00a73).",
       "properties": {
         "federation_id": {
           "type": "string",
@@ -731,6 +752,9 @@
         "local_executor_name": {
           "type": "string"
         },
+        "expected_target_executor": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
         "max_screening_cap": {
           "$ref": "common.schema.json#/$defs/Uint53"
         },
@@ -744,10 +768,10 @@
           "$ref": "common.schema.json#/$defs/NamePin"
         },
         "disclosure_fields": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
           }
         },
         "runtime_config_sha256": {
@@ -758,7 +782,7 @@
     "FederationPeerCtx": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed federated screening peer context ABI (SPEC-07 §3).",
+      "description": "Closed federated screening peer context ABI (SPEC-07 \u00a73).",
       "properties": {
         "phase": {
           "type": "string",
@@ -1206,6 +1230,25 @@
           "items": {
             "$ref": "#/$defs/BalanceAssertion"
           }
+        },
+        "raw_body_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "raw_input_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "raw_brief_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "executed_resource_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "framework_disclosed_clauses": {
+          "type": "object"
         }
       }
     },
@@ -1538,6 +1581,38 @@
           "items": {
             "$ref": "#/$defs/BalanceAssertion"
           }
+        },
+        "raw_body_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "raw_input_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "raw_brief_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "executed_resource_path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "head_inclusion_proof": {
+          "type": "object"
+        },
+        "paired_statement": {
+          "type": "object"
+        },
+        "expected_host_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pending_override": {
+          "type": "object"
+        },
+        "account_upgraded": {
+          "type": "boolean"
         }
       }
     },
@@ -1730,6 +1805,9 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -1856,6 +1934,12 @@
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "challenge": {
                     "type": "object"
                   },
@@ -1916,6 +2000,9 @@
                       "type": "string",
                       "minLength": 1
                     }
+                  },
+                  "account_upgraded": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -1947,6 +2034,12 @@
                 "properties": {
                   "action": {
                     "type": "string"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "actual_message_meta": {
                     "type": "object"
@@ -2155,6 +2248,9 @@
                   "journal": {
                     "$ref": "#/$defs/JournalSeed"
                   },
+                  "manifests": {
+                    "type": "object"
+                  },
                   "peer_ctx": {
                     "$ref": "#/$defs/FederationPeerCtx"
                   },
@@ -2173,6 +2269,9 @@
                     "items": {
                       "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -2353,6 +2452,9 @@
                   },
                   "reorg_prev_checkpoints_proof": {
                     "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
+                  },
+                  "expect_root_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
                   }
                 }
               }
@@ -2604,6 +2706,15 @@
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
+                  "paired_statement": {
+                    "type": "object"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "command": {
                     "type": "object"
                   },
@@ -2655,6 +2766,12 @@
                   },
                   "executor_cfg": {
                     "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -2887,6 +3004,9 @@
                   },
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -3013,6 +3133,12 @@
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "challenge": {
                     "type": "object"
                   },
@@ -3082,6 +3208,9 @@
                       "type": "string",
                       "minLength": 1
                     }
+                  },
+                  "account_upgraded": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -3118,6 +3247,12 @@
                   },
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "enabled_modules": {
                     "type": "array",
@@ -3222,6 +3357,12 @@
                 "properties": {
                   "action": {
                     "type": "string"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "actual_message_meta": {
                     "type": "object"
@@ -3571,6 +3712,22 @@
                   },
                   "use_txid": {
                     "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "raw_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "raw_input_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "raw_brief_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "executed_resource_path": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 }
               }
@@ -3843,6 +4000,9 @@
                     "items": {
                       "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -4151,6 +4311,12 @@
                       "notary",
                       "release"
                     ]
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -4415,6 +4581,9 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "expect_root_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
                   }
                 }
               }
@@ -4749,6 +4918,12 @@
                   "check_manifest": {
                     "type": "boolean"
                   },
+                  "pinned_genesis": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "pinned_network": {
+                    "$ref": "common.schema.json#/$defs/Network"
+                  },
                   "check_role": {
                     "type": "string",
                     "enum": [
@@ -4973,6 +5148,12 @@
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
                   "expect_active_name": {
                     "type": "string"
                   },
@@ -5060,6 +5241,15 @@
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
+                  "paired_statement": {
+                    "type": "object"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "command": {
                     "type": "object"
                   },
@@ -5117,6 +5307,12 @@
                   },
                   "executor_cfg": {
                     "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -5448,6 +5644,12 @@
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
                   },
+                  "pinned_genesis": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "pinned_network": {
+                    "$ref": "common.schema.json#/$defs/Network"
+                  },
                   "required_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
                   },
@@ -5565,6 +5767,12 @@
                 "properties": {
                   "chain": {
                     "$ref": "../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   },
                   "entry_proof": {
                     "type": "object"
@@ -5885,6 +6093,13 @@
                   },
                   "pending_override": {
                     "type": "object"
+                  },
+                  "paired_statement": {
+                    "type": "object"
+                  },
+                  "expected_host_id": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 }
               }
@@ -6130,6 +6345,22 @@
                   },
                   "use_txid": {
                     "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "raw_body_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "raw_input_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "raw_brief_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "executed_resource_path": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 }
               }
@@ -6261,7 +6492,7 @@
     "TrustedOriginIssuerPin": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Cold-rotation-invariant trusted origin issuer pin requiring explicit (name, registration) with optional valid_from_height (SPEC-04 §1, D20-DEC-9).",
+      "description": "Cold-rotation-invariant trusted origin issuer pin requiring explicit (name, registration) with optional valid_from_height (SPEC-04 \u00a71, D20-DEC-9).",
       "required": [
         "name",
         "registration"
@@ -6281,7 +6512,7 @@
     "CanonicalNdjsonRow": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Canonical single-line Restricted-JCS NDJSON conformance output row emitted by speclint --emit-ndjson and Go/Rust clean-room runners (RUNNERS.md §7, D20-DEC-10).",
+      "description": "Canonical single-line Restricted-JCS NDJSON conformance output row emitted by speclint --emit-ndjson and Go/Rust clean-room runners (RUNNERS.md \u00a77, D20-DEC-10).",
       "required": [
         "id",
         "ok",

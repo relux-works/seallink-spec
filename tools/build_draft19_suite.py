@@ -69,16 +69,16 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         "denials_root": sl.SMT_EMPTY_ROOT,
         "genesis": GENESIS_MAIN,
         "genesis_seal_outpoint": eco1["gen_op"],
+        "handover_next_policy": eco1["seal_pol"],
+        "handover_next_vout": 1,
         "issuer": eco1["iss_role_pin"],
         "log_id": eco1["log_id"],
         "network": "main",
-        "next_log_policy": eco1["seal_pol"],
-        "next_log_vout": 1,
         "prev_checkpoint_id": cp4095_sid,
         "prev_log_outpoint": {"txid": cp4095_tx, "vout": 1},
         "role": "notary",
         "seq": 4096,
-        "terminal": False,
+        "terminal": True,
         "type": "seallink-log-checkpoint/1",
     }
     cp4096_env = sl.sign_envelope(cp4096_p, [eco1["iss_role"]["sk"]])
@@ -88,7 +88,10 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
     ch_4096["txs"][cp4095_tx] = {
         "block_hash": _h32("d19-blk-4095"),
         "confirmed_height": 749994,
-        "outputs": {"1": {"script_pubkey_hex": _spk_hex(eco1["seal_pol"]), "spent_by_txid": cp4096_tx}},
+        "outputs": {
+            "0": {"script_pubkey_hex": sl.encode_opreturn(0x14, _h32("d19-cp4095-ca")).hex(), "value_sat": 0},
+            "1": {"script_pubkey_hex": _spk_hex(eco1["seal_pol"]), "spent_by_txid": cp4096_tx},
+        },
     }
     ch_4096["txs"][cp4096_tx] = {
         "block_hash": _h32("d19-blk-4096"),
@@ -148,6 +151,8 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
     }
     cp4097_p.pop("next_log_policy", None)
     cp4097_p.pop("next_log_vout", None)
+    cp4097_p.pop("handover_next_policy", None)
+    cp4097_p.pop("handover_next_vout", None)
     cp4097_env = sl.sign_envelope(cp4097_p, [eco1["iss_role"]["sk"]])
     ch_4097 = copy.deepcopy(ch_4096)
     ch_4097["txs"][cp4096_tx]["outputs"]["1"]["spent_by_txid"] = cp4097_tx
@@ -182,6 +187,11 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         "issuer_name": eco1["iss_name"],
         "issuer_registration": eco1["iss_reg"],
         "log_id": eco1["log_id"],
+        "next_log_policy": eco1["seal_pol"],
+        "next_log_vout": 1,
+        "root_log_id": eco1["log_id"],
+        "seq": 2,
+        "terminal": False,
     }
     # Drop cp1_tx & genesis seal from ch_tea so walk MUST stop at TrustedEpochAnchor (cp2)!
     ch_tea = copy.deepcopy(eco1["chain_at_cp3"])
@@ -778,7 +788,7 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
     rb_3b["chain"]["txs"][tx_3b_0c] = {
         "confirmed_height": 749600,
         "inputs": [rm.make_policy_input(rb_3b["_rec_seal_tx"], 0, rb_3b["_rec_pol"])],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b_rec_3b)).hex(),
+        "opreturn_hex": rm.encode_0c(b_rec_3b).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rb_3b["_rec_pol"])}},
     }
     rb_3b["origin_bundle"]["recovery_bindings"] = [b_rec_3b]
@@ -946,8 +956,8 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         "target_executor": gf6_p["executor"]["name"], "type": "seallink-owner-command/1",
     }, [p256_f6_sk], alg="p256")
     f6_trp = {"name": "id/alice", "owner_policy": fx_f6["_alice_owner_pol"], "registration": fx_f6["_alice_reg"]}
-    f6_pol = {"local_executor_name": gf6_p["executor"]["name"], "require_contour_a": True, "trust_root_pin": f6_trp, "trusted_peers": ["id/peer-b"]}
-    f6_ctx = {"approval_command": cmd_f6, "device_proof": dp_f6[0], "disclosure_fields": f6_fields, "fields_sha256": f6_digest, "issuance_txid": gf6_itx, "manifests": {am_f6_h: am_f6}, "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
+    f6_pol = {"disclosure_fields": f6_fields, "local_executor_name": gf6_p["executor"]["name"], "require_contour_a": True, "trust_root_pin": f6_trp, "trusted_peers": ["id/peer-b"]}
+    f6_ctx = {"approval_command": cmd_f6, "device_proof": dp_f6[0], "disclosure_fields": f6_fields, "fields_sha256": f6_digest, "issuance_txid": gf6_itx, "manifests": {am_f6_h: am_f6}, "peer_id": "id/peer-b", "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
     add("d19-dec6-federation-disclosure-fields-match-admit", ["SL-SERV-004"], "federation", {"chain": fx_f6["chain"], "grant": gf6_env, "journal": {"journal_id": _h32("d19-f6-j1")}, "peer_ctx": f6_ctx, "policy": f6_pol}, "ADMIT", None, "D19-DEC-6: Phase-2 PII disclosure with matching canonical seallink-pii-disclosure/1 disclosure_fields admits cleanly.", module="federated-screening")
     add("d19-dec6-federation-disclosure-fields-mismatch-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f6["chain"], "grant": gf6_env, "journal": {"journal_id": _h32("d19-f6-j2")}, "peer_ctx": {**f6_ctx, "disclosure_fields": {**f6_fields, "dob": _h32("d19-f6-tampered-dob")}}, "policy": f6_pol}, "REFUSE", "FEDERATION_POLICY_DENIED", "D19-DEC-6: Tampered disclosure_fields mismatching canonical seallink-pii-disclosure/1 fields_sha256 MUST refuse FEDERATION_POLICY_DENIED.", module="federated-screening")
     add("d19-dec6-federation-foreign-self-issued-grant-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f6["chain"], "grant": gf6_env, "journal": {"journal_id": _h32("d19-f6-j3")}, "peer_ctx": f6_ctx, "policy": {**f6_pol, "trust_root_pin": {"name": "id/victim", "owner_policy": pb6_pol, "registration": pb6_reg}}}, "REFUSE", "FEDERATION_POLICY_DENIED", "D19-DEC-6: Grant whose issuer != local policy.trust_root_pin MUST refuse FEDERATION_POLICY_DENIED (blocks foreign self-issued vault bypass).", module="federated-screening")

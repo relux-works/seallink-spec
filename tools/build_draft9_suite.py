@@ -143,7 +143,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         sl.sign_envelope({**of_b1["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": sl.object_id(g1_b1_p)}, [of_b1["_keys"]["g1_gr"]["sk"]])
     ]
     of_b1["chain"]["txs"][of_b1["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_b1)).hex()
-    of_b1["chain"]["txs"][of_b1["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_b1["origin_bundle"]["name_binding"])).hex()
+    of_b1["chain"]["txs"][of_b1["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_b1["origin_bundle"]["name_binding"]).hex()
     of_b1["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_b1)).hex()
     of_b1["chain"]["names"]["id/parent-a"]["updates"].append(
         _make_0x0b_update(
@@ -807,7 +807,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         of_x["chain"]["txs"][rtx] = {
             "confirmed_height": h_rec,
             "inputs": [rm.make_policy_input(rs_op["txid"], rs_op["vout"], rec_pol)],
-            "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b2)).hex(),
+            "opreturn_hex": rm.encode_0c(b2).hex(),
             "outputs": {"0": {"script_pubkey_hex": rec_spk}},
         }
         of_x["origin_bundle"]["recovery_bindings"] = [b2]

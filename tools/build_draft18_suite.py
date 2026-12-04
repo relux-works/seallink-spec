@@ -281,7 +281,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-CONT-009"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 102, "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "txid": prev_0b_txid, "vout": 0},
+            "expected_cursor": {"entries_seen": 1, "height": 102, "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "txid": prev_0b_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol,
             "page": p2_0b_low,
             "pinned_network": "regtest",
@@ -506,8 +506,12 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     anc_bt = 1795210000
     a_slk_ok = sl.sign_envelope({"expires_at": anc_bt + 20000, "genesis": GENESIS_MAIN, "issued_at": anc_bt + 7200, "network": "main", "nonce": _h32("d18-slk-ok"), "party_id": "client-1", "party_role": "client", "target_id": cid_slk, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fx_slk["_keys"]["alice_gr"]["sk"]])
     a_slk_over = sl.sign_envelope({"expires_at": anc_bt + 20000, "genesis": GENESIS_MAIN, "issued_at": anc_bt + 7201, "network": "main", "nonce": _h32("d18-slk-over"), "party_id": "client-1", "party_role": "client", "target_id": cid_slk, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fx_slk["_keys"]["alice_gr"]["sk"]])
-    add("d18-dec7b-historical-assent-within-block-time-slack-admit", ["SL-CONT-004"], "assent", {"anchor_height": 749990, "anchor_time": anc_bt, "assent": a_slk_ok, "chain": fx_slk["chain"], "contract": c_slk}, "ADMIT", None, "draft.18 (D18-DEC-7B): Historical assent with issued_at == anchor_block_time + block_time_lag_slack_seconds (7200s) admits cleanly.")
-    add("d18-dec7b-historical-assent-over-block-time-slack-refuse", ["SL-CONT-004"], "assent", {"anchor_height": 749990, "anchor_time": anc_bt, "assent": a_slk_over, "chain": fx_slk["chain"], "contract": c_slk}, "REFUSE", "CONTRACT_ASSENT_INVALID", "draft.18 (D18-DEC-7B): Historical assent with issued_at == anchor_block_time + 7201 (> 7200s slack) MUST refuse CONTRACT_ASSENT_INVALID.")
+    a_slk_ok_tx = _h32("d18-slk-ok-0x01")
+    a_slk_over_tx = _h32("d18-slk-over-0x01")
+    fx_slk["chain"]["txs"][a_slk_ok_tx] = {"confirmed_height": 749990, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(a_slk_ok)).hex(), "outputs": {}}
+    fx_slk["chain"]["txs"][a_slk_over_tx] = {"confirmed_height": 749990, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(a_slk_over)).hex(), "outputs": {}}
+    add("d18-dec7b-historical-assent-within-block-time-slack-admit", ["SL-CONT-004"], "assent", {"anchor_height": 749990, "anchor_time": anc_bt, "assent": a_slk_ok, "assent_anchor_txid": a_slk_ok_tx, "chain": fx_slk["chain"], "contract": c_slk}, "ADMIT", None, "draft.18 (D18-DEC-7B / D20-DEC-6): Confirmed 0x01 historical assent with issued_at == anchor_block_time + block_time_lag_slack_seconds (7200s) admits cleanly.")
+    add("d18-dec7b-historical-assent-over-block-time-slack-refuse", ["SL-CONT-004"], "assent", {"anchor_height": 749990, "anchor_time": anc_bt, "assent": a_slk_over, "assent_anchor_txid": a_slk_over_tx, "chain": fx_slk["chain"], "contract": c_slk}, "REFUSE", "CONTRACT_ASSENT_INVALID", "draft.18 (D18-DEC-7B): Historical assent with issued_at == anchor_block_time + 7201 (> 7200s slack) MUST refuse CONTRACT_ASSENT_INVALID.")
 
     # =========================================================================
     # 6. D18-H01 + D18-M01: FIDO2 evil.localhost, port mismatch, CBOR Tag 2 bignum canonicalization
@@ -544,6 +548,12 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     # Remove the B_2 owner-script input from tx13 -> only spends B_1 input (unconsented targeting of B_2!)
     b1_u_list = rb_uncons["chain"]["names"]["id/alice-v1"]["updates"]
     tx13_id_u = b1_u_list[-1]["txid"]
+    for _rem_in in rb_uncons["chain"]["txs"][tx13_id_u]["inputs"][1:]:
+        _pt_u = rb_uncons["chain"]["txs"].get(_rem_in["prev_txid"])
+        if isinstance(_pt_u, dict):
+            _po_u = (_pt_u.get("outputs") or {}).get(str(_rem_in["prev_vout"]))
+            if isinstance(_po_u, dict) and _po_u.get("spent_by_txid") == tx13_id_u:
+                _po_u.pop("spent_by_txid", None)
     rb_uncons["chain"]["txs"][tx13_id_u]["inputs"] = [rb_uncons["chain"]["txs"][tx13_id_u]["inputs"][0]]
     add("d18-dec2-0x13-unconsented-t-offer-rejected", ["SL-ORIG-017"], "origin_status", {"chain": rb_uncons["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_uncons["origin_bundle"], "trusted_origin_issuer_pins": rb_uncons["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "draft.18 (D18-DEC-2): 0x13 transaction lacking a confirmed B_2 owner-script T_offer consent input MUST be rejected on-chain preserving B_1 active.")
 

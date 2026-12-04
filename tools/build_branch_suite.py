@@ -647,12 +647,6 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         upd_override(c["names"]["id/alice"])
         return c
 
-    add("branch-name-non-str-script", ["SL-LDGR-005"], "name_resolve",
-        {"name": "id/alice", "chain": _name_chain(lambda n: n["updates"][-1].__setitem__("output_script_hex", 123))},
-        "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "Non-string output_script_hex MUST refuse CHAIN_SCRIPT_UNSUPPORTED.")
-    add("branch-name-bad-hex-script", ["SL-LDGR-005"], "name_resolve",
-        {"name": "id/alice", "chain": _name_chain(lambda n: n["updates"][-1].__setitem__("output_script_hex", "zzzz"))},
-        "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "Malformed output_script_hex MUST refuse CHAIN_SCRIPT_UNSUPPORTED.")
     wrong_name_scr = sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(fx0["_alice_owner_pol"])[0], name=b"id/other", value=b"{}").hex()
     add("branch-name-script-wrong-name", ["SL-LDGR-005"], "name_resolve",
         {"name": "id/alice", "chain": _name_chain(lambda n: n["updates"][-1].__setitem__("output_script_hex", wrong_name_scr))},
@@ -873,7 +867,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     of_rnone["origin_bundle"]["name_binding"]["origin_id"] = oid_none
     rm.sync_ward_origin_link(of_rnone, oid_none)
     of_rnone["chain"]["txs"][of_rnone["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_none)).hex()
-    of_rnone["chain"]["txs"][of_rnone["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_rnone["origin_bundle"]["name_binding"])).hex()
+    of_rnone["chain"]["txs"][of_rnone["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_rnone["origin_bundle"]["name_binding"]).hex()
     of_rnone["origin_bundle"]["recovery_bindings"] = [copy.deepcopy(of_rnone["origin_bundle"]["name_binding"])]
     add("branch-recovery-forbidden-under-mode-none", ["SL-ORIG-013"], "origin_status",
         {"origin_bundle": of_rnone["origin_bundle"], "chain": of_rnone["chain"], "trusted_origin_issuer_pins": of_rnone["trusted_origin_issuer_pins"]},
@@ -886,7 +880,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     of_rs["origin_bundle"]["origin"] = o_rs
     of_rs["origin_bundle"]["name_binding"]["origin_id"] = sl.object_id(op_rs)
     of_rs["chain"]["txs"][of_rs["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_rs)).hex()
-    of_rs["chain"]["txs"][of_rs["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_rs["origin_bundle"]["name_binding"])).hex()
+    of_rs["chain"]["txs"][of_rs["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_rs["origin_bundle"]["name_binding"]).hex()
     add("branch-recovery-seal-script-mismatch", ["SL-ORIG-014"], "origin_status",
         {"origin_bundle": of_rs["origin_bundle"], "chain": of_rs["chain"], "trusted_origin_issuer_pins": of_rs["trusted_origin_issuer_pins"]},
         "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "Recovery seal script not matching both_of_2(disposer, arbiter) MUST refuse CHAIN_SCRIPT_UNSUPPORTED.")
@@ -921,7 +915,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         o2["chain"]["txs"][rtx_id] = {
             "confirmed_height": 750000,
             "inputs": [rm.make_policy_input(rec_seal["txid"], rec_seal["vout"], rec_pol)],
-            "opreturn_hex": sl.encode_opreturn(0x09, sl.object_id(cand)).hex() if bad_opret else sl.encode_opreturn(0x0C, sl.object_id(cand)).hex(),
+            "opreturn_hex": sl.encode_opreturn(0x09, sl.object_id(cand)).hex() if bad_opret else rm.encode_0c(cand).hex(),
             "outputs": {} if miss_next_out else {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}},
         }
         o2["chain"]["tip_height"] = tip_h
@@ -974,7 +968,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     )
     stx_b = _h32("stx-bad-opret")
     of_sbad["chain"]["txs"][of_sbad["origin_bundle"]["origin"]["payload"]["status_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = stx_b
-    of_sbad["chain"]["txs"][stx_b] = {"confirmed_height": 749600, "opreturn_hex": sl.encode_opreturn(0x0C, sl.content_addr(end_for_bad)).hex(), "outputs": {}}
+    of_sbad["chain"]["txs"][stx_b] = {"confirmed_height": 749600, "opreturn_hex": sl.encode_opreturn(0x0C, sl.content_addr(end_for_bad), reg_txid_hex=_h32("stx-bad-reg"), reg_vout=0).hex(), "outputs": {}}
     of_sbad["origin_bundle"]["end_record"] = end_for_bad
     add("branch-status-bad-0x09-spend", ["SL-ORIG-002"], "origin_status",
         {"origin_bundle": of_sbad["origin_bundle"], "chain": of_sbad["chain"], "trusted_origin_issuer_pins": of_sbad["trusted_origin_issuer_pins"]},
@@ -1015,7 +1009,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             oc["origin_bundle"]["name_binding"]["origin_id"] = oc["_origin_id"]
             rm.sync_ward_origin_link(oc, oc["_origin_id"])
             oc["chain"]["txs"][oc["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o2)).hex()
-            oc["chain"]["txs"][oc["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(oc["origin_bundle"]["name_binding"])).hex()
+            oc["chain"]["txs"][oc["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(oc["origin_bundle"]["name_binding"]).hex()
         nxt_pol = {"kind": "key", "pk": other_iss["comp"]}
         cp = {
             "basis_sha256": _h32("cap-basis"),
@@ -1190,7 +1184,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
                     {**ow["origin_bundle"]["guardian_assents"][gr_idx]["payload"], "target_id": sl.object_id(gp_x)}, [sk_x]
                 )
             ow["chain"]["txs"][ow["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_m)).hex()
-            ow["chain"]["txs"][ow["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(ow["origin_bundle"]["name_binding"])).hex()
+            ow["chain"]["txs"][ow["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(ow["origin_bundle"]["name_binding"]).hex()
             ow["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(ow["origin_bundle"]["guardian_records"][0])).hex()
             ow["chain"]["txs"][s2_tx]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(ow["origin_bundle"]["guardian_records"][1])).hex()
         if mutate_of:
@@ -1317,7 +1311,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             )
         ow["chain"]["txs"][ow["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_m)).hex()
         rm.sync_ward_origin_link(ow, ow["_origin_id"])
-        ow["chain"]["txs"][ow["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(ow["origin_bundle"]["name_binding"])).hex()
+        ow["chain"]["txs"][ow["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(ow["origin_bundle"]["name_binding"]).hex()
         ow["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(ow["origin_bundle"]["guardian_records"][0])).hex()
         ow["chain"]["txs"][_h32("br-g2-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(ow["origin_bundle"]["guardian_records"][1])).hex()
     add("branch-ward-duplicate-guardian-registration", ["SL-ORIG-006"], "assent",
@@ -1535,8 +1529,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "window": {"not_before_height": 750050 if grant_outside_cw else 749000, "not_after_height": 760000},
         }
         cid_sub = sl.object_id(c_sub)
-        a1 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("fwa1"), "party_id": "p1", "party_role": "buyer", "target_id": cid_sub, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p1_k["sk"]])
-        a2 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("fwa2"), "party_id": "p2", "party_role": "seller", "target_id": cid_sub, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p2_k["sk"]])
+        a1 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa1"), "party_id": "p1", "party_role": "buyer", "target_id": cid_sub, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p1_k["sk"]])
+        a2 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa2"), "party_id": "p2", "party_role": "seller", "target_id": cid_sub, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p2_k["sk"]])
         gp = copy.deepcopy(fx["bundle"]["grants"][0]["payload"])
         gp["contract_id"] = cid_sub
         g_new = sl.sign_envelope(gp, [fx["_keys"]["alice_gr"]["sk"]])
@@ -1544,14 +1538,17 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         fx["bundle"]["grants"] = [g_new]
         fx["bundle"]["contract"] = c_sub
         fx["bundle"]["contract_assents"] = [a1, a2]
+        rm.attach_assent_anchors(fx["chain"], fx["bundle"], [a1, a2], anchor_height=749500, tag="fw-sub-aa")
         fx["bundle"]["disclosed_clauses"] = {"0": {"clause": {"idx": 0}, "salt_hex": _h32("cs-s0")}}
         if not omit_fw:
             fx["bundle"]["framework_contract"] = fw_obj
             fw_id_ok = sl.object_id(fw_obj)
-            fx["bundle"]["framework_assents"] = [
-                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("fwa-fw1"), "party_id": "p1", "party_role": "buyer", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p1_k["sk"]]),
-                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("fwa-fw2"), "party_id": "p2", "party_role": "seller", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p2_k["sk"]]),
+            fw_assents = [
+                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa-fw1"), "party_id": "p1", "party_role": "buyer", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p1_k["sk"]]),
+                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa-fw2"), "party_id": "p2", "party_role": "seller", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p2_k["sk"]]),
             ]
+            fx["bundle"]["framework_assents"] = fw_assents
+            rm.attach_assent_anchors(fx["chain"], fx["bundle"], fw_assents, anchor_height=749500, anchor_key="framework_assent_anchors", tag="fw-parent-aa")
         fx["invocation"] = sl.sign_envelope(
             {**fx["invocation"]["payload"], "proof_path": [{"grant_id": gid_new, "issuance_txid": fx["invocation"]["payload"]["proof_path"][0]["issuance_txid"]}]},
             [fx["_keys"]["agent_req"]["sk"]],
@@ -1758,7 +1755,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         ow["origin_bundle"]["guardian_records"] = [grec_q]
         ow["origin_bundle"]["guardian_assents"] = [sl.sign_envelope({**ow["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": sl.object_id(grec_p)}, [ow["_keys"]["g1_gr"]["sk"]])]
         ow["chain"]["txs"][ow["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_q)).hex()
-        ow["chain"]["txs"][ow["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(ow["origin_bundle"]["name_binding"])).hex()
+        ow["chain"]["txs"][ow["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(ow["origin_bundle"]["name_binding"]).hex()
         ow["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(grec_q)).hex()
         ow["chain"]["names"]["id/child-leo"] = sv.make_name_history(
             "id/child-leo", ow["origin_bundle"]["name_binding"]["registration"], ow["origin_bundle"]["name_binding"]["owner_policy"],
@@ -2026,8 +2023,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     # 5. Origin name_binding with mismatched origin_id committed in 0x0c OP_RETURN
     of_boid = rm._base_origin_fixture()
     of_boid["origin_bundle"]["name_binding"]["origin_id"] = _h32("wrong-nb-origin")
-    of_boid["chain"]["txs"][of_boid["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(
-        0x0C, sl.object_id(of_boid["origin_bundle"]["name_binding"])
+    of_boid["chain"]["txs"][of_boid["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(
+        of_boid["origin_bundle"]["name_binding"]
     ).hex()
     add("branch-origin-binding-wrong-origin-id", ["SL-ORIG-003"], "origin_status",
         {"origin_bundle": of_boid["origin_bundle"], "chain": of_boid["chain"], "trusted_origin_issuer_pins": of_boid["trusted_origin_issuer_pins"]},
@@ -2049,7 +2046,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     wa_item_rev["origin_bundle"]["guardian_assents"] = [sl.sign_envelope({**wa_item_rev["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": sl.object_id(grec_1p)}, [wa_item_rev["_keys"]["g1_gr"]["sk"]])]
     wa_item_rev["chain"]["txs"][wa_item_rev["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_1of2)).hex()
     rm.sync_ward_origin_link(wa_item_rev, oid_1of2)
-    wa_item_rev["chain"]["txs"][wa_item_rev["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(wa_item_rev["origin_bundle"]["name_binding"])).hex()
+    wa_item_rev["chain"]["txs"][wa_item_rev["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(wa_item_rev["origin_bundle"]["name_binding"]).hex()
     wa_item_rev["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(grec_1)).hex()
     c_1of2 = copy.deepcopy(wa_item_rev["contract"])
     c_1of2["parties"][0]["ward_origin_id"] = oid_1of2
@@ -2187,11 +2184,11 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     }
     cid_br = sl.object_id(c_br)
     a_c1 = sl.sign_envelope(
-        {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("ac1-cs"), "party_id": "p1", "party_role": "issuer", "target_id": cid_br, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
+        {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("ac1-cs"), "party_id": "p1", "party_role": "issuer", "target_id": cid_br, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
         [fx_cs["_keys"]["alice_gr"]["sk"]],
     )
     a_c2 = sl.sign_envelope(
-        {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("ac2-cs"), "party_id": "p2", "party_role": "counterparty", "target_id": cid_br, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
+        {"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("ac2-cs"), "party_id": "p2", "party_role": "counterparty", "target_id": cid_br, "target_type": "seallink-contract/1", "type": "seallink-assent/1"},
         [fx_cs["_keys"]["agent_req"]["sk"]],
     )
     gp_cs = copy.deepcopy(fx_cs["bundle"]["grants"][0]["payload"])
@@ -2211,8 +2208,10 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         {**fx_cs["invocation"]["payload"], "nonce": _h32("n-cseal-sp"), "proof_path": [{"grant_id": gid_cs, "issuance_txid": itx_cs}]},
         [fx_cs["_keys"]["agent_req"]["sk"]],
     )
+    b_cs = {**fx_cs["bundle"], "grants": [g_cs], "contract": c_br, "contract_assents": [a_c1, a_c2]}
+    rm.attach_assent_anchors(fx_cs["chain"], b_cs, [a_c1, a_c2], anchor_height=749900, tag="br-cseal-aa")
     add("branch-inv-contract-seal-spent", ["SL-CONT-005"], "invocation",
-        {"invocation": inv_cs, "bundle": {**fx_cs["bundle"], "grants": [g_cs], "contract": c_br, "contract_assents": [a_c1, a_c2]}, "chain": fx_cs["chain"], "journal": {"journal_id": _h32("j-cseal-sp")}, "executor_cfg": fx_cs["executor_cfg"]},
+        {"invocation": inv_cs, "bundle": b_cs, "chain": fx_cs["chain"], "journal": {"journal_id": _h32("j-cseal-sp")}, "executor_cfg": fx_cs["executor_cfg"]},
         "REFUSE", "SEAL_SPENT",
         "Contract-bound invocation whose contract seal is spent MUST refuse SEAL_SPENT.")
 

@@ -73,7 +73,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         trusted_origin_issuer_pins=inp.get("trusted_origin_issuer_pins"),
         enforce_schemas=True,
         require_jsonschema=require_jsonschema,
-        max_history_steps=inp.get("max_history_steps", 4096),
+        max_history_steps=inp.get("max_history_steps", 16384),
         max_automaton_steps=inp.get("max_automaton_steps", 1024),
         max_total_0x14_steps=inp.get("max_total_0x14_steps", 16384),
         require_observation_bracket=inp.get("require_observation_bracket", True),
@@ -133,6 +133,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             contract_anchor_txid=inp.get("contract_anchor_txid"),
             assent_anchor_txid=inp.get("assent_anchor_txid"),
             assent_batch_proof=inp.get("assent_batch_proof"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             journal=j,
         )
         return res.verdict, res.refusal_code
@@ -158,6 +159,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
 
             journal.append = _racy_append  # type: ignore[method-assign]
         raw_msg = bytes.fromhex(inp["raw_message_hex"]) if "raw_message_hex" in inp else None
+        raw_body = bytes.fromhex(inp["raw_body_hex"]) if "raw_body_hex" in inp else None
+        raw_input = bytes.fromhex(inp["raw_input_hex"]) if "raw_input_hex" in inp else None
+        raw_brief = bytes.fromhex(inp["raw_brief_hex"]) if "raw_brief_hex" in inp else None
         before_cl = len(journal.closures)
         before_entries = len(journal.entries)
         res = v.verify_invocation(
@@ -168,6 +172,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             inp["executor_cfg"],
             use_txid=inp.get("use_txid"),
             raw_message_bytes=raw_msg,
+            raw_body_bytes=raw_body,
+            raw_input_bytes=raw_input,
+            raw_brief_bytes=raw_brief,
+            executed_resource_path=inp.get("executed_resource_path"),
             actual_quota_usage=inp.get("actual_quota_usage"),
             actual_message_meta=inp.get("actual_message_meta"),
         )
@@ -212,6 +220,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_rp_id=inp.get("expected_rp_id"),
             expected_hosts=inp.get("expected_hosts"),
             origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
+            paired_statement=inp.get("paired_statement"),
         )
         if res.verdict == "ADMIT" and "l2_statement" in inp:
             res_st = v.verify_statement(
@@ -232,6 +242,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
     if runner == "federation":
         chain = sv.ChainView(inp["chain"]) if inp.get("chain") is not None else None
         journal = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        before_n = len(journal.entries) if journal is not None else 0
         res = v.verify_federation_disclosure(
             inp["policy"],
             inp["peer_ctx"],
@@ -240,6 +251,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             presented_manifests=inp.get("manifests"),
             journal=journal,
         )
+        if inp.get("expect_zero_writes") and journal is not None and len(journal.entries) != before_n:
+            return "REFUSE", f"UNEXPECTED_FEDERATION_WRITES:{len(journal.entries) - before_n}"
         return res.verdict, res.refusal_code
     if runner == "credential":
         chain = sv.ChainView(inp["chain"])
@@ -254,10 +267,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             withdrawal_doc=inp.get("withdrawal_doc"),
             origin_bundle=inp.get("origin_bundle"),
             issuer_origin_bundle=inp.get("issuer_origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             log_ctx=inp.get("log_ctx"),
             allow_reinstatement=inp.get("allow_reinstatement", True),
             heartbeat_max_blocks=inp.get("heartbeat_max_blocks"),
             expected_log_id=inp.get("expected_log_id"),
+            trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
         )
         return res.verdict, res.refusal_code
     if runner == "issuer_role":
@@ -272,6 +287,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             resolve_at_tip=inp.get("resolve_at_tip", False),
             journal=j,
             origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             require_custody_chain=inp.get("require_custody_chain", False),
         )
         return ("REFUSE", err) if err else ("ADMIT", None)
@@ -405,6 +421,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_rp_id=inp.get("expected_rp_id"),
             expected_origin_hosts=inp.get("expected_origin_hosts"),
             origin_bundle=inp.get("origin_bundle"),
+            account_upgraded=bool(inp.get("account_upgraded", False)) or bool(inp.get("upgraded_accounts")),
         )
         if res.verdict == "ADMIT" and "expect_registration" in inp:
             if res.details.get("registration") != inp["expect_registration"]:
@@ -448,6 +465,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             actual_message_meta=inp.get("actual_message_meta"),
             executor_cfg=inp.get("executor_cfg"),
             disclosed_clauses=inp.get("disclosed_clauses"),
+            framework_disclosed_clauses=inp.get("framework_disclosed_clauses"),
+            raw_input_bytes=bytes.fromhex(inp["raw_input_hex"]) if "raw_input_hex" in inp else None,
+            executed_resource_path=inp.get("executed_resource_path"),
         )
         if inp.get("expect_zero_writes") and len(journal.entries) != before_n:
             return "REFUSE", f"UNEXPECTED_BEARER_WRITES:{len(journal.entries) - before_n}"
@@ -570,6 +590,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             inp.get("anchor_txid"),
             ch,
             journal=j,
+            withdrawal_doc=inp.get("withdrawal_doc"),
             allowed_notaries=inp.get("allowed_notaries"),
             expected_notary_name=inp.get("expected_notary_name"),
             expected_child_binding=inp.get("expected_child_binding"),
@@ -577,8 +598,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             allow_reinstatement=inp.get("allow_reinstatement", True),
             heartbeat_max_blocks=inp.get("heartbeat_max_blocks"),
             expected_log_id=inp.get("expected_log_id"),
+            trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
             contract_obj=inp.get("contract_obj"),
             origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
         )
         return res.verdict, res.refusal_code
     if runner == "log_checkpoint":
@@ -599,12 +622,17 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             required_depth=inp.get("required_depth"),
             is_head=inp.get("is_head", True),
             origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             expected_log_id=inp.get("expected_log_id"),
             trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
+            head_inclusion_proof=inp.get("head_inclusion_proof"),
             reorg_prev_checkpoint=inp.get("reorg_prev_checkpoint"),
             reorg_prev_checkpoint_txid=inp.get("reorg_prev_checkpoint_txid"),
             reorg_prev_checkpoints_proof=inp.get("reorg_prev_checkpoints_proof"),
         )
+        if res.verdict == "ADMIT" and "expect_root_log_id" in inp:
+            if res.details.get("root_log_id") != inp["expect_root_log_id"]:
+                return "REFUSE", f"ROOT_LOG_ID_MISMATCH:{res.details.get('root_log_id')}"
         if inp.get("expect_closure_written") and j is not None and len(j.closures) <= before_cl:
             return "REFUSE", "EXPECTED_CLOSURE_NOT_WRITTEN"
         if res.verdict == "ADMIT" and "expect_journal_writes" in inp and j is not None:
@@ -646,6 +674,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             ch,
             journal=j,
             origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
         )
         if inp.get("expect_zero_closures") and j is not None and len(j.closures) != before_cl:
@@ -673,12 +702,15 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             allow_reinstatement=inp.get("allow_reinstatement", True),
             heartbeat_max_blocks=inp.get("heartbeat_max_blocks"),
             expected_log_id=inp.get("expected_log_id"),
+            trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
             origin_bundle=inp.get("origin_bundle"),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
         )
         return res.verdict, res.refusal_code
     if runner == "artifact_ticket":
         ch = sv.ChainView(inp["chain"])
         j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        before_n = len(j.entries) if j is not None else 0
         res = v.verify_artifact_ticket(
             inp["ticket"],
             inp["policy"],
@@ -688,6 +720,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             origin_bundle=inp.get("origin_bundle"),
         )
+        if inp.get("expect_zero_writes") and j is not None and len(j.entries) != before_n:
+            return "REFUSE", f"UNEXPECTED_TICKET_WRITES:{len(j.entries) - before_n}"
         return res.verdict, res.refusal_code
     if runner == "tier2_name_history":
         res = v.verify_tier2_name_history_page(
@@ -700,8 +734,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             max_tip_age_seconds=int(inp.get("max_tip_age_seconds", 5400)),
             minimum_chainwork=int(inp.get("minimum_chainwork", 0)),
             allow_unresolved_voluntary_rebind=inp.get("allow_unresolved_voluntary_rebind", False),
+            require_writer=inp.get("require_writer", False),
         )
         if res.verdict == "ADMIT":
+            if "expect_entries_seen" in inp and res.details.get("entries_seen") != int(inp["expect_entries_seen"]):
+                return "REFUSE", f"TIER2_ENTRIES_SEEN_MISMATCH:{res.details.get('entries_seen')}"
+            if "expect_writer_verified" in inp and bool(res.details.get("writer_verified")) != bool(inp["expect_writer_verified"]):
+                return "REFUSE", f"TIER2_WRITER_VERIFIED_MISMATCH:{res.details.get('writer_verified')}"
             if "expect_owner_authored" in inp:
                 got_oa = [u.get("owner_authored") for u in res.details.get("verified_updates", [])]
                 if got_oa != inp["expect_owner_authored"]:
@@ -783,6 +822,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             is_foreign_service=inp.get("is_foreign_service", False),
             device_proof=inp.get("device_proof"),
+            trust_root_pin=inp.get("trust_root_pin"),
             private_body_bytes=p_bytes,
             private_body_salt_hex=inp.get("private_body_salt_hex"),
         )
@@ -825,6 +865,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_hosts=inp.get("expected_hosts"),
             private_body_bytes=p_bytes,
             private_body_salt_hex=inp.get("private_body_salt_hex"),
+            expected_host_id=inp.get("expected_host_id") or inp.get("local_host_id"),
+            pending_override=inp.get("pending_override"),
         )
         return res.verdict, res.refusal_code
     if runner == "session_lifecycle":
@@ -882,6 +924,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     actual_message_meta=step.get("actual_message_meta"),
                     executor_cfg=step["executor_cfg"] if "executor_cfg" in step else inp.get("executor_cfg"),
                     disclosed_clauses=step.get("disclosed_clauses"),
+                    framework_disclosed_clauses=step.get("framework_disclosed_clauses"),
+                    raw_input_bytes=bytes.fromhex(step["raw_input_hex"]) if "raw_input_hex" in step else None,
+                    executed_resource_path=step.get("executed_resource_path"),
                 )
             else:
                 raise ValueError(f"Unknown session_lifecycle step kind: {op_kind}")
@@ -913,6 +958,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             inp["executor_cfg"],
             use_txid=inp.get("use_txid"),
             raw_message_bytes=raw_msg,
+            raw_body_bytes=bytes.fromhex(inp["raw_body_hex"]) if "raw_body_hex" in inp else None,
+            raw_input_bytes=bytes.fromhex(inp["raw_input_hex"]) if "raw_input_hex" in inp else None,
+            raw_brief_bytes=bytes.fromhex(inp["raw_brief_hex"]) if "raw_brief_hex" in inp else None,
+            executed_resource_path=inp.get("executed_resource_path"),
             actual_message_meta=inp.get("actual_message_meta"),
         )
         if p1.verdict != "ADMIT":
@@ -1011,6 +1060,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             j,
             inp["executor_cfg"],
             use_txid=inp.get("use_txid"),
+            raw_body_bytes=bytes.fromhex(inp["raw_body_hex"]) if "raw_body_hex" in inp else None,
+            raw_input_bytes=bytes.fromhex(inp["raw_input_hex"]) if "raw_input_hex" in inp else None,
+            raw_brief_bytes=bytes.fromhex(inp["raw_brief_hex"]) if "raw_brief_hex" in inp else None,
+            executed_resource_path=inp.get("executed_resource_path"),
             actual_message_meta=inp.get("actual_message_meta"),
         )
         if p1.verdict != "ADMIT":
@@ -1187,6 +1240,10 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     j,
                     step["executor_cfg"],
                     use_txid=step.get("use_txid"),
+                    raw_body_bytes=bytes.fromhex(step["raw_body_hex"]) if "raw_body_hex" in step else None,
+                    raw_input_bytes=bytes.fromhex(step["raw_input_hex"]) if "raw_input_hex" in step else None,
+                    raw_brief_bytes=bytes.fromhex(step["raw_brief_hex"]) if "raw_brief_hex" in step else None,
+                    executed_resource_path=step.get("executed_resource_path"),
                     actual_message_meta=step.get("actual_message_meta"),
                 )
             elif op == "credential":
@@ -1216,6 +1273,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_audience=step.get("expected_audience"),
                     expected_channel_binding=step.get("expected_channel_binding"),
                     origin_bundle=step.get("origin_bundle"),
+                    account_upgraded=bool(step.get("account_upgraded", False)),
                 )
             elif op == "auth_upgrade":
                 res = v.verify_auth_upgrade(
@@ -1253,12 +1311,15 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     expected_policy=step.get("expected_policy"),
                     device_proof=step.get("device_proof"),
                     is_foreign_service=step.get("is_foreign_service", False),
+                    trust_root_pin=step.get("trust_root_pin"),
                     owner_manifest=step.get("owner_manifest"),
                     presented_manifests=step.get("manifests"),
                     journal=j,
                     origin_bundle=step.get("origin_bundle"),
                     origin_bundles_by_oid=step.get("origin_bundles_by_oid"),
                     expected_rp_id=step.get("expected_rp_id"),
+                    expected_host_id=step.get("expected_host_id"),
+                    pending_override=step.get("pending_override"),
                 )
             elif op == "origin_status":
                 st_o, o_err = v.verify_origin_and_status(
@@ -1296,6 +1357,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     predecessor_chain=step.get("predecessor_chain"),
                     journal=j,
                     required_depth=step.get("required_depth"),
+                    trusted_epoch_anchor=step.get("trusted_epoch_anchor"),
+                    head_inclusion_proof=step.get("head_inclusion_proof"),
                 )
             elif op == "migration":
                 res = v.verify_migration(
@@ -1944,7 +2007,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
     )
 
     fx = rm._base_invocation_fixture()
-    fx["chain"]["comparison_peers"] = [{"healthy": False, "height": 750010, "hash_at_tip": rm._h32("tip-750010")}]
+    fx["chain"]["comparison_peers"] = [{"id": "peer-1", "healthy": False, "height": 750010, "hash_at_tip": rm._h32("tip-750010")}]
     add(
         "all-unhealthy-comparison-peers-refuses-chain-unhealthy",
         ["SL-LDGR-008"],
@@ -2103,10 +2166,12 @@ def build_security_conformance_suite() -> dict[str, Any]:
         fx_fed_pos["_alice_owner_pol"],
         {"link": {"grant": fx_fed_pos["_keys"]["alice_gr"]["xonly"]}, "m": {"h": al_man_fed_h, "s": 2}},
     )
+    fed_disc_fields = {"email": _h32("contour-a-pii-email")}
+    fed_disc_sha = sl.pii_disclosure_digest("id/alice", "id/peer-b", "id/mail-host-a", fed_disc_fields)
     l2_fed_cmd = sl.sign_envelope(
         {
             "arguments": {
-                "fields_sha256": _h32("contour-a-pii-fields"),
+                "fields_sha256": fed_disc_sha,
                 "grant_id": sl.object_id(fed_grant_env["payload"]),
                 "recipient_name": "id/peer-b",
                 "route_mode": "direct",
@@ -2131,17 +2196,20 @@ def build_security_conformance_suite() -> dict[str, Any]:
         "federation",
         {
             "policy": {
+                "disclosure_fields": fed_disc_fields,
+                "expected_target_executor": "id/mail-host-a",
                 "local_executor_name": "id/mail-host-a",
                 "require_contour_a": True,
                 "trust_root_pin": {"name": "id/alice", "owner_policy": fx_fed_pos["_alice_owner_pol"], "registration": fx_fed_pos["_alice_reg"]},
                 "trusted_peers": ["id/peer-b"],
             },
             "peer_ctx": {
+                "peer_id": "id/peer-b",
                 "phase": "pii_disclosure",
                 "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}],
                 "approval_command": l2_fed_cmd,
                 "device_proof": dev_proofs[1],
-                "fields_sha256": _h32("contour-a-pii-fields"),
+                "fields_sha256": fed_disc_sha,
                 "issuance_txid": fed_grant_itx,
                 "manifests": {al_man_fed_h: al_man_fed},
             },
@@ -2151,7 +2219,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
         },
         "ADMIT",
         None,
-        "Direct Contour A routing (no screening_agent hop) backed by named-recipient grant, local trust_root_pin, fields_sha256 commitment, and manifest-pinned L2 P-256 approve-pii-disclosure owner command admits PII disclosure.",
+        "Direct Contour A routing (no screening_agent hop) backed by named-recipient grant, local trust_root_pin, verifier-local disclosure_fields commitment, and manifest-pinned L2 P-256 approve-pii-disclosure owner command admits PII disclosure.",
     )
 
     import build_branch_suite as bbs
@@ -2194,6 +2262,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bmc5.add_cases(add)
     import build_d19_mut_c6 as bmc6
     bmc6.add_cases(add)
+    import build_draft20_suite as bd20
+    bd20.add_draft20_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

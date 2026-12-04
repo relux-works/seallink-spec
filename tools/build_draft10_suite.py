@@ -125,7 +125,6 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     of_b1 = rm._base_origin_fixture()
     alt_reg_pin = {
         "name": "id/civil-registry",
-        "owner_policy": {"kind": "key", "pk": _kp("b1-re-reg-own")["comp"]},
         "registration": {"txid": _h32("b1-re-reg-tx"), "vout": 0},
     }
     add(
@@ -385,6 +384,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         sl.sign_envelope({**a["payload"], "target_id": cid_ct_new}, [fx_ct["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_ct["_keys"]["agent_req"]["sk"]])
         for a in fx_ct["bundle"]["contract_assents"]
     ]
+    rm.attach_assent_anchors(fx_ct["chain"], fx_ct["bundle"], fx_ct["bundle"]["contract_assents"], anchor_height=749500, tag="d10-ct-aa")
     gp_ct_new = copy.deepcopy(fx_ct["bundle"]["grants"][0]["payload"])
     gp_ct_new["contract_id"] = cid_ct_new
     gp_ct_new["not_before_height"] = 750002
@@ -575,38 +575,9 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
 
     # =========================================================================
     # 3. H-1 / H-2 / H-3 / F3 / L-8: Chain health fail-closed, comparison_peers ABI, SLNK criticality
+    # (Malformed ChainView ABI negatives moved to constraints-and-schemas.json#negative_chainview_schema_fixtures per D20-FIX-19)
     # =========================================================================
     base_ch = copy.deepcopy(fx_bs["chain"])
-    for missing_field, want_code in [
-        ("txindex", "CHAIN_UNHEALTHY"),
-        ("in_ibd", "CHAIN_UNHEALTHY"),
-        ("node_reachable", "CHAIN_UNHEALTHY"),
-        ("best_header_height", "CHAIN_UNHEALTHY"),
-        ("clock_watermark", "CHAIN_CLOCK_ERROR"),
-        ("observation_bracket", "CHAIN_OBSERVATION_VOID"),
-    ]:
-        ch_m = copy.deepcopy(base_ch)
-        ch_m.pop(missing_field, None)
-        add(
-            f"d10-h1-omitted-{missing_field.replace('_', '-')}-refuse",
-            ["SL-LDGR-001", "SL-LDGR-015"],
-            "chain_obs",
-            {"chain": ch_m},
-            "REFUSE",
-            want_code,
-            f"H-1: Omitting required ChainViewSnapshot field '{missing_field}' MUST fail closed with {want_code}.",
-        )
-    ch_peer_mal = copy.deepcopy(base_ch)
-    ch_peer_mal["comparison_peers"] = [{"healthy": True, "height": ch_peer_mal["tip_height"], "id": "observer-bad"}]
-    add(
-        "d10-h1-comparison-peer-missing-hash-at-tip-refuse",
-        ["SL-LDGR-002", "SL-LDGR-015"],
-        "chain_obs",
-        {"chain": ch_peer_mal},
-        "REFUSE",
-        "CHAIN_UNHEALTHY",
-        "H-1: Healthy comparison_peers entry omitting mandatory hash_at_tip MUST fail closed with CHAIN_UNHEALTHY.",
-    )
     ch_peer = copy.deepcopy(base_ch)
     ch_peer["comparison_peers"] = [{"hash_at_tip": _h32("divergent-tip"), "healthy": True, "height": ch_peer["tip_height"], "id": "observer-b"}]
     add(
@@ -1105,7 +1076,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         of_x["chain"]["txs"][rtx] = {
             "confirmed_height": h_rec,
             "inputs": [rm.make_policy_input(rs_op["txid"], rs_op["vout"], rec_pol)],
-            "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b2)).hex(),
+            "opreturn_hex": rm.encode_0c(b2).hex(),
             "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}},
         }
         of_x["origin_bundle"]["recovery_bindings"] = [b2]
@@ -1292,7 +1263,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     of_h6_s4["chain"]["txs"][rtx_rogue] = {
         "confirmed_height": 749800,
         "inputs": [rm.make_policy_input(b2_rtx, 0, of_h6_s4["_rec_pol"])],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b3_rogue)).hex(),
+        "opreturn_hex": rm.encode_0c(b3_rogue).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_h6_s4["_rec_pol"])}},
     }
     of_h6_s4["chain"]["names"][b3_rogue["name"]] = sv.make_name_history(
@@ -1400,7 +1371,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     of_a17["origin_bundle"]["guardian_records"] = [g1_a17]
     of_a17["origin_bundle"]["guardian_assents"] = [sl.sign_envelope({**of_a17["origin_bundle"]["guardian_assents"][0]["payload"], "target_id": sl.object_id(g1_a17_p)}, [of_a17["_keys"]["g1_gr"]["sk"]])]
     of_a17["chain"]["txs"][of_a17["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_a17)).hex()
-    of_a17["chain"]["txs"][of_a17["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_a17["origin_bundle"]["name_binding"])).hex()
+    of_a17["chain"]["txs"][of_a17["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_a17["origin_bundle"]["name_binding"]).hex()
     of_a17["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(g1_a17)).hex()
     g1_a17_rec = of_a17["chain"]["names"]["id/parent-a"]
     g1_a17_prev = g1_a17_rec["updates"][-1]
@@ -1457,6 +1428,10 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     )
     of_m8_bs = copy.deepcopy(of_m8_ok)
     of_m8_bs["chain"]["txs"][bs_s_tx]["confirmed_height"] = 749050
+    _bind_sp_m8 = of_m8_bs["chain"]["txs"][bs_s_tx]["outputs"]["0"].get("spent_by_txid")
+    if _bind_sp_m8 and _bind_sp_m8 in of_m8_bs["chain"]["txs"]:
+        of_m8_bs["chain"]["txs"][_bind_sp_m8]["confirmed_height"] = 749055
+        of_m8_bs["chain"]["txs"][_bind_sp_m8].pop("block_hash", None)
     add(
         "d10-m8-historical-existence-unconfirmed-binding-seal-refuse",
         ["SL-ORIG-002"],
@@ -1669,6 +1644,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     _, gid_l11 = _reanchor(fx_l11, gp_l11)
     fx_l11["chain"]["txs"][su_tx] = {"confirmed_height": 749995, "inputs": [sv.make_segwit_input(_h32("d10-l11-f"), 0)], "outputs": {"0": {"script_pubkey_hex": su_spk.hex()}, "1": {"script_pubkey_hex": _spk_hex(fx_l11["_alice_owner_pol"])}}}
     fx_l11["chain"]["txs"][fx_l11["invocation"]["payload"]["proof_path"][0]["issuance_txid"]]["inputs"] = [sv.make_segwit_input(su_tx, 1)]
+    fx_l11["chain"]["txs"][rm._h32("alice-seal-tx")]["outputs"]["1"].pop("spent_by_txid", None)
     su_use = _h32("d10-l11-use")
     fx_l11["chain"]["txs"][su_tx]["outputs"]["0"]["spent_by_txid"] = su_use
     fx_l11["chain"]["txs"][su_use] = {"confirmed_height": 750002, "inputs": [{"prev_txid": su_tx, "prev_vout": 0, "script_sig_hex": "", "witness": ["30440220" + ("11" * 32) + "0220" + ("22" * 32) + "01", "", su_ws.hex()]}], "opreturn_hex": sl.encode_opreturn(0x11, sl.content_addr(fx_l11["invocation"])).hex(), "outputs": {}}
@@ -1806,11 +1782,15 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     gf_p["recipient"] = {"mode": "name", "name": "id/peer-b", "owner_policy": pb10_pol, "registration": pb10_reg}
     gf_env = sl.sign_envelope(gf_p, [fx_f10["_keys"]["alice_gr"]["sk"]])
     gf_itx = _h32("d10-fed-gf-0x01")
+    # Remove default alice-iss-tx so seal_tx:1 has a single confirmed spender (gf_itx)!
+    fx_f10["chain"]["txs"].pop(fx_f10["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
     fx_f10["chain"]["txs"][gf_itx] = {"confirmed_height": 750000, "inputs": [sv.make_segwit_input(gf_p["revocation"]["seal"]["txid"], 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gf_env), "grant_id": sl.object_id(gf_p), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
-    cmd_f10 = sl.sign_envelope({"arguments": {"fields_sha256": _h32("d10-fed-f"), "grant_id": sl.object_id(gf_p), "recipient_name": "id/peer-b", "route_mode": "direct"}, "command": "approve-pii-disclosure", "exp": fx_f10["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_f10["chain"]["now"] - 10, "level": 2, "network": "main", "nonce": _h32("d10-fed-n"), "owner": "id/alice", "target_executor": gf_p["executor"]["name"], "type": "seallink-owner-command/1"}, [p256_f10_sk], alg="p256")
-    base_fed_ctx = {"approval_command": cmd_f10, "device_proof": dp_f10[0], "fields_sha256": _h32("d10-fed-f"), "issuance_txid": gf_itx, "manifests": {am_f10_h: am_f10}, "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
+    d10_disc_fields = {"full_name": _h32("d10-fed-fname"), "tax_id": _h32("d10-fed-taxid")}
+    d10_fsha = sl.pii_disclosure_digest("id/alice", "id/peer-b", gf_p["executor"]["name"], d10_disc_fields)
+    cmd_f10 = sl.sign_envelope({"arguments": {"fields_sha256": d10_fsha, "grant_id": sl.object_id(gf_p), "recipient_name": "id/peer-b", "route_mode": "direct"}, "command": "approve-pii-disclosure", "exp": fx_f10["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_f10["chain"]["now"] - 10, "level": 2, "network": "main", "nonce": _h32("d10-fed-n"), "owner": "id/alice", "target_executor": gf_p["executor"]["name"], "type": "seallink-owner-command/1"}, [p256_f10_sk], alg="p256")
+    base_fed_ctx = {"approval_command": cmd_f10, "device_proof": dp_f10[0], "fields_sha256": d10_fsha, "issuance_txid": gf_itx, "manifests": {am_f10_h: am_f10}, "peer_id": "id/peer-b", "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
     base_fed_trp = {"name": "id/alice", "owner_policy": fx_f10["_alice_owner_pol"], "registration": fx_f10["_alice_reg"]}
-    base_fed_pol = {"local_executor_name": gf_p["executor"]["name"], "require_contour_a": True, "trust_root_pin": base_fed_trp, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
+    base_fed_pol = {"disclosure_fields": d10_disc_fields, "local_executor_name": gf_p["executor"]["name"], "require_contour_a": True, "trust_root_pin": base_fed_trp, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
 
     add("d10-h11-federation-wrong-hop-actor-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f10["chain"], "grant": gf_env, "journal": {"journal_id": _h32("d10-f-j1")}, "peer_ctx": {**base_fed_ctx, "route_hops": [{"actor": "id/wrong-peer", "role": "counterparty"}]}, "policy": base_fed_pol}, "REFUSE", "FEDERATION_POLICY_DENIED", "H-11: Contour A direct route hop actor MUST equal grant.recipient.name.", module="federated-screening")
     ch_f_exp = copy.deepcopy(fx_f10["chain"])
@@ -1949,36 +1929,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "L1 (SPEC-01 §7): Oversized disabled-module object (> type max_bytes) MUST refuse WIRE_SIZE before optional-module ACTION_UNSUPPORTED.",
     )
 
-    # L1-3: _is_bracket_consistent MUST NOT let rebracket_tip alone bypass missing/invalid observation_bracket!
-    ch_no_ob_with_rb = copy.deepcopy(fx_h15["chain"])
-    ch_no_ob_with_rb.pop("observation_bracket", None)
-    ch_no_ob_with_rb["rebracket_tip"] = {
-        "first_sight": ch_no_ob_with_rb["tip_first_sight"],
-        "hash": ch_no_ob_with_rb["tip_hash"],
-        "header_time": ch_no_ob_with_rb["tip_header_time"],
-        "height": ch_no_ob_with_rb["tip_height"],
-        "now": ch_no_ob_with_rb["now"],
-    }
-    add(
-        "d10-l1-missing-ob-with-rebracket-tip-void",
-        ["SL-LDGR-008"],
-        "chain_obs",
-        {"chain": ch_no_ob_with_rb, "require_observation_bracket": True, "risk_class": 1},
-        "REFUSE",
-        "CHAIN_OBSERVATION_VOID",
-        "L1: rebracket_tip alone MUST NOT bypass missing observation_bracket when require_observation_bracket=True.",
-    )
-    ch_nondict_ob = copy.deepcopy(ch_no_ob_with_rb)
-    ch_nondict_ob["observation_bracket"] = "invalid"
-    add(
-        "d10-l1-nondict-ob-with-rebracket-tip-void",
-        ["SL-LDGR-008"],
-        "chain_obs",
-        {"chain": ch_nondict_ob, "require_observation_bracket": True, "risk_class": 1},
-        "REFUSE",
-        "CHAIN_OBSERVATION_VOID",
-        "L1: Non-dict observation_bracket MUST refuse CHAIN_OBSERVATION_VOID even if rebracket_tip matches.",
-    )
+    # (L1-3 malformed missing/nondict observation_bracket ABI negatives moved to negative_chainview_schema_fixtures per D20-FIX-19)
 
     # L1-4: SPEC-02 §5.2 200-year SLNK outer-before-semantic + critical_forward_only (0x13..0x1a) vs critical_retroactive (0x1b..0x1f)
     sl_own, sl_cred, sl_subj = _kp("l1-sl-own"), _kp("l1-sl-cred"), _kp("l1-sl-subj")
@@ -2326,7 +2277,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "d10-l1-bearer-class1-action-4000s-tip-stale",
         ["SL-GRNT-013", "SL-LDGR-008"],
         "bearer_session",
-        {"action": "agent/session", "arguments": {"config_sha256": _h32("cfg"), "op": "start", "session_slot": "s1"}, "chain": ch_bs_4000s, "journal": {"journal_id": _h32("l1-bs-j2")}, "slot_binding": "slot-bs-l1", "target": "station:id/s:s1", "token": _h32("l1-tok-c1")},
+        {"action": "agent/session", "arguments": {"config_sha256": _h32("cfg"), "op": "start", "session_slot": "s1"}, "chain": ch_bs_4000s, "executor_cfg": fx_bs_l1["executor_cfg"], "journal": {"journal_id": _h32("l1-bs-j2")}, "slot_binding": "slot-bs-l1", "target": "station:id/s:s1", "token": _h32("l1-tok-c1")},
         "REFUSE",
         "CHAIN_TIP_STALE",
         "L1 (SPEC-06 §5): Bearer session for Class-1 action (agent/session) MUST enforce 3600s Class-1 chain freshness (refusing CHAIN_TIP_STALE at 4000s).",
@@ -2860,7 +2811,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         module="service-migration",
     )
 
-    # 8 & 9. Federation unrelated origin_bundle (kills L7088) & exact tip_height == h_c 0x0b break (kills L7103)
+    # 8 & 9. Federation unrelated issuer_origin_bundle (kills L7088) & exact tip_height == h_c 0x0b break (kills L7103)
     add(
         "d10-l1-federation-unrelated-origin-bundle-refuse",
         ["SL-SERV-004", "SL-ORIG-002"],
@@ -2869,13 +2820,13 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             "chain": {**fx_f10["chain"], "credible_utc_interval": fx_orig_l1["chain"]["credible_utc_interval"], "names": {**fx_f10["chain"]["names"], **fx_orig_l1["chain"]["names"]}, "tip_median_time_past": fx_orig_l1["chain"]["tip_median_time_past"], "txs": {**fx_f10["chain"]["txs"], **fx_orig_l1["chain"]["txs"]}},
             "grant": gf_env,
             "journal": {"journal_id": _h32("l1-fed-j8")},
-            "peer_ctx": {"origin_bundle": fx_orig_l1["origin_bundle"], "peer_id": "id/peer-b", "phase": "screening"},
+            "peer_ctx": {"issuance_txid": gf_itx, "issuer_origin_bundle": fx_orig_l1["origin_bundle"], "peer_id": "id/peer-b", "phase": "screening"},
             "policy": base_fed_pol,
             "trusted_origin_issuer_pins": fx_orig_l1["trusted_origin_issuer_pins"],
         },
         "REFUSE",
         "ORIGIN_BINDING_INVALID",
-        "L1 (D10-1): Federation presented with an unrelated origin_bundle whose effective_binding != grant.issuer MUST refuse ORIGIN_BINDING_INVALID.",
+        "L1 (D10-1 / D20-FIX-14): Federation presented with an unrelated issuer_origin_bundle whose effective_binding != grant.issuer MUST refuse ORIGIN_BINDING_INVALID.",
         module="federated-screening",
     )
     ch_f10_0b_tip = copy.deepcopy(fx_f10["chain"])

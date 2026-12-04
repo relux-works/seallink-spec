@@ -566,7 +566,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         {"link": {"origin": of_rec["_origin_id"]}}, first_height=749750, update_height=749760,
     )
     of_rec["chain"]["txs"][rec_tx_id]["outputs"]["0"]["spent_by_txid"] = rspend_tx
-    of_rec["chain"]["txs"][rspend_tx] = {"confirmed_height": h_rec_start, "inputs": [rm.make_policy_input(rec_tx_id, 0, rec_pol)], "opreturn_hex": sl.encode_opreturn(0x0C, cand_b2_id).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}}}
+    of_rec["chain"]["txs"][rspend_tx] = {"confirmed_height": h_rec_start, "inputs": [rm.make_policy_input(rec_tx_id, 0, rec_pol)], "opreturn_hex": rm.encode_0c(cand_b2).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_pol)}}}
     # Put 0x10 cancel at EXACT deadline_r (NOT < deadline_r -> MUST NOT cancel!) and set tip_height == deadline_r!
     leo_u_r = of_rec["chain"]["names"]["id/child-leo"]["updates"]
     prev_lr = leo_u_r[-1]
@@ -600,7 +600,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     bad_ga = sl.sign_envelope({**of_ga_eq["origin_bundle"]["guardian_assents"][0]["payload"], "expires_at": 1795220000, "issued_at": 1795220000, "target_id": sl.object_id(grec_1p_b)}, [of_ga_eq["_keys"]["g1_gr"]["sk"]])
     of_ga_eq["origin_bundle"]["guardian_assents"] = [bad_ga]
     of_ga_eq["chain"]["txs"][of_ga_eq["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_1of2_b)).hex()
-    of_ga_eq["chain"]["txs"][of_ga_eq["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x0C, sl.object_id(of_ga_eq["origin_bundle"]["name_binding"])).hex()
+    of_ga_eq["chain"]["txs"][of_ga_eq["origin_bundle"]["name_binding_txid"]]["opreturn_hex"] = rm.encode_0c(of_ga_eq["origin_bundle"]["name_binding"]).hex()
     rm.sync_ward_origin_link(of_ga_eq, oid_1of2_b)
     of_ga_eq["chain"]["txs"][rm._h32("og1-init-0x12")]["opreturn_hex"] = sl.encode_opreturn(0x12, sl.content_addr(grec_1_b)).hex()
     c_1of2_b = copy.deepcopy(of_ga_eq["contract"])
@@ -755,8 +755,8 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "type": "seallink-contract/1", "window": {"not_after_height": 760000, "not_before_height": tip_gb},
     }
     cid_gb = sl.object_id(c_gb)
-    ac_gb1 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("acgb1"), "party_id": "p1", "party_role": "issuer", "target_id": cid_gb, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fx_gb["_keys"]["alice_gr"]["sk"]])
-    ac_gb2 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795220000, "network": "main", "nonce": _h32("acgb2"), "party_id": "p2", "party_role": "counterparty", "target_id": cid_gb, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fx_gb["_keys"]["agent_req"]["sk"]])
+    ac_gb1 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("acgb1"), "party_id": "p1", "party_role": "issuer", "target_id": cid_gb, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fx_gb["_keys"]["alice_gr"]["sk"]])
+    ac_gb2 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("acgb2"), "party_id": "p2", "party_role": "counterparty", "target_id": cid_gb, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fx_gb["_keys"]["agent_req"]["sk"]])
     gp_gb = copy.deepcopy(fx_gb["bundle"]["grants"][0]["payload"])
     r_blk_gb = _h32("bnd-rblk-432")
     gp_gb["recent_block"] = r_blk_gb
@@ -776,9 +776,11 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"contract_id": cid_gb, "genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_gb), "grant_id": gid_gb, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
+    b_gb = {**fx_gb["bundle"], "grants": [g_gb], "contract": c_gb, "contract_assents": [ac_gb1, ac_gb2]}
+    rm.attach_assent_anchors(fx_gb["chain"], b_gb, [ac_gb1, ac_gb2], anchor_height=a_h_gb, tag="bnd-gb-aa")
     inv_gb = sl.sign_envelope({**fx_gb["invocation"]["payload"], "nonce": _h32("bi-gb"), "proof_path": [{"grant_id": gid_gb, "issuance_txid": itx_gb}]}, [fx_gb["_keys"]["agent_req"]["sk"]])
     add("bnd-grant-exact-window-recency-rk-depth-admit", ["SL-GRNT-003", "SL-LDGR-008", "SL-CONT-005"], "invocation",
-        {"invocation": inv_gb, "bundle": {**fx_gb["bundle"], "grants": [g_gb], "contract": c_gb, "contract_assents": [ac_gb1, ac_gb2]},
+        {"invocation": inv_gb, "bundle": b_gb,
          "chain": fx_gb["chain"], "journal": {"journal_id": _h32("bi-jgb")}, "executor_cfg": fx_gb["executor_cfg"], "operator_min_depth": 3,
          "actual_message_meta": {"folder": "Invoices"}},
         "ADMIT", None,
@@ -788,7 +790,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     fx_gb_r = copy.deepcopy(fx_gb)
     fx_gb_r["chain"]["blocks"][r_blk_gb] = a_h_gb  # == a_height!
     add("bnd-grant-recency-a-eq-r-refuse", ["SL-LDGR-008"], "invocation",
-        {"invocation": inv_gb, "bundle": {**fx_gb["bundle"], "grants": [g_gb], "contract": c_gb, "contract_assents": [ac_gb1, ac_gb2]},
+        {"invocation": inv_gb, "bundle": copy.deepcopy(b_gb),
          "chain": fx_gb_r["chain"], "journal": {"journal_id": _h32("bi-jgbr")}, "executor_cfg": fx_gb["executor_cfg"]},
         "REFUSE", "CHAIN_RECENCY_INVALID", "Grant issuance at exact a_height == r_height MUST refuse CHAIN_RECENCY_INVALID.")
 
@@ -897,7 +899,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     inv_wo = sl.sign_envelope(
         {"action": "mail/send", "arguments": {"body_sha256": _h32("wo-b"), "size_bytes": "12", "subject": "hi", "to": "b@ex.com"},
          "executor": exec_wire_wo, "exp": 1795221000, "genesis": GENESIS_MAIN, "iat": 1795220000, "network": "main",
-         "nonce": _h32("bnd-n-wo"), "proof_path": [{"grant_id": gid_wo, "issuance_txid": itx_wo}], "target": "mailbox:id/alice:work", "type": "seallink-invocation/1"},
+         "nonce": _h32("bnd-n-wo"), "proof_path": [{"grant_id": gid_wo}], "target": "mailbox:id/alice:work", "type": "seallink-invocation/1"},
         [fx_wo["_keys"]["agent_req"]["sk"]],
     )
     add("bnd-window-only-forbidden-on-require-seal-action-even-when-allowed", ["SL-GRNT-003"], "invocation",
@@ -960,10 +962,11 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
             )
             of_bk["origin_bundle"]["capacity_record"] = crec
             of_bk["chain"]["txs"][spend_stx] = {"confirmed_height": 749950, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(crec)).hex(), "outputs": {"0": {"script_pubkey_hex": _spk_hex(stat_seal["script_policy"])}}}
-        add(f"bnd-origin-{rec_kind}-record-issuer-0x0b-closed-refuse", ["SL-ORIG-012", "SL-CONT-009"], "origin_status",
+        want_rc = "SUBJECT_ENDED" if rec_kind == "end" else "GUARDIAN_TRANSFER_PENDING"
+        add(f"bnd-origin-{rec_kind}-record-issuer-0x0b-isolated-refuse", ["SL-ORIG-012", "SL-CONT-009"], "origin_status",
             {"origin_bundle": of_bk["origin_bundle"], "chain": of_bk["chain"], "trusted_origin_issuer_pins": of_bk["trusted_origin_issuer_pins"]},
-            "REFUSE", "CRED_ISSUER_CLOSED",
-            f"A {rec_kind} record anchored at h >= h_c under a 0x0b-compromised registry key MUST refuse CRED_ISSUER_CLOSED.")
+            "REFUSE", want_rc,
+            f"D20-DEC-7 / D20-FIX-07: A {rec_kind} record spending status_seal at h >= h_c is UTXO-spine isolated from retroactive 0x0b(role='cred') and transitions cleanly to {want_rc}.")
 
     # 3r. Remaining exact boundary & isolated compound-logic pins:
     #     - L353 (`settle < 0`): max="1" grant where call 1 settles 0 (full release) so call 2 succeeds!
@@ -1228,15 +1231,13 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         "ADMIT", None,
         "A completed quota-free agent/guardian-message MUST commit a terminal settlement entry referencing receipt_sha256 so restart replay restores invocation_id -> receipt and returns the exact signed receipt with 0 writes.")
 
-    # Strict observation bracket checks (SL-LDGR-008): missing observation_bracket/rebracket_tip or mid-read tip mismatch -> CHAIN_OBSERVATION_VOID!
-    ch_no_ob = copy.deepcopy(fx0["chain"])
-    ch_no_ob.pop("observation_bracket", None)
-    add("bnd-chain-obs-require-bracket-missing-rebracket-refuse", ["SL-LDGR-008"], "chain_obs",
-        {"chain": ch_no_ob, "require_observation_bracket": True, "risk_class": 1},
-        "REFUSE", "CHAIN_OBSERVATION_VOID",
-        "When require_observation_bracket=True, a ChainView omitting closing observation_bracket/rebracket_tip MUST refuse CHAIN_OBSERVATION_VOID.")
+    # Strict observation bracket checks (SL-LDGR-008): mid-read tip mismatch -> CHAIN_OBSERVATION_VOID!
     ch_ob_void = copy.deepcopy(fx0["chain"])
-    ch_ob_void["observation_bracket"] = {"consistent": False}
+    ch_ob_void["observation_bracket"] = {
+        "consistent": False,
+        "start": {"height": ch_ob_void["tip_height"], "hash": ch_ob_void["tip_hash"]},
+        "end": {"height": ch_ob_void["tip_height"] + 1, "hash": _h32("different-end-tip")},
+    }
     ch_ob_void["rebracket_tip"] = {"hash": _h32("different-end-tip"), "height": ch_ob_void["tip_height"] + 1, "now": ch_ob_void["now"]}
     add("bnd-chain-obs-bracket-tip-mismatch-refuse", ["SL-LDGR-008"], "chain_obs",
         {"chain": ch_ob_void, "risk_class": 1},

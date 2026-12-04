@@ -223,7 +223,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-upgrade-fido2-es256-admit",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "example.org", "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_ok},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_account_id": "acct-f2-1", "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "example.org", "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_ok},
         "ADMIT",
         None,
         "draft.15: AuthUpgrade signed with fido2-es256 (UP|UV) admits.",
@@ -234,7 +234,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-upgrade-fido2-bad-rpid-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_bad_rp},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_account_id": "acct-f2-1", "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_bad_rp},
         "REFUSE",
         "AUTH_CHALLENGE_INVALID",
         "draft.15: AuthUpgrade with fido2 rp_id mismatching service_id MUST refuse AUTH_CHALLENGE_INVALID.",
@@ -245,7 +245,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-auth-upgrade-fido2-uv-unmet-refuse",
         ["SL-WIRE-012", "SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "example.org", "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_no_uv},
+        {"auth_proof": aps_hw[1], "chain": fx_hw["chain"], "expected_account_id": "acct-f2-1", "expected_origin_hosts": ["sso.example.org"], "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "example.org", "expected_rp_id": "example.org", "expected_service_id": "sso.example.org", "journal": _auth_j(n_up_f2, purpose="auth-upgrade"), "manifests": {man_hw_h: man_hw}, "upgrade": au_f2_no_uv},
         "REFUSE",
         "WIRE_SIGNATURE",
         "draft.16 (H-06): AuthUpgrade failing AuthEntry.presence='uv' MUST refuse WIRE_SIGNATURE.",
@@ -309,7 +309,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-statement-fido2-up-admit",
         ["SL-WIRE-012", "SL-IDEN-006"],
         "statement",
-        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "owner_manifest": man_hw, "statement": st_cfg_ok},
+        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "owner_manifest": man_hw, "statement": st_cfg_ok, "trust_root_pin": hw_alice_pin},
         "ADMIT",
         None,
         "draft.15: Device-signed config-section statement via fido2-eddsa (UP=1) satisfying presence='up' admits.",
@@ -320,7 +320,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
         "d15-hw-statement-fido2-up-unmet-refuse",
         ["SL-WIRE-012", "SL-IDEN-006"],
         "statement",
-        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "owner_manifest": man_hw, "statement": st_cfg_noup},
+        {"chain": fx_hw["chain"], "device_proof": dps_hw[2], "expected_rp_id": "seallink.local", "owner_manifest": man_hw, "statement": st_cfg_noup, "trust_root_pin": hw_alice_pin},
         "REFUSE",
         "WIRE_SIGNATURE",
         "draft.16 (H-06): Device-signed statement with UP=0 MUST refuse WIRE_SIGNATURE when DeviceEntry requires presence='up'.",
@@ -797,7 +797,10 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     # Federation grant not_after_unix expiry
     fx_fed_u = _grant_unix_fx(now_hw, now_hw)
     fg_u = fx_fed_u["bundle"]["grants"][0]
-    fed_pol = {"allowed_peers": [], "max_screening_cap": 5}
+    fed_pol = {
+        "trust_root_pin": {"name": "id/alice", "owner_policy": fx_fed_u["_alice_owner_pol"], "registration": fx_fed_u["_alice_reg"]},
+        "trusted_peers": ["id/peer"],
+    }
     add(
         "d15-federation-grant-not-after-unix-refuse",
         ["SL-SERV-003", "SL-GRNT-004"],

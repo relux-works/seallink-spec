@@ -287,7 +287,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-b04-fido2-expected-provisional-rp-id-mismatch-refuse",
         ["SL-IDEN-010"],
         "auth_upgrade",
-        {"auth_proof": aps16[0], "chain": ch16, "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_service_id": "sso.example.org", "journal": _aj(au_f2_p["nonce"], purpose="auth-upgrade"), "manifests": {man16_h: man16}, "upgrade": au_f2_ok},
+        {"auth_proof": aps16[0], "chain": ch16, "expected_account_id": "acct-d16-1", "expected_provisional_auth_alg": "fido2-es256", "expected_provisional_auth_pubkey": p256_pk, "expected_provisional_rp_id": "sso.example.org", "expected_service_id": "sso.example.org", "journal": _aj(au_f2_p["nonce"], purpose="auth-upgrade"), "manifests": {man16_h: man16}, "upgrade": au_f2_ok},
         "REFUSE",
         "AUTH_KEY_UNPINNED",
         "draft.16 (B-04): AuthUpgrade rp_id != expected_provisional_rp_id MUST refuse AUTH_KEY_UNPINNED.",
@@ -340,6 +340,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         )
         for a in fx_q5["bundle"]["contract_assents"]
     ]
+    rm.attach_assent_anchors(fx_q5["chain"], fx_q5["bundle"], fx_q5["bundle"]["contract_assents"], anchor_height=749500, tag="d16-q5-aa")
     gp_q5 = copy.deepcopy(fx_q5["bundle"]["grants"][0]["payload"])
     gp_q5["contract_id"] = cid_q5
     gp_q5["recipient"] = {
@@ -817,7 +818,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "nbits_hex": "1c007fff",
         "recent_11_times": [1303000001],
     }
-    gen_main_cur = {"height": 0, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "txid": _h32("d16-spv-main-cur"), "vout": 0}
+    gen_main_cur = {"entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "txid": _h32("d16-spv-main-cur"), "vout": 0, "writer_verified": True}
     spv_page_main = {
         "cursor_height": 0,
         "cursor_owner_policy": fx0["_alice_owner_pol"],
@@ -1134,7 +1135,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     of_r0["chain"]["txs"][unk_0c_tx] = {
         "confirmed_height": 749900,
         "inputs": [rm.make_policy_input(rec_s0["txid"], rec_s0["vout"], rec_s0["script_policy"])],
-        "opreturn_hex": sl.encode_opreturn(0x0C, unk_bid).hex(),
+        "opreturn_hex": sl.encode_opreturn(0x0C, unk_bid, reg_txid_hex=_h32("d16-unk-0c-reg"), reg_vout=0).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rec_s0["script_policy"])}},
     }
     cancel_10_u = {
@@ -1599,7 +1600,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-mut-wire-tier2-next-cursor-branch-refuse",
         ["SL-ARTF-005"],
         "raw_wire",
-        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "txid": _h32("nc-tx"), "vout": 0}, "updates": []}},
+        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "txid": _h32("nc-tx"), "vout": 0, "writer_verified": True}, "updates": []}},
         "REFUSE",
         "CHAIN_SCRIPT_UNSUPPORTED",
         "draft.16: Tier2NameHistoryPage with branch next_cursor.owner_policy MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
@@ -1909,11 +1910,12 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "subject": {"endpoint": "ssh://alice.example.org", "key_alg": "ed25519", "key_hex": ed_pk, "transport": "ssh"},
         "type": "seallink-statement/1",
     }, [p256_sk], alg="fido2-es256", rp_id="seallink.local", fido2_flags=0x01)
+    d16_alice_pin = {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"]}
     add(
         "d16-mut-statement-fido2-device-uv-missing-refuse",
         ["SL-WIRE-012", "SL-IDEN-006"],
         "statement",
-        {"chain": ch16, "device_proof": dps16[0], "owner_manifest": man16, "statement": st_f2_up},
+        {"chain": ch16, "device_proof": dps16[0], "owner_manifest": man16, "statement": st_f2_up, "trust_root_pin": d16_alice_pin},
         "REFUSE",
         "WIRE_SIGNATURE",
         "draft.16: FIDO2 device statement with UP-only flags (0x01) against DeviceEntry presence='uv' MUST refuse WIRE_SIGNATURE.",
@@ -2005,6 +2007,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         sl.sign_envelope({**a["payload"], "target_id": cid_cnau}, [fx_c_nau["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_c_nau["_keys"]["agent_req"]["sk"]])
         for a in fx_c_nau["bundle"]["contract_assents"]
     ]
+    rm.attach_assent_anchors(fx_c_nau["chain"], fx_c_nau["bundle"], fx_c_nau["bundle"]["contract_assents"], anchor_height=749500, tag="d16-cnau-aa")
     gp_cnau = {**fx_c_nau["bundle"]["grants"][0]["payload"], "contract_id": cid_cnau}
     g_cnau = sl.sign_envelope(gp_cnau, [fx_c_nau["_keys"]["alice_gr"]["sk"]])
     gid_cnau = sl.object_id(gp_cnau)
@@ -2131,6 +2134,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         sl.sign_envelope({**a["payload"], "target_id": cid_scn}, [fx_scn["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_scn["_keys"]["agent_req"]["sk"]])
         for a in fx_scn["bundle"]["contract_assents"]
     ]
+    rm.attach_assent_anchors(fx_scn["chain"], fx_scn["bundle"], fx_scn["bundle"]["contract_assents"], anchor_height=749500, tag="d16-scn-aa")
     gp_scn = {**fx_scn["bundle"]["grants"][0]["payload"], "contract_id": cid_scn}
     g_scn = sl.sign_envelope(gp_scn, [fx_scn["_keys"]["alice_gr"]["sk"]])
     gid_scn = sl.object_id(gp_scn)
@@ -2409,6 +2413,18 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         sl.sign_envelope({**a["payload"], "target_id": fw_id_fc}, [fx_fed_c["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_fed_c["_keys"]["agent_req"]["sk"]])
         for a in fx_fed_c["bundle"]["contract_assents"]
     ]
+    fc_eq_pctx: dict[str, Any] = {
+        "contract": c_fc_eq,
+        "contract_assents": fc_eq_assents,
+        "disclosed_clauses": fx_fed_c["bundle"]["disclosed_clauses"],
+        "framework_assents": fw_fc_assents,
+        "framework_contract": fx_fed_c["bundle"]["framework_contract"],
+        "issuance_txid": itx_fc,
+        "peer_id": "id/peer-hosp",
+        "phase": "screening",
+    }
+    rm.attach_assent_anchors(ch_fed_eq, fc_eq_pctx, fc_eq_assents, anchor_height=749500, tag="d16-fed-eq-aa")
+    rm.attach_assent_anchors(ch_fed_eq, fc_eq_pctx, fw_fc_assents, anchor_height=749500, anchor_key="framework_assent_anchors", tag="d16-fed-fw-aa")
     add(
         "d16-bnd-federation-contract-not-after-unix-exact-eq-refuse",
         ["SL-CONT-004", "SL-GRNT-004"],
@@ -2416,16 +2432,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         {
             "chain": ch_fed_eq, "grant": g_fc_eq,
             "journal": {"journal_id": _h32("d16-fed-j4")},
-            "peer_ctx": {
-                "contract": c_fc_eq,
-                "contract_assents": fc_eq_assents,
-                "disclosed_clauses": fx_fed_c["bundle"]["disclosed_clauses"],
-                "framework_assents": fw_fc_assents,
-                "framework_contract": fx_fed_c["bundle"]["framework_contract"],
-                "issuance_txid": itx_fc,
-                "peer_id": "id/peer-hosp",
-                "phase": "screening",
-            },
+            "peer_ctx": fc_eq_pctx,
             "policy": fed_base_pol,
         },
         "REFUSE",

@@ -6242,11 +6242,11 @@ class Tier1Verifier:
                     continue
                 if dec_c.get("action") != "0x10" or dec_c.get("commitment") != cand_id:
                     continue
-                # L5-M08 / D20-FIX-04: Enforce State-3 cancel lockout & fail closed ORIGIN_STATUS_INCOMPLETE if majority_opening_missing!
+                # L5-M08 / D20-FIX-04: Enforce State-3 cancel lockout & fail closed ORIGIN_STATUS_INCOMPLETE if majority_opening_missing (and not already locked_by_cap)!
                 if check_state3_lockout and "guardian_policy" in op and (not is_autonomous or (h_emancipated is not None and h_q <= h_emancipated)):
-                    if majority_opening_missing:
-                        return "INCOMPLETE"
                     locked_by_cap = cap_confirmed_height is not None and h_q >= cap_confirmed_height
+                    if not locked_by_cap and majority_opening_missing:
+                        return "INCOMPLETE"
                     cancel_bt = u_c.get("block_time") if u_c.get("block_time") is not None else _block_time_at(h_q)
                     locked_by_maj = (opened_majority is not None) and (cancel_bt is None or int(cancel_bt) >= opened_majority)
                     if locked_by_cap or locked_by_maj:
@@ -9450,6 +9450,7 @@ class Tier1Verifier:
         risk_class: int = 1,
         _step_budget: list[int] | None = None,
         _verified_nodes: set[tuple[str, int, str]] | None = None,
+        _defer_log_heads: list[dict[str, Any]] | None = None,
     ) -> tuple[int | None, str | None, int | None]:
         """Verify StateRecordInclusion proving state_record entered batch_root at ancestor cp_intro <= target_cp (D19-DEC-1B cross-handover proof).
         Returns (confirmed_height, err_code, intro_seq).
@@ -9475,6 +9476,8 @@ class Tier1Verifier:
             trusted_epoch_anchor=trusted_epoch_anchor, risk_class=risk_class,
             _step_budget=_step_budget, _verified_nodes=_verified_nodes,
             _allow_historical_below_head=True,
+            _skip_uncommitted_head_jump=True,
+            _defer_log_heads=_defer_log_heads,
         )
         if inc_res.verdict != "ADMIT":
             return None, inc_res.refusal_code, None
@@ -9576,6 +9579,7 @@ class Tier1Verifier:
         _step_budget: list[int] | None = None,
         _verified_nodes: set[tuple[str, int, str]] | None = None,
         _out_state_info: dict[str, Any] | None = None,
+        _defer_log_heads: list[dict[str, Any]] | None = None,
     ) -> str | None:
         """Verify canonical Fixed-Depth-256 SMT proof & optional LogStateRecord (reversible LOG_ENTRY_REVOKED when denied)."""
         if (
@@ -9621,6 +9625,7 @@ class Tier1Verifier:
                 origin_bundle=origin_bundle, origin_bundles_by_oid=origin_bundles_by_oid,
                 require_custody_chain=require_custody_chain, risk_class=risk_class,
                 _step_budget=_step_budget, _verified_nodes=_verified_nodes,
+                _defer_log_heads=_defer_log_heads,
             )
             if inc_err or h_inc is None:
                 return inc_err if inc_err in _PROPAGATE_ERRS else proof_err
@@ -9918,6 +9923,7 @@ class Tier1Verifier:
         _step_budget: list[int] | None = None,
         _verified_nodes: set[tuple[str, int, str]] | None = None,
         _allow_historical_below_head: bool = False,
+        _skip_uncommitted_head_jump: bool = False,
         _collect_lh_body: bool = False,
         _defer_log_heads: list[dict[str, Any]] | None = None,
     ) -> VerifierResult:
@@ -10198,7 +10204,7 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "LOG_COMPROMISED")
             # D20-DEC-9 & D20-FIX-10: Stateful catch-up on ANY jump `seq > max_seq + 1` (compact head_inclusion_proof OR reorg_prev_*)
             # AND on `ex_head_orphaned and seq > max_seq` (always requiring reorg_prev_* to verify active-chain state at max_seq!)
-            if p["seq"] > ex_head["max_seq"] + 1 or (ex_head_orphaned and p["seq"] > ex_head["max_seq"]):
+            if not _skip_uncommitted_head_jump and (p["seq"] > ex_head["max_seq"] + 1 or (ex_head_orphaned and p["seq"] > ex_head["max_seq"])):
                 assert isinstance(ex_state_id, str)
                 used_compact_hip = False
                 if not ex_head_orphaned and head_inclusion_proof is not None and reorg_prev_checkpoint is None:
@@ -11496,6 +11502,8 @@ class Tier1Verifier:
                 _verified_pred_denials_root=cp_preverified_dr,
                 _step_budget=budget, _verified_nodes=verified_0x14_nodes,
                 _allow_historical_below_head=True,
+                _skip_uncommitted_head_jump=True,
+                _defer_log_heads=_defer_log_heads,
             )
             if c_res.verdict != "ADMIT":
                 return False, c_res.refusal_code if c_res.refusal_code in _PROP_CP_ERRS else proof_err, {}
@@ -11584,6 +11592,7 @@ class Tier1Verifier:
             _step_budget=budget,
             _verified_nodes=verified_0x14_nodes,
             _out_state_info=smt_state_info,
+            _defer_log_heads=_defer_log_heads,
         )
         if d_err:
             return False, d_err, {}
@@ -12063,6 +12072,7 @@ class Tier1Verifier:
                     risk_class=ticket_risk_class,
                     _step_budget=budget,
                     _out_state_info=t_smt_info,
+                    _defer_log_heads=deferred_log_heads,
                 )
                 if td_err:
                     if td_err in _PROPAGATE_HARD_ERRS or td_err == "ARTIFACT_POLICY_DENIED":
@@ -12202,6 +12212,7 @@ class Tier1Verifier:
                 risk_class=ticket_risk_class,
                 _step_budget=budget,
                 _out_state_info=abs_smt_info,
+                _defer_log_heads=deferred_log_heads,
             )
             if ad_err:
                 if ad_err in _PROPAGATE_HARD_ERRS or ad_err == "ARTIFACT_POLICY_DENIED":

@@ -17,6 +17,7 @@ Produces nine executable JSON vector suites under vectors/:
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import struct
 import sys
@@ -565,14 +566,118 @@ def build_wire_vectors() -> dict[str, Any]:
     ed_sig_ok = sl.ed25519_sign(ed_msg, ed_seed)
     # Non-canonical S == L (ed25519 group order) MUST be rejected!
     ed_sig_noncanon_s = ed_sig_ok[:64] + sl._ED_L.to_bytes(32, "little").hex()
+    # D20-FIX-20 (R19-4 M-9): Valid keyholder signing with small-order R (identity & order-8) MUST be rejected!
+    _ed_h_seed = hashlib.sha512(ed_seed).digest()
+    _ed_a_bytes = bytearray(_ed_h_seed[:32])
+    _ed_a_bytes[0] &= 248
+    _ed_a_bytes[31] = (_ed_a_bytes[31] & 63) | 64
+    _ed_a_int = int.from_bytes(_ed_a_bytes, "little")
+    _r_id_b = bytes.fromhex("01" + ("00" * 31))
+    _k_rid = int.from_bytes(hashlib.sha512(_r_id_b + bytes.fromhex(ed_pk_ok) + ed_msg).digest(), "little") % sl._ED_L
+    ed_sig_small_r_id = (_r_id_b + ((_k_rid * _ed_a_int) % sl._ED_L).to_bytes(32, "little")).hex()
+    _r_o8_b = bytes.fromhex("c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a")
+    _k_ro8 = int.from_bytes(hashlib.sha512(_r_o8_b + bytes.fromhex(ed_pk_ok) + ed_msg).digest(), "little") % sl._ED_L
+    ed_sig_small_r_o8 = (_r_o8_b + ((_k_ro8 * _ed_a_int) % sl._ED_L).to_bytes(32, "little")).hex()
     ed_speccheck = [
         {"id": "ed25519-valid", "msg_hex": ed_msg.hex(), "pubkey_hex": ed_pk_ok, "sig_hex": ed_sig_ok, "expected_valid": True},
         {"id": "ed25519-small-order-identity-pk", "msg_hex": ed_msg.hex(), "pubkey_hex": "01" + ("00" * 31), "sig_hex": ed_sig_ok, "expected_valid": False},
+        {"id": "ed25519-small-order-R-identity", "msg_hex": ed_msg.hex(), "pubkey_hex": ed_pk_ok, "sig_hex": ed_sig_small_r_id, "expected_valid": False},
+        {"id": "ed25519-small-order-R-order8", "msg_hex": ed_msg.hex(), "pubkey_hex": ed_pk_ok, "sig_hex": ed_sig_small_r_o8, "expected_valid": False},
         {"id": "ed25519-noncanonical-s-eq-L", "msg_hex": ed_msg.hex(), "pubkey_hex": ed_pk_ok, "sig_hex": ed_sig_noncanon_s, "expected_valid": False},
         {"id": "ed25519-wrong-msg", "msg_hex": b"wrong-msg".hex(), "pubkey_hex": ed_pk_ok, "sig_hex": ed_sig_ok, "expected_valid": False},
     ]
     for ec in ed_speccheck:
         assert sl.ed25519_verify(bytes.fromhex(ec["msg_hex"]), ec["pubkey_hex"], ec["sig_hex"]) is ec["expected_valid"]
+
+    # D20-FIX-20 (R19-4 M-7): JCS HTML-escaping & Unicode golden hashes (catches Go default json.Marshal HTML escaping!)
+    _html_obj = {
+        "a_html": "a&b<c>d\"e\\f",
+        "b_line_sep": "p\u2028q\u2029r",
+        "c_nfc_utf8": "caf\u00e9-\u0416-\u2713",
+        "type": "seallink-test-html/1",
+    }
+    _html_jcs = sl.jcs_encode(_html_obj).decode("utf-8")
+    assert "&" in _html_jcs and "<" in _html_jcs and ">" in _html_jcs and "\\u003c" not in _html_jcs and "\\u0026" not in _html_jcs
+    jcs_html_escaping_goldens = [
+        {
+            "id": "jcs-no-html-escape-and-nfc",
+            "object": _html_obj,
+            "canonical_jcs": _html_jcs,
+            "object_id": sl.object_id(_html_obj),
+            "content_addr": sl.content_addr(_html_obj),
+        }
+    ]
+
+    # D20-FIX-20 (R19-4 M-8): Portable FIDO2 strict CBOR & clientDataJSON I-JSON admit/refuse pairs (verified via public fido2_verify_entry)
+    _f2_dig = bytes.fromhex(h32("f2-wire-chal"))
+    _f2_chal = sl.base64url_nopad(_f2_dig)
+    _f2_rp = "auth.example.org"
+    _f2_pk = sl.ed25519_pubkey(ed_seed)
+
+    def _mk_f2_case(cid: str, *, ext_cbor: bytes | None = None, cd_bytes: bytes | None = None, expected_valid: bool) -> dict[str, Any]:
+        flags_b = 0x85 if ext_cbor is not None else 0x05
+        ad_b = sl.fido2_make_authenticator_data(_f2_rp, flags=flags_b, sign_count=1, extensions_cbor=ext_cbor or b"")
+        cd_b = cd_bytes if cd_bytes is not None else sl.fido2_make_client_data(_f2_dig, f"https://{_f2_rp}")
+        sig_h = sl.ed25519_sign(ad_b + sl.sha256(cd_b), ed_seed)
+        got_ok, _ = sl.fido2_verify_entry("fido2-eddsa", _f2_dig, _f2_pk, sig_h, ad_b.hex(), cd_b.hex(), _f2_rp)
+        assert got_ok is expected_valid, f"fido2_wire_checks {cid}: expected {expected_valid}, got {got_ok}"
+        return {
+            "id": cid,
+            "module": "webauthn-fido2",
+            "alg": "fido2-eddsa",
+            "digest_hex": _f2_dig.hex(),
+            "pubkey_hex": _f2_pk,
+            "sig_hex": sig_h,
+            "authenticator_data_hex": ad_b.hex(),
+            "client_data_hex": cd_b.hex(),
+            "rp_id": _f2_rp,
+            "expected_valid": expected_valid,
+        }
+
+    # Outer CBOR map is depth=0; its value starts at depth=1 (max allowed container/tag depth is 16).
+    _cbor_ok_16 = b"\xa1\x61k" + (b"\x81" * 14) + b"\x80"      # map(0) -> 14x arr(1..14) -> arr(15) -> depth 16 OK
+    _cbor_bad_17 = b"\xa1\x61k" + (b"\x81" * 15) + b"\x80"     # depth 17 REFUSE
+    _cbor_tag_ok_16 = b"\xa1\x61k" + (b"\xc0" * 8) + (b"\x81" * 6) + b"\x80"   # map(0) + 8 tags + 7 arrs = depth 16 OK
+    _cbor_tag_bad_17 = b"\xa1\x61k" + (b"\xc0" * 8) + (b"\x81" * 7) + b"\x80"  # depth 17 REFUSE
+    _cd_ok = json.dumps({"challenge": _f2_chal, "crossOrigin": False, "origin": f"https://{_f2_rp}", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_d16 = (b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":' + (b"[" * 15) + b"1" + (b"]" * 15) + b"}")
+    _cd_d17 = (b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":' + (b"[" * 16) + b"1" + (b"]" * 16) + b"}")
+    _cd_unsafe_int = (b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":9007199254740992}')
+    _cd_surrogate = (b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":"\\ud800"}')
+    _cd_dup_key = (b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","origin":"https://auth.example.org","type":"webauthn.get"}')
+    _cd_cross_true = json.dumps({"challenge": _f2_chal, "crossOrigin": True, "origin": f"https://{_f2_rp}", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_top_origin = json.dumps({"challenge": _f2_chal, "origin": f"https://{_f2_rp}", "topOrigin": "https://parent.example.org", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_bom = b"\xef\xbb\xbf" + _cd_ok
+    fido2_wire_checks = [
+        _mk_f2_case("cbor-depth-16-admit", ext_cbor=_cbor_ok_16, expected_valid=True),
+        _mk_f2_case("cbor-depth-17-refuse", ext_cbor=_cbor_bad_17, expected_valid=False),
+        _mk_f2_case("cbor-tag-plus-container-depth-16-admit", ext_cbor=_cbor_tag_ok_16, expected_valid=True),
+        _mk_f2_case("cbor-tag-plus-container-depth-17-refuse", ext_cbor=_cbor_tag_bad_17, expected_valid=False),
+        _mk_f2_case("cbor-indefinite-bytes-refuse", ext_cbor=bytes.fromhex("a1616b5f4100ff"), expected_valid=False),
+        _mk_f2_case("cbor-indefinite-array-refuse", ext_cbor=bytes.fromhex("a1616b9f01ff"), expected_valid=False),
+        _mk_f2_case("cbor-indefinite-map-refuse", ext_cbor=bytes.fromhex("bf616b01ff"), expected_valid=False),
+        _mk_f2_case("cbor-noncanonical-int-refuse", ext_cbor=bytes.fromhex("a1616b1801"), expected_valid=False),
+        _mk_f2_case("cbor-noncanonical-float-refuse", ext_cbor=bytes.fromhex("a1616bfb3ff0000000000000"), expected_valid=False),
+        _mk_f2_case("cbor-unsorted-map-keys-refuse", ext_cbor=bytes.fromhex("a202010101"), expected_valid=False),
+        _mk_f2_case("cbor-canonical-map-admit", ext_cbor=bytes.fromhex("a201010201"), expected_valid=True),
+        _mk_f2_case("clientdata-valid-admit", cd_bytes=_cd_ok, expected_valid=True),
+        _mk_f2_case("clientdata-depth-16-admit", cd_bytes=_cd_d16, expected_valid=True),
+        _mk_f2_case("clientdata-depth-17-refuse", cd_bytes=_cd_d17, expected_valid=False),
+        _mk_f2_case("clientdata-unsafe-int-2p53-refuse", cd_bytes=_cd_unsafe_int, expected_valid=False),
+        _mk_f2_case("clientdata-unpaired-surrogate-refuse", cd_bytes=_cd_surrogate, expected_valid=False),
+        _mk_f2_case("clientdata-duplicate-key-refuse", cd_bytes=_cd_dup_key, expected_valid=False),
+        _mk_f2_case("clientdata-cross-origin-true-refuse", cd_bytes=_cd_cross_true, expected_valid=False),
+        _mk_f2_case("clientdata-top-origin-present-refuse", cd_bytes=_cd_top_origin, expected_valid=False),
+        _mk_f2_case("clientdata-bom-prefix-refuse", cd_bytes=_cd_bom, expected_valid=False),
+    ]
+
+    # D20-FIX-20 (R19-4 M-10): Canonical claim_obj golden
+    _claim_obj = {"age_over_18": True, "country": "NL", "tier": 2}
+    claim_obj_golden = {
+        "claim_obj": _claim_obj,
+        "canonical_jcs": sl.jcs_encode(_claim_obj).decode("utf-8"),
+        "object_id": sl.object_id(_claim_obj),
+    }
 
     return {
         "suite": "wire-jcs-and-hashes",
@@ -613,6 +718,9 @@ def build_wire_vectors() -> dict[str, Any]:
             "owner_command_fido2_eddsa": {**envelope_record(env_cmd_fido2_ed, "schemas/invocation.schema.json#/$defs/OwnerCommand"), "module": "webauthn-fido2"},
         },
         "ed25519_speccheck": ed_speccheck,
+        "fido2_wire_checks": fido2_wire_checks,
+        "jcs_html_escaping_goldens": jcs_html_escaping_goldens,
+        "claim_obj_golden": claim_obj_golden,
         "journal_commit_vectors": {
             "network": "main",
             "genesis": GENESIS_MAIN,
@@ -794,7 +902,15 @@ def build_ledger_vectors() -> dict[str, Any]:
         (0x14, "LOG_CHECKPOINT", 0x00, None, None),
     ]:
         comm = root_hex if act == 0x02 else h32(f"comm-{label}")
-        if act == 0x13:
+        if act == 0x0C:
+            scr = sl.encode_opreturn(
+                act,
+                comm,
+                loc_type=loc,
+                reg_txid_hex=h32("target-reg-name-binding"),
+                reg_vout=0,
+            )
+        elif act == 0x13:
             scr = sl.encode_opreturn(
                 act,
                 comm,
@@ -813,6 +929,19 @@ def build_ledger_vectors() -> dict[str, Any]:
             "script_bytes": len(scr),
             "decoded": dec,
         })
+    # D20-DEC-8: 78-byte 0x0c with uint32 target_reg_vout > 65535 + legacy 42-byte 0x0c negative!
+    scr_0c_u32 = sl.encode_opreturn(0x0C, h32("comm-NAME_BINDING-u32"), loc_type=0x00, reg_txid_hex=h32("target-reg-name-binding-u32"), reg_vout=70000)
+    assert len(scr_0c_u32) == 78
+    opreturn_frames.append({
+        "id": "NAME_BINDING_VOUT_GT_65535",
+        "action": "0x0c",
+        "script_hex": scr_0c_u32.hex(),
+        "script_bytes": len(scr_0c_u32),
+        "decoded": sl.decode_opreturn(scr_0c_u32),
+    })
+    legacy_42b_0c_pl = bytes([0x01]) + bytes.fromhex(h32("comm-legacy-42b-0c")) + bytes([0x00])
+    legacy_42b_0c_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x0C, len(legacy_42b_0c_pl)]) + legacy_42b_0c_pl).hex()
+    assert len(bytes.fromhex(legacy_42b_0c_hex)) == 42
     # D19-DEC-2A: 82-byte 0x13 with uint32 b2_reg_vout > 65535
     scr_13_u32 = sl.encode_opreturn(0x13, h32("comm-VOLUNTARY_REBIND-u32"), loc_type=0x00, b2_reg_txid_hex=h32("b2-reg-voluntary-rebind-u32"), b2_reg_vout=70000, delay_blocks=1008)
     assert len(scr_13_u32) == 82
@@ -956,7 +1085,19 @@ def build_ledger_vectors() -> dict[str, Any]:
             {"id": "op5-instead-of-direct-len-prefix", "script_hex": bad_op5_push_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
             {"id": "over-83-bytes-opreturn", "script_hex": bad_84b_overlimit_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
             {"id": "unallocated-action-0x30", "script_hex": bad_0x30_unallocated_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "legacy-42b-0c-missing-target-reg", "script_hex": legacy_42b_0c_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
             {"id": "legacy-80b-0x13-uint16-vout", "script_hex": legacy_80b_13_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        ],
+        "cast_to_bool_checks": [
+            {"id": "empty-false", "item_hex": "", "expected_bool": False},
+            {"id": "zero-byte-false", "item_hex": "00", "expected_bool": False},
+            {"id": "two-zero-bytes-false", "item_hex": "0000", "expected_bool": False},
+            {"id": "neg-zero-80-false", "item_hex": "80", "expected_bool": False},
+            {"id": "zero-then-neg-zero-0080-false", "item_hex": "0080", "expected_bool": False},
+            {"id": "one-01-true", "item_hex": "01", "expected_bool": True},
+            {"id": "two-02-true", "item_hex": "02", "expected_bool": True},
+            {"id": "neg-one-81-true", "item_hex": "81", "expected_bool": True},
+            {"id": "nonmin-nonzero-0001-true", "item_hex": "0001", "expected_bool": True},
         ],
         "merkle_batch_0x02": {
             "rule": "SL-LDGR-014",
@@ -1009,6 +1150,10 @@ def build_constraints_vectors() -> dict[str, Any]:
         {"id": "range-widen-fail", "parent": {"range": ["100", "5000"]}, "child": {"range": ["50", "5000"]}, "expected": False},
         {"id": "hash-eq-same-ok", "parent": {"hash_eq": h32("cfg")}, "child": {"hash_eq": h32("cfg")}, "expected": True},
         {"id": "hash-eq-diff-fail", "parent": {"hash_eq": h32("cfg")}, "child": {"hash_eq": h32("cfg2")}, "expected": False},
+        # D20-FIX-20 (R19-4 H-18 S5): Pin narrows_predicate eq-vs-eq value/type/op checks!
+        {"id": "eq-diff-value-fail", "parent": {"eq": "Invoices"}, "child": {"eq": "Personal"}, "expected": False},
+        {"id": "eq-int-vs-bool-type-fail", "parent": {"eq": True}, "child": {"eq": 1}, "expected": False},
+        {"id": "prefix-cannot-narrow-eq-fail", "parent": {"eq": "Invoices"}, "child": {"prefix": "Invoices"}, "expected": False},
     ]
     for c in narrowing_cases:
         assert sl.narrows_predicate(c["child"], c["parent"]) is c["expected"], c["id"]
@@ -1146,6 +1291,277 @@ def build_constraints_vectors() -> dict[str, Any]:
             {"id": "grant-both-issuer-and-parent", "schema": "schemas/grant.schema.json", "object": wrap(g_both_issuer_parent), "expected_refusal": "WIRE_MEMBER"},
             {"id": "grant-executor-ref-with-quota", "schema": "schemas/grant.schema.json", "object": wrap(g_ref_with_quota), "expected_refusal": "WIRE_MEMBER"},
             {"id": "grant-populated-extensions", "schema": "schemas/grant.schema.json", "object": wrap(g_with_ext), "expected_refusal": "WIRE_MEMBER"},
+            {
+                "id": "log-fraud-bare-cp-next-raw-hex-without-cp-prev",
+                "schema": "schemas/log.schema.json#/$defs/LogFraudProof",
+                "object": {
+                    "cp_next_raw_hex": "deadbeef",
+                    "cp_next_txid": h32("neg-bare-raw"),
+                    "fraud_mode": "invalid_checkpoint_chain",
+                    "genesis": GENESIS_MAIN,
+                    "genesis_seal_outpoint": {"txid": h32("neg-bare-gen"), "vout": 0},
+                    "log_id": h32("neg-bare-lid"),
+                    "network": "main",
+                    "role": "notary",
+                    "type": "seallink-log-fraud/1",
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "tea-missing-seq-terminal-root-log-id",
+                "schema": "schemas/log.schema.json#/$defs/TrustedEpochAnchor",
+                "object": {
+                    "checkpoint_state_id": h32("tea-sid"),
+                    "checkpoint_txid": h32("tea-tx"),
+                    "denials_root": sl.SMT_EMPTY_ROOT,
+                    "genesis_seal_outpoint": {"txid": h32("tea-gen"), "vout": 0},
+                    "issuer_name": "id/notary-1",
+                    "issuer_registration": {"txid": h32("tea-reg"), "vout": 0},
+                    "log_id": h32("tea-lid"),
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "trusted-origin-issuer-pin-extra-owner-policy",
+                "schema": "schemas/runner-contract.schema.json#/$defs/TrustedOriginIssuerPin",
+                "object": {
+                    "name": "id/civil-registry",
+                    "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "registration": {"txid": h32("toip-reg"), "vout": 0},
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "log-ctx-smuggled-trusted-epoch-anchor",
+                "schema": "schemas/runner-contract.schema.json#/$defs/LogCtx",
+                "object": {
+                    "trusted_epoch_anchor": {
+                        "checkpoint_state_id": h32("smug-sid"),
+                        "checkpoint_txid": h32("smug-tx"),
+                        "denials_root": sl.SMT_EMPTY_ROOT,
+                        "genesis_seal_outpoint": {"txid": h32("smug-gen"), "vout": 0},
+                        "issuer_name": "id/notary-1",
+                        "issuer_registration": {"txid": h32("smug-reg"), "vout": 0},
+                        "log_id": h32("smug-lid"),
+                        "root_log_id": h32("smug-lid"),
+                        "seq": 1,
+                        "terminal": False,
+                    },
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "actor-registration-pin-extra-owner-policy",
+                "schema": "schemas/common.schema.json#/$defs/ActorRegistrationPin",
+                "object": {
+                    "name": "id/notary-1",
+                    "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "registration": {"txid": h32("arp-reg"), "vout": 0},
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+            {
+                "id": "name-history-cursor-missing-entries-seen",
+                "schema": "schemas/profile-artifact.schema.json#/$defs/NameHistoryCursor",
+                "object": {
+                    "height": 750010,
+                    "name": "id/notary-1",
+                    "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]},
+                    "registration": {"txid": h32("nhc-reg"), "vout": 0},
+                    "registration_height": 750000,
+                    "txid": h32("nhc-tx"),
+                    "vout": 0,
+                },
+                "expected_refusal": "WIRE_MEMBER",
+            },
+        ],
+        "negative_chainview_schema_fixtures": [
+            {
+                "id": f"chainview-missing-{mf.replace('_', '-')}",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    k: v
+                    for k, v in {
+                        "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                        "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                        "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                        "node_reachable": True,
+                        "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                        "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                        "blocks": {}, "txs": {}, "names": {},
+                    }.items()
+                    if k != mf
+                },
+            }
+            for mf in ("txindex", "in_ibd", "node_reachable", "best_header_height", "clock_watermark", "observation_bracket")
+        ] + [
+            {
+                "id": "chainview-invalid-network-testnet",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "testnet", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {}, "txs": {}, "names": {},
+                },
+            },
+            {
+                "id": "chainview-nonhex-output-spk",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {},
+                    "txs": {h32("cv-bad-tx"): {"confirmed_height": 750000, "block_hash": h32("cv-blk"), "outputs": {"0": {"script_pubkey_hex": "6azz"}}}},
+                    "names": {},
+                },
+            },
+            {
+                "id": "chainview-nondict-observation-bracket",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True, "observation_bracket": "invalid",
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {}, "txs": {}, "names": {},
+                },
+            },
+            {
+                "id": "chainview-nondict-rebracket-tip",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True, "rebracket_tip": "bad",
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {}, "txs": {}, "names": {},
+                },
+            },
+            {
+                "id": "chainview-healthy-peer-missing-hash-at-tip",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "observer-bad", "healthy": True, "height": 750010}],
+                    "blocks": {}, "txs": {}, "names": {},
+                },
+            },
+            {
+                "id": "chainview-confirmed-tx-missing-block-hash",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {},
+                    "txs": {h32("cv-nobh-tx"): {"confirmed_height": 750000, "outputs": {}}},
+                    "names": {},
+                },
+            },
+            {
+                "id": "chainview-name-update-nonhex-output-script",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {}, "txs": {},
+                    "names": {"id/bad": {"registration": {"txid": h32("cv-nr"), "vout": 0}, "updates": [{"op": "NAME_FIRSTUPDATE", "txid": h32("cv-nr"), "vout": 0, "confirmed_height": 750000, "block_hash": h32("cv-blk"), "output_script_hex": "zzzz", "owner_policy": {"kind": "key", "pk": k_owner["compressed_pk"]}}]}},
+                },
+            },
+            {
+                "id": "chainview-tx-nonlist-inputs",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {},
+                    "txs": {h32("cv-ni-tx"): {"confirmed_height": 750000, "block_hash": h32("cv-blk"), "inputs": "bad", "outputs": {}}},
+                    "names": {},
+                },
+            },
+            {
+                "id": "chainview-tx-bad-sequence-str",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {},
+                    "txs": {h32("cv-seq-tx"): {"confirmed_height": 750000, "block_hash": h32("cv-blk"), "inputs": [{"prev_txid": h32("cv-p"), "prev_vout": 0, "sequence": "notint"}], "outputs": {}}},
+                    "names": {},
+                },
+            },
+            {
+                "id": "chainview-tx-odd-witness-hex",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {},
+                    "txs": {h32("cv-wit-tx"): {"confirmed_height": 750000, "block_hash": h32("cv-blk"), "inputs": [{"prev_txid": h32("cv-p"), "prev_vout": 0, "witness": ["abc"]}], "outputs": {}}},
+                    "names": {},
+                },
+            },
+            {
+                "id": "chainview-tx-nonhex-prevout-spk",
+                "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
+                "expected_refusal": "WIRE_MEMBER",
+                "object": {
+                    "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
+                    "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
+                    "clock_watermark": 1795219000, "best_header_height": 750010, "in_ibd": False, "txindex": True,
+                    "node_reachable": True,
+                    "observation_bracket": {"consistent": True, "start": {"height": 750010, "hash": h32("cv-tip")}, "end": {"height": 750010, "hash": h32("cv-tip")}},
+                    "comparison_peers": [{"id": "p1", "healthy": True, "height": 750010, "hash_at_tip": h32("cv-tip")}],
+                    "blocks": {},
+                    "txs": {h32("cv-pspk-tx"): {"confirmed_height": 750000, "block_hash": h32("cv-blk"), "inputs": [{"prev_txid": h32("cv-p"), "prev_vout": 0, "prevout_script_pubkey_hex": "zz"}], "outputs": {}}},
+                    "names": {},
+                },
+            },
         ],
         "negative_semantic_fixtures": [
             {"id": "grant-window-only-exceeds-12-blocks", "schema": "schemas/grant.schema.json", "object": wrap(g_window_too_long), "expected_refusal": "WIRE_INTEGER"},
@@ -1373,7 +1789,7 @@ def build_trace_01_mail() -> dict[str, Any]:
         "tip_height": 750010,
         "tip_hash": h32("t1-tip-750010"),
         "tip_header_time": 1795220000,
-        "tip_median_time_past": 1795219900,
+        "tip_median_time_past": 1795220000,
         "tip_first_sight": 1795220005,
         "now": 1795220010,
         "clock_watermark": 1795219000,
@@ -1690,7 +2106,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
         "type": "seallink-name-binding/1",
     }
     binding_txid = h32("t2-binding-tx-0x0c")
-    binding_opreturn_hex = sl.encode_opreturn(0x0C, sl.object_id(binding), 0x00).hex()
+    binding_opreturn_hex = sl.encode_opreturn(0x0C, sl.object_id(binding), 0x00, reg_txid_hex=binding["registration"]["txid"], reg_vout=binding["registration"]["vout"]).hex()
 
     # Stage 0: Initial slot activation (0x12, activation_mode = "initial") for parent-a in slot 1
     init_active_policy = {"keys": sl.canonical_branch_pair(disposer["compressed_pk"], p_old_seal["compressed_pk"]), "kind": "branch", "template": "either_of_2"}
@@ -1925,7 +2341,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
         "tip_height": 750600,
         "tip_hash": h32("t2-tip-750600"),
         "tip_header_time": 1795220000,
-        "tip_median_time_past": 1795219900,
+        "tip_median_time_past": 1795220000,
         "tip_first_sight": 1795220005,
         "now": 1795220010,
         "clock_watermark": 1795219000,
@@ -1973,6 +2389,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
             app_txid: {"confirmed_height": 749110, "inputs": [rm.make_policy_input(halt_txid, 0, vacant_policy)], "opreturn_hex": app_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(pending_policy), "spent_by_txid": act_txid}}},
             act_txid: {"confirmed_height": 749260, "inputs": [sv.make_guardian_csv_input(app_txid, 0, pending_policy, sequence=144)], "opreturn_hex": act_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(active_policy)}}},
             roster_txid: {"confirmed_height": 749300, "inputs": [rm.make_policy_input(h32("t2-roster-seal-tx"), 0, vacant_policy)], "opreturn_hex": roster_opreturn_hex, "outputs": {"0": {"script_pubkey_hex": spk_hex(vacant_policy)}}},
+            contract_obj["seal"]["txid"]: {"confirmed_height": 749310, "outputs": {"0": {"script_pubkey_hex": spk_hex(contract_obj["seal"]["script_policy"])}}},
         },
     }
     t2_wctx = {"origin": origin_env, "name_binding": binding, "guardian_records": [init_guardian_env, guardian_env], "roster_records": [roster_env]}
@@ -1991,7 +2408,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
         "majority_salt_hex": salt_maj,
     }
 
-    reg_issuer_pin = {k: origin_payload["issuer"][k] for k in ("name", "owner_policy", "registration")}
+    reg_issuer_pin = {k: origin_payload["issuer"][k] for k in ("name", "registration")}
     # Live-execute all 3 ward assent verdicts through Tier1Verifier!
     v = sv.Tier1Verifier(trusted_origin_issuer_pins=[reg_issuer_pin])
     ch = sv.ChainView(chain_state)
@@ -2081,7 +2498,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
     ch_rec_a_raw["txs"][t_rec1] = {
         "confirmed_height": 750400,
         "inputs": [{"prev_txid": h32("t2-recov-seal-tx"), "prev_vout": 0, "script_sig_hex": "", "witness": rec_wit, "prevout_script_pubkey_hex": spk_hex(recovery_policy)}],
-        "opreturn_hex": sl.encode_opreturn(0x0C, b2_id).hex(),
+        "opreturn_hex": sl.encode_opreturn(0x0C, b2_id, reg_txid_hex=b2["registration"]["txid"], reg_vout=b2["registration"]["vout"]).hex(),
         "outputs": {"0": {"script_pubkey_hex": spk_hex(recovery_policy)}},
     }
     leo_u = ch_rec_a_raw["names"]["id/child-leo"]["updates"]
@@ -2149,7 +2566,7 @@ def build_trace_02_guardian() -> dict[str, Any]:
     ch_rec_b_raw["txs"][t_rec2] = {
         "confirmed_height": 751000,
         "inputs": [{"prev_txid": t_rec1, "prev_vout": 0, "script_sig_hex": "", "witness": rec_wit, "prevout_script_pubkey_hex": spk_hex(recovery_policy)}],
-        "opreturn_hex": sl.encode_opreturn(0x0C, b3_id).hex(),
+        "opreturn_hex": sl.encode_opreturn(0x0C, b3_id, reg_txid_hex=b3["registration"]["txid"], reg_vout=b3["registration"]["vout"]).hex(),
         "outputs": {"0": {"script_pubkey_hex": spk_hex(recovery_policy)}},
     }
     rm.normalize_chain_fixture(ch_rec_b_raw, wire_context=t2_wctx, upgrade_witness_w=True, strip_bare_opreturn=True)
@@ -2573,6 +2990,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
         "tip_height": 750110,
         "tip_hash": h32("t3-tip-750110"),
         "tip_header_time": 1795220040,
+        "tip_median_time_past": 1795220040,
         "tip_first_sight": 1795220045,
         "now": 1795220050,
         "clock_watermark": 1795219000,
@@ -2720,7 +3138,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
     confirm_blk_750110 = base_chain["tip_hash"]
     confirm_patch = {
         "blocks": {confirm_blk_750110: 750110},
-        "txs": {use_txid: {"block_hash": confirm_blk_750110, "block_time": 1795220000, "confirmed_height": 750110, "mempool": False}},
+        "txs": {use_txid: {"block_hash": confirm_blk_750110, "block_time": 1795220040, "confirmed_height": 750110, "mempool": False}},
     }
     ch_a.apply_patch(confirm_patch)
 
@@ -3166,7 +3584,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         "tip_height": 750010,
         "tip_hash": h32("t4-tip-750010"),
         "tip_header_time": 1795220000,
-        "tip_median_time_past": 1795219900,
+        "tip_median_time_past": 1795220000,
         "tip_first_sight": 1795220005,
         "now": 1795220020,
         "clock_watermark": 1795219000,
@@ -3202,7 +3620,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         "txs": {
             origin_txid: {"confirmed_height": 749000, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(origin_env)).hex(), "outputs": {}},
             h32("t4-bind-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex({"kind": "key", "pk": bind_seal["compressed_pk"]}), "spent_by_txid": binding_txid}}},
-            binding_txid: {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(h32("t4-bind-seal"), 0, witness_extra=[bind_seal["compressed_pk"]])], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(binding)).hex(), "outputs": {}},
+            binding_txid: {"confirmed_height": 749010, "inputs": [sv.make_segwit_input(h32("t4-bind-seal"), 0, witness_extra=[bind_seal["compressed_pk"]])], "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(binding), reg_txid_hex=binding["registration"]["txid"], reg_vout=binding["registration"]["vout"]).hex(), "outputs": {}},
             h32("t4-stat-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(stat_pol)}}},
             h32("t4-recov-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(rec_pol)}}},
             h32("t4-roster-seal"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol)}}},
@@ -3267,7 +3685,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
     }
     jid = h32("t4-station-nova-journal")
 
-    ag_reg_issuer_pin = {k: origin_env["payload"]["issuer"][k] for k in ("name", "owner_policy", "registration")}
+    ag_reg_issuer_pin = {k: origin_env["payload"]["issuer"][k] for k in ("name", "registration")}
     # Live-execute all 4 steps through Tier1Verifier!
     v = sv.Tier1Verifier(trusted_origin_issuer_pins=[ag_reg_issuer_pin])
     ch = sv.ChainView(initial_chain)

@@ -883,7 +883,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "d14-b06-statement-config-section-l2-presence-admit",
         ["SL-IDEN-011"],
         "statement",
-        {"chain": fx_s2["chain"], "device_proof": dps_s2[3], "owner_manifest": man_s2, "statement": sl.sign_envelope(st_cfg_p, [d_l2_ok["sk"]])},
+        {"chain": fx_s2["chain"], "device_proof": dps_s2[3], "owner_manifest": man_s2, "statement": sl.sign_envelope(st_cfg_p, [d_l2_ok["sk"]]), "trust_root_pin": st_base_iss},
         "ADMIT",
         None,
         "D14-B06: config-section statement signed by L2 presence=True device on owner's own host admits.",
@@ -897,7 +897,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "d14-b06-statement-profile-l0-escalation-refuse",
         ["SL-IDEN-011"],
         "statement",
-        {"chain": fx_s2["chain"], "device_proof": dps_s2[0], "owner_manifest": man_s2, "statement": sl.sign_envelope(st_prof_p, [d_l0["sk"]])},
+        {"chain": fx_s2["chain"], "device_proof": dps_s2[0], "owner_manifest": man_s2, "statement": sl.sign_envelope(st_prof_p, [d_l0["sk"]]), "trust_root_pin": st_base_iss},
         "REFUSE",
         "DEVICE_UNAUTHORIZED",
         "D14-B06: Read-only L0 device (ceiling == 0) MUST NOT sign profile-section statements (DEVICE_UNAUTHORIZED).",
@@ -906,7 +906,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         "d14-b06-statement-profile-l1-exact-ceiling-admit",
         ["SL-IDEN-011"],
         "statement",
-        {"chain": fx_s2["chain"], "device_proof": dps_s2[1], "owner_manifest": man_s2, "statement": sl.sign_envelope(st_prof_p, [d_l1["sk"]])},
+        {"chain": fx_s2["chain"], "device_proof": dps_s2[1], "owner_manifest": man_s2, "statement": sl.sign_envelope(st_prof_p, [d_l1["sk"]]), "trust_root_pin": st_base_iss},
         "ADMIT",
         None,
         "D14-B06: L1 device (exact ceiling == 1) admits on profile-section statement.",
@@ -959,7 +959,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     rb_pw["chain"]["txs"][rtx_pw] = {
         "confirmed_height": 749610,
         "inputs": [sv.make_segwit_input(rb_pw["_rec_seal_tx"], 0, sighash=0x81)],  # exact len(wit)==2, sighash 0x81!
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b_pw)).hex(),
+        "opreturn_hex": rm.encode_0c(b_pw).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rb_pw["_rec_pol"])}},
     }
     rb_pw["chain"]["names"]["id/d14-pw-rec"] = sv.make_name_history(
@@ -1010,16 +1010,17 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         first_height=749611, update_height=749611,  # cfu_h == h_r + 1 -> burned!
     )
     add(
-        "d14-b10-0x0c-candidate-firstupdate-after-hr-burned",
+        "d14-b10-0x0c-candidate-firstupdate-after-hr-aborted-admit",
         ["SL-ORIG-011"],
         "origin_status",
         {
-            "chain": rb_0c_gt["chain"], "origin_bundle": rb_0c_gt["origin_bundle"],
+            "chain": rb_0c_gt["chain"], "expect_active_name": "id/alice-v1",
+            "expect_recovery_burned": False, "origin_bundle": rb_0c_gt["origin_bundle"],
             "trusted_origin_issuer_pins": rb_0c_gt["trusted_origin_issuer_pins"],
         },
-        "REFUSE",
-        "ORIGIN_BINDING_INVALID",
-        "D19-DEC-2B / D14-B10: On-chain-valid 0x0c promotes unconditionally; candidate registered AFTER h_r (cfu_h == h_r + 1) refuses ORIGIN_BINDING_INVALID (zero split-brain rollback to B_1).",
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D20-DEC-8 / D14-B10: Purely on-chain 78B 0x0c detects candidate registered AFTER h_r (cfu_h == h_r + 1) on chain, cleanly aborts (aborted_rec_invalid), and preserves B_1 active without burning recovery_seal.",
     )
     rb_0c_miss = copy.deepcopy(rb_0c_eq)
     del rb_0c_miss["chain"]["names"]["id/d14-pw-rec"]
@@ -1073,7 +1074,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     of_ec["chain"]["txs"][of_ec["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = ec_rtx
     of_ec["chain"]["txs"][ec_rtx] = {
         "confirmed_height": 749100, "inputs": [rm.make_policy_input(of_ec["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"], 0, of_ec["_rec_pol"])],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(ec_rec_b2)).hex(),
+        "opreturn_hex": rm.encode_0c(ec_rec_b2).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_ec["_rec_pol"])}},
     }
     of_ec["chain"]["names"]["id/child-ec-b2"] = sv.make_name_history(
@@ -1126,12 +1127,12 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     of_em["chain"]["txs"][of_em["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"]]["outputs"]["0"]["spent_by_txid"] = em_rtx1
     of_em["chain"]["txs"][em_rtx1] = {
         "confirmed_height": 749100, "inputs": [rm.make_policy_input(of_em["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]["txid"], 0, of_em["_rec_pol"])],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(em_b2)).hex(),
+        "opreturn_hex": rm.encode_0c(em_b2).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_em["_rec_pol"]), "spent_by_txid": em_rtx2}},
     }
     of_em["chain"]["txs"][em_rtx2] = {
         "confirmed_height": 749620, "inputs": [rm.make_policy_input(em_rtx1, 0, of_em["_rec_pol"])],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(em_b3)).hex(),
+        "opreturn_hex": rm.encode_0c(em_b3).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_em["_rec_pol"])}},
     }
     of_em["chain"]["names"]["id/child-em-b2"] = sv.make_name_history(
@@ -1221,6 +1222,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     # dual_party_delayed 0x0c (supersedes == b2_id, seq=3) cleanly rescues and promotes B_3!
     rb_resc = copy.deepcopy(rb_decoy)
     rm.sync_chain_tip(rb_resc["chain"], height=749900)
+    if isinstance(rb_resc["chain"].get("block_times"), dict):
+        rb_resc["chain"]["block_times"].pop("749550", None)
     b3_resc_pol = {"kind": "key", "pk": _kp("s3-resc-b3")["comp"]}
     b3_resc = {
         "binding_mode": "recovery", "genesis": GENESIS_MAIN, "name": "id/d14-resc-b3", "network": "main",
@@ -1232,7 +1235,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     rb_resc["chain"]["txs"][rb_resc["_rec_seal_tx"]]["outputs"]["0"]["spent_by_txid"] = rtx_resc
     rb_resc["chain"]["txs"][rtx_resc] = {
         "confirmed_height": 749660, "inputs": [rm.make_policy_input(rb_resc["_rec_seal_tx"], 0, rb_resc["_rec_pol"])],
-        "opreturn_hex": sl.encode_opreturn(0x0C, sl.object_id(b3_resc)).hex(),
+        "opreturn_hex": rm.encode_0c(b3_resc).hex(),
         "outputs": {"0": {"script_pubkey_hex": _spk_hex(rb_resc["_rec_pol"])}},
     }
     rb_resc["chain"]["names"]["id/d14-resc-b3"] = sv.make_name_history(
@@ -1796,6 +1799,11 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     # 4.4 Maturing predecessor fails verify_log_checkpoint with CHAIN_DEPTH_INSUFFICIENT -> mapped to CHAIN_FRAME_INVALID (kills L5993!)
     ch_mat_p = copy.deepcopy(ho2["chain"])
     ch_mat_p["txs"][ho2["l1_cp1_tx"]]["confirmed_height"] = 750008  # depth 3 < operator_min_depth=6!
+    ch_mat_p["txs"][ho2["l1_cp1_tx"]].pop("block_hash", None)
+    ch_mat_p["txs"][ho2["l2_cp1_tx"]]["confirmed_height"] = 750009
+    ch_mat_p["txs"][ho2["l2_cp1_tx"]].pop("block_hash", None)
+    ch_mat_p["txs"][ho2["l2_cp2_tx"]]["confirmed_height"] = 750010
+    ch_mat_p["txs"][ho2["l2_cp2_tx"]].pop("block_hash", None)
     add(
         "d14-b07-predecessor-insufficient-depth-refuse",
         ["SL-CONT-012"],
@@ -2350,14 +2358,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2372,14 +2380,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"entries_seen": 1, "height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749981, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"entries_seen": 1, "height": 749981, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749981, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2394,14 +2402,14 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
+            "expected_cursor": {"entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol1, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol1,
             "page": bd13._mk_t2_page(
                 "id/t2-bridge", [],
                 registration=br_reg,
                 headers=[{"header_hex": hdr_r0.hex(), "height": 750010}, {"header_hex": hdr_r1.hex(), "height": 750011}],
                 cursor_height=749982, cursor_txid=br_cur_tx, cursor_vout=0, cursor_owner_policy=t2_pol1,
-                next_cursor={"height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol2, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0},
+                next_cursor={"entries_seen": 1, "height": 749982, "name": "id/t2-bridge", "owner_policy": t2_pol2, "registration": br_reg, "registration_height": 749982, "txid": br_cur_tx, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest", "trusted_checkpoint": tc_r0_ok,
@@ -2419,7 +2427,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     )
     tr_prev_txid = sl.parse_raw_tx(bytes.fromhex(pr_tr["prevout_tx_hex"]))["txid"]
     tr_reg = {"txid": tr_prev_txid, "vout": 0}
-    tr_exp_cur = {"height": 750009, "name": "id/t2-tr", "owner_policy": t2_pol1, "registration": tr_reg, "registration_height": 750009, "txid": tr_prev_txid, "vout": 0}
+    tr_exp_cur = {"entries_seen": 1, "height": 750009, "name": "id/t2-tr", "owner_policy": t2_pol1, "registration": tr_reg, "registration_height": 750009, "txid": tr_prev_txid, "vout": 0, "writer_verified": True}
     pg_tr_base = bd13._mk_t2_page(
         "id/t2-tr", [pr_tr], registration=tr_reg, headers=[{"header_hex": hdr_tr.hex(), "height": 750010}],
         cursor_height=750009, cursor_txid=tr_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
@@ -2470,7 +2478,7 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
         cursor_height=750009, cursor_txid=m_prev_txid, cursor_vout=0, cursor_owner_policy=t2_pol1,
         has_more=False,
     )
-    m_exp_cur = {"height": 750009, "name": pg_norot["name"], "owner_policy": t2_pol1, "registration": pg_norot["registration"], "registration_height": 750009, "txid": m_prev_txid, "vout": 0}
+    m_exp_cur = {"entries_seen": 1, "height": 750009, "name": pg_norot["name"], "owner_policy": t2_pol1, "registration": pg_norot["registration"], "registration_height": 750009, "txid": m_prev_txid, "vout": 0, "writer_verified": True}
     add(
         "d14-b08-tier2-terminal-non-rotation-wrong-final-policy-refuse",
         ["SL-ARTF-005"],

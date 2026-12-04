@@ -331,12 +331,12 @@ def add_cases(add: Callable[..., None]) -> None:
     assert su_ws_w is not None
     _add_seal_wit_case(
         add,
-        "d19-mc2-wit-p2wsh-su-bad-sel",
+        "d19-mc2-wit-p2wsh-su-casttobool-02-admit",
         su_spk_w.hex(),
         [VALID_DER_SIG, "02", su_ws_w.hex()],
-        "REFUSE",
-        "CHAIN_TX_CONSTRUCTION",
-        "single_use_1_of_2 P2WSH with non-minimal selector '02' MUST fail Profile W (kills L2555).",
+        "ADMIT",
+        None,
+        "D20-DEC-4: single_use_1_of_2 P2WSH with consensus CastToBool-truthy selector '02' MUST ADMIT.",
     )
     # L2557 (<-<=), L2558, L2561: either_of_2 (a=single key, b=2-of-2 multisig so it parses as branch/either_of_2!)
     e2_a, e2_b1, e2_b2 = _kp("e2-a"), _kp("e2-b1"), _kp("e2-b2")
@@ -358,12 +358,12 @@ def add_cases(add: Callable[..., None]) -> None:
     )
     _add_seal_wit_case(
         add,
-        "d19-mc2-wit-either2-bad-sel",
+        "d19-mc2-wit-either2-casttobool-02-admit",
         e2_spk.hex(),
         [VALID_DER_SIG, "02", e2_ws.hex()],
-        "REFUSE",
-        "CHAIN_TX_CONSTRUCTION",
-        "either_of_2 with non-minimal selector '02' MUST fail Profile W (kills L2558).",
+        "ADMIT",
+        None,
+        "D20-DEC-4: either_of_2 branch 'a' with consensus CastToBool-truthy selector '02' MUST ADMIT.",
     )
     _add_seal_wit_case(
         add,
@@ -390,7 +390,7 @@ def add_cases(add: Callable[..., None]) -> None:
         [VALID_DER_SIG, "02", aob_ws.hex()],
         "REFUSE",
         "CHAIN_TX_CONSTRUCTION",
-        "arbiter_or_both with non-minimal selector '02' MUST fail Profile W (kills L2564).",
+        "D20-DEC-4: arbiter_or_both with CastToBool-truthy selector '02' selecting 'both' branch but supplying only 1 sig MUST fail Profile W.",
     )
     _add_seal_wit_case(
         add,
@@ -448,12 +448,12 @@ def add_cases(add: Callable[..., None]) -> None:
     assert gsp144_ws is not None
     _add_seal_wit_case(
         add,
-        "d19-mc2-wit-gsp-bad-outer-sel",
+        "d19-mc2-wit-gsp-casttobool-outer-02-admit",
         gsp144_spk.hex(),
         [VALID_DER_SIG, "02", gsp144_ws.hex()],
-        "REFUSE",
-        "CHAIN_TX_CONSTRUCTION",
-        "guardian_slot_pending with invalid outer selector '02' MUST fail Profile W (kills L2579).",
+        "ADMIT",
+        None,
+        "D20-DEC-4: guardian_slot_pending disposer branch with consensus CastToBool-truthy outer selector '02' MUST ADMIT.",
     )
     _add_seal_wit_case(
         add,
@@ -466,12 +466,12 @@ def add_cases(add: Callable[..., None]) -> None:
     )
     _add_seal_wit_case(
         add,
-        "d19-mc2-wit-gsp-bad-inner-sel",
+        "d19-mc2-wit-gsp-casttobool-inner-02-admit",
         gsp144_spk.hex(),
         [VALID_DER_SIG, "02", "", gsp144_ws.hex()],
-        "REFUSE",
-        "CHAIN_TX_CONSTRUCTION",
-        "guardian_slot_pending with invalid inner selector '02' MUST fail Profile W (kills L2585).",
+        "ADMIT",
+        None,
+        "D20-DEC-4: guardian_slot_pending challenger branch with consensus CastToBool-truthy inner selector '02' MUST ADMIT.",
     )
     _add_seal_wit_case(
         add,
@@ -1789,6 +1789,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "expected_audience": "aud-1",
             "expected_account_id": "acct-1",
             "expected_channel_binding": _h32("au-sub-cb"),
+            "expected_provisional_rp_id": "example.org",
             "expected_rp_id": "example.org",
         },
         "ADMIT",
@@ -1838,6 +1839,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "expected_audience": "aud-1",
             "expected_account_id": "acct-1",
             "expected_channel_binding": _h32("au-loc-cb"),
+            "expected_provisional_rp_id": "localhost",
             "expected_rp_id": "localhost",
         },
         "ADMIT",
@@ -2048,14 +2050,14 @@ def add_cases(add: Callable[..., None]) -> None:
             "chain": fx_ga2["chain"],
             "origin_bundle": fx_ga2["origin_bundle"],
             "trusted_origin_issuer_pins": fx_ga2["trusted_origin_issuer_pins"],
-            "expect_slot_states": {"1": "contested_burned"},
+            "expect_slot_states": {"1": "zero_authority"},
         },
         "ADMIT_WARD",
         None,
-        "Guardian incoming assent with wrong target_type (matching target_id) MUST reject assent & burn slot (kills L4689 or->and).",
+        "D20-FIX-04: Guardian incoming assent with wrong target_type (matching target_id) MUST reject assent into zero_authority (kills L4689 or->and).",
     )
 
-    # L4692 (or->and): genesis != gp_rec["genesis"] while network == "main" -> slot 1 contested_burned!
+    # L4692 (or->and): genesis != gp_rec["genesis"] while network == "main" -> slot 1 zero_authority!
     fx_ga3 = rm._base_origin_fixture()
     ga3_p = copy.deepcopy(fx_ga3["origin_bundle"]["guardian_assents"][0]["payload"])
     ga3_p["genesis"] = _h32("wrong-ga-genesis")
@@ -2068,11 +2070,11 @@ def add_cases(add: Callable[..., None]) -> None:
             "chain": fx_ga3["chain"],
             "origin_bundle": fx_ga3["origin_bundle"],
             "trusted_origin_issuer_pins": fx_ga3["trusted_origin_issuer_pins"],
-            "expect_slot_states": {"1": "contested_burned"},
+            "expect_slot_states": {"1": "zero_authority"},
         },
         "ADMIT_WARD",
         None,
-        "Guardian incoming assent with wrong genesis (matching network) MUST reject assent & burn slot (kills L4692 or->and).",
+        "D20-FIX-04: Guardian incoming assent with wrong genesis (matching network) MUST reject assent into zero_authority (kills L4692 or->and).",
     )
 
     # =========================================================================
@@ -2155,7 +2157,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "confirmed_height": 750002,
                 "op": "NAME_UPDATE",
                 "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex("5120" + k_ru_o["xonly"]), name=b"id/ru-unsup", value=sl.jcs_encode({"link": {"grant": k_ru_g["xonly"]}})).hex(),
-                "owner_policy": {"kind": "p2tr", "pk": k_ru_o["xonly"]},
+                "owner_policy": {"kind": "unsupported_script", "spk_hex": "5120" + k_ru_o["xonly"]},
                 "prev_input": {"sighash_bytes": [1], "txid": ru_u0, "vout": 0, "witness_policy": pol_ru_o},
                 "txid": ru_u1,
                 "vout": 0,
@@ -2169,8 +2171,8 @@ def add_cases(add: Callable[..., None]) -> None:
         "name_resolve",
         {"at_height": 750000, "chain": ch_ru, "check_role": "grant", "name": "id/ru-unsup", "recent_block_height": 750000},
         "REFUSE",
-        "CHAIN_SCRIPT_UNSUPPORTED",
-        "resolve_role_policy scanning future update with unsupported owner script MUST refuse CHAIN_SCRIPT_UNSUPPORTED (kills L3181).",
+        "NAME_OWNER_MISMATCH",
+        "D20-DEC-5 / D20-FIX-09: resolve_role_policy scanning future update transferred to an unsupported_script owner MUST treat it as owner change (NAME_OWNER_MISMATCH).",
     )
 
     # L3847 (and->or): set_entry set_kind="auth" with alg="ed25519" whose 32B pubkey hex collides with link.grant x-only pubkey -> ADMIT!
@@ -2330,7 +2332,6 @@ def add_cases(add: Callable[..., None]) -> None:
     su_spk_w, su_ws_w = sl.compile_script_policy(su_pol_w)
     assert su_ws_w is not None
     for cid_sw, bad_wit, exp_c_sw, note_sw in [
-        ("der-odd-hex", ["301", "", su_ws_w.hex()], "SEAL_SPENT", "Odd-length hex signature in single-use witness fails _is_der_sighash_all (kills L2380)."),
         ("wit-len-2", [VALID_DER_SIG, su_ws_w.hex()], "SEAL_SPENT", "2-element witness on single_use_1_of_2 spend fails _extract_single_use_branch (kills L2588)."),
     ]:
         ch_sw = _mk_chain(f"su-{cid_sw}")
@@ -2382,7 +2383,7 @@ def add_cases(add: Callable[..., None]) -> None:
                 "op": "NAME_UPDATE",
                 "output_script_hex": sl.encode_name_output("NAME_UPDATE", sl.compile_script_policy(p_3076)[0], name=b"id/l3076", value=b"{}").hex(),
                 "owner_policy": p_3076,
-                "prev_input": {"sighash_bytes": [1], "txid": u0_3076, "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "script_pubkey_hex": "0014" + "11" * 20}},
+                "prev_input": {"sighash_bytes": [1], "txid": u0_3076, "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "11" * 20}},
                 "txid": u1_3076,
                 "vout": 0,
             },

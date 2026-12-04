@@ -38,10 +38,10 @@ def add_cases(add: Callable[..., None]) -> None:
         ["SL-LDGR-001", "SL-ORIG-002"],
         "init_verifier",
         {
-            "pinned_network": "main",
+            "pinned_network": "nmc-test:bounds",
             "pinned_genesis": GENESIS_MAIN,
             "binding_profile": {
-                "network": "main",
+                "network": "nmc-test:bounds",
                 "is_regtest": False,
                 "name_expiry_blocks": 36000,
                 "voluntary_rebind_max_delay_blocks": 35000,
@@ -51,24 +51,24 @@ def add_cases(add: Callable[..., None]) -> None:
                 "max_name_history_entries": 1,
             },
             "trusted_origin_issuer_pins": [
-                {"name": "id/origin-ca0", "valid_from_height": 0},
-                {"name": "id/origin-camax", "valid_from_height": sl.MAX_UINT53},
+                {"name": "id/origin-ca0", "registration": {"txid": _h32("origin-ca0-reg"), "vout": 0}, "valid_from_height": 0},
+                {"name": "id/origin-camax", "registration": {"txid": _h32("origin-camax-reg"), "vout": 0}, "valid_from_height": sl.MAX_UINT53},
             ],
             "enabled_modules": ["core"],
         },
         "ADMIT",
         None,
-        "Exact LedgerBindingProfile & TrustedOriginIssuerPin bounds (lag=0, max_hist=1, delay=35000, vfh=0/MAX_UINT53) ADMIT.",
+        "Exact LedgerBindingProfile & TrustedOriginIssuerPin bounds (lag=0, max_hist=1, delay=35000, vfh=0/MAX_UINT53) ADMIT on custom binding profile without overriding fixed Namecoin consensus constants.",
     )
     add(
         "d19-mc1-init-regtest-delay-gt-expiry-admit",
         ["SL-LDGR-001"],
         "init_verifier",
         {
-            "pinned_network": "regtest",
+            "pinned_network": "nmc-test:regtest-bounds",
             "pinned_genesis": GENESIS_REGTEST,
             "binding_profile": {
-                "network": "regtest",
+                "network": "nmc-test:regtest-bounds",
                 "is_regtest": True,
                 "name_expiry_blocks": 30,
                 "voluntary_rebind_max_delay_blocks": 35000,
@@ -78,7 +78,7 @@ def add_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT",
         None,
-        "Regtest LedgerBindingProfile allows voluntary_rebind_max_delay_blocks > name_expiry_blocks - 1000.",
+        "Regtest-class custom LedgerBindingProfile allows voluntary_rebind_max_delay_blocks > name_expiry_blocks - 1000 without overriding fixed Namecoin regtest constants.",
     )
     add(
         "d19-mc1-init-bp-delay-over-max",
@@ -1116,22 +1116,27 @@ def add_cases(add: Callable[..., None]) -> None:
         "INVOKE_REPLAY",
         "Uncertain settlement followed by recovery MUST NOT populate cached terminal receipt even when receipt_sha256 is in receipt_store (kills L1345 and->or).",
     )
-    # _tx_confirmed_height L1813: confirmed_height == 0 on active chain ADMITS (kills h < 0 -> h <= 0!)
+    # _tx_confirmed_height L1813: confirmed_height == 0 on active regtest chain ADMITS (kills h < 0 -> h <= 0 without mainnet height-0 FIRSTUPDATE, R19-2 BLOCKER #7!)
     h0_pol = {"kind": "key", "pk": fx0["_keys"]["alice_own"]["comp"]}
     h0_spk = sl.compile_script_policy(h0_pol)[0]
     h0_val = sl.jcs_encode({"link": {"grant": fx0["_keys"]["alice_gr"]["xonly"]}})
     h0_script = sl.encode_name_output("NAME_FIRSTUPDATE", h0_spk, name=b"id/h0-genesis", rand=b"\x11" * 20, value=h0_val).hex()
     h0_tx = _h32("name-h0-tx")
-    bh0 = _h32("blk-height-zero")
+    bh0 = GENESIS_REGTEST
     bh10 = _h32("tip-h10")
     ch_h0 = copy.deepcopy(fx0["chain"])
+    ch_h0["network"] = "regtest"
+    ch_h0["genesis"] = bh0
     ch_h0["tip_height"] = 10
     ch_h0["best_header_height"] = 10
     ch_h0["tip_hash"] = bh10
     ch_h0["tip_header_time"] = now0
+    ch_h0["tip_median_time_past"] = now0
     ch_h0["tip_first_sight"] = now0
     ch_h0["clock_watermark"] = now0
     ch_h0["now"] = now0
+    ch_h0["observation_bracket"] = {"consistent": True, "start": {"height": 10, "hash": bh10}, "end": {"height": 10, "hash": bh10}}
+    ch_h0["comparison_peers"] = [{"id": "peer-1", "healthy": True, "height": 10, "hash_at_tip": bh10}]
     ch_h0["blocks"] = {bh0: 0, bh10: 10}
     ch_h0["block_times"] = {"0": now0 - 6000, "10": now0}
     ch_h0["txs"] = {
@@ -1165,10 +1170,10 @@ def add_cases(add: Callable[..., None]) -> None:
         "d19-mc1-tx-confirmed-height-zero-admit",
         ["SL-LDGR-001"],
         "name_resolve",
-        {"chain": ch_h0, "name": "id/h0-genesis", "require_writer": False},
+        {"chain": ch_h0, "name": "id/h0-genesis", "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest", "require_writer": False},
         "ADMIT",
         None,
-        "Active-chain confirmed name update at confirmed_height == 0 is valid and ADMITS (kills L1813 h < 0 -> h <= 0).",
+        "Active-chain confirmed update at confirmed_height == 0 on regtest admits cleanly (kills L1813 h < 0 -> h <= 0 without mainnet height-0 FIRSTUPDATE).",
     )
 
     # -------------------------------------------------------------------------

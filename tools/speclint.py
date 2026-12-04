@@ -23,6 +23,7 @@ Validates:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -34,9 +35,6 @@ ROOT = Path(os.environ.get("SEALLINK_ROOT", str(Path(__file__).resolve().parent.
 _THIS_DIR = str(Path(__file__).resolve().parent)
 if _THIS_DIR not in sys.path:
     sys.path.insert(0, _THIS_DIR)
-_ROOT_TOOLS = str(ROOT / "tools")
-if _ROOT_TOOLS not in sys.path:
-    sys.path.append(_ROOT_TOOLS)
 
 import build_refusal_matrix as rm
 import build_security_suite as sec
@@ -262,6 +260,25 @@ def _assert_journal_write(got_jw: dict[str, Any], exp_jw: dict[str, Any], label:
         errors.append(f"Verifier {label}: emitted JournalEntry failed Draft 2020-12 schema: {j_err}")
 
 
+def _emit_ndjson_row(
+    ndjson_rows: list[dict[str, Any]] | None,
+    suite: str,
+    cid: str,
+    ok: bool,
+    verdict: str,
+    refusal_code: str | None = None,
+) -> None:
+    if ndjson_rows is None:
+        return
+    ndjson_rows.append({
+        "id": str(cid),
+        "ok": bool(ok),
+        "refusal_code": str(refusal_code) if refusal_code else "",
+        "suite": str(suite),
+        "verdict": str(verdict),
+    })
+
+
 def execute_traces_and_matrix(
     vectors: dict[str, dict[str, Any]],
     registered_codes: set[str],
@@ -269,9 +286,11 @@ def execute_traces_and_matrix(
     errors: list[str],
     *,
     fail_fast: bool = False,
+    include_mutation_tests: bool = True,
+    ndjson_rows: list[dict[str, Any]] | None = None,
 ) -> tuple[int, int, int]:
     """Execute ALL traces (trace-01..04), ALL 90/90 refusal-coverage-matrix cases,
-    ALL security-conformance cases, and 10 live verifier-mutation tests via Tier1Verifier.
+    ALL security-conformance cases, and (unless vectors-only) 10 live verifier-mutation tests via Tier1Verifier.
     """
     exec_checks = 0
     covered_refusals: set[str] = set()
@@ -302,7 +321,8 @@ def execute_traces_and_matrix(
             errors.append("trace-01: MailReadResult size_bytes/mime_sha256 disagrees with mime_bytes_hex")
         exec_checks += 1
 
-        for st in t1["steps"]:
+        for st_idx_1, st in enumerate(t1["steps"], 1):
+            err_before_t1 = len(errors)
             if "chain_patch" in st:
                 ch.apply_patch(st["chain_patch"])
             if "invocation" in st:
@@ -332,6 +352,7 @@ def execute_traces_and_matrix(
                         errors.append(f"trace-01 step {st['step']}: expected terminal settlement journal write")
                     else:
                         _assert_journal_write(res.journal_writes[1], st["settlement_journal_write"], f"trace-01/step-{st['step']}/settlement", errors)
+                _emit_ndjson_row(ndjson_rows, "trace-01-mail-offline-revoke.json", f"trace-01#step-{st_idx_1}", len(errors) == err_before_t1, res.verdict, res.refusal_code)
                 exec_checks += 1
             else:
                 _, serr, jw = v.evaluate_seal(
@@ -347,6 +368,7 @@ def execute_traces_and_matrix(
                 else:
                     covered_refusals.add(serr)
                     _assert_journal_write(jw, st["journal_write"], f"trace-01/step-{st['step']}", errors)
+                _emit_ndjson_row(ndjson_rows, "trace-01-mail-offline-revoke.json", f"trace-01#step-{st_idx_1}", len(errors) == err_before_t1, "REFUSE" if serr else "ADMIT", serr)
                 exec_checks += 1
 
     # --- Execute trace-02-guardian-succession-assent.json ---
@@ -378,7 +400,10 @@ def execute_traces_and_matrix(
             "majority_salt_hex": t2["majority_disclosure"]["salt_hex"],
         }
         contract_obj = t2["contract"]["object"]
+        t2_step_n = 0
         for av in t2["assent_verdicts"]:
+            t2_step_n += 1
+            err_b2 = len(errors)
             res = v.verify_assent(av["assent"]["object"], contract_obj, origin_bundle, ch)
             if res.verdict != av["expected_verdict"] or res.refusal_code != av.get("expected_refusal"):
                 errors.append(f"trace-02 '{av['id']}': expected ({av['expected_verdict']}, {av.get('expected_refusal')}), got ({res.verdict}, {res.refusal_code})")
@@ -387,10 +412,13 @@ def execute_traces_and_matrix(
                     errors.append(f"trace-02 '{av['id']}': details mismatch {res.details}")
             if res.refusal_code:
                 covered_refusals.add(res.refusal_code)
+            _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, res.verdict, res.refusal_code)
             exec_checks += 1
 
         # Execute co-tenant same-role party_id contract coverage check
         ct = t2["co_tenant_same_role_contract"]
+        t2_step_n += 1
+        err_b2 = len(errors)
         res_ct = v.verify_contract_assents(
             ct["contract"]["object"],
             [a["object"] for a in ct["assents"]],
@@ -399,6 +427,7 @@ def execute_traces_and_matrix(
         )
         if res_ct.verdict != ct["expected_verdict"] or res_ct.details.get("covered_party_ids") != ct["expected_covered_party_ids"]:
             errors.append(f"trace-02 co_tenant_same_role_contract failed: got {(res_ct.verdict, res_ct.refusal_code, res_ct.details)}")
+        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, res_ct.verdict, res_ct.refusal_code)
         exec_checks += 1
 
         # Execute BOTH positive name_recovery continuation branches!
@@ -407,26 +436,38 @@ def execute_traces_and_matrix(
         b3_obj = nr["candidate_b3"]["object"]
         ba = nr["branch_a_timely_0x10_cancel_restores_b1"]
         ob_a = {**origin_bundle, "recovery_bindings": [b2_obj]}
+        t2_step_n += 1
+        err_b2 = len(errors)
         st_a, err_a = v.verify_origin_and_status(ob_a, sv.ChainView(ba["chain_state"]))
         if err_a is not None or st_a is None or sl.object_id(st_a["binding"]) != ba["expected_active_binding_id"]:
             errors.append(f"trace-02 recovery branch A restore B1 failed: got {(st_a, err_a)}")
         elif st_a["active_recovery_seal"]["txid"] != ba["expected_active_recovery_seal"]["txid"] or st_a["active_recovery_seal"]["vout"] != ba["expected_active_recovery_seal"]["vout"]:
             errors.append(f"trace-02 recovery branch A next_recovery_seal mismatch: {st_a['active_recovery_seal']}")
+        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, ("REFUSE" if err_a else ("ADMIT_WARD" if (st_a and st_a.get("capacity") == "ward") else "ADMIT_AUTONOMOUS")), err_a)
+        t2_step_n += 1
+        err_b2 = len(errors)
         _, err_a_b2 = v.verify_origin_and_status(ob_a, sv.ChainView(ba["chain_state"]), assert_binding_id=sl.object_id(b2_obj))
         if err_a_b2 != ba["expected_cancelled_b2_refusal"]:
             errors.append(f"trace-02 recovery branch A cancelled B2 check failed: got {err_a_b2}")
+        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, "REFUSE" if err_a_b2 else "ADMIT", err_a_b2)
         exec_checks += 2
 
         bb = nr["branch_b_post_delay_recovery_promotes_b3"]
         ob_b = {**origin_bundle, "recovery_bindings": [b2_obj, b3_obj]}
+        t2_step_n += 1
+        err_b2 = len(errors)
         st_b, err_b = v.verify_origin_and_status(ob_b, sv.ChainView(bb["chain_state"]))
         if err_b is not None or st_b is None or sl.object_id(st_b["binding"]) != bb["expected_active_binding_id"]:
             errors.append(f"trace-02 recovery branch B promote B3 failed: got {(st_b, err_b)}")
         elif st_b["active_recovery_seal"]["txid"] != bb["expected_active_recovery_seal"]["txid"] or st_b["active_recovery_seal"]["vout"] != bb["expected_active_recovery_seal"]["vout"]:
             errors.append(f"trace-02 recovery branch B next_recovery_seal mismatch: {st_b['active_recovery_seal']}")
+        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, ("REFUSE" if err_b else ("ADMIT_WARD" if (st_b and st_b.get("capacity") == "ward") else "ADMIT_AUTONOMOUS")), err_b)
+        t2_step_n += 1
+        err_b2 = len(errors)
         _, err_b_old = v.verify_origin_and_status(ob_b, sv.ChainView(bb["chain_state"]), assert_binding_id=sl.object_id(t2["name_binding"]["object"]))
         if err_b_old != bb["expected_superseded_b1_refusal"]:
             errors.append(f"trace-02 recovery branch B superseded B1 check failed: got {err_b_old}")
+        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, "REFUSE" if err_b_old else "ADMIT", err_b_old)
         exec_checks += 2
 
     # --- Execute trace-03-delegation-pool-single-use.json ---
@@ -443,14 +484,17 @@ def execute_traces_and_matrix(
         actual_usage = c1t.get("actual_quota_usage")
 
         # Step A: mempool unconfirmed
+        err_b3 = len(errors)
         ra = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage)
         if ra.verdict != c1t["step_a_mempool_unconfirmed"]["expected_verdict"] or ra.refusal_code != c1t["step_a_mempool_unconfirmed"]["expected_refusal"]:
             errors.append(f"trace-03 step_a failed: got {(ra.verdict, ra.refusal_code)}")
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-1", len(errors) == err_b3, ra.verdict, ra.refusal_code)
         exec_checks += 1
 
         ch_a.apply_patch(t3["confirm_use_tx_patch"])
 
         # Step B: crash-in-effect-window (4 dual-account reservations) + witness-verified replay_persisted_entries restart!
+        err_b3 = len(errors)
         jr_crash = sv.FencedJournal.from_dict({"journal_id": t3["station_a_crash_journal_id"]})
         rb1 = v.verify_invocation(inv1, bundle_c1, ch_a, jr_crash, exec_a, use_txid=use_txid, simulate_crash_before_settlement=True, actual_quota_usage=actual_usage)
         jr_restarted = sv.FencedJournal.replay_persisted_entries(
@@ -474,9 +518,11 @@ def execute_traces_and_matrix(
         else:
             for idx, (got_jw, exp_jw) in enumerate(zip(rb1.journal_writes, exp_b["crash_journal_writes"])):
                 _assert_journal_write(got_jw, exp_jw, f"trace-03/step_b[{idx}]", errors)
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-2", len(errors) == err_b3, rb2.verdict, rb2.refusal_code)
         exec_checks += 2
 
         # Step C: confirmed execution -> ADMIT + exact 10-entry dual-account multi-quota journal chain + exact settled balances!
+        err_b3 = len(errors)
         exp_c = c1t["step_c_confirmed_execute"]
         rc = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, receipt_env_for_cache=exp_c["receipt"]["object"], actual_quota_usage=actual_usage)
         if rc.verdict != exp_c["expected_verdict"] or len(rc.journal_writes) != len(exp_c["journal_chain"]) or jr_a.unsettled_reservations:
@@ -497,32 +543,40 @@ def execute_traces_and_matrix(
                     got_bal = jr_a.quotas_used.get((sc, sv._normalize_qkey(qk), "term"))
                     if got_bal != exp_bal:
                         errors.append(f"trace-03 step_c balance {bal_k}: expected {exp_bal}, got {got_bal}")
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-3", len(errors) == err_b3, rc.verdict, rc.refusal_code)
         exec_checks += 1
 
         # Step D: unauthenticated forged replay -> WIRE_SIGNATURE
+        err_b3 = len(errors)
         exp_d = c1t["step_d_unauthenticated_replay_rejected"]
         rd = v.verify_invocation(exp_d["invocation"]["object"], bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
         if rd.verdict != exp_d["expected_verdict"] or rd.refusal_code != exp_d["expected_refusal"]:
             errors.append(f"trace-03 step_d forged replay failed: got {(rd.verdict, rd.refusal_code)}")
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-4", len(errors) == err_b3, rd.verdict, rd.refusal_code)
         exec_checks += 1
 
         # Step E: authenticated replay same invocation_id -> cached receipt
+        err_b3 = len(errors)
         exp_e = c1t["step_e_authenticated_replay_same_invocation_id"]
         re_res = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
         if re_res.verdict != exp_e["expected_verdict"] or re_res.cached_receipt_content_addr != exp_e["cached_receipt_content_addr"] or re_res.journal_writes:
             errors.append(f"trace-03 step_e cached replay failed: got {(re_res.verdict, re_res.cached_receipt_content_addr)}")
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-5", len(errors) == err_b3, re_res.verdict, re_res.refusal_code)
         exec_checks += 1
 
         # Step F: new nonce replay -> INVOKE_REPLAY
+        err_b3 = len(errors)
         exp_f = c1t["step_f_new_nonce_replay"]
         if "chain_patch" in exp_f:
             ch_a.apply_patch(exp_f["chain_patch"])
         rf = v.verify_invocation(exp_f["invocation"]["object"], bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
         if rf.verdict != exp_f["expected_verdict"] or rf.refusal_code != exp_f["expected_refusal"]:
             errors.append(f"trace-03 step_f new nonce replay failed: got {(rf.verdict, rf.refusal_code)}")
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-6", len(errors) == err_b3, rf.verdict, rf.refusal_code)
         exec_checks += 1
 
         # Atomic multi-quota rollback check
+        err_b3 = len(errors)
         rb_case = t3["atomic_quota_rollback"]
         jr_rb = sv.FencedJournal.from_dict({"journal_id": t3["station_a_rollback_journal_id"]})
         r_rb = v.verify_invocation(
@@ -539,6 +593,7 @@ def execute_traces_and_matrix(
             or bool(jr_rb.quotas_used)
         ):
             errors.append(f"trace-03 atomic_quota_rollback failed: got {(r_rb.verdict, r_rb.refusal_code, len(r_rb.journal_writes), jr_rb.quotas_used)}")
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-7", len(errors) == err_b3, r_rb.verdict, r_rb.refusal_code)
         exec_checks += 1
 
         # Child 2 issuer branch-1 revocation -> SEAL_SPENT then GRANT_CLOSED
@@ -546,12 +601,18 @@ def execute_traces_and_matrix(
         ch_b = sv.ChainView(t3["initial_chain_state"])
         jr_b = sv.FencedJournal.from_dict({"journal_id": t3["station_b_journal_id"]})
         bundle_c2 = {"grants": [t3["parent_grant"]["object"], c2["grant"]["object"]]}
+        err_b3a = len(errors)
         r2a = v.verify_invocation(c2["first_invocation"]["object"], bundle_c2, ch_b, jr_b, t3["station_b_config"])
-        r2b = v.verify_invocation(c2["subsequent_invocation"]["object"], bundle_c2, ch_b, jr_b, t3["station_b_config"])
-        if r2a.refusal_code != c2["first_observation_refusal"] or r2b.refusal_code != c2["subsequent_request_refusal"]:
-            errors.append(f"trace-03 child_2 revocation failed: got {(r2a.refusal_code, r2b.refusal_code)}")
+        if r2a.refusal_code != c2["first_observation_refusal"]:
+            errors.append(f"trace-03 child_2 first revocation failed: got {r2a.refusal_code}")
         else:
             _assert_journal_write(r2a.journal_writes[0], c2["closure_journal_write"], "trace-03/child_2_closure", errors)
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-8", len(errors) == err_b3a, r2a.verdict, r2a.refusal_code)
+        err_b3b = len(errors)
+        r2b = v.verify_invocation(c2["subsequent_invocation"]["object"], bundle_c2, ch_b, jr_b, t3["station_b_config"])
+        if r2b.refusal_code != c2["subsequent_request_refusal"]:
+            errors.append(f"trace-03 child_2 subsequent revocation failed: got {r2b.refusal_code}")
+        _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-9", len(errors) == err_b3b, r2b.verdict, r2b.refusal_code)
         exec_checks += 2
 
     # --- Execute trace-04-agent-guardian-intake.json ---
@@ -577,7 +638,8 @@ def execute_traces_and_matrix(
             "roster_records": [],
             "initial_guardian_disclosures": t4["initial_guardian_disclosures"],
         }
-        for st in t4["steps"]:
+        for st_idx_4, st in enumerate(t4["steps"], 1):
+            err_b4 = len(errors)
             if "chain_patch" in st:
                 ch.apply_patch(st["chain_patch"])
             grant_obj = t4[st["grant_ref"]]["object"]
@@ -596,6 +658,7 @@ def execute_traces_and_matrix(
                         errors.append(f"trace-04 step {st['step']}: expected terminal settlement journal write")
                     else:
                         _assert_journal_write(res.journal_writes[1], st["settlement_journal_write"], f"trace-04/step-{st['step']}/settlement", errors)
+            _emit_ndjson_row(ndjson_rows, "trace-04-agent-guardian-intake.json", f"trace-04#step-{st_idx_4}", len(errors) == err_b4, res.verdict, res.refusal_code)
             exec_checks += 1
 
     # --- Execute refusal-coverage-matrix.json (MUST cover 100% = 90/90 refusal codes, all tagged with module!) ---
@@ -613,7 +676,9 @@ def execute_traces_and_matrix(
             if case.get("module") == "core" and "enabled_modules" not in case.get("inputs", {}):
                 run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
             got = rm.execute_matrix_case(run_case, require_jsonschema=require_jsonschema)
-            if got != case["expected_refusal"]:
+            ok_m = got == case["expected_refusal"]
+            _emit_ndjson_row(ndjson_rows, "refusal-coverage-matrix.json", case.get("id") or case["code"], ok_m, "REFUSE" if got else "ADMIT", got)
+            if not ok_m:
                 errors.append(f"refusal-coverage-matrix '{case['code']}': expected {case['expected_refusal']}, verifier computed {got!r}")
                 if fail_fast:
                     return exec_checks, len(covered_refusals), 0
@@ -641,12 +706,15 @@ def execute_traces_and_matrix(
             if case.get("module") == "core" and "enabled_modules" not in case.get("inputs", {}):
                 run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
             got_v, got_c = sec.execute_security_case(run_case, require_jsonschema=require_jsonschema)
-            if (got_v, got_c) != (case["expected_verdict"], case.get("expected_refusal")):
+            ok_s = (got_v, got_c) == (case["expected_verdict"], case.get("expected_refusal"))
+            _emit_ndjson_row(ndjson_rows, "security-conformance.json", cid, ok_s, got_v, got_c)
+            if not ok_s:
                 errors.append(f"security-conformance '{cid}': expected {(case['expected_verdict'], case.get('expected_refusal'))}, got {(got_v, got_c)}")
                 if fail_fast:
                     return exec_checks, len(covered_refusals), 0
             exec_checks += 1
-        if "refusal-coverage-matrix.json" in vectors:
+        # D20-DEC-10: Skip Python-only monkeypatch run_verifier_mutation_tests under --vectors-only!
+        if include_mutation_tests and "refusal-coverage-matrix.json" in vectors:
             mutations_killed, mut_errs = sec.run_verifier_mutation_tests(
                 ss, vectors["refusal-coverage-matrix.json"], require_jsonschema=require_jsonschema
             )
@@ -666,6 +734,8 @@ def verify_all_vectors(
     errors: list[str],
     *,
     fail_fast: bool = False,
+    include_mutation_tests: bool = True,
+    ndjson_rows: list[dict[str, Any]] | None = None,
 ) -> tuple[int, int, int, int]:
     checked = 0
     # 1. wire-jcs-and-hashes.json
@@ -675,22 +745,31 @@ def verify_all_vectors(
             ok, res = sl.jcs_validate(c["input_utf8"].encode("utf-8"))
             if not ok:
                 errors.append(f"wire positive JCS '{c['id']}' failed: {res}")
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"jcs_positive#{c['id']}", ok, "PASS" if ok else "REFUSE", None if ok else str(res))
             checked += 1
         for c in v["jcs_negative"]:
             ok, code = sl.jcs_validate(bytes.fromhex(c["input_hex"]))
-            if ok or code != c["expected_refusal"]:
+            ok_neg = (not ok) and code == c["expected_refusal"]
+            if not ok_neg:
                 errors.append(f"wire negative JCS '{c['id']}' expected {c['expected_refusal']}, got {(ok, code)}")
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"jcs_negative#{c['id']}", ok_neg, "PASS" if ok else "REFUSE", None if ok else str(code))
             checked += 1
         cc = v["clause_commitment"]
         got_cc = sl.clause_commit(cc["salt_hex"], cc["clause_obj"])
-        if got_cc != cc["commitment_hex"]:
+        ok_cc = got_cc == cc["commitment_hex"]
+        if not ok_cc:
             errors.append(f"clause_commitment mismatch: {got_cc} != {cc['commitment_hex']}")
+        _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "clause_commitment#0", ok_cc, "PASS" if ok_cc else "REFUSE")
         checked += 1
         th = v["three_hashes_and_signatureset"]
+        err_ab = len(errors)
         verify_envelope_record(th["envelope_2of3_subset_ab"], "wire/2of3_ab", errors)
+        _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "three_hashes_and_signatureset#2of3_ab", len(errors) == err_ab, "PASS" if len(errors) == err_ab else "REFUSE")
+        err_ac = len(errors)
         verify_envelope_record(th["envelope_2of3_subset_ac"], "wire/2of3_ac", errors)
         if th["envelope_2of3_subset_ab"]["object_id"] != th["envelope_2of3_subset_ac"]["object_id"]:
             errors.append("wire/2of3 object_id invariance failed")
+        _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "three_hashes_and_signatureset#2of3_ac", len(errors) == err_ac, "PASS" if len(errors) == err_ac else "REFUSE")
         t1v_w = sv.Tier1Verifier(require_jsonschema=require_jsonschema, enabled_modules=sv.ALL_OPTIONAL_MODULES)
         for neg in th["negative_signaturesets"]:
             ok, code = sl.verify_envelope_signatures(neg["object"])
@@ -699,33 +778,77 @@ def verify_all_vectors(
             ok_w, code_w = t1v_w.verify_wire_bytes(sl.jcs_encode(neg["object"]))
             if ok_w or code_w != neg["expected_refusal"]:
                 errors.append(f"wire negative sigset '{neg['id']}' verify_wire_bytes expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
+            ok_ns = (not ok) and code == neg["expected_refusal"] and (not ok_w) and code_w == neg["expected_refusal"]
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"negative_signaturesets#{neg['id']}", ok_ns, "PASS" if ok_w else "REFUSE", None if ok_w else str(code_w))
             checked += 2
         if "device_signature_algorithms" in v:
             dsa = v["device_signature_algorithms"]
-            verify_envelope_record(dsa["owner_command_ed25519"], "wire/ed25519", errors)
-            verify_envelope_record(dsa["owner_command_p256_low_s"], "wire/p256_low_s", errors)
-            for k_hw in ("owner_command_ssh_ed25519", "owner_command_fido2_es256", "owner_command_fido2_eddsa"):
+            for k_hw in ("owner_command_ed25519", "owner_command_p256_low_s", "owner_command_ssh_ed25519", "owner_command_fido2_es256", "owner_command_fido2_eddsa"):
                 if k_hw in dsa:
+                    err_hw = len(errors)
                     verify_envelope_record(dsa[k_hw], f"wire/{k_hw}", errors)
+                    _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"device_signature_algorithms#{k_hw}", len(errors) == err_hw, "PASS" if len(errors) == err_hw else "REFUSE")
                     checked += 1
-            checked += 2
         if "ed25519_speccheck" in v:
             for ec in v["ed25519_speccheck"]:
                 got_ok = sl.ed25519_verify(bytes.fromhex(ec["msg_hex"]), ec["pubkey_hex"], ec["sig_hex"])
-                if got_ok is not bool(ec["expected_valid"]):
+                ok_ec = got_ok is bool(ec["expected_valid"])
+                if not ok_ec:
                     errors.append(f"wire ed25519_speccheck '{ec['id']}' expected {ec['expected_valid']}, got {got_ok}")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"ed25519_speccheck#{ec['id']}", ok_ec, "PASS" if got_ok else "REFUSE", "" if got_ok else "WIRE_SIGNATURE")
+                checked += 1
+        if "fido2_wire_checks" in v:
+            for fc in v["fido2_wire_checks"]:
+                f_ok, _ = sl.fido2_verify_entry(
+                    fc["alg"],
+                    bytes.fromhex(fc["digest_hex"]),
+                    fc["pubkey_hex"],
+                    fc["sig_hex"],
+                    fc["authenticator_data_hex"],
+                    fc["client_data_hex"],
+                    fc["rp_id"],
+                    allowed_origins=fc.get("allowed_origins"),
+                    expected_hosts=fc.get("expected_hosts"),
+                )
+                ok_fc = f_ok is bool(fc["expected_valid"])
+                if not ok_fc:
+                    errors.append(f"wire fido2_wire_checks '{fc['id']}' expected {fc['expected_valid']}, got {f_ok}")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"fido2_wire_checks#{fc['id']}", ok_fc, "PASS" if f_ok else "REFUSE", "" if f_ok else "WIRE_SIGNATURE")
+                checked += 1
+        if "jcs_html_escaping_goldens" in v:
+            for hg in v["jcs_html_escaping_goldens"]:
+                raw_hg = sl.jcs_encode(hg["object"]).decode("utf-8")
+                oid_hg = sl.object_id(hg["object"])
+                ca_hg = sl.content_addr(hg["object"])
+                ok_hg = raw_hg == hg["canonical_jcs"] and oid_hg == hg["object_id"] and ca_hg == hg["content_addr"]
+                if not ok_hg:
+                    errors.append(f"wire jcs_html_escaping_goldens '{hg['id']}' mismatch")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"jcs_html_escaping_goldens#{hg['id']}", ok_hg, "PASS" if ok_hg else "REFUSE")
                 checked += 1
         if "journal_commit_vectors" in v:
             jcv = v["journal_commit_vectors"]
             c0 = sl.journal_commit_init(jcv["journal_id"], jcv["network"], jcv["genesis"])
-            if c0 != jcv["c0"]:
+            ok_c0 = c0 == jcv["c0"]
+            if not ok_c0:
                 errors.append(f"wire journal_commit_init mismatch: {c0} != {jcv['c0']}")
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "journal_commit_vectors#init", ok_c0, "PASS" if ok_c0 else "REFUSE")
             cur_c = c0
             for st in jcv["steps"]:
                 cur_c = sl.journal_commit_step(cur_c, st["entry"])
-                if cur_c != st["c_after"]:
+                ok_js = cur_c == st["c_after"]
+                if not ok_js:
                     errors.append(f"wire journal_commit_step '{st['id']}' mismatch: {cur_c} != {st['c_after']}")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"journal_commit_vectors#{st['id']}", ok_js, "PASS" if ok_js else "REFUSE")
                 checked += 1
+            checked += 1
+        if "claim_obj_golden" in v:
+            cg = v["claim_obj_golden"]
+            got_cg_jcs = sl.jcs_encode(cg["claim_obj"]).decode("utf-8")
+            got_cg_oid = sl.object_id(cg["claim_obj"])
+            ok_cg = got_cg_jcs == cg["canonical_jcs"] and got_cg_oid == cg["object_id"]
+            if not ok_cg:
+                errors.append("wire claim_obj_golden mismatch")
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "claim_obj_golden#0", ok_cg, "PASS" if ok_cg else "REFUSE")
             checked += 1
         if "artifact_and_log_primitives" in v:
             alp = v["artifact_and_log_primitives"]
@@ -739,24 +862,30 @@ def verify_all_vectors(
                     raw_b = bytes([int(dp["byte"])]) * int(dp["length"])
                 else:
                     raw_b = (b"A" * 4096) + (b"B" * 100)
-                if sl.fsverity_sha256_digest(raw_b) != fv["digest"]:
+                ok_fv = sl.fsverity_sha256_digest(raw_b) == fv["digest"]
+                if not ok_fv:
                     errors.append(f"wire fsverity '{fv['id']}' digest mismatch")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"artifact_and_log_primitives.fsverity_sha256_linux#{fv['id']}", ok_fv, "PASS" if ok_fv else "REFUSE")
                 checked += 1
             for tv in alp["artifact_target_ids"]:
-                if sl.artifact_target_id(tv["artifact_identity"]) != tv["target_id"]:
+                ok_tv = sl.artifact_target_id(tv["artifact_identity"]) == tv["target_id"]
+                if not ok_tv:
                     errors.append(f"wire artifact_target_id '{tv['id']}' mismatch")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"artifact_and_log_primitives.artifact_target_ids#{tv['id']}", ok_tv, "PASS" if ok_tv else "REFUSE")
                 checked += 1
             lg = alp["log_id_golden"]
             lg_name = lg.get("issuer_name", lg.get("name"))
             lg_reg = lg.get("issuer_registration", lg.get("registration"))
-            if sl.compute_log_id(lg["network"], lg["genesis"], lg["role"], lg_name, lg_reg, lg["genesis_seal_outpoint"]) != lg["log_id"]:
+            ok_lg = sl.compute_log_id(lg["network"], lg["genesis"], lg["role"], lg_name, lg_reg, lg["genesis_seal_outpoint"]) == lg["log_id"]
+            if not ok_lg:
                 errors.append("wire log_id_golden mismatch")
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.log_id_golden#0", ok_lg, "PASS" if ok_lg else "REFUSE")
             checked += 1
             if "log_id_with_predecessor" in alp:
                 lgp = alp["log_id_with_predecessor"]
                 lgp_name = lgp.get("issuer_name", lgp.get("name"))
                 lgp_reg = lgp.get("issuer_registration", lgp.get("registration"))
-                if not lgp.get("predecessor_terminal_denials_root") or sl.compute_log_id(
+                ok_lgp = bool(lgp.get("predecessor_terminal_denials_root")) and sl.compute_log_id(
                     lgp["network"],
                     lgp["genesis"],
                     lgp["role"],
@@ -765,36 +894,43 @@ def verify_all_vectors(
                     lgp["genesis_seal_outpoint"],
                     predecessor_log_id=lgp["predecessor_log_id"],
                     predecessor_terminal_denials_root=lgp["predecessor_terminal_denials_root"],
-                ) != lgp["log_id"]:
+                ) == lgp["log_id"]
+                if not ok_lgp:
                     errors.append("wire log_id_with_predecessor mismatch")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.log_id_with_predecessor#0", ok_lgp, "PASS" if ok_lgp else "REFUSE")
                 checked += 1
             if "salted_set_merkle_construction" in alp:
                 for smc in alp["salted_set_merkle_construction"]:
                     seed_b = bytes.fromhex(smc["mask_seed_hex"])
                     d_val = int(smc["depth"])
                     got_root, got_proofs = sl.build_salted_set_merkle(smc["entries"], depth=d_val, mask_seed=seed_b)
-                    if got_root != smc["root"]:
+                    ok_smc = got_root == smc["root"]
+                    if not ok_smc:
                         errors.append(f"wire salted_set_merkle_construction '{smc['id']}' root mismatch")
                     if smc["entries"]:
                         if len(got_proofs) != len(smc["proofs"]):
+                            ok_smc = False
                             errors.append(f"wire salted_set_merkle_construction '{smc['id']}' proof count mismatch")
                         for ep_i in smc["proofs"]:
                             gp_i = got_proofs.get(ep_i.get("leaf_digest"))
                             if gp_i != ep_i or len(gp_i.get("steps", [])) != d_val or not sl.verify_merkle_proof(gp_i, max_steps=d_val):
+                                ok_smc = False
                                 errors.append(f"wire salted_set_merkle_construction '{smc['id']}' proof verification mismatch")
                             checked += 1
                     else:
                         exp_empty = sl.salted_set_empty_mask(seed_b, d_val, 0).hex()
                         if got_root != exp_empty:
+                            ok_smc = False
                             errors.append(f"wire salted_set_merkle_construction '{smc['id']}' empty root != M(D, 0)")
+                    _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"artifact_and_log_primitives.salted_set_merkle_construction#{smc['id']}", ok_smc, "PASS" if ok_smc else "REFUSE")
                     checked += 2
             if "sshsig_real_keygen" in alp:
                 skg = alp["sshsig_real_keygen"]
                 got_pre = sl.sshsig_preimage(bytes.fromhex(skg["digest_hex"]))
-                if got_pre.hex() != skg["preimage_hex"] or len(got_pre) != 103:
-                    errors.append("wire sshsig_real_keygen 103-byte preimage mismatch")
-                if not sl.ssh_ed25519_verify(bytes.fromhex(skg["digest_hex"]), skg["pubkey_hex"], skg["sig_hex"]):
-                    errors.append("wire sshsig_real_keygen signature verification failed")
+                ok_skg = (got_pre.hex() == skg["preimage_hex"] and len(got_pre) == 103) and sl.ssh_ed25519_verify(bytes.fromhex(skg["digest_hex"]), skg["pubkey_hex"], skg["sig_hex"])
+                if not ok_skg:
+                    errors.append("wire sshsig_real_keygen 103-byte preimage or signature mismatch")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.sshsig_real_keygen#0", ok_skg, "PASS" if ok_skg else "REFUSE")
                 checked += 2
             if "loc_type_frames" in alp:
                 for ltf in alp["loc_type_frames"]:
@@ -808,29 +944,37 @@ def verify_all_vectors(
                         pointer_hex=ptr_h,
                     )
                     dec_f = sl.decode_opreturn(enc_f)
-                    if (
-                        enc_f.hex() != ltf["script_pubkey_hex"]
-                        or dec_f["action"] != ltf["action"]
-                        or dec_f["commitment"] != ltf["commitment"]
-                        or dec_f["loc_type"] != f"0x{lt_int:02x}"
-                        or dec_f.get("pointer", "") != ltf["locator_hex"]
-                    ):
+                    ok_ltf = (
+                        enc_f.hex() == ltf["script_pubkey_hex"]
+                        and dec_f["action"] == ltf["action"]
+                        and dec_f["commitment"] == ltf["commitment"]
+                        and dec_f["loc_type"] == f"0x{lt_int:02x}"
+                        and dec_f.get("pointer", "") == ltf["locator_hex"]
+                    )
+                    if not ok_ltf:
                         errors.append(f"wire loc_type_frames '{ltf['id']}' mismatch")
+                    _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"artifact_and_log_primitives.loc_type_frames#{ltf['id']}", ok_ltf, "PASS" if ok_ltf else "REFUSE")
                     checked += 1
             if "x25519_low_order_rejects" in alp:
-                for xlo in alp["x25519_low_order_rejects"]:
-                    if sl.is_valid_x25519_pubkey(xlo):
+                for idx_x, xlo in enumerate(alp["x25519_low_order_rejects"]):
+                    ok_xlo = not sl.is_valid_x25519_pubkey(xlo)
+                    if not ok_xlo:
                         errors.append(f"wire x25519_low_order_rejects accepted invalid/low-order key {xlo}")
+                    _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"artifact_and_log_primitives.x25519_low_order_rejects#{idx_x}", ok_xlo, "REFUSE" if ok_xlo else "PASS", "WIRE_KEY" if ok_xlo else "")
                     checked += 1
             if "ed25519_mixed_order_R_reject" in alp:
                 em = alp["ed25519_mixed_order_R_reject"]
-                if sl.ed25519_verify(bytes.fromhex(em["msg_hex"]), em["pk_hex"], em["sig_hex"]):
+                ok_em = not sl.ed25519_verify(bytes.fromhex(em["msg_hex"]), em["pk_hex"], em["sig_hex"])
+                if not ok_em:
                     errors.append("wire ed25519_mixed_order_R_reject unexpectedly verified mixed-order R!")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.ed25519_mixed_order_R_reject#0", ok_em, "REFUSE" if ok_em else "PASS", "WIRE_SIGNATURE" if ok_em else "")
                 checked += 1
             if "auxpow_parent_is_auxpow_reject" in alp:
                 ab8 = alp["auxpow_parent_is_auxpow_reject"]
-                if sl.verify_namecoin_auxpow(ab8["header_hex"], ab8["auxpow"], network=ab8["network"], height=int(ab8["height"])):
+                ok_ab8 = not sl.verify_namecoin_auxpow(ab8["header_hex"], ab8["auxpow"], network=ab8["network"], height=int(ab8["height"]))
+                if not ok_ab8:
                     errors.append("wire auxpow_parent_is_auxpow_reject unexpectedly accepted parent block with auxpow bit 0x100!")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.auxpow_parent_is_auxpow_reject#0", ok_ab8, "REFUSE" if ok_ab8 else "PASS", "TICKET_PROOF_INVALID" if ok_ab8 else "")
                 checked += 1
             led = alp.get("log_entry_digests")
             if isinstance(led, dict) and isinstance(led.get("input_content_addr"), str):
@@ -838,47 +982,58 @@ def verify_all_vectors(
                 for k_le, b_le in (("entry_0x01", 0x01), ("entry_0x02", 0x02), ("entry_0x03", 0x03), ("entry_0x04", 0x04)):
                     if k_le in led:
                         got_le = sl.log_entry_digest(b_le, ica)
-                        if got_le != led[k_le]:
+                        ok_le = got_le == led[k_le]
+                        if not ok_le:
                             errors.append(f"wire log_entry_digests.{k_le} mismatch: {got_le} != {led[k_le]}")
+                        _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"artifact_and_log_primitives.log_entry_digests#{k_le}", ok_le, "PASS" if ok_le else "REFUSE")
                         checked += 1
             rt = alp["rfc9162_checkpoints_tree"]
             ck_leaves = [sl.ckpt_leaf(i + 1, ca) for i, ca in enumerate(rt.get("checkpoint_state_ids", rt.get("checkpoint_object_ids", rt.get("checkpoint_content_addrs", []))))]
-            if (
-                sl.rfc9162_mth(ck_leaves[:3]).hex() != rt["mth_3"]
-                or sl.rfc9162_peaks(ck_leaves[:3]) != rt["peaks_3"]
-                or sl.rfc9162_append_leaf_to_peaks(rt["peaks_3"], 3, ck_leaves[3]) != rt["mth_4"]
-                or sl.rfc9162_mth(ck_leaves).hex() != rt["mth_5"]
-                or not sl.rfc9162_verify_inclusion(ck_leaves[2], 2, 5, rt["inclusion_idx2_in_5"]["hashes"], rt["mth_5"])
-            ):
+            ok_rt_ck = (
+                sl.rfc9162_mth(ck_leaves[:3]).hex() == rt["mth_3"]
+                and sl.rfc9162_peaks(ck_leaves[:3]) == rt["peaks_3"]
+                and sl.rfc9162_append_leaf_to_peaks(rt["peaks_3"], 3, ck_leaves[3]) == rt["mth_4"]
+                and sl.rfc9162_mth(ck_leaves).hex() == rt["mth_5"]
+                and sl.rfc9162_verify_inclusion(ck_leaves[2], 2, 5, rt["inclusion_idx2_in_5"]["hashes"], rt["mth_5"])
+            )
+            if not ok_rt_ck:
                 errors.append("wire rfc9162_checkpoints_tree mismatch")
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.rfc9162_checkpoints_tree#0", ok_rt_ck, "PASS" if ok_rt_ck else "REFUSE")
             checked += 5
             sm = alp["smt256_fixed_depth"]
-            if (
-                sl.SMT_DEFAULTS[0].hex() != sm["D0"]
-                or sl.SMT_DEFAULTS[1].hex() != sm["D1"]
-                or sl.SMT_EMPTY_ROOT != sm["D256_empty_root"]
-                or sl.smt_root(sm["kv"]) != sm["root"]
-                or not sl.smt_verify_proof(sm["inclusion_proof"])
-                or sm["inclusion_proof"]["root"] != sm["root"]
-                or not sl.smt_verify_proof(sm["absence_proof"])
-                or sm["absence_proof"]["root"] != sm["root"]
-            ):
+            ok_sm = (
+                sl.SMT_DEFAULTS[0].hex() == sm["D0"]
+                and sl.SMT_DEFAULTS[1].hex() == sm["D1"]
+                and sl.SMT_EMPTY_ROOT == sm["D256_empty_root"]
+                and sl.smt_root(sm["kv"]) == sm["root"]
+                and sl.smt_verify_proof(sm["inclusion_proof"])
+                and sm["inclusion_proof"]["root"] == sm["root"]
+                and sl.smt_verify_proof(sm["absence_proof"])
+                and sm["absence_proof"]["root"] == sm["root"]
+            )
+            if not ok_sm:
                 errors.append("wire smt256_fixed_depth mismatch")
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.smt256_fixed_depth#0", ok_sm, "PASS" if ok_sm else "REFUSE")
             checked += 4
             if "smt256_multi_leaf" in alp:
                 sm2 = alp["smt256_multi_leaf"]
-                if sl.smt_root(sm2["kv"]) != sm2["root"]:
+                ok_sm2 = sl.smt_root(sm2["kv"]) == sm2["root"]
+                if not ok_sm2:
                     errors.append("wire smt256_multi_leaf root mismatch")
                 for pf_m in sm2["proofs"]:
                     if not sl.smt_verify_proof(pf_m) or pf_m["root"] != sm2["root"]:
+                        ok_sm2 = False
                         errors.append(f"wire smt256_multi_leaf proof failed for key {pf_m.get('key')}")
                     checked += 1
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.smt256_multi_leaf#0", ok_sm2, "PASS" if ok_sm2 else "REFUSE")
                 checked += 1
             if "auxpow_expected_index_goldens" in alp:
                 for aeg in alp["auxpow_expected_index_goldens"]:
                     got_idx = sl.auxpow_expected_index(int(aeg["nonce"]), int(aeg["chain_id"]), int(aeg["merkle_size"]))
-                    if got_idx != int(aeg["expected_index"]):
+                    ok_aeg = got_idx == int(aeg["expected_index"])
+                    if not ok_aeg:
                         errors.append(f"wire auxpow_expected_index_goldens '{aeg['id']}': expected {aeg['expected_index']}, got {got_idx}")
+                    _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"artifact_and_log_primitives.auxpow_expected_index_goldens#{aeg['id']}", ok_aeg, "PASS" if ok_aeg else "REFUSE")
                     checked += 1
             if "pii_disclosure_golden" in alp:
                 pdg = alp["pii_disclosure_golden"]
@@ -888,8 +1043,10 @@ def verify_all_vectors(
                     pdg["vault"],
                     pdg["fields"],
                 )
-                if got_pd != pdg["expected_fields_sha256"]:
+                ok_pd = got_pd == pdg["expected_fields_sha256"]
+                if not ok_pd:
                     errors.append(f"wire pii_disclosure_golden mismatch: {got_pd} != {pdg['expected_fields_sha256']}")
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.pii_disclosure_golden#0", ok_pd, "PASS" if ok_pd else "REFUSE")
                 checked += 1
 
     if fail_fast and errors:
@@ -900,65 +1057,89 @@ def verify_all_vectors(
         v = vectors["ledger-scripts-and-opreturn.json"]
         for item in v["script_policies"]:
             spk, ws = sl.compile_script_policy(item["policy"])
-            if spk.hex() != item["script_pubkey_hex"] or (ws.hex() if ws else "") != item["witness_script_hex"]:
+            ok_sp = spk.hex() == item["script_pubkey_hex"] and (ws.hex() if ws else "") == item["witness_script_hex"]
+            if not ok_sp:
                 errors.append(f"ledger script_policy '{item['id']}' mismatch")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"script_policies#{item['id']}", ok_sp, "PASS" if ok_sp else "REFUSE")
             checked += 1
         for item in v.get("script_policies_negative", []):
+            got_spn: str | None = None
             try:
                 sl.compile_script_policy(item["policy"])
                 errors.append(f"ledger script_policy negative '{item['id']}' unexpectedly compiled")
             except ValueError as exc:
-                if str(exc) != item["expected_refusal"]:
+                got_spn = str(exc)
+                if got_spn != item["expected_refusal"]:
                     errors.append(f"ledger script_policy negative '{item['id']}' wrong refusal: {exc}")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"script_policies_negative#{item['id']}", got_spn == item["expected_refusal"], "REFUSE" if got_spn else "PASS", got_spn)
             checked += 1
         for item in v.get("bip68_csv_golden", []):
             got_enc = sl.encode_script_int(int(item["delay_blocks"])).hex()
             spk_c, ws_c = sl.compile_script_policy(item["policy"])
-            if got_enc != item["script_int_hex"] or spk_c.hex() != item["script_pubkey_hex"] or (ws_c.hex() if ws_c else "") != item["witness_script_hex"]:
+            ok_csv = got_enc == item["script_int_hex"] and spk_c.hex() == item["script_pubkey_hex"] and (ws_c.hex() if ws_c else "") == item["witness_script_hex"]
+            if not ok_csv:
                 errors.append(f"ledger bip68_csv_golden '{item['id']}' mismatch")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"bip68_csv_golden#{item['id']}", ok_csv, "PASS" if ok_csv else "REFUSE")
             checked += 1
         for item in v["namecoin_prefix_scripts"]["positive"]:
             parsed = sl.parse_name_output(bytes.fromhex(item["script_hex"]))
-            if parsed != item["parsed"]:
+            ok_np = parsed == item["parsed"]
+            if not ok_np:
                 errors.append(f"ledger namecoin positive '{item['id']}' parse mismatch")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"namecoin_prefix_scripts.positive#{item['id']}", ok_np, "PASS" if ok_np else "REFUSE")
             checked += 1
         for item in v["namecoin_prefix_scripts"]["negative"]:
+            got_nn: str | None = None
             try:
                 sl.parse_name_output(bytes.fromhex(item["script_hex"]))
                 errors.append(f"ledger namecoin negative '{item['id']}' unexpectedly parsed")
             except ValueError as exc:
-                if str(exc) != item["expected_refusal"]:
+                got_nn = str(exc)
+                if got_nn != item["expected_refusal"]:
                     errors.append(f"ledger namecoin negative '{item['id']}' wrong refusal: {exc}")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"namecoin_prefix_scripts.negative#{item['id']}", got_nn == item["expected_refusal"], "REFUSE" if got_nn else "PASS", got_nn)
             checked += 1
         for item in v["opreturn_frames"]:
             dec = sl.decode_opreturn(bytes.fromhex(item["script_hex"]))
-            if dec != item["decoded"]:
+            ok_op = dec == item["decoded"]
+            if not ok_op:
                 errors.append(f"ledger opreturn '{item['id']}' decode mismatch")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"opreturn_frames#{item['id']}", ok_op, "PASS" if ok_op else "REFUSE")
             checked += 1
         for item in v["opreturn_negative"]:
+            got_opn: str | None = None
             try:
                 sl.decode_opreturn(bytes.fromhex(item["script_hex"]))
                 errors.append(f"ledger opreturn negative '{item['id']}' unexpectedly decoded")
             except ValueError as exc:
-                if str(exc) != item["expected_refusal"]:
+                got_opn = str(exc)
+                if got_opn != item["expected_refusal"]:
                     errors.append(f"ledger opreturn negative '{item['id']}' wrong refusal: {exc}")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"opreturn_negative#{item['id']}", got_opn == item["expected_refusal"], "REFUSE" if got_opn else "PASS", got_opn)
             checked += 1
         for item in v.get("opreturn_criticality", []):
             dec_c = sl.decode_opreturn_with_criticality(bytes.fromhex(item["script_hex"]))
-            if dec_c != item["decoded"]:
+            ok_oc = dec_c == item["decoded"]
+            if not ok_oc:
                 errors.append(f"ledger opreturn_criticality '{item['id']}' mismatch")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"opreturn_criticality#{item['id']}", ok_oc, "PASS" if ok_oc else "REFUSE")
             checked += 1
         for item in v.get("opreturn_ignored", []):
-            if sl.is_slnk_opreturn(bytes.fromhex(item["script_hex"])):
+            is_slnk_i = sl.is_slnk_opreturn(bytes.fromhex(item["script_hex"]))
+            if is_slnk_i:
                 errors.append(f"ledger opreturn_ignored '{item['id']}' unexpectedly matched SLNK")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"opreturn_ignored#{item['id']}", not is_slnk_i, "PASS" if not is_slnk_i else "REFUSE")
             checked += 1
         for item in v.get("namecoin_consensus_retargets", {}).get("mainnet_archival", []):
             h_rt = int(item["height"])
-            if sl.namecoin_retarget_ancestor_height(h_rt, network="main") != int(item["ancestor_height"]):
+            ok_rt1 = sl.namecoin_retarget_ancestor_height(h_rt, network="main") == int(item["ancestor_height"])
+            if not ok_rt1:
                 errors.append(f"ledger retarget {h_rt} ancestor height mismatch")
             got_nb = sl.compute_namecoin_next_bits(int(item["prev_bits_hex"], 16), int(item["epoch_start_time"]), int(item["prev_block_time"]), network="main")
-            if f"{got_nb:08x}" != item["expected_next_bits_hex"]:
+            ok_rt2 = f"{got_nb:08x}" == item["expected_next_bits_hex"]
+            if not ok_rt2:
                 errors.append(f"ledger retarget {h_rt} next bits mismatch: {got_nb:08x} != {item['expected_next_bits_hex']}")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"namecoin_consensus_retargets#{h_rt}", ok_rt1 and ok_rt2, "PASS" if (ok_rt1 and ok_rt2) else "REFUSE")
             checked += 2
         for item in v.get("mainnet_auxpow_archival", []):
             ok_ap = sl.verify_namecoin_auxpow(
@@ -967,19 +1148,34 @@ def verify_all_vectors(
                 network=item.get("network", "main"),
                 height=int(item["height"]),
             )
-            if ok_ap is not bool(item["expected_valid"]):
+            ok_ap_match = ok_ap is bool(item["expected_valid"])
+            if not ok_ap_match:
                 errors.append(f"ledger mainnet_auxpow_archival '{item['id']}' expected {item['expected_valid']}, got {ok_ap}")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"mainnet_auxpow_archival#{item['id']}", ok_ap_match, "PASS" if ok_ap else "REFUSE", "" if ok_ap else "TICKET_PROOF_INVALID")
+            checked += 1
+        for item in v.get("cast_to_bool_checks", []):
+            got_cb = sl.parse_selector_bool(item["item_hex"])
+            ok_cb = got_cb is bool(item["expected_bool"])
+            if not ok_cb:
+                errors.append(f"ledger cast_to_bool_checks '{item['id']}' expected {item['expected_bool']}, got {got_cb}")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"cast_to_bool_checks#{item['id']}", ok_cb, "PASS" if ok_cb else "REFUSE")
             checked += 1
         mb = v["merkle_batch_0x02"]
         root, _ = sl.build_merkle_tree(mb["unsorted_input_digests"])
-        if root != mb["merkle_root"]:
+        ok_mbr = root == mb["merkle_root"]
+        if not ok_mbr:
             errors.append("ledger merkle_batch_0x02 root mismatch")
-        for pf in mb["proofs"]:
-            if not sl.verify_merkle_proof(pf):
+        _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", "merkle_batch_0x02#root", ok_mbr, "PASS" if ok_mbr else "REFUSE")
+        for idx_mb, pf in enumerate(mb["proofs"]):
+            ok_pf = sl.verify_merkle_proof(pf)
+            if not ok_pf:
                 errors.append("ledger merkle_batch_0x02 valid proof failed verification")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"merkle_batch_0x02#proof-{idx_mb}", ok_pf, "PASS" if ok_pf else "REFUSE")
             checked += 1
-        if sl.verify_merkle_proof(mb["negative_tampered_proof"]):
+        ok_tamp = not sl.verify_merkle_proof(mb["negative_tampered_proof"])
+        if not ok_tamp:
             errors.append("ledger merkle_batch_0x02 tampered proof unexpectedly verified")
+        _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", "merkle_batch_0x02#negative_tampered_proof", ok_tamp, "REFUSE" if ok_tamp else "PASS", "CHAIN_FRAME_INVALID" if ok_tamp else "")
         checked += 1
 
     if fail_fast and errors:
@@ -989,28 +1185,40 @@ def verify_all_vectors(
     if "constraints-and-schemas.json" in vectors:
         v = vectors["constraints-and-schemas.json"]
         for c in v["predicate_matches"]:
-            if sl.match_predicate(c["pred"], c["arg"]) is not c["expected"]:
+            got_pm = sl.match_predicate(c["pred"], c["arg"])
+            ok_pm = got_pm is c["expected"]
+            if not ok_pm:
                 errors.append(f"constraint match '{c['id']}' failed")
+            _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_matches#{c['id']}", ok_pm, "PASS" if got_pm else "REFUSE")
             checked += 1
         for c in v["predicate_narrowing"]:
-            if sl.narrows_predicate(c["child"], c["parent"]) is not c["expected"]:
+            got_pn = sl.narrows_predicate(c["child"], c["parent"])
+            ok_pn = got_pn is c["expected"]
+            if not ok_pn:
                 errors.append(f"constraint narrowing '{c['id']}' failed")
+            _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_narrowing#{c['id']}", ok_pn, "PASS" if got_pn else "REFUSE", "" if got_pn else "GRANT_CHILD_WIDER")
             checked += 1
         t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
         for neg in v.get("negative_semantic_fixtures", []):
             ok_w, code_w = t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
             if neg["expected_refusal"] == "GRANT_TEXT_FORBIDDEN":
                 # Wire-valid; text ban enforced at Step 11c by mechanical effect executors
-                if not ok_w or "terms_text" not in neg["object"]["payload"]:
+                ok_ns = bool(ok_w and "terms_text" in neg["object"]["payload"])
+                if not ok_ns:
                     errors.append(f"semantic fixture '{neg['id']}' unexpected wire failure {code_w}")
+                _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"negative_semantic_fixtures#{neg['id']}", ok_ns, "PASS" if ok_w else "REFUSE", None if ok_w else str(code_w))
             else:
-                if ok_w or code_w != neg["expected_refusal"]:
+                ok_ns = (not ok_w) and code_w == neg["expected_refusal"]
+                if not ok_ns:
                     errors.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
+                _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"negative_semantic_fixtures#{neg['id']}", ok_ns, "PASS" if ok_w else "REFUSE", None if ok_w else str(code_w))
             checked += 1
         for gc in v.get("negative_guardian_consistency_fixtures", []):
             ok_gc, code_gc = sl.check_guardian_policy_consistency(gc["guardian_policy"], prev_roster=gc.get("prev_roster"))
-            if ok_gc or code_gc != gc["expected_refusal"]:
+            ok_g_m = (not ok_gc) and code_gc == gc["expected_refusal"]
+            if not ok_g_m:
                 errors.append(f"guardian consistency fixture '{gc['id']}' expected {gc['expected_refusal']}, got {(ok_gc, code_gc)}")
+            _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"negative_guardian_consistency_fixtures#{gc['id']}", ok_g_m, "PASS" if ok_gc else "REFUSE", None if ok_gc else str(code_gc))
             checked += 1
 
     if fail_fast and errors:
@@ -1071,7 +1279,13 @@ def verify_all_vectors(
 
     # 5. Live executable Reference Verifier Core replay + security conformance + verifier mutations!
     exec_checks, covered_cnt, mutations_killed = execute_traces_and_matrix(
-        vectors, registered_codes, require_jsonschema, errors, fail_fast=fail_fast
+        vectors,
+        registered_codes,
+        require_jsonschema,
+        errors,
+        fail_fast=fail_fast,
+        include_mutation_tests=include_mutation_tests,
+        ndjson_rows=ndjson_rows,
     )
     return checked, exec_checks, covered_cnt, mutations_killed
 
@@ -1102,6 +1316,8 @@ def verify_jsonschema(
     require: bool,
     errors: list[str],
     warnings: list[str],
+    *,
+    ndjson_rows: list[dict[str, Any]] | None = None,
 ) -> tuple[bool, int]:
     try:
         from jsonschema import Draft202012Validator
@@ -1168,12 +1384,25 @@ def verify_jsonschema(
         for neg in vdoc.get("negative_schema_fixtures", []):
             val = get_validator(neg["schema"])
             errs = list(val.iter_errors(neg["object"]))
+            ok_neg_s = bool(errs)
             if not errs:
                 errors.append(f"Negative schema fixture '{neg['id']}' in {vname} unexpectedly PASSED {neg['schema']}")
-            if "expected_refusal" in neg:
+            got_rc_nf: str | None = "WIRE_MEMBER" if errs else ""
+            if "expected_refusal" in neg and isinstance(neg.get("object"), dict) and "type" in neg["object"]:
                 ok_nw, code_nw = t1v_neg.verify_wire_bytes(sl.jcs_encode(neg["object"]))
+                got_rc_nf = "" if ok_nw else str(code_nw)
                 if ok_nw or code_nw != neg["expected_refusal"]:
+                    ok_neg_s = False
                     errors.append(f"Negative schema fixture '{neg['id']}' in {vname}: expected refusal {neg['expected_refusal']}, verifier computed {(ok_nw, code_nw)}")
+            _emit_ndjson_row(ndjson_rows, vname, f"negative_schema_fixtures#{neg['id']}", ok_neg_s, "REFUSE" if got_rc_nf else "PASS", got_rc_nf)
+            validated += 1
+        for neg_cv in vdoc.get("negative_chainview_schema_fixtures", []):
+            val_ncv = get_validator(neg_cv.get("schema", "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"))
+            errs_ncv = list(val_ncv.iter_errors(neg_cv["object"]))
+            ok_ncv = bool(errs_ncv)
+            if not errs_ncv:
+                errors.append(f"Negative ChainView schema fixture '{neg_cv['id']}' in {vname} unexpectedly PASSED schema")
+            _emit_ndjson_row(ndjson_rows, vname, f"negative_chainview_schema_fixtures#{neg_cv['id']}", ok_ncv, "REFUSE" if ok_ncv else "PASS", "CHAIN_UNHEALTHY" if ok_ncv else "")
             validated += 1
         # Validate EVERY recognizable typed object inside non-WIRE_* refusal-coverage-matrix cases,
         # AND validate the entire suite document against closed schemas/runner-contract.schema.json!
@@ -1277,7 +1506,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="SealLink specification consistency, schema, and executable verifier linter.")
     parser.add_argument("--require-jsonschema", action="store_true", help="Fail if 'jsonschema' package is unavailable.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
-    parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() suites and validate strictly against published vectors/*.json + schemas/ (D19-DEC-10B).")
+    parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
+    parser.add_argument("--emit-ndjson", default=None, metavar="PATH", help="Write canonical Restricted-JCS LF-terminated NDJSON conformance results across all 9 suites to PATH (vectors/RUNNERS.md §7).")
     args = parser.parse_args()
 
     errors: list[str] = []
@@ -1333,38 +1563,49 @@ def main() -> int:
         for act in registries["opreturn-actions.json"].get("actions", []):
             non_refusal_ids.add(act["name"])
 
-    # 2. Load schemas & validate all $refs
+    # 2. Load schemas & conformance/schemas/*.schema.json and validate all $refs (D20-DEC-10)
     schemas: dict[str, dict[str, Any]] = {}
     for p in sorted((ROOT / "schemas").glob("*.schema.json")):
         data = load_json(p, errors)
         if data is not None:
             schemas[p.name] = data
+    conformance_schemas: dict[str, dict[str, Any]] = {}
+    for p in sorted((ROOT / "conformance" / "schemas").glob("*.schema.json")):
+        data = load_json(p, errors)
+        if data is not None:
+            conformance_schemas[p.name] = data
+    all_audit_schemas: list[tuple[str, str, dict[str, Any]]] = (
+        [(f"schemas/{k}", k, v) for k, v in sorted(schemas.items())]
+        + [(f"conformance/schemas/{k}", k, v) for k, v in sorted(conformance_schemas.items())]
+    )
 
-    # 2b. Portable regex audit across all schemas (B5: forbid {m,n}/{n} quantifiers > 1000 incompatible with Go RE2 / Rust regex)
-    def _audit_portable_regex(node: Any, sname: str, path: str = "#") -> None:
+    # 2b. Portable regex audit across all schemas & conformance/schemas (B5 + D20-DEC-10: forbid {m,n}/{n} quantifiers > 1000 incompatible with Go RE2 / Rust regex)
+    def _audit_portable_regex(node: Any, srel: str, path: str = "#") -> None:
         if isinstance(node, dict):
             pat = node.get("pattern")
             if isinstance(pat, str):
                 for m_q in re.finditer(r"\{(\d+)(?:,(\d*))?\}", pat):
                     hi_s = m_q.group(2) if m_q.group(2) is not None else m_q.group(1)
                     if hi_s and int(hi_s) > 1000:
-                        errors.append(f"Non-portable regex quantifier '{m_q.group(0)}' (> 1000, breaks Go RE2) in schemas/{sname}{path}: {pat!r}")
+                        errors.append(f"Non-portable regex quantifier '{m_q.group(0)}' (> 1000, breaks Go RE2) in {srel}{path}: {pat!r}")
             for k_s, v_s in node.items():
                 if k_s == "patternProperties" and isinstance(v_s, dict):
                     for pk_s, pv_s in v_s.items():
                         for m_q in re.finditer(r"\{(\d+)(?:,(\d*))?\}", pk_s):
                             hi_s = m_q.group(2) if m_q.group(2) is not None else m_q.group(1)
                             if hi_s and int(hi_s) > 1000:
-                                errors.append(f"Non-portable patternProperties regex quantifier in schemas/{sname}{path}: {pk_s!r}")
-                        _audit_portable_regex(pv_s, sname, f"{path}/patternProperties/{pk_s}")
+                                errors.append(f"Non-portable patternProperties regex quantifier in {srel}{path}: {pk_s!r}")
+                        _audit_portable_regex(pv_s, srel, f"{path}/patternProperties/{pk_s}")
                 else:
-                    _audit_portable_regex(v_s, sname, f"{path}/{k_s}")
+                    _audit_portable_regex(v_s, srel, f"{path}/{k_s}")
         elif isinstance(node, list):
             for idx_s, it_s in enumerate(node):
-                _audit_portable_regex(it_s, sname, f"{path}/{idx_s}")
+                _audit_portable_regex(it_s, srel, f"{path}/{idx_s}")
 
-    for name, schema in schemas.items():
-        _audit_portable_regex(schema, name)
+    all_schema_by_name = dict(schemas)
+    all_schema_by_name.update(conformance_schemas)
+    for srel, name, schema in all_audit_schemas:
+        _audit_portable_regex(schema, srel)
         refs: list[str] = []
         walk_refs(schema, refs)
         for ref in refs:
@@ -1373,12 +1614,15 @@ def main() -> int:
                 ptr = "#" + ptr
             else:
                 file_part, ptr = ref, "#"
-            target_name = file_part if file_part else name
-            if target_name not in schemas:
-                errors.append(f"Unresolved schema $ref '{ref}' in schemas/{name}")
+            if file_part.startswith("https://"):
+                target_name = file_part.rsplit("/", 1)[-1]
+            else:
+                target_name = file_part.rsplit("/", 1)[-1] if file_part else name
+            if target_name not in all_schema_by_name:
+                errors.append(f"Unresolved schema $ref '{ref}' in {srel}")
                 continue
-            if not resolve_pointer(schemas[target_name], ptr):
-                errors.append(f"Unresolved JSON pointer '{ref}' in schemas/{name}")
+            if not resolve_pointer(all_schema_by_name[target_name], ptr):
+                errors.append(f"Unresolved JSON pointer '{ref}' in {srel}")
 
     # 3. Validate object-types.json schema links & cross-registry coherence
     registered_types: set[str] = set()
@@ -1511,17 +1755,19 @@ def main() -> int:
             if c not in registered_codes:
                 errors.append(f"archive/rule-inventory.md: unregistered refusal code '{c}'")
 
-    # 5c. M-7 / F-12a: Scan Python verifier/reference refusal literals AND all vectors/*.json refusal codes against registry/refusal-codes.json!
+    # 5c. M-7 / F-12a / D20-DEC-10: Scan ALL quoted REFUSAL_PREFIXES literals across Python verifier/ref/adapter against registry/refusal-codes.json!
     py_non_refusal = set(non_refusal_ids) | {
         "OK", "ADMIT", "REFUSE", "UNCERTAIN", "ADMIT_WARD", "ADMIT_AUTONOMOUS",
         "NAME_NEW", "NAME_FIRSTUPDATE", "NAME_UPDATE", "SINGLE_USE_CONSUMED",
         "ALL_OPTIONAL_MODULES", "ACTION_PROFILES", "EMPTY_BATCH_ROOT", "EMPTY_CHECKPOINTS_ROOT",
         "SMT_EMPTY_ROOT", "P2A_SCRIPTPUBKEY", "CLAUSE_LF_PATHS", "ALLOW_LF_BY_TYPE",
     }
-    py_ref_re = re.compile(
-        r'(?:VerifierResult\(\s*"REFUSE"\s*,\s*|return\s+(?:False|None|\"revoked\"|\"spent\"|\"burned\"|\"unconfirmed\")\s*,\s*|raise\s+ValueError\(\s*)"([A-Z][A-Z0-9_]{3,})"'
-    )
-    for py_path in (ROOT / "tools" / "seallink_verifier.py", ROOT / "tools" / "seallink_ref.py"):
+    py_ref_re = re.compile(r"""['"]((?:""" + "|".join(REFUSAL_PREFIXES) + r""")[A-Z0-9_]+)['"]""")
+    for py_path in (
+        ROOT / "tools" / "seallink_verifier.py",
+        ROOT / "tools" / "seallink_ref.py",
+        ROOT / "tools" / "nc_rpc_adapter.py",
+    ):
         if py_path.exists():
             py_txt = py_path.read_text(encoding="utf-8")
             for ln_no, line in enumerate(py_txt.splitlines(), 1):
@@ -1618,7 +1864,7 @@ def main() -> int:
             for idx_c, it_c in enumerate(node):
                 _audit_closed_objects(it_c, sname, f"{path}[{idx_c}]")
 
-    for sname_c, sdoc_c in schemas.items():
+    for _srel_c, sname_c, sdoc_c in all_audit_schemas:
         _audit_closed_objects(sdoc_c, sname_c)
 
     # (c2) D18-B12 / D19-DEC-10A: Inspect ALL 58 runner schemas in MatrixCase/SecurityCase allOf -> then.properties.inputs
@@ -1672,7 +1918,7 @@ def main() -> int:
             if isinstance(ot_n, str):
                 ot_by_name[ot_n] = ot_e
             mb = ot_e.get("max_bytes")
-            if not isinstance(mb, int) or mb <= 0 or mb > 1048576:
+            if not isinstance(mb, int) or mb <= 0 or mb > 4194304:
                 errors.append(f"R17-8 H-3: registry/object-types.json '{ot_n}' invalid max_bytes={mb!r}")
             if ot_n == "seallink-log-checkpoint/1" and "checkpoint_object_ids" in json.dumps(ot_e):
                 errors.append("D18-B02: registry/object-types.json still references stale checkpoint_object_ids")
@@ -1778,16 +2024,22 @@ def main() -> int:
         errors.append(f"Inconsistent version strings across registry/*.json: {reg_versions}")
     cur_ver = next(iter(reg_versions.values()), "")
     if cur_ver:
-        for sname, sdoc in schemas.items():
+        for srel_v, sname, sdoc in all_audit_schemas:
             sid = sdoc.get("$id", "")
-            if f"/releases/v{cur_ver}/schemas/{sname}" not in sid:
-                errors.append(f"schemas/{sname}: $id '{sid}' does not match current version v{cur_ver}")
+            expected_sub = f"/releases/v{cur_ver}/{srel_v}"
+            if expected_sub not in sid:
+                errors.append(f"{srel_v}: $id '{sid}' does not match current version v{cur_ver} (expected '{expected_sub}')")
+            ext_refs: list[str] = []
+            walk_refs(sdoc, ext_refs)
+            for er_ref in ext_refs:
+                if er_ref.startswith("https://seallink.org/releases/v") and f"/releases/v{cur_ver}/" not in er_ref:
+                    errors.append(f"{srel_v}: stale $ref version '{er_ref}' (expected v{cur_ver})")
         ver_check_files = list(normative_files) + [ROOT / "CONFORMANCE.md", ROOT / "vectors" / "RUNNERS.md"] + sorted((ROOT / "guides").glob("*.md"))
         for vpath in ver_check_files:
             if not vpath.exists():
                 continue
             vtxt = vpath.read_text(encoding="utf-8")
-            for m in re.finditer(r"\b1\.0\.0-draft\.\d+\b", vtxt):
+            for m in re.finditer(r"\b1\.0\.0-(?:draft\.\d+|rc\.?\d+)\b", vtxt):
                 if m.group(0) != cur_ver:
                     errors.append(f"{vpath.relative_to(ROOT)}: stale protocol version '{m.group(0)}' (expected '{cur_ver}')")
                     break
@@ -1831,7 +2083,7 @@ def main() -> int:
     for vname_r, vdoc_r in vectors.items():
         _audit_vector_refusals(vdoc_r, vname_r)
 
-    # 7c. D18-DEC-4 / D19-DEC-10A: Strict ChainView Physical-Consistency & Witness Profile W Gate!
+    # 7c. D18-DEC-4 / D19-DEC-10A / D20-FIX-19: Strict ChainView Physical-Consistency & Witness Profile W Gate!
     def _audit_chainview_integrity(
         ch_d: dict[str, Any],
         ctx: str,
@@ -1841,24 +2093,42 @@ def main() -> int:
         allow_bad_prevout: bool = False,
     ) -> None:
         blocks = ch_d.get("blocks")
+        th = ch_d.get("tip_hash")
+        th_h = ch_d.get("tip_height")
+        valid_tip_h = isinstance(th_h, int) and not isinstance(th_h, bool)
         if not allow_bad_blocks and isinstance(blocks, dict):
             vals = list(blocks.values())
             if len(set(vals)) != len(vals):
-                errors.append(f"D19-DEC-10A physical consistency ({ctx}): blocks maps two distinct hashes to the same height")
-            th = ch_d.get("tip_hash")
-            th_h = ch_d.get("tip_height")
-            if isinstance(th, str) and isinstance(th_h, int) and th in blocks and blocks[th] != th_h:
-                errors.append(f"D19-DEC-10A physical consistency ({ctx}): blocks[tip_hash]={blocks[th]} != tip_height={th_h}")
+                errors.append(f"D20-FIX-19 physical consistency ({ctx}): blocks maps two distinct hashes to the same height")
+            if isinstance(th, str) and valid_tip_h and th in blocks and blocks[th] != th_h:
+                errors.append(f"D20-FIX-19 physical consistency ({ctx}): blocks[tip_hash]={blocks[th]} != tip_height={th_h}")
+            if is_positive and valid_tip_h:
+                for b_hk, b_hv in blocks.items():
+                    if isinstance(b_hv, int) and not isinstance(b_hv, bool) and b_hv > th_h:
+                        errors.append(f"D20-FIX-19 physical consistency ({ctx}): future active block {str(b_hk)[:12]} at h={b_hv} > tip_height={th_h}")
+        if is_positive and not allow_bad_blocks and valid_tip_h and isinstance(th, str):
+            ob = ch_d.get("observation_bracket")
+            if isinstance(ob, dict):
+                for bk_k in ("start", "end"):
+                    ep_b = ob.get(bk_k)
+                    if isinstance(ep_b, dict):
+                        if ep_b.get("height") != th_h or ep_b.get("hash") != th:
+                            errors.append(
+                                f"D20-FIX-19 physical consistency ({ctx}): observation_bracket.{bk_k}="
+                                f"({ep_b.get('height')},{str(ep_b.get('hash'))[:12]}) != tip=({th_h},{th[:12]})"
+                            )
         txs = ch_d.get("txs")
         if not isinstance(txs, dict):
             return
         # Track physical-chain invariants across positive fixtures:
         #   (1) <=1 confirmed spender per (txid, vout)
-        #   (2) funding_h < spend_h on every confirmed spend
-        #   (3) single MTP (block_time) per height across block_times, txs, names, name_registrations
-        #   (4) single confirming block (height, hash) per txid
+        #   (2) funding_h <= spend_h on every confirmed spend (acyclic if equal) & no confirmed spend of mempool parent
+        #   (3) single monotonic MTP(11) per height across tip_median_time_past, block_times, txs, names, name_registrations
+        #   (4) single confirming block (height, hash) per txid, confirmed_height <= tip_height
         #   (5) single scriptPubKey per outpoint between txs and names/name_registrations
         #   (6) materialized indexed zero-value outputs[] (no bare opreturn_hex shortcuts)
+        #   (7) bidirectional spent_by_txid <-> inputs[] parity + temporal h_spender >= h_output
+        #   (8) name_history <-> txs parity (opreturn_hex, prev_input, linearity, concrete owner_policy)
         confirmed_spenders: dict[tuple[str, int], str] = {}
         same_h_deps: dict[str, set[str]] = {}
         mtp_by_height: dict[int, int] = {}
@@ -1871,6 +2141,13 @@ def main() -> int:
                         mtp_by_height[int(hk_bt)] = hv_bt
                     except ValueError:
                         pass
+        tip_mtp = ch_d.get("tip_median_time_past")
+        if is_positive and valid_tip_h and isinstance(tip_mtp, int) and not isinstance(tip_mtp, bool):
+            prev_tmtp = mtp_by_height.get(th_h)
+            if prev_tmtp is not None and prev_tmtp != tip_mtp:
+                errors.append(f"D20-FIX-19 physical consistency ({ctx}): conflicting tip_median_time_past at h={th_h} ({tip_mtp} != {prev_tmtp})")
+            else:
+                mtp_by_height[th_h] = tip_mtp
         for txid_k, tx_v in txs.items():
             if not isinstance(tx_v, dict):
                 continue
@@ -1878,31 +2155,55 @@ def main() -> int:
             tx_confirmed = isinstance(tx_h, int) and not isinstance(tx_h, bool)
             tx_bh = tx_v.get("block_hash")
             if is_positive and "opreturn_hex" in tx_v:
-                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}): positive fixture MUST use indexed outputs[] instead of bare opreturn_hex")
+                errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): positive fixture MUST use indexed outputs[] instead of bare opreturn_hex")
             if is_positive and tx_confirmed:
+                if not allow_bad_blocks and valid_tip_h and tx_h > th_h:
+                    errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): confirmed_height={tx_h} > tip_height={th_h}")
                 if isinstance(tx_bh, str):
                     tx_block_loc[txid_k] = (tx_h, tx_bh)
                     if not allow_bad_blocks and isinstance(blocks, dict) and blocks.get(tx_bh) != tx_h:
-                        errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}): block_hash not bound to confirmed_height={tx_h} in blocks")
+                        errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): block_hash not bound to confirmed_height={tx_h} in blocks")
                 tx_bt = tx_v.get("block_time")
                 if isinstance(tx_bt, int) and not isinstance(tx_bt, bool):
                     prev_bt = mtp_by_height.get(tx_h)
                     if prev_bt is not None and prev_bt != tx_bt:
-                        errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}): conflicting MTP at h={tx_h} ({tx_bt} != {prev_bt})")
+                        errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): conflicting MTP at h={tx_h} ({tx_bt} != {prev_bt})")
                     else:
                         mtp_by_height[tx_h] = tx_bt
             outs_m = tx_v.get("outputs") if isinstance(tx_v.get("outputs"), dict) else {}
-            if is_positive:
-                for vk_o, ov_o in outs_m.items():
-                    if not isinstance(ov_o, dict):
-                        continue
+            for vk_o, ov_o in outs_m.items():
+                if not isinstance(ov_o, dict):
+                    continue
+                if is_positive:
                     spk_o = ov_o.get("script_pubkey_hex")
                     if isinstance(spk_o, str) and spk_o.startswith("6a"):
                         try:
                             if sl.is_slnk_opreturn(bytes.fromhex(spk_o)) and ov_o.get("value_sat") != 0:
-                                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}:{vk_o}): SLNK OP_RETURN must have value_sat == 0")
+                                errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}:{vk_o}): SLNK OP_RETURN must have value_sat == 0")
                         except ValueError:
                             pass
+                sp_ref = ov_o.get("spent_by_txid")
+                if not allow_bad_prevout and isinstance(sp_ref, str) and sp_ref in txs and isinstance(txs[sp_ref], dict):
+                    sp_tx = txs[sp_ref]
+                    sp_h = sp_tx.get("confirmed_height")
+                    if tx_confirmed and isinstance(sp_h, int) and not isinstance(sp_h, bool) and sp_h < tx_h:
+                        errors.append(
+                            f"D20-FIX-19 physical consistency ({ctx} {txid_k[:12]}:{vk_o}): temporal ORPHAN_SPENT_BY h_spender={sp_h} < h_output={tx_h}"
+                        )
+                    if is_positive:
+                        sp_inps = sp_tx.get("inputs")
+                        if isinstance(sp_inps, list) and len(sp_inps) > 0:
+                            try:
+                                vk_int = int(vk_o)
+                            except ValueError:
+                                vk_int = -1
+                            if not any(
+                                isinstance(si, dict) and si.get("prev_txid") == txid_k and si.get("prev_vout") == vk_int
+                                for si in sp_inps
+                            ):
+                                errors.append(
+                                    f"D20-FIX-19 physical consistency ({ctx} {txid_k[:12]}:{vk_o}): spent_by_txid={sp_ref[:12]} has no matching input"
+                                )
             if not allow_bad_prevout:
                 for inp_i, inp_v in enumerate(tx_v.get("inputs") or []):
                     if not isinstance(inp_v, dict):
@@ -1910,28 +2211,36 @@ def main() -> int:
                     ptx_id = inp_v.get("prev_txid")
                     pv_i = inp_v.get("prev_vout")
                     in_spk = inp_v.get("prevout_script_pubkey_hex")
-                    if isinstance(ptx_id, str) and ptx_id in txs and isinstance(in_spk, str):
-                        p_outs = txs[ptx_id].get("outputs") if isinstance(txs[ptx_id], dict) else None
-                        if isinstance(p_outs, dict) and str(pv_i) in p_outs:
-                            out_spk = p_outs[str(pv_i)].get("script_pubkey_hex")
-                            if isinstance(out_spk, str) and out_spk != in_spk:
-                                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): prevout_script_pubkey_hex disagrees with funding tx output")
+                    if isinstance(ptx_id, str) and ptx_id in txs and isinstance(txs[ptx_id], dict):
+                        ptx_obj = txs[ptx_id]
+                        p_outs = ptx_obj.get("outputs")
+                        if isinstance(p_outs, dict) and str(pv_i) in p_outs and isinstance(p_outs[str(pv_i)], dict):
+                            p_out_obj = p_outs[str(pv_i)]
+                            out_spk = p_out_obj.get("script_pubkey_hex")
+                            if isinstance(in_spk, str) and isinstance(out_spk, str) and out_spk != in_spk:
+                                errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): prevout_script_pubkey_hex disagrees with funding tx output")
+                            if is_positive and tx_confirmed and p_out_obj.get("spent_by_txid") != txid_k:
+                                errors.append(
+                                    f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): consumed output {ptx_id[:12]}:{pv_i} has spent_by_txid={p_out_obj.get('spent_by_txid')!r} != {txid_k[:12]}"
+                                )
+                        if is_positive and tx_confirmed:
+                            ph = ptx_obj.get("confirmed_height")
+                            if ptx_obj.get("in_mempool") is True and not (isinstance(ph, int) and not isinstance(ph, bool)):
+                                errors.append(
+                                    f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): confirmed tx spends unconfirmed mempool parent {ptx_id[:12]}"
+                                )
+                            if isinstance(ph, int) and not isinstance(ph, bool):
+                                if ph > tx_h:
+                                    errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): future-funded prevout {ptx_id[:12]}:{pv_i} at h={ph} > spend h={tx_h}")
+                                elif ph == tx_h:
+                                    same_h_deps.setdefault(txid_k, set()).add(ptx_id)
                     if is_positive and tx_confirmed and isinstance(ptx_id, str) and isinstance(pv_i, int) and not isinstance(pv_i, bool):
                         op_key = (ptx_id, pv_i)
                         prior_sp = confirmed_spenders.get(op_key)
                         if prior_sp is not None and prior_sp != txid_k:
-                            errors.append(f"D19-DEC-10A physical consistency ({ctx}): confirmed double spend of {ptx_id[:12]}:{pv_i} by {prior_sp[:12]} and {txid_k[:12]}")
+                            errors.append(f"D20-FIX-19 physical consistency ({ctx}): confirmed double spend of {ptx_id[:12]}:{pv_i} by {prior_sp[:12]} and {txid_k[:12]}")
                         else:
                             confirmed_spenders[op_key] = txid_k
-                        ptx_obj = txs.get(ptx_id)
-                        if isinstance(ptx_obj, dict):
-                            ph = ptx_obj.get("confirmed_height")
-                            if isinstance(ph, int) and not isinstance(ph, bool):
-                                if ph > tx_h:
-                                    errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): future-funded prevout {ptx_id[:12]}:{pv_i} at h={ph} > spend h={tx_h}")
-                                elif ph == tx_h:
-                                    # Same-block parent->child spend is consensus-valid in Bitcoin/Namecoin iff acyclic!
-                                    same_h_deps.setdefault(txid_k, set()).add(ptx_id)
             if is_positive and tx_confirmed:
                 has_slnk_out = False
                 for ov in outs_m.values():
@@ -1943,7 +2252,7 @@ def main() -> int:
                         except ValueError:
                             pass
                 if has_slnk_out and not (isinstance(tx_v.get("inputs"), list) and len(tx_v["inputs"]) >= 1):
-                    errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {txid_k[:12]}): positive Profile-W SLNK tx missing non-empty inputs[]")
+                    errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): positive Profile-W SLNK tx missing non-empty inputs[]")
         # Reject any same-block dependency cycle (tx_A -> tx_B -> tx_A at identical confirmed_height)
         if is_positive and same_h_deps:
             vis_state: dict[str, int] = {}
@@ -1957,7 +2266,7 @@ def main() -> int:
                 return False
             for n_tx in sorted(same_h_deps.keys()):
                 if vis_state.get(n_tx, 0) == 0 and _has_cycle(n_tx):
-                    errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {n_tx[:12]}): cyclic same-block input dependency")
+                    errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {n_tx[:12]}): cyclic same-block input dependency")
         # Cross-check names & name_registrations against txs & blocks & block_times on positive snapshots
         if is_positive:
             all_nrecs: list[dict[str, Any]] = []
@@ -1968,7 +2277,8 @@ def main() -> int:
                     if isinstance(lins, list):
                         all_nrecs.extend(nr for nr in lins if isinstance(nr, dict))
             for nr in all_nrecs:
-                for u in nr.get("updates", []):
+                upds_nr = nr.get("updates", [])
+                for u_idx, u in enumerate(upds_nr):
                     if not isinstance(u, dict):
                         continue
                     utx = u.get("txid")
@@ -1978,24 +2288,83 @@ def main() -> int:
                     ubt = u.get("block_time")
                     uspk = u.get("output_script_hex")
                     if isinstance(uh, int) and not isinstance(uh, bool):
+                        if not allow_bad_blocks and valid_tip_h and uh > th_h:
+                            errors.append(f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): confirmed_height={uh} > tip_height={th_h}")
                         if isinstance(ubt, int) and not isinstance(ubt, bool):
                             prev_bt = mtp_by_height.get(uh)
                             if prev_bt is not None and prev_bt != ubt:
-                                errors.append(f"D19-DEC-10A physical consistency ({ctx} name tx {str(utx)[:12]}): conflicting MTP at h={uh} ({ubt} != {prev_bt})")
+                                errors.append(f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): conflicting MTP at h={uh} ({ubt} != {prev_bt})")
                             else:
                                 mtp_by_height[uh] = ubt
                         if isinstance(utx, str) and isinstance(ubh, str):
                             prior_loc = tx_block_loc.get(utx)
                             if prior_loc is not None and prior_loc != (uh, ubh):
-                                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {utx[:12]}): conflicting block between txs and names ({prior_loc} != {(uh, ubh)})")
+                                errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {utx[:12]}): conflicting block between txs and names ({prior_loc} != {(uh, ubh)})")
                             else:
                                 tx_block_loc[utx] = (uh, ubh)
-                    if isinstance(utx, str) and utx in txs and isinstance(uv, int) and isinstance(uspk, str):
-                        t_outs = txs[utx].get("outputs") if isinstance(txs[utx], dict) else None
-                        if isinstance(t_outs, dict) and str(uv) in t_outs:
+                    if isinstance(utx, str) and utx in txs and isinstance(txs[utx], dict):
+                        t_obj = txs[utx]
+                        t_outs = t_obj.get("outputs") if isinstance(t_obj.get("outputs"), dict) else {}
+                        if isinstance(uv, int) and isinstance(uspk, str) and str(uv) in t_outs:
                             t_spk = t_outs[str(uv)].get("script_pubkey_hex")
                             if isinstance(t_spk, str) and t_spk != uspk:
-                                errors.append(f"D19-DEC-10A physical consistency ({ctx} tx {utx[:12]}:{uv}): scriptPubKey mismatch between txs and name update")
+                                errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {utx[:12]}:{uv}): scriptPubKey mismatch between txs and name update")
+                        u_opret = u.get("opreturn_hex")
+                        if isinstance(u_opret, str) and u_opret:
+                            has_matching_opret = any(
+                                isinstance(ov, dict) and ov.get("script_pubkey_hex") == u_opret and ov.get("value_sat") == 0
+                                for ov in t_outs.values()
+                            )
+                            if not has_matching_opret:
+                                errors.append(
+                                    f"D20-FIX-19 physical consistency ({ctx} name tx {utx[:12]}): name_history opreturn_hex missing indexed value_sat=0 output in txs"
+                                )
+                        u_pi = u.get("prev_input")
+                        if not allow_bad_prevout and isinstance(u_pi, dict) and isinstance(u_pi.get("txid"), str) and isinstance(u_pi.get("vout"), int):
+                            t_inps = t_obj.get("inputs")
+                            if isinstance(t_inps, list) and len(t_inps) > 0:
+                                if not any(
+                                    isinstance(ti, dict) and ti.get("prev_txid") == u_pi["txid"] and ti.get("prev_vout") == u_pi["vout"]
+                                    for ti in t_inps
+                                ):
+                                    errors.append(
+                                        f"D20-FIX-19 physical consistency ({ctx} name tx {utx[:12]}): name_history prev_input {u_pi['txid'][:12]}:{u_pi['vout']} missing from txs.inputs"
+                                    )
+                    elif isinstance(u.get("opreturn_hex"), str) and u.get("opreturn_hex"):
+                        errors.append(
+                            f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): name_history opreturn_hex lacks materialized tx in txs"
+                        )
+                    # Name-coin linearity across consecutive confirmed NAME_UPDATE entries
+                    if u_idx >= 1 and not allow_bad_prevout and u.get("op") == "NAME_UPDATE":
+                        u_prev = upds_nr[u_idx - 1]
+                        u_pi_l = u.get("prev_input")
+                        if isinstance(u_prev, dict) and isinstance(u_pi_l, dict):
+                            if u_pi_l.get("txid") != u_prev.get("txid") or u_pi_l.get("vout") != u_prev.get("vout"):
+                                errors.append(
+                                    f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): broken name-coin linearity prev_input=({str(u_pi_l.get('txid'))[:12]}:{u_pi_l.get('vout')}) != prior=({str(u_prev.get('txid'))[:12]}:{u_prev.get('vout')})"
+                                )
+                    # Concrete owner_policy <-> trailing scriptPubKey parity
+                    u_pol = u.get("owner_policy")
+                    if isinstance(u_pol, dict) and u_pol.get("kind") not in (None, "unknown_unspent_spk", "unsupported_script") and isinstance(uspk, str):
+                        try:
+                            parsed_np = sl.parse_name_output_raw(bytes.fromhex(uspk))
+                            exp_trail = sl.compile_script_policy(u_pol)[0].hex()
+                            if parsed_np["trailing_script_pubkey"] != exp_trail:
+                                errors.append(
+                                    f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): owner_policy compiles to {exp_trail[:16]} != trailing_script_pubkey {parsed_np['trailing_script_pubkey'][:16]}"
+                                )
+                        except ValueError:
+                            pass
+            # Monotonic BIP-113 MTP(11): mtp[h1] <= mtp[h2] for all h1 < h2
+            if len(mtp_by_height) >= 2:
+                sorted_hs = sorted(mtp_by_height.keys())
+                for hi_idx in range(1, len(sorted_hs)):
+                    h_lo, h_hi = sorted_hs[hi_idx - 1], sorted_hs[hi_idx]
+                    if mtp_by_height[h_lo] > mtp_by_height[h_hi]:
+                        errors.append(
+                            f"D20-FIX-19 physical consistency ({ctx}): non-monotonic MTP(11) at h={h_lo} ({mtp_by_height[h_lo]}) > h={h_hi} ({mtp_by_height[h_hi]})"
+                        )
+                        break
 
     for tname_i in (
         "trace-01-mail-offline-revoke.json",
@@ -2059,27 +2428,85 @@ def main() -> int:
                     allow_bad_prevout=(code_m in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")),
                 )
 
+    ndjson_rows: list[dict[str, Any]] | None = [] if args.emit_ndjson else None
     vector_checks, exec_checks, covered_cnt, mutations_killed = verify_all_vectors(
-        vectors, registered_codes, args.require_jsonschema, errors, fail_fast=args.fail_fast
+        vectors,
+        registered_codes,
+        args.require_jsonschema,
+        errors,
+        fail_fast=args.fail_fast,
+        include_mutation_tests=not args.vectors_only,
+        ndjson_rows=ndjson_rows,
     )
 
     # 8. Draft 2020-12 metaschema & instance validation (including all semantic matrix/security fixtures!)
     if args.fail_fast and errors:
         js_ok, schema_checks = False, 0
     else:
-        js_ok, schema_checks = verify_jsonschema(schemas, vectors, args.require_jsonschema, errors, warnings)
+        js_ok, schema_checks = verify_jsonschema(
+            schemas, vectors, args.require_jsonschema, errors, warnings, ndjson_rows=ndjson_rows
+        )
 
-    # 8b. Enforce monotonic conformance floors (conformance/floor.json — blocks silent suite gutting)
+    # 8a. Canonical NDJSON conformance emission (vectors/RUNNERS.md §7, D20-DEC-10)
+    ndjson_summary = ""
+    if args.emit_ndjson and ndjson_rows is not None and not (args.fail_fast and errors):
+        _direct_suites = {
+            "constraints-and-schemas.json",
+            "ledger-scripts-and-opreturn.json",
+            "wire-jcs-and-hashes.json",
+        }
+        indexed_rows = list(enumerate(ndjson_rows))
+        indexed_rows.sort(
+            key=lambda pair: (
+                pair[1]["suite"],
+                pair[1]["id"].split("#", 1)[0] if pair[1]["suite"] in _direct_suites else "",
+                pair[0],
+            )
+        )
+        ordered_rows = [r for _, r in indexed_rows]
+        seen_keys: set[tuple[str, str]] = set()
+        for r_nd in ordered_rows:
+            k_nd = (r_nd["suite"], r_nd["id"])
+            if k_nd in seen_keys:
+                errors.append(f"Canonical NDJSON duplicate (suite, id): {k_nd}")
+            seen_keys.add(k_nd)
+        if js_ok and "runner-contract.schema.json" in schemas:
+            from jsonschema import Draft202012Validator
+            from referencing import Registry, Resource
+            from referencing.jsonschema import DRAFT202012
+            nd_res = [
+                (sd.get("$id", f"https://seallink.org/schemas/{sn}"), Resource.from_contents(sd, default_specification=DRAFT202012))
+                for sn, sd in schemas.items()
+            ]
+            nd_reg = Registry().with_resources(nd_res)
+            rc_uri = schemas["runner-contract.schema.json"].get("$id", "https://seallink.org/schemas/runner-contract.schema.json")
+            val_nd = Draft202012Validator({"$ref": f"{rc_uri}#/$defs/CanonicalNdjsonRow"}, registry=nd_reg)
+            for idx_nd, r_nd in enumerate(ordered_rows):
+                errs_nd = list(val_nd.iter_errors(r_nd))
+                if errs_nd:
+                    errors.append(f"Canonical NDJSON row[{idx_nd}] ({r_nd.get('suite')}#{r_nd.get('id')}) failed CanonicalNdjsonRow schema: {errs_nd[0].message}")
+                    break
+        nd_bytes = b"".join(sl.jcs_encode(r_nd) + b"\n" for r_nd in ordered_rows)
+        out_nd_path = Path(args.emit_ndjson)
+        out_nd_path.parent.mkdir(parents=True, exist_ok=True)
+        out_nd_path.write_bytes(nd_bytes)
+        nd_sha = hashlib.sha256(nd_bytes).hexdigest()
+        ndjson_summary = f" | NDJSON: {len(ordered_rows)} rows -> {out_nd_path} (sha256={nd_sha})"
+
+    # 8b. Enforce monotonic conformance floors (conformance/floor.json — blocks silent suite gutting, fail-closed on missing/non-int keys)
     floor_path = ROOT / "conformance" / "floor.json"
     if not floor_path.is_file():
         errors.append("Missing required conformance/floor.json")
     elif not (args.fail_fast and errors):
         floor_cfg = load_json(floor_path, errors)
         if isinstance(floor_cfg, dict):
-            req_suites = floor_cfg.get("required_vector_suites", [])
-            for req_s in req_suites:
-                if req_s not in vectors:
-                    errors.append(f"conformance/floor.json: missing required vector suite 'vectors/{req_s}'")
+            req_suites = floor_cfg.get("required_vector_suites")
+            if not isinstance(req_suites, list) or not req_suites or not all(isinstance(s, str) for s in req_suites):
+                errors.append("conformance/floor.json: required_vector_suites must be a non-empty list of strings")
+            else:
+                for req_s in req_suites:
+                    if req_s not in vectors:
+                        errors.append(f"conformance/floor.json: missing required vector suite 'vectors/{req_s}'")
             sec_cases = vectors.get("security-conformance.json", {}).get("cases", [])
             sec_refuse = sum(
                 1 for c in sec_cases if isinstance(c, dict) and c.get("expected_verdict") == "REFUSE"
@@ -2101,7 +2528,9 @@ def main() -> int:
                 floor_checks.append(("min_schema_checks", schema_checks))
             for fk, actual_v in floor_checks:
                 min_v = floor_cfg.get(fk)
-                if isinstance(min_v, int) and actual_v < min_v:
+                if not isinstance(min_v, int) or isinstance(min_v, bool):
+                    errors.append(f"conformance/floor.json: required integer floor '{fk}' is missing or non-integer ({min_v!r})")
+                elif actual_v < min_v:
                     errors.append(f"conformance/floor.json: {fk} violated (actual={actual_v} < min={min_v})")
 
     unused_codes = sorted(registered_codes - used_codes)
@@ -2116,10 +2545,11 @@ def main() -> int:
         f"{len(rule_locations)} unique rule IDs | "
         f"{len(registered_types)} object types | "
         f"{len(registered_codes)} refusal codes ({covered_cnt}/{len(registered_codes)} executed) | "
-        f"{len(schemas)} schemas | "
+        f"{len(schemas)} schemas (+{len(conformance_schemas)} conformance) | "
         f"{len(vectors)} vector suites ({vector_checks} crypto/logic checks, {exec_checks} live verifier checks, "
         f"{mutations_killed}/10 verifier mutations killed"
         + (f", {schema_checks} Draft 2020-12 schema checks)" if js_ok else ")")
+        + ndjson_summary
     )
     for w in warnings:
         print(f"WARN:  {w}")

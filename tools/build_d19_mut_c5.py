@@ -363,9 +363,14 @@ def _build_handover_fixture(
         "checkpoint_txid": l1_term_tx,
         "denials_root": l1_dr,
         "genesis_seal_outpoint": gen1_op,
+        "handover_next_policy": seal_pol,
+        "handover_next_vout": 1,
         "issuer_name": iss_name,
         "issuer_registration": iss_reg,
         "log_id": l1_lid,
+        "root_log_id": l1_lid,
+        "seq": int(l1_term_env["payload"]["seq"]),
+        "terminal": True,
     }
     return {
         "ch": ch,
@@ -821,13 +826,13 @@ def add_cases(add: Callable[..., None]) -> None:
                     "checkpoint": ho_sri["l1_term_env"],
                     "checkpoint_txid": ho_sri["l1_term_tx"],
                 },
-                "trusted_epoch_anchor": ho_sri["tea_l1"],
             },
             "notary": ho_sri["item_env"],
+            "trusted_epoch_anchor": ho_sri["tea_l1"],
         },
         "ADMIT",
         None,
-        "C5 L8576/L10313: Cross-handover StateRecordInclusion & item anchored via TrustedEpochAnchor (_epoch_anchor) admits cleanly.",
+        "D20-DEC-2 / C5: Cross-handover StateRecordInclusion & item anchored via policy-level TrustedEpochAnchor admits cleanly.",
     )
     # 2.3 _epoch_anchor with icp_sid != pt_sid (L1 has cp1 -> cp2_term; TEA pinned to cp2_term, icp points to cp1 -> kills L8582 and->or!)
     ho_sri2 = _build_handover_fixture("sri2", l1_two_cps=True, with_reinst_in_l1=True)
@@ -998,13 +1003,13 @@ def add_cases(add: Callable[..., None]) -> None:
                     "checkpoint": sri2_cp1_env,
                     "checkpoint_txid": ho_sri2["l1_cp1_tx"],
                 },
-                "trusted_epoch_anchor": tea_sri2,
             },
             "notary": sri2_l2_item,
+            "trusted_epoch_anchor": tea_sri2,
         },
         "REFUSE",
         "CHAIN_FRAME_INVALID",
-        "C5 L8582: StateRecordInclusion pointing to L1_cp1 whose sid != TrustedEpochAnchor (L1_cp2) refuses CHAIN_FRAME_INVALID.",
+        "D20-DEC-2 / C5: StateRecordInclusion pointing to L1_cp1 whose sid != policy-level TrustedEpochAnchor (L1_cp2) refuses CHAIN_FRAME_INVALID.",
     )
 
     # 2.4 StateRecordInclusion wrong role ONLY (journal root_log_id injection makes L_cred in valid_lids & anc_ok=True -> kills L8599 & L8600!)
@@ -1637,8 +1642,8 @@ def add_cases(add: Callable[..., None]) -> None:
             },
         },
         "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "C5 L9511: Mode 4 cp_next_raw_hex naming predecessor_log_id without cp_prev/cp_next/TEA refuses CHAIN_FRAME_INVALID.",
+        "WIRE_MEMBER",
+        "D20-DEC-1: Mode 4 cp_next_raw_hex omitting mandatory cp_prev/cp_prev_txid is schema-forbidden (WIRE_MEMBER).",
     )
     # 7.3 _auth_cp cp_prev network mismatch (kills L9524 or->and & L9525 refusal-return & wrong-code!)
     cp1_fnet = sl.sign_envelope(dict(eco["cp1_env"]["payload"], network="regtest"), [eco["iss_role"]["sk"]])
@@ -1702,9 +1707,9 @@ def add_cases(add: Callable[..., None]) -> None:
     assert cr4095_f is not None
     cp4096_f_p = _mk_cp_payload(
         role="notary", issuer=eco["iss_role_pin"], log_id=eco["log_id"], gen_op=eco["gen_op"],
-        seq=4096, prev_op={"txid": cp4095_f_tx, "vout": 1}, terminal=False, batch_count=0, cumulative_entries_count=50,
+        seq=4096, prev_op={"txid": cp4095_f_tx, "vout": 1}, terminal=True, batch_count=0, cumulative_entries_count=50,
         batch_root=sl.EMPTY_BATCH_ROOT, denials_root=sl.SMT_EMPTY_ROOT, checkpoints_root=cr4095_f,
-        prev_checkpoint_id=cp4095_f_sid, next_log_policy=eco["seal_pol"],
+        prev_checkpoint_id=cp4095_f_sid, handover_next_policy=eco["seal_pol"],
     )
     cp4096_f_env = sl.sign_envelope(cp4096_f_p, [eco["iss_role"]["sk"]])
     cp4096_f_sid = sl.checkpoint_state_id(cp4096_f_p)
@@ -1934,20 +1939,21 @@ def add_cases(add: Callable[..., None]) -> None:
     u_nc2_tx = _h32("nc5-u2")
     u_nc3_tx = _h32("nc5-u3")
     u_nc4_tx = _h32("nc5-u4")
-    bad_ms_pol = {"kind": "multisig", "m": 2, "pks": [eco["iss_own"]["comp"]]}
+    bad_ms_pol = {"kind": "unsupported_script", "spk_hex": "5120" + eco["iss_own"]["xonly"]}
     ch_nc5["names"][eco["iss_name"]]["updates"] = [
         u_nc0,
         u_nc1,
         {
             "block_hash": _h32("blk-nc5-u2"), "confirmed_height": 749500, "op": "NAME_UPDATE",
-            "output_script_hex": u_nc1["output_script_hex"], "owner_policy": bad_ms_pol,
+            "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex("5120" + eco["iss_own"]["xonly"]), name=eco["iss_name"].encode("utf-8"), value=b"{}").hex(),
+            "owner_policy": bad_ms_pol,
             "prev_input": {"sighash_bytes": [0x01], "txid": u_nc1["txid"], "vout": 0, "witness_policy": eco["iss_pol"]},
             "txid": u_nc2_tx, "vout": 0,
         },
         {
             "block_hash": _h32("blk-nc5-u3"), "confirmed_height": 749800, "op": "NAME_UPDATE",
             "output_script_hex": u_nc1["output_script_hex"], "owner_policy": eco["iss_pol"],
-            "prev_input": {"sighash_bytes": [0x01], "txid": u_nc2_tx, "vout": 0, "witness_policy": eco["iss_pol"]},
+            "prev_input": {"sighash_bytes": [0x01], "txid": u_nc2_tx, "vout": 0, "witness_policy": bad_ms_pol},
             "txid": u_nc3_tx, "vout": 0,
         },
         {
@@ -1958,13 +1964,19 @@ def add_cases(add: Callable[..., None]) -> None:
         },
     ]
     # (a) Non-conclusive sig window: cp1 (h=749200, absent) -> cp2 (h=749990, rev1 with bad sig) -> REFUSE CHAIN_SCRIPT_UNSUPPORTED (kills L9680!)
+    trunc_own = _kp("trunc-own")
+    trunc_role = _kp("trunc-role")
+    trunc_pol = {"kind": "key", "pk": trunc_own["comp"]}
+    trunc_reg = {"txid": _h32("trunc-reg"), "vout": 0}
+    trunc_name = "id/mc5-trunc-iss"
+    trunc_pin = {"name": trunc_name, "owner_policy": trunc_pol, "registration": trunc_reg, "role_policy": {"m": 1, "pks": [trunc_role["xonly"]]}}
     rev1_bsig = sl.sign_envelope(eco["rev1_env"]["payload"], [oth_role["sk"]])
     kv_nc_bsig = {eco["denial_key"]: sl.content_addr(rev1_bsig)}
     cp2_nc_bsig = sl.sign_envelope(dict(eco["cp2_env"]["payload"], denials_root=sl.smt_root(kv_nc_bsig)), [eco["iss_role"]["sk"]])
     ch_nc_bsig = copy.deepcopy(ch_nc5)
     ch_nc_bsig["txs"][eco["cp2_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp2_nc_bsig)).hex()
     add(
-        "d19-mc5-fraud-sigwin-nonconclusive-refuse",
+        "d19-mc5-fraud-sigwin-unsupported-script-admit",
         ["SL-CONT-012"],
         "log_fraud",
         {
@@ -1986,17 +1998,11 @@ def add_cases(add: Callable[..., None]) -> None:
                 "type": "seallink-log-fraud/1",
             },
         },
-        "REFUSE",
-        "CHAIN_SCRIPT_UNSUPPORTED",
-        "C5 L9680: Non-conclusive CHAIN_SCRIPT_UNSUPPORTED inside [h_a, h_b] signature window refuses rather than declaring fraud.",
+        "ADMIT",
+        None,
+        "D20-FIX-31(c): Intermediate unsupported_script update inside [h_a, h_b] is conclusive (cannot authorize a SealLink role key) and MUST NOT poison Mode 3 fraud proofs.",
     )
     # (b) L10011 1st or->and: struct_bad=True ONLY (rec_b issuer has history_truncated=True -> non-conclusive NAME_HISTORY_UNAVAILABLE if sig window called!)
-    trunc_own = _kp("trunc-own")
-    trunc_role = _kp("trunc-role")
-    trunc_pol = {"kind": "key", "pk": trunc_own["comp"]}
-    trunc_reg = {"txid": _h32("trunc-reg"), "vout": 0}
-    trunc_name = "id/mc5-trunc-iss"
-    trunc_pin = {"name": trunc_name, "owner_policy": trunc_pol, "registration": trunc_reg, "role_policy": {"m": 1, "pks": [trunc_role["xonly"]]}}
     reinst_sb = sl.sign_envelope(dict(eco["reinst2_env"]["payload"], issuer=trunc_pin), [trunc_role["sk"]])
     kv_a_sb = {eco["denial_key"]: eco["rev1_ca"]}
     kv_b_sb = {eco["denial_key"]: sl.content_addr(reinst_sb)}
@@ -2039,14 +2045,14 @@ def add_cases(add: Callable[..., None]) -> None:
         None,
         "C5 L10011 (1st or->and): Mode 3 struct_bad=True admits directly without calling _check_rec_sig_window.",
     )
-    # (c) L10011 2nd & 3rd or->and: broken_adj=True ONLY on 5-update ch_nc5 (bad sig so if sig window called -> REFUSE CHAIN_SCRIPT_UNSUPPORTED!)
-    reinst_ba = sl.sign_envelope(dict(eco["reinst2_env"]["payload"], prev_record_id=_h32("wrong-prev-rec-id")), [oth_role["sk"]])
+    # (c) L10011 2nd & 3rd or->and: broken_adj=True ONLY (valid signature by honest iss_role so if sig window called -> REFUSE CHAIN_FRAME_INVALID!)
+    reinst_ba = sl.sign_envelope(dict(eco["reinst2_env"]["payload"], prev_record_id=_h32("wrong-prev-rec-id")), [eco["iss_role"]["sk"]])
     kv_b_ba = {eco["denial_key"]: sl.content_addr(reinst_ba)}
     cp2_ba_env = sl.sign_envelope(
         dict(eco["cp2_env"]["payload"], checkpoints_root=sl.ckpt_leaf(1, cp1_sb_sid).hex(), denials_root=sl.smt_root(kv_b_ba), prev_checkpoint_id=cp1_sb_sid),
         [eco["iss_role"]["sk"]],
     )
-    ch_l10011_ba = copy.deepcopy(ch_nc5)
+    ch_l10011_ba = copy.deepcopy(eco["chain_at_cp2"])
     ch_l10011_ba["txs"][eco["cp1_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp1_sb_env)).hex()
     ch_l10011_ba["txs"][eco["cp2_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp2_ba_env)).hex()
     add(
@@ -2153,13 +2159,13 @@ def add_cases(add: Callable[..., None]) -> None:
         "C5 L9697: rec_b_inclusion pointing to predecessor log L1 (inc_b_lid != log_id L2) refuses CHAIN_FRAME_INVALID.",
     )
     add(
-        "d19-mc5-fraud-recb-height-cross-log-no-inc-refuse",
+        "d19-mc5-fraud-recb-height-cross-log-no-inc-admit",
         ["SL-CONT-012"],
         "log_fraud",
         {"chain": ch_ho_fr, "fraud": fp_ho_fr_base},
-        "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "C5 L9710 (and->or): Cross-handover absent->included bad-sig rec_b (cp_a in L1 seq=1, cp_b in L2 seq=2) without rec_b_inclusion refuses CHAIN_FRAME_INVALID.",
+        "ADMIT",
+        None,
+        "D20-FIX-31(a): Cross-handover absent->included forged-sig rec_b (cp_a in L1 seq=1, cp_b in L2 seq=2) without rec_b_inclusion MUST ADMIT LOG_COMPROMISED via full [h_a, h_b] signature verification.",
     )
 
     # 7.12 _target_sid (L9715) & _check_fraud_ancestry cross-handover (L9740, L9765 or->and & and->or)
@@ -2746,8 +2752,8 @@ def add_cases(add: Callable[..., None]) -> None:
             },
         },
         "REFUSE",
-        "CHAIN_TX_CONSTRUCTION",
-        "C5 L10056: Mode 4 genesis cp_next_raw_hex whose genesis_seal tx fails Witness Profile W refuses CHAIN_TX_CONSTRUCTION.",
+        "WIRE_MEMBER",
+        "D20-DEC-1: Bare genesis cp_next_raw_hex without cp_prev/cp_prev_txid is schema-forbidden (WIRE_MEMBER).",
     )
 
     # =========================================================================
@@ -3524,23 +3530,9 @@ def add_cases(add: Callable[..., None]) -> None:
     )
 
     # =========================================================================
-    # Wave 6 Final Closure Additions (C5: L8173, L9435, L9455, L9616, L9966)
+    # Wave 6 Final Closure Additions (C5: L9435, L9455, L9616, L9966)
+    # (L8173 nonhex output spk ABI negative moved to negative_chainview_schema_fixtures per D20-FIX-19)
     # =========================================================================
-    # L8173 (refusal-return & wrong-code): _verify_0x14_tx_layout_and_spend non-hex script_pubkey_hex on output vout="1" -> CHAIN_FRAME_INVALID!
-    ho_8173 = _build_handover_fixture("w6-l8173")
-    ch_8173 = copy.deepcopy(ho_8173["ch"])
-    cp1_tx_8173 = ho_8173["l1_cp1_tx"]
-    ch_8173["txs"][cp1_tx_8173]["opreturns"] = [{"script_pubkey_hex": sl.encode_opreturn(0x14, sl.content_addr(ho_8173["l1_cp1_env"])).hex(), "value_sat": 0}]
-    ch_8173["txs"][cp1_tx_8173]["outputs"]["1"]["script_pubkey_hex"] = "6azz"
-    add(
-        "d19-mc5-0x14-nonhex-output-spk-refuse",
-        ["SL-LDGR-012"],
-        "log_checkpoint",
-        {"chain": ch_8173, "checkpoint": ho_8173["l1_cp1_env"], "checkpoint_txid": cp1_tx_8173, "is_head": False},
-        "REFUSE",
-        "CHAIN_FRAME_INVALID",
-        "0x14 checkpoint tx output with non-hex script_pubkey_hex refuses CHAIN_FRAME_INVALID (kills L8173 RR + WC).",
-    )
 
     # L9435 (refusal-return & wrong-code): _auth_cp seq > _MAX_0X14_SEQ (4097) in illegal_reversion fraud -> CHAIN_FRAME_INVALID!
     ho_9435 = _build_handover_fixture("w6-l9435")
@@ -3723,9 +3715,9 @@ def add_cases(add: Callable[..., None]) -> None:
     spk_9616 = _spk_hex(ho_9616["seal_pol"])
     ch_9616["txs"][ho_9616["gen1_tx"]]["outputs"]["0"]["spent_by_txid"] = cp1_9616_tx
     for tx_k, h_k, prev_tx_k, prev_v_k, nxt_tx_k, env_k in [
-        (cp1_9616_tx, 749010, ho_9616["gen1_tx"], 0, cp2_9616_tx, cp1_9616_env),
-        (cp2_9616_tx, 749020, cp1_9616_tx, 1, cp3_9616_tx, cp2_9616_env),
-        (cp3_9616_tx, 749030, cp2_9616_tx, 1, None, cp3_9616_env),
+        (cp1_9616_tx, 749110, ho_9616["gen1_tx"], 0, cp2_9616_tx, cp1_9616_env),
+        (cp2_9616_tx, 749120, cp1_9616_tx, 1, cp3_9616_tx, cp2_9616_env),
+        (cp3_9616_tx, 749130, cp2_9616_tx, 1, None, cp3_9616_env),
     ]:
         bh_k = _h32(f"bh-9616-{h_k}")
         ch_9616["blocks"][bh_k] = h_k
@@ -3776,7 +3768,7 @@ def add_cases(add: Callable[..., None]) -> None:
     )
 
     # L9966 (refusal-return & wrong-code): invalid_checkpoint_chain with cp_next_raw_hex containing a VALID checkpoint -> CHAIN_FRAME_INVALID!
-    ho_9966 = _build_handover_fixture("w6-l9966")
+    ho_9966 = _build_handover_fixture("w6-l9966", l1_two_cps=True)
     add(
         "d19-mc5-fraud-inv-chain-raw-hex-valid-cp-refuse",
         ["SL-CONT-012"],
@@ -3784,8 +3776,10 @@ def add_cases(add: Callable[..., None]) -> None:
         {
             "chain": ho_9966["ch"],
             "fraud": {
-                "cp_next_raw_hex": sl.jcs_encode(ho_9966["l1_cp1_env"]).hex(),
-                "cp_next_txid": ho_9966["l1_cp1_tx"],
+                "cp_next_raw_hex": sl.jcs_encode(ho_9966["l1_term_env"]).hex(),
+                "cp_next_txid": ho_9966["l1_term_tx"],
+                "cp_prev": ho_9966["l1_cp1_env"],
+                "cp_prev_txid": ho_9966["l1_cp1_tx"],
                 "fraud_mode": "invalid_checkpoint_chain",
                 "genesis": GENESIS_MAIN,
                 "genesis_seal_outpoint": ho_9966["gen1_op"],
@@ -3797,5 +3791,5 @@ def add_cases(add: Callable[..., None]) -> None:
         },
         "REFUSE",
         "CHAIN_FRAME_INVALID",
-        "invalid_checkpoint_chain with cp_next_raw_hex decoding to a valid checkpoint refuses CHAIN_FRAME_INVALID (kills L9966 RR + WC).",
+        "D20-DEC-1: invalid_checkpoint_chain with cp_prev + cp_next_raw_hex decoding to a valid checkpoint refuses CHAIN_FRAME_INVALID (kills L9966 RR + WC).",
     )
