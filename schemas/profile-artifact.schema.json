@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.20/schemas/profile-artifact.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.21/schemas/profile-artifact.schema.json",
   "title": "SealLink v1.0 PROFILE-artifact-v1: Artifact Tickets, Tier-2 SPV SegWitNameUpdateProof, AuxPoW & Gatekeeper Policy",
   "$defs": {
     "AuxPowProof": {
@@ -9,10 +9,10 @@
       "required": ["parent_header_hex", "parent_coinbase_hex", "coinbase_branch", "chain_branch", "chain_merkle_nonce", "chain_merkle_size"],
       "properties": {
         "parent_header_hex": { "type": "string", "pattern": "^[0-9a-f]{160}$", "not": { "pattern": "\n" } },
-        "parent_coinbase_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 2000000, "not": { "pattern": "\n" } },
+        "parent_coinbase_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 2000070, "not": { "pattern": "\n" } },
         "coinbase_branch": {
           "type": "array",
-          "maxItems": 32,
+          "maxItems": 1024,
           "items": { "$ref": "common.schema.json#/$defs/Hex64" }
         },
         "chain_branch": {
@@ -66,9 +66,9 @@
         "block_hash": { "$ref": "common.schema.json#/$defs/Hex64" },
         "block_header_hex": { "type": "string", "pattern": "^[0-9a-f]{160}$", "not": { "pattern": "\n" } },
         "tx_index": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
-        "tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 800000, "not": { "pattern": "\n" } },
-        "prevout_tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 800000, "not": { "pattern": "\n" } },
-        "coinbase_tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 800000, "not": { "pattern": "\n" } },
+        "tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 2000070, "not": { "pattern": "\n" } },
+        "prevout_tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 2000070, "not": { "pattern": "\n" } },
+        "coinbase_tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 2000070, "not": { "pattern": "\n" } },
         "coinbase_merkle_branch": {
           "type": "array",
           "minItems": 1,
@@ -110,9 +110,9 @@
         "block_hash": { "$ref": "common.schema.json#/$defs/Hex64" },
         "block_header_hex": { "type": "string", "pattern": "^[0-9a-f]{160}$", "not": { "pattern": "\n" } },
         "tx_index": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
-        "tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 800000, "not": { "pattern": "\n" } },
-        "prevout_tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 800000, "not": { "pattern": "\n" } },
-        "coinbase_tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 800000, "not": { "pattern": "\n" } },
+        "tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 2000070, "not": { "pattern": "\n" } },
+        "prevout_tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 2000070, "not": { "pattern": "\n" } },
+        "coinbase_tx_hex": { "type": "string", "pattern": "^([0-9a-f]{2})+$", "minLength": 120, "maxLength": 2000070, "not": { "pattern": "\n" } },
         "coinbase_merkle_branch": {
           "type": "array",
           "minItems": 1,
@@ -130,8 +130,8 @@
     "NameHistoryCursor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "registration", "height", "txid", "vout", "owner_policy", "registration_height", "entries_seen", "writer_verified"],
-      "description": "Verifier-carried Tier-2 SPV pagination cursor binding the exact name, registration outpoint, latest verified name outpoint, active owner_policy, OP_NAME_FIRSTUPDATE registration_height, cumulative entries_seen (<= 16384), and latest writer_verified authorship state (D20-DEC-5, D20-DEC-9).",
+      "required": ["name", "registration", "height", "txid", "vout", "owner_policy", "registration_height", "entries_seen", "writer_verified", "tip_value_validated"],
+      "description": "Verifier-carried Tier-2 SPV pagination cursor binding the exact name, registration outpoint, latest verified name outpoint, active owner_policy, OP_NAME_FIRSTUPDATE registration_height, cumulative entries_seen (<= 16384), latest writer_verified authorship state, and verifier-computed tip_value_validated terminal name-value validity flag (D20-DEC-5, D20-DEC-9, D21-DEC-4).",
       "properties": {
         "name": { "$ref": "common.schema.json#/$defs/NameStr" },
         "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
@@ -141,7 +141,8 @@
         "owner_policy": { "$ref": "common.schema.json#/$defs/OwnerScriptPolicy" },
         "registration_height": { "$ref": "common.schema.json#/$defs/Uint53" },
         "entries_seen": { "type": "integer", "minimum": 1, "maximum": 16384 },
-        "writer_verified": { "type": "boolean" }
+        "writer_verified": { "type": "boolean" },
+        "tip_value_validated": { "type": "boolean" }
       }
     },
     "Tier2NameHistoryPage": {
@@ -249,9 +250,11 @@
         "head_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "checkpoints_proof": { "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof" },
         "head_inclusion_proof": { "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof" },
+        "head_consistency_proof": { "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof" },
         "reorg_prev_checkpoint": { "$ref": "log.schema.json#/$defs/LogCheckpoint" },
         "reorg_prev_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "reorg_prev_checkpoints_proof": { "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof" },
+        "reorg_prev_consistency_proof": { "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof" },
         "predecessor_chain": {
           "type": "array",
           "minItems": 1,
@@ -268,7 +271,8 @@
       "dependentRequired": {
         "reorg_prev_checkpoint": ["reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"],
         "reorg_prev_checkpoint_txid": ["reorg_prev_checkpoint", "reorg_prev_checkpoints_proof"],
-        "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"]
+        "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"],
+        "reorg_prev_consistency_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"]
       }
     },
     "AbsentNotaryProof": {
@@ -280,9 +284,11 @@
         "head_checkpoint": { "$ref": "log.schema.json#/$defs/LogCheckpoint" },
         "head_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "head_inclusion_proof": { "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof" },
+        "head_consistency_proof": { "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof" },
         "reorg_prev_checkpoint": { "$ref": "log.schema.json#/$defs/LogCheckpoint" },
         "reorg_prev_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "reorg_prev_checkpoints_proof": { "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof" },
+        "reorg_prev_consistency_proof": { "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof" },
         "predecessor_chain": {
           "type": "array",
           "minItems": 1,
@@ -296,7 +302,8 @@
       "dependentRequired": {
         "reorg_prev_checkpoint": ["reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"],
         "reorg_prev_checkpoint_txid": ["reorg_prev_checkpoint", "reorg_prev_checkpoints_proof"],
-        "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"]
+        "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"],
+        "reorg_prev_consistency_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"]
       }
     },
     "ArtifactTicket": {
@@ -318,9 +325,11 @@
         "release_head_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "release_checkpoints_proof": { "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof" },
         "release_head_inclusion_proof": { "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof" },
+        "release_head_consistency_proof": { "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof" },
         "release_reorg_prev_checkpoint": { "$ref": "log.schema.json#/$defs/LogCheckpoint" },
         "release_reorg_prev_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "release_reorg_prev_checkpoints_proof": { "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof" },
+        "release_reorg_prev_consistency_proof": { "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof" },
         "release_predecessor_chain": {
           "type": "array",
           "minItems": 1,
@@ -345,7 +354,8 @@
       "dependentRequired": {
         "release_reorg_prev_checkpoint": ["release_reorg_prev_checkpoint_txid", "release_reorg_prev_checkpoints_proof"],
         "release_reorg_prev_checkpoint_txid": ["release_reorg_prev_checkpoint", "release_reorg_prev_checkpoints_proof"],
-        "release_reorg_prev_checkpoints_proof": ["release_reorg_prev_checkpoint", "release_reorg_prev_checkpoint_txid"]
+        "release_reorg_prev_checkpoints_proof": ["release_reorg_prev_checkpoint", "release_reorg_prev_checkpoint_txid"],
+        "release_reorg_prev_consistency_proof": ["release_reorg_prev_checkpoint", "release_reorg_prev_checkpoint_txid", "release_reorg_prev_checkpoints_proof"]
       },
       "allOf": [
         {

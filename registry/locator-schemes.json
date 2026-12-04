@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Safe-by-Design Off-Chain Locator URI Scheme Registry (SPEC-00 §5, SPEC-01 §7, SPEC-03 §4). Sole SSOT enforced in Step 9b: forbidden_schemes and malformed allowed_schemes refuse WIRE_STRING; unrecognized future schemes pass wire validation but MUST NEVER be auto-fetched by older verifiers.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.20",
+  "version": "1.0.0-draft.21",
   "governance": "Registry Update (SPEC-00 §5)",
   "syntax_invariants": {
     "ascii_printable_only": true,
@@ -34,7 +34,7 @@
     "max_redirects": 3,
     "well_known_max_redirects": 0,
     "apply_ssrf_rules_to_relay_service_and_embedded_urls": true,
-    "notes": "Authoritative sole-SSOT SSRF guard (D20-FIX-23) for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, or profile-section locators. Verifiers MUST evaluate ONLY the explicit CIDR tables and DNS suffix lists above (plus IPv4-mapped/SIIT/6to4 IPv6 unwrapping — never language-runtime-dependent ipaddress.is_global heuristics!), resolve DNS, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), reject embedded magnet tr=/ws=/xs=/as=/x.pe=/mt= parameters and '#' fragments on wire (WIRE_STRING), validate every magnet xt/xt.* parameter, enforce wss:// + SSRF rules on Nostr NIP-19 TLV relay hints and RelayUri fields, enforce public-host SSRF rules on HttpsUri fields, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
+    "notes": "Authoritative sole-SSOT SSRF guard (D20-FIX-23) for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, or profile-section locators. Verifiers MUST evaluate ONLY the explicit CIDR tables and DNS suffix lists above (plus IPv4-mapped/SIIT/6to4 IPv6 unwrapping — never language-runtime-dependent ipaddress.is_global heuristics!), resolve DNS, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), reject embedded magnet tr=/ws=/xs=/as=/x.pe=/mt= parameters and '#' fragments on wire (Step 8 WIRE_MEMBER on HttpsUri/RelayUri schema patterns; Step 9b.2 WIRE_STRING on other LocatorUri fields), validate every magnet xt/xt.* parameter, enforce wss:// + SSRF rules on Nostr NIP-19 TLV relay hints and RelayUri fields, enforce public-host SSRF rules on HttpsUri fields, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
   },
   "allowed_schemes": [
     {
@@ -43,7 +43,7 @@
       "authority_forbids_userinfo": true,
       "port_range": "1..65535 (no leading zero)",
       "abnf": "https://<public-host>[:<port>][/<path-abempty>][?<query>]",
-      "description": "TLS-authenticated HTTPS fetch (optionally pinned with tls_spki_sha256); cleartext http://, userinfo, '#' fragments, localhost/*.localhost, internal DNS suffixes, and all listed non-global IP literals (including IPv4-mapped IPv6, documentation ranges, and RFC 9374 2001:30::/28) are forbidden on wire (WIRE_STRING)."
+      "description": "TLS-authenticated HTTPS fetch (optionally pinned with tls_spki_sha256); cleartext http://, userinfo, '#' fragments (Step 8 WIRE_MEMBER on HttpsUri; Step 9b.2 WIRE_STRING on LocatorUri), localhost/*.localhost, internal DNS suffixes, and all listed non-global IP literals (including IPv4-mapped IPv6, documentation ranges, and RFC 9374 2001:30::/28) are forbidden on wire."
     },
     {
       "scheme": "blossom",

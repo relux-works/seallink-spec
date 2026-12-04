@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(`OQ-010/011/012/013/014/015`: all `decided` in `draft.19`)*
 - **Chapter:** F. Profiles, Modularity, Operations & Conformance
-- **History:** `draft.1` -> `draft.7` (`OQ-012 K=432` decided) -> `draft.16` (`Q7c` `DeviceKeySpec`/`DeviceEntryKeySpec`, removed `presence: bool` & explicit `"declared"`) -> `draft.17` (`SL-LDGR-015` verifier-owned `LAG`/`S`) -> `draft.19` (`OQ-010/011/013/014/015` promoted to `decided` in `OPEN-QUESTIONS.md §2`; Tier-2 SPV default `max_tip_age_seconds = 5400s`)
+- **History:** `draft.1` -> `draft.7` (`OQ-012 K=432` decided) -> `draft.16` (`Q7c` `DeviceKeySpec`/`DeviceEntryKeySpec`, removed `presence: bool` & explicit `"declared"`) -> `draft.17` (`SL-LDGR-015` verifier-owned `LAG`/`S`) -> `draft.19` (`OQ-010/011/013/014/015` promoted to `decided` in `OPEN-QUESTIONS.md §2`; Tier-2 SPV default `max_tip_age_seconds = 5400s`) -> `draft.21` (`D21-FIX-32` / `M-33` removed stale pre-calibration phrasing; `OQ-010`–`OQ-015` locked for v1.0)
 - **Normative Anchors:** [`schemas/common.schema.json`](../schemas/common.schema.json), [`SPEC-02 §4`](../spec/SPEC-02-ledger-and-names.md), [`OPEN-QUESTIONS.md §2`](../OPEN-QUESTIONS.md), `SL-LDGR-008`, `SL-LDGR-015`
 - **Related ADRs:** [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-016](ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md), [ADR-029](ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md)
 
@@ -16,7 +16,7 @@ Two subtle consistency bugs surfaced during `draft.15` audits: (1) copying 6-alg
 
 - Achieve **mathematically canonical wire encoding**: every logical key/presence state has exactly ONE legal JSON representation (zero dual encodings).
 - Eliminate ~500 lines of duplicated schema `oneOf` boilerplate across `common`, `manifest`, `grant`, and `invocation`.
-- Keep operational liveness/clock constants strictly verifier-owned (`SL-LDGR-015`) while allowing empirical mainnet calibration before `chain-tested` maturity.
+- Keep operational liveness/clock constants strictly verifier-owned (`SL-LDGR-015`) and locked as decided defaults for v1.0 (`OQ-010`–`OQ-015`).
 
 ## Considered Alternatives (and Why Rejected)
 

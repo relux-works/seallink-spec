@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.20/schemas/log.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.21/schemas/log.schema.json",
   "title": "SealLink v1.0 Release Records, Transparency/Denial Logs (0x14), Fixed-Depth-256 SMT & 3-Mode Fraud Proofs",
   "$defs": {
     "ArtifactIdentity": {
@@ -387,23 +387,41 @@
         }
       ]
     },
+    "Rfc9162ConsistencyProof": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first", "second", "hashes"],
+      "description": "RFC 9162 §2.1.4 Merkle consistency proof proving the checkpoints_root at tree_size=first is a strict prefix of the checkpoints_root at tree_size=second using SealLink domain tags (first <= second enforced semantically in code; D21-DEC-2).",
+      "properties": {
+        "first": { "$ref": "common.schema.json#/$defs/Uint53" },
+        "second": { "$ref": "common.schema.json#/$defs/Uint53" },
+        "hashes": {
+          "type": "array",
+          "maxItems": 64,
+          "items": { "$ref": "common.schema.json#/$defs/Hex64" }
+        }
+      }
+    },
     "PredecessorTerminalCheckpoint": {
       "type": "object",
       "additionalProperties": false,
       "required": ["checkpoint", "checkpoint_txid"],
-      "description": "Authenticated terminal checkpoint of a predecessor log in a handover chain (maxItems 64), with optional stateful catch-up/reorg proofs when >= 2 checkpoints were skipped or reorged before handover (D20-DEC-2, D20-DEC-9).",
+      "description": "Authenticated terminal checkpoint of a predecessor log in a handover chain (maxItems 64), with optional stateful catch-up/reorg inclusion & RFC 9162 consistency proofs when >= 2 checkpoints were skipped, peaks were uncached, or head was reorged before handover (D20-DEC-2, D20-DEC-9, D21-DEC-2).",
       "properties": {
         "checkpoint": { "$ref": "#/$defs/LogCheckpoint" },
         "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
         "head_inclusion_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" },
+        "head_consistency_proof": { "$ref": "#/$defs/Rfc9162ConsistencyProof" },
         "reorg_prev_checkpoint": { "$ref": "#/$defs/LogCheckpoint" },
         "reorg_prev_checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
-        "reorg_prev_checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" }
+        "reorg_prev_checkpoints_proof": { "$ref": "#/$defs/CheckpointsInclusionProof" },
+        "reorg_prev_consistency_proof": { "$ref": "#/$defs/Rfc9162ConsistencyProof" }
       },
       "dependentRequired": {
         "reorg_prev_checkpoint": ["reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"],
         "reorg_prev_checkpoint_txid": ["reorg_prev_checkpoint", "reorg_prev_checkpoints_proof"],
-        "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"]
+        "reorg_prev_checkpoints_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid"],
+        "reorg_prev_consistency_proof": ["reorg_prev_checkpoint", "reorg_prev_checkpoint_txid", "reorg_prev_checkpoints_proof"]
       }
     },
     "StateRecordInclusion": {

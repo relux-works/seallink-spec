@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 OP_RETURN Commitment Framing Registry (SPEC-02). All standard frames fit strictly within Bitcoin/Namecoin MAX_OP_RETURN_RELAY = 83 bytes.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.20",
+  "version": "1.0.0-draft.21",
   "magic_ascii": "SLNK",
   "magic_hex": "534c4e4b",
   "reserved_sibling_prefixes": [
@@ -15,7 +15,6 @@
   "header_format": "OP_RETURN(0x6a) PUSH5(0x05) magic(4B='SLNK') action(1B) PUSH_N(1B) payload(N bytes)",
   "standard_payload_format": "version(1B=0x01) || commitment(32B) || loc_type(1B) || pointer(0B | 32B)",
   "critical_forward_only_reserved_range": "0x15..0x1f",
-  "critical_reserved_range": "0x15..0x1f",
   "advisory_ignorable_range": "0x20..0x2f",
   "locator_types": [
     {
@@ -70,7 +69,7 @@
       "commitment": "typed_digest(seallink-issuance/1)",
       "allowed_locators": ["0x00", "0x01", "0x03", "0x04", "0x05"],
       "owning_spec": "SPEC-06",
-      "description": "Anchors a root or child grant issuance (unilateral or contract-bound), or content_addr(seallink-assent/1) for any party's (autonomous or ward) assent to an anchored 0x07 contract at h_assent <= h_anchor (SPEC-05 §2). Mandatory for every depth-2 child grant spending a delegation row coin."
+      "description": "Anchors a root or child grant issuance (unilateral or contract-bound), or content_addr(seallink-assent/1) for any party's (autonomous or ward) assent to an anchored contract (0x07 or contract-bound grant anchor) at h_assent <= h_anchor (SPEC-05 §2). Mandatory for every depth-2 child grant spending a delegation row coin."
     },
     {
       "code": "0x02",
@@ -80,7 +79,7 @@
       "commitment": "seallink_merkle_root_sha256",
       "allowed_locators": ["0x00", "0x01", "0x02", "0x03", "0x04", "0x05"],
       "owning_spec": "SPEC-02",
-      "description": "Anchors a domain-separated SHA-256 Merkle root of typed_digest(seallink-issuance/1) leaves (ROOT grants ONLY; FORBIDDEN for depth-2 child grants spending delegation row coins) or content_addr(seallink-assent/1) leaves for any party's (autonomous or ward) assent to an anchored 0x07 contract at h_assent <= h_anchor (SPEC-02 §5.3, SPEC-05 §2)."
+      "description": "Anchors a domain-separated SHA-256 Merkle root of typed_digest(seallink-issuance/1) leaves (ROOT grants ONLY; FORBIDDEN for depth-2 child grants spending delegation row coins) or content_addr(seallink-assent/1) leaves for any party's (autonomous or ward) assent to an anchored contract (0x07 or contract-bound grant anchor) at h_assent <= h_anchor (SPEC-02 §5.3, SPEC-05 §2)."
     },
     {
       "code": "0x03",

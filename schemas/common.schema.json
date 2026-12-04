@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.20/schemas/common.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json",
   "title": "SealLink v1.0 Shared Wire Primitives",
   "description": "Shared wire primitives for SealLink v1.0. Any Step 8 Draft 2020-12 JSON Schema validation failure maps unconditionally to WIRE_MEMBER; Step 9a gates optional module webauthn-fido2 (ACTION_UNSUPPORTED); Step 9b executes fixed deterministic semantic passes in order WIRE_INTEGER -> WIRE_STRING -> WIRE_KEY -> WIRE_SIGNATURE -> WIRE_CONSTRAINT -> CHAIN_SCRIPT_UNSUPPORTED (SPEC-01 §7). Regular expressions follow portable RE2 / ECMA-262 / Rust regex semantics without lookaround.",
   "$defs": {
@@ -940,8 +940,8 @@
         "key": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 128,
-          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+          "maxLength": 64,
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
           "not": { "pattern": "\n" }
         },
         "value": {

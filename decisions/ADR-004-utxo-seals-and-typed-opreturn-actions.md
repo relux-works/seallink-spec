@@ -2,9 +2,9 @@
 
 - **Status:** `Accepted (v1.0)` *(Collapsing into `RevocationRef` / single `SEAL_SPEND_EVIDENCE`: `Rejected — Hold the Line`)*
 - **Chapter:** A. Architecture, L1 Ledger & Threat Model
-- **History:** `draft.1` (`0x01`–`0x11`) -> `draft.2` (`0x12`) -> `draft.11` (`0x13`, `0x14`) -> reaffirmed `draft.15`–`draft.17` -> `draft.20` (`D20-DEC-8` 78-byte self-describing `0x0c` binding `B_k.registration`; `82 B` `0x13`)
-- **Normative Anchors:** [`SPEC-02 §5–§6`](../spec/SPEC-02-ledger-and-names.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-LDGR-010`, `SL-LDGR-012`
-- **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-003](ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md), [ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md)
+- **History:** `draft.1` (`0x01`–`0x11`) -> `draft.2` (`0x12`) -> `draft.11` (`0x13`, `0x14`) -> reaffirmed `draft.15`–`draft.17` -> `draft.20` (`D20-DEC-8` 78-byte self-describing `0x0c` binding `B_k.registration`; `82 B` `0x13`) -> `draft.21` (`D21-FIX-32` / `R20-4` root-only opt-in `window_only` exception cross-reference)
+- **Normative Anchors:** [`SPEC-02 §5–§6`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-06 §1.4`](../spec/SPEC-06-grants-and-delegation.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-LDGR-010`, `SL-LDGR-012`
+- **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-003](ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md), [ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md), [ADR-030](ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md)
 
 > **Non-Normative Record:** This Architecture Decision Record documents design rationale, considered alternatives, and trade-offs. In any conflict, the normative specifications ([`spec/`](../spec/SPEC-00-architecture.md)), closed Draft 2020-12 schemas (`schemas/`), and 10 machine-readable registries (`registry/`) prevail (`SL-ARCH-010`).
 
@@ -27,7 +27,7 @@ External audits during `draft.15` proposed two structural consolidations: (1) re
 
 Retain **explicit domain-appropriate revocation primitives** and **dedicated 1-byte `SLNK` `OP_RETURN` action codes (`0x01`–`0x14`, `0x06` reserved)**:
 
-1. Real-time authority objects (grants, contracts, `sets.{auth,devices,members}` entries, origin `status_seal`/`roster_seal`/`recovery_seal`, guardian slots) bind to single-use UTXO **seals**.
+1. Real-time authority objects (grants, contracts, `sets.{auth,devices,members}` entries, origin `status_seal`/`roster_seal`/`recovery_seal`, guardian slots) bind to single-use UTXO **seals**. *(Narrow exception per `SPEC-06 §1.4`, [ADR-030](ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md): **root-only, opt-in `revocation.mode = "window_only"` grants** — strictly non-delegatable, non-child, `not_after_height - not_before_height <= 12` blocks, forbidding `issuance_txid`, refused by default with `GRANT_SEAL_REQUIRED` unless local executor policy explicitly opts in, and still terminated immediately upon issuer `link.grant` rotation/removal `NAME_ROLE_CHANGED`.)*
 2. High-volume attestations (`cred`, `notary`, `release`) additionally support `0x14 LOG_CHECKPOINT` transparency/denial logs with Fixed-Depth-256 SMTs.
 3. Every on-chain commitment uses the uniform `OP_RETURN PUSH5("SLNK" || action_byte) PUSH_N(payload)` envelope (`<= 83` script bytes relay limit — including the `78 B` self-describing `0x0c` binding frame and `82 B` self-describing `0x13` voluntary-rebind frame) with explicit action codes registered in `registry/opreturn-actions.json`.
 

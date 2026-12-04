@@ -1,6 +1,6 @@
 # SPEC-00: SealLink Architecture, Ontology, and Governance
 
-- **Version:** `1.0.0-draft.20`
+- **Version:** `1.0.0-draft.21`
 - **Status:** `draft` (normative rules tagged `decided` or `open`; open items tracked in `OPEN-QUESTIONS.md`)
 - **Evidence / Maturity:** `prose`
 - **Authors:** Ivan Oparin, Alexey Grigorev
@@ -117,8 +117,8 @@ The SealLink v1.0 specification is organized as eight orthogonal normative docum
    - `prose` — normative text and schemas authored and lint-checked;
    - `vectors` — deterministic positive/negative and end-to-end RFC 8448-style byte traces published and verified against schemas and reference cryptography;
    - `dual-impl` — verified byte-for-byte identical canonical NDJSON (`vectors/RUNNERS.md §7`) across at least two independent clean-room implementations with disjoint crypto stacks (Go and Rust required by the `v1.0.0-rc1` release gate);
-   - `chain-tested` — end-to-end verified on Namecoin regtest and/or mainnet.
-5. **Post-Freeze Evolution (`Registry Update` vs. `Optional Module SLIP` vs. Core SLIP):** Once v1.0 freezes, changes follow a three-tier governance process:
+   - `chain-tested` — advancing strictly after `dual-impl` (matching `CONFORMANCE.md §4`), requires **BOTH** two-node live Namecoin Core `nc28.0` regtest evidence (`conformance/p2a-regtest/` and `conformance/traces-regtest/`, executing end-to-end raw transaction traces via a cold read-only observer) **AND** production/mainnet propagation and fee-competition qualification across both independent clean-room implementations (Go and Rust).
+5. **Release Freeze (`v1.0.0-rc1` -> `v1.0.0`) and Post-Freeze Evolution (`Registry Update` vs. `Optional Module SLIP` vs. Core SLIP):** Per `CONFORMANCE.md §4`, after tagging `v1.0.0-rc1` (gated by `dual-impl` plus live two-node regtest traces), any normative change to the normative or vector trees invalidates `normative_tree_sha256` / `vectors_tree_sha256` and MUST cut a new release candidate (`v1.0.0-rc2`, …) with fresh Go and Rust clean-room re-qualification and signed attestations before `v1.0.0` (strictly non-normative editorial errata outside those trees may land only if all hashes and live regtest evidence remain byte-identical). Once `v1.0.0` freezes, changes follow a three-tier governance process:
    - **Lightweight `Registry Update`:** Additive, non-breaking entries in `registry/locator-schemes.json` (safe-by-design RFC 3986 URI schemes enforced at runtime Step 9b against the registry without changing closed schemas, passing SSRF and credential-leakage review) and metadata/reserved-slot registrations in `registry/crypto-algorithms.json` or `registry/service-types.json` MAY be published via a lightweight `Registry Update` PR + security review + conformance vectors without opening a Core SLIP.
    - **Optional Module SLIP:** Enabling a new active wire signature algorithm (`ml-dsa-65`, `bip340+ml-dsa-65`, `gost-r-34.10-2012-256`, `sm2`, `brainpoolp256r1`), new `service_type` enum member, or new `artifact-schemes.json` hash scheme on the wire requires an Optional Module SLIP shipped synchronously with a versioned schema extension and conformance vectors; v1.0 verifiers without that module enabled fail closed (`ACTION_UNSUPPORTED` / `WIRE_KEY` / `WIRE_MEMBER`).
    - **Core SLIP (`SLIP-TEMPLATE.md`):** Breaking wire-format changes, MTI cryptographic suite changes, consensus/ledger rules, new refusal codes, and new canonical object types require a numbered SealLink Improvement Proposal (`SLIP-TEMPLATE.md`) with full normative prose, Draft 2020-12 schemas, and executable conformance vectors.

@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Canonical Object Type Registry. Authoritative SSOT for object types, byte limits, signing roles, conformance module ownership, and schema targets. Signing domain tag equals the exact type string under SPEC-01.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.20",
+  "version": "1.0.0-draft.21",
   "reserved_internal_domains": [
     "seallink-clause/1",
     "seallink-journal-init/1",
@@ -85,7 +85,7 @@
       "module": "core",
       "wire_role": "set_leaf",
       "auth_mechanism": "merkle_inclusion_in_manifest_set",
-      "max_bytes": 4096,
+      "max_bytes": 8192,
       "owning_spec": "SPEC-03",
       "schema": "schemas/manifest.schema.json#/$defs/MemberEntry",
       "description": "Salted leaf entry inside sets.members committing one managed/member actor pin (name, registration, owner_policy), optional free RoleTag roles[], and individual disposable fast-revocation seal."
@@ -426,7 +426,7 @@
       "module": "core",
       "wire_role": "fraud_proof",
       "auth_mechanism": "publicly_verifiable_fraud_proof",
-      "max_bytes": 262144,
+      "max_bytes": 1048576,
       "owning_spec": "SPEC-05",
       "schema": "schemas/log.schema.json#/$defs/LogFraudProof",
       "description": "Publicly verifiable 3-mode on-chain fraud proof (revocation_omission, illegal_reversion, invalid_checkpoint_chain; cp_next_raw_hex requires authenticated cp_prev + cp_prev_txid with strict L1_terminal->L2 attribution; predecessor_chain <= 64) permanently closing a compromised notary, release, or cred log_id with LOG_COMPROMISED."
@@ -437,7 +437,7 @@
       "module": "artifact-notarization",
       "wire_role": "presentation_bundle",
       "auth_mechanism": "bundle_of_verified_anchors_and_proofs",
-      "max_bytes": 524288,
+      "max_bytes": 1048576,
       "owning_spec": "PROFILE-artifact-v1",
       "schema": "schemas/profile-artifact.schema.json#/$defs/ArtifactTicket",
       "description": "Self-contained artifact admission bundle verified against a local ChainView (including a local SealLink-indexing pruned full node on an offline OS), carrying canonical artifact_identity, optional seallink-release/1, 0..N log-tracked or eternal notary attestations, SMT absence proofs, and optional absent-notary veto absence proofs."

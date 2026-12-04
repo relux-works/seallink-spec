@@ -1,8 +1,8 @@
 # PROFILE-mail-v1: Sovereign Email Hosting and Delegated Mailbox Access
 
-- **Version:** `1.0.0-draft.20`
+- **Version:** `1.0.0-draft.21`
 - **Service Type:** `mail` (`registry/service-types.json`)
-- **Status:** `draft` (normative profile rules `decided`)
+- **Status:** `decided`
 - **Evidence / Maturity:** `vectors` (`vectors/trace-01-mail-offline-revoke.json`, `vectors/refusal-coverage-matrix.json`)
 - **Requires:** `SPEC-01`, `SPEC-02`, `SPEC-03`, `SPEC-06`, `SPEC-07`
 - **Schemas:** `schemas/profile-mail.schema.json`
@@ -61,7 +61,7 @@ All three actions are mechanical effects and MUST refuse grants carrying `terms_
 - **Target grammar and target authority:** `mailbox:<owner_name>:<label>` (e.g., `mailbox:id/alice:work`).
   The provider MUST verify that the root grant's `issuer` is authorized for `mailbox:<owner_name>:<label>` under fail-closed local host binding (**`GRANT_TARGET_UNAUTHORIZED`** on mismatch):
   1. **Hosted mailbox binding (`mailbox_bindings`, zero bare-name re-registration takeover):** Whenever the mail host operates hosted mailboxes (`executor_cfg.mailbox_bindings` configured), `mailbox_bindings[target]` MUST exist and pin either the provisioned holder's `origin_id` (matching the verified issuer `origin_id`) OR the provisioned `(name, registration)` pair (matching `issuer.name == <owner_name>` AND `issuer.registration == mailbox_bindings[target].registration`). If `mailbox_bindings` is absent, ONLY self-hosted ownership (`issuer` equals the executor's own full `NamePin` AND `issuer.name == <owner_name>`) is permitted; any other issuer MUST refuse **`GRANT_TARGET_UNAUTHORIZED`**.
-  2. **Provider manifest binding:** For **both `executor_ref` and concrete `executor` grants**, `<owner_name>`'s confirmed `seallink-manifest/1` MUST bind this provider's exact `NamePin` for `("mail", <label>)` (`SERVICE_PROVIDER_UNBOUND` if missing or mismatched; for `executor_ref`, `executor_ref.label` MUST also equal `<label>`, refusing **`GRANT_TARGET_UNAUTHORIZED`** on mismatch).
+  2. **Provider manifest binding:** For all **`executor_ref`** grants and for **non-self-hosted concrete `executor` grants**, `<owner_name>`'s confirmed `seallink-manifest/1` MUST bind this provider's exact `NamePin` for `("mail", <label>)` (`SERVICE_PROVIDER_UNBOUND` if missing or mismatched; for `executor_ref`, `executor_ref.label` MUST also equal `<label>`, refusing **`GRANT_TARGET_UNAUTHORIZED`** on mismatch). When `executor_cfg.self_hosted == true` AND `root_grant.issuer` equals the executor's own pinned `NamePin` (`executor_cfg.pin`), concrete-executor holder manifest provider-binding lookup is bypassed (matching `SPEC-06 §1.3`).
 - **Closed argument and result schemas:** All `invocation.arguments` and returned result objects MUST validate strictly against `schemas/profile-mail.schema.json`:
   - `mail/list`: `MailListArgs` -> `MailListResult`
   - `mail/read`: `MailReadArgs` -> `MailReadResult`

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.20/schemas/runner-contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.21/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
   "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
   "oneOf": [
@@ -166,10 +166,49 @@
           "type": "boolean"
         },
         "sets": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seq",
+              "sha256"
+            ],
+            "properties": {
+              "seq": {
+                "$ref": "common.schema.json#/$defs/PositiveUint53"
+              },
+              "sha256": {
+                "$ref": "common.schema.json#/$defs/Hex64"
+              }
+            }
+          }
         },
         "removed_sets": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "common.schema.json#/$defs/PositiveUint53"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "seq",
+                  "sha256"
+                ],
+                "properties": {
+                  "seq": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "sha256": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                }
+              }
+            ]
+          }
         }
       }
     },
@@ -218,23 +257,36 @@
           "$ref": "#/$defs/ExternalWitness"
         },
         "closures": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ClosureSeed"
+          }
         },
         "nonces": {
           "oneOf": [
             {
-              "type": "object"
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "common.schema.json#/$defs/Hex64"
+              }
             },
             {
               "type": "array",
               "items": {
-                "type": "string"
+                "type": "string",
+                "minLength": 1
               }
             }
           ]
         },
         "auth_nonces": {
-          "type": "object"
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/AuthNonceSeed"
+          }
         },
         "quotas_used": {
           "type": "array",
@@ -249,42 +301,63 @@
           }
         },
         "sessions": {
-          "type": "object"
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/SessionSeed"
+          }
         },
         "manifest_heads": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/ManifestHeadSeed"
-              }
-            },
-            {
-              "type": "object"
-            }
-          ]
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ManifestHeadSeed"
+          }
         },
         "log_heads": {
-          "type": "object"
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/LogHeadSeed"
+              },
+              {
+                "$ref": "#/$defs/CorruptLogHeadFaultSeed"
+              }
+            ]
+          }
         },
         "statement_heads": {
-          "type": "object"
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StatementHeadSeed"
+          }
         },
         "migrations_applied": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "type": "string"
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "common.schema.json#/$defs/Hex64"
+              },
+              {
+                "$ref": "#/$defs/MigrationAppliedSeed"
               }
-            },
-            {
-              "type": "object"
-            }
-          ]
+            ]
+          }
         },
         "receipt_store": {
-          "type": "object"
+          "type": "object",
+          "propertyNames": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          },
+          "additionalProperties": {
+            "$ref": "invocation.schema.json#/$defs/Receipt"
+          }
         },
         "initial_entries": {
           "type": "array",
@@ -332,6 +405,9 @@
               "$ref": "common.schema.json#/$defs/Uint53"
             }
           }
+        },
+        "store_readable": {
+          "type": "boolean"
         }
       }
     },
@@ -679,6 +755,12 @@
         },
         "reorg_prev_checkpoints_proof": {
           "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
+        },
+        "head_consistency_proof": {
+          "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
+        },
+        "reorg_prev_consistency_proof": {
+          "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
         }
       },
       "dependentRequired": {
@@ -693,6 +775,11 @@
         "reorg_prev_checkpoints_proof": [
           "reorg_prev_checkpoint",
           "reorg_prev_checkpoint_txid"
+        ],
+        "reorg_prev_consistency_proof": [
+          "reorg_prev_checkpoint",
+          "reorg_prev_checkpoint_txid",
+          "reorg_prev_checkpoints_proof"
         ]
       }
     },
@@ -701,10 +788,6 @@
       "additionalProperties": false,
       "description": "Closed federated screening & disclosure policy ABI (SPEC-07 \u00a73).",
       "properties": {
-        "federation_id": {
-          "type": "string",
-          "minLength": 1
-        },
         "allowed_peers": {
           "type": "array",
           "items": {
@@ -718,12 +801,6 @@
           }
         },
         "trusted_peer_keys": {
-          "type": "object"
-        },
-        "peer_min_tier": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "peer_policies": {
           "type": "object"
         },
         "local_executor": {
@@ -758,12 +835,6 @@
         "max_screening_cap": {
           "$ref": "common.schema.json#/$defs/Uint53"
         },
-        "pii_contour": {
-          "type": "string"
-        },
-        "require_contour_a": {
-          "type": "boolean"
-        },
         "trust_root_pin": {
           "$ref": "common.schema.json#/$defs/NamePin"
         },
@@ -791,9 +862,6 @@
         "peer_id": {
           "type": "string",
           "minLength": 1
-        },
-        "peer_tier": {
-          "$ref": "common.schema.json#/$defs/Uint53"
         },
         "issuance_txid": {
           "$ref": "common.schema.json#/$defs/Hex64"
@@ -1613,6 +1681,18 @@
         },
         "account_upgraded": {
           "type": "boolean"
+        },
+        "head_consistency_proof": {
+          "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
+        },
+        "reorg_prev_consistency_proof": {
+          "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
+        },
+        "paired_statement_device_proof": {
+          "type": "object"
+        },
+        "expected_config_bytes": {
+          "type": "string"
         }
       }
     },
@@ -2455,6 +2535,12 @@
                   },
                   "expect_root_log_id": {
                     "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "head_consistency_proof": {
+                    "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
+                  },
+                  "reorg_prev_consistency_proof": {
+                    "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
                   }
                 }
               }
@@ -2755,9 +2841,6 @@
                   "trust_root_pin": {
                     "$ref": "common.schema.json#/$defs/NamePin"
                   },
-                  "l2_statement": {
-                    "type": "object"
-                  },
                   "expected_hosts": {
                     "type": "array",
                     "items": {
@@ -2772,6 +2855,12 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "paired_statement_device_proof": {
+                    "type": "object"
+                  },
+                  "expected_config_bytes": {
+                    "type": "string"
                   }
                 }
               }
@@ -4584,6 +4673,12 @@
                   },
                   "expect_root_log_id": {
                     "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "head_consistency_proof": {
+                    "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
+                  },
+                  "reorg_prev_consistency_proof": {
+                    "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
                   }
                 }
               }
@@ -5296,9 +5391,6 @@
                   "trust_root_pin": {
                     "$ref": "common.schema.json#/$defs/NamePin"
                   },
-                  "l2_statement": {
-                    "type": "object"
-                  },
                   "expected_hosts": {
                     "type": "array",
                     "items": {
@@ -5313,6 +5405,12 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "paired_statement_device_proof": {
+                    "type": "object"
+                  },
+                  "expected_config_bytes": {
+                    "type": "string"
                   }
                 }
               }
@@ -6100,6 +6198,12 @@
                   "expected_host_id": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "paired_statement_device_proof": {
+                    "type": "object"
+                  },
+                  "expected_config_bytes": {
+                    "type": "string"
                   }
                 }
               }
@@ -6512,7 +6616,7 @@
     "CanonicalNdjsonRow": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Canonical single-line Restricted-JCS NDJSON conformance output row emitted by speclint --emit-ndjson and Go/Rust clean-room runners (RUNNERS.md \u00a77, D20-DEC-10).",
+      "description": "Canonical single-line Restricted-JCS NDJSON conformance output row emitted by speclint --emit-ndjson and Go/Rust clean-room runners (RUNNERS.md \u00a77, D20-DEC-10, D21-DEC-1).",
       "required": [
         "id",
         "ok",
@@ -6552,12 +6656,430 @@
           "type": "string",
           "enum": [
             "PASS",
+            "FAIL",
             "ADMIT",
             "ADMIT_WARD",
             "ADMIT_AUTONOMOUS",
             "REFUSE",
             "UNCERTAIN"
           ]
+        }
+      },
+      "if": {
+        "properties": {
+          "verdict": {
+            "const": "REFUSE"
+          }
+        },
+        "required": [
+          "verdict"
+        ]
+      },
+      "then": {
+        "properties": {
+          "refusal_code": {
+            "minLength": 4
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "refusal_code": {
+            "const": ""
+          }
+        }
+      }
+    },
+    "ClosureSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed declarative closure entry seed inside JournalSeed.closures.",
+      "properties": {
+        "cause": {
+          "$ref": "#/$defs/RefusalCodeStr"
+        },
+        "reason": {
+          "$ref": "#/$defs/RefusalCodeStr"
+        },
+        "observed_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "observed_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "subject": {
+          "$ref": "invocation.schema.json#/$defs/ClosureSubject"
+        },
+        "subject_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subject_kind": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "cause"
+          ]
+        },
+        {
+          "required": [
+            "reason"
+          ]
+        }
+      ]
+    },
+    "AuthNonceSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "service_id",
+        "issued_at",
+        "expires_at"
+      ],
+      "description": "Closed auth-challenge / auth-upgrade nonce entry seed keyed by 64-hex nonce.",
+      "properties": {
+        "service_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "issued_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "used": {
+          "type": "boolean"
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "auth-challenge",
+            "auth-upgrade"
+          ]
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        },
+        "channel_binding": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        }
+      }
+    },
+    "SessionSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "closed",
+        "exp",
+        "grant_id",
+        "slot_binding"
+      ],
+      "description": "Closed bearer-session state seed keyed by token_sha256 (64-hex).",
+      "properties": {
+        "closed": {
+          "type": "boolean"
+        },
+        "exp": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "grant_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "slot_binding": {
+          "type": "string",
+          "minLength": 1
+        },
+        "session_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "token_sha256": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "superseded_token_sha256s": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "recorded_at": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "root_recent_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "quotas": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/Quota"
+          }
+        },
+        "proof_path": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/ProofPathEntry"
+          }
+        },
+        "opener_auth_seal": {
+          "$ref": "common.schema.json#/$defs/RevocableSeal"
+        }
+      }
+    },
+    "LogHeadSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_seq",
+        "block_hash",
+        "checkpoint_object_id",
+        "checkpoint_state_id",
+        "checkpoint_txid",
+        "confirmed_height",
+        "role"
+      ],
+      "description": "Closed 0x14 transparency log-head seed keyed by log_id (64-hex).",
+      "properties": {
+        "max_seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "block_hash": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoint_object_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoint_state_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoint_txid": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "confirmed_height": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "role": {
+          "$ref": "log.schema.json#/$defs/LogRole"
+        },
+        "log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "root_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "predecessor_log_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "issuer_name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "issuer_registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "checkpoint_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoints_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "checkpoints_peaks": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
+        },
+        "cumulative_entries_count": {
+          "$ref": "common.schema.json#/$defs/Uint53"
+        },
+        "denials_root": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "terminal": {
+          "type": "boolean"
+        },
+        "next_log_outpoint": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "next_log_policy": {
+          "$ref": "common.schema.json#/$defs/ScriptPolicy"
+        },
+        "handover_next_outpoint": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "handover_next_policy": {
+          "$ref": "common.schema.json#/$defs/ScriptPolicy"
+        }
+      }
+    },
+    "CorruptLogHeadFaultSeed": {
+      "description": "Explicit negative fault-injection shape testing FencedJournal.from_dict corruption refusal (JOURNAL_LOST): non-object head, non-array checkpoints_peaks, or non-32-byte checkpoints_peaks element.",
+      "oneOf": [
+        {
+          "type": "string",
+          "const": "not-a-dict"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "checkpoints_peaks",
+            "checkpoints_root",
+            "max_seq"
+          ],
+          "properties": {
+            "checkpoints_peaks": {
+              "type": "string"
+            },
+            "checkpoints_root": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "max_seq": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_seq",
+            "block_hash",
+            "checkpoint_object_id",
+            "checkpoint_state_id",
+            "checkpoint_txid",
+            "confirmed_height",
+            "role",
+            "checkpoints_peaks"
+          ],
+          "properties": {
+            "max_seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+            "block_hash": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "checkpoint_object_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "checkpoint_state_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "confirmed_height": { "$ref": "common.schema.json#/$defs/Uint53" },
+            "role": { "$ref": "log.schema.json#/$defs/LogRole" },
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "root_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
+            "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
+            "checkpoint_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "checkpoints_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "checkpoints_peaks": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 64,
+              "contains": { "type": "string", "not": { "pattern": "^[0-9a-f]{64}$" } },
+              "items": { "type": "string" }
+            },
+            "cumulative_entries_count": { "$ref": "common.schema.json#/$defs/Uint53" },
+            "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "terminal": { "type": "boolean" },
+            "next_log_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+            "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
+            "handover_next_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
+            "handover_next_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
+          }
+        }
+      ]
+    },
+    "StatementHeadSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "issuer_name",
+        "scope_key",
+        "seq",
+        "statement_id",
+        "statement_kind"
+      ],
+      "description": "Closed monotonic statement-head seed entry (signer_class defaults to 'role').",
+      "properties": {
+        "issuer_name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "reg_key": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}:[0-9]+$"
+        },
+        "issuer_registration": {
+          "$ref": "common.schema.json#/$defs/Outpoint"
+        },
+        "scope_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "seq": {
+          "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "statement_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "statement_kind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signer_class": {
+          "type": "string",
+          "enum": [
+            "role",
+            "device"
+          ]
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "reg_key"
+          ]
+        },
+        {
+          "required": [
+            "issuer_registration"
+          ]
+        }
+      ]
+    },
+    "MigrationAppliedSeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "migration_id"
+      ],
+      "description": "Closed migration-applied watermark seed keyed per (holder_name, service_type, label, source_name).",
+      "properties": {
+        "migration_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "holder_name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "service_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_name": {
+          "$ref": "common.schema.json#/$defs/NameStr"
+        },
+        "source_journal_pos": {
+          "$ref": "common.schema.json#/$defs/Uint53"
         }
       }
     }
