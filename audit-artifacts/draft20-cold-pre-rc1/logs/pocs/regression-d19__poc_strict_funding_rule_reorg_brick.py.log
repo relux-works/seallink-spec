@@ -1,0 +1,4 @@
+before reorg: {'F': (749996, 'ee04c22f71'), 'T': (749997, '10fc93f294'), 'A': (749998, 'c6c05fde1e')}  recent_block R=749990  tip=750010  -> ('ADMIT', None)
+after 3-block reorg (F,T,A re-mined in one block): {'F': (749996, 'ee04c22f71'), 'T': (749996, 'ee04c22f71'), 'A': (749996, 'ee04c22f71')}  -> ('REFUSE', 'CHAIN_TX_CONSTRUCTION')
+registry: CHAIN_TX_CONSTRUCTION retryable=False
+CONFIRMED: a compliant, previously admitted grant becomes permanently CHAIN_TX_CONSTRUCTION when a reorg co-mines its funding tx with the anchor

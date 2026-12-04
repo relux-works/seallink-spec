@@ -14,6 +14,6 @@ Part A — published vectors as the only oracle:
 Part B — the missing vector (honest proof, first txid sibling corrupted, depth kept):
   untouched reference : honest proof ('ADMIT', None), same-depth wrong sibling ('REFUSE', 'TICKET_PROOF_INVALID')
   S1-sabotaged        : honest proof ('ADMIT', None), same-depth wrong sibling ('ADMIT', None), published S1 vector ('REFUSE', 'TICKET_PROOF_INVALID'), published S2 vector ('REFUSE', 'TICKET_PROOF_INVALID')
-(elapsed 55s)
+(elapsed 56s)
 
 CONFIRMED: 5/5 Merkle-root sabotages leave all 9 published vector suites green (control detected); the draft.20 vectors d20-s1/d20-s2 are refused by the depth rule, so a verifier that never compares a Merkle branch with the header root passes 100% of the vectors yet admits a forged inclusion proof of the right depth

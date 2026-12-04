@@ -1,0 +1,31 @@
+(a) invocation with wrong genesis AND expired [iat, exp)
+    alone: expired window (Step 2a)                                   -> ('REFUSE', 'INVOKE_TIME_INVALID')
+    alone: foreign genesis (Step 3a/4b)                               -> ('REFUSE', 'CHAIN_MISMATCH')
+    BOTH : reference = ('REFUSE', 'CHAIN_MISMATCH')   prose order = ('REFUSE', 'INVOKE_TIME_INVALID')   DIVERGES
+    alone: executor pin mismatch (Step 2b)                            -> ('REFUSE', 'GRANT_EXECUTOR_MISMATCH')
+    BOTH : reference = ('REFUSE', 'CHAIN_MISMATCH')   prose order = ('REFUSE', 'GRANT_EXECUTOR_MISMATCH')   DIVERGES
+(b) replayed seallink-session-open/1 whose exp has meanwhile elapsed
+    first open                                                       -> ('ADMIT', None)
+    alone: same envelope replayed inside its window                   -> ('REFUSE', 'INVOKE_REPLAY')
+    alone: fresh nonce, exp elapsed                                   -> ('REFUSE', 'SESSION_INVALID')
+    BOTH : reference = ('REFUSE', 'SESSION_INVALID')   prose order = ('REFUSE', 'INVOKE_REPLAY')   DIVERGES
+(b') PUBLISHED vector d19-mc6-so-missing-leaf-grant-before-nonce-refuse pins the reference order against the prose order
+    journal seed already holds nonce c301850f3126..: True (replay) ; proof_path grants missing from bundle: ['04876066c8']
+    vector step expects ('REFUSE', 'SESSION_INVALID'); case verdict on reference = ('ADMIT', None); note: eaf grant in depth-2 bundle refuses SESSION_INVALID before replay nonce check.
+    BOTH : vector/reference = ('REFUSE', 'SESSION_INVALID')   prose order (:179 replay before grant lookup) = ('REFUSE', 'INVOKE_REPLAY')   DIVERGES
+(c) root grant: not_after_height > issuer_name_expiry_at_issuance AND 0x01 frame commits something else
+    alone: expiry bound exceeded (Step 10a)                           -> ('REFUSE', 'GRANT_WINDOW_CLOSED')
+    alone: issuance frame mismatch (Step 10c)                         -> ('REFUSE', 'CHAIN_FRAME_INVALID')
+    BOTH : reference = ('REFUSE', 'CHAIN_FRAME_INVALID')   prose order = ('REFUSE', 'GRANT_WINDOW_CLOSED')   DIVERGES
+(d) depth-2: parent seal spent (10c of root) AND child not_after_unix elapsed (10a of leaf)
+    alone: parent seal spent                                          -> ('REFUSE', 'SEAL_SPENT')
+    alone: child not_after_unix elapsed                               -> ('REFUSE', 'GRANT_WINDOW_CLOSED')
+    BOTH : reference = ('REFUSE', 'SEAL_SPENT')   prose order = ('REFUSE', 'GRANT_WINDOW_CLOSED')   DIVERGES
+    journal entries written: reference = ['closure'] ; prose order (GRANT_WINDOW_CLOSED first) = [] -> journal commitment c(n) differs too
+(e) invocation settled before an attended recovery, re-presented after it (iat < boundary_header_time)
+    admit + commit before recovery -> ('ADMIT', None) / ('ADMIT', None) ; iat=1795220000 ; recovery boundary_header_time=1795220005
+    alone: never-seen invocation with iat = boundary-1                -> ('REFUSE', 'INVOKE_REPLAY')
+    BOTH : reference = ('ADMIT', None)   prose order = ('REFUSE', 'INVOKE_REPLAY')   DIVERGES
+    (reference returned cached_receipt=True)
+summary: a=DIVERGES, a'=DIVERGES, b=DIVERGES, b'=DIVERGES, c=DIVERGES, d=DIVERGES, e=DIVERGES
+CONFIRMED: 7/7 doubly-invalid inputs get a different (verdict, refusal_code) from the reference than SPEC-06's stated check order prescribes (one of them is a published vector)

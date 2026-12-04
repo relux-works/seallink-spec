@@ -1,10 +1,10 @@
 repo: /home/agent/seallink-spec-draft20-cold-pre-rc1-4ada8464
   CONFORMANCE.md:40: 1. **Deterministic Refusal Ordering:** A conforming verifier MUST emit the exact first refusal code prescribed by `SPEC-01 §7` (Steps 1–10, including Step 8 `WIRE_MEMBER`, Step 9a `ACTION_UNSUPPORTED`, Step 9b fixed semantic order `WIRE_INTEGER -> WIRE_STRING 
-  base       SURVIVES (no vector distinguishes the order)  [66s]
+  base       SURVIVES (no vector distinguishes the order)  [74s]
         rc=0 errors=0
-  9b3<->9b4  SURVIVES (no vector distinguishes the order)  [60s]
+  9b3<->9b4  SURVIVES (no vector distinguishes the order)  [69s]
         rc=0 errors=0
-  7<->7b     KILLED (a vector pins this precedence)  [58s]
+  7<->7b     KILLED (a vector pins this precedence)  [69s]
         rc=1 errors=1
           ERROR: security-conformance 'd10-l1-wire-size-before-action-unsupported-refuse': expected ('REFUSE', 'WIRE_SIZE'), got ('REFUSE', 'ACTION_UNSUPPORTED')
 CONFIRMED: base order passes all vectors and the adjacent-step swaps ['9b3<->9b4'] also pass every published vector, so the MUST first-refusal precedence between those steps is unpinned

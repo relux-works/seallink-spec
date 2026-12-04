@@ -1,0 +1,14 @@
+A. prose lines using first_vout: [] ; schema range properties: ['count', 'first', 'script_policy', 'stop_first', 'stop_script_policy', 'stop_txid', 'txid'] required=['txid', 'first', 'count', 'script_policy']
+   grant with schema names -> wire ok=True; same grant with the prose names -> ok=False (WIRE_MEMBER)
+B. prose lines with state = "closed" / state == "open": [182] / [183] ; schema session-state members: ['expires_at', 'grant_id', 'member_entry_seal', 'nonce', 'op', 'opener_auth_seal', 'proof_path', 'quotas', 'recorded_at', 'request_id', 'root_recent_height', 'session_id', 'slot_binding', 'token_sha256']
+   append(session-state with state='closed') -> WIRE_MEMBER
+C. prose line with statement_content_addr / subject_scope_key: [] ; schema statement-head members: ['issuer_name', 'issuer_registration', 'scope_key', 'seq', 'signer_class', 'statement_id', 'statement_kind'] ; reference persists object_id: True
+D. receipt with account='session' line: wire ok=True, commit_result -> REFUSE WIRE_MEMBER; accounts admit_and_reserve can reserve: ['own', 'row']
+   nonce.scope schema enum=['invocation', 'auth', 'assent', 'owner-command', 'session-open']; scopes the reference ever writes=['auth', 'owner-command']
+E. ADR-029 lines mentioning a per-group stop coin: [5, 31] ; group has 2 rows; spending stop coin vout 0 -> REFUSE GRANT_ROW_STOPPED, closure subject(s) = [('row', 1)] (row 1 only)
+F. rule tags on journal_cas_fence/continuity/replay_journal_tamper cases: {'SL-GRNT-014': 9, 'SL-GRNT-007': 1, 'SL-GRNT-008': 32, 'SL-GRNT-013': 2}  (SL-GRNT-008 is §2.3 Signed Receipt; journals are SL-GRNT-014)
+G. self-hosted mailbox (issuer NamePin == executor pin: True, no mailbox_bindings): executor_cfg.self_hosted=true -> ('ADMIT', None); flag omitted -> ('REFUSE', 'GRANT_TARGET_UNAUTHORIZED'); prose lines naming a self_hosted flag: []; other vectors setting it: 0
+H. quota-free bearer use -> ADMIT; journal entries appended by the use: 0  (SPEC-06:188 'by appending ONE durable session-use JournalEntry')
+I. op='close' with exp = decision_now + 86400 -> ADMIT None  (SPEC-06:179 check order lists 'iat <= decision_now < exp <= decision_now + 3600 (SESSION_INVALID)' for the message type)
+summary: {'A': True, 'B': True, 'C': True, 'D': True, 'E': True, 'F': True, 'G': True, 'H': True, 'I': True}
+CONFIRMED: 9 prose/ADR/vector-tag statements about grant, session, journal and executor-config fields/behaviour disagree with the closed schemas and the reference

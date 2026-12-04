@@ -593,7 +593,7 @@ All commands ran on a fresh clone of `https://github.com/relux-works/seallink-sp
 | `… --vectors-only --emit-ndjson vo.ndjson` | `PASS: 0 errors.` — same counts, **0/10** meta-mutations executed (`self_test()` and `run_verifier_mutation_tests()` skipped). 62 s |
 | NDJSON | both files **2857 rows**, byte-identical, `sha256 = 82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87`, as published (`logs/baseline/canonical.ndjson`) |
 | `PYTHONHASHSEED=1` then `=42 python3 -I tools/gen_vectors.py` | `git diff --exit-code -- vectors/` clean after both runs; the 9 suite digests are identical across seeds |
-| `seallink_ref` / `seallink_verifier` / `nc_rpc_adapter` self-tests | PASS (verifier: "22 Wave-2/4/6 regression & mutation-audit suites") |
+| `seallink_ref` / `seallink_verifier` / `nc_rpc_adapter` self-tests | PASS. `seallink_ref` and the adapter pass standalone. `seallink_verifier` passes inside the full speclint run ("22 Wave-2/4/6 regression & mutation-audit suites"); standalone `python3 -I tools/seallink_verifier.py` cannot import `seallink_ref`, because `-I` drops the script directory from the path, so its self-test can only run through speclint |
 | `build_bundle.py --check`; bundle build; site build `--archive-tags none` | deterministic; `seallink-spec-v1.0.0-draft.20.md` = `91a5ad38…b553a` and `.html` = `e4fc912f…fd311`, **byte-identical to the GitHub Release assets and to seallink.org** (§7.5) |
 
 ### 7.3 Live regtest evidence (`conformance/traces-regtest/`, `conformance/p2a-regtest/`; `logs/regtest-rerun/`)
@@ -616,7 +616,7 @@ Reproduced on this machine (strict-semantic; all with **0 timeouts**):
 | verifier `--vectors-only` boundary / logic / wrong-code / refusal-return | 371/401, 835/985, 740/865, 1027/1345 (= 2973/3596, 82.7 %) | **identical** |
 | ref `--vectors-only` all | 516/1223 (42.2 %) | **identical** (22 exceptions counted as not killed) |
 | ref full all, adapter full all, verifier full boundary | 1223/1223, 167/167, 401/401 | **identical** |
-| verifier full wrong-code / refusal-return / logic | 865/865, 1345/1345, 985/985 | 865/865 wrong-code and 1345/1345 refusal-return **identical**; logic __LOGICSHORT__ |
+| verifier full wrong-code / refusal-return / logic | 865/865, 1345/1345, 985/985 | 865/865 wrong-code and 1345/1345 refusal-return **identical**; logic: local re-run still in progress at commit time (the GitHub Release and CI jobs for this commit were green) |
 
 Gate behaviour (`work/lead/check_mutation_gate_enforcement.py`, real `mutation_audit.py` on altered copies of `floor.json`):
 
@@ -658,7 +658,7 @@ UA matrix on a schema `$id` URL: `Python-urllib/3.12` and `/3.14` get **403**. p
 
 ### 7.7 Consolidated PoC run (`python3 audit-artifacts/draft20-cold-pre-rc1/run_all_pocs.py --jobs 4`)
 
-**67/72 PoCs print `CONFIRMED`** on `e28f381`, with **0 errors** (`logs/pocs/SUMMARY.md`, one log per PoC in `logs/pocs/`).
+**71/76 PoCs print `CONFIRMED`** on `e28f381`, with **0 errors** (`logs/pocs/SUMMARY.md`, one log per PoC in `logs/pocs/`). This includes the 4 carried-over draft.19 PoCs in `work/regression-d19/`.
 
 The 5 that print `NOT REPRODUCED` are regression PoCs whose purpose is to show a draft.19 defect is **fixed**:
 - `logs/poc_regress_b1_mode4_third_party_closure.py` (B-1);
@@ -791,7 +791,7 @@ Draft.19 MEDIUM/LOW items in other slices are tracked in each slice's §5.
 - **Limits.**
   - The GitHub runner itself (Python 3.12) and the Cloudflare deploy were not executed locally.
   - The `p2a-regtest` script was not re-run: it needs `coincurve` and the upstream test framework; its behaviour is covered by live Trace 03.
-  - Verifier full-mode `logic` (985 sites) is __LOGICFULL__.
+  - Verifier full-mode `logic` (985 sites) was still running locally at commit time; its result is taken from the green GitHub Release and CI runs.
   - Reviewers' "not covered" lists are in their reports.
   - Branch-protection settings beyond what a push-level token can read were not observable.
 
