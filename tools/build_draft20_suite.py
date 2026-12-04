@@ -2550,6 +2550,92 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
     # =========================================================================
     # SECTION 7: Targeted D20 Security Regressions (D20-DEC-5/7/9, D20-FIX-07/10/23/33/37)
     # =========================================================================
+    # 7.1a D20-FIX-07: Non-cyclic 9-deep origin chain -> ORIGIN_UNVERIFIED (depth-8 control ADMITS!)
+    ch_d9 = copy.deepcopy(rm._base_origin_fixture()["chain"])
+    def _d9_bh(h_v: int) -> str:
+        bh_s = _h32(f"d9-blk-{h_v}")
+        ch_d9["blocks"][bh_s] = h_v
+        ch_d9.setdefault("block_times", {})[str(h_v)] = now0 - (750000 - h_v) * 600
+        return bh_s
+    def _d9_nh(name_s: str, reg_d: dict[str, Any], opol_d: dict[str, Any], val_d: dict[str, Any], fh: int, uh: int) -> dict[str, Any]:
+        nh = sv.make_name_history(name_s, reg_d, opol_d, val_d, first_height=fh, update_height=uh)
+        for u_x in nh["updates"]:
+            u_x["block_hash"] = _d9_bh(int(u_x["confirmed_height"]))
+        return nh
+    d9_pins: list[dict[str, Any]] = []
+    d9_obs: dict[str, dict[str, Any]] = {}
+    d9_nodes: list[dict[str, Any]] = []
+    for i_d9 in range(10):
+        k_o = _kp(f"d9-o-{i_d9}")
+        k_c = _kp(f"d9-c-{i_d9}")
+        k_bs = _kp(f"d9-bs-{i_d9}")
+        k_ss = _kp(f"d9-ss-{i_d9}")
+        opol = {"kind": "key", "pk": k_o["comp"]}
+        reg_op = {"txid": _h32(f"d9-reg-{i_d9}"), "vout": 0}
+        name_i = f"id/d9-n{i_d9}"
+        pin_i = {"name": name_i, "owner_policy": opol, "registration": reg_op, "role_policy": {"m": 1, "pks": [k_c["xonly"]]}}
+        d9_nodes.append({"name": name_i, "pin": pin_i, "k_o": k_o, "k_c": k_c, "k_bs": k_bs, "k_ss": k_ss, "opol": opol, "reg": reg_op})
+        if i_d9 < 9:
+            d9_pins.append({"name": name_i, "registration": reg_op, "valid_from_height": 0})
+    ch_d9["names"][d9_nodes[0]["name"]] = _d9_nh(
+        d9_nodes[0]["name"], d9_nodes[0]["reg"], d9_nodes[0]["opol"],
+        {"link": {"cred": d9_nodes[0]["k_c"]["xonly"]}}, 748000, 748010,
+    )
+    for i_d9 in range(1, 10):
+        nd = d9_nodes[i_d9]
+        par = d9_nodes[i_d9 - 1]
+        bs_pol = {"kind": "key", "pk": nd["k_bs"]["comp"]}
+        ss_pol = {"kind": "key", "pk": nd["k_ss"]["comp"]}
+        t_bs, t_ss = _h32(f"d9-tbs-{i_d9}"), _h32(f"d9-tss-{i_d9}")
+        t_o, t_b = _h32(f"d9-to-{i_d9}"), _h32(f"d9-tb-{i_d9}")
+        h_o = 748100 + i_d9 * 20
+        orig_p_i = {
+            "binding_seal": {"script_policy": bs_pol, "txid": t_bs, "vout": 0},
+            "claims": {"intended_name": nd["name"], "intended_owner_policy": nd["opol"]},
+            "genesis": GENESIS_MAIN,
+            "issuer": par["pin"], "name_recovery": {"mode": "none"}, "network": "main",
+            "origin_class": "organization", "request_sha256": _h32(f"d9-req-{i_d9}"),
+            "status_seal": {"script_policy": ss_pol, "txid": t_ss, "vout": 0},
+            "subject_initial_key": nd["k_o"]["xonly"], "type": "seallink-origin/1",
+        }
+        orig_env_i = sl.sign_envelope(orig_p_i, [par["k_c"]["sk"]])
+        oid_i = sl.object_id(orig_p_i)
+        bnd_i = {
+            "binding_mode": "initial", "genesis": GENESIS_MAIN, "name": nd["name"], "network": "main",
+            "origin_id": oid_i, "owner_policy": nd["opol"], "registration": nd["reg"], "seq": 1,
+            "type": "seallink-name-binding/1",
+        }
+        _w_in_i = [rm.make_policy_input(_h32(f"d9-f-{i_d9}"), 0, nd["opol"])]
+        ch_d9["txs"][t_bs] = {"block_hash": _d9_bh(h_o - 5), "confirmed_height": h_o - 5, "inputs": _w_in_i, "outputs": {"0": {"script_pubkey_hex": _spk_hex(bs_pol), "spent_by_txid": t_b}}}
+        ch_d9["txs"][t_ss] = {"block_hash": _d9_bh(h_o - 5), "confirmed_height": h_o - 5, "inputs": _w_in_i, "outputs": {"0": {"script_pubkey_hex": _spk_hex(ss_pol)}}}
+        ch_d9["txs"][t_o] = {"block_hash": _d9_bh(h_o), "confirmed_height": h_o, "inputs": _w_in_i, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(orig_env_i)).hex(), "outputs": {}}
+        ch_d9["txs"][t_b] = {"block_hash": _d9_bh(h_o + 2), "confirmed_height": h_o + 2, "inputs": [rm.make_policy_input(t_bs, 0, bs_pol)], "opreturn_hex": rm.encode_0c(bnd_i).hex(), "outputs": {}}
+        ch_d9["names"][nd["name"]] = _d9_nh(
+            nd["name"], nd["reg"], nd["opol"],
+            {"link": {"cred": nd["k_c"]["xonly"], "origin": oid_i}}, h_o + 1, h_o + 5,
+        )
+        nd["oid"] = oid_i
+        nd["ob"] = {"name_binding": bnd_i, "name_binding_txid": t_b, "origin": orig_env_i, "origin_anchor_txid": t_o}
+        d9_obs[oid_i] = nd["ob"]
+    add(
+        "d20-a-fix07-depth8-origin-admit",
+        ["SL-ORIG-002"],
+        "origin_status",
+        {"chain": ch_d9, "expect_active_name": d9_nodes[8]["name"], "origin_bundle": d9_nodes[8]["ob"], "origin_bundles_by_oid": d9_obs, "trusted_origin_issuer_pins": d9_pins},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D20-FIX-07: Non-cyclic 8-deep nested origin-certified issuer chain is within the depth-8 bound and ADMITS cleanly.",
+    )
+    add(
+        "d20-a-fix07-depth9-origin-refuse",
+        ["SL-ORIG-002"],
+        "origin_status",
+        {"chain": ch_d9, "origin_bundle": d9_nodes[9]["ob"], "origin_bundles_by_oid": d9_obs, "trusted_origin_issuer_pins": d9_pins},
+        "REFUSE",
+        "ORIGIN_UNVERIFIED",
+        "D20-FIX-07: Non-cyclic 9-deep nested origin-certified issuer chain exceeds the depth-8 bound and MUST refuse ORIGIN_UNVERIFIED.",
+    )
+
     # 7.1 D20-FIX-07: Cyclic guardian origin (id/parent-a pointing back to id/child-leo's own origin_id) -> GUARDIAN_INACTIVE (no recursion crash!)
     of_cyc = rm._base_origin_fixture()
     pa_u_cyc = of_cyc["chain"]["names"]["id/parent-a"]["updates"][-1]

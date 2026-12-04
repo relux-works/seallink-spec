@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(Indirect `role_table`: `Deferred to v2 / SLIP`)*
 - **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
-- **History:** `draft.1` -> `draft.15` (`64-hex` vs `{"p": H}`, `owner_policy` stability guidance) -> `draft.16` (semantic 1-of-1 equality)
+- **History:** `draft.1` -> `draft.15` (`64-hex` vs `{"p": H}`, `owner_policy` stability guidance) -> `draft.16` (semantic 1-of-1 equality) -> `draft.20` (`D20-DEC-5` unified `SPEC-02 §3.3` historical-value rule, non-retroactive `16384` prefix counting, NIP-05 `names._` scope)
 - **Normative Anchors:** [`SPEC-02 §2.1`](../spec/SPEC-02-ledger-and-names.md), [`SPEC-03 §1.1–§1.2`](../spec/SPEC-03-identity-and-custody.md), [`guides/GUIDE-01-custody-and-signers.md`](../guides/GUIDE-01-custody-and-signers.md), [`schemas/name-value.schema.json`](../schemas/name-value.schema.json)
 - **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md), [ADR-035](ADR-035-bounded-stateless-walk-ceilings-without-compaction.md)
 
@@ -26,7 +26,7 @@ Namecoin has a subtle creation-vs-spend consensus asymmetry (`namecoin-core nc28
 
 ## Decision
 
-1. **Direct inline `link.*` pins within 520 B:** Store role policies directly in `name_value.link` using compact 64-hex strings for 1-of-1 BIP-340 keys (saving ~14 B/role) or `{"p": H(JCS(ThresholdPolicy))}` for multisigs/privacy, with semantic policy equality so re-encoding the same 1-of-1 key between `64-hex` and `{"p": H}` never triggers false role-change errors. Freeing `nostr` from grant-recipient duty ([ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md)) further relieves the 520 B budget.
+1. **Direct inline `link.*` pins within 520 B & unified `SPEC-02 §3.3` historical rule (`D20-DEC-5`):** Store role policies directly in `name_value.link` using compact 64-hex strings for 1-of-1 BIP-340 keys (saving ~14 B/role) or `{"p": H(JCS(ThresholdPolicy))}` for multisigs/privacy, with semantic policy equality so re-encoding the same 1-of-1 key between `64-hex` and `{"p": H}` never triggers false role-change errors. Across `resolve_name`, grant role walks, and Tier-2 SPV, superseded historical owner-authored values enforce strictly `<= 520 B` + valid Restricted JCS while full `name-value.schema.json` + `SL-IDEN-003` disjointness (with NIP-05 disjointness scoped strictly to `names._`) apply to the evaluated target update; non-owner-authored values are ignored unconditionally regardless of `require_writer`; and `max_name_history_entries = 16384` counts strictly entries of the target registration with `confirmed_height <= at_height` (eliminating retroactive cliffs for eternal credentials). Freeing `nostr` from grant-recipient duty ([ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md)) further relieves the 520 B budget.
 2. **Stable `owner_policy` across renewals:** `SPEC-03 §1.2` and `GUIDE-01` recommend preserving `owner_policy` on renewals, with an explicit operational warning that stock `namecoin-cli name_update` rotates the destination address unless `destAddress` is explicitly passed!
 
 ## Consequences and Trade-offs

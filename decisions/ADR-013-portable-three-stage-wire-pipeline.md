@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** B. Wire Format, Cryptography & Schemas
-- **History:** `draft.1`–`draft.15` (`x-seallink-refusal` + `PRECEDENCE`) -> replaced in `draft.16` (`Q3`) -> verified across 8 Go/Rust clean-room ports in `draft.17`
+- **History:** `draft.1`–`draft.15` (`x-seallink-refusal` + `PRECEDENCE`) -> replaced in `draft.16` (`Q3`) -> verified across 8 Go/Rust clean-room ports in `draft.17` -> `draft.20` (`D20-FIX-23` deterministic Step 2/6 intra-step refusal partition; `D20-DEC-9` `either_of_2(2-of-2)` enforced at Step 9b.6 `CHAIN_SCRIPT_UNSUPPORTED`)
 - **Normative Anchors:** [`SPEC-01 §7`](../spec/SPEC-01-wire-and-crypto.md), `SL-WIRE-018`, [`CONFORMANCE.md §2`](../CONFORMANCE.md)
 - **Related ADRs:** [ADR-009](ADR-009-restricted-jcs-canonical-wire-encoding.md), [ADR-010](ADR-010-three-object-hashes-and-closed-json-schemas.md), [ADR-014](ADR-014-ten-normative-ssot-registries-and-core-isolation.md), [ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md)
 
@@ -27,10 +27,10 @@ Through `draft.15`, `SPEC-01 §7 Step 8` derived fine-grained refusal codes (`WI
 
 Replace error-tree mapping with a **strictly portable 3-stage wire validation pipeline** (`SPEC-01 §7`):
 
-1. **Steps 1–7b (Pre-schema):** Size/depth (`WIRE_SIZE`), UTF-8/JSON (`WIRE_JSON`), duplicates (`WIRE_DUPLICATE`), `null` (`WIRE_VALUE`), numbers (`WIRE_NUMBER`), control chars (`WIRE_STRING`), Restricted JCS (`WIRE_NOT_CANONICAL`), registered type (`WIRE_TYPE`), per-type `max_bytes` (`WIRE_SIZE`), and type/sub-kind optional-module gate (`ACTION_UNSUPPORTED`).
+1. **Steps 1–7b (Pre-schema, `D20-FIX-23`):** Size/depth (`WIRE_SIZE`), UTF-8/JSON (`WIRE_JSON`), duplicates (`WIRE_DUPLICATE`), `null` (`WIRE_VALUE`), numbers (`WIRE_NUMBER` checked deterministically in Step 2), control chars/noncharacters (`WIRE_STRING`), Restricted JCS (`WIRE_NOT_CANONICAL`), registered type (`WIRE_TYPE`), per-type `max_bytes` (`WIRE_SIZE`), and type/sub-kind optional-module gate (`ACTION_UNSUPPORTED`).
 2. **Step 8 (Closed Draft 2020-12 JSON Schema):** **ANY** JSON Schema validation failure (missing/extra member, regex/length/enum/bound mismatch, populated `extensions`, invalid `ScriptPolicy.kind`) maps unconditionally to **`WIRE_MEMBER`** — zero reliance on schema-engine ASTs or `x-seallink-refusal`.
 3. **Step 9a (Feature/algorithm optional-module gate):** Detect disabled optional-module constructs inside Core objects (e.g., `fido2-*`, `presence`/`min_presence ∈ {"up","uv"}`) -> **`ACTION_UNSUPPORTED`** before semantic/crypto checks.
-4. **Step 9b + Step 10 (Fixed deterministic typed pass):** `WIRE_INTEGER` (semantic range/order checks) -> `WIRE_STRING` (`LocatorUri` SSOT check) -> `WIRE_KEY` (off-curve / non-canonical curve points by schema path) -> `WIRE_SIGNATURE` (embedded policy & crypto sigs including `guardian_approvals[]`) -> `WIRE_CONSTRAINT` (predicate/quota semantics) -> `CHAIN_SCRIPT_UNSUPPORTED` (`m > n`, unsorted `pks`, `branch` in Tier-2) -> Step 10 chain-independent origin/guardian structural invariants.
+4. **Step 9b + Step 10 (Fixed deterministic typed pass, `D20-DEC-9`):** `WIRE_INTEGER` (semantic range/order checks) -> `WIRE_STRING` (`LocatorUri` SSOT check) -> `WIRE_KEY` (off-curve / non-canonical curve points by schema path) -> `WIRE_SIGNATURE` (embedded policy & crypto sigs including `guardian_approvals[]`) -> `WIRE_CONSTRAINT` (predicate/quota semantics) -> `CHAIN_SCRIPT_UNSUPPORTED` (`m > n`, unsorted `pks`, `either_of_2(a = 2-of-2)`, `branch` in Tier-2) -> Step 10 chain-independent origin/guardian structural invariants.
 
 ## Consequences and Trade-offs
 

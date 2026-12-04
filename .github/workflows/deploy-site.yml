@@ -14,13 +14,12 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Immutable release tag to publish (e.g. v1.0.0-draft.19)"
+        description: "Immutable release tag to publish (e.g. v1.0.0-draft.20)"
         required: true
         type: string
       tag_commit:
-        description: "Optional verified tag commit SHA pinned by Release workflow (eliminates TOCTOU)"
-        required: false
-        default: ""
+        description: "Verified tag commit SHA pinned by Release workflow (required on workflow_call; eliminates TOCTOU)"
+        required: true
         type: string
     secrets:
       CLOUDFLARE_API_TOKEN:
@@ -48,6 +47,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
         run: |
@@ -82,6 +82,10 @@ jobs:
             echo "ERROR: release tag 'refs/tags/${TAG}' does not exist in git history; refusing to deploy untagged commit." >&2
             exit 1
           fi
+          if [[ "${GITHUB_EVENT_NAME}" == "workflow_call" && -z "${INPUT_TAG_COMMIT}" ]]; then
+            echo "ERROR: workflow_call requires non-empty pinned tag_commit (D20-DEC-10)." >&2
+            exit 1
+          fi
           if [[ -n "${INPUT_TAG_COMMIT}" && "${TAG_COMMIT}" != "${INPUT_TAG_COMMIT}" ]]; then
             echo "ERROR: tag_commit TOCTOU mismatch: resolved ${TAG_COMMIT} != pinned ${INPUT_TAG_COMMIT}." >&2
             exit 1
@@ -103,9 +107,9 @@ jobs:
           for d in registry schemas conformance vectors spec profiles; do
             ln -sfn "$PWD/${d}" "${RUNNER_TEMP}/trusted/${d}"
           done
-          # Enforce Tag <-> Protocol-Version <-> all 16 schema $id URL equality (D19-FIX-19 / R188 H09)
+          # Enforce Tag <-> Protocol-Version <-> all 16 schema $id URL equality (D19-FIX-19 / D20-DEC-10 python3 -I)
           BARE_VER="${TAG#v}"
-          python3 - "${TAG}" "${BARE_VER}" <<'PY'
+          python3 -I - "${TAG}" "${BARE_VER}" <<'PY'
           import json, pathlib, re, sys
           tag, bare = sys.argv[1], sys.argv[2]
           for sf in sorted(pathlib.Path("spec").glob("SPEC-*.md")):
@@ -131,16 +135,64 @@ jobs:
           python-version: "3.12"
 
       - name: Install hash-pinned JSON Schema validator
-        run: python3 -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
+        run: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
 
-      - name: Validate tagged specification using origin/main speclint (complete tag isolation)
-        run: SEALLINK_ROOT="$PWD" python3 "${RUNNER_TEMP}/trusted/tools/speclint.py" --require-jsonschema
+      - name: Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+        env:
+          TAG: ${{ steps.ver.outputs.version }}
+        run: |
+          SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --require-jsonschema --emit-ndjson /tmp/sl-ds-py.ndjson
+          # D20-DEC-10: Mirror fail-closed non-draft RC/Final Go + Rust parity gate on workflow_dispatch too!
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$ ]]; then
+            python3 -I - "${TAG}" /tmp/sl-ds-py.ndjson <<'PY'
+          import hashlib, json, pathlib, subprocess, sys
+          tag, py_ndjson_path = sys.argv[1], pathlib.Path(sys.argv[2])
+          mp = pathlib.Path("conformance/independent-verification.json")
+          if not mp.is_file():
+              raise SystemExit(f"ERROR: Non-draft tag {tag} requires {mp} proving independent Go + Rust clean-room conformance (D20-DEC-10)")
+          doc = json.loads(mp.read_text(encoding="utf-8"))
+          if doc.get("tag") != tag:
+              raise SystemExit(f"ERROR: independent-verification.json tag mismatch: {doc.get('tag')!r} != {tag!r}")
+          tracked = subprocess.check_output(
+              ["git", "ls-files", "-z", "spec/", "profiles/", "schemas/", "registry/", "conformance/schemas/", "conformance/traces-regtest/", "conformance/floor.json", "vectors/"],
+              text=False,
+          ).split(b"\x00")
+          pairs = []
+          for raw_rel in sorted(r.decode("utf-8") for r in tracked if r):
+              if raw_rel == "conformance/independent-verification.json":
+                  continue
+              fp = pathlib.Path(raw_rel)
+              if fp.is_file():
+                  pairs.append(f"{raw_rel}:{hashlib.sha256(fp.read_bytes()).hexdigest()}\n")
+          exp_tree_sha = hashlib.sha256("".join(pairs).encode("utf-8")).hexdigest()
+          if doc.get("normative_tree_sha256") != exp_tree_sha:
+              raise SystemExit(f"ERROR: independent-verification.json normative_tree_sha256 mismatch")
+          exp_suites = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(pathlib.Path("vectors").glob("*.json"))}
+          if doc.get("vector_suite_sha256") != exp_suites:
+              raise SystemExit("ERROR: independent-verification.json vector_suite_sha256 mismatch")
+          obs_p = pathlib.Path("conformance/traces-regtest/observed-traces.json")
+          if doc.get("live_traces_sha256") != hashlib.sha256(obs_p.read_bytes()).hexdigest():
+              raise SystemExit("ERROR: independent-verification.json live_traces_sha256 mismatch")
+          py_nd_bytes = py_ndjson_path.read_bytes()
+          py_nd_sha = hashlib.sha256(py_nd_bytes).hexdigest()
+          py_total = len(py_nd_bytes.splitlines())
+          impls = {r.get("language"): r for r in doc.get("implementations", []) if isinstance(r, dict)}
+          for lang in ("go", "rust"):
+              ent = impls.get(lang)
+              if not isinstance(ent, dict) or ent.get("status") != "pass":
+                  raise SystemExit(f"ERROR: independent-verification.json missing passing {lang} clean-room entry")
+              if ent.get("canonical_ndjson_sha256") != py_nd_sha or ent.get("total_cases") != py_total:
+                  raise SystemExit(f"ERROR: {lang} canonical NDJSON parity mismatch vs live Python")
+          print(f"OK: deploy-site RC/Final Go + Rust parity verified for {tag}.")
+          PY
+          fi
+          rm -f /tmp/sl-ds-py.ndjson
 
       - name: Build static site, archived releases & live schema endpoints
         env:
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          python3 "${RUNNER_TEMP}/trusted/tools/build_site.py" \
+          python3 -I "${RUNNER_TEMP}/trusted/tools/build_site.py" \
             --root . \
             --version "${VERSION}" \
             --archive-tags auto \

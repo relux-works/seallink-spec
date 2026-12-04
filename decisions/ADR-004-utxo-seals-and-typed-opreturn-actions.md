@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(Collapsing into `RevocationRef` / single `SEAL_SPEND_EVIDENCE`: `Rejected — Hold the Line`)*
 - **Chapter:** A. Architecture, L1 Ledger & Threat Model
-- **History:** `draft.1` (`0x01`–`0x11`) -> `draft.2` (`0x12`) -> `draft.11` (`0x13`, `0x14`) -> reaffirmed `draft.15`–`draft.17`
+- **History:** `draft.1` (`0x01`–`0x11`) -> `draft.2` (`0x12`) -> `draft.11` (`0x13`, `0x14`) -> reaffirmed `draft.15`–`draft.17` -> `draft.20` (`D20-DEC-8` 78-byte self-describing `0x0c` binding `B_k.registration`; `82 B` `0x13`)
 - **Normative Anchors:** [`SPEC-02 §5–§6`](../spec/SPEC-02-ledger-and-names.md), [`registry/opreturn-actions.json`](../registry/opreturn-actions.json), `SL-LDGR-010`, `SL-LDGR-012`
 - **Related ADRs:** [ADR-001](ADR-001-namecoin-utxo-ledger-and-multichain.md), [ADR-003](ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md), [ADR-006](ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md)
 
@@ -29,7 +29,7 @@ Retain **explicit domain-appropriate revocation primitives** and **dedicated 1-b
 
 1. Real-time authority objects (grants, contracts, `sets.{auth,devices,members}` entries, origin `status_seal`/`roster_seal`/`recovery_seal`, guardian slots) bind to single-use UTXO **seals**.
 2. High-volume attestations (`cred`, `notary`, `release`) additionally support `0x14 LOG_CHECKPOINT` transparency/denial logs with Fixed-Depth-256 SMTs.
-3. Every on-chain commitment uses the uniform `OP_RETURN PUSH5("SLNK" || action_byte) PUSH_N(payload)` envelope (`<= 83` script bytes relay limit) with explicit action codes registered in `registry/opreturn-actions.json`.
+3. Every on-chain commitment uses the uniform `OP_RETURN PUSH5("SLNK" || action_byte) PUSH_N(payload)` envelope (`<= 83` script bytes relay limit — including the `78 B` self-describing `0x0c` binding frame and `82 B` self-describing `0x13` voluntary-rebind frame) with explicit action codes registered in `registry/opreturn-actions.json`.
 
 ## Consequences and Trade-offs
 

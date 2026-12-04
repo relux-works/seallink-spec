@@ -160,6 +160,39 @@ def _load_min_sites_floor() -> dict[str, dict[str, int]]:
     return out if isinstance(out, dict) else {}
 
 
+def _load_min_kill_pct_floor() -> dict[str, Any]:
+    """Load mutation_min_kill_pct floors directly from conformance/floor.json (D20-DEC-10)."""
+    p = ROOT / "conformance" / "floor.json"
+    if not p.is_file():
+        return {}
+    doc = json.loads(p.read_text(encoding="utf-8"))
+    out = doc.get("mutation_min_kill_pct", {})
+    return out if isinstance(out, dict) else {}
+
+
+def _floor_kill_pct(
+    floor_cfg: dict[str, Any],
+    *,
+    target_key: str,
+    mode: str,
+    vectors_only: bool,
+) -> float | None:
+    bucket = floor_cfg.get("vectors_only" if vectors_only else "full", {})
+    if not isinstance(bucket, dict):
+        return None
+    val = bucket.get(target_key)
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return float(val)
+    if isinstance(val, dict):
+        m_val = val.get(mode)
+        if isinstance(m_val, (int, float)) and not isinstance(m_val, bool):
+            return float(m_val)
+        all_val = val.get("all")
+        if isinstance(all_val, (int, float)) and not isinstance(all_val, bool):
+            return float(all_val)
+    return None
+
+
 def _strip_line_comment(raw_line: str) -> str:
     code_part = raw_line
     try:
@@ -201,6 +234,11 @@ def _expr_dereferences_name(expr: ast.AST, var_name: str) -> bool:
             return True
         if isinstance(sub, ast.Subscript) and isinstance(sub.value, ast.Name) and sub.value.id == var_name:
             return True
+        if isinstance(sub, (ast.For, ast.comprehension)) and isinstance(sub.iter, ast.Name) and sub.iter.id == var_name:
+            return True
+        if isinstance(sub, ast.Assign) and isinstance(sub.value, ast.Name) and sub.value.id == var_name:
+            if any(isinstance(t, (ast.Tuple, ast.List)) for t in sub.targets):
+                return True
         if isinstance(sub, ast.Call):
             if isinstance(sub.func, ast.Name) and sub.func.id == var_name:
                 return True
@@ -208,8 +246,64 @@ def _expr_dereferences_name(expr: ast.AST, var_name: str) -> bool:
                 if any(isinstance(a, ast.Name) and a.id == var_name for a in sub.args):
                     return True
         if isinstance(sub, (ast.Compare, ast.BinOp)):
+            if isinstance(sub, ast.Compare):
+                for op_c, comp_c in zip(sub.ops, sub.comparators):
+                    if isinstance(op_c, (ast.In, ast.NotIn)) and isinstance(comp_c, ast.Name) and comp_c.id == var_name:
+                        return True
             # `x > 0`, `x + 1` fail with TypeError if x is None
             if any(isinstance(c, ast.Name) and c.id == var_name for c in ast.iter_child_nodes(sub)):
+                if not (isinstance(sub, ast.Compare) and all(isinstance(op, (ast.Is, ast.IsNot, ast.Eq, ast.NotEq)) for op in sub.ops)):
+                    return True
+    return False
+
+
+def _null_or_type_guard_names(test_node: ast.AST) -> set[str]:
+    """Extract variable names whose null/type safety is guarded by `test_node` (e.g. `x is None`, `isinstance(x, ...)`)."""
+    names: set[str] = set()
+    if isinstance(test_node, ast.UnaryOp) and isinstance(test_node.op, ast.Not):
+        inner = test_node.operand
+        if isinstance(inner, ast.Call) and isinstance(inner.func, ast.Name) and inner.func.id in ("isinstance", "hasattr", "callable") and inner.args:
+            if isinstance(inner.args[0], ast.Name):
+                names.add(inner.args[0].id)
+            elif isinstance(inner.args[0], (ast.Attribute, ast.Subscript)):
+                names.add(ast.dump(inner.args[0]))
+    elif isinstance(test_node, ast.Compare):
+        if len(test_node.ops) == 1 and isinstance(test_node.ops[0], (ast.Is, ast.IsNot)):
+            if isinstance(test_node.comparators[0], ast.Constant) and test_node.comparators[0].value is None:
+                if isinstance(test_node.left, ast.Name):
+                    names.add(test_node.left.id)
+                elif isinstance(test_node.left, (ast.Attribute, ast.Subscript)):
+                    names.add(ast.dump(test_node.left))
+    elif isinstance(test_node, ast.Call) and isinstance(test_node.func, ast.Name) and test_node.func.id in ("isinstance", "hasattr", "callable") and test_node.args:
+        if isinstance(test_node.args[0], ast.Name):
+            names.add(test_node.args[0].id)
+        elif isinstance(test_node.args[0], (ast.Attribute, ast.Subscript)):
+            names.add(ast.dump(test_node.args[0]))
+    elif isinstance(test_node, ast.BoolOp):
+        for v in test_node.values:
+            names.update(_null_or_type_guard_names(v))
+    return names
+
+
+def _expr_uses_guarded_ref(rhs: ast.AST, ref: str) -> bool:
+    """Return True iff `rhs` dereferences/operates on guarded name or expression dump `ref`."""
+    if _expr_dereferences_name(rhs, ref):
+        return True
+    for sub in ast.walk(rhs):
+        if isinstance(sub, (ast.Attribute, ast.Subscript)) and ast.dump(sub.value) == ref:
+            return True
+        if isinstance(sub, ast.Assign) and isinstance(sub.value, (ast.Attribute, ast.Subscript)) and ast.dump(sub.value) == ref:
+            if any(isinstance(t, (ast.Tuple, ast.List)) for t in sub.targets):
+                return True
+        if isinstance(sub, (ast.For, ast.comprehension)) and isinstance(sub.iter, (ast.Attribute, ast.Subscript)) and ast.dump(sub.iter) == ref:
+            return True
+        if isinstance(sub, ast.Call) and any(
+            (isinstance(a, ast.Name) and a.id == ref) or (isinstance(a, (ast.Attribute, ast.Subscript)) and ast.dump(a) == ref)
+            for a in sub.args
+        ):
+            return True
+        if isinstance(sub, (ast.Compare, ast.BinOp)):
+            if any(isinstance(c, (ast.Attribute, ast.Subscript)) and ast.dump(c) == ref for c in ast.iter_child_nodes(sub)):
                 if not (isinstance(sub, ast.Compare) and all(isinstance(op, (ast.Is, ast.IsNot, ast.Eq, ast.NotEq)) for op in sub.ops)):
                     return True
     return False
@@ -218,11 +312,16 @@ def _expr_dereferences_name(expr: ast.AST, var_name: str) -> bool:
 def _is_short_circuit_guard(lhs: ast.AST, rhs: ast.AST) -> bool:
     """Return True ONLY when `lhs` genuinely guards `rhs` against TypeError/AttributeError/IndexError/KeyError.
 
-    D19-DEC-10B: Closes the boolean-flag AST blind spot — independent boolean flags (e.g. `is_head and ...`,
-    `require_custody_chain and ...`, `not ignore_role_break and ...`) are NO LONGER excluded!
+    D19-DEC-10B + D20-DEC-10 (R19-10 H-11):
+    - Never excludes independent boolean flags (`is_head and ...`, `require_custody_chain and ...`).
+    - Only treats a null/type guard `lhs` (`x is not None`, `isinstance(x, ...)`) as guarding `rhs` when `rhs`
+      actually dereferences or operates on `x` (so `x is not None and flag_b` is NOT suppressed!).
     """
     if _is_null_or_type_guard(lhs):
-        return True
+        g_refs = _null_or_type_guard_names(lhs)
+        if not g_refs:
+            return True
+        return any(_expr_uses_guarded_ref(rhs, gr) for gr in g_refs)
     # Key membership guard `k in d` (or `k in obj.attr`) ONLY when `rhs` actually subscripts `d[k]` / `obj.attr[k]`
     if isinstance(lhs, ast.Compare) and len(lhs.ops) == 1 and isinstance(lhs.ops[0], (ast.In, ast.NotIn)):
         target_c = lhs.comparators[0]
@@ -259,12 +358,42 @@ def _is_short_circuit_guard(lhs: ast.AST, rhs: ast.AST) -> bool:
     return False
 
 
+def _is_boolean_valued_boolop(bo: ast.BoolOp) -> bool:
+    """Return True iff `bo` is a genuine boolean expression (not a value-fallback like `a or []` or `d.get(k) or ""`)."""
+    has_bool_operand = False
+    for v in bo.values:
+        if isinstance(v, (ast.Dict, ast.List, ast.Set, ast.Tuple)):
+            return False
+        if isinstance(v, ast.Constant) and not isinstance(v.value, bool):
+            return False
+        if isinstance(v, (ast.Compare, ast.BoolOp)):
+            has_bool_operand = True
+        elif isinstance(v, ast.UnaryOp) and isinstance(v.op, ast.Not):
+            has_bool_operand = True
+        elif isinstance(v, ast.Constant) and isinstance(v.value, bool):
+            has_bool_operand = True
+        elif isinstance(v, ast.Call) and isinstance(v.func, ast.Name) and v.func.id in ("bool", "any", "all", "isinstance", "hasattr", "callable"):
+            has_bool_operand = True
+    return has_bool_operand
+
+
 def _collect_bool_logic_positions(tree: ast.AST, text: str) -> set[tuple[int, int]]:
     """Collect (line, col) of `and`/`or` tokens belonging to semantic conditional ast.BoolOp expressions."""
     # Map every ast.BoolOp that sits in a genuine boolean condition context (excluding value-fallback `a or []`)
     cond_roots: list[ast.AST] = []
+    if_body_by_bo: dict[int, list[ast.stmt]] = {}
+    if_next_by_bo: dict[int, list[ast.stmt]] = {}
+    ifexp_body_by_bo: dict[int, ast.AST] = {}
     for node in ast.walk(tree):
-        if isinstance(node, (ast.If, ast.IfExp, ast.Assert)):
+        if isinstance(node, ast.If):
+            cond_roots.append(node.test)
+            if isinstance(node.test, ast.BoolOp):
+                if_body_by_bo[id(node.test)] = node.body
+        elif isinstance(node, ast.IfExp):
+            cond_roots.append(node.test)
+            if isinstance(node.test, ast.BoolOp):
+                ifexp_body_by_bo[id(node.test)] = node.body
+        elif isinstance(node, ast.Assert):
             cond_roots.append(node.test)
         elif isinstance(node, ast.comprehension):
             cond_roots.extend(node.ifs)
@@ -272,8 +401,26 @@ def _collect_bool_logic_positions(tree: ast.AST, text: str) -> set[tuple[int, in
             cond_roots.append(node.operand)
         elif isinstance(node, ast.Return) and isinstance(node.value, ast.BoolOp):
             # Only boolean-valued returns (at least one Compare/UnaryOp(Not)/bool-predicate Call, not `return a or b`)
-            if any(isinstance(v, (ast.Compare, ast.UnaryOp, ast.BoolOp)) for v in node.value.values):
+            if _is_boolean_valued_boolop(node.value):
                 cond_roots.append(node.value)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)) and isinstance(node.value, ast.BoolOp):
+            # D20-DEC-10 (R19-9 M-10, R19-10 H-11): Include boolean-valued Assign/AnnAssign BoolOps
+            # (e.g. `consistent = ... and ...`, `recheck_consistent = ... and ...`, `ok = ... and ...`)
+            if _is_boolean_valued_boolop(node.value):
+                cond_roots.append(node.value)
+        for attr_b in ("body", "orelse", "finalbody"):
+            stmts_b = getattr(node, attr_b, None)
+            if isinstance(stmts_b, list):
+                for idx_b in range(len(stmts_b) - 1):
+                    cur_s = stmts_b[idx_b]
+                    if (
+                        isinstance(cur_s, ast.If)
+                        and isinstance(cur_s.test, ast.BoolOp)
+                        and isinstance(cur_s.test.op, ast.Or)
+                        and cur_s.body
+                        and isinstance(cur_s.body[-1], (ast.Return, ast.Raise, ast.Continue, ast.Break))
+                    ):
+                        if_next_by_bo[id(cur_s.test)] = stmts_b[idx_b + 1 : idx_b + 3]
 
     target_boolops: list[ast.BoolOp] = []
     seen_bo: set[int] = set()
@@ -309,12 +456,69 @@ def _collect_bool_logic_positions(tree: ast.AST, text: str) -> set[tuple[int, in
     for bo in target_boolops:
         op_str = "and" if isinstance(bo.op, ast.And) else "or"
         vals = bo.values
+        body_nodes = if_body_by_bo.get(id(bo), [])
+        ifexp_body = ifexp_body_by_bo.get(id(bo))
+        next_nodes = if_next_by_bo.get(id(bo), [])
         for i in range(len(vals) - 1):
             lhs, rhs = vals[i], vals[i + 1]
             # Skip direct Python short-circuit safety guards where inverting connective inevitably crashes with AttributeError/TypeError/IndexError/KeyError.
-            # Check ALL preceding operands vals[0..i] against rhs so multi-clause `isinstance(v, dict) and check1(v) and check2(v)` doesn't crash on later clauses!
-            if any(_is_short_circuit_guard(prev, rhs) for prev in vals[: i + 1]) or _is_null_or_type_guard(rhs):
+            # D20-DEC-10 (R19-10 H-11): Check whether any earlier guard actually guards `rhs`'s dereferences (for both `and` and `or`),
+            # and for top-level `if` / `IfExp` null/type guards, whether the guarded variable is dereferenced in the guarded body/continuation!
+            guard_preds = vals[: i + 1]
+            if any(_is_short_circuit_guard(prev, rhs) for prev in guard_preds) or _is_null_or_type_guard(rhs):
                 continue
+            if op_str == "and" and (body_nodes or ifexp_body is not None):
+                body_checks = list(body_nodes) + ([ifexp_body] if ifexp_body is not None else [])
+                # If ANY null/type guard in the `and` chain (before OR after `i`) guards a variable dereferenced in the `if` body,
+                # mutating `and -> or` at `i` allows bypassing that guard and crashing in the body!
+                body_null_guarded = False
+                for g_cand in vals:
+                    if _is_null_or_type_guard(g_cand):
+                        g_refs = _null_or_type_guard_names(g_cand)
+                        if any(_expr_uses_guarded_ref(bn, gr) for bn in body_checks for gr in g_refs):
+                            body_null_guarded = True
+                            break
+                    elif isinstance(g_cand, ast.Compare) and len(g_cand.ops) == 1 and isinstance(g_cand.ops[0], ast.In):
+                        # `"k" in d` guarding `d["k"]` in body
+                        kc = g_cand.left
+                        tc = g_cand.comparators[0]
+                        if isinstance(kc, ast.Constant) and isinstance(tc, (ast.Name, ast.Attribute)):
+                            tc_dump = ast.dump(tc)
+                            if any(
+                                isinstance(sub, ast.Subscript)
+                                and ast.dump(sub.value) == tc_dump
+                                and isinstance(sub.slice, ast.Constant)
+                                and sub.slice.value == kc.value
+                                for bn in body_checks
+                                for sub in ast.walk(bn)
+                            ):
+                                body_null_guarded = True
+                                break
+                if body_null_guarded:
+                    continue
+            if op_str == "or" and next_nodes:
+                # Early-return `if x is None or ...: return ...` where the immediately following statement dereferences `x`!
+                nxt_guarded = False
+                if _is_null_or_type_guard(lhs):
+                    g_refs = _null_or_type_guard_names(lhs)
+                    if any(_expr_uses_guarded_ref(nn, gr) for nn in next_nodes for gr in g_refs):
+                        nxt_guarded = True
+                elif isinstance(lhs, ast.Compare) and len(lhs.ops) == 1 and isinstance(lhs.ops[0], ast.NotIn):
+                    kc = lhs.left
+                    tc = lhs.comparators[0]
+                    if isinstance(kc, ast.Constant) and isinstance(tc, (ast.Name, ast.Attribute)):
+                        tc_dump = ast.dump(tc)
+                        if any(
+                            isinstance(sub, ast.Subscript)
+                            and ast.dump(sub.value) == tc_dump
+                            and isinstance(sub.slice, ast.Constant)
+                            and sub.slice.value == kc.value
+                            for nn in next_nodes
+                            for sub in ast.walk(nn)
+                        ):
+                            nxt_guarded = True
+                if nxt_guarded:
+                    continue
             l_end = (lhs.end_lineno or lhs.lineno, lhs.end_col_offset or 0)
             r_start = (rhs.lineno, rhs.col_offset)
             for t in kw_toks:
@@ -366,6 +570,7 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
     null_guard_ret_none_lines: set[int] = set()
     no_fallthrough_ret_lines: set[int] = set()
     while_lt_lines: set[int] = set()
+    idx_ge_len_lines: set[int] = set()
     fn_ret_kind: dict[str, str] = {}
     stmt_span_by_line: dict[int, tuple[int, int]] = {}
     for node in ast.walk(tree):
@@ -403,6 +608,30 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                         no_fallthrough_ret_lines.add(st.lineno)
                         if isinstance(st.value, ast.Constant) and st.value.value is None:
                             null_guard_ret_none_lines.add(st.lineno)
+            # `if idx < len(seq): ... seq[idx] ...` — mutating `<` -> `<=` always raises IndexError on `seq[idx]`!
+            if (
+                isinstance(node.test, ast.Compare)
+                and len(node.test.ops) == 1
+                and isinstance(node.test.ops[0], ast.Lt)
+                and isinstance(node.test.left, ast.Name)
+                and isinstance(node.test.comparators[0], ast.Call)
+                and isinstance(node.test.comparators[0].func, ast.Name)
+                and node.test.comparators[0].func.id == "len"
+                and node.test.comparators[0].args
+                and isinstance(node.test.comparators[0].args[0], ast.Name)
+            ):
+                idx_nm = node.test.left.id
+                seq_nm = node.test.comparators[0].args[0].id
+                if any(
+                    isinstance(sub, ast.Subscript)
+                    and isinstance(sub.value, ast.Name)
+                    and sub.value.id == seq_nm
+                    and isinstance(sub.slice, ast.Name)
+                    and sub.slice.id == idx_nm
+                    for bn in node.body
+                    for sub in ast.walk(bn)
+                ):
+                    while_lt_lines.add(node.test.lineno)
         elif isinstance(node, ast.While):
             for ln_w in range(node.test.lineno, (node.test.end_lineno or node.test.lineno) + 1):
                 while_lt_lines.add(ln_w)
@@ -459,6 +688,33 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                                 for n in ast.walk(cur_s.test)
                             ):
                                 unsafe_nxt = True
+                    # Early-return bounds guard `if pos >= len(buf): return None` / `if pos + N > len(buf): return None`
+                    # immediately followed by direct indexing `buf[pos]` or `struct.unpack_from(..., buf, pos)`!
+                    if (
+                        isinstance(cur_s.test, ast.Compare)
+                        and len(cur_s.test.ops) == 1
+                        and isinstance(cur_s.test.ops[0], (ast.GtE, ast.Gt))
+                        and isinstance(cur_s.test.comparators[0], ast.Call)
+                        and isinstance(cur_s.test.comparators[0].func, ast.Name)
+                        and cur_s.test.comparators[0].func.id == "len"
+                        and cur_s.test.comparators[0].args
+                        and isinstance(cur_s.test.comparators[0].args[0], (ast.Name, ast.Attribute, ast.Subscript))
+                    ):
+                        buf_dump = ast.dump(cur_s.test.comparators[0].args[0])
+                        uses_buf_idx = any(
+                            (isinstance(sub, ast.Subscript) and ast.dump(sub.value) == buf_dump)
+                            or (
+                                isinstance(sub, ast.Call)
+                                and isinstance(sub.func, ast.Attribute)
+                                and sub.func.attr in ("unpack_from", "unpack")
+                                and any(ast.dump(a) == buf_dump for a in sub.args)
+                            )
+                            for sub in ast.walk(nxt_s)
+                        )
+                        if uses_buf_idx:
+                            unsafe_nxt = True
+                            if isinstance(cur_s.test.ops[0], ast.GtE):
+                                idx_ge_len_lines.add(cur_s.test.lineno)
                     if unsafe_nxt:
                         for st_r in cur_s.body:
                             if isinstance(st_r, ast.Return):
@@ -499,13 +755,12 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                 continue
             joined_s = " ".join(x.strip() for x in stmt_code_lines if x.strip())
 
-            # Find registered refusal code anywhere inside single-line OR multi-line return/raise (D18-M15)
-            code_match: tuple[int, re.Match[str]] | None = None
+            # Find ALL registered refusal codes inside single-line OR multi-line return/raise (D18-M15 + D20-DEC-10 multi-code ternary fix!)
+            code_matches: list[tuple[int, re.Match[str]]] = []
             for offset_i, cp_i in enumerate(stmt_code_lines):
-                m_i = REFUSAL_CODE_RE.search(cp_i)
-                if m_i is not None and (not reg_codes or m_i.group(1) in reg_codes):
-                    code_match = (ln + offset_i, m_i)
-                    break
+                for m_i in REFUSAL_CODE_RE.finditer(cp_i):
+                    if not reg_codes or m_i.group(1) in reg_codes:
+                        code_matches.append((ln + offset_i, m_i))
 
             ret_val = node.value if isinstance(node, ast.Return) else None
             vr_v = _vr_verdict(ret_val)
@@ -516,8 +771,8 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                 and ret_val.elts[0].value is False
             )
 
-            if code_match is not None:
-                code_ln, m = code_match
+            if code_matches:
+                _first_ln, m = code_matches[0]
                 seen_ret_lines.add(ln)
                 if "refusal-return" in modes and vr_v != "ADMIT":
                     mut_kind = "pass"
@@ -558,21 +813,37 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                         "text": joined_s[:110],
                     })
                 if "wrong-code" in modes:
-                    old_c = m.group(1)
-                    new_c = "WIRE_JSON" if old_c != "WIRE_JSON" else "WIRE_SIZE"
-                    sites.append({
-                        "target": target_key,
-                        "file": rel_file,
-                        "op": "wrong-code",
-                        "line": code_ln,
-                        "c0": m.start(1),
-                        "c1": m.end(1),
-                        "new": new_c,
-                        "function": fn_at_line[ln],
-                        "code": f"{old_c}->{new_c}",
-                        "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
-                        "text": joined_s[:110],
-                    })
+                    for code_ln, m_wc in code_matches:
+                        old_c = m_wc.group(1)
+                        new_c = "WIRE_JSON" if old_c != "WIRE_JSON" else "WIRE_SIZE"
+                        sites.append({
+                            "target": target_key,
+                            "file": rel_file,
+                            "op": "wrong-code",
+                            "line": code_ln,
+                            "c0": m_wc.start(1),
+                            "c1": m_wc.end(1),
+                            "new": new_c,
+                            "function": fn_at_line[ln],
+                            "code": f"{old_c}->{new_c}",
+                            "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
+                            "text": joined_s[:110],
+                        })
+            elif "refusal-return" in modes and vr_v == "REFUSE":
+                # D20-DEC-10 (R19-10 H-11): Dynamic `return VerifierResult("REFUSE", err_var)` without inline literal!
+                seen_ret_lines.add(ln)
+                sites.append({
+                    "target": target_key,
+                    "file": rel_file,
+                    "op": "refusal-return",
+                    "line": ln,
+                    "end_line": end_ln,
+                    "mut_kind": "admit_vr",
+                    "function": fn_at_line[ln],
+                    "code": "REFUSE(dynamic)",
+                    "prev": lines[ln - 2].strip()[:100] if ln > 1 else "",
+                    "text": joined_s[:110],
+                })
             elif (
                 "refusal-return" in modes
                 and isinstance(node, ast.Return)
@@ -673,6 +944,8 @@ def enumerate_sites(target_path: Path, mode: str = "refusal-return", *, target_k
                 continue
             if "boundary" in modes and tok.type == tokenize.OP and tok.string in BOUNDARY_SWAP:
                 if tok.string == "<" and ln in while_lt_lines:
+                    continue
+                if tok.string == ">=" and ln in idx_ge_len_lines:
                     continue
                 new_op = BOUNDARY_SWAP[tok.string]
                 sites.append({
@@ -811,25 +1084,28 @@ def _classify_outcome(proc: subprocess.CompletedProcess[str], *, vectors_only: b
     return "semantic_fail", tail
 
 
-def _run_baseline(target_keys: list[str], py_exe: str, *, vectors_only: bool = False) -> tuple[bool, str]:
+def _run_baseline(target_keys: list[str], py_exe: str, *, vectors_only: bool = False) -> tuple[bool, str, float]:
     checked_cmds: set[tuple[str, ...]] = set()
+    max_elapsed = 0.0
     for tk in target_keys:
         cmd = tuple(_oracle_cmd(py_exe, tk, vectors_only=vectors_only))
         if cmd in checked_cmds:
             continue
         checked_cmds.add(cmd)
+        t_b0 = time.monotonic()
         proc = subprocess.run(
             list(cmd),
             cwd=str(ROOT),
             env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
             capture_output=True,
             text=True,
-            timeout=180,
+            timeout=300,
         )
+        max_elapsed = max(max_elapsed, time.monotonic() - t_b0)
         if proc.returncode != 0:
             tail = (proc.stdout + "\n" + proc.stderr).strip()[-400:]
-            return False, f"Unmutated baseline failed for {' '.join(cmd)} (exit {proc.returncode}):\n{tail}"
-    return True, ""
+            return False, f"Unmutated baseline failed for {' '.join(cmd)} (exit {proc.returncode}):\n{tail}", max_elapsed
+    return True, "", max_elapsed
 
 
 def _preload_schema_store(repo_copy: Path) -> dict[str, Any] | None:
@@ -873,22 +1149,34 @@ def _preload_schema_store(repo_copy: Path) -> dict[str, Any] | None:
 _SHARED_FORK_STATE: dict[str, Any] = {}
 
 
-def _collect_target_coverage_and_hints(
-    target_key: str,
+def _make_worker_repo_copy(tmp_dir: Path) -> Path:
+    """Create lightweight worker repo workspace: copy tools/, symlink read-only data directories (~100x less I/O, D20-DEC-10)."""
+    repo_copy = tmp_dir / "repo"
+    repo_copy.mkdir(parents=True, exist_ok=True)
+    for entry in ROOT.iterdir():
+        if entry.name in (".git", "site", "__pycache__", "dist", ".temp"):
+            continue
+        dest = repo_copy / entry.name
+        if entry.name == "tools":
+            shutil.copytree(entry, dest, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        else:
+            os.symlink(str(entry), str(dest))
+    return repo_copy
+
+
+def _collect_targets_coverage_and_hints(
+    target_keys: list[str],
     preloaded_vectors: dict[str, dict[str, Any]],
     preloaded_schema_store: dict[str, Any],
     reg_codes: set[str],
     *,
     collect_full_coverage: bool = False,
-) -> tuple[dict[int, list[tuple[str, int]]], set[int]]:
-    """Run one isolated forked pass with Python sys.monitoring to map target lines to targeted cases & exact executed lines.
-
-    When `collect_full_coverage=True` (used for `--vectors-only`), ALSO executes traces + constraints (+ wire/ledger for `ref`)
-    so `covered_lines` is the exact set of executed lines of the entire deterministic `--vectors-only` oracle. Any statement
-    strictly inside a function body with 0 executed lines in `[stmt_lo, stmt_hi]` is mathematically guaranteed `survived`!
-    """
-    if not hasattr(os, "fork") or not hasattr(sys, "monitoring") or target_key not in ("verifier", "ref"):
-        return {}, set()
+) -> tuple[dict[str, dict[int, list[tuple[str, Any]]]], dict[str, set[int]], dict[str, dict[int, bool]]]:
+    """Run ONE isolated forked pass with Python sys.monitoring to map lines across ALL requested targets (verifier/ref)
+    to exact covering units & executed lines (D20-DEC-10: single-pass ~2x faster startup!)."""
+    active_tks = [tk for tk in target_keys if tk in ("verifier", "ref")]
+    if not hasattr(os, "fork") or not hasattr(sys, "monitoring") or not active_tks:
+        return {}, {}, {}
     r_fd, w_fd = os.pipe()
     pid = os.fork()
     if pid == 0:
@@ -897,8 +1185,9 @@ def _collect_target_coverage_and_hints(
         os.dup2(devnull, 1)
         os.dup2(devnull, 2)
         os.close(devnull)
-        line_hits: dict[int, list[tuple[int, str, int]]] = {}
-        all_covered: set[int] = set()
+        line_hits: dict[str, dict[int, list[tuple[int, str, Any]]]] = {tk: {} for tk in active_tks}
+        all_covered: dict[str, set[int]] = {tk: set() for tk in active_tks}
+        extra_covered: dict[str, set[int]] = {tk: set() for tk in active_tks}
         try:
             os.chdir(str(ROOT))
             sys.dont_write_bytecode = True
@@ -914,18 +1203,38 @@ def _collect_target_coverage_and_hints(
             import build_refusal_matrix as rm  # type: ignore[import-not-found]
             import build_security_suite as bss  # type: ignore[import-not-found]
             import speclint as sp  # type: ignore[import-not-found]
-            tgt_file = os.path.realpath((sv.__file__ if target_key == "verifier" else sl.__file__) or "")
+            file_to_tk: dict[str, str] = {}
+            if "verifier" in active_tks and sv.__file__:
+                file_to_tk[os.path.realpath(sv.__file__)] = "verifier"
+            if "ref" in active_tks and sl.__file__:
+                file_to_tk[os.path.realpath(sl.__file__)] = "ref"
             tool_id = sys.monitoring.PROFILER_ID
             sys.monitoring.use_tool_id(tool_id, "seallink_mut_hints")
-            cur_lines: set[int] = set()
+            cur_lines: dict[str, set[int]] = {tk: set() for tk in active_tks}
             _disable = sys.monitoring.DISABLE
+            _path_cache: dict[str, str | None] = {}
 
             def _on_line(code: Any, lineno: int) -> Any:
-                if code.co_filename == tgt_file or os.path.realpath(code.co_filename) == tgt_file:
-                    cur_lines.add(lineno)
-                    all_covered.add(lineno)
+                fn = code.co_filename
+                tk_m = _path_cache.get(fn)
+                if tk_m is None and fn not in _path_cache:
+                    tk_m = file_to_tk.get(fn) or file_to_tk.get(os.path.realpath(fn))
+                    _path_cache[fn] = tk_m
+                if tk_m is not None:
+                    cur_lines[tk_m].add(lineno)
+                    all_covered[tk_m].add(lineno)
                     return None
                 return _disable
+
+            def _flush_unit(ukind: str, uval: Any) -> None:
+                for tk_u in active_tks:
+                    cl = cur_lines[tk_u]
+                    n_cov = len(cl)
+                    if n_cov:
+                        lh_u = line_hits[tk_u]
+                        for ln in cl:
+                            lh_u.setdefault(ln, []).append((n_cov, ukind, uval))
+                        cl.clear()
 
             sys.monitoring.register_callback(tool_id, sys.monitoring.events.LINE, _on_line)
             sys.monitoring.set_events(tool_id, sys.monitoring.events.LINE)
@@ -934,44 +1243,59 @@ def _collect_target_coverage_and_hints(
                 run_case = case
                 if case.get("module") == "core" and "enabled_modules" not in case.get("inputs", {}):
                     run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
-                cur_lines.clear()
+                for cl in cur_lines.values():
+                    cl.clear()
                 rm.execute_matrix_case(run_case, require_jsonschema=True)
-                n_cov = len(cur_lines)
-                for ln in cur_lines:
-                    line_hits.setdefault(ln, []).append((n_cov, "mat", idx))
+                _flush_unit("mat", idx)
 
             for idx, case in enumerate(preloaded_vectors.get("security-conformance.json", {}).get("cases", [])):
                 run_case = case
                 if case.get("module") == "core" and "enabled_modules" not in case.get("inputs", {}):
                     run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
-                cur_lines.clear()
+                for cl in cur_lines.values():
+                    cl.clear()
                 bss.execute_security_case(run_case, require_jsonschema=True)
-                n_cov = len(cur_lines)
-                for ln in cur_lines:
-                    line_hits.setdefault(ln, []).append((n_cov, "sec", idx))
+                _flush_unit("sec", idx)
 
-            if collect_full_coverage:
-                # Also cover constraints, traces, and (for ref) wire/ledger golden vectors so `all_covered` is 100% complete!
+            # Cover constraints negative_semantic_fixtures individually
+            if "constraints-and-schemas.json" in preloaded_vectors:
+                t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
+                for idx, neg in enumerate(preloaded_vectors["constraints-and-schemas.json"].get("negative_semantic_fixtures", [])):
+                    for cl in cur_lines.values():
+                        cl.clear()
+                    t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
+                    _flush_unit("csem", idx)
+
+            # Cover each of the 4 E2E traces individually (pure portable, include_mutation_tests=False!)
+            for tname in sorted(k for k in preloaded_vectors if k.startswith("trace-")):
+                for cl in cur_lines.values():
+                    cl.clear()
+                errs_t: list[str] = []
+                sp.execute_traces_and_matrix({tname: preloaded_vectors[tname]}, reg_codes, True, errs_t, fail_fast=False, include_mutation_tests=False)
+                _flush_unit("trace", tname)
+
+            if "ref" in active_tks:
+                # Also cover wire/ledger/constraints non-semantic golden checks (D20-DEC-10: pure portable!)
+                cur_lines["ref"].clear()
                 errs_cov: list[str] = []
-                if target_key == "ref":
-                    sp.verify_all_vectors(preloaded_vectors, reg_codes, True, errs_cov, fail_fast=False)
-                else:
-                    if "constraints-and-schemas.json" in preloaded_vectors:
-                        t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
-                        for neg in preloaded_vectors["constraints-and-schemas.json"].get("negative_semantic_fixtures", []):
-                            t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
-                    # Traces (matrix & security already ran above!)
-                    trace_vecs = {k: v for k, v in preloaded_vectors.items() if k.startswith("trace-")}
-                    if trace_vecs:
-                        sp.execute_traces_and_matrix(trace_vecs, reg_codes, True, errs_cov, fail_fast=False)
+                non_exec_vecs = {k: v for k, v in preloaded_vectors.items() if k in ("wire-jcs-and-hashes.json", "ledger-scripts-and-opreturn.json", "constraints-and-schemas.json")}
+                sp.verify_all_vectors(non_exec_vecs, reg_codes, True, errs_cov, fail_fast=False, include_mutation_tests=False)
+                extra_covered["ref"].update(cur_lines["ref"])
 
             sys.monitoring.set_events(tool_id, 0)
             sys.monitoring.free_tool_id(tool_id)
-            compact: dict[str, list[list[Any]]] = {}
-            for ln, entries in line_hits.items():
-                entries.sort(key=lambda t: (t[0], t[1], t[2]))
-                compact[str(ln)] = [[kind, idx] for _, kind, idx in entries[:24]]
-            payload = json.dumps({"hints": compact, "covered": sorted(all_covered) if collect_full_coverage else []}).encode("utf-8")
+            out_obj: dict[str, Any] = {}
+            for tk_o in active_tks:
+                compact: dict[str, list[list[Any]]] = {}
+                for ln, entries in line_hits[tk_o].items():
+                    entries.sort(key=lambda t: (t[0], t[1], str(t[2])))
+                    compact[str(ln)] = [[kind, idx] for _, kind, idx in entries]
+                out_obj[tk_o] = {
+                    "hints": compact,
+                    "covered": sorted(all_covered[tk_o]) if collect_full_coverage else [],
+                    "extra": sorted(extra_covered[tk_o]),
+                }
+            payload = json.dumps(out_obj).encode("utf-8")
         except BaseException:
             payload = b"{}"
         try:
@@ -993,11 +1317,21 @@ def _collect_target_coverage_and_hints(
     os.waitpid(pid, 0)
     try:
         raw = json.loads(b"".join(buf).decode("utf-8"))
-        hints_d = {int(k): [(it[0], int(it[1])) for it in v] for k, v in raw.get("hints", {}).items()}
-        cov_s = {int(x) for x in raw.get("covered", [])}
-        return hints_d, cov_s
+        hints_by_t: dict[str, dict[int, list[tuple[str, Any]]]] = {}
+        cov_by_t: dict[str, set[int]] = {}
+        extra_by_t: dict[str, dict[int, bool]] = {}
+        for tk_r in active_tks:
+            sub = raw.get(tk_r, {})
+            hints_by_t[tk_r] = {int(k): [(it[0], it[1]) for it in v] for k, v in sub.get("hints", {}).items()}
+            cov_s = {int(x) for x in sub.get("covered", [])}
+            if cov_s:
+                cov_by_t[tk_r] = cov_s
+            exc_d = {int(x): True for x in sub.get("extra", [])}
+            if exc_d:
+                extra_by_t[tk_r] = exc_d
+        return hints_by_t, cov_by_t, extra_by_t
     except Exception:
-        return {}, set()
+        return {}, {}, {}
 
 
 def _run_forked_oracle(
@@ -1006,9 +1340,11 @@ def _run_forked_oracle(
     preloaded_vectors: dict[str, dict[str, Any]] | None,
     reg_codes: set[str],
     preloaded_schema_store: dict[str, Any] | None = None,
-    hint_cases: list[tuple[str, dict[str, Any]]] | None = None,
-    timeout_s: float = 120.0,
+    hint_cases: list[tuple[str, Any]] | None = None,
+    timeout_s: float = 300.0,
     vectors_only: bool = False,
+    exact_units_only: bool = False,
+    run_extra_ref_golden: bool = False,
 ) -> tuple[str, str]:
     """Run the exact oracle in an isolated COW-forked child inheriting pre-parsed vectors & compiled schemas."""
     r_fd, w_fd = os.pipe()
@@ -1028,87 +1364,123 @@ def _run_forked_oracle(
             if target_key == "adapter":
                 import nc_rpc_adapter as nca  # type: ignore[import-not-found]
                 nca.self_test()
-            elif target_key == "verifier":
+            elif target_key in ("verifier", "ref"):
+                import seallink_ref as sl  # type: ignore[import-not-found]
                 import seallink_verifier as sv  # type: ignore[import-not-found]
                 if preloaded_schema_store is not None and hasattr(sv, "_SCHEMA_REGISTRY_STATE"):
                     sv._SCHEMA_REGISTRY_STATE = {
                         **preloaded_schema_store,
                         "validators": dict(preloaded_schema_store["validators"]),
                     }
-                import seallink_ref as sl  # type: ignore[import-not-found]
                 import build_refusal_matrix as rm  # type: ignore[import-not-found]
                 import build_security_suite as bss  # type: ignore[import-not-found]
                 import speclint as sp  # type: ignore[import-not-found]
                 assert preloaded_vectors is not None
                 errs: list[str] = []
-                # Coverage-guided fast-kill hint probe FIRST (pure ordering hint; kills ~97% of mutants in ~10ms
-                # via portable conformance vectors BEFORE falling back to sv.self_test() & full oracle!)
-                if hint_cases:
-                    for hkind, hcase in hint_cases:
+
+                def _run_unit(ukind: str, uval: Any) -> bool:
+                    if ukind == "mat":
+                        hcase = uval
                         run_hc = hcase
                         if hcase.get("module") == "core" and "enabled_modules" not in hcase.get("inputs", {}):
                             run_hc = {**hcase, "inputs": {**hcase["inputs"], "enabled_modules": ["core"]}}
-                        if hkind == "mat":
-                            got_m = rm.execute_matrix_case(run_hc, require_jsonschema=True)
-                            if got_m != hcase["expected_refusal"]:
-                                errs.append(f"refusal-coverage-matrix '{hcase['code']}': expected {hcase['expected_refusal']}, got {got_m!r}")
-                                break
-                        else:
-                            gv, gc = bss.execute_security_case(run_hc, require_jsonschema=True)
-                            if gv != hcase["expected_verdict"] or gc != hcase.get("expected_refusal"):
-                                errs.append(f"security-conformance '{hcase['id']}': expected {(hcase['expected_verdict'], hcase.get('expected_refusal'))}, got {(gv, gc)}")
-                                break
-                # Run verifier-exercising constraints fixtures next (fast!)
-                if not errs and "constraints-and-schemas.json" in preloaded_vectors:
-                    t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
-                    for neg in preloaded_vectors["constraints-and-schemas.json"].get("negative_semantic_fixtures", []):
+                        got_m = rm.execute_matrix_case(run_hc, require_jsonschema=True)
+                        if got_m != hcase["expected_refusal"]:
+                            errs.append(f"refusal-coverage-matrix '{hcase['code']}': expected {hcase['expected_refusal']}, got {got_m!r}")
+                            return True
+                    elif ukind == "sec":
+                        hcase = uval
+                        run_hc = hcase
+                        if hcase.get("module") == "core" and "enabled_modules" not in hcase.get("inputs", {}):
+                            run_hc = {**hcase, "inputs": {**hcase["inputs"], "enabled_modules": ["core"]}}
+                        gv, gc = bss.execute_security_case(run_hc, require_jsonschema=True)
+                        if gv != hcase["expected_verdict"] or gc != hcase.get("expected_refusal"):
+                            errs.append(f"security-conformance '{hcase['id']}': expected {(hcase['expected_verdict'], hcase.get('expected_refusal'))}, got {(gv, gc)}")
+                            return True
+                    elif ukind == "csem":
+                        neg = uval
+                        t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
                         ok_w, code_w = t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
                         if neg["expected_refusal"] == "GRANT_TEXT_FORBIDDEN":
                             if not ok_w or "terms_text" not in neg["object"]["payload"]:
                                 errs.append(f"semantic fixture '{neg['id']}' unexpected wire failure {code_w}")
-                                break
+                                return True
                         elif ok_w or code_w != neg["expected_refusal"]:
                             errs.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
-                            break
-                # Run verifier unit regression suite ONLY when NOT in --vectors-only mode (D19-DEC-10B)!
-                if not errs and (not vectors_only) and hasattr(sv, "self_test"):
-                    sv.self_test()
-                if not errs:
-                    sp.execute_traces_and_matrix(preloaded_vectors, reg_codes, True, errs, fail_fast=True)
-                if errs:
-                    outcome, tail = "semantic_fail", str(errs[0])[:140]
-            else:
-                import seallink_ref as sl  # type: ignore[import-not-found]
-                if not vectors_only:
+                            return True
+                    elif ukind == "trace":
+                        tname = str(uval)
+                        if tname in preloaded_vectors:
+                            sp.execute_traces_and_matrix(
+                                {tname: preloaded_vectors[tname]},
+                                reg_codes,
+                                True,
+                                errs,
+                                fail_fast=True,
+                                include_mutation_tests=False,
+                            )
+                            if errs:
+                                return True
+                    return False
+
+                if target_key == "ref" and (not vectors_only):
+                    # In full mode on ref, sl.self_test() is ultra-fast (~25ms) and kills >95% of ref mutants immediately!
                     sl.self_test()
-                import seallink_verifier as sv  # type: ignore[import-not-found]
-                if preloaded_schema_store is not None and hasattr(sv, "_SCHEMA_REGISTRY_STATE"):
-                    sv._SCHEMA_REGISTRY_STATE = {
-                        **preloaded_schema_store,
-                        "validators": dict(preloaded_schema_store["validators"]),
+
+                # In full mode on verifier, run the 12 smallest covering units FIRST (~10ms), then sv.self_test() (~0.4s),
+                # then any remaining covering units — avoids scanning 2,500 hot-line cases when sv.self_test() kills immediately!
+                if not errs and hint_cases:
+                    fast_split = 12 if (not vectors_only and target_key == "verifier" and len(hint_cases) > 12) else len(hint_cases)
+                    for hkind, hval in hint_cases[:fast_split]:
+                        if _run_unit(hkind, hval):
+                            break
+                    if not errs and (not vectors_only) and target_key == "verifier" and hasattr(sv, "self_test"):
+                        sv.self_test()
+                    if not errs and fast_split < len(hint_cases):
+                        for hkind, hval in hint_cases[fast_split:]:
+                            if _run_unit(hkind, hval):
+                                break
+                elif not errs and (not vectors_only) and target_key == "verifier" and hasattr(sv, "self_test"):
+                    sv.self_test()
+
+                # For `ref`, run non-exec wire/ledger/constraints golden checks if line was covered by them (or non-exact fallback)
+                if not errs and target_key == "ref" and (run_extra_ref_golden or not exact_units_only):
+                    non_exec_vecs = {
+                        k: v for k, v in preloaded_vectors.items()
+                        if k in ("wire-jcs-and-hashes.json", "ledger-scripts-and-opreturn.json", "constraints-and-schemas.json")
                     }
-                import build_refusal_matrix as rm  # type: ignore[import-not-found]
-                import build_security_suite as bss  # type: ignore[import-not-found]
-                import speclint as sp  # type: ignore[import-not-found]
-                assert preloaded_vectors is not None
-                errs = []
-                if vectors_only and hint_cases:
-                    for hkind, hcase in hint_cases:
-                        run_hc = hcase
-                        if hcase.get("module") == "core" and "enabled_modules" not in hcase.get("inputs", {}):
-                            run_hc = {**hcase, "inputs": {**hcase["inputs"], "enabled_modules": ["core"]}}
-                        if hkind == "mat":
-                            got_m = rm.execute_matrix_case(run_hc, require_jsonschema=True)
-                            if got_m != hcase["expected_refusal"]:
-                                errs.append(f"refusal-coverage-matrix '{hcase['code']}': expected {hcase['expected_refusal']}, got {got_m!r}")
-                                break
-                        else:
-                            gv, gc = bss.execute_security_case(run_hc, require_jsonschema=True)
-                            if gv != hcase["expected_verdict"] or gc != hcase.get("expected_refusal"):
-                                errs.append(f"security-conformance '{hcase['id']}': expected {(hcase['expected_verdict'], hcase.get('expected_refusal'))}, got {(gv, gc)}")
-                                break
-                if not errs:
-                    sp.verify_all_vectors(preloaded_vectors, reg_codes, True, errs, fail_fast=True)
+                    sp.verify_all_vectors(non_exec_vecs, reg_codes, True, errs, fail_fast=True, include_mutation_tests=False)
+
+                # Full fallback ONLY when exact coverage wasn't available (e.g. module-level sites)
+                # OR in full mode if self_test() + covering units didn't kill (run_verifier_mutation_tests() in non-vectors-only mode)
+                if not errs and not exact_units_only:
+                    if target_key == "verifier":
+                        sp.execute_traces_and_matrix(
+                            preloaded_vectors,
+                            reg_codes,
+                            True,
+                            errs,
+                            fail_fast=True,
+                            include_mutation_tests=not vectors_only,
+                        )
+                    else:
+                        sp.verify_all_vectors(
+                            preloaded_vectors,
+                            reg_codes,
+                            True,
+                            errs,
+                            fail_fast=True,
+                            include_mutation_tests=not vectors_only,
+                        )
+                elif not errs and (not vectors_only) and target_key == "verifier":
+                    # In full mode, run the 10 verifier meta-mutations only as final fallback if still alive
+                    _, m_errs = bss.run_verifier_mutation_tests(
+                        preloaded_vectors["security-conformance.json"],
+                        preloaded_vectors["refusal-coverage-matrix.json"],
+                        require_jsonschema=True,
+                    )
+                    errs.extend(m_errs)
+
                 if errs:
                     outcome, tail = "semantic_fail", str(errs[0])[:140]
         except AssertionError as exc:
@@ -1175,26 +1547,23 @@ def _run_forked_oracle(
     return "survived", ""
 
 
-def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool]) -> list[dict[str, Any]]:
-    wid, chunk, py_exe, strict_semantic, vectors_only = args
+def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) -> list[dict[str, Any]]:
+    wid, chunk, py_exe, strict_semantic, vectors_only, timeout_s = args
     if not chunk:
         return []
     tmp_dir = Path(tempfile.mkdtemp(prefix=f"seallink-mut-{wid}-"))
     try:
-        repo_copy = tmp_dir / "repo"
-        shutil.copytree(
-            ROOT,
-            repo_copy,
-            ignore=shutil.ignore_patterns(".git", "site", "__pycache__", "*.pyc", "dist", ".temp"),
-        )
+        repo_copy = _make_worker_repo_copy(tmp_dir)
         use_fork = hasattr(os, "fork")
         preloaded_vectors: dict[str, dict[str, Any]] | None = _SHARED_FORK_STATE.get("preloaded_vectors")
         preloaded_schema_store: dict[str, Any] | None = _SHARED_FORK_STATE.get("preloaded_schema_store")
         reg_codes: set[str] = _SHARED_FORK_STATE.get("reg_codes", set())
-        line_hints_by_t: dict[str, dict[int, list[tuple[str, int]]]] = _SHARED_FORK_STATE.get("line_hints_by_target", {})
+        line_hints_by_t: dict[str, dict[int, list[tuple[str, Any]]]] = _SHARED_FORK_STATE.get("line_hints_by_target", {})
         covered_by_t: dict[str, set[int]] = _SHARED_FORK_STATE.get("covered_by_target", {})
+        extra_cov_by_t: dict[str, dict[int, bool]] = _SHARED_FORK_STATE.get("extra_cov_by_target", {})
         sec_cases: list[dict[str, Any]] = []
         mat_cases: list[dict[str, Any]] = []
+        csem_cases: list[dict[str, Any]] = []
         sec_by_id: dict[str, dict[str, Any]] = {}
         if use_fork and any(s["target"] != "adapter" for s in chunk):
             if preloaded_vectors is None:
@@ -1207,6 +1576,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool]) -> list
                 preloaded_schema_store = _preload_schema_store(repo_copy)
             sec_cases = preloaded_vectors.get("security-conformance.json", {}).get("cases", [])
             mat_cases = preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", [])
+            csem_cases = preloaded_vectors.get("constraints-and-schemas.json", {}).get("negative_semantic_fixtures", [])
             for sc in sec_cases:
                 if isinstance(sc, dict) and isinstance(sc.get("id"), str):
                     sec_by_id[sc["id"]] = sc
@@ -1218,9 +1588,9 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool]) -> list
             # Exact coverage short-circuit for --vectors-only: if ZERO lines of the enclosing function-body statement
             # executed during the complete deterministic baseline oracle run, mutating it is provably `survived`.
             cov_t = covered_by_t.get(s["target"])
+            lo_c = int(s.get("stmt_lo", s["line"]))
+            hi_c = int(s.get("stmt_hi", s.get("end_line", s["line"])))
             if vectors_only and cov_t and s["function"] != "<module>":
-                lo_c = int(s.get("stmt_lo", s["line"]))
-                hi_c = int(s.get("stmt_hi", s.get("end_line", s["line"])))
                 if not any(ln_c in cov_t for ln_c in range(lo_c, hi_c + 1)):
                     results.append({
                         **s,
@@ -1238,30 +1608,43 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool]) -> list
             tf = repo_copy / rel
             tf.write_text(_apply_mutation(orig_by_file[rel], s), encoding="utf-8")
             if use_fork:
-                hint_objs: list[tuple[str, dict[str, Any]]] | None = None
+                hint_objs: list[tuple[str, Any]] | None = None
                 line_hints = line_hints_by_t.get(s["target"], {})
-                if s["target"] in ("verifier", "ref") and (s["target"] == "verifier" or vectors_only):
-                    h_list: list[tuple[str, dict[str, Any]]] = []
-                    seen_h: set[tuple[str, int]] = set()
-                    # Exact line coverage hints first (and adjacent lines for multi-line conditionals)
-                    for probe_ln in (s["line"], s["line"] - 1, s["line"] + 1):
+                extra_cov = extra_cov_by_t.get(s["target"], {})
+                exact_only = False
+                run_extra_ref = False
+                if s["target"] in ("verifier", "ref") and line_hints:
+                    h_list: list[tuple[str, Any]] = []
+                    seen_h: set[tuple[str, Any]] = set()
+                    # Function-level hot killers first (fast-path cache)
+                    for cid in func_hints.get(s["function"], ()):
+                        if cid in sec_by_id:
+                            h_list.append(("sec", sec_by_id[cid]))
+                            seen_h.add(("sec_id", cid))
+                    # Exact covering units across the full enclosing statement span [stmt_lo, stmt_hi]
+                    probe_lines = list(dict.fromkeys([s["line"]] + list(range(lo_c, hi_c + 1))))
+                    for probe_ln in probe_lines:
+                        if probe_ln in extra_cov:
+                            run_extra_ref = True
                         for hkind, hidx in line_hints.get(probe_ln, ()):
                             if (hkind, hidx) in seen_h:
                                 continue
                             seen_h.add((hkind, hidx))
-                            if hkind == "mat" and 0 <= hidx < len(mat_cases):
+                            if hkind == "mat" and isinstance(hidx, int) and 0 <= hidx < len(mat_cases):
                                 h_list.append(("mat", mat_cases[hidx]))
-                            elif hkind == "sec" and 0 <= hidx < len(sec_cases):
-                                h_list.append(("sec", sec_cases[hidx]))
-                            if len(h_list) >= 20:
-                                break
-                        if len(h_list) >= 20:
-                            break
-                    for cid in func_hints.get(s["function"], ()):
-                        if cid in sec_by_id:
-                            h_list.append(("sec", sec_by_id[cid]))
+                            elif hkind == "sec" and isinstance(hidx, int) and 0 <= hidx < len(sec_cases):
+                                sc_obj = sec_cases[hidx]
+                                if ("sec_id", sc_obj.get("id")) not in seen_h:
+                                    h_list.append(("sec", sc_obj))
+                            elif hkind == "csem" and isinstance(hidx, int) and 0 <= hidx < len(csem_cases):
+                                h_list.append(("csem", csem_cases[hidx]))
+                            elif hkind == "trace" and isinstance(hidx, str):
+                                h_list.append(("trace", hidx))
                     if h_list:
                         hint_objs = h_list
+                    # For function-body sites, exact coverage index covers 100% of deterministic vector units!
+                    if s["function"] != "<module>":
+                        exact_only = True
                 outcome, tail = _run_forked_oracle(
                     repo_copy,
                     s["target"],
@@ -1269,8 +1652,10 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool]) -> list
                     reg_codes,
                     preloaded_schema_store,
                     hint_objs,
-                    timeout_s=120.0,
+                    timeout_s=timeout_s,
                     vectors_only=vectors_only,
+                    exact_units_only=exact_only,
+                    run_extra_ref_golden=run_extra_ref,
                 )
                 if outcome == "semantic_fail" and tail.startswith("security-conformance '"):
                     cid_hit = tail.split("'", 2)[1]
@@ -1289,7 +1674,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool]) -> list
                         env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
                         capture_output=True,
                         text=True,
-                        timeout=120,
+                        timeout=timeout_s,
                     )
                     outcome, tail = _classify_outcome(proc, vectors_only=vectors_only)
                 except subprocess.TimeoutExpired:
@@ -1320,7 +1705,7 @@ def main() -> int:
         help="Mutation operator mode (default: refusal-return)",
     )
     parser.add_argument("--workers", type=int, default=min(12, max(1, os.cpu_count() or 4)), help="Parallel worker processes")
-    parser.add_argument("--min-kill-pct", type=float, default=100.0, help="Minimum kill percentage required for exit 0")
+    parser.add_argument("--min-kill-pct", type=float, default=None, help="Minimum kill percentage required for exit 0 (defaults to conformance/floor.json; enforces max(cli, floor))")
     parser.add_argument("--min-sites", type=int, default=0, help="Explicit minimum site count override (0 = use conformance/floor.json)")
     parser.add_argument("--strict-semantic", action="store_true", help="Count only semantic_fail (not uncaught exception/timeout) as killed")
     parser.add_argument("--vectors-only", action="store_true", help="Honest portable conformance oracle: run strictly vectors/*.json + schemas/ with ZERO Python self_test() calls (D19-DEC-10B)")
@@ -1372,14 +1757,15 @@ def main() -> int:
             print(f"  * {TARGET_FILES[tk]:28s} | {op_n:15s}: {cnt}")
         return 0
 
-    # Mandatory green baseline check before running mutants (D17-H27)
-    base_ok, base_err = _run_baseline(target_keys, sys.executable, vectors_only=args.vectors_only)
+    # Mandatory green baseline check before running mutants (D17-H27 + D20-DEC-10 relative timeout!)
+    base_ok, base_err, baseline_s = _run_baseline(target_keys, sys.executable, vectors_only=args.vectors_only)
     if not base_ok:
         print(f"ERROR: {base_err}", file=sys.stderr)
         return 1
+    timeout_s = max(300.0, 6.0 * baseline_s)
 
     t0 = time.monotonic()
-    # Pre-load immutable vectors, compiled schemas, and coverage-guided line hints ONCE in parent before fork()!
+    # Pre-load immutable vectors, compiled schemas, and exact coverage-guided unit hints ONCE in parent before fork()!
     use_fork_pool = hasattr(os, "fork") and "fork" in multiprocessing.get_all_start_methods()
     _SHARED_FORK_STATE["self_test_ranges"] = _collect_self_test_line_ranges(ROOT)
     if use_fork_pool and any(tk != "adapter" for tk in target_keys):
@@ -1389,40 +1775,52 @@ def main() -> int:
             for p in sorted((ROOT / "vectors").glob("*.json"))
         }
         pre_store_p = _preload_schema_store(ROOT)
-        line_hints_by_t_p: dict[str, dict[int, list[tuple[str, int]]]] = {}
-        covered_by_t_p: dict[str, set[int]] = {}
-        for tk_h in target_keys:
-            if tk_h == "verifier" or (tk_h == "ref" and args.vectors_only):
-                lh_tk, cov_tk = _collect_target_coverage_and_hints(
-                    tk_h,
-                    pre_vecs_p,
-                    pre_store_p,
-                    reg_codes_p,
-                    collect_full_coverage=args.vectors_only,
-                )
-                line_hints_by_t_p[tk_h] = lh_tk
-                if cov_tk:
-                    covered_by_t_p[tk_h] = cov_tk
-        if target_keys == ["verifier"]:
-            sys.dont_write_bytecode = True
-            if str(ROOT / "tools") not in sys.path:
-                sys.path.insert(0, str(ROOT / "tools"))
-            import seallink_ref as _pre_sl  # noqa: F401  # type: ignore[import-not-found]
+        cov_tks = target_keys if args.vectors_only else [tk for tk in target_keys if tk == "verifier"]
+        line_hints_by_t_p, covered_by_t_p, extra_cov_by_t_p = _collect_targets_coverage_and_hints(
+            cov_tks,
+            pre_vecs_p,
+            pre_store_p,
+            reg_codes_p,
+            collect_full_coverage=args.vectors_only,
+        )
         _SHARED_FORK_STATE["reg_codes"] = reg_codes_p
         _SHARED_FORK_STATE["preloaded_vectors"] = pre_vecs_p
         _SHARED_FORK_STATE["preloaded_schema_store"] = pre_store_p
         _SHARED_FORK_STATE["line_hints_by_target"] = line_hints_by_t_p
         _SHARED_FORK_STATE["covered_by_target"] = covered_by_t_p
-    # Balanced round-robin across workers prevents any single large function from creating a straggler core.
-    chunks = [sites[i :: args.workers] for i in range(args.workers)]
+        _SHARED_FORK_STATE["extra_cov_by_target"] = extra_cov_by_t_p
+    # Dispatch per-target pools so `verifier` always inherits pre-imported `seallink_ref` via COW fork (even under `--target all`)!
     all_results: list[dict[str, Any]] = []
     pool_kw: dict[str, Any] = {"max_workers": args.workers}
     if use_fork_pool:
         pool_kw["mp_context"] = multiprocessing.get_context("fork")
-    with concurrent.futures.ProcessPoolExecutor(**pool_kw) as pool:
-        futs = [pool.submit(_worker_run, (wid, ch, sys.executable, args.strict_semantic, args.vectors_only)) for wid, ch in enumerate(chunks) if ch]
-        for f in concurrent.futures.as_completed(futs):
-            all_results.extend(f.result())
+    ordered_tks = [tk for tk in ("adapter", "ref", "verifier") if tk in target_keys]
+    for tk_run in ordered_tks:
+        tk_sites = [s for s in sites if s["target"] == tk_run]
+        if not tk_sites:
+            continue
+        if tk_run == "verifier" and use_fork_pool:
+            sys.dont_write_bytecode = True
+            if str(ROOT / "tools") not in sys.path:
+                sys.path.insert(0, str(ROOT / "tools"))
+            import seallink_ref as _pre_sl  # noqa: F401  # type: ignore[import-not-found]
+        chunks = [tk_sites[i :: args.workers] for i in range(args.workers)]
+        with concurrent.futures.ProcessPoolExecutor(**pool_kw) as pool:
+            futs = [pool.submit(_worker_run, (wid, ch, sys.executable, args.strict_semantic, args.vectors_only, timeout_s)) for wid, ch in enumerate(chunks) if ch]
+            for f in concurrent.futures.as_completed(futs):
+                all_results.extend(f.result())
+
+    # D20-DEC-10: Bounded 1-shot serial retry on any transient timeout mutant (zero CPU contention)
+    timed_out_idxs = [idx_r for idx_r, rr in enumerate(all_results) if rr["outcome"] == "timeout"]
+    if timed_out_idxs:
+        retry_sites = [
+            {k: v for k, v in all_results[idx_r].items() if k not in ("outcome", "killed", "tail")}
+            for idx_r in timed_out_idxs
+        ]
+        retry_res = _worker_run((999, retry_sites, sys.executable, args.strict_semantic, args.vectors_only, max(timeout_s, 600.0)))
+        for idx_r, new_r in zip(timed_out_idxs, retry_res):
+            all_results[idx_r] = new_r
+
     all_results.sort(key=lambda r: (r["target"], r["op"], r["line"], r.get("c0", 0)))
     elapsed = time.monotonic() - t0
 
@@ -1491,7 +1889,51 @@ def main() -> int:
             ),
             encoding="utf-8",
         )
-    return 0 if pct >= args.min_kill_pct else 1
+    # D20-DEC-10: Hard infrastructure failure on ANY persistent timeout (timeout > 0), plus direct conformance/floor.json enforcement!
+    if tmo_n > 0:
+        print(
+            f"ERROR: {tmo_n} mutation timeout(s) persisted after serial retry — infrastructure failure (hard gate requires timeout == 0).",
+            file=sys.stderr,
+        )
+        return 1
+
+    kill_floors = _load_min_kill_pct_floor() if fn_filter is None else {}
+    floor_failed = False
+    if fn_filter is None:
+        # Enforce per-(target, mode) floor from conformance/floor.json
+        for tk_f in target_keys:
+            tk_st = by_target.get(tk_f, {})
+            tk_tot = tk_st.get("total", 0)
+            tk_pct_v = 100.0 * tk_st.get("killed", 0) / tk_tot if tk_tot else 0.0
+            req_tk = _floor_kill_pct(kill_floors, target_key=tk_f, mode=args.mode, vectors_only=args.vectors_only)
+            if req_tk is not None and tk_pct_v < req_tk:
+                print(
+                    f"ERROR: conformance/floor.json mutation_min_kill_pct violated for ({tk_f}, {args.mode}, vectors_only={args.vectors_only}): "
+                    f"actual={tk_pct_v:.2f}% < floor={req_tk:.2f}%.",
+                    file=sys.stderr,
+                )
+                floor_failed = True
+            if args.mode == "all":
+                for op_f in ("refusal-return", "wrong-code", "boundary", "logic"):
+                    op_res = [r for r in all_results if r["target"] == tk_f and r["op"] == op_f]
+                    if not op_res:
+                        continue
+                    op_pct_v = 100.0 * sum(1 for r in op_res if r["killed"]) / len(op_res)
+                    req_op = _floor_kill_pct(kill_floors, target_key=tk_f, mode=op_f, vectors_only=args.vectors_only)
+                    if req_op is not None and op_pct_v < req_op:
+                        print(
+                            f"ERROR: conformance/floor.json mutation_min_kill_pct violated for ({tk_f}, {op_f}, vectors_only={args.vectors_only}): "
+                            f"actual={op_pct_v:.2f}% < floor={req_op:.2f}%.",
+                            file=sys.stderr,
+                        )
+                        floor_failed = True
+
+    eff_min_pct = float(args.min_kill_pct) if args.min_kill_pct is not None else (0.0 if kill_floors else 100.0)
+    if floor_failed or pct < eff_min_pct:
+        if pct < eff_min_pct:
+            print(f"ERROR: aggregate kill rate {pct:.2f}% < required --min-kill-pct {eff_min_pct:.2f}%.", file=sys.stderr)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":

@@ -83,16 +83,16 @@ def github_anchor(heading: str) -> str:
     return s
 
 
-def _normative_registry_files(root: Path = ROOT) -> list[Path]:
+def _normative_registry_files(root: Path = ROOT, *, allow_historical: bool = False) -> list[Path]:
     reg_dir = root / "registry"
     actual = sorted(p.name for p in reg_dir.glob("*.json"))
     expected = sorted(NORMATIVE_REGISTRIES)
-    if actual != expected:
+    if not allow_historical and actual != expected:
         raise RuntimeError(
             f"registry/ mismatch against 10-registry normative allowlist: actual={actual}, expected={expected}"
         )
     files: list[Path] = []
-    for name in expected:
+    for name in (actual if allow_historical else expected):
         p = reg_dir / name
         doc = json.loads(p.read_text(encoding="utf-8"))
         if isinstance(doc, dict) and doc.get("status") == "exploratory-draft":
@@ -101,7 +101,7 @@ def _normative_registry_files(root: Path = ROOT) -> list[Path]:
     return files
 
 
-def build_bundle(version: str, root: Path = ROOT) -> str:
+def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries: bool = False) -> str:
     root = root.resolve()
     spec_files = sorted((root / "spec").glob("SPEC-*.md"))
     profile_files = sorted((root / "profiles").glob("PROFILE-*.md"))
@@ -109,7 +109,7 @@ def build_bundle(version: str, root: Path = ROOT) -> str:
         p for p in (root / "CONFORMANCE.md", root / "OPEN-QUESTIONS.md", root / "SLIP-TEMPLATE.md")
         if p.exists()
     ]
-    registry_files = _normative_registry_files(root)
+    registry_files = _normative_registry_files(root, allow_historical=allow_historical_registries)
     wire_schema_files = sorted(p for p in (root / "schemas").glob("*.schema.json") if p.name != "runner-contract.schema.json")
     # D19-FIX-19 (R184 L-2): Also include companion conformance schemas & RUNNERS.md contract!
     conformance_schema_files = [
@@ -256,7 +256,7 @@ def build_bundle(version: str, root: Path = ROOT) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build single-file SealLink specification Markdown bundle.")
     parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
-    parser.add_argument("--version", default="v1.0.0-draft.19", help="Release version label (e.g. v1.0.0-draft.19)")
+    parser.add_argument("--version", default="v1.0.0-draft.20", help="Release version label (e.g. v1.0.0-draft.20)")
     parser.add_argument("--out", help="Output path for bundled Markdown file")
     parser.add_argument("--sha256-out", help="Optional path to write SHA-256 checksum file")
     parser.add_argument("--check", action="store_true", help="Build twice independently in memory and verify non-empty byte-identical SHA-256 determinism (D19-FIX-19)")

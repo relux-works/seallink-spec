@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(`OQ-004` `.well-known` / DNSSEC domain binding: `Deferred to v2 / SLIP`)*
 - **Chapter:** A. Architecture, L1 Ledger & Threat Model
-- **History:** `draft.1` (`SL-ARCH-007`) -> `draft.14` (`registry/locator-schemes.json`) -> `draft.16` (sole SSOT, `well_known_max_redirects = 0`)
+- **History:** `draft.1` (`SL-ARCH-007`) -> `draft.14` (`registry/locator-schemes.json`) -> `draft.16` (sole SSOT, `well_known_max_redirects = 0`) -> `draft.20` (`D20-DEC-9` `#` fragment ban across `HttpsUri`/`RelayUri`/`LocatorUri`, `D20-FIX-23` explicit language-independent SSRF CIDR list incl. `2001:db8::/32`, `3fff::/20`, `2001:30::/28`)
 - **Normative Anchors:** [`SPEC-00 §2`](../spec/SPEC-00-architecture.md), [`SPEC-03 §4`](../spec/SPEC-03-identity-and-custody.md), [`registry/locator-schemes.json`](../registry/locator-schemes.json), `SL-ARCH-007`, `SL-IDEN-009`, [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)
 - **Related ADRs:** [ADR-014](ADR-014-ten-normative-ssot-registries-and-core-isolation.md), [ADR-022](ADR-022-statement-model-foreign-devices-and-salted-profiles.md)
 
@@ -28,7 +28,7 @@ Manifests, entity cards, avatars, contracts, and log batches live off-chain and 
 ## Decision
 
 1. **Availability-only 4-channel cascade (`SL-ARCH-007`):** Channel 0 (inline) -> Channel 1 (local cache / Blossom / IPFS / configured mirrors) -> optional Channel 2 (`.well-known`, hash-pinned only, `OQ-004` open) -> Channel 3 (Nostr/P2P). Every fetched object is verified strictly against its pinned `SHA-256` and cryptographic signature.
-2. **Single SSOT `registry/locator-schemes.json`:** Enforces a closed 7-scheme allowlist (`https`, `blossom`, `ipfs`, `magnet`, `nostr`, `sftp`, `seallink`), 12 explicitly forbidden schemes, ban on URI credentials (`user@`), strict `blossom://<host>/<64hex>` and tracker-free `magnet:` syntax (no `tr=/ws=/xs=/as=/x.pe=`), **`well_known_max_redirects: 0`**, and normative SSRF IP-range blocks.
+2. **Single SSOT `registry/locator-schemes.json` (`D20-DEC-9`, `D20-FIX-23`):** Enforces a closed 7-scheme allowlist (`https`, `blossom`, `ipfs`, `magnet`, `nostr`, `sftp`, `seallink`), 12 explicitly forbidden schemes, ban on URI credentials (`user@`) and `#` fragments (uniform across `HttpsUri`, `RelayUri`, and `LocatorUri`), strict `blossom://<host>/<64hex>` and tracker-free `magnet:` syntax (no `tr=/ws=/xs=/as=/x.pe=`), **`well_known_max_redirects: 0`**, and an explicit language-independent SSRF blocked CIDR list (`ssrf_protection_rules`, including `2001:db8::/32`, `3fff::/20`, and RFC 9374 `2001:30::/28` rather than runtime-specific `ipaddress.is_global`).
 3. **Raster-only avatars:** `card.avatar` permits only `image/png`, `image/jpeg`, `image/webp`, `image/avif` (`<= 10 MiB`, SHA-256 verified before sandboxed decode, EXIF/XMP/ICC stripped; SVG strictly forbidden).
 
 ## Consequences and Trade-offs

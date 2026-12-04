@@ -23,37 +23,42 @@ jobs:
           python-version: "3.12"
 
       - name: Install hash-pinned JSON Schema validator
-        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+        run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
-      - name: Run specification consistency, schema, and vector linter
-        run: python3 tools/speclint.py --require-jsonschema
+      - name: Run specification consistency, schema, vector linter, and canonical NDJSON parity check
+        run: |
+          python3 -I tools/speclint.py --require-jsonschema --emit-ndjson /tmp/sl-ci-full.ndjson
+          python3 -I tools/speclint.py --require-jsonschema --vectors-only --emit-ndjson /tmp/sl-ci-vo.ndjson
+          cmp -s /tmp/sl-ci-full.ndjson /tmp/sl-ci-vo.ndjson
+          sha256sum /tmp/sl-ci-full.ndjson
+          rm -f /tmp/sl-ci-full.ndjson /tmp/sl-ci-vo.ndjson
 
       - name: Verify two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42, D19-FIX-19)
         run: |
-          PYTHONHASHSEED=1 python3 tools/gen_vectors.py
+          PYTHONHASHSEED=1 python3 -I tools/gen_vectors.py
           sha256sum vectors/*.json > /tmp/sl-ci-seed1.sha
           git diff --exit-code -- vectors/
-          PYTHONHASHSEED=42 python3 tools/gen_vectors.py
+          PYTHONHASHSEED=42 python3 -I tools/gen_vectors.py
           sha256sum vectors/*.json > /tmp/sl-ci-seed42.sha
           diff -u /tmp/sl-ci-seed1.sha /tmp/sl-ci-seed42.sha
           git diff --exit-code -- vectors/
           rm -f /tmp/sl-ci-seed1.sha /tmp/sl-ci-seed42.sha
 
       - name: Run offline Namecoin cold-observer RPC adapter self-test
-        run: python3 tools/nc_rpc_adapter.py
+        run: python3 -I tools/nc_rpc_adapter.py
 
       - name: Run offline regtest trace runner AST, schema, and verifier self-check
-        run: python3 conformance/traces-regtest/run_traces_regtest.py --self-check
+        run: python3 -I conformance/traces-regtest/run_traces_regtest.py --self-check
 
       - name: Verify regtest trace evidence SHA256SUMS
         run: (cd conformance/traces-regtest && sha256sum -c SHA256SUMS)
 
       - name: Verify single-file Markdown bundle build
-        run: python3 tools/build_bundle.py --version "${GITHUB_SHA::7}" --check
+        run: python3 -I tools/build_bundle.py --version "${GITHUB_SHA::7}" --check
 
       - name: Smoke-test static documentation site build
         run: |
-          python3 tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out /tmp/seallink-site-smoke
+          python3 -I tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out /tmp/seallink-site-smoke
           if grep -qE '(^|[^0-9])0/90' /tmp/seallink-site-smoke/index.html; then
             echo "ERROR: broken 0/90 metric rendered in smoke site" >&2
             exit 1
@@ -81,26 +86,28 @@ jobs:
           python-version: "3.12"
 
       - name: Install hash-pinned JSON Schema validator
-        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+        run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
       - name: Run ${{ matrix.target }} ${{ matrix.mode }} strict-semantic mutation audit (100% kill bar)
-        run: python3 tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100
+        run: python3 -I tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --min-kill-pct 100
 
   vectors_only_mutation_audit:
-    name: Honest Vectors-Only Mutation Audit (verifier / ${{ matrix.mode }})
+    name: Honest Vectors-Only Mutation Audit (${{ matrix.target }} / ${{ matrix.mode }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
       matrix:
         include:
-          - mode: refusal-return
-            min_pct: "98.5"
-          - mode: wrong-code
-            min_pct: "99.3"
-          - mode: boundary
-            min_pct: "99.5"
-          - mode: logic
-            min_pct: "99.3"
+          - target: verifier
+            mode: refusal-return
+          - target: verifier
+            mode: wrong-code
+          - target: verifier
+            mode: boundary
+          - target: verifier
+            mode: logic
+          - target: ref
+            mode: all
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -111,7 +118,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install hash-pinned JSON Schema validator
-        run: python3 -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+        run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
-      - name: Run verifier ${{ matrix.mode }} --vectors-only strict-semantic mutation audit (D19-DEC-10B)
-        run: python3 tools/mutation_audit.py --target verifier --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --min-kill-pct "${{ matrix.min_pct }}"
+      - name: Run ${{ matrix.target }} ${{ matrix.mode }} --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)
+        run: python3 -I tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --vectors-only

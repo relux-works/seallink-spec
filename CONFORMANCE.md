@@ -1,6 +1,6 @@
 # SealLink Conformance Requirements
 
-- **Version:** `1.0.0-draft.19`
+- **Version:** `1.0.0-draft.20`
 - **Status:** `draft`
 - **Normative Language:** [RFC2119], [RFC8174]
 

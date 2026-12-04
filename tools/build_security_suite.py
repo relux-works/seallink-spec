@@ -19,7 +19,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.19"
+VERSION = "1.0.0-draft.20"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -92,6 +92,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             at_height=inp.get("at_height"),
             at_time=inp.get("at_time"),
             historical_existence_only=inp.get("historical_existence_only", False),
+            origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
         )
         if err is not None:
             return "REFUSE", err

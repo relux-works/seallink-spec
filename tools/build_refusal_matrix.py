@@ -21,7 +21,7 @@ import seallink_ref as sl
 import seallink_verifier as sv
 
 ROOT = Path(os.environ.get("SEALLINK_ROOT", str(Path(__file__).resolve().parent.parent))).resolve()
-VERSION = "1.0.0-draft.19"
+VERSION = "1.0.0-draft.20"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 
 

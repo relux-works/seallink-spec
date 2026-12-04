@@ -1,6 +1,6 @@
-# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.19`)
+# SealLink Conformance Vector Runner Contract (`v1.0.0-draft.20`)
 
-- **Version:** `1.0.0-draft.19`
+- **Version:** `1.0.0-draft.20`
 - **Status:** `decided` (normative conformance harness specification)
 - **Companion Schema:** [`schemas/runner-contract.schema.json`](../schemas/runner-contract.schema.json)
 - **ChainView ABI Schema:** [`conformance/schemas/chainview.schema.json`](../conformance/schemas/chainview.schema.json)

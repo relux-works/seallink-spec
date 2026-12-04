@@ -1778,6 +1778,31 @@ def main() -> int:
                     if cand_c not in registered_codes:
                         errors.append(f"{py_path.relative_to(ROOT)}:{ln_no}: unregistered refusal code '{cand_c}'")
 
+    # 5c2. D20-FIX-25: Audit decisions/ADR-*.md and decisions/README.md for unregistered refusal codes, undeclared rule IDs, and broken ADR links!
+    decisions_dir = ROOT / "decisions"
+    if decisions_dir.is_dir():
+        adr_non_refusal = set(non_refusal_ids) | {
+            "NAME_NEW", "NAME_FIRSTUPDATE", "NAME_UPDATE", "NAME_ANYUPDATE", "NAME_EXPIRATION",
+            "SEAL_SPEND_EVIDENCE",  # ADR-004 explicitly documents rejected external proposal name
+        }
+        for adr_p in sorted(decisions_dir.glob("*.md")):
+            adr_rel = str(adr_p.relative_to(ROOT))
+            adr_txt = adr_p.read_text(encoding="utf-8")
+            for ln_no, line in enumerate(adr_txt.splitlines(), 1):
+                for c in CODE_RE.findall(line):
+                    if c.endswith("_") or c in adr_non_refusal:
+                        continue
+                    if c not in registered_codes:
+                        errors.append(f"{adr_rel}:{ln_no}: unregistered refusal code '{c}'")
+                for rid_a in VECTOR_RULE_ID_RE.findall(line):
+                    if rid_a not in rule_locations:
+                        errors.append(f"{adr_rel}:{ln_no}: undeclared rule ID '{rid_a}'")
+            if adr_p.name == "README.md":
+                for m_lk in re.finditer(r"\[ADR-\d+\]\(([^)]+)\)", adr_txt):
+                    tgt_adr = (decisions_dir / m_lk.group(1)).resolve()
+                    if not tgt_adr.is_file() or not tgt_adr.is_relative_to(decisions_dir.resolve()):
+                        errors.append(f"decisions/README.md: broken ADR link '{m_lk.group(1)}'")
+
     # 5d. D14-B01: Automated parity check — SPEC-02 §5.2 loc_type table vs registry/opreturn-actions.json
     spec02_path = ROOT / "spec" / "SPEC-02-ledger-and-names.md"
     opret_reg = registries.get("opreturn-actions.json", {})

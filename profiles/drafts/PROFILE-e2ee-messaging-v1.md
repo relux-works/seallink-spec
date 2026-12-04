@@ -1,6 +1,6 @@
 # PROFILE-e2ee-messaging-v1: Independent E2EE Messenger & Encryption Key Authentication (Zero Safety Numbers)
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.19`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.20`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate for a post-v1.0 Standard Profile SLIP (`SPEC-07 §4`).
 - **Core Primitives Used:** `SPEC-01` (`x25519` RFC 7748 canonical bit-255 cleared & non-low-order, `ed25519`, `p256`, `bip340`, `sha256-fingerprint` RFC 9580 v6), `SPEC-03` (`link.grant`-signed `seallink-statement/1` `statement_kind = "transport-binding"` in unified depth-20 `manifest.sets.certs` `seallink-set-head/1`, subject-scoped `statement.seq`, optional disposable `seal`).
 
@@ -18,7 +18,7 @@ Messaging apps parse untrusted media (images, video, voice notes, archives) and 
 
 ## 2. Supported Transports & Key Bindings (Exact Core `schemas/manifest.schema.json` Matrix)
 
-Every `(transport, key_alg)` pair below matches the normative `TransportBindingSubject` compatibility matrix in SealLink Core `v1.0.0-draft.19` (`schemas/manifest.schema.json`):
+Every `(transport, key_alg)` pair below matches the normative `TransportBindingSubject` compatibility matrix in SealLink Core `v1.0.0-draft.20` (`schemas/manifest.schema.json`):
 
 | `transport` | Allowed `key_alg` (Core Schema) | `endpoint` Convention | Use Case |
 | --- | --- | --- | --- |

@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(Merging into `attestation/1` or merging `verdict/1` + `contract-ruling`: `Rejected — Hold the Line`)*
 - **Chapter:** D. Contracts, Attestations, `0x14` Logs & Tier-2 SPV (`SPEC-05` / Artifact)
-- **History:** `draft.1` (`credential`/`notary`/`verdict`) -> `draft.11` (`release/1`) -> `draft.15` (`contract-ruling`) -> reaffirmed `draft.16`–`draft.17`
+- **History:** `draft.1` (`credential`/`notary`/`verdict`) -> `draft.11` (`release/1`) -> `draft.15` (`contract-ruling`) -> reaffirmed `draft.16`–`draft.17` -> `draft.20` (`D20-FIX-16` `0x05` `withdrawal_doc` verification in `verify_notary_act`; `D20-DEC-7` `16,384 B` ceiling for `seallink-end/1`)
 - **Normative Anchors:** [`SPEC-05 §3–§5`](../spec/SPEC-05-contracts-and-credentials.md), [`registry/object-types.json`](../registry/object-types.json), `SL-CONT-007`..`SL-CONT-011`
 - **Related ADRs:** [ADR-002](ADR-002-institutional-neutrality-and-no-global-ca.md), [ADR-025](ADR-025-script-derived-termination-and-ward-assent-anchoring.md), [ADR-026](ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md), [ADR-028](ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.md)
 
@@ -26,7 +26,7 @@ Because `seallink-credential/1`, `seallink-notary/1`, and `seallink-release/1` a
 
 ## Decision
 
-1. **Preserve 3 distinct attestation types:** `seallink-credential/1` (subject-bound `eternal`/`revocable`/`log_tracked` credentials with `item_height = h_cp` historical subject evaluation), `seallink-notary/1` (general, artifact, child-within-parent, and `contract-ruling` acts), and `seallink-release/1` (content-agnostic software/artifact releases with monotonic `release_seq`).
+1. **Preserve 3 distinct attestation types:** `seallink-credential/1` (subject-bound `eternal`/`revocable`/`log_tracked` credentials with `item_height = h_cp` historical subject evaluation), `seallink-notary/1` (general, artifact, child-within-parent, and `contract-ruling` acts — with `verify_notary_act` additionally enforcing `0x05` `withdrawal_doc` matching when a `seallink-end/1` withdrawal document is presented alongside a spent revocation seal, `D20-FIX-16`, and `seallink-end/1` raised to `16,384 B` in `draft.20` for 32-of-32 multisig envelopes), and `seallink-release/1` (content-agnostic software/artifact releases with monotonic `release_seq`).
 2. **Preserve clear arbitration boundaries:** `seallink-verdict/1` (`0x03`) is a detached moderation anchor signed by `contract.moderation.moderator_key`; `seallink-notary/1 (contract-ruling)` (`disclosed_clause_indices ∈ [0..255]`, `target_sha256 == details.contract_id`) is strictly **evidentiary** — its `outcome` values (`upheld`, `breach`, `terminated`, `dismissed`, `modified`) certify a notary's finding and NEVER mutate immutable `contract_id` or spend `contract.seal`!
 
 ## Consequences and Trade-offs

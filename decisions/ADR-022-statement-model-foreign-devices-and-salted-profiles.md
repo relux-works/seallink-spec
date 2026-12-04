@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** C. Identity, Manifests & Guardianship (`SPEC-03` / `SPEC-04`)
-- **History:** `draft.13` -> `draft.14` (`D14-B06` signer matrix) -> `draft.16` (foreign-verifier ban across all kinds, salted private body, `subject_scope_key`)
+- **History:** `draft.13` -> `draft.14` (`D14-B06` signer matrix) -> `draft.16` (foreign-verifier ban across all kinds, salted private body, `subject_scope_key`) -> `draft.20` (`D20-DEC-9` `FencedJournal` `statement-head` with `scope_key`, `statement_id`, and `signer_class ∈ {"role", "device"}`; `D20-FIX-12` mandatory local `trust_root_pin` when `device_proof` present + `0x0b` closure persistence + `HEX64` salt guard; `D20-FIX-22` own-host control plane `policy-apply`/`override_id`)
 - **Normative Anchors:** [`SPEC-03 §3.1, §6`](../spec/SPEC-03-identity-and-custody.md), `SL-ARCH-006`, `SL-IDEN-006`, [`schemas/manifest.schema.json`](../schemas/manifest.schema.json)
 - **Related ADRs:** [ADR-008](ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-016](ADR-016-sparse-masked-salted-merkle-and-unified-set-head.md), [ADR-032](ADR-032-four-proof-service-migration-and-receipt-key-parity.md)
 
@@ -27,14 +27,14 @@ Actors publish heterogeneous self-signed declarations — host configuration sec
 
 ## Decision
 
-1. **Normative definition of "foreign verifier" & strict signer matrix (`SPEC-03 §3.1`):** Only a local host/daemon explicitly configured to obey `issuer` as its controller may accept `sets.devices`-signed statements (`config-section` requires `ceiling == 2` and non-`"none"` presence; `transport-binding`/`identity-link`/`profile-section` require `ceiling >= 1`). **Any foreign verifier (`is_foreign_service = True`) MUST refuse ALL device-signed statements (`DEVICE_UNAUTHORIZED`)** — accepting only `link.grant` (or `guardian_approvals[]` for ward `identity-link`, or `service.receipt_key` for `migration-fence`/`migration-accept`).
-2. **Salted private `profile-section`:** `visibility == "private"` forbids public `locators` (`WIRE_MEMBER`) and requires 32-byte salted `H_tag("seallink-clause/1", salt_32B || body_bytes)`.
-3. **Subject-scoped `seq`:** `seq` anti-rollback is scoped per `(issuer.name, issuer.registration, statement_kind, subject_scope_key)` (canonical immutable subject key, fixing `D17-H08`), tracked in the caller's local anti-rollback cache rather than bloating `FencedJournal`.
+1. **Normative definition of "foreign verifier", strict signer matrix, & local `trust_root_pin` (`SPEC-03 §3.1, §6`, `D20-FIX-12`, `D20-FIX-22`):** Only a local host/daemon explicitly configured to obey `issuer` as its controller (supplying a verifier-local `trust_root_pin` whenever `device_proof` is present) may accept `sets.devices`-signed statements (`config-section` requires `ceiling == 2` and non-`"none"` presence; `transport-binding`/`identity-link`/`profile-section` require `ceiling >= 1`). **Any foreign verifier (`is_foreign_service = True`) MUST refuse ALL device-signed statements (`DEVICE_UNAUTHORIZED`)** — accepting only `link.grant` (or `guardian_approvals[]` for ward `identity-link`, or `service.receipt_key` for `migration-fence`/`migration-accept`). Own-host control-plane commands (`policy-apply`, `root-rotate`, `root-cancel`, `session-terminate`) enforce explicit `host_id` / `config-section` / `override_id` / `effective_height` (`D = 1008`) bindings and `0x0b` role-closure checks inside `expected_policy` paths (`D20-FIX-12`, `D20-FIX-22`).
+2. **Salted private `profile-section`:** `visibility == "private"` forbids public `locators` (`WIRE_MEMBER`) and requires 32-byte lowercase hex `private_body_salt_hex` (`HEX64`) producing `H_tag("seallink-clause/1", salt_32B || body_bytes)`.
+3. **Subject-scoped, signer-class-partitioned `statement-head` in `FencedJournal` (`D20-DEC-9`, `D20-FIX-24`):** `seq` anti-rollback is persisted inside `FencedJournal` (`kind = "statement-head"`, closed schema carrying `scope_key`, `statement_id = object_id(payload)` idempotent across authorized re-signing, `seq` monotonic, and required **`signer_class ∈ {"role", "device"}`**) so an unattended L1 device publishing `seq = 2^53 - 1` can NEVER DoS the owner's `link.grant` statements!
 
 ## Consequences and Trade-offs
 
-- **Benefits:** Supports SSH, Matrix/MLS, OpenPGP, `age`, domain profiles, host control, and migrations under 1 object type with strict blast-radius containment.
-- **Costs / Accepted Limits:** Verifiers must supply accurate `is_foreign_service` context, and `statement.seq` anti-rollback is caller-maintained outside `FencedJournal`.
+- **Benefits:** Supports SSH, Matrix/MLS, OpenPGP, `age`, domain profiles, host control, and migrations under 1 object type with strict blast-radius containment and journal-fenced anti-rollback immune to device-vs-role `seq` exhaustion.
+- **Costs / Accepted Limits:** Verifiers must supply accurate `is_foreign_service` and local `trust_root_pin` context for device-signed statements.
 
 ## Reconsideration / Evolution Path (`v2` / SLIP)
 

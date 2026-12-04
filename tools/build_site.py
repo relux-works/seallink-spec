@@ -133,15 +133,18 @@ def _render_inline(text: str, rel_link_map: dict[str, str]) -> str:
             mapped = href
         mapped = mapped.strip()
         lower_norm = re.sub(r"[\x00-\x20]+", "", mapped).lower()
+        # D20-DEC-10 (R19-9 M-09, R19-10 M-07): Normalize backslashes before protocol-relative // & scheme checks
+        # (blocks /\evil.example, \/evil.example, \\evil.example open-redirect bypasses in browsers!)
+        lower_slash = lower_norm.replace("\\", "/")
         safe_href = html.escape(mapped, quote=True)
         if lower_norm.startswith("http://") or lower_norm.startswith("https://"):
             rendered = f'<a href="{safe_href}" target="_blank" rel="noopener">{lbl}</a>'
-        elif lower_norm.startswith("//"):
-            # D19-FIX-19 (R181 L-03): Reject protocol-relative links (never treat //host as safe relative internal path!)
+        elif lower_slash.startswith("//"):
+            # D19-FIX-19 / D20-DEC-10: Reject protocol-relative links (including backslash variants /\ \/ \\)
             rendered = lbl
         else:
-            # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / ? #
-            head = re.split(r"[/?#]", lower_norm, maxsplit=1)[0]
+            # Reject any explicit URI scheme (e.g. javascript:, data:, vbscript:) before first / \ ? #
+            head = re.split(r"[/?#\\]", lower_norm, maxsplit=1)[0]
             rendered = lbl if ":" in head else f'<a href="{safe_href}">{lbl}</a>'
         idx = len(link_spans)
         link_spans.append(rendered)
@@ -762,7 +765,13 @@ def _discover_archive_tags(
 
 
 def _extract_archived_release(
-    tag: str, out_dir: Path, bb: Any, root: Path = ROOT
+    tag: str,
+    out_dir: Path,
+    bb: Any,
+    root: Path = ROOT,
+    *,
+    tag_verified_signed: bool = False,
+    archived_assets_dir: Path | None = None,
 ) -> tuple[list[str], list[tuple[str, str]]]:
     """Extract immutable schemas/, conformance/schemas/, registry/, <=24 MiB vectors/, RUNNERS.md, SHA256SUMS,
     and standalone Markdown/HTML bundles from a historical git tag (D19-FIX-19 / R188 M06).
@@ -814,19 +823,47 @@ def _extract_archived_release(
             if s_dest.is_relative_to(rel_dir):
                 s_dest.parent.mkdir(parents=True, exist_ok=True)
                 s_dest.write_bytes(s_blob.stdout)
-    # Rebuild archived standalone Markdown + HTML bundles deterministically from git archive using trusted build_bundle!
+    # D20-DEC-10: Preserve immutable archived standalone Markdown + HTML bundles with ZERO hash mutation and ZERO swallowed errors!
     if extracted_schemas:
-        tmp_arch = Path(tempfile.mkdtemp(prefix=f"seallink-arch-{tag}-"))
-        try:
-            arc = subprocess.run(["git", "archive", "--format=tar", tag], cwd=str(root), capture_output=True)
-            if arc.returncode == 0 and arc.stdout:
+        md_nm = f"seallink-spec-{tag}.md"
+        html_nm = f"seallink-spec-{tag}.html"
+        copied_prebuilt = False
+        if archived_assets_dir is not None:
+            pre_dir = (archived_assets_dir / tag).resolve()
+            if all((pre_dir / f).is_file() for f in (md_nm, f"{md_nm}.sha256", html_nm, f"{html_nm}.sha256")):
+                for asset_nm in (md_nm, html_nm):
+                    a_bytes = (pre_dir / asset_nm).read_bytes()
+                    a_sha_txt = (pre_dir / f"{asset_nm}.sha256").read_text(encoding="utf-8").strip()
+                    a_exp = a_sha_txt.split()[0] if a_sha_txt else ""
+                    a_got = hashlib.sha256(a_bytes).hexdigest()
+                    if a_got != a_exp:
+                        raise RuntimeError(f"Archived asset SHA-256 mismatch for {tag}/{asset_nm}: got {a_got} != {a_exp}")
+                    (rel_dir / asset_nm).write_bytes(a_bytes)
+                    (rel_dir / f"{asset_nm}.sha256").write_text(f"{a_got}  {asset_nm}\n", encoding="utf-8")
+                copied_prebuilt = True
+        if not copied_prebuilt:
+            tmp_arch = Path(tempfile.mkdtemp(prefix=f"seallink-arch-{tag}-")).resolve()
+            try:
+                arc = subprocess.run(["git", "archive", "--format=tar", tag], cwd=str(root), capture_output=True)
+                if arc.returncode != 0 or not arc.stdout:
+                    raise RuntimeError(f"Failed to export git archive for tag {tag}: {arc.stderr.decode('utf-8', errors='replace')}")
                 with tarfile.open(fileobj=io.BytesIO(arc.stdout), mode="r:") as tf:
                     for member in tf.getmembers():
-                        if not member.isfile():
+                        if not member.isfile() or member.issym() or member.islnk():
                             continue
                         if member.name.startswith("/") or ".." in Path(member.name).parts:
                             continue
-                        if not member.name.startswith(("spec/", "profiles/", "registry/", "schemas/", "conformance/schemas/", "guides/", "archive/", "vectors/")) and member.name not in ("CONFORMANCE.md", "OPEN-QUESTIONS.md", "SLIP-TEMPLATE.md"):
+                        allowed_prefixes = (
+                            "spec/", "profiles/", "registry/", "schemas/", "conformance/",
+                            "guides/", "archive/", "vectors/", "decisions/",
+                        )
+                        allowed_files = (
+                            "CONFORMANCE.md", "OPEN-QUESTIONS.md", "SLIP-TEMPLATE.md",
+                            "CHANGELOG.md", "README.md", "LICENSE.md",
+                        )
+                        if tag_verified_signed:
+                            allowed_prefixes = allowed_prefixes + ("tools/",)
+                        if not member.name.startswith(allowed_prefixes) and member.name not in allowed_files:
                             continue
                         m_dest = (tmp_arch / member.name).resolve()
                         if not m_dest.is_relative_to(tmp_arch):
@@ -836,13 +873,54 @@ def _extract_archived_release(
                             continue
                         m_dest.parent.mkdir(parents=True, exist_ok=True)
                         m_dest.write_bytes(m_f.read())
-                try:
-                    arch_md = bb.build_bundle(tag, root=tmp_arch)
+
+                tag_bb = tmp_arch / "tools" / "build_bundle.py"
+                tag_bs = tmp_arch / "tools" / "build_site.py"
+                if tag_verified_signed and tag_bb.is_file():
+                    # Execute the SSH-verified tag's OWN build_bundle.py in isolated mode (-I) so historical .md digests NEVER mutate!
+                    subprocess.run(
+                        [
+                            sys.executable, "-I", str(tag_bb),
+                            "--version", tag,
+                            "--out", str(rel_dir / md_nm),
+                            "--sha256-out", str(rel_dir / f"{md_nm}.sha256"),
+                        ],
+                        cwd=str(tmp_arch),
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    )
+                    arch_md = (rel_dir / md_nm).read_text(encoding="utf-8")
+                else:
+                    arch_md = bb.build_bundle(tag, root=tmp_arch, allow_historical_registries=True)
                     arch_md_b = arch_md.encode("utf-8")
                     arch_md_sha = hashlib.sha256(arch_md_b).hexdigest()
-                    md_nm = f"seallink-spec-{tag}.md"
                     (rel_dir / md_nm).write_bytes(arch_md_b)
                     (rel_dir / f"{md_nm}.sha256").write_text(f"{arch_md_sha}  {md_nm}\n", encoding="utf-8")
+
+                # Preserve exact historical HTML digest for SSH-verified tags whose own build_site.py supports --archive-tags none!
+                built_html_from_tag = False
+                if tag_verified_signed and tag_bs.is_file() and "--archive-tags" in tag_bs.read_text(encoding="utf-8"):
+                    tmp_tag_site = (tmp_arch / "_tag_site_out").resolve()
+                    subprocess.run(
+                        [
+                            sys.executable, "-I", str(tag_bs),
+                            "--version", tag,
+                            "--archive-tags", "none",
+                            "--out", str(tmp_tag_site),
+                        ],
+                        cwd=str(tmp_arch),
+                        check=True,
+                        capture_output=True,
+                        text=True,
+                    )
+                    tag_html_src = tmp_tag_site / "releases" / tag / html_nm
+                    tag_html_sha_src = tmp_tag_site / "releases" / tag / f"{html_nm}.sha256"
+                    if tag_html_src.is_file() and tag_html_sha_src.is_file():
+                        shutil.copy2(tag_html_src, rel_dir / html_nm)
+                        shutil.copy2(tag_html_sha_src, rel_dir / f"{html_nm}.sha256")
+                        built_html_from_tag = True
+                if not built_html_from_tag:
                     arch_body, arch_toc = markdown_to_html(arch_md, {})
                     arch_banner = (
                         '<div class="btn-row no-print" style="margin-bottom:12px;">'
@@ -851,23 +929,31 @@ def _extract_archived_release(
                         f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}.sha256">SHA-256 Checksum</a>'
                         '</div>'
                     )
-                    arch_html = _page(
+                    arch_html = render_page(
                         f"SealLink Specification ({tag})",
                         tag,
                         arch_banner + arch_body,
                         arch_toc,
                         description=f"Archived standalone single-page HTML edition of the SealLink Protocol Specification ({tag}).",
-                        standalone=True,
+                        inline_css=True,
                     )
                     arch_html_b = arch_html.encode("utf-8")
                     arch_html_sha = hashlib.sha256(arch_html_b).hexdigest()
-                    html_nm = f"seallink-spec-{tag}.html"
                     (rel_dir / html_nm).write_bytes(arch_html_b)
                     (rel_dir / f"{html_nm}.sha256").write_text(f"{arch_html_sha}  {html_nm}\n", encoding="utf-8")
-                except Exception:
-                    pass
-        finally:
-            shutil.rmtree(tmp_arch, ignore_errors=True)
+            finally:
+                shutil.rmtree(tmp_arch, ignore_errors=True)
+
+        # Mandatory postcondition: EVERY archived tag MUST have verified .md, .md.sha256, .html, and .html.sha256!
+        for asset_nm in (md_nm, html_nm):
+            ap = rel_dir / asset_nm
+            sp = rel_dir / f"{asset_nm}.sha256"
+            if not ap.is_file() or ap.stat().st_size == 0 or not sp.is_file():
+                raise RuntimeError(f"Archived release postcondition failed for {tag}: missing {asset_nm} or {asset_nm}.sha256")
+            exp_h = sp.read_text(encoding="utf-8").strip().split()[0]
+            got_h = hashlib.sha256(ap.read_bytes()).hexdigest()
+            if got_h != exp_h:
+                raise RuntimeError(f"Archived release checksum mismatch for {tag}/{asset_nm}: got {got_h} != {exp_h}")
     return extracted_schemas, external_vectors
 
 
@@ -903,6 +989,7 @@ def build_site(
     archive_tags: str = "auto",
     root: Path = ROOT,
     verify_signers: str | None = None,
+    archived_assets_dir: Path | None = None,
 ) -> dict[str, Any]:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", version) or ".." in version:
         raise ValueError(f"Invalid version label (path-traversal / unsafe characters forbidden): {version!r}")
@@ -997,19 +1084,34 @@ def build_site(
         else:
             shutil.copy2(vf, rel_base / "vectors" / vf.name)
 
-    # 3b. Preserve immutable historical /releases/<prev_tag>/{schemas,registry,vectors}/ endpoints
+    # 3b. Preserve immutable historical /releases/<prev_tag>/{schemas,registry,vectors,seallink-spec-*.{md,html}}/ endpoints
     archived_releases: list[tuple[str, list[str], list[tuple[str, str]]]] = []
     for prev_tag in _discover_archive_tags(version, archive_tags, root=root, verify_signers=verify_signers):
-        prev_schemas, prev_ext_vectors = _extract_archived_release(prev_tag, out_dir, bb, root=root)
+        prev_schemas, prev_ext_vectors = _extract_archived_release(
+            prev_tag,
+            out_dir,
+            bb,
+            root=root,
+            tag_verified_signed=bool(verify_signers),
+            archived_assets_dir=archived_assets_dir,
+        )
         if prev_schemas:
             archived_releases.append((prev_tag, prev_schemas, prev_ext_vectors))
             for fname, raw_url in prev_ext_vectors:
                 external_redirects.append((f"/releases/{prev_tag}/vectors/{fname}", raw_url))
 
-    # Copy optional SealLink Channel 2 /.well-known/ assets if present in repo
+    # Copy optional SealLink Channel 2 /.well-known/ assets if present in repo (D20-DEC-10 / R19-10 B-07: reject symlinks!)
     wk_src = root / "well-known"
-    if wk_src.exists():
-        shutil.copytree(wk_src, out_dir / ".well-known", dirs_exist_ok=True)
+    if wk_src.exists() or wk_src.is_symlink():
+        if wk_src.is_symlink():
+            raise RuntimeError(f"Symlink forbidden at well-known/: {wk_src}")
+        wk_root_res = wk_src.resolve()
+        for wk_p in wk_src.rglob("*"):
+            if wk_p.is_symlink():
+                raise RuntimeError(f"Symlink forbidden inside well-known/: {wk_p}")
+            if not wk_p.resolve().is_relative_to(wk_root_res):
+                raise RuntimeError(f"Path traversal outside well-known/: {wk_p}")
+        shutil.copytree(wk_src, out_dir / ".well-known", dirs_exist_ok=True, symlinks=False)
 
     # 4. Build single-file Markdown bundle + .sha256 + single-page printable HTML edition
     bundle_md = bb.build_bundle(version, root=root)
@@ -1422,7 +1524,7 @@ def build_site(
 {f'''
 <h2 id="decisions">5. Architecture Decision Records (Non-Normative)</h2>
 <p style="color:var(--fg-muted);">
-  Permanent architectural memory across 18 drafts, 35+ adversarial audits, and 8 clean-room Go/Rust ports — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
+  Permanent architectural memory across 20 drafts, 50+ adversarial audits, and 10+ clean-room Go/Rust ports — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
 </p>
 <div class="grid-2">
   <div class="card">
@@ -1438,7 +1540,7 @@ def build_site(
   <div class="card">
     <div style="margin-bottom:6px;"><span class="badge">Chapter C &middot; ADR-016&ndash;ADR-023</span></div>
     <h3><a href="/decisions/#chapter-c-identity-manifests-and-guardianship-spec-03-and-spec-04">Identity, Manifests &amp; Guardianship</a></h3>
-    <p>Unified sparse masked Merkle sets, 520B <code>name_value</code> budget, <code>sets.auth</code> &amp; zero-authority Nostr, Core guardianship &amp; one-way capacity, two-stage succession, 80B <code>0x13</code> rebind, and policy-scoped <code>0x0b</code>.</p>
+    <p>Unified sparse masked Merkle sets, 520B <code>name_value</code> budget, <code>sets.auth</code> &amp; zero-authority Nostr, Core guardianship &amp; one-way capacity, two-stage succession, 78B <code>0x0c</code> &amp; 82B <code>0x13</code> rebind, and policy-scoped <code>0x0b</code>.</p>
   </div>
   <div class="card">
     <div style="margin-bottom:6px;"><span class="badge">Chapter D &middot; ADR-024&ndash;ADR-028</span></div>
@@ -1664,6 +1766,7 @@ def build_site(
         "/releases/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable",
         "/releases/index.html\n  Cache-Control: public, max-age=300",
         "/schemas/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300",
+        "/conformance/schemas/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300",
         "/registry/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300",
         "/.well-known/seallink/*\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=31536000, immutable",
     ]
@@ -1760,7 +1863,7 @@ def build_site(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static website & live schema host for seallink.org.")
-    parser.add_argument("--version", default="v1.0.0-draft.19", help="Release version label (e.g. v1.0.0-draft.19)")
+    parser.add_argument("--version", default="v1.0.0-draft.20", help="Release version label (e.g. v1.0.0-draft.20)")
     parser.add_argument("--root", default=str(ROOT), help="Repository root containing spec/, schemas/, registry/, vectors/, tools/")
     parser.add_argument("--out", default=None, help="Output directory for generated static site (default: <root>/site)")
     parser.add_argument(
@@ -1773,6 +1876,11 @@ def main() -> int:
         default=None,
         help="Optional ALLOWED_SIGNERS file used to fail-closed verify archived git tags via git tag -v",
     )
+    parser.add_argument(
+        "--archived-assets-dir",
+        default=None,
+        help="Optional directory containing pre-verified archived release assets under <dir>/<tag>/seallink-spec-<tag>.{md,html}{,.sha256}",
+    )
     args = parser.parse_args()
 
     repo_root = Path(args.root).resolve()
@@ -1783,6 +1891,7 @@ def main() -> int:
         archive_tags=args.archive_tags,
         root=repo_root,
         verify_signers=args.verify_signers,
+        archived_assets_dir=Path(args.archived_assets_dir).resolve() if args.archived_assets_dir else None,
     )
     print(
         f"Built seallink.org static site ({info['files']} files, version={info['version']}, "
