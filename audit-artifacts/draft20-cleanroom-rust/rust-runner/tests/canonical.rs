@@ -40,3 +40,33 @@ fn order_and_negative_predicate_values() {
     );
     assert!(rows.iter().all(|r| r.status == "pass"));
 }
+
+// Exercise the actual manifest-head builder and append both outputs through the
+// closed JournalEntry wire schema. This control does not validate name history.
+#[test]
+fn empty_manifest_heads_omit_sets_and_populated_heads_preserve_them() {
+    use seallink_cleanroom::{identity::manifest_body, journal::Journal, origin::Resolved};
+    let anchor = json!("ab".repeat(32));
+    let r = Resolved {
+        origin_capacity: None,
+        anchoring_txid: anchor.clone(),
+        registration: json!({"txid":"11".repeat(32),"vout":0}),
+        owner_policy: Value::Null,
+        value: Value::Null,
+        height: 1,
+        manifest: None,
+    };
+    let i = json!({"journal":{"journal_id":"56".repeat(32)}});
+    let pin = json!({"seq":1,"sha256":"34".repeat(32)});
+    for (sets, has_sets) in [(json!({}), false), (json!({"auth":pin}), true)] {
+        let m = json!({"seq":1,"owner":"id/alice","sets":sets});
+        let body = manifest_body(&i, &r, &m, &anchor).unwrap().unwrap();
+        assert_eq!(body.get("sets").is_some(), has_sets);
+        if has_sets {
+            assert_eq!(body["sets"], sets);
+        }
+        assert!(body.get("removed_sets").is_none());
+        let mut journal = Journal::from_seed(&i["journal"], &i).unwrap();
+        journal.append("manifest-head", &body).unwrap();
+    }
+}

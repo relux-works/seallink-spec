@@ -452,6 +452,14 @@ pub fn breaks(i: &Value) -> Result<Vec<(Value, Value)>, String> {
     ledger::observation(i)?;
     resolve_inner(i, false).map(|v| v.1)
 }
+// SPEC-02 §3.3: later updates do not consume a historical query's walk budget.
+fn history_within_budget(hist: &[Value], at: u64, requested: Option<u64>) -> bool {
+    let budget = requested.unwrap_or(16384).min(16384);
+    hist.iter()
+        .filter(|u| u["confirmed_height"].as_u64().is_some_and(|h| h <= at))
+        .count() as u64
+        <= budget
+}
 fn resolve_inner(
     i: &Value,
     origin_internal: bool,
@@ -475,14 +483,9 @@ fn resolve_inner(
     let first = hist.first().ok_or(HISTORY)?;
     let start = first["confirmed_height"].as_u64().ok_or(HISTORY)?;
     let role = i["check_role"].as_str();
-    let prefix = hist
-        .iter()
-        .filter(|u| u["confirmed_height"].as_u64().is_some_and(|h| h <= at))
-        .count();
     if line["history_truncated"] == true
         || line["first_error_height"].as_u64().is_some_and(|h| h <= at)
-        || prefix > 16384
-        || prefix as u64 > i["max_history_steps"].as_u64().unwrap_or(16384)
+        || !history_within_budget(hist, at, i["max_history_steps"].as_u64())
         || first["op"] != "NAME_FIRSTUPDATE"
         || outpoint(first) != line["registration"]
     {
@@ -1230,3 +1233,21 @@ mod contracts;
 pub(crate) use contracts::verify_ward;
 
 mod state;
+
+#[cfg(test)]
+mod history_limit_tests {
+    use super::*;
+    // Exercise the same budget predicate used by resolution, independently of
+    // transaction authentication. Neither an unconfirmed record nor a future
+    // suffix is a confirmed entry at the requested evaluation height.
+    #[test]
+    fn historical_prefix_at_the_consensus_limit() {
+        let mut h: Vec<_> = (1..=16385)
+            .map(|height| json!({"confirmed_height":height}))
+            .collect();
+        h.push(json!({"in_mempool":true}));
+        assert!(history_within_budget(&h, 16384, None));
+        assert!(!history_within_budget(&h, 16385, Some(20000)));
+        assert!(!history_within_budget(&h, 16384, Some(16383)));
+    }
+}

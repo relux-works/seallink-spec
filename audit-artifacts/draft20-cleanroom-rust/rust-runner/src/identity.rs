@@ -99,6 +99,36 @@ pub(crate) fn membership(
     manifest: &Value,
     proof: &Value,
 ) -> Result<origin::Resolved, String> {
+    membership_with_journal(i, kind, name, pin, manifest, proof, None)
+}
+fn live_seal(i: &Value, seal: &Value, journal: Option<&mut Journal>) -> Result<(), String> {
+    let point = json!({"txid":seal["txid"],"vout":seal["vout"]});
+    let subject = json!({"subject_kind":"seal","outpoint":point});
+    if journal
+        .as_ref()
+        .is_some_and(|j| j.closures.contains_key(&object_id(&subject)))
+    {
+        return Err("SEAL_SPENT".into());
+    }
+    let mut q = i.clone();
+    q["seal"] = seal.clone();
+    let result = ledger::run("seal", &q);
+    if result.as_ref().is_err_and(|e| e == "SEAL_SPENT") {
+        if let Some(j) = journal {
+            j.record_closure(&json!({"subject":subject,"cause":"SEAL_SPENT","observed_height":i["chain"]["tip_height"],"observed_at":i["chain"]["now"]}))?;
+        }
+    }
+    result.map(|_| ())
+}
+fn membership_with_journal(
+    i: &Value,
+    kind: &str,
+    name: &Value,
+    pin: &Value,
+    manifest: &Value,
+    proof: &Value,
+    journal: Option<&mut Journal>,
+) -> Result<origin::Resolved, String> {
     let (stem, depth, code) = match kind {
         "auth" => ("auth", 16, "AUTH_KEY_UNPINNED"),
         "devices" => ("device", 16, "DEVICE_UNAUTHORIZED"),
@@ -185,9 +215,7 @@ pub(crate) fn membership(
         {
             return Err("SEAL_SPENT".into());
         }
-        let mut q = i.clone();
-        q["seal"] = entry["seal"].clone();
-        ledger::run("seal", &q)?;
+        live_seal(i, &entry["seal"], journal)?;
     }
     Ok(r)
 }
@@ -365,7 +393,15 @@ fn auth(runner: &str, i: &Value, shared: Option<&mut Journal>) -> Outcome {
     let mut named = None;
     if !p["name"].is_null() {
         let proof = &i["auth_proof"];
-        let r = membership(i, "auth", &p["name"], &Value::Null, &Value::Null, proof)?;
+        let r = membership_with_journal(
+            i,
+            "auth",
+            &p["name"],
+            &Value::Null,
+            &Value::Null,
+            proof,
+            Some(journal),
+        )?;
         if upgrade && (p["firstupdate_txid"] != r.registration["txid"]) {
             return Err("NAME_OWNER_MISMATCH".into());
         }
@@ -454,13 +490,14 @@ fn owner(i: &Value, shared: Option<&mut Journal>) -> Outcome {
         return Err("DEVICE_UNAUTHORIZED".into());
     }
     let proof = &i["device_proof"];
-    let r = membership(
+    let r = membership_with_journal(
         i,
         "devices",
         &p["owner"],
         &i["trust_root_pin"],
         &i["owner_manifest"],
         proof,
+        Some(journal),
     )?;
     let e = &proof["entry"];
     let alg = e["alg"].as_str().unwrap_or("bip340");
@@ -583,7 +620,7 @@ pub fn run(runner: &str, i: &Value) -> Outcome {
         _ => Err(unsupported(runner)),
     }
 }
-fn statement(i: &Value, shared: Option<&mut Journal>) -> Outcome {
+fn statement(i: &Value, mut shared: Option<&mut Journal>) -> Outcome {
     let env = &i["statement"];
     let p = &env["payload"];
     check_object(env, "seallink-statement/1", i)?;
@@ -650,7 +687,15 @@ fn statement(i: &Value, shared: Option<&mut Journal>) -> Outcome {
             return Err("NAME_OWNER_MISMATCH".into());
         }
         let proof = &i["device_proof"];
-        membership(i, "devices", &pin["name"], pin, &i["owner_manifest"], proof)?;
+        membership_with_journal(
+            i,
+            "devices",
+            &pin["name"],
+            pin,
+            &i["owner_manifest"],
+            proof,
+            shared.as_deref_mut(),
+        )?;
         let e = &proof["entry"];
         if !bound_policy(
             &env["signatures"]["policy"],
@@ -721,9 +766,7 @@ fn statement(i: &Value, shared: Option<&mut Journal>) -> Outcome {
         }
     }
     if !p["seal"].is_null() {
-        let mut q = i.clone();
-        q["seal"] = p["seal"].clone();
-        ledger::run("seal", &q)?;
+        live_seal(i, &p["seal"], shared.as_deref_mut())?;
     }
     if !i["journal"].is_null() {
         let mut local = None;
