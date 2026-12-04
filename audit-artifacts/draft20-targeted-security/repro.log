@@ -1,0 +1,300 @@
+========================================================================
+SealLink v1.0.0-draft.20 Targeted Security Re-Audit — PoC Suite
+========================================================================
+Repo root:     /home/agent/seallink-spec/.temp/draft20-targeted-security/worktree
+Target commit: e28f381ac290cb6ac3a0d2368449585fa0393f85
+Target tree:   a8a424f6f69c564cd4e9e0e4abc1fa869be6ca64
+Runtime:       Python 3.14.4, jsonschema 4.19.2 (Draft 2020-12 strict)
+Integrity:     VERIFIED unmodified e28f381ac290cb6ac3a0d2368449585fa0393f85 outside audit-artifacts/
+========================================================================
+
+------------------------------------------------------------------------
+>>> [1/25] RUNNING: poc_b01_0x14_jump_history_rewrite_and_peaks_wipe.py
+------------------------------------------------------------------------
+[PART A — NEGATIVE CONTROL PASS] Step-by-step 3->4' with rewritten cp_1/cp_2 refused: LOG_COMPROMISED
+[PART A — POSITIVE EXPLOIT CONFIRMED] Multi-step jump seq=3->5' ADMITTED with erased cp_1/cp_2; forged root 7dfff8112ec8f50c... locked into journal.checkpoints_peaks!
+[PART B — NEGATIVE CONTROL PASS] Step-by-step verifier (intact peaks) refused forged cp_5: LOG_COMPROMISED
+[PART B — POSITIVE EXPLOIT CONFIRMED] Honest skip 1->4 wiped checkpoints_peaks=[]; consecutive 4->5 ADMITTED arbitrary checkpoints_root=dededededededede... and locked it into FencedJournal!
+ALL B-01 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [2/25] RUNNING: poc_b02a_hostile_b1_2tx_unspent_brick.py
+------------------------------------------------------------------------
+[NEGATIVE CONTROL PASS] 1-tx hostile P2PKH on B_1 -> 0x0c recovery & State-4 emancipation SUCCEEDS: capacity=autonomous, active=id/p1-b2
+[POSITIVE EXPLOIT (A) CONFIRMED] 2-tx hostile B_1 (P2PKH -> unspent P2WPKH, history_truncated=False) PERMANENTLY BRICKS 0x0c recovery & State-4 emancipation: (None, 'ORIGIN_STATUS_INCOMPLETE')
+[POSITIVE EXPLOIT (B) ADAPTER E2E CONFIRMED] ColdNamecoinObserver emits history_truncated=False, u1=unsupported_script, u2=unknown_unspent_spk -> _classify_name_update_authorship(u2)={'status': 'unavailable', 'owner_authored': False, 'prev_owner_sighash_all': False, 'same_owner': False, 'custody_broken': False}
+ALL POC_01 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [3/25] RUNNING: poc_b02b_nonutf8_0x13_0x0c_brick.py
+------------------------------------------------------------------------
+[NEGATIVE CONTROL 1 PASS] Unconsented 0x13 targeting confirmed NAME_UPDATE is inert -> 0x0c recovery succeeds: active=id/p2a-b2
+[POSITIVE EXPLOIT 1 CONFIRMED] 1-tx unconsented 0x13 on B_1 targeting non-UTF-8 NAME_FIRSTUPDATE PERMANENTLY BRICKS origin & 0x0c recovery: (None, 'ORIGIN_STATUS_INCOMPLETE')
+[NEGATIVE CONTROL 2 PASS] 0x0c targeting NAME_UPDATE -> aborted_rec_invalid preserving B_1: aborted_rec_invalid
+[POSITIVE EXPLOIT 2 CONFIRMED] 0x0c targeting non-UTF-8 NAME_FIRSTUPDATE bricks B_1 with ORIGIN_STATUS_INCOMPLETE instead of aborted_rec_invalid: (None, 'ORIGIN_STATUS_INCOMPLETE')
+[ADAPTER E2E CONFIRMED] ColdNamecoinObserver places non-UTF-8 NAME_FIRSTUPDATE tx in chain.txs[] and NOT in names[]/name_registrations[]
+ALL POC_02 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [4/25] RUNNING: poc_b03_tea_multihop_lineage_freeze_bypass_and_root_corruption.py
+------------------------------------------------------------------------
+[1A-i EXPLOIT] L3 with TEA_L2_nt under 0x0b(log_seal, log_id=L0): verdict=ADMIT refusal=None root_log_id=ed408daa04c3f63762e316cdb0c5e6d1e448bc9c589b2b279b23ab3637e9e573 (expected L0=0995df869bad.., got L1=ed408daa04c3..)
+[1A-i CONTROL] L3 cold full chain under 0x0b(log_seal, log_id=L0): verdict=REFUSE refusal=CRED_ISSUER_CLOSED
+[1A-ii EXPLOIT] Honest L3 with TEA_L2_nt + expected_log_id=L0: verdict=REFUSE refusal=CHAIN_FRAME_INVALID; j.log_heads[L3].root_log_id==L1? True
+[1A-ii CONTROL] Honest L2_term with TEA_L2_nt + expected_log_id=L0: verdict=ADMIT root_log_id==L0? True
+[1B EXPLOIT] L3 with TEA_L2_term under 0x0b(log_seal, log_id=L1): verdict=ADMIT refusal=None
+[1B CONTROL] L2_term with TEA_L2_term -> CRED_ISSUER_CLOSED; L3 cold full chain -> CRED_ISSUER_CLOSED
+[1C EXPLOIT] Post-freeze attacker verify_log_fraud(L2) WITH TEA_L2_nt: verdict=ADMIT closure=LOG_COMPROMISED
+[1C IMPACT] Honest pre-freeze L2_cp1 (h=749400 < h_c=749420) after exploit: verdict=REFUSE refusal=LOG_COMPROMISED
+[1C CONTROL] Same fraud proof WITHOUT TEA: verdict=REFUSE refusal=CRED_ISSUER_CLOSED LOG_COMPROMISED=None
+[1C CONTROL] Honest pre-freeze L2_cp1 remains ALIVE: verdict=ADMIT frozen=True
+[1D-i EXPLOIT (NO TEA)] j.log_heads[L2].root_log_id=ed408daa04c3.. (expected L0=0995df869bad.., got L1=ed408daa04c3..)
+[1D-ii EXPLOIT] L2_term after poisoned journal + expected_log_id=L0 -> REFUSE/CHAIN_FRAME_INVALID
+[1D-ii CONTROL] L2_term on clean journal + expected_log_id=L0 -> ADMIT root_log_id==L0? True
+ALL PoC 01 EXPLOITS & NEGATIVE CONTROLS PASSED!
+
+------------------------------------------------------------------------
+>>> [5/25] RUNNING: poc_b04_mode4_schema_valid_evasion_dead_zone.py
+------------------------------------------------------------------------
+[3A EXPLOIT] Live cp_3=ADMIT; Mode4 raw=REFUSE/CHAIN_FRAME_INVALID; Mode4 struct(1->2)=REFUSE/WIRE_SIGNATURE; Mode4 struct(2->3)=REFUSE/WIRE_SIGNATURE; LOG_COMPROMISED=None
+[3A CONTROL] Valid-sig broken cp_2 -> ADMIT (LOG_COMPROMISED); Wire-invalid cp_2 -> ADMIT (LOG_COMPROMISED)
+[3B EXPLOIT (wrong log_id)] Live cp_3=ADMIT; Mode4 raw=REFUSE/CHAIN_FRAME_INVALID; Mode4 struct=REFUSE/CHAIN_FRAME_INVALID
+[3C EXPLOIT (batch_count==0, batch_root!=EMPTY)] cp_2 itself=REFUSE/CHAIN_FRAME_INVALID; Live cp_3=ADMIT; Mode4 raw=REFUSE/CHAIN_FRAME_INVALID; Mode4 struct=REFUSE/CHAIN_FRAME_INVALID
+[3D EXPLOIT (handover L1->L2)] Live L2_cp2=ADMIT; Mode4 raw=REFUSE/CHAIN_FRAME_INVALID; Mode4 struct(L2 seq=1)=REFUSE/WIRE_SIGNATURE
+ALL PoC 03 EXPLOITS & NEGATIVE CONTROLS PASSED!
+
+------------------------------------------------------------------------
+>>> [6/25] RUNNING: poc_b05_tier2_empty_tail_pagination_bypass.py
+------------------------------------------------------------------------
+=== PART A: Tier-2 SPV 2-Page Header-Only Terminal Bypass ===
+  [VERIFIED] SL-IDEN-003 key reuse (owner_policy key reused as link.release):
+    NEG_CTRL_1 (Tier-2 1-page): (REFUSE, TICKET_PROOF_INVALID)
+    NEG_CTRL_2 (Tier-1 resolve_name): (REFUSE, NAME_VALUE_INVALID)
+    EXPLOIT    (Tier-2 2-page): Page1=ADMIT, Page2=ADMIT, writer_verified=True, accepted_value={"link":{"release":"22498e200119b5d5cccde00cf781f74c9cfdf015e6bf243178ca48d48c79620d"}}
+  [VERIFIED] nostr.relays SSRF (private loopback wss://127.0.0.1:8080):
+    NEG_CTRL_1 (Tier-2 1-page): (REFUSE, TICKET_PROOF_INVALID)
+    NEG_CTRL_2 (Tier-1 resolve_name): (REFUSE, NAME_VALUE_INVALID)
+    EXPLOIT    (Tier-2 2-page): Page1=ADMIT, Page2=ADMIT, writer_verified=True, accepted_value={"nostr":{"names":{"_":"cdc9ed3773aec6c6e939542590ff58dc9c9de91184746e0e82c2caa22dc72dba"},"relays":{"cdc9ed3773aec6c6e939542590ff58dc9c9de91184746e0e82c2caa22dc72dba":["wss://127.0.0.1:8080"]}}}
+  [VERIFIED] Case-fold alias LINK + schema-invalid link.notary:
+    NEG_CTRL_1 (Tier-2 1-page): (REFUSE, TICKET_PROOF_INVALID)
+    NEG_CTRL_2 (Tier-1 resolve_name): (REFUSE, WIRE_DUPLICATE)
+    EXPLOIT    (Tier-2 2-page): Page1=ADMIT, Page2=ADMIT, writer_verified=True, accepted_value={"LINK":{"release":"bad"},"link":{"notary":"not-a-hex-key"}}
+
+=== PART B: Single-Page Superseded Case-Fold Alias Tier-1<->Tier-2 Split ===
+  [VERIFIED] Superseded {"LINK":1}: Tier-1 _parse_update_value_jcs_only=REFUSE/WIRE_DUPLICATE vs Tier-2 1-page=ADMIT
+
+ALL S4-01 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [7/25] RUNNING: poc_b06_b2_awaiting_activation_and_ended_bypass.py
+------------------------------------------------------------------------
+[NEGATIVE CONTROL 1 PASS] verify_origin_and_status refuses unactivated B_2: ORIGIN_BINDING_INVALID
+[POSITIVE EXPLOIT 1A CONFIRMED] admit_and_reserve ADMITS grant from unactivated 0x13 B_2 (awaiting_activation=True): verdict=ADMIT
+[POSITIVE EXPLOIT 1B CONFIRMED] verify_session_open & verify_bearer_session BOTH ADMIT unactivated B_2: open=ADMIT, bearer=ADMIT
+[NEGATIVE CONTROL 2 PASS] verify_origin_and_status refuses ended origin: SUBJECT_ENDED
+[POSITIVE EXPLOIT 2 CONFIRMED] admit_and_reserve ADMITS grant from SUBJECT_ENDED origin on unactivated B_2: verdict=ADMIT
+[NEGATIVE CONTROL 3 PASS] Once B_2 writes link.origin, admit_and_reserve refuses SUBJECT_ENDED: VerifierResult(verdict='REFUSE', refusal_code='SUBJECT_ENDED', outcome='refused', cached_receipt_content_addr=None, journal_writes=[], details={})
+ALL POC_04 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [8/25] RUNNING: poc_b07_0x0c_unspent_self_funded_b2_recovery_bypass_and_brick.py
+------------------------------------------------------------------------
+[PART A — ADAPTER CONFIRMED] ColdNamecoinObserver emitted firstupdate_self_funded=True with owner_policy={'kind': 'unknown_unspent_spk', 'spk_hex': '001482fa968ce83a55663688c6bbcbcf38df69f64b39'} despite NAME_NEW witness carrying B_2 pubkey.
+[PART B — NEGATIVE CONTROL PASS] With B_2 policy extracted: B_2 ADMIT (seq=2); stale B_1 bundle refused (ORIGIN_STATUS_INCOMPLETE).
+[PART B — POSITIVE EXPLOIT CONFIRMED] Legitimate matured 0x0c recovery B_1->B_2 silently aborted as 'aborted_rec_invalid'; COMPROMISED SUPERSEDED B_1 (seq=1) ADMITTED!
+[PART C — NEGATIVE CONTROL PASS] Minimal {origin/1, B_3} backup ADMITs active B_3 (seq=3) when B_2 policy is extracted.
+[PART C — POSITIVE EXPLOIT CONFIRMED] D20-DEC-8 minimal {origin/1, active B_3} backup PERMANENTLY BRICKED (ORIGIN_BINDING_INVALID) when intermediate B_2 is unspent self-funded!
+ALL B-07 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [9/25] RUNNING: poc_h01_preauth_journal_and_cas_mutation.py
+------------------------------------------------------------------------
+[PASS] Vector A (verify_federation_disclosure): unauthenticated REFUSE(SUBJECT_ENDED) mutated journal.pos 0->1, ew.pos 0->1, persisted unrelated closure origin:dfef174eba8d... (neg control: REFUSE(WIRE_SIGNATURE) with pos=0, ew.pos=0)
+[PASS] Vector B1 (admit_and_reserve -> _verify_backing_grant_chain:14819): unauthenticated REFUSE(CRED_ISSUER_CLOSED) mutated journal.pos 0->1, ew.pos 0->1 (neg control: REFUSE(WIRE_SIGNATURE) with pos=0, ew.pos=0)
+[PASS] Vector B2 (verify_session_open -> _verify_backing_grant_chain:14819): unauthenticated REFUSE(CRED_ISSUER_CLOSED) mutated journal.pos 0->1, ew.pos 0->1
+[PASS] Vector C1 (verify_statement expected_policy:13316): unauthenticated REFUSE(CRED_ISSUER_CLOSED) mutated journal.pos 0->1, ew.pos 0->1 (neg control: REFUSE(WIRE_SIGNATURE) with pos=0)
+[PASS] Vector C2 (verify_owner_command:4791): unauthenticated (device_proof=None) REFUSE(SUBJECT_ENDED) mutated journal.pos 0->1, ew.pos 0->1
+ALL S3-1 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [10/25] RUNNING: poc_h02_0x0f_retain_active_reorg_guardian_resurrection.py
+------------------------------------------------------------------------
+[NEGATIVE CONTROL PASS] Without 0x0f: depth-1 halt writes SEAL_SPENT (journal entries=1); after 1-block reorg slot stays 'halted' -> GUARDIAN_INACTIVE
+[POSITIVE EXPLOIT CONFIRMED] With 0x0f retain_active: depth-1 halt at roster_eff_h writes 0 journal closures; after 1-block reorg revoked guardian RESURRECTS as 'active' and verify_statement ADMITS (rev=2)!
+ALL POC_06 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [11/25] RUNNING: poc_h03_0x0c_truncation_split_brain.py
+------------------------------------------------------------------------
+[VERIFIER A (FULL HISTORY)] Promotes B_2 cleanly: active=id/p3-b2, seq=2; superseded B_1 -> ORIGIN_BINDING_INVALID
+[NEGATIVE CONTROL PASS] Truncated at first_error_height=700035 <= h_r -> fails closed: (None, 'ORIGIN_STATUS_INCOMPLETE')
+[POSITIVE EXPLOIT CONFIRMED — MAINNET SPLIT-BRAIN] Verifier B (B_2 truncated at h=720000 in (h_r, h_promo]) aborts 0x0c as aborted_rec_invalid and ADMITS SUPERSEDED B_1: active=id/p3-b1, seq=1
+ALL POC_03 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [12/25] RUNNING: poc_h04_missing_blocks_bh_origin_name_spines.py
+------------------------------------------------------------------------
+[NEGATIVE CONTROL 1 PASS] Clean chain refuses superseded B_1 in admit_and_reserve: ORIGIN_BINDING_INVALID
+[POSITIVE EXPLOIT 1 CONFIRMED] Orphaned-block 0x10 on B_2 (missing blocks[bh]) cancels 0x13 and causes admit_and_reserve to ADMIT SUPERSEDED B_1: verdict=ADMIT
+[POSITIVE EXPLOIT 2 CONFIRMED] Orphaned-block B_1 NAME_FIRSTUPDATE (missing blocks[bh]) ACCEPTED by verify_origin_and_status: active=id/p5-b2
+ALL POC_05 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [13/25] RUNNING: poc_h05_reorg_prev_tea_deadlock_and_equivocation_evasion.py
+------------------------------------------------------------------------
+[2A EXPLOIT] Honest L2 reorg catch-up (2 hops above TEA_L0_term): verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+[2A EXPLOIT (even with full predecessor_chain)] verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+[2A CONTROL] Exact same honest reorg catch-up WITHOUT TEA: verdict=ADMIT max_seq=2
+[2B EXPLOIT] Equivocating L2 WITH TEA_L0_term: verdict=REFUSE refusal=CHAIN_FRAME_INVALID LOG_COMPROMISED=None
+[2B CONTROL] Same equivocating L2 WITHOUT TEA: verdict=REFUSE refusal=LOG_COMPROMISED LOG_COMPROMISED=LOG_COMPROMISED
+ALL PoC 02 EXPLOITS & NEGATIVE CONTROLS PASSED!
+
+------------------------------------------------------------------------
+>>> [14/25] RUNNING: poc_h06_journal_monotonicity_closure_weakening_and_session_state.py
+------------------------------------------------------------------------
+[PASS] S3-2A (role closure weakening:1374-1375): cutoff_height 749000 (and unbounded None) weakened to 749999 on append/replay -> verify_credential RE-ADMITTED closed credential (ADMIT)! (neg control: pre-weakening REFUSE(CRED_ISSUER_CLOSED); log_seal preserved min=749000)
+[PASS] S3-2B (session-state open-session overwrite:1294-1298,1501): 2nd op='open' overwrote spent opener_auth_seal S1->S2 -> verify_bearer_session ADMITTED revoked opener session! (neg control: before overwrite REFUSE(SESSION_INVALID); closed-session re-open raised SESSION_INVALID)
+[PASS] S3-2C (session-state extend token desync:1525-1526): old tok1 kept stale quotas max=10 after extend narrowed to max=1 -> verify_bearer_session(tok1) ADMITTED 2nd call! (neg control: tok2 refused 2nd call with QUOTA_EXCEEDED)
+[PASS] S3-2D (manifest-head removed_sets erasure:1456-1467): replay/append erased removed_sets['devices']=5 -> resolve_manifest ADMITTED resurrected set at seq=5! (neg control: REFUSE(MANIFEST_ROLLBACK))
+ALL S3-2 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [15/25] RUNNING: poc_h07_bearer_session_missing_raw_payload_binding.py
+------------------------------------------------------------------------
+[PASS] S3-3 Case 1 (mail/send): verify_bearer_session ADMITTED forged body_sha256/size_bytes='1' with zero raw_body_bytes check (neg control admit_and_reserve: None->INVOKE_CONSTRAINT_FAILED, 5000B->INVOKE_CONSTRAINT_FAILED)
+[PASS] S3-3 Case 2 (agent/brief): verify_bearer_session ADMITTED unverified brief_sha256 with zero raw_brief_bytes check (neg control admit_and_reserve: None->INVOKE_CONSTRAINT_FAILED)
+ALL S3-3 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [16/25] RUNNING: poc_h08_adapter_stateful_0x14_brick_cutoff_and_reorg_hints.py
+------------------------------------------------------------------------
+=== PART A: Stateful Gatekeeper (trusted_log_heads=[CP3] -> CP4) + release_state_inclusion ===
+  NEG_CTRL (no release_state_inclusion):     node_reachable=True, verdict=ADMIT
+  EXPLOIT_A (+ valid release_state_inclusion): node_reachable=False, verdict=REFUSE, refusal=CHAIN_UNHEALTHY
+
+=== PART B: Stateful Gatekeeper (trusted_log_heads=[LH1_2] -> LH1_3) + release_predecessor_chain ===
+  NEG_CTRL (warm ticket, no predecessor_chain):     node_reachable=True, verdict=ADMIT
+  EXPLOIT_B (+ honest release_predecessor_chain):   node_reachable=False, verdict=REFUSE, refusal=CHAIN_UNHEALTHY
+
+=== PART C: prev_log_outpoint Defeats trusted_log_heads=[CP4] Backward Cutoff ===
+  NEG_CTRL (trusted_log_heads=[CP3], ticket head=CP4): CP2 fetched=False
+  EXPLOIT_C (trusted_log_heads=[CP4], ticket head=CP4): CP3 fetched=True, CP2 fetched=True (full history re-walked!)
+
+=== PART D: Missing reorg_prev_checkpoint_txid / release_reorg_prev_checkpoint_txid ===
+  NEG_CTRL (release_head_checkpoint_txid in ChainView.txs):       True
+  EXPLOIT_D (release_reorg_prev_checkpoint_txid in ChainView.txs): False
+
+ALL S4-03 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [17/25] RUNNING: poc_m01_gatekeeper_tea_without_log_id_veto_bypass.py
+------------------------------------------------------------------------
+[PoC 04 EXPLOIT] Hardened Gatekeeper with Notary 2 TEA-only (no log_id) & omitted absent_notary_proof: verdict=ADMIT refusal=None
+[PoC 04 CONTROL] Same ticket with Notary 2 log_id + TEA: verdict=REFUSE refusal=TICKET_PROOF_INVALID
+ALL PoC 04 EXPLOITS & NEGATIVE CONTROLS PASSED!
+
+------------------------------------------------------------------------
+>>> [18/25] RUNNING: poc_m02_gatekeeper_veto_and_log_compromised_masking.py
+------------------------------------------------------------------------
+=== PART A1: Global Deny-Wins Notary 'fail' Veto Masked by Release Error ===
+  NEG_CTRL (valid release + notary fail):          (REFUSE, ARTIFACT_POLICY_DENIED)
+  EXPLOIT_A1a (shallow release + notary fail):     (REFUSE, TICKET_PROOF_INVALID)  [masked ARTIFACT_POLICY_DENIED!]
+  EXPLOIT_A1b (wrong-target release + notary fail):(REFUSE, TICKET_PROOF_INVALID)  [masked ARTIFACT_POLICY_DENIED!]
+
+=== PART A2: Provisional Gossip Revocation Masked by Release Error ===
+  NEG_CTRL (valid release + gossip revocation):    (REFUSE, ARTIFACT_POLICY_DENIED)
+  EXPLOIT_A2 (shallow release + gossip revocation):(REFUSE, TICKET_PROOF_INVALID)  [masked ARTIFACT_POLICY_DENIED!]
+
+=== PART A3: LOG_COMPROMISED Equivocation & Journal Closure Suppressed by Release Error ===
+  NEG_CTRL (valid release + equivocating log):     (REFUSE, LOG_COMPROMISED), journal_closure=True
+  EXPLOIT_A3 (bad release + equivocating log):     (REFUSE, TICKET_PROOF_INVALID), journal_closure=False  [closure suppressed!]
+
+=== PART B: notarizations[] Ordering Masks CHAIN_MISMATCH & Lifecycle-Downgrade Denial ===
+  NEG_CTRL_B1 ([mismatch, bad]):                   (REFUSE, CHAIN_MISMATCH)
+  EXPLOIT_B1  ([bad, mismatch]):                   (REFUSE, TICKET_PROOF_INVALID)  [masked CHAIN_MISMATCH!]
+  NEG_CTRL_B2 ([downgrade, bad]):                  (REFUSE, ARTIFACT_POLICY_DENIED)
+  EXPLOIT_B2  ([bad, downgrade]):                  (REFUSE, TICKET_PROOF_INVALID)  [masked ARTIFACT_POLICY_DENIED!]
+
+ALL S4-04 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [19/25] RUNNING: poc_m03_tier2_nonutf8_non_owner_update_brick.py
+------------------------------------------------------------------------
+=== PART A: LegacyFirstUpdateProof Non-Owner-Authored Value ===
+  [NEG_CTRL ASCII registrar value] Tier-1=('ADMIT', None) | Tier-2=('ADMIT', None)
+  [EXPLOIT_1 Non-UTF-8 0xff registrar value] Tier-1=('ADMIT', None) | Tier-2=('REFUSE', 'TICKET_PROOF_INVALID')
+
+=== PART B: SegWitNameUpdateProof Ownership-Transfer Non-UTF-8 Value ===
+  [EXPLOIT_2 Non-UTF-8 0xfffe transfer value] Tier-1=('ADMIT', None) | Tier-2=('REFUSE', 'TICKET_PROOF_INVALID')
+
+ALL S4-02 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [20/25] RUNNING: poc_m04_build_site_hist_tag_exec_and_symlink_leak.py
+------------------------------------------------------------------------
+=== PART A: Historical Signed-Tag Execution Breaking deploy-site.yml Tag Isolation ===
+  NEG_CTRL (without --verify-signers):  hist_tag_executed=False
+  EXPLOIT_A (deploy-site --verify-signers): hist_tag_executed=True, events=['EXECUTED_FROM_HIST_TAG_BUILD_BUNDLE', 'EXECUTED_FROM_HIST_TAG_BUILD_SITE']
+
+=== PART B: Symlink Dereferencing & Out-of-Tree File Disclosure Outside well-known/ ===
+  NEG_CTRL (symlink in well-known/):       exit=1 ('Symlink forbidden inside well-known/')
+  EXPLOIT_B (symlink at OPEN-QUESTIONS.md):exit=0, leaked_in_html=True, leaked_in_bundle=True
+
+ALL S4-06 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [21/25] RUNNING: poc_m05_bearer_contract_seal_journal_swallow.py
+------------------------------------------------------------------------
+[PASS] S3-4 (_validate_session_contract_env:15927): concurrent CAS fence during evaluate_seal on contract.seal -> REFUSE(SESSION_INVALID) and framework_contract.seal -> REFUSE(SESSION_INVALID) (swallowing JOURNAL_FENCED; write_token_active=False)! (neg control grant.revocation.seal -> REFUSE(JOURNAL_FENCED))
+ALL S3-4 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [22/25] RUNNING: poc_m06_unconfirmed_slot_vacant_utxo_silenced.py
+------------------------------------------------------------------------
+[NEGATIVE CONTROL PASS] Missing blocks[bh] on roster_seal fails closed: ORIGIN_STATUS_INCOMPLETE
+[POSITIVE EXPLOIT (A) CONFIRMED] Missing blocks[bh] on Slot 2 vacant_utxo silenced as 'contested_burned' -> verify_statement ADMITS!
+[POSITIVE EXPLOIT (B) CONFIRMED] Non-existent/unconfirmed Slot 2 vacant_utxo in origin/1 silenced as 'contested_burned' -> verify_statement ADMITS!
+ALL POC_07 ASSERTIONS PASSED
+
+------------------------------------------------------------------------
+>>> [23/25] RUNNING: poc_l01_adapter_txindex0_minus5_and_boundary.py
+------------------------------------------------------------------------
+=== PART A: Real Namecoin Core (nc28.0) -txindex=0 stderr on _is_rpc_not_found & _get_raw_tx ===
+  NEG_CTRL (bare '-txindex=0' msg):             _is_rpc_not_found=False, _tx_rpc_failed=True, marked_absent=False
+  EXPLOIT_1a (real nc28 CLI '-txindex=0' -5):   _is_rpc_not_found=True, _tx_rpc_failed=False, marked_absent=True
+  EXPLOIT_1b (real JSON-RPC '-txindex=0' -5):   _is_rpc_not_found=True
+
+=== PART B: Missing Non-Digit Boundary on -5 and -8 Substring Checks ===
+  NEG_CTRL (-1 in _is_rpc_not_found):           False
+  EXPLOIT_2 (-50 in _is_rpc_not_found):         True (matched '-5' prefix!)
+  NEG_CTRL (-1 in _get_active_blockhash):       _hdr_rpc_failed=True
+  EXPLOIT_3 (-80 in _get_active_blockhash):     _hdr_rpc_failed=False (matched '-8' prefix!)
+
+ALL S4-05 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [24/25] RUNNING: poc_l02_workflows_persist_credentials_and_rc1_drift.py
+------------------------------------------------------------------------
+=== PART A: actions/checkout persist-credentials Audit Across All Workflows ===
+  NEG_CTRL (deploy-site.yml): build -> persist-credentials=False
+  EXPLOIT_A1 (ci.yml):      3/3 checkouts default to persist-credentials=True (['validate', 'mutation_audit', 'vectors_only_mutation_audit'])
+  EXPLOIT_A2 (release.yml): 4/4 checkouts default to persist-credentials=True (['lint', 'mutation_audit', 'vectors_only_mutation_audit', 'publish'])
+  EXPLOIT_A3 (release.yml publish): permissions={'contents': 'write'}, persist-credentials=True (write-scoped token persisted in .git/config!)
+
+=== PART B: RC1/Final Verification Gate Parity Drift (release.yml vs deploy-site.yml) ===
+  CHECK py_total <= 0               : release.yml=True (NEG_CTRL) | deploy-site.yml=False (MISSING)
+  CHECK "repo_commit", "toolchain"  : release.yml=True (NEG_CTRL) | deploy-site.yml=False (MISSING)
+
+ALL S4-07 ASSERTIONS PASSED!
+
+------------------------------------------------------------------------
+>>> [25/25] RUNNING: poc_l03_spec_compliance_defects.py
+------------------------------------------------------------------------
+[PASS] S3-5A (depth-2 required_act:15008-15017): direct verify_notary_act->SUBJECT_ENDED, depth-2 admit_and_reserve SWALLOWED into NOTARY_REQUIRED (neg control: spent notary_seal propagated SEAL_SPENT)
+[PASS] L-03b (framework_anchor_txid fallback:14449-14477): omitted framework_anchor_txid with confirmed 0x07 contract_anchor_txid refused CONTRACT_ASSENT_INVALID instead of falling back per SPEC-05 §2.2:46 (neg control: explicit framework_anchor_txid -> ADMIT)
+[PASS] L-03c (verify_federation_disclosure:17511): canonical peer_ctx['issuer_origin_bundle'] dropped in Phase-2 verify_owner_command -> REFUSE ORIGIN_UNVERIFIED (neg control: peer_ctx['origin_bundle'] -> ADMIT)
+ALL L-03 ASSERTIONS PASSED!
+
+========================================================================
+SUMMARY: 25/25 PoCs REPRODUCED CLEANLY (exit 0)
+========================================================================
