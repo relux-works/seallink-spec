@@ -1,0 +1,52 @@
+## 1. SHA256SUMS
+OK        conformance/traces-regtest/SHA256SUMS: 2 entries match the working tree
+OK        conformance/p2a-regtest/SHA256SUMS: 3 entries match the working tree
+
+## 2. artifact_sha256
+OK        observed-traces.json artifact_sha256: 21 files pinned, all equal to the working tree
+OK        pinned set covers the verifier, reference, adapter, runner, all 15 schemas + chainview schema, opreturn registry
+
+## 3. live_opreturn_provenance (independent raw-transaction parser)
+OK        provenance keys are exactly the 19 non-reserved action bytes 0x01..0x14 without 0x06 (19 keys)
+OK        0x01: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x01, script 42 B <= 83 B, confirmed at height 212
+OK        0x02: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x02, script 42 B <= 83 B, confirmed at height 1110
+OK        0x03: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x03, script 42 B <= 83 B, confirmed at height 1111
+OK        0x04: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x04, script 42 B <= 83 B, confirmed at height 1122
+OK        0x05: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x05, script 42 B <= 83 B, confirmed at height 1123
+OK        0x07: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x07, script 42 B <= 83 B, confirmed at height 258
+OK        0x08: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x08, script 42 B <= 83 B, confirmed at height 1123
+OK        0x09: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x09, script 42 B <= 83 B, confirmed at height 232
+OK        0x0a: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x0a, script 42 B <= 83 B, confirmed at height 1123
+OK        0x0b: txid recomputed == recorded, vout 1 is a zero-value SLNK frame with action 0x0b, script 50 B <= 83 B, confirmed at height 1061
+OK        0x0c: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x0c, script 78 B <= 83 B, confirmed at height 256
+OK        0x0c: 78-byte script = OP_RETURN PUSH5 SLNK||0x0c PUSH70 [version 0x01 | binding_id 32 | target_reg_txid 32 | vout le32 | loc_type 0x00]  [script=78 payload=70 version=01 loc_type=00]
+OK        0x0d: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x0d, script 42 B <= 83 B, confirmed at height 265
+OK        0x0e: txid recomputed == recorded, vout 1 is a zero-value SLNK frame with action 0x0e, script 42 B <= 83 B, confirmed at height 268
+OK        0x0f: txid recomputed == recorded, vout 2 is a zero-value SLNK frame with action 0x0f, script 42 B <= 83 B, confirmed at height 261
+OK        0x10: txid recomputed == recorded, vout 1 is a zero-value SLNK frame with action 0x10, script 42 B <= 83 B, confirmed at height 272
+OK        0x11: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x11, script 42 B <= 83 B, confirmed at height 319
+OK        0x12: txid recomputed == recorded, vout 1 is a zero-value SLNK frame with action 0x12, script 42 B <= 83 B, confirmed at height 257
+OK        0x13: txid recomputed == recorded, vout 2 is a zero-value SLNK frame with action 0x13, script 82 B <= 83 B, confirmed at height 477
+OK        0x13: 82-byte script (74-byte payload)  [script=82 payload=74]
+OK        0x14: txid recomputed == recorded, vout 0 is a zero-value SLNK frame with action 0x14, script 42 B <= 83 B, confirmed at height 826
+    frame script lengths observed on chain: {"0x01": 42, "0x02": 42, "0x03": 42, "0x04": 42, "0x05": 42, "0x07": 42, "0x08": 42, "0x09": 42, "0x0a": 42, "0x0b": 50, "0x0c": 78, "0x0d": 42, "0x0e": 42, "0x0f": 42, "0x10": 42, "0x11": 42, "0x12": 42, "0x13": 82, "0x14": 42}
+    registry/opreturn-actions.json top-level keys: ['$comment', 'actions', 'advisory_ignorable_range', 'critical_forward_only_reserved_range', 'critical_reserved_range', 'header_format', 'locator_types', 'magic_ascii', 'magic_hex', 'max_relay_script_bytes', 'protocol', 'reserved_sibling_prefixes']
+
+## 4. published totals
+OK        9 traces recorded (claimed 9)
+OK        108 live verdict entries (claimed 108)
+OK        4 offline supplementary checks (claimed 4)
+OK        75 decoded SLNK frames over 19 action bytes (claimed 75 / 19)
+OK        live_opreturn_actions_count == 19
+OK        final_tip_height 1320 and elapsed 1353.94 s as published  [1320 / 1353.94]
+OK        spec_version == 1.0.0-draft.20
+OK        Namecoin Core /Satoshi:28.0.0/ regtest
+OK        observer node B ran with an enforced 9-method read-only RPC whitelist; all owned processes stopped
+
+## 5. independent live re-run vs committed evidence
+    verdict leaves identical: 209; different: 0; re-run verdict entries: 108; re-run tip 1320, 1350.74 s
+OK        re-run reproduces every verdict leaf (differences, if any, are run-specific txids/hashes/heights)  [0 differing leaves]
+OK        re-run decodes the same per-action frame counts  [{"0x01": 17, "0x02": 1, "0x03": 1, "0x04": 2, "0x05": 1, "0x07": 2, "0x08": 3, "0x09": 10, "0x0a": 1, "0x0b": 3, "0x0c": 5, "0x0d": 1, "0x0e": 1, "0x0f": 1, "0x10": 1, "0x11": 2, "0x12": 3, "0x13": 4, "0x14": 16}]
+OK        re-run reaches the same final tip height  [1320]
+
+EVIDENCE-CHECK: 38 OK, 0 DEVIATION

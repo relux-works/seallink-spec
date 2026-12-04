@@ -1,0 +1,716 @@
+Mutation audit [target=ref, mode=all, strict_semantic=True, vectors_only=True] complete in 490.4s (5 workers): 516/1223 killed (42.2%) | semantic_fail=516, exception=22, timeout=0, not_killed=707.
+  - boundary       :  200/ 300 ( 66.7%) [semantic_fail=200, exception=7, timeout=0, survived=93]
+  - logic          :  180/ 248 ( 72.6%) [semantic_fail=180, exception=0, timeout=0, survived=68]
+  - refusal-return :  101/ 493 ( 20.5%) [semantic_fail=101, exception=15, timeout=0, survived=377]
+  - wrong-code     :   35/ 182 ( 19.2%) [semantic_fail=35, exception=0, timeout=0, survived=147]
+
+Surviving / unkilled sites:
+  [ref     |boundary      |exception    ] L  141 [guardian_approval_digest] <=-><                        | if not isinstance(slot, int) or isinstance(slot, bool) or not (1 <= slot <= 8):
+  [ref     |boundary      |exception    ] L  447 [_is_malformed_number_error] <-><=                        | nxt2 = text[pos + 2] if pos + 2 < len(text) else ""
+  [ref     |boundary      |survived     ] L  805 [schnorr_sign] <=-><                        | if not (1 <= d0 <= _N - 1):
+  [ref     |boundary      |survived     ] L  805 [schnorr_sign] <=-><                        | if not (1 <= d0 <= _N - 1):
+  [ref     |boundary      |survived     ] L 1167 [p256_compressed_pubkey] <=-><                        | if not (1 <= d <= _P256_N - 1):
+  [ref     |boundary      |survived     ] L 1167 [p256_compressed_pubkey] <=-><                        | if not (1 <= d <= _P256_N - 1):
+  [ref     |boundary      |survived     ] L 1199 [_p256_normalize_low_s] >->>=                        | return _P256_N - s if s > _P256_HALF_N else s
+  [ref     |boundary      |survived     ] L 1246 [p256_der_to_raw_low_s] <-><=                        | if len(der_sig) < 8 or der_sig[0] != 0x30 or der_sig[1] != len(der_sig) - 2:
+  [ref     |boundary      |survived     ] L 1251 [p256_der_to_raw_low_s] >->>=                        | if pos + 3 > len(der_sig) or der_sig[pos] != 0x02:
+  [ref     |boundary      |survived     ] L 1255 [p256_der_to_raw_low_s] >->>=                        | if ln == 0 or pos + ln > len(der_sig):
+  [ref     |boundary      |survived     ] L 1259 [p256_der_to_raw_low_s] >->>=                        | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+  [ref     |boundary      |survived     ] L 1262 [p256_der_to_raw_low_s] <=-><                        | if not (1 <= v < _P256_N):
+  [ref     |boundary      |survived     ] L 1262 [p256_der_to_raw_low_s] <-><=                        | if not (1 <= v < _P256_N):
+  [ref     |boundary      |survived     ] L 1306 [_cbor_head_size] <=-><                        | if ai <= 23:
+  [ref     |boundary      |survived     ] L 1354 [_cbor_consume_item] >->>=                        | if pos + 2 > len(data):
+  [ref     |boundary      |survived     ] L 1359 [_cbor_consume_item] >->>=                        | if pos + 4 > len(data):
+  [ref     |boundary      |survived     ] L 1382 [_cbor_consume_item] >->>=                        | if pos + val > len(data):
+  [ref     |boundary      |survived     ] L 1431 [_cbor_consume_item] >=->>                        | if pos >= len(data) or (data[pos] >> 5) != 2:
+  [ref     |boundary      |survived     ] L 1439 [_cbor_consume_item] <-><=                        | if len(b_payload) < 9 or b_payload[0] == 0:
+  [ref     |boundary      |survived     ] L 1560 [_expected_host_matches_origin] <=-><                        | if not (1 <= eh_port <= 65535):
+  [ref     |boundary      |survived     ] L 1560 [_expected_host_matches_origin] <=-><                        | if not (1 <= eh_port <= 65535):
+  [ref     |boundary      |survived     ] L 1578 [_is_valid_native_fido2_origin] <-><=                        | if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):
+  [ref     |boundary      |survived     ] L 2143 [_push_data] <=-><                        | if n <= 0xFF:
+  [ref     |boundary      |survived     ] L 2145 [_push_data] <=-><                        | if n <= 0xFFFF:
+  [ref     |boundary      |survived     ] L 2224 [_parse_branch_clause] >->>=                        | if cur + 2 > len(ws):
+  [ref     |boundary      |survived     ] L 2227 [_parse_branch_clause] <=-><                        | if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:
+  [ref     |boundary      |survived     ] L 2403 [extract_witness_signature_items] <-><=                        | if not isinstance(txinwitness, list) or len(txinwitness) < 2:
+  [ref     |boundary      |survived     ] L 2433 [extract_witness_signature_items] >=->>                        | if len(stack) >= 2:
+  [ref     |boundary      |survived     ] L 2439 [extract_witness_signature_items] >=->>                        | if len(stack) >= 2:
+  [ref     |boundary      |survived     ] L 2449 [extract_witness_signature_items] >=->>                        | if len(stack) >= n_b + 1:
+  [ref     |boundary      |survived     ] L 2455 [extract_witness_signature_items] >=->>                        | if len(stack) >= 2:
+  [ref     |boundary      |survived     ] L 2460 [extract_witness_signature_items] >=->>                        | elif len(stack) >= 3:
+  [ref     |boundary      |survived     ] L 2648 [_read_push] >->>=                        | if pos + 258 > len(script):
+  [ref     |boundary      |survived     ] L 2651 [_read_push] <=-><                        | if n <= 0xFF:
+  [ref     |boundary      |survived     ] L 2655 [_read_push] >->>=                        | if end > len(script):
+  [ref     |boundary      |survived     ] L 2680 [_read_consensus_push] >->>=                        | if pos + 2 > len(script):
+  [ref     |boundary      |survived     ] L 2685 [_read_consensus_push] <=-><                        | return (script[pos:end], end) if end <= len(script) else None
+  [ref     |boundary      |survived     ] L 2687 [_read_consensus_push] >->>=                        | if pos + 4 > len(script):
+  [ref     |boundary      |survived     ] L 2692 [_read_consensus_push] <=-><                        | return (script[pos:end], end) if end <= len(script) else None
+  [ref     |boundary      |survived     ] L 2882 [encode_opreturn] <=-><                        | or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)
+  [ref     |boundary      |survived     ] L 2882 [encode_opreturn] <=-><                        | or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)
+  [ref     |boundary      |survived     ] L 2905 [encode_opreturn] <=-><                        | or not (0 <= reg_vout <= 0xFFFFFFFF)
+  [ref     |boundary      |survived     ] L 2905 [encode_opreturn] <=-><                        | or not (0 <= reg_vout <= 0xFFFFFFFF)
+  [ref     |boundary      |survived     ] L 2921 [encode_opreturn] <=-><                        | or not (0 <= b2_reg_vout <= 0xFFFFFFFF)
+  [ref     |boundary      |survived     ] L 2921 [encode_opreturn] <=-><                        | or not (0 <= b2_reg_vout <= 0xFFFFFFFF)
+  [ref     |boundary      |survived     ] L 2924 [encode_opreturn] <=-><                        | or not (0 <= delay_blocks <= 0xFFFFFFFF)
+  [ref     |boundary      |survived     ] L 2924 [encode_opreturn] <=-><                        | or not (0 <= delay_blocks <= 0xFFFFFFFF)
+  [ref     |boundary      |exception    ] L 3041 [decode_opreturn_with_criticality] <=-><                        | if 0x15 <= action <= 0x1F:
+  [ref     |boundary      |exception    ] L 3043 [decode_opreturn_with_criticality] <=-><                        | if 0x20 <= action <= 0x2F:
+  [ref     |boundary      |exception    ] L 3085 [build_merkle_tree] <-><=                        | if i + 1 < len(cur):
+  [ref     |boundary      |exception    ] L 3099 [build_merkle_tree] <-><=                        | if pos + 1 < len(lvl):
+  [ref     |boundary      |survived     ] L 3350 [narrows_predicate] <=-><                        | return isinstance(cval, str) and bool(UINT64_STR_RE.match(cval)) and plo <= int(cval) <= phi
+  [ref     |boundary      |survived     ] L 3350 [narrows_predicate] <=-><                        | return isinstance(cval, str) and bool(UINT64_STR_RE.match(cval)) and plo <= int(cval) <= phi
+  [ref     |boundary      |survived     ] L 3352 [narrows_predicate] <=-><                        | return all(bool(UINT64_STR_RE.match(v)) and plo <= int(v) <= phi for v in cval)
+  [ref     |boundary      |survived     ] L 3352 [narrows_predicate] <=-><                        | return all(bool(UINT64_STR_RE.match(v)) and plo <= int(v) <= phi for v in cval)
+  [ref     |boundary      |survived     ] L 3417 [check_disjoint_ranges_r86] >->>=                        | if r["stop_first"] < 0 or r["stop_first"] + cnt > 0x100000000:
+  [ref     |boundary      |survived     ] L 3551 [check_guardian_policy_consistency] <-><=                        | if not isinstance(nvv, int) or isinstance(nvv, bool) or nvv < 0:
+  [ref     |boundary      |exception    ] L 3721 [ckpt_leaf] <-><=                        | if seq < 1:
+  [ref     |boundary      |survived     ] L 3751 [rfc9162_inclusion_proof] <=-><                        | if not (0 <= leaf_index < n):
+  [ref     |boundary      |survived     ] L 3751 [rfc9162_inclusion_proof] <-><=                        | if not (0 <= leaf_index < n):
+  [ref     |boundary      |survived     ] L 3759 [_path] <-><=                        | if m < p:
+  [ref     |boundary      |survived     ] L 4070 [_read_varint] <-><=                        | if b0 < 0xFD:
+  [ref     |boundary      |survived     ] L 4073 [_read_varint] >->>=                        | if off + 3 > len(buf):
+  [ref     |boundary      |survived     ] L 4076 [_read_varint] <-><=                        | if val < 0xFD:
+  [ref     |boundary      |survived     ] L 4080 [_read_varint] >->>=                        | if off + 5 > len(buf):
+  [ref     |boundary      |survived     ] L 4083 [_read_varint] <=-><                        | if val <= 0xFFFF:
+  [ref     |boundary      |survived     ] L 4086 [_read_varint] >->>=                        | if off + 9 > len(buf):
+  [ref     |boundary      |survived     ] L 4089 [_read_varint] <=-><                        | if val <= 0xFFFFFFFF:
+  [ref     |boundary      |survived     ] L 4095 [_encode_varint] <-><=                        | if n < 0xFD:
+  [ref     |boundary      |survived     ] L 4097 [_encode_varint] <=-><                        | if n <= 0xFFFF:
+  [ref     |boundary      |survived     ] L 4099 [_encode_varint] <=-><                        | if n <= 0xFFFFFFFF:
+  [ref     |boundary      |survived     ] L 4106 [parse_raw_tx] <-><=                        | if len(raw) < 51:
+  [ref     |boundary      |survived     ] L 4122 [parse_raw_tx] >->>=                        | if off + 46 > len(raw):
+  [ref     |boundary      |survived     ] L 4128 [parse_raw_tx] >->>=                        | if off + ss_len + 9 > len(raw):
+  [ref     |boundary      |survived     ] L 4147 [parse_raw_tx] >->>=                        | if off + 13 > len(raw):
+  [ref     |boundary      |survived     ] L 4228 [compute_bip143_sighash] <-><=                        | elif base_type == 0x03 and in_idx < len(tx["vout"]):
+  [ref     |boundary      |survived     ] L 4349 [verify_segwit_name_update_proof] <=-><                        | if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx["t
+  [ref     |boundary      |survived     ] L 4349 [verify_segwit_name_update_proof] <=-><                        | if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx["t
+  [ref     |boundary      |survived     ] L 4527 [_verify_p2wsh_multisig_witness] <-><=                        | if len(wit) < 2 or sha256(wit[-1]).hex() != reg_spk[4:]:
+  [ref     |boundary      |survived     ] L 4630 [verify_legacy_firstupdate_proof] <=-><                        | if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx["t
+  [ref     |boundary      |survived     ] L 4795 [_check_namecoin_version_rules] >=->>                        | if legacy_before != -1 and (height is None or height >= legacy_before):
+  [ref     |boundary      |survived     ] L 4808 [_check_namecoin_version_rules] >=->>                        | if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:
+  [ref     |boundary      |survived     ] L 4808 [_check_namecoin_version_rules] <-><=                        | if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:
+  [ref     |boundary      |survived     ] L 4811 [_check_namecoin_version_rules] >=->>                        | if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:
+  [ref     |boundary      |survived     ] L 4811 [_check_namecoin_version_rules] <-><=                        | if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:
+  [ref     |boundary      |survived     ] L 4817 [_check_namecoin_version_rules] >=->>                        | if height >= 1 and not is_legacy and base_ver < 1:
+  [ref     |boundary      |survived     ] L 4817 [_check_namecoin_version_rules] <-><=                        | if height >= 1 and not is_legacy and base_ver < 1:
+  [ref     |boundary      |survived     ] L 4823 [_pow_meets_target] <=-><                        | return hash_int <= target
+  [ref     |boundary      |survived     ] L 4844 [check_namecoin_bip94_timewarp] >->>=                        | if network == "regtest" and height > 0 and height % 2016 == 0:
+  [ref     |boundary      |survived     ] L 4845 [check_namecoin_bip94_timewarp] >=->>                        | return ntime >= prev_ntime - BIP94_MAX_TIMEWARP_SECONDS
+  [ref     |boundary      |survived     ] L 4903 [verify_namecoin_auxpow] >->>=                        | if not isinstance(cb_br_ap, list) or len(cb_br_ap) > 32:
+  [ref     |boundary      |survived     ] L 4910 [verify_namecoin_auxpow] >->>=                        | if not isinstance(chain_branch, list) or len(chain_branch) > 30 or merkle_size != (1 << len(chain_branch)):
+  [ref     |boundary      |survived     ] L 4926 [verify_namecoin_auxpow] <-><=                        | if pc < 0:
+  [ref     |boundary      |survived     ] L 4929 [verify_namecoin_auxpow] >=->>                        | if mpos >= 0:
+  [ref     |boundary      |survived     ] L 4933 [verify_namecoin_auxpow] >->>=                        | elif pc > 20:
+  [ref     |boundary      |survived     ] L 5027 [_bech32_convertbits] >=->>                        | while bits >= tobits:
+  [ref     |boundary      |survived     ] L 5033 [_bech32_convertbits] >=->>                        | elif bits >= frombits or ((acc << (tobits - bits)) & maxv):
+  [ref     |boundary      |survived     ] L 5146 [_validate_nostr_nip19] >->>=                        | if pos + 2 > len(raw):
+  [ref     |boundary      |survived     ] L 5151 [_validate_nostr_nip19] >->>=                        | if pos + tlv_l > len(raw):
+  [ref     |boundary      |survived     ] L 5189 [validate_locator_uri] >->>=                        | if not isinstance(uri, str) or ":" not in uri or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E) for c in u
+  [ref     |logic         |survived     ] L  802 [schnorr_sign] or->and                      | if len(msg32) != 32 or len(privkey) != 32 or len(aux_rand) != 32:
+  [ref     |logic         |survived     ] L  802 [schnorr_sign] or->and                      | if len(msg32) != 32 or len(privkey) != 32 or len(aux_rand) != 32:
+  [ref     |logic         |survived     ] L 1204 [p256_sign_low_s] or->and                      | if len(msg32) != 32 or len(privkey) != 32:
+  [ref     |logic         |survived     ] L 1255 [p256_der_to_raw_low_s] or->and                      | if ln == 0 or pos + ln > len(der_sig):
+  [ref     |logic         |survived     ] L 1259 [p256_der_to_raw_low_s] or->and                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+  [ref     |logic         |survived     ] L 1259 [p256_der_to_raw_low_s] and->or                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+  [ref     |logic         |survived     ] L 1259 [p256_der_to_raw_low_s] and->or                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+  [ref     |logic         |survived     ] L 1333 [_cbor_numeric_int_key] and->or                      | if math.isfinite(f) and f.is_integer():
+  [ref     |logic         |survived     ] L 1449 [_cbor_consume_item] and->or                      | if math.isnan(f16) and raw_f != b"\x7e\x00":
+  [ref     |logic         |survived     ] L 1454 [_cbor_consume_item] or->and                      | if math.isnan(f32) or math.isinf(f32):
+  [ref     |logic         |survived     ] L 1514 [_parse_webauthn_origin_tuple] and->or                      | elif allow_http_localhost and origin.startswith("http://"):
+  [ref     |logic         |survived     ] L 1525 [_parse_webauthn_origin_tuple] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 1525 [_parse_webauthn_origin_tuple] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 1557 [_expected_host_matches_origin] or->and                      | if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 1557 [_expected_host_matches_origin] or->and                      | if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 1578 [_is_valid_native_fido2_origin] or->and                      | if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):
+  [ref     |logic         |survived     ] L 1578 [_is_valid_native_fido2_origin] or->and                      | if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):
+  [ref     |logic         |survived     ] L 1582 [_is_valid_native_fido2_origin] or->and                      | if not rest or not _NATIVE_FIDO2_SCHEME_RE.match(scheme_l):
+  [ref     |logic         |survived     ] L 1601 [_fido2_origin_matches_rp_id] and->or                      | if _is_valid_native_fido2_origin(origin) and origin in allowed_origins:
+  [ref     |logic         |survived     ] L 2227 [_parse_branch_clause] or->and                      | if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:
+  [ref     |logic         |survived     ] L 2227 [_parse_branch_clause] or->and                      | if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:
+  [ref     |logic         |survived     ] L 2405 [extract_witness_signature_items] or->and                      | if not all(isinstance(it, str) and (it == "" or HEX_EVEN_LOWER_RE.match(it)) for it in txinwitness):
+  [ref     |logic         |survived     ] L 2409 [extract_witness_signature_items] and->or                      | if len(txinwitness) == 2 and not is_p2wsh_hint and is_valid_compressed_pubkey(txinwitness[1]):
+  [ref     |logic         |survived     ] L 2816 [parse_name_new_prefix] or->and                      | if len(h20) != 20 or script[pos : pos + 1] != bytes([OP_2DROP]):
+  [ref     |logic         |survived     ] L 2883 [encode_opreturn] or->and                      | or loc_type != 0x00
+  [ref     |logic         |survived     ] L 3050 [decode_opreturn_with_criticality] and->or                      | if loc in _ALL_32B_LOCS and len(payload) == 66:
+  [ref     |logic         |survived     ] L 3417 [check_disjoint_ranges_r86] or->and                      | if r["stop_first"] < 0 or r["stop_first"] + cnt > 0x100000000:
+  [ref     |logic         |survived     ] L 4208 [verify_btc_merkle_branch] and->or                      | return idx == 0 and cur == expected_root_le
+  [ref     |logic         |survived     ] L 4228 [compute_bip143_sighash] and->or                      | elif base_type == 0x03 and in_idx < len(tx["vout"]):
+  [ref     |logic         |survived     ] L 4272 [derive_tier2_owner_policy_from_witness] and->or                      | if vin_n["prev_txid"] == spent_txid and vin_n["prev_vout"] == spent_vout:
+  [ref     |logic         |survived     ] L 4346 [verify_segwit_name_update_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+  [ref     |logic         |survived     ] L 4346 [verify_segwit_name_update_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+  [ref     |logic         |survived     ] L 4360 [verify_segwit_name_update_proof] or->and                      | or len(txid_branch) != d_tree
+  [ref     |logic         |survived     ] L 4361 [verify_segwit_name_update_proof] or->and                      | or len(wtxid_branch) != d_tree
+  [ref     |logic         |survived     ] L 4362 [verify_segwit_name_update_proof] or->and                      | or len(wtxid_cb_branch) != d_tree
+  [ref     |logic         |survived     ] L 4375 [verify_segwit_name_update_proof] or->and                      | if witness_commitment is None or len(cb_wit) != 1 or len(cb_wit[0]) != 32:
+  [ref     |logic         |survived     ] L 4445 [verify_segwit_name_update_proof] and->or                      | is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+  [ref     |logic         |survived     ] L 4445 [verify_segwit_name_update_proof] or->and                      | is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+  [ref     |logic         |survived     ] L 4446 [verify_segwit_name_update_proof] and->or                      | len(reg_spk_prev) == 68 and reg_spk_prev.startswith("0020")
+  [ref     |logic         |survived     ] L 4448 [verify_segwit_name_update_proof] or->and                      | if is_prev_native_sw and (not tx["has_witness"] or vin["script_sig"] != b""):
+  [ref     |logic         |survived     ] L 4459 [verify_segwit_name_update_proof] or->and                      | if vin["script_sig"] != b"" or p_prev["trailing_script_pubkey"] != exp_spk.hex():
+  [ref     |logic         |survived     ] L 4519 [_verify_p2wsh_multisig_witness] and->or                      | if len(reg_spk) == 44 and reg_spk.startswith("0014"):
+  [ref     |logic         |survived     ] L 4526 [_verify_p2wsh_multisig_witness] and->or                      | elif len(reg_spk) == 68 and reg_spk.startswith("0020"):
+  [ref     |logic         |survived     ] L 4617 [verify_legacy_firstupdate_proof] or->and                      | or 64 in (
+  [ref     |logic         |survived     ] L 4623 [verify_legacy_firstupdate_proof] or->and                      | or tx["version"] != 0x7100
+  [ref     |logic         |survived     ] L 4627 [verify_legacy_firstupdate_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+  [ref     |logic         |survived     ] L 4627 [verify_legacy_firstupdate_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+  [ref     |logic         |survived     ] L 4682 [verify_legacy_firstupdate_proof] and->or                      | is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+  [ref     |logic         |survived     ] L 4682 [verify_legacy_firstupdate_proof] or->and                      | is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+  [ref     |logic         |survived     ] L 4683 [verify_legacy_firstupdate_proof] and->or                      | len(reg_spk_prev) == 68 and reg_spk_prev.startswith("0020")
+  [ref     |logic         |survived     ] L 4795 [_check_namecoin_version_rules] and->or                      | if legacy_before != -1 and (height is None or height >= legacy_before):
+  [ref     |logic         |survived     ] L 4808 [_check_namecoin_version_rules] and->or                      | if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:
+  [ref     |logic         |survived     ] L 4811 [_check_namecoin_version_rules] and->or                      | if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:
+  [ref     |logic         |survived     ] L 4817 [_check_namecoin_version_rules] and->or                      | if height >= 1 and not is_legacy and base_ver < 1:
+  [ref     |logic         |survived     ] L 4817 [_check_namecoin_version_rules] and->or                      | if height >= 1 and not is_legacy and base_ver < 1:
+  [ref     |logic         |survived     ] L 4844 [check_namecoin_bip94_timewarp] and->or                      | if network == "regtest" and height > 0 and height % 2016 == 0:
+  [ref     |logic         |survived     ] L 4844 [check_namecoin_bip94_timewarp] and->or                      | if network == "regtest" and height > 0 and height % 2016 == 0:
+  [ref     |logic         |survived     ] L 5033 [_bech32_convertbits] or->and                      | elif bits >= frombits or ((acc << (tobits - bits)) & maxv):
+  [ref     |logic         |survived     ] L 5104 [split_authority_host_port] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 5104 [split_authority_host_port] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+  [ref     |logic         |survived     ] L 5174 [_validate_nostr_nip19] and->or                      | elif tlv_t == 2 and hrp in ("nevent", "naddr"):
+  [ref     |logic         |survived     ] L 5175 [_validate_nostr_nip19] or->and                      | if seen_t2 or tlv_l != 32:
+  [ref     |logic         |survived     ] L 5178 [_validate_nostr_nip19] and->or                      | elif tlv_t == 3 and hrp in ("nevent", "naddr"):
+  [ref     |logic         |survived     ] L 5179 [_validate_nostr_nip19] or->and                      | if seen_t3 or tlv_l != 4:
+  [ref     |logic         |survived     ] L 5202 [validate_locator_uri] or->and                      | if "?" in after or "#" in after or "\\" in after:
+  [ref     |logic         |survived     ] L 5202 [validate_locator_uri] or->and                      | if "?" in after or "#" in after or "\\" in after:
+  [ref     |logic         |survived     ] L 5205 [validate_locator_uri] or->and                      | if slash != "/" or not path_rest:
+  [ref     |logic         |survived     ] L 5255 [validate_locator_uri] or->and                      | if base_k in _MAGNET_FORBIDDEN_BASE_KEYS or k_l == "x.pe" or k_l.startswith("x.pe."):
+  [ref     |refusal-return|survived     ] L  142 [guardian_approval_digest] raise ValueError             | raise ValueError("guardian approval slot must be in 1..8")
+  [ref     |refusal-return|survived     ] L  144 [guardian_approval_digest] raise ValueError             | raise ValueError("guardian_name must be a non-empty string")
+  [ref     |refusal-return|survived     ] L  159 [clause_commit] raise ValueError             | raise ValueError("salt must be 32 bytes")
+  [ref     |refusal-return|survived     ] L  167 [pii_disclosure_digest] raise ValueError             | raise ValueError("holder, recipient, and vault must be non-empty strings")
+  [ref     |refusal-return|survived     ] L  169 [pii_disclosure_digest] raise ValueError             | raise ValueError("fields must be a non-empty dict of {field_name: hex64}")
+  [ref     |refusal-return|survived     ] L  172 [pii_disclosure_digest] raise ValueError             | raise ValueError("fields entries must map non-empty strings to 64-hex digests")
+  [ref     |refusal-return|survived     ] L  182 [journal_commit_init] raise ValueError             | raise ValueError("journal_id must be 32 bytes")
+  [ref     |refusal-return|survived     ] L  184 [journal_commit_init] raise ValueError             | raise ValueError("genesis must be 32 bytes")
+  [ref     |refusal-return|survived     ] L  186 [journal_commit_init] raise ValueError             | raise ValueError("network must be a non-empty string")
+  [ref     |refusal-return|survived     ] L  196 [journal_commit_step] raise ValueError             | raise ValueError("prev_commit must be 32 bytes")
+  [ref     |refusal-return|survived     ] L  282 [_validate_string] return False                 | return False
+  [ref     |refusal-return|survived     ] L  317 [_jcs_serialize] WIRE_NUMBER                  | raise ValueError("WIRE_NUMBER")
+  [ref     |refusal-return|survived     ] L  320 [_jcs_serialize] WIRE_NUMBER                  | raise ValueError("WIRE_NUMBER")
+  [ref     |refusal-return|survived     ] L  324 [_jcs_serialize] WIRE_STRING                  | raise ValueError("WIRE_STRING")
+  [ref     |refusal-return|survived     ] L  329 [_jcs_serialize] WIRE_SIZE                    | raise ValueError("WIRE_SIZE")
+  [ref     |refusal-return|survived     ] L  337 [_jcs_serialize] WIRE_SIZE                    | raise ValueError("WIRE_SIZE")
+  [ref     |refusal-return|survived     ] L  342 [_jcs_serialize] WIRE_STRING                  | raise ValueError("WIRE_STRING")
+  [ref     |refusal-return|survived     ] L  347 [_jcs_serialize] WIRE_VALUE                   | raise ValueError("WIRE_VALUE")
+  [ref     |refusal-return|survived     ] L  357 [jcs_encode] WIRE_JSON                    | raise ValueError("WIRE_JSON")
+  [ref     |refusal-return|survived     ] L  442 [_is_malformed_number_error] return False                 | return False
+  [ref     |refusal-return|exception    ] L  560 [jcs_validate] WIRE_SIZE                    | return False, "WIRE_SIZE"
+  [ref     |refusal-return|survived     ] L  564 [jcs_validate] WIRE_JSON                    | return False, "WIRE_JSON"
+  [ref     |refusal-return|exception    ] L  568 [jcs_validate] WIRE_JSON                    | return False, "WIRE_JSON"
+  [ref     |refusal-return|exception    ] L  612 [parse_int] WIRE_JSON                    | return False, "WIRE_JSON"
+  [ref     |refusal-return|survived     ] L  631 [parse_int] WIRE_JSON                    | return False, "WIRE_JSON"
+  [ref     |refusal-return|exception    ] L  633 [parse_int] WIRE_JSON                    | return False, "WIRE_JSON"
+  [ref     |refusal-return|exception    ] L  637 [parse_int] WIRE_DUPLICATE               | return False, "WIRE_DUPLICATE"
+  [ref     |refusal-return|exception    ] L  646 [parse_int] return (False, ...)          | return False, code
+  [ref     |refusal-return|exception    ] L  650 [parse_int] WIRE_NOT_CANONICAL           | return False, "WIRE_NOT_CANONICAL"
+  [ref     |refusal-return|survived     ] L  791 [is_valid_xonly_pubkey] return False                 | return False
+  [ref     |refusal-return|survived     ] L  803 [schnorr_sign] raise ValueError             | raise ValueError("BIP-340 requires 32-byte inputs")
+  [ref     |refusal-return|survived     ] L  806 [schnorr_sign] raise ValueError             | raise ValueError("Invalid secret key")
+  [ref     |refusal-return|survived     ] L  827 [schnorr_verify] return False                 | return False
+  [ref     |refusal-return|survived     ] L  829 [schnorr_verify] return False                 | return False
+  [ref     |refusal-return|survived     ] L  834 [schnorr_verify] return False                 | return False
+  [ref     |refusal-return|survived     ] L  841 [schnorr_verify] return False                 | return False
+  [ref     |refusal-return|survived     ] L  892 [_ed_recover_x] return None                  | return None
+  [ref     |refusal-return|survived     ] L  956 [_ed_decode_point] return None                  | return None
+  [ref     |refusal-return|survived     ] L  972 [ed25519_pubkey] raise ValueError             | raise ValueError("Ed25519 seed must be 32 bytes")
+  [ref     |refusal-return|survived     ] L  983 [is_valid_ed25519_pubkey] return False                 | return False
+  [ref     |refusal-return|survived     ] L  991 [ed25519_sign] raise ValueError             | raise ValueError("Ed25519 seed must be 32 bytes")
+  [ref     |refusal-return|survived     ] L 1011 [ed25519_verify] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1013 [ed25519_verify] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1043 [is_valid_x25519_pubkey] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1146 [_p256_decompress] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1168 [p256_compressed_pubkey] raise ValueError             | raise ValueError("Invalid P-256 secret key")
+  [ref     |refusal-return|survived     ] L 1205 [p256_sign_low_s] raise ValueError             | raise ValueError("P-256 requires 32-byte digest and secret key")
+  [ref     |refusal-return|survived     ] L 1224 [p256_verify_low_s] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1226 [p256_verify_low_s] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1229 [p256_verify_low_s] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1247 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Invalid DER ECDSA sequence")
+  [ref     |refusal-return|survived     ] L 1252 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Invalid DER INTEGER tag")
+  [ref     |refusal-return|survived     ] L 1256 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Invalid DER INTEGER length")
+  [ref     |refusal-return|survived     ] L 1260 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Non-canonical DER INTEGER")
+  [ref     |refusal-return|survived     ] L 1263 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("DER ECDSA component out of range")
+  [ref     |refusal-return|survived     ] L 1266 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Trailing bytes in DER ECDSA signature")
+  [ref     |refusal-return|survived     ] L 1279 [sshsig_preimage] raise ValueError             | raise ValueError("SSHSIG requires 32-byte signing_digest")
+  [ref     |refusal-return|survived     ] L 1297 [ssh_ed25519_verify] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1383 [_cbor_consume_item] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1432 [_cbor_consume_item] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1440 [_cbor_consume_item] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1445 [_cbor_consume_item] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1450 [_cbor_consume_item] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1455 [_cbor_consume_item] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1459 [_cbor_consume_item] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1466 [_cbor_consume_item] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1497 [fido2_make_client_data] raise ValueError             | raise ValueError("FIDO2 requires 32-byte signing_digest")
+  [ref     |refusal-return|survived     ] L 1526 [_parse_webauthn_origin_tuple] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1529 [_parse_webauthn_origin_tuple] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1536 [_parse_webauthn_origin_tuple] return None                  | return None
+  [ref     |refusal-return|survived     ] L 1555 [_expected_host_matches_origin] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1558 [_expected_host_matches_origin] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1561 [_expected_host_matches_origin] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1577 [_is_valid_native_fido2_origin] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1579 [_is_valid_native_fido2_origin] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1583 [_is_valid_native_fido2_origin] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1598 [_fido2_origin_matches_rp_id] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1657 [_finite_float] raise ValueError             | raise ValueError("non-finite float in clientDataJSON")
+  [ref     |refusal-return|survived     ] L 1694 [fido2_sign_entry] raise ValueError             | raise ValueError(f"Unsupported FIDO2 alg: {alg}")
+  [ref     |refusal-return|survived     ] L 1727 [fido2_verify_entry] return (False, ...)          | return False, 0
+  [ref     |refusal-return|survived     ] L 1729 [fido2_verify_entry] return (False, ...)          | return False, 0
+  [ref     |refusal-return|survived     ] L 1736 [fido2_verify_entry] return (False, ...)          | return False, 0
+  [ref     |refusal-return|survived     ] L 1740 [fido2_verify_entry] return (False, ...)          | return False, 0
+  [ref     |refusal-return|survived     ] L 1755 [fido2_verify_entry] return (False, ...)          | return False, 0
+  [ref     |refusal-return|survived     ] L 1782 [check_signature_set_presence] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1786 [check_signature_set_presence] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1791 [check_signature_set_presence] return False                 | return False
+  [ref     |refusal-return|survived     ] L 1827 [sign_envelope] raise ValueError             | raise ValueError(f"FIDO2 alg '{alg}' requires valid rp_id")
+  [ref     |refusal-return|survived     ] L 1831 [sign_envelope] raise ValueError             | raise ValueError(f"Unsupported alg: {alg}")
+  [ref     |refusal-return|survived     ] L 1900 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 1902 [verify_signature_set] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 1908 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 1915 [verify_signature_set] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 1917 [verify_signature_set] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 1921 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 1925 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 1958 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 1963 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 1966 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 1993 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 2008 [verify_envelope_signatures] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 2025 [verify_envelope_signatures] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 2028 [verify_envelope_signatures] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 2032 [verify_envelope_signatures] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 2038 [verify_envelope_signatures] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+  [ref     |refusal-return|survived     ] L 2044 [verify_envelope_signatures] return (False, ...)          | return False, code
+  [ref     |refusal-return|survived     ] L 2046 [verify_envelope_signatures] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 2095 [is_valid_branch_key_spec] return False                 | return False
+  [ref     |refusal-return|survived     ] L 2097 [is_valid_branch_key_spec] return False                 | return False
+  [ref     |refusal-return|survived     ] L 2099 [is_valid_branch_key_spec] return False                 | return False
+  [ref     |refusal-return|survived     ] L 2101 [is_valid_branch_key_spec] return False                 | return False
+  [ref     |refusal-return|survived     ] L 2147 [_push_data] raise ValueError             | raise ValueError("push too large")
+  [ref     |refusal-return|survived     ] L 2171 [is_witness_program_script] return False                 | return False
+  [ref     |refusal-return|survived     ] L 2174 [is_witness_program_script] return False                 | return False
+  [ref     |refusal-return|survived     ] L 2186 [parse_p2wsh_multisig_script] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2191 [parse_p2wsh_multisig_script] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2206 [_parse_branch_clause] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2212 [_parse_branch_clause] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2215 [_parse_branch_clause] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2228 [_parse_branch_clause] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2231 [_parse_branch_clause] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2239 [parse_p2wsh_branch_script] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2298 [parse_selector_bool] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2302 [parse_selector_bool] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2393 [_extract_clause_sig_hexes] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2406 [extract_witness_signature_items] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2411 [extract_witness_signature_items] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2475 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2480 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2489 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2493 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2495 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2508 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2512 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2514 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2525 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2541 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2543 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2560 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2562 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2575 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2578 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2582 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2595 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2621 [encode_name_output] raise ValueError             | raise ValueError(f"Unknown op {op}")
+  [ref     |refusal-return|survived     ] L 2626 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2634 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2638 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2645 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2649 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2652 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2656 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2658 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2701 [parse_name_output_raw] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2709 [parse_name_output_raw] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2728 [parse_name_output_raw] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2749 [parse_name_output_raw] return None                  | return None
+  [ref     |refusal-return|survived     ] L 2770 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2777 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2785 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2794 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2796 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|exception    ] L 2800 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2802 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED") from exc
+  [ref     |refusal-return|survived     ] L 2814 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2817 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2820 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |refusal-return|survived     ] L 2873 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 2875 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 2891 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 2907 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 2926 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 2938 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 2941 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 2945 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|exception    ] L 2957 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|exception    ] L 2961 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID") from exc
+  [ref     |refusal-return|survived     ] L 2963 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 2967 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|exception    ] L 2972 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|exception    ] L 2985 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 3010 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 3031 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|exception    ] L 3036 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID") from exc
+  [ref     |refusal-return|survived     ] L 3038 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|exception    ] L 3045 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|exception    ] L 3059 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |refusal-return|survived     ] L 3064 [merkle_leaf] raise ValueError             | raise ValueError("leaf digest must be 32 bytes")
+  [ref     |refusal-return|survived     ] L 3078 [build_merkle_tree] raise ValueError             | raise ValueError("invalid batch size")
+  [ref     |refusal-return|survived     ] L 3110 [verify_merkle_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3121 [verify_merkle_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3126 [verify_merkle_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3133 [verify_merkle_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3135 [verify_merkle_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3176 [build_salted_set_merkle] raise ValueError             | raise ValueError("invalid salted set parameters")
+  [ref     |refusal-return|survived     ] L 3178 [build_salted_set_merkle] raise ValueError             | raise ValueError("mask_seed must be exactly 32 bytes")
+  [ref     |refusal-return|survived     ] L 3182 [build_salted_set_merkle] raise ValueError             | raise ValueError(f"salted set exceeds 2^{depth} slots")
+  [ref     |refusal-return|survived     ] L 3185 [build_salted_set_merkle] raise ValueError             | raise ValueError("duplicate salted set entry digest")
+  [ref     |refusal-return|survived     ] L 3253 [validate_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3259 [validate_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3261 [validate_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3267 [validate_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3269 [validate_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3274 [validate_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3279 [match_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3297 [match_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3301 [match_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3318 [narrows_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3327 [narrows_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3335 [narrows_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3343 [narrows_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3353 [narrows_predicate] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3367 [check_whole_parent_budget_r85] return (False, ...)          | return False, {}
+  [ref     |refusal-return|survived     ] L 3389 [check_whole_parent_budget_r85] return (False, ...)          | return False, {}
+  [ref     |refusal-return|survived     ] L 3408 [check_disjoint_ranges_r86] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3410 [check_disjoint_ranges_r86] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3418 [check_disjoint_ranges_r86] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3422 [check_disjoint_ranges_r86] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3467 [check_guardian_policy_integers] WIRE_INTEGER                 | return False, "WIRE_INTEGER"
+  [ref     |refusal-return|survived     ] L 3470 [check_guardian_policy_integers] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 3473 [check_guardian_policy_integers] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 3476 [check_guardian_policy_integers] WIRE_INTEGER                 | return False, "WIRE_INTEGER"
+  [ref     |refusal-return|survived     ] L 3508 [check_guardian_policy_consistency] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 3510 [check_guardian_policy_consistency] WIRE_KEY                     | return False, "WIRE_KEY"
+  [ref     |refusal-return|survived     ] L 3514 [check_guardian_policy_consistency] ORIGIN_UNVERIFIED            | return False, "ORIGIN_UNVERIFIED"
+  [ref     |refusal-return|survived     ] L 3525 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 3527 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 3531 [check_guardian_policy_consistency] WIRE_INTEGER                 | return False, "WIRE_INTEGER"
+  [ref     |refusal-return|survived     ] L 3537 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 3539 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 3552 [check_guardian_policy_consistency] WIRE_INTEGER                 | return False, "WIRE_INTEGER"
+  [ref     |refusal-return|survived     ] L 3554 [check_guardian_policy_consistency] ORIGIN_UNVERIFIED            | return False, "ORIGIN_UNVERIFIED"
+  [ref     |refusal-return|survived     ] L 3559 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 3561 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 3565 [check_guardian_policy_consistency] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+  [ref     |refusal-return|survived     ] L 3574 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 3576 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 3608 [derive_guardian_event_class] raise ValueError             | raise ValueError(f"Unsupported guardian_context carrier: {obj_type}")
+  [ref     |refusal-return|survived     ] L 3692 [compute_log_id] raise ValueError             | raise ValueError("predecessor_terminal_denials_root is required when predecessor_log_id is set")
+  [ref     |refusal-return|survived     ] L 3696 [compute_log_id] raise ValueError             | raise ValueError("predecessor_terminal_denials_root requires predecessor_log_id")
+  [ref     |refusal-return|survived     ] L 3703 [log_entry_digest] raise ValueError             | raise ValueError("invalid log entry kind_byte")
+  [ref     |refusal-return|survived     ] L 3705 [log_entry_digest] raise ValueError             | raise ValueError("content_addr must be 32 bytes")
+  [ref     |refusal-return|survived     ] L 3722 [ckpt_leaf] raise ValueError             | raise ValueError("checkpoint seq must be >= 1")
+  [ref     |refusal-return|survived     ] L 3724 [ckpt_leaf] raise ValueError             | raise ValueError("checkpoint_id must be 32 bytes")
+  [ref     |refusal-return|survived     ] L 3752 [rfc9162_inclusion_proof] raise ValueError             | raise ValueError("leaf_index out of bounds")
+  [ref     |refusal-return|survived     ] L 3791 [rfc9162_verify_inclusion] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3832 [rfc9162_root_from_peaks] return None                  | return None
+  [ref     |refusal-return|survived     ] L 3843 [rfc9162_append_leaf_to_peaks] return None                  | return None
+  [ref     |refusal-return|survived     ] L 3845 [rfc9162_append_leaf_to_peaks] return None                  | return None
+  [ref     |refusal-return|survived     ] L 3880 [smt_leaf_hash] raise ValueError             | raise ValueError("SMT value must be 32-byte hex")
+  [ref     |refusal-return|survived     ] L 3945 [smt_verify_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3958 [smt_verify_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3962 [smt_verify_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3967 [smt_verify_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3971 [smt_verify_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3980 [smt_verify_proof] return False                 | return False
+  [ref     |refusal-return|survived     ] L 3997 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 3999 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4001 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4004 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4007 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4009 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4012 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4015 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4018 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4020 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4024 [parse_bip66_der_sig] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4030 [_decode_secp256k1_compressed] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4044 [secp256k1_ecdsa_verify_bip66] return (False, ...)          | return False, -1
+  [ref     |refusal-return|survived     ] L 4047 [secp256k1_ecdsa_verify_bip66] return (False, ...)          | return False, -1
+  [ref     |refusal-return|survived     ] L 4051 [secp256k1_ecdsa_verify_bip66] return (False, ...)          | return False, sht
+  [ref     |refusal-return|survived     ] L 4060 [secp256k1_ecdsa_verify_bip66] return (False, ...)          | return False, sht
+  [ref     |refusal-return|survived     ] L 4068 [_read_varint] raise ValueError             | raise ValueError("truncated varint")
+  [ref     |refusal-return|survived     ] L 4074 [_read_varint] raise ValueError             | raise ValueError("truncated varint 0xfd")
+  [ref     |refusal-return|survived     ] L 4077 [_read_varint] raise ValueError             | raise ValueError("non-minimal varint")
+  [ref     |refusal-return|survived     ] L 4081 [_read_varint] raise ValueError             | raise ValueError("truncated varint 0xfe")
+  [ref     |refusal-return|survived     ] L 4084 [_read_varint] raise ValueError             | raise ValueError("non-minimal varint")
+  [ref     |refusal-return|survived     ] L 4087 [_read_varint] raise ValueError             | raise ValueError("truncated varint 0xff")
+  [ref     |refusal-return|survived     ] L 4090 [_read_varint] raise ValueError             | raise ValueError("non-minimal varint")
+  [ref     |refusal-return|survived     ] L 4107 [parse_raw_tx] raise ValueError             | raise ValueError("tx too short")
+  [ref     |refusal-return|survived     ] L 4113 [parse_raw_tx] raise ValueError             | raise ValueError("invalid segwit marker/flag")
+  [ref     |refusal-return|survived     ] L 4119 [parse_raw_tx] raise ValueError             | raise ValueError("zero inputs")
+  [ref     |refusal-return|survived     ] L 4123 [parse_raw_tx] raise ValueError             | raise ValueError("truncated vin")
+  [ref     |refusal-return|survived     ] L 4129 [parse_raw_tx] raise ValueError             | raise ValueError("truncated scriptSig")
+  [ref     |refusal-return|survived     ] L 4144 [parse_raw_tx] raise ValueError             | raise ValueError("zero outputs")
+  [ref     |refusal-return|survived     ] L 4148 [parse_raw_tx] raise ValueError             | raise ValueError("truncated vout value")
+  [ref     |refusal-return|survived     ] L 4169 [parse_raw_tx] raise ValueError             | raise ValueError("empty segwit witness")
+  [ref     |refusal-return|survived     ] L 4171 [parse_raw_tx] raise ValueError             | raise ValueError("trailing or truncated locktime")
+  [ref     |refusal-return|survived     ] L 4194 [verify_btc_merkle_branch] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4199 [verify_btc_merkle_branch] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4203 [verify_btc_merkle_branch] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4274 [derive_tier2_owner_policy_from_witness] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4287 [derive_tier2_owner_policy_from_witness] return None                  | return None
+  [ref     |refusal-return|survived     ] L 4298 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4301 [verify_segwit_name_update_proof] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 4305 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4320 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4323 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4329 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4343 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4347 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4350 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4364 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4366 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4376 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4384 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4388 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4395 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4397 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4417 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4422 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4424 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4441 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4443 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4449 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4452 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4460 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4466 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4481 [_verify_p2wpkh_witness] return (False, ...)          | return False, False
+  [ref     |refusal-return|survived     ] L 4487 [_verify_p2wpkh_witness] return (False, ...)          | return False, False
+  [ref     |refusal-return|survived     ] L 4494 [_verify_p2wsh_multisig_witness] return (False, ...)          | return False, False
+  [ref     |refusal-return|survived     ] L 4500 [_verify_p2wsh_multisig_witness] return (False, ...)          | return False, False
+  [ref     |refusal-return|survived     ] L 4513 [_verify_p2wsh_multisig_witness] return (False, ...)          | return False, False
+  [ref     |refusal-return|survived     ] L 4521 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4524 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4528 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4533 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4543 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4551 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4581 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4583 [verify_legacy_firstupdate_proof] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |refusal-return|survived     ] L 4587 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4589 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4603 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4606 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4612 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4625 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4628 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4631 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4639 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4641 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4659 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4664 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4666 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4680 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4686 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4690 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+  [ref     |refusal-return|survived     ] L 4714 [_namecoin_pow_limit] raise ValueError             | raise ValueError(f"Unsupported Namecoin network: {network!r}")
+  [ref     |refusal-return|survived     ] L 4776 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4779 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4782 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4796 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4801 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4809 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4812 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4815 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4818 [_check_namecoin_version_rules] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4828 [_height_allows_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4853 [verify_namecoin_header_pow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4857 [verify_namecoin_header_pow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4862 [verify_namecoin_header_pow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4865 [verify_namecoin_header_pow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4872 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4875 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4879 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4883 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4890 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4896 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4899 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4904 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4906 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4911 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4918 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4927 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4935 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 4938 [verify_namecoin_auxpow] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5034 [_bech32_convertbits] return None                  | return None
+  [ref     |refusal-return|survived     ] L 5064 [is_public_locator_host] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5117 [_validate_authority_uri] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5147 [_validate_nostr_nip19] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5152 [_validate_nostr_nip19] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5157 [_validate_nostr_nip19] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5161 [_validate_nostr_nip19] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5166 [_validate_nostr_nip19] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5171 [_validate_nostr_nip19] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5176 [_validate_nostr_nip19] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5180 [_validate_nostr_nip19] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5190 [validate_locator_uri] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5193 [validate_locator_uri] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5200 [validate_locator_uri] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5203 [validate_locator_uri] return False                 | return False
+  [ref     |refusal-return|survived     ] L 5259 [validate_locator_uri] return False                 | return False
+  [ref     |wrong-code    |survived     ] L  317 [_jcs_serialize] WIRE_NUMBER->WIRE_JSON       | raise ValueError("WIRE_NUMBER")
+  [ref     |wrong-code    |survived     ] L  320 [_jcs_serialize] WIRE_NUMBER->WIRE_JSON       | raise ValueError("WIRE_NUMBER")
+  [ref     |wrong-code    |survived     ] L  329 [_jcs_serialize] WIRE_SIZE->WIRE_JSON         | raise ValueError("WIRE_SIZE")
+  [ref     |wrong-code    |survived     ] L  337 [_jcs_serialize] WIRE_SIZE->WIRE_JSON         | raise ValueError("WIRE_SIZE")
+  [ref     |wrong-code    |survived     ] L  342 [_jcs_serialize] WIRE_STRING->WIRE_JSON       | raise ValueError("WIRE_STRING")
+  [ref     |wrong-code    |survived     ] L  347 [_jcs_serialize] WIRE_VALUE->WIRE_JSON        | raise ValueError("WIRE_VALUE")
+  [ref     |wrong-code    |survived     ] L  357 [jcs_encode] WIRE_JSON->WIRE_SIZE         | raise ValueError("WIRE_JSON")
+  [ref     |wrong-code    |survived     ] L  564 [jcs_validate] WIRE_JSON->WIRE_SIZE         | return False, "WIRE_JSON"
+  [ref     |wrong-code    |survived     ] L  631 [parse_int] WIRE_JSON->WIRE_SIZE         | return False, "WIRE_JSON"
+  [ref     |wrong-code    |survived     ] L 1900 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 1902 [verify_signature_set] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 1908 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 1915 [verify_signature_set] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 1917 [verify_signature_set] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 1921 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 1925 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 1958 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 1963 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 1966 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 1993 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 2008 [verify_envelope_signatures] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 2025 [verify_envelope_signatures] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 2028 [verify_envelope_signatures] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 2032 [verify_envelope_signatures] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 2038 [verify_envelope_signatures] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+  [ref     |wrong-code    |survived     ] L 2046 [verify_envelope_signatures] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 2475 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2480 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2489 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2491 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2493 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2495 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2508 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2512 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2514 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2525 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2541 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2543 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2546 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2560 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2562 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2575 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2578 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2582 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2595 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2626 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2634 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2638 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2645 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2649 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2652 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2656 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2658 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2770 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2777 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2785 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2794 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2796 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2800 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2802 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED") from exc
+  [ref     |wrong-code    |survived     ] L 2814 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2817 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2820 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+  [ref     |wrong-code    |survived     ] L 2873 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2875 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2891 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2907 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2926 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2938 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2941 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2945 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2963 [decode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 2967 [decode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 3010 [decode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 3031 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 3036 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID") from exc
+  [ref     |wrong-code    |survived     ] L 3038 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 3045 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 3059 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+  [ref     |wrong-code    |survived     ] L 3467 [check_guardian_policy_integers] WIRE_INTEGER->WIRE_JSON      | return False, "WIRE_INTEGER"
+  [ref     |wrong-code    |survived     ] L 3470 [check_guardian_policy_integers] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 3473 [check_guardian_policy_integers] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 3476 [check_guardian_policy_integers] WIRE_INTEGER->WIRE_JSON      | return False, "WIRE_INTEGER"
+  [ref     |wrong-code    |survived     ] L 3508 [check_guardian_policy_consistency] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 3510 [check_guardian_policy_consistency] WIRE_KEY->WIRE_JSON          | return False, "WIRE_KEY"
+  [ref     |wrong-code    |survived     ] L 3514 [check_guardian_policy_consistency] ORIGIN_UNVERIFIED->WIRE_JSON | return False, "ORIGIN_UNVERIFIED"
+  [ref     |wrong-code    |survived     ] L 3525 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 3527 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 3531 [check_guardian_policy_consistency] WIRE_INTEGER->WIRE_JSON      | return False, "WIRE_INTEGER"
+  [ref     |wrong-code    |survived     ] L 3537 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 3539 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 3552 [check_guardian_policy_consistency] WIRE_INTEGER->WIRE_JSON      | return False, "WIRE_INTEGER"
+  [ref     |wrong-code    |survived     ] L 3554 [check_guardian_policy_consistency] ORIGIN_UNVERIFIED->WIRE_JSON | return False, "ORIGIN_UNVERIFIED"
+  [ref     |wrong-code    |survived     ] L 3559 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 3561 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 3565 [check_guardian_policy_consistency] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+  [ref     |wrong-code    |survived     ] L 3574 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 3576 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 4298 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4301 [verify_segwit_name_update_proof] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 4305 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4320 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4323 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4329 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4343 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4347 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4350 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4364 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4366 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4376 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4384 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4388 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4395 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4397 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4417 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4422 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4424 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4441 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4443 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4449 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4452 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4460 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4466 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4521 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4524 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4528 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4533 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4543 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4551 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4581 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4583 [verify_legacy_firstupdate_proof] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+  [ref     |wrong-code    |survived     ] L 4587 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4589 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4603 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4606 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4612 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4625 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4628 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4631 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4639 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4641 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4659 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4664 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4666 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4680 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4686 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+  [ref     |wrong-code    |survived     ] L 4690 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+wall=548.78s user=1701.16s
+exit=0

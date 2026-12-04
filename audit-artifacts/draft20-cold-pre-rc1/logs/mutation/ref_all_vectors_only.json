@@ -1,0 +1,6422 @@
+{
+ "target": "ref",
+ "mode": "all",
+ "strict_semantic": true,
+ "vectors_only": true,
+ "total": 1223,
+ "killed": 516,
+ "semantic_fail": 516,
+ "exception": 22,
+ "timeout": 0,
+ "survived": 707,
+ "kill_pct": 42.19,
+ "by_target": {
+  "ref": {
+   "total": 1223,
+   "semantic_fail": 516,
+   "exception": 22,
+   "timeout": 0,
+   "survived": 685,
+   "killed": 516
+  }
+ },
+ "by_operator": {
+  "boundary": {
+   "total": 300,
+   "semantic_fail": 200,
+   "exception": 7,
+   "timeout": 0,
+   "survived": 93,
+   "killed": 200
+  },
+  "logic": {
+   "total": 248,
+   "semantic_fail": 180,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 68,
+   "killed": 180
+  },
+  "refusal-return": {
+   "total": 493,
+   "semantic_fail": 101,
+   "exception": 15,
+   "timeout": 0,
+   "survived": 377,
+   "killed": 101
+  },
+  "wrong-code": {
+   "total": 182,
+   "semantic_fail": 35,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 147,
+   "killed": 35
+  }
+ },
+ "survivors": [
+  {
+   "op": "boundary",
+   "line": 141,
+   "function": "guardian_approval_digest",
+   "code": "<=-><",
+   "outcome": "exception",
+   "tail": "ValueError: guardian approval slot must be in 1..8",
+   "text": "if not isinstance(slot, int) or isinstance(slot, bool) or not (1 <= slot <= 8):"
+  },
+  {
+   "op": "boundary",
+   "line": 447,
+   "function": "_is_malformed_number_error",
+   "code": "<-><=",
+   "outcome": "exception",
+   "tail": "IndexError: string index out of range",
+   "text": "nxt2 = text[pos + 2] if pos + 2 < len(text) else \"\""
+  },
+  {
+   "op": "boundary",
+   "line": 805,
+   "function": "schnorr_sign",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (1 <= d0 <= _N - 1):"
+  },
+  {
+   "op": "boundary",
+   "line": 805,
+   "function": "schnorr_sign",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (1 <= d0 <= _N - 1):"
+  },
+  {
+   "op": "boundary",
+   "line": 1167,
+   "function": "p256_compressed_pubkey",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (1 <= d <= _P256_N - 1):"
+  },
+  {
+   "op": "boundary",
+   "line": 1167,
+   "function": "p256_compressed_pubkey",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (1 <= d <= _P256_N - 1):"
+  },
+  {
+   "op": "boundary",
+   "line": 1199,
+   "function": "_p256_normalize_low_s",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return _P256_N - s if s > _P256_HALF_N else s"
+  },
+  {
+   "op": "boundary",
+   "line": 1246,
+   "function": "p256_der_to_raw_low_s",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(der_sig) < 8 or der_sig[0] != 0x30 or der_sig[1] != len(der_sig) - 2:"
+  },
+  {
+   "op": "boundary",
+   "line": 1251,
+   "function": "p256_der_to_raw_low_s",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if pos + 3 > len(der_sig) or der_sig[pos] != 0x02:"
+  },
+  {
+   "op": "boundary",
+   "line": 1255,
+   "function": "p256_der_to_raw_low_s",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if ln == 0 or pos + ln > len(der_sig):"
+  },
+  {
+   "op": "boundary",
+   "line": 1259,
+   "function": "p256_der_to_raw_low_s",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):"
+  },
+  {
+   "op": "boundary",
+   "line": 1262,
+   "function": "p256_der_to_raw_low_s",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (1 <= v < _P256_N):"
+  },
+  {
+   "op": "boundary",
+   "line": 1262,
+   "function": "p256_der_to_raw_low_s",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (1 <= v < _P256_N):"
+  },
+  {
+   "op": "boundary",
+   "line": 1306,
+   "function": "_cbor_head_size",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if ai <= 23:"
+  },
+  {
+   "op": "boundary",
+   "line": 1354,
+   "function": "_cbor_consume_item",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if pos + 2 > len(data):"
+  },
+  {
+   "op": "boundary",
+   "line": 1359,
+   "function": "_cbor_consume_item",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if pos + 4 > len(data):"
+  },
+  {
+   "op": "boundary",
+   "line": 1382,
+   "function": "_cbor_consume_item",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if pos + val > len(data):"
+  },
+  {
+   "op": "boundary",
+   "line": 1431,
+   "function": "_cbor_consume_item",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if pos >= len(data) or (data[pos] >> 5) != 2:"
+  },
+  {
+   "op": "boundary",
+   "line": 1439,
+   "function": "_cbor_consume_item",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if len(b_payload) < 9 or b_payload[0] == 0:"
+  },
+  {
+   "op": "boundary",
+   "line": 1560,
+   "function": "_expected_host_matches_origin",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (1 <= eh_port <= 65535):"
+  },
+  {
+   "op": "boundary",
+   "line": 1560,
+   "function": "_expected_host_matches_origin",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (1 <= eh_port <= 65535):"
+  },
+  {
+   "op": "boundary",
+   "line": 1578,
+   "function": "_is_valid_native_fido2_origin",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):"
+  },
+  {
+   "op": "boundary",
+   "line": 2143,
+   "function": "_push_data",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if n <= 0xFF:"
+  },
+  {
+   "op": "boundary",
+   "line": 2145,
+   "function": "_push_data",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if n <= 0xFFFF:"
+  },
+  {
+   "op": "boundary",
+   "line": 2224,
+   "function": "_parse_branch_clause",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if cur + 2 > len(ws):"
+  },
+  {
+   "op": "boundary",
+   "line": 2227,
+   "function": "_parse_branch_clause",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:"
+  },
+  {
+   "op": "boundary",
+   "line": 2403,
+   "function": "extract_witness_signature_items",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not isinstance(txinwitness, list) or len(txinwitness) < 2:"
+  },
+  {
+   "op": "boundary",
+   "line": 2433,
+   "function": "extract_witness_signature_items",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(stack) >= 2:"
+  },
+  {
+   "op": "boundary",
+   "line": 2439,
+   "function": "extract_witness_signature_items",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(stack) >= 2:"
+  },
+  {
+   "op": "boundary",
+   "line": 2449,
+   "function": "extract_witness_signature_items",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(stack) >= n_b + 1:"
+  },
+  {
+   "op": "boundary",
+   "line": 2455,
+   "function": "extract_witness_signature_items",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(stack) >= 2:"
+  },
+  {
+   "op": "boundary",
+   "line": 2460,
+   "function": "extract_witness_signature_items",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "elif len(stack) >= 3:"
+  },
+  {
+   "op": "boundary",
+   "line": 2648,
+   "function": "_read_push",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if pos + 258 > len(script):"
+  },
+  {
+   "op": "boundary",
+   "line": 2651,
+   "function": "_read_push",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if n <= 0xFF:"
+  },
+  {
+   "op": "boundary",
+   "line": 2655,
+   "function": "_read_push",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if end > len(script):"
+  },
+  {
+   "op": "boundary",
+   "line": 2680,
+   "function": "_read_consensus_push",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if pos + 2 > len(script):"
+  },
+  {
+   "op": "boundary",
+   "line": 2685,
+   "function": "_read_consensus_push",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return (script[pos:end], end) if end <= len(script) else None"
+  },
+  {
+   "op": "boundary",
+   "line": 2687,
+   "function": "_read_consensus_push",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if pos + 4 > len(script):"
+  },
+  {
+   "op": "boundary",
+   "line": 2692,
+   "function": "_read_consensus_push",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return (script[pos:end], end) if end <= len(script) else None"
+  },
+  {
+   "op": "boundary",
+   "line": 2882,
+   "function": "encode_opreturn",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)"
+  },
+  {
+   "op": "boundary",
+   "line": 2882,
+   "function": "encode_opreturn",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)"
+  },
+  {
+   "op": "boundary",
+   "line": 2905,
+   "function": "encode_opreturn",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or not (0 <= reg_vout <= 0xFFFFFFFF)"
+  },
+  {
+   "op": "boundary",
+   "line": 2905,
+   "function": "encode_opreturn",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or not (0 <= reg_vout <= 0xFFFFFFFF)"
+  },
+  {
+   "op": "boundary",
+   "line": 2921,
+   "function": "encode_opreturn",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or not (0 <= b2_reg_vout <= 0xFFFFFFFF)"
+  },
+  {
+   "op": "boundary",
+   "line": 2921,
+   "function": "encode_opreturn",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or not (0 <= b2_reg_vout <= 0xFFFFFFFF)"
+  },
+  {
+   "op": "boundary",
+   "line": 2924,
+   "function": "encode_opreturn",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or not (0 <= delay_blocks <= 0xFFFFFFFF)"
+  },
+  {
+   "op": "boundary",
+   "line": 2924,
+   "function": "encode_opreturn",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or not (0 <= delay_blocks <= 0xFFFFFFFF)"
+  },
+  {
+   "op": "boundary",
+   "line": 3041,
+   "function": "decode_opreturn_with_criticality",
+   "code": "<=-><",
+   "outcome": "exception",
+   "tail": "ValueError: CHAIN_FRAME_INVALID",
+   "text": "if 0x15 <= action <= 0x1F:"
+  },
+  {
+   "op": "boundary",
+   "line": 3043,
+   "function": "decode_opreturn_with_criticality",
+   "code": "<=-><",
+   "outcome": "exception",
+   "tail": "ValueError: CHAIN_FRAME_INVALID",
+   "text": "if 0x20 <= action <= 0x2F:"
+  },
+  {
+   "op": "boundary",
+   "line": 3085,
+   "function": "build_merkle_tree",
+   "code": "<-><=",
+   "outcome": "exception",
+   "tail": "IndexError: list index out of range",
+   "text": "if i + 1 < len(cur):"
+  },
+  {
+   "op": "boundary",
+   "line": 3099,
+   "function": "build_merkle_tree",
+   "code": "<-><=",
+   "outcome": "exception",
+   "tail": "IndexError: list index out of range",
+   "text": "if pos + 1 < len(lvl):"
+  },
+  {
+   "op": "boundary",
+   "line": 3350,
+   "function": "narrows_predicate",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return isinstance(cval, str) and bool(UINT64_STR_RE.match(cval)) and plo <= int(cval) <= phi"
+  },
+  {
+   "op": "boundary",
+   "line": 3350,
+   "function": "narrows_predicate",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return isinstance(cval, str) and bool(UINT64_STR_RE.match(cval)) and plo <= int(cval) <= phi"
+  },
+  {
+   "op": "boundary",
+   "line": 3352,
+   "function": "narrows_predicate",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return all(bool(UINT64_STR_RE.match(v)) and plo <= int(v) <= phi for v in cval)"
+  },
+  {
+   "op": "boundary",
+   "line": 3352,
+   "function": "narrows_predicate",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return all(bool(UINT64_STR_RE.match(v)) and plo <= int(v) <= phi for v in cval)"
+  },
+  {
+   "op": "boundary",
+   "line": 3417,
+   "function": "check_disjoint_ranges_r86",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if r[\"stop_first\"] < 0 or r[\"stop_first\"] + cnt > 0x100000000:"
+  },
+  {
+   "op": "boundary",
+   "line": 3551,
+   "function": "check_guardian_policy_consistency",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not isinstance(nvv, int) or isinstance(nvv, bool) or nvv < 0:"
+  },
+  {
+   "op": "boundary",
+   "line": 3721,
+   "function": "ckpt_leaf",
+   "code": "<-><=",
+   "outcome": "exception",
+   "tail": "ValueError: checkpoint seq must be >= 1",
+   "text": "if seq < 1:"
+  },
+  {
+   "op": "boundary",
+   "line": 3751,
+   "function": "rfc9162_inclusion_proof",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (0 <= leaf_index < n):"
+  },
+  {
+   "op": "boundary",
+   "line": 3751,
+   "function": "rfc9162_inclusion_proof",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not (0 <= leaf_index < n):"
+  },
+  {
+   "op": "boundary",
+   "line": 3759,
+   "function": "_path",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if m < p:"
+  },
+  {
+   "op": "boundary",
+   "line": 4070,
+   "function": "_read_varint",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if b0 < 0xFD:"
+  },
+  {
+   "op": "boundary",
+   "line": 4073,
+   "function": "_read_varint",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if off + 3 > len(buf):"
+  },
+  {
+   "op": "boundary",
+   "line": 4076,
+   "function": "_read_varint",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if val < 0xFD:"
+  },
+  {
+   "op": "boundary",
+   "line": 4080,
+   "function": "_read_varint",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if off + 5 > len(buf):"
+  },
+  {
+   "op": "boundary",
+   "line": 4083,
+   "function": "_read_varint",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if val <= 0xFFFF:"
+  },
+  {
+   "op": "boundary",
+   "line": 4086,
+   "function": "_read_varint",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if off + 9 > len(buf):"
+  },
+  {
+   "op": "boundary",
+   "line": 4089,
+   "function": "_read_varint",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if val <= 0xFFFFFFFF:"
+  },
+  {
+   "op": "boundary",
+   "line": 4095,
+   "function": "_encode_varint",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if n < 0xFD:"
+  },
+  {
+   "op": "boundary",
+   "line": 4097,
+   "function": "_encode_varint",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if n <= 0xFFFF:"
+  },
+  {
+   "op": "boundary",
+   "line": 4099,
+   "function": "_encode_varint",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if n <= 0xFFFFFFFF:"
+  },
+  {
+   "op": "boundary",
+   "line": 4106,
+   "function": "parse_raw_tx",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if len(raw) < 51:"
+  },
+  {
+   "op": "boundary",
+   "line": 4122,
+   "function": "parse_raw_tx",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if off + 46 > len(raw):"
+  },
+  {
+   "op": "boundary",
+   "line": 4128,
+   "function": "parse_raw_tx",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if off + ss_len + 9 > len(raw):"
+  },
+  {
+   "op": "boundary",
+   "line": 4147,
+   "function": "parse_raw_tx",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if off + 13 > len(raw):"
+  },
+  {
+   "op": "boundary",
+   "line": 4228,
+   "function": "compute_bip143_sighash",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "elif base_type == 0x03 and in_idx < len(tx[\"vout\"]):"
+  },
+  {
+   "op": "boundary",
+   "line": 4349,
+   "function": "verify_segwit_name_update_proof",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx[\"t"
+  },
+  {
+   "op": "boundary",
+   "line": 4349,
+   "function": "verify_segwit_name_update_proof",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx[\"t"
+  },
+  {
+   "op": "boundary",
+   "line": 4527,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(wit) < 2 or sha256(wit[-1]).hex() != reg_spk[4:]:"
+  },
+  {
+   "op": "boundary",
+   "line": 4630,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx[\"t"
+  },
+  {
+   "op": "boundary",
+   "line": 4795,
+   "function": "_check_namecoin_version_rules",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if legacy_before != -1 and (height is None or height >= legacy_before):"
+  },
+  {
+   "op": "boundary",
+   "line": 4808,
+   "function": "_check_namecoin_version_rules",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:"
+  },
+  {
+   "op": "boundary",
+   "line": 4808,
+   "function": "_check_namecoin_version_rules",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:"
+  },
+  {
+   "op": "boundary",
+   "line": 4811,
+   "function": "_check_namecoin_version_rules",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:"
+  },
+  {
+   "op": "boundary",
+   "line": 4811,
+   "function": "_check_namecoin_version_rules",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:"
+  },
+  {
+   "op": "boundary",
+   "line": 4817,
+   "function": "_check_namecoin_version_rules",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= 1 and not is_legacy and base_ver < 1:"
+  },
+  {
+   "op": "boundary",
+   "line": 4817,
+   "function": "_check_namecoin_version_rules",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= 1 and not is_legacy and base_ver < 1:"
+  },
+  {
+   "op": "boundary",
+   "line": 4823,
+   "function": "_pow_meets_target",
+   "code": "<=-><",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return hash_int <= target"
+  },
+  {
+   "op": "boundary",
+   "line": 4844,
+   "function": "check_namecoin_bip94_timewarp",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if network == \"regtest\" and height > 0 and height % 2016 == 0:"
+  },
+  {
+   "op": "boundary",
+   "line": 4845,
+   "function": "check_namecoin_bip94_timewarp",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return ntime >= prev_ntime - BIP94_MAX_TIMEWARP_SECONDS"
+  },
+  {
+   "op": "boundary",
+   "line": 4903,
+   "function": "verify_namecoin_auxpow",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not isinstance(cb_br_ap, list) or len(cb_br_ap) > 32:"
+  },
+  {
+   "op": "boundary",
+   "line": 4910,
+   "function": "verify_namecoin_auxpow",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not isinstance(chain_branch, list) or len(chain_branch) > 30 or merkle_size != (1 << len(chain_branch)):"
+  },
+  {
+   "op": "boundary",
+   "line": 4926,
+   "function": "verify_namecoin_auxpow",
+   "code": "<-><=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if pc < 0:"
+  },
+  {
+   "op": "boundary",
+   "line": 4929,
+   "function": "verify_namecoin_auxpow",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if mpos >= 0:"
+  },
+  {
+   "op": "boundary",
+   "line": 4933,
+   "function": "verify_namecoin_auxpow",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "elif pc > 20:"
+  },
+  {
+   "op": "boundary",
+   "line": 5027,
+   "function": "_bech32_convertbits",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "",
+   "text": "while bits >= tobits:"
+  },
+  {
+   "op": "boundary",
+   "line": 5033,
+   "function": "_bech32_convertbits",
+   "code": ">=->>",
+   "outcome": "survived",
+   "tail": "",
+   "text": "elif bits >= frombits or ((acc << (tobits - bits)) & maxv):"
+  },
+  {
+   "op": "boundary",
+   "line": 5146,
+   "function": "_validate_nostr_nip19",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if pos + 2 > len(raw):"
+  },
+  {
+   "op": "boundary",
+   "line": 5151,
+   "function": "_validate_nostr_nip19",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if pos + tlv_l > len(raw):"
+  },
+  {
+   "op": "boundary",
+   "line": 5189,
+   "function": "validate_locator_uri",
+   "code": ">->>=",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not isinstance(uri, str) or \":\" not in uri or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E) for c in u"
+  },
+  {
+   "op": "logic",
+   "line": 802,
+   "function": "schnorr_sign",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(msg32) != 32 or len(privkey) != 32 or len(aux_rand) != 32:"
+  },
+  {
+   "op": "logic",
+   "line": 802,
+   "function": "schnorr_sign",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(msg32) != 32 or len(privkey) != 32 or len(aux_rand) != 32:"
+  },
+  {
+   "op": "logic",
+   "line": 1204,
+   "function": "p256_sign_low_s",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(msg32) != 32 or len(privkey) != 32:"
+  },
+  {
+   "op": "logic",
+   "line": 1255,
+   "function": "p256_der_to_raw_low_s",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if ln == 0 or pos + ln > len(der_sig):"
+  },
+  {
+   "op": "logic",
+   "line": 1259,
+   "function": "p256_der_to_raw_low_s",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):"
+  },
+  {
+   "op": "logic",
+   "line": 1259,
+   "function": "p256_der_to_raw_low_s",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):"
+  },
+  {
+   "op": "logic",
+   "line": 1259,
+   "function": "p256_der_to_raw_low_s",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):"
+  },
+  {
+   "op": "logic",
+   "line": 1333,
+   "function": "_cbor_numeric_int_key",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if math.isfinite(f) and f.is_integer():"
+  },
+  {
+   "op": "logic",
+   "line": 1449,
+   "function": "_cbor_consume_item",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if math.isnan(f16) and raw_f != b\"\\x7e\\x00\":"
+  },
+  {
+   "op": "logic",
+   "line": 1454,
+   "function": "_cbor_consume_item",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if math.isnan(f32) or math.isinf(f32):"
+  },
+  {
+   "op": "logic",
+   "line": 1514,
+   "function": "_parse_webauthn_origin_tuple",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "elif allow_http_localhost and origin.startswith(\"http://\"):"
+  },
+  {
+   "op": "logic",
+   "line": 1525,
+   "function": "_parse_webauthn_origin_tuple",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not port_s.isascii() or not port_s.isdigit() or port_s.startswith(\"0\"):"
+  },
+  {
+   "op": "logic",
+   "line": 1525,
+   "function": "_parse_webauthn_origin_tuple",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not port_s.isascii() or not port_s.isdigit() or port_s.startswith(\"0\"):"
+  },
+  {
+   "op": "logic",
+   "line": 1557,
+   "function": "_expected_host_matches_origin",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith(\"0\"):"
+  },
+  {
+   "op": "logic",
+   "line": 1557,
+   "function": "_expected_host_matches_origin",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith(\"0\"):"
+  },
+  {
+   "op": "logic",
+   "line": 1578,
+   "function": "_is_valid_native_fido2_origin",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):"
+  },
+  {
+   "op": "logic",
+   "line": 1578,
+   "function": "_is_valid_native_fido2_origin",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):"
+  },
+  {
+   "op": "logic",
+   "line": 1582,
+   "function": "_is_valid_native_fido2_origin",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not rest or not _NATIVE_FIDO2_SCHEME_RE.match(scheme_l):"
+  },
+  {
+   "op": "logic",
+   "line": 1601,
+   "function": "_fido2_origin_matches_rp_id",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if _is_valid_native_fido2_origin(origin) and origin in allowed_origins:"
+  },
+  {
+   "op": "logic",
+   "line": 2227,
+   "function": "_parse_branch_clause",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:"
+  },
+  {
+   "op": "logic",
+   "line": 2227,
+   "function": "_parse_branch_clause",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:"
+  },
+  {
+   "op": "logic",
+   "line": 2405,
+   "function": "extract_witness_signature_items",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if not all(isinstance(it, str) and (it == \"\" or HEX_EVEN_LOWER_RE.match(it)) for it in txinwitness):"
+  },
+  {
+   "op": "logic",
+   "line": 2409,
+   "function": "extract_witness_signature_items",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if len(txinwitness) == 2 and not is_p2wsh_hint and is_valid_compressed_pubkey(txinwitness[1]):"
+  },
+  {
+   "op": "logic",
+   "line": 2816,
+   "function": "parse_name_new_prefix",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if len(h20) != 20 or script[pos : pos + 1] != bytes([OP_2DROP]):"
+  },
+  {
+   "op": "logic",
+   "line": 2883,
+   "function": "encode_opreturn",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "or loc_type != 0x00"
+  },
+  {
+   "op": "logic",
+   "line": 3050,
+   "function": "decode_opreturn_with_criticality",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if loc in _ALL_32B_LOCS and len(payload) == 66:"
+  },
+  {
+   "op": "logic",
+   "line": 3417,
+   "function": "check_disjoint_ranges_r86",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if r[\"stop_first\"] < 0 or r[\"stop_first\"] + cnt > 0x100000000:"
+  },
+  {
+   "op": "logic",
+   "line": 4208,
+   "function": "verify_btc_merkle_branch",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return idx == 0 and cur == expected_root_le"
+  },
+  {
+   "op": "logic",
+   "line": 4228,
+   "function": "compute_bip143_sighash",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "elif base_type == 0x03 and in_idx < len(tx[\"vout\"]):"
+  },
+  {
+   "op": "logic",
+   "line": 4272,
+   "function": "derive_tier2_owner_policy_from_witness",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if vin_n[\"prev_txid\"] == spent_txid and vin_n[\"prev_vout\"] == spent_vout:"
+  },
+  {
+   "op": "logic",
+   "line": 4346,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if len(cb_tx[\"vin\"]) != 1 or cb_tx[\"vin\"][0][\"prev_txid_le\"] != (b\"\\x00\" * 32) or cb_tx[\"vin\"][0][\"prev_vout\"]"
+  },
+  {
+   "op": "logic",
+   "line": 4346,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if len(cb_tx[\"vin\"]) != 1 or cb_tx[\"vin\"][0][\"prev_txid_le\"] != (b\"\\x00\" * 32) or cb_tx[\"vin\"][0][\"prev_vout\"]"
+  },
+  {
+   "op": "logic",
+   "line": 4360,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "or len(txid_branch) != d_tree"
+  },
+  {
+   "op": "logic",
+   "line": 4361,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "or len(wtxid_branch) != d_tree"
+  },
+  {
+   "op": "logic",
+   "line": 4362,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "or len(wtxid_cb_branch) != d_tree"
+  },
+  {
+   "op": "logic",
+   "line": 4375,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if witness_commitment is None or len(cb_wit) != 1 or len(cb_wit[0]) != 32:"
+  },
+  {
+   "op": "logic",
+   "line": 4445,
+   "function": "verify_segwit_name_update_proof",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith(\"0014\")) or ("
+  },
+  {
+   "op": "logic",
+   "line": 4445,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith(\"0014\")) or ("
+  },
+  {
+   "op": "logic",
+   "line": 4446,
+   "function": "verify_segwit_name_update_proof",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "len(reg_spk_prev) == 68 and reg_spk_prev.startswith(\"0020\")"
+  },
+  {
+   "op": "logic",
+   "line": 4448,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if is_prev_native_sw and (not tx[\"has_witness\"] or vin[\"script_sig\"] != b\"\"):"
+  },
+  {
+   "op": "logic",
+   "line": 4459,
+   "function": "verify_segwit_name_update_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if vin[\"script_sig\"] != b\"\" or p_prev[\"trailing_script_pubkey\"] != exp_spk.hex():"
+  },
+  {
+   "op": "logic",
+   "line": 4519,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if len(reg_spk) == 44 and reg_spk.startswith(\"0014\"):"
+  },
+  {
+   "op": "logic",
+   "line": 4526,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "elif len(reg_spk) == 68 and reg_spk.startswith(\"0020\"):"
+  },
+  {
+   "op": "logic",
+   "line": 4617,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "or 64 in ("
+  },
+  {
+   "op": "logic",
+   "line": 4623,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "or tx[\"version\"] != 0x7100"
+  },
+  {
+   "op": "logic",
+   "line": 4627,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if len(cb_tx[\"vin\"]) != 1 or cb_tx[\"vin\"][0][\"prev_txid_le\"] != (b\"\\x00\" * 32) or cb_tx[\"vin\"][0][\"prev_vout\"]"
+  },
+  {
+   "op": "logic",
+   "line": 4627,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if len(cb_tx[\"vin\"]) != 1 or cb_tx[\"vin\"][0][\"prev_txid_le\"] != (b\"\\x00\" * 32) or cb_tx[\"vin\"][0][\"prev_vout\"]"
+  },
+  {
+   "op": "logic",
+   "line": 4682,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith(\"0014\")) or ("
+  },
+  {
+   "op": "logic",
+   "line": 4682,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith(\"0014\")) or ("
+  },
+  {
+   "op": "logic",
+   "line": 4683,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "len(reg_spk_prev) == 68 and reg_spk_prev.startswith(\"0020\")"
+  },
+  {
+   "op": "logic",
+   "line": 4795,
+   "function": "_check_namecoin_version_rules",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if legacy_before != -1 and (height is None or height >= legacy_before):"
+  },
+  {
+   "op": "logic",
+   "line": 4808,
+   "function": "_check_namecoin_version_rules",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:"
+  },
+  {
+   "op": "logic",
+   "line": 4811,
+   "function": "_check_namecoin_version_rules",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:"
+  },
+  {
+   "op": "logic",
+   "line": 4817,
+   "function": "_check_namecoin_version_rules",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= 1 and not is_legacy and base_ver < 1:"
+  },
+  {
+   "op": "logic",
+   "line": 4817,
+   "function": "_check_namecoin_version_rules",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if height >= 1 and not is_legacy and base_ver < 1:"
+  },
+  {
+   "op": "logic",
+   "line": 4844,
+   "function": "check_namecoin_bip94_timewarp",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if network == \"regtest\" and height > 0 and height % 2016 == 0:"
+  },
+  {
+   "op": "logic",
+   "line": 4844,
+   "function": "check_namecoin_bip94_timewarp",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if network == \"regtest\" and height > 0 and height % 2016 == 0:"
+  },
+  {
+   "op": "logic",
+   "line": 5033,
+   "function": "_bech32_convertbits",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "elif bits >= frombits or ((acc << (tobits - bits)) & maxv):"
+  },
+  {
+   "op": "logic",
+   "line": 5104,
+   "function": "split_authority_host_port",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not port_s.isascii() or not port_s.isdigit() or port_s.startswith(\"0\"):"
+  },
+  {
+   "op": "logic",
+   "line": 5104,
+   "function": "split_authority_host_port",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if not port_s.isascii() or not port_s.isdigit() or port_s.startswith(\"0\"):"
+  },
+  {
+   "op": "logic",
+   "line": 5174,
+   "function": "_validate_nostr_nip19",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "elif tlv_t == 2 and hrp in (\"nevent\", \"naddr\"):"
+  },
+  {
+   "op": "logic",
+   "line": 5175,
+   "function": "_validate_nostr_nip19",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if seen_t2 or tlv_l != 32:"
+  },
+  {
+   "op": "logic",
+   "line": 5178,
+   "function": "_validate_nostr_nip19",
+   "code": "and->or",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "elif tlv_t == 3 and hrp in (\"nevent\", \"naddr\"):"
+  },
+  {
+   "op": "logic",
+   "line": 5179,
+   "function": "_validate_nostr_nip19",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "if seen_t3 or tlv_l != 4:"
+  },
+  {
+   "op": "logic",
+   "line": 5202,
+   "function": "validate_locator_uri",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if \"?\" in after or \"#\" in after or \"\\\\\" in after:"
+  },
+  {
+   "op": "logic",
+   "line": 5202,
+   "function": "validate_locator_uri",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if \"?\" in after or \"#\" in after or \"\\\\\" in after:"
+  },
+  {
+   "op": "logic",
+   "line": 5205,
+   "function": "validate_locator_uri",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if slash != \"/\" or not path_rest:"
+  },
+  {
+   "op": "logic",
+   "line": 5255,
+   "function": "validate_locator_uri",
+   "code": "or->and",
+   "outcome": "survived",
+   "tail": "",
+   "text": "if base_k in _MAGNET_FORBIDDEN_BASE_KEYS or k_l == \"x.pe\" or k_l.startswith(\"x.pe.\"):"
+  },
+  {
+   "op": "refusal-return",
+   "line": 142,
+   "function": "guardian_approval_digest",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"guardian approval slot must be in 1..8\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 144,
+   "function": "guardian_approval_digest",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"guardian_name must be a non-empty string\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 159,
+   "function": "clause_commit",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"salt must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 167,
+   "function": "pii_disclosure_digest",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"holder, recipient, and vault must be non-empty strings\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 169,
+   "function": "pii_disclosure_digest",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"fields must be a non-empty dict of {field_name: hex64}\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 172,
+   "function": "pii_disclosure_digest",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"fields entries must map non-empty strings to 64-hex digests\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 182,
+   "function": "journal_commit_init",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"journal_id must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 184,
+   "function": "journal_commit_init",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"genesis must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 186,
+   "function": "journal_commit_init",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"network must be a non-empty string\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 196,
+   "function": "journal_commit_step",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"prev_commit must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 282,
+   "function": "_validate_string",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 317,
+   "function": "_jcs_serialize",
+   "code": "WIRE_NUMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_NUMBER\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 320,
+   "function": "_jcs_serialize",
+   "code": "WIRE_NUMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_NUMBER\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 324,
+   "function": "_jcs_serialize",
+   "code": "WIRE_STRING",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"WIRE_STRING\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 329,
+   "function": "_jcs_serialize",
+   "code": "WIRE_SIZE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_SIZE\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 337,
+   "function": "_jcs_serialize",
+   "code": "WIRE_SIZE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_SIZE\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 342,
+   "function": "_jcs_serialize",
+   "code": "WIRE_STRING",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_STRING\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 347,
+   "function": "_jcs_serialize",
+   "code": "WIRE_VALUE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_VALUE\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 357,
+   "function": "jcs_encode",
+   "code": "WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_JSON\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 442,
+   "function": "_is_malformed_number_error",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 560,
+   "function": "jcs_validate",
+   "code": "WIRE_SIZE",
+   "outcome": "exception",
+   "tail": "AttributeError: 'str' object has no attribute 'get'",
+   "text": "return False, \"WIRE_SIZE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 564,
+   "function": "jcs_validate",
+   "code": "WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_JSON\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 568,
+   "function": "jcs_validate",
+   "code": "WIRE_JSON",
+   "outcome": "exception",
+   "tail": "AttributeError: 'str' object has no attribute 'get'",
+   "text": "return False, \"WIRE_JSON\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 612,
+   "function": "parse_int",
+   "code": "WIRE_JSON",
+   "outcome": "exception",
+   "tail": "AttributeError: 'str' object has no attribute 'get'",
+   "text": "return False, \"WIRE_JSON\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 631,
+   "function": "parse_int",
+   "code": "WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_JSON\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 633,
+   "function": "parse_int",
+   "code": "WIRE_JSON",
+   "outcome": "exception",
+   "tail": "AttributeError: 'str' object has no attribute 'get'",
+   "text": "return False, \"WIRE_JSON\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 637,
+   "function": "parse_int",
+   "code": "WIRE_DUPLICATE",
+   "outcome": "exception",
+   "tail": "AttributeError: 'str' object has no attribute 'get'",
+   "text": "return False, \"WIRE_DUPLICATE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 646,
+   "function": "parse_int",
+   "code": "return (False, ...)",
+   "outcome": "exception",
+   "tail": "AttributeError: 'str' object has no attribute 'get'",
+   "text": "return False, code"
+  },
+  {
+   "op": "refusal-return",
+   "line": 650,
+   "function": "parse_int",
+   "code": "WIRE_NOT_CANONICAL",
+   "outcome": "exception",
+   "tail": "AttributeError: 'str' object has no attribute 'get'",
+   "text": "return False, \"WIRE_NOT_CANONICAL\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 791,
+   "function": "is_valid_xonly_pubkey",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 803,
+   "function": "schnorr_sign",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"BIP-340 requires 32-byte inputs\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 806,
+   "function": "schnorr_sign",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Invalid secret key\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 827,
+   "function": "schnorr_verify",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 829,
+   "function": "schnorr_verify",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 834,
+   "function": "schnorr_verify",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 841,
+   "function": "schnorr_verify",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 892,
+   "function": "_ed_recover_x",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 956,
+   "function": "_ed_decode_point",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 972,
+   "function": "ed25519_pubkey",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Ed25519 seed must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 983,
+   "function": "is_valid_ed25519_pubkey",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 991,
+   "function": "ed25519_sign",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Ed25519 seed must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1011,
+   "function": "ed25519_verify",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1013,
+   "function": "ed25519_verify",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1043,
+   "function": "is_valid_x25519_pubkey",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1146,
+   "function": "_p256_decompress",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1168,
+   "function": "p256_compressed_pubkey",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Invalid P-256 secret key\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1205,
+   "function": "p256_sign_low_s",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"P-256 requires 32-byte digest and secret key\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1224,
+   "function": "p256_verify_low_s",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1226,
+   "function": "p256_verify_low_s",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1229,
+   "function": "p256_verify_low_s",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1247,
+   "function": "p256_der_to_raw_low_s",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Invalid DER ECDSA sequence\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1252,
+   "function": "p256_der_to_raw_low_s",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Invalid DER INTEGER tag\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1256,
+   "function": "p256_der_to_raw_low_s",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Invalid DER INTEGER length\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1260,
+   "function": "p256_der_to_raw_low_s",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Non-canonical DER INTEGER\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1263,
+   "function": "p256_der_to_raw_low_s",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"DER ECDSA component out of range\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1266,
+   "function": "p256_der_to_raw_low_s",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"Trailing bytes in DER ECDSA signature\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1279,
+   "function": "sshsig_preimage",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"SSHSIG requires 32-byte signing_digest\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1297,
+   "function": "ssh_ed25519_verify",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1383,
+   "function": "_cbor_consume_item",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1432,
+   "function": "_cbor_consume_item",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1440,
+   "function": "_cbor_consume_item",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1445,
+   "function": "_cbor_consume_item",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1450,
+   "function": "_cbor_consume_item",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1455,
+   "function": "_cbor_consume_item",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1459,
+   "function": "_cbor_consume_item",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1466,
+   "function": "_cbor_consume_item",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1497,
+   "function": "fido2_make_client_data",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"FIDO2 requires 32-byte signing_digest\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1526,
+   "function": "_parse_webauthn_origin_tuple",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1529,
+   "function": "_parse_webauthn_origin_tuple",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1536,
+   "function": "_parse_webauthn_origin_tuple",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1555,
+   "function": "_expected_host_matches_origin",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1558,
+   "function": "_expected_host_matches_origin",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1561,
+   "function": "_expected_host_matches_origin",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1577,
+   "function": "_is_valid_native_fido2_origin",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1579,
+   "function": "_is_valid_native_fido2_origin",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1583,
+   "function": "_is_valid_native_fido2_origin",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1598,
+   "function": "_fido2_origin_matches_rp_id",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1657,
+   "function": "_finite_float",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"non-finite float in clientDataJSON\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1694,
+   "function": "fido2_sign_entry",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(f\"Unsupported FIDO2 alg: {alg}\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1727,
+   "function": "fido2_verify_entry",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, 0"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1729,
+   "function": "fido2_verify_entry",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, 0"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1736,
+   "function": "fido2_verify_entry",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, 0"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1740,
+   "function": "fido2_verify_entry",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, 0"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1755,
+   "function": "fido2_verify_entry",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, 0"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1782,
+   "function": "check_signature_set_presence",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1786,
+   "function": "check_signature_set_presence",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1791,
+   "function": "check_signature_set_presence",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1827,
+   "function": "sign_envelope",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(f\"FIDO2 alg '{alg}' requires valid rp_id\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1831,
+   "function": "sign_envelope",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(f\"Unsupported alg: {alg}\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 1900,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1902,
+   "function": "verify_signature_set",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1908,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1915,
+   "function": "verify_signature_set",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1917,
+   "function": "verify_signature_set",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1921,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1925,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1958,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1963,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1966,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 1993,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 2008,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 2025,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 2028,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 2032,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 2038,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_SIGNATURE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 2044,
+   "function": "verify_envelope_signatures",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, code"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2046,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 2095,
+   "function": "is_valid_branch_key_spec",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2097,
+   "function": "is_valid_branch_key_spec",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2099,
+   "function": "is_valid_branch_key_spec",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2101,
+   "function": "is_valid_branch_key_spec",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2147,
+   "function": "_push_data",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"push too large\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2171,
+   "function": "is_witness_program_script",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2174,
+   "function": "is_witness_program_script",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2186,
+   "function": "parse_p2wsh_multisig_script",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2191,
+   "function": "parse_p2wsh_multisig_script",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2206,
+   "function": "_parse_branch_clause",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2212,
+   "function": "_parse_branch_clause",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2215,
+   "function": "_parse_branch_clause",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2228,
+   "function": "_parse_branch_clause",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2231,
+   "function": "_parse_branch_clause",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2239,
+   "function": "parse_p2wsh_branch_script",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2298,
+   "function": "parse_selector_bool",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2302,
+   "function": "parse_selector_bool",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2393,
+   "function": "_extract_clause_sig_hexes",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2406,
+   "function": "extract_witness_signature_items",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2411,
+   "function": "extract_witness_signature_items",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2475,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2480,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2489,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2493,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2495,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2508,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2512,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2514,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2525,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2541,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2543,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2560,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2562,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2575,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2578,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2582,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2595,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2621,
+   "function": "encode_name_output",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(f\"Unknown op {op}\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2626,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2634,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2638,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2645,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2649,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2652,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2656,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2658,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2701,
+   "function": "parse_name_output_raw",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2709,
+   "function": "parse_name_output_raw",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2728,
+   "function": "parse_name_output_raw",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2749,
+   "function": "parse_name_output_raw",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2770,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2777,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2785,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2794,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2796,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2800,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "exception",
+   "tail": "UnboundLocalError: cannot access local variable 'tail' where it is not associated with a value",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2802,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\") from exc"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2814,
+   "function": "parse_name_new_prefix",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2817,
+   "function": "parse_name_new_prefix",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2820,
+   "function": "parse_name_new_prefix",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2873,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2875,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2891,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2907,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2926,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2938,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2941,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2945,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2957,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "exception",
+   "tail": "TypeError: argument of type 'NoneType' is not a container or iterable",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2961,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "exception",
+   "tail": "UnboundLocalError: cannot access local variable 'end' where it is not associated with a value",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\") from exc"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2963,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2967,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2972,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "exception",
+   "tail": "error: unpack requires a buffer of 4 bytes",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 2985,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "exception",
+   "tail": "error: unpack requires a buffer of 8 bytes",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3010,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3031,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3036,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "exception",
+   "tail": "UnboundLocalError: cannot access local variable 'end' where it is not associated with a value",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\") from exc"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3038,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3045,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "exception",
+   "tail": "IndexError: index out of range",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3059,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID",
+   "outcome": "exception",
+   "tail": "AttributeError: 'NoneType' object has no attribute 'get'",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3064,
+   "function": "merkle_leaf",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"leaf digest must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3078,
+   "function": "build_merkle_tree",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"invalid batch size\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3110,
+   "function": "verify_merkle_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3121,
+   "function": "verify_merkle_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3126,
+   "function": "verify_merkle_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3133,
+   "function": "verify_merkle_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3135,
+   "function": "verify_merkle_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3176,
+   "function": "build_salted_set_merkle",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"invalid salted set parameters\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3178,
+   "function": "build_salted_set_merkle",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"mask_seed must be exactly 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3182,
+   "function": "build_salted_set_merkle",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(f\"salted set exceeds 2^{depth} slots\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3185,
+   "function": "build_salted_set_merkle",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"duplicate salted set entry digest\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3253,
+   "function": "validate_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3259,
+   "function": "validate_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3261,
+   "function": "validate_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3267,
+   "function": "validate_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3269,
+   "function": "validate_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3274,
+   "function": "validate_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3279,
+   "function": "match_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3297,
+   "function": "match_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3301,
+   "function": "match_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3318,
+   "function": "narrows_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3327,
+   "function": "narrows_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3335,
+   "function": "narrows_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3343,
+   "function": "narrows_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3353,
+   "function": "narrows_predicate",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3367,
+   "function": "check_whole_parent_budget_r85",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, {}"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3389,
+   "function": "check_whole_parent_budget_r85",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, {}"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3408,
+   "function": "check_disjoint_ranges_r86",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3410,
+   "function": "check_disjoint_ranges_r86",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3418,
+   "function": "check_disjoint_ranges_r86",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3422,
+   "function": "check_disjoint_ranges_r86",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3467,
+   "function": "check_guardian_policy_integers",
+   "code": "WIRE_INTEGER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_INTEGER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3470,
+   "function": "check_guardian_policy_integers",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3473,
+   "function": "check_guardian_policy_integers",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3476,
+   "function": "check_guardian_policy_integers",
+   "code": "WIRE_INTEGER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_INTEGER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3508,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3510,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_KEY",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_KEY\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3514,
+   "function": "check_guardian_policy_consistency",
+   "code": "ORIGIN_UNVERIFIED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"ORIGIN_UNVERIFIED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3525,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3527,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3531,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_INTEGER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_INTEGER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3537,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3539,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3552,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_INTEGER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_INTEGER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3554,
+   "function": "check_guardian_policy_consistency",
+   "code": "ORIGIN_UNVERIFIED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"ORIGIN_UNVERIFIED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3559,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3561,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3565,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_MEMBER",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3574,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3576,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 3608,
+   "function": "derive_guardian_event_class",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(f\"Unsupported guardian_context carrier: {obj_type}\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3692,
+   "function": "compute_log_id",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"predecessor_terminal_denials_root is required when predecessor_log_id is set\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3696,
+   "function": "compute_log_id",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"predecessor_terminal_denials_root requires predecessor_log_id\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3703,
+   "function": "log_entry_digest",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"invalid log entry kind_byte\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3705,
+   "function": "log_entry_digest",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"content_addr must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3722,
+   "function": "ckpt_leaf",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"checkpoint seq must be >= 1\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3724,
+   "function": "ckpt_leaf",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"checkpoint_id must be 32 bytes\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3752,
+   "function": "rfc9162_inclusion_proof",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"leaf_index out of bounds\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3791,
+   "function": "rfc9162_verify_inclusion",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3832,
+   "function": "rfc9162_root_from_peaks",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3843,
+   "function": "rfc9162_append_leaf_to_peaks",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3845,
+   "function": "rfc9162_append_leaf_to_peaks",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3880,
+   "function": "smt_leaf_hash",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"SMT value must be 32-byte hex\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3945,
+   "function": "smt_verify_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3958,
+   "function": "smt_verify_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3962,
+   "function": "smt_verify_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3967,
+   "function": "smt_verify_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3971,
+   "function": "smt_verify_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3980,
+   "function": "smt_verify_proof",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3997,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 3999,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4001,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4004,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4007,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4009,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4012,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4015,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4018,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4020,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4024,
+   "function": "parse_bip66_der_sig",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4030,
+   "function": "_decode_secp256k1_compressed",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4044,
+   "function": "secp256k1_ecdsa_verify_bip66",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, -1"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4047,
+   "function": "secp256k1_ecdsa_verify_bip66",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, -1"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4051,
+   "function": "secp256k1_ecdsa_verify_bip66",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, sht"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4060,
+   "function": "secp256k1_ecdsa_verify_bip66",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, sht"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4068,
+   "function": "_read_varint",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"truncated varint\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4074,
+   "function": "_read_varint",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"truncated varint 0xfd\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4077,
+   "function": "_read_varint",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"non-minimal varint\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4081,
+   "function": "_read_varint",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"truncated varint 0xfe\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4084,
+   "function": "_read_varint",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"non-minimal varint\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4087,
+   "function": "_read_varint",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"truncated varint 0xff\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4090,
+   "function": "_read_varint",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"non-minimal varint\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4107,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"tx too short\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4113,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"invalid segwit marker/flag\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4119,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"zero inputs\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4123,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"truncated vin\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4129,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"truncated scriptSig\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4144,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"zero outputs\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4148,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"truncated vout value\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4169,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"empty segwit witness\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4171,
+   "function": "parse_raw_tx",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"trailing or truncated locktime\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4194,
+   "function": "verify_btc_merkle_branch",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4199,
+   "function": "verify_btc_merkle_branch",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4203,
+   "function": "verify_btc_merkle_branch",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4274,
+   "function": "derive_tier2_owner_policy_from_witness",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4287,
+   "function": "derive_tier2_owner_policy_from_witness",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4298,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4301,
+   "function": "verify_segwit_name_update_proof",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4305,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4320,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4323,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4329,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4343,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4347,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4350,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4364,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4366,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4376,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4384,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4388,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4395,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4397,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4417,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4422,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4424,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4441,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4443,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4449,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4452,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4460,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4466,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4481,
+   "function": "_verify_p2wpkh_witness",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4487,
+   "function": "_verify_p2wpkh_witness",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4494,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4500,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4513,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "return (False, ...)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4521,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4524,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4528,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4533,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4543,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4551,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4581,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4583,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4587,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4589,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4603,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4606,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4612,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4625,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4628,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4631,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4639,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4641,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4659,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4664,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4666,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4680,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4686,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4690,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "refusal-return",
+   "line": 4714,
+   "function": "_namecoin_pow_limit",
+   "code": "raise ValueError",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(f\"Unsupported Namecoin network: {network!r}\")"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4776,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4779,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4782,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4796,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4801,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4809,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4812,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4815,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4818,
+   "function": "_check_namecoin_version_rules",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4828,
+   "function": "_height_allows_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4853,
+   "function": "verify_namecoin_header_pow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4857,
+   "function": "verify_namecoin_header_pow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4862,
+   "function": "verify_namecoin_header_pow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4865,
+   "function": "verify_namecoin_header_pow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4872,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4875,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4879,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4883,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4890,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4896,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4899,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4904,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4906,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4911,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4918,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4927,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4935,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 4938,
+   "function": "verify_namecoin_auxpow",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5034,
+   "function": "_bech32_convertbits",
+   "code": "return None",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return None"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5064,
+   "function": "is_public_locator_host",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5117,
+   "function": "_validate_authority_uri",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5147,
+   "function": "_validate_nostr_nip19",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5152,
+   "function": "_validate_nostr_nip19",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5157,
+   "function": "_validate_nostr_nip19",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5161,
+   "function": "_validate_nostr_nip19",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5166,
+   "function": "_validate_nostr_nip19",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5171,
+   "function": "_validate_nostr_nip19",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5176,
+   "function": "_validate_nostr_nip19",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5180,
+   "function": "_validate_nostr_nip19",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5190,
+   "function": "validate_locator_uri",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5193,
+   "function": "validate_locator_uri",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5200,
+   "function": "validate_locator_uri",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5203,
+   "function": "validate_locator_uri",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "refusal-return",
+   "line": 5259,
+   "function": "validate_locator_uri",
+   "code": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False"
+  },
+  {
+   "op": "wrong-code",
+   "line": 317,
+   "function": "_jcs_serialize",
+   "code": "WIRE_NUMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_NUMBER\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 320,
+   "function": "_jcs_serialize",
+   "code": "WIRE_NUMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_NUMBER\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 329,
+   "function": "_jcs_serialize",
+   "code": "WIRE_SIZE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_SIZE\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 337,
+   "function": "_jcs_serialize",
+   "code": "WIRE_SIZE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_SIZE\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 342,
+   "function": "_jcs_serialize",
+   "code": "WIRE_STRING->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_STRING\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 347,
+   "function": "_jcs_serialize",
+   "code": "WIRE_VALUE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_VALUE\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 357,
+   "function": "jcs_encode",
+   "code": "WIRE_JSON->WIRE_SIZE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"WIRE_JSON\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 564,
+   "function": "jcs_validate",
+   "code": "WIRE_JSON->WIRE_SIZE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_JSON\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 631,
+   "function": "parse_int",
+   "code": "WIRE_JSON->WIRE_SIZE",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_JSON\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1900,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1902,
+   "function": "verify_signature_set",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1908,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1915,
+   "function": "verify_signature_set",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1917,
+   "function": "verify_signature_set",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1921,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1925,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1958,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1963,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1966,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 1993,
+   "function": "verify_signature_set",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 2008,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 2025,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 2028,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 2032,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 2038,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_SIGNATURE->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_SIGNATURE\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 2046,
+   "function": "verify_envelope_signatures",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 2475,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2480,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2489,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2491,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2493,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2495,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2508,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2512,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2514,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2525,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2541,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2543,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2546,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2560,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2562,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2575,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2578,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2582,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2595,
+   "function": "compile_script_policy",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2626,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2634,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2638,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2645,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2649,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2652,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2656,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2658,
+   "function": "_read_push",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2770,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2777,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2785,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2794,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2796,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2800,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2802,
+   "function": "parse_name_output",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\") from exc"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2814,
+   "function": "parse_name_new_prefix",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2817,
+   "function": "parse_name_new_prefix",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2820,
+   "function": "parse_name_new_prefix",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_SCRIPT_UNSUPPORTED\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2873,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2875,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2891,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2907,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2926,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2938,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2941,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2945,
+   "function": "encode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2963,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 2967,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 3010,
+   "function": "decode_opreturn",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 3031,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 3036,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\") from exc"
+  },
+  {
+   "op": "wrong-code",
+   "line": 3038,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 3045,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 3059,
+   "function": "decode_opreturn_with_criticality",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "raise ValueError(\"CHAIN_FRAME_INVALID\")"
+  },
+  {
+   "op": "wrong-code",
+   "line": 3467,
+   "function": "check_guardian_policy_integers",
+   "code": "WIRE_INTEGER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_INTEGER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3470,
+   "function": "check_guardian_policy_integers",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3473,
+   "function": "check_guardian_policy_integers",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3476,
+   "function": "check_guardian_policy_integers",
+   "code": "WIRE_INTEGER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_INTEGER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3508,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3510,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_KEY->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_KEY\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3514,
+   "function": "check_guardian_policy_consistency",
+   "code": "ORIGIN_UNVERIFIED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"ORIGIN_UNVERIFIED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3525,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3527,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3531,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_INTEGER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_INTEGER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3537,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3539,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3552,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_INTEGER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_INTEGER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3554,
+   "function": "check_guardian_policy_consistency",
+   "code": "ORIGIN_UNVERIFIED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"ORIGIN_UNVERIFIED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3559,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3561,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3565,
+   "function": "check_guardian_policy_consistency",
+   "code": "WIRE_MEMBER->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"WIRE_MEMBER\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3574,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 3576,
+   "function": "check_guardian_policy_consistency",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4298,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4301,
+   "function": "verify_segwit_name_update_proof",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4305,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4320,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4323,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4329,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4343,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4347,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4350,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4364,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4366,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4376,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4384,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4388,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4395,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4397,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4417,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4422,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4424,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4441,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4443,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4449,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4452,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4460,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4466,
+   "function": "verify_segwit_name_update_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4521,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4524,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4528,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4533,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4543,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4551,
+   "function": "_verify_p2wsh_multisig_witness",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4581,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4583,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"CHAIN_SCRIPT_UNSUPPORTED\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4587,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4589,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4603,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4606,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4612,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4625,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4628,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4631,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4639,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4641,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4659,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4664,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4666,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4680,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4686,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  },
+  {
+   "op": "wrong-code",
+   "line": 4690,
+   "function": "verify_legacy_firstupdate_proof",
+   "code": "TICKET_PROOF_INVALID->WIRE_JSON",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only",
+   "text": "return False, \"TICKET_PROOF_INVALID\""
+  }
+ ]
+}

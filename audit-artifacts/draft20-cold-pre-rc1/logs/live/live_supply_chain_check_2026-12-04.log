@@ -1,0 +1,101 @@
+# live supply-chain check at 2026-12-04T17:41:09Z; repo=seallink-spec-draft20-cold-pre-rc1-4ada8464; bodies -> /tmp/claude-1001/s/391411962084/scratchpad/d20/live/bodies
+
+## 1. Release bundles: seallink.org vs GitHub Release
+--- v1.0.0-draft.20 .md: GitHub asset sha256 curl=91a5ad385e17183c urllib=91a5ad385e17183c size=1425974 | .sha256 asset=91a5ad385e17183c | gh API digest=91a5ad385e17183c
+    site: curl(no -L) HTTP 200 size=1425974 location=- cache-control=public, max-age=31536000, immutable
+    site: curl -L HTTP 200 redirects=0 final=https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md type=text/markdown; charset=utf-8 sha256=91a5ad385e17183c size=1425974
+    site: urllib HTTP 200 redirects=0 sha256=91a5ad385e17183c size=1425974 | urllib default UA HTTP 403 sha256=2938e9f128418095
+OK        v1.0.0-draft.20 .md: GitHub asset identical via curl and urllib  [91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a]
+OK        v1.0.0-draft.20 .md: GitHub asset matches its published .sha256 asset
+OK        v1.0.0-draft.20 .md: GitHub asset matches GitHub API digest
+OK        v1.0.0-draft.20 .md: seallink.org literal URL answers HTTP 200 without following redirects
+OK        v1.0.0-draft.20 .md: seallink.org (curl -L) byte-identical to GitHub asset  [site=91a5ad385e17183c gh=91a5ad385e17183c sizes 1425974/1425974]
+OK        v1.0.0-draft.20 .md: seallink.org (urllib) byte-identical to GitHub asset  [site=91a5ad385e17183c gh=91a5ad385e17183c sizes 1425974/1425974]
+DEVIATION v1.0.0-draft.20 .md: seallink.org (urllib, default Python UA) byte-identical to GitHub asset  [HTTP 403 site=2938e9f128418095]
+--- v1.0.0-draft.20 .html: GitHub asset sha256 curl=e4fc912fcd766b5c urllib=e4fc912fcd766b5c size=1958056 | .sha256 asset=e4fc912fcd766b5c | gh API digest=e4fc912fcd766b5c
+    site: curl(no -L) HTTP 308 size=0 location=/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20 cache-control=public, max-age=31536000, immutable
+    site: curl -L HTTP 200 redirects=1 final=https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20 type=text/html; charset=utf-8 sha256=e4fc912fcd766b5c size=1958056
+    site: urllib HTTP 200 redirects=1 sha256=e4fc912fcd766b5c size=1958056 | urllib default UA HTTP 403 sha256=2938e9f128418095
+OK        v1.0.0-draft.20 .html: GitHub asset identical via curl and urllib  [e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311]
+OK        v1.0.0-draft.20 .html: GitHub asset matches its published .sha256 asset
+OK        v1.0.0-draft.20 .html: GitHub asset matches GitHub API digest
+DEVIATION v1.0.0-draft.20 .html: seallink.org literal URL answers HTTP 200 without following redirects  [HTTP 308 -> /releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20]
+OK        v1.0.0-draft.20 .html: seallink.org (curl -L) byte-identical to GitHub asset  [site=e4fc912fcd766b5c gh=e4fc912fcd766b5c sizes 1958056/1958056]
+OK        v1.0.0-draft.20 .html: seallink.org (urllib) byte-identical to GitHub asset  [site=e4fc912fcd766b5c gh=e4fc912fcd766b5c sizes 1958056/1958056]
+DEVIATION v1.0.0-draft.20 .html: seallink.org (urllib, default Python UA) byte-identical to GitHub asset  [HTTP 403 site=2938e9f128418095]
+--- v1.0.0-draft.19 .md: GitHub asset sha256 curl=fbd4d8a018cae806 urllib=fbd4d8a018cae806 size=1325925 | .sha256 asset=fbd4d8a018cae806 | gh API digest=fbd4d8a018cae806
+    site: curl(no -L) HTTP 200 size=1325925 location=- cache-control=public, max-age=31536000, immutable
+    site: curl -L HTTP 200 redirects=0 final=https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.md type=text/markdown; charset=utf-8 sha256=fbd4d8a018cae806 size=1325925
+    site: urllib HTTP 200 redirects=0 sha256=fbd4d8a018cae806 size=1325925 | urllib default UA HTTP 403 sha256=2938e9f128418095
+OK        v1.0.0-draft.19 .md: GitHub asset identical via curl and urllib  [fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed]
+OK        v1.0.0-draft.19 .md: GitHub asset matches its published .sha256 asset
+OK        v1.0.0-draft.19 .md: GitHub asset matches GitHub API digest
+OK        v1.0.0-draft.19 .md: GitHub asset equals the SHA-256 stated in the brief (fbd4d8a018cae806…)
+OK        v1.0.0-draft.19 .md: seallink.org copy equals the SHA-256 stated in the brief
+OK        v1.0.0-draft.19 .md: seallink.org literal URL answers HTTP 200 without following redirects
+OK        v1.0.0-draft.19 .md: seallink.org (curl -L) byte-identical to GitHub asset  [site=fbd4d8a018cae806 gh=fbd4d8a018cae806 sizes 1325925/1325925]
+OK        v1.0.0-draft.19 .md: seallink.org (urllib) byte-identical to GitHub asset  [site=fbd4d8a018cae806 gh=fbd4d8a018cae806 sizes 1325925/1325925]
+DEVIATION v1.0.0-draft.19 .md: seallink.org (urllib, default Python UA) byte-identical to GitHub asset  [HTTP 403 site=2938e9f128418095]
+--- v1.0.0-draft.19 .html: GitHub asset sha256 curl=193c00a2cc646bb2 urllib=193c00a2cc646bb2 size=1825689 | .sha256 asset=193c00a2cc646bb2 | gh API digest=193c00a2cc646bb2
+    site: curl(no -L) HTTP 308 size=0 location=/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19 cache-control=public, max-age=31536000, immutable
+    site: curl -L HTTP 200 redirects=1 final=https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19 type=text/html; charset=utf-8 sha256=193c00a2cc646bb2 size=1825689
+    site: urllib HTTP 200 redirects=1 sha256=193c00a2cc646bb2 size=1825689 | urllib default UA HTTP 403 sha256=2938e9f128418095
+OK        v1.0.0-draft.19 .html: GitHub asset identical via curl and urllib  [193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99]
+OK        v1.0.0-draft.19 .html: GitHub asset matches its published .sha256 asset
+OK        v1.0.0-draft.19 .html: GitHub asset matches GitHub API digest
+DEVIATION v1.0.0-draft.19 .html: seallink.org literal URL answers HTTP 200 without following redirects  [HTTP 308 -> /releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19]
+OK        v1.0.0-draft.19 .html: seallink.org (curl -L) byte-identical to GitHub asset  [site=193c00a2cc646bb2 gh=193c00a2cc646bb2 sizes 1825689/1825689]
+OK        v1.0.0-draft.19 .html: seallink.org (urllib) byte-identical to GitHub asset  [site=193c00a2cc646bb2 gh=193c00a2cc646bb2 sizes 1825689/1825689]
+DEVIATION v1.0.0-draft.19 .html: seallink.org (urllib, default Python UA) byte-identical to GitHub asset  [HTTP 403 site=2938e9f128418095]
+
+## 2. Schema $id endpoints vs the signed tag
+    chainview: HTTP 200 content-type=application/schema+json; charset=utf-8 nosniff=nosniff cors=* cache-control=public, max-age=31536000, immutable sha256=b15f22b54d26fc01b9e82d4b864ce83ef438e58afd89cad1f48ea4bb0232a057
+OK        chainview.schema.json identical via urllib
+OK        v1.0.0-draft.20: all 16 schema endpoints HTTP 200, JSON content-type, byte-identical to the tag, $id == URL
+OK        v1.0.0-draft.19: all 16 schema endpoints HTTP 200, JSON content-type, byte-identical to the tag, $id == URL
+
+## 3. /decisions/ index
+OK        seallink.org/decisions/ renders 1.0.0-draft.20  [HTTP 200]
+OK        seallink.org/decisions/ links ADR-021-self-describing-0x13-and-0x0c-recovery.html
+OK        seallink.org/decisions/ no longer links the renamed draft.19 ADR-021 file
+    ADR-021 link: no-follow HTTP 308 location=/decisions/ADR-021-self-describing-0x13-and-0x0c-recovery; -L HTTP 200 size=16371
+OK        ADR-021 page resolves (following redirects) and describes the 78-byte 0x0c
+OK        seallink.org/ front page shows draft.20  [cache-control=public, max-age=0, must-revalidate]
+
+## 4. Archive immutability for every GitHub release (.md and .html vs seallink.org)
+DEVIATION v1.0.0-draft.1 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 404 site=c2db3d372401eb95 gh=4017e9af71f45d3f]
+    v1.0.0-draft.1 .html: no GitHub asset (skipped)
+OK        v1.0.0-draft.2 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=1521cfe55d68b60c gh=1521cfe55d68b60c]
+    v1.0.0-draft.2 .html: no GitHub asset (skipped)
+OK        v1.0.0-draft.3 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=56ba8e4db61ad132 gh=56ba8e4db61ad132]
+DEVIATION v1.0.0-draft.3 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=08c07aefb61c83a2 gh=0dc35c8a41fb04b8]
+OK        v1.0.0-draft.4 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=fa3e7cdee086693e gh=fa3e7cdee086693e]
+DEVIATION v1.0.0-draft.4 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=9be8198366a6c0a6 gh=69ddaaecc4b8da2e]
+OK        v1.0.0-draft.5 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=25834330a34f387c gh=25834330a34f387c]
+DEVIATION v1.0.0-draft.5 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=325b6dd9d54cd6fc gh=f61ec726195d08fc]
+OK        v1.0.0-draft.6 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=28ebc7a7fc2468d5 gh=28ebc7a7fc2468d5]
+DEVIATION v1.0.0-draft.6 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=3c4ce23114c4ae9b gh=5e9e7997819b932c]
+OK        v1.0.0-draft.7 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=63d8024a2cec9f6f gh=63d8024a2cec9f6f]
+DEVIATION v1.0.0-draft.7 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=9e7472daaf02e14a gh=ddbcfebcf1d20719]
+OK        v1.0.0-draft.8 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=a216078c96d1e735 gh=a216078c96d1e735]
+OK        v1.0.0-draft.8 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=ea9ec0c35e7a3dbd gh=ea9ec0c35e7a3dbd]
+OK        v1.0.0-draft.9 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=e768c522824f4c95 gh=e768c522824f4c95]
+OK        v1.0.0-draft.9 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=a71ee4d59f43987c gh=a71ee4d59f43987c]
+OK        v1.0.0-draft.10 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=5ea3ac563af39527 gh=5ea3ac563af39527]
+OK        v1.0.0-draft.10 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=b05036af122236e9 gh=b05036af122236e9]
+OK        v1.0.0-draft.11 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=73301aaec63e2b87 gh=73301aaec63e2b87]
+OK        v1.0.0-draft.11 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=d16680654868e348 gh=d16680654868e348]
+OK        v1.0.0-draft.12 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=3525ae2ef65a084a gh=3525ae2ef65a084a]
+OK        v1.0.0-draft.12 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=90fc3f04eb6104c5 gh=90fc3f04eb6104c5]
+OK        v1.0.0-draft.13 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=31c6aaa948f64a4a gh=31c6aaa948f64a4a]
+OK        v1.0.0-draft.13 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=a3918ded4b54a372 gh=a3918ded4b54a372]
+OK        v1.0.0-draft.14 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=d0cd89c710f678be gh=d0cd89c710f678be]
+OK        v1.0.0-draft.14 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=ab1249690b1d9253 gh=ab1249690b1d9253]
+OK        v1.0.0-draft.15 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=b1ea509b093b178e gh=b1ea509b093b178e]
+OK        v1.0.0-draft.15 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=39632ceacdc72003 gh=39632ceacdc72003]
+OK        v1.0.0-draft.16 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=e0cea47fdf983c7e gh=e0cea47fdf983c7e]
+OK        v1.0.0-draft.16 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=cde540fb66e82ce0 gh=cde540fb66e82ce0]
+OK        v1.0.0-draft.18 .md: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=4650ef1987c6efc1 gh=4650ef1987c6efc1]
+OK        v1.0.0-draft.18 .html: seallink.org archive byte-identical to GitHub asset  [HTTP 200 site=77b996b06d225a7c gh=77b996b06d225a7c]
+
+LIVE-CHECK: 58 OK, 12 DEVIATION

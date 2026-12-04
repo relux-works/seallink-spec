@@ -1,0 +1,61 @@
+### seed1 gen_vectors
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Wrote vectors/wire-jcs-and-hashes.json (141291 bytes)
+Wrote vectors/ledger-scripts-and-opreturn.json (42107 bytes)
+Wrote vectors/constraints-and-schemas.json (73133 bytes)
+Wrote vectors/trace-01-mail-offline-revoke.json (57976 bytes)
+Wrote vectors/trace-02-guardian-succession-assent.json (234547 bytes)
+Wrote vectors/trace-03-delegation-pool-single-use.json (117589 bytes)
+Wrote vectors/trace-04-agent-guardian-intake.json (96952 bytes)
+Wrote vectors/refusal-coverage-matrix.json (2700599 bytes)
+Wrote vectors/security-conformance.json (94532901 bytes)
+rc=0
+### git diff after seed 1
+rc=0
+### seed42 gen_vectors
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Wrote vectors/wire-jcs-and-hashes.json (141291 bytes)
+Wrote vectors/ledger-scripts-and-opreturn.json (42107 bytes)
+Wrote vectors/constraints-and-schemas.json (73133 bytes)
+Wrote vectors/trace-01-mail-offline-revoke.json (57976 bytes)
+Wrote vectors/trace-02-guardian-succession-assent.json (234547 bytes)
+Wrote vectors/trace-03-delegation-pool-single-use.json (117589 bytes)
+Wrote vectors/trace-04-agent-guardian-intake.json (96952 bytes)
+Wrote vectors/refusal-coverage-matrix.json (2700599 bytes)
+Wrote vectors/security-conformance.json (94532901 bytes)
+rc=0
+### git diff after seed 42
+rc=0
+### seed1 vs seed42 sha
+rc=0
+### adapter self-test
+nc_rpc_adapter self_test PASS (D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + 78B 0x0c cold discovery)
+rc=0
+### regtest runner --self-check
+run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+rc=0
+### ref self-test
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+rc=0
+### verifier self-test
+Traceback (most recent call last):
+  File "/tmp/claude-1001/s/391411962084/scratchpad/d20/base/tools/seallink_verifier.py", line 37, in <module>
+    import seallink_ref as sl
+ModuleNotFoundError: No module named 'seallink_ref'
+rc=1
+### bundle --check
+OK: bundle determinism check passed (2 independent builds identical: 1425974 bytes, sha256=91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a)
+rc=0
+### bundle build
+Wrote /tmp/claude-1001/s/391411962084/scratchpad/d20/out/dist/seallink-spec-v1.0.0-draft.20.md (1425974 bytes, sha256=91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a)
+rc=0
+### site build (archive none)
+Built seallink.org static site (144 files, version=v1.0.0-draft.20, archived=0, header_rules=39, externalized_vectors=1, max_file=2,700,599 B [releases/v1.0.0-draft.20/vectors/refusal-coverage-matrix.json], bundle_sha256=91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a) -> /tmp/claude-1001/s/391411962084/scratchpad/d20/out/site-none
+rc=0
+### bundle sha
+91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  /tmp/claude-1001/s/391411962084/scratchpad/d20/out/dist/seallink-spec-v1.0.0-draft.20.md
+e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311  /tmp/claude-1001/s/391411962084/scratchpad/d20/out/site-none/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html
+rc=0
+### git status clean
+rc=0
+BASELINE2-DONE
