@@ -616,7 +616,7 @@ Reproduced on this machine (strict-semantic; all with **0 timeouts**):
 | verifier `--vectors-only` boundary / logic / wrong-code / refusal-return | 371/401, 835/985, 740/865, 1027/1345 (= 2973/3596, 82.7 %) | **identical** |
 | ref `--vectors-only` all | 516/1223 (42.2 %) | **identical** (22 exceptions counted as not killed) |
 | ref full all, adapter full all, verifier full boundary | 1223/1223, 167/167, 401/401 | **identical** |
-| verifier full wrong-code / refusal-return / logic | 865/865, 1345/1345, 985/985 | 865/865 wrong-code and 1345/1345 refusal-return **identical**; logic: local re-run still in progress at commit time (the GitHub Release and CI jobs for this commit were green) |
+| verifier full wrong-code / refusal-return / logic | 865/865, 1345/1345, 985/985 | **identical**. With the rows above, the complete full-mode audit reproduces at 4986/4986, 0 exceptions, 0 timeouts |
 
 Gate behaviour (`work/lead/check_mutation_gate_enforcement.py`, real `mutation_audit.py` on altered copies of `floor.json`):
 
@@ -681,7 +681,7 @@ Each item names how it was checked. Details are in §7 and in the slice reports.
   - The bundle and site builds are deterministic and equal the GitHub assets and seallink.org.
 - **Live evidence.** I parsed the 19/19 provenance transactions with my own parser and re-ran the live two-node nc28.0 regtest independently: 1350.74 s, tip 1320, **209/209 verdict leaves identical**. `SHA256SUMS` and the 21/21 artifact pins match. The p2a-regtest is unchanged since draft.2 and its hashes match.
 - **Mutation audit.**
-  - Every published number reproduces exactly: verifier vectors-only 2973/3596, ref vectors-only 516/1223, ref full 1223/1223, adapter 167/167, and verifier full boundary 401/401, wrong-code 865/865 and refusal-return 1345/1345, all with 0 timeouts.
+  - Every published number reproduces exactly: verifier vectors-only 2973/3596, ref vectors-only 516/1223, ref full 1223/1223, adapter 167/167, and and the complete full-mode audit (verifier 3596/3596 across all four modes, ref 1223/1223, adapter 167/167 = 4986/4986), all with 0 timeouts.
   - The gate's floor and timeout enforcement works (T1–T4).
   - `--vectors-only` is pure: no self-tests or meta-tests run.
   - The four named AST blind spots are closed.
@@ -791,7 +791,6 @@ Draft.19 MEDIUM/LOW items in other slices are tracked in each slice's §5.
 - **Limits.**
   - The GitHub runner itself (Python 3.12) and the Cloudflare deploy were not executed locally.
   - The `p2a-regtest` script was not re-run: it needs `coincurve` and the upstream test framework; its behaviour is covered by live Trace 03.
-  - Verifier full-mode `logic` (985 sites) was still running locally at commit time; its result is taken from the green GitHub Release and CI runs.
   - Reviewers' "not covered" lists are in their reports.
   - Branch-protection settings beyond what a push-level token can read were not observable.
 
