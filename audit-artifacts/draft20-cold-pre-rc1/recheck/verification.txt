@@ -1,0 +1,392 @@
+Independent audit verification record, 2026-12-04 UTC
+Target e28f381ac290cb6ac3a0d2368449585fa0393f85 / tree a8a424f6f69c564cd4e9e0e4abc1fa869be6ca64.
+$SCRATCH denotes the isolated task scratch root. Command recipes are in REPORT.md. Local, hosted, and public endpoint evidence are separated.
+
+TOOL VERSIONS
+git version 2.53.0
+ripgrep 16.0.0 (rev 669cb4c755)
+Python 3.14.4
+GNU bash, version 5.3.9(1)-release (x86_64-pc-linux-gnu)
+curl 8.18.0 (x86_64-pc-linux-gnu) libcurl/8.18.0 OpenSSL/3.5.5 zlib/1.3.1 brotli/1.2.0 zstd/1.5.7 libidn2/2.3.8 libpsl/0.21.2 libssh2/1.11.1 nghttp2/1.68.0 librtmp/2.3 mit-krb5/1.22.1 OpenLDAP/2.6.10
+
+FRESH SPECLINT full
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+seallink_verifier self_test PASS (22 Wave-2/4/6 regression & mutation-audit suites: D18 + D19 + D20-DEC-1..10 + D20-FIX-01..40)
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 10/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows -> $SCRATCH/execution/tmp/full.ndjson (sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+PASS: 0 errors.
+
+FRESH SPECLINT vo
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows -> $SCRATCH/execution/tmp/vo.ndjson (sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+PASS: 0 errors.
+
+COMPARE
+full.ndjson: 2857 rows; 424757 bytes; SHA256 82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87
+vo.ndjson: 2857 rows; 424757 bytes; SHA256 82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87
+Fresh full vs vectors-only cmp exit 0. Existing /tmp/full.ndjson and /tmp/vo.ndjson matched the corresponding fresh files.
+
+PYTHON CODE-OBJECT CALL COUNTS full
+suite entries {'seallink_ref.self_test': 1, 'seallink_verifier.self_test': 1, 'nc_rpc_adapter.self_test': 1, 'build_security_suite.run_verifier_mutation_tests': 1}
+
+PYTHON CODE-OBJECT CALL COUNTS vo
+suite entries {'seallink_ref.self_test': 0, 'seallink_verifier.self_test': 0, 'nc_rpc_adapter.self_test': 0, 'build_security_suite.run_verifier_mutation_tests': 0}
+
+ENUMERATION / ROW CONTRACT
+{'id': 'predicate_matches#eq-str-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}
+{'id': 'predicate_matches#in-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}
+{'id': 'predicate_matches#not-in-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}
+{'id': 'predicate_matches#prefix-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}
+{'id': 'predicate_matches#suffix-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}
+{'id': 'predicate_matches#range-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}
+{'id': 'predicate_matches#hash-eq-literal-hex-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}
+{'id': 'predicate_matches#hash-eq-fail', 'ok': True, 'refusal_code': '', 'suite': 'constraints-and-schemas.json', 'verdict': 'REFUSE'}
+ledger-scripts-and-opreturn top-level non-meta keys absent from rows: ['cpfp_anchor', 'description', 'namecoin_prefix_scripts', 'suite', 'version'] row prefixes not in top-level keys: ['namecoin_prefix_scripts.negative', 'namecoin_prefix_scripts.positive']
+merkle_batch_0x02 dict ['merkle_root', 'negative_tampered_proof', 'opreturn_hex', 'proofs', 'rule', 'sorted_digests', 'unsorted_input_digests']
+wire-jcs-and-hashes top-level non-meta keys absent from rows: ['artifact_and_log_primitives', 'description', 'suite', 'version'] row prefixes not in top-level keys: ['artifact_and_log_primitives.artifact_target_ids', 'artifact_and_log_primitives.auxpow_expected_index_goldens', 'artifact_and_log_primitives.auxpow_parent_is_auxpow_reject', 'artifact_and_log_primitives.ed25519_mixed_order_R_reject', 'artifact_and_log_primitives.fsverity_sha256_linux', 'artifact_and_log_primitives.loc_type_frames', 'artifact_and_log_primitives.log_entry_digests', 'artifact_and_log_primitives.log_id_golden', 'artifact_and_log_primitives.log_id_with_predecessor', 'artifact_and_log_primitives.pii_disclosure_golden', 'artifact_and_log_primitives.rfc9162_checkpoints_tree', 'artifact_and_log_primitives.salted_set_merkle_construction', 'artifact_and_log_primitives.smt256_fixed_depth', 'artifact_and_log_primitives.smt256_multi_leaf', 'artifact_and_log_primitives.sshsig_real_keygen', 'artifact_and_log_primitives.x25519_low_order_rejects', 'negative_signaturesets']
+device_signature_algorithms dict ['owner_command_ed25519', 'owner_command_fido2_eddsa', 'owner_command_fido2_es256', 'owner_command_p256_low_s', 'owner_command_ssh_ed25519',
+artifact_and_log_primitives dict ['artifact_target_ids', 'auxpow_expected_index_goldens', 'auxpow_parent_is_auxpow_reject', 'ed25519_mixed_order_R_reject', 'fsverity_sha256_
+constraints-and-schemas top-level non-meta keys absent from rows: ['description', 'suite', 'version'] row prefixes not in top-level keys: []
+samples in expected NDJSON [('jcs_negative#nonchar-fdd0', []), ('rc-wire-member', []), ('trace-01#step-1', [{'id': 'trace-01#step-1', 'ok': True, 'refusal_code': '', 'suite': 'trace-01-mail-offline-revoke.json', 'verdict': 'ADMIT'}])]
+
+STANDARDS / WIRE SIZING (python3 "$AUDIT_DIR/recheck/wire_and_inventory.py")
+16 schemas, 1760 $refs resolved offline; 10 registry files; 39 type targets resolved
+BIP340 SignatureSet.bytes 8932 policy.bytes 2160
+seallink-assent/1 74732 131072 schema ok, 8x32, max-length names and revisions
+seallink-log-revocation/1 12965 16384 schema ok, 15-key owner; 32-key role & sigs
+seallink-end/1 13034 16384 schema ok, 15-key owner; 32-key role & sigs
+seallink-grant/1 75771 131072 schema ok, 8x32, max-length names and revisions
+seallink-log-reinstatement/1 13065 16384 schema ok, 15-key owner; 32-key role & sigs
+seallink-termination/1 74620 131072 schema ok, 8x32, max-length names and revisions
+seallink-statement/1 75185 131072 schema ok, 8x32, max-length names and revisions
+missing size witnesses []
+8x32 approval overhead excluding payload bytes 74107
+OP_RETURN 0x0c {'script_hex': 78}
+OP_RETURN 0x13 {'script_hex': 82}
+OP_RETURN 0x0c {'script_hex': 78}
+OP_RETURN 0x13 {'script_hex': 82}
+single SPV field maxima together 4400000 page 4194304 excess before overhead 205696
+ADR inventory 38 relative links missing []
+ADR header full rule IDs: 66 references; 58 distinct; all explicit full rule IDs in ADR text found in spec/profile corpus
+
+CHAINVIEW: counts and first observations per class (occurrences, not distinct chains; repeated examples omitted)
+sixBlock no violation security-conformance.json/d19-mc1-tx-confirmed-height-zero-admit/inputs/chain ADMIT tip 10 MTP 1795220010 block_times {'0': 1795214010, '10': 1795220010} time-bearing tx [(0, 1795214010)]
+snapshot occurrences {'abi-negative': 17, 'other': 1681, 'positive': 636, 'admitting': 624, 'trace': 12} distinct by canonical content 1592
+abi-negative ABI 17 : [('constraints-and-schemas.json/negative_chainview_schema_fixtures/0/object', 'ABI_NEG', [':required']), ('constraints-and-schemas.json/negative_chainview_schema_fixtures/1/object', 'ABI_NEG', [':required'])]
+abi-negative blockBinding 6 : [('constraints-and-schemas.json/negative_chainview_schema_fixtures/7/object', 'ABI_NEG', ['44cf1939116c90306bed5532d23f104204e7fdd3417335da901bb807ac531594']), ('constraints-and-schemas.json/negative_chainview_schema_fixtures/11/object', 'ABI_NEG', ['f7683ce56c5c471398e044f575709a38b1a5a7c0c2c5888ef2e6d7e55fa1c24e'])]
+abi-negative bracket 3 : [('constraints-and-schemas.json/negative_chainview_schema_fixtures/5/object', 'ABI_NEG', ['68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7']), ('constraints-and-schemas.json/negative_chainview_schema_fixtures/8/object', 'ABI_NEG', ['68f55cbcc943c7a84f6dd71a6d00b28b708846d2b1333ffd619de03e52b1f2d7'])]
+other blockBinding 3 : [('security-conformance.json/d17-bs4-orphan-issuance-block-hash-refuse/inputs/chain', 'REFUSE', ['33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193']), ('security-conformance.json/d19-mc1-tx-confirmed-height-gt-tip-refuse/inputs/chain', 'REFUSE', ['5c2297b0a22c0c7f3bd4612e28be995c7176e99305a6748fc46e5948c4ae0f50'])]
+other bracket 9 : [('refusal-coverage-matrix.json/CHAIN_OBSERVATION_VOID/inputs/chain', 'REFUSE', ['rebracket']), ('security-conformance.json/bnd-chain-obs-bracket-tip-mismatch-refuse/inputs/chain', 'REFUSE', ['ad031c77e07c66cd82e962346a38bfc8d2f5c6236c6cb02fee9bde180e19d823'])]
+other decreasingMtp 68 : [('security-conformance.json/d9-b1-ward-assent-0x0b-grant-hc-exact-refuse/inputs/chain', 'REFUSE', ['(748600, 748980)']), ('security-conformance.json/d9-b1-ward-assent-0x0b-grant-hc-plus-1-refuse/inputs/chain', 'REFUSE', ['(748600, 748980)'])]
+other inputWithoutMark 48 : [('security-conformance.json/branch-inv-contract-seal-spent/inputs/chain', 'REFUSE', ['13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1->fdef436aece08ec7b5068ea4954c5e9b2bd5385a4cc1c263fd909c5572489c70']), ('security-conformance.json/branch-inv-recipient-name-no-nostr/inputs/chain', 'REFUSE', ['13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1->6691a49d693c0b7d165bab7b500d2984a45c55a2308b1b2c90e8de6fb83b9c9b'])]
+other markWithoutInput 27 : [('refusal-coverage-matrix.json/GRANT_ROW_INVALID/inputs/chain', 'REFUSE', ['d57215d50aab63c9fb581eb7e31aa4af7c47f01b3521a9a5f2390b25cf443bf1:0->3fc65c4ae7c9919c275f51f490ba9c66f0135473309ba925a5993a5d910fcb47']), ('refusal-coverage-matrix.json/ORIGIN_STATUS_INCOMPLETE/inputs/chain', 'REFUSE', ['5ba988437a3cec55395dbc134cdc3a41be7b6f3ae933639457bae3cbcb33ddca:0->b95481e8fdb46d3447ce114c5ab7a8be8113b2d5493518eec498b8c6872d6454'])]
+other sameHeightMtp 63 : [('security-conformance.json/d10-b2-bearer-0x0b-exact-hc-live-and-persisted-refuse/inputs/steps/1/chain', 'REFUSE', ['(750004, [1795215000, 1795220000])']), ('security-conformance.json/d10-m1-grant-0x0b-exact-hc-live-and-persisted-refuse/inputs/steps/0/chain', 'REFUSE', ['(750010, [1795215000, 1795220000])'])]
+other sixBlockMtp 1677 : [('refusal-coverage-matrix.json/ACTION_UNSUPPORTED/inputs/chain', 'REFUSE', ['(748000, 1795220000, 749000, 1795220000, 166)']), ('refusal-coverage-matrix.json/ARTIFACT_POLICY_DENIED/inputs/chain', 'REFUSE', ['(748000, 1795220000, 749000, 1795220000, 166)'])]
+other spendsMempool 1 : [('security-conformance.json/d19-mc6-term-0x08-seal-missing-refuse/inputs/chain', 'REFUSE', ['466077a0bc2d271a7cb6ac16e75b1c066c47977713eae8c4ee51d5c84cb2aa16'])]
+other temporal 4 : [('security-conformance.json/branch-inv-contract-seal-spent/inputs/chain', 'REFUSE', ['fdef436aece08ec7b5068ea4954c5e9b2bd5385a4cc1c263fd909c5572489c70']), ('security-conformance.json/d8-mk-h6-linkage-future-block-refuse/inputs/chain', 'REFUSE', ['13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf'])]
+other unmaterializedSpender 35 : [('refusal-coverage-matrix.json/GRANT_ROW_STOPPED/inputs/chain', 'REFUSE', ['e25ce5c5e9a0dd5a51ef4dc4c043f9cff5c06331e37cb3430b7a8da3f5430b6a:0->eade33b24804fb56e42ebb6f14e4c403ab8a54edfe43f78fd7d3211a322bdae0']), ('refusal-coverage-matrix.json/SEAL_SPENT/inputs/chain', 'REFUSE', ['13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:0->63f0a5b554e63e3c2b23ee148596840175f86311f5123403810c282288469705'])]
+positive sixBlockMtp 635 : [('security-conformance.json/disposer-rotation-with-new-vacant-admits/inputs/chain', 'ADMIT_WARD', ['(748000, 1795220000, 748500, 1795220000, 83)']), ('security-conformance.json/emancipation-handover-completed-admits-autonomous/inputs/chain', 'ADMIT_AUTONOMOUS', ['(748000, 1795220000, 748500, 1795220000, 83)'])]
+positive unmaterializedSpender 2 : [('security-conformance.json/d10-h4-auth-before-close-and-policy-scoped-successor-survival/inputs/steps/3/chain', 'ADMIT', ['13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1->33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193']), ('security-conformance.json/d10-h4-auth-before-close-and-policy-scoped-successor-survival/inputs/steps/5/chain', 'ADMIT', ['13ba8c1099dcd48c609c62445f503cddceb3cf871f6ba32ee8aba91b3467a3cf:1->33425504179ee36cecd2de7261e4951d1f7b208afc1f823237df169f15bbc193'])]
+
+REGTEST GENESIS SOURCE
+https://raw.githubusercontent.com/namecoin/namecoin-core/nc28.0/src/kernel/chainparams.cpp
+727 genesis = CreateTestnetGenesisBlock(1296688602, 2, 0x207fffff, 1, 50 * COIN);
+729 assert(consensus.hashGenesisBlock == uint256{"0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"});
+
+OFFLINE TRACE SELFCHECK
+run_traces_regtest offline --self-check PASS (AST sl/sv/nca + refusal-code registry + 82B 0x13 + D17-B15 branch + Trace 01/08 gates + SHA256SUMS + artifact_sha256 + 19/19 raw-tx provenance verified)
+
+sha256sum -c SHA256SUMS: traces
+observed-traces.json: OK
+trace-07-tier2-spv-fixture.json: OK
+
+sha256sum -c SHA256SUMS: P2A
+README.md: OK
+p2a_peer.py: OK
+observed-result.json: OK
+
+TRACE RECORDINGS: opcode, output index, independently recomputed non-witness txid, script bytes
+0x01 0 8bc8d34a061352b9eabad90051f065012d1276a072726831730e53b723ec1b45 42
+0x02 0 4781e979f7f868f00d7ba5dc36832451c73aa3ed51147a9f5de14a0d975c66bd 42
+0x03 0 793aab5533db598cf66aa414770ffe571d12a9c4f1c5300f3b8ea04c8346acb2 42
+0x04 0 779822b5b83b20d739b0bf365886b516c96baa1c1f1985800d89bfdbb71507c8 42
+0x05 0 9caacd155290fb633b56508b1934457bbd5540065fb2809b65fb4be319dec357 42
+0x07 0 3e26a0bb7f80139cc9b2047ec0d21096ec9ed9c9e5e6da7469d1fef84a33919a 42
+0x08 0 f89509e5a7de0a083ace83bd873188ece4f9b68fe4abf984f53862587a2066a7 42
+0x09 0 337663d7bf163b885415e8ccf3c560e24e963e8d8d74c0dd0c62d710f4792cba 42
+0x0a 0 b6da32f30d1f2d7efa37339ee40ff8bc6f793161e3efc1ed1df03d5b20ed6d95 42
+0x0b 1 f7cbf68e04f6d3aff29f753774f7e6c7ce218b0fbf57be7608e14b4f0c939277 50
+0x0c 0 a8e7c970923c48799bd21082723024c7026c773f15898e73e16906252b09aea3 78
+0x0d 0 3ca250a4c047d8823b9585e85aedc05329bfcd94ac221ed803a001f6e9cc14a2 42
+0x0e 1 6e883e5aa820eab39e1486406687287959c9f1f4d9e573df4e8aca52dc1971ef 42
+0x0f 2 6d67f0579fe8b808d9ed81abc48fb7edb74d40e450752f3e129402c22ccfbd7e 42
+0x10 1 192c21fd252e5811e5bb951864e445293dc0c73f32681bb2e4a322a0fbae7086 42
+0x11 0 32bc2fa3616c8d6200348130407ed227cb1406425952880879e3d9cf11a8beb6 42
+0x12 1 b030b6b9a5ba5a5431f216fdbcdd9a54ff6279433057153d572b045be8ee4f98 42
+0x13 2 a2814e7778796166b911d7ddf16ce3d9fae830b49e41e701d53dd597f370a9e8 82
+0x14 0 2da0c168956c71d2b4fe9246c15e65ea7027b2ea668f428cd0a6b312f8b2a74f 42
+artifact_sha256=21/21, raw txid/SLNK action/vout/value=19/19
+P2A evidence: min relay fee not met ; anchor value 100000 sat; size 2
+
+LOCAL MUTATION SITE INVENTORY
+Enumerated 4986 mutation sites [target=all, mode=all]:
+  * tools/nc_rpc_adapter.py      | boundary       : 60
+  * tools/nc_rpc_adapter.py      | logic          : 74
+  * tools/nc_rpc_adapter.py      | refusal-return : 33
+  * tools/seallink_ref.py        | boundary       : 300
+  * tools/seallink_ref.py        | logic          : 248
+  * tools/seallink_ref.py        | refusal-return : 493
+  * tools/seallink_ref.py        | wrong-code     : 182
+  * tools/seallink_verifier.py   | boundary       : 401
+  * tools/seallink_verifier.py   | logic          : 985
+  * tools/seallink_verifier.py   | refusal-return : 1345
+  * tools/seallink_verifier.py   | wrong-code     : 865
+
+LOCAL DRIVER CONTROLS (controlled outcomes plus bounded fork deadline; not a full matrix rerun)
+AST boundary 2 >->>=
+AST boundary 2 >->>=
+AST logic 2 and->or
+AST logic 3 or->and
+AST refusal-return 6 WIRE_JSON
+AST refusal-return 7 REFUSE(dynamic)
+AST wrong-code 6 WIRE_JSON->WIRE_SIZE
+AST wrong-code 6 WIRE_SIZE->WIRE_JSON
+isolated fork deadline: ('timeout', 'timeout')
+published floor 84.5% exact exit 0 worker dispatch [(0, 1000, 300.0)] stderr
+84.4% under published floor exit 1 worker dispatch [(0, 1000, 300.0)] stderr ERROR: conformance/floor.json mutation_min_kill_pct violated for (verifier, logic, vectors_only=True): actual=84.40% < floor=84.50%.
+984 sites under 985 minimum exit 1 worker dispatch [] stderr ERROR: conformance/floor.json mutation site floor violated for (verifier, logic): actual=984 < min=985.
+persistent timeout despite 99.9% kills exit 1 worker dispatch [(0, 1000, 300.0), (999, 1, 600.0)] stderr ERROR: 1 mutation timeout(s) persisted after serial retry — infrastructure failure (hard gate requires timeout == 0).
+transient recovered timeout exit 0 worker dispatch [(0, 1000, 300.0), (999, 1, 600.0)] stderr
+missing operator threshold (fallback to all=82.5%) exit 0 worker dispatch [(0, 1000, 300.0)] stderr
+missing mandatory site threshold exit 0 worker dispatch [(0, 984, 300.0)] stderr
+
+UNCHANGED WORKER WITNESS; command in report, exit 1
+verifier: trace-01-mail-offline-revoke.json: semantic_fail Missing vectors/refusal-coverage-matrix.json
+verifier: trace-02-guardian-succession-assent.json: semantic_fail Missing vectors/refusal-coverage-matrix.json
+verifier: trace-03-delegation-pool-single-use.json: semantic_fail Missing vectors/refusal-coverage-matrix.json
+verifier: trace-04-agent-guardian-intake.json: semantic_fail Missing vectors/refusal-coverage-matrix.json
+verifier: security-case control: survived
+ref: reference golden suites: semantic_fail Missing vectors/refusal-coverage-matrix.json
+5/6 unchanged controls incorrectly classified
+
+BOUNDED REAL WORKER SAMPLE; actual covered-site hints, unchanged source baseline separately measured
+verifier covered site categories Counter({'other': 2646, 'mixed_trace': 508, 'trace_only': 4})
+actual worker verifier trace_only 2801 evaluate_single_use_seal refusal-return CHAIN_DEPTH_INSUFFICIENT None units 1 [('trace', 'trace-03-delegation-pool-single-use.json')] extra False => semantic_fail trace-03 step_a failed: got ('ADMIT', None)
+actual worker verifier trace_only 2801 evaluate_single_use_seal wrong-code CHAIN_DEPTH_INSUFFICIENT->WIRE_JSON 39 units 1 [('trace', 'trace-03-delegation-pool-single-use.json')] extra False => semantic_fail trace-03 step_a failed: got ('REFUSE', 'WIRE_JSON')
+actual worker verifier trace_only 7999 verify_ward_approvals refusal-return GUARDIAN_INACTIVE None units 1 [('trace', 'trace-02-guardian-succession-assent.json')] extra False => semantic_fail trace-02 'former-halted-guardian-refused': expected (REFUSE, GUARDIAN_INACTIVE), got (REFUSE, WIRE_SIGNATURE)
+actual worker verifier trace_only 7999 verify_ward_approvals wrong-code GUARDIAN_INACTIVE->WIRE_JSON 31 units 1 [('trace', 'trace-02-guardian-succession-assent.json')] extra False => semantic_fail trace-02 'former-halted-guardian-refused': expected (REFUSE, GUARDIAN_INACTIVE), got (REFUSE, WIRE_JSON)
+actual worker verifier mixed_trace 6399 _abort_rec_invalid refusal-return ORIGIN_BINDING_INVALID None units 2 [('sec', 1971), ('trace', 'trace-02-guardian-succession-assent.json')] extra False => semantic_fail security-conformance 'd19-mc3-em-state3-lockout-uncompilable-latest-owner': expected ('REFUSE', 'ORIGIN_BINDING_INVALID'), got ('REFUSE', 'O
+actual worker verifier mixed_trace 6399 _abort_rec_invalid wrong-code ORIGIN_BINDING_INVALID->WIRE_JSON 24 units 2 [('sec', 1971), ('trace', 'trace-02-guardian-succession-assent.json')] extra False => semantic_fail security-conformance 'd19-mc3-em-state3-lockout-uncompilable-latest-owner': expected ('REFUSE', 'ORIGIN_BINDING_INVALID'), got ('REFUSE', 'W
+actual worker verifier mixed_trace 8090 verify_ward_approvals refusal-return GUARDIAN_QUORUM_UNMET None units 2 [('sec', 123), ('trace', 'trace-04-agent-guardian-intake.json')] extra False => semantic_fail security-conformance 'branch-ward-event-class-downgrade-with-full-quorum': expected ('REFUSE', 'GUARDIAN_QUORUM_UNMET'), got ('ADMIT', None)
+actual worker verifier mixed_trace 8090 verify_ward_approvals wrong-code GUARDIAN_QUORUM_UNMET->WIRE_JSON 27 units 2 [('sec', 123), ('trace', 'trace-04-agent-guardian-intake.json')] extra False => semantic_fail security-conformance 'branch-ward-event-class-downgrade-with-full-quorum': expected ('REFUSE', 'GUARDIAN_QUORUM_UNMET'), got ('REFUSE', 'WIR
+ref covered site categories Counter({'mixed_goldens': 208, 'other': 207, 'mixed_trace': 166, 'goldens_only': 67})
+actual worker ref goldens_only 1364 _cbor_consume_item boundary >->>= 19 units 0 [] extra True => semantic_fail Missing vectors/refusal-coverage-matrix.json
+actual worker ref mixed_trace 2517 compile_script_policy refusal-return CHAIN_SCRIPT_UNSUPPORTED None units 4 [('sec', 199), ('sec', 480), ('sec', 1915)] extra True => semantic_fail security-conformance 'd8-r3-b4-unsorted-both-of-2-refuse': expected ('REFUSE', 'CHAIN_SCRIPT_UNSUPPORTED'), got ('ADMIT', None)
+actual worker ref mixed_trace 2517 compile_script_policy wrong-code CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON 34 units 4 [('sec', 199), ('sec', 480), ('sec', 1915)] extra True => semantic_fail Missing vectors/refusal-coverage-matrix.json
+
+IDENTICAL REF LINE-1364 BOUNDARY MUTANT: COMPLETE PORTABLE SUITE
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 0/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows -> $SCRATCH/execution/tmp/tmpvc4bd0dy/selected.ndjson (sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+PASS: 0 errors.
+exit 0 sha256 82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87
+
+ACTUAL TWO-SEED VECTOR REGENERATION; compare manifests and compare each run against the tag
+SEED=1
+ignore_environment 0 hash 6315484484572964344
+Wrote vectors/security-conformance.json (94532901 bytes)
+SEED=42
+ignore_environment 0 hash 7132648302782747559
+Wrote vectors/security-conformance.json (94532901 bytes)
+0194d8288758035a411c0632a9d69110b230cd5bd8fe3d2299a2898ab5effdd9  $SCRATCH/fresh-determinism/seed-1.sha
+
+VECTOR HASHES (identical for both actual seeds)
+35a2880967cb62dd8276b31620161cf4610d6f1c9e71c1c401d64f6c44cb301d  vectors/constraints-and-schemas.json
+2b09adeff74fc7c609ee0a7badf909195895dce6553bba3a5d854a4ceba6a247  vectors/ledger-scripts-and-opreturn.json
+946a7f0a52233a14c591cd004f87f425e4b0440f02f6ed4c8adb9d95ad888004  vectors/refusal-coverage-matrix.json
+c1e76a0d4f1f0d90ab59a4e1287501ad10fb8144c265af18393f74e922fb0053  vectors/security-conformance.json
+84d6ea25a226558e63a6496fc3e84dc8f91e9e7360268783265bc00d09375d8c  vectors/trace-01-mail-offline-revoke.json
+e40e174fee1d880b2d60de67ebd35246b4cef6739a84bfb4209cb23084a54118  vectors/trace-02-guardian-succession-assent.json
+c0784804efa97f529fe7d6b9387a7c8b3ca6fa6a0dcbbbe9d84e5b2a34aaf5ba  vectors/trace-03-delegation-pool-single-use.json
+7e079554127db834ca27db8854eda26c49cae4f4f422b0a18d4c846c6c57a448  vectors/trace-04-agent-guardian-intake.json
+dcf22cc58efce2cf6e781f25c1506f3cee54948c2d3df3c52334739d91801dc0  vectors/wire-jcs-and-hashes.json
+
+HOSTED RUNS AS RETURNED BY GH API FOR THE PINNED SHA
+47369125601	Release	push	v1.0.0-draft.20	completed	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601
+47369115134	CI	push	main	completed	success	https://github.com/relux-works/seallink-spec/actions/runs/47369115134
+
+HOSTED RELEASE JOBS
+145166941617	Spec Lint, Tag Signature & Executable Verifier	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145166941617
+145174697243	Honest Vectors-Only Mutation Audit (ref / all)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697243
+145174697250	Honest Vectors-Only Mutation Audit (verifier / logic)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697250
+145174697269	Honest Vectors-Only Mutation Audit (verifier / boundary)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697269
+145174697396	Honest Vectors-Only Mutation Audit (verifier / wrong-code)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697396
+145174697398	Honest Vectors-Only Mutation Audit (verifier / refusal-return)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697398
+145174697437	Mutation Audit (ref / boundary)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697437
+145174697459	Mutation Audit (adapter / boundary)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697459
+145174697515	Mutation Audit (adapter / refusal-return)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697515
+145174697529	Mutation Audit (verifier / boundary)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697529
+145174697531	Mutation Audit (adapter / logic)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697531
+145174697573	Mutation Audit (ref / refusal-return)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697573
+145174697596	Mutation Audit (verifier / wrong-code)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697596
+145174697636	Mutation Audit (verifier / logic)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697636
+145174697657	Mutation Audit (ref / wrong-code)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697657
+145174697661	Mutation Audit (ref / logic)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697661
+145174697739	Mutation Audit (verifier / refusal-return)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145174697739
+145220794550	Bundle & Publish Release	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145220794550
+145220987726	Deploy seallink.org (Post-Gate) / Verify Signed Tag & Build seallink.org Static Site (No Secrets)	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145220987726
+145222842680	Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	success	https://github.com/relux-works/seallink-spec/actions/runs/47369125601/job/145222842680
+
+HOSTED RELEASE MUTATION RESULTS (filtered gh run view 47369125601 --log)
+Honest Vectors-Only Mutation Audit (ref / all)	UNKNOWN STEP	2026-12-04T16:22:14.7336216Z Mutation audit [target=ref, mode=all, strict_semantic=True, vectors_only=True] complete in 1114.1s (4 workers): 516/1223 killed (42.2%) | semantic_fail=516, exception=22, timeout=0, not_killed=707.
+Honest Vectors-Only Mutation Audit (ref / all)	UNKNOWN STEP	2026-12-04T16:22:14.7337203Z   - boundary       :  200/ 300 ( 66.7%) [semantic_fail=200, exception=7, timeout=0, survived=93]
+Honest Vectors-Only Mutation Audit (ref / all)	UNKNOWN STEP	2026-12-04T16:22:14.7337770Z   - logic          :  180/ 248 ( 72.6%) [semantic_fail=180, exception=0, timeout=0, survived=68]
+Honest Vectors-Only Mutation Audit (ref / all)	UNKNOWN STEP	2026-12-04T16:22:14.7338903Z   - refusal-return :  101/ 493 ( 20.5%) [semantic_fail=101, exception=15, timeout=0, survived=377]
+Honest Vectors-Only Mutation Audit (ref / all)	UNKNOWN STEP	2026-12-04T16:22:14.7339573Z   - wrong-code     :   35/ 182 ( 19.2%) [semantic_fail=35, exception=0, timeout=0, survived=147]
+Honest Vectors-Only Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-04T16:24:45.5776169Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 1171.1s (4 workers): 835/985 killed (84.8%) | semantic_fail=835, exception=0, timeout=0, not_killed=150.
+Honest Vectors-Only Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-04T16:07:59.1750420Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 276.5s (4 workers): 371/401 killed (92.5%) | semantic_fail=371, exception=0, timeout=0, not_killed=30.
+Honest Vectors-Only Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-04T16:07:31.0548038Z Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=True] complete in 230.4s (4 workers): 740/865 killed (85.5%) | semantic_fail=740, exception=0, timeout=0, not_killed=125.
+Honest Vectors-Only Mutation Audit (verifier / refusal-return)	UNKNOWN STEP	2026-12-04T16:08:37.3400269Z Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=True] complete in 295.6s (4 workers): 1027/1345 killed (76.4%) | semantic_fail=1027, exception=0, timeout=0, not_killed=318.
+Mutation Audit (ref / boundary)	UNKNOWN STEP	2026-12-04T16:05:45.9655230Z Mutation audit [target=ref, mode=boundary, strict_semantic=True, vectors_only=False] complete in 99.7s (4 workers): 300/300 killed (100.0%) | semantic_fail=300, exception=0, timeout=0, not_killed=0.
+Mutation Audit (adapter / boundary)	UNKNOWN STEP	2026-12-04T16:02:08.8378902Z Mutation audit [target=adapter, mode=boundary, strict_semantic=True, vectors_only=False] complete in 16.8s (4 workers): 60/60 killed (100.0%) | semantic_fail=60, exception=0, timeout=0, not_killed=0.
+Mutation Audit (adapter / refusal-return)	UNKNOWN STEP	2026-12-04T16:02:02.5674815Z Mutation audit [target=adapter, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 9.5s (4 workers): 33/33 killed (100.0%) | semantic_fail=33, exception=0, timeout=0, not_killed=0.
+Mutation Audit (verifier / boundary)	UNKNOWN STEP	2026-12-04T16:40:12.3106690Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=False] complete in 2104.1s (4 workers): 401/401 killed (100.0%) | semantic_fail=401, exception=0, timeout=0, not_killed=0.
+Mutation Audit (adapter / logic)	UNKNOWN STEP	2026-12-04T16:02:20.6822927Z Mutation audit [target=adapter, mode=logic, strict_semantic=True, vectors_only=False] complete in 27.0s (4 workers): 74/74 killed (100.0%) | semantic_fail=74, exception=0, timeout=0, not_killed=0.
+Mutation Audit (ref / refusal-return)	UNKNOWN STEP	2026-12-04T16:08:38.9682393Z Mutation audit [target=ref, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 211.4s (4 workers): 493/493 killed (100.0%) | semantic_fail=493, exception=0, timeout=0, not_killed=0.
+Mutation Audit (verifier / wrong-code)	UNKNOWN STEP	2026-12-04T16:20:28.8331056Z Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 983.0s (4 workers): 865/865 killed (100.0%) | semantic_fail=865, exception=0, timeout=0, not_killed=0.
+Mutation Audit (verifier / logic)	UNKNOWN STEP	2026-12-04T17:12:08.3558211Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=False] complete in 4023.6s (4 workers): 985/985 killed (100.0%) | semantic_fail=985, exception=0, timeout=0, not_killed=0.
+Mutation Audit (ref / wrong-code)	UNKNOWN STEP	2026-12-04T16:04:56.3163099Z Mutation audit [target=ref, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 56.7s (4 workers): 182/182 killed (100.0%) | semantic_fail=182, exception=0, timeout=0, not_killed=0.
+Mutation Audit (ref / logic)	UNKNOWN STEP	2026-12-04T16:06:14.3668604Z Mutation audit [target=ref, mode=logic, strict_semantic=True, vectors_only=False] complete in 103.4s (4 workers): 248/248 killed (100.0%) | semantic_fail=248, exception=0, timeout=0, not_killed=0.
+Mutation Audit (verifier / refusal-return)	UNKNOWN STEP	2026-12-04T16:59:14.7586810Z Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 3224.4s (4 workers): 1345/1345 killed (100.0%) | semantic_fail=1345, exception=0, timeout=0, not_killed=0.
+
+RC FIXTURES: original and version-specific Git and normative trees
+original e28f381ac290cb6ac3a0d2368449585fa0393f85 a8a424f6f69c564cd4e9e0e4abc1fa869be6ca64 68 e54126a4971dd90d70254e125cd8b5ec2e1379c244c20f29782a1103ff5e77fe
+version fixture 1.0.0-rc1 62 bf82b88658155113947957c060348ce3ce9c73a2 c52273728204334705dce3d0827442e9b6bf2896 68 d3869abc803523bc19d9d2d9b9921d55777440c593eb9ec5b02553c001dc4f5c
+version fixture 1.0.0-rc.1 62 8e6c21e6f127aa72d90efef5d890b1d1b1b8c705 9573f1f453429b577d85d17db2285ed6f672a6b6 68 0581104171aaad44545c94d60eb31e3d86825e6c7e51c5d000efa9053edcee67
+
+RC GATE CONTROLS (synthetic summaries, no independent attestation or external release)
+v1.0.0-rc1 Release-format-version rc=0 OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+v1.0.0-rc1 Deploy-format-version rc=0 OK: Tag v1.0.0-rc1 matches all specs and 16 schema $id URLs.
+v1.0.0-rc1 Release-absent rc=1 ERROR: Non-draft tag v1.0.0-rc1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+v1.0.0-rc1 Deploy-absent rc=1 ERROR: Non-draft tag v1.0.0-rc1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+EVIDENCE v1.0.0-rc1 before_commit bf82b88658155113947957c060348ce3ce9c73a2 before_git_tree c52273728204334705dce3d0827442e9b6bf2896 after_commit 6d2a12e9fe7763aabc21cebc30be08bf2f401de7 after_git_tree 80110e9a05946cb8ae974629c78fcc030bc5f357 norm_before=norm_after d3869abc803523bc19d9d2d9b9921d55777440c593eb9ec5b02553c001dc4f5c paths 68 only_diff conformance/independent-verification.json signed_local_tag 512d59f455b63cc15629bb687b0fdba778826a7f python 2857 82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87
+v1.0.0-rc1 Release-match rc=0 OK: Non-draft Go + Rust + Python canonical NDJSON parity verified for v1.0.0-rc1 (2857 cases, ndjson=82ca338f075bd27b..., tree=d3869abc803523bc...).
+v1.0.0-rc1 Release-go-hash rc=1 ERROR: go canonical_ndjson_sha256 (326d5ce9be7af92ed53051a876bf9fe7827783258018902f6829fa7513363e15) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+v1.0.0-rc1 Release-rust-hash rc=1 ERROR: rust canonical_ndjson_sha256 (326d5ce9be7af92ed53051a876bf9fe7827783258018902f6829fa7513363e15) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+v1.0.0-rc1 Release-go-count rc=1 ERROR: go total_cases (2856) != live Python (2857)
+v1.0.0-rc1 Release-rust-count rc=1 ERROR: rust total_cases (2856) != live Python (2857)
+v1.0.0-rc1 Deploy-match rc=0 OK: deploy-site RC/Final Go + Rust parity verified for v1.0.0-rc1.
+v1.0.0-rc1 Deploy-go-hash rc=1 ERROR: go canonical NDJSON parity mismatch vs live Python
+v1.0.0-rc1 Deploy-rust-hash rc=1 ERROR: rust canonical NDJSON parity mismatch vs live Python
+v1.0.0-rc1 Deploy-go-count rc=1 ERROR: go canonical NDJSON parity mismatch vs live Python
+v1.0.0-rc1 Deploy-rust-count rc=1 ERROR: rust canonical NDJSON parity mismatch vs live Python
+END v1.0.0-rc1 clean
+v1.0.0-rc.1 Release-format-version rc=0 OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+v1.0.0-rc.1 Deploy-format-version rc=0 OK: Tag v1.0.0-rc.1 matches all specs and 16 schema $id URLs.
+v1.0.0-rc.1 Release-absent rc=1 ERROR: Non-draft tag v1.0.0-rc.1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+v1.0.0-rc.1 Deploy-absent rc=1 ERROR: Non-draft tag v1.0.0-rc.1 requires conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D20-DEC-10)
+EVIDENCE v1.0.0-rc.1 before_commit 8e6c21e6f127aa72d90efef5d890b1d1b1b8c705 before_git_tree 9573f1f453429b577d85d17db2285ed6f672a6b6 after_commit 564e1a251671f048c5e49b813082fce38936f641 after_git_tree 71b98b9d205a1ef8c8947ebc89612abda4d385ba norm_before=norm_after 0581104171aaad44545c94d60eb31e3d86825e6c7e51c5d000efa9053edcee67 paths 68 only_diff conformance/independent-verification.json signed_local_tag 38f920a2be8bbd7238beeda1f2b6dc58cb795ee7 python 2857 82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87
+v1.0.0-rc.1 Release-match rc=0 OK: Non-draft Go + Rust + Python canonical NDJSON parity verified for v1.0.0-rc.1 (2857 cases, ndjson=82ca338f075bd27b..., tree=0581104171aaad44...).
+v1.0.0-rc.1 Release-go-hash rc=1 ERROR: go canonical_ndjson_sha256 (326d5ce9be7af92ed53051a876bf9fe7827783258018902f6829fa7513363e15) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+v1.0.0-rc.1 Release-rust-hash rc=1 ERROR: rust canonical_ndjson_sha256 (326d5ce9be7af92ed53051a876bf9fe7827783258018902f6829fa7513363e15) != live Python (82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+v1.0.0-rc.1 Release-go-count rc=1 ERROR: go total_cases (2856) != live Python (2857)
+v1.0.0-rc.1 Release-rust-count rc=1 ERROR: rust total_cases (2856) != live Python (2857)
+v1.0.0-rc.1 Deploy-match rc=0 OK: deploy-site RC/Final Go + Rust parity verified for v1.0.0-rc.1.
+v1.0.0-rc.1 Deploy-go-hash rc=1 ERROR: go canonical NDJSON parity mismatch vs live Python
+v1.0.0-rc.1 Deploy-rust-hash rc=1 ERROR: rust canonical NDJSON parity mismatch vs live Python
+v1.0.0-rc.1 Deploy-go-count rc=1 ERROR: go canonical NDJSON parity mismatch vs live Python
+v1.0.0-rc.1 Deploy-rust-count rc=1 ERROR: rust canonical NDJSON parity mismatch vs live Python
+END v1.0.0-rc.1 clean
+
+MATCHED DEPLOY WORKFLOW STAGED VALIDATION rc1
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 10/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows -> $SCRATCH/release/trusted-stage-rc1/py.ndjson (sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+PASS: 0 errors.
+OK: deploy-site RC/Final Go + Rust parity verified for v1.0.0-rc1.
+
+MATCHED DEPLOY WORKFLOW STAGED VALIDATION rc.1
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (367 crypto/logic checks, 2580 live verifier checks, 10/10 verifier mutations killed, 16826 Draft 2020-12 schema checks) | NDJSON: 2857 rows -> $SCRATCH/release/trusted-stage-rc.1/py.ndjson (sha256=82ca338f075bd27bc6bea9a7379d6749992d9c061918e27834e1da04ae145c87)
+PASS: 0 errors.
+OK: deploy-site RC/Final Go + Rust parity verified for v1.0.0-rc.1.
+
+DRAFT.20 REBUILD FROM THE PINNED SOURCE (cmp with GitHub for each returned 0)
+v=v1.0.0-draft.20; base=seallink-spec-$v
+python3 -I tools/build_bundle.py --version "$v" --out "$out/$base.md" --sha256-out "$out/$base.md.sha256"
+python3 -I tools/build_site.py --version "$v" --archive-tags none --out "$out/site"
+Wrote $SCRATCH/fresh-determinism/bundle-recheck/seallink-spec-v1.0.0-draft.20.md (1425974 bytes, sha256=91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a)
+Built seallink.org static site (144 files, version=v1.0.0-draft.20, archived=0, header_rules=39, externalized_vectors=1, max_file=2,700,599 B [releases/v1.0.0-draft.20/vectors/refusal-coverage-matrix.json], bundle_sha256=91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a) -> $SCRATCH/fresh-determinism/bundle-recheck/site
+91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  $SCRATCH/fresh-determinism/bundle-recheck/seallink-spec-v1.0.0-draft.20.md
+e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311  $SCRATCH/fresh-determinism/bundle-recheck/site/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html
+
+PUBLIC GET METHOD
+curl -q -sS -L --max-time 35 -o body -w "%{http_code} %{content_type}" "$url"; sha256sum body
+Python default: urllib.request.urlopen(url,timeout=35).read()
+Python identified: request = urllib.request.Request(url,headers={"User-Agent":"SealLink-public-release-audit/1.0 (Python urllib; artifact verification)"})
+with urllib.request.urlopen(request,timeout=35) as response: digest = hashlib.sha256(response.read()).hexdigest()
+Rows: UTC request start, URL key, client, final HTTP status, Content-Type, body bytes, SHA-256. A digest on a 403 row is the hash of the error body, not the artifact. GitHub API/page response digests may vary by representation; use per-asset digests for comparison.
+
+LIVE HTTP RESULTS AND URL KEY
+2026-12-04T17:41:41+00:00	19-site-md	curl	200	text/markdown; charset=utf-8	1325925	fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed
+2026-12-04T17:41:41+00:00	19-site-md	urllib	403	text/plain; charset=UTF-8	17	2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c
+2026-12-04T17:41:41+00:00	19-site-md	urllib-identified	200	text/markdown; charset=utf-8	1325925	fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed
+2026-12-04T17:41:41+00:00	19-asset-md	curl	200	application/octet-stream	1325925	fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed
+2026-12-04T17:41:41+00:00	19-asset-md	urllib	200	application/octet-stream	1325925	fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed
+2026-12-04T17:41:41+00:00	19-asset-md	urllib-identified	200	application/octet-stream	1325925	fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed
+2026-12-04T17:41:41+00:00	19-site-html	curl	200	text/html; charset=utf-8	1825689	193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99
+2026-12-04T17:41:41+00:00	19-site-html	urllib	403	text/plain; charset=UTF-8	17	2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c
+2026-12-04T17:41:41+00:00	19-site-html	urllib-identified	200	text/html; charset=utf-8	1825689	193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99
+2026-12-04T17:41:41+00:00	19-asset-html	curl	200	application/octet-stream	1825689	193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99
+2026-12-04T17:41:41+00:00	19-asset-html	urllib	200	application/octet-stream	1825689	193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99
+2026-12-04T17:41:41+00:00	19-asset-html	urllib-identified	200	application/octet-stream	1825689	193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99
+2026-12-04T17:41:41+00:00	19-api	curl	200	application/json; charset=utf-8	15166	6074cf660a654277d214380515cad828b1ba86e398a272746112e5ad1781acc5
+2026-12-04T17:41:41+00:00	19-api	urllib	200	application/json; charset=utf-8	13688	db761c3576cc65b2c017e6ce949fddf58f4638ac55cc1976cc73a78911786eb6
+2026-12-04T17:41:41+00:00	19-api	urllib-identified	200	application/json; charset=utf-8	13688	db761c3576cc65b2c017e6ce949fddf58f4638ac55cc1976cc73a78911786eb6
+2026-12-04T17:41:41+00:00	20-site-md	curl	200	text/markdown; charset=utf-8	1425974	91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a
+2026-12-04T17:41:41+00:00	20-site-md	urllib	403	text/plain; charset=UTF-8	17	2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c
+2026-12-04T17:41:41+00:00	20-site-md	urllib-identified	200	text/markdown; charset=utf-8	1425974	91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a
+2026-12-04T17:41:41+00:00	20-asset-md	curl	200	application/octet-stream	1425974	91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a
+2026-12-04T17:41:41+00:00	20-asset-md	urllib	200	application/octet-stream	1425974	91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a
+2026-12-04T17:41:41+00:00	20-asset-md	urllib-identified	200	application/octet-stream	1425974	91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a
+2026-12-04T17:41:41+00:00	20-site-html	curl	200	text/html; charset=utf-8	1958056	e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311
+2026-12-04T17:41:41+00:00	20-site-html	urllib	403	text/plain; charset=UTF-8	17	2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c
+2026-12-04T17:41:41+00:00	20-site-html	urllib-identified	200	text/html; charset=utf-8	1958056	e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311
+2026-12-04T17:41:41+00:00	20-asset-html	curl	200	application/octet-stream	1958056	e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311
+2026-12-04T17:41:41+00:00	20-asset-html	urllib	200	application/octet-stream	1958056	e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311
+2026-12-04T17:41:41+00:00	20-asset-html	urllib-identified	200	application/octet-stream	1958056	e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311
+2026-12-04T17:41:41+00:00	20-api	curl	200	application/json; charset=utf-8	15912	ca045932ffe8f76ef873c4760dbe983af4378bb98641e865a43e44aed8a216ea
+2026-12-04T17:41:41+00:00	20-api	urllib	200	application/json; charset=utf-8	14434	cc5eff550c96bde04f628d42fdb4ecc969206c2c0f2d58984e4f7466f9a8a077
+2026-12-04T17:41:41+00:00	20-api	urllib-identified	200	application/json; charset=utf-8	14434	cc5eff550c96bde04f628d42fdb4ecc969206c2c0f2d58984e4f7466f9a8a077
+2026-12-04T17:41:41+00:00	home	curl	200	text/html; charset=utf-8	38653	6614b75ce57e3db1eaaf1059c0c56cefc04f5f2c0d1a3fd7db22ef50e13a4d73
+2026-12-04T17:41:41+00:00	home	urllib	403	text/plain; charset=UTF-8	17	2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c
+2026-12-04T17:41:42+00:00	home	urllib-identified	200	text/html; charset=utf-8	38653	6614b75ce57e3db1eaaf1059c0c56cefc04f5f2c0d1a3fd7db22ef50e13a4d73
+2026-12-04T17:41:42+00:00	decisions	curl	200	text/html; charset=utf-8	29077	dfa1726379d1d412fe28a89696f1f737e4d6b57d9ae3092a0bc8da0206c6ea43
+2026-12-04T17:41:42+00:00	decisions	urllib	403	text/plain; charset=UTF-8	17	2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c
+2026-12-04T17:41:42+00:00	decisions	urllib-identified	200	text/html; charset=utf-8	29077	dfa1726379d1d412fe28a89696f1f737e4d6b57d9ae3092a0bc8da0206c6ea43
+2026-12-04T17:41:42+00:00	adr	curl	200	text/html; charset=utf-8	16371	0cfaaff3f004a4f95253762dba7bc4c01a25ed3c7b91a18380213f7388de905d
+2026-12-04T17:41:42+00:00	adr	urllib	403	text/plain; charset=UTF-8	17	2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c
+2026-12-04T17:41:42+00:00	adr	urllib-identified	200	text/html; charset=utf-8	16371	0cfaaff3f004a4f95253762dba7bc4c01a25ed3c7b91a18380213f7388de905d
+2026-12-04T17:41:42+00:00	schema	curl	200	application/schema+json; charset=utf-8	19503	b15f22b54d26fc01b9e82d4b864ce83ef438e58afd89cad1f48ea4bb0232a057
+2026-12-04T17:41:42+00:00	schema	urllib	403	text/plain; charset=UTF-8	17	2938e9f1284180959e33ab1718d0793a72ff6e4cdb8108c34dcd14e69446de5c
+2026-12-04T17:41:42+00:00	schema	urllib-identified	200	application/schema+json; charset=utf-8	19503	b15f22b54d26fc01b9e82d4b864ce83ef438e58afd89cad1f48ea4bb0232a057
+2026-12-04T17:41:42+00:00	release	curl	200	text/html; charset=utf-8	163075	419a4ef367152e155fa37504b0fbf48e13bcbb4f34391b363c0a1611cc2e5f04
+2026-12-04T17:41:42+00:00	release	urllib	200	text/html; charset=utf-8	163076	4c021e7542b2af98876df3cf318f5b9b09d90a6138550fbc45ba6a6ebbf91684
+2026-12-04T17:41:42+00:00	release	urllib-identified	200	text/html; charset=utf-8	163075	c82ae08598a89e00f220f7e8603804b3907bae6d145e9b8c65953367ff6d66ad
+URLS {"19-api": "https://api.github.com/repos/relux-works/seallink-spec/releases/tags/v1.0.0-draft.19", "19-asset-html": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html", "19-asset-md": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.md", "19-site-html": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html", "19-site-md": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.md", "20-api": "https://api.github.com/repos/relux-works/seallink-spec/releases/tags/v1.0.0-draft.20", "20-asset-html": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html", "20-asset-md": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md", "20-site-html": "https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html", "20-site-md": "https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md", "adr": "https://seallink.org/decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.html", "decisions": "https://seallink.org/decisions/", "home": "https://seallink.org/", "release": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.20", "schema": "https://seallink.org/releases/v1.0.0-draft.20/conformance/schemas/chainview.schema.json"}
+19 curl metadata True [('seallink-spec-v1.0.0-draft.19.html', 'sha256:193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99', 1825689), ('seallink-spec-v1.0.0-draft.19.md', 'sha256:fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed', 1325925)]
+19 curl md equal
+19 curl html equal
+19 urllib metadata True [('seallink-spec-v1.0.0-draft.19.html', 'sha256:193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99', 1825689), ('seallink-spec-v1.0.0-draft.19.md', 'sha256:fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed', 1325925)]
+19 urllib md unavailable (see HTTP status)
+19 urllib html unavailable (see HTTP status)
+19 urllib-identified metadata True [('seallink-spec-v1.0.0-draft.19.html', 'sha256:193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99', 1825689), ('seallink-spec-v1.0.0-draft.19.md', 'sha256:fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed', 1325925)]
+19 urllib-identified md equal
+19 urllib-identified html equal
+20 curl metadata True [('seallink-spec-v1.0.0-draft.20.html', 'sha256:e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311', 1958056), ('seallink-spec-v1.0.0-draft.20.md', 'sha256:91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a', 1425974)]
+20 curl md equal
+20 curl html equal
+20 urllib metadata True [('seallink-spec-v1.0.0-draft.20.html', 'sha256:e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311', 1958056), ('seallink-spec-v1.0.0-draft.20.md', 'sha256:91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a', 1425974)]
+20 urllib md unavailable (see HTTP status)
+20 urllib html unavailable (see HTTP status)
+20 urllib-identified metadata True [('seallink-spec-v1.0.0-draft.20.html', 'sha256:e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311', 1958056), ('seallink-spec-v1.0.0-draft.20.md', 'sha256:91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a', 1425974)]
+20 urllib-identified md equal
+20 urllib-identified html equal
+curl schema https://json-schema.org/draft/2020-12/schema https://seallink.org/releases/v1.0.0-draft.20/conformance/schemas/chainview.schema.json
+curl decisions version True ADR-021 link True adr title [b'ADR-021: 82-Byte Self-Describing `0x13` (`VOLUNTARY_REBIND`) and 78-Byte Self-Describing `0x0c` (`NAME_BINDING`) with 100% Chain-Only Automaton \xe2\x80\x94 SealLink'] home version True
+urllib schema not JSON
+urllib-identified schema https://json-schema.org/draft/2020-12/schema https://seallink.org/releases/v1.0.0-draft.20/conformance/schemas/chainview.schema.json
+urllib-identified decisions version True ADR-021 link True adr title [b'ADR-021: 82-Byte Self-Describing `0x13` (`VOLUNTARY_REBIND`) and 78-Byte Self-Describing `0x0c` (`NAME_BINDING`) with 100% Chain-Only Automaton \xe2\x80\x94 SealLink'] home version True
