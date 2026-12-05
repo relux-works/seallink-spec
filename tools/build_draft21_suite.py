@@ -2384,7 +2384,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         add(
             f"d21-fix28-stmt-override-cancel-{eo_tag}",
             ["SL-IDEN-011"], "statement",
-            {"chain": fx_oc["chain"], "expected_host_id": "id/station-a", "pending_override": po_obj, "statement": st_eo_env, "trust_root_pin": oc_pin},
+            {"chain": fx_oc["chain"], "local_host_id": "id/station-a", "pending_override": po_obj, "statement": st_eo_env, "trust_root_pin": oc_pin},
             want_eo_v, want_eo_rc,
             f"D21-FIX-28: emergency-override-cancel pending_override check ({eo_tag}).",
         )

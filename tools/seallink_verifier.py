@@ -976,6 +976,11 @@ class FencedJournal:
             j.receipt_store[k] = copy.deepcopy(v)
         for item in cfg.get("initial_entries", []):
             j.append(item["kind"], item["body"], check_external_witness=False)
+        if "pos" in cfg:
+            seed_pos = int(cfg["pos"])
+            if seed_pos != j.pos:
+                j.pos = seed_pos
+                j.store_readable = False
         if "witness_pos" in cfg:
             j.witness_pos = cfg["witness_pos"]
         if "witness_commitment" in cfg:
@@ -1045,6 +1050,12 @@ class FencedJournal:
             if not cls._validate_log_head_peaks(lhead):
                 j.store_readable = False
             j.log_heads[lid] = copy.deepcopy(lhead)
+        rec_cut = cfg.get("recovery_epoch_cutoff")
+        if isinstance(rec_cut, dict):
+            j.recovery_fenced_at = int(rec_cut["fenced_at"])
+            j.recovery_boundary_height = int(rec_cut["boundary_height"])
+            j.recovery_boundary_header_time = int(rec_cut["boundary_header_time"])
+            j.recovery_boundary_cleared = False
         if "recovery_fenced_at" in cfg and cfg["recovery_fenced_at"] is not None:
             j.recovery_fenced_at = int(cfg["recovery_fenced_at"])
             j.recovery_boundary_cleared = bool(cfg.get("recovery_boundary_cleared", False))
@@ -1791,11 +1802,13 @@ class ChainView:
 
     @staticmethod
     def _merge_patch(target: dict[str, Any], patch: dict[str, Any]) -> None:
-        """Recursive RFC 7396 JSON Merge Patch (RUNNERS.md §6, D18-M10)."""
+        """Recursive RFC 7396 §2 JSON Merge Patch stripping nested nulls even when target[k] is absent/non-object (RUNNERS.md §6, D18-M10, D22-FIX-10)."""
         for k, v in patch.items():
             if v is None:
                 target.pop(k, None)
-            elif isinstance(v, dict) and isinstance(target.get(k), dict):
+            elif isinstance(v, dict):
+                if not isinstance(target.get(k), dict):
+                    target[k] = {}
                 ChainView._merge_patch(target[k], v)
             else:
                 target[k] = copy.deepcopy(v)
@@ -14131,6 +14144,7 @@ class Tier1Verifier:
         expected_hosts: set[str] | frozenset[str] | list[str] | tuple[str, ...] | None = None,
         executor_cfg: dict[str, Any] | None = None,
         expected_host_id: str | None = None,
+        local_host_id: str | None = None,
         pending_override: dict[str, Any] | None = None,
         private_body_bytes: bytes | None = None,
         private_body_salt_hex: str | None = None,
@@ -14164,13 +14178,20 @@ class Tier1Verifier:
         # L5-M15 (SPEC-03:97, 101-102): Own-host-only statement kinds MUST be refused by foreign verifiers!
         if is_foreign_service and skind in self._OWN_HOST_ONLY_STATEMENT_KINDS:
             return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
-        # D20-FIX-22: Own-host statement host_id binding
+        # D20-FIX-22 / D22-FIX-08: Own-host statement host_id binding (fail-closed on root-cancel when omitted!)
         eff_host_id = (
             expected_host_id
             if expected_host_id is not None
-            else (executor_cfg.get("host_id") if isinstance(executor_cfg, dict) and isinstance(executor_cfg.get("host_id"), str) else None)
+            else (
+                local_host_id
+                if local_host_id is not None
+                else (executor_cfg.get("host_id") if isinstance(executor_cfg, dict) and isinstance(executor_cfg.get("host_id"), str) else None)
+            )
         )
-        if skind in self._OWN_HOST_ONLY_STATEMENT_KINDS and eff_host_id is not None:
+        if skind == "root-cancel":
+            if eff_host_id is None or sp["subject"].get("host_id") != eff_host_id:
+                return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+        elif skind in self._OWN_HOST_ONLY_STATEMENT_KINDS and eff_host_id is not None:
             if sp["subject"].get("host_id") != eff_host_id:
                 return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
         if (
@@ -14503,9 +14524,11 @@ class Tier1Verifier:
             )
             if serr:
                 return VerifierResult("REFUSE", serr)
-        # D20-FIX-22: root-cancel pending override window check (D = 1008 blocks, effective_height = started_height + 1008)
+        # D20-FIX-22 / D22-FIX-08: root-cancel pending override window check (fail-closed when pending_override omitted; D = 1008 blocks, effective_height = started_height + 1008)
         override_det: dict[str, Any] = {}
-        if skind == "root-cancel" and isinstance(pending_override, dict):
+        if skind == "root-cancel":
+            if not isinstance(pending_override, dict):
+                return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
             h_start_ov = pending_override.get("started_height")
             ov_id = pending_override.get("override_id")
             ov_host = pending_override.get("host_id")
@@ -16767,7 +16790,7 @@ class Tier1Verifier:
             return VerifierResult("REFUSE", j_err)
 
         op = sp["op"]
-        if op == "open" and bearer_token is not None:
+        if op in ("open", "extend") and bearer_token is not None:
             if not isinstance(bearer_token, str) or not re.fullmatch(r"[0-9a-f]{64}", bearer_token):
                 return VerifierResult("REFUSE", "SESSION_INVALID")
         # D19-DEC-8A: Attended recovery epoch cutoff permanently blocks pre-boundary session-open replays!
@@ -23709,16 +23732,22 @@ def self_test() -> None:
     assert v.verify_statement(sl.sign_envelope(d_stmt_env["payload"], [ka1["sk"]]), _clean_ch(ch_mig), presented_manifests=_mig_mans).refusal_code == "WIRE_SIGNATURE"
     assert v.verify_statement(d_stmt_env, _clean_ch(ch_mig), presented_manifests=_mig_mans, journal=_FailAppendJ("manifest-head", label="st-mh")).refusal_code == "JOURNAL_FENCED"
     assert v.verify_statement(_st_e1, _clean_ch(ch_q), journal=_FailAppendJ("statement-head", label="st-sh")).refusal_code == "JOURNAL_FENCED"
-    # root-cancel pending_override (L13555..13564): h_start_ov < 0 vs == 0, wrong ov_id, wrong ov_host, wrong effective_height, exact tip_height == eff_h_ov vs eff_h_ov - 1!
+    # root-cancel pending_override (L13555..13564 & D22-FIX-08 fail-closed): omitted local_host_id -> DEVICE_UNAUTHORIZED, omitted pending_override -> MANIFEST_MISMATCH, h_start_ov < 0 vs == 0, wrong ov_id, wrong ov_host, wrong effective_height, exact tip_height == eff_h_ov vs eff_h_ov - 1!
     _ep_b2g = {"m": 1, "pks": [_k_b2g["xonly"]]}
     _ov_base = {"effective_height": _ch_m2["tip_height"] + 1, "host_id": "id/host-m2", "override_id": _h32("ov1"), "started_height": _ch_m2["tip_height"] + 1 - 1008}
-    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, pending_override=_ov_base).verdict == "ADMIT"
-    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, pending_override={**_ov_base, "started_height": -1, "effective_height": 1007}).refusal_code == "MANIFEST_MISMATCH"
-    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, pending_override={"effective_height": 1008, "host_id": "id/host-m2", "override_id": _h32("ov1"), "started_height": 0}).refusal_code == "INVOKE_TIME_INVALID"
-    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, pending_override={**_ov_base, "override_id": _h32("ov-other")}).refusal_code == "MANIFEST_MISMATCH"
-    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, pending_override={**_ov_base, "host_id": "id/other"}).refusal_code == "MANIFEST_MISMATCH"
-    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, pending_override={**_ov_base, "effective_height": _ov_base["effective_height"] + 1}).refusal_code == "MANIFEST_MISMATCH"
-    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, pending_override={**_ov_base, "effective_height": _ch_m2["tip_height"], "started_height": _ch_m2["tip_height"] - 1008}).refusal_code == "INVOKE_TIME_INVALID"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, pending_override=_ov_base).refusal_code == "DEVICE_UNAUTHORIZED"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2").refusal_code == "MANIFEST_MISMATCH"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override=_ov_base).verdict == "ADMIT"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override={**_ov_base, "started_height": -1, "effective_height": 1007}).refusal_code == "MANIFEST_MISMATCH"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override={"effective_height": 1008, "host_id": "id/host-m2", "override_id": _h32("ov1"), "started_height": 0}).refusal_code == "INVOKE_TIME_INVALID"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override={**_ov_base, "override_id": _h32("ov-other")}).refusal_code == "MANIFEST_MISMATCH"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override={**_ov_base, "host_id": "id/other"}).refusal_code == "MANIFEST_MISMATCH"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override={**_ov_base, "effective_height": _ov_base["effective_height"] + 1}).refusal_code == "MANIFEST_MISMATCH"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override={**_ov_base, "effective_height": _ch_m2["tip_height"], "started_height": _ch_m2["tip_height"] - 1008}).refusal_code == "INVOKE_TIME_INVALID"
+    # D22-FIX-10(5): RFC 7396 §2 nested null stripping on absent/non-object target keys!
+    _mp_t: dict[str, Any] = {"scalar": 1}
+    ChainView._merge_patch(_mp_t, {"a": {"bb": {"ccc": None, "ok": 2}}, "scalar": {"x": None, "y": 3}})
+    assert _mp_t == {"a": {"bb": {"ok": 2}}, "scalar": {"y": 3}}, _mp_t
     # 21c. admit_and_reserve, _match_capability_where, _evaluate_contract_seal, _verify_contract_and_framework, _verify_backing_grant_chain, commit_result
     for _bk_bad in ("contract", "framework_contract", "recipient_manifest"):
         assert v.admit_and_reserve(_q_inv_0, {"grants": [q_g], _bk_bad: {"bad": 1}}, _clean_ch(ch_q), FencedJournal(_h32(f"ar-{_bk_bad}"), chain_scope=j_scope), q_ecfg).refusal_code == "WIRE_TYPE"
@@ -24986,7 +25015,16 @@ def self_test() -> None:
     _ch_nmp["names"]["id/d22tea6"]["updates"][-1]["output_script_hex"] = _nmp_script.hex()
     assert v.resolve_name("id/d22tea6", _clean_ch(_ch_nmp))[1] == "CHAIN_SCRIPT_UNSUPPORTED"
 
-    print("seallink_verifier self_test PASS (25 Wave-2/4/6/D22 regression & mutation-audit suites: D18 + D19 + D20 + D21 + D22-FIX-01..07)")
+    # 25c (D22-FIX-10): FencedJournal.from_dict pos replay-vs-header-only rule & recovery_epoch_cutoff
+    _j_pos_ok = FencedJournal.from_dict({"journal_id": _h32("d22-pos-ok"), "pos": 0}, default_chain_scope=j_scope)
+    assert _j_pos_ok.check_continuity() is None and _j_pos_ok.pos == 0
+    _j_pos_bad = FencedJournal.from_dict({"journal_id": _h32("d22-pos-bad"), "pos": 2, "witness_pos": 2}, default_chain_scope=j_scope)
+    assert _j_pos_bad.pos == 2 and _j_pos_bad.check_continuity() == "JOURNAL_LOST"
+    _j_rec_cut = FencedJournal.from_dict({"journal_id": _h32("d22-rec-cut"), "recovery_epoch_cutoff": {"fenced_at": 1795220000, "boundary_height": 750000, "boundary_header_time": 1795220000}}, default_chain_scope=j_scope)
+    assert _j_rec_cut.recovery_fenced_at == 1795220000 and _j_rec_cut.recovery_boundary_height == 750000 and _j_rec_cut.recovery_boundary_header_time == 1795220000
+    assert _j_rec_cut.check_continuity() == "JOURNAL_FENCED"
+
+    print("seallink_verifier self_test PASS (25 Wave-2/4/6/D22 regression & mutation-audit suites: D18 + D19 + D20 + D21 + D22-FIX-01..10)")
 
 
 if __name__ == "__main__":

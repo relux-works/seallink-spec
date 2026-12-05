@@ -215,7 +215,7 @@
     "JournalSeed": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Closed declarative harness seed ABI for FencedJournal initialization across refusal-coverage-matrix, security-conformance, and traces.",
+      "description": "Closed declarative harness seed ABI for FencedJournal initialization across refusal-coverage-matrix, security-conformance, and traces (D22-FIX-10). Every persisted journal entry starts at pos=1; setting pos>=1 without matching initial_entries is strictly a fault-injection snapshot testing JOURNAL_LOST.",
       "properties": {
         "journal_id": {
           "$ref": "common.schema.json#/$defs/Hex64"
@@ -263,21 +263,10 @@
           }
         },
         "nonces": {
-          "oneOf": [
-            {
-              "type": "object",
-              "additionalProperties": {
-                "$ref": "common.schema.json#/$defs/Hex64"
-              }
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              }
-            }
-          ]
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/Hex64"
+          }
         },
         "auth_nonces": {
           "type": "object",
@@ -362,26 +351,12 @@
         "initial_entries": {
           "type": "array",
           "items": {
-            "anyOf": [
+            "oneOf": [
               {
                 "$ref": "invocation.schema.json#/$defs/JournalEntry"
               },
               {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "kind",
-                  "body"
-                ],
-                "properties": {
-                  "kind": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "body": {
-                    "type": "object"
-                  }
-                }
+                "$ref": "#/$defs/JournalEntryShorthand"
               }
             ]
           }
@@ -409,7 +384,10 @@
         "store_readable": {
           "type": "boolean"
         }
-      }
+      },
+      "required": [
+        "journal_id"
+      ]
     },
     "OriginBundle": {
       "type": "object",
@@ -685,6 +663,9 @@
         },
         "operator_min_depth": {
           "$ref": "common.schema.json#/$defs/PositiveUint53"
+        },
+        "trusted_epoch_anchor": {
+          "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
         }
       }
     },
@@ -694,55 +675,66 @@
       "description": "Closed 0x14 transparency/denial log proof context passed alongside log_tracked credentials, notary acts, and releases.",
       "properties": {
         "checkpoint": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/LogCheckpoint"
         },
         "checkpoint_txid": {
           "$ref": "common.schema.json#/$defs/Hex64"
         },
         "batch_proof": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/BatchMerkleProof"
         },
         "head_checkpoint": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/LogCheckpoint"
         },
         "head_checkpoint_txid": {
           "$ref": "common.schema.json#/$defs/Hex64"
         },
         "checkpoints_proof": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
         },
         "predecessor_chain": {
           "type": "array",
+          "maxItems": 64,
           "items": {
-            "type": "object"
+            "$ref": "log.schema.json#/$defs/PredecessorTerminalCheckpoint"
           }
         },
         "smt_proof": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/SmtProof"
         },
         "state_record": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/LogStateRecord"
         },
         "state_record_inclusion": {
-          "type": "object"
+          "oneOf": [
+            {
+              "$ref": "log.schema.json#/$defs/StateRecordInclusion"
+            },
+            {
+              "type": "object",
+              "maxProperties": 0,
+              "additionalProperties": false,
+              "description": "Explicit empty-object fault-injection probe (d12-mut-state-rec-inc-malformed-dict-refuse)."
+            }
+          ]
         },
         "act_smt_proof": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/SmtProof"
         },
         "target_smt_proof": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/SmtProof"
         },
         "act_state_record": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/LogStateRecord"
         },
         "act_state_inclusion": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/StateRecordInclusion"
         },
         "target_state_record": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/LogStateRecord"
         },
         "target_state_inclusion": {
-          "type": "object"
+          "$ref": "log.schema.json#/$defs/StateRecordInclusion"
         },
         "head_inclusion_proof": {
           "$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"
@@ -1672,10 +1664,6 @@
         "paired_statement": {
           "type": "object"
         },
-        "expected_host_id": {
-          "type": "string",
-          "minLength": 1
-        },
         "pending_override": {
           "type": "object"
         },
@@ -1693,6 +1681,14 @@
         },
         "expected_config_bytes": {
           "type": "string"
+        },
+        "local_host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
         }
       }
     },
@@ -2073,13 +2069,6 @@
                   },
                   "executor_cfg": {
                     "$ref": "#/$defs/ExecutorCfg"
-                  },
-                  "upgraded_accounts": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    }
                   },
                   "account_upgraded": {
                     "type": "boolean"
@@ -3237,9 +3226,6 @@
                       "$ref": "#/$defs/ModuleTag"
                     }
                   },
-                  "expect_registration": {
-                    "$ref": "common.schema.json#/$defs/Outpoint"
-                  },
                   "expected_audience": {
                     "type": "string"
                   },
@@ -3290,13 +3276,6 @@
                   },
                   "executor_cfg": {
                     "$ref": "#/$defs/ExecutorCfg"
-                  },
-                  "upgraded_accounts": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "minLength": 1
-                    }
                   },
                   "account_upgraded": {
                     "type": "boolean"
@@ -6191,19 +6170,6 @@
                   },
                   "pending_override": {
                     "type": "object"
-                  },
-                  "paired_statement": {
-                    "type": "object"
-                  },
-                  "expected_host_id": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "paired_statement_device_proof": {
-                    "type": "object"
-                  },
-                  "expected_config_bytes": {
-                    "type": "string"
                   }
                 }
               }
@@ -6643,19 +6609,113 @@
         },
         "refusal_code": {
           "type": "string",
-          "maxLength": 64,
-          "pattern": "^(|[A-Z][A-Z0-9_]{3,63})$",
-          "not": {
-            "pattern": "\n"
-          }
+          "enum": [
+            "",
+            "ACTION_UNSUPPORTED",
+            "ARTIFACT_POLICY_DENIED",
+            "AUTH_CHALLENGE_EXPIRED",
+            "AUTH_CHALLENGE_INVALID",
+            "AUTH_KEY_UNPINNED",
+            "CHAIN_CLOCK_ERROR",
+            "CHAIN_DEPTH_INSUFFICIENT",
+            "CHAIN_FRAME_INVALID",
+            "CHAIN_MISMATCH",
+            "CHAIN_NODE_DISAGREEMENT",
+            "CHAIN_OBSERVATION_VOID",
+            "CHAIN_RECENCY_INVALID",
+            "CHAIN_SCRIPT_UNSUPPORTED",
+            "CHAIN_TIP_STALE",
+            "CHAIN_TX_CONSTRUCTION",
+            "CHAIN_UNHEALTHY",
+            "CONTRACT_ASSENT_INVALID",
+            "CONTRACT_CONFIG_MISMATCH",
+            "CONTRACT_ID_MISMATCH",
+            "CONTRACT_NOT_PRESENTED",
+            "CONTRACT_SEAL_MISSING",
+            "CONTRACT_TERMS_MISMATCH",
+            "CRED_ANCHOR_MISSING",
+            "CRED_ISSUER_CLOSED",
+            "CRED_REVOKED_FOR_CAUSE",
+            "CRED_WINDOW_CLOSED",
+            "DEVICE_UNAUTHORIZED",
+            "FEDERATION_POLICY_DENIED",
+            "GRANT_CHILD_WIDER",
+            "GRANT_CLOSED",
+            "GRANT_CONTRACT_REQUIRED",
+            "GRANT_EXECUTOR_MISMATCH",
+            "GRANT_EXECUTOR_REF_FORBIDDEN",
+            "GRANT_NOT_DELEGABLE",
+            "GRANT_ROW_INVALID",
+            "GRANT_ROW_STOPPED",
+            "GRANT_SEAL_REQUIRED",
+            "GRANT_TARGET_UNAUTHORIZED",
+            "GRANT_TEXT_FORBIDDEN",
+            "GRANT_WINDOW_CLOSED",
+            "GUARDIAN_INACTIVE",
+            "GUARDIAN_QUORUM_UNMET",
+            "GUARDIAN_TIME_BOUNDARY",
+            "GUARDIAN_TRANSFER_PENDING",
+            "INVOKE_ACTION_DENIED",
+            "INVOKE_CONSTRAINT_FAILED",
+            "INVOKE_REPLAY",
+            "INVOKE_TIME_INVALID",
+            "JOURNAL_FENCED",
+            "JOURNAL_LOST",
+            "LOG_COMPROMISED",
+            "LOG_ENTRY_REVOKED",
+            "MANIFEST_MISMATCH",
+            "MANIFEST_ROLLBACK",
+            "MANIFEST_UNAVAILABLE",
+            "NAME_EXPIRED",
+            "NAME_HISTORY_UNAVAILABLE",
+            "NAME_NOT_FOUND",
+            "NAME_OWNER_MISMATCH",
+            "NAME_ROLE_CHANGED",
+            "NAME_VALUE_INVALID",
+            "NAME_WRITER_UNVERIFIED",
+            "NOTARY_REQUIRED",
+            "ORIGIN_BINDING_INVALID",
+            "ORIGIN_STATUS_INCOMPLETE",
+            "ORIGIN_UNVERIFIED",
+            "QUOTA_CLOCK_REGRESSION",
+            "QUOTA_EXCEEDED",
+            "RECOVERY_FORBIDDEN",
+            "SEAL_SPENT",
+            "SEAL_UNAVAILABLE",
+            "SERVICE_MIGRATION_INVALID",
+            "SERVICE_PROVIDER_UNBOUND",
+            "SESSION_INVALID",
+            "SUBJECT_ENDED",
+            "TICKET_PROOF_INVALID",
+            "WARD_AUTONOMOUS_FORBIDDEN",
+            "WIRE_CONSTRAINT",
+            "WIRE_DUPLICATE",
+            "WIRE_INTEGER",
+            "WIRE_JSON",
+            "WIRE_KEY",
+            "WIRE_MEMBER",
+            "WIRE_NOT_CANONICAL",
+            "WIRE_NUMBER",
+            "WIRE_SIGNATURE",
+            "WIRE_SIZE",
+            "WIRE_STRING",
+            "WIRE_TYPE",
+            "WIRE_VALUE"
+          ]
         },
         "suite": {
           "type": "string",
-          "minLength": 1,
-          "maxLength": 128,
-          "not": {
-            "pattern": "\n"
-          }
+          "enum": [
+            "constraints-and-schemas.json",
+            "ledger-scripts-and-opreturn.json",
+            "refusal-coverage-matrix.json",
+            "security-conformance.json",
+            "trace-01-mail-offline-revoke.json",
+            "trace-02-guardian-succession-assent.json",
+            "trace-03-delegation-pool-single-use.json",
+            "trace-04-agent-guardian-intake.json",
+            "wire-jcs-and-hashes.json"
+          ]
         },
         "verdict": {
           "type": "string",
@@ -6670,30 +6730,187 @@
           ]
         }
       },
-      "if": {
-        "properties": {
-          "verdict": {
-            "const": "REFUSE"
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "REFUSE"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "refusal_code": {
+                "enum": [
+                  "ACTION_UNSUPPORTED",
+                  "ARTIFACT_POLICY_DENIED",
+                  "AUTH_CHALLENGE_EXPIRED",
+                  "AUTH_CHALLENGE_INVALID",
+                  "AUTH_KEY_UNPINNED",
+                  "CHAIN_CLOCK_ERROR",
+                  "CHAIN_DEPTH_INSUFFICIENT",
+                  "CHAIN_FRAME_INVALID",
+                  "CHAIN_MISMATCH",
+                  "CHAIN_NODE_DISAGREEMENT",
+                  "CHAIN_OBSERVATION_VOID",
+                  "CHAIN_RECENCY_INVALID",
+                  "CHAIN_SCRIPT_UNSUPPORTED",
+                  "CHAIN_TIP_STALE",
+                  "CHAIN_TX_CONSTRUCTION",
+                  "CHAIN_UNHEALTHY",
+                  "CONTRACT_ASSENT_INVALID",
+                  "CONTRACT_CONFIG_MISMATCH",
+                  "CONTRACT_ID_MISMATCH",
+                  "CONTRACT_NOT_PRESENTED",
+                  "CONTRACT_SEAL_MISSING",
+                  "CONTRACT_TERMS_MISMATCH",
+                  "CRED_ANCHOR_MISSING",
+                  "CRED_ISSUER_CLOSED",
+                  "CRED_REVOKED_FOR_CAUSE",
+                  "CRED_WINDOW_CLOSED",
+                  "DEVICE_UNAUTHORIZED",
+                  "FEDERATION_POLICY_DENIED",
+                  "GRANT_CHILD_WIDER",
+                  "GRANT_CLOSED",
+                  "GRANT_CONTRACT_REQUIRED",
+                  "GRANT_EXECUTOR_MISMATCH",
+                  "GRANT_EXECUTOR_REF_FORBIDDEN",
+                  "GRANT_NOT_DELEGABLE",
+                  "GRANT_ROW_INVALID",
+                  "GRANT_ROW_STOPPED",
+                  "GRANT_SEAL_REQUIRED",
+                  "GRANT_TARGET_UNAUTHORIZED",
+                  "GRANT_TEXT_FORBIDDEN",
+                  "GRANT_WINDOW_CLOSED",
+                  "GUARDIAN_INACTIVE",
+                  "GUARDIAN_QUORUM_UNMET",
+                  "GUARDIAN_TIME_BOUNDARY",
+                  "GUARDIAN_TRANSFER_PENDING",
+                  "INVOKE_ACTION_DENIED",
+                  "INVOKE_CONSTRAINT_FAILED",
+                  "INVOKE_REPLAY",
+                  "INVOKE_TIME_INVALID",
+                  "JOURNAL_FENCED",
+                  "JOURNAL_LOST",
+                  "LOG_COMPROMISED",
+                  "LOG_ENTRY_REVOKED",
+                  "MANIFEST_MISMATCH",
+                  "MANIFEST_ROLLBACK",
+                  "MANIFEST_UNAVAILABLE",
+                  "NAME_EXPIRED",
+                  "NAME_HISTORY_UNAVAILABLE",
+                  "NAME_NOT_FOUND",
+                  "NAME_OWNER_MISMATCH",
+                  "NAME_ROLE_CHANGED",
+                  "NAME_VALUE_INVALID",
+                  "NAME_WRITER_UNVERIFIED",
+                  "NOTARY_REQUIRED",
+                  "ORIGIN_BINDING_INVALID",
+                  "ORIGIN_STATUS_INCOMPLETE",
+                  "ORIGIN_UNVERIFIED",
+                  "QUOTA_CLOCK_REGRESSION",
+                  "QUOTA_EXCEEDED",
+                  "RECOVERY_FORBIDDEN",
+                  "SEAL_SPENT",
+                  "SEAL_UNAVAILABLE",
+                  "SERVICE_MIGRATION_INVALID",
+                  "SERVICE_PROVIDER_UNBOUND",
+                  "SESSION_INVALID",
+                  "SUBJECT_ENDED",
+                  "TICKET_PROOF_INVALID",
+                  "WARD_AUTONOMOUS_FORBIDDEN",
+                  "WIRE_CONSTRAINT",
+                  "WIRE_DUPLICATE",
+                  "WIRE_INTEGER",
+                  "WIRE_JSON",
+                  "WIRE_KEY",
+                  "WIRE_MEMBER",
+                  "WIRE_NOT_CANONICAL",
+                  "WIRE_NUMBER",
+                  "WIRE_SIGNATURE",
+                  "WIRE_SIZE",
+                  "WIRE_STRING",
+                  "WIRE_TYPE",
+                  "WIRE_VALUE"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "refusal_code": {
+                "const": ""
+              }
+            }
           }
         },
-        "required": [
-          "verdict"
-        ]
-      },
-      "then": {
-        "properties": {
-          "refusal_code": {
-            "minLength": 4
+        {
+          "if": {
+            "properties": {
+              "suite": {
+                "enum": [
+                  "constraints-and-schemas.json",
+                  "ledger-scripts-and-opreturn.json",
+                  "wire-jcs-and-hashes.json"
+                ]
+              }
+            },
+            "required": [
+              "suite"
+            ]
+          },
+          "then": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "REFUSE"
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "ADMIT",
+                  "ADMIT_WARD",
+                  "ADMIT_AUTONOMOUS",
+                  "UNCERTAIN",
+                  "REFUSE"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "FAIL"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "suite": {
+                "const": "constraints-and-schemas.json"
+              },
+              "id": {
+                "pattern": "^predicate_matches#"
+              }
+            }
           }
         }
-      },
-      "else": {
-        "properties": {
-          "refusal_code": {
-            "const": ""
-          }
-        }
-      }
+      ]
     },
     "ClosureSeed": {
       "type": "object",
@@ -6900,7 +7117,7 @@
         },
         "checkpoints_peaks": {
           "type": "array",
-          "maxItems": 64,
+          "maxItems": 53,
           "items": {
             "$ref": "common.schema.json#/$defs/Hex64"
           }
@@ -6969,34 +7186,83 @@
             "checkpoints_peaks"
           ],
           "properties": {
-            "max_seq": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
-            "block_hash": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "checkpoint_object_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "checkpoint_state_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "checkpoint_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "confirmed_height": { "$ref": "common.schema.json#/$defs/Uint53" },
-            "role": { "$ref": "log.schema.json#/$defs/LogRole" },
-            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "root_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "issuer_name": { "$ref": "common.schema.json#/$defs/NameStr" },
-            "issuer_registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
-            "checkpoint_id": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "checkpoints_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "max_seq": {
+              "$ref": "common.schema.json#/$defs/PositiveUint53"
+            },
+            "block_hash": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_object_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_state_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoint_txid": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "confirmed_height": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "role": {
+              "$ref": "log.schema.json#/$defs/LogRole"
+            },
+            "log_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "root_log_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "predecessor_log_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "issuer_name": {
+              "$ref": "common.schema.json#/$defs/NameStr"
+            },
+            "issuer_registration": {
+              "$ref": "common.schema.json#/$defs/Outpoint"
+            },
+            "checkpoint_id": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "checkpoints_root": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
             "checkpoints_peaks": {
               "type": "array",
               "minItems": 1,
-              "maxItems": 64,
-              "contains": { "type": "string", "not": { "pattern": "^[0-9a-f]{64}$" } },
-              "items": { "type": "string" }
+              "maxItems": 53,
+              "contains": {
+                "type": "string",
+                "not": {
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "items": {
+                "type": "string"
+              }
             },
-            "cumulative_entries_count": { "$ref": "common.schema.json#/$defs/Uint53" },
-            "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
-            "terminal": { "type": "boolean" },
-            "next_log_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
-            "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
-            "handover_next_outpoint": { "$ref": "common.schema.json#/$defs/Outpoint" },
-            "handover_next_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" }
+            "cumulative_entries_count": {
+              "$ref": "common.schema.json#/$defs/Uint53"
+            },
+            "denials_root": {
+              "$ref": "common.schema.json#/$defs/Hex64"
+            },
+            "terminal": {
+              "type": "boolean"
+            },
+            "next_log_outpoint": {
+              "$ref": "common.schema.json#/$defs/Outpoint"
+            },
+            "next_log_policy": {
+              "$ref": "common.schema.json#/$defs/ScriptPolicy"
+            },
+            "handover_next_outpoint": {
+              "$ref": "common.schema.json#/$defs/Outpoint"
+            },
+            "handover_next_policy": {
+              "$ref": "common.schema.json#/$defs/ScriptPolicy"
+            }
           }
         }
       ]
@@ -7087,6 +7353,908 @@
           "$ref": "common.schema.json#/$defs/Uint53"
         }
       }
+    },
+    "JournalEntryShorthand": {
+      "description": "Closed kind-discriminated shorthand initial_entries item matching schemas/invocation.schema.json#/$defs/JournalEntry bodies (zero open object placeholders, D22-FIX-10).",
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "closure"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "subject",
+                "cause",
+                "observed_at"
+              ],
+              "properties": {
+                "subject": {
+                  "$ref": "invocation.schema.json#/$defs/ClosureSubject"
+                },
+                "cause": {
+                  "$ref": "invocation.schema.json#/$defs/ClosureCause"
+                },
+                "spend_txid": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "observed_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "observed_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "reservation"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invocation_id",
+                "grant_id",
+                "action",
+                "nonce",
+                "expires_at",
+                "recorded_at",
+                "reservations"
+              ],
+              "description": "Atomic pre-effect commit: binds invocation_id, action, nonce, and complete quota reservation plan in signed capability.quotas[] order (own before row; empty [] for quota-free invocations) in a single CAS witness step.",
+              "properties": {
+                "invocation_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "grant_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "nonce": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "expires_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "recorded_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "reservations": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "items": {
+                    "$ref": "invocation.schema.json#/$defs/JournalReservationLine"
+                  }
+                },
+                "action": {
+                  "$ref": "common.schema.json#/$defs/ActionStr"
+                },
+                "single_use": {
+                  "const": true
+                },
+                "use_txid": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                }
+              },
+              "dependentRequired": {
+                "single_use": [
+                  "use_txid"
+                ],
+                "use_txid": [
+                  "single_use"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "settlement"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invocation_id",
+                "grant_id",
+                "outcome",
+                "receipt_sha256",
+                "recorded_at",
+                "settlements"
+              ],
+              "description": "Unified atomic post-effect terminal commit (+1 witness advance): binds the persisted verified signed receipt content_addr, exact quota settlement lines (reconciled 1-to-1 with receipt.payload.settlements[]), and optional atomic single-use consumption closure (single_use_consumed + use_txid + closes_grant_id).",
+              "properties": {
+                "invocation_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "grant_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "outcome": {
+                  "type": "string",
+                  "enum": [
+                    "executed",
+                    "refused",
+                    "uncertain"
+                  ]
+                },
+                "receipt_sha256": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "recorded_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "settlements": {
+                  "type": "array",
+                  "maxItems": 64,
+                  "items": {
+                    "$ref": "invocation.schema.json#/$defs/JournalSettlementLine"
+                  }
+                },
+                "single_use_consumed": {
+                  "const": true
+                },
+                "use_txid": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "closes_grant_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                }
+              },
+              "dependentRequired": {
+                "single_use_consumed": [
+                  "use_txid",
+                  "closes_grant_id"
+                ],
+                "use_txid": [
+                  "single_use_consumed",
+                  "closes_grant_id"
+                ],
+                "closes_grant_id": [
+                  "single_use_consumed",
+                  "use_txid"
+                ]
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "outcome"
+                    ],
+                    "properties": {
+                      "outcome": {
+                        "const": "uncertain"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "settlements": {
+                        "items": {
+                          "properties": {
+                            "released": {
+                              "const": "0"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "nonce"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scope",
+                "nonce",
+                "invocation_id",
+                "expires_at"
+              ],
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "invocation",
+                    "auth",
+                    "assent",
+                    "owner-command",
+                    "session-open"
+                  ]
+                },
+                "nonce": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "invocation_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "expires_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "manifest-head"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "registration",
+                "seq",
+                "manifest_sha256",
+                "anchoring_txid"
+              ],
+              "properties": {
+                "name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "registration": {
+                  "$ref": "common.schema.json#/$defs/Outpoint"
+                },
+                "seq": {
+                  "$ref": "common.schema.json#/$defs/PositiveUint53"
+                },
+                "manifest_sha256": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "anchoring_txid": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "sets": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": false,
+                  "description": "Omit 'sets' when empty (D20-DEC-9).",
+                  "properties": {
+                    "auth": {
+                      "$ref": "common.schema.json#/$defs/SetPin"
+                    },
+                    "card": {
+                      "$ref": "common.schema.json#/$defs/SetPin"
+                    },
+                    "certs": {
+                      "$ref": "common.schema.json#/$defs/SetPin"
+                    },
+                    "devices": {
+                      "$ref": "common.schema.json#/$defs/SetPin"
+                    },
+                    "members": {
+                      "$ref": "common.schema.json#/$defs/SetPin"
+                    }
+                  }
+                },
+                "removed_sets": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "additionalProperties": false,
+                  "description": "Omit 'removed_sets' when empty (D20-DEC-9).",
+                  "properties": {
+                    "auth": {
+                      "$ref": "common.schema.json#/$defs/PositiveUint53"
+                    },
+                    "card": {
+                      "$ref": "common.schema.json#/$defs/PositiveUint53"
+                    },
+                    "certs": {
+                      "$ref": "common.schema.json#/$defs/PositiveUint53"
+                    },
+                    "devices": {
+                      "$ref": "common.schema.json#/$defs/PositiveUint53"
+                    },
+                    "members": {
+                      "$ref": "common.schema.json#/$defs/PositiveUint53"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "session-state"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "session_id",
+                "grant_id",
+                "slot_binding",
+                "op",
+                "request_id",
+                "nonce",
+                "expires_at",
+                "recorded_at"
+              ],
+              "properties": {
+                "session_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "grant_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "slot_binding": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                },
+                "op": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "extend",
+                    "close"
+                  ]
+                },
+                "request_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64",
+                  "description": "Exact object_id(session_open.payload) bound to (grant_id, nonce) for deterministic restart replay idempotency (D19-DEC-8B)."
+                },
+                "token_sha256": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "nonce": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "opener_auth_seal": {
+                  "$ref": "common.schema.json#/$defs/Seal",
+                  "description": "Verified recipient_auth_proof.entry.seal stored when recipient.mode == 'name' for instant fast-to-halt bearer session revocation on seal spend (immutable across op='extend', D20-FIX-13)."
+                },
+                "member_entry_seal": {
+                  "$ref": "common.schema.json#/$defs/RevocableSeal",
+                  "description": "Optional verified sets.members entry seal persisted for member_class bearer sessions to enable live fast-to-halt re-check on every use (D20-FIX-23)."
+                },
+                "expires_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "quotas": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/Quota"
+                  }
+                },
+                "proof_path": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 2,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/ProofPathEntry"
+                  }
+                },
+                "root_recent_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "recorded_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "op"
+                    ],
+                    "properties": {
+                      "op": {
+                        "const": "open"
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "token_sha256"
+                    ]
+                  }
+                },
+                {
+                  "if": {
+                    "required": [
+                      "op"
+                    ],
+                    "properties": {
+                      "op": {
+                        "const": "close"
+                      }
+                    }
+                  },
+                  "then": {
+                    "not": {
+                      "required": [
+                        "token_sha256"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "session-use"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "session_id",
+                "grant_id",
+                "action",
+                "recorded_at",
+                "debits"
+              ],
+              "description": "Durable atomic per-use accounting entry for Bearer Sessions (SPEC-06 \u00a75), recording simultaneous debits across session, own, and parent row accounts.",
+              "properties": {
+                "session_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "grant_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "action": {
+                  "$ref": "common.schema.json#/$defs/ActionStr"
+                },
+                "recorded_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "debits": {
+                  "type": "array",
+                  "maxItems": 96,
+                  "items": {
+                    "$ref": "invocation.schema.json#/$defs/JournalReservationLine"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "migration-applied"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "migration_id",
+                "holder_name",
+                "service_type",
+                "label",
+                "source_name",
+                "source_journal_pos",
+                "inventory_sha256",
+                "recorded_at"
+              ],
+              "description": "Per-(holder_name, service_type, label) monotonic migration watermark preventing stale earlier-signed migration reactivation (D20-DEC-9).",
+              "properties": {
+                "migration_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "holder_name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "service_type": {
+                  "$ref": "common.schema.json#/$defs/ServiceTypeStr"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$",
+                  "not": {
+                    "pattern": "\n"
+                  }
+                },
+                "source_name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "source_journal_pos": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "inventory_sha256": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "recorded_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "recovery"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fenced_at",
+                "prev_write_token",
+                "new_write_token",
+                "boundary_height",
+                "boundary_header_time"
+              ],
+              "description": "Attended start-anew recovery epoch boundary (D19-DEC-8A): boundary_header_time > fenced_at + 7200s permanently rejects pre-recovery iat < boundary_header_time (INVOKE_REPLAY) and single_use 0x11 spends confirmed at <= boundary_height, while forcibly consuming all pre-fencing unsettled reservations.",
+              "properties": {
+                "fenced_at": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "prev_write_token": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "new_write_token": {
+                  "$ref": "common.schema.json#/$defs/PositiveUint53"
+                },
+                "boundary_height": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "boundary_header_time": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "boundary"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "block_height",
+                "block_hash",
+                "header_time"
+              ],
+              "properties": {
+                "block_height": {
+                  "$ref": "common.schema.json#/$defs/PositiveUint53"
+                },
+                "block_hash": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "header_time": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "log-head"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "log_id",
+                "role",
+                "issuer_name",
+                "issuer_registration",
+                "max_seq",
+                "checkpoint_id",
+                "checkpoint_object_id",
+                "checkpoint_state_id",
+                "checkpoint_txid",
+                "block_hash",
+                "confirmed_height",
+                "denials_root",
+                "checkpoints_root",
+                "checkpoints_peaks",
+                "cumulative_entries_count",
+                "terminal"
+              ],
+              "description": "Reorg-safe confirmed 0x14 transparency/denial log head persisted strictly after confirmation depth >= required_depth and full issuer/log_id authentication. checkpoint_state_id hashes payload excluding prev_log_outpoint so honest RBF re-anchoring after a reorg updates the head cleanly without false LOG_COMPROMISED; checkpoints_peaks (len == popcount(max_seq - 1) when tracked sequentially) and cumulative_entries_count enable stateful O(log n) incremental checkpoints_root and batch_count verification on seq == max_seq + 1.",
+              "properties": {
+                "log_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "notary",
+                    "release",
+                    "cred"
+                  ]
+                },
+                "issuer_name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "issuer_registration": {
+                  "$ref": "common.schema.json#/$defs/Outpoint"
+                },
+                "predecessor_log_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "root_log_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64",
+                  "description": "Genesis L_0 log_id of this handover lineage, enabling O(1) expected_log_id == root_log_id verification across 65+ warm handovers (D19-DEC-1A)."
+                },
+                "max_seq": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 4096
+                },
+                "checkpoint_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "checkpoint_object_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "checkpoint_state_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "checkpoint_txid": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "block_hash": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "confirmed_height": {
+                  "$ref": "common.schema.json#/$defs/PositiveUint53"
+                },
+                "denials_root": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "checkpoints_root": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                },
+                "checkpoints_peaks": {
+                  "type": "array",
+                  "maxItems": 53,
+                  "items": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                },
+                "cumulative_entries_count": {
+                  "$ref": "common.schema.json#/$defs/Uint53"
+                },
+                "terminal": {
+                  "type": "boolean"
+                },
+                "next_log_outpoint": {
+                  "$ref": "common.schema.json#/$defs/Outpoint"
+                },
+                "next_log_policy": {
+                  "$ref": "common.schema.json#/$defs/ScriptPolicy"
+                },
+                "handover_next_outpoint": {
+                  "$ref": "common.schema.json#/$defs/Outpoint"
+                },
+                "handover_next_policy": {
+                  "$ref": "common.schema.json#/$defs/ScriptPolicy"
+                }
+              },
+              "dependentRequired": {
+                "next_log_outpoint": [
+                  "next_log_policy"
+                ],
+                "next_log_policy": [
+                  "next_log_outpoint"
+                ],
+                "handover_next_outpoint": [
+                  "handover_next_policy"
+                ],
+                "handover_next_policy": [
+                  "handover_next_outpoint"
+                ]
+              },
+              "allOf": [
+                {
+                  "if": {
+                    "required": [
+                      "terminal"
+                    ],
+                    "properties": {
+                      "terminal": {
+                        "const": false
+                      }
+                    }
+                  },
+                  "then": {
+                    "required": [
+                      "next_log_outpoint",
+                      "next_log_policy"
+                    ],
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "handover_next_outpoint"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "handover_next_policy"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "else": {
+                    "not": {
+                      "anyOf": [
+                        {
+                          "required": [
+                            "next_log_outpoint"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "next_log_policy"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "body"
+          ],
+          "properties": {
+            "kind": {
+              "const": "statement-head"
+            },
+            "body": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "issuer_name",
+                "issuer_registration",
+                "statement_kind",
+                "signer_class",
+                "scope_key",
+                "seq",
+                "statement_id"
+              ],
+              "description": "Monotonic anti-rollback statement sequence watermark per (issuer_name, issuer_registration, statement_kind, signer_class, scope_key) preventing L1 devices from DoSing owner link.grant statements and enforcing MANIFEST_ROLLBACK on older seq (D20-DEC-9).",
+              "properties": {
+                "issuer_name": {
+                  "$ref": "common.schema.json#/$defs/NameStr"
+                },
+                "issuer_registration": {
+                  "$ref": "common.schema.json#/$defs/Outpoint"
+                },
+                "statement_kind": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                },
+                "signer_class": {
+                  "type": "string",
+                  "enum": [
+                    "role",
+                    "device"
+                  ]
+                },
+                "scope_key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256,
+                  "not": {
+                    "pattern": "\n"
+                  }
+                },
+                "seq": {
+                  "$ref": "common.schema.json#/$defs/PositiveUint53"
+                },
+                "statement_id": {
+                  "$ref": "common.schema.json#/$defs/Hex64"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

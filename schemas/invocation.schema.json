@@ -550,6 +550,15 @@
       "then": { "required": ["row_ordinal"] },
       "else": { "not": { "required": ["row_ordinal"] } }
     },
+    "ClosureCause": {
+      "type": "string",
+      "enum": [
+        "SEAL_SPENT", "NAME_ROLE_CHANGED", "SUBJECT_ENDED",
+        "CRED_ISSUER_CLOSED", "CRED_REVOKED_FOR_CAUSE",
+        "GRANT_CLOSED", "GRANT_ROW_STOPPED", "SINGLE_USE_CONSUMED",
+        "LOG_COMPROMISED"
+      ]
+    },
     "JournalEntry": {
       "oneOf": [
         {
@@ -568,15 +577,7 @@
               "required": ["subject", "cause", "observed_at"],
               "properties": {
                 "subject": { "$ref": "#/$defs/ClosureSubject" },
-                "cause": {
-                  "type": "string",
-                  "enum": [
-                    "SEAL_SPENT", "NAME_ROLE_CHANGED", "SUBJECT_ENDED",
-                    "CRED_ISSUER_CLOSED", "CRED_REVOKED_FOR_CAUSE",
-                    "GRANT_CLOSED", "GRANT_ROW_STOPPED", "SINGLE_USE_CONSUMED",
-                    "LOG_COMPROMISED"
-                  ]
-                },
+                "cause": { "$ref": "#/$defs/ClosureCause" },
                 "spend_txid": { "$ref": "common.schema.json#/$defs/Hex64" },
                 "observed_height": { "$ref": "common.schema.json#/$defs/Uint53" },
                 "observed_at": { "$ref": "common.schema.json#/$defs/Uint53" }

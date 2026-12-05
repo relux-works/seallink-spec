@@ -16,8 +16,9 @@
 | --- | --- |
 | `Accepted (v1.0)` | Active, frozen architectural decision in SealLink `v1.0` Core. |
 | `Accepted (v1.0) · Optional Module` | Active `v1.0` decision scoped to one of the 5 opt-in conformance modules ([`CONFORMANCE.md §1.1`](../CONFORMANCE.md)). |
-| `Accepted (v1.0) · Deferred Extension` | `v1.0` boundary locked; clean post-`v1.0` extension hook reserved for `v2` / SLIP ([`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)). |
-| `Rejected — Hold the Line` | Alternative explicitly evaluated during audits and rejected to preserve Core minimalism, symmetry, or security invariants. |
+| `Accepted (v1.0) · Deferred Extension` / `Deferred to v2 / SLIP` | `v1.0` boundary locked; clean post-`v1.0` extension hook reserved for `v2` / SLIP ([`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md)). |
+| `Hold the Line` / `Rejected — Hold the Line` | Alternative explicitly evaluated during audits and rejected to preserve Core minimalism, symmetry, or security invariants. |
+| `Open OQ-*` / `Decided OQ-*` | Links directly to an open or decided operational question in [`OPEN-QUESTIONS.md`](../OPEN-QUESTIONS.md). |
 
 **Chapters (38 Decisions):**
 - [Chapter A: Architecture, L1 Ledger, and Threat Model](#chapter-a-architecture-l1-ledger-and-threat-model) (`ADR-001`–`ADR-008`)

@@ -440,11 +440,14 @@ def execute_traces_and_matrix(
         t2_step_n += 1
         err_b2 = len(errors)
         st_a, err_a = v.verify_origin_and_status(ob_a, sv.ChainView(ba["chain_state"]))
+        verdict_a = "REFUSE" if err_a else ("ADMIT_WARD" if (st_a and st_a.get("capacity") == "ward") else "ADMIT_AUTONOMOUS")
         if err_a is not None or st_a is None or sl.object_id(st_a["binding"]) != ba["expected_active_binding_id"]:
             errors.append(f"trace-02 recovery branch A restore B1 failed: got {(st_a, err_a)}")
+        elif "expected_verdict" in ba and verdict_a != ba["expected_verdict"]:
+            errors.append(f"trace-02 recovery branch A verdict mismatch: expected {ba['expected_verdict']}, got {verdict_a}")
         elif st_a["active_recovery_seal"]["txid"] != ba["expected_active_recovery_seal"]["txid"] or st_a["active_recovery_seal"]["vout"] != ba["expected_active_recovery_seal"]["vout"]:
             errors.append(f"trace-02 recovery branch A next_recovery_seal mismatch: {st_a['active_recovery_seal']}")
-        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, ("REFUSE" if err_a else ("ADMIT_WARD" if (st_a and st_a.get("capacity") == "ward") else "ADMIT_AUTONOMOUS")), err_a)
+        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, verdict_a, err_a)
         t2_step_n += 1
         err_b2 = len(errors)
         _, err_a_b2 = v.verify_origin_and_status(ob_a, sv.ChainView(ba["chain_state"]), assert_binding_id=sl.object_id(b2_obj))
@@ -458,11 +461,14 @@ def execute_traces_and_matrix(
         t2_step_n += 1
         err_b2 = len(errors)
         st_b, err_b = v.verify_origin_and_status(ob_b, sv.ChainView(bb["chain_state"]))
+        verdict_b = "REFUSE" if err_b else ("ADMIT_WARD" if (st_b and st_b.get("capacity") == "ward") else "ADMIT_AUTONOMOUS")
         if err_b is not None or st_b is None or sl.object_id(st_b["binding"]) != bb["expected_active_binding_id"]:
             errors.append(f"trace-02 recovery branch B promote B3 failed: got {(st_b, err_b)}")
+        elif "expected_verdict" in bb and verdict_b != bb["expected_verdict"]:
+            errors.append(f"trace-02 recovery branch B verdict mismatch: expected {bb['expected_verdict']}, got {verdict_b}")
         elif st_b["active_recovery_seal"]["txid"] != bb["expected_active_recovery_seal"]["txid"] or st_b["active_recovery_seal"]["vout"] != bb["expected_active_recovery_seal"]["vout"]:
             errors.append(f"trace-02 recovery branch B next_recovery_seal mismatch: {st_b['active_recovery_seal']}")
-        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, ("REFUSE" if err_b else ("ADMIT_WARD" if (st_b and st_b.get("capacity") == "ward") else "ADMIT_AUTONOMOUS")), err_b)
+        _emit_ndjson_row(ndjson_rows, "trace-02-guardian-succession-assent.json", f"trace-02#step-{t2_step_n}", len(errors) == err_b2, verdict_b, err_b)
         t2_step_n += 1
         err_b2 = len(errors)
         _, err_b_old = v.verify_origin_and_status(ob_b, sv.ChainView(bb["chain_state"]), assert_binding_id=sl.object_id(t2["name_binding"]["object"]))

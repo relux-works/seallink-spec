@@ -223,6 +223,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             paired_statement=inp.get("paired_statement") or inp.get("config_statement"),
+            paired_statement_device_proof=inp.get("paired_statement_device_proof"),
+            expected_config_bytes=(inp["expected_config_bytes"].encode("utf-8") if isinstance(inp.get("expected_config_bytes"), str) else None),
         )
         if res.verdict == "ADMIT" and "l2_statement" in inp:
             res_st = v.verify_statement(
@@ -872,7 +874,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_hosts=inp.get("expected_hosts"),
             private_body_bytes=p_bytes,
             private_body_salt_hex=inp.get("private_body_salt_hex"),
-            expected_host_id=inp.get("expected_host_id") or inp.get("local_host_id"),
+            expected_host_id=inp.get("local_host_id") or inp.get("expected_host_id"),
             pending_override=inp.get("pending_override"),
         )
         return res.verdict, res.refusal_code
@@ -1327,7 +1329,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     origin_bundle=step.get("origin_bundle"),
                     origin_bundles_by_oid=step.get("origin_bundles_by_oid"),
                     expected_rp_id=step.get("expected_rp_id"),
-                    expected_host_id=step.get("expected_host_id"),
+                    expected_host_id=step.get("local_host_id") or step.get("expected_host_id"),
                     pending_override=step.get("pending_override"),
                 )
             elif op == "origin_status":

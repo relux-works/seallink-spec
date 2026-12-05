@@ -451,7 +451,7 @@
       "max_bytes": 4194304,
       "owning_spec": "PROFILE-artifact-v1",
       "schema": "schemas/profile-artifact.schema.json#/$defs/Tier2NameHistoryPage",
-      "description": "Paginated Tier-2 SPV response (4 MiB consensus-exact page ceiling) carrying SegWitNameUpdateProof entries (coinbase depth, BIP-141 wtxid commitment, stripped BIP-143 scriptCode, strict BIP-66 DER accepting high-S) and optional LegacyFirstUpdateProof (witnessless non-authorizing registrar OP_NAME_FIRSTUPDATE) with NameHistoryCursor entries_seen (<= 16384) and writer_verified tracking."
+      "description": "Paginated Tier-2 SPV response (4 MiB profile transport bound with mandatory Tier-1 full-node fallback) carrying SegWitNameUpdateProof entries (coinbase depth, BIP-141 wtxid commitment, stripped BIP-143 scriptCode, strict BIP-66 DER accepting high-S) and optional LegacyFirstUpdateProof (witnessless non-authorizing registrar OP_NAME_FIRSTUPDATE) with NameHistoryCursor entries_seen (<= 16384), writer_verified, and tip_value_validated tracking."
     }
   ]
 }

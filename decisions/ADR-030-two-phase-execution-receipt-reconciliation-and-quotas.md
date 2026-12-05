@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)`
 - **Chapter:** E. Grants, Delegation, Quotas, Journal & Services (`SPEC-06` / `SPEC-07`)
-- **History:** `draft.1` -> `draft.7`–`draft.8` (Decision 3: real receipts, unified `settlement`, no `single-use-consumed`) -> `draft.16` (separate `tokens`/`cost`/`coins` parser) -> `draft.17` (`D17-B12` injective quota keys, early `mode="name"` auth before Step 6–10)
+- **History:** `draft.1` -> `draft.7`–`draft.8` (Decision 3: real receipts, unified `settlement`, no `single-use-consumed`) -> `draft.16` (separate `tokens`/`cost`/`coins` parser) -> `draft.17` (`D17-B12` injective quota keys, early `mode="name"` auth before Step 6–10) -> `draft.22` (`D22-FIX-12` Step 5.6 replay/crash wording & `seallink/count` `unit == "starts"` zero-debit condition)
 - **Normative Anchors:** [`SPEC-06 §1.4, §2.2, §4, §6`](../spec/SPEC-06-grants-and-delegation.md), `SL-GRNT-006`..`SL-GRNT-008`, `SL-GRNT-014`
 - **Related ADRs:** [ADR-003](ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.md), [ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md), [ADR-029](ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.md), [ADR-031](ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md)
 
@@ -28,9 +28,9 @@ Executing a side-effecting action (sending email, spending coins, calling paid t
 ## Decision
 
 1. **Two-phase atomic admission (`SPEC-06 §4`):**
-   - **Step order (`D17-B11` + `Blind Spot #2`):** Verify wire -> chain observation (Step 4) -> `_check_journal` (Step 5) -> authenticate recipient (including `mode="name"` `sets.auth` **before** Step 6–10!) -> `check_local_replay_or_crash()` (`UNCERTAIN` if unsettled reservation exists, cached receipt if settled, `INVOKE_REPLAY` on duplicate nonce or missing receipt) -> backing grant chain & constraints -> closed-bracket `pre_effect_recheck` (checking `decision_now` against `inv.exp` AND all `grant`/`contract`/`framework` `not_after_unix`!) -> commit **one** atomic `reservation` journal entry.
+   - **Step order (`D17-B11` + `Blind Spot #2`):** Verify wire -> chain observation (Step 4) -> `_check_journal` (Step 5) -> authenticate recipient (including `mode="name"` `sets.auth` **before** Step 6–10!) -> Step 5.6 local journal replay & crash-recovery check (`SPEC-06 §4`: `UNCERTAIN` if unsettled reservation exists, cached receipt if settled, `INVOKE_REPLAY` on duplicate nonce or missing receipt) -> backing grant chain & constraints -> closed-bracket `pre_effect_recheck` (checking `decision_now` against `inv.exp` AND all `grant`/`contract`/`framework` `not_after_unix`!) -> commit **one** atomic `reservation` journal entry.
    - **Phase 2 (`commit_result(receipt_env)`):** Reconcile signed `receipt.payload.settlements[]` 1-to-1 against the reservation, persist verified signed receipt bytes **first**, and commit **one** unified atomic `settlement` entry (carrying `single_use_consumed: true` when applicable; 2 total journal writes end-to-end).
-2. **Strict quota accounting:** Injective tuple/JCS-structured quota keys (closing `D17-B12`), dedicated strict `_parse_quota_uint` branches for `tokens`/`cost`/`coins` (raising `QUOTA_EXCEEDED` on missing/non-uint arguments, zero Python `ValueError` leaks), and zero-debit `agent/session` `checkpoint`/`halt`.
+2. **Strict quota accounting:** Injective tuple/JCS-structured quota keys (closing `D17-B12`), dedicated strict `_parse_quota_uint` branches for `tokens`/`cost`/`coins` (raising `QUOTA_EXCEEDED` on missing/non-uint arguments, zero Python `ValueError` leaks), and zero-debit `seallink/count` `agent/session` `checkpoint`/`halt` **only** when `unit == "starts"` (all other units/kinds debit `1`).
 3. **Bounded `window_only`:** Strictly root grants only (`not_after_height - not_before_height <= 12` blocks, ~2 hours), disabled unless executor opts in and `actions.json` `require_seal == false`.
 
 ## Consequences and Trade-offs

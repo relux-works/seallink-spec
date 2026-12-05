@@ -2688,12 +2688,14 @@ def build_trace_02_guardian() -> dict[str, Any]:
             "candidate_b3": unsigned_record(b3, "schemas/guardian.schema.json#/$defs/NameBinding"),
             "branch_a_timely_0x10_cancel_restores_b1": {
                 "chain_state": ch_rec_a_raw,
+                "expected_verdict": "ADMIT_WARD",
                 "expected_active_binding_id": sl.object_id(binding),
                 "expected_active_recovery_seal": {"txid": t_rec1, "vout": 0},
                 "expected_cancelled_b2_refusal": "RECOVERY_FORBIDDEN",
             },
             "branch_b_post_delay_recovery_promotes_b3": {
                 "chain_state": ch_rec_b_raw,
+                "expected_verdict": "ADMIT_WARD",
                 "expected_active_binding_id": b3_id,
                 "expected_active_recovery_seal": {"txid": t_rec2, "vout": 0},
                 "expected_superseded_b1_refusal": "ORIGIN_BINDING_INVALID",
@@ -3239,7 +3241,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
     return {
         "suite": "trace-03-delegation-pool-single-use",
         "version": VERSION,
-        "description": "Executable RFC 8448-style trace: parent delegation with 2 groups sharing 2-unit pools (R8.5 & R8.6 positive/negative), atomic dual-account (own + row) multi-quota reservation/settlement & rollback, acyclic single-use branch-0 execution (0x11), crash-in-effect-window uncertain recovery across journal reconstruction, Step 3b auth-before-cache check, authenticated replay idempotency, new-nonce replay refusal, and issuer branch-1 revocation.",
+        "description": "Executable RFC 8448-style trace: parent delegation with 2 groups sharing 2-unit pools (R8.5 & R8.6 positive/negative), atomic dual-account (own + row) multi-quota reservation/settlement & rollback, acyclic single-use branch-0 execution (0x11), crash-in-effect-window uncertain recovery across journal reconstruction, Step 5.5 auth-before-cache check, authenticated replay idempotency, new-nonce replay refusal, and issuer branch-1 revocation.",
         "initial_chain_state": base_chain,
         "confirm_use_tx_patch": confirm_patch,
         "station_a_config": exec_a,
@@ -3292,7 +3294,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
                 "invocation": envelope_record(inv1_forged, "schemas/invocation.schema.json#/$defs/Invocation"),
                 "expected_verdict": "REFUSE",
                 "expected_refusal": "WIRE_SIGNATURE",
-                "note": "Proves SPEC-06 §4 Step 3b recipient authentication executes BEFORE Step 3c cached-receipt lookup.",
+                "note": "Proves SPEC-06 §4 Step 5.5 recipient authentication executes BEFORE Step 5.6 cached-receipt lookup.",
             },
             "step_e_authenticated_replay_same_invocation_id": {
                 "expected_verdict": "ADMIT",

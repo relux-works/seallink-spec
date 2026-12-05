@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(6 reserved `open` `service_type`s in `OPEN-QUESTIONS.md §3`: `Deferred to SLIP`)*
 - **Chapter:** F. Profiles, Modularity, Operations & Conformance
-- **History:** `draft.7`–`draft.8` (4 optional modules) -> `draft.15` (`profiles/drafts/` + 4-section site) -> `draft.16` (5th module `webauthn-fido2`, fail-closed `core`-only default)
+- **History:** `draft.7`–`draft.8` (4 optional modules) -> `draft.15` (`profiles/drafts/` + 4-section site) -> `draft.16` (5th module `webauthn-fido2`, fail-closed `core`-only default) -> `draft.22` (`D22-FIX-12` untagged direct vector default `"core"` alignment)
 - **Normative Anchors:** [`CONFORMANCE.md §1.1`](../CONFORMANCE.md), [`profiles/README.md`](../profiles/README.md), [`profiles/drafts/README.md`](../profiles/drafts/README.md), [`OPEN-QUESTIONS.md §3`](../OPEN-QUESTIONS.md)
 - **Related ADRs:** [ADR-011](ADR-011-four-core-mti-algorithms-and-webauthn-module.md), [ADR-014](ADR-014-ten-normative-ssot-registries-and-core-isolation.md), [ADR-019](ADR-019-guardianship-in-core-and-one-way-capacity.md), [ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md)
 
@@ -26,7 +26,7 @@ Not every SealLink deployment needs every subsystem: a standalone mail server do
 
 ## Decision
 
-1. **Logical isolation of 5 opt-in v1.0 Conformance Modules (`CONFORMANCE.md §1.1`):** `bearer-sessions`, `service-migration`, `federated-screening`, `artifact-notarization`, and `webauthn-fido2`. Every verifier defaults fail-closed to **`enabled_modules = {"core"}`**; disabled modules return strictly `ACTION_UNSUPPORTED` with zero journal mutation. Every object type in `registry/object-types.json` and every vector case in `vectors/` carries an explicit `"module"` tag so clean-room implementations test exact subsets.
+1. **Logical isolation of 5 opt-in v1.0 Conformance Modules (`CONFORMANCE.md §1.1`):** `bearer-sessions`, `service-migration`, `federated-screening`, `artifact-notarization`, and `webauthn-fido2`. Every verifier defaults fail-closed to **`enabled_modules = {"core"}`**; disabled modules return strictly `ACTION_UNSUPPORTED` with zero journal mutation. Every object type in `registry/object-types.json` and every case in `vectors/refusal-coverage-matrix.json` and `vectors/security-conformance.json` (plus optional-module direct items such as `fido2_wire_checks`) carries an explicit `"module"` tag, while untagged direct cases default to `"core"`, so clean-room implementations test exact subsets.
 2. **Strict profile taxonomy:**
    - **3 Decided Standard Profiles (`profiles/`):** `PROFILE-mail-v1`, `PROFILE-agent-v1`, `PROFILE-artifact-v1` (closed schemas, 100% vector-verified, bundled in releases).
    - **12 Exploratory Draft Profiles (`profiles/drafts/`):** Non-normative SLIP blueprints (`ssh`, `sso`, `payment`, `e2ee-messaging`, `social`, `domain-binding`, `rental`, plus reserved `open` skeletons `xmpp`, `blob`, `wallet`, `names`, `compute`), excluded from the normative bundle and visually flagged with an amber warning banner on `seallink.org`.

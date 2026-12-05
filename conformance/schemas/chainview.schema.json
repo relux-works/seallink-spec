@@ -217,14 +217,14 @@
         "outputs": {
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/ChainViewOutput" },
-          "description": "Authoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN). Extraction precedence for OP_RETURN frames is strictly opreturns[] > 6a outputs{} > deprecated opreturn_hex; positive fixtures MUST populate indexed outputs rather than bare opreturn_hex."
+          "description": "Authoritative indexed transaction outputs map (e.g., '0' for zero-value OP_RETURN). Extraction precedence for OP_RETURN frames is strictly opreturns[] > 6a outputs{} > deprecated opreturn_hex (forbidden for valid/prerequisite transactions; see RUNNERS.md §2.3)."
         },
         "opreturn_hex": {
           "type": "string",
           "pattern": "^([0-9a-f]{2})*$",
           "maxLength": 20000,
           "not": { "pattern": "\n" },
-          "description": "Deprecated bare OP_RETURN shortcut (lowest precedence after opreturns[] and 6a outputs{}) retained for negative malformed-frame test fixtures only; positive fixtures and adapters MUST use indexed outputs['0']."
+          "description": "Deprecated bare OP_RETURN field retained strictly for malformed-frame negative fixtures (NEVER valid as a zero-value SLNK output when outputs{} is empty; positive, UNCERTAIN, and prerequisite transactions MUST materialize indexed outputs)."
         },
         "opreturns": {
           "type": "array",

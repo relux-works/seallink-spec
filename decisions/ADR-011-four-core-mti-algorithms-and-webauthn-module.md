@@ -2,7 +2,7 @@
 
 - **Status:** `Accepted (v1.0)` *(OpenSSH `sk-*` / ECDSA SSH & PQC: `Deferred to v2 / SLIP`)*
 - **Chapter:** B. Wire Format, Cryptography & Schemas
-- **History:** `draft.3` (`p256`/`ed25519`) -> `draft.15` (`OQ-005` hardware wrappers) -> `draft.16` (extracted `webauthn-fido2`) -> `draft.17` (local `expected_rp_id`, CBOR §4.2.1, I-JSON `<= 16`) -> `draft.19` (`D19-FIX-11` non-web-only `allowed_origins` & combined CBOR tag+container depth `<= 16`, `D19-FIX-12` strict `RpIdStr` check) -> `draft.20` (`D20-FIX-12` unified `expected_rp_id` across all 6 FIDO2 entrypoints, `D20-FIX-38` `allowed_origins` dangerous-scheme ban, `D20-DEC-9` `RpIdStr` prose↔schema alignment, `D20-FIX-20/21` Ed25519 small-order `R` pins & `AUTH_CHALLENGE_INVALID` RP-ID alignment) -> `draft.21` (`D21-FIX-32` / `L-18` `DOCS-03c` exact 6 FIDO2 entrypoint names)
+- **History:** `draft.3` (`p256`/`ed25519`) -> `draft.15` (`OQ-005` hardware wrappers) -> `draft.16` (extracted `webauthn-fido2`) -> `draft.17` (local `expected_rp_id`, CBOR §4.2.1, I-JSON `<= 16`) -> `draft.19` (`D19-FIX-11` non-web-only `allowed_origins` & combined CBOR tag+container depth `<= 16`, `D19-FIX-12` strict `RpIdStr` check) -> `draft.20` (`D20-FIX-12` unified `expected_rp_id` across all 6 FIDO2 entrypoints, `D20-FIX-38` `allowed_origins` dangerous-scheme ban, `D20-DEC-9` `RpIdStr` prose↔schema alignment, `D20-FIX-20/21` Ed25519 small-order `R` pins & `AUTH_CHALLENGE_INVALID` RP-ID alignment) -> `draft.21` (`D21-FIX-32` / `L-18` `DOCS-03c` exact 6 FIDO2 entrypoint names) -> `draft.22` (`D22-FIX-12` exact 5 PQC/national reserved slots vs. `sk-*`)
 - **Normative Anchors:** [`SPEC-01 §4.1`](../spec/SPEC-01-wire-and-crypto.md), [`CONFORMANCE.md §1.1`](../CONFORMANCE.md), [`registry/crypto-algorithms.json`](../registry/crypto-algorithms.json), `SL-WIRE-012`
 - **Related ADRs:** [ADR-009](ADR-009-restricted-jcs-canonical-wire-encoding.md), [ADR-012](ADR-012-strict-key-role-separation-and-bip340-authority.md), [ADR-018](ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md), [ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md), [ADR-036](ADR-036-canonical-device-key-specs-and-local-time-constants.md)
 
@@ -39,7 +39,7 @@ Partition `OQ-005` cleanly into **4 Core `mti_v1` algorithms** and a **5th Optio
 ## Consequences and Trade-offs
 
 - **Benefits:** Pure, tiny Core crypto surface; real `ssh-keygen` interop out of the box; WebAuthn security hardened to production standards without burdening non-web verifiers; clear `authenticator-asserted` (not overstated `hardware-attested`) terminology.
-- **Costs / Accepted Limits:** Browsers using passkeys require verifiers to opt into `webauthn-fido2`; OpenSSH `sk-*` hardware keys and PQC suites wait for post-v1.0 SLIPs (slots already reserved in `registry/crypto-algorithms.json`).
+- **Costs / Accepted Limits:** Browsers using passkeys require verifiers to opt into `webauthn-fido2`; OpenSSH `sk-*` hardware keys and PQC/national suites wait for post-v1.0 SLIPs (5 PQC/national `reserved_optional_module` slots already reserved in `registry/crypto-algorithms.json`).
 
 ## Reconsideration / Evolution Path (`v2` / SLIP)
 
