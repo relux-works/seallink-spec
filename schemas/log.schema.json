@@ -362,6 +362,14 @@
         "denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
         "predecessor_log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
         "predecessor_terminal_denials_root": { "$ref": "common.schema.json#/$defs/Hex64" },
+        "ancestor_log_ids": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/$defs/Hex64" },
+          "minItems": 1,
+          "maxItems": 4096,
+          "uniqueItems": true,
+          "description": "Optional ordered list of verified ancestor log_ids from root_log_id (index 0) through predecessor_log_id (index -1) enabling O(1) verification of interior ancestor expected_log_id and 0x0b(role='log_seal') freezes without presenting pre-anchor epochs (D22-FIX-04)."
+        },
         "next_log_vout": { "type": "integer", "const": 1 },
         "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
         "handover_next_vout": { "type": "integer", "const": 1 },
@@ -370,6 +378,7 @@
       "dependentRequired": {
         "predecessor_log_id": ["predecessor_terminal_denials_root"],
         "predecessor_terminal_denials_root": ["predecessor_log_id"],
+        "ancestor_log_ids": ["predecessor_log_id"],
         "next_log_vout": ["next_log_policy"],
         "next_log_policy": ["next_log_vout"],
         "handover_next_vout": ["handover_next_policy"],

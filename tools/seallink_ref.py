@@ -2637,51 +2637,58 @@ def _read_push(script: bytes, pos: int, allow_empty: bool = False) -> tuple[byte
     raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
 
 
-def _read_consensus_push(script: bytes, pos: int) -> tuple[bytes, int] | None:
-    """Read a Namecoin consensus script data push (accepting OP_0, 0x01..0x4b, OP_PUSHDATA1/2/4 even if non-minimal, D20-DEC-5 / D20-FIX-17)."""
+def _read_consensus_push_info(script: bytes, pos: int) -> tuple[bytes, int, bool] | None:
+    """Read a Namecoin consensus script data push returning `(data, next_pos, is_minimal)` (D20-DEC-5, D22-FIX-06)."""
     if pos >= len(script):
         return None
     op = script[pos]
     pos += 1
     if op == 0x00:
-        return b"", pos
+        return b"", pos, True
     if 1 <= op < 0x4C:
         end = pos + op
-        return (script[pos:end], end) if end <= len(script) else None
+        return (script[pos:end], end, True) if end <= len(script) else None
     if op == 0x4C:
         if pos >= len(script):
             return None
         n = script[pos]
         pos += 1
         end = pos + n
-        return (script[pos:end], end) if end <= len(script) else None
+        return (script[pos:end], end, n >= 0x4C) if end <= len(script) else None
     if op == 0x4D:
         if pos + 2 > len(script):
             return None
         n = struct.unpack("<H", script[pos : pos + 2])[0]
         pos += 2
         end = pos + n
-        return (script[pos:end], end) if end <= len(script) else None
+        return (script[pos:end], end, n > 0xFF) if end <= len(script) else None
     if op == 0x4E:
         if pos + 4 > len(script):
             return None
         n = struct.unpack("<I", script[pos : pos + 4])[0]
         pos += 4
         end = pos + n
-        return (script[pos:end], end) if end <= len(script) else None
+        return (script[pos:end], end, n > 0xFFFF) if end <= len(script) else None
     return None
+
+
+def _read_consensus_push(script: bytes, pos: int) -> tuple[bytes, int] | None:
+    """Read a Namecoin consensus script data push (accepting OP_0, 0x01..0x4b, OP_PUSHDATA1/2/4 even if non-minimal, D20-DEC-5 / D20-FIX-17)."""
+    r = _read_consensus_push_info(script, pos)
+    return (r[0], r[1]) if r is not None else None
 
 
 _NAME_DROP_OPS = frozenset({OP_DROP, OP_2DROP, OP_NOP})
 
 
 def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
-    """Binary-safe Namecoin Core nc28.0 exact CNameScript prefix parser (D20-DEC-5, D21-FIX-08).
+    """Binary-safe Namecoin Core nc28.0 exact CNameScript prefix parser (D20-DEC-5, D21-FIX-08, D22-FIX-06).
 
     Accepts exact consensus grammar `<OP_NAME_*> <consensus_push>{N} (OP_DROP | OP_2DROP | OP_NOP)+ <tail>`
     where N = 1 (OP_NAME_NEW), 3 (OP_NAME_FIRSTUPDATE), or 2 (OP_NAME_UPDATE), handles non-UTF-8 values,
-    non-minimal pushes (0x00..0x4E), arbitrary consensus drop/nop sequences, and legacy P2PKH/P2SH tails,
-    while rejecting witness programs and bare multisig.
+    non-minimal pushes (0x00..0x4E, surfaced via `minimal_pushes`), arbitrary consensus drop/nop sequences
+    (requiring at least one OP_DROP/OP_2DROP so P2A/P2TR/bare-multisig stay excluded), legacy P2PKH/P2SH tails,
+    AND consensus-valid empty `<tail>` (`b""`, D22-FIX-06).
     """
     if not script:
         return None
@@ -2697,25 +2704,31 @@ def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
     pos = 1
     n = len(script)
     args: list[bytes] = []
+    minimal_pushes = True
     while pos < n:
         if script[pos] in _NAME_DROP_OPS:
             break
-        r = _read_consensus_push(script, pos)
+        r = _read_consensus_push_info(script, pos)
         if r is None:
             return None
-        data_b, pos = r
+        data_b, pos, is_min = r
+        if not is_min:
+            minimal_pushes = False
         args.append(data_b)
         if len(args) > want_args:
             break
     if len(args) != want_args:
         return None
+    had_drop_op = False
     while pos < n and script[pos] in _NAME_DROP_OPS:
+        if script[pos] in (OP_DROP, OP_2DROP):
+            had_drop_op = True
         pos += 1
-    tail = script[pos:]
-    if not tail:
+    if not had_drop_op:
         return None
+    tail = script[pos:]
     if op == OP_NAME_NEW:
-        return {"op": "NAME_NEW", "hash20": args[0].hex(), "trailing_script_pubkey": tail.hex()} if len(args) >= 1 else None
+        return {"op": "NAME_NEW", "hash20": args[0].hex(), "trailing_script_pubkey": tail.hex(), "minimal_pushes": minimal_pushes} if len(args) >= 1 else None
     if op == OP_NAME_FIRSTUPDATE:
         return (
             {
@@ -2724,6 +2737,7 @@ def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
                 "rand_bytes": args[1],
                 "value_bytes": args[2],
                 "trailing_script_pubkey": tail.hex(),
+                "minimal_pushes": minimal_pushes,
             }
             if len(args) >= 3
             else None
@@ -2734,6 +2748,7 @@ def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
             "name_bytes": args[0],
             "value_bytes": args[1],
             "trailing_script_pubkey": tail.hex(),
+            "minimal_pushes": minimal_pushes,
         }
         if len(args) >= 2
         else None
@@ -4517,6 +4532,7 @@ def verify_segwit_name_update_proof(
                     "value_bytes": vb_o,
                     "value_utf8_valid": val_utf8_ok,
                     "trailing_script_pubkey": t_spk_hex,
+                    "minimal_pushes": bool(pn_raw.get("minimal_pushes", True)),
                 }
                 if op_n == "NAME_FIRSTUPDATE":
                     pn_norm["rand"] = pn_raw["rand_bytes"].hex()
@@ -7694,10 +7710,17 @@ def _self_test_impl() -> None:
     assert is_name_op_script(_raw_hostile_nu) is True
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x4D, 2, 0, 0x61, 0x62, OP_2DROP, OP_DROP]) + _leg_p2pkh_spk)["value_bytes"] == b"ab"
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x4E, 1, 0, 0, 0, 0x7A, OP_2DROP, OP_DROP]) + _leg_p2pkh_spk)["value_bytes"] == b"z"
-    assert parse_name_output_raw(bytes([OP_NAME_NEW]) + _push_data(b"\x11" * 20) + bytes([OP_2DROP])) is None
+    # D22-FIX-06: Consensus-valid empty trailing scriptPubKey (mined on nc28.0) MUST parse cleanly (trailing_script_pubkey == "") while P2A/P2TR/zero-drop stay None!
+    _et_new = parse_name_output_raw(bytes([OP_NAME_NEW]) + _push_data(b"\x11" * 20) + bytes([OP_2DROP]))
+    assert _et_new is not None and _et_new["op"] == "NAME_NEW" and _et_new["trailing_script_pubkey"] == "" and _et_new["minimal_pushes"] is True
     assert parse_name_output_raw(bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + bytes([0x00, 0x00, OP_2DROP, OP_2DROP]) + _leg_p2pkh_spk)["op"] == "NAME_FIRSTUPDATE"
-    assert parse_name_output_raw(bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + bytes([0x00, 0x00, OP_2DROP, OP_2DROP])) is None
-    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x00, OP_2DROP, OP_DROP])) is None
+    _et_fu = parse_name_output_raw(bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + bytes([0x00, 0x00, OP_2DROP, OP_2DROP]))
+    assert _et_fu is not None and _et_fu["op"] == "NAME_FIRSTUPDATE" and _et_fu["trailing_script_pubkey"] == ""
+    _et_nu = parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x00, OP_2DROP, OP_DROP]))
+    assert _et_nu is not None and _et_nu["op"] == "NAME_UPDATE" and _et_nu["trailing_script_pubkey"] == ""
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x4C, 2, 0x7B, 0x7D, OP_2DROP, OP_DROP]) + _leg_p2pkh_spk)["minimal_pushes"] is False
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x00, OP_NOP])) is None  # OP_NOP alone without OP_DROP/OP_2DROP
+    assert parse_name_output_raw(bytes.fromhex("51024e73")) is None  # P2A witness v1 must NEVER match OP_NAME_NEW
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x4C])) is None
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x4D, 1])) is None
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x4E, 1, 0])) is None

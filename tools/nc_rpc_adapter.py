@@ -5536,10 +5536,164 @@ def self_test() -> None:
     assert _run_0x13_probe("bad-empty", b2_nm=b"") is False
     assert _run_0x13_probe("bad-sameblk", offer_h=200, h13=200) is False
 
+    # 32. D22-FIX-03 + D22-FIX-06 E2E ColdNamecoinObserver -> Tier1Verifier regression:
+    # (a) Unconsented 0x13 with ordinary wallet fee input + matured 0x0c recovery cleanly recovers B_2 without bricking!
+    # (b) Empty-tail CNameScript NAME_UPDATE does NOT set history_truncated=True!
+    from seallink_verifier import ChainView as _CV22, Tier1Verifier as _T1V22
+
+    _sk_i22 = hashlib.sha256(b"d22-e2e-iss").digest()
+    _sk_i22_r = hashlib.sha256(b"d22-e2e-iss-role").digest()
+    _sk_b1 = hashlib.sha256(b"d22-e2e-b1").digest()
+    _sk_b2 = hashlib.sha256(b"d22-e2e-b2").digest()
+    _sk_rd = hashlib.sha256(b"d22-e2e-rdisp").digest()
+    _sk_ra = hashlib.sha256(b"d22-e2e-rarb").digest()
+    _sk_bs = hashlib.sha256(b"d22-e2e-bs").digest()
+    _sk_ss = hashlib.sha256(b"d22-e2e-ss").digest()
+    _sk_fee = hashlib.sha256(b"d22-e2e-fee").digest()
+    _p_i22 = {"kind": "key", "pk": sl.compressed_pubkey(_sk_i22)}
+    _p_b1 = {"kind": "key", "pk": sl.compressed_pubkey(_sk_b1)}
+    _p_b2 = {"kind": "key", "pk": sl.compressed_pubkey(_sk_b2)}
+    _p_rs = {"kind": "branch", "template": "both_of_2", "keys": dict(zip(["a", "b"], sorted([sl.compressed_pubkey(_sk_rd), sl.compressed_pubkey(_sk_ra)])))}
+    _p_bs = {"kind": "key", "pk": sl.compressed_pubkey(_sk_bs)}
+    _p_ss = {"kind": "key", "pk": sl.compressed_pubkey(_sk_ss)}
+    _p_fee = {"kind": "key", "pk": sl.compressed_pubkey(_sk_fee)}
+    _s_i22 = sl.compile_script_policy(_p_i22)[0]
+    _s_b1 = sl.compile_script_policy(_p_b1)[0]
+    _s_b2 = sl.compile_script_policy(_p_b2)[0]
+    _s_rs, _ws_rs = sl.compile_script_policy(_p_rs)
+    _s_bs = sl.compile_script_policy(_p_bs)[0]
+    _s_ss = sl.compile_script_policy(_p_ss)[0]
+    _s_fee = sl.compile_script_policy(_p_fee)[0]
+    _tip22 = 400
+    _now22 = 1795220000
+    _bh22 = lambda _h: hashlib.sha256(f"d22-e2e-blk-{_h}".encode()).hexdigest()
+    _rt_gen22 = _bh22(0)
+    _tx_fee = hashlib.sha256(b"d22-e2e-tx-fee").hexdigest()
+    _tx_iss_fu = hashlib.sha256(b"d22-e2e-tx-iss-fu").hexdigest()
+    _tx_iss_u1 = hashlib.sha256(b"d22-e2e-tx-iss-u1").hexdigest()
+    _tx_b1_nn = hashlib.sha256(b"d22-e2e-tx-b1-nn").hexdigest()
+    _tx_b1_fu = hashlib.sha256(b"d22-e2e-tx-b1-fu").hexdigest()
+    _tx_b1_u1 = hashlib.sha256(b"d22-e2e-tx-b1-u1").hexdigest()
+    _tx_b1_13 = hashlib.sha256(b"d22-e2e-tx-b1-13").hexdigest()
+    _tx_b2_nn = hashlib.sha256(b"d22-e2e-tx-b2-nn").hexdigest()
+    _tx_b2_fu = hashlib.sha256(b"d22-e2e-tx-b2-fu").hexdigest()
+    _tx_b2_u1 = hashlib.sha256(b"d22-e2e-tx-b2-u1").hexdigest()
+    _tx_bs = hashlib.sha256(b"d22-e2e-tx-bs").hexdigest()
+    _tx_ss = hashlib.sha256(b"d22-e2e-tx-ss").hexdigest()
+    _tx_rs = hashlib.sha256(b"d22-e2e-tx-rs").hexdigest()
+    _tx_oa = hashlib.sha256(b"d22-e2e-tx-oa").hexdigest()
+    _tx_b1_bind = hashlib.sha256(b"d22-e2e-tx-b1-bind").hexdigest()
+    _tx_rec = hashlib.sha256(b"d22-e2e-tx-rec").hexdigest()
+    _tx_stranger = hashlib.sha256(b"d22-e2e-stranger-b2").hexdigest()
+    _iss_pin22 = {"name": "id/d22-iss", "owner_policy": _p_i22, "registration": {"txid": _tx_iss_fu, "vout": 0}, "role_policy": {"m": 1, "pks": [sl.xonly_pubkey(_sk_i22_r)]}}
+    _orig_p22 = {
+        "binding_seal": {"script_policy": _p_bs, "txid": _tx_bs, "vout": 0},
+        "claims": {"intended_name": "id/d22-b1", "intended_owner_policy": _p_b1}, "genesis": _rt_gen22,
+        "issuer": _iss_pin22, "network": "regtest", "origin_class": "organization",
+        "name_recovery": {"arbiter_pk": sl.compressed_pubkey(_sk_ra), "delay_blocks": 144, "disposer_pk": sl.compressed_pubkey(_sk_rd), "mode": "dual_party_delayed", "recovery_seal": {"script_policy": _p_rs, "txid": _tx_rs, "vout": 0}},
+        "request_sha256": hashlib.sha256(b"d22-e2e-req").hexdigest(),
+        "status_seal": {"script_policy": _p_ss, "txid": _tx_ss, "vout": 0},
+        "subject_initial_key": sl.xonly_pubkey(_sk_b1),
+        "type": "seallink-origin/1",
+    }
+    _orig_e22 = sl.sign_envelope(_orig_p22, [_sk_i22_r])
+    _oid22 = sl.object_id(_orig_p22)
+    _b1_22 = {"binding_mode": "initial", "genesis": _rt_gen22, "name": "id/d22-b1", "network": "regtest", "origin_id": _oid22, "owner_policy": _p_b1, "registration": {"txid": _tx_b1_fu, "vout": 0}, "seq": 1, "type": "seallink-name-binding/1"}
+    _b2_22 = {"binding_mode": "recovery", "genesis": _rt_gen22, "name": "id/d22-b2", "network": "regtest", "next_recovery_policy": _p_rs, "next_recovery_vout": 1, "origin_id": _oid22, "owner_policy": _p_b2, "registration": {"txid": _tx_b2_fu, "vout": 0}, "seq": 2, "supersedes_binding_id": sl.object_id(_b1_22), "type": "seallink-name-binding/1"}
+    _ob22 = {"name_binding": _b1_22, "name_binding_txid": _tx_b1_bind, "origin": _orig_e22, "origin_anchor_txid": _tx_oa, "recovery_bindings": [_b2_22]}
+    _v_iss22 = sl.jcs_encode({"link": {"cred": sl.xonly_pubkey(_sk_i22_r)}})
+    _v_oid22 = sl.jcs_encode({"link": {"origin": _oid22}})
+    _tx_emp_fu = hashlib.sha256(b"d22-e2e-emp-fu").hexdigest()
+    _tx_emp_u1 = hashlib.sha256(b"d22-e2e-emp-u1").hexdigest()
+    _mk_e2e_tx = lambda tid, h, vin, vout, ver=2: {"txid": tid, "version": ver, "blockhash": _bh22(h), "confirmations": _tip22 - h + 1, "vin": vin, "vout": vout}
+    _tx_cb = hashlib.sha256(b"d22-e2e-tx-cb").hexdigest()
+    _fee_in = {"txid": _tx_fee, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_fee["pk"]]}
+    _e2e_txs = {
+        _tx_cb: _mk_e2e_tx(_tx_cb, 100, [{"coinbase": "0101"}], [{"n": 0, "value_sat": 500000, "scriptPubKey": {"hex": _s_fee.hex()}}]),
+        _tx_fee: _mk_e2e_tx(_tx_fee, 140, [{"txid": _tx_cb, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_fee["pk"]]}], [{"n": 0, "value_sat": 100000, "scriptPubKey": {"hex": _s_fee.hex()}}, {"n": 1, "value_sat": 100000, "scriptPubKey": {"hex": _s_fee.hex()}}, {"n": 2, "value_sat": 100000, "scriptPubKey": {"hex": _s_fee.hex()}}, {"n": 3, "value_sat": 100000, "scriptPubKey": {"hex": _s_fee.hex()}}]),
+        _tx_bs: _mk_e2e_tx(_tx_bs, 150, [{**_fee_in, "vout": 1}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": _s_bs.hex()}}]),
+        _tx_ss: _mk_e2e_tx(_tx_ss, 150, [{**_fee_in, "vout": 2}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": _s_ss.hex()}}]),
+        _tx_rs: _mk_e2e_tx(_tx_rs, 150, [{**_fee_in, "vout": 3}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": _s_rs.hex()}}]),
+        _tx_iss_fu: _mk_e2e_tx(_tx_iss_fu, 375, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_i22, name=b"id/d22-iss", rand=b"\x01" * 20, value=_v_iss22).hex()}}], 0x7100),
+        _tx_iss_u1: _mk_e2e_tx(_tx_iss_u1, 380, [{"txid": _tx_iss_fu, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_i22["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_i22, name=b"id/d22-iss", value=_v_iss22).hex()}}], 0x7100),
+        _tx_b1_nn: _mk_e2e_tx(_tx_b1_nn, 185, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_NEW", _s_b1, hash20=sl.hash160(b"\x02" * 20 + b"id/d22-b1")).hex()}}], 0x7100),
+        _tx_b1_fu: _mk_e2e_tx(_tx_b1_fu, 200, [{"txid": _tx_b1_nn, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b1, name=b"id/d22-b1", rand=b"\x02" * 20, value=_v_oid22).hex()}}], 0x7100),
+        _tx_b1_u1: _mk_e2e_tx(_tx_b1_u1, 202, [{"txid": _tx_b1_fu, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=_v_oid22).hex()}}], 0x7100),
+        _tx_b1_13: _mk_e2e_tx(_tx_b1_13, 210, [{"txid": _tx_b1_u1, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}, {"txid": _tx_fee, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_fee["pk"]]}], [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, "dd" * 32, b2_reg_txid_hex=_tx_stranger, b2_reg_vout=0, delay_blocks=144).hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=_v_oid22).hex()}}], 0x7100),
+        _tx_b2_nn: _mk_e2e_tx(_tx_b2_nn, 200, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_NEW", _s_b2, hash20=sl.hash160(b"\x03" * 20 + b"id/d22-b2")).hex()}}], 0x7100),
+        _tx_b2_fu: _mk_e2e_tx(_tx_b2_fu, 212, [{"txid": _tx_b2_nn, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b2["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b2, name=b"id/d22-b2", rand=b"\x03" * 20, value=_v_oid22).hex()}}], 0x7100),
+        _tx_b2_u1: _mk_e2e_tx(_tx_b2_u1, 385, [{"txid": _tx_b2_fu, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b2["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b2, name=b"id/d22-b2", value=_v_oid22).hex()}}], 0x7100),
+        _tx_oa: _mk_e2e_tx(_tx_oa, 381, [{"txid": _tx_fee, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_fee["pk"]]}], [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x09, sl.content_addr(_orig_e22)).hex()}}]),
+        _tx_b1_bind: _mk_e2e_tx(_tx_b1_bind, 204, [{"txid": _tx_bs, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_bs["pk"]]}], [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0c, sl.object_id(_b1_22), reg_txid_hex=_tx_b1_fu, reg_vout=0).hex()}}]),
+        _tx_rec: _mk_e2e_tx(_tx_rec, 215, [{"txid": _tx_rs, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": ["", fake_sig, fake_sig, _ws_rs.hex()]}], [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x0c, sl.object_id(_b2_22), reg_txid_hex=_tx_b2_fu, reg_vout=0).hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": _s_rs.hex()}}]),
+        _tx_emp_fu: _mk_e2e_tx(_tx_emp_fu, 380, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b1, name=b"id/d22-emp", rand=b"\x09" * 20, value=b"{}").hex()}}], 0x7100),
+        _tx_emp_u1: _mk_e2e_tx(_tx_emp_u1, 385, [{"txid": _tx_emp_fu, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": (b"\x53\x0aid/d22-emp\x02{}\x6d\x75").hex()}}], 0x7100),
+    }
+    _e2e_bh_to_h = {_bh22(h): h for h in range(0, _tip22 + 1)}
+    _e2e_b2_renew_u = [
+        _mk_e2e_tx(hashlib.sha256(f"d22-b2-rn-{k}".encode()).hexdigest(), h, [], [], 0x7100)
+        for k, h in enumerate(range(235, 385, 25))
+    ]
+    # Keep id/d22-b2 alive across regtest name_expiry_blocks=30 from h=212 -> 385
+    _prev_b2_t = _tx_b2_fu
+    _b2_nh = [{"txid": _tx_b2_fu, "vout": 0, "height": 212}]
+    for _k22, _h22 in enumerate(range(235, 385, 25)):
+        _tid_rn = hashlib.sha256(f"d22-b2-rn-{_k22}".encode()).hexdigest()
+        _e2e_txs[_tid_rn] = _mk_e2e_tx(_tid_rn, _h22, [{"txid": _prev_b2_t, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b2["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b2, name=b"id/d22-b2", value=_v_oid22).hex()}}], 0x7100)
+        _b2_nh.append({"txid": _tid_rn, "vout": 0, "height": _h22})
+        _prev_b2_t = _tid_rn
+    _e2e_txs[_tx_b2_u1]["vin"][0]["txid"] = _prev_b2_t
+    _b2_nh.append({"txid": _tx_b2_u1, "vout": 0, "height": 385})
+    _e2e_txs[_tx_oa]["blockhash"] = _bh22(198)
+    _e2e_txs[_tx_oa]["confirmations"] = _tip22 - 198 + 1
+    _e2e_txs[_tx_iss_fu]["blockhash"] = _bh22(195)
+    _e2e_txs[_tx_iss_fu]["confirmations"] = _tip22 - 195 + 1
+    _e2e_txs[_tx_iss_u1]["blockhash"] = _bh22(197)
+    _e2e_txs[_tx_iss_u1]["confirmations"] = _tip22 - 197 + 1
+    _unspent22 = {_tx_ss: _s_ss.hex(), _tx_rec: _s_rs.hex(), _tx_iss_u1: _s_i22.hex(), _tx_b1_13: _s_b1.hex(), _tx_b2_u1: _s_b2.hex()}
+    def _mr_e2e(m: str, *a: Any) -> Any:
+        if m == "getblockchaininfo":
+            return {"chain": "regtest", "blocks": _tip22, "headers": _tip22, "bestblockhash": _bh22(_tip22), "initialblockdownload": False, "mediantime": _now22 - 600, "time": _now22}
+        if m == "getindexinfo":
+            return {"txindex": {"synced": True}}
+        if m == "getrawmempool":
+            return []
+        if m == "getblockhash":
+            return _bh22(int(a[0]))
+        if m == "getblockheader":
+            _hh = _e2e_bh_to_h[a[0]]
+            return {"hash": a[0], "height": _hh, "confirmations": _tip22 - _hh + 1, "time": _now22 - (_tip22 - _hh) * 600, "mediantime": _now22 - (_tip22 - _hh) * 600 - 300}
+        if m == "getblock":
+            _hh = _e2e_bh_to_h[a[0]]
+            _btxs = [td if (len(a) > 1 and a[1] == 2) else t for t, td in _e2e_txs.items() if td["blockhash"] == a[0]]
+            return {"hash": a[0], "height": _hh, "confirmations": _tip22 - _hh + 1, "time": _now22 - (_tip22 - _hh) * 600, "mediantime": _now22 - (_tip22 - _hh) * 600 - 300, "tx": _btxs}
+        if m == "getrawtransaction" and a[0] in _e2e_txs:
+            return _e2e_txs[a[0]]
+        if m == "getrawtransaction" and a[0] == _tx_stranger:
+            raise RuntimeError("RPC error -5: No such mempool or blockchain transaction")
+        if m == "gettxout":
+            if a[0] in _unspent22:
+                return {"confirmations": 5, "scriptPubKey": {"hex": _unspent22[a[0]]}}
+            return None
+        if m == "name_history":
+            return {
+                "id/d22-iss": [{"txid": _tx_iss_fu, "vout": 0, "height": 195}, {"txid": _tx_iss_u1, "vout": 0, "height": 197}],
+                "id/d22-b1": [{"txid": _tx_b1_fu, "vout": 0, "height": 200}, {"txid": _tx_b1_u1, "vout": 0, "height": 202}, {"txid": _tx_b1_13, "vout": 1, "height": 210}],
+                "id/d22-b2": _b2_nh,
+                "id/d22-emp": [{"txid": _tx_emp_fu, "vout": 0, "height": 380}, {"txid": _tx_emp_u1, "vout": 0, "height": 385}],
+            }.get(a[0], [])
+        raise RuntimeError(f"unexpected RPC {m} {a}")
+    _cv22_raw = ColdNamecoinObserver(_mr_e2e, [("peer-a", _mr_e2e)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22], extra_names=["id/d22-emp"])
+    assert not _cv22_raw["names"]["id/d22-emp"].get("history_truncated")
+    assert _cv22_raw["names"]["id/d22-emp"]["updates"][-1]["owner_policy"] == {"kind": "unsupported_script"}
+    _v22_e2e = _T1V22(pinned_network="regtest", pinned_genesis=_rt_gen22, trusted_origin_issuer_pins=[{"name": "id/d22-iss", "registration": {"txid": _tx_iss_fu, "vout": 0}, "valid_from_height": 0}])
+    _st22, _err22 = _v22_e2e.verify_origin_and_status(_ob22, _CV22(_cv22_raw))
+    assert _err22 is None and _st22 is not None and _st22["binding"]["name"] == "id/d22-b2" and _st22["binding"]["seq"] == 2, (_st22, _err22)
+
 
 if __name__ == "__main__":
     self_test()
     print(
         "nc_rpc_adapter self_test PASS "
-        "(D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + D21-FIX-08/13/27)"
+        "(D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + D21-FIX-08/13/27 + D22-FIX-03/06)"
     )
