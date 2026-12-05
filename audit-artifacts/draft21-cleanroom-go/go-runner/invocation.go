@@ -1,0 +1,743 @@
+package seallink
+
+import (
+	"encoding/hex"
+	"maps"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+func verifierInputs(in, bundle M) M {
+	i := maps.Clone(in)
+	for _, k := range []string{"manifests", "origin_bundle", "origin_bundles_by_oid"} {
+		if v, ok := bundle[k]; ok {
+			i[k] = v
+		}
+	}
+	return i
+}
+func grantIndex(root string, bundle M, mods []string, in M) (map[string]M, string) {
+	var gs []any
+	if m := Obj(bundle["grants"]); m != nil {
+		for _, k := range orderedKeys(m) {
+			gs = append(gs, m[k])
+		}
+	} else {
+		gs = Arr(bundle["grants"])
+	}
+	idx := map[string]M{}
+	for _, v := range gs {
+		env, c := checkedDoc(root, v, "seallink-grant/1", mods, in)
+		if c != "" {
+			return nil, c
+		}
+		p := docPayload(env)
+		if !scoped(p, journalRunnerScope(in)) {
+			return nil, "CHAIN_MISMATCH"
+		}
+		idx[contentID(p)] = env
+	}
+	return idx, ""
+}
+func recipientCheck(env, recipient, bundle, i M, mods []string, root string, j *FencedJournal) Result {
+	cfg := Obj(i["executor_cfg"])
+	opts := signatureOptions(cfg, mods)
+	opts.AllowedOrigins = stringsIn(i["allowed_fido2_origins"])
+	opts.Presence = Str(recipient["presence"])
+	switch recipient["mode"] {
+	case "key":
+		opts.ExpectedPolicy = expectedSigner(defaultString(recipient["alg"], "bip340"), Str(recipient["key"]), Str(recipient["rp_id"]))
+	case "group":
+		opts.ExpectedPolicy = Obj(recipient["threshold"])
+		if opts.ExpectedPolicy == nil {
+			return refused("WIRE_SIGNATURE")
+		}
+	case "name":
+		signer := Obj(Obj(env["signatures"])["policy"])
+		if Int(signer["m"]) != 1 || len(Arr(signer["pks"])) != 1 {
+			return refused("WIRE_SIGNATURE")
+		}
+		s := actorOriginOptions(i)
+		s["record_head"] = false
+		s["expected_owner_policy"] = recipient["owner_policy"]
+		s["expected_registration"] = recipient["registration"]
+		name := Str(recipient["name"])
+		entry, r := verifyLiveSet(s, mods, root, j, "auth", name, Obj(bundle["recipient_auth_proof"]), Obj(bundle["recipient_manifest"]))
+		if r.Verdict != "ADMIT" {
+			return r
+		}
+		if r := originGate(s, name, false, mods, root, j); r.Verdict != "ADMIT" {
+			return r
+		}
+		opts.ExpectedPolicy = expectedSigner(defaultString(entry["alg"], "bip340"), Str(entry["key"]), Str(entry["rp_id"]))
+		opts.Presence = Str(entry["presence"])
+		ranks := map[string]int{"": 0, "none": 0, "declared": 1, "up": 2, "uv": 3}
+		if ranks[opts.Presence] < ranks[Str(recipient["min_presence"])] {
+			return refused("WIRE_SIGNATURE")
+		}
+	default:
+		return refused("WIRE_MEMBER")
+	}
+	if code := CryptoEnvelope(env, opts); code != "" {
+		return refused(code)
+	}
+	if recipient["mode"] == "name" {
+		s := maps.Clone(i)
+		s["expected_owner_policy"] = recipient["owner_policy"]
+		s["expected_registration"] = recipient["registration"]
+		return postAuthManifest(s, Str(recipient["name"]), Obj(bundle["recipient_manifest"]), mods, root, j)
+	}
+	return admitted()
+}
+func issuanceChecks(i, env, hop M, rootIssuerLine M, child bool, verifiedParent ...M) Result {
+	ch := Obj(i["chain"])
+	p := docPayload(env)
+	rev := Obj(p["revocation"])
+	seal := Obj(rev["seal"])
+	tip, now := Int(ch["tip_height"]), Int(ch["now"])
+	recent, ok := Obj(ch["blocks"])[Str(p["recent_block"])]
+	if !ok {
+		return refused("CHAIN_RECENCY_INVALID")
+	}
+	if Int(recent) > Int(p["not_before_height"]) {
+		return refused("GRANT_WINDOW_CLOSED")
+	}
+	if tip < Int(p["not_before_height"]) || tip >= Int(p["not_after_height"]) || p["not_after_unix"] != nil && now >= Int(p["not_after_unix"]) {
+		return refused("GRANT_WINDOW_CLOSED")
+	}
+	if rev["mode"] == "window_only" {
+		if child || p["delegate"] != nil || i["allow_window_only"] != true || Int(p["not_after_height"])-Int(p["not_before_height"]) > 12 {
+			return refused("GRANT_SEAL_REQUIRED")
+		}
+		if tip-Int(recent) > 432 {
+			return refused("CHAIN_RECENCY_INVALID")
+		}
+		return ledgerVerdict("")
+	}
+	txs := Obj(ch["txs"])
+	anchor := Obj(txs[Str(hop["issuance_txid"])])
+	if anchor == nil {
+		return refused("CHAIN_FRAME_INVALID")
+	}
+	if anchor["confirmed_height"] == nil {
+		return refused("CHAIN_DEPTH_INSUFFICIENT")
+	}
+	h := Int(anchor["confirmed_height"])
+	var latest M
+	for _, v := range Arr(rootIssuerLine["updates"]) {
+		if Int(Obj(v)["confirmed_height"]) <= h {
+			latest = Obj(v)
+		}
+	}
+	expiry := int64(36000)
+	if ch["network"] == "regtest" {
+		expiry = 30
+	}
+	if latest == nil || Int(p["not_after_height"]) > Int(latest["confirmed_height"])+expiry {
+		return refused("GRANT_WINDOW_CLOSED")
+	}
+	frame, c := txFrame(anchor)
+	if c != "" || frame == nil {
+		return refused("CHAIN_FRAME_INVALID")
+	}
+	prep := M{"type": "seallink-issuance/1", "genesis": p["genesis"], "grant_id": contentID(p), "grant_content_addr": contentID(env)}
+	if v, ok := p["contract_id"]; ok {
+		prep["contract_id"] = v
+	}
+	b, _ := Canonical(prep)
+	digest := hex.EncodeToString(taggedBytes("seallink-issuance/1", b))
+	switch frame["action"] {
+	case "0x01":
+		if frame["commitment"] != digest {
+			return refused("CHAIN_FRAME_INVALID")
+		}
+	case "0x02":
+		proof := Obj(hop["batch_proof"])
+		if child || proof["leaf_digest"] != digest || !validBatchProof(proof, Str(frame["commitment"])) {
+			return refused("CHAIN_FRAME_INVALID")
+		}
+	default:
+		return refused("CHAIN_FRAME_INVALID")
+	}
+	if h <= Int(recent) || h-Int(recent) > 432 {
+		return refused("CHAIN_RECENCY_INVALID")
+	}
+	tx := Obj(txs[Str(seal["txid"])])
+	if rev["construction"] != "W" {
+		return refused("CHAIN_TX_CONSTRUCTION")
+	}
+	if c = witnessAt(ch, tx, Int(tx["confirmed_height"])); c != "" {
+		return refused(c)
+	}
+	if c = witnessStack(ch, anchor); c != "" {
+		return refused(c)
+	}
+	linked := false
+	link := Int(seal["vout"]) + 1
+	var rowPoint M
+	if child && len(verifiedParent) == 1 {
+		parent := verifiedParent[0]
+		ref := Obj(p["parent"])
+		if ref["grant_id"] == contentID(parent) {
+			_, row, offset := findRow(Obj(parent["delegate"]), lNum(ref["ordinal"]))
+			if row != nil {
+				rowPoint = M{"txid": row["txid"], "vout": lNum(row["first"]) + offset}
+			}
+		}
+	}
+
+	for _, v := range Arr(anchor["inputs"]) {
+		input := Obj(v)
+		if input["prev_txid"] == seal["txid"] {
+			if lNum(input["prev_vout"]) == link && !linked {
+				spk, ok := lBytes(lOut(tx, link)["script_pubkey_hex"])
+				if !ok || !v0Program(spk) {
+					return refused(badConstruction)
+				}
+				linked = true
+				continue
+			}
+			return refused(badConstruction)
+		}
+		bound := h
+		if rowPoint != nil && input["prev_txid"] == rowPoint["txid"] && lNum(input["prev_vout"]) == lNum(rowPoint["vout"]) {
+			bound++ // Only the parent's exact, independently authenticated row coin may confirm at h.
+		}
+		if !confirmedFundingBefore(ch, input, bound) {
+
+			return refused(badConstruction)
+		}
+	}
+	if !linked || !activeRecord(ch, tx) || Int(tx["confirmed_height"]) > h {
+		return refused("CHAIN_TX_CONSTRUCTION")
+	}
+	depth := max(int64(1), Int(i["operator_min_depth"]), Int(p["min_depth"]))
+	if tip-h+1 < depth {
+		return refused("CHAIN_DEPTH_INSUFFICIENT")
+	}
+	s := maps.Clone(i)
+	s["seal"] = seal
+	s["required_depth"] = depth
+	s["invocation_content_addr"] = contentID(i["invocation"])
+	return ledgerVerdict(sealCodeAt(s, rev["kind"] == "single_use", h))
+}
+func invocation(in M, mods []string, root string, j *FencedJournal) Result {
+	ch := Obj(in["chain"])
+	bundle := Obj(in["bundle"])
+	cfg := Obj(in["executor_cfg"])
+	i := verifierInputs(in, bundle)
+	scope := journalRunnerScope(i)
+	env, code := checkedDoc(root, in["invocation"], "seallink-invocation/1", mods, i)
+	if code != "" {
+		return refused(code)
+	}
+	p := docPayload(env)
+	action := Str(p["action"])
+	profile, err := actionProfile(root, action)
+	if local := Obj(Obj(cfg["action_profiles"])[action]); local != nil {
+		profile = local
+	}
+	if err != nil {
+		return incomplete(err.Error())
+	}
+	if profile != nil {
+		if Str(profile["args_schema"]) == "" {
+			// A local extension without an argument contract cannot safely
+			// execute a proposal (SPEC-06 §4 Steps 1 and 11b).
+			return refused("INVOKE_ACTION_DENIED")
+		}
+		if code = ValidateSchema(root, Str(profile["args_schema"]), p["arguments"]); code != "" {
+			return refused(code)
+		}
+	}
+	if !scoped(p, scope) {
+		return refused("CHAIN_MISMATCH")
+	}
+	now := Int(ch["now"])
+	if now < Int(p["iat"]) || now >= Int(p["exp"]) {
+		return refused("INVOKE_TIME_INVALID")
+	}
+	executor := Obj(p["executor"])
+	if executor["name"] != cfg["name"] || executor["key"] != cfg["key"] {
+		return refused("GRANT_EXECUTOR_MISMATCH")
+	}
+	grants, code := grantIndex(root, bundle, mods, i)
+	if code != "" {
+		return refused(code)
+	}
+	for _, k := range []string{"contract", "framework_contract", "recipient_manifest"} {
+		if v, ok := bundle[k]; ok {
+			typ := "seallink-contract/1"
+			if k == "recipient_manifest" {
+				typ = "seallink-manifest/1"
+			}
+			obj, c := checkedDoc(root, v, typ, mods, i)
+			if c != "" {
+				return refused(c)
+			}
+			if !scoped(docPayload(obj), scope) {
+				return refused("CHAIN_MISMATCH")
+			}
+		}
+	}
+	if v, ok := bundle["manifests"]; ok && Obj(v) == nil {
+		return refused("WIRE_JSON")
+	}
+	for _, k := range orderedKeys(Obj(bundle["manifests"])) {
+		v := Obj(bundle["manifests"])[k]
+		m, c := checkedDoc(root, v, "seallink-manifest/1", mods, i)
+		if c != "" {
+			return refused(c)
+		}
+		if !scoped(m, scope) {
+			return refused("CHAIN_MISMATCH")
+		}
+	}
+	path := Arr(p["proof_path"])
+	if len(path) == 0 {
+		return refused("WIRE_MEMBER")
+	}
+	gs := make([]M, len(path))
+	for n, v := range path {
+		g := grants[Str(Obj(v)["grant_id"])]
+		if g == nil {
+			return refused("WIRE_MEMBER")
+		}
+		gs[n] = g
+	}
+	grant := docPayload(gs[0])
+	issuer := Obj(grant["issuer"])
+	if issuer == nil {
+		return refused("GRANT_NOT_DELEGABLE")
+	}
+	if profile != nil {
+		i["risk_class"] = lNum(profile["risk_class"])
+	}
+	if c := ObserveChain(ch, i); c != "" {
+		return refused(c)
+	}
+	if j == nil {
+		seed := Obj(i["journal"])
+		if seed == nil && i["journal_id"] != nil {
+			seed = M{"journal_id": i["journal_id"]}
+		}
+		j, code = JournalFromSeed(seed, scope, root)
+	} else {
+		code = j.Check(scope)
+	}
+	if code != "" {
+		return refused(code)
+	}
+	fault := Str(i["write_race"])
+	if fault == "fence" || fault == "drift" {
+		j.mu.Lock()
+		w, ok := j.witness.(*CASWitness)
+		if !ok {
+			j.mu.Unlock()
+			return refused("JOURNAL_LOST")
+		}
+		j.witness = &journalRaceWitness{CASWitness: w, fault: fault}
+		j.mu.Unlock()
+		defer func() { j.mu.Lock(); j.witness = w; j.mu.Unlock() }()
+		delete(i, "write_race")
+	}
+	if j.BeforeRecoveryTime(Int(p["iat"])) {
+		return refused("INVOKE_REPLAY")
+	}
+	leaf := docPayload(gs[len(gs)-1])
+	leafID := contentID(leaf)
+	invID := contentID(p)
+	if r := recipientCheck(env, Obj(leaf["recipient"]), bundle, i, mods, root, j); r.Verdict != "ADMIT" {
+		return r
+	}
+	if Obj(leaf["revocation"])["kind"] == "single_use" && j.consumedBeforeRecovery(Obj(Obj(ch["txs"])[Str(i["use_txid"])])) {
+		return refused("SEAL_SPENT")
+	}
+	if r, found := j.InvocationReplay(leafID, invID, Str(p["nonce"]), true); found {
+		return r
+	}
+	for _, g := range gs {
+		subject := M{"subject_kind": "grant", "subject_id": contentID(docPayload(g))}
+		for _, cause := range []string{"GRANT_CLOSED", "SEAL_SPENT"} {
+			if j.Closure(cause, subject) != nil {
+				return refused("GRANT_CLOSED")
+			}
+		}
+	}
+	if ref := Obj(leaf["parent"]); ref != nil && j.Closure("GRANT_ROW_STOPPED", M{"subject_kind": "row", "grant_id": ref["grant_id"], "ordinal": ref["ordinal"]}) != nil {
+		return refused("GRANT_ROW_STOPPED")
+	}
+	if rolePolicy := Obj(issuer["role_policy"]); rolePolicy != nil {
+		subject := M{"subject_kind": "role", "name": issuer["name"], "registration": issuer["registration"], "role": "grant", "policy_sha256": objectSHA(rolePolicy)}
+		if close := j.Closure("CRED_ISSUER_CLOSED", subject); close != nil && lNum(ch["tip_height"]) >= lNum(Obj(close["subject"])["cutoff_height"]) {
+			return refused("CRED_ISSUER_CLOSED")
+		}
+		if close := j.Closure("NAME_ROLE_CHANGED", subject); close != nil {
+			recent := lNum(Obj(ch["blocks"])[Str(grant["recent_block"])])
+			cut := lNum(Obj(close["subject"])["retired_before_height"])
+			if cut < 0 {
+				return refused("JOURNAL_LOST")
+			}
+			if recent >= 0 && recent < cut {
+				return refused("NAME_ROLE_CHANGED")
+			}
+		}
+	}
+	for _, env := range gs {
+		g := docPayload(env)
+		if id := Str(g["contract_id"]); id != "" && j.Closure("SEAL_SPENT", M{"subject_kind": "contract", "subject_id": id}) != nil {
+			return refused("SEAL_SPENT")
+		}
+		rev := Obj(g["revocation"])
+		seal := Obj(rev["seal"])
+		if rev["kind"] != "single_use" && seal != nil && j.Closure("SEAL_SPENT", M{"subject_kind": "seal", "outpoint": M{"txid": seal["txid"], "vout": seal["vout"]}}) != nil {
+			return refused("SEAL_SPENT")
+		}
+	}
+	name := Str(issuer["name"])
+	s := maps.Clone(i)
+	s["name"] = name
+	s["expected_registration"] = issuer["registration"]
+	s["expected_owner_policy"] = issuer["owner_policy"]
+	n := resolvePresentedBinding(s, issuer, Obj(i["origin_bundle"]), mods, root, j)
+	if n.Verdict != "ADMIT" {
+		return n
+	}
+	if grant["guardian_context"] != nil || gs[0]["guardian_approvals"] != nil {
+		if r := wardGrantAuthority(s, gs[0], issuer, mods, root, j); r.Verdict != "ADMIT" {
+			return r
+		}
+	} else {
+		sig := Obj(Obj(gs[0]["signatures"])["policy"])
+		if !sameDoc(sig, issuer["role_policy"]) {
+			return refused("WIRE_SIGNATURE")
+		}
+		if r := originGate(s, name, false, mods, root, j); r.Verdict != "ADMIT" {
+			return r
+		}
+		s["issuer_pin"] = issuer
+		s["role"] = "grant"
+		s["envelope"] = gs[0]
+		s["anchor_height"] = ch["tip_height"]
+		s["resolve_at_tip"] = true
+		if r := verifyHistoricalIssuer(s, mods, root, j, true); r.Verdict != "ADMIT" {
+			return r
+		}
+		s["check_role"] = "grant"
+		s["presented_role_policy"] = sig
+		s["recent_block_height"] = Obj(ch["blocks"])[Str(grant["recent_block"])]
+		if c := resolveNameWithRole(s, mods, root, j, true); c != "" {
+			return refused(c)
+		}
+	}
+	if profile["requires_contract"] == true && grant["contract_id"] == nil {
+		return refused("GRANT_CONTRACT_REQUIRED")
+	}
+	if grant["contract_id"] != nil {
+		// Keep the root issuer for party binding, but authenticate the
+		// child issuance as the conclusion anchor when present (SPEC-05 §2.2).
+		anchorIdx := 0
+		if len(path) == 2 && Obj(path[1])["issuance_txid"] != nil {
+			anchorIdx = 1
+		}
+		if r := invocationContract(i, bundle, grant, Obj(path[anchorIdx]), mods, root, j, docPayload(gs[anchorIdx])); r.Verdict != "ADMIT" {
+			return r
+		}
+	}
+	var parent, tm, rowCap M
+	if grant["delegate"] != nil {
+		if c := DelegationBudget(grant); c != "" {
+			return refused(c)
+		}
+	}
+	if len(path) > 1 {
+		parent = grant
+		var r Result
+		tm, r = rowGrant(i, parent, gs[1], Obj(path[1]), mods, root, j)
+		if r.Verdict != "ADMIT" {
+			return r
+		}
+	}
+	line, _, _ := liveLine(s, name)
+	for idx, g := range gs {
+		if r := issuanceChecks(i, g, Obj(path[idx]), line, idx > 0, parent); r.Verdict != "ADMIT" {
+			gp := docPayload(g)
+			if r.Refusal == "SEAL_SPENT" {
+				rev := Obj(gp["revocation"])
+				seal := Obj(rev["seal"])
+				txs := Obj(ch["txs"])
+				output := lOut(Obj(txs[Str(seal["txid"])]), seal["vout"])
+				spendID := Str(output["spent_by_txid"])
+				if rev["kind"] == "single_use" && spendID != "" {
+					spend := Obj(txs[spendID])
+					frame, _ := txFrame(spend)
+					for _, item := range Arr(spend["inputs"]) {
+						input := Obj(item)
+						witness := Arr(input["witness"])
+						if input["prev_txid"] == seal["txid"] && lNum(input["prev_vout"]) == lNum(seal["vout"]) && len(witness) == 3 && selectorIs(witness[1], false) && frame["action"] == "0x11" {
+							return r // A foreign grantee attempt cannot close the backing grant.
+						}
+					}
+				}
+				body := M{"subject": M{"subject_kind": "grant", "subject_id": contentID(gp)}, "cause": "SEAL_SPENT", "observed_at": ch["now"], "observed_height": ch["tip_height"]}
+				if spendID != "" {
+					body["spend_txid"] = spendID
+				}
+				if c := j.RecordClosure(scope, body, root); c != "" {
+					return refused(c)
+				}
+			}
+			return r
+		}
+	}
+	if ex := leaf["executor"]; ex != nil && !sameDoc(ex, executor) {
+		return refused("GRANT_EXECUTOR_MISMATCH")
+	}
+	if ref := Obj(grant["executor_ref"]); ref != nil {
+		target := strings.Split(Str(p["target"]), ":")
+		if ref["provider_of"] != name || len(target) == 3 && target[0] == "mailbox" && ref["label"] != target[2] {
+			return refused("GRANT_TARGET_UNAUTHORIZED")
+		}
+		for _, v := range Arr(grant["capabilities"]) {
+			cap := Obj(v)
+			a, _ := actionProfile(root, Str(cap["action"]))
+			if a["allows_executor_ref"] != true || a["external_mutation"] == true || len(Arr(cap["quotas"])) > 0 || grant["delegate"] != nil || Obj(grant["revocation"])["kind"] == "single_use" {
+				return refused("GRANT_EXECUTOR_REF_FORBIDDEN")
+			}
+		}
+	}
+	if ref := Obj(grant["executor_ref"]); ref != nil {
+		if r := verifyProvider(i, issuer, executor, Str(ref["service_type"]), Str(ref["label"]), mods, root, j); r.Verdict != "ADMIT" {
+			return r
+		}
+	}
+	if profile == nil || cfg["actions"] != nil && !slices.Contains(stringsIn(cfg["actions"]), action) || cfg["actions"] == nil && cfg["service_type"] != profile["service_type"] {
+		return refused("INVOKE_ACTION_DENIED")
+	}
+	if profile["require_seal"] == true && Obj(leaf["revocation"])["mode"] != "seal" {
+		return refused("GRANT_SEAL_REQUIRED")
+	}
+	target := Str(p["target"])
+	var cap M
+	actionFound := false
+	for _, v := range Arr(leaf["capabilities"]) {
+		c := Obj(v)
+		if c["action"] == action {
+			actionFound = true
+			if c["target"] == target {
+				cap = c
+				break
+			}
+		}
+	}
+	if !actionFound {
+		return refused("INVOKE_ACTION_DENIED")
+	}
+	for _, g := range gs {
+		if profile["mechanical"] == true && docPayload(g)["terms_text"] != nil {
+			return refused("GRANT_TEXT_FORBIDDEN")
+		}
+	}
+	matched, e := regexp.MatchString(Str(profile["target_pattern"]), target)
+	if e != nil || !matched {
+		return refused("GRANT_TARGET_UNAUTHORIZED")
+	}
+	parts := strings.Split(target, ":")
+	pin := Obj(cfg["pin"])
+	if pin == nil {
+		pin = Obj(cfg["executor_pin"])
+	}
+	switch profile["target_authority"] {
+	case "mailbox_owner":
+		if len(parts) != 3 || parts[1] != name {
+			return refused("GRANT_TARGET_UNAUTHORIZED")
+		}
+		if _, present := cfg["mailbox_bindings"]; present {
+			binding := Obj(Obj(cfg["mailbox_bindings"])[target])
+			if binding == nil {
+				return refused("GRANT_TARGET_UNAUTHORIZED")
+			}
+			if oid := Str(binding["origin_id"]); oid != "" {
+				b := Obj(i["origin_bundle"])
+				if contentID(docPayload(Obj(b["origin"]))) != oid {
+					b = Obj(Obj(i["origin_bundles_by_oid"])[oid])
+				}
+				if b == nil || contentID(docPayload(Obj(b["origin"]))) != oid {
+					return refused("GRANT_TARGET_UNAUTHORIZED")
+				}
+				live := maps.Clone(i)
+				live["origin_bundle"] = b
+				delete(live, "historical_existence_only")
+				delete(live, "at_height")
+				r, active := VerifyOriginJournal(live, mods, root, j)
+				if r.Verdict != "ADMIT_AUTONOMOUS" && r.Verdict != "ADMIT_WARD" {
+					return r
+				}
+				if !sameNamePolicy(issuer, active) {
+					return refused("GRANT_TARGET_UNAUTHORIZED")
+				}
+			} else if binding["name"] != name || !samePoint(Obj(binding["registration"]), Obj(issuer["registration"])) {
+				return refused("GRANT_TARGET_UNAUTHORIZED")
+			}
+		} else if !sameNamePolicy(pin, issuer) {
+			return refused("GRANT_TARGET_UNAUTHORIZED")
+		}
+		if ref := Obj(grant["executor_ref"]); ref != nil {
+			if ref["label"] != parts[2] || ref["service_type"] != "mail" {
+				return refused("SERVICE_PROVIDER_UNBOUND")
+			}
+		} else if r := verifyProvider(i, issuer, executor, "mail", parts[2], mods, root, j, true); r.Verdict != "ADMIT" {
+			return r
+		}
+	case "station_host":
+		if len(parts) != 3 || parts[1] != Str(executor["name"]) {
+			return refused("GRANT_TARGET_UNAUTHORIZED")
+		}
+		authorized := sameNamePolicy(pin, issuer)
+		for _, item := range Arr(Obj(cfg["station_slot_bindings"])[target]) {
+			if sameNamePolicy(Obj(item), issuer) {
+				authorized = true
+				break
+			}
+		}
+		if !authorized {
+			return refused("GRANT_TARGET_UNAUTHORIZED")
+		}
+	case "pinned_ward":
+		if r := wardMessage(i, grant, cfg, p); r.Verdict != "ADMIT" {
+			return r
+		}
+	default:
+		return refused("GRANT_TARGET_UNAUTHORIZED")
+	}
+	if cap == nil {
+		return refused("INVOKE_ACTION_DENIED")
+	}
+	if code := hostPayloadCheck(action, Obj(p["arguments"]), i); code != "" {
+		return refused(code)
+	}
+	if c := matchedPredicates(action, Obj(cap["where"]), Obj(p["arguments"]), Obj(i["actual_message_meta"])); c != "" {
+		return refused(c)
+	}
+	for _, v := range Arr(tm["capabilities"]) {
+		rc := Obj(v)
+		if capNarrows(cap, rc) {
+			rowCap = rc
+			break
+		}
+	}
+	if parent != nil && rowCap == nil {
+		return refused("GRANT_CHILD_WIDER")
+	}
+	recheck := maps.Clone(i)
+	recheck["rebracket"] = true
+	if c := ObserveChain(ch, recheck); c != "" {
+		return refused(c)
+	}
+	decision := maps.Clone(ch)
+	if t := Obj(ch["rebracket_tip"]); t != nil {
+		decision["now"] = defaultNum(t, "now", lNum(ch["now"]))
+	}
+	dnow := lNum(decision["now"])
+	if dnow < lNum(p["iat"]) || dnow >= lNum(p["exp"]) {
+		return refused("INVOKE_TIME_INVALID")
+	}
+	for _, g := range gs {
+		gp := docPayload(g)
+		if gp["not_after_unix"] != nil && dnow >= lNum(gp["not_after_unix"]) {
+			return refused("GRANT_WINDOW_CLOSED")
+		}
+	}
+	for _, key := range []string{"contract", "framework_contract"} {
+		w := Obj(Obj(bundle[key])["window"])
+		if w["not_after_unix"] != nil && dnow >= lNum(w["not_after_unix"]) {
+			return refused("GRANT_WINDOW_CLOSED")
+		}
+	}
+	return j.ReserveInvocation(scope, p, leaf, parent, cap, rowCap, profile, decision, i, root)
+}
+
+// Host adapters supply the bytes they will execute. Bind those bytes (when
+// supplied) to the same SHA-256 value authenticated in the invocation.
+func matchedPredicates(action string, where, args, meta M) string {
+	for k, p := range where {
+		pred := Obj(p)
+		value, exists := args[k]
+		if action == "mail/read" && (k == "max_bytes" || k == "folder" || k == "sender_domain") {
+			field := k
+			if k == "max_bytes" {
+				field = "size_bytes"
+			}
+			if !PredicateMatch(pred, meta[field]) || (exists || k == "folder") && !PredicateMatch(pred, value) {
+				return "INVOKE_CONSTRAINT_FAILED"
+			}
+		} else if !exists || !PredicateMatch(pred, value) {
+			return "INVOKE_CONSTRAINT_FAILED"
+		}
+	}
+	if action == "mail/read" {
+		if sender, ok := args["sender_domain"]; ok && sender != meta["sender_domain"] {
+			return "INVOKE_CONSTRAINT_FAILED"
+		}
+		if max, ok := args["max_bytes"]; ok {
+			limit, limitOK := quotaMeterInt(max)
+			n, metaOK := quotaMeterInt(meta["size_bytes"])
+			if !limitOK || !metaOK || n > limit {
+				return "INVOKE_CONSTRAINT_FAILED"
+			}
+		}
+	}
+	return ""
+}
+func hostPayloadCheck(action string, args, in M) string {
+	items := map[string]struct{ raw, hash string }{
+		"mail/send":   {"raw_body_hex", "body_sha256"},
+		"agent/brief": {"raw_brief_hex", "brief_sha256"},
+		"agent/tool":  {"raw_input_hex", "input_sha256"},
+	}
+	if f, ok := items[action]; ok {
+		v, present := in[f.raw]
+		if !present {
+			v, present = in["raw_payload_hex"]
+		}
+		if !present {
+			if raw, ok := in["raw_payload_bytes"].(string); ok {
+				v = hex.EncodeToString([]byte(raw))
+				present = true
+			}
+		}
+		if present {
+			raw, e := hex.DecodeString(Str(v))
+			if e != nil || lHex(compactHash(raw)) != args[f.hash] || action == "mail/send" && Str(args["size_bytes"]) != strconv.Itoa(len(raw)) {
+				return "INVOKE_CONSTRAINT_FAILED"
+			}
+		}
+	}
+	if path, present := in["executed_resource_path"]; present && args["resource_path"] != nil && path != args["resource_path"] {
+		return "INVOKE_CONSTRAINT_FAILED"
+	}
+	return ""
+}
+
+// A name-only resolver cannot decide a pending/rejected 0x13 transaction.
+// Retry only after authenticating the presented origin and exact active pin.
+func resolvePresentedBinding(opts, pin, bundle M, mods []string, root string, j *FencedJournal) Result {
+	r, _ := ResolveName(opts, mods, root, j)
+	if r.Refusal != "ORIGIN_STATUS_INCOMPLETE" || bundle == nil {
+		return r
+	}
+	verify := maps.Clone(opts)
+	verify["origin_bundle"] = bundle
+	status, active := VerifyOriginJournal(verify, mods, root, j)
+	if status.Verdict != "ADMIT_WARD" && status.Verdict != "ADMIT_AUTONOMOUS" {
+		return status
+	}
+	if !sameNamePolicy(active, pin) {
+		return refused(bindingInvalid)
+	}
+	opts["_verified_rebind"] = verifiedOriginBinding{}
+	r, _ = ResolveName(opts, mods, root, j)
+	return r
+}
