@@ -1,0 +1,58 @@
+================================================================================
+SealLink v1.0.0-draft.21 Targeted Security Re-Audit — PoC Suite
+Commit: bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+Python: Python 3.14.4
+================================================================================
+
+>>> Running poc_b01_backdated_0x0b_omitted_inc_log_kill.py ...
+[NEGATIVE CONTROL] Mode 3 cp_1 -> cp_2 (h_b=749100 < h_break=749105): REFUSE CHAIN_FRAME_INVALID | closures=0
+[POSITIVE EXPLOIT] Mode 3 cp_1 -> cp_3 (omitted rec_b_inclusion):      ADMIT None | fraud_proven=True | closures=1
+[POST-EXPLOIT]     Honest cp_3 under poisoned journal:                REFUSE LOG_COMPROMISED
+B-01 REPRODUCED SUCCESSFULLY.
+
+>>> Running poc_b02_mode4_origin_unverified_false_conviction.py ...
+[NEGATIVE CONTROL] verify_log_checkpoint(cp_1): ADMIT None
+[NEGATIVE CONTROL] verify_log_checkpoint(cp_2, origin_bundle=None): REFUSE ORIGIN_UNVERIFIED | closures=0
+[POSITIVE EXPLOIT] verify_log_fraud(Mode 4 cp_next_raw_hex=honest cp_2): ADMIT None | fraud_proven=True | closures=1
+[POST-EXPLOIT]     Honest pre-origin cp_1 after false conviction: REFUSE LOG_COMPROMISED
+B-02 REPRODUCED SUCCESSFULLY.
+
+>>> Running poc_b03_unconsented_0x13_fee_input_observer_brick.py ...
+[NEGATIVE CONTROL] Without unconsented 0x13: err=None | active=id/alice-rec | seq=2
+[POSITIVE EXPLOIT] With 1 unconsented 0x13 (+ ordinary fee input): node_reachable=True | stranger_fetched=False | verifier_err=ORIGIN_STATUS_INCOMPLETE | state=None
+B-03 REPRODUCED SUCCESSFULLY.
+
+>>> Running poc_b04_rc1_gate_untrusted_signers_and_single_key.py ...
+[WORKFLOW AUDIT] Confirmed: BOTH release.yml:90-95 and deploy-site.yml:53-62,146-151 omit --implementer-signers!
+[NEGATIVE CONTROL] Reused ALLOWED_SIGNERS key: rc=1 | err=ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS
+[POSITIVE EXPLOIT A] Tag-injected throwaway key (exact release.yml/deploy-site.yml CLI): rc=0
+                     stdout=OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc1 (2 cases, ndjson=d34052349b7f5ec5..., norm_tree=adfc2dabf337a990..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'rogue-throwaway@attacker.example', 'rust': 'rogue-throwaway@attacker.example'}).
+[POSITIVE EXPLOIT B] Pinned --implementer-signers with 1 key attesting BOTH go & rust (v1.0.0): verified_principals={'go': 'single-implementer@example.org', 'rust': 'single-implementer@example.org'}
+B-04 REPRODUCED SUCCESSFULLY.
+
+>>> Running poc_h01_preauth_journal_cas_mutation.py ...
+[NEGATIVE CONTROL] verify_federation_disclosure (D21-FIX-24): REFUSE WIRE_SIGNATURE | j.pos=0 ew.pos=0 closures=0
+[EXPLOIT 1] admit_and_reserve:      REFUSE SUBJECT_ENDED    | j.pos=1 ew.pos=1 closures=1
+[EXPLOIT 2] verify_session_open:    REFUSE SUBJECT_ENDED    | j.pos=1 ew.pos=1 closures=1
+[EXPLOIT 3] verify_auth_challenge:  REFUSE SUBJECT_ENDED    | j.pos=1 ew.pos=1 closures=1 | nonce_used=False
+[EXPLOIT 4] verify_assent:          REFUSE SUBJECT_ENDED    | j.pos=1 ew.pos=1 closures=1
+[EXPLOIT 5] verify_termination:     REFUSE SUBJECT_ENDED    | j.pos=1 ew.pos=1 closures=1
+[EXPLOIT 6] verify_set_entry:       REFUSE SUBJECT_ENDED    | j.pos=1 ew.pos=1 closures=1
+H-01 REPRODUCED SUCCESSFULLY (6/6 unauthenticated pre-auth CAS mutations confirmed).
+
+>>> Running poc_h02_empty_tail_cnamescript_brick.py ...
+[PARSER CHECK] empty-tail (530869642f616c696365027b7d6d75): parsed=None
+[PARSER CHECK] OP_TRUE-tail (530869642f616c696365027b7d6d7551): op=NAME_UPDATE, tail=51
+[NEGATIVE CONTROL] Non-empty OP_TRUE tail: history_truncated=None | resolve_name err=None | owner_matched=True
+[POSITIVE EXPLOIT] Empty tail (tail==b''):  history_truncated=True | resolve_name err=NAME_HISTORY_UNAVAILABLE | nrec=None
+H-02 REPRODUCED SUCCESSFULLY.
+
+>>> Running poc_m01_mode4_seq1_and_eol_deadzone.py ...
+[EXPLOIT A: seq==1 vout1 mismatch] cp_2 live=ADMIT | Mode4 struct(cp_1)=REFUSE/CHAIN_FRAME_INVALID | Mode4 raw(cp_1->cp_2)=REFUSE/CHAIN_FRAME_INVALID
+[EXPLOIT B: EOL non-P2A vout1]     Mode4 struct(cp_1->eol)=REFUSE/CHAIN_FRAME_INVALID | Mode4 raw(cp_1->eol)=REFUSE/CHAIN_FRAME_INVALID
+[NEGATIVE CONTROL: seq==2 mismatch] Mode4 raw(cp_1->cp_2)=ADMIT/None | fraud_proven=True | closures=1
+M-01 REPRODUCED SUCCESSFULLY.
+
+================================================================================
+ALL 7 PoCs REPRODUCED CLEANLY (exit 0).
+================================================================================
