@@ -1,24 +1,31 @@
 #!/usr/bin/env python3
 """
-Unified non-draft (RC / Final) independent dual-implementation conformance gate (D21-FIX-30).
+Unified non-draft (RC / Final) independent dual-implementation conformance gate (D21-FIX-30, D22-FIX-14, D22-FIX-15).
 
 Invoked identically by BOTH `.github/workflows/release.yml` and `.github/workflows/deploy-site.yml`
 for every non-draft tag (`! ^v[0-9]+\\.[0-9]+\\.[0-9]+-draft\\.[0-9]+$`), eliminating workflow drift.
 
-Enforces fail-closed verification of `conformance/independent-verification.json`:
+Enforces fail-closed verification of `conformance/independent-verification.json` against
+`conformance/schemas/independent-verification.schema.json`:
   1. Exact `tag` match against the verified semver release tag.
-  2. Cycle-free `normative_tree_sha256` over the exact clean-room normative corpus
+  2. Dual cycle-free normative digests over the exact 41-file clean-room normative corpus
      (`spec/`, `schemas/`, `registry/`, decided `profiles/PROFILE-*.md` [excluding `profiles/drafts/`],
-     `conformance/schemas/chainview.schema.json`, `CONFORMANCE.md`, `OPEN-QUESTIONS.md`, `vectors/RUNNERS.md`),
-     strictly excluding `conformance/independent-verification.json` and rejecting symlinks.
+     dynamically enumerated `conformance/schemas/*.schema.json`, `CONFORMANCE.md`, `OPEN-QUESTIONS.md`,
+     `vectors/RUNNERS.md`), strictly excluding `conformance/independent-verification.json` and rejecting symlinks:
+       - `normative_tree_sha256`: raw byte-exact SHA-256 over all 41 normative files;
+       - `normative_content_sha256`: release-label-normalized SHA-256 normalizing ONLY exact release-label
+         metadata fields across all 41 files (enabling zero-diff `v1.0.0-rcN -> v1.0.0` promotion audits via
+         `--promoted-from`).
   3. Exact `vectors_tree_sha256` and per-file `vector_suite_sha256` over sorted `vectors/*.json`.
   4. Exact `live_traces_sha256` over `conformance/traces-regtest/observed-traces.json`.
   5. Live Python canonical NDJSON non-empty (`py_total > 0`) and byte-exact `canonical_ndjson_sha256`
      + `total_cases` parity across BOTH independent clean-room implementations (`go` AND `rust`).
-  6. Non-empty `repo_commit` and `toolchain` for both `go` and `rust`.
+  6. Exact 40-lowercase-hex `repo_commit` (`^[0-9a-f]{40}$`) and non-empty `toolchain` for both `go` and `rust`.
   7. Detached SSH implementer attestations verified via `ssh-keygen -Y verify` under namespace
-     `seallink-rc-attestation-v1` against `conformance/implementer-signers`, strictly enforcing
-     key separation from release tag signers in `ALLOWED_SIGNERS`.
+     `seallink-rc-attestation-v1` against `conformance/implementer-signers`, strictly enforcing:
+       - key separation from release tag signers in `ALLOWED_SIGNERS`;
+       - distinct principals (`verified_principals["go"] != verified_principals["rust"]`); AND
+       - disjoint SSH public-key sets between Go and Rust implementer principals (`D22-FIX-15`).
 """
 
 from __future__ import annotations
@@ -38,6 +45,11 @@ ROOT = Path(os.environ.get("SEALLINK_ROOT") or Path(__file__).resolve().parent.p
 ATTESTATION_NAMESPACE = "seallink-rc-attestation-v1"
 SEMVER_TAG_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$")
 DRAFT_TAG_RE = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$")
+GIT_COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+MD_VERSION_LINE_RE = re.compile(r"^(- \*\*Version:\*\*\s*`)([^`\n]+)(`)$", re.MULTILINE)
+RUNNERS_TITLE_RE = re.compile(r"^(# SealLink Conformance Vector Runner Contract \(`)([^`\n]+)(`\))$")
+REG_VERSION_LINE_RE = re.compile(r'^(\s*"version"\s*:\s*")([^"\n]+)("(?:,)?)$', re.MULTILINE)
+SCHEMA_ID_LINE_RE = re.compile(r'^(\s*"\$id"\s*:\s*"https://seallink\.org/releases/)([^"/\n]+)(/[^"\n]+)"(,?)$', re.MULTILINE)
 
 
 def _sha256_bytes(data: bytes) -> str:
@@ -68,9 +80,11 @@ def _is_normative_corpus_rel(rel: str) -> bool:
         "CONFORMANCE.md",
         "OPEN-QUESTIONS.md",
         "vectors/RUNNERS.md",
-        "conformance/schemas/chainview.schema.json",
     ):
         return True
+    if rel.startswith("conformance/schemas/"):
+        name = rel[len("conformance/schemas/") :]
+        return "/" not in name and name.endswith(".schema.json")
     if rel.startswith(("spec/", "schemas/", "registry/")):
         return True
     if rel.startswith("profiles/") and not rel.startswith("profiles/drafts/"):
@@ -93,7 +107,7 @@ def _collect_normative_files(root: Path) -> list[str]:
                 "schemas/",
                 "registry/",
                 "profiles/",
-                "conformance/schemas/chainview.schema.json",
+                "conformance/schemas/",
                 "CONFORMANCE.md",
                 "OPEN-QUESTIONS.md",
                 "vectors/RUNNERS.md",
@@ -103,7 +117,7 @@ def _collect_normative_files(root: Path) -> list[str]:
         )
         if proc.returncode != 0:
             raise RuntimeError(
-                f"git ls-files failed while computing normative_tree_sha256: "
+                f"git ls-files failed while computing normative digests: "
                 f"{proc.stderr.decode('utf-8', errors='replace').strip()}"
             )
         for raw in proc.stdout.split(b"\x00"):
@@ -121,6 +135,13 @@ def _collect_normative_files(root: Path) -> list[str]:
                         rel = p.relative_to(root).as_posix()
                         if _is_normative_corpus_rel(rel):
                             rels.append(rel)
+        cs_dir = root / "conformance" / "schemas"
+        if cs_dir.is_dir():
+            for p in sorted(cs_dir.glob("*.schema.json")):
+                if p.is_file() or p.is_symlink():
+                    rel = p.relative_to(root).as_posix()
+                    if _is_normative_corpus_rel(rel):
+                        rels.append(rel)
         pdir = root / "profiles"
         if pdir.is_dir():
             for p in sorted(pdir.iterdir()):
@@ -129,7 +150,6 @@ def _collect_normative_files(root: Path) -> list[str]:
                     if _is_normative_corpus_rel(rel):
                         rels.append(rel)
         for rel in (
-            "conformance/schemas/chainview.schema.json",
             "CONFORMANCE.md",
             "OPEN-QUESTIONS.md",
             "vectors/RUNNERS.md",
@@ -152,6 +172,204 @@ def compute_normative_tree_sha256(root: Path) -> str:
             raise RuntimeError(f"Expected regular file in normative corpus: {rel}")
         pairs.append(f"{rel}:{_sha256_bytes(fp.read_bytes())}\n")
     return _sha256_bytes("".join(pairs).encode("utf-8"))
+
+
+def normalize_normative_file(rel: str, raw: bytes, tag: str) -> bytes:
+    """Strictly normalize ONLY the exact release-label metadata fields in a normative file (D22-FIX-14).
+    Fails closed if any expected tag/version metadata field is missing or mismatched, or if any
+    un-normalized release URL or draft version label leaks outside exact metadata positions."""
+    if not SEMVER_TAG_RE.fullmatch(tag):
+        raise RuntimeError(f"Invalid semver release tag for normalization: {tag!r}")
+    bare = tag[1:]
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise RuntimeError(f"Non-UTF-8 normative file {rel}: {exc}") from exc
+
+    if rel.endswith(".md"):
+        matches = list(MD_VERSION_LINE_RE.finditer(text))
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"Expected exactly 1 '- **Version:** `...`' line in {rel}, found {len(matches)}"
+            )
+        if matches[0].group(2) != bare:
+            raise RuntimeError(
+                f"Version metadata mismatch in {rel}: found {matches[0].group(2)!r}, expected {bare!r}"
+            )
+        norm = MD_VERSION_LINE_RE.sub(r"\1<RELEASE_VERSION>\3", text, count=1)
+        if rel == "vectors/RUNNERS.md":
+            lines = norm.splitlines(keepends=True)
+            if not lines:
+                raise RuntimeError("vectors/RUNNERS.md is empty")
+            m_title = RUNNERS_TITLE_RE.fullmatch(lines[0].rstrip("\r\n"))
+            if not m_title or m_title.group(2) != tag:
+                raise RuntimeError(
+                    f"vectors/RUNNERS.md line 1 tag mismatch: found "
+                    f"{m_title.group(2) if m_title else None!r}, expected {tag!r}"
+                )
+            eol = "\n" if lines[0].endswith("\n") else ""
+            lines[0] = f"{m_title.group(1)}<RELEASE_TAG>{m_title.group(3)}{eol}"
+            norm = "".join(lines)
+        if f"https://seallink.org/releases/{tag}/" in norm:
+            raise RuntimeError(f"Un-normalized release URL for {tag} remains in {rel}")
+        if DRAFT_TAG_RE.fullmatch(tag) and bare in norm:
+            raise RuntimeError(f"Un-normalized bare version {bare!r} remains in {rel}")
+        return norm.encode("utf-8")
+
+    if rel.startswith("registry/") and rel.endswith(".json"):
+        doc = json.loads(text)
+        if not isinstance(doc, dict) or doc.get("version") != bare:
+            raise RuntimeError(
+                f"Registry version mismatch in {rel}: found {doc.get('version') if isinstance(doc, dict) else None!r}, expected {bare!r}"
+            )
+        matches = [m for m in REG_VERSION_LINE_RE.finditer(text) if m.group(2) == bare]
+        if len(matches) != 1:
+            raise RuntimeError(
+                f"Expected exactly 1 top-level '\"version\": \"{bare}\"' line in {rel}, found {len(matches)}"
+            )
+        norm = REG_VERSION_LINE_RE.sub(
+            lambda m: f'{m.group(1)}<RELEASE_VERSION>{m.group(3)}' if m.group(2) == bare else m.group(0),
+            text,
+        )
+        if bare in norm or "https://seallink.org/releases/" in norm:
+            raise RuntimeError(f"Un-normalized version/release label remains in {rel}")
+        return norm.encode("utf-8")
+
+    if rel.endswith(".schema.json") and (rel.startswith("schemas/") or rel.startswith("conformance/schemas/")):
+        doc = json.loads(text)
+        exp_id = f"https://seallink.org/releases/{tag}/{rel}"
+        if not isinstance(doc, dict) or doc.get("$id") != exp_id:
+            raise RuntimeError(
+                f"Schema $id mismatch in {rel}: found {doc.get('$id') if isinstance(doc, dict) else None!r}, expected {exp_id!r}"
+            )
+        id_matches = list(SCHEMA_ID_LINE_RE.finditer(text))
+        if len(id_matches) != 1 or id_matches[0].group(2) != tag or id_matches[0].group(3) != f"/{rel}":
+            raise RuntimeError(f"Expected exactly 1 exact root '$id' line matching {exp_id!r} in {rel}")
+        norm = SCHEMA_ID_LINE_RE.sub(r"\1<RELEASE_TAG>\3\"\4", text, count=1)
+        if rel.startswith("conformance/schemas/"):
+            ref_prefix = f'"https://seallink.org/releases/{tag}/schemas/'
+            norm = norm.replace(ref_prefix, '"https://seallink.org/releases/<RELEASE_TAG>/schemas/')
+        if "https://seallink.org/releases/v" in norm or bare in norm:
+            raise RuntimeError(f"Un-normalized release URL or bare version {bare!r} remains in {rel}")
+        return norm.encode("utf-8")
+
+    raise RuntimeError(f"Unexpected non-metadata file class in normative corpus: {rel}")
+
+
+def compute_normative_content_digests(root: Path, tag: str) -> tuple[str, dict[str, bytes]]:
+    root = root.resolve()
+    pairs: list[str] = []
+    norm_files: dict[str, bytes] = {}
+    for rel in _collect_normative_files(root):
+        fp = _assert_path_chain_no_symlink(root, rel)
+        if not fp.is_file():
+            raise RuntimeError(f"Expected regular file in normative corpus: {rel}")
+        nbytes = normalize_normative_file(rel, fp.read_bytes(), tag)
+        norm_files[rel] = nbytes
+        pairs.append(f"{rel}:{_sha256_bytes(nbytes)}\n")
+    return _sha256_bytes("".join(pairs).encode("utf-8")), norm_files
+
+
+def compute_normative_content_sha256(root: Path, tag: str) -> str:
+    digest, _ = compute_normative_content_digests(root, tag)
+    return digest
+
+
+def _detect_root_tag(root: Path) -> str:
+    mp = root / "conformance" / "independent-verification.json"
+    if mp.is_file() and not mp.is_symlink():
+        doc = json.loads(mp.read_text(encoding="utf-8"))
+        if isinstance(doc, dict) and isinstance(doc.get("tag"), str) and SEMVER_TAG_RE.fullmatch(doc["tag"]):
+            return doc["tag"]
+    cm = root / "CONFORMANCE.md"
+    if cm.is_file() and not cm.is_symlink():
+        m = MD_VERSION_LINE_RE.search(cm.read_text(encoding="utf-8"))
+        if m:
+            cand = f"v{m.group(2)}"
+            if SEMVER_TAG_RE.fullmatch(cand):
+                return cand
+    raise RuntimeError(f"Could not detect release tag in --promoted-from root: {root}")
+
+
+def verify_promoted_from(
+    *,
+    root: Path,
+    tag: str,
+    rc_root: Path,
+    rc_tag: str | None = None,
+    py_nd_sha: str | None = None,
+    py_total: int | None = None,
+) -> dict[str, Any]:
+    """Verify that promoting rc_root (v1.0.0-rcN) -> root (v1.0.0) has ZERO diff across all
+    normative files outside exact release-label metadata fields, plus identical vectors & traces (D22-FIX-14)."""
+    root = root.resolve()
+    rc_root = rc_root.resolve()
+    eff_rc_tag = rc_tag or _detect_root_tag(rc_root)
+    if not SEMVER_TAG_RE.fullmatch(eff_rc_tag):
+        raise RuntimeError(f"Invalid --promoted-from tag: {eff_rc_tag!r}")
+
+    cur_content_sha, cur_map = compute_normative_content_digests(root, tag)
+    rc_content_sha, rc_map = compute_normative_content_digests(rc_root, eff_rc_tag)
+
+    cur_keys = set(cur_map)
+    rc_keys = set(rc_map)
+    if cur_keys != rc_keys:
+        added = sorted(cur_keys - rc_keys)
+        removed = sorted(rc_keys - cur_keys)
+        raise RuntimeError(
+            f"Promotion normative file set mismatch ({eff_rc_tag} -> {tag}): added={added}, removed={removed}"
+        )
+    diff_files = [rel for rel in sorted(cur_keys) if cur_map[rel] != rc_map[rel]]
+    if diff_files:
+        raise RuntimeError(
+            f"Promotion diff detected outside exact release-label metadata fields ({eff_rc_tag} -> {tag}): {diff_files}"
+        )
+    if cur_content_sha != rc_content_sha:
+        raise RuntimeError(
+            f"Promotion normative_content_sha256 mismatch: {cur_content_sha} != {rc_content_sha}"
+        )
+
+    cur_vec_sha, cur_suites = compute_vectors_digests(root)
+    rc_vec_sha, rc_suites = compute_vectors_digests(rc_root)
+    if cur_vec_sha != rc_vec_sha or cur_suites != rc_suites:
+        raise RuntimeError(
+            f"Promotion vectors_tree_sha256 mismatch ({eff_rc_tag} -> {tag}): {cur_vec_sha} != {rc_vec_sha}"
+        )
+
+    cur_obs = _assert_path_chain_no_symlink(root, "conformance/traces-regtest/observed-traces.json")
+    rc_obs = _assert_path_chain_no_symlink(rc_root, "conformance/traces-regtest/observed-traces.json")
+    cur_live_sha = _sha256_bytes(cur_obs.read_bytes())
+    rc_live_sha = _sha256_bytes(rc_obs.read_bytes())
+    if cur_live_sha != rc_live_sha:
+        raise RuntimeError(
+            f"Promotion live_traces_sha256 mismatch ({eff_rc_tag} -> {tag}): {cur_live_sha} != {rc_live_sha}"
+        )
+
+    rc_mp = rc_root / "conformance" / "independent-verification.json"
+    if rc_mp.is_file() and not rc_mp.is_symlink() and py_nd_sha is not None:
+        rc_doc = json.loads(rc_mp.read_text(encoding="utf-8"))
+        if isinstance(rc_doc, dict):
+            if rc_doc.get("normative_content_sha256") != cur_content_sha:
+                raise RuntimeError("Promotion RC manifest normative_content_sha256 mismatch")
+            for ent in rc_doc.get("implementations", []):
+                if isinstance(ent, dict) and ent.get("language") in ("go", "rust"):
+                    if ent.get("canonical_ndjson_sha256") != py_nd_sha:
+                        raise RuntimeError(
+                            f"Promotion canonical_ndjson_sha256 mismatch vs RC {ent.get('language')!r}"
+                        )
+                    if py_total is not None and ent.get("total_cases") != py_total:
+                        raise RuntimeError(
+                            f"Promotion total_cases mismatch vs RC {ent.get('language')!r}"
+                        )
+
+    return {
+        "promoted_from_tag": eff_rc_tag,
+        "tag": tag,
+        "normative_files_checked": len(cur_map),
+        "normative_content_sha256": cur_content_sha,
+        "vectors_tree_sha256": cur_vec_sha,
+        "live_traces_sha256": cur_live_sha,
+    }
 
 
 def compute_vectors_digests(root: Path) -> tuple[str, dict[str, str]]:
@@ -217,14 +435,16 @@ def canonical_attestation_payload(
     total_cases: int,
     canonical_ndjson_sha256: str,
     normative_tree_sha256: str,
+    normative_content_sha256: str,
     vectors_tree_sha256: str,
     live_traces_sha256: str,
 ) -> bytes:
-    """Return the deterministic canonical JSON payload signed by each clean-room implementer."""
+    """Return the deterministic 11-field canonical JSON payload signed by each clean-room implementer (D22-FIX-14)."""
     obj = {
         "canonical_ndjson_sha256": canonical_ndjson_sha256,
         "language": language,
         "live_traces_sha256": live_traces_sha256,
+        "normative_content_sha256": normative_content_sha256,
         "normative_tree_sha256": normative_tree_sha256,
         "repo_commit": repo_commit,
         "status": "pass",
@@ -234,6 +454,29 @@ def canonical_attestation_payload(
         "vectors_tree_sha256": vectors_tree_sha256,
     }
     return (json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode("utf-8")
+
+
+def _validate_manifest_schema(root: Path, doc: dict[str, Any]) -> None:
+    """Validate independent-verification.json against closed independent-verification.schema.json when jsonschema is present."""
+    iv_schema_p = root / "conformance" / "schemas" / "independent-verification.schema.json"
+    if not iv_schema_p.is_file():
+        return
+    try:
+        from jsonschema import Draft202012Validator
+        from referencing import Registry, Resource
+        from referencing.jsonschema import DRAFT202012
+    except ImportError:
+        return
+    resources = []
+    for sp in sorted((root / "schemas").glob("*.schema.json")) + sorted((root / "conformance" / "schemas").glob("*.schema.json")):
+        sd = json.loads(sp.read_text(encoding="utf-8"))
+        uri = sd.get("$id", f"https://seallink.org/schemas/{sp.name}")
+        resources.append((uri, Resource.from_contents(sd, default_specification=DRAFT202012)))
+    iv_doc = json.loads(iv_schema_p.read_text(encoding="utf-8"))
+    val = Draft202012Validator(iv_doc, registry=Registry().with_resources(resources))
+    errs = list(val.iter_errors(doc))
+    if errs:
+        raise RuntimeError(f"independent-verification.json failed closed schema validation: {errs[0].message}")
 
 
 def _verify_ssh_attestation(
@@ -288,6 +531,8 @@ def verify_rc1_gate(
     manifest_path: Path | None = None,
     implementer_signers_path: Path | None = None,
     release_signers_path: Path | None = None,
+    promoted_from: Path | None = None,
+    promoted_from_tag: str | None = None,
 ) -> dict[str, Any]:
     if not SEMVER_TAG_RE.fullmatch(tag):
         raise RuntimeError(f"Invalid semver release tag: {tag!r}")
@@ -308,6 +553,8 @@ def verify_rc1_gate(
     if not isinstance(doc, dict):
         raise RuntimeError(f"{mp} must contain a JSON object")
 
+    _validate_manifest_schema(root, doc)
+
     if doc.get("tag") != tag:
         raise RuntimeError(f"independent-verification.json tag mismatch: {doc.get('tag')!r} != {tag!r}")
 
@@ -316,6 +563,13 @@ def verify_rc1_gate(
         raise RuntimeError(
             f"independent-verification.json normative_tree_sha256 mismatch: "
             f"{doc.get('normative_tree_sha256')!r} != {exp_norm_sha!r}"
+        )
+
+    exp_norm_content_sha = compute_normative_content_sha256(root, tag)
+    if doc.get("normative_content_sha256") != exp_norm_content_sha:
+        raise RuntimeError(
+            f"independent-verification.json normative_content_sha256 mismatch: "
+            f"{doc.get('normative_content_sha256')!r} != {exp_norm_content_sha!r}"
         )
 
     exp_vec_tree_sha, exp_suites = compute_vectors_digests(root)
@@ -376,6 +630,11 @@ def verify_rc1_gate(
             val = ent.get(req_s)
             if not isinstance(val, str) or not val.strip():
                 raise RuntimeError(f"independent-verification.json {lang!r} entry missing non-empty {req_s!r}")
+        if not GIT_COMMIT_SHA_RE.fullmatch(ent["repo_commit"]):
+            raise RuntimeError(
+                f"independent-verification.json {lang!r} repo_commit must be 40-lowercase-hex Git SHA "
+                f"(got {ent['repo_commit']!r}, D22-FIX-15)"
+            )
         tot_c = ent.get("total_cases")
         if isinstance(tot_c, bool) or not isinstance(tot_c, int) or tot_c != py_total:
             raise RuntimeError(f"{lang!r} total_cases ({tot_c!r}) != live Python ({py_total})")
@@ -396,6 +655,7 @@ def verify_rc1_gate(
             total_cases=tot_c,
             canonical_ndjson_sha256=py_nd_sha,
             normative_tree_sha256=exp_norm_sha,
+            normative_content_sha256=exp_norm_content_sha,
             vectors_tree_sha256=exp_vec_tree_sha,
             live_traces_sha256=exp_live_sha,
         )
@@ -408,23 +668,47 @@ def verify_rc1_gate(
         )
         verified_principals[lang] = princ
 
+    # D22-FIX-15 (R21-3 B-04): Go and Rust clean-room attestations MUST come from distinct principals with disjoint SSH keys!
+    p_go, p_rust = verified_principals["go"], verified_principals["rust"]
+    if p_go == p_rust:
+        raise RuntimeError(
+            f"Go and Rust clean-room attestations MUST use distinct principals (both used {p_go!r}, D22-FIX-15)"
+        )
+    if not imp_by_princ[p_go].isdisjoint(imp_by_princ[p_rust]):
+        raise RuntimeError(
+            f"Go ({p_go!r}) and Rust ({p_rust!r}) implementer principals share an SSH public key in implementer-signers (D22-FIX-15)"
+        )
+
+    promo_info = None
+    if promoted_from is not None:
+        promo_info = verify_promoted_from(
+            root=root,
+            tag=tag,
+            rc_root=promoted_from,
+            rc_tag=promoted_from_tag,
+            py_nd_sha=py_nd_sha,
+            py_total=py_total,
+        )
+
     return {
         "tag": tag,
         "py_total": py_total,
         "canonical_ndjson_sha256": py_nd_sha,
         "normative_tree_sha256": exp_norm_sha,
+        "normative_content_sha256": exp_norm_content_sha,
         "vectors_tree_sha256": exp_vec_tree_sha,
         "live_traces_sha256": exp_live_sha,
         "verified_principals": verified_principals,
+        "promotion": promo_info,
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Unified fail-closed non-draft (RC / Final) Go + Rust clean-room conformance gate (D21-FIX-30)."
+        description="Unified fail-closed non-draft (RC / Final) Go + Rust clean-room conformance gate (D21-FIX-30, D22-FIX-14, D22-FIX-15)."
     )
     parser.add_argument("--tag", required=True, help="Verified release tag (e.g. v1.0.0-rc1 or v1.0.0)")
-    parser.add_argument("--ndjson", required=True, type=Path, help="Path to live Python canonical NDJSON output")
+    parser.add_argument("--ndjson", type=Path, default=None, help="Path to live Python canonical NDJSON output")
     parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
     parser.add_argument("--manifest", type=Path, default=None, help="Path to independent-verification.json")
     parser.add_argument(
@@ -440,6 +724,23 @@ def main() -> int:
         help="Path to release tag ALLOWED_SIGNERS file (verified disjoint from implementer-signers)",
     )
     parser.add_argument(
+        "--promoted-from",
+        type=Path,
+        default=None,
+        help="Optional RC root directory to verify zero normative diff outside exact release-label metadata fields (D22-FIX-14)",
+    )
+    parser.add_argument(
+        "--promoted-from-tag",
+        type=str,
+        default=None,
+        help="Optional explicit tag of --promoted-from root (auto-detected if omitted)",
+    )
+    parser.add_argument(
+        "--promotion-only",
+        action="store_true",
+        help="Run only --promoted-from zero-diff normative/vectors/traces audit without requiring independent-verification.json",
+    )
+    parser.add_argument(
         "--skip-if-draft",
         action="store_true",
         help="Exit 0 with a notice if --tag matches ^vX.Y.Z-draft.N$; enforce fail-closed on ALL non-draft tags",
@@ -449,29 +750,51 @@ def main() -> int:
     if not SEMVER_TAG_RE.fullmatch(args.tag):
         print(f"ERROR: invalid release tag {args.tag!r}", file=sys.stderr)
         return 1
-    if args.skip_if_draft and DRAFT_TAG_RE.fullmatch(args.tag):
-        print(f"SKIP: draft tag {args.tag} does not require non-draft Go + Rust RC/Final gate.")
+    if args.promotion_only:
+        if args.promoted_from is None:
+            print("ERROR: --promotion-only requires --promoted-from <rc_root>", file=sys.stderr)
+            return 1
+        try:
+            pinfo = verify_promoted_from(
+                root=args.root,
+                tag=args.tag,
+                rc_root=args.promoted_from,
+                rc_tag=args.promoted_from_tag,
+            )
+        except Exception as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(
+            f"OK: Promotion verified ({pinfo['promoted_from_tag']} -> {pinfo['tag']}, "
+            f"{pinfo['normative_files_checked']} normative files zero-diff outside release labels, "
+            f"normative_content_sha256={pinfo['normative_content_sha256'][:16]}...)"
+        )
         return 0
-
+    if args.skip_if_draft and DRAFT_TAG_RE.fullmatch(args.tag):
+        print(f"Draft tag {args.tag}: non-draft RC/Final dual-implementation gate skipped (--skip-if-draft).")
+        return 0
+    if args.ndjson is None:
+        print("ERROR: --ndjson is required for non-draft RC/Final gate verification", file=sys.stderr)
+        return 1
     try:
-        info = verify_rc1_gate(
+        res = verify_rc1_gate(
             tag=args.tag,
             ndjson_path=args.ndjson,
             root=args.root,
             manifest_path=args.manifest,
             implementer_signers_path=args.implementer_signers,
             release_signers_path=args.release_signers,
+            promoted_from=args.promoted_from,
+            promoted_from_tag=args.promoted_from_tag,
         )
-    except RuntimeError as exc:
+    except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-
     print(
-        f"OK: Non-draft Go + Rust + Python RC/Final gate verified for {info['tag']} "
-        f"({info['py_total']} cases, ndjson={info['canonical_ndjson_sha256'][:16]}..., "
-        f"norm_tree={info['normative_tree_sha256'][:16]}..., "
-        f"vec_tree={info['vectors_tree_sha256'][:16]}..., "
-        f"signers={info['verified_principals']})."
+        f"OK: Non-draft RC/Final gate passed for {res['tag']} "
+        f"(cases={res['py_total']}, ndjson={res['canonical_ndjson_sha256'][:16]}..., "
+        f"normative_content={res['normative_content_sha256'][:16]}..., "
+        f"go={res['verified_principals']['go']}, rust={res['verified_principals']['rust']})"
     )
     return 0
 

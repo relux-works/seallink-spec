@@ -823,15 +823,16 @@ def _extract_archived_release(
             if s_dest.is_relative_to(rel_dir):
                 s_dest.parent.mkdir(parents=True, exist_ok=True)
                 s_dest.write_bytes(s_blob.stdout)
-    # D20-DEC-10: Preserve immutable archived standalone Markdown + HTML bundles with ZERO hash mutation and ZERO swallowed errors!
+    # D20-DEC-10 + D22-FIX-16: Preserve immutable archived standalone Markdown + HTML bundles independently per format with ZERO hash mutation and ZERO swallowed errors!
     if extracted_schemas:
         md_nm = f"seallink-spec-{tag}.md"
         html_nm = f"seallink-spec-{tag}.html"
-        copied_prebuilt = False
+        staged_md = False
+        staged_html = False
         if archived_assets_dir is not None:
             pre_dir = (archived_assets_dir / tag).resolve()
-            if all((pre_dir / f).is_file() for f in (md_nm, f"{md_nm}.sha256", html_nm, f"{html_nm}.sha256")):
-                for asset_nm in (md_nm, html_nm):
+            for asset_nm in (md_nm, html_nm):
+                if (pre_dir / asset_nm).is_file() and (pre_dir / f"{asset_nm}.sha256").is_file():
                     a_bytes = (pre_dir / asset_nm).read_bytes()
                     a_sha_txt = (pre_dir / f"{asset_nm}.sha256").read_text(encoding="utf-8").strip()
                     a_exp = a_sha_txt.split()[0] if a_sha_txt else ""
@@ -840,8 +841,11 @@ def _extract_archived_release(
                         raise RuntimeError(f"Archived asset SHA-256 mismatch for {tag}/{asset_nm}: got {a_got} != {a_exp}")
                     (rel_dir / asset_nm).write_bytes(a_bytes)
                     (rel_dir / f"{asset_nm}.sha256").write_text(f"{a_got}  {asset_nm}\n", encoding="utf-8")
-                copied_prebuilt = True
-        if not copied_prebuilt:
+                    if asset_nm == md_nm:
+                        staged_md = True
+                    else:
+                        staged_html = True
+        if not (staged_md and staged_html):
             tmp_arch = Path(tempfile.mkdtemp(prefix=f"seallink-arch-{tag}-")).resolve()
             try:
                 arc = subprocess.run(["git", "archive", "--format=tar", tag], cwd=str(root), capture_output=True)
@@ -873,35 +877,39 @@ def _extract_archived_release(
                         m_dest.parent.mkdir(parents=True, exist_ok=True)
                         m_dest.write_bytes(m_f.read())
 
-                # Render historical archive strictly via trusted current build_bundle + build_site sanitizers
-                # (zero historical-tag code execution; for verbatim historical assets use --archived-assets-dir verified by SHA-256).
+                # Render missing archive format(s) strictly via trusted current build_bundle + build_site sanitizers
+                # (preserving any already-staged verbatim asset such as draft.2's .md, with zero historical-tag code execution).
                 _ = tag_verified_signed
-                arch_md = bb.build_bundle(tag, root=tmp_arch, allow_historical_registries=True)
-                arch_md_b = arch_md.encode("utf-8")
-                arch_md_sha = hashlib.sha256(arch_md_b).hexdigest()
-                (rel_dir / md_nm).write_bytes(arch_md_b)
-                (rel_dir / f"{md_nm}.sha256").write_text(f"{arch_md_sha}  {md_nm}\n", encoding="utf-8")
+                if staged_md:
+                    arch_md = (rel_dir / md_nm).read_text(encoding="utf-8")
+                else:
+                    arch_md = bb.build_bundle(tag, root=tmp_arch, allow_historical_registries=True)
+                    arch_md_b = arch_md.encode("utf-8")
+                    arch_md_sha = hashlib.sha256(arch_md_b).hexdigest()
+                    (rel_dir / md_nm).write_bytes(arch_md_b)
+                    (rel_dir / f"{md_nm}.sha256").write_text(f"{arch_md_sha}  {md_nm}\n", encoding="utf-8")
 
-                arch_body, arch_toc = markdown_to_html(arch_md, {})
-                arch_banner = (
-                    '<div class="btn-row no-print" style="margin-bottom:12px;">'
-                    '<button class="btn btn-primary" onclick="window.print()" style="cursor:pointer;">Print / Save as PDF</button>'
-                    f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}">Download Single-File Markdown</a>'
-                    f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}.sha256">SHA-256 Checksum</a>'
-                    '</div>'
-                )
-                arch_html = render_page(
-                    f"SealLink Specification ({tag})",
-                    tag,
-                    arch_banner + arch_body,
-                    arch_toc,
-                    description=f"Archived standalone single-page HTML edition of the SealLink Protocol Specification ({tag}).",
-                    inline_css=True,
-                )
-                arch_html_b = arch_html.encode("utf-8")
-                arch_html_sha = hashlib.sha256(arch_html_b).hexdigest()
-                (rel_dir / html_nm).write_bytes(arch_html_b)
-                (rel_dir / f"{html_nm}.sha256").write_text(f"{arch_html_sha}  {html_nm}\n", encoding="utf-8")
+                if not staged_html:
+                    arch_body, arch_toc = markdown_to_html(arch_md, {})
+                    arch_banner = (
+                        '<div class="btn-row no-print" style="margin-bottom:12px;">'
+                        '<button class="btn btn-primary" onclick="window.print()" style="cursor:pointer;">Print / Save as PDF</button>'
+                        f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}">Download Single-File Markdown</a>'
+                        f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}.sha256">SHA-256 Checksum</a>'
+                        '</div>'
+                    )
+                    arch_html = render_page(
+                        f"SealLink Specification ({tag})",
+                        tag,
+                        arch_banner + arch_body,
+                        arch_toc,
+                        description=f"Archived standalone single-page HTML edition of the SealLink Protocol Specification ({tag}).",
+                        inline_css=True,
+                    )
+                    arch_html_b = arch_html.encode("utf-8")
+                    arch_html_sha = hashlib.sha256(arch_html_b).hexdigest()
+                    (rel_dir / html_nm).write_bytes(arch_html_b)
+                    (rel_dir / f"{html_nm}.sha256").write_text(f"{arch_html_sha}  {html_nm}\n", encoding="utf-8")
             finally:
                 shutil.rmtree(tmp_arch, ignore_errors=True)
 
@@ -930,18 +938,17 @@ def _verify_tag_version_and_schema_ids(version: str, root: Path) -> None:
             raise RuntimeError(
                 f"Tag/spec version mismatch in {sf.relative_to(root)}: expected {bare_ver!r} for tag {version!r}, got {m.group(1) if m else None!r}"
             )
-    # 2. Verify ALL schemas/*.schema.json + conformance/schemas/chainview.schema.json $id match /releases/<version>/...
+    # 2. Verify ALL schemas/*.schema.json + conformance/schemas/*.schema.json $id match /releases/<version>/... (D22-FIX-14)
     for sch in sorted((root / "schemas").glob("*.schema.json")):
         doc = json.loads(sch.read_text(encoding="utf-8"))
         exp_id = f"https://seallink.org/releases/{version}/schemas/{sch.name}"
         if doc.get("$id") != exp_id:
             raise RuntimeError(f"Schema $id mismatch in {sch.relative_to(root)}: expected {exp_id!r}, got {doc.get('$id')!r}")
-    cv_path = root / "conformance" / "schemas" / "chainview.schema.json"
-    if cv_path.is_file():
-        cv_doc = json.loads(cv_path.read_text(encoding="utf-8"))
-        exp_cv_id = f"https://seallink.org/releases/{version}/conformance/schemas/chainview.schema.json"
-        if cv_doc.get("$id") != exp_cv_id:
-            raise RuntimeError(f"Schema $id mismatch in conformance/schemas/chainview.schema.json: expected {exp_cv_id!r}, got {cv_doc.get('$id')!r}")
+    for csch in sorted((root / "conformance" / "schemas").glob("*.schema.json")):
+        cdoc = json.loads(csch.read_text(encoding="utf-8"))
+        exp_cid = f"https://seallink.org/releases/{version}/conformance/schemas/{csch.name}"
+        if cdoc.get("$id") != exp_cid:
+            raise RuntimeError(f"Schema $id mismatch in conformance/schemas/{csch.name}: expected {exp_cid!r}, got {cdoc.get('$id')!r}")
 
 
 def build_site(
@@ -1028,10 +1035,10 @@ def build_site(
     for sf in schema_files:
         shutil.copy2(sf, rel_base / "schemas" / sf.name)
         shutil.copy2(sf, out_dir / "schemas" / sf.name)
-    chainview_schema = root / "conformance" / "schemas" / "chainview.schema.json"
-    if chainview_schema.is_file():
-        shutil.copy2(chainview_schema, rel_base / "conformance" / "schemas" / chainview_schema.name)
-        shutil.copy2(chainview_schema, out_dir / "conformance" / "schemas" / chainview_schema.name)
+    conformance_schema_files = sorted((root / "conformance" / "schemas").glob("*.schema.json"))
+    for csf in conformance_schema_files:
+        shutil.copy2(csf, rel_base / "conformance" / "schemas" / csf.name)
+        shutil.copy2(csf, out_dir / "conformance" / "schemas" / csf.name)
     runners_md = root / "vectors" / "RUNNERS.md"
     if runners_md.is_file():
         shutil.copy2(runners_md, rel_base / "vectors" / runners_md.name)
@@ -1108,6 +1115,8 @@ def build_site(
         "schemas/": "/#schemas",
         "vectors/": "/#vectors",
     }
+    for csf in conformance_schema_files:
+        link_map[f"conformance/schemas/{csf.name}"] = f"/releases/{version}/conformance/schemas/{csf.name}"
     for sf in spec_files:
         link_map[f"spec/{sf.name}"] = f"/spec/{sf.stem}.html"
         link_map[sf.name] = f"/spec/{sf.stem}.html"
@@ -1129,6 +1138,8 @@ def build_site(
         link_map[f"vectors/{vf.name}"] = f"/releases/{version}/vectors/{vf.name}"
 
     # 5. Render individual HTML pages for specs, profiles, exploratory drafts, and docs
+    for csf in conformance_schema_files:
+        link_map[f"conformance/schemas/{csf.name}"] = f"/releases/{version}/conformance/schemas/{csf.name}"
     for sf in spec_files:
         title = bb.first_heading(sf)
         body, toc = markdown_to_html(sf.read_text(encoding="utf-8"), link_map)
@@ -1296,6 +1307,8 @@ def build_site(
                 if mc_code in reg_ref_codes:
                     executed_ref_codes.add(mc_code)
     spec_rows = []
+    for csf in conformance_schema_files:
+        link_map[f"conformance/schemas/{csf.name}"] = f"/releases/{version}/conformance/schemas/{csf.name}"
     for sf in spec_files:
         txt = sf.read_text(encoding="utf-8")
         title = bb.first_heading(sf)
@@ -1744,26 +1757,27 @@ def build_site(
         header_blocks.append(
             f"/schemas/{sf.name}\n  Content-Type: application/schema+json; charset=utf-8"
         )
-    # D19-FIX-19: Emit exact application/schema+json Content-Type for conformance/schemas/chainview.schema.json!
-    if chainview_schema.is_file():
+    # D19-FIX-19 + D22-FIX-14: Emit exact application/schema+json Content-Type for all conformance/schemas/*.schema.json!
+    for csf in conformance_schema_files:
         header_blocks.append(
-            f"/releases/{version}/conformance/schemas/{chainview_schema.name}\n  Content-Type: application/schema+json; charset=utf-8"
+            f"/releases/{version}/conformance/schemas/{csf.name}\n  Content-Type: application/schema+json; charset=utf-8"
         )
         header_blocks.append(
-            f"/conformance/schemas/{chainview_schema.name}\n  Content-Type: application/schema+json; charset=utf-8"
+            f"/conformance/schemas/{csf.name}\n  Content-Type: application/schema+json; charset=utf-8"
         )
     # Add exact application/schema+json rules for newest archived releases while staying <= 95 rules (< 100 CF limit)
     for prev_tag, prev_schemas, _ in reversed(archived_releases):
-        has_prev_cv = (out_dir / "releases" / prev_tag / "conformance" / "schemas" / "chainview.schema.json").is_file()
-        need_rules = len(prev_schemas) + (1 if has_prev_cv else 0)
+        prev_cs_dir = out_dir / "releases" / prev_tag / "conformance" / "schemas"
+        prev_cs_names = sorted(p.name for p in prev_cs_dir.glob("*.schema.json")) if prev_cs_dir.is_dir() else []
+        need_rules = len(prev_schemas) + len(prev_cs_names)
         if len(header_blocks) + need_rules <= 95:
             for sname in prev_schemas:
                 header_blocks.append(
                     f"/releases/{prev_tag}/schemas/{sname}\n  Content-Type: application/schema+json; charset=utf-8"
                 )
-            if has_prev_cv:
+            for csname in prev_cs_names:
                 header_blocks.append(
-                    f"/releases/{prev_tag}/conformance/schemas/chainview.schema.json\n  Content-Type: application/schema+json; charset=utf-8"
+                    f"/releases/{prev_tag}/conformance/schemas/{csname}\n  Content-Type: application/schema+json; charset=utf-8"
                 )
     if len(header_blocks) > 100:
         raise RuntimeError(f"Cloudflare Pages _headers exceeds 100-rule limit ({len(header_blocks)})")

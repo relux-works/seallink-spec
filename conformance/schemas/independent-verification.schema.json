@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.21/conformance/schemas/independent-verification.schema.json",
+  "title": "SealLink Independent Dual-Implementation Verification Manifest Schema",
+  "description": "Closed Draft 2020-12 schema for conformance/independent-verification.json enforced by tools/verify_rc1_gate.py on all non-draft releases (CONFORMANCE.md §4, D22-FIX-14).",
+  "$ref": "#/$defs/IndependentVerificationManifest",
+  "$defs": {
+    "SemverTagStr": {
+      "type": "string",
+      "minLength": 6,
+      "maxLength": 64,
+      "pattern": "^v[0-9]+\\.[0-9]+\\.[0-9]+(-[a-z0-9.]+)?$",
+      "not": { "pattern": "\n" }
+    },
+    "GitCommitSha40": {
+      "type": "string",
+      "minLength": 40,
+      "maxLength": 40,
+      "pattern": "^[0-9a-f]{40}$",
+      "not": { "pattern": "\n" }
+    },
+    "SingleLineText": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "not": { "pattern": "\n" }
+    },
+    "PrincipalStr": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[^\\s]+$",
+      "not": { "pattern": "\n" }
+    },
+    "SshArmoredSig": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 8192,
+      "pattern": "^-----BEGIN SSH SIGNATURE-----"
+    },
+    "VectorSuiteDigests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "constraints-and-schemas.json",
+        "ledger-scripts-and-opreturn.json",
+        "refusal-coverage-matrix.json",
+        "security-conformance.json",
+        "trace-01-mail-offline-revoke.json",
+        "trace-02-guardian-succession-assent.json",
+        "trace-03-delegation-pool-single-use.json",
+        "trace-04-agent-guardian-intake.json",
+        "wire-jcs-and-hashes.json"
+      ],
+      "properties": {
+        "constraints-and-schemas.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" },
+        "ledger-scripts-and-opreturn.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" },
+        "refusal-coverage-matrix.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" },
+        "security-conformance.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" },
+        "trace-01-mail-offline-revoke.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" },
+        "trace-02-guardian-succession-assent.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" },
+        "trace-03-delegation-pool-single-use.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" },
+        "trace-04-agent-guardian-intake.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" },
+        "wire-jcs-and-hashes.json": { "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64" }
+      }
+    },
+    "ImplementerAttestation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "status",
+        "repo_commit",
+        "toolchain",
+        "total_cases",
+        "canonical_ndjson_sha256",
+        "attestation_principal",
+        "attestation_sig"
+      ],
+      "properties": {
+        "language": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-z][a-z0-9_-]{0,31}$",
+          "not": { "pattern": "\n" }
+        },
+        "status": {
+          "const": "pass"
+        },
+        "repo_commit": {
+          "$ref": "#/$defs/GitCommitSha40"
+        },
+        "toolchain": {
+          "$ref": "#/$defs/SingleLineText"
+        },
+        "total_cases": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/PositiveUint53"
+        },
+        "canonical_ndjson_sha256": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64"
+        },
+        "attestation_principal": {
+          "$ref": "#/$defs/PrincipalStr"
+        },
+        "attestation_sig": {
+          "$ref": "#/$defs/SshArmoredSig"
+        }
+      }
+    },
+    "IndependentVerificationManifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tag",
+        "normative_tree_sha256",
+        "normative_content_sha256",
+        "vectors_tree_sha256",
+        "vector_suite_sha256",
+        "live_traces_sha256",
+        "implementations"
+      ],
+      "properties": {
+        "tag": {
+          "$ref": "#/$defs/SemverTagStr"
+        },
+        "normative_tree_sha256": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64"
+        },
+        "normative_content_sha256": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64"
+        },
+        "vectors_tree_sha256": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64"
+        },
+        "vector_suite_sha256": {
+          "$ref": "#/$defs/VectorSuiteDigests"
+        },
+        "live_traces_sha256": {
+          "$ref": "https://seallink.org/releases/v1.0.0-draft.21/schemas/common.schema.json#/$defs/Hex64"
+        },
+        "implementations": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 16,
+          "items": {
+            "$ref": "#/$defs/ImplementerAttestation"
+          }
+        }
+      }
+    }
+  }
+}

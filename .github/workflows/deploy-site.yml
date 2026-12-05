@@ -22,11 +22,6 @@ on:
         description: "Verified tag commit SHA pinned by Release workflow (required on workflow_call; eliminates TOCTOU)"
         required: true
         type: string
-    secrets:
-      CLOUDFLARE_API_TOKEN:
-        required: true
-      CLOUDFLARE_ACCOUNT_ID:
-        required: true
   workflow_dispatch:
     inputs:
       version:
@@ -108,7 +103,7 @@ jobs:
           for d in registry schemas conformance vectors spec profiles; do
             ln -sfn "$PWD/${d}" "${RUNNER_TEMP}/trusted/${d}"
           done
-          # Enforce Tag <-> Protocol-Version <-> all 16 schema $id URL equality (D19-FIX-19 / D20-DEC-10 python3 -I)
+          # Enforce Tag <-> Protocol-Version <-> all schemas/*.schema.json & conformance/schemas/*.schema.json $id URL equality (D19-FIX-19 / D22-FIX-14)
           BARE_VER="${TAG#v}"
           python3 -I - "${TAG}" "${BARE_VER}" <<'PY'
           import json, pathlib, re, sys
@@ -117,16 +112,20 @@ jobs:
               m = re.search(r"^- \*\*Version:\*\*\s*`([^`]+)`", sf.read_text(encoding="utf-8"), re.MULTILINE)
               if not m or m.group(1) != bare:
                   raise SystemExit(f"ERROR: {sf} Version={m.group(1) if m else None!r} != tag {bare!r}")
+          total_sch = 0
           for sch in sorted(pathlib.Path("schemas").glob("*.schema.json")):
               doc = json.loads(sch.read_text(encoding="utf-8"))
               exp = f"https://seallink.org/releases/{tag}/schemas/{sch.name}"
               if doc.get("$id") != exp:
                   raise SystemExit(f"ERROR: {sch} $id={doc.get('$id')!r} != {exp!r}")
-          cv = json.loads(pathlib.Path("conformance/schemas/chainview.schema.json").read_text(encoding="utf-8"))
-          exp_cv = f"https://seallink.org/releases/{tag}/conformance/schemas/chainview.schema.json"
-          if cv.get("$id") != exp_cv:
-              raise SystemExit(f"ERROR: chainview.schema.json $id={cv.get('$id')!r} != {exp_cv!r}")
-          print(f"OK: Tag {tag} matches all specs and 16 schema $id URLs.")
+              total_sch += 1
+          for csch in sorted(pathlib.Path("conformance/schemas").glob("*.schema.json")):
+              cdoc = json.loads(csch.read_text(encoding="utf-8"))
+              exp_c = f"https://seallink.org/releases/{tag}/conformance/schemas/{csch.name}"
+              if cdoc.get("$id") != exp_c:
+                  raise SystemExit(f"ERROR: {csch} $id={cdoc.get('$id')!r} != {exp_c!r}")
+              total_sch += 1
+          print(f"OK: Tag {tag} matches all specs and {total_sch} schema $id URLs.")
           PY
           echo "version=${TAG}" >> "$GITHUB_OUTPUT"
 
@@ -138,17 +137,27 @@ jobs:
       - name: Install hash-pinned JSON Schema validator
         run: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
 
-      - name: Validate tagged specification using origin/main speclint & unified verify_rc1_gate.py (complete tag isolation, D21-FIX-30)
+      - name: Validate tagged specification using origin/main speclint & unified verify_rc1_gate.py (complete tag isolation, D22-FIX-15)
         env:
           TAG: ${{ steps.ver.outputs.version }}
         run: |
           SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson"
-          python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
-            --skip-if-draft \
-            --tag "${TAG}" \
-            --ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson" \
-            --root . \
-            --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          if [[ "${TAG}" != *-draft.* ]]; then
+            git show origin/main:conformance/implementer-signers > "${RUNNER_TEMP}/implementer-signers"
+            python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
+              --tag "${TAG}" \
+              --ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson" \
+              --root . \
+              --implementer-signers "${RUNNER_TEMP}/implementer-signers" \
+              --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          else
+            python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
+              --skip-if-draft \
+              --tag "${TAG}" \
+              --ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson" \
+              --root . \
+              --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          fi
           rm -f "${RUNNER_TEMP}/sl-ds-py.ndjson"
 
       - name: Stage verbatim historical release assets from immutable GitHub Releases (R20-7 H5 / D21-FIX-30)

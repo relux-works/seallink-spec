@@ -33,6 +33,7 @@ jobs:
           git fetch --no-tags origin main --depth=1
           git fetch --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}" --force
           git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          git show origin/main:tools/verify_rc1_gate.py > "${RUNNER_TEMP}/verify_rc1_gate.py"
           git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${TAG}"
           # D19-FIX-19 (R184 H-1): Block tag-name replay spoof by asserting signed tag object's embedded `tag` header == TAG!
           EMBEDDED_TAG=$(git cat-file tag "refs/tags/${TAG}" | sed -n 's/^tag //p' | head -n 1)
@@ -46,7 +47,7 @@ jobs:
             echo "ERROR: HEAD does not match verified tag commit ${TAG_COMMIT}" >&2
             exit 1
           fi
-          # D19-FIX-19 (R188 H09) + D20-DEC-10 (python3 -I): Enforce Tag <-> Protocol-Version <-> all 16 schema $id URL equality!
+          # D19-FIX-19 + D22-FIX-14: Enforce Tag <-> Protocol-Version <-> all schemas/*.schema.json & conformance/schemas/*.schema.json $id URL equality!
           BARE_VER="${TAG#v}"
           python3 -I - "${TAG}" "${BARE_VER}" <<'PY'
           import json, pathlib, re, sys
@@ -55,16 +56,20 @@ jobs:
               m = re.search(r"^- \*\*Version:\*\*\s*`([^`]+)`", sf.read_text(encoding="utf-8"), re.MULTILINE)
               if not m or m.group(1) != bare:
                   raise SystemExit(f"ERROR: {sf} Version={m.group(1) if m else None!r} != tag {bare!r}")
+          total_sch = 0
           for sch in sorted(pathlib.Path("schemas").glob("*.schema.json")):
               doc = json.loads(sch.read_text(encoding="utf-8"))
               exp = f"https://seallink.org/releases/{tag}/schemas/{sch.name}"
               if doc.get("$id") != exp:
                   raise SystemExit(f"ERROR: {sch} $id={doc.get('$id')!r} != {exp!r}")
-          cv = json.loads(pathlib.Path("conformance/schemas/chainview.schema.json").read_text(encoding="utf-8"))
-          exp_cv = f"https://seallink.org/releases/{tag}/conformance/schemas/chainview.schema.json"
-          if cv.get("$id") != exp_cv:
-              raise SystemExit(f"ERROR: chainview.schema.json $id={cv.get('$id')!r} != {exp_cv!r}")
-          print(f"OK: Tag {tag} matches all specs and 16 schema $id URLs.")
+              total_sch += 1
+          for csch in sorted(pathlib.Path("conformance/schemas").glob("*.schema.json")):
+              cdoc = json.loads(csch.read_text(encoding="utf-8"))
+              exp_c = f"https://seallink.org/releases/{tag}/conformance/schemas/{csch.name}"
+              if cdoc.get("$id") != exp_c:
+                  raise SystemExit(f"ERROR: {csch} $id={cdoc.get('$id')!r} != {exp_c!r}")
+              total_sch += 1
+          print(f"OK: Tag {tag} matches all specs and {total_sch} schema $id URLs.")
           PY
           echo "tag_commit=${TAG_COMMIT}" >> "$GITHUB_OUTPUT"
 
@@ -83,16 +88,26 @@ jobs:
           cmp -s "${RUNNER_TEMP}/sl-rel-py.ndjson" "${RUNNER_TEMP}/sl-rel-vo.ndjson"
           rm -f "${RUNNER_TEMP}/sl-rel-vo.ndjson"
 
-      - name: Enforce unified non-draft RC/Final Go + Rust independent conformance gate (tools/verify_rc1_gate.py, D21-FIX-30)
+      - name: Enforce unified non-draft RC/Final Go + Rust independent conformance gate (origin/main verify_rc1_gate.py, D22-FIX-15)
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          python3 -I tools/verify_rc1_gate.py \
-            --skip-if-draft \
-            --tag "${TAG}" \
-            --ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson" \
-            --root . \
-            --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          if [[ "${TAG}" != *-draft.* ]]; then
+            git show origin/main:conformance/implementer-signers > "${RUNNER_TEMP}/implementer-signers"
+            python3 -I "${RUNNER_TEMP}/verify_rc1_gate.py" \
+              --tag "${TAG}" \
+              --ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson" \
+              --root . \
+              --implementer-signers "${RUNNER_TEMP}/implementer-signers" \
+              --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          else
+            python3 -I "${RUNNER_TEMP}/verify_rc1_gate.py" \
+              --skip-if-draft \
+              --tag "${TAG}" \
+              --ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson" \
+              --root . \
+              --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          fi
           rm -f "${RUNNER_TEMP}/sl-rel-py.ndjson"
 
       - name: Verify real two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42 under python3 -P -s, D21-FIX-30)
@@ -336,6 +351,3 @@ jobs:
     with:
       version: ${{ github.ref_name }}
       tag_commit: ${{ needs.lint.outputs.tag_commit }}
-    secrets:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

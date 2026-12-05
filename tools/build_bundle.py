@@ -143,12 +143,12 @@ def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries
     ]
     registry_files = _normative_registry_files(root, allow_historical=allow_historical_registries)
     wire_schema_files = sorted(p for p in (root / "schemas").glob("*.schema.json") if p.name != "runner-contract.schema.json")
-    # D19-FIX-19 (R184 L-2): Also include companion conformance schemas & RUNNERS.md contract!
+    # D19-FIX-19 + D22-FIX-14: Dynamically include companion conformance schemas (runner-contract + conformance/schemas/*.schema.json)!
     conformance_schema_files = [
         p
         for p in (
-            root / "schemas" / "runner-contract.schema.json",
-            root / "conformance" / "schemas" / "chainview.schema.json",
+            [root / "schemas" / "runner-contract.schema.json"]
+            + sorted((root / "conformance" / "schemas").glob("*.schema.json"))
         )
         if p.is_file()
     ]

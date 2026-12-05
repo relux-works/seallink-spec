@@ -1156,7 +1156,13 @@ def _classify_outcome(proc: subprocess.CompletedProcess[str], *, vectors_only: b
     return "semantic_fail", tail
 
 
-def _run_baseline(target_keys: list[str], py_exe: str, *, vectors_only: bool = False) -> tuple[bool, str, float]:
+def _run_baseline(
+    target_keys: list[str],
+    py_exe: str,
+    *,
+    vectors_only: bool = False,
+    baseline_timeout: float = 600.0,
+) -> tuple[bool, str, float]:
     checked_cmds: set[tuple[str, ...]] = set()
     max_elapsed = 0.0
     for tk in target_keys:
@@ -1165,14 +1171,23 @@ def _run_baseline(target_keys: list[str], py_exe: str, *, vectors_only: bool = F
             continue
         checked_cmds.add(cmd)
         t_b0 = time.monotonic()
-        proc = subprocess.run(
-            list(cmd),
-            cwd=str(ROOT),
-            env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
-            capture_output=True,
-            text=True,
-            timeout=300,
-        )
+        try:
+            proc = subprocess.run(
+                list(cmd),
+                cwd=str(ROOT),
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+                capture_output=True,
+                text=True,
+                timeout=baseline_timeout,
+            )
+        except subprocess.TimeoutExpired:
+            max_elapsed = max(max_elapsed, time.monotonic() - t_b0)
+            return (
+                False,
+                f"Unmutated baseline TIMED OUT after {baseline_timeout:.0f}s for {' '.join(cmd)} "
+                f"(raise --baseline-timeout if running on slow hardware, D22-FIX-16)",
+                max_elapsed,
+            )
         max_elapsed = max(max_elapsed, time.monotonic() - t_b0)
         if proc.returncode != 0:
             tail = (proc.stdout + "\n" + proc.stderr).strip()[-400:]
@@ -1435,8 +1450,10 @@ def _verify_worker_units_baseline(
     reg_codes: set[str],
     *,
     vectors_only: bool,
+    baseline_timeout: float = 600.0,
 ) -> tuple[bool, str]:
-    """D21-FIX-28: Execute every distinct forked worker unit path on UNMODIFIED code and assert errs == [].
+    """D21-FIX-28 + D22-FIX-16: Execute EVERY distinct forked worker unit (all traces, all negative_semantic_fixtures,
+    all refusal-coverage-matrix cases, and all security-conformance cases) on UNMODIFIED code and assert errs == [].
     Guarantees zero false-positive kills from harness misconfiguration or missing suite checks!"""
     if not any(tk in ("verifier", "ref") for tk in target_keys):
         return True, ""
@@ -1450,12 +1467,10 @@ def _verify_worker_units_baseline(
             base_units.append(("trace", tname))
         for csem_u in preloaded_vectors.get("constraints-and-schemas.json", {}).get("negative_semantic_fixtures", []):
             base_units.append(("csem", csem_u))
-        mat_list = preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", [])
-        if mat_list:
-            base_units.append(("mat", mat_list[0]))
-        sec_list = preloaded_vectors.get("security-conformance.json", {}).get("cases", [])
-        if sec_list:
-            base_units.append(("sec", sec_list[0]))
+        for mat_u in preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", []):
+            base_units.append(("mat", mat_u))
+        for sec_u in preloaded_vectors.get("security-conformance.json", {}).get("cases", []):
+            base_units.append(("sec", sec_u))
         for tk_b in [t for t in ("ref", "verifier") if t in target_keys]:
             outcome, tail = _run_forked_oracle(
                 repo_copy,
@@ -1464,14 +1479,14 @@ def _verify_worker_units_baseline(
                 reg_codes,
                 preloaded_schema_store,
                 base_units,
-                timeout_s=180.0,
+                timeout_s=baseline_timeout,
                 vectors_only=vectors_only,
                 exact_units_only=True,
                 run_extra_ref_golden=(tk_b == "ref"),
                 worker_tmp=worker_tmp,
             )
             if outcome != "survived":
-                return False, f"D21-FIX-28 unmodified-baseline worker unit guard FAILED for target={tk_b}: outcome={outcome} tail={tail!r}"
+                return False, f"D22-FIX-16 unmodified-baseline worker unit guard FAILED for target={tk_b}: outcome={outcome} tail={tail!r}"
         return True, ""
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -1886,6 +1901,7 @@ def main() -> int:
     parser.add_argument("--vectors-only", action="store_true", help="Honest portable conformance oracle: run strictly vectors/*.json + schemas/ with ZERO Python self_test() calls (D19-DEC-10B)")
     parser.add_argument("--list-sites", action="store_true", help="Print enumerated site counts/summary without running mutants")
     parser.add_argument("--functions", help="Optional comma-separated function names filter (development spot-check only)")
+    parser.add_argument("--baseline-timeout", type=float, default=600.0, help="Timeout in seconds for unmodified baseline and worker-unit baseline guard (default: 600s, D22-FIX-16)")
     parser.add_argument("--json-out", help="Optional path to write full JSON mutation report")
     args = parser.parse_args()
 
@@ -1949,8 +1965,13 @@ def main() -> int:
             print(f"  * {TARGET_FILES[tk]:28s} | {op_n:15s}: {cnt}")
         return 0
 
-    # Mandatory green baseline check before running mutants (D17-H27 + D20-DEC-10 relative timeout!)
-    base_ok, base_err, baseline_s = _run_baseline(target_keys, sys.executable, vectors_only=args.vectors_only)
+    # Mandatory green baseline check before running mutants (D17-H27 + D20-DEC-10 relative timeout + D22-FIX-16!)
+    base_ok, base_err, baseline_s = _run_baseline(
+        target_keys,
+        sys.executable,
+        vectors_only=args.vectors_only,
+        baseline_timeout=args.baseline_timeout,
+    )
     if not base_ok:
         print(f"ERROR: {base_err}", file=sys.stderr)
         return 1
@@ -1981,13 +2002,14 @@ def main() -> int:
         _SHARED_FORK_STATE["line_hints_by_target"] = line_hints_by_t_p
         _SHARED_FORK_STATE["covered_by_target"] = covered_by_t_p
         _SHARED_FORK_STATE["extra_cov_by_target"] = extra_cov_by_t_p
-        # D21-FIX-28: Verify EVERY distinct forked worker unit executes with 0 errors on unmodified code BEFORE running mutants!
+        # D21-FIX-28 + D22-FIX-16: Verify EVERY forked worker unit executes with 0 errors on unmodified code BEFORE running mutants!
         guard_ok, guard_err = _verify_worker_units_baseline(
             target_keys,
-            pre_vecs_p,
-            pre_store_p,
-            reg_codes_p,
+            preloaded_vectors=pre_vecs_p,
+            preloaded_schema_store=pre_store_p,
+            reg_codes=reg_codes_p,
             vectors_only=args.vectors_only,
+            baseline_timeout=args.baseline_timeout,
         )
         if not guard_ok:
             print(f"ERROR: {guard_err}", file=sys.stderr)

@@ -798,12 +798,12 @@ def verify_all_vectors(
             checked += 2
         if "device_signature_algorithms" in v:
             dsa = v["device_signature_algorithms"]
-            for k_hw in ("owner_command_ed25519", "owner_command_p256_low_s", "owner_command_ssh_ed25519", "owner_command_fido2_es256", "owner_command_fido2_eddsa"):
-                if k_hw in dsa:
-                    err_hw = len(errors)
-                    verify_envelope_record(dsa[k_hw], f"wire/{k_hw}", errors)
-                    _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"device_signature_algorithms#{k_hw}", len(errors) == err_hw, "PASS" if len(errors) == err_hw else "REFUSE")
-                    checked += 1
+            # D22-FIX-13 (FORK #3 Option A): Emit sorted member keys matching RUNNERS.md §5.1/§7.2 and Go/Rust!
+            for k_hw in sorted(k for k in dsa if k != "rule"):
+                err_hw = len(errors)
+                verify_envelope_record(dsa[k_hw], f"wire/{k_hw}", errors)
+                _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", f"device_signature_algorithms#{k_hw}", len(errors) == err_hw, "PASS" if len(errors) == err_hw else "REFUSE")
+                checked += 1
         if "ed25519_speccheck" in v:
             for ec in v["ed25519_speccheck"]:
                 got_ok = sl.ed25519_verify(bytes.fromhex(ec["msg_hex"]), ec["pubkey_hex"], ec["sig_hex"])
@@ -1382,11 +1382,10 @@ def verify_jsonschema(
     resources = []
     id_by_name: dict[str, str] = {}
     all_schemas = dict(schemas)
-    cv_path = ROOT / "conformance" / "schemas" / "chainview.schema.json"
-    if cv_path.exists():
-        cv_doc = load_json(cv_path, errors)
-        if cv_doc is not None:
-            all_schemas["chainview.schema.json"] = cv_doc
+    for cp in sorted((ROOT / "conformance" / "schemas").glob("*.schema.json")):
+        cdoc = load_json(cp, errors)
+        if cdoc is not None:
+            all_schemas[cp.name] = cdoc
     for sname, sdoc in all_schemas.items():
         try:
             Draft202012Validator.check_schema(sdoc)
@@ -2683,9 +2682,20 @@ def main() -> int:
         ordered_rows = [r for _, r in indexed_rows]
         seen_keys: set[tuple[str, str]] = set()
         _trace_id_re = re.compile(r"^trace-0[1-4]#step-[1-9][0-9]*$")
+        # D22-FIX-13: Verify emitted NDJSON ordering obeys RUNNERS.md §7.2 (suite/section monotonicity + sorted dict sections)
+        prev_order_k: tuple[str, str] | None = None
+        dict_sec_keys: dict[tuple[str, str], list[str]] = {}
         for r_nd in ordered_rows:
             s_nd, id_nd, v_nd, rc_nd, ok_nd = r_nd["suite"], r_nd["id"], r_nd["verdict"], r_nd["refusal_code"], r_nd["ok"]
             k_nd = (s_nd, id_nd)
+            ord_k = (s_nd, id_nd.split("#", 1)[0] if s_nd in _direct_suites else "")
+            if prev_order_k is not None and ord_k < prev_order_k:
+                errors.append(f"Canonical NDJSON ordering violation (RUNNERS.md §7.2): {ord_k} after {prev_order_k}")
+            prev_order_k = ord_k
+            if s_nd == "wire-jcs-and-hashes.json" and "#" in id_nd:
+                sec_p, mem_k = id_nd.split("#", 1)
+                if sec_p in ("device_signature_algorithms", "artifact_and_log_primitives.log_entry_digests"):
+                    dict_sec_keys.setdefault((s_nd, sec_p), []).append(mem_k)
             if k_nd in seen_keys:
                 errors.append(f"Canonical NDJSON duplicate (suite, id): {k_nd}")
             seen_keys.add(k_nd)
@@ -2713,6 +2723,65 @@ def main() -> int:
                     errors.append(f"Canonical NDJSON contradictory ok=true on {s_nd}#{id_nd}: verdict={v_nd!r} != vector expected {_vec_exp_verdict[k_nd]!r}")
                 if k_nd in _vec_exp_refusal and rc_nd != _vec_exp_refusal[k_nd]:
                     errors.append(f"Canonical NDJSON contradictory ok=true on {s_nd}#{id_nd}: refusal_code={rc_nd!r} != vector expected {_vec_exp_refusal[k_nd]!r}")
+        for (s_dk, sec_dk), keys_dk in dict_sec_keys.items():
+            if keys_dk != sorted(keys_dk):
+                errors.append(f"Canonical NDJSON dict section {s_dk} {sec_dk} not sorted lexicographically (RUNNERS.md §7.2): {keys_dk}")
+        # D22-FIX-13: Automated RUNNERS.md §4 <-> schemas/runner-contract.schema.json input-key contract audit!
+        runners_md_p = ROOT / "vectors" / "RUNNERS.md"
+        if runners_md_p.is_file() and "runner-contract.schema.json" in schemas:
+            rc_defs = schemas["runner-contract.schema.json"].get("$defs", {})
+            sch_sec = {
+                br["if"]["properties"]["runner"]["const"]: (
+                    set(br["then"]["properties"]["inputs"].get("required", [])),
+                    set(br["then"]["properties"]["inputs"].get("properties", {}).keys()),
+                )
+                for br in rc_defs.get("SecurityCase", {}).get("allOf", [])
+            }
+            sch_mat = {
+                br["if"]["properties"]["runner"]["const"]: (
+                    set(br["then"]["properties"]["inputs"].get("required", [])),
+                    set(br["then"]["properties"]["inputs"].get("properties", {}).keys()),
+                )
+                for br in rc_defs.get("MatrixCase", {}).get("allOf", [])
+            }
+            rmd_txt = runners_md_p.read_text(encoding="utf-8")
+            if "## 4. Runner Execution Contracts" in rmd_txt and "## 5. Direct Vector Suites" in rmd_txt:
+                sec4_txt = rmd_txt.split("## 4. Runner Execution Contracts", 1)[1].split("## 5. Direct Vector Suites", 1)[0]
+                md_runners: dict[str, tuple[set[str], set[str], set[str]]] = {}
+                for rline in sec4_txt.splitlines():
+                    if rline.startswith("| `") and rline.count("|") >= 5:
+                        rparts = [p.strip() for p in rline.strip().strip("|").split("|")]
+                        rname = rparts[0].strip("`")
+                        req_base_s = re.sub(r"\*\([^)]*\)\*", "", rparts[2])
+                        md_runners[rname] = (
+                            set(re.findall(r"`([a-z0-9_]+)`", req_base_s)),
+                            set(re.findall(r"`([a-z0-9_]+)`", rparts[2])),
+                            set(re.findall(r"`([a-z0-9_]+)`", rparts[3])),
+                        )
+                all_sch_r = set(sch_sec) | set(sch_mat)
+                if set(md_runners) != all_sch_r:
+                    errors.append(f"RUNNERS.md §4 runner set mismatch vs runner-contract.schema.json: diff={sorted(set(md_runners) ^ all_sch_r)}")
+                else:
+                    for rname in sorted(all_sch_r):
+                        rb_k, ra_k, ro_k = md_runners[rname]
+                        md_all_k = ra_k | ro_k
+                        if rname in sch_sec:
+                            s_req_k, s_all_k = sch_sec[rname]
+                            if rname == "opreturn_decode":
+                                if not {"script_hex", "script_pubkey_hex"} <= md_all_k:
+                                    errors.append("RUNNERS.md §4 opreturn_decode missing script_hex/script_pubkey_hex")
+                            elif rname == "notary_act":
+                                if s_all_k != (md_all_k - {"notary_act"}):
+                                    errors.append(f"RUNNERS.md §4 notary_act keys mismatch vs schema: missing={sorted(s_all_k - md_all_k)}, phantom={sorted((md_all_k - {'notary_act'}) - s_all_k)}")
+                            else:
+                                if s_req_k != rb_k:
+                                    errors.append(f"RUNNERS.md §4 {rname} required keys mismatch vs SecurityCase schema: missing={sorted(s_req_k - rb_k)}, extra={sorted(rb_k - s_req_k)}")
+                                if s_all_k != md_all_k:
+                                    errors.append(f"RUNNERS.md §4 {rname} input keys mismatch vs SecurityCase schema: omitted={sorted(s_all_k - md_all_k)}, phantom={sorted(md_all_k - s_all_k)}")
+                        if rname in sch_mat:
+                            _, m_all_k = sch_mat[rname]
+                            if m_all_k - md_all_k:
+                                errors.append(f"RUNNERS.md §4 {rname} omits MatrixCase keys: {sorted(m_all_k - md_all_k)}")
         if js_ok and "runner-contract.schema.json" in schemas:
             from jsonschema import Draft202012Validator
             from referencing import Registry, Resource
