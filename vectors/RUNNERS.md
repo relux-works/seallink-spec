@@ -49,7 +49,7 @@ Every case in `refusal-coverage-matrix.json` and `security-conformance.json` ins
 | Manifest head persistence (`SL-IDEN-008`) | `record_head` | `true` (persisted on confirmed manifests strictly after journal continuity check; empty `sets` / `removed_sets` omitted) |
 | Log reinstatement allowed | `allow_reinstatement` | `true` |
 | Foreign-service verifier flag | `is_foreign_service` | `false` (note: `verify_statement` / `verify_cert_entry_proof` require mandatory `trust_root_pin` whenever `device_proof` is supplied) |
-| Risk class for chain freshness | `risk_class` | Per-entrypoint default: **`2` (`5400s`)** for `verify_session_open`, `verify_verdict`, and `verify_artifact_ticket(mode="standard")`; **`1` (`3600s`)** for `verify_credential`, `verify_artifact_ticket(mode="hardened")`, `chain_obs`, and all other entrypoints |
+| Risk class for chain freshness | `risk_class` | Per-entrypoint default: for `invocation` and `bearer_session`, derived per-action from `registry/actions.json` (`2` [`5400s`] for `mail/list`, `mail/read`, `agent/brief`; `1` [`3600s`] for `mail/send`, `agent/tool`, `agent/session`, `agent/guardian-message`); **`2` (`5400s`)** for `verify_session_open`, `verify_verdict`, and `verify_artifact_ticket(mode="standard")`; **`1` (`3600s`)** for `verify_credential`, `verify_artifact_ticket(mode="hardened")`, `chain_obs`, and all other entrypoints |
 | Seal confirmation depth | `required_depth` | `max(1, operator_min_depth)` |
 | Name resolution writer check | `require_writer` | **`true`** for `name_resolve`; **`false`** for `tier2_name_history` (see `§2.0`) |
 | Name resolution history check | `require_history` | `true` |
@@ -75,6 +75,7 @@ Clean-room runners MUST apply the exact per-runner defaults below when the corre
 | `credential` | `risk_class` | **`1`** (`3600s`, per `SPEC-02 §4` and `D21-FIX-25`) | — |
 | `log_checkpoint` | `is_head` | **`true`** | — |
 | `name_resolve` | `record_head` | **`true`** (effective only when `journal` is supplied) | — |
+| `journal_cas_fence` | `external_witness` | Synthesizes a fresh active default `ExternalWitness` bound to the journal's `(journal_id, network, genesis, pos, commitment, write_token)` | Explicit `null` runs without an external witness |
 
 ### 2.1 Module Selection & Gating (`case.module` & `inputs.enabled_modules`)
 

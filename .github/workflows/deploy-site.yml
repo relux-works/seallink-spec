@@ -151,6 +151,23 @@ jobs:
             --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
           rm -f "${RUNNER_TEMP}/sl-ds-py.ndjson"
 
+      - name: Stage verbatim historical release assets from immutable GitHub Releases (R20-7 H5 / D21-FIX-30)
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "${RUNNER_TEMP}/archived-assets"
+          for T in $(git -c versionsort.suffix=- tag --list 'v*' --sort=v:refname); do
+            if [[ "${T}" == "${VERSION}" || "${T}" == "v1.0.0-draft.1" ]]; then
+              continue
+            fi
+            mkdir -p "${RUNNER_TEMP}/archived-assets/${T}"
+            gh release download "${T}" \
+              --repo "${GITHUB_REPOSITORY}" \
+              --pattern "seallink-spec-${T}.*" \
+              --dir "${RUNNER_TEMP}/archived-assets/${T}" || true
+          done
+
       - name: Build static site, archived releases & live schema endpoints
         env:
           VERSION: ${{ steps.ver.outputs.version }}
@@ -159,6 +176,7 @@ jobs:
             --root . \
             --version "${VERSION}" \
             --archive-tags auto \
+            --archived-assets-dir "${RUNNER_TEMP}/archived-assets" \
             --verify-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS" \
             --out site
           if grep -qE '(^|[^0-9])0/90' site/index.html; then
