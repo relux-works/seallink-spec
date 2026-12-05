@@ -1,0 +1,15 @@
+cargo fmt --check: pass
+cargo test --release --locked: 52 passed, 0 failed
+cargo run --release --locked --example audit_abi -- ../../../vectors: 90/90 MatrixCase and 2648/2648 SecurityCase valid
+./run.sh --out ../out.ndjson --details ../checks.ndjson: exit 1 (completed, nonconformant)
+constraints-and-schemas.json: 68/68 matched, 0 failed, 0 incomplete, 0 without a protocol row
+ledger-scripts-and-opreturn.json: 88/88 matched, 0 failed, 0 incomplete, 0 without a protocol row
+refusal-coverage-matrix.json: 88/90 matched, 2 failed, 0 incomplete, 0 without a protocol row
+security-conformance.json: 2445/2648 matched, 203 failed, 0 incomplete, 0 without a protocol row
+trace-01-mail-offline-revoke.json: 4/4 matched, 0 failed, 0 incomplete, 0 without a protocol row
+trace-02-guardian-succession-assent.json: 8/8 matched, 0 failed, 0 incomplete, 0 without a protocol row
+trace-03-delegation-pool-single-use.json: 9/9 matched, 0 failed, 0 incomplete, 0 without a protocol row
+trace-04-agent-guardian-intake.json: 4/4 matched, 0 failed, 0 incomplete, 0 without a protocol row
+wire-jcs-and-hashes.json: 130/131 matched, 1 failed, 0 incomplete, 0 without a protocol row
+matched=2844 checks=3050 rows=3050 sha256=d09418ef1f210b6974856e725f324af3198dd1550c264b5405fdee0c63fc5e6f
+Independent checks: all 3050 rows have correct ID/order, five fields, UTF-8 compact canonical bytes and LF termination, closed verdict/refusal pair and matching diagnostics.
