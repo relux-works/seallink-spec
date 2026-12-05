@@ -1,0 +1,10 @@
+d19-dec1d-0x0b-log-seal-post-hc-refuse-closed	{'refusal': 'NAME_HISTORY_UNAVAILABLE', 'verdict': 'REFUSE'}	{'refusal': 'NAME_HISTORY_UNAVAILABLE', 'verdict': 'REFUSE'}
+d19-mc5-fraud-authcp-logseal-exact-hc-refuse	{'refusal': 'NAME_HISTORY_UNAVAILABLE', 'verdict': 'REFUSE'}	{'refusal': 'NAME_HISTORY_UNAVAILABLE', 'verdict': 'REFUSE'}
+d19-mc5-fraud-m4raw-logseal-exact-hc-refuse	{'refusal': 'NAME_HISTORY_UNAVAILABLE', 'verdict': 'REFUSE'}	{'refusal': 'NAME_HISTORY_UNAVAILABLE', 'verdict': 'REFUSE'}
+d20-fix11-0x0b-log-seal-survives-name-expired-refuse	{'refusal': 'NAME_HISTORY_UNAVAILABLE', 'verdict': 'REFUSE'}	{'refusal': 'CRED_ISSUER_CLOSED', 'verdict': 'REFUSE'}
+d21-fix28-m4raw-zombie-forged-sig	{'refusal': 'CHAIN_OBSERVATION_VOID', 'verdict': 'REFUSE'}	{'refusal': 'CHAIN_FRAME_INVALID', 'verdict': 'REFUSE'}
+d21-fix28-m4raw-zombie-l1-payload	{'refusal': 'CHAIN_OBSERVATION_VOID', 'verdict': 'REFUSE'}	{'refusal': 'CHAIN_FRAME_INVALID', 'verdict': 'REFUSE'}
+d21-fix28-m4raw-zombie-perm-eol	{'refusal': 'CHAIN_OBSERVATION_VOID', 'verdict': 'REFUSE'}	{'refusal': 'CHAIN_FRAME_INVALID', 'verdict': 'REFUSE'}
+d19-dec1d-0x0b-log-seal-post-hc-refuse-closed	align indexed name output AND include declared name input	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}
+d19-mc5-fraud-authcp-logseal-exact-hc-refuse	align indexed name output AND include declared name input	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}
+d19-mc5-fraud-m4raw-logseal-exact-hc-refuse	align indexed name output AND include declared name input	{"refusal":"CRED_ISSUER_CLOSED","verdict":"REFUSE"}
