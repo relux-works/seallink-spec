@@ -623,7 +623,7 @@ def add_cases(add: Callable[..., None]) -> None:
     ch_csbw["txs"][c_sp_bw] = {
         "block_hash": blk_csbw,
         "confirmed_height": 749600,
-        "inputs": [],
+        "inputs": [{**rm.make_policy_input(c_seal_tx, 0, c_seal_pol), "script_sig_hex": "0101"}],
         "opreturn_hex": sl.encode_opreturn(0x0A, _h32("cred-wd-commit-bw")).hex(),
         "outputs": {},
     }
@@ -909,7 +909,7 @@ def add_cases(add: Callable[..., None]) -> None:
     ch_nsbw["txs"][n_sp_bw] = {
         "block_hash": blk_nsbw,
         "confirmed_height": 749600,
-        "inputs": [],
+        "inputs": [{**rm.make_policy_input(n_seal_tx, 0, n_seal_pol), "script_sig_hex": "0101"}],
         "opreturn_hex": sl.encode_opreturn(0x05, _h32("not-wd-commit-bw")).hex(),
         "outputs": {},
     }

@@ -146,18 +146,33 @@ def _add_0x0b_log_seal(
     tx_0b = _h32(f"0b-ls-{tag}")
     blk_0b = _h32(f"blk-0b-ls-{tag}")
     op_0b = sl.encode_opreturn(0x0B, sl.signing_digest(brk).hex(), h_c=h_c).hex()
+    _up_0b = sl.parse_name_output_raw(bytes.fromhex(u_prev["output_script_hex"]))
+    assert _up_0b is not None
+    u_0b_script = sl.encode_name_output(
+        "NAME_UPDATE", bytes.fromhex(_spk_hex(iss_pol)), name=iss_name.encode("utf-8"), value=_up_0b["value_bytes"]
+    ).hex()
     ch["names"][iss_name]["updates"].append({
         "block_hash": blk_0b,
         "confirmed_height": confirm_h,
         "op": "NAME_UPDATE",
         "opreturn_hex": op_0b,
-        "output_script_hex": u_prev["output_script_hex"],
+        "output_script_hex": u_0b_script,
         "owner_policy": iss_pol,
         "prev_input": {"sighash_bytes": [0x01], "txid": u_prev["txid"], "vout": 0, "witness_policy": iss_pol},
         "txid": tx_0b,
         "vout": 0,
     })
-    ch["txs"][tx_0b] = {"block_hash": blk_0b, "confirmed_height": confirm_h, "opreturn_hex": op_0b, "outputs": {}}
+    if u_prev["txid"] in ch.get("txs", {}) and isinstance(ch["txs"][u_prev["txid"]].get("outputs"), dict) and "0" in ch["txs"][u_prev["txid"]]["outputs"]:
+        ch["txs"][u_prev["txid"]]["outputs"]["0"]["spent_by_txid"] = tx_0b
+    ch["txs"][tx_0b] = {
+        "block_hash": blk_0b,
+        "confirmed_height": confirm_h,
+        "inputs": [rm.make_policy_input(u_prev["txid"], 0, iss_pol)],
+        "outputs": {
+            "0": {"script_pubkey_hex": u_0b_script},
+            "1": {"script_pubkey_hex": op_0b, "value_sat": 0},
+        },
+    }
 
 
 def _mk_notary_act(
@@ -1317,6 +1332,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "CHAIN_FRAME_INVALID",
         "C5 L8830: Cyclic 0x14 vout=1 self-loop attempting to inflate seq to 3 MUST refuse CHAIN_FRAME_INVALID.",
+        allow_malformed_chain=True,
     )
     # 5.3 vis_jh.log_id != expected_log_id while vis_jh.terminal is False (kills L8836 or->and!)
     other_lid_j = _h32("vis-jh-other-lid")
@@ -1336,10 +1352,12 @@ def add_cases(add: Callable[..., None]) -> None:
         "C5 L8836: Walking across a journaled checkpoint belonging to a different log_id (terminal=False) refuses CHAIN_FRAME_INVALID.",
     )
     # 5.4 ex_head rem == max_seq but tid != ex_head["checkpoint_txid"] (kills L8840 or->and!)
+    # D22-FIX-17: Pop superseded eco["cp1_tx"] from ch_ex_alt["txs"] and sync gen_op:0 spent_by_txid = cp1_alt_tx (zero double-spend!).
     cp1_alt_tx = _h32("utxo-cp1-alt-tx")
     cp2_on_alt_env = sl.sign_envelope(dict(eco["cp2_env"]["payload"], prev_log_outpoint={"txid": cp1_alt_tx, "vout": 1}), [eco["iss_role"]["sk"]])
     ch_ex_alt = copy.deepcopy(eco["chain_at_cp2"])
-    ch_ex_alt["txs"][eco["gen_op"]["txid"]]["outputs"]["0"].pop("spent_by_txid", None)
+    ch_ex_alt["txs"].pop(eco["cp1_tx"], None)
+    ch_ex_alt["txs"][eco["gen_op"]["txid"]]["outputs"]["0"]["spent_by_txid"] = cp1_alt_tx
     ch_ex_alt["txs"][cp1_alt_tx] = {
         "block_hash": _h32("blk-cp1-alt"), "confirmed_height": 749205,
         "inputs": [rm.make_policy_input(eco["gen_op"]["txid"], 0, eco["seal_pol"])],
@@ -1384,8 +1402,10 @@ def add_cases(add: Callable[..., None]) -> None:
         "C5 L8845/8846: ex_head whose body log_id mismatches expected_log_id refuses CHAIN_FRAME_INVALID.",
     )
     # 5.6 rem != ex_head["max_seq"] while tid == ex_head["checkpoint_txid"] (cp3 spending cp1_tx:1 directly! kills L8846 & L8847!)
+    # D22-FIX-17: Pop superseded eco["cp2_tx"] from ch_skip["txs"] so cp1_tx:1 has only one spender (cp3_tx)!
     cp3_skip_env = sl.sign_envelope(dict(eco["cp3_env"]["payload"], prev_log_outpoint={"txid": eco["cp1_tx"], "vout": 1}), [eco["iss_role"]["sk"]])
     ch_skip = copy.deepcopy(eco["chain_at_cp3"])
+    ch_skip["txs"].pop(eco["cp2_tx"], None)
     ch_skip["txs"][eco["cp1_tx"]]["outputs"]["1"]["spent_by_txid"] = eco["cp3_tx"]
     ch_skip["txs"][eco["cp3_tx"]]["inputs"] = [rm.make_policy_input(eco["cp1_tx"], 1, eco["seal_pol"])]
     ch_skip["txs"][eco["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp3_skip_env)).hex()
@@ -1476,12 +1496,15 @@ def add_cases(add: Callable[..., None]) -> None:
     )
     # 6.4 eff_ex_head boundary p["seq"] == ex_head["max_seq"] (kills L9129 > -> >=!)
     # ex_head has max_seq=2, checkpoint_txid=cp1_tx, non-orphaned block_hash, different sid -> baseline detects equivocation LOG_COMPROMISED; mutant >= passes ex_head to UTXO walk which rejects rem=1!=2 -> CHAIN_FRAME_INVALID!
+    _p1_leaf_eco = sl.ckpt_leaf(1, sl.checkpoint_state_id(eco["cp1_env"]["payload"]))
+    _cpr_seq2_eco = sl.rfc9162_mth([_p1_leaf_eco]).hex()
     lh_eq_seq = {
         **copy.deepcopy(lh_cp1_eco),
         "checkpoint_state_id": _h32("other-seq2-sid"),
+        "checkpoints_peaks": [_p1_leaf_eco.hex()],
+        "checkpoints_root": _cpr_seq2_eco,
         "max_seq": 2,
     }
-    lh_eq_seq.pop("checkpoints_root")
     add(
         "d19-mc5-cp-eff-exhead-eq-seq-compromised",
         ["SL-CONT-012"],
@@ -1853,8 +1876,12 @@ def add_cases(add: Callable[..., None]) -> None:
     cp3_bad_psid = sl.sign_envelope(dict(eco["cp3_env"]["payload"], prev_checkpoint_id=_h32("bad-cp3-psid")), [eco["iss_role"]["sk"]])
     ch_exf = copy.deepcopy(eco["chain_at_cp3"])
     ch_exf["txs"][eco["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp3_bad_psid)).hex()
-    lh_exf_eq = {**copy.deepcopy(lh_cp1_eco), "max_seq": 2}
-    lh_exf_eq.pop("checkpoints_root")
+    lh_exf_eq = {
+        **copy.deepcopy(lh_cp1_eco),
+        "checkpoints_peaks": [_p1_leaf_eco.hex()],
+        "checkpoints_root": _cpr_seq2_eco,
+        "max_seq": 2,
+    }
     add(
         "d19-mc5-fraud-authcp-exf-eq-seq-admit",
         ["SL-CONT-012"],
@@ -2214,7 +2241,10 @@ def add_cases(add: Callable[..., None]) -> None:
     ch_t3["txs"][t3_l2_tx] = {
         "block_hash": t3_l2_blk, "confirmed_height": 749220,
         "inputs": [rm.make_policy_input(t3_l2_fund, 0, ho_t3["seal_pol"])],
-        "outputs": {"1": {"script_pubkey_hex": _spk_hex(ho_t3["seal_pol"]), "spent_by_txid": t3_l3_tx}},
+        "outputs": {
+            "0": {"script_pubkey_hex": sl.encode_opreturn(0x14, sl.content_addr(t3_l2_env)).hex(), "value_sat": 0},
+            "1": {"script_pubkey_hex": _spk_hex(ho_t3["seal_pol"]), "spent_by_txid": t3_l3_tx},
+        },
     }
     ch_t3["txs"][t3_l3_tx] = {
         "block_hash": _h32("blk-t3-l3"), "confirmed_height": 749990,
@@ -2402,6 +2432,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "CHAIN_FRAME_INVALID",
         "C5 L9755 (2nd): Mode 2 with same seq=1 but different checkpoint_state_id refuses CHAIN_FRAME_INVALID.",
+        allow_malformed_chain=True,
     )
     # (c) Mode 3 allow_same_seq=False, a_seq == b_seq == 2, cp_b_tx ALSO spends (cp_a_tx, 1) -> kills L9757 < -> <= AND and->or!
     kv_m3_ss = {eco["denial_key"]: eco["rev1_ca"]}
@@ -2447,6 +2478,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "CHAIN_FRAME_INVALID",
         "C5 L9757 (< -> <= & and->or): Mode 3 with a_seq == b_seq == 2 even when cp_b_tx spends cp_a_tx:1 refuses CHAIN_FRAME_INVALID.",
+        allow_malformed_chain=True,
     )
 
     # 7.14 Genesis seq==1 Mode 3 (L9856..L9859, L10017) & h_0_g authorship (L9890, L9892 and->or)
@@ -2577,14 +2609,15 @@ def add_cases(add: Callable[..., None]) -> None:
         u_h0_0,
         {
             "block_hash": _h32("blk-m3g-h0-1"), "confirmed_height": 748500, "op": "NAME_UPDATE",
-            "output_script_hex": u_h0_1_tpl["output_script_hex"], "owner_policy": bad_ms_pol,
+            "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(bad_ms_pol["spk_hex"]), name=eco["iss_name"].encode("utf-8"), value=b"{}").hex(),
+            "owner_policy": bad_ms_pol,
             "prev_input": {"sighash_bytes": [0x01], "txid": u_h0_0["txid"], "vout": 0, "witness_policy": eco["iss_pol"]},
             "txid": h0_u1_tx, "vout": 0,
         },
         {
             "block_hash": _h32("blk-m3g-h0-2"), "confirmed_height": 748600, "op": "NAME_UPDATE",
             "output_script_hex": u_h0_1_tpl["output_script_hex"], "owner_policy": eco["iss_pol"],
-            "prev_input": {"sighash_bytes": [0x01], "txid": h0_u1_tx, "vout": 0, "witness_policy": eco["iss_pol"]},
+            "prev_input": {"sighash_bytes": [0x01], "txid": h0_u1_tx, "vout": 0, "witness_policy": bad_ms_pol},
             "txid": h0_u2_tx, "vout": 0,
         },
         {
@@ -3196,14 +3229,14 @@ def add_cases(add: Callable[..., None]) -> None:
         "C5 L10288: Non-head-path checkpoint belonging to a different log_id (even when committed in head.checkpoints_root) refuses CHAIN_FRAME_INVALID.",
     )
     # 8.10 is_cp_head=False: journal_head atp["seq"] != cp["seq"] with atp_sid == cp_sid (NO checkpoints_proof -> kills L10317 and->or!)
+    # D22-FIX-17: Populate consistent seq=2 checkpoints_peaks (1 leaf) matching checkpoints_root!
+    _p1_lti = sl.ckpt_leaf(1, sl.checkpoint_state_id(lti_fx["l1_term_env"]["payload"]))
     lh_lti_seq2_same_sid = {
         **_mk_lh_body(lti_fx["l1_term_env"], lti_fx["l1_term_tx"], lti_fx["l1_term_blk"], lti_fx["l1_term_h"]),
+        "checkpoints_peaks": [_p1_lti.hex()],
+        "checkpoints_root": sl.rfc9162_mth([_p1_lti]).hex(),
         "max_seq": 2,
     }
-    lh_lti_seq2_same_sid.pop("checkpoints_root")
-    lh_lti_seq2_same_sid["checkpoints_root"] = sl.EMPTY_CHECKPOINTS_ROOT
-    # Wait: omit checkpoints_root? No, L8400 reads ex_pred["checkpoints_root"]! With max_seq=2 & checkpoints_peaks=[], _validate_log_head_peaks returns True!
-    lh_lti_seq2_same_sid["checkpoints_peaks"] = []
     add(
         "d19-mc5-lti-nonhead-jh-seq-mismatch-same-sid-refuse",
         ["SL-CONT-011", "SL-CONT-012"],
@@ -3229,7 +3262,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "CHAIN_FRAME_INVALID",
         "C5 L10317 (and->or): Non-_epoch_anchor journal_head with atp.seq (2) != cp.seq (1) and matching sid still requires checkpoints_proof.",
     )
-    # 8.11 is_cp_head=False: same seq=1, different sid (kills L10319!)
+    # 8.11 is_cp_head=False: same seq=1, different sid (deliberate malformed double-spending ChainView defense-in-depth; kills L12393!)
     lm_cp1_alt_tx = _h32("lti-lm-cp1-alt")
     lm_cp1_alt_env = sl.sign_envelope(
         dict(lm_cp1_env["payload"], batch_count=0, batch_root=sl.EMPTY_BATCH_ROOT, cumulative_entries_count=0),
@@ -3262,6 +3295,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "CHAIN_FRAME_INVALID",
         "C5 L10319: Non-head path with head_checkpoint at same seq=1 but different checkpoint_state_id refuses CHAIN_FRAME_INVALID.",
+        allow_malformed_chain=True,
     )
     # 8.12 is_cp_head=False: invalid checkpoints_proof (kills L10330!)
     add(
@@ -3527,6 +3561,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "CHAIN_FRAME_INVALID",
         "C5 L8733/8734: Exact 0x14 step budget exhaustion (budget == 0 on entry to _is_0x14_seal_chain_ancestor) refuses CHAIN_FRAME_INVALID.",
+        allow_malformed_chain=True,
     )
 
     # =========================================================================
@@ -3713,6 +3748,9 @@ def add_cases(add: Callable[..., None]) -> None:
     )
     cp3_9616_env = sl.sign_envelope(cp3_9616_p, [ho_9616["iss_role"]["sk"]])
     spk_9616 = _spk_hex(ho_9616["seal_pol"])
+    # D22-FIX-17: Pop superseded l1_term_tx & l2_cp1_tx from ch_9616["txs"] so gen1_tx:0 has only one spender (cp1_9616_tx)!
+    ch_9616["txs"].pop(ho_9616["l1_term_tx"], None)
+    ch_9616["txs"].pop(ho_9616["l2_cp1_tx"], None)
     ch_9616["txs"][ho_9616["gen1_tx"]]["outputs"]["0"]["spent_by_txid"] = cp1_9616_tx
     for tx_k, h_k, prev_tx_k, prev_v_k, nxt_tx_k, env_k in [
         (cp1_9616_tx, 749110, ho_9616["gen1_tx"], 0, cp2_9616_tx, cp1_9616_env),

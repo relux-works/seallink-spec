@@ -1447,8 +1447,8 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "origin_status",
         {"at_height": 749010, "chain": of_m8_bs["chain"], "historical_existence_only": True, "origin_bundle": of_m8_bs["origin_bundle"], "trusted_origin_issuer_pins": of_m8_bs["trusted_origin_issuer_pins"]},
         "REFUSE",
-        "ORIGIN_BINDING_INVALID",
-        "M-8: historical_existence_only=True MUST refuse ORIGIN_BINDING_INVALID if binding_seal is confirmed after eval_h.",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "D22-FIX-17 / M-8: historical_existence_only=True MUST refuse ORIGIN_STATUS_INCOMPLETE if binding_seal is confirmed after eval_h (SPEC-05 §4.1).",
     )
     of_m8_nb = copy.deepcopy(of_m8_ok)
     of_m8_nb["origin_bundle"]["name_binding"]["name"] = "id/wrong-name"
@@ -1539,9 +1539,11 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             },
             "bundle": fx_m2["bundle"],
             "chain": fx_m2["chain"],
+            "executed_resource_path": fx_m2["executed_resource_path"],
             "executor_cfg": fx_m2["executor_cfg"],
             "invocation": fx_m2["invocation"],
             "journal_id": _h32("d10-m2-j1"),
+            "raw_input_hex": fx_m2["raw_input_hex"],
             "receipt_env": rcpt_m2_ok,
         },
         "REFUSE",
@@ -1558,9 +1560,11 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             "actual_quota_usage": {"seallink/bogus|station:id/station-a:tools|x|term": 1},
             "bundle": fx_m2["bundle"],
             "chain": fx_m2["chain"],
+            "executed_resource_path": fx_m2["executed_resource_path"],
             "executor_cfg": fx_m2["executor_cfg"],
             "invocation": fx_m2["invocation"],
             "journal_id": _h32("d10-l12-j1"),
+            "raw_input_hex": fx_m2["raw_input_hex"],
             "receipt_env": rcpt_m2_ok,
         },
         "REFUSE",
@@ -1583,7 +1587,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "d10-l12-own-vs-row-different-settled-wire-member",
         ["SL-GRNT-007"],
         "commit_edge",
-        {"bundle": fx_m2["bundle"], "chain": fx_m2["chain"], "executor_cfg": fx_m2["executor_cfg"], "invocation": fx_m2["invocation"], "journal_id": _h32("d10-l12-j2"), "receipt_env": rcpt_m2_skew},
+        {"bundle": fx_m2["bundle"], "chain": fx_m2["chain"], "executed_resource_path": fx_m2["executed_resource_path"], "executor_cfg": fx_m2["executor_cfg"], "invocation": fx_m2["invocation"], "journal_id": _h32("d10-l12-j2"), "raw_input_hex": fx_m2["raw_input_hex"], "receipt_env": rcpt_m2_skew},
         "REFUSE",
         "WIRE_MEMBER",
         "L-12: Delegated receipt with own.settled != row.settled for the same quota MUST refuse WIRE_MEMBER.",
@@ -1597,10 +1601,12 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         {
             "bundle": fx_m2["bundle"],
             "chain": fx_m2["chain"],
+            "executed_resource_path": fx_m2["executed_resource_path"],
             "executor_cfg": fx_m2["executor_cfg"],
             "expect_settlement_recorded_at": fx_m2["chain"]["now"] + 7,
             "invocation": fx_m2["invocation"],
             "journal_id": _h32("d10-m5-j"),
+            "raw_input_hex": fx_m2["raw_input_hex"],
             "receipt_env": rcpt_m2_ok,
         },
         "ADMIT",
@@ -1631,10 +1637,12 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             "admit_replay_after_p2": {"want_refusal": None, "want_verdict": "UNCERTAIN"},
             "bundle": fx_m2["bundle"],
             "chain": fx_m2["chain"],
+            "executed_resource_path": fx_m2["executed_resource_path"],
             "executor_cfg": fx_m2["executor_cfg"],
             "extra_commits": [{"label": "post-restart-reconcile", "receipt_env": rcpt_m2_ok, "restart_before": True, "want_refusal": None, "want_verdict": "ADMIT"}],
             "invocation": fx_m2["invocation"],
             "journal_id": _h32("d10-m4-j"),
+            "raw_input_hex": fx_m2["raw_input_hex"],
             "receipt_env": rcpt_m4_unc,
         },
         "ADMIT",
@@ -1792,8 +1800,9 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     gf_p["recipient"] = {"mode": "name", "name": "id/peer-b", "owner_policy": pb10_pol, "registration": pb10_reg}
     gf_env = sl.sign_envelope(gf_p, [fx_f10["_keys"]["alice_gr"]["sk"]])
     gf_itx = _h32("d10-fed-gf-0x01")
-    # Remove default alice-iss-tx so seal_tx:1 has a single confirmed spender (gf_itx)!
+    # Remove default alice-iss-tx so seal_tx:1 has a single confirmed spender (gf_itx) & sync spent_by_txid (D22-FIX-17)!
     fx_f10["chain"]["txs"].pop(fx_f10["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
+    fx_f10["chain"]["txs"][gf_p["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = gf_itx
     fx_f10["chain"]["txs"][gf_itx] = {"confirmed_height": 750000, "inputs": [sv.make_segwit_input(gf_p["revocation"]["seal"]["txid"], 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(gf_env), "grant_id": sl.object_id(gf_p), "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     d10_disc_fields = {"full_name": _h32("d10-fed-fname"), "tax_id": _h32("d10-fed-taxid")}
     d10_fsha = sl.pii_disclosure_digest("id/alice", "id/peer-b", gf_p["executor"]["name"], d10_disc_fields)
@@ -2771,6 +2780,19 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     a_h_bsb = fx_bs_b["chain"]["txs"][itx_bs_b]["confirmed_height"]
     ch_bsb_eq_rh = copy.deepcopy(fx_bs_b["chain"])
     ch_bsb_eq_rh["txs"][itx_bs_b]["confirmed_height"] = 749990  # a_h == r_h -> REFUSE
+    ch_bsb_eq_rh["txs"][itx_bs_b].pop("block_hash", None)
+    ch_bsb_eq_rh["txs"][itx_bs_b].pop("block_time", None)
+    # D22-FIX-17: Keep parent seal_tx & its funder strictly below lowered issuance height 749990!
+    _bsb_stx = gp_bs_b["revocation"]["seal"]["txid"]
+    ch_bsb_eq_rh["txs"][_bsb_stx]["confirmed_height"] = 749985
+    ch_bsb_eq_rh["txs"][_bsb_stx].pop("block_hash", None)
+    ch_bsb_eq_rh["txs"][_bsb_stx].pop("block_time", None)
+    for _bsb_in in ch_bsb_eq_rh["txs"][_bsb_stx].get("inputs", []):
+        _pt_b = ch_bsb_eq_rh["txs"].get(_bsb_in.get("prev_txid"))
+        if isinstance(_pt_b, dict) and isinstance(_pt_b.get("confirmed_height"), int) and _pt_b["confirmed_height"] >= 749985:
+            _pt_b["confirmed_height"] = 749980
+            _pt_b.pop("block_hash", None)
+            _pt_b.pop("block_time", None)
     ch_bsb_max_k = copy.deepcopy(fx_bs_b["chain"])
     ch_bsb_max_k["txs"][itx_bs_b]["confirmed_height"] = 749990 + 432  # exact a_h == r_h + 432 (consistent with root_recent_height=749990) -> ADMIT
     rm.sync_chain_tip(ch_bsb_max_k, height=749990 + 432 + 5)

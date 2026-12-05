@@ -307,6 +307,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 inp["executor_cfg"],
                 use_txid=step.get("use_txid"),
                 actual_message_meta=step.get("actual_message_meta"),
+                raw_input_bytes=bytes.fromhex(step["raw_input_hex"]) if "raw_input_hex" in step else None,
+                executed_resource_path=step.get("executed_resource_path"),
             )
             if (res.verdict, res.refusal_code) != (step["want_verdict"], step.get("want_refusal")):
                 return "REFUSE", f"STEP_MISMATCH:{step['label']}:{(res.verdict, res.refusal_code)}"
@@ -1520,13 +1522,15 @@ def build_security_conformance_suite() -> dict[str, Any]:
         *,
         module: str | None = None,
         normalize_chain: bool = True,
+        allow_malformed_chain: bool = False,
     ) -> None:
         preserve_orphans = inputs.get("_preserve_orphan_txids", ()) if isinstance(inputs, dict) else ()
         preserve_no_bt = inputs.get("_preserve_missing_block_time_txids", ()) if isinstance(inputs, dict) else ()
         preserve_bad_wit = inputs.get("_preserve_bad_witness_txids", ()) if isinstance(inputs, dict) else ()
         preserve_blocks_int = bool(inputs.get("_preserve_blocks_integrity", False)) if isinstance(inputs, dict) else False
         clean_inputs = rm._strip_private(inputs)
-        is_admit_case = str(expected_verdict).startswith("ADMIT")
+        # D22-FIX-17: Treat UNCERTAIN alongside ADMIT* for physical chain normalization (D-4)!
+        is_admit_case = str(expected_verdict).startswith("ADMIT") or str(expected_verdict) == "UNCERTAIN"
         want_upgrade_w = is_admit_case or (
             expected_refusal not in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")
         )
@@ -1546,7 +1550,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
                 if isinstance(clean_inputs.get(list_k), list):
                     for st_item in clean_inputs[list_k]:
                         if isinstance(st_item, dict) and isinstance(st_item.get("chain"), dict):
-                            st_pos = is_admit_case and str(st_item.get("want_verdict") or "ADMIT").startswith("ADMIT")
+                            _st_v = str(st_item.get("want_verdict") or "ADMIT")
+                            st_pos = is_admit_case and (_st_v.startswith("ADMIT") or _st_v == "UNCERTAIN")
                             rm.normalize_chain_fixture(
                                 st_item["chain"],
                                 preserve_orphan_txids=preserve_orphans,
@@ -1575,7 +1580,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
                         if isinstance(e_item, dict) and "kind" in e_item and "body" in e_item:
                             j_tmp.append(e_item["kind"], e_item["body"], check_external_witness=False)
                     j_seed["initial_entries"] = copy.deepcopy(j_tmp.entries)
-        case = {
+        case: dict[str, Any] = {
             "id": cid,
             "module": module or _default_module(runner),
             "rules": rules,
@@ -1585,6 +1590,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
             "expected_refusal": expected_refusal,
             "note": note,
         }
+        if allow_malformed_chain:
+            case["allow_malformed_chain"] = True
         got_v, got_c = execute_security_case(case)
         assert (got_v, got_c) == (expected_verdict, expected_refusal), (
             f"Security case {cid} failed self-check: expected {(expected_verdict, expected_refusal)}, got {(got_v, got_c)}"
@@ -2282,6 +2289,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd20.add_draft20_conformance_cases(add)
     import build_draft21_suite as bd21
     bd21.add_draft21_conformance_cases(add)
+    import build_draft22_suite as bd22
+    bd22.add_draft22_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

@@ -378,6 +378,8 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
 
     # 1.1 Bare genesis cp_next_raw_hex without cp_prev/cp_prev_txid -> WIRE_MEMBER
     ch_d1_bare = copy.deepcopy(ho1["eco"]["chain_at_cp1"])
+    # D22-FIX-17: Pop superseded l1_cp1_tx so gen_op has a single confirmed spender (bad_gen_tx)!
+    ch_d1_bare["txs"].pop(ho1["l1_cp1_tx"], None)
     bad_gen_tx = _h32("d20-dec1-bad-gen")
     ch_d1_bare["txs"][ho1["eco"]["gen_op"]["txid"]]["outputs"]["0"]["spent_by_txid"] = bad_gen_tx
     ch_d1_bare["txs"][bad_gen_tx] = {
@@ -1003,17 +1005,15 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
     ch_0b_exp = copy.deepcopy(ch_d1_ho)
     ch_0b_exp["names"][ho1["eco"]["iss_name"]] = copy.deepcopy(ch_0b_ho["names"][ho1["eco"]["iss_name"]])
     ch_0b_exp["names"][ho1["eco"]["iss_name"]]["expired"] = True
-    ch_0b_exp["txs"][iss_0b_tx] = copy.deepcopy(
-        ch_0b_ho["txs"].get(
-            iss_0b_tx,
-            {
-                "confirmed_height": 749990,
-                "inputs": [rm.make_policy_input(iss_prev_u["txid"], iss_prev_u["vout"], iss_prev_u["owner_policy"])],
-                "opreturn_hex": op_0b_ls,
-                "outputs": {"1": {"script_pubkey_hex": iss_prev_u["output_script_hex"], "value_sat": 1000000}},
-            },
-        )
-    )
+    ch_0b_exp["txs"][iss_0b_tx] = {
+        "confirmed_height": 749990,
+        "inputs": [rm.make_policy_input(iss_prev_u["txid"], iss_prev_u["vout"], iss_prev_u["owner_policy"])],
+        "outputs": {
+            "0": {"script_pubkey_hex": iss_prev_u["output_script_hex"], "value_sat": 1000000},
+            "1": {"script_pubkey_hex": op_0b_ls, "value_sat": 0},
+        },
+        "version": 0x7100,
+    }
     rm.sync_chain_tip(ch_0b_exp, 786000, _h32("d20-0b-exp-tip"))
     add(
         "d20-fix11-0x0b-log-seal-survives-name-expired-refuse",
@@ -1431,11 +1431,14 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
 
     # 4.14 D20-FIX-34: seal_tx funding height ph_t == h_t (< a_h) MUST refuse CHAIN_TX_CONSTRUCTION!
     fx_f34 = rm._base_invocation_fixture()
+    # D22-FIX-17: Materialize indexed outputs[] (zero bare opreturn_hex!) BEFORE mutating fund_tx_f34 to same-block height!
+    rm.normalize_chain_fixture(fx_f34["chain"], wire_context=fx_f34, materialize_opreturn=True, strip_bare_opreturn=True)
     stx_f34 = fx_f34["bundle"]["grants"][0]["payload"]["revocation"]["seal"]["txid"]
     fund_tx_f34 = fx_f34["chain"]["txs"][stx_f34]["inputs"][0]["prev_txid"]
     h_stx_f34 = fx_f34["chain"]["txs"][stx_f34]["confirmed_height"]
     fx_f34["chain"]["txs"][fund_tx_f34]["confirmed_height"] = h_stx_f34  # ph_t == h_T (< a_h)!
     fx_f34["chain"]["txs"][fund_tx_f34]["block_hash"] = fx_f34["chain"]["txs"][stx_f34]["block_hash"]
+    fx_f34["chain"]["txs"][fund_tx_f34]["block_time"] = fx_f34["chain"]["txs"][stx_f34]["block_time"]
     add(
         "d20-fix34-seal-tx-same-block-funding-refuse",
         ["SL-GRNT-003", "SL-LDGR-008"],
@@ -1540,7 +1543,7 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
             "body": {
                 "expires_at": now0 + 600, "grant_id": _sterm_gid, "nonce": _h32("d20-sterm-open-n"),
                 "op": "open", "proof_path": [{"grant_id": _sterm_gid, "issuance_txid": _sterm_itx}],
-                "quotas": [], "recorded_at": now0 - 10, "request_id": _h32("d20-sterm-open-req"),
+                "quotas": [], "recorded_at": now0 - 10, "request_id": _h32("d20-sess-1"),
                 "root_recent_height": 749990, "session_id": _h32("d20-sess-1"), "slot_binding": "slot:d20-oh",
                 "token_sha256": _h32("d20-sterm-tok"),
             },

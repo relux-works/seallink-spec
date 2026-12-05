@@ -1225,8 +1225,28 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     b1_u_h1a = ch_h1a["names"][b1_h1a_name]["updates"]
     h1a_set_tx = _h32("d13-h1a-set-notary")
     b1_u_h1a.insert(2, _mk_upd(b1_h1a_name, b1_h1a_pol, sl.jcs_encode({"link": {"grant": fx_h1a["_b1_gr"]["xonly"], "notary": not_k_h1a["xonly"]}}), h1a_set_tx, 749100, b1_u_h1a[1]["txid"], b1_h1a_pol))
+    # D22-FIX-17: Materialize h1a_set_tx and re-point materialized t_rebind name input to h1a_set_tx!
     if len(b1_u_h1a) > 3 and "prev_input" in b1_u_h1a[3]:
+        _old_h1a_prev = b1_u_h1a[1]["txid"]
+        _t_reb_h1a = b1_u_h1a[3]["txid"]
         b1_u_h1a[3]["prev_input"]["txid"] = h1a_set_tx
+        ch_h1a["txs"][h1a_set_tx] = {
+            "confirmed_height": 749100,
+            "inputs": [rm.make_policy_input(_old_h1a_prev, b1_u_h1a[1]["vout"], b1_h1a_pol)],
+            "outputs": {"0": {"script_pubkey_hex": b1_u_h1a[2]["output_script_hex"], "spent_by_txid": _t_reb_h1a, "value_sat": 1000000}},
+            "version": 0x7100,
+        }
+        if _old_h1a_prev in ch_h1a["txs"]:
+            _po_h1a = (ch_h1a["txs"][_old_h1a_prev].get("outputs") or {}).get(str(b1_u_h1a[1]["vout"]))
+            if isinstance(_po_h1a, dict):
+                _po_h1a["spent_by_txid"] = h1a_set_tx
+        if _t_reb_h1a in ch_h1a["txs"]:
+            for _inp_rb in ch_h1a["txs"][_t_reb_h1a].get("inputs", []):
+                if isinstance(_inp_rb, dict) and _inp_rb.get("prev_txid") == _old_h1a_prev:
+                    _inp_rb["prev_txid"] = h1a_set_tx
+                    _inp_rb["prev_vout"] = 0
+                    if "prevout_script_pubkey_hex" in _inp_rb:
+                        _inp_rb["prevout_script_pubkey_hex"] = b1_u_h1a[2]["output_script_hex"]
     b1_last_h1a = b1_u_h1a[-1]
     b1_u_h1a.append(
         _mk_upd(b1_h1a_name, b1_h1a_pol, sl.jcs_encode({"link": {"grant": fx_h1a["_b1_gr"]["xonly"], "notary": not_k_h1a["xonly"]}}), _h32("d13-h1a-cancel-0x10"), 749520, b1_last_h1a["txid"], b1_h1a_pol, prev_vout=b1_last_h1a["vout"], opreturn_hex=sl.encode_opreturn(0x10, fx_h1a["_b2_id"]).hex())
@@ -1607,7 +1627,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     c_h3c_seal_k = _kp("d13-h3c-cseal")
     c_h3c_seal_pol = {"kind": "key", "pk": c_h3c_seal_k["comp"]}
     c_h3c_seal_tx = _h32("d13-h3c-cseal-tx")
-    fx_h3c["chain"]["txs"][c_h3c_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_h3c_seal_pol)}}}
+    fx_h3c["chain"]["txs"][c_h3c_seal_tx] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_h3c_seal_pol)}}}
     c_h3c_salt = _h32("d13-h3c-salt")
     c_h3c_clause = {"text": "cfg"}
     c_h3c_obj = {
@@ -2630,6 +2650,8 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pend_pcy_pol = {"delay_blocks": gp_pcy["appointment_delay_blocks"], "keys": {"challenger": gp_pcy["challenger_pk"], "disposer": gp_pcy["disposer_pk"], "guardian": g_seal_pcy["comp"]}, "kind": "branch", "template": "guardian_slot_pending"}
     act_pcy_pol = {"keys": sl.canonical_branch_pair(gp_pcy["disposer_pk"], g_seal_pcy["comp"]), "kind": "branch", "template": "either_of_2"}
     halt0_pcy = _h32("d13-mk-pre-cy-halt-0")
+    # D22-FIX-17: Pop superseded g1_rem_tx_h2 from fx_h2 copy so og1-init-0x12:0 has a single confirmed spender!
+    fx_pre_cy["chain"]["txs"].pop(g1_rem_tx_h2, None)
     fx_pre_cy["chain"]["txs"][rm._h32("og1-init-0x12")]["outputs"]["0"]["spent_by_txid"] = halt0_pcy
     prev_pcy_vac = halt0_pcy
     for step_pcy in range(129):

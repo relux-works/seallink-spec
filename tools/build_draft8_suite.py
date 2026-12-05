@@ -803,9 +803,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     of_nr10["origin_bundle"]["recovery_bindings"] = [b2_nr10]
     # Now advance tip past delay (749100 + 1008 = 750108 -> tip = 750500) AND past T -> B2 MUST stay cancelled (assert_binding_id=b2 -> RECOVERY_FORBIDDEN)!
     of_nr10_after_t = copy.deepcopy(of_nr10)
-    of_nr10_after_t["chain"]["tip_height"] = 750500
-    of_nr10_after_t["chain"]["best_header_height"] = 750500
-    of_nr10_after_t["chain"]["comparison_peers"] = [{"id": "peer-1", "hash_at_tip": of_nr10["chain"]["tip_hash"], "healthy": True, "height": 750500}]
+    rm.sync_chain_tip(of_nr10_after_t["chain"], height=750500)
     of_nr10_after_t["chain"]["credible_utc_interval"] = [maj_nr10 + 100, maj_nr10 + 200]
     of_nr10_after_t["chain"]["tip_median_time_past"] = maj_nr10 + 50
     add(
@@ -819,9 +817,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     )
     # H-29: Same 0x10 cancel survives even after a subsequent routine owner update before T!
     of_h29 = copy.deepcopy(of_nr10)
-    of_h29["chain"]["tip_height"] = 750500
-    of_h29["chain"]["best_header_height"] = 750500
-    of_h29["chain"]["comparison_peers"] = [{"id": "peer-1", "hash_at_tip": of_nr10["chain"]["tip_hash"], "healthy": True, "height": 750500}]
+    rm.sync_chain_tip(of_h29["chain"], height=750500)
     of_h29["chain"]["names"]["id/child-leo"]["updates"].append({
         "block_time": 1795219500,
         "confirmed_height": 750200,
@@ -2317,7 +2313,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     add("d8-mk-h6-linkage-same-block-admit", ["SL-LDGR-009"], "invocation", _mk_h6_fx(link_delta=0), "ADMIT", None,
         "H-6: Companion linkage input (seal_txid, seal_vout + 1) confirming in the SAME block as 0x01 issuance (ph_i == a_height) MUST admit.")
     add("d8-mk-h6-linkage-future-block-refuse", ["SL-LDGR-009"], "invocation", _mk_h6_fx(link_delta=1), "REFUSE", "CHAIN_TX_CONSTRUCTION",
-        "H-6: Companion linkage input confirming strictly AFTER 0x01 issuance (ph_i > a_height) MUST refuse CHAIN_TX_CONSTRUCTION.")
+        "H-6: Companion linkage input confirming strictly AFTER 0x01 issuance (ph_i > a_height) MUST refuse CHAIN_TX_CONSTRUCTION.", allow_malformed_chain=True)
     add("d8-mk-h6-non-linkage-same-block-refuse", ["SL-LDGR-009"], "invocation", _mk_h6_fx(link_delta=-1, extra_fund_delta=0), "REFUSE", "CHAIN_TX_CONSTRUCTION",
         "H-6: Non-linkage funding input confirming in the SAME block as 0x01 issuance (ph_i == a_height) MUST refuse CHAIN_TX_CONSTRUCTION.")
 
@@ -2454,14 +2450,16 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     tok_d2bs = _h32("d8-mk-d2bs-tok")
     ch_d2_nb = rm.sync_chain_tip(copy.deepcopy(fx_d2bs["chain"]), height=p_nb_h)
     ch_d2_na = rm.sync_chain_tip(copy.deepcopy(fx_d2bs["chain"]), height=p_na_h)
+    _d2bs_raw1 = b'{"cmd":"pytest","step":1}'
+    _d2bs_raw2 = b'{"cmd":"pytest","step":2}'
     add("d8-mk-2a-bearer-session-depth2-parent-boundaries", ["SL-GRNT-013"], "session_lifecycle",
         {
             "executor_cfg": ecfg_d2bs,
             "journal": {"journal_id": _h32("d8-mk-d2bs-j")},
             "steps": [
                 {"bearer_token": tok_d2bs, "bundle": fx_d2bs["bundle"], "chain": fx_d2bs["chain"], "kind": "session_open", "label": "open", "session_open": so_d2bs_open, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/tool", "arguments": {"input_sha256": _h32("d2bs-in1"), "max_output_bytes": "128", "tool_name": "pytest"}, "chain": ch_d2_nb, "grant_env": c_d2bs, "kind": "bearer_session", "label": "parent-nb-eq-admit", "parent_grant_env": p_d2bs, "slot_binding": "tls-d2bs", "target": "station:id/station-a:tools", "token": tok_d2bs, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/tool", "arguments": {"input_sha256": _h32("d2bs-in2"), "max_output_bytes": "128", "tool_name": "pytest"}, "chain": ch_d2_na, "grant_env": c_d2bs, "kind": "bearer_session", "label": "parent-na-eq-refuse", "parent_grant_env": p_d2bs, "slot_binding": "tls-d2bs", "target": "station:id/station-a:tools", "token": tok_d2bs, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"action": "agent/tool", "arguments": {"input_sha256": sl.sha256(_d2bs_raw1).hex(), "max_output_bytes": "128", "resource_path": "/workspace/tests", "tool_name": "pytest"}, "chain": ch_d2_nb, "executed_resource_path": "/workspace/tests", "grant_env": c_d2bs, "kind": "bearer_session", "label": "parent-nb-eq-admit", "parent_grant_env": p_d2bs, "raw_input_hex": _d2bs_raw1.hex(), "slot_binding": "tls-d2bs", "target": "station:id/station-a:tools", "token": tok_d2bs, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "agent/tool", "arguments": {"input_sha256": sl.sha256(_d2bs_raw2).hex(), "max_output_bytes": "128", "resource_path": "/workspace/tests", "tool_name": "pytest"}, "chain": ch_d2_na, "executed_resource_path": "/workspace/tests", "grant_env": c_d2bs, "kind": "bearer_session", "label": "parent-na-eq-refuse", "parent_grant_env": p_d2bs, "raw_input_hex": _d2bs_raw2.hex(), "slot_binding": "tls-d2bs", "target": "station:id/station-a:tools", "token": tok_d2bs, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT", None, "Depth-2 bearer session enforces parent grant exact window bounds [not_before_height, not_after_height).")

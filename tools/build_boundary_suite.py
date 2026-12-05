@@ -143,7 +143,10 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     g_sec = sl.sign_envelope(gp_sec, [fx_rr["_keys"]["alice_gr"]["sk"]])
     gid_sec = sl.object_id(gp_sec)
     itx_sec = _h32("rr-itx-sec")
-    orig_itx_h = fx_rr["chain"]["txs"][fx_rr["invocation"]["payload"]["proof_path"][0]["issuance_txid"]]["confirmed_height"]
+    orig_itx_rr = fx_rr["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    orig_itx_h = fx_rr["chain"]["txs"][orig_itx_rr]["confirmed_height"]
+    fx_rr["chain"]["txs"].pop(orig_itx_rr, None)
+    fx_rr["chain"]["txs"][gp_sec["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = itx_sec
     fx_rr["chain"]["txs"][itx_sec] = {
         "confirmed_height": orig_itx_h,
         "inputs": [sv.make_segwit_input(gp_sec["revocation"]["seal"]["txid"], 1)],
@@ -204,7 +207,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         [fx_rr["_keys"]["agent_req"]["sk"]],
     )
     use_su_tx = _h32("rr-su-use-tx")
-    fx_rr["chain"]["txs"][su_seal_tx] = {"confirmed_height": 749900, "inputs": [sv.make_segwit_input(_h32("rr-su-f"), 0)], "outputs": {"0": {"script_pubkey_hex": su_spk.hex(), "spent_by_txid": use_su_tx}, "1": {"script_pubkey_hex": _spk_hex(fx_rr["_alice_owner_pol"])}}}
+    fx_rr["chain"]["txs"][su_seal_tx] = {"confirmed_height": 749900, "inputs": [sv.make_segwit_input(_h32("rr-su-f"), 0)], "outputs": {"0": {"script_pubkey_hex": su_spk.hex(), "spent_by_txid": use_su_tx}, "1": {"script_pubkey_hex": _spk_hex(fx_rr["_alice_owner_pol"]), "spent_by_txid": itx_su}}}
     fx_rr["chain"]["txs"][itx_su] = {
         "confirmed_height": orig_itx_h,
         "inputs": [rm.make_policy_input(su_seal_tx, 1, fx_rr["_alice_owner_pol"])],
@@ -769,7 +772,10 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     # a_height = tip_gb - 2 (depth == 3 == operator_min_depth!), r_height = a_height - 432 (exact R + K!)
     a_h_gb = tip_gb - 2
     fx_gb["chain"]["blocks"][r_blk_gb] = a_h_gb - 432
-    fx_gb["chain"]["txs"][c_gb_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_gb_seal_pol)}}}
+    # D22-FIX-17: Confirm contract seal at 749000 (MTP 1795218980 <= issued_at 1795219000) & pop default alice-iss-tx!
+    fx_gb["chain"]["txs"].pop(fx_gb["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
+    fx_gb["chain"]["txs"][gp_gb["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = itx_gb
+    fx_gb["chain"]["txs"][c_gb_seal_tx] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_gb_seal_pol)}}}
     fx_gb["chain"]["txs"][itx_gb] = {
         "confirmed_height": a_h_gb,
         "inputs": [sv.make_segwit_input(gp_gb["revocation"]["seal"]["txid"], 1)],
@@ -801,6 +807,8 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     g_na = sl.sign_envelope(gp_na, [fx_gb_na["_keys"]["alice_gr"]["sk"]])
     gid_na = sl.object_id(gp_na)
     itx_na = _h32("bnd-itx-na")
+    fx_gb_na["chain"]["txs"].pop(fx_gb_na["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
+    fx_gb_na["chain"]["txs"][gp_na["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = itx_na
     fx_gb_na["chain"]["txs"][itx_na] = {
         "confirmed_height": orig_itx_h,
         "inputs": [sv.make_segwit_input(gp_na["revocation"]["seal"]["txid"], 1)],
@@ -853,8 +861,10 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     cg_env = sl.sign_envelope(cg_p, [del_k["sk"]])
     cg_id = sl.object_id(cg_p)
     citx = _h32("bd-citx")
+    fx_d["chain"]["txs"].pop(fx_d["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
+    fx_d["chain"]["txs"][pg_p["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = pitx
     fx_d["chain"]["txs"][row_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(row_pol)}, "1": {"script_pubkey_hex": _spk_hex(row_pol), "spent_by_txid": citx}}}
-    fx_d["chain"]["txs"][cseal_tx] = {"confirmed_height": 749900, "inputs": [sv.make_segwit_input(_h32("bd-csf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}, "1": {"script_pubkey_hex": _spk_hex(cseal_pol)}}}
+    fx_d["chain"]["txs"][cseal_tx] = {"confirmed_height": 749900, "inputs": [sv.make_segwit_input(_h32("bd-csf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}, "1": {"script_pubkey_hex": _spk_hex(cseal_pol), "spent_by_txid": citx}}}
     fx_d["chain"]["txs"][pitx] = {"confirmed_height": orig_itx_h, "inputs": [rm.make_policy_input(pg_p["revocation"]["seal"]["txid"], 1, fx_d["_alice_owner_pol"])], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(pg_env), "grant_id": pg_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     fx_d["chain"]["txs"][citx] = {"confirmed_height": orig_itx_h, "inputs": [rm.make_policy_input(row_tx, 1, row_pol), rm.make_policy_input(cseal_tx, 1, cseal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_env), "grant_id": cg_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     inv_d = sl.sign_envelope({**fx_d["invocation"]["payload"], "nonce": _h32("bd-inv"), "proof_path": [{"grant_id": pg_id, "issuance_txid": pitx}, {"grant_id": cg_id, "issuance_txid": citx}]}, [child_rcpt["sk"]])
@@ -869,8 +879,10 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     cg_bt_id = sl.object_id(cg_bad_t)
     citx_bt = _h32("bd-citx-bt")
     ch_d_bt = copy.deepcopy(fx_d["chain"])
+    ch_d_bt["txs"].pop(citx, None)
     ch_d_bt["txs"][row_tx]["outputs"]["1"]["spent_by_txid"] = citx_bt
-    ch_d_bt["txs"][citx_bt] = {"confirmed_height": orig_itx_h, "inputs": [sv.make_segwit_input(row_tx, 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_bt_env), "grant_id": cg_bt_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    ch_d_bt["txs"][cseal_tx]["outputs"]["1"]["spent_by_txid"] = citx_bt
+    ch_d_bt["txs"][citx_bt] = {"confirmed_height": orig_itx_h, "inputs": [rm.make_policy_input(row_tx, 1, row_pol), rm.make_policy_input(cseal_tx, 1, cseal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_bt_env), "grant_id": cg_bt_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     inv_bt = sl.sign_envelope({**fx_d["invocation"]["payload"], "nonce": _h32("bd-inv-bt"), "proof_path": [{"grant_id": pg_id, "issuance_txid": pitx}, {"grant_id": cg_bt_id, "issuance_txid": citx_bt}], "target": "mailbox:id/alice:other"}, [child_rcpt["sk"]])
     add("bnd-delegation-same-action-wrong-target-refuse", ["SL-GRNT-006"], "invocation",
         {"invocation": inv_bt, "bundle": {**fx_d["bundle"], "grants": [pg_env, cg_bt_env]}, "chain": ch_d_bt, "journal": {"journal_id": _h32("bd-jbt")}, "executor_cfg": fx_d["executor_cfg"]},
@@ -894,8 +906,6 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     gp_wo["revocation"] = {"mode": "window_only"}
     g_wo = sl.sign_envelope(gp_wo, [fx_wo["_keys"]["alice_gr"]["sk"]])
     gid_wo = sl.object_id(gp_wo)
-    itx_wo = _h32("bnd-itx-wo")
-    fx_wo["chain"]["txs"][itx_wo] = {"confirmed_height": orig_itx_h, "inputs": [sv.make_segwit_input(fx_wo["bundle"]["grants"][0]["payload"]["revocation"]["seal"]["txid"], 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_wo), "grant_id": gid_wo, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     inv_wo = sl.sign_envelope(
         {"action": "mail/send", "arguments": {"body_sha256": _h32("wo-b"), "size_bytes": "12", "subject": "hi", "to": "b@ex.com"},
          "executor": exec_wire_wo, "exp": 1795221000, "genesis": GENESIS_MAIN, "iat": 1795220000, "network": "main",
@@ -934,7 +944,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
         }
         reg_brk_tx = _h32(f"bnd-reg-brk-{rec_kind}")
         reg_hist["updates"].append({
-            "confirmed_height": 749900, "op": "NAME_UPDATE",
+            "confirmed_height": 749960, "op": "NAME_UPDATE",
             "opreturn_hex": sl.encode_opreturn(0x0B, sl.signing_digest(reg_brk).hex(), h_c=749800).hex(),
             "output_script_hex": reg_prev["output_script_hex"], "owner_policy": reg_pol,
             "prev_input": {"sighash_bytes": [0x01], "txid": reg_prev["txid"], "vout": reg_prev["vout"], "witness_policy": reg_pol},
@@ -976,6 +986,8 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     g_s0 = sl.sign_envelope(gp_s0, [fx_s0["_keys"]["alice_gr"]["sk"]])
     gid_s0 = sl.object_id(gp_s0)
     itx_s0 = _h32("bnd-s0-itx")
+    fx_s0["chain"]["txs"].pop(fx_s0["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
+    fx_s0["chain"]["txs"][gp_s0["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = itx_s0
     fx_s0["chain"]["txs"][itx_s0] = {
         "confirmed_height": orig_itx_h,
         "inputs": [sv.make_segwit_input(gp_s0["revocation"]["seal"]["txid"], 1)],
@@ -1104,8 +1116,10 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     cg_nb_id = sl.object_id(cg_nb)
     citx_nb = _h32("bd-citx-nb")
     ch_d_nb = copy.deepcopy(fx_d["chain"])
+    ch_d_nb["txs"].pop(citx, None)
     ch_d_nb["txs"][row_tx]["outputs"]["1"]["spent_by_txid"] = citx_nb
-    ch_d_nb["txs"][citx_nb] = {"confirmed_height": orig_itx_h, "inputs": [sv.make_segwit_input(row_tx, 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_nb_env), "grant_id": cg_nb_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
+    ch_d_nb["txs"][cseal_tx]["outputs"]["1"]["spent_by_txid"] = citx_nb
+    ch_d_nb["txs"][citx_nb] = {"confirmed_height": orig_itx_h, "inputs": [rm.make_policy_input(row_tx, 1, row_pol), rm.make_policy_input(cseal_tx, 1, cseal_pol)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(cg_nb_env), "grant_id": cg_nb_id, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     inv_nb = sl.sign_envelope({**fx_d["invocation"]["payload"], "nonce": _h32("bd-inv-nb"), "proof_path": [{"grant_id": pg_id, "issuance_txid": pitx}, {"grant_id": cg_nb_id, "issuance_txid": citx_nb}]}, [child_rcpt["sk"]])
     add("bnd-delegation-child-not-before-earlier-than-root-refuse", ["SL-GRNT-006"], "invocation",
         {"invocation": inv_nb, "bundle": {**fx_d["bundle"], "grants": [pg_env, cg_nb_env]}, "chain": ch_d_nb, "journal": {"journal_id": _h32("bd-jnb")}, "executor_cfg": fx_d["executor_cfg"]},
@@ -1118,6 +1132,8 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     g_ek = sl.sign_envelope(gp_ek, [fx_ek["_keys"]["alice_gr"]["sk"]])
     gid_ek = sl.object_id(gp_ek)
     itx_ek = _h32("bnd-ek-itx")
+    fx_ek["chain"]["txs"].pop(fx_ek["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
+    fx_ek["chain"]["txs"][gp_ek["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = itx_ek
     fx_ek["chain"]["txs"][itx_ek] = {"confirmed_height": orig_itx_h, "inputs": [sv.make_segwit_input(gp_ek["revocation"]["seal"]["txid"], 1)], "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_ek), "grant_id": gid_ek, "type": "seallink-issuance/1"}).hex()).hex(), "outputs": {}}
     inv_ek = sl.sign_envelope({**fx_ek["invocation"]["payload"], "nonce": _h32("bnd-ek-n"), "proof_path": [{"grant_id": gid_ek, "issuance_txid": itx_ek}]}, [fx_ek["_keys"]["agent_req"]["sk"]])
     add("bnd-direct-grant-same-executor-name-wrong-key-refuse", ["SL-GRNT-003"], "invocation",
@@ -1165,7 +1181,7 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     gm_rblk = _h32("bnd-gm-rblk")
     of_gm["chain"].setdefault("blocks", {})[gm_rblk] = 749950
     of_gm["chain"]["txs"][gm_seal_tx] = {"confirmed_height": 749960, "inputs": [sv.make_segwit_input(_h32("gm-sf"), 0)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}, "1": {"script_pubkey_hex": _spk_hex(gm_seal_pol)}}}
-    gm_exec_cfg = {"key": gm_station["xonly"], "name": "id/station-gm", "pinned_ward_origin_id": of_gm["_origin_id"]}
+    gm_exec_cfg = {"actions": ["agent/guardian-message"], "key": gm_station["xonly"], "name": "id/station-gm", "pinned_ward_origin_id": of_gm["_origin_id"]}
     gm_gp = {
         "capabilities": [{"action": "agent/guardian-message", "target": f"ward:{of_gm['_origin_id']}", "where": {}}],
         "executor": {"key": gm_station["xonly"], "name": "id/station-gm"},

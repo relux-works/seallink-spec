@@ -297,11 +297,11 @@
     "step_b_crash_in_effect_window": {
       "crash_journal_writes": [
         {
-          "c_after": "00d64e2950470030d12ac1128ca6870ab9abe2de47248f09fb0ff2b4a2863707",
+          "c_after": "3a72d4d194b874357a5706ae4a69864d3b614ab997580c870315ca6f3a87b198",
           "c_before": "95d4da323672a258a91c218ac67b81d5192cb6c277a5755662f5573d381fe3ed",
           "entry": {
-            "canonical_jcs": "{\"body\":{\"action\":\"agent/tool\",\"expires_at\":1795221000,\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"invocation_id\":\"932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79\",\"nonce\":\"e30bd0c99a897592eb735ae9b9e2b1a707a9bedabd756a77e1216d51c9770e21\",\"recorded_at\":1795220050,\"reservations\":[{\"account\":\"own\",\"amount\":\"1\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/count\",\"resource\":\"station:id/station-a:tools\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"row\",\"amount\":\"1\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/count\",\"resource\":\"station:id/station-a:tools\",\"row_ordinal\":1,\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"own\",\"amount\":\"65536\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/bytes\",\"resource\":\"station:fleet:tools\",\"unit\":\"bytes\",\"window\":\"term\"},{\"account\":\"row\",\"amount\":\"65536\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/bytes\",\"resource\":\"station:fleet:tools\",\"row_ordinal\":1,\"unit\":\"bytes\",\"window\":\"term\"}],\"single_use\":true,\"use_txid\":\"f686ffb8f3cd5781e5d8c78801a331d6e71e0be7f847c62788b295be3272a2bb\"},\"journal_id\":\"58b3dfbbf9431c7117147b09cb4246b9bbbca6e5d3b0bb1057aea9014a967d29\",\"kind\":\"reservation\",\"pos\":1,\"prev_commitment\":\"95d4da323672a258a91c218ac67b81d5192cb6c277a5755662f5573d381fe3ed\",\"type\":\"seallink-journal-entry/1\"}",
-            "content_addr": "7f694434c4a2dc68a3ca599cce33e487fc2ff4abb086dcc9a526085ee2970bd3",
+            "canonical_jcs": "{\"body\":{\"action\":\"agent/tool\",\"expires_at\":1795221000,\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"invocation_id\":\"932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79\",\"nonce\":\"e30bd0c99a897592eb735ae9b9e2b1a707a9bedabd756a77e1216d51c9770e21\",\"recorded_at\":1795220060,\"reservations\":[{\"account\":\"own\",\"amount\":\"1\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/count\",\"resource\":\"station:id/station-a:tools\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"row\",\"amount\":\"1\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/count\",\"resource\":\"station:id/station-a:tools\",\"row_ordinal\":1,\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"own\",\"amount\":\"65536\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/bytes\",\"resource\":\"station:fleet:tools\",\"unit\":\"bytes\",\"window\":\"term\"},{\"account\":\"row\",\"amount\":\"65536\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/bytes\",\"resource\":\"station:fleet:tools\",\"row_ordinal\":1,\"unit\":\"bytes\",\"window\":\"term\"}],\"single_use\":true,\"use_txid\":\"f686ffb8f3cd5781e5d8c78801a331d6e71e0be7f847c62788b295be3272a2bb\"},\"journal_id\":\"58b3dfbbf9431c7117147b09cb4246b9bbbca6e5d3b0bb1057aea9014a967d29\",\"kind\":\"reservation\",\"pos\":1,\"prev_commitment\":\"95d4da323672a258a91c218ac67b81d5192cb6c277a5755662f5573d381fe3ed\",\"type\":\"seallink-journal-entry/1\"}",
+            "content_addr": "072f2b9a24c523dcdc1a5381eab390ee4e18f53bc74f94544b87e09ec17001c0",
             "object": {
               "body": {
                 "action": "agent/tool",
@@ -309,7 +309,7 @@
                 "grant_id": "bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7",
                 "invocation_id": "932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79",
                 "nonce": "e30bd0c99a897592eb735ae9b9e2b1a707a9bedabd756a77e1216d51c9770e21",
-                "recorded_at": 1795220050,
+                "recorded_at": 1795220060,
                 "reservations": [
                   {
                     "account": "own",
@@ -363,7 +363,7 @@
               "prev_commitment": "95d4da323672a258a91c218ac67b81d5192cb6c277a5755662f5573d381fe3ed",
               "type": "seallink-journal-entry/1"
             },
-            "object_id": "7f694434c4a2dc68a3ca599cce33e487fc2ff4abb086dcc9a526085ee2970bd3",
+            "object_id": "072f2b9a24c523dcdc1a5381eab390ee4e18f53bc74f94544b87e09ec17001c0",
             "schema": "schemas/invocation.schema.json#/$defs/JournalEntry"
           }
         }
@@ -424,11 +424,11 @@
       "expected_verdict": "ADMIT",
       "journal_chain": [
         {
-          "c_after": "d577e12446cd3d915d1ec5d2e94a212ca4543b9717516024feee56cfe4041053",
+          "c_after": "aa32834a3d0f00ae42720d4478ff03089c3df0289351e2340f38917f62e1a206",
           "c_before": "1977e0199c3cfe38427f840a25c7380444f74355d2f448ef90c7947ec93ad197",
           "entry": {
-            "canonical_jcs": "{\"body\":{\"action\":\"agent/tool\",\"expires_at\":1795221000,\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"invocation_id\":\"932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79\",\"nonce\":\"e30bd0c99a897592eb735ae9b9e2b1a707a9bedabd756a77e1216d51c9770e21\",\"recorded_at\":1795220050,\"reservations\":[{\"account\":\"own\",\"amount\":\"1\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/count\",\"resource\":\"station:id/station-a:tools\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"row\",\"amount\":\"1\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/count\",\"resource\":\"station:id/station-a:tools\",\"row_ordinal\":1,\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"own\",\"amount\":\"65536\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/bytes\",\"resource\":\"station:fleet:tools\",\"unit\":\"bytes\",\"window\":\"term\"},{\"account\":\"row\",\"amount\":\"65536\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/bytes\",\"resource\":\"station:fleet:tools\",\"row_ordinal\":1,\"unit\":\"bytes\",\"window\":\"term\"}],\"single_use\":true,\"use_txid\":\"f686ffb8f3cd5781e5d8c78801a331d6e71e0be7f847c62788b295be3272a2bb\"},\"journal_id\":\"07e55cc10a2033a978ed13f2b2ba6ee3201ae397615a78ce3b7a7088dd7f6ca2\",\"kind\":\"reservation\",\"pos\":1,\"prev_commitment\":\"1977e0199c3cfe38427f840a25c7380444f74355d2f448ef90c7947ec93ad197\",\"type\":\"seallink-journal-entry/1\"}",
-            "content_addr": "a22a18df9b0840cc7915dd2119fb6bf290e0381a3999af309218935e5dba12a3",
+            "canonical_jcs": "{\"body\":{\"action\":\"agent/tool\",\"expires_at\":1795221000,\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"invocation_id\":\"932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79\",\"nonce\":\"e30bd0c99a897592eb735ae9b9e2b1a707a9bedabd756a77e1216d51c9770e21\",\"recorded_at\":1795220060,\"reservations\":[{\"account\":\"own\",\"amount\":\"1\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/count\",\"resource\":\"station:id/station-a:tools\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"row\",\"amount\":\"1\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/count\",\"resource\":\"station:id/station-a:tools\",\"row_ordinal\":1,\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"own\",\"amount\":\"65536\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/bytes\",\"resource\":\"station:fleet:tools\",\"unit\":\"bytes\",\"window\":\"term\"},{\"account\":\"row\",\"amount\":\"65536\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/bytes\",\"resource\":\"station:fleet:tools\",\"row_ordinal\":1,\"unit\":\"bytes\",\"window\":\"term\"}],\"single_use\":true,\"use_txid\":\"f686ffb8f3cd5781e5d8c78801a331d6e71e0be7f847c62788b295be3272a2bb\"},\"journal_id\":\"07e55cc10a2033a978ed13f2b2ba6ee3201ae397615a78ce3b7a7088dd7f6ca2\",\"kind\":\"reservation\",\"pos\":1,\"prev_commitment\":\"1977e0199c3cfe38427f840a25c7380444f74355d2f448ef90c7947ec93ad197\",\"type\":\"seallink-journal-entry/1\"}",
+            "content_addr": "bf54980b8a9867f04e6eea5fbdf27bf74567fd0e2e5bdf7f79b1c7425f677dde",
             "object": {
               "body": {
                 "action": "agent/tool",
@@ -436,7 +436,7 @@
                 "grant_id": "bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7",
                 "invocation_id": "932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79",
                 "nonce": "e30bd0c99a897592eb735ae9b9e2b1a707a9bedabd756a77e1216d51c9770e21",
-                "recorded_at": 1795220050,
+                "recorded_at": 1795220060,
                 "reservations": [
                   {
                     "account": "own",
@@ -490,24 +490,24 @@
               "prev_commitment": "1977e0199c3cfe38427f840a25c7380444f74355d2f448ef90c7947ec93ad197",
               "type": "seallink-journal-entry/1"
             },
-            "object_id": "a22a18df9b0840cc7915dd2119fb6bf290e0381a3999af309218935e5dba12a3",
+            "object_id": "bf54980b8a9867f04e6eea5fbdf27bf74567fd0e2e5bdf7f79b1c7425f677dde",
             "schema": "schemas/invocation.schema.json#/$defs/JournalEntry"
           }
         },
         {
-          "c_after": "21649e07c99d9d5ab3a48d92c29d4056e032c7f3de58b98d535d79790de077b1",
-          "c_before": "d577e12446cd3d915d1ec5d2e94a212ca4543b9717516024feee56cfe4041053",
+          "c_after": "d42934b706536d7af0502caa41e591b06ebeec1de2456958f5ea2ba52aa17e2c",
+          "c_before": "aa32834a3d0f00ae42720d4478ff03089c3df0289351e2340f38917f62e1a206",
           "entry": {
-            "canonical_jcs": "{\"body\":{\"closes_grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"invocation_id\":\"932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79\",\"outcome\":\"executed\",\"receipt_sha256\":\"69e3b903fa1e761809f649843a2fd2723117802ad22a7bfb29726dc420a1aa75\",\"recorded_at\":1795220050,\"settlements\":[{\"account\":\"own\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/count\",\"released\":\"0\",\"resource\":\"station:id/station-a:tools\",\"settled\":\"1\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"row\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/count\",\"released\":\"0\",\"resource\":\"station:id/station-a:tools\",\"row_ordinal\":1,\"settled\":\"1\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"own\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/bytes\",\"released\":\"64296\",\"resource\":\"station:fleet:tools\",\"settled\":\"1240\",\"unit\":\"bytes\",\"window\":\"term\"},{\"account\":\"row\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/bytes\",\"released\":\"64296\",\"resource\":\"station:fleet:tools\",\"row_ordinal\":1,\"settled\":\"1240\",\"unit\":\"bytes\",\"window\":\"term\"}],\"single_use_consumed\":true,\"use_txid\":\"f686ffb8f3cd5781e5d8c78801a331d6e71e0be7f847c62788b295be3272a2bb\"},\"journal_id\":\"07e55cc10a2033a978ed13f2b2ba6ee3201ae397615a78ce3b7a7088dd7f6ca2\",\"kind\":\"settlement\",\"pos\":2,\"prev_commitment\":\"d577e12446cd3d915d1ec5d2e94a212ca4543b9717516024feee56cfe4041053\",\"type\":\"seallink-journal-entry/1\"}",
-            "content_addr": "ab62858c391ce182deeb5ace21b36429f92b91f0971e289ab18d1fcad47eec06",
+            "canonical_jcs": "{\"body\":{\"closes_grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"invocation_id\":\"932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79\",\"outcome\":\"executed\",\"receipt_sha256\":\"dc60fb0c18ba6f6430a95a2fe02abd1ce21c4d9a0532f2ed911014fd5b350e40\",\"recorded_at\":1795220060,\"settlements\":[{\"account\":\"own\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/count\",\"released\":\"0\",\"resource\":\"station:id/station-a:tools\",\"settled\":\"1\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"row\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/count\",\"released\":\"0\",\"resource\":\"station:id/station-a:tools\",\"row_ordinal\":1,\"settled\":\"1\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"own\",\"bucket_id\":\"term\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"quota_kind\":\"seallink/bytes\",\"released\":\"64296\",\"resource\":\"station:fleet:tools\",\"settled\":\"1240\",\"unit\":\"bytes\",\"window\":\"term\"},{\"account\":\"row\",\"bucket_id\":\"term\",\"grant_id\":\"d4d184610e73be4b1478cf53ba403a8e0987c7efcadee512516075d033b83b62\",\"quota_kind\":\"seallink/bytes\",\"released\":\"64296\",\"resource\":\"station:fleet:tools\",\"row_ordinal\":1,\"settled\":\"1240\",\"unit\":\"bytes\",\"window\":\"term\"}],\"single_use_consumed\":true,\"use_txid\":\"f686ffb8f3cd5781e5d8c78801a331d6e71e0be7f847c62788b295be3272a2bb\"},\"journal_id\":\"07e55cc10a2033a978ed13f2b2ba6ee3201ae397615a78ce3b7a7088dd7f6ca2\",\"kind\":\"settlement\",\"pos\":2,\"prev_commitment\":\"aa32834a3d0f00ae42720d4478ff03089c3df0289351e2340f38917f62e1a206\",\"type\":\"seallink-journal-entry/1\"}",
+            "content_addr": "a3e3f66f1fe5a57d78871b62a09811343538f2d81fa64c0cf0f09c0bc444c0d3",
             "object": {
               "body": {
                 "closes_grant_id": "bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7",
                 "grant_id": "bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7",
                 "invocation_id": "932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79",
                 "outcome": "executed",
-                "receipt_sha256": "69e3b903fa1e761809f649843a2fd2723117802ad22a7bfb29726dc420a1aa75",
-                "recorded_at": 1795220050,
+                "receipt_sha256": "dc60fb0c18ba6f6430a95a2fe02abd1ce21c4d9a0532f2ed911014fd5b350e40",
+                "recorded_at": 1795220060,
                 "settlements": [
                   {
                     "account": "own",
@@ -562,17 +562,17 @@
               "journal_id": "07e55cc10a2033a978ed13f2b2ba6ee3201ae397615a78ce3b7a7088dd7f6ca2",
               "kind": "settlement",
               "pos": 2,
-              "prev_commitment": "d577e12446cd3d915d1ec5d2e94a212ca4543b9717516024feee56cfe4041053",
+              "prev_commitment": "aa32834a3d0f00ae42720d4478ff03089c3df0289351e2340f38917f62e1a206",
               "type": "seallink-journal-entry/1"
             },
-            "object_id": "ab62858c391ce182deeb5ace21b36429f92b91f0971e289ab18d1fcad47eec06",
+            "object_id": "a3e3f66f1fe5a57d78871b62a09811343538f2d81fa64c0cf0f09c0bc444c0d3",
             "schema": "schemas/invocation.schema.json#/$defs/JournalEntry"
           }
         }
       ],
       "receipt": {
-        "canonical_jcs": "{\"payload\":{\"action\":\"agent/tool\",\"executor_name\":\"id/station-a\",\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"invocation_id\":\"932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79\",\"network\":\"main\",\"outcome\":\"executed\",\"recorded_at\":1795220050,\"result_sha256\":\"7975eebac87e84bd0713f353e98dc46481932d01be5925b10b91c103239c8fc3\",\"settlements\":[{\"account\":\"own\",\"kind\":\"seallink/count\",\"released\":\"0\",\"reserved\":\"1\",\"resource\":\"station:id/station-a:tools\",\"settled\":\"1\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"row\",\"kind\":\"seallink/count\",\"released\":\"0\",\"reserved\":\"1\",\"resource\":\"station:id/station-a:tools\",\"row_ordinal\":1,\"settled\":\"1\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"own\",\"kind\":\"seallink/bytes\",\"released\":\"64296\",\"reserved\":\"65536\",\"resource\":\"station:fleet:tools\",\"settled\":\"1240\",\"unit\":\"bytes\",\"window\":\"term\"},{\"account\":\"row\",\"kind\":\"seallink/bytes\",\"released\":\"64296\",\"reserved\":\"65536\",\"resource\":\"station:fleet:tools\",\"row_ordinal\":1,\"settled\":\"1240\",\"unit\":\"bytes\",\"window\":\"term\"}],\"tip_hash\":\"a47486b303d37ef3b3e4ca1e8bc11be19885e04181379bd8f614866c6c526c4e\",\"tip_height\":750110,\"type\":\"seallink-receipt/1\"},\"signatures\":{\"policy\":{\"m\":1,\"pks\":[\"4e8816a05d7cb39e0a339f1f564f211653704b48d4e031cc0f401725e0fda188\"]},\"sigs\":[{\"pk\":\"4e8816a05d7cb39e0a339f1f564f211653704b48d4e031cc0f401725e0fda188\",\"sig\":\"ab232388d454580ccd26f9399737dee878eddaa654a78c1b596d13581086309189a9365b0a39615f9bf09c310180c1101d0eb5d56721a24eab663d0df18078bf\"}]}}",
-        "content_addr": "69e3b903fa1e761809f649843a2fd2723117802ad22a7bfb29726dc420a1aa75",
+        "canonical_jcs": "{\"payload\":{\"action\":\"agent/tool\",\"executor_name\":\"id/station-a\",\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"grant_id\":\"bee345185bef01721b6be411865701e29dd90e9adca847f10c909c6af8e9f2f7\",\"invocation_id\":\"932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79\",\"network\":\"main\",\"outcome\":\"executed\",\"recorded_at\":1795220060,\"result_sha256\":\"7975eebac87e84bd0713f353e98dc46481932d01be5925b10b91c103239c8fc3\",\"settlements\":[{\"account\":\"own\",\"kind\":\"seallink/count\",\"released\":\"0\",\"reserved\":\"1\",\"resource\":\"station:id/station-a:tools\",\"settled\":\"1\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"row\",\"kind\":\"seallink/count\",\"released\":\"0\",\"reserved\":\"1\",\"resource\":\"station:id/station-a:tools\",\"row_ordinal\":1,\"settled\":\"1\",\"unit\":\"calls\",\"window\":\"term\"},{\"account\":\"own\",\"kind\":\"seallink/bytes\",\"released\":\"64296\",\"reserved\":\"65536\",\"resource\":\"station:fleet:tools\",\"settled\":\"1240\",\"unit\":\"bytes\",\"window\":\"term\"},{\"account\":\"row\",\"kind\":\"seallink/bytes\",\"released\":\"64296\",\"reserved\":\"65536\",\"resource\":\"station:fleet:tools\",\"row_ordinal\":1,\"settled\":\"1240\",\"unit\":\"bytes\",\"window\":\"term\"}],\"tip_hash\":\"84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059\",\"tip_height\":750111,\"type\":\"seallink-receipt/1\"},\"signatures\":{\"policy\":{\"m\":1,\"pks\":[\"4e8816a05d7cb39e0a339f1f564f211653704b48d4e031cc0f401725e0fda188\"]},\"sigs\":[{\"pk\":\"4e8816a05d7cb39e0a339f1f564f211653704b48d4e031cc0f401725e0fda188\",\"sig\":\"69c6ea1e95fdb489b58b97d750e70c5c315154ef325ce385328c0e521aa9350a5b961aaeb47fd4f04fb518eebe0cf2dd27055c056ec14ceacdf06a6ff28b0423\"}]}}",
+        "content_addr": "dc60fb0c18ba6f6430a95a2fe02abd1ce21c4d9a0532f2ed911014fd5b350e40",
         "object": {
           "payload": {
             "action": "agent/tool",
@@ -582,7 +582,7 @@
             "invocation_id": "932a31869b81805a817fc7c997a2b6031bc98010ecd85e52496bc8965d789c79",
             "network": "main",
             "outcome": "executed",
-            "recorded_at": 1795220050,
+            "recorded_at": 1795220060,
             "result_sha256": "7975eebac87e84bd0713f353e98dc46481932d01be5925b10b91c103239c8fc3",
             "settlements": [
               {
@@ -628,8 +628,8 @@
                 "window": "term"
               }
             ],
-            "tip_hash": "a47486b303d37ef3b3e4ca1e8bc11be19885e04181379bd8f614866c6c526c4e",
-            "tip_height": 750110,
+            "tip_hash": "84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059",
+            "tip_height": 750111,
             "type": "seallink-receipt/1"
           },
           "signatures": {
@@ -642,14 +642,14 @@
             "sigs": [
               {
                 "pk": "4e8816a05d7cb39e0a339f1f564f211653704b48d4e031cc0f401725e0fda188",
-                "sig": "ab232388d454580ccd26f9399737dee878eddaa654a78c1b596d13581086309189a9365b0a39615f9bf09c310180c1101d0eb5d56721a24eab663d0df18078bf"
+                "sig": "69c6ea1e95fdb489b58b97d750e70c5c315154ef325ce385328c0e521aa9350a5b961aaeb47fd4f04fb518eebe0cf2dd27055c056ec14ceacdf06a6ff28b0423"
               }
             ]
           }
         },
-        "object_id": "76f1b618f7f92234088769619f6c4554f5f841d20f2d89a90d1ecc5bde32fe02",
+        "object_id": "45c3958c85ba3e70d103936b88080a490198b497d9928352efcde07a7944c791",
         "schema": "schemas/invocation.schema.json#/$defs/Receipt",
-        "signing_digest": "ebc3d2e1779fac3b68a39ab7470671a450bbe3c2ea683a6a90f78ba3499e5562"
+        "signing_digest": "48d632cf1b26e9bf0633b17bab57c1c75f0a68acb6b0693eb90d0b5c3214f452"
       },
       "result_object": {
         "canonical_jcs": "{\"exit_code\":0,\"output_bytes\":\"1240\",\"output_sha256\":\"ebb3cc77aa854c74035a918d6b8a012e2e8ea78037f8de783ede81bc16f04567\",\"tool_name\":\"pytest\"}",
@@ -719,10 +719,10 @@
         "schema": "schemas/invocation.schema.json#/$defs/Invocation",
         "signing_digest": "c951f4fe3f7a08c8d0d15fbd8812eb0fe5e010cce19f99636ab3cf8c5cec700a"
       },
-      "note": "Proves SPEC-06 §4 Step 3b recipient authentication executes BEFORE Step 3c cached-receipt lookup."
+      "note": "Proves SPEC-06 §4 Step 5.5 recipient authentication executes BEFORE Step 5.6 cached-receipt lookup."
     },
     "step_e_authenticated_replay_same_invocation_id": {
-      "cached_receipt_content_addr": "69e3b903fa1e761809f649843a2fd2723117802ad22a7bfb29726dc420a1aa75",
+      "cached_receipt_content_addr": "dc60fb0c18ba6f6430a95a2fe02abd1ce21c4d9a0532f2ed911014fd5b350e40",
       "expected_behavior": "RETURN_CACHED_RECEIPT_ZERO_SECOND_EFFECT",
       "expected_verdict": "ADMIT"
     },
@@ -1014,19 +1014,45 @@
     "subsequent_request_refusal": "GRANT_CLOSED"
   },
   "confirm_use_tx_patch": {
+    "best_header_height": 750111,
     "blocks": {
-      "a47486b303d37ef3b3e4ca1e8bc11be19885e04181379bd8f614866c6c526c4e": 750110
+      "84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059": 750111
     },
+    "comparison_peers": [
+      {
+        "hash_at_tip": "84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059",
+        "healthy": true,
+        "height": 750111,
+        "id": "observer-1"
+      }
+    ],
+    "now": 1795220060,
+    "observation_bracket": {
+      "consistent": true,
+      "end": {
+        "hash": "84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059",
+        "height": 750111
+      },
+      "start": {
+        "hash": "84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059",
+        "height": 750111
+      }
+    },
+    "tip_first_sight": 1795220055,
+    "tip_hash": "84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059",
+    "tip_header_time": 1795220050,
+    "tip_height": 750111,
+    "tip_median_time_past": 1795220050,
     "txs": {
       "f686ffb8f3cd5781e5d8c78801a331d6e71e0be7f847c62788b295be3272a2bb": {
-        "block_hash": "a47486b303d37ef3b3e4ca1e8bc11be19885e04181379bd8f614866c6c526c4e",
-        "block_time": 1795220040,
-        "confirmed_height": 750110,
+        "block_hash": "84c568c83f205883e37c6c93e8dec11c64090d9467d5be90ef76dcfb4da38059",
+        "block_time": 1795220050,
+        "confirmed_height": 750111,
         "mempool": false
       }
     }
   },
-  "description": "Executable RFC 8448-style trace: parent delegation with 2 groups sharing 2-unit pools (R8.5 & R8.6 positive/negative), atomic dual-account (own + row) multi-quota reservation/settlement & rollback, acyclic single-use branch-0 execution (0x11), crash-in-effect-window uncertain recovery across journal reconstruction, Step 3b auth-before-cache check, authenticated replay idempotency, new-nonce replay refusal, and issuer branch-1 revocation.",
+  "description": "Executable RFC 8448-style trace: parent delegation with 2 groups sharing 2-unit pools (R8.5 & R8.6 positive/negative), atomic dual-account (own + row) multi-quota reservation/settlement & rollback, acyclic single-use branch-0 execution (0x11), crash-in-effect-window uncertain recovery across journal reconstruction, Step 5.5 auth-before-cache check, authenticated replay idempotency, new-nonce replay refusal, and issuer branch-1 revocation.",
   "initial_chain_state": {
     "best_header_height": 750110,
     "blocks": {

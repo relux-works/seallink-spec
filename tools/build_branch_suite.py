@@ -152,10 +152,11 @@ def _build_delegation_base(
     c2_env, c2_id, c2_itx, c2_stx, c2_spol = make_child(2, c2_max_calls, w1_k, "revocable")
 
     def make_inv(cid: str, itx: str, rec_k: dict[str, Any], nonce_lbl: str) -> dict[str, Any]:
+        raw_in = f'{{"cmd":"pytest","nonce":"{nonce_lbl}"}}'.encode("utf-8")
         return sl.sign_envelope(
             {
                 "action": "agent/tool",
-                "arguments": {"input_sha256": _h32(f"args-{nonce_lbl}"), "max_output_bytes": "1024", "tool_name": "pytest"},
+                "arguments": {"input_sha256": sl.sha256(raw_in).hex(), "max_output_bytes": "1024", "resource_path": "/workspace/tests", "tool_name": "pytest"},
                 "executor": {"key": exec_k["xonly"], "name": "id/station-a"},
                 "exp": 1795221000,
                 "genesis": GENESIS_MAIN,
@@ -168,6 +169,9 @@ def _build_delegation_base(
             },
             [rec_k["sk"]],
         )
+
+    def make_raw_input_hex(nonce_lbl: str) -> str:
+        return f'{{"cmd":"pytest","nonce":"{nonce_lbl}"}}'.encode("utf-8").hex()
 
     c1_iss_opret = sl.encode_opreturn(
         0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(c1_env), "grant_id": c1_id, "type": "seallink-issuance/1"}).hex()
@@ -236,8 +240,10 @@ def _build_delegation_base(
         "c2_spol": c2_spol,
         "row_coin_pol": row_coin_pol,
         "make_inv": make_inv,
+        "make_raw_input_hex": make_raw_input_hex,
         "chain": chain,
         "executor_cfg": {
+            "actions": ["agent/tool"],
             "key": exec_k["xonly"],
             "name": "id/station-a",
             "station_slot_bindings": {"station:id/station-a:tools": [{"name": "id/org-treasury", "owner_policy": org_owner_pol, "registration": org_reg}]},
@@ -400,10 +406,10 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "journal": db["journal"],
             "executor_cfg": db["executor_cfg"],
             "steps": [
-                {"label": "row1-call1", "invocation": inv_r1_1, "bundle": {"grants": [db["parent_env"], db["c1_env"]]}, "want_verdict": "ADMIT", "want_refusal": None},
-                {"label": "row2-call1", "invocation": inv_r2_1, "bundle": {"grants": [db["parent_env"], db["c2_env"]]}, "want_verdict": "ADMIT", "want_refusal": None},
-                {"label": "row2-call2", "invocation": inv_r2_2, "bundle": {"grants": [db["parent_env"], db["c2_env"]]}, "want_verdict": "ADMIT", "want_refusal": None},
-                {"label": "row2-call3-exceed", "invocation": inv_r2_3, "bundle": {"grants": [db["parent_env"], db["c2_env"]]}, "want_verdict": "REFUSE", "want_refusal": "QUOTA_EXCEEDED"},
+                {"label": "row1-call1", "invocation": inv_r1_1, "bundle": {"grants": [db["parent_env"], db["c1_env"]]}, "raw_input_hex": db["make_raw_input_hex"]("sib-r1-1"), "executed_resource_path": "/workspace/tests", "want_verdict": "ADMIT", "want_refusal": None},
+                {"label": "row2-call1", "invocation": inv_r2_1, "bundle": {"grants": [db["parent_env"], db["c2_env"]]}, "raw_input_hex": db["make_raw_input_hex"]("sib-r2-1"), "executed_resource_path": "/workspace/tests", "want_verdict": "ADMIT", "want_refusal": None},
+                {"label": "row2-call2", "invocation": inv_r2_2, "bundle": {"grants": [db["parent_env"], db["c2_env"]]}, "raw_input_hex": db["make_raw_input_hex"]("sib-r2-2"), "executed_resource_path": "/workspace/tests", "want_verdict": "ADMIT", "want_refusal": None},
+                {"label": "row2-call3-exceed", "invocation": inv_r2_3, "bundle": {"grants": [db["parent_env"], db["c2_env"]]}, "raw_input_hex": db["make_raw_input_hex"]("sib-r2-3"), "executed_resource_path": "/workspace/tests", "want_verdict": "REFUSE", "want_refusal": "QUOTA_EXCEEDED"},
             ],
             "check_balances": [
                 {"scope": f"own:{db['c1_id']}", "qkey": q_calls_k, "bucket_id": "term", "expected": 1},
@@ -1461,10 +1467,11 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         "name": "id/alice",
         "policy_sha256": sv._policy_sha256({"m": 1, "pks": [fx_rc["_keys"]["alice_gr"]["xonly"]]}),
         "registration": fx_rc["_alice_reg"],
+        "retired_before_height": 749995,
         "role": "grant",
         "subject_kind": "role",
     }
-    fx_rc["journal"]["closures"] = {sv._closure_subject_key(rc_subj): {"cause": "NAME_ROLE_CHANGED", "subject": rc_subj}}
+    fx_rc["journal"]["closures"] = {sv._closure_subject_key(rc_subj, cause="NAME_ROLE_CHANGED"): {"cause": "NAME_ROLE_CHANGED", "subject": rc_subj}}
     add("branch-inv-journal-role-changed-closure", ["SL-IDEN-004", "SL-GRNT-014"], "invocation", fx_rc, "REFUSE", "NAME_ROLE_CHANGED",
         "Durable journal policy-scoped issuer-role closure MUST immediately refuse NAME_ROLE_CHANGED.")
     fx_sc = rm._base_invocation_fixture()
@@ -1490,6 +1497,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     # Framework contract checks (ALL 6 branches!)
     def _fw_contract_fx(*, omit_fw: bool = False, wrong_fw_id: bool = False, nested_fw: bool = False, no_fw_seal: bool = False, spent_fw_seal: bool = False, grant_outside_cw: bool = False) -> dict[str, Any]:
         fx = rm._base_invocation_fixture()
+        fw_p1_k = fx["_keys"]["alice_gr"]
+        fw_p2_k = fx["_keys"]["agent_req"]
         fw_seal_pol = {"kind": "key", "pk": p1_k["comp"]}
         fw_seal_tx = _h32(f"fw-stx-{spent_fw_seal}")
         fw_obj: dict[str, Any] = {
@@ -1499,8 +1508,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "machine_clause_indices": [],
             "network": "main",
             "parties": [
-                {"party_id": "p1", "role": "buyer", "signing_policy": {"m": 1, "pks": [p1_k["xonly"]]}},
-                {"party_id": "p2", "role": "seller", "signing_policy": {"m": 1, "pks": [p2_k["xonly"]]}},
+                {"party_id": "p1", "role": "buyer", "signing_policy": {"m": 1, "pks": [fw_p1_k["xonly"]]}},
+                {"party_id": "p2", "role": "seller", "signing_policy": {"m": 1, "pks": [fw_p2_k["xonly"]]}},
             ],
             "profile": "seallink/framework-v1",
             "type": "seallink-contract/1",
@@ -1520,8 +1529,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "machine_clause_indices": [0],
             "network": "main",
             "parties": [
-                {"party_id": "p1", "role": "buyer", "signing_policy": {"m": 1, "pks": [p1_k["xonly"]]}},
-                {"party_id": "p2", "role": "seller", "signing_policy": {"m": 1, "pks": [p2_k["xonly"]]}},
+                {"party_id": "p1", "role": "buyer", "signing_policy": {"m": 1, "pks": [fw_p1_k["xonly"]]}},
+                {"party_id": "p2", "role": "seller", "signing_policy": {"m": 1, "pks": [fw_p2_k["xonly"]]}},
             ],
             "profile": "seallink/sub-v1",
             "seal": {"script_policy": c_seal_pol, "txid": c_seal_tx, "vout": 0},
@@ -1529,8 +1538,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "window": {"not_before_height": 750050 if grant_outside_cw else 749000, "not_after_height": 760000},
         }
         cid_sub = sl.object_id(c_sub)
-        a1 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa1"), "party_id": "p1", "party_role": "buyer", "target_id": cid_sub, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p1_k["sk"]])
-        a2 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa2"), "party_id": "p2", "party_role": "seller", "target_id": cid_sub, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p2_k["sk"]])
+        a1 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa1"), "party_id": "p1", "party_role": "buyer", "target_id": cid_sub, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fw_p1_k["sk"]])
+        a2 = sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa2"), "party_id": "p2", "party_role": "seller", "target_id": cid_sub, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fw_p2_k["sk"]])
         gp = copy.deepcopy(fx["bundle"]["grants"][0]["payload"])
         gp["contract_id"] = cid_sub
         g_new = sl.sign_envelope(gp, [fx["_keys"]["alice_gr"]["sk"]])
@@ -1544,8 +1553,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             fx["bundle"]["framework_contract"] = fw_obj
             fw_id_ok = sl.object_id(fw_obj)
             fw_assents = [
-                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa-fw1"), "party_id": "p1", "party_role": "buyer", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p1_k["sk"]]),
-                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa-fw2"), "party_id": "p2", "party_role": "seller", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [p2_k["sk"]]),
+                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa-fw1"), "party_id": "p1", "party_role": "buyer", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fw_p1_k["sk"]]),
+                sl.sign_envelope({"expires_at": 1795400000, "genesis": GENESIS_MAIN, "issued_at": 1795219000, "network": "main", "nonce": _h32("fwa-fw2"), "party_id": "p2", "party_role": "seller", "target_id": fw_id_ok, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fw_p2_k["sk"]]),
             ]
             fx["bundle"]["framework_assents"] = fw_assents
             rm.attach_assent_anchors(fx["chain"], fx["bundle"], fw_assents, anchor_height=749500, anchor_key="framework_assent_anchors", tag="fw-parent-aa")
@@ -1556,8 +1565,15 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         fx["chain"]["txs"][fx["invocation"]["payload"]["proof_path"][0]["issuance_txid"]]["opreturn_hex"] = sl.encode_opreturn(
             0x01, sl.signing_digest({"contract_id": cid_sub, "genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_new), "grant_id": gid_new, "type": "seallink-issuance/1"}).hex()
         ).hex()
-        fx["chain"]["txs"][c_seal_tx] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_seal_pol)}}}
-        fx["chain"]["txs"][fw_seal_tx] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_seal_pol), **({"spent_by_txid": _h32("fw-spent")} if spent_fw_seal else {})}}}
+        # D22-FIX-17: Confirm contract & framework seals at 749000 (MTP 1795218980 <= issued_at 1795219000) and materialize spend tx when spent_fw_seal=True!
+        fx["chain"]["txs"][c_seal_tx] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_seal_pol)}}}
+        fx["chain"]["txs"][fw_seal_tx] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_seal_pol), **({"spent_by_txid": _h32("fw-spent")} if spent_fw_seal else {})}}}
+        if spent_fw_seal:
+            fx["chain"]["txs"][_h32("fw-spent")] = {
+                "confirmed_height": 749997,
+                "inputs": [rm.make_policy_input(fw_seal_tx, 0, fw_seal_pol)],
+                "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_seal_pol), "value_sat": 990000}},
+            }
         return fx
 
     for cid_fw, kw_fw, want_fw, note_fw in [
@@ -1798,7 +1814,7 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             "bundle": {"grants": [g_env], "origin_bundle": ow["origin_bundle"]},
             "chain": ow["chain"],
             "journal": {"journal_id": _h32("agm-jid")},
-            "executor_cfg": {"key": exec_k["xonly"], "name": "id/agent-host", "pinned_ward_origin_id": oid_q},
+            "executor_cfg": {"actions": ["agent/guardian-message"], "key": exec_k["xonly"], "name": "id/agent-host", "pinned_ward_origin_id": oid_q},
             "trusted_origin_issuer_pins": ow["trusted_origin_issuer_pins"],
         }
         if wrong_raw_msg:
@@ -2196,15 +2212,16 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     g_cs = sl.sign_envelope(gp_cs, [fx_cs["_keys"]["alice_gr"]["sk"]])
     gid_cs = sl.object_id(gp_cs)
     itx_cs = _h32("itx-cseal-spent")
-    fx_cs["chain"]["txs"][c_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_seal_pol), "spent_by_txid": c_seal_spend}}}
-    fx_cs["chain"]["txs"][c_seal_spend] = {"confirmed_height": 749997, "outputs": {}}
+    # D22-FIX-17: Confirm contract seal at 749000 (MTP 1795218980 <= issued_at 1795219000), link spend input, and omit non-normative assent_content_addrs from seallink-issuance/1!
+    fx_cs["chain"]["txs"][c_seal_tx] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_seal_pol), "spent_by_txid": c_seal_spend}}}
+    fx_cs["chain"]["txs"][c_seal_spend] = {"confirmed_height": 749997, "inputs": [rm.make_policy_input(c_seal_tx, 0, c_seal_pol)], "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_seal_pol), "value_sat": 990000}}}
     # Remove default alice-iss-tx so seal_tx:1 has ONE unique confirmed spender (itx_cs), avoiding double-spend!
     fx_cs["chain"]["txs"].pop(fx_cs["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
     fx_cs["chain"]["txs"][gp_cs["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = itx_cs
     fx_cs["chain"]["txs"][itx_cs] = {
         "confirmed_height": 749996,
         "inputs": [sv.make_segwit_input(gp_cs["revocation"]["seal"]["txid"], 1)],
-        "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"assent_content_addrs": sorted([sl.content_addr(a_c1), sl.content_addr(a_c2)]), "contract_id": cid_br, "genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_cs), "grant_id": gid_cs, "type": "seallink-issuance/1"}).hex()).hex(),
+        "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"contract_id": cid_br, "genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_cs), "grant_id": gid_cs, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},
     }
     inv_cs = sl.sign_envelope(
@@ -2231,7 +2248,10 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     g_nn = sl.sign_envelope(gp_nn, [fx_nn["_keys"]["alice_gr"]["sk"]])
     gid_nn = sl.object_id(gp_nn)
     itx_nn = _h32("itx-rcpt-nonostr")
-    orig_itx_h = fx_nn["chain"]["txs"][fx_nn["invocation"]["payload"]["proof_path"][0]["issuance_txid"]]["confirmed_height"]
+    orig_itx_id_nn = fx_nn["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    orig_itx_h = fx_nn["chain"]["txs"][orig_itx_id_nn]["confirmed_height"]
+    fx_nn["chain"]["txs"].pop(orig_itx_id_nn, None)
+    fx_nn["chain"]["txs"][gp_nn["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = itx_nn
     fx_nn["chain"]["txs"][itx_nn] = {
         "confirmed_height": orig_itx_h,
         "inputs": [sv.make_segwit_input(gp_nn["revocation"]["seal"]["txid"], 1)],

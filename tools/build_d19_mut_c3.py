@@ -700,12 +700,12 @@ def add_cases(add: Callable[..., None]) -> None:
     # =========================================================================
     # SECTION 3: _check_b2_onchain_invariant (#3-5, #35) & _check_b2_step3_activated_onchain (#36, #38-39, #139, #141)
     # =========================================================================
-    # 3.1 #3 (L5025 if idx > 0 -> >=): u[0].h=749400, u[1]=T_offer(749450), u[2](h=700000, unavailable) -> baseline INCOMPLETE, mutant invalid (ADMIT B_1)!
+    # 3.1 #3 (L5025 if idx > 0 -> >=): u[0].h=749400, u[1]=T_offer(749450), u[2](h=749480, unavailable) -> baseline INCOMPLETE, mutant invalid (ADMIT B_1)!
     rb_3 = bd11._build_autonomous_origin_rebind_fixture("mc3-b2inv3", h_offer=749450, h_13=749500, h_act=None, tip_h=749700)
     b2_u3 = rb_3["chain"]["names"]["id/alice-v2"]["updates"]
     b2_u3.append(
         _name_upd(
-            "id/alice-v2", rb_3["_b2_pol"], {}, txid=_h32("b2inv3-u2"), height=700000,
+            "id/alice-v2", rb_3["_b2_pol"], {}, txid=_h32("b2inv3-u2"), height=749480,
             prev_txid=b2_u3[-1]["txid"], prev_pol={"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20},
         )
     )
@@ -747,15 +747,29 @@ def add_cases(add: Callable[..., None]) -> None:
     )
 
     # 3.3 #5 (L5037 if idx > 0 -> >=): u[0](unknown_unspent_spk) -> u[1](b2_pol, no prev_input -> script_unsupported) -> u[2]=T_offer(b2_pol)
+    # D22-FIX-17: Make u[0] output_script_hex, unknown_unspent_spk, and self-funded NAME_NEW share the exact same spk_u5_0!
     rb_5 = bd11._build_autonomous_origin_rebind_fixture("mc3-b2inv5", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700)
     b2_reg5 = rb_5["_b2"]["registration"]
     t_off5 = rb_5["_t_offer_txid"]
     u_mid5 = _h32("b2inv5-mid")
+    pol_u5_0 = {"kind": "key", "pk": _kp("b2inv5-u0")["comp"]}
+    spk_u5_0 = _spk_hex(pol_u5_0)
+    nn_u5_tx = _h32("b2inv5-nn")
+    b2_u5_0_scr = sl.encode_name_output("NAME_FIRSTUPDATE", bytes.fromhex(spk_u5_0), name=b"id/alice-v2", rand=b"\x07" * 20, value=b"{}").hex()
+    rb_5["chain"]["txs"][nn_u5_tx] = {
+        "confirmed_height": 749380,
+        "outputs": {"0": {"script_pubkey_hex": sl.encode_name_output("NAME_NEW", bytes.fromhex(spk_u5_0), hash20=sl.hash160(b"\x07" * 20 + b"id/alice-v2")).hex(), "spent_by_txid": b2_reg5["txid"]}},
+    }
+    rb_5["chain"]["txs"][b2_reg5["txid"]] = {
+        "confirmed_height": 749400,
+        "inputs": [rm.make_policy_input(nn_u5_tx, 0, pol_u5_0)],
+        "outputs": {"0": {"script_pubkey_hex": b2_u5_0_scr}},
+    }
     b2_u5 = [
         {
             "confirmed_height": 749400, "firstupdate_self_funded": True, "op": "NAME_FIRSTUPDATE",
-            "output_script_hex": sl.encode_name_output("NAME_FIRSTUPDATE", bytes.fromhex(_spk_hex(rb_5["_b2_pol"])), name=b"id/alice-v2", rand=b"\x07" * 20, value=b"{}").hex(),
-            "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}, "txid": b2_reg5["txid"], "vout": 0,
+            "output_script_hex": b2_u5_0_scr,
+            "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": spk_u5_0}, "txid": b2_reg5["txid"], "vout": 0,
         },
         {
             "confirmed_height": 749420, "op": "NAME_UPDATE",
@@ -832,24 +846,18 @@ def add_cases(add: Callable[..., None]) -> None:
         "Non-SIGHASH_ALL Step-3 link.origin on B_2 followed by clean renewal MUST NOT activate B_2 (kills both L5103 and->or mutants).",
     )
 
-    # 3.7 #139 (L5083 pass): Post-maturity truncation at first_error_height=749650 + Step-3 at 749650 + max_automaton_steps=2 + cand_fin seq=99!
+    # 3.7 #139 (D22-FIX-17, SPEC-04:256,264): Post-maturity truncation on active B_2 at first_error_height=749650 == h_act with valid cand_fin MUST refuse ORIGIN_STATUS_INCOMPLETE!
     rb_139 = bd11._build_autonomous_origin_rebind_fixture("mc3-s3-139", h_offer=749450, h_13=749500, h_act=749650, tip_h=749800)
     rb_139["chain"]["names"]["id/alice-v2"]["history_truncated"] = True
     rb_139["chain"]["names"]["id/alice-v2"]["first_error_height"] = 749650
-    b2_bad139 = {**rb_139["_b2"], "seq": 99}
-    b2_bad139_id = sl.object_id(b2_bad139)
-    op13_139 = sl.encode_opreturn(0x13, b2_bad139_id, b2_reg_txid_hex=b2_bad139["registration"]["txid"], b2_reg_vout=0, delay_blocks=144).hex()
-    rb_139["chain"]["names"]["id/alice-v1"]["updates"][-1]["opreturn_hex"] = op13_139
-    rb_139["chain"]["txs"][rb_139["_t_rebind_txid"]]["opreturn_hex"] = op13_139
-    rb_139["origin_bundle"]["voluntary_rebind_bindings"] = [b2_bad139]
     add(
         "d19-mc3-s3-truncated-at-act-height-step-budget",
         ["SL-ORIG-017"],
         "origin_status",
         {"chain": rb_139["chain"], "max_automaton_steps": 2, "origin_bundle": rb_139["origin_bundle"], "trusted_origin_issuer_pins": rb_139["trusted_origin_issuer_pins"]},
         "REFUSE",
-        "ORIGIN_BINDING_INVALID",
-        "Truncated B_2 at first_error_height==h_act returns False at L5083 without consuming step 3, reaching L6616 ORIGIN_BINDING_INVALID (mutant exhausts step budget -> ORIGIN_STATUS_INCOMPLETE).",
+        "ORIGIN_STATUS_INCOMPLETE",
+        "D22-FIX-17 (SPEC-04:256,264): Truncated active B_2 at first_error_height==h_act MUST refuse ORIGIN_STATUS_INCOMPLETE.",
     )
 
     # 3.8 #141 (L5094 pass): Post-maturity Step-3 activation at exact expiry gap (prev_h + 36000) -> ORIGIN_BINDING_INVALID!
@@ -1176,6 +1184,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # 6.2 #60 (L5957 or->and), #85 (L6625 or->and), #157 & #172 (L6626): Forward-only 0x15 on idx>=1 of final active B_1 -> ORIGIN_STATUS_INCOMPLETE!
     rb_60 = bd11._build_autonomous_origin_rebind_fixture("mc3-idx60", h_offer=749450, h_13=749500, h_act=None, tip_h=749700)
     rb_60["chain"]["names"]["id/alice-v1"]["updates"].pop()
+    rb_60["chain"]["txs"].pop(rb_60["_t_rebind_txid"], None)
     rb_60["origin_bundle"]["voluntary_rebind_bindings"] = []
     b1_u60 = rb_60["chain"]["names"]["id/alice-v1"]["updates"]
     b1_u60.append(_name_upd("id/alice-v1", rb_60["_b1_pol"], {}, txid=_h32("idx60-fwd"), height=749500, prev_txid=b1_u60[-1]["txid"], prev_pol=rb_60["_b1_pol"], opreturn_hex=_fwd_0x15("idx60")))
@@ -1252,7 +1261,10 @@ def add_cases(add: Callable[..., None]) -> None:
     rb_8["chain"]["txs"][b3_reb8] = {
         "confirmed_height": 749700, "version": 0x7100,
         "inputs": [rm.make_policy_input(u_b2l8["txid"], 0, rb_8["_b2_pol"]), rm.make_policy_input(b3_off8, 1, b3_pol8)],
-        "opreturn_hex": op13_8, "outputs": {},
+        "outputs": {
+            "0": {"script_pubkey_hex": rb_8["chain"]["names"]["id/alice-v2"]["updates"][-1]["output_script_hex"]},
+            "1": {"script_pubkey_hex": op13_8, "value_sat": 0},
+        },
     }
     rb_8["origin_bundle"]["voluntary_rebind_bindings"].append(b3_obj8)
     add(
@@ -1265,7 +1277,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "D20-FIX-02(d): seen_binding_regs cap is decoupled from max_automaton_steps; exceeding max_automaton_steps=2 on 2-hop 0x13 MUST fail closed ORIGIN_STATUS_INCOMPLETE (zero split-brain).",
     )
 
-    # 6.5 #9 (L6000 h_b2tx > h_13 -> >=): Missing b2_nrec, but b2_reg tx confirmed at EXACT h_13 with NAME_FIRSTUPDATE output -> ORIGIN_STATUS_INCOMPLETE!
+    # 6.5 #9 (D22-FIX-17, L6903 h_b2tx >= h_13 -> >): Missing b2_nrec, but b2_reg tx confirmed at EXACT h_13 -> cannot have T_offer < h_13 -> inert (ADMIT_AUTONOMOUS on B_1)!
     rb_9 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-9", h_offer=749450, h_13=749500, h_act=None, tip_h=749700)
     b2_reg_tx9 = rb_9["_b2"]["registration"]["txid"]
     fu_spk9 = rb_9["chain"]["names"]["id/alice-v2"]["updates"][0]["output_script_hex"]
@@ -1276,10 +1288,10 @@ def add_cases(add: Callable[..., None]) -> None:
         "d19-mc3-v13-missing-b2nrec-same-height-fu-incomplete",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_9["chain"], "origin_bundle": rb_9["origin_bundle"], "trusted_origin_issuer_pins": rb_9["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "Missing b2_nrec with b2_reg tx confirmed at h_b2tx == h_13 and NAME_FIRSTUPDATE output MUST fail closed ORIGIN_STATUS_INCOMPLETE (L6000).",
+        {"chain": rb_9["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_9["origin_bundle"], "trusted_origin_issuer_pins": rb_9["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D22-FIX-17 (SPEC-04:241,244): Missing b2_nrec with b2_reg NAME_FIRSTUPDATE confirmed at h_b2tx == h_13 cannot have any T_offer < h_13 and MUST be deterministically inert (kills L6903 >= -> >).",
     )
 
     # 6.6 #10 (L6020 <= h_13 -> <): u_1(749420, unavailable) -> u_2=T_offer(749450) -> u_3(h_13, bad_pol) -> baseline rejected at L6124 (ADMIT B_1), mutant hits L5038 INCOMPLETE!
@@ -1304,18 +1316,19 @@ def add_cases(add: Callable[..., None]) -> None:
         "B_2 owner_policy change at exact h == h_13 MUST be included in b2_upds (L6020) and deterministically reject 0x13 before invariant check.",
     )
 
-    # 6.7 #11 (L6024 b2_fu.h > h_13 -> >=): b2_fu at exact h_13 followed by T_offer at h_offer < h_13 with unavailable authorship -> baseline INCOMPLETE, mutant rejected (ADMIT B_1)!
+    # 6.7 #11 (D22-FIX-17): Monotonic b2_fu and T_offer both at exact h_13 -> T_offer not strictly < h_13 -> deterministically inert (ADMIT_AUTONOMOUS on B_1)!
     rb_11 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-11", h_offer=749450, h_13=749500, h_act=None, tip_h=749700)
     rb_11["chain"]["names"]["id/alice-v2"]["updates"][0]["confirmed_height"] = 749500
-    rb_11["chain"]["names"]["id/alice-v2"]["updates"][1]["prev_input"]["witness_policy"] = {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}
+    rb_11["chain"]["names"]["id/alice-v2"]["updates"][1]["confirmed_height"] = 749500
+    rb_11["chain"]["txs"][rb_11["_t_offer_txid"]]["confirmed_height"] = 749500
     add(
         "d19-mc3-v13-b2-fu-exact-h13-incomplete",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_11["chain"], "origin_bundle": rb_11["origin_bundle"], "trusted_origin_issuer_pins": rb_11["trusted_origin_issuer_pins"]},
-        "REFUSE",
-        "ORIGIN_STATUS_INCOMPLETE",
-        "b2_fu at exact confirmed_height == h_13 passes L6024 and fails closed ORIGIN_STATUS_INCOMPLETE on unavailable T_offer.",
+        {"chain": rb_11["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_11["origin_bundle"], "trusted_origin_issuer_pins": rb_11["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS",
+        None,
+        "D22-FIX-17: Monotonic b2_fu and T_offer confirmed at exact h_13 (no T_offer < h_13) MUST be deterministically inert, keeping B_1 active.",
     )
 
     # 6.8 #12 (L6088 pvout < 0 -> <=): Consent outpoint at vout == 0 on T_offer -> ADMIT id/alice-v2!
@@ -1347,6 +1360,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # 6.9 #62 (L6026), #65 (L6067), #66 (L6069), #67 (L6109): Isolated 0x13 on-chain validation rejects -> ADMIT staying on B_1!
     rb_62 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-62", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700)
     rb_62["chain"]["names"]["id/alice-v1"]["updates"][-1]["version"] = 2
+    rb_62["chain"]["txs"][rb_62["_t_rebind_txid"]]["version"] = 2
     add(
         "d19-mc3-v13-u13-version2-rejected",
         ["SL-ORIG-017"],
@@ -1354,7 +1368,8 @@ def add_cases(add: Callable[..., None]) -> None:
         {"chain": rb_62["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_62["origin_bundle"], "trusted_origin_issuer_pins": rb_62["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "0x13 name update with version=2 (!= 0x7100) MUST be rejected by L6026 while keeping B_1 active.",
+        "D22-FIX-17: Consistent malformed-chain 0x13 update with version=2 (!= 0x7100) on BOTH names[] and txs[] MUST be rejected while keeping B_1 active.",
+        allow_malformed_chain=True,
     )
 
     rb_63 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-63", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700, rotate_b1_before_13=True)
@@ -1426,6 +1441,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # 7.1 #147 & #165 (L6166): Phase 4b _apply_0x10_cancel_rec returns INCOMPLETE via future unavailable update BEFORE u_10 at eval_h == h_r!
     rb_147 = bd11._build_autonomous_origin_rebind_fixture("mc3-ap147", h_offer=749450, h_13=749500, h_act=None, tip_h=749900)
     rb_147["chain"]["names"]["id/alice-v1"]["updates"].pop()
+    rb_147["chain"]["txs"].pop(rb_147["_t_rebind_txid"], None)
     rb_147["origin_bundle"]["voluntary_rebind_bindings"] = []
     _, cid_147, _ = _attach_0x0c_recovery(rb_147, "ap147", rec_name="id/alice-rec-147", rec_pol={"kind": "key", "pk": _kp("ap147-r")["comp"]}, h_r=749600, h_fu=749580, h_self=749590)
     b1_u147 = rb_147["chain"]["names"]["id/alice-v1"]["updates"]
@@ -1568,6 +1584,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # 8.4 #151 & #167 (L6268): Truncated B_1 at first_error_height=749743==win_end during pending_rec + earlier 0x10 cancel with assert_binding_id==cand_id!
     rb_151 = bd11._build_autonomous_origin_rebind_fixture("mc3-pr151", h_offer=749450, h_13=749500, h_act=None, tip_h=749900)
     rb_151["chain"]["names"]["id/alice-v1"]["updates"].pop()
+    rb_151["chain"]["txs"].pop(rb_151["_t_rebind_txid"], None)
     rb_151["origin_bundle"]["voluntary_rebind_bindings"] = []
     _, cid_151, _ = _attach_0x0c_recovery(rb_151, "pr151", rec_name="id/alice-rec-151", rec_pol={"kind": "key", "pk": _kp("pr151-r")["comp"]}, h_r=749600, h_fu=749580, h_self=749590)
     b1_u151 = rb_151["chain"]["names"]["id/alice-v1"]["updates"]
@@ -1587,6 +1604,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # 8.5 #14 (L6270 uh <= win_end -> <): Unavailable update on B_1 at EXACT uh == win_end (749743) during pending_rec + 0x10 at 749650 + assert_binding_id==cand_id!
     rb_14 = bd11._build_autonomous_origin_rebind_fixture("mc3-pr14", h_offer=749450, h_13=749500, h_act=None, tip_h=749900)
     rb_14["chain"]["names"]["id/alice-v1"]["updates"].pop()
+    rb_14["chain"]["txs"].pop(rb_14["_t_rebind_txid"], None)
     rb_14["origin_bundle"]["voluntary_rebind_bindings"] = []
     _, cid_14, _ = _attach_0x0c_recovery(rb_14, "pr14", rec_name="id/alice-rec-14", rec_pol={"kind": "key", "pk": _kp("pr14-r")["comp"]}, h_r=749600, h_fu=749580, h_self=749590)
     b1_u14 = rb_14["chain"]["names"]["id/alice-v1"]["updates"]
@@ -1650,13 +1668,15 @@ def add_cases(add: Callable[..., None]) -> None:
         "D20-FIX-02(a): Forward-only 0x15 on B_2 strictly AFTER B_1's 0x10 cancel (749643 > 749550) MUST NOT brick B_1.",
     )
 
-    # 8.9 #17, #18, #154, #170 (L6298-6299 cur_h <= ih <= next_h_bound): Monotonic dummy rejected 0x13 at 749643 (so cur_h=749644) + unavailable B_1 at 749644 == cur_h == next_h_bound (deadline)!
+    # 8.9 #17, #18, #154, #170 (L7221 cur_h <= ih <= next_h_bound < deadline):
+    # D22-FIX-17 (SPEC-04:259): Dummy rejected 0x13 at 749642 (advancing cur_h=749643) + dummy 0x13 at 749643 (setting next_h_bound=749643 < deadline 749644!) + unavailable B_1 at exact 749643!
     rb_17 = bd11._build_autonomous_origin_rebind_fixture("mc3-un17", h_offer=749450, h_13=749500, h_act=749644, tip_h=749800)
     no_reg17 = _h32("un17-noreg")
     rb_17["chain"]["absent_txids"] = [no_reg17]
     b1_u17 = rb_17["chain"]["names"]["id/alice-v1"]["updates"]
-    b1_u17.append(_name_upd("id/alice-v1", rb_17["_b1_pol"], {}, txid=_h32("un17-dum"), height=749643, prev_txid=b1_u17[-1]["txid"], prev_vout=b1_u17[-1]["vout"], prev_pol=rb_17["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x13, _h32("un17-badc"), b2_reg_txid_hex=no_reg17, b2_reg_vout=0, delay_blocks=144).hex()))
-    b1_u17.append(_name_upd("id/alice-v1", rb_17["_b1_pol"], {}, txid=_h32("un17-unav"), height=749644, prev_txid=b1_u17[-1]["txid"], prev_pol={"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}))
+    b1_u17.append(_name_upd("id/alice-v1", rb_17["_b1_pol"], {}, txid=_h32("un17-dum1"), height=749642, prev_txid=b1_u17[-1]["txid"], prev_vout=b1_u17[-1]["vout"], prev_pol=rb_17["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x13, _h32("un17-badc1"), b2_reg_txid_hex=no_reg17, b2_reg_vout=0, delay_blocks=144).hex()))
+    b1_u17.append(_name_upd("id/alice-v1", rb_17["_b1_pol"], {}, txid=_h32("un17-dum2"), height=749643, prev_txid=b1_u17[-1]["txid"], prev_vout=b1_u17[-1]["vout"], prev_pol=rb_17["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x13, _h32("un17-badc2"), b2_reg_txid_hex=no_reg17, b2_reg_vout=0, delay_blocks=144).hex()))
+    b1_u17.append(_name_upd("id/alice-v1", rb_17["_b1_pol"], {}, txid=_h32("un17-unav"), height=749643, prev_txid=b1_u17[-1]["txid"], prev_pol={"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}))
     add(
         "d19-mc3-loop-unavail-exact-curh-and-nexth-incomplete",
         ["SL-ORIG-017"],
@@ -1664,7 +1684,7 @@ def add_cases(add: Callable[..., None]) -> None:
         {"chain": rb_17["chain"], "origin_bundle": rb_17["origin_bundle"], "trusted_origin_issuer_pins": rb_17["trusted_origin_issuer_pins"]},
         "REFUSE",
         "ORIGIN_STATUS_INCOMPLETE",
-        "Unavailable authorship on B_1 at exact ih == cur_h == next_h_bound == deadline MUST refuse ORIGIN_STATUS_INCOMPLETE (kills L6298 both <=->< and L6299 pass/wrong-code).",
+        "D22-FIX-17: Unavailable authorship on B_1 at exact ih == cur_h == next_h_bound == 749643 (< deadline 749644) MUST refuse ORIGIN_STATUS_INCOMPLETE.",
     )
 
     # 8.10 #19 (L6525 ih <= H -> <): Forward-only 0x15 on B_1 at exact ih == h_13 == H blocks 0x13 -> ORIGIN_STATUS_INCOMPLETE (mutant promotes clean B_2 -> ADMIT)!
@@ -1707,12 +1727,8 @@ def add_cases(add: Callable[..., None]) -> None:
         elif mut_kind_cf == "seq":
             b2_cf["seq"] = 3
         elif mut_kind_cf == "name":
+            # D22-FIX-17: Never add a physically impossible duplicate-outpoint alias in chain.names (L7625 uses active_name directly so L7602 is still killed cleanly!)
             b2_cf["name"] = "id/alice-v2-alias"
-            # Give alias a valid Step-3 history so mutant L6610 actually reaches ADMIT!
-            rb_cf["chain"]["names"]["id/alice-v2-alias"] = sv.make_name_history(
-                "id/alice-v2-alias", b2_cf["registration"], b2_cf["owner_policy"],
-                {"link": {"origin": rb_cf["_oid"]}}, first_height=749400, update_height=749644, firstupdate_self_funded=True,
-            )
         elif mut_kind_cf == "registration":
             fake_reg_cf = {"txid": _h32("cf-wrong-reg"), "vout": 0}
             b2_cf["registration"] = fake_reg_cf
@@ -1739,9 +1755,17 @@ def add_cases(add: Callable[..., None]) -> None:
                 _name_upd("id/alice-v2", forged_pol_cf, {}, txid=_h32("cf-pol-rot"), height=749660, prev_txid=b2_reg_cf["txid"], prev_pol=rb_cf["_b2_pol"]),
                 _name_upd("id/alice-v2", forged_pol_cf, {"link": {"origin": rb_cf["_oid"]}}, txid=_h32("cf-pol-act"), height=749670, prev_txid=_h32("cf-pol-rot"), prev_pol=forged_pol_cf),
             ]
-            rb_cf["chain"]["txs"][b2_reg_cf["txid"]] = {"confirmed_height": 749450, "version": 0x7100, "outputs": {"1": {"script_pubkey_hex": _spk_hex(rb_cf["_b2_pol"]), "spent_by_txid": t_reb_cf}}}
+            rb_cf["chain"]["txs"][b2_reg_cf["txid"]] = {
+                "confirmed_height": 749450,
+                "version": 0x7100,
+                "outputs": {
+                    "0": {"script_pubkey_hex": rb_cf["chain"]["names"]["id/alice-v2"]["updates"][0]["output_script_hex"], "spent_by_txid": _h32("cf-pol-rot")},
+                    "1": {"script_pubkey_hex": _spk_hex(rb_cf["_b2_pol"]), "spent_by_txid": t_reb_cf},
+                },
+            }
             rb_cf["chain"]["txs"].pop(rb_cf["_t_offer_txid"], None)
-            rb_cf["chain"]["txs"][t_reb_cf]["inputs"] = [rm.make_policy_input(b2_reg_cf["txid"], 1, rb_cf["_b2_pol"])]
+            _b1_inps_cf = [i for i in rb_cf["chain"]["txs"][t_reb_cf]["inputs"] if i.get("prev_txid") != rb_cf["_t_offer_txid"]]
+            rb_cf["chain"]["txs"][t_reb_cf]["inputs"] = _b1_inps_cf + [rm.make_policy_input(b2_reg_cf["txid"], 1, rb_cf["_b2_pol"])]
         b2_cf_id = sl.object_id(b2_cf)
         op13_cf = sl.encode_opreturn(0x13, b2_cf_id, b2_reg_txid_hex=rb_cf["_b2"]["registration"]["txid"], b2_reg_vout=0, delay_blocks=144).hex()
         rb_cf["chain"]["names"]["id/alice-v1"]["updates"][-1]["opreturn_hex"] = op13_cf
@@ -1757,11 +1781,12 @@ def add_cases(add: Callable[..., None]) -> None:
             f"Final active voluntary binding cand_fin with isolated {lbl_cf} mismatch MUST refuse ORIGIN_BINDING_INVALID.",
         )
 
-    # 8.12 #86 (L6637 awaiting_activation [or->and] not s3_fin_ok):
-    # At exact maturity 749644: u_a(link.origin, [0x01]) + u_b({}, [0x02]) leaves awaiting_activation=True; then at 749650 u_c({}, [0x01]) makes s3_fin_ok=True!
-    rb_86 = bd11._build_autonomous_origin_rebind_fixture("mc3-s3-86", h_offer=749450, h_13=749500, h_act=749644, tip_h=749800)
+    # 8.12 #86 (L7628 awaiting_activation [or->and] not s3_fin_ok):
+    # D22-FIX-17 (SPEC-04:238,247): Keep maturity height 749644 clean (h_act=None); put u_a(link.origin, [0x01]) + u_b({}, [0x02]) strictly AFTER maturity at 749645 (keeping awaiting_activation=True), then clean renewal u_c({}, [0x01]) at 749650 (making s3_fin_ok=True)!
+    rb_86 = bd11._build_autonomous_origin_rebind_fixture("mc3-s3-86", h_offer=749450, h_13=749500, h_act=None, tip_h=749800)
     b2_u86 = rb_86["chain"]["names"]["id/alice-v2"]["updates"]
-    b2_u86.append(_name_upd("id/alice-v2", rb_86["_b2_pol"], {}, txid=_h32("s3-86-na"), height=749644, prev_txid=b2_u86[-1]["txid"], prev_pol=rb_86["_b2_pol"], sighash=[0x02]))
+    b2_u86.append(_name_upd("id/alice-v2", rb_86["_b2_pol"], {"link": {"origin": rb_86["_oid"]}}, txid=_h32("s3-86-act"), height=749645, prev_txid=b2_u86[-1]["txid"], prev_pol=rb_86["_b2_pol"]))
+    b2_u86.append(_name_upd("id/alice-v2", rb_86["_b2_pol"], {}, txid=_h32("s3-86-na"), height=749645, prev_txid=b2_u86[-1]["txid"], prev_pol=rb_86["_b2_pol"], sighash=[0x02]))
     b2_u86.append(_name_upd("id/alice-v2", rb_86["_b2_pol"], {}, txid=_h32("s3-86-ren"), height=749650, prev_txid=b2_u86[-1]["txid"], prev_pol=rb_86["_b2_pol"]))
     add(
         "d19-mc3-awaiting-activation-unresolved-in-automaton-refuse",
@@ -2244,10 +2269,13 @@ def add_cases(add: Callable[..., None]) -> None:
     val_46 = sl.jcs_encode({"link": {"origin": oid_46}})
     prev_bid_46 = rb_46["_b1_id"]
     rec_bnds_46: list[dict[str, Any]] = []
+    # D22-FIX-17 (SPEC-04:215,257): Cancel first 2 recovery hops via 0x10 on active B_1 so seen_binding_regs == 255 <= 256 while recovery_seal reaches hop #257 and burns cleanly!
+    b1_us_46 = rb_46["chain"]["names"]["id/alice-v1"]["updates"]
     for i_rec in range(257):
         h_i = 749100 + 144 * i_rec
         nm_i = f"id/rec257-{i_rec}"
         reg_i = {"txid": _h32(f"rec257-reg-{i_rec}"), "vout": 0}
+        cand_seq_i = 2 if i_rec < 2 else (i_rec)
         cand_i = {
             "binding_mode": "recovery",
             "genesis": GENESIS_MAIN,
@@ -2258,7 +2286,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "origin_id": oid_46,
             "owner_policy": rec_own_pol_46,
             "registration": reg_i,
-            "seq": 2 + i_rec,
+            "seq": cand_seq_i,
             "supersedes_binding_id": prev_bid_46,
             "type": "seallink-name-binding/1",
         }
@@ -2287,7 +2315,17 @@ def add_cases(add: Callable[..., None]) -> None:
             ],
         }
         cur_rtx_46 = nxt_tx
-        prev_bid_46 = cid_i
+        if i_rec < 2:
+            # Cancel hop 0 & hop 1 via 0x10 on B_1 strictly before h_i + 144 (keeps prev_bid_46 == B_1 and does not grow seen_binding_regs!)
+            b1_us_46.append(
+                _name_upd(
+                    "id/alice-v1", rb_46["_b1_pol"], {}, txid=_h32(f"rec257-c10-{i_rec}"),
+                    height=h_i + 10, prev_txid=b1_us_46[-1]["txid"], prev_vout=b1_us_46[-1]["vout"],
+                    prev_pol=rb_46["_b1_pol"], opreturn_hex=sl.encode_opreturn(0x10, cid_i).hex(),
+                )
+            )
+        else:
+            prev_bid_46 = cid_i
     rb_46["origin_bundle"]["recovery_bindings"] = rec_bnds_46
     add(
         "d19-mc3-rec-seal-257-hops-burns-admit",

@@ -865,6 +865,28 @@ def verify_all_vectors(
                 errors.append("wire claim_obj_golden mismatch")
             _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "claim_obj_golden#0", ok_cg, "PASS" if ok_cg else "REFUSE")
             checked += 1
+        if "rfc9162_consistency_proofs" in v:
+            for rcp in v["rfc9162_consistency_proofs"]:
+                got_rcp = sl.rfc9162_verify_consistency(
+                    rcp["first"],
+                    rcp["second"],
+                    rcp["first_root"],
+                    rcp["second_root"],
+                    rcp["hashes"],
+                )
+                want_rcp = bool(rcp["expected_valid"])
+                ok_rcp = got_rcp is want_rcp
+                if not ok_rcp:
+                    errors.append(f"wire rfc9162_consistency_proofs '{rcp['id']}': expected {want_rcp}, got {got_rcp}")
+                _emit_ndjson_row(
+                    ndjson_rows,
+                    "wire-jcs-and-hashes.json",
+                    f"rfc9162_consistency_proofs#{rcp['id']}",
+                    ok_rcp,
+                    "PASS" if got_rcp else "REFUSE",
+                    "" if got_rcp else rcp.get("expected_refusal", "CHAIN_FRAME_INVALID"),
+                )
+                checked += 1
         if "artifact_and_log_primitives" in v:
             alp = v["artifact_and_log_primitives"]
             for fv in alp["fsverity_sha256_linux"]:
@@ -2159,7 +2181,7 @@ def main() -> int:
     for vname_r, vdoc_r in vectors.items():
         _audit_vector_refusals(vdoc_r, vname_r)
 
-    # 7c. D18-DEC-4 / D19-DEC-10A / D20-FIX-19: Strict ChainView Physical-Consistency & Witness Profile W Gate!
+    # 7c. D18-DEC-4 / D19-DEC-10A / D20-FIX-19 / D22-FIX-18: Global ChainView Physical-Coherence & Witness Profile W Gate!
     def _audit_chainview_integrity(
         ch_d: dict[str, Any],
         ctx: str,
@@ -2167,30 +2189,33 @@ def main() -> int:
         is_positive: bool,
         allow_bad_blocks: bool = False,
         allow_bad_prevout: bool = False,
+        allow_malformed: bool = False,
+        bundle_ctx: dict[str, Any] | None = None,
+        expected_refusal: str | None = None,
     ) -> None:
         blocks = ch_d.get("blocks")
         th = ch_d.get("tip_hash")
         th_h = ch_d.get("tip_height")
         valid_tip_h = isinstance(th_h, int) and not isinstance(th_h, bool)
-        if not allow_bad_blocks and isinstance(blocks, dict):
+        if not allow_bad_blocks and not allow_malformed and isinstance(blocks, dict):
             vals = list(blocks.values())
             if len(set(vals)) != len(vals):
-                errors.append(f"D20-FIX-19 physical consistency ({ctx}): blocks maps two distinct hashes to the same height")
+                errors.append(f"D22-FIX-18 physical consistency ({ctx}): blocks maps two distinct hashes to the same height")
             if isinstance(th, str) and valid_tip_h and th in blocks and blocks[th] != th_h:
-                errors.append(f"D20-FIX-19 physical consistency ({ctx}): blocks[tip_hash]={blocks[th]} != tip_height={th_h}")
-            if is_positive and valid_tip_h:
+                errors.append(f"D22-FIX-18 physical consistency ({ctx}): blocks[tip_hash]={blocks[th]} != tip_height={th_h}")
+            if valid_tip_h:
                 for b_hk, b_hv in blocks.items():
                     if isinstance(b_hv, int) and not isinstance(b_hv, bool) and b_hv > th_h:
-                        errors.append(f"D20-FIX-19 physical consistency ({ctx}): future active block {str(b_hk)[:12]} at h={b_hv} > tip_height={th_h}")
-        if is_positive and not allow_bad_blocks and valid_tip_h and isinstance(th, str):
+                        errors.append(f"D22-FIX-18 physical consistency ({ctx}): future active block {str(b_hk)[:12]} at h={b_hv} > tip_height={th_h}")
+        if not allow_bad_blocks and not allow_malformed and valid_tip_h and isinstance(th, str):
             ob = ch_d.get("observation_bracket")
-            if isinstance(ob, dict):
+            if isinstance(ob, dict) and (is_positive or ob.get("consistent") is True):
                 for bk_k in ("start", "end"):
                     ep_b = ob.get(bk_k)
                     if isinstance(ep_b, dict):
                         if ep_b.get("height") != th_h or ep_b.get("hash") != th:
                             errors.append(
-                                f"D20-FIX-19 physical consistency ({ctx}): observation_bracket.{bk_k}="
+                                f"D22-FIX-18 physical consistency ({ctx}): observation_bracket.{bk_k}="
                                 f"({ep_b.get('height')},{str(ep_b.get('hash'))[:12]}) != tip=({th_h},{th[:12]})"
                             )
         txs = ch_d.get("txs")
@@ -2309,26 +2334,27 @@ def main() -> int:
                             out_spk = p_out_obj.get("script_pubkey_hex")
                             if isinstance(in_spk, str) and isinstance(out_spk, str) and out_spk != in_spk:
                                 errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): prevout_script_pubkey_hex disagrees with funding tx output")
-                            if is_positive and tx_confirmed and p_out_obj.get("spent_by_txid") != txid_k:
-                                errors.append(
-                                    f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): consumed output {ptx_id[:12]}:{pv_i} has spent_by_txid={p_out_obj.get('spent_by_txid')!r} != {txid_k[:12]}"
-                                )
-                        if is_positive and tx_confirmed:
+                            if (is_positive or not allow_malformed) and tx_confirmed and p_out_obj.get("spent_by_txid") != txid_k:
+                                if is_positive or p_out_obj.get("spent_by_txid") is not None:
+                                    errors.append(
+                                        f"D22-FIX-18 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): consumed output {ptx_id[:12]}:{pv_i} has spent_by_txid={p_out_obj.get('spent_by_txid')!r} != {txid_k[:12]}"
+                                    )
+                        if (is_positive or not allow_malformed) and tx_confirmed:
                             ph = ptx_obj.get("confirmed_height")
                             if ptx_obj.get("in_mempool") is True and not (isinstance(ph, int) and not isinstance(ph, bool)):
                                 errors.append(
-                                    f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): confirmed tx spends unconfirmed mempool parent {ptx_id[:12]}"
+                                    f"D22-FIX-18 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): confirmed tx spends unconfirmed mempool parent {ptx_id[:12]}"
                                 )
                             if isinstance(ph, int) and not isinstance(ph, bool):
                                 if ph > tx_h:
-                                    errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): future-funded prevout {ptx_id[:12]}:{pv_i} at h={ph} > spend h={tx_h}")
+                                    errors.append(f"D22-FIX-18 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): future-funded prevout {ptx_id[:12]}:{pv_i} at h={ph} > spend h={tx_h}")
                                 elif ph == tx_h:
                                     same_h_deps.setdefault(txid_k, set()).add(ptx_id)
-                    if is_positive and tx_confirmed and isinstance(ptx_id, str) and isinstance(pv_i, int) and not isinstance(pv_i, bool):
+                    if (is_positive or not allow_malformed) and tx_confirmed and isinstance(ptx_id, str) and isinstance(pv_i, int) and not isinstance(pv_i, bool):
                         op_key = (ptx_id, pv_i)
                         prior_sp = confirmed_spenders.get(op_key)
                         if prior_sp is not None and prior_sp != txid_k:
-                            errors.append(f"D20-FIX-19 physical consistency ({ctx}): confirmed double spend of {ptx_id[:12]}:{pv_i} by {prior_sp[:12]} and {txid_k[:12]}")
+                            errors.append(f"D22-FIX-18 physical consistency ({ctx}): confirmed double spend of {ptx_id[:12]}:{pv_i} by {prior_sp[:12]} and {txid_k[:12]}")
                         else:
                             confirmed_spenders[op_key] = txid_k
             if is_positive and tx_confirmed:
@@ -2357,6 +2383,43 @@ def main() -> int:
             for n_tx in sorted(same_h_deps.keys()):
                 if vis_state.get(n_tx, 0) == 0 and _has_cycle(n_tx):
                     errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {n_tx[:12]}): cyclic same-block input dependency")
+        # D22-FIX-18: Enforce zero vout name+OP_RETURN collisions on ALL non-exempt snapshots (positive AND negative)!
+        if not allow_malformed:
+            _nrecs_all: list[dict[str, Any]] = []
+            if isinstance(ch_d.get("names"), dict):
+                _nrecs_all.extend(nr for nr in ch_d["names"].values() if isinstance(nr, dict))
+            if isinstance(ch_d.get("name_registrations"), dict):
+                for _lins in ch_d["name_registrations"].values():
+                    if isinstance(_lins, list):
+                        _nrecs_all.extend(nr for nr in _lins if isinstance(nr, dict))
+            for _nr in _nrecs_all:
+                for _u in _nr.get("updates", []):
+                    if not isinstance(_u, dict):
+                        continue
+                    _utx, _uv, _uspk = _u.get("txid"), _u.get("vout"), _u.get("output_script_hex")
+                    if isinstance(_utx, str) and _utx in txs and isinstance(txs[_utx], dict) and isinstance(_uv, int):
+                        _t_outs = txs[_utx].get("outputs")
+                        if isinstance(_t_outs, dict) and str(_uv) in _t_outs and isinstance(_t_outs[str(_uv)], dict):
+                            _tspk = _t_outs[str(_uv)].get("script_pubkey_hex")
+                            if isinstance(_tspk, str) and _tspk.startswith("6a"):
+                                errors.append(f"D22-FIX-18 physical consistency ({ctx} tx {_utx[:12]}:{_uv}): name output vout collides with OP_RETURN in txs")
+        # D22-FIX-18: Contract & framework seal MTP <= assent issued_at chronology gate on non-exempt fixtures!
+        if not allow_malformed and isinstance(bundle_ctx, dict) and expected_refusal not in ("CONTRACT_ASSENT_INVALID", "CONTRACT_SEAL_MISSING", "SEAL_UNAVAILABLE"):
+            for _ckey, _akey in (("contract", "contract_assents"), ("framework_contract", "framework_assents")):
+                _cobj = bundle_ctx.get(_ckey)
+                _aobjs = bundle_ctx.get(_akey)
+                if isinstance(_cobj, dict) and isinstance(_cobj.get("seal"), dict) and isinstance(_aobjs, list) and _aobjs:
+                    _stxid = _cobj["seal"].get("txid")
+                    _stx = txs.get(_stxid) if isinstance(_stxid, str) else None
+                    if isinstance(_stx, dict) and isinstance(_stx.get("block_time"), int) and not isinstance(_stx.get("block_time"), bool):
+                        _sbt = int(_stx["block_time"])
+                        for _ae in _aobjs:
+                            if isinstance(_ae, dict) and isinstance(_ae.get("payload"), dict):
+                                _iat_a = _ae["payload"].get("issued_at")
+                                if isinstance(_iat_a, int) and not isinstance(_iat_a, bool) and _sbt > _iat_a:
+                                    errors.append(
+                                        f"D22-FIX-18 physical consistency ({ctx} {_ckey}): seal MTP {_sbt} > assent issued_at {_iat_a}"
+                                    )
         # Cross-check names & name_registrations against txs & blocks & block_times on positive snapshots
         if is_positive:
             all_nrecs: list[dict[str, Any]] = []
@@ -2433,9 +2496,18 @@ def main() -> int:
                                 errors.append(
                                     f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): broken name-coin linearity prev_input=({str(u_pi_l.get('txid'))[:12]}:{u_pi_l.get('vout')}) != prior=({str(u_prev.get('txid'))[:12]}:{u_prev.get('vout')})"
                                 )
-                    # D21-FIX-20 (R20-5 H-15): Genuine spent OP_NAME_NEW input on positive firstupdate_self_funded=true!
+                    # D21-FIX-20 / D22-FIX-18: Genuine spent OP_NAME_NEW input AND exact trailing SPK parity on positive firstupdate_self_funded=true!
                     if u.get("op") == "NAME_FIRSTUPDATE" and u.get("firstupdate_self_funded") is True and not allow_bad_prevout:
                         has_nn_inp = False
+                        nn_spk_match = False
+                        fu_trail_spk: str | None = None
+                        if isinstance(uspk, str):
+                            try:
+                                _p_fu = sl.parse_name_output_raw(bytes.fromhex(uspk))
+                                if _p_fu is not None:
+                                    fu_trail_spk = _p_fu.get("trailing_script_pubkey")
+                            except ValueError:
+                                pass
                         if isinstance(utx, str) and utx in txs and isinstance(txs[utx], dict):
                             for ti_fu in txs[utx].get("inputs") or []:
                                 if not isinstance(ti_fu, dict):
@@ -2453,12 +2525,18 @@ def main() -> int:
                                         p_nn = sl.parse_name_output_raw(bytes.fromhex(pspk_fu))
                                         if p_nn is not None and p_nn.get("op") == "NAME_NEW":
                                             has_nn_inp = True
+                                            if fu_trail_spk is None or p_nn.get("trailing_script_pubkey") == fu_trail_spk:
+                                                nn_spk_match = True
                                             break
                                     except ValueError:
                                         pass
                         if not has_nn_inp:
                             errors.append(
                                 f"D21-FIX-20 physical consistency ({ctx} name tx {str(utx)[:12]}): positive firstupdate_self_funded=true missing spent OP_NAME_NEW input"
+                            )
+                        elif not nn_spk_match:
+                            errors.append(
+                                f"D22-FIX-18 physical consistency ({ctx} name tx {str(utx)[:12]}): positive firstupdate_self_funded=true OP_NAME_NEW trailing SPK != NAME_FIRSTUPDATE trailing SPK"
                             )
                     # Concrete owner_policy <-> trailing scriptPubKey parity
                     u_pol = u.get("owner_policy")
@@ -2535,22 +2613,45 @@ def main() -> int:
             run_i = sc_i.get("runner", "")
             ev_i = str(sc_i.get("expected_verdict") or "")
             er_i = str(sc_i.get("expected_refusal") or "")
-            is_pos_i = ev_i.startswith("ADMIT")
+            is_pos_i = ev_i.startswith("ADMIT") or ev_i == "UNCERTAIN"
+            allow_mal_i = bool(sc_i.get("allow_malformed_chain", False))
             bad_blk_ok = (run_i == "chain_obs" and not is_pos_i) or er_i in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")
             bad_prev_ok = er_i in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")
             inp_i = sc_i.get("inputs", {})
+            b_ctx_i = inp_i.get("bundle") if isinstance(inp_i.get("bundle"), dict) else None
             if isinstance(inp_i.get("chain"), dict):
-                _audit_chainview_integrity(inp_i["chain"], f"sec[{cid_i}]", is_positive=is_pos_i, allow_bad_blocks=bad_blk_ok, allow_bad_prevout=bad_prev_ok)
+                _audit_chainview_integrity(
+                    inp_i["chain"],
+                    f"sec[{cid_i}]",
+                    is_positive=is_pos_i,
+                    allow_bad_blocks=bad_blk_ok,
+                    allow_bad_prevout=bad_prev_ok,
+                    allow_malformed=allow_mal_i,
+                    bundle_ctx=b_ctx_i,
+                    expected_refusal=er_i or None,
+                )
             for lk_i in ("steps", "pre_restart_steps", "post_restart_steps"):
                 for st_idx_i, st_i in enumerate(inp_i.get(lk_i, []) if isinstance(inp_i.get(lk_i), list) else []):
                     if isinstance(st_i, dict) and isinstance(st_i.get("chain"), dict):
-                        st_pos = is_pos_i and str(st_i.get("want_verdict") or "ADMIT").startswith("ADMIT")
-                        _audit_chainview_integrity(st_i["chain"], f"sec[{cid_i}].{lk_i}[{st_idx_i}]", is_positive=st_pos, allow_bad_blocks=bad_blk_ok, allow_bad_prevout=bad_prev_ok or not st_pos)
+                        _stv_i = str(st_i.get("want_verdict") or "ADMIT")
+                        st_pos = is_pos_i and (_stv_i.startswith("ADMIT") or _stv_i == "UNCERTAIN")
+                        st_er = str(st_i.get("want_refusal") or "")
+                        _audit_chainview_integrity(
+                            st_i["chain"],
+                            f"sec[{cid_i}].{lk_i}[{st_idx_i}]",
+                            is_positive=st_pos,
+                            allow_bad_blocks=bad_blk_ok or st_er in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR"),
+                            allow_bad_prevout=bad_prev_ok or st_er in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE"),
+                            allow_malformed=allow_mal_i,
+                            bundle_ctx=(st_i.get("bundle") if isinstance(st_i.get("bundle"), dict) else b_ctx_i),
+                            expected_refusal=st_er or None,
+                        )
     if "refusal-coverage-matrix.json" in vectors:
         for mc_i in vectors["refusal-coverage-matrix.json"].get("cases", []):
             run_m = mc_i.get("runner", "")
             code_m = mc_i.get("code", "?")
             inp_m = mc_i.get("inputs", {})
+            allow_mal_m = bool(mc_i.get("allow_malformed_chain", False))
             if isinstance(inp_m.get("chain"), dict):
                 _audit_chainview_integrity(
                     inp_m["chain"],
@@ -2558,6 +2659,9 @@ def main() -> int:
                     is_positive=False,
                     allow_bad_blocks=(run_m == "chain_obs" or code_m in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")),
                     allow_bad_prevout=(code_m in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")),
+                    allow_malformed=allow_mal_m,
+                    bundle_ctx=(inp_m.get("bundle") if isinstance(inp_m.get("bundle"), dict) else None),
+                    expected_refusal=code_m,
                 )
 
     ndjson_rows: list[dict[str, Any]] | None = [] if not args.fail_fast or args.emit_ndjson else None
@@ -2594,7 +2698,7 @@ def main() -> int:
                 "jcs_positive", "jcs_negative", "jcs_html_escaping_goldens", "clause_commitment",
                 "claim_obj_golden", "three_hashes_and_signatureset", "negative_signaturesets",
                 "device_signature_algorithms", "ed25519_speccheck", "fido2_wire_checks",
-                "journal_commit_vectors",
+                "journal_commit_vectors", "rfc9162_consistency_proofs",
                 "artifact_and_log_primitives.artifact_target_ids",
                 "artifact_and_log_primitives.auxpow_expected_index_goldens",
                 "artifact_and_log_primitives.auxpow_parent_is_auxpow_reject",
@@ -2660,6 +2764,10 @@ def main() -> int:
             for it_nd in wj_nd.get("three_hashes_and_signatureset", {}).get("negative_signaturesets", []):
                 _vec_exp_verdict[("wire-jcs-and-hashes.json", f"negative_signaturesets#{it_nd['id']}")] = "REFUSE"
                 _vec_exp_refusal[("wire-jcs-and-hashes.json", f"negative_signaturesets#{it_nd['id']}")] = it_nd["expected_refusal"]
+            for it_nd in wj_nd.get("rfc9162_consistency_proofs", []):
+                _vec_exp_verdict[("wire-jcs-and-hashes.json", f"rfc9162_consistency_proofs#{it_nd['id']}")] = "PASS" if it_nd["expected_valid"] else "REFUSE"
+                if not it_nd["expected_valid"]:
+                    _vec_exp_refusal[("wire-jcs-and-hashes.json", f"rfc9162_consistency_proofs#{it_nd['id']}")] = "CHAIN_FRAME_INVALID"
         if "ledger-scripts-and-opreturn.json" in vectors:
             ls_nd = vectors["ledger-scripts-and-opreturn.json"]
             for sec_k_nd, arr_nd in (

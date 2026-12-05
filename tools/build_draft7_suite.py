@@ -276,6 +276,9 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
     g_xy = sl.sign_guardian_envelope(gp_xy, [{"slot": 1, "revision": 1, "guardian_name": "id/parent-a", "signers": [of_b3_xy["_keys"]["g1_gr"]["sk"]]}])
     gid_xy = sl.object_id(gp_xy)
     itx_xy = _h32("d7-b3-xy-itx")
+    # D22-FIX-17: Pop superseded gm_itx so (gm_sl_tx, 1) has a single confirmed spender!
+    of_b3_xy["chain"]["txs"].pop(gm_itx, None)
+    of_b3_xy["chain"]["txs"][gm_sl_tx]["outputs"]["1"]["spent_by_txid"] = itx_xy
     of_b3_xy["chain"]["txs"][itx_xy] = {
         "confirmed_height": 749970,
         "inputs": [rm.make_policy_input(gm_sl_tx, 1, gm_sl_pol)],
@@ -723,7 +726,7 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
         "d7-h08-replay-fenced-write-token-refuses-journal-fenced",
         ["SL-GRNT-014"],
         "replay_journal_tamper",
-        {"journal_id": j_tmp.journal_id, "entries": copy.deepcopy(j_tmp.entries), "witness_pos": j_tmp.witness_pos, "witness_commitment": j_tmp.witness_commitment, "write_token_active": False},
+        {"chain_scope": ["main", GENESIS_MAIN], "journal_id": j_tmp.journal_id, "entries": copy.deepcopy(j_tmp.entries), "witness_pos": j_tmp.witness_pos, "witness_commitment": j_tmp.witness_commitment, "write_token_active": False},
         "REFUSE",
         "JOURNAL_FENCED",
         "H-8: witness-verified replay with superseded write_token MUST refuse JOURNAL_FENCED.",
@@ -3024,7 +3027,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
         fx_f = rm._contract_fx()
         fw_spol = {"kind": "key", "pk": _kp("d7-fw-s")["comp"]}
         fw_stx = _h32("d7-fw-stx")
-        fx_f["chain"]["txs"][fw_stx] = {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_spol)}}}
+        fx_f["chain"]["txs"][fw_stx] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_spol)}}}
         fw_w: dict[str, Any] = {"not_before_height": fw_nb, "not_after_height": fw_na}
         if fw_nau is not None:
             fw_w["not_after_unix"] = fw_nau
@@ -3038,6 +3041,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
             c_sub["window"]["not_after_unix"] = c_nau
         c_sub_id = sl.object_id(c_sub)
         fx_f["bundle"]["framework_contract"] = fw_obj
+        fx_f["bundle"]["framework_disclosed_clauses"] = copy.deepcopy(fx_f["bundle"]["disclosed_clauses"])
         fx_f["bundle"]["contract"] = c_sub
         # Re-sign contract assents for c_sub_id AND framework_assents for fw_id (D19-FIX-14)!
         new_ass = []
@@ -3148,7 +3152,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     root_rh = fx_dr["chain"]["blocks"][root_rb]
     row_txid = fx_dr["bundle"]["grants"][0]["payload"]["delegate"]["groups"][0]["ranges"][0]["txid"]
     row_spol = fx_dr["bundle"]["grants"][0]["payload"]["delegate"]["groups"][0]["ranges"][0]["script_policy"]
-    fx_dr["chain"]["txs"][row_txid] = {"confirmed_height": root_rh, "outputs": {"0": {"script_pubkey_hex": _spk_hex(row_spol)}}}
+    fx_dr["chain"]["txs"][row_txid] = {"confirmed_height": root_rh, "outputs": {"0": {"script_pubkey_hex": _spk_hex(row_spol), "spent_by_txid": fx_dr["invocation"]["payload"]["proof_path"][1]["issuance_txid"]}, "1": {"script_pubkey_hex": _spk_hex(row_spol)}}}
     add("d7-bnd-delegation-row-created-eq-recent-block-admit", ["SL-GRNT-009"], "invocation", fx_dr, "ADMIT", None, "Exact boundary: row coin creation tx confirmed at height == parent.recent_block admits (kills > -> >=).")
     fx_dr_late = copy.deepcopy(fx_dr)
     fx_dr_late["chain"]["txs"][row_txid]["confirmed_height"] = root_rh + 1

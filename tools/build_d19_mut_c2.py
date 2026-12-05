@@ -1234,6 +1234,9 @@ def add_cases(add: Callable[..., None]) -> None:
     lf_u0 = ch_lf["names"][lf_name]["updates"][0]
     lf_u0["firstupdate_self_funded"] = True
     lf_reg_h = int(lf_u0["confirmed_height"])  # h_c == reg_h == inclusion_height!
+    # D22-FIX-17 (SPEC-05:104-105): Insert a same-height owner-authored NAME_UPDATE spending lf_u0:0 carrying 0x0b(log_seal),
+    # and chain any subsequent update's prev_input from lf_u1_tx (monotonic heights, linear name-coin chain)!
+    lf_u1_tx = _h32("mc2-logfreeze-0b-u1")
     lf_break_obj = {
         "genesis": GENESIS_MAIN,
         "h_c": lf_reg_h,
@@ -1243,7 +1246,26 @@ def add_cases(add: Callable[..., None]) -> None:
         "type": "seallink-credential-break/1",
     }
     lf_opret = sl.encode_opreturn(0x0B, sl.signing_digest(lf_break_obj).hex(), h_c=lf_reg_h).hex()
-    lf_u0["opreturns"] = [{"script_pubkey_hex": lf_opret, "value_sat": 0}]
+    _lf_parsed = sl.parse_name_output_raw(bytes.fromhex(lf_u0["output_script_hex"]))
+    assert _lf_parsed is not None
+    lf_u1_script = sl.encode_name_output(
+        "NAME_UPDATE", bytes.fromhex(_spk_hex(lf_u0["owner_policy"])), name=lf_name.encode("utf-8"), value=_lf_parsed["value_bytes"]
+    ).hex()
+    lf_u1_rec = {
+        "confirmed_height": lf_reg_h,
+        "op": "NAME_UPDATE",
+        "opreturns": [{"script_pubkey_hex": lf_opret, "value_sat": 0}],
+        "output_script_hex": lf_u1_script,
+        "owner_policy": lf_u0["owner_policy"],
+        "prev_input": {"sighash_bytes": [1], "txid": lf_u0["txid"], "vout": lf_u0["vout"], "witness_policy": lf_u0["owner_policy"]},
+        "txid": lf_u1_tx,
+        "vout": 0,
+    }
+    lf_us_tail = ch_lf["names"][lf_name]["updates"][1:]
+    if lf_us_tail and isinstance(lf_us_tail[0].get("prev_input"), dict):
+        lf_us_tail[0]["prev_input"]["txid"] = lf_u1_tx
+        lf_us_tail[0]["prev_input"]["vout"] = 0
+    ch_lf["names"][lf_name]["updates"] = [lf_u0, lf_u1_rec, *lf_us_tail]
     add(
         "d19-mc2-log-freeze-hc-eq-reg-and-incl",
         ["SL-ARTF-001", "SL-LDGR-007"],

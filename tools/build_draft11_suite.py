@@ -1488,12 +1488,26 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "SL-ORIG-017 P0-4: Truncated B_1 history with first_error_height == h_13 + D - 1 inside cancel window MUST refuse ORIGIN_STATUS_INCOMPLETE.",
     )
 
-    # A15. Historical resolve_name at_height < h_13 (untruncated) ADMITS; truncated with later first_error_height refuses NAME_HISTORY_UNAVAILABLE (H2); at_height == h_13 without origin_bundle refuses ORIGIN_STATUS_INCOMPLETE
+    # A15. Historical resolve_name at_height < h_13 (untruncated, without unverified link.origin) ADMITS; at_height == h_13 without origin_bundle refuses ORIGIN_STATUS_INCOMPLETE
+    ch_rn13 = copy.deepcopy(rb_none["chain"])
+    _b1_rn_pol_spk = bytes.fromhex(_spk_hex(rb_none["_b1_pol"]))
+    _b1_rn_val = sl.jcs_encode({"link": {"grant": rb_none["_b1_gr"]["xonly"]}})
+    for _ui_rn in ch_rn13["names"]["id/alice-v1"]["updates"][:2]:
+        _p_rn = sl.parse_name_output_raw(bytes.fromhex(_ui_rn["output_script_hex"]))
+        assert _p_rn is not None
+        if _ui_rn["op"] == "NAME_FIRSTUPDATE":
+            _ui_rn["output_script_hex"] = sl.encode_name_output("NAME_FIRSTUPDATE", _b1_rn_pol_spk, name=b"id/alice-v1", rand=_p_rn["rand_bytes"], value=_b1_rn_val).hex()
+        else:
+            _ui_rn["output_script_hex"] = sl.encode_name_output("NAME_UPDATE", _b1_rn_pol_spk, name=b"id/alice-v1", value=_b1_rn_val).hex()
+        if _ui_rn["txid"] in ch_rn13["txs"]:
+            _tv_rn = str(_ui_rn.get("vout", 0))
+            if _tv_rn in ch_rn13["txs"][_ui_rn["txid"]].get("outputs", {}):
+                ch_rn13["txs"][_ui_rn["txid"]]["outputs"][_tv_rn]["script_pubkey_hex"] = _ui_rn["output_script_hex"]
     add(
         "d11-0x13-resolve-name-before-h13-with-later-feh-admit",
         ["SL-ORIG-017", "SL-LDGR-010"],
         "name_resolve",
-        {"at_height": 749599, "chain": rb_none["chain"], "name": "id/alice-v1"},
+        {"at_height": 749599, "chain": ch_rn13, "name": "id/alice-v1"},
         "ADMIT",
         None,
         "SL-ORIG-017: Historical resolve_name at at_height == h_13 - 1 succeeds on untruncated lineage despite later confirmed 0x13.",
@@ -1502,7 +1516,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "d11-0x13-resolve-name-at-h13-without-origin-incomplete",
         ["SL-ORIG-017", "SL-LDGR-010"],
         "name_resolve",
-        {"at_height": 749600, "chain": rb_none["chain"], "name": "id/alice-v1"},
+        {"at_height": 749600, "chain": ch_rn13, "name": "id/alice-v1"},
         "REFUSE",
         "ORIGIN_STATUS_INCOMPLETE",
         "SL-ORIG-017: resolve_name at at_height == h_13 without origin_bundle MUST refuse ORIGIN_STATUS_INCOMPLETE.",
@@ -1692,8 +1706,12 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
                         "block_hash": _h32("nlog1-blk-cp2"), "checkpoint_id": nlog["cp2_ca"],
                         "checkpoint_object_id": nlog["cp2_oid"],
                         "checkpoint_state_id": sl.checkpoint_state_id(nlog["cp2_env"]["payload"]),
-                        "checkpoint_txid": nlog["cp2_tx"], "checkpoints_root": nlog["cp2_env"]["payload"]["checkpoints_root"],
-                        "confirmed_height": 749990, "denials_root": sl.SMT_EMPTY_ROOT,
+                        "checkpoint_txid": nlog["cp2_tx"],
+                        "checkpoints_peaks": [nlog["cp2_env"]["payload"]["checkpoints_root"]],
+                        "checkpoints_root": nlog["cp2_env"]["payload"]["checkpoints_root"],
+                        "confirmed_height": 749990,
+                        "cumulative_entries_count": nlog["cp2_env"]["payload"]["cumulative_entries_count"],
+                        "denials_root": nlog["cp2_env"]["payload"]["denials_root"],
                         "log_id": nlog["log_id"], "max_seq": 2,
                         "next_log_outpoint": {"txid": nlog["cp2_tx"], "vout": 1},
                         "next_log_policy": nlog["seal_pol"],
@@ -4027,6 +4045,9 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     }
     n2_forg_cp2 = sl.sign_envelope(n2_forg_cp2_p, [n2["iss_role"]["sk"]])
     ch_b1_forg = copy.deepcopy(gk_chain)
+    # D22-FIX-17: Pop superseded nlog cp2..cp4 txs so cp1_tx:1 has a single confirmed spender (b1_forg_tx)!
+    for _sup_b1_tx in (nlog["cp2_tx"], nlog["cp3_tx"], nlog["cp4_tx"]):
+        ch_b1_forg["txs"].pop(_sup_b1_tx, None)
     b1_forg_tx = _h32("d12-b1-forg-cp2-tx")
     ch_b1_forg["txs"][nlog["cp1_tx"]]["outputs"]["1"]["spent_by_txid"] = b1_forg_tx
     ch_b1_forg["txs"][b1_forg_tx] = {
@@ -4950,7 +4971,14 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
 
     # G2. _collect_0x13_events malformed SLNK, automaton step cap, unknown-preimage stalled > 35000, final active truncated, post-Step-3 exact expiry
     rb_bad_slnk_13 = _build_autonomous_origin_rebind_fixture("d12-g2-badslnk", recovery_mode="none", h_act=None)
-    rb_bad_slnk_13["chain"]["names"]["id/alice-v1"]["updates"][-1]["opreturn_hex"] = "6a05534c4e4b060100"
+    _u_bad_slnk = rb_bad_slnk_13["chain"]["names"]["id/alice-v1"]["updates"][-1]
+    _u_bad_slnk["opreturn_hex"] = "6a05534c4e4b060100"
+    _t_bad_slnk = rb_bad_slnk_13["chain"]["txs"][_u_bad_slnk["txid"]]
+    _t_bad_slnk.pop("opreturn_hex", None)
+    _t_bad_slnk["outputs"] = {
+        "0": {"script_pubkey_hex": _u_bad_slnk["output_script_hex"], "value_sat": 1000000},
+        "1": {"script_pubkey_hex": "6a05534c4e4b060100", "value_sat": 0},
+    }
     add(
         "d12-mut-0x13-collect-malformed-slnk-frame-invalid",
         ["SL-ORIG-017", "SL-LDGR-010"],

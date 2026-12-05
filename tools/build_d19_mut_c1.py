@@ -1047,9 +1047,31 @@ def add_cases(add: Callable[..., None]) -> None:
         "FencedJournal.from_dict with explicit witness_commitment and omitted chain_scope defaults to mainnet scope (kills L904 or->and).",
     )
     # append settlement L1345: uncertain settlement with rsha in receipt_store MUST NOT cache receipt!
+    # D22-FIX-17: Populate 1:1 reconciled settlements[] line matching reservation (SPEC-06:75-77)!
     fx_unc_rs = rm._base_invocation_fixture()
     unc_gid = sl.object_id(fx_unc_rs["bundle"]["grants"][0]["payload"])
     unc_inv_id = sl.object_id(fx_unc_rs["invocation"]["payload"])
+    unc_rcpt_line = {
+        "account": "own",
+        "kind": "seallink/count",
+        "released": "0",
+        "reserved": "1",
+        "resource": "mailbox:id/alice:work",
+        "settled": "1",
+        "unit": "reads",
+        "window": "term",
+    }
+    unc_set_line = {
+        "account": "own",
+        "bucket_id": "term",
+        "grant_id": unc_gid,
+        "quota_kind": "seallink/count",
+        "released": "0",
+        "resource": "mailbox:id/alice:work",
+        "settled": "1",
+        "unit": "reads",
+        "window": "term",
+    }
     unc_rcpt = sl.sign_envelope(
         {
             "action": "mail/read",
@@ -1060,7 +1082,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "network": "main",
             "outcome": "uncertain",
             "recorded_at": now0,
-            "settlements": [],
+            "settlements": [unc_rcpt_line],
             "tip_hash": fx_unc_rs["chain"]["tip_hash"],
             "tip_height": fx_unc_rs["chain"]["tip_height"],
             "type": "seallink-receipt/1",
@@ -1094,7 +1116,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "outcome": "uncertain",
         "receipt_sha256": unc_rsha,
         "recorded_at": now0,
-        "settlements": [],
+        "settlements": [unc_set_line],
     }
     fx_unc_rs["journal"] = {
         "journal_id": _h32("j-unc-rs"),
@@ -1523,4 +1545,5 @@ def add_cases(add: Callable[..., None]) -> None:
         "CRED_ANCHOR_MISSING",
         "Anchor transaction with confirmed_height > chain.tip_height is treated as unconfirmed by _tx_confirmed_height (kills L1806).",
         normalize_chain=False,
+        allow_malformed_chain=True,
     )

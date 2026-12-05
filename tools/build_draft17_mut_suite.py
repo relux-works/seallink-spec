@@ -113,7 +113,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
         ("nonempty-scriptsig", lambda f: f["of"]["chain"]["txs"][f["etx"]]["inputs"][0].__setitem__("script_sig_hex", "51")),
         ("missing-sequence", lambda f: f["of"]["chain"]["txs"][f["etx"]]["inputs"][0].pop("sequence")),
         ("short-wit-len3", lambda f: f["of"]["chain"]["txs"][f["etx"]]["inputs"][0]["witness"].pop(1)),
-        ("wrong-prevout", lambda f: f["of"]["chain"]["txs"][f["etx"]]["inputs"][0].__setitem__("prev_txid", _h32("wrong-0e-prev"))),
+        ("wrong-prevout", lambda f: (f["of"]["chain"]["txs"][f["etx"]]["inputs"][0].__setitem__("prev_txid", _h32("wrong-0e-prev")), f["of"]["chain"]["txs"][f["dtx"]]["outputs"]["0"].pop("spent_by_txid", None))),
     ]:
         f0e = _mk_0x0e_fx(lbl_0e)
         mut_0e(f0e)
@@ -188,7 +188,15 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     tx_pa_0b = _h32("pa-0b-tx")
     op_pa_0b = sl.encode_opreturn(0x0B, sl.signing_digest(brk_pa).hex(), h_c=749000).hex()
     f_ga_0b["of"]["chain"]["names"]["id/parent-a"]["updates"].append({"confirmed_height": 749100, "op": "NAME_UPDATE", "opreturn_hex": op_pa_0b, "output_script_hex": u_pa_prev["output_script_hex"], "owner_policy": pa_pol, "prev_input": {"sighash_bytes": [0x01], "txid": u_pa_prev["txid"], "vout": 0, "witness_policy": pa_pol}, "txid": tx_pa_0b, "vout": 0})
-    f_ga_0b["of"]["chain"]["txs"][tx_pa_0b] = {"confirmed_height": 749100, "opreturn_hex": op_pa_0b, "outputs": {}}
+    f_ga_0b["of"]["chain"]["txs"][tx_pa_0b] = {
+        "confirmed_height": 749100,
+        "inputs": [rm.make_policy_input(u_pa_prev["txid"], 0, pa_pol)],
+        "outputs": {
+            "0": {"script_pubkey_hex": u_pa_prev["output_script_hex"], "value_sat": 1000000},
+            "1": {"script_pubkey_hex": op_pa_0b, "value_sat": 0},
+        },
+        "version": 0x7100,
+    }
     add("d17-mut-ga-0x0b-compromised-refuse", ["SL-ORIG-007"], "assent", {"assent": f_ga_0b["wa"], "chain": f_ga_0b["of"]["chain"], "contract": f_ga_0b["of"]["contract"], "origin_bundle": f_ga_0b["of"]["origin_bundle"], "trusted_origin_issuer_pins": f_ga_0b["of"]["trusted_origin_issuer_pins"]}, "REFUSE", "GUARDIAN_INACTIVE", "draft.17 (_verify_guardian_incoming_assent L4157): Incoming guardian grant role broken via 0x0b refuses GUARDIAN_INACTIVE.")
 
     # 10.1c trace_slot operator_min_depth exact boundaries (pending->active 0x0e AND active->vacant!)
@@ -453,13 +461,21 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     tx_t_0b = _h32("term-al-0b")
     op_t_0b = sl.encode_opreturn(0x0B, sl.signing_digest(brk_t_al).hex(), h_c=749000).hex()
     ch_t_0b["names"]["id/alice"]["updates"].append({"confirmed_height": 749500, "op": "NAME_UPDATE", "opreturn_hex": op_t_0b, "output_script_hex": u_al_p["output_script_hex"], "owner_policy": cfx["_alice_owner_pol"], "prev_input": {"sighash_bytes": [0x01], "txid": u_al_p["txid"], "vout": 0, "witness_policy": cfx["_alice_owner_pol"]}, "txid": tx_t_0b, "vout": 0})
-    ch_t_0b["txs"][tx_t_0b] = {"confirmed_height": 749500, "opreturn_hex": op_t_0b, "outputs": {}}
+    ch_t_0b["txs"][tx_t_0b] = {
+        "confirmed_height": 749500,
+        "inputs": [rm.make_policy_input(u_al_p["txid"], 0, cfx["_alice_owner_pol"])],
+        "outputs": {
+            "0": {"script_pubkey_hex": u_al_p["output_script_hex"], "value_sat": 1000000},
+            "1": {"script_pubkey_hex": op_t_0b, "value_sat": 0},
+        },
+        "version": 0x7100,
+    }
     add("d17-mut-term-party-0x0b-compromised-refuse", ["SL-CONT-005", "SL-CONT-009"], "termination", {"chain": ch_t_0b, "contract": c_0b, "termination": t_0b}, "REFUSE", "CRED_ISSUER_CLOSED", "draft.17 (verify_termination L9869): Party termination under 0x0b-compromised grant role refuses CRED_ISSUER_CLOSED.")
 
     of_wt = rm._base_origin_fixture()
     c_wt = copy.deepcopy(of_wt["contract"])
     c_wt["parties"][0]["name_pin"]["registration"] = {"txid": _h32("wrong-wt-reg"), "vout": 0}
-    c_wt.pop("seal", None)
+    # D22-FIX-17: Retain valid either_of_2 contract seal so verify_termination reaches ward NamePin check (ORIGIN_BINDING_INVALID)!
     wt_p = {"contract_id": sl.object_id(c_wt), "genesis": GENESIS_MAIN, "guardian_context": {"event_class": "contract_assent", "origin_id": of_wt["_origin_id"], "revision": 1, "ward_name": "id/child-leo"}, "issued_at": now0, "network": "main", "reason": "mutual", "termination_branch": "either_party", "type": "seallink-termination/1"}
     wt_env = sl.sign_guardian_envelope(wt_p, [{"guardian_name": "id/parent-a", "revision": 1, "signers": [of_wt["_keys"]["g1_gr"]["sk"]], "slot": 1}])
     add("d17-mut-term-ward-namepin-mismatch-refuse", ["SL-CONT-005", "SL-ORIG-005"], "termination", {"chain": of_wt["chain"], "contract": c_wt, "origin_bundle": of_wt["origin_bundle"], "termination": wt_env, "trusted_origin_issuer_pins": of_wt["trusted_origin_issuer_pins"]}, "REFUSE", "ORIGIN_BINDING_INVALID", "draft.17 (verify_termination L9800): Ward termination with mismatched ward party name_pin refuses ORIGIN_BINDING_INVALID.")
@@ -471,33 +487,43 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     add("d17-mut-stmt-foreign-own-host-kind-refuse", ["SL-IDEN-011"], "statement", {"chain": fx0["chain"], "is_foreign_service": True, "statement": st_cfg}, "REFUSE", "DEVICE_UNAUTHORIZED", "draft.17 (verify_statement L10023): Own-host-only statement kind on foreign service refuses DEVICE_UNAUTHORIZED.")
     of_st = rm._base_origin_fixture()
     leo_np_s = {"name": "id/child-leo", "owner_policy": of_st["origin_bundle"]["name_binding"]["owner_policy"], "registration": of_st["origin_bundle"]["name_binding"]["registration"]}
-    wst_p = {"genesis": GENESIS_MAIN, "guardian_context": {"event_class": "routine_read", "origin_id": of_st["_origin_id"], "revision": 1, "ward_name": "id/child-leo"}, "issuer": leo_np_s, "network": "main", "not_after": now0 + 3600, "not_before": now0 - 60, "seq": 1, "statement_kind": "identity-link", "subject": {"peer": al_np, "relation": "contact"}, "type": "seallink-statement/1"}
+    wst_p = {"genesis": GENESIS_MAIN, "guardian_context": {"event_class": "contract_assent", "origin_id": of_st["_origin_id"], "revision": 1, "ward_name": "id/child-leo"}, "issuer": leo_np_s, "network": "main", "not_after": now0 + 3600, "not_before": now0 - 60, "seq": 1, "statement_kind": "identity-link", "subject": {"peer": al_np, "relation": "contact"}, "type": "seallink-statement/1"}
     wst_env = sl.sign_guardian_envelope(wst_p, [{"guardian_name": "id/parent-a", "revision": 1, "signers": [of_st["_keys"]["g1_gr"]["sk"]], "slot": 1}])
     add("d17-mut-stmt-ward-with-expected-policy-refuse", ["SL-ORIG-010"], "statement", {"chain": of_st["chain"], "expected_policy": {"m": 1, "pks": [fx0["_keys"]["alice_gr"]["xonly"]]}, "origin_bundle": of_st["origin_bundle"], "statement": wst_env, "trusted_origin_issuer_pins": of_st["trusted_origin_issuer_pins"]}, "REFUSE", "WIRE_SIGNATURE", "draft.17 (verify_statement L10055): Ward guardian_approvals statement with explicit expected_policy refuses WIRE_SIGNATURE.")
-    # verify_statement L10029: gc.ward_name == wb.name == iss.name, but iss.owner_policy is rotated != wb.owner_policy -> ORIGIN_UNVERIFIED (mutant ADMITS!)
+    # D22-FIX-17: verify_statement L10029: gc.ward_name == iss.name ("id/child-leo"), while origin_bundle has promoted 0x0c recovery to B_2 ("id/child-leo-rec"), so _name_pin_equal(wb, iss) is unambiguously False across all implementations!
     of_st_pin = rm._base_origin_fixture()
-    alt_leo_pol = {"kind": "key", "pk": _kp("st-leo-rot")["comp"]}
-    u_leo_st0 = of_st_pin["chain"]["names"]["id/child-leo"]["updates"][-1]
-    tx_leo_rot = _h32("st-leo-rot-tx")
-    out_leo_rot = sv.make_name_history("id/child-leo", of_st_pin["origin_bundle"]["name_binding"]["registration"], alt_leo_pol, {"link": {"origin": of_st_pin["_origin_id"]}}, first_height=748000, update_height=749100)["updates"][-1]["output_script_hex"]
-    tx_leo_rot2 = _h32("st-leo-rot-ack-tx")
-    of_st_pin["chain"]["names"]["id/child-leo"]["updates"].extend([
-        {
-            "confirmed_height": 749100, "op": "NAME_UPDATE",
-            "output_script_hex": out_leo_rot, "owner_policy": alt_leo_pol,
-            "prev_input": {"sighash_bytes": [0x01, 0x01], "txid": u_leo_st0["txid"], "vout": 0, "witness_policy": u_leo_st0["owner_policy"]},
-            "txid": tx_leo_rot, "vout": 0,
-        },
-        {
-            "confirmed_height": 749101, "op": "NAME_UPDATE",
-            "output_script_hex": out_leo_rot, "owner_policy": alt_leo_pol,
-            "prev_input": {"sighash_bytes": [0x01], "txid": tx_leo_rot, "vout": 0, "witness_policy": alt_leo_pol},
-            "txid": tx_leo_rot2, "vout": 0,
-        },
-    ])
-    wst_badpin_p = {**wst_p, "issuer": {"name": "id/child-leo", "owner_policy": alt_leo_pol, "registration": of_st_pin["origin_bundle"]["name_binding"]["registration"]}}
+    _rec_b2_st = {
+        "binding_mode": "recovery",
+        "genesis": GENESIS_MAIN,
+        "name": "id/child-leo-rec",
+        "network": "main",
+        "next_recovery_policy": of_st_pin["_rec_pol"],
+        "next_recovery_vout": 0,
+        "origin_id": of_st_pin["_origin_id"],
+        "owner_policy": of_st_pin["origin_bundle"]["name_binding"]["owner_policy"],
+        "registration": {"txid": _h32("st-leo-rec-reg"), "vout": 0},
+        "seq": 2,
+        "supersedes_binding_id": sl.object_id(of_st_pin["origin_bundle"]["name_binding"]),
+        "type": "seallink-name-binding/1",
+    }
+    _rec_b2_st_id = sl.object_id(_rec_b2_st)
+    _rec_0c_st_tx = _h32("st-leo-rec-0x0c")
+    of_st_pin["chain"]["names"]["id/child-leo-rec"] = sv.make_name_history(
+        "id/child-leo-rec", _rec_b2_st["registration"], _rec_b2_st["owner_policy"],
+        {"link": {"origin": of_st_pin["_origin_id"]}}, first_height=749050, update_height=749060, firstupdate_self_funded=True,
+    )
+    _rseal_st = of_st_pin["origin_bundle"]["origin"]["payload"]["name_recovery"]["recovery_seal"]
+    of_st_pin["chain"]["txs"][_rseal_st["txid"]]["outputs"]["0"]["spent_by_txid"] = _rec_0c_st_tx
+    of_st_pin["chain"]["txs"][_rec_0c_st_tx] = {
+        "confirmed_height": 749100,
+        "inputs": [rm.make_policy_input(_rseal_st["txid"], 0, _rseal_st["script_policy"])],
+        "opreturn_hex": sl.encode_opreturn(0x0C, _rec_b2_st_id, reg_txid_hex=_rec_b2_st["registration"]["txid"], reg_vout=0).hex(),
+        "outputs": {"0": {"script_pubkey_hex": _spk_hex(of_st_pin["_rec_pol"])}},
+    }
+    of_st_pin["origin_bundle"]["recovery_bindings"] = [_rec_b2_st]
+    wst_badpin_p = {**wst_p, "issuer": leo_np_s}
     wst_badpin = sl.sign_guardian_envelope(wst_badpin_p, [{"guardian_name": "id/parent-a", "revision": 1, "signers": [of_st_pin["_keys"]["g1_gr"]["sk"]], "slot": 1}])
-    add("d17-mut-stmt-ward-name-mismatch-refuse", ["SL-ORIG-010"], "statement", {"chain": of_st_pin["chain"], "origin_bundle": of_st_pin["origin_bundle"], "statement": wst_badpin, "trusted_origin_issuer_pins": of_st_pin["trusted_origin_issuer_pins"]}, "REFUSE", "ORIGIN_UNVERIFIED", "draft.17 (verify_statement L10029): Ward statement with issuer NamePin mismatching active binding refuses ORIGIN_UNVERIFIED.")
+    add("d17-mut-stmt-ward-name-mismatch-refuse", ["SL-ORIG-010"], "statement", {"chain": of_st_pin["chain"], "origin_bundle": of_st_pin["origin_bundle"], "statement": wst_badpin, "trusted_origin_issuer_pins": of_st_pin["trusted_origin_issuer_pins"]}, "REFUSE", "ORIGIN_UNVERIFIED", "draft.17 (verify_statement L10029): Ward statement with superseded B_1 issuer NamePin mismatching active recovered B_2 binding refuses ORIGIN_UNVERIFIED.")
     p256_sk_s = sl.deterministic_p256_privkey("d17m-stmt-f2")
     p256_pk_s = sl.p256_compressed_pubkey(p256_sk_s)
     st_f2 = sl.sign_envelope(st_cfg_p, [p256_sk_s], alg="fido2-es256", rp_id="station.example.org", origin="https://station.example.org", fido2_flags=0x05)
@@ -739,8 +765,7 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
             {"block_time": ho_bt_base, "confirmed_height": 750060, "op": "NAME_UPDATE", "output_script_hex": out_ho_tl, "owner_policy": ho_pol_tl, "prev_input": {"sighash_bytes": [0x01], "txid": u_ho_tl["txid"], "vout": 0, "witness_policy": u_ho_tl["owner_policy"]}, "txid": xf_tl, "vout": 0},
             {"block_time": ho_bt_base + 10, "confirmed_height": 750070, "op": "NAME_UPDATE", "output_script_hex": out_ho_tl, "owner_policy": ho_pol_tl, "prev_input": {"sighash_bytes": [0x01], "txid": xf_tl, "vout": 0, "witness_policy": ho_pol_tl}, "txid": ak_tl, "vout": 0},
         ])
-        of_tl["chain"]["tip_height"] = 750100
-        of_tl["chain"]["tip_hash"] = _h32(f"tl-tip-{lbl_tl}")
+        rm.sync_chain_tip(of_tl["chain"], height=750100, tip_hash=_h32(f"tl-tip-{lbl_tl}"))
         # D19-DEC-3B: state3_locked_tail truncation waiver REMOVED -> truncated history inside pending_rec window ALWAYS refuses ORIGIN_STATUS_INCOMPLETE!
         inp_tl: dict[str, Any] = {"chain": of_tl["chain"], "origin_bundle": of_tl["origin_bundle"], "trusted_origin_issuer_pins": of_tl["trusted_origin_issuer_pins"]}
         add(f"d17-mut-state3-truncated-tail-{lbl_tl}-refuse", ["SL-ORIG-015"], "origin_status", inp_tl, "REFUSE", "ORIGIN_STATUS_INCOMPLETE", f"D19-DEC-3B: Truncated ward history inside pending_rec window ({lbl_tl}) MUST ALWAYS fail closed ORIGIN_STATUS_INCOMPLETE (zero State-3 truncation waivers).")
@@ -784,11 +809,16 @@ def _add_section11_cluster_e(add: Callable[..., None]) -> None:
                     "checkpoint_object_id": eco_e["cp1_oid"],
                     "checkpoint_state_id": cp1_sid_override or eco_e["cp1_sid"],
                     "checkpoint_txid": _h32("e11-orph-cp1-tx"),
+                    "checkpoints_peaks": [],
+                    "checkpoints_root": eco_e["cp1_env"]["payload"]["checkpoints_root"],
                     "confirmed_height": 749990,
+                    "cumulative_entries_count": eco_e["cp1_env"]["payload"]["cumulative_entries_count"],
+                    "denials_root": eco_e["cp1_env"]["payload"]["denials_root"],
                     "issuer_name": eco_e["iss_name"],
                     "issuer_registration": eco_e["iss_reg"],
                     "max_seq": 1,
                     "role": "notary",
+                    "terminal": False,
                 }
             },
         }
@@ -802,11 +832,16 @@ def _add_section11_cluster_e(add: Callable[..., None]) -> None:
                 "checkpoint_object_id": eco_e["cp1_oid"],
                 "checkpoint_state_id": eco_e["cp1_sid"],
                 "checkpoint_txid": eco_e["cp1_tx"],
+                "checkpoints_peaks": [],
+                "checkpoints_root": eco_e["cp1_env"]["payload"]["checkpoints_root"],
                 "confirmed_height": eco_e["chain_at_cp2"]["txs"][eco_e["cp1_tx"]]["confirmed_height"],
+                "cumulative_entries_count": eco_e["cp1_env"]["payload"]["cumulative_entries_count"],
+                "denials_root": eco_e["cp1_env"]["payload"]["denials_root"],
                 "issuer_name": eco_e["iss_name"],
                 "issuer_registration": eco_e["iss_reg"],
                 "max_seq": 1,
                 "role": "release",
+                "terminal": False,
             }
         },
     }
@@ -1296,7 +1331,7 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
         ("sender-domain-meta-fail", {"sender_domain": {"eq": "good.org"}}, {"folder": "Invoices", "message_id": "m1"}, {"sender_domain": "evil.org"}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/read"),
         ("nonmeta-arg-missing", {"sender_domain": {"eq": "good.org"}}, {"folder": "Invoices", "page": 0}, None, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/list"),
         ("nonmeta-arg-pred-fail", {"message_id": {"eq": "m1"}}, {"folder": "Invoices", "message_id": "m2"}, {"folder": "Invoices"}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/read"),
-        ("nonmailread-actual-meta-fail", {"folder": {"eq": "Invoices"}}, {"folder": "Invoices", "page": 0}, {"folder": "Spam"}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/list"),
+        ("nonmailread-actual-meta-fail", {"message_id": {"eq": "m1"}}, {"folder": "Invoices", "message_id": "m1"}, {"folder": "Invoices", "message_id": "m2"}, "REFUSE", "INVOKE_CONSTRAINT_FAILED", "mail/read"),
     ]:
         add(f"d17-mut-where-{lbl_wh}", ["SL-GRNT-012"], "invocation", _mk_where_case(lbl_wh, wh_d, arg_d, meta_d, action_name=act_wh), ev_wh, ec_wh, f"draft.17 (_match_capability_where): {lbl_wh} yields {ev_wh}/{ec_wh}.")
 
@@ -1349,15 +1384,30 @@ def _add_section12_cluster_f(add: Callable[..., None]) -> None:
             "nonce": _h32(f"tool-n-{tag}"),
             "proof_path": [{"grant_id": rgid_q, "issuance_txid": itx_r_q}, {"grant_id": cgid_q, "issuance_txid": itx_c_q}],
         }, [dfx_q["_keys"]["agent_req"]["sk"]])
-        return {"args": copy.deepcopy(dfx_q["invocation"]["payload"]["arguments"]), "chain": dfx_q["chain"], "cg": cg_q, "cgid": cgid_q, "ecfg": dfx_q["executor_cfg"], "inv": inv_q, "itx_c": itx_c_q, "itx_r": itx_r_q, "req_q": req_q, "rg": rg_q, "rgid": rgid_q, "tgt": tool_tgt}
+        return {"args": copy.deepcopy(dfx_q["invocation"]["payload"]["arguments"]), "chain": dfx_q["chain"], "cg": cg_q, "cgid": cgid_q, "ecfg": dfx_q["executor_cfg"], "executed_resource_path": dfx_q["executed_resource_path"], "inv": inv_q, "itx_c": itx_c_q, "itx_r": itx_r_q, "raw_input_hex": dfx_q["raw_input_hex"], "req_q": req_q, "rg": rg_q, "rgid": rgid_q, "tgt": tool_tgt}
 
     fx_pq_inv = _mk_depth2_missing_parent_req_quota_fx("inv")
-    add("d17-mut-admit-depth2-parent-template-missing-req-quota-refuse", ["SL-GRNT-010", "SL-GRNT-007"], "invocation", {"bundle": {"grants": [fx_pq_inv["rg"], fx_pq_inv["cg"]]}, "chain": fx_pq_inv["chain"], "executor_cfg": fx_pq_inv["ecfg"], "invocation": fx_pq_inv["inv"], "journal": {"journal_id": _h32("f12-pq-inv-j")}}, "REFUSE", "QUOTA_EXCEEDED", "draft.17 (admit_and_reserve L10722): Depth-2 agent/tool invocation whose parent template omits required calls quota refuses QUOTA_EXCEEDED.")
+    add("d17-mut-admit-depth2-parent-template-missing-req-quota-refuse", ["SL-GRNT-010", "SL-GRNT-007"], "invocation", {"bundle": {"grants": [fx_pq_inv["rg"], fx_pq_inv["cg"]]}, "chain": fx_pq_inv["chain"], "executed_resource_path": fx_pq_inv["executed_resource_path"], "executor_cfg": fx_pq_inv["ecfg"], "invocation": fx_pq_inv["inv"], "journal": {"journal_id": _h32("f12-pq-inv-j")}, "raw_input_hex": fx_pq_inv["raw_input_hex"]}, "REFUSE", "QUOTA_EXCEEDED", "draft.17 (admit_and_reserve L10722): Depth-2 agent/tool invocation whose parent template omits required calls quota refuses QUOTA_EXCEEDED.")
 
     # 12.4 _evaluate_contract_seal + _verify_contract_and_framework (shallow seal depth < operator_min_depth -> SEAL_UNAVAILABLE; missing tx -> CONTRACT_SEAL_MISSING; foreign-network contract -> CHAIN_MISMATCH; missing block_time on confirmed 0x01 anchor -> CHAIN_FRAME_INVALID)
     cfx_s1 = rm._contract_fx()
     c_seal_tx1 = cfx_s1["bundle"]["contract"]["seal"]["txid"]
-    cfx_s1["chain"]["txs"][c_seal_tx1]["confirmed_height"] = int(cfx_s1["chain"]["tip_height"])
+    itx_s1 = cfx_s1["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    # D22-FIX-17: Keep itx & assent anchors at h=750005 (depth 6 >= 6, MTP=1795219990), assents issued_at=1795219990,
+    # and shallow contract seal at h=750006 (depth 5 < 6, BIP-113 realizable equal MTP=1795219990 -> SEAL_UNAVAILABLE)!
+    cfx_s1["chain"]["txs"][itx_s1]["confirmed_height"] = 750005
+    cfx_s1["chain"]["txs"][itx_s1]["block_time"] = 1795219990
+    cfx_s1["chain"]["txs"][itx_s1].pop("block_hash", None)
+    cfx_s1["chain"]["txs"][c_seal_tx1]["confirmed_height"] = 750006
+    cfx_s1["chain"]["txs"][c_seal_tx1]["block_time"] = 1795219990
+    cfx_s1["chain"]["txs"][c_seal_tx1].pop("block_hash", None)
+    cfx_s1["bundle"]["contract_assents"] = [
+        sl.sign_envelope({**a["payload"], "issued_at": 1795219990}, [cfx_s1["_keys"]["alice_gr"]["sk"] if i == 0 else cfx_s1["_keys"]["agent_req"]["sk"]])
+        for i, a in enumerate(cfx_s1["bundle"]["contract_assents"])
+    ]
+    rm.attach_assent_anchors(cfx_s1["chain"], cfx_s1["bundle"], cfx_s1["bundle"]["contract_assents"], anchor_height=750005, tag="f12-cs-abs-aa")
+    for _aa_o in cfx_s1["bundle"]["assent_anchors"].values():
+        cfx_s1["chain"]["txs"][_aa_o["txid"]]["block_time"] = 1795219990
     add("d17-mut-contract-seal-depth-insufficient-unavailable-refuse", ["SL-CONT-004"], "invocation", {"bundle": cfx_s1["bundle"], "chain": cfx_s1["chain"], "executor_cfg": cfx_s1["executor_cfg"], "invocation": cfx_s1["invocation"], "journal": {"journal_id": _h32("f12-cs-abs-j")}, "operator_min_depth": 6}, "REFUSE", "SEAL_UNAVAILABLE", "draft.17 (_evaluate_contract_seal L10912): Confirmed contract seal below operator_min_depth maps to SEAL_UNAVAILABLE.")
 
     cfx_s2 = rm._contract_fx()

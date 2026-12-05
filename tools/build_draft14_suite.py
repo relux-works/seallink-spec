@@ -1152,6 +1152,8 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     of_em["chain"]["block_times"] = {"749100": em_maj - 8000, "749244": em_maj - 7000, "749620": em_maj + 50, "749764": em_maj + 100}
     of_em["origin_bundle"]["recovery_bindings"] = [em_b2, em_b3]
     of_em["chain"]["tip_median_time_past"] = em_maj + 3600
+    of_em["chain"]["tip_header_time"] = em_maj + 3595
+    of_em["chain"]["tip_first_sight"] = em_maj + 3595
     of_em["chain"]["credible_utc_interval"] = [em_maj + 3500, em_maj + 3700]
     of_em["chain"]["now"] = em_maj + 3600
     rm.sync_chain_tip(of_em["chain"], height=750100)
@@ -1174,6 +1176,9 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     # If < mutates to <=: bad_hs=[749600] -> wrongly returns CHAIN_FRAME_INVALID!
     rb_feh2 = bd11._build_autonomous_origin_rebind_fixture("d14-feh-0x10", h_offer=749450, h_13=749500, h_act=None, tip_h=749900)
     rb_feh2["chain"]["names"][rb_feh2["_b1"]["name"]]["updates"] = rb_feh2["chain"]["names"][rb_feh2["_b1"]["name"]]["updates"][:2]
+    rb_feh2["chain"]["txs"].pop(rb_feh2["_t_rebind_txid"], None)
+    if rb_feh2["_t_offer_txid"] in rb_feh2["chain"]["txs"]:
+        rb_feh2["chain"]["txs"][rb_feh2["_t_offer_txid"]].get("outputs", {}).get("2", {}).pop("spent_by_txid", None)
     rb_feh2["origin_bundle"].pop("voluntary_rebind_bindings", None)
     b1_f_prev = rb_feh2["chain"]["names"][rb_feh2["_b1"]["name"]]["updates"][-1]
     bad_outer_slnk = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x13, 0x05, 0x01, 0x02])).hex()
@@ -1629,6 +1634,9 @@ def add_draft14_conformance_cases(add: Callable[..., None]) -> None:
     # 4.2 _authenticate_predecessor_chain cycle (kills L5902!), invalid wire pred (kills L5913!), non-terminal pred (kills L5923!)
     # (a) 65-hop handover chain (64 in predecessor_chain + 65th L0 in journal.log_heads -> exceeds 64-hop limit!)
     ch_17 = copy.deepcopy(ho2["chain"])
+    # D22-FIX-17: Pop superseded ho2 L1/L2 txs so l0_term_tx:1 has a single confirmed spender!
+    for _sup_17_tx in (ho2["l1_cp1_tx"], ho2["l2_cp1_tx"], ho2["l2_cp2_tx"]):
+        ch_17["txs"].pop(_sup_17_tx, None)
     ch_17["txs"][ho2["l0_term_tx"]]["outputs"] = {"1": {"script_pubkey_hex": _spk_hex(eco0["seal_pol"])}}
     prev_lid_17 = eco0["log_id"]
     prev_tx_17 = ho2["l0_term_tx"]

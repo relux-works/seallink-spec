@@ -293,6 +293,21 @@ def build_wire_vectors() -> dict[str, Any]:
     # Unsorted sigs[].pk MUST refuse WIRE_SIGNATURE (S-1)
     bad_unsorted_sigs = copy.deepcopy(env_2of3_a)
     bad_unsorted_sigs["signatures"]["sigs"] = list(reversed(bad_unsorted_sigs["signatures"]["sigs"]))
+    # D22-FIX-19: Additional verify_signature_set boundary negatives (tampered Ed25519 sig, len(sigs)<m, unsorted policy.pks, foreign signer pk)
+    bad_ed_tampered = copy.deepcopy(env_cmd_ed25519)
+    _es0 = bad_ed_tampered["signatures"]["sigs"][0]["sig"]
+    bad_ed_tampered["signatures"]["sigs"][0]["sig"] = f"{int(_es0[:2], 16) ^ 1:02x}" + _es0[2:]
+    bad_short_sigs = copy.deepcopy(env_2of3_a)
+    bad_short_sigs["signatures"]["sigs"] = bad_short_sigs["signatures"]["sigs"][:1]
+    bad_unsorted_pks = copy.deepcopy(env_2of3_a)
+    bad_unsorted_pks["signatures"]["policy"]["pks"] = list(reversed(bad_unsorted_pks["signatures"]["policy"]["pks"]))
+    bad_foreign_pk = copy.deepcopy(env_2of3_a)
+    _k_for = make_keypair("wire-foreign-signer")
+    bad_foreign_pk["signatures"]["sigs"][0]["pk"] = _k_for["xonly_pk"]
+    assert sl.verify_envelope_signatures(bad_ed_tampered) == (False, "WIRE_SIGNATURE")
+    assert sl.verify_envelope_signatures(bad_short_sigs) == (False, "WIRE_SIGNATURE")
+    assert sl.verify_envelope_signatures(bad_unsorted_pks) == (False, "WIRE_SIGNATURE")
+    assert sl.verify_envelope_signatures(bad_foreign_pk) == (False, "WIRE_SIGNATURE")
     assert sl.verify_envelope_signatures(bad_unsorted_sigs) == (False, "WIRE_SIGNATURE")
 
     # Explicit "alg": "bip340" on ThresholdPolicy MUST refuse WIRE_MEMBER (canonical single encoding)
@@ -514,6 +529,33 @@ def build_wire_vectors() -> dict[str, Any]:
     assert sl.rfc9162_verify_inclusion(g_ckpts[2], 2, 5, g_inc_2_in_5["hashes"], g_mth_5)
     g_cons_3_in_5 = sl.rfc9162_consistency_proof(g_ckpts, 3, 5)
     assert sl.rfc9162_verify_consistency(3, 5, g_mth_3, g_mth_5, g_cons_3_in_5["hashes"])
+    # D22-FIX-19: Standalone RFC 9162 §2.1.4 consistency-proof golden & boundary vectors (wire-jcs-and-hashes.json)
+    _cp9 = [sl.ckpt_leaf(i + 1, h32(f"golden-cp-{i + 1}")) for i in range(9)]
+    _rt9 = {k: sl.rfc9162_mth(_cp9[:k]).hex() for k in range(10)}
+    _pf_2_5 = sl.rfc9162_consistency_proof(_cp9, 2, 5)["hashes"]
+    _pf_3_5 = sl.rfc9162_consistency_proof(_cp9, 3, 5)["hashes"]
+    _pf_5_7 = sl.rfc9162_consistency_proof(_cp9, 5, 7)["hashes"]
+    _pf_6_9 = sl.rfc9162_consistency_proof(_cp9, 6, 9)["hashes"]
+    _pf_5_7_bad = [sl.sha256(b"tamper-5-7").hex()] + _pf_5_7[1:]
+    rfc9162_consistency_proofs = [
+        {"id": "eq-size-3-empty-pass", "first": 3, "second": 3, "first_root": _rt9[3], "second_root": _rt9[3], "hashes": [], "expected_valid": True},
+        {"id": "pow2-2-in-5-pass", "first": 2, "second": 5, "first_root": _rt9[2], "second_root": _rt9[5], "hashes": _pf_2_5, "expected_valid": True},
+        {"id": "non-pow2-3-in-5-pass", "first": 3, "second": 5, "first_root": _rt9[3], "second_root": _rt9[5], "hashes": _pf_3_5, "expected_valid": True},
+        {"id": "non-pow2-5-in-7-pass", "first": 5, "second": 7, "first_root": _rt9[5], "second_root": _rt9[7], "hashes": _pf_5_7, "expected_valid": True},
+        {"id": "non-pow2-6-in-9-pass", "first": 6, "second": 9, "first_root": _rt9[6], "second_root": _rt9[9], "hashes": _pf_6_9, "expected_valid": True},
+        {"id": "m-zero-non-empty-root-refuse", "first": 0, "second": 2, "first_root": _rt9[1], "second_root": _rt9[2], "hashes": [], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "m-zero-non-empty-hashes-refuse", "first": 0, "second": 2, "first_root": sl.EMPTY_CHECKPOINTS_ROOT, "second_root": _rt9[2], "hashes": ["00" * 32], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "m-zero-second-zero-wrong-root-refuse", "first": 0, "second": 0, "first_root": sl.EMPTY_CHECKPOINTS_ROOT, "second_root": _rt9[1], "hashes": [], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "m-gt-n-refuse", "first": 4, "second": 3, "first_root": _rt9[4], "second_root": _rt9[3], "hashes": [], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "m-eq-n-wrong-root-refuse", "first": 3, "second": 3, "first_root": _rt9[3], "second_root": _rt9[4], "hashes": [], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "m-eq-n-nonempty-proof-refuse", "first": 3, "second": 3, "first_root": _rt9[3], "second_root": _rt9[3], "hashes": ["00" * 32], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "nonempty-missing-hashes-refuse", "first": 3, "second": 5, "first_root": _rt9[3], "second_root": _rt9[5], "hashes": [], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "trailing-hash-refuse", "first": 3, "second": 5, "first_root": _rt9[3], "second_root": _rt9[5], "hashes": _pf_3_5 + ["00" * 32], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "len-gt-64-refuse", "first": 2, "second": 4, "first_root": _rt9[2], "second_root": _rt9[4], "hashes": ["00" * 32] * 65, "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "tampered-hash-5-in-7-refuse", "first": 5, "second": 7, "first_root": _rt9[5], "second_root": _rt9[7], "hashes": _pf_5_7_bad, "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+    ]
+    for _rc_c in rfc9162_consistency_proofs:
+        assert sl.rfc9162_verify_consistency(_rc_c["first"], _rc_c["second"], _rc_c["first_root"], _rc_c["second_root"], _rc_c["hashes"]) is _rc_c["expected_valid"], _rc_c["id"]
     g_smt_kv = {
         f"act:{h32('golden-act')}|*": h32("golden-rev-1"),
         f"target:{sl.artifact_target_id(art_fsv)}|*": h32("golden-rev-2"),
@@ -710,6 +752,10 @@ def build_wire_vectors() -> dict[str, Any]:
                 {"id": "sigset-ed25519-small-order-pk", "object": bad_ed_small_order, "expected_refusal": "WIRE_KEY"},
                 {"id": "sigset-ed25519-forbidden-on-grant", "object": bad_ed_on_grant, "expected_refusal": "WIRE_MEMBER"},
                 {"id": "sigset-p256-forbidden-on-grant", "object": bad_p256_on_grant, "expected_refusal": "WIRE_MEMBER"},
+                {"id": "sigset-ed25519-tampered-sig", "object": bad_ed_tampered, "expected_refusal": "WIRE_SIGNATURE"},
+                {"id": "sigset-short-sigs", "object": bad_short_sigs, "expected_refusal": "WIRE_SIGNATURE"},
+                {"id": "sigset-unsorted-policy-pks", "object": bad_unsorted_pks, "expected_refusal": "WIRE_SIGNATURE"},
+                {"id": "sigset-pk-not-in-policy", "object": bad_foreign_pk, "expected_refusal": "WIRE_SIGNATURE"},
             ],
         },
         "device_signature_algorithms": {
@@ -724,6 +770,7 @@ def build_wire_vectors() -> dict[str, Any]:
         "fido2_wire_checks": fido2_wire_checks,
         "jcs_html_escaping_goldens": jcs_html_escaping_goldens,
         "claim_obj_golden": claim_obj_golden,
+        "rfc9162_consistency_proofs": rfc9162_consistency_proofs,
         "journal_commit_vectors": {
             "network": "main",
             "genesis": GENESIS_MAIN,
@@ -983,6 +1030,15 @@ def build_ledger_vectors() -> dict[str, Any]:
     bad_op5_push_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x15, 0x55])).hex()  # OP_5 instead of direct length prefix 0x01 0x05
     bad_84b_overlimit_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x20, 0x4C, 75]) + (b"\xaa" * 75)).hex()  # 84 bytes > 83B max
     bad_0x30_unallocated_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x30, 0x01, 0x01])).hex()
+    # D22-FIX-19: Targeted decode_opreturn negative boundary frames
+    bad_ver_0x02_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x01, 0x22, 0x02]) + bytes.fromhex(h32("badver")) + bytes([0x00])).hex()
+    bad_0x0b_short_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x0B, 0x22, 0x01]) + bytes.fromhex(h32("bad0bshort")) + bytes([0x00])).hex()
+    bad_0x0b_loc_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x0B, 0x26, 0x01]) + bytes.fromhex(h32("bad0bloc")) + struct.pack("<I", 749000) + bytes([0x01])).hex()
+    bad_0x11_branch_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x11, 0x23, 0x01]) + bytes.fromhex(h32("bad11br")) + bytes([0x02, 0x00])).hex()
+    bad_0x0c_79b_hex = (sl.encode_opreturn(0x0C, h32("bad0c79"), loc_type=0x00, reg_txid_hex=h32("bad0c79r"), reg_vout=0) + b"\x00").hex()
+    bad_0x13_nz_loc_pl = bytes([0x01]) + bytes.fromhex(h32("bad13loc")) + bytes.fromhex(h32("bad13r0")) + struct.pack("<II", 0, 144) + bytes([0x01])
+    bad_0x13_nz_loc_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x13, len(bad_0x13_nz_loc_pl)]) + bad_0x13_nz_loc_pl).hex()
+    bad_0x14_loc_hex = (bytes([0x6A, 0x05]) + b"SLNK" + bytes([0x14, 0x42, 0x01]) + bytes.fromhex(h32("bad14loc")) + bytes([0x02]) + bytes.fromhex(h32("bad14p"))).hex()
 
     opreturn_criticality = []
     for act_c, scope_lbl, payload_c in [
@@ -1065,6 +1121,8 @@ def build_ledger_vectors() -> dict[str, Any]:
             "negative": [
                 {"id": "nc-bad-firstupdate-cleanup", "script_hex": bad_first.hex(), "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED"},
                 {"id": "nc-legacy-p2pkh-tail", "script_hex": bad_legacy.hex(), "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED"},
+                {"id": "nc-noncanonical-drop-drop", "script_hex": (bytes([sl.OP_NAME_UPDATE]) + sl._push_data(name_bytes) + sl._push_data(b"{}") + bytes([sl.OP_DROP, sl.OP_DROP]) + spk_p2wpkh).hex(), "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED"},
+                {"id": "nc-name-new-19b-hash", "script_hex": (bytes([sl.OP_NAME_NEW, 19]) + (b"\xaa" * 19) + bytes([sl.OP_2DROP]) + spk_p2wpkh).hex(), "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED"},
             ],
             "consensus_raw_positive": [
                 {
@@ -1089,6 +1147,30 @@ def build_ledger_vectors() -> dict[str, Any]:
                     "expected_op": "NAME_UPDATE",
                     "expected_name_hex": name_bytes.hex(),
                     "expected_value_hex": b'{"x":"\xe9\xfe"}'.hex(),
+                    "expected_trailing_spk_hex": spk_p2wpkh.hex(),
+                },
+                {
+                    "id": "cnamescript-empty-tail",
+                    "script_hex": (bytes([sl.OP_NAME_UPDATE]) + sl._push_data(name_bytes) + sl._push_data(b"{}") + bytes([sl.OP_2DROP])).hex(),
+                    "expected_op": "NAME_UPDATE",
+                    "expected_name_hex": name_bytes.hex(),
+                    "expected_value_hex": b"{}".hex(),
+                    "expected_trailing_spk_hex": "",
+                },
+                {
+                    "id": "cnamescript-op-nop-interleaved",
+                    "script_hex": (bytes([sl.OP_NAME_UPDATE]) + sl._push_data(name_bytes) + sl._push_data(b"{}") + bytes([sl.OP_DROP, sl.OP_NOP, sl.OP_DROP]) + spk_p2wpkh).hex(),
+                    "expected_op": "NAME_UPDATE",
+                    "expected_name_hex": name_bytes.hex(),
+                    "expected_value_hex": b"{}".hex(),
+                    "expected_trailing_spk_hex": spk_p2wpkh.hex(),
+                },
+                {
+                    "id": "cnamescript-nonminimal-pushdata2",
+                    "script_hex": (bytes([sl.OP_NAME_UPDATE, 0x4D]) + struct.pack("<H", len(name_bytes)) + name_bytes + bytes([0x4D]) + struct.pack("<H", 2) + b"{}" + bytes([sl.OP_2DROP]) + spk_p2wpkh).hex(),
+                    "expected_op": "NAME_UPDATE",
+                    "expected_name_hex": name_bytes.hex(),
+                    "expected_value_hex": b"{}".hex(),
                     "expected_trailing_spk_hex": spk_p2wpkh.hex(),
                 },
             ],
@@ -1121,6 +1203,13 @@ def build_ledger_vectors() -> dict[str, Any]:
             {"id": "unallocated-action-0x30", "script_hex": bad_0x30_unallocated_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
             {"id": "legacy-42b-0c-missing-target-reg", "script_hex": legacy_42b_0c_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
             {"id": "legacy-80b-0x13-uint16-vout", "script_hex": legacy_80b_13_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "bad-version-0x02", "script_hex": bad_ver_0x02_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "bad-0x0b-short-payload", "script_hex": bad_0x0b_short_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "bad-0x0b-forbidden-loc", "script_hex": bad_0x0b_loc_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "bad-0x11-invalid-branch", "script_hex": bad_0x11_branch_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "bad-0x0c-79b-trailing", "script_hex": bad_0x0c_79b_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "bad-0x13-nonzero-loc", "script_hex": bad_0x13_nz_loc_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
+            {"id": "bad-0x14-batch-only-loc-0x02", "script_hex": bad_0x14_loc_hex, "expected_refusal": "CHAIN_FRAME_INVALID"},
         ],
         "cast_to_bool_checks": [
             {"id": "empty-false", "item_hex": "", "expected_bool": False},
@@ -2890,7 +2979,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
             "invocation_id": inv1_id,
             "network": "main",
             "outcome": "executed",
-            "recorded_at": 1795220050,
+            "recorded_at": 1795220060,
             "result_sha256": sl.content_addr(tool_result),
             "settlements": [
                 {"account": "own", "kind": "seallink/count", "released": "0", "reserved": "1", "resource": "station:id/station-a:tools", "settled": "1", "unit": "calls", "window": "term"},
@@ -2898,8 +2987,8 @@ def build_trace_03_delegation() -> dict[str, Any]:
                 {"account": "own", "kind": "seallink/bytes", "released": "64296", "reserved": "65536", "resource": "station:fleet:tools", "settled": "1240", "unit": "bytes", "window": "term"},
                 {"account": "row", "kind": "seallink/bytes", "released": "64296", "reserved": "65536", "resource": "station:fleet:tools", "row_ordinal": 1, "settled": "1240", "unit": "bytes", "window": "term"},
             ],
-            "tip_hash": h32("t3-tip-750110"),
-            "tip_height": 750110,
+            "tip_hash": h32("t3-tip-750111"),
+            "tip_height": 750111,
             "type": "seallink-receipt/1",
         },
         [st_a_rcpt["_sk"]],
@@ -3173,11 +3262,24 @@ def build_trace_03_delegation() -> dict[str, Any]:
     ra = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage_c1, raw_input_bytes=raw_input_c1)
     assert ra.verdict == "REFUSE" and ra.refusal_code == "CHAIN_DEPTH_INSUFFICIENT", ra
 
-    # Confirm use_txid at height 750110 (reusing existing active block hash at tip_height=750110, D19-DEC-10A!)
-    confirm_blk_750110 = base_chain["tip_hash"]
+    # D22-FIX-17 (D-5): Advance tip_height/tip_hash/observation_bracket/comparison_peers cleanly to new block 750111 when confirming mempool use_txid!
+    confirm_blk_750111 = h32("t3-tip-750111")
     confirm_patch = {
-        "blocks": {confirm_blk_750110: 750110},
-        "txs": {use_txid: {"block_hash": confirm_blk_750110, "block_time": base_chain["tip_median_time_past"], "confirmed_height": 750110, "mempool": False}},
+        "best_header_height": 750111,
+        "blocks": {confirm_blk_750111: 750111},
+        "comparison_peers": [{"hash_at_tip": confirm_blk_750111, "height": 750111, "healthy": True, "id": "observer-1"}],
+        "now": base_chain["now"] + 10,
+        "observation_bracket": {
+            "consistent": True,
+            "end": {"hash": confirm_blk_750111, "height": 750111},
+            "start": {"hash": confirm_blk_750111, "height": 750111},
+        },
+        "tip_first_sight": base_chain["tip_first_sight"] + 10,
+        "tip_hash": confirm_blk_750111,
+        "tip_header_time": base_chain["tip_header_time"] + 10,
+        "tip_height": 750111,
+        "tip_median_time_past": base_chain["tip_median_time_past"] + 10,
+        "txs": {use_txid: {"block_hash": confirm_blk_750111, "block_time": base_chain["tip_median_time_past"] + 10, "confirmed_height": 750111, "mempool": False}},
     }
     ch_a.apply_patch(confirm_patch)
 
@@ -3590,7 +3692,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         "invocation_id": sl.object_id(inv_valid["payload"]),
         "message_sha256": msg_sha,
         "origin_id": origin_id,
-        "recorded_at": 1795220020,
+        "recorded_at": 1795220030,
         "revision": 1,
         "subject_ward_name": "id/agent-nova",
         "verified_guardians": ["id/guardian-a", "id/guardian-b"],
@@ -3600,7 +3702,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         "delivered": True,
         "frame_sha256": sl.content_addr(frame_obj),
         "message_sha256": msg_sha,
-        "recorded_at": 1795220020,
+        "recorded_at": 1795220030,
         "verified_guardians": ["id/guardian-a", "id/guardian-b"],
         "verified_slots": [1, 2],
     }
@@ -3613,10 +3715,10 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
             "invocation_id": sl.object_id(inv_valid["payload"]),
             "network": "main",
             "outcome": "executed",
-            "recorded_at": 1795220020,
+            "recorded_at": 1795220030,
             "result_sha256": sl.content_addr(gm_result),
-            "tip_hash": h32("t4-tip-750010"),
-            "tip_height": 750010,
+            "tip_hash": h32("t4-tip-750011"),
+            "tip_height": 750011,
             "type": "seallink-receipt/1",
         },
         [station_rcpt["_sk"]],
@@ -3692,16 +3794,30 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         upgrade_witness_w=True,
         strip_bare_opreturn=True,
     )
-    t4_blk_749025 = h32("t4-blk-749025")
-    _t4_mtp_749025 = int(initial_chain.get("block_times", {}).get("749025") or (int(initial_chain["tip_median_time_past"]) - ((750010 - 749025) // 6 + 100)))
+    # D22-FIX-17 (D-5): Advance tip_height/tip_hash/observation_bracket/comparison_peers cleanly to new block 750011 when confirming gb_init_tx!
+    t4_blk_750011 = h32("t4-tip-750011")
+    _t4_mtp_750011 = int(initial_chain["tip_median_time_past"]) + 10
     activate_s2_patch = {
-        "blocks": {t4_blk_749025: 749025},
+        "best_header_height": 750011,
+        "blocks": {t4_blk_750011: 750011},
+        "comparison_peers": [{"hash_at_tip": t4_blk_750011, "height": 750011, "healthy": True, "id": "observer-1"}],
+        "now": int(initial_chain["now"]) + 10,
+        "observation_bracket": {
+            "consistent": True,
+            "end": {"hash": t4_blk_750011, "height": 750011},
+            "start": {"hash": t4_blk_750011, "height": 750011},
+        },
+        "tip_first_sight": int(initial_chain["tip_first_sight"]) + 10,
+        "tip_hash": t4_blk_750011,
+        "tip_header_time": int(initial_chain["tip_header_time"]) + 10,
+        "tip_height": 750011,
+        "tip_median_time_past": _t4_mtp_750011,
         "txs": {
             h32("t4-s2-vac"): {"outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol), "spent_by_txid": gb_init_tx}}},
             gb_init_tx: {
-                "block_hash": t4_blk_749025,
-                "block_time": _t4_mtp_749025,
-                "confirmed_height": 749025,
+                "block_hash": t4_blk_750011,
+                "block_time": _t4_mtp_750011,
+                "confirmed_height": 750011,
                 "inputs": [rm.make_policy_input(h32("t4-s2-vac"), 0, vac_pol)],
                 "outputs": {
                     "0": {"script_pubkey_hex": spk_hex(act_pol_b)},

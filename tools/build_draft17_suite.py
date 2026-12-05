@@ -756,28 +756,33 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     c_6d_spend_ok = _h32("d17-6d-0x08-ok")
     c_6d_spend_unrelated = _h32("d17-6d-0x08-unrel")
     c_6d_spend_badw = _h32("d17-6d-0x08-badw")
-    ch_6d["txs"][c_6d_spend_ok] = {
+    # D22-FIX-17: Build separate chains per 0x08 spend variant so c_6d_seal NEVER has competing confirmed spends!
+    ch_6d_ok = copy.deepcopy(ch_6d)
+    ch_6d_ok["txs"][c_6d_seal["txid"]]["outputs"][str(c_6d_seal["vout"])]["spent_by_txid"] = c_6d_spend_ok
+    ch_6d_ok["txs"][c_6d_spend_ok] = {
         "confirmed_height": 750000,
         "inputs": [rm.make_policy_input(c_6d_seal["txid"], c_6d_seal["vout"], c_6d_seal["script_policy"])],
         "opreturn_hex": sl.encode_opreturn(0x08, sl.signing_digest(t_6d_ok_p).hex()).hex(),
         "outputs": {},
     }
-    ch_6d["txs"][c_6d_spend_unrelated] = {
+    ch_6d_unrel = copy.deepcopy(ch_6d)
+    _unrel_6d_pol = {"kind": "key", "pk": _kp("d17-6d-unrel-k")["comp"]}
+    _unrel_6d_ftx = _h32("d17-6d-unrel-ftx")
+    ch_6d_unrel["txs"][_unrel_6d_ftx] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": _spk_hex(_unrel_6d_pol), "spent_by_txid": c_6d_spend_unrelated}}}
+    ch_6d_unrel["txs"][c_6d_spend_unrelated] = {
         "confirmed_height": 750000,
-        "inputs": [rm.make_policy_input(fx_6d["_alice_reg"]["txid"], 0, fx_6d["_alice_owner_pol"])],
+        "inputs": [rm.make_policy_input(_unrel_6d_ftx, 0, _unrel_6d_pol)],
         "opreturn_hex": sl.encode_opreturn(0x08, sl.signing_digest(t_6d_ok_p).hex()).hex(),
         "outputs": {},
     }
-    ch_6d["txs"][c_6d_spend_badw] = {
+    ch_6d_badw = copy.deepcopy(ch_6d)
+    ch_6d_badw["txs"][c_6d_seal["txid"]]["outputs"][str(c_6d_seal["vout"])]["spent_by_txid"] = c_6d_spend_badw
+    ch_6d_badw["txs"][c_6d_spend_badw] = {
         "confirmed_height": 750000,
         "inputs": [rm.make_policy_input(c_6d_seal["txid"], c_6d_seal["vout"], c_6d_seal["script_policy"], sighash=0x81)],
         "opreturn_hex": sl.encode_opreturn(0x08, sl.signing_digest(t_6d_ok_p).hex()).hex(),
         "outputs": {},
     }
-    ch_6d_ok = copy.deepcopy(ch_6d)
-    ch_6d_ok["txs"][c_6d_seal["txid"]]["outputs"][str(c_6d_seal["vout"])]["spent_by_txid"] = c_6d_spend_ok
-    ch_6d_badw = copy.deepcopy(ch_6d)
-    ch_6d_badw["txs"][c_6d_seal["txid"]]["outputs"][str(c_6d_seal["vout"])]["spent_by_txid"] = c_6d_spend_badw
     add(
         "d17-dec6d-termination-0x08-seal-spend-profile-w-admit",
         ["SL-CONT-007", "SL-LDGR-008"],
@@ -791,7 +796,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "d17-dec6d-termination-0x08-unrelated-spend-refuse",
         ["SL-CONT-007"],
         "termination",
-        {"chain": ch_6d, "contract": c_6d, "spend_txid": c_6d_spend_unrelated, "termination": t_6d_ok},
+        {"chain": ch_6d_unrel, "contract": c_6d, "spend_txid": c_6d_spend_unrelated, "termination": t_6d_ok},
         "REFUSE",
         "CHAIN_FRAME_INVALID",
         "draft.17 (#6d): 0x08 termination spend_txid NOT spending contract.seal MUST refuse CHAIN_FRAME_INVALID.",
@@ -946,6 +951,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "CHAIN_DEPTH_INSUFFICIENT",
         "draft.17 (Blind Spot #4 / D17-B14): Issuance tx with block_hash absent from chain.blocks MUST be treated as unconfirmed -> CHAIN_DEPTH_INSUFFICIENT.",
+        allow_malformed_chain=True,
     )
 
     # 6.4 D17-B02 (non-self-funded FIRSTUPDATE on 0x0c burns recovery) & D17-B03 (concurrent 0x0c while pending_rec burns recovery; ambiguous 2 cont outputs incomplete)
@@ -1684,7 +1690,15 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "prev_input": {"sighash_bytes": [0x01], "txid": u_0b_prev["txid"], "vout": 0, "witness_policy": fx0["_alice_owner_pol"]},
         "txid": u_0b_tx, "vout": 0,
     })
-    ch_0b_eq["txs"][u_0b_tx] = {"confirmed_height": 749500, "inputs": [rm.make_policy_input(u_0b_prev["txid"], 0, fx0["_alice_owner_pol"])], "opreturn_hex": u_0b_opret, "outputs": {}}
+    ch_0b_eq["txs"][u_0b_tx] = {
+        "confirmed_height": 749500,
+        "inputs": [rm.make_policy_input(u_0b_prev["txid"], 0, fx0["_alice_owner_pol"])],
+        "outputs": {
+            "0": {"script_pubkey_hex": u_0b_prev["output_script_hex"], "value_sat": 1000000},
+            "1": {"script_pubkey_hex": u_0b_opret, "value_sat": 0},
+        },
+        "version": 0x7100,
+    }
     ir_pin_al = {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "role_policy": {"m": 1, "pks": [fx0["_keys"]["alice_gr"]["xonly"]]}}
     ir_pin_al_np = {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"]}
     ir_env_al = sl.sign_envelope({"body_sha256": _h32("ir-body"), "genesis": GENESIS_MAIN, "issuer": ir_pin_al_np, "network": "main", "not_after": now0 + 3600, "not_before": now0 - 60, "seq": 1, "statement_kind": "config-section", "subject": {"host_id": "h1", "section": "s1"}, "type": "seallink-statement/1"}, [fx0["_keys"]["alice_gr"]["sk"]])

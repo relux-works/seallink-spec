@@ -1737,6 +1737,252 @@
       }
     ]
   },
+  "rfc9162_consistency_proofs": [
+    {
+      "expected_valid": true,
+      "first": 3,
+      "first_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1",
+      "hashes": [],
+      "id": "eq-size-3-empty-pass",
+      "second": 3,
+      "second_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1"
+    },
+    {
+      "expected_valid": true,
+      "first": 2,
+      "first_root": "d5f381c1c950ecb2b2bf59df8b7b84a5de54950e1d49a7c19f2262c8521393ba",
+      "hashes": [
+        "3217ad4b41614e7dbc47a52916ca11ce54fdf9e248f46396eee06bf62c036a1d",
+        "51a69ef2abb79c6da97e6fc2b7245106da1c409f47e7ac1940098ae4e4f8da22"
+      ],
+      "id": "pow2-2-in-5-pass",
+      "second": 5,
+      "second_root": "61e42d75e661fb51d1828bf63fc4188d7e5e2f435d4faf3eeb1457638c3b0a56"
+    },
+    {
+      "expected_valid": true,
+      "first": 3,
+      "first_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1",
+      "hashes": [
+        "932a278d818e4b8455442ac39f19e7490a9d603ef8abcef8f2e66ee6cb987627",
+        "1df013bacc5c4c8b54722f2a0bbbc968afdda115940d6db5247e001e6294ddf2",
+        "d5f381c1c950ecb2b2bf59df8b7b84a5de54950e1d49a7c19f2262c8521393ba",
+        "51a69ef2abb79c6da97e6fc2b7245106da1c409f47e7ac1940098ae4e4f8da22"
+      ],
+      "id": "non-pow2-3-in-5-pass",
+      "second": 5,
+      "second_root": "61e42d75e661fb51d1828bf63fc4188d7e5e2f435d4faf3eeb1457638c3b0a56"
+    },
+    {
+      "expected_valid": true,
+      "first": 5,
+      "first_root": "61e42d75e661fb51d1828bf63fc4188d7e5e2f435d4faf3eeb1457638c3b0a56",
+      "hashes": [
+        "51a69ef2abb79c6da97e6fc2b7245106da1c409f47e7ac1940098ae4e4f8da22",
+        "38281127b75d7572054302057211c32f3014331a40368265573d54db9582a7d2",
+        "137b5cab31946664f5bb447672a23466da73b8ce96795b00a771dd73bf59a287",
+        "19d6a1d18ee5fdbdf9f051e23f2653f167f687d7b2a5135dc462a5ed84692055"
+      ],
+      "id": "non-pow2-5-in-7-pass",
+      "second": 7,
+      "second_root": "edc7c63af477592d718a0a72cb2bf17aef3734c101789a6f227f8b5edeaab209"
+    },
+    {
+      "expected_valid": true,
+      "first": 6,
+      "first_root": "75997447a964e8f948f6a67a4cc68c1a7f19dcb6eb4bfc408211e1fcdd5459fa",
+      "hashes": [
+        "4b4efe930cf06d66eee7e42cd0002b371033a167f5611c3fa5b53e74e19d9da4",
+        "320bd41ea4137e43f9e4a0dac3552deedf397a9214374b3879949735920a26c0",
+        "19d6a1d18ee5fdbdf9f051e23f2653f167f687d7b2a5135dc462a5ed84692055",
+        "e9b3092fb371e493fa4353eb115264651aeb66700c41aebcae80f6b930a7d7cc"
+      ],
+      "id": "non-pow2-6-in-9-pass",
+      "second": 9,
+      "second_root": "94e49346e20854e40caa7326b4e21484583af30c0311890eb727b35f9967cb8b"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 0,
+      "first_root": "086fefbb71cefa0a7264957bff63fa5ccb91545a1ed849b044ff75848728fcdf",
+      "hashes": [],
+      "id": "m-zero-non-empty-root-refuse",
+      "second": 2,
+      "second_root": "d5f381c1c950ecb2b2bf59df8b7b84a5de54950e1d49a7c19f2262c8521393ba"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 0,
+      "first_root": "879764857a8da79fec30dd6ca78d608e114e090f6d844dc485e8a35a7944fb19",
+      "hashes": [
+        "0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "id": "m-zero-non-empty-hashes-refuse",
+      "second": 2,
+      "second_root": "d5f381c1c950ecb2b2bf59df8b7b84a5de54950e1d49a7c19f2262c8521393ba"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 0,
+      "first_root": "879764857a8da79fec30dd6ca78d608e114e090f6d844dc485e8a35a7944fb19",
+      "hashes": [],
+      "id": "m-zero-second-zero-wrong-root-refuse",
+      "second": 0,
+      "second_root": "086fefbb71cefa0a7264957bff63fa5ccb91545a1ed849b044ff75848728fcdf"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 4,
+      "first_root": "19d6a1d18ee5fdbdf9f051e23f2653f167f687d7b2a5135dc462a5ed84692055",
+      "hashes": [],
+      "id": "m-gt-n-refuse",
+      "second": 3,
+      "second_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 3,
+      "first_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1",
+      "hashes": [],
+      "id": "m-eq-n-wrong-root-refuse",
+      "second": 3,
+      "second_root": "19d6a1d18ee5fdbdf9f051e23f2653f167f687d7b2a5135dc462a5ed84692055"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 3,
+      "first_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1",
+      "hashes": [
+        "0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "id": "m-eq-n-nonempty-proof-refuse",
+      "second": 3,
+      "second_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 3,
+      "first_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1",
+      "hashes": [],
+      "id": "nonempty-missing-hashes-refuse",
+      "second": 5,
+      "second_root": "61e42d75e661fb51d1828bf63fc4188d7e5e2f435d4faf3eeb1457638c3b0a56"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 3,
+      "first_root": "7dafa0d460d309668cf2b465a9be96620c502d28012e78f8bf5d15a4debad1b1",
+      "hashes": [
+        "932a278d818e4b8455442ac39f19e7490a9d603ef8abcef8f2e66ee6cb987627",
+        "1df013bacc5c4c8b54722f2a0bbbc968afdda115940d6db5247e001e6294ddf2",
+        "d5f381c1c950ecb2b2bf59df8b7b84a5de54950e1d49a7c19f2262c8521393ba",
+        "51a69ef2abb79c6da97e6fc2b7245106da1c409f47e7ac1940098ae4e4f8da22",
+        "0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "id": "trailing-hash-refuse",
+      "second": 5,
+      "second_root": "61e42d75e661fb51d1828bf63fc4188d7e5e2f435d4faf3eeb1457638c3b0a56"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 2,
+      "first_root": "d5f381c1c950ecb2b2bf59df8b7b84a5de54950e1d49a7c19f2262c8521393ba",
+      "hashes": [
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "0000000000000000000000000000000000000000000000000000000000000000"
+      ],
+      "id": "len-gt-64-refuse",
+      "second": 4,
+      "second_root": "19d6a1d18ee5fdbdf9f051e23f2653f167f687d7b2a5135dc462a5ed84692055"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "expected_valid": false,
+      "first": 5,
+      "first_root": "61e42d75e661fb51d1828bf63fc4188d7e5e2f435d4faf3eeb1457638c3b0a56",
+      "hashes": [
+        "25917d73bede6e6d049e7a13801d927a3e593db6d83231e194e9b15566a78f53",
+        "38281127b75d7572054302057211c32f3014331a40368265573d54db9582a7d2",
+        "137b5cab31946664f5bb447672a23466da73b8ce96795b00a771dd73bf59a287",
+        "19d6a1d18ee5fdbdf9f051e23f2653f167f687d7b2a5135dc462a5ed84692055"
+      ],
+      "id": "tampered-hash-5-in-7-refuse",
+      "second": 7,
+      "second_root": "edc7c63af477592d718a0a72cb2bf17aef3734c101789a6f227f8b5edeaab209"
+    }
+  ],
   "suite": "wire-jcs-and-hashes",
   "three_hashes_and_signatureset": {
     "envelope_2of3_subset_ab": {
@@ -2569,6 +2815,293 @@
               {
                 "pk": "02f3e69444b0a0f56bee14e5b325957cc05ebbceb0238103e81ba534d3a37bbbba",
                 "sig": "1696881c2570f1b95f2fd5310a52cee95fc522b112c3ca5370671784ab3ffc1125e9b512a382802dee8a4151ac140f8ab6dc943b49e536233edf9e1127af6d18"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "expected_refusal": "WIRE_SIGNATURE",
+        "id": "sigset-ed25519-tampered-sig",
+        "object": {
+          "payload": {
+            "arguments": {
+              "scope": "all"
+            },
+            "command": "keyholder-halt",
+            "exp": 1795220300,
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "iat": 1795220000,
+            "level": 2,
+            "network": "main",
+            "nonce": "13e0c7c552fadd06585ca03df1fd32b7b7fc1c7e31aa6cdac933df62a26577a0",
+            "owner": "id/alice",
+            "target_executor": "id/station-a",
+            "type": "seallink-owner-command/1"
+          },
+          "signatures": {
+            "policy": {
+              "alg": "ed25519",
+              "m": 1,
+              "pks": [
+                "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187"
+              ]
+            },
+            "sigs": [
+              {
+                "pk": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+                "sig": "2c792757fe20901d074810a2d0955e972bc8401fbddab38ad0b929843965d040685a6aaae5d69390df792e6c226452fa2c5b8a18d6680f31387cb831da6fe106"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "expected_refusal": "WIRE_SIGNATURE",
+        "id": "sigset-short-sigs",
+        "object": {
+          "payload": {
+            "capabilities": [
+              {
+                "action": "mail/read",
+                "target": "mailbox:id/alice:work",
+                "where": {
+                  "folder": {
+                    "eq": "Invoices"
+                  }
+                }
+              }
+            ],
+            "executor": {
+              "key": "0974e980ddff90668b3fcb9e4708a9efae5c7f7a6f33b17223037d0d0d840c45",
+              "name": "id/mail-host-a"
+            },
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "issuer": {
+              "name": "id/alice",
+              "owner_policy": {
+                "kind": "key",
+                "pk": "0250d30a0794796d2b697a08831549c8c9c567e9b7266f3ddb339dcf7b08ef8891"
+              },
+              "registration": {
+                "txid": "b9d9a42ba6934839d9ed8ed10ae949a35ecae861cbe401c6a8e64d412cd08016",
+                "vout": 0
+              },
+              "role_policy": {
+                "m": 2,
+                "pks": [
+                  "66e1b5c21aab5da7453ddd32c33ecefaf1dd3441a20c55e05d8ca8264faa20e0",
+                  "9fc04f5ef61d6b7c83f6b2f560f142b34f626087aed3545a1a5e106ce3f484c6",
+                  "a16d893ed9aa6a90149848013e4655a59b3e1f781140ff0feada02719a43489b"
+                ]
+              }
+            },
+            "network": "main",
+            "not_after_height": 750100,
+            "not_before_height": 750000,
+            "recent_block": "fc62118d3fc8fa42aeabc74bbbd3ab12c42100d493ced115aec97172a31309cd",
+            "recipient": {
+              "key": "8dd4912518d3febca13c83e7ba26e27a758304ee15d98f369f200d8df8137d0d",
+              "mode": "key"
+            },
+            "revocation": {
+              "construction": "W",
+              "kind": "revocable",
+              "mode": "seal",
+              "seal": {
+                "script_policy": {
+                  "kind": "key",
+                  "pk": "024fbb4c9d5a7abb2f043ec24f47365dcf55e868ecd95f368f9d0aa8305ce430a7"
+                },
+                "txid": "e1219149e79647c9460537f139e016d53f386e47b2ad2fa610f80d06a7694be1",
+                "vout": 0
+              }
+            },
+            "type": "seallink-grant/1"
+          },
+          "signatures": {
+            "policy": {
+              "m": 2,
+              "pks": [
+                "66e1b5c21aab5da7453ddd32c33ecefaf1dd3441a20c55e05d8ca8264faa20e0",
+                "9fc04f5ef61d6b7c83f6b2f560f142b34f626087aed3545a1a5e106ce3f484c6",
+                "a16d893ed9aa6a90149848013e4655a59b3e1f781140ff0feada02719a43489b"
+              ]
+            },
+            "sigs": [
+              {
+                "pk": "66e1b5c21aab5da7453ddd32c33ecefaf1dd3441a20c55e05d8ca8264faa20e0",
+                "sig": "b460666b7677c1eb19f990217dc2582ba6de0bf85a985d043035edf245e2d26a89e66d89fd10eba4729c595ab66dfe6017fa86a32e62b6182641fd292bc80259"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "expected_refusal": "WIRE_SIGNATURE",
+        "id": "sigset-unsorted-policy-pks",
+        "object": {
+          "payload": {
+            "capabilities": [
+              {
+                "action": "mail/read",
+                "target": "mailbox:id/alice:work",
+                "where": {
+                  "folder": {
+                    "eq": "Invoices"
+                  }
+                }
+              }
+            ],
+            "executor": {
+              "key": "0974e980ddff90668b3fcb9e4708a9efae5c7f7a6f33b17223037d0d0d840c45",
+              "name": "id/mail-host-a"
+            },
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "issuer": {
+              "name": "id/alice",
+              "owner_policy": {
+                "kind": "key",
+                "pk": "0250d30a0794796d2b697a08831549c8c9c567e9b7266f3ddb339dcf7b08ef8891"
+              },
+              "registration": {
+                "txid": "b9d9a42ba6934839d9ed8ed10ae949a35ecae861cbe401c6a8e64d412cd08016",
+                "vout": 0
+              },
+              "role_policy": {
+                "m": 2,
+                "pks": [
+                  "66e1b5c21aab5da7453ddd32c33ecefaf1dd3441a20c55e05d8ca8264faa20e0",
+                  "9fc04f5ef61d6b7c83f6b2f560f142b34f626087aed3545a1a5e106ce3f484c6",
+                  "a16d893ed9aa6a90149848013e4655a59b3e1f781140ff0feada02719a43489b"
+                ]
+              }
+            },
+            "network": "main",
+            "not_after_height": 750100,
+            "not_before_height": 750000,
+            "recent_block": "fc62118d3fc8fa42aeabc74bbbd3ab12c42100d493ced115aec97172a31309cd",
+            "recipient": {
+              "key": "8dd4912518d3febca13c83e7ba26e27a758304ee15d98f369f200d8df8137d0d",
+              "mode": "key"
+            },
+            "revocation": {
+              "construction": "W",
+              "kind": "revocable",
+              "mode": "seal",
+              "seal": {
+                "script_policy": {
+                  "kind": "key",
+                  "pk": "024fbb4c9d5a7abb2f043ec24f47365dcf55e868ecd95f368f9d0aa8305ce430a7"
+                },
+                "txid": "e1219149e79647c9460537f139e016d53f386e47b2ad2fa610f80d06a7694be1",
+                "vout": 0
+              }
+            },
+            "type": "seallink-grant/1"
+          },
+          "signatures": {
+            "policy": {
+              "m": 2,
+              "pks": [
+                "a16d893ed9aa6a90149848013e4655a59b3e1f781140ff0feada02719a43489b",
+                "9fc04f5ef61d6b7c83f6b2f560f142b34f626087aed3545a1a5e106ce3f484c6",
+                "66e1b5c21aab5da7453ddd32c33ecefaf1dd3441a20c55e05d8ca8264faa20e0"
+              ]
+            },
+            "sigs": [
+              {
+                "pk": "66e1b5c21aab5da7453ddd32c33ecefaf1dd3441a20c55e05d8ca8264faa20e0",
+                "sig": "b460666b7677c1eb19f990217dc2582ba6de0bf85a985d043035edf245e2d26a89e66d89fd10eba4729c595ab66dfe6017fa86a32e62b6182641fd292bc80259"
+              },
+              {
+                "pk": "9fc04f5ef61d6b7c83f6b2f560f142b34f626087aed3545a1a5e106ce3f484c6",
+                "sig": "36761bd348958d7ef5532b24ec082459da8d8f2f5fd09f08d11419469810257940a48663a1595e36ef48d4ee9b0d184c46ab474b7514f5362fa5e2b9c74a7937"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "expected_refusal": "WIRE_SIGNATURE",
+        "id": "sigset-pk-not-in-policy",
+        "object": {
+          "payload": {
+            "capabilities": [
+              {
+                "action": "mail/read",
+                "target": "mailbox:id/alice:work",
+                "where": {
+                  "folder": {
+                    "eq": "Invoices"
+                  }
+                }
+              }
+            ],
+            "executor": {
+              "key": "0974e980ddff90668b3fcb9e4708a9efae5c7f7a6f33b17223037d0d0d840c45",
+              "name": "id/mail-host-a"
+            },
+            "genesis": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770",
+            "issuer": {
+              "name": "id/alice",
+              "owner_policy": {
+                "kind": "key",
+                "pk": "0250d30a0794796d2b697a08831549c8c9c567e9b7266f3ddb339dcf7b08ef8891"
+              },
+              "registration": {
+                "txid": "b9d9a42ba6934839d9ed8ed10ae949a35ecae861cbe401c6a8e64d412cd08016",
+                "vout": 0
+              },
+              "role_policy": {
+                "m": 2,
+                "pks": [
+                  "66e1b5c21aab5da7453ddd32c33ecefaf1dd3441a20c55e05d8ca8264faa20e0",
+                  "9fc04f5ef61d6b7c83f6b2f560f142b34f626087aed3545a1a5e106ce3f484c6",
+                  "a16d893ed9aa6a90149848013e4655a59b3e1f781140ff0feada02719a43489b"
+                ]
+              }
+            },
+            "network": "main",
+            "not_after_height": 750100,
+            "not_before_height": 750000,
+            "recent_block": "fc62118d3fc8fa42aeabc74bbbd3ab12c42100d493ced115aec97172a31309cd",
+            "recipient": {
+              "key": "8dd4912518d3febca13c83e7ba26e27a758304ee15d98f369f200d8df8137d0d",
+              "mode": "key"
+            },
+            "revocation": {
+              "construction": "W",
+              "kind": "revocable",
+              "mode": "seal",
+              "seal": {
+                "script_policy": {
+                  "kind": "key",
+                  "pk": "024fbb4c9d5a7abb2f043ec24f47365dcf55e868ecd95f368f9d0aa8305ce430a7"
+                },
+                "txid": "e1219149e79647c9460537f139e016d53f386e47b2ad2fa610f80d06a7694be1",
+                "vout": 0
+              }
+            },
+            "type": "seallink-grant/1"
+          },
+          "signatures": {
+            "policy": {
+              "m": 2,
+              "pks": [
+                "66e1b5c21aab5da7453ddd32c33ecefaf1dd3441a20c55e05d8ca8264faa20e0",
+                "9fc04f5ef61d6b7c83f6b2f560f142b34f626087aed3545a1a5e106ce3f484c6",
+                "a16d893ed9aa6a90149848013e4655a59b3e1f781140ff0feada02719a43489b"
+              ]
+            },
+            "sigs": [
+              {
+                "pk": "96442562c3fc29c9f1a970ed29d997b3d173697eb7b6c4b5796d581cfe65d140",
+                "sig": "b460666b7677c1eb19f990217dc2582ba6de0bf85a985d043035edf245e2d26a89e66d89fd10eba4729c595ab66dfe6017fa86a32e62b6182641fd292bc80259"
+              },
+              {
+                "pk": "9fc04f5ef61d6b7c83f6b2f560f142b34f626087aed3545a1a5e106ce3f484c6",
+                "sig": "36761bd348958d7ef5532b24ec082459da8d8f2f5fd09f08d11419469810257940a48663a1595e36ef48d4ee9b0d184c46ab474b7514f5362fa5e2b9c74a7937"
               }
             ]
           }

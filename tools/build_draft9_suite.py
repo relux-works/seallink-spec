@@ -256,7 +256,15 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     # Pre-compute golden journal commitment by running reference verifier once cleanly
     _v_tmp = sv.Tier1Verifier(require_jsonschema=True)
     _j_tmp = sv.FencedJournal(_h32("d9-co-j"), chain_scope=("main", GENESIS_MAIN))
-    _p1_tmp = _v_tmp.admit_and_reserve(fx_co["invocation"], fx_co["bundle"], sv.ChainView(fx_co["chain"]), _j_tmp, fx_co["executor_cfg"])
+    _p1_tmp = _v_tmp.admit_and_reserve(
+        fx_co["invocation"],
+        fx_co["bundle"],
+        sv.ChainView(fx_co["chain"]),
+        _j_tmp,
+        fx_co["executor_cfg"],
+        raw_input_bytes=bytes.fromhex(fx_co["raw_input_hex"]),
+        executed_resource_path=fx_co["executed_resource_path"],
+    )
     assert _p1_tmp.verdict == "ADMIT", _p1_tmp
     _p2_tmp = _v_tmp.commit_result(rcpt_co, _j_tmp, fx_co["executor_cfg"], invocation_id=inv_co_id, grant_id=cid_co)
     assert _p2_tmp.verdict == "ADMIT", _p2_tmp
@@ -268,6 +276,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         {
             "bundle": fx_co["bundle"],
             "chain": fx_co["chain"],
+            "executed_resource_path": fx_co["executed_resource_path"],
             "executor_cfg": fx_co["executor_cfg"],
             "expect_head_commitment": golden_co_commit,
             "expect_settlement_order": [
@@ -279,6 +288,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "expect_total_entries": 2,
             "invocation": fx_co["invocation"],
             "journal_id": _h32("d9-co-j"),
+            "raw_input_hex": fx_co["raw_input_hex"],
             "receipt_env": rcpt_co,
         },
         "ADMIT",
@@ -316,6 +326,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         {
             "bundle": fx_co["bundle"],
             "chain": fx_co["chain"],
+            "executed_resource_path": fx_co["executed_resource_path"],
             "executor_cfg": fx_co["executor_cfg"],
             "expect_total_entries": 2,
             "extra_commits": [
@@ -350,6 +361,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             ],
             "invocation": fx_co["invocation"],
             "journal_id": _h32("d9-unc-j"),
+            "raw_input_hex": fx_co["raw_input_hex"],
             "receipt_env": rcpt_unc1,
         },
         "ADMIT",
@@ -363,9 +375,11 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         {
             "bundle": fx_co["bundle"],
             "chain": fx_co["chain"],
+            "executed_resource_path": fx_co["executed_resource_path"],
             "executor_cfg": fx_co["executor_cfg"],
             "invocation": fx_co["invocation"],
             "journal_id": _h32("d9-unc-ref-j"),
+            "raw_input_hex": fx_co["raw_input_hex"],
             "receipt_env": rcpt_unc_refund,
         },
         "REFUSE",
@@ -535,6 +549,8 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     )
     tok96 = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
     assert sl.sha256(tok96.encode("utf-8")).hex() == "6c86c6aac5fb24bcf5d9939cb7d7d5645ce39418f449e03b262dd4fa14b4b92b"
+    _raw_96a = b'{"cmd":"pytest","n":1}'
+    _raw_96b = b'{"cmd":"pytest","n":2}'
     add(
         "d9-b4-session-use-32-quotas-96-debits-admit",
         ["SL-GRNT-013", "SL-GRNT-007"],
@@ -544,9 +560,9 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d9-96-j")},
             "steps": [
                 {"bearer_token": tok96, "bundle": fx_96["bundle"], "chain": fx_96["chain"], "expect_bearer_token": True, "kind": "session_open", "label": "open-32q", "session_open": so96, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/tool", "arguments": {"input_sha256": _h32("in96"), "max_output_bytes": "128", "tool_name": "pytest"}, "chain": fx_96["chain"], "expect_debit_count": 96, "grant_env": c96_env, "kind": "bearer_session", "label": "use-96-debits", "parent_grant_env": p96_env, "slot_binding": "slot-96", "target": "station:id/station-a:tools", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "agent/tool", "arguments": {"input_sha256": sl.sha256(_raw_96a).hex(), "max_output_bytes": "128", "resource_path": "/workspace/tests", "tool_name": "pytest"}, "chain": fx_96["chain"], "executed_resource_path": "/workspace/tests", "expect_debit_count": 96, "grant_env": c96_env, "kind": "bearer_session", "label": "use-96-debits", "parent_grant_env": p96_env, "raw_input_hex": _raw_96a.hex(), "slot_binding": "slot-96", "target": "station:id/station-a:tools", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
                 {"kind": "replay_restart", "label": "restart-96-debits"},
-                {"action": "agent/tool", "arguments": {"input_sha256": _h32("in96b"), "max_output_bytes": "128", "tool_name": "pytest"}, "chain": fx_96["chain"], "expect_debit_count": 96, "grant_env": c96_env, "kind": "bearer_session", "label": "post-restart-use", "parent_grant_env": p96_env, "slot_binding": "slot-96", "target": "station:id/station-a:tools", "token": tok96, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "agent/tool", "arguments": {"input_sha256": sl.sha256(_raw_96b).hex(), "max_output_bytes": "128", "resource_path": "/workspace/tests", "tool_name": "pytest"}, "chain": fx_96["chain"], "executed_resource_path": "/workspace/tests", "expect_debit_count": 96, "grant_env": c96_env, "kind": "bearer_session", "label": "post-restart-use", "parent_grant_env": p96_env, "raw_input_hex": _raw_96b.hex(), "slot_binding": "slot-96", "target": "station:id/station-a:tools", "token": tok96, "want_refusal": None, "want_verdict": "ADMIT"},
             ],
         },
         "ADMIT",
@@ -1233,7 +1249,11 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
     g_named_p["recipient"] = {"mode": "name", "name": "id/peer-b", "owner_policy": pb9_pol, "registration": pb9_reg}
     g_named = sl.sign_envelope(g_named_p, [fx_f9["_keys"]["alice_gr"]["sk"]])
     g_named_iss_tx = _h32("d9-m9-gnamed-0x01")
-    fx_f9["chain"]["txs"][g_named_iss_tx] = {
+    # D22-FIX-17: Use dedicated chain copy popping g_bare_iss_tx so seal_tx:1 has a single confirmed spender!
+    ch_f9_named = copy.deepcopy(fx_f9["chain"])
+    ch_f9_named["txs"].pop(g_bare_iss_tx, None)
+    ch_f9_named["txs"][g_named_p["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = g_named_iss_tx
+    ch_f9_named["txs"][g_named_iss_tx] = {
         "confirmed_height": fx_f9["chain"]["txs"][g_bare_iss_tx]["confirmed_height"],
         "inputs": [sv.make_segwit_input(g_named_p["revocation"]["seal"]["txid"], 1)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_named), "grant_id": sl.object_id(g_named_p), "type": "seallink-issuance/1"}).hex()).hex(),
@@ -1254,7 +1274,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-SERV-004"],
         "federation",
         {
-            "chain": fx_f9["chain"],
+            "chain": ch_f9_named,
             "grant": g_named,
             "journal": {"journal_id": _h32("d9-m9-j2")},
             "peer_ctx": {
@@ -1286,7 +1306,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-SERV-004"],
         "federation",
         {
-            "chain": fx_f9["chain"],
+            "chain": ch_f9_named,
             "grant": g_named,
             "journal": {"journal_id": _h32("d9-m9-j3")},
             "peer_ctx": {

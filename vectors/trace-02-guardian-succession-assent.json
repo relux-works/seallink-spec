@@ -3142,7 +3142,8 @@
         "txid": "765cdb3ed5ec07374a533f54f28ef7130a5bac8df1e1935031e654dd368f4274",
         "vout": 0
       },
-      "expected_cancelled_b2_refusal": "RECOVERY_FORBIDDEN"
+      "expected_cancelled_b2_refusal": "RECOVERY_FORBIDDEN",
+      "expected_verdict": "ADMIT_WARD"
     },
     "branch_b_post_delay_recovery_promotes_b3": {
       "chain_state": {
@@ -5220,7 +5221,8 @@
         "txid": "ed07edf77799f0cc37d99c563add0e48634d6d9a8ec641de2fde4f83e4fdcceb",
         "vout": 0
       },
-      "expected_superseded_b1_refusal": "ORIGIN_BINDING_INVALID"
+      "expected_superseded_b1_refusal": "ORIGIN_BINDING_INVALID",
+      "expected_verdict": "ADMIT_WARD"
     },
     "candidate_b2": {
       "canonical_jcs": "{\"binding_mode\":\"recovery\",\"genesis\":\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\",\"name\":\"id/child-leo-attempted-rec\",\"network\":\"main\",\"next_recovery_policy\":{\"keys\":{\"a\":\"02f4c6e44a4cf772c45b7e98b05bbb80de25092246224964800e636f9f63872311\",\"b\":\"03bc32f6fc90cf62ecb14e3efef14e993d1cd7328dfab12e3014bdf8e8f5f906a6\"},\"kind\":\"branch\",\"template\":\"both_of_2\"},\"next_recovery_vout\":0,\"origin_id\":\"873e33a31f122f8fee9938754250671997f9b9429a09c65151d8f0d29d5a24bc\",\"owner_policy\":{\"kind\":\"multisig\",\"m\":2,\"pks\":[\"02861ba2e0e305f4e48ebaee19242ddc98ac94e3e6ae17c4ebad2073b910ef24e5\",\"038f3c2140a36df0d135cb82f22d615d7f358ce3c932cb48239808f599060a6f4f\",\"03a1ac2e1b266090b6683c74c4de01af866fedcae2dfa07830662b07a15afb75b9\"]},\"registration\":{\"txid\":\"34f0f978b460a0667720e8ccc3ed74f09df2e6b7f8ed25c505b21e24f28ae0a2\",\"vout\":0},\"seq\":2,\"supersedes_binding_id\":\"abdf48fb5489313e88bf139b2190a86e5d4e8b1808c76d170f5efd0d480ace2a\",\"type\":\"seallink-name-binding/1\"}",

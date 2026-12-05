@@ -353,6 +353,30 @@
         "expected_value_hex": "7b2278223a22e9fe227d",
         "id": "cnamescript-non-utf8-raw-value",
         "script_hex": "530869642f616c6963650a7b2278223a22e9fe227d6d750014b01b238efd0b3b79fd665908c3d602da3e644dc6"
+      },
+      {
+        "expected_name_hex": "69642f616c696365",
+        "expected_op": "NAME_UPDATE",
+        "expected_trailing_spk_hex": "",
+        "expected_value_hex": "7b7d",
+        "id": "cnamescript-empty-tail",
+        "script_hex": "530869642f616c696365027b7d6d"
+      },
+      {
+        "expected_name_hex": "69642f616c696365",
+        "expected_op": "NAME_UPDATE",
+        "expected_trailing_spk_hex": "0014b01b238efd0b3b79fd665908c3d602da3e644dc6",
+        "expected_value_hex": "7b7d",
+        "id": "cnamescript-op-nop-interleaved",
+        "script_hex": "530869642f616c696365027b7d7561750014b01b238efd0b3b79fd665908c3d602da3e644dc6"
+      },
+      {
+        "expected_name_hex": "69642f616c696365",
+        "expected_op": "NAME_UPDATE",
+        "expected_trailing_spk_hex": "0014b01b238efd0b3b79fd665908c3d602da3e644dc6",
+        "expected_value_hex": "7b7d",
+        "id": "cnamescript-nonminimal-pushdata2",
+        "script_hex": "534d080069642f616c6963654d02007b7d6d0014b01b238efd0b3b79fd665908c3d602da3e644dc6"
       }
     ],
     "negative": [
@@ -365,6 +389,16 @@
         "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
         "id": "nc-legacy-p2pkh-tail",
         "script_hex": "530869642f616c6963654ca87b226c696e6b223a7b226772616e74223a2262366662356536323066346265373938376561366232343062356637333164353831343639316464353734323962363865623532326136626330303830623362227d2c226d223a7b2268223a2232636334333039393934306364363261653931653930636462353534613466333539666365663134653733653462323663633235306264383936366365353438222c2273223a317d7d6d7576a914111111111111111111111111111111111111111188ac"
+      },
+      {
+        "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+        "id": "nc-noncanonical-drop-drop",
+        "script_hex": "530869642f616c696365027b7d75750014b01b238efd0b3b79fd665908c3d602da3e644dc6"
+      },
+      {
+        "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
+        "id": "nc-name-new-19b-hash",
+        "script_hex": "5113aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa6d0014b01b238efd0b3b79fd665908c3d602da3e644dc6"
       }
     ],
     "positive": [
@@ -838,6 +872,41 @@
       "expected_refusal": "CHAIN_FRAME_INVALID",
       "id": "legacy-80b-0x13-uint16-vout",
       "script_hex": "6a05534c4e4b13480140994fc19bfcf96315fab0daaaee7995a861cbcac56e220d4cf400e505cd3ef7a78d9cd67030376255c4a712f2f95807085f9f88d3aa072d75cd0ab95c297e0300009000000000"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "bad-version-0x02",
+      "script_hex": "6a05534c4e4b012202ff8bd1ae68e98f2fb64d23b1744d12e290d2c8b5911537465f0321bbba7eb26800"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "bad-0x0b-short-payload",
+      "script_hex": "6a05534c4e4b0b2201591fd0893ee060bd8e17c88df5f9513420d6624a5403c823fc29b652335da5be00"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "bad-0x0b-forbidden-loc",
+      "script_hex": "6a05534c4e4b0b2601b21d79a920cf8eea00a96984e09e576bc7c0dc83a1d533a1abed7a08fd255545c86d0b0001"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "bad-0x11-invalid-branch",
+      "script_hex": "6a05534c4e4b112301e510300eb328a485216d3771fb3919bfc354cfc9c2d3f5db4fbc65302bbe4edb0200"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "bad-0x0c-79b-trailing",
+      "script_hex": "6a05534c4e4b0c46019f9552b7120e4d1982eb3d3e48a319146d09d2664c066165098cb554d4ac41afbb25c80fa9791ec026cb557fa3aff9b36c99b96df1cd1ebd0d1aac362226adc2000000000000"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "bad-0x13-nonzero-loc",
+      "script_hex": "6a05534c4e4b134a0128f7b2c7b88cfdcb24b88ba33600580de82ecf339594eb7033c49887b5709a691b3f07cf9f08ae0844a8103044b4a24452cb13a35147c38f03ff457d24d41e36000000009000000001"
+    },
+    {
+      "expected_refusal": "CHAIN_FRAME_INVALID",
+      "id": "bad-0x14-batch-only-loc-0x02",
+      "script_hex": "6a05534c4e4b1442019f411e4605acf79ebb7937ec6d867c1456d3a11ad6cf8e3eb9b59d33b362afd302a89dde2619c6a9e36fb4e2d6de109413ee09537364cacc79ec38aaea5a22ecd7"
     }
   ],
   "script_policies": [

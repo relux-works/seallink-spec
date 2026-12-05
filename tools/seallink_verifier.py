@@ -4620,18 +4620,20 @@ class Tier1Verifier:
                 unpinned_err="AUTH_KEY_UNPINNED",
                 pin_mismatch_err="AUTH_KEY_UNPINNED",
             )
-            caller_key_enrolled = (
+            key_matched_a = (
                 core_aerr is None
                 and matched_core_a is not None
                 and matched_core_a.get("alg", "bip340") == p["auth_alg"]
                 and matched_core_a.get("key") == p["auth_pubkey"]
                 and (sig_rp_id is None or matched_core_a.get("rp_id") == sig_rp_id)
-                and sl.check_signature_set_presence(challenge_env["signatures"], matched_core_a.get("presence"))
             )
-            if not caller_key_enrolled:
+            if not key_matched_a:
                 if rb_err_a_ro:
                     return VerifierResult("REFUSE", rb_err_a_ro)
                 return VerifierResult("REFUSE", core_aerr or "AUTH_KEY_UNPINNED")
+            assert matched_core_a is not None
+            if not sl.check_signature_set_presence(challenge_env["signatures"], matched_core_a.get("presence")):
+                return VerifierResult("REFUSE", "WIRE_SIGNATURE")
             rb_err_a = self._verify_rebound_pin(
                 nrec,
                 {"name": p["name"], "registration": nrec["registration"], "owner_policy": nrec["owner_policy"]},
@@ -4664,8 +4666,6 @@ class Tier1Verifier:
             if aerr:
                 return VerifierResult("REFUSE", aerr)
             assert matched_a is not None
-            if not sl.check_signature_set_presence(challenge_env["signatures"], matched_a.get("presence")):
-                return VerifierResult("REFUSE", "WIRE_SIGNATURE")
             mh_err = self._commit_manifest_head(p["name"], nrec, man, chain, journal)
             if mh_err:
                 return VerifierResult("REFUSE", mh_err)
@@ -5789,7 +5789,8 @@ class Tier1Verifier:
                 or not bs_chk_out
                 or bs_chk_out.get("script_pubkey_hex") != bs_chk_spk.hex()
             ):
-                return None, "ORIGIN_BINDING_INVALID"
+                # D22-FIX-17: SPEC-05 §4.1 prescribes ORIGIN_STATUS_INCOMPLETE for missing/unconfirmed binding_seal at <= h_anchor
+                return None, "ORIGIN_STATUS_INCOMPLETE"
             if not self._tx_satisfies_witness_w(bs_chk_tx, chain):
                 return None, "CHAIN_TX_CONSTRUCTION"
             ss_chk = op["status_seal"]
@@ -6899,7 +6900,8 @@ class Tier1Verifier:
                         return None, False
                     h_b2tx = self._tx_confirmed_height(b2_tx_chk, chain)
                     if h_b2tx is not None:
-                        if h_b2tx > h_13:
+                        # D22-FIX-17: T_offer requires h_offer < h_13, so a b2_reg FIRSTUPDATE at h_b2tx >= h_13 can NEVER have a valid T_offer -> deterministically inert!
+                        if h_b2tx >= h_13:
                             return None, False
                         if isinstance(b2_tx_chk.get("outputs"), dict):
                             b2_vout_obj = chain.get_output(b2_reg["txid"], b2_reg["vout"])
@@ -6960,7 +6962,8 @@ class Tier1Verifier:
             if not b2_upds:
                 return None, False
             b2_fu = b2_upds[0]
-            if b2_fu.get("op") != "NAME_FIRSTUPDATE" or b2_fu.get("confirmed_height") is None or int(b2_fu["confirmed_height"]) > h_13:
+            # D22-FIX-17: b2_upds is already confirmed <= h_13; T_offer requires h_offer < h_13, so b2_fu >= h_13 cannot have any T_offer.
+            if b2_fu.get("op") != "NAME_FIRSTUPDATE" or int(b2_fu["confirmed_height"]) >= h_13:
                 return None, False
 
             # D19-DEC-2C / D20-FIX-02(d,e): Unified on-chain T_offer consent spend requiring Profile W & EXACTLY ONE qualifying input!
@@ -7621,8 +7624,13 @@ class Tier1Verifier:
         if awaiting_activation or active_binding.get("binding_mode") == "voluntary":
             s3_since = active_onchain_reb["maturity_h"] if active_onchain_reb is not None else 0
             s3_h_off = active_onchain_reb["h_offer"] if active_onchain_reb is not None else None
-            s3_fin_ok, voluntary_latest_pol = self._check_b2_step3_activated(
-                active_binding, origin_id, s3_since, eval_h, chain, h_offer=s3_h_off
+            s3_spk_hex = (
+                active_onchain_reb["b2_spk_hex"]
+                if active_onchain_reb is not None
+                else sl.compile_script_policy(active_binding["owner_policy"])[0].hex()
+            )
+            s3_fin_ok, voluntary_latest_pol = self._check_b2_step3_activated_onchain(
+                active_name, active_reg, s3_spk_hex, origin_id, s3_since, eval_h, chain, h_offer=s3_h_off
             )
             if awaiting_activation or not s3_fin_ok or voluntary_latest_pol is None:
                 return None, "ORIGIN_BINDING_INVALID"
@@ -16905,18 +16913,20 @@ class Tier1Verifier:
         if not ok_s:
             return VerifierResult("REFUSE", scode)
 
-        # D21-FIX-24 (R20-7 H4): On op="extend", check pinned opener_auth_seal & member_entry_seal strictly BEFORE backing-grant re-check!
+        # D21-FIX-24 (R20-7 H4) + D22-FIX-17 (SPEC-06 §5.1 Step 5): On op="extend", verify existing active unexpired session state
+        # AND pinned opener_auth_seal / member_entry_seal strictly BEFORE backing-grant re-check!
         req_id = sl.object_id(sp)
         sid = req_id if op == "open" else sp["session_id"]
         existing = journal.sessions_by_id.get(sid)
-        if (
-            op == "extend"
-            and isinstance(existing, dict)
-            and not existing.get("closed")
-            and existing.get("grant_id") == grant_id
-            and existing.get("slot_binding") == sp["slot_binding"]
-            and decision_now < existing.get("exp", 0)
-        ):
+        if op == "extend":
+            if (
+                not isinstance(existing, dict)
+                or existing.get("closed")
+                or existing.get("grant_id") != grant_id
+                or existing.get("slot_binding") != sp["slot_binding"]
+                or decision_now >= existing.get("exp", 0)
+            ):
+                return VerifierResult("REFUSE", "SESSION_INVALID")
             for seal_key_ext in ("opener_auth_seal", "member_entry_seal"):
                 ex_s_ext = existing.get(seal_key_ext)
                 if isinstance(ex_s_ext, dict):

@@ -978,7 +978,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "D21-FIX-09: Server spoofing next_cursor.tip_value_validated=True on an invalid tip name value MUST refuse TICKET_PROOF_INVALID.",
         module="artifact-notarization",
     )
-    # Empty terminal page (has_more=False, updates=[]) with expected_cursor.tip_value_validated=False -> NAME_VALUE_INVALID!
+    # Empty terminal page (has_more=False, updates=[]) with expected_cursor.tip_value_validated=False -> TICKET_PROOF_INVALID (D22-FIX-07 / FORK #4 Option A)!
     hdr_tvv_2 = bd18._mine_rt_hdr(sl.dsha256(hdr_bad_tip), b"\x00" * 32, 1795220060, version=(0x0001 << 16) | 4)
     cur_tvv_false = {**nc_spoof, "tip_value_validated": False, "writer_verified": True}
     pg_empty_tail = {
@@ -996,8 +996,8 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {"expected_cursor": cur_tvv_false, "expected_owner_policy": t2_pol, "page": pg_empty_tail, "pinned_genesis": GENESIS_REGTEST, "pinned_network": "regtest"},
         "REFUSE",
-        "NAME_VALUE_INVALID",
-        "D21-FIX-09: Empty terminal Tier-2 page with expected_cursor.tip_value_validated=False MUST refuse NAME_VALUE_INVALID.",
+        "TICKET_PROOF_INVALID",
+        "D21-FIX-09 / D22-FIX-07 (FORK #4 Option A): Empty terminal Tier-2 page with expected_cursor.tip_value_validated=False MUST refuse TICKET_PROOF_INVALID.",
         module="artifact-notarization",
     )
 
@@ -1316,16 +1316,30 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "d21-fix19-root-cancel-admit",
         ["SL-IDEN-011"],
         "statement",
-        {"chain": fx_oc["chain"], "statement": sl.sign_envelope(st_rc_p, [fx_oc["_keys"]["alice_gr"]["sk"]]), "trust_root_pin": oc_pin},
+        {
+            "chain": fx_oc["chain"],
+            "local_host_id": "id/station-a",
+            "pending_override": {"effective_height": 750908, "host_id": "id/station-a", "override_id": _h32("d21-rc-ovr"), "started_height": 749900},
+            "statement": sl.sign_envelope(st_rc_p, [fx_oc["_keys"]["alice_gr"]["sk"]]),
+            "trust_root_pin": oc_pin,
+        },
         "ADMIT",
         None,
-        "D21-FIX-19: Privileged root-cancel statement signed by owner link.grant key ADMITS cleanly.",
+        "D21-FIX-19 / D22-FIX-08: Privileged root-cancel statement signed by owner link.grant key with matching local_host_id and pending_override ADMITS cleanly.",
     )
     add(
         "d21-fix19-root-cancel-device-key-refuse",
         ["SL-IDEN-011"],
         "statement",
-        {"chain": fx_oc["chain"], "device_proof": oc_dproofs[0], "owner_manifest": oc_man, "statement": sl.sign_envelope(st_rc_p, [k_oc_dev["sk"]]), "trust_root_pin": oc_pin},
+        {
+            "chain": fx_oc["chain"],
+            "device_proof": oc_dproofs[0],
+            "local_host_id": "id/station-a",
+            "owner_manifest": oc_man,
+            "pending_override": {"effective_height": 750908, "host_id": "id/station-a", "override_id": _h32("d21-rc-ovr"), "started_height": 749900},
+            "statement": sl.sign_envelope(st_rc_p, [k_oc_dev["sk"]]),
+            "trust_root_pin": oc_pin,
+        },
         "REFUSE",
         "DEVICE_UNAUTHORIZED",
         "D21-FIX-19: Privileged root-cancel statement signed by device key MUST refuse DEVICE_UNAUTHORIZED.",
@@ -1557,14 +1571,21 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     )
 
     # op="extend" revoked opener_auth_seal checked BEFORE backing grant + rotated token supersession!
+    # D22-FIX-17: Enroll a second unspent auth key (k_se_auth2 / se_aseal2_tx) so op="extend" authenticates cleanly at Step 4 and hits Step 5 opener_auth_seal / exp checks (SESSION_INVALID)!
     fx_se = rm._base_invocation_fixture()
     k_se_auth, k_se_aseal = _kp("d21-se-auth"), _kp("d21-se-aseal")
+    k_se_auth2, k_se_aseal2 = _kp("d21-se-auth2"), _kp("d21-se-aseal2")
     se_aseal_pol = {"kind": "key", "pk": k_se_aseal["comp"]}
-    se_aseal_tx = _h32("d21-se-aseal-tx")
+    se_aseal2_pol = {"kind": "key", "pk": k_se_aseal2["comp"]}
+    se_aseal_tx, se_aseal2_tx = _h32("d21-se-aseal-tx"), _h32("d21-se-aseal2-tx")
     fx_se["chain"]["txs"][se_aseal_tx] = {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(se_aseal_pol)}}}
+    fx_se["chain"]["txs"][se_aseal2_tx] = {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(se_aseal2_pol)}}}
     se_ahead, se_aproofs = rm.make_salted_auth_set(
         "id/alice-acct-agent",
-        [{"alg": "bip340", "key": k_se_auth["xonly"], "label": "auth-se", "owner": "id/alice-acct-agent", "seal": {"script_policy": se_aseal_pol, "txid": se_aseal_tx, "vout": 0}}],
+        [
+            {"alg": "bip340", "key": k_se_auth["xonly"], "label": "auth-se", "owner": "id/alice-acct-agent", "seal": {"script_policy": se_aseal_pol, "txid": se_aseal_tx, "vout": 0}},
+            {"alg": "bip340", "key": k_se_auth2["xonly"], "label": "auth-se-2", "owner": "id/alice-acct-agent", "seal": {"script_policy": se_aseal2_pol, "txid": se_aseal2_tx, "vout": 0}},
+        ],
     )
     se_ag_pol = fx_se["chain"]["names"]["id/alice-acct-agent"]["updates"][0]["owner_policy"]
     se_ag_reg = fx_se["chain"]["names"]["id/alice-acct-agent"]["registration"]
@@ -1582,6 +1603,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         0x01, sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_se), "grant_id": gid_se, "type": "seallink-issuance/1"}).hex()
     ).hex()
     b_se = {**fx_se["bundle"], "grants": [g_se], "recipient_auth_proof": se_aproofs[0], "recipient_manifest": se_man}
+    b_se_b = {**fx_se["bundle"], "grants": [g_se], "recipient_auth_proof": se_aproofs[1], "recipient_manifest": se_man}
     tok_se1, tok_se2 = _h32("d21-se-tok1"), _h32("d21-se-tok2")
     so_open = sl.sign_envelope(
         {
@@ -1601,7 +1623,14 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         },
         [k_se_auth["sk"]],
     )
-    # Variant A: extend after opener_auth_seal is spent AND backing grant expired -> opener_auth_seal checked FIRST -> SESSION_INVALID (not GRANT_EXPIRED)!
+    so_ext_b = sl.sign_envelope(
+        {
+            **so_open["payload"], "exp": now0 + 500, "nonce": _h32("d21-se-n2b"), "op": "extend",
+            "session_id": sid_se,
+        },
+        [k_se_auth2["sk"]],
+    )
+    # Variant A: extend by unspent Device B after opener_auth_seal is spent AND backing grant expired -> Step 5 checks opener_auth_seal FIRST -> SESSION_INVALID (not GRANT_WINDOW_CLOSED)!
     ch_se_rev = copy.deepcopy(fx_se["chain"])
     se_spend_tx = _h32("d21-se-aseal-spend")
     ch_se_rev["txs"][se_aseal_tx]["outputs"]["0"]["spent_by_txid"] = se_spend_tx
@@ -1617,12 +1646,12 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d21-se-rev-j")},
             "steps": [
                 {"bearer_token": tok_se1, "bundle": b_se, "chain": fx_se["chain"], "kind": "session_open", "label": "open", "session_open": so_open, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"bearer_token": tok_se2, "bundle": b_se, "chain": ch_se_rev_exp, "kind": "session_open", "label": "extend-revoked-opener-seal", "session_open": so_ext, "want_refusal": "SEAL_SPENT", "want_verdict": "REFUSE"},
+                {"bearer_token": tok_se2, "bundle": b_se_b, "chain": ch_se_rev_exp, "kind": "session_open", "label": "extend-revoked-opener-seal", "session_open": so_ext_b, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",
         None,
-        "D21-FIX-24 (R20-7 H4): op='extend' MUST check pinned opener_auth_seal BEFORE re-checking the backing grant -> SESSION_INVALID (never masked by GRANT_EXPIRED).",
+        "D21-FIX-24 / D22-FIX-17 (R20-7 H4, SPEC-06 §5.1 Step 5): op='extend' signed by unspent sibling auth key MUST check pinned opener_auth_seal BEFORE re-checking the backing grant -> SESSION_INVALID (never masked by GRANT_WINDOW_CLOSED).",
         module="bearer-sessions",
     )
     # Variant B: extend rotates token tok_se1 -> tok_se2; presenting stale tok_se1 MUST refuse SESSION_INVALID while tok_se2 ADMITS!
@@ -1729,12 +1758,12 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     g_fb_env = sl.sign_envelope(g_fb_p, [fx_fw_fb["_keys"]["alice_gr"]["sk"]])
     g_fb_id = sl.object_id(g_fb_p)
     ch_fb = copy.deepcopy(fx_fw_fb["chain"])
-    ch_fb["txs"][fw_obj["seal"]["txid"]] = {"confirmed_height": 749480, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_obj["seal"]["script_policy"])}}}
+    ch_fb["txs"][fw_obj["seal"]["txid"]] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_obj["seal"]["script_policy"])}}}
     c_anc_tx = _h32("d21-ch-0x07-anc")
-    ch_fb["txs"][c_anc_tx] = {"confirmed_height": 749500, "opreturn_hex": sl.encode_opreturn(0x07, sl.object_id(c_ch)).hex(), "outputs": {}}
+    ch_fb["txs"][c_anc_tx] = {"block_time": 1795219490, "confirmed_height": 749505, "opreturn_hex": sl.encode_opreturn(0x07, sl.object_id(c_ch)).hex(), "outputs": {}}
     fwa1_tx, fwa2_tx, cha1_tx, cha2_tx = _h32("d21-fwa1-tx"), _h32("d21-fwa2-tx"), _h32("d21-cha1-tx"), _h32("d21-cha2-tx")
     for txid_x, env_x in [(fwa1_tx, fw_a1), (fwa2_tx, fw_a2), (cha1_tx, ch_a1), (cha2_tx, ch_a2)]:
-        ch_fb["txs"][txid_x] = {"confirmed_height": 749495, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(env_x)).hex(), "outputs": {}}
+        ch_fb["txs"][txid_x] = {"block_time": 1795219485, "confirmed_height": 749500, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(env_x)).hex(), "outputs": {}}
     itx_fb = fx_fw_fb["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     ch_fb["txs"][itx_fb]["opreturn_hex"] = sl.encode_opreturn(0x01, sl.signing_digest({"contract_id": c_ch_id, "genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_fb_env), "grant_id": g_fb_id, "type": "seallink-issuance/1"}).hex()).hex()
     inv_fb = sl.sign_envelope({**fx_fw_fb["invocation"]["payload"], "proof_path": [{"grant_id": g_fb_id, "issuance_txid": itx_fb}]}, [fx_fw_fb["_keys"]["agent_req"]["sk"]])
@@ -1939,9 +1968,19 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     #    consistency proof edge cases, statement / migration / federation vectors)
     # =========================================================================
     # 7a. WebAuthn/FIDO2 CBOR Major Type 2 & 3 exact-length extensions (kills seallink_ref.py:1360 & 1364!)
+    # D22-FIX-17: Enroll f2_pk_cbor in sets.devices + device_proof + owner_manifest + trust_root_pin + expected_hosts (SPEC-03:102,113)!
     f2_sk_cbor = sl.sha256(b"d21-f2-cbor-priv")
     f2_pk_cbor = sl.p256_compressed_pubkey(f2_sk_cbor)
     f2_ep_cbor = {"alg": "fido2-es256", "m": 1, "pks": [f2_pk_cbor], "rp_id": "example.org"}
+    k_f2_dseal = _kp("d21-f2-cbor-dseal")
+    f2_dseal_tx = _h32("d21-f2-cbor-dseal-tx")
+    ch_f2_cbor = copy.deepcopy(fx_oc["chain"])
+    ch_f2_cbor["txs"][f2_dseal_tx] = {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex({"kind": "key", "pk": k_f2_dseal["comp"]})}}}
+    f2_dhead, f2_dproofs = rm.make_salted_device_set(
+        "id/alice",
+        [{"alg": "fido2-es256", "ceiling": 1, "key": f2_pk_cbor, "label": "f2-cbor", "owner": "id/alice", "presence": True, "rp_id": "example.org", "seal": {"script_policy": {"kind": "key", "pk": k_f2_dseal["comp"]}, "txid": f2_dseal_tx, "vout": 0}}],
+    )
+    f2_man = rm.bind_sets_manifest(ch_f2_cbor, "id/alice", fx_oc["_alice_owner_pol"], fx_oc["_alice_reg"], device_head=f2_dhead, extra_link={"grant": fx_oc["_keys"]["alice_gr"]["xonly"]})
     st_f2_base_p = {
         "body_sha256": _h32("d21-f2-cbor-body"), "genesis": GENESIS_MAIN, "issuer": oc_pin,
         "network": "main", "not_after": now0 + 600, "not_before": now0 - 10, "seq": 1,
@@ -1963,10 +2002,18 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
             f"d21-fix28-fido2-cbor-ext-{tag_cbor}",
             ["SL-WIRE-009"],
             "statement",
-            {"chain": fx_oc["chain"], "expected_policy": f2_ep_cbor, "expected_rp_id": "example.org", "statement": st_f2_env},
+            {
+                "chain": ch_f2_cbor,
+                "device_proof": f2_dproofs[0],
+                "expected_hosts": ["example.org"],
+                "expected_rp_id": "example.org",
+                "owner_manifest": f2_man,
+                "statement": st_f2_env,
+                "trust_root_pin": oc_pin,
+            },
             want_v,
             want_rc,
-            f"D21-FIX-28: WebAuthn ED=1 {desc_cbor}",
+            f"D21-FIX-28 / D22-FIX-17: WebAuthn ED=1 {desc_cbor}",
             module="webauthn-fido2",
         )
 
@@ -2081,6 +2128,9 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     l1_1_p_ok.pop("handover_next_policy", None); l1_1_p_ok.pop("handover_next_vout", None)
     ch_ho_m4 = copy.deepcopy(ch_mh)
     ch_ho_m4["txs"][l0t_tx]["outputs"]["1"].pop("spent_by_txid", None)
+    # D22-FIX-17: Remove superseded L1/L2 handover spenders of l0t_tx:1 so Mode 4 successor/zombie spends l0t_tx:1 cleanly with zero double-spend!
+    for _sup_tx in (ho3["l1_cp1_tx"], ho3["l2_cp1_tx"], ho3["l2_cp2_tx"]):
+        ch_ho_m4["txs"].pop(_sup_tx, None)
     for ho_tag, ho_mut in (
         ("ho-pred-lid", {"predecessor_log_id": _h32("d21-ho-wpl")}),
         ("ho-pred-dr", {"predecessor_terminal_denials_root": _h32("d21-ho-wdr")}),
@@ -2590,13 +2640,14 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     fd_pol_base = {
         "local_executor_name": fx_fd["executor_cfg"]["name"],
         "trust_root_pin": fd_holder_pin,
-        "trusted_peer_keys": {"id/fd-peer": fd_rcpt_g["xonly"]},
+        "trusted_peer_keys": {"id/fd-peer": {"m": 1, "pks": [fd_rcpt_g["xonly"]]}},
+        "trusted_peers": ["id/fd-peer"],
     }
     # Forged autonomous grant signature -> WIRE_SIGNATURE (kills L18224!)
     add(
         "d21-fix28-fed-forged-grant-sig-refuse",
         ["SL-SERV-004"], "federation",
-        {"chain": ch_fd, "expect_zero_writes": True, "grant": _corrupt_first_sig(fd_gr_ok), "journal": {"journal_id": _h32("d21-fd-fsig")}, "peer_ctx": {"issuance_txid": fd_itx, "phase": "screening"}, "policy": fd_pol_base},
+        {"chain": ch_fd, "expect_zero_writes": True, "grant": _corrupt_first_sig(fd_gr_ok), "journal": {"journal_id": _h32("d21-fd-fsig")}, "peer_ctx": {"issuance_txid": fd_itx, "peer_id": "id/fd-peer", "phase": "screening"}, "policy": fd_pol_base},
         "REFUSE", "WIRE_SIGNATURE",
         "D21-FIX-28: Federation disclosure with forged grant signature refuses WIRE_SIGNATURE with zero writes.",
         module="federated-screening",
@@ -2613,7 +2664,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     add(
         "d21-fix28-fed-ward-missing-origin-refuse",
         ["SL-SERV-004"], "federation",
-        {"chain": ch_fd, "expect_zero_writes": True, "grant": fd_w_gr, "journal": {"journal_id": _h32("d21-fd-wmo")}, "peer_ctx": {"issuance_txid": fd_itx, "phase": "screening"}, "policy": fd_pol_base},
+        {"chain": ch_fd, "expect_zero_writes": True, "grant": fd_w_gr, "journal": {"journal_id": _h32("d21-fd-wmo")}, "peer_ctx": {"issuance_txid": fd_itx, "peer_id": "id/fd-peer", "phase": "screening"}, "policy": fd_pol_base},
         "REFUSE", "ORIGIN_UNVERIFIED",
         "D21-FIX-28: Federation ward grant with no origin link or origin_bundle refuses ORIGIN_UNVERIFIED.",
         module="federated-screening",
@@ -2632,7 +2683,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     add(
         "d21-fix28-fed-ward-voluntary-rebind-origin-incomplete-refuse",
         ["SL-SERV-004"], "federation",
-        {"chain": ch_fd_13, "expect_zero_writes": True, "grant": fd_w_gr, "journal": {"journal_id": _h32("d21-fd-wvr")}, "peer_ctx": {"issuance_txid": fd_itx, "origin_bundle": other_ob_fd, "phase": "screening"}, "policy": fd_pol_base},
+        {"chain": ch_fd_13, "expect_zero_writes": True, "grant": fd_w_gr, "journal": {"journal_id": _h32("d21-fd-wvr")}, "peer_ctx": {"issuance_txid": fd_itx, "origin_bundle": other_ob_fd, "peer_id": "id/fd-peer", "phase": "screening"}, "policy": fd_pol_base},
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE",
         "D21-FIX-28: Federation ward grant on name with unresolved 0x13 rebind and non-matching origin_bundle refuses ORIGIN_STATUS_INCOMPLETE.",
         module="federated-screening",
@@ -3010,21 +3061,15 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         },
         "ADMIT", None, "D21-FIX-28: log_fraud with cp_a == trusted_epoch_anchor (seq 1 == seq 1) ADMITS cleanly (L11217 boundary).",
     )
-    # (4) L16511 + L16518 + L17242/L17243 + L17402/17409/17411/17412:
-    # (4a) op="extend" at exact decision_now == existing.exp while opener_auth_seal is closed -> SESSION_INVALID (vs before exp with durable seal closure in journal -> kills L16511 + L16518!)
+    # (4) L16920 + L16927 + L17242/L17243 + L17402/17409/17411/17412:
+    # (4a) D22-FIX-17 (SPEC-06 §5.1 Step 5): op="extend" at exact decision_now == existing.exp on clean unspent chain MUST refuse SESSION_INVALID (kills >= -> > at L16920!)
     ch_se_eq_exp = copy.deepcopy(fx_se["chain"])
     ch_se_eq_exp["now"] = so_open["payload"]["exp"]
     ch_se_eq_exp["tip_header_time"] = so_open["payload"]["exp"] - 30
     ch_se_eq_exp["tip_median_time_past"] = so_open["payload"]["exp"] - 60
     ch_se_eq_exp["tip_first_sight"] = so_open["payload"]["exp"] - 10
     ch_se_eq_exp["credible_utc_interval"] = [so_open["payload"]["exp"] - 60, so_open["payload"]["exp"] + 60]
-    so_ext_at_exp = sl.sign_envelope({**so_open["payload"], "exp": so_open["payload"]["exp"] + 300, "iat": so_open["payload"]["exp"] - 10, "nonce": _h32("d21-se-n-eq"), "op": "extend", "session_id": sid_se}, [k_se_auth["sk"]])
-    # Variant 1: extend at exact decision_now == existing.exp -> existing session expired -> SESSION_INVALID (kills L16511 < -> <= when combined with closed seal!)
-    ch_se_eq_exp_rev = copy.deepcopy(ch_se_eq_exp)
-    ch_se_eq_exp_rev["txs"][se_aseal_tx]["outputs"]["0"]["spent_by_txid"] = se_spend_tx
-    ch_se_eq_exp_rev["txs"][se_spend_tx] = {"confirmed_height": 749995, "inputs": [rm.make_policy_input(se_aseal_tx, 0, se_aseal_pol)], "outputs": {}}
-    ch_se_void = copy.deepcopy(fx_se["chain"])
-    ch_se_void["observation_bracket"]["consistent"] = False
+    so_ext_at_exp = sl.sign_envelope({**so_open["payload"], "exp": so_open["payload"]["exp"] + 300, "iat": so_open["payload"]["exp"] - 10, "nonce": _h32("d21-se-n-eq"), "op": "extend", "session_id": sid_se}, [k_se_auth2["sk"]])
     add(
         "d21-fix28-bnd-session-extend-at-exact-exp-and-closure-refuse", ["SL-GRNT-013"], "session_lifecycle",
         {
@@ -3032,25 +3077,27 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d21-se-bnd-j")},
             "steps": [
                 {"bearer_token": tok_se1, "bundle": b_se, "chain": fx_se["chain"], "kind": "session_open", "label": "open", "session_open": so_open, "want_refusal": None, "want_verdict": "ADMIT"},
-                # At exact exp with CHAIN_OBSERVATION_VOID: skips L16511 pre-check (if < -> <= would enter pre-check and return CHAIN_OBSERVATION_VOID instead of going to Step 2 CHAIN_OBSERVATION_VOID... wait: on expired opener_auth_seal, pre-check returns SESSION_INVALID vs Step 6 returns SEAL_SPENT! Wait: at exact exp, pre-check skipped -> backing grant recheck sees opener_auth_seal spent -> SEAL_SPENT!)
-                {"bearer_token": tok_se2, "bundle": b_se, "chain": ch_se_eq_exp_rev, "kind": "session_open", "label": "extend-exact-exp", "session_open": so_ext_at_exp, "want_refusal": "SEAL_SPENT", "want_verdict": "REFUSE"},
+                {"bearer_token": tok_se2, "bundle": b_se_b, "chain": ch_se_eq_exp, "kind": "session_open", "label": "extend-exact-exp", "session_open": so_ext_at_exp, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
-        "ADMIT", None, "D21-FIX-28: op='extend' at exact decision_now == existing.exp skips active-session pre-check (L16511 boundary).", module="bearer-sessions",
+        "ADMIT", None, "D21-FIX-28 / D22-FIX-17: op='extend' at exact decision_now == existing.exp refuses SESSION_INVALID at Step 5 (L16920 >= boundary).", module="bearer-sessions",
     )
-    # Variant 2: Pre-existing durable closure on opener_auth_seal in journal before op="extend" -> L16518 returns SESSION_INVALID!
-    j_se_cl = sv.FencedJournal(_h32("d21-se-cl-j"), chain_scope=("main", GENESIS_MAIN))
-    j_se_cl.record_closure({"outpoint": {"txid": se_aseal_tx, "vout": 0}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=now0 - 50, observed_height=749990)
+    # Variant 2: Durable journal closure on opener_auth_seal persisted via extend -> subsequent extend by Device B on unspent chain hits L16927 SESSION_INVALID, and re-open by Device A hits SEAL_SPENT!
+    so_ext_b2 = sl.sign_envelope({**so_open["payload"], "exp": now0 + 510, "nonce": _h32("d21-se-n2b2"), "op": "extend", "session_id": sid_se}, [k_se_auth2["sk"]])
+    so_open_a2 = sl.sign_envelope({**so_open["payload"], "nonce": _h32("d21-se-n1a2")}, [k_se_auth["sk"]])
     add(
         "d21-fix28-session-extend-journal-closure-opener-seal-refuse", ["SL-GRNT-013"], "session_lifecycle",
         {
             "executor_cfg": fx_se["executor_cfg"],
-            "journal": {"initial_entries": [{"kind": e["kind"], "body": e["body"]} for e in j_se_cl.entries], "journal_id": _h32("d21-se-cl-j2")},
+            "journal": {"journal_id": _h32("d21-se-cl-j2")},
             "steps": [
-                {"bearer_token": tok_se1, "bundle": b_se, "chain": fx_se["chain"], "kind": "session_open", "label": "open-clean-first-fails-closure", "session_open": so_open, "want_refusal": "SEAL_SPENT", "want_verdict": "REFUSE"},
+                {"bearer_token": tok_se1, "bundle": b_se, "chain": fx_se["chain"], "kind": "session_open", "label": "open-clean", "session_open": so_open, "want_refusal": None, "want_verdict": "ADMIT"},
+                {"bearer_token": tok_se2, "bundle": b_se_b, "chain": ch_se_rev, "kind": "session_open", "label": "extend-persists-opener-seal-closure", "session_open": so_ext_b, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"bearer_token": _h32("d21-se-tok3"), "bundle": b_se_b, "chain": fx_se["chain"], "kind": "session_open", "label": "extend-hits-durable-closure-on-unspent-chain", "session_open": so_ext_b2, "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"bearer_token": _h32("d21-se-tok4"), "bundle": b_se, "chain": fx_se["chain"], "kind": "session_open", "label": "reopen-hits-durable-auth-seal-closure", "session_open": so_open_a2, "want_refusal": "SEAL_SPENT", "want_verdict": "REFUSE"},
             ],
         },
-        "ADMIT", None, "D21-FIX-28: Durable journal closure on opener_auth_seal refuses SEAL_SPENT.", module="bearer-sessions",
+        "ADMIT", None, "D21-FIX-28 / D22-FIX-17: Durable journal closure on opener_auth_seal refuses SESSION_INVALID on sibling extend (L16927) and SEAL_SPENT on reopen even against an unspent chain.", module="bearer-sessions",
     )
     # Variant 3: Direct bearer_session with durable closure & CHAIN_OBSERVATION_VOID propagation + agent/brief & agent/tool raw_brief_hex / raw_input_hex / executed_resource_path mismatches (kills L17242, L17243, L17402, L17409, L17411, L17412!)
     fx_ag_bs = rm._base_invocation_fixture()
@@ -3130,17 +3177,22 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         u for u in ch_auto_base["names"][auto_b1_nm]["updates"]
         if not (isinstance(u.get("opreturn_hex"), str) and u["opreturn_hex"].startswith("6a"))
     ]
-    # (6a) L5515 exact expiry gap (uh == prev_h + 36000) -> ORIGIN_BINDING_INVALID
+    # (6a) L5515 exact expiry gap (uh == prev_h + 36000) -> ORIGIN_BINDING_INVALID (D22-FIX-17: chain from updates[-1] with real NAME_UPDATE script!)
     ch_au_gap = copy.deepcopy(ch_auto_base)
-    au_u0 = ch_au_gap["names"][auto_b1_nm]["updates"][0]
-    au_h0 = int(au_u0["confirmed_height"])
+    au_prev = ch_au_gap["names"][auto_b1_nm]["updates"][-1]
+    au_prev_h = int(au_prev["confirmed_height"])
+    _au_parsed = sl.parse_name_output_raw(bytes.fromhex(au_prev["output_script_hex"]))
+    assert _au_parsed is not None
+    au_gap_script = sl.encode_name_output(
+        "NAME_UPDATE", bytes.fromhex(_spk_hex(au_prev["owner_policy"])), name=auto_b1_nm.encode("utf-8"), value=_au_parsed["value_bytes"]
+    ).hex()
     ch_au_gap["names"][auto_b1_nm]["updates"].append({
-        "confirmed_height": au_h0 + 36000, "op": "NAME_UPDATE",
-        "output_script_hex": au_u0["output_script_hex"], "owner_policy": au_u0["owner_policy"],
-        "prev_input": {"sighash_bytes": [1], "txid": au_u0["txid"], "vout": 0, "witness_policy": au_u0["owner_policy"]},
+        "confirmed_height": au_prev_h + 36000, "op": "NAME_UPDATE",
+        "output_script_hex": au_gap_script, "owner_policy": au_prev["owner_policy"],
+        "prev_input": {"sighash_bytes": [1], "txid": au_prev["txid"], "vout": 0, "witness_policy": au_prev["owner_policy"]},
         "txid": _h32("d21-au-gap-u1"), "vout": 0,
     })
-    rm.sync_chain_tip(ch_au_gap, au_h0 + 36100, _h32("d21-au-gap-tip"))
+    rm.sync_chain_tip(ch_au_gap, au_prev_h + 36100, _h32("d21-au-gap-tip"))
     add(
         "d21-fix28-bnd-orig-auto-exact-expiry-gap-refuse", ["SL-ORIG-004"], "origin_status",
         {"chain": ch_au_gap, "origin_bundle": auto_ob, "trusted_origin_issuer_pins": auto_pins},

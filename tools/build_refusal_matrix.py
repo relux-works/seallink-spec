@@ -96,17 +96,25 @@ def attach_assent_anchors(
     anchor_key: str = "assent_anchors",
     tag: str = "aa",
 ) -> dict[str, dict[str, str]]:
-    """Anchor every assent envelope via confirmed 0x01 ANCHOR_OBJECT in chain['txs'] and populate bundle[anchor_key]."""
+    """Anchor every assent envelope via confirmed 0x01 ANCHOR_OBJECT in chain['txs'] (with Profile-W funding + indexed vout 0) and populate bundle[anchor_key]."""
     anchors: dict[str, dict[str, str]] = {}
     txs = chain.setdefault("txs", {})
+    aa_pol = {"kind": "key", "pk": _kp("assent-anchor-funder")["comp"]}
+    aa_spk = _spk_hex(aa_pol)
     for a_env in assents:
         pid = a_env["payload"]["party_id"]
         caddr = sl.content_addr(a_env)
         txid = _h32(f"{tag}-{pid}-{caddr[:16]}")
+        ftx = _h32(f"{tag}-fund-{pid}-{caddr[:16]}")
+        opret_hex = sl.encode_opreturn(0x01, caddr).hex()
+        txs[ftx] = {
+            "confirmed_height": max(1, int(anchor_height) - 10),
+            "outputs": {"0": {"script_pubkey_hex": aa_spk, "spent_by_txid": txid, "value_sat": 10000}},
+        }
         txs[txid] = {
             "confirmed_height": int(anchor_height),
-            "opreturn_hex": sl.encode_opreturn(0x01, caddr).hex(),
-            "outputs": {},
+            "inputs": [make_policy_input(ftx, 0, aa_pol)],
+            "outputs": {"0": {"script_pubkey_hex": opret_hex, "value_sat": 0}},
         }
         anchors[pid] = {"txid": txid}
     bundle[anchor_key] = anchors
@@ -781,7 +789,15 @@ def normalize_chain_fixture(
                     except ValueError:
                         pass
 
-            # D21-FIX-17: Systematically convert bare opreturn_hex -> indexed zero-value outputs[] across ALL valid/prerequisite txs!
+            # D21-FIX-17 + D22-FIX-17: Systematically convert bare opreturn_hex -> indexed zero-value outputs[] across ALL valid/prerequisite txs!
+            # D22-FIX-17: Reserve/materialize the Namecoin name output at nu.vout BEFORE projecting opreturn_hex so a name+0x0b/0x13 tx NEVER suffers a vout-0 collision!
+            if materialize_opreturn and txid_k in name_upd_info and str(txid_k) not in orphans and str(txid_k) not in bad_wit:
+                _nu_pre = name_upd_info[txid_k]
+                _nu_pre_v = str(_nu_pre.get("vout", 0))
+                _outs_pre = tx.setdefault("outputs", {})
+                if isinstance(_outs_pre, dict) and isinstance(_nu_pre.get("output_script_hex"), str):
+                    if _nu_pre_v not in _outs_pre:
+                        _outs_pre[_nu_pre_v] = {"script_pubkey_hex": _nu_pre["output_script_hex"], "value_sat": 1000000}
             if materialize_opreturn and isinstance(tx.get("opreturn_hex"), str):
                 op_h = tx.pop("opreturn_hex")
                 op_v = tx.pop("opreturn_value_sat", 0)
@@ -791,7 +807,10 @@ def normalize_chain_fixture(
                     if not already:
                         # If a prior normalization already materialized an SLNK OP_RETURN output and a mutator overrode tx["opreturn_hex"], update it in-place!
                         existing_slnk_k = None
+                        _name_v_reserved = str(name_upd_info[txid_k].get("vout", 0)) if (txid_k in name_upd_info and str(txid_k) not in bad_wit) else None
                         for ok_s, ov_s in outs.items():
+                            if ok_s == _name_v_reserved:
+                                continue
                             if isinstance(ov_s, dict) and isinstance(ov_s.get("script_pubkey_hex"), str) and ov_s["script_pubkey_hex"].startswith("6a"):
                                 try:
                                     if sl.is_slnk_opreturn(bytes.fromhex(ov_s["script_pubkey_hex"])):
@@ -901,11 +920,21 @@ def normalize_chain_fixture(
                 nu_v = str(nu.get("vout", 0))
                 outs_n = tx_n.setdefault("outputs", {})
                 if isinstance(outs_n, dict):
-                    if strip_bare_opreturn and isinstance(nu.get("output_script_hex"), str):
+                    if isinstance(nu.get("output_script_hex"), str):
+                        # D22-FIX-17: Relocate any colliding OP_RETURN at nu_v to the next free vout across BOTH positive & negative fixtures!
                         if nu_v in outs_n and isinstance(outs_n[nu_v], dict):
-                            outs_n[nu_v]["script_pubkey_hex"] = nu["output_script_hex"]
-                            if isinstance(outs_n[nu_v].get("value_sat"), int) and outs_n[nu_v]["value_sat"] < 1000000:
-                                outs_n[nu_v]["value_sat"] = 1000000
+                            cur_spk_v = outs_n[nu_v].get("script_pubkey_hex")
+                            if isinstance(cur_spk_v, str) and cur_spk_v.startswith("6a"):
+                                displaced_out = outs_n[nu_v]
+                                v_rel = 0
+                                while str(v_rel) in outs_n:
+                                    v_rel += 1
+                                outs_n[str(v_rel)] = displaced_out
+                                outs_n[nu_v] = {"script_pubkey_hex": nu["output_script_hex"], "value_sat": 1000000}
+                            elif strip_bare_opreturn:
+                                outs_n[nu_v]["script_pubkey_hex"] = nu["output_script_hex"]
+                                if isinstance(outs_n[nu_v].get("value_sat"), int) and outs_n[nu_v]["value_sat"] < 1000000:
+                                    outs_n[nu_v]["value_sat"] = 1000000
                         elif nu_v not in outs_n:
                             outs_n[nu_v] = {"script_pubkey_hex": nu["output_script_hex"], "value_sat": 1000000}
                     # Project name_history opreturn_hex into indexed value_sat=0 output in txs[utx]
@@ -919,7 +948,43 @@ def normalize_chain_fixture(
                             while str(v_op) in outs_n:
                                 v_op += 1
                             outs_n[str(v_op)] = {"script_pubkey_hex": nu_opret, "value_sat": 0}
+                # D22-FIX-17: Also ensure name_history prev_input is materialized on name+OP_RETURN txs (e.g., 0x0b/0x13) even on REFUSE cases!
                 if not strip_bare_opreturn:
+                    nu_pi_neg = nu.get("prev_input")
+                    if upgrade_witness_w and isinstance(nu_pi_neg, dict) and isinstance(nu_pi_neg.get("txid"), str) and len(nu_pi_neg["txid"]) == 64 and isinstance(nu_pi_neg.get("vout"), int):
+                        pi_tid_n, pi_v_n = nu_pi_neg["txid"], nu_pi_neg["vout"]
+                        cur_inps_n = tx_n.get("inputs")
+                        if not isinstance(cur_inps_n, list):
+                            cur_inps_n = []
+                            tx_n["inputs"] = cur_inps_n
+                        if not any(isinstance(ci, dict) and ci.get("prev_txid") == pi_tid_n and ci.get("prev_vout") == pi_v_n for ci in cur_inps_n):
+                            pi_pol_n = nu_pi_neg.get("witness_policy")
+                            sh_list_n = nu_pi_neg.get("sighash_bytes")
+                            sh_b_n = int(sh_list_n[0]) if isinstance(sh_list_n, list) and sh_list_n and isinstance(sh_list_n[0], int) else 0x01
+                            pi_nu_prev_n = name_upd_info.get(pi_tid_n)
+                            pi_spk_n = (
+                                pi_nu_prev_n.get("output_script_hex")
+                                if isinstance(pi_nu_prev_n, dict) and str(pi_v_n) == str(pi_nu_prev_n.get("vout", 0)) and isinstance(pi_nu_prev_n.get("output_script_hex"), str)
+                                else None
+                            )
+                            pi_wit_n = _policy_witness_for_spk(pi_pol_n, sighash=sh_b_n) if isinstance(pi_pol_n, dict) else None
+                            if pi_wit_n is not None:
+                                new_pi_inp_n: dict[str, Any] = {"prev_txid": pi_tid_n, "prev_vout": pi_v_n, "script_sig_hex": "", "witness": pi_wit_n}
+                                if pi_spk_n:
+                                    new_pi_inp_n["prevout_script_pubkey_hex"] = pi_spk_n
+                            else:
+                                new_pi_inp_n = sv.make_segwit_input(pi_tid_n, pi_v_n, sighash=sh_b_n, prevout_script_pubkey_hex=pi_spk_n)
+                            synth_fund_id_n = _h32(f"fixture-fund-{txid_k}")
+                            if len(cur_inps_n) == 1 and isinstance(cur_inps_n[0], dict) and cur_inps_n[0].get("prev_txid") == synth_fund_id_n:
+                                cur_inps_n[0] = new_pi_inp_n
+                                txs.pop(synth_fund_id_n, None)
+                            else:
+                                cur_inps_n.insert(0, new_pi_inp_n)
+                            if pi_tid_n not in txs:
+                                _pi_h_n = int(nu.get("confirmed_height", tip_h))
+                                _ensure_funding_stub(pi_tid_n, pi_v_n, pi_spk_n or default_spk, _pi_h_n, spender_txid=str(txid_k))
+                                if pi_tid_n in new_stubs:
+                                    txs[pi_tid_n] = new_stubs.pop(pi_tid_n)
                     continue
                 # D21-FIX-20 (R20-5 H-15 / NAME-FIRSTUPDATE-NO-NAMENEW): Emit genuine spent OP_NAME_NEW input on positive NAME_FIRSTUPDATE txs!
                 if upgrade_witness_w and nu.get("op") == "NAME_FIRSTUPDATE" and isinstance(nu.get("output_script_hex"), str):
@@ -955,7 +1020,14 @@ def normalize_chain_fixture(
                             nn_h20 = sl.hash160(bytes(p_fu["rand_bytes"]) + bytes(p_fu["name_bytes"]))
                             is_sf = nu.get("firstupdate_self_funded") is True
                             u_pol_fu = nu.get("owner_policy")
+                            # D22-FIX-17: Resolve unknown_unspent_spk via pol_by_spk before falling back to alt_nn_spk!
+                            if is_sf and isinstance(u_pol_fu, dict) and u_pol_fu.get("kind") == "unknown_unspent_spk" and isinstance(u_pol_fu.get("spk_hex"), str):
+                                u_pol_fu = pol_by_spk.get(u_pol_fu["spk_hex"], u_pol_fu)
                             sf_wit = _policy_witness_for_spk(u_pol_fu, sighash=0x01) if (is_sf and isinstance(u_pol_fu, dict)) else None
+                            if is_sf and sf_wit is None and isinstance(p_fu.get("trailing_script_pubkey"), str):
+                                _pol_trail = pol_by_spk.get(p_fu["trailing_script_pubkey"])
+                                if isinstance(_pol_trail, dict):
+                                    sf_wit = _policy_witness_for_spk(_pol_trail, sighash=0x01)
                             if is_sf and sf_wit is not None and isinstance(p_fu.get("trailing_script_pubkey"), str):
                                 nn_trail_hex = p_fu["trailing_script_pubkey"]
                                 nn_wit_use = sf_wit
@@ -2072,9 +2144,11 @@ def _contract_fx() -> dict[str, Any]:
     f["bundle"]["contract_assents"] = [a1, a2]
     f["bundle"]["assent_anchors"] = {"client-1": {"txid": a1_tx}, "worker-1": {"txid": a2_tx}}
     f["bundle"]["disclosed_clauses"] = {"0": {"salt_hex": c_salt, "clause": c0}}
-    f["chain"]["txs"][_h32("cseal-tx")] = {"confirmed_height": 749500, "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}}}
-    f["chain"]["txs"][a1_tx] = {"confirmed_height": 749495, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(a1)).hex(), "outputs": {}}
-    f["chain"]["txs"][a2_tx] = {"confirmed_height": 749495, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(a2)).hex(), "outputs": {}}
+    # D22-FIX-17: Fund/confirm contract seal at height 749000 (MTP 1795218980 <= assent issued_at 1795219000, SPEC-05 §2.1)
+    # and confirm assent 0x01 anchors at 749500 (MTP 1795219485 >= issued_at, >= seal_h, <= issuance_h 749998)!
+    f["chain"]["txs"][_h32("cseal-tx")] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}}}
+    f["chain"]["txs"][a1_tx] = {"block_time": 1795219485, "confirmed_height": 749500, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(a1)).hex(), "outputs": {}}
+    f["chain"]["txs"][a2_tx] = {"block_time": 1795219485, "confirmed_height": 749500, "opreturn_hex": sl.encode_opreturn(0x01, sl.content_addr(a2)).hex(), "outputs": {}}
     f["executor_cfg"]["runtime_config_sha256"] = _h32("cfg-agreed")
     normalize_chain_fixture(f["chain"], materialize_opreturn=False)
     return f
@@ -2119,12 +2193,19 @@ def _delegation_fx(notary_mode: str = "none", with_stop: bool = False) -> dict[s
     }
     if notary_mode in ("optional_stop", "required_act"):
         not_own = _kp("notary-own")
+        not_rk = _kp("notary-role")
+        not_opol = {"kind": "key", "pk": not_own["comp"]}
+        not_reg = {"txid": _h32("notary-reg"), "vout": 0}
         tpl_obj["notary_name"] = "id/notary-1"
         del_obj["notaries"] = [{
             "name": "id/notary-1",
-            "owner_policy": {"kind": "key", "pk": not_own["comp"]},
-            "registration": {"txid": _h32("notary-reg"), "vout": 0},
+            "owner_policy": not_opol,
+            "registration": not_reg,
         }]
+        # D22-FIX-17: Materialize id/notary-1 in chain.names so strict notary name resolution succeeds!
+        f["chain"]["names"]["id/notary-1"] = sv.make_name_history(
+            "id/notary-1", not_reg, not_opol, {"link": {"notary": not_rk["xonly"]}}, first_height=748000, update_height=749000
+        )
     parent_p["delegate"] = del_obj
     parent_env = sl.sign_envelope(parent_p, [f["_keys"]["alice_gr"]["sk"]])
     pid = sl.object_id(parent_p)
@@ -2147,7 +2228,7 @@ def _delegation_fx(notary_mode: str = "none", with_stop: bool = False) -> dict[s
     p_itx = _h32("p-iss-tx")
     c_itx = _h32("c-iss-tx")
     f["chain"]["txs"].pop(_h32("alice-iss-tx"), None)
-    f["chain"]["txs"][_h32("alice-seal-tx")]["outputs"]["1"].pop("spent_by_txid", None)
+    f["chain"]["txs"][_h32("alice-seal-tx")]["outputs"]["1"]["spent_by_txid"] = p_itx
     f["chain"]["txs"][p_itx] = {
         "confirmed_height": 749998,
         "inputs": [sv.make_segwit_input(_h32("alice-seal-tx"), 1, witness_extra=[f["_keys"]["alice_own"]["comp"]])],
@@ -2174,18 +2255,24 @@ def _delegation_fx(notary_mode: str = "none", with_stop: bool = False) -> dict[s
     f["chain"]["txs"][_h32("child-seal-tx")] = {
         "confirmed_height": 749995,
         "inputs": [sv.make_segwit_input(_h32("cseal-fund"), 0)],
-        "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}, "1": {"script_pubkey_hex": _spk_hex(cseal_pol)}},
+        "outputs": {"0": {"script_pubkey_hex": _spk_hex(cseal_pol)}, "1": {"script_pubkey_hex": _spk_hex(cseal_pol), "spent_by_txid": c_itx}},
     }
     if with_stop:
-        f["chain"]["txs"][_h32("stop-tx")] = {"confirmed_height": 749990, "outputs": {"0": {"script_pubkey_hex": _spk_hex({"kind": "key", "pk": stop_k["comp"]})}}}
+        stop_pol = {"kind": "key", "pk": stop_k["comp"]}
+        f["chain"]["txs"][_h32("stop-tx")] = {"confirmed_height": 749990, "outputs": {"0": {"script_pubkey_hex": _spk_hex(stop_pol)}}}
+        f["_stop_pol"] = stop_pol
     normalize_chain_fixture(f["chain"], materialize_opreturn=False)
+    # D22-FIX-17: Supply host-observed raw_input_hex + executed_resource_path for agent/tool (PROFILE-agent-v1 §4)!
+    raw_in = b'{"cmd":"pytest","args":["-q"]}'
     inv_p = copy.deepcopy(f["invocation"]["payload"])
     inv_p["action"] = "agent/tool"
     inv_p["executor"] = parent_p["executor"]
     inv_p["target"] = "station:id/station-a:tools"
-    inv_p["arguments"] = {"input_sha256": _h32("in1"), "max_output_bytes": "1024", "tool_name": "pytest"}
+    inv_p["arguments"] = {"input_sha256": sl.sha256(raw_in).hex(), "max_output_bytes": "1024", "resource_path": "/workspace/tests", "tool_name": "pytest"}
     inv_p["proof_path"] = [{"grant_id": pid, "issuance_txid": p_itx}, {"grant_id": cid, "issuance_txid": c_itx}]
     f["invocation"] = sl.sign_envelope(inv_p, [f["_keys"]["agent_req"]["sk"]])
+    f["raw_input_hex"] = raw_in.hex()
+    f["executed_resource_path"] = "/workspace/tests"
     f["bundle"]["grants"] = [parent_env, child_env]
     f["_del_k"] = del_k
     return f
@@ -2465,7 +2552,16 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
         "ARTIFACT_POLICY_DENIED": "artifact-notarization",
     }
 
-    def add(code: str, rule: str, runner: str, inputs: dict[str, Any], *, module: str | None = None, normalize_chain: bool = True) -> None:
+    def add(
+        code: str,
+        rule: str,
+        runner: str,
+        inputs: dict[str, Any],
+        *,
+        module: str | None = None,
+        normalize_chain: bool = True,
+        allow_malformed_chain: bool = False,
+    ) -> None:
         preserve_orphans = inputs.get("_preserve_orphan_txids", ()) if isinstance(inputs, dict) else ()
         preserve_no_bt = inputs.get("_preserve_missing_block_time_txids", ()) if isinstance(inputs, dict) else ()
         preserve_bad_wit = inputs.get("_preserve_bad_witness_txids", ()) if isinstance(inputs, dict) else ()
@@ -2482,7 +2578,9 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
                 preserve_blocks_integrity=(runner == "chain_obs" or code in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")),
             )
         mod = module if module is not None else MODULE_BY_CODE.get(code, "core")
-        case = {"code": code, "module": mod, "rule": rule, "runner": runner, "inputs": clean_inputs, "expected_refusal": code}
+        case: dict[str, Any] = {"code": code, "module": mod, "rule": rule, "runner": runner, "inputs": clean_inputs, "expected_refusal": code}
+        if allow_malformed_chain:
+            case["allow_malformed_chain"] = True
         got = execute_matrix_case(case)
         assert got == code, f"Matrix case {code} failed self-check: got {got!r}"
         cases.append(case)
@@ -2586,7 +2684,14 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     add("SEAL_UNAVAILABLE", "SL-LDGR-011", "invocation", fx)
 
     fx = _base_invocation_fixture()
-    fx["chain"]["txs"][_h32("alice-seal-tx")]["outputs"]["0"]["spent_by_txid"] = _h32("revoke-tx")
+    _rev_sp_tx = _h32("revoke-tx")
+    _rev_seal_pol = fx["bundle"]["grants"][0]["payload"]["revocation"]["seal"]["script_policy"]
+    fx["chain"]["txs"][_h32("alice-seal-tx")]["outputs"]["0"]["spent_by_txid"] = _rev_sp_tx
+    fx["chain"]["txs"][_rev_sp_tx] = {
+        "confirmed_height": 750005,
+        "inputs": [make_policy_input(_h32("alice-seal-tx"), 0, _rev_seal_pol)],
+        "outputs": {"0": {"script_pubkey_hex": _spk_hex(_rev_seal_pol), "value_sat": 990000}},
+    }
     add("SEAL_SPENT", "SL-LDGR-011", "invocation", fx)
 
     # ---- 3. NAME_*, MANIFEST_*, AUTH_*, DEVICE_* (14 codes — ALL derived from history/scripts!) ----
@@ -3231,7 +3336,13 @@ def build_refusal_coverage_matrix() -> dict[str, Any]:
     add("GRANT_ROW_INVALID", "SL-GRNT-009", "invocation", fx)
 
     fx = _delegation_fx(with_stop=True)
-    fx["chain"]["txs"][_h32("stop-tx")]["outputs"]["0"]["spent_by_txid"] = _h32("notary-stop-spend")
+    _stop_sp_tx = _h32("notary-stop-spend")
+    fx["chain"]["txs"][_h32("stop-tx")]["outputs"]["0"]["spent_by_txid"] = _stop_sp_tx
+    fx["chain"]["txs"][_stop_sp_tx] = {
+        "confirmed_height": 750005,
+        "inputs": [make_policy_input(_h32("stop-tx"), 0, fx["_stop_pol"])],
+        "outputs": {"0": {"script_pubkey_hex": _spk_hex(fx["_stop_pol"]), "value_sat": 990000}},
+    }
     add("GRANT_ROW_STOPPED", "SL-GRNT-011", "invocation", fx)
 
     fx = _base_invocation_fixture()

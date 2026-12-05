@@ -1056,6 +1056,13 @@
         "actual_message_meta": {
           "type": "object"
         },
+        "raw_input_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "executed_resource_path": {
+          "type": "string"
+        },
         "want_verdict": {
           "type": "string",
           "enum": [
@@ -1115,6 +1122,13 @@
         },
         "actual_message_meta": {
           "type": "object"
+        },
+        "raw_input_hex": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{2})*$"
+        },
+        "executed_resource_path": {
+          "type": "string"
         },
         "want_verdict": {
           "type": "string",
@@ -1796,6 +1810,9 @@
         "runner"
       ],
       "properties": {
+        "allow_malformed_chain": {
+          "type": "boolean"
+        },
         "code": {
           "$ref": "#/$defs/RefusalCodeStr"
         },
@@ -2933,6 +2950,9 @@
         "runner"
       ],
       "properties": {
+        "allow_malformed_chain": {
+          "type": "boolean"
+        },
         "id": {
           "type": "string",
           "minLength": 1,
@@ -6596,6 +6616,9 @@
         "verdict"
       ],
       "properties": {
+        "allow_malformed_chain": {
+          "type": "boolean"
+        },
         "id": {
           "type": "string",
           "minLength": 1,

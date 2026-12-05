@@ -745,6 +745,7 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
     # Actually at open, child has not_after_unix = now_hw + 50; let's test at now_hw + 49 ADMIT and now_hw + 50 REFUSE!
     ch_su_p_ok = copy.deepcopy(fx_su_p["chain"])
     ch_su_p_ok["now"] = now_hw + 49
+    _raw_d15_in = b'{"cmd":"pytest","d15":1}'
     add(
         "d15-session-use-parent-not-after-unix-refuse",
         ["SL-GRNT-012"],
@@ -754,8 +755,8 @@ def add_draft15_conformance_cases(add: Callable[..., None]) -> None:
             "journal": {"journal_id": _h32("d15-su-p-j")},
             "steps": [
                 {"bundle": fx_su_p["bundle"], "chain": fx_su_p["chain"], "kind": "session_open", "label": "open", "session_open": so_p, "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/tool", "arguments": {"input_sha256": _h32("in1"), "max_output_bytes": "1024", "tool_name": "pytest"}, "chain": ch_su_p_ok, "grant_env": fx_su_p["bundle"]["grants"][1], "kind": "bearer_session", "label": "use-before-nau", "parent_grant_env": fx_su_p["bundle"]["grants"][0], "slot_binding": "slot:nau-parent", "target": "station:id/station-a:tools", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
-                {"action": "agent/tool", "arguments": {"input_sha256": _h32("in1"), "max_output_bytes": "1024", "tool_name": "pytest"}, "chain": ch_su_p_exp, "grant_env": fx_su_p["bundle"]["grants"][1], "kind": "bearer_session", "label": "use-after-nau", "parent_grant_env": fx_su_p["bundle"]["grants"][0], "slot_binding": "slot:nau-parent", "target": "station:id/station-a:tools", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
+                {"action": "agent/tool", "arguments": {"input_sha256": sl.sha256(_raw_d15_in).hex(), "max_output_bytes": "1024", "resource_path": "/workspace/tests", "tool_name": "pytest"}, "chain": ch_su_p_ok, "executed_resource_path": "/workspace/tests", "grant_env": fx_su_p["bundle"]["grants"][1], "kind": "bearer_session", "label": "use-before-nau", "parent_grant_env": fx_su_p["bundle"]["grants"][0], "raw_input_hex": _raw_d15_in.hex(), "slot_binding": "slot:nau-parent", "target": "station:id/station-a:tools", "token": "__FROM_OPEN__", "want_refusal": None, "want_verdict": "ADMIT"},
+                {"action": "agent/tool", "arguments": {"input_sha256": sl.sha256(_raw_d15_in).hex(), "max_output_bytes": "1024", "resource_path": "/workspace/tests", "tool_name": "pytest"}, "chain": ch_su_p_exp, "executed_resource_path": "/workspace/tests", "grant_env": fx_su_p["bundle"]["grants"][1], "kind": "bearer_session", "label": "use-after-nau", "parent_grant_env": fx_su_p["bundle"]["grants"][0], "raw_input_hex": _raw_d15_in.hex(), "slot_binding": "slot:nau-parent", "target": "station:id/station-a:tools", "token": "__FROM_OPEN__", "want_refusal": "SESSION_INVALID", "want_verdict": "REFUSE"},
             ],
         },
         "ADMIT",

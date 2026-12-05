@@ -1093,10 +1093,11 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     fx_cost["executor_cfg"]["station_slot_bindings"] = {
         "station:id/station-a:tools": [{"name": "id/alice", "owner_policy": fx_cost["_alice_owner_pol"], "registration": fx_cost["_alice_reg"]}]
     }
+    _raw_cost_in = b'{"cmd":"pytest","cost":80}'
     inv_cost_ok = sl.sign_envelope({
         **fx_cost["invocation"]["payload"],
         "action": "agent/tool",
-        "arguments": {"input_sha256": _h32("c-in"), "max_cost": "80", "max_output_bytes": "128", "max_tokens": "500", "tool_name": "pytest"},
+        "arguments": {"input_sha256": sl.sha256(_raw_cost_in).hex(), "max_cost": "80", "max_output_bytes": "128", "max_tokens": "500", "resource_path": "/workspace/tests", "tool_name": "pytest"},
         "executor": {"key": fx_cost["executor_cfg"]["key"], "name": "id/station-a"},
         "proof_path": [{"grant_id": gid_cost, "issuance_txid": fx_cost["invocation"]["payload"]["proof_path"][0]["issuance_txid"]}],
         "target": "station:id/station-a:tools",
@@ -1105,21 +1106,21 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-h10-seallink-cost-uses-max-cost-not-max-tokens-admit",
         ["SL-GRNT-006"],
         "invocation",
-        {**fx_cost, "invocation": inv_cost_ok},
+        {**fx_cost, "executed_resource_path": "/workspace/tests", "invocation": inv_cost_ok, "raw_input_hex": _raw_cost_in.hex()},
         "ADMIT",
         None,
         "draft.16 (H-10): seallink/cost quota reserves arguments.max_cost (80 <= 100), ignoring max_tokens (500).",
     )
     inv_cost_miss = sl.sign_envelope({
         **inv_cost_ok["payload"],
-        "arguments": {"input_sha256": _h32("c-in"), "max_output_bytes": "128", "max_tokens": "50", "tool_name": "pytest"},
+        "arguments": {"input_sha256": sl.sha256(_raw_cost_in).hex(), "max_output_bytes": "128", "max_tokens": "50", "resource_path": "/workspace/tests", "tool_name": "pytest"},
         "nonce": _h32("d16-cost-miss"),
     }, [fx_cost["_keys"]["agent_req"]["sk"]])
     add(
         "d16-h10-seallink-cost-missing-max-cost-fail-closed-refuse",
         ["SL-GRNT-006"],
         "invocation",
-        {**fx_cost, "invocation": inv_cost_miss},
+        {**fx_cost, "executed_resource_path": "/workspace/tests", "invocation": inv_cost_miss, "raw_input_hex": _raw_cost_in.hex()},
         "REFUSE",
         "QUOTA_EXCEEDED",
         "draft.16 (H-10): seallink/cost quota without arguments.max_cost MUST fail closed with QUOTA_EXCEEDED.",
@@ -1422,14 +1423,17 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         fx_qm["executor_cfg"]["station_slot_bindings"] = {
             "station:id/station-a:tools": [{"name": "id/alice", "owner_policy": fx_qm["_alice_owner_pol"], "registration": fx_qm["_alice_reg"]}]
         }
+        _raw_qm_in = f'{{"case":"{cid_m}"}}'.encode("utf-8")
         fx_qm["invocation"] = sl.sign_envelope({
             **fx_qm["invocation"]["payload"],
             "action": "agent/tool",
-            "arguments": {"input_sha256": _h32(cid_m), "max_output_bytes": "128", "tool_name": "pytest"},
+            "arguments": {"input_sha256": sl.sha256(_raw_qm_in).hex(), "max_output_bytes": "128", "resource_path": "/workspace/tests", "tool_name": "pytest"},
             "executor": {"key": fx_qm["executor_cfg"]["key"], "name": "id/station-a"},
             "proof_path": [{"grant_id": gid_qm, "issuance_txid": itx_qm}],
             "target": "station:id/station-a:tools",
         }, [fx_qm["_keys"]["agent_req"]["sk"]])
+        fx_qm["raw_input_hex"] = _raw_qm_in.hex()
+        fx_qm["executed_resource_path"] = "/workspace/tests"
         add(
             cid_m,
             ["SL-GRNT-006"],
@@ -1455,7 +1459,15 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     fx_qbad["executor_cfg"]["actions"] = ["com.example/blob-put"]
     fx_qbad["executor_cfg"]["action_profiles"] = {
         "com.example/blob-put": {
-            "allows_bearer_session": False, "allows_executor_ref": False, "discloses_data": False,
+            "allows_bearer_session": False, "allows_executor_ref": False,
+            # D22-FIX-17: Supply explicit args_schema (SPEC-06 §4) so non-integer quota arg reaches usage metering -> QUOTA_EXCEEDED!
+            "args_schema": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["max_bytes"],
+                "properties": {"max_bytes": {"type": "string"}},
+            },
+            "discloses_data": False,
             "external_mutation": True, "quota_consuming": True, "require_seal": True,
             "requires_contract": False, "risk_class": 1, "target_authority": "none",
             "target_regex": r"^blob:id/[a-z0-9-]+:[a-z0-9-]+$",
@@ -1959,7 +1971,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     fw_now = fx_fw_nau["chain"]["now"]
     fw_seal_tx = _h32("d16-fw-seal-tx")
     fw_seal_pol = {"kind": "key", "pk": _kp("d16-fw-seal")["comp"]}
-    fx_fw_nau["chain"]["txs"][fw_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_seal_pol)}}}
+    # D22-FIX-17: Confirm fw_seal_tx at height 749000 (MTP 1795218980 <= issued_at 1795219000) and attach fresh 0x01 assent anchors!
+    fx_fw_nau["chain"]["txs"][fw_seal_tx] = {"block_time": 1795218980, "confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fw_seal_pol)}}}
     fw_obj_nau = {
         "clause_commitments": [_h32("fw-cl-0")], "contract_salt": _h32("fw-csalt"), "genesis": GENESIS_MAIN,
         "machine_clause_indices": [], "network": "main",
@@ -1982,6 +1995,8 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         sl.sign_envelope({**a["payload"], "target_id": cid_fw_nau}, [fx_fw_nau["_keys"]["alice_gr"]["sk"] if a["payload"]["party_id"] == "client-1" else fx_fw_nau["_keys"]["agent_req"]["sk"]])
         for a in fx_fw_nau["bundle"]["contract_assents"]
     ]
+    rm.attach_assent_anchors(fx_fw_nau["chain"], fx_fw_nau["bundle"], fx_fw_nau["bundle"]["contract_assents"], anchor_height=749500, tag="d16-fwnau-ca")
+    rm.attach_assent_anchors(fx_fw_nau["chain"], fx_fw_nau["bundle"], fx_fw_nau["bundle"]["framework_assents"], anchor_height=749500, anchor_key="framework_assent_anchors", tag="d16-fwnau-fa")
     gp_fw_nau = {**fx_fw_nau["bundle"]["grants"][0]["payload"], "contract_id": cid_fw_nau}
     g_fw_nau = sl.sign_envelope(gp_fw_nau, [fx_fw_nau["_keys"]["alice_gr"]["sk"]])
     gid_fw_nau = sl.object_id(gp_fw_nau)

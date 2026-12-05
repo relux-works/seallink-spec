@@ -403,11 +403,19 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         None,
         "D19-DEC-1B: Mode 4 cp_next_raw_hex committing duplicate-key JSON (WIRE_DUPLICATE) on-chain proves LOG_COMPROMISED (eliminates wire-error fraud immunity).",
     )
-    # Mode 4 post-terminal zombie: cp4 is terminal=True, yet operator appends cp5_zombie spending cp4_tx:1 -> ADMIT!
+    # Mode 4 post-terminal zombie: cp4 is handover-terminal (terminal=True with handover_next_policy/vout=1), yet operator appends cp5_zombie claiming same log_id -> ADMIT!
     ch_m4_z = copy.deepcopy(eco1["chain"])
     z_tx = _h32("d19-l1-zombie-tx")
+    cp4_ho_p = {
+        **eco1["cp4_env"]["payload"],
+        "handover_next_policy": eco1["seal_pol"],
+        "handover_next_vout": 1,
+    }
+    cp4_ho_env = sl.sign_envelope(cp4_ho_p, [eco1["iss_role"]["sk"]])
+    cp4_ho_sid = sl.checkpoint_state_id(cp4_ho_p)
+    ch_m4_z["txs"][eco1["cp4_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp4_ho_env)).hex()
     ch_m4_z["txs"][eco1["cp4_tx"]]["outputs"]["1"] = {"script_pubkey_hex": _spk_hex(eco1["seal_pol"]), "spent_by_txid": z_tx}
-    cp5_z_p = dict(eco1["cp4_env"]["payload"], prev_checkpoint_id=eco1["cp4_sid"], prev_log_outpoint={"txid": eco1["cp4_tx"], "vout": 1}, seq=5)
+    cp5_z_p = dict(eco1["cp4_env"]["payload"], prev_checkpoint_id=cp4_ho_sid, prev_log_outpoint={"txid": eco1["cp4_tx"], "vout": 1}, seq=5)
     cp5_z_env = sl.sign_envelope(cp5_z_p, [eco1["iss_role"]["sk"]])
     ch_m4_z["txs"][z_tx] = {
         "block_hash": _h32("d19-blk-z"),
@@ -425,7 +433,7 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
             "fraud": {
                 "cp_next": cp5_z_env,
                 "cp_next_txid": z_tx,
-                "cp_prev": eco1["cp4_env"],
+                "cp_prev": cp4_ho_env,
                 "cp_prev_txid": eco1["cp4_tx"],
                 "fraud_mode": "invalid_checkpoint_chain",
                 "genesis": GENESIS_MAIN,
@@ -461,7 +469,16 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         "prev_input": {"sighash_bytes": [0x01], "txid": u_1c_prev["txid"], "vout": 0, "witness_policy": eco1["iss_pol"]},
         "txid": tx_1c_0b, "vout": 0,
     })
-    ch_1c["txs"][tx_1c_0b] = {"block_hash": _h32("d19-blk-1c"), "confirmed_height": 749995, "opreturn_hex": op_1c_0b, "outputs": {}}
+    ch_1c["txs"][tx_1c_0b] = {
+        "block_hash": _h32("d19-blk-1c"),
+        "confirmed_height": 749995,
+        "inputs": [rm.make_policy_input(u_1c_prev["txid"], 0, eco1["iss_pol"])],
+        "outputs": {
+            "0": {"script_pubkey_hex": u_1c_prev["output_script_hex"], "value_sat": 1000000},
+            "1": {"script_pubkey_hex": op_1c_0b, "value_sat": 0},
+        },
+        "version": 0x7100,
+    }
     add(
         "d19-dec1c-0x0b-notary-does-not-kill-0x14-spine-admit",
         ["SL-CONT-009", "SL-CONT-012"],
@@ -491,7 +508,16 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         "prev_input": {"sighash_bytes": [0x01], "txid": u_1d_prev["txid"], "vout": 0, "witness_policy": eco1["iss_pol"]},
         "txid": tx_1d_0b, "vout": 0,
     })
-    ch_1d["txs"][tx_1d_0b] = {"block_hash": _h32("d19-blk-1d"), "confirmed_height": 749996, "opreturn_hex": op_1d_0b, "outputs": {}}
+    ch_1d["txs"][tx_1d_0b] = {
+        "block_hash": _h32("d19-blk-1d"),
+        "confirmed_height": 749996,
+        "inputs": [rm.make_policy_input(u_1d_prev["txid"], 0, eco1["iss_pol"])],
+        "outputs": {
+            "0": {"script_pubkey_hex": u_1d_prev["output_script_hex"], "value_sat": 1000000},
+            "1": {"script_pubkey_hex": op_1d_0b, "value_sat": 0},
+        },
+        "version": 0x7100,
+    }
     add(
         "d19-dec1d-0x0b-log-seal-post-hc-refuse-closed",
         ["SL-CONT-009", "SL-CONT-012"],
@@ -717,13 +743,11 @@ def add_draft19_conformance_cases(add: Callable[..., None]) -> None:
         "D19-DEC-2C: Post-maturity B_2 cold key rotation (P_2 -> P_3 at h > h_13 + D) followed by P_3 Step-3 link.origin activation admits cleanly.",
     )
 
-    # 2.4 D19-DEC-2C: Missing b2_reg WITHOUT absent_txids positive evidence -> ORIGIN_STATUS_INCOMPLETE!
+    # 2.4 D19-DEC-2C + D22-FIX-17: Missing b2_reg WITHOUT absent_txids positive evidence (with valid consent ancestry on T_offer!) -> ORIGIN_STATUS_INCOMPLETE!
     rb_miss_b2 = bd11._build_autonomous_origin_rebind_fixture("d19-miss-b2", h_offer=749450, h_13=749500, h_act=None, tip_h=749700)
-    miss_reg_tx = _h32("d19-omitted-b2-reg")
-    op_miss_b2 = sl.encode_opreturn(0x13, _h32("d19-miss-cid"), b2_reg_txid_hex=miss_reg_tx, b2_reg_vout=0, delay_blocks=144).hex()
-    t_reb_mb = rb_miss_b2["chain"]["names"][rb_miss_b2["_b1"]["name"]]["updates"][-1]["txid"]
-    rb_miss_b2["chain"]["names"][rb_miss_b2["_b1"]["name"]]["updates"][-1]["opreturn_hex"] = op_miss_b2
-    rb_miss_b2["chain"]["txs"][t_reb_mb]["opreturn_hex"] = op_miss_b2
+    # Keep genuine b2_reg (so T_offer descends cleanly from b2_reg:0 and passes D21-FIX-12 consent-first check!),
+    # while omitting id/alice-v2 from chain.names (and omitting b2_reg from absent_txids)!
+    rb_miss_b2["chain"]["names"].pop("id/alice-v2", None)
     rb_miss_b2["origin_bundle"].pop("voluntary_rebind_bindings", None)
     add(
         "d19-dec2c-missing-b2-reg-no-absent-evidence-incomplete",
