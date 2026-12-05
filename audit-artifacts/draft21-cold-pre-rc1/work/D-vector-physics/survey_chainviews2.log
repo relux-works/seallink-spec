@@ -1,0 +1,52 @@
+== strict ChainView instances by path pattern ==
+    17  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object
+    75  refusal-coverage-matrix.json  case[*].inputs.chain
+  2132  security-conformance.json  case[*].inputs.chain
+     7  security-conformance.json  case[*].inputs.post_restart_steps[].chain
+     4  security-conformance.json  case[*].inputs.pre_restart_steps[].chain
+   243  security-conformance.json  case[*].inputs.steps[].chain
+     1  trace-01-mail-offline-revoke.json  $.initial_chain_state
+     1  trace-01-mail-offline-revoke.json  $.steps[].chain_patch
+     1  trace-02-guardian-succession-assent.json  $.chain_state
+     1  trace-02-guardian-succession-assent.json  $.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state
+     1  trace-02-guardian-succession-assent.json  $.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state
+     1  trace-03-delegation-pool-single-use.json  $.confirm_use_tx_patch
+     1  trace-03-delegation-pool-single-use.json  $.initial_chain_state
+     1  trace-04-agent-guardian-intake.json  $.initial_chain_state
+     1  trace-04-agent-guardian-intake.json  $.steps[].chain_patch
+== ChainView instances missing ChainViewSnapshot-required keys ==
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('best_header_height',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('clock_watermark',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('in_ibd',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('node_reachable',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('observation_bracket',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('txindex',)
+     1  trace-01-mail-offline-revoke.json  $.steps[].chain_patch  missing=('clock_watermark', 'genesis', 'in_ibd', 'names', 'network', 'node_reachable', 'txindex')
+     1  trace-03-delegation-pool-single-use.json  $.confirm_use_tx_patch  missing=('best_header_height', 'clock_watermark', 'comparison_peers', 'genesis', 'in_ibd', 'names', 'network', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_hash', 'tip_header_time', 'tip_height', 'txindex')
+     1  trace-04-agent-guardian-intake.json  $.steps[].chain_patch  missing=('best_header_height', 'clock_watermark', 'comparison_peers', 'genesis', 'in_ibd', 'names', 'network', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_hash', 'tip_header_time', 'tip_height', 'txindex')
+== keys containing 'chain' with dict/list values ==
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures  (list)
+    75  refusal-coverage-matrix.json  case[*].inputs.chain  (dict)
+  2132  security-conformance.json  case[*].inputs.chain  (dict)
+     2  security-conformance.json  case[*].inputs.chain_scope  (list)
+    22  security-conformance.json  case[*].inputs.fraud.predecessor_chain  (list)
+    66  security-conformance.json  case[*].inputs.journal.chain_scope  (list)
+     1  security-conformance.json  case[*].inputs.log_ctx.predecessor_chain  (list)
+    16  security-conformance.json  case[*].inputs.page.headers[].auxpow.chain_branch  (list)
+     7  security-conformance.json  case[*].inputs.post_restart_steps[].chain  (dict)
+     4  security-conformance.json  case[*].inputs.pre_restart_steps[].chain  (dict)
+    30  security-conformance.json  case[*].inputs.predecessor_chain  (list)
+   243  security-conformance.json  case[*].inputs.steps[].chain  (dict)
+     1  security-conformance.json  case[*].inputs.ticket.absent_notary_proofs[].predecessor_chain  (list)
+     1  security-conformance.json  case[*].inputs.ticket.notarizations[].predecessor_chain  (list)
+     1  trace-01-mail-offline-revoke.json  $.initial_chain_state  (dict)
+     3  trace-01-mail-offline-revoke.json  $.steps[].chain_patch  (dict)
+     1  trace-02-guardian-succession-assent.json  $.chain_state  (dict)
+     1  trace-02-guardian-succession-assent.json  $.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state  (dict)
+     1  trace-02-guardian-succession-assent.json  $.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state  (dict)
+     1  trace-03-delegation-pool-single-use.json  $.child_1_trace.step_c_confirmed_execute.journal_chain  (list)
+     1  trace-03-delegation-pool-single-use.json  $.child_1_trace.step_f_new_nonce_replay.chain_patch  (dict)
+     1  trace-03-delegation-pool-single-use.json  $.initial_chain_state  (dict)
+     1  trace-04-agent-guardian-intake.json  $.initial_chain_state  (dict)
+     1  trace-04-agent-guardian-intake.json  $.steps[].chain_patch  (dict)
+     1  wire-jcs-and-hashes.json  $.artifact_and_log_primitives.auxpow_parent_is_auxpow_reject.auxpow.chain_branch  (list)

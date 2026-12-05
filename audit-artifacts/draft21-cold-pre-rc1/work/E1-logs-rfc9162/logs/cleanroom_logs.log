@@ -1,0 +1,12 @@
+selftest: RFC 9162 MTH/peaks/append/inclusion/consistency round-trip n<=40 OK
+artifact_and_log_primitives.log_entry_digests#entry_0x01       PASS  got=41c7fe50e5c78106
+artifact_and_log_primitives.log_entry_digests#entry_0x02       PASS  got=ef38bb0fddb29a4b
+artifact_and_log_primitives.log_entry_digests#entry_0x03       PASS  got=9a66e5045babedc0
+artifact_and_log_primitives.log_entry_digests#input_content_addr SKIP  input member (not a vector); canonical NDJSON emits no row
+artifact_and_log_primitives.log_id_golden#0                    PASS  got=a3a5759d342ad4f0
+artifact_and_log_primitives.log_id_with_predecessor#0          PASS  got=0ddd5ef8952917d9
+artifact_and_log_primitives.rfc9162_checkpoints_tree#0         PASS  12/12 sub-checks
+artifact_and_log_primitives.rfc9162_consistency_proofs[]       ABSENT  section value=None -> 0 rows (no primitive +/- consistency vectors)
+artifact_and_log_primitives.smt256_fixed_depth#0               PASS  8/8 sub-checks
+artifact_and_log_primitives.smt256_multi_leaf#0                PASS  10/10 sub-checks
+SUMMARY: 8/8 in-scope artifact_and_log_primitives rows PASS (rfc9162_consistency_proofs[] absent -> 0 rows)

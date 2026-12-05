@@ -1,0 +1,100 @@
+== vectors/ledger-scripts-and-opreturn.json (88 rows) ==
+OK   bip68_csv_golden#bip68-csv-16                                                              PASS                              
+OK   bip68_csv_golden#bip68-csv-17                                                              PASS                              
+OK   bip68_csv_golden#bip68-csv-127                                                             PASS                              
+OK   bip68_csv_golden#bip68-csv-128                                                             PASS                              
+OK   bip68_csv_golden#bip68-csv-32767                                                           PASS                              
+OK   bip68_csv_golden#bip68-csv-32768                                                           PASS                              
+OK   bip68_csv_golden#bip68-csv-65535                                                           PASS                              
+OK   cast_to_bool_checks#empty-false                                                            PASS                              
+OK   cast_to_bool_checks#zero-byte-false                                                        PASS                              
+OK   cast_to_bool_checks#two-zero-bytes-false                                                   PASS                              
+OK   cast_to_bool_checks#neg-zero-80-false                                                      PASS                              
+OK   cast_to_bool_checks#zero-then-neg-zero-0080-false                                          PASS                              
+OK   cast_to_bool_checks#one-01-true                                                            PASS                              
+OK   cast_to_bool_checks#two-02-true                                                            PASS                              
+OK   cast_to_bool_checks#neg-one-81-true                                                        PASS                              
+OK   cast_to_bool_checks#nonmin-nonzero-0001-true                                               PASS                              
+OK   merkle_batch_0x02#root                                                                     PASS                              
+OK   merkle_batch_0x02#proof-0                                                                  PASS                              
+OK   merkle_batch_0x02#proof-1                                                                  PASS                              
+OK   merkle_batch_0x02#proof-2                                                                  PASS                              
+OK   merkle_batch_0x02#proof-3                                                                  PASS                              
+OK   merkle_batch_0x02#proof-4                                                                  PASS                              
+OK   merkle_batch_0x02#negative_tampered_proof                                                  REFUSE CHAIN_FRAME_INVALID        
+OK   namecoin_consensus_retargets#24192                                                         PASS                              anc=22175 bits=1a6b32b1
+OK   namecoin_consensus_retargets#30240                                                         PASS                              anc=28223 bits=1a29f6ae
+OK   namecoin_consensus_retargets#733824                                                        PASS                              anc=731807 bits=17058e00
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-noncanonical-drop-seq           PASS                              
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-nonminimal-pushdata1            PASS                              
+OK   namecoin_prefix_scripts.consensus_raw_positive#cnamescript-non-utf8-raw-value              PASS                              
+OK   namecoin_prefix_scripts.negative#nc-bad-firstupdate-cleanup                                REFUSE CHAIN_SCRIPT_UNSUPPORTED   non-standard drop form 6d75
+OK   namecoin_prefix_scripts.negative#nc-legacy-p2pkh-tail                                      REFUSE CHAIN_SCRIPT_UNSUPPORTED   trailing script not native SegWit v0
+OK   namecoin_prefix_scripts.positive#nc-name-new-p2wpkh                                        PASS                              
+OK   namecoin_prefix_scripts.positive#nc-name-firstupdate-p2wsh                                 PASS                              
+OK   namecoin_prefix_scripts.positive#nc-name-update-p2wsh                                      PASS                              
+OK   namecoin_prefix_scripts.positive#nc-name-update-op0-empty-value                            PASS                              
+OK   opreturn_criticality#future-0x15-forward_only                                              PASS                              
+OK   opreturn_criticality#future-0x1a-forward_only                                              PASS                              
+OK   opreturn_criticality#future-0x1b-forward_only                                              PASS                              
+OK   opreturn_criticality#future-0x1c-forward_only                                              PASS                              
+OK   opreturn_criticality#future-0x1f-forward_only                                              PASS                              
+OK   opreturn_criticality#future-0x20-advisory                                                  PASS                              
+OK   opreturn_criticality#future-0x2f-advisory                                                  PASS                              
+OK   opreturn_frames#GRANT_ISSUANCE_private                                                     PASS                              
+OK   opreturn_frames#GRANT_ISSUANCE_blossom                                                     PASS                              
+OK   opreturn_frames#BATCH_ANCHOR_merkle5                                                       PASS                              
+OK   opreturn_frames#GRANT_VIOLATION_TERMINATION                                                PASS                              
+OK   opreturn_frames#NOTARY_ACT                                                                 PASS                              
+OK   opreturn_frames#NOTARY_ACT_blossom                                                         PASS                              
+OK   opreturn_frames#NOTARY_ACT_ipfs_cidv1_dag_pb                                               PASS                              
+OK   opreturn_frames#NOTARY_ACT_bt_v2_private                                                   PASS                              
+OK   opreturn_frames#NOTARY_WITHDRAWAL_FOR_CAUSE                                                PASS                              
+OK   opreturn_frames#CONTRACT_ANCHOR                                                            PASS                              
+OK   opreturn_frames#CONTRACT_TERMINATION                                                       PASS                              
+OK   opreturn_frames#ORIGIN_OR_CRED_ANCHOR                                                      PASS                              
+OK   opreturn_frames#CREDENTIAL_WITHDRAWAL_FOR_CAUSE                                            PASS                              
+OK   opreturn_frames#KEY_COMPROMISE_BREAK                                                       PASS                              
+OK   opreturn_frames#NAME_BINDING                                                               PASS                              
+OK   opreturn_frames#GUARDIAN_APPOINTMENT                                                       PASS                              
+OK   opreturn_frames#GUARDIAN_ACTIVATION                                                        PASS                              
+OK   opreturn_frames#GUARDIAN_ROSTER_TRANSITION                                                 PASS                              
+OK   opreturn_frames#RECOVERY_CANCEL                                                            PASS                              
+OK   opreturn_frames#SINGLE_USE_CONSUMPTION                                                     PASS                              
+OK   opreturn_frames#GUARDIAN_INITIAL_ACTIVATION                                                PASS                              
+OK   opreturn_frames#VOLUNTARY_REBIND                                                           PASS                              
+OK   opreturn_frames#LOG_CHECKPOINT                                                             PASS                              
+OK   opreturn_frames#NAME_BINDING_VOUT_GT_65535                                                 PASS                              
+OK   opreturn_frames#VOLUNTARY_REBIND_VOUT_GT_65535                                             PASS                              
+OK   opreturn_ignored#sibling-prefix-SLSC-ignored-by-SLNK-parser                                PASS                              slsc
+OK   opreturn_negative#reserved-action-0x06                                                     REFUSE CHAIN_FRAME_INVALID        reserved/unknown action 0x06
+OK   opreturn_negative#forbidden-locator-0x01-on-0x10                                           REFUSE CHAIN_FRAME_INVALID        loc_type 0x01 outside allowed_locators
+OK   opreturn_negative#non-minimal-op-pushdata1                                                 REFUSE CHAIN_FRAME_INVALID        length prefix 0x4c not a direct push
+OK   opreturn_negative#op5-instead-of-direct-len-prefix                                         REFUSE CHAIN_FRAME_INVALID        script length 8 outside 9..83
+OK   opreturn_negative#over-83-bytes-opreturn                                                   REFUSE CHAIN_FRAME_INVALID        script length 84 outside 9..83
+OK   opreturn_negative#unallocated-action-0x30                                                  REFUSE CHAIN_FRAME_INVALID        reserved/unknown action 0x30
+OK   opreturn_negative#legacy-42b-0c-missing-target-reg                                         REFUSE CHAIN_FRAME_INVALID        action 0x0c requires N=70 (got 34)
+OK   opreturn_negative#legacy-80b-0x13-uint16-vout                                              REFUSE CHAIN_FRAME_INVALID        action 0x13 requires N=74 (got 72)
+OK   script_policies#p2wpkh-key                                                                 PASS                              
+OK   script_policies#p2wsh-multisig-2of3                                                        PASS                              
+OK   script_policies#p2wsh-either-of-2                                                          PASS                              
+OK   script_policies#p2wsh-both-of-2                                                            PASS                              
+OK   script_policies#p2wsh-arbiter-or-both                                                      PASS                              
+OK   script_policies#p2wsh-single-use                                                           PASS                              
+OK   script_policies#p2wsh-guardian-pending                                                     PASS                              
+OK   script_policies#p2wsh-either-of-2-branch-mofn                                              PASS                              
+OK   script_policies#p2wsh-both-of-2-branch-mofn                                                PASS                              
+OK   script_policies#p2wsh-arbiter-or-both-branch-mofn                                          PASS                              
+OK   script_policies#p2wsh-guardian-pending-branch-mofn                                         PASS                              
+OK   script_policies_negative#either-of-2-2of2-branch-a-forbidden                               REFUSE CHAIN_SCRIPT_UNSUPPORTED   a >= b
+== vectors/wire-jcs-and-hashes.json AuxPoW items (7 rows) ==
+OK   artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz1-n0               PASS                              got=0
+OK   artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz2-n0               PASS                              got=1
+OK   artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz8-n0               PASS                              got=3
+OK   artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz16-n12345          PASS                              got=12
+OK   artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz32-nmax            PASS                              got=2
+OK   artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz64-cid9            PASS                              got=10
+OK   artifact_and_log_primitives.auxpow_parent_is_auxpow_reject#0                               REFUSE TICKET_PROOF_INVALID       parent header has AuxPoW version bit (!parentBlock.IsAuxpow())
+SUMMARY ledger 88/88 ok; auxpow wire 7/7 ok
+NDJSON-CMP ledger rows byte-identical to reference: True (88 ref rows); auxpow wire rows identical: True; first diffs: []
+GAPS []

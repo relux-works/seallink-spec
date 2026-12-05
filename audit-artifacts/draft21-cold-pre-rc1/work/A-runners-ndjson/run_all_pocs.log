@@ -1,0 +1,10 @@
+poc_absent_sections.py                   exit=0  RESULT: CONFIRMED RUNNERS documents mainnet_auxpow_archival and rfc9162_consistency_proofs sections that no vector file contains
+poc_dsa_order.py                         exit=0  RESULT: CONFIRMED reference emits device_signature_algorithms in a non-sorted order contradicting RUNNERS §5.1/§7.2
+poc_journalseed_prose_vs_schema.py       exit=0  RESULT: CONFIRMED 9/9 RUNNERS §2.2 JournalSeed formats are rejected by the closed schema; vectors key sessions by SHA256(UTF8(token)) (32/32) and auth_nonces by
+poc_log_entry_digests_rowcount.py        exit=0  RESULT: CONFIRMED RUNNERS §5.1 yields 4 log_entry_digests rows (3051 total); reference emits 3 (3050), skipping input_content_addr without any documented rule
+poc_ndjson_row_schema_weak.py            exit=0  RESULT: CONFIRMED CanonicalNdjsonRow accepts 5/5 rows that violate RUNNERS §7.1 (registered code, per-class verdict, suite set)
+poc_policy_apply_equalities.py           exit=0  RESULT: CONFIRMED RUNNERS policy-apply equalities (body_sha256/seq/expected_config_bytes -> MANIFEST_MISMATCH) contradict SPEC-03:193 (issuer->NAME_OWNER_MISMAT
+poc_runner_inputs_undocumented.py        exit=0  RESULT: CONFIRMED 5 undocumented input keys (25 uses) incl. 14 outcome-relevant case uses; 11 RUNNERS-documented keys are rejected by the closed schema
+poc_runners_s6_editorial.py              exit=0  RESULT: CONFIRMED RUNNERS §6 deviates from RFC 7396 for nested nulls, mis-cites PROFILE-agent-v1 §3 (rule is in §4), and uses undefined shorthand paths
+poc_trace02_unpinned_verdict.py          exit=0  RESULT: CONFIRMED trace-02 steps 5/7 verdict is not pinned by the vector (RUNNERS allows ADMIT_WARD or ADMIT_AUTONOMOUS); canonical rows need full SPEC-04 evalu
+confirmed: 9/9

@@ -1,0 +1,1837 @@
+{
+ "parity": {
+  "v1.0.0-draft.1": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.1.md",
+    "gh_sha": "4017e9af71f45d3f7f5f2c0d80f3446b22c9e71e581569fb5aec49c479c6c95a",
+    "gh_api_digest_ok": true,
+    "live_status": 404,
+    "live_sha": null,
+    "class": "MISSING-LIVE(404)",
+    "live_size": null,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.1.md.sha256",
+    "gh_sha": "24f94cb505aac100d01cff66759f90099d42148f101c39111a5167b07af56348",
+    "gh_api_digest_ok": true,
+    "live_status": 404,
+    "live_sha": null,
+    "class": "MISSING-LIVE(404)",
+    "live_size": null,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.2": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.2.md",
+    "gh_sha": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+    "class": "MATCH",
+    "live_size": 441383,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.2.md.sha256",
+    "gh_sha": "2e98c82ccfc6145ebb38af5311f396862777fdaea7eeb359dcf3fb01ecba9346",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "2e98c82ccfc6145ebb38af5311f396862777fdaea7eeb359dcf3fb01ecba9346",
+    "class": "MATCH",
+    "live_size": 98,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.3": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.3.html",
+    "gh_sha": "0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "08c07aefb61c83a23e0f63db7a9639d00e72585415d511a95c6b2e3d4553a643",
+    "class": "MISMATCH",
+    "live_size": 696494,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.3.html.sha256",
+    "gh_sha": "5232f97a342a01ff7f962472f412e11bcec1f0db5b3984637ac860fd4e07cd8e",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "194d544a764c37422c2205e06b00e978f37e6235ce84d248bf144b80db92705a",
+    "class": "MISMATCH",
+    "live_size": 100,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.3.md",
+    "gh_sha": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+    "class": "MATCH",
+    "live_size": 480389,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.3.md.sha256",
+    "gh_sha": "8cb32d0425c3cb851b144bf74daf8f9c85389d6c3106069017a0abe804e0694b",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "8cb32d0425c3cb851b144bf74daf8f9c85389d6c3106069017a0abe804e0694b",
+    "class": "MATCH",
+    "live_size": 98,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.4": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.4.html",
+    "gh_sha": "69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "9be8198366a6c0a6b48aaae550f1c2b4fa41829e5fa4be26d758e42ea7c37791",
+    "class": "MISMATCH",
+    "live_size": 700868,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.4.html.sha256",
+    "gh_sha": "69706968cf389d39a8d18506c08d183d81fa855dc0bd82fdb967260c9a6ee4fc",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "f990d80340c46218ead796efa1a8cd697ac920b0af0cb38b030fb44558703b5a",
+    "class": "MISMATCH",
+    "live_size": 100,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.4.md",
+    "gh_sha": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+    "class": "MATCH",
+    "live_size": 484730,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.4.md.sha256",
+    "gh_sha": "52b3e78315ab2f760ca1e6ad009091a600891b3791bdad48731cb90cf13947c4",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "52b3e78315ab2f760ca1e6ad009091a600891b3791bdad48731cb90cf13947c4",
+    "class": "MATCH",
+    "live_size": 98,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.5": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.5.html",
+    "gh_sha": "f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "325b6dd9d54cd6fc9d93031086900e99065076ad2dd51d5b9976851c166d1de7",
+    "class": "MISMATCH",
+    "live_size": 704629,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.5.html.sha256",
+    "gh_sha": "fff7a8b0f5051ee075290bed3ff4972647e1cd87777fdab91dfbad9dbf2493e9",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "a806cd6f68f6a3cb26f84422eda85c539cfb5767dc28426b67f96ac3d0f6ed3e",
+    "class": "MISMATCH",
+    "live_size": 100,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.5.md",
+    "gh_sha": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+    "class": "MATCH",
+    "live_size": 487867,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.5.md.sha256",
+    "gh_sha": "83ce54677138f1c62d952cfe3c550d69fb5cb7848312723c728ae33fefe1fb1c",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "83ce54677138f1c62d952cfe3c550d69fb5cb7848312723c728ae33fefe1fb1c",
+    "class": "MATCH",
+    "live_size": 98,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.6": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.6.html",
+    "gh_sha": "5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "3c4ce23114c4ae9b66be897234e1c1461bf99ac3d9060de54864d9b53c961bd6",
+    "class": "MISMATCH",
+    "live_size": 707700,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.6.html.sha256",
+    "gh_sha": "09880ccf5625c8f362ca5a65532ce0162090ce9366f51aba6fc046bb9a1e4f2f",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "ad4997451e73e4a53b694bbbfa1eda14b4d8ca3c058150c998795e1302215250",
+    "class": "MISMATCH",
+    "live_size": 100,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.6.md",
+    "gh_sha": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+    "class": "MATCH",
+    "live_size": 490276,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.6.md.sha256",
+    "gh_sha": "05c7556ab1366c3c4bb2827c7a9a18e2f7ae9575afccf448aebde295210903d8",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "05c7556ab1366c3c4bb2827c7a9a18e2f7ae9575afccf448aebde295210903d8",
+    "class": "MATCH",
+    "live_size": 98,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.7": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.7.html",
+    "gh_sha": "ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "9e7472daaf02e14a796f40f5375a4c31749e7e91bd074f3df29b922ee953eb7b",
+    "class": "MISMATCH",
+    "live_size": 842766,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.7.html.sha256",
+    "gh_sha": "3a936bbb58a709a1545c348e0e1d6b64606cc66be3714f907d0eb2ad25b7e37f",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "2874803452e21ca29ea78d1c2fb231c6ec35398e79f474803b94e1935393c2a2",
+    "class": "MISMATCH",
+    "live_size": 100,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.7.md",
+    "gh_sha": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+    "class": "MATCH",
+    "live_size": 592638,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.7.md.sha256",
+    "gh_sha": "d89bad1a8091d4d9476e66b5a389d1b9bea2fca82eea5dede7e8359fd5180dc7",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "d89bad1a8091d4d9476e66b5a389d1b9bea2fca82eea5dede7e8359fd5180dc7",
+    "class": "MATCH",
+    "live_size": 98,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.8": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.8.html",
+    "gh_sha": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+    "class": "MATCH",
+    "live_size": 897271,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.8.html.sha256",
+    "gh_sha": "c545ed413b1cd29822a90a7c0d0ee110c5604433df16ffb64f5380adcaf4dfdf",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "c545ed413b1cd29822a90a7c0d0ee110c5604433df16ffb64f5380adcaf4dfdf",
+    "class": "MATCH",
+    "live_size": 100,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.8.md",
+    "gh_sha": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+    "class": "MATCH",
+    "live_size": 636128,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.8.md.sha256",
+    "gh_sha": "f67ad3b3ff44f8ac4663e6335766963357dfff8ad2eb5468cc320eff16aabbcf",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "f67ad3b3ff44f8ac4663e6335766963357dfff8ad2eb5468cc320eff16aabbcf",
+    "class": "MATCH",
+    "live_size": 98,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.9": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.9.html",
+    "gh_sha": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+    "class": "MATCH",
+    "live_size": 905908,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.9.html.sha256",
+    "gh_sha": "9dafb4de6f39bc291982569d4b9125d646a9da818537beb741becf54d796bd9b",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "9dafb4de6f39bc291982569d4b9125d646a9da818537beb741becf54d796bd9b",
+    "class": "MATCH",
+    "live_size": 100,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.9.md",
+    "gh_sha": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+    "class": "MATCH",
+    "live_size": 642878,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.9.md.sha256",
+    "gh_sha": "6dfb84aa52839267bb015875ffae6d7165cda615d36ff21916169b4bdd48654c",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "6dfb84aa52839267bb015875ffae6d7165cda615d36ff21916169b4bdd48654c",
+    "class": "MATCH",
+    "live_size": 98,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.10": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.10.html",
+    "gh_sha": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+    "class": "MATCH",
+    "live_size": 935956,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.10.html.sha256",
+    "gh_sha": "5281fa6ec4d4c1f3bcd2c9b9ecd453a3c02cbf13901eb8f2870652603c2e2976",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "5281fa6ec4d4c1f3bcd2c9b9ecd453a3c02cbf13901eb8f2870652603c2e2976",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.10.md",
+    "gh_sha": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+    "class": "MATCH",
+    "live_size": 665732,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.10.md.sha256",
+    "gh_sha": "51f818521ac3a117252be9fe357cd2814886828e465eba350225de622b85a929",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "51f818521ac3a117252be9fe357cd2814886828e465eba350225de622b85a929",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.11": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.11.html",
+    "gh_sha": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+    "class": "MATCH",
+    "live_size": 1076672,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.11.html.sha256",
+    "gh_sha": "aedb19d0238b424a342a2db1d5289aa3dc99bd688c7ec7108562039ea9337617",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "aedb19d0238b424a342a2db1d5289aa3dc99bd688c7ec7108562039ea9337617",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.11.md",
+    "gh_sha": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+    "class": "MATCH",
+    "live_size": 768478,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.11.md.sha256",
+    "gh_sha": "dc64de109d381d070c166be1e4c2cb5a7cb64c736b9f7a841dbfc918c752091d",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "dc64de109d381d070c166be1e4c2cb5a7cb64c736b9f7a841dbfc918c752091d",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.12": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.12.html",
+    "gh_sha": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+    "class": "MATCH",
+    "live_size": 1121927,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.12.html.sha256",
+    "gh_sha": "cc1655c08fd29b5a3b1d0ed4417381de64a3a53ae63a64500b4748b1ef09084a",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "cc1655c08fd29b5a3b1d0ed4417381de64a3a53ae63a64500b4748b1ef09084a",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.12.md",
+    "gh_sha": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+    "class": "MATCH",
+    "live_size": 802645,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.12.md.sha256",
+    "gh_sha": "5af8f7003f5953e75b460d56c968adae5e81a3916a56d5578d83be70ccfd1b43",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "5af8f7003f5953e75b460d56c968adae5e81a3916a56d5578d83be70ccfd1b43",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.13": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.13.html",
+    "gh_sha": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+    "class": "MATCH",
+    "live_size": 1226517,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.13.html.sha256",
+    "gh_sha": "a0720fce8c6e7969fbdada0fa8f92fc05d9cf0364ceebae22a64a6b805c65503",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "a0720fce8c6e7969fbdada0fa8f92fc05d9cf0364ceebae22a64a6b805c65503",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.13.md",
+    "gh_sha": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+    "class": "MATCH",
+    "live_size": 882105,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.13.md.sha256",
+    "gh_sha": "2635e90b285d191b5e5d881d3531a848f4bcd898c5d2a267ebdfa34f84ecdc9d",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "2635e90b285d191b5e5d881d3531a848f4bcd898c5d2a267ebdfa34f84ecdc9d",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.14": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.14.html",
+    "gh_sha": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+    "class": "MATCH",
+    "live_size": 1276619,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.14.html.sha256",
+    "gh_sha": "f274763da8651f3c37aa78b097ad874f3e8933af9d017f7dfee74cf05ecce9ea",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "f274763da8651f3c37aa78b097ad874f3e8933af9d017f7dfee74cf05ecce9ea",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.14.md",
+    "gh_sha": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+    "class": "MATCH",
+    "live_size": 921925,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.14.md.sha256",
+    "gh_sha": "45ac5052b44e988db0c89c836fd499177107496a7db84392ab6b8c2444150468",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "45ac5052b44e988db0c89c836fd499177107496a7db84392ab6b8c2444150468",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.15": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.15.html",
+    "gh_sha": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+    "class": "MATCH",
+    "live_size": 1383521,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.15.html.sha256",
+    "gh_sha": "00de610e3f647ec6618201b7946b5d8250892bf0f6a2a1c7ef980fd13fe74bc1",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "00de610e3f647ec6618201b7946b5d8250892bf0f6a2a1c7ef980fd13fe74bc1",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.15.md",
+    "gh_sha": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+    "class": "MATCH",
+    "live_size": 1002235,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.15.md.sha256",
+    "gh_sha": "4a18a887b71682dcecbe86b6055addd7202f74775aff2377c2894380e059b6f3",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "4a18a887b71682dcecbe86b6055addd7202f74775aff2377c2894380e059b6f3",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.16": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.16.html",
+    "gh_sha": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+    "class": "MATCH",
+    "live_size": 1331788,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.16.html.sha256",
+    "gh_sha": "24acc1d65c842931181003c75e84d2f024aa5e288a2133aed9157f02c94bedc8",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "24acc1d65c842931181003c75e84d2f024aa5e288a2133aed9157f02c94bedc8",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.16.md",
+    "gh_sha": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+    "class": "MATCH",
+    "live_size": 962811,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.16.md.sha256",
+    "gh_sha": "20823563acea76b0bd5c36e21a9a91096b699a8e9e6e7cf09fbd34c59254c314",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "20823563acea76b0bd5c36e21a9a91096b699a8e9e6e7cf09fbd34c59254c314",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.17": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.17.md",
+    "gh_sha": null,
+    "gh_api_digest_ok": null,
+    "live_status": 200,
+    "live_sha": "c737899116e6dd868fd3301d50052c5b6318d046b4e6aa47d0bfac900141d314",
+    "class": "NO-GH-ASSET",
+    "live_size": 1023103,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.17.md.sha256",
+    "gh_sha": null,
+    "gh_api_digest_ok": null,
+    "live_status": 200,
+    "live_sha": "f263ea407c5b4b27091c6eb99d8e1a3d879031530f519a7c42228d9a315767c5",
+    "class": "NO-GH-ASSET",
+    "live_size": 99,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.17.html",
+    "gh_sha": null,
+    "gh_api_digest_ok": null,
+    "live_status": 200,
+    "live_sha": "5e979e5865ec84b3513c4bd3b7c9693e6ed821d237b6a81cea23f880702f01a4",
+    "class": "NO-GH-ASSET",
+    "live_size": 1410052,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.17.html.sha256",
+    "gh_sha": null,
+    "gh_api_digest_ok": null,
+    "live_status": 200,
+    "live_sha": "38fd3c937d02b5c9f1641aea235c304323bc4ec76a7a12c829c958616ba4763a",
+    "class": "NO-GH-ASSET",
+    "live_size": 101,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.18": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.18.html",
+    "gh_sha": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+    "class": "MATCH",
+    "live_size": 1442622,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.18.html.sha256",
+    "gh_sha": "ca5a0df21b469962ac79cf24686a3070f79aa6c0c4c387b5cf24b205dbefc5e1",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "ca5a0df21b469962ac79cf24686a3070f79aa6c0c4c387b5cf24b205dbefc5e1",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.18.md",
+    "gh_sha": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+    "class": "MATCH",
+    "live_size": 1042171,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.18.md.sha256",
+    "gh_sha": "a102a0edbb2531ff48c6600211308f6586f7e2895a62aa50fb81497908736863",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "a102a0edbb2531ff48c6600211308f6586f7e2895a62aa50fb81497908736863",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.19": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.19.html",
+    "gh_sha": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+    "class": "MATCH",
+    "live_size": 1825689,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.19.html.sha256",
+    "gh_sha": "78ec838196ada88c47f56309ee206fc8d467bcd9428483977587841335452616",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "78ec838196ada88c47f56309ee206fc8d467bcd9428483977587841335452616",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.19.md",
+    "gh_sha": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+    "class": "MATCH",
+    "live_size": 1325925,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.19.md.sha256",
+    "gh_sha": "53af3a9233377e5d2192e5d7f03a250cbc3b11ada0f321f4a3de9a277e0e4f06",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "53af3a9233377e5d2192e5d7f03a250cbc3b11ada0f321f4a3de9a277e0e4f06",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.20": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.20.html",
+    "gh_sha": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+    "class": "MATCH",
+    "live_size": 1958056,
+    "redirects": [
+     [
+      308,
+      "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20"
+     ]
+    ]
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.20.html.sha256",
+    "gh_sha": "323a4ab073df618899d8910feee1adba69fe98efc00d3d3834f915c86596999e",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "323a4ab073df618899d8910feee1adba69fe98efc00d3d3834f915c86596999e",
+    "class": "MATCH",
+    "live_size": 101,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.20.md",
+    "gh_sha": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+    "class": "MATCH",
+    "live_size": 1425974,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.20.md.sha256",
+    "gh_sha": "1a856a45427cd06b22139f8ec5a8d9d66148531db0f1bef3e52b98ee0e1d5f34",
+    "gh_api_digest_ok": true,
+    "live_status": 200,
+    "live_sha": "1a856a45427cd06b22139f8ec5a8d9d66148531db0f1bef3e52b98ee0e1d5f34",
+    "class": "MATCH",
+    "live_size": 99,
+    "redirects": []
+   }
+  ],
+  "v1.0.0-draft.21": [
+   {
+    "file": "seallink-spec-v1.0.0-draft.21.html",
+    "gh_sha": "d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5",
+    "gh_api_digest_ok": true,
+    "live_status": 404,
+    "live_sha": null,
+    "class": "MISSING-LIVE(404)",
+    "live_size": null,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.21.html.sha256",
+    "gh_sha": "eb6c594d4f287abf0821a529184dc18363c431379dd3794a62944d22afe1815b",
+    "gh_api_digest_ok": true,
+    "live_status": 404,
+    "live_sha": null,
+    "class": "MISSING-LIVE(404)",
+    "live_size": null,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.21.md",
+    "gh_sha": "ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79",
+    "gh_api_digest_ok": true,
+    "live_status": 404,
+    "live_sha": null,
+    "class": "MISSING-LIVE(404)",
+    "live_size": null,
+    "redirects": []
+   },
+   {
+    "file": "seallink-spec-v1.0.0-draft.21.md.sha256",
+    "gh_sha": "f26ed1de2e5783ec7d9d41dfd0ce772ed813fbf53ee0c1e7be243577a4d81f9e",
+    "gh_api_digest_ok": true,
+    "live_status": 404,
+    "live_sha": null,
+    "class": "MISSING-LIVE(404)",
+    "live_size": null,
+    "redirects": []
+   }
+  ]
+ },
+ "injection": [
+  {
+   "url": "/",
+   "ua": "curl-default",
+   "status": 200,
+   "len": 38653,
+   "sha": "6614b75ce57e3db1eaaf1059c0c56cefc04f5f2c0d1a3fd7db22ef50e13a4d73",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": null,
+   "redirects": [],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/",
+   "ua": "chrome",
+   "status": 200,
+   "len": 38653,
+   "sha": "6614b75ce57e3db1eaaf1059c0c56cefc04f5f2c0d1a3fd7db22ef50e13a4d73",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": null,
+   "redirects": [],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.21/",
+   "ua": "curl-default",
+   "status": 404,
+   "len": 2105,
+   "sha": "c2db3d372401eb951a9283439c396450b445a5c926f248f1948d9117fe9db396",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": null,
+   "redirects": [],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.21/",
+   "ua": "chrome",
+   "status": 404,
+   "len": 2105,
+   "sha": "c2db3d372401eb951a9283439c396450b445a5c926f248f1948d9117fe9db396",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": null,
+   "redirects": [],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html",
+   "ua": "curl-default",
+   "status": 200,
+   "len": 1958056,
+   "sha": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "identical-to-GH-asset",
+   "redirects": [
+    [
+     308,
+     "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20"
+    ]
+   ],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html",
+   "ua": "chrome",
+   "status": 200,
+   "len": 1958056,
+   "sha": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "identical-to-GH-asset",
+   "redirects": [
+    [
+     308,
+     "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20"
+    ]
+   ],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md",
+   "ua": "curl-default",
+   "status": 200,
+   "len": 1425974,
+   "sha": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "identical-to-GH-asset",
+   "redirects": [],
+   "content_type": "text/markdown; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md",
+   "ua": "chrome",
+   "status": 200,
+   "len": 1425974,
+   "sha": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "identical-to-GH-asset",
+   "redirects": [],
+   "content_type": "text/markdown; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html",
+   "ua": "curl-default",
+   "status": 200,
+   "len": 1825689,
+   "sha": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "identical-to-GH-asset",
+   "redirects": [
+    [
+     308,
+     "/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19"
+    ]
+   ],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html",
+   "ua": "chrome",
+   "status": 200,
+   "len": 1825689,
+   "sha": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "identical-to-GH-asset",
+   "redirects": [
+    [
+     308,
+     "/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19"
+    ]
+   ],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.html",
+   "ua": "curl-default",
+   "status": 200,
+   "len": 935956,
+   "sha": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "identical-to-GH-asset",
+   "redirects": [
+    [
+     308,
+     "/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10"
+    ]
+   ],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.html",
+   "ua": "chrome",
+   "status": 200,
+   "len": 935956,
+   "sha": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "identical-to-GH-asset",
+   "redirects": [
+    [
+     308,
+     "/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10"
+    ]
+   ],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html",
+   "ua": "curl-default",
+   "status": 200,
+   "len": 696494,
+   "sha": "08c07aefb61c83a23e0f63db7a9639d00e72585415d511a95c6b2e3d4553a643",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "DIFFERS-FROM-GH-ASSET",
+   "redirects": [
+    [
+     308,
+     "/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3"
+    ]
+   ],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html",
+   "ua": "chrome",
+   "status": 200,
+   "len": 696494,
+   "sha": "08c07aefb61c83a23e0f63db7a9639d00e72585415d511a95c6b2e3d4553a643",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": "DIFFERS-FROM-GH-ASSET",
+   "redirects": [
+    [
+     308,
+     "/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3"
+    ]
+   ],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/",
+   "ua": "curl-default",
+   "status": 200,
+   "len": 11709,
+   "sha": "dee44b24c2ace61b562f6a400179caac413b648e2d6209fe39cbb8cbe014efbd",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": null,
+   "redirects": [],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/",
+   "ua": "chrome",
+   "status": 200,
+   "len": 11709,
+   "sha": "dee44b24c2ace61b562f6a400179caac413b648e2d6209fe39cbb8cbe014efbd",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": null,
+   "redirects": [],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/decisions/",
+   "ua": "curl-default",
+   "status": 200,
+   "len": 29077,
+   "sha": "dfa1726379d1d412fe28a89696f1f737e4d6b57d9ae3092a0bc8da0206c6ea43",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": null,
+   "redirects": [],
+   "content_type": "text/html; charset=utf-8"
+  },
+  {
+   "url": "/decisions/",
+   "ua": "chrome",
+   "status": 200,
+   "len": 29077,
+   "sha": "dfa1726379d1d412fe28a89696f1f737e4d6b57d9ae3092a0bc8da0206c6ea43",
+   "scan": {
+    "cf-analytics": 0,
+    "email-obf": 0,
+    "rocketloader": 0,
+    "cdn-cgi": 0
+   },
+   "vs_release": null,
+   "redirects": [],
+   "content_type": "text/html; charset=utf-8"
+  }
+ ],
+ "ua": [
+  {
+   "ua": "curl-default",
+   "status": 200,
+   "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n",
+   "server": "cloudflare",
+   "cf-ray": "a651378e0edc3851-CDG",
+   "cf-mitigated": null
+  },
+  {
+   "ua": "python-requests/2.32.3",
+   "status": 200,
+   "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n",
+   "server": "cloudflare",
+   "cf-ray": "a65137903aa2f67f-CDG",
+   "cf-mitigated": null
+  },
+  {
+   "ua": "Go-http-client/1.1",
+   "status": 200,
+   "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n",
+   "server": "cloudflare",
+   "cf-ray": "a6513792590cde24-CDG",
+   "cf-mitigated": null
+  },
+  {
+   "ua": "reqwest/0.12.9",
+   "status": 200,
+   "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n",
+   "server": "cloudflare",
+   "cf-ray": "a65137949e6fd53c-CDG",
+   "cf-mitigated": null
+  },
+  {
+   "ua": "curl/8.5.0",
+   "status": 200,
+   "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n",
+   "server": "cloudflare",
+   "cf-ray": "a651379728ee02c1-CDG",
+   "cf-mitigated": null
+  },
+  {
+   "ua": "Python-urllib/3.12",
+   "status": 403,
+   "body": "error code: 1010\n",
+   "server": "cloudflare",
+   "cf-ray": "a65137997bb36f14-CDG",
+   "cf-mitigated": null
+  },
+  {
+   "ua": "urllib-default(Python-urllib/3.14)",
+   "status": 403,
+   "body": "error code: 1010\n",
+   "server": "cloudflare",
+   "cf-ray": "a651379b9b54dfcb-CDG",
+   "cf-mitigated": null
+  }
+ ],
+ "subtree": [
+  {
+   "tag": "v1.0.0-draft.21",
+   "path": "schemas/common.schema.json",
+   "status": 404,
+   "class": "missing_live"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/actions.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/artifact-schemes.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/constraints.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/crypto-algorithms.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/key-roles.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/locator-schemes.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/object-types.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/opreturn-actions.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/refusal-codes.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "registry/service-types.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/card.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/common.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/contract.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/credential.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/grant.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/guardian.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/invocation.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/log.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/manifest.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/name-value.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/origin.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/profile-agent.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/profile-artifact.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/profile-mail.schema.json",
+   "status": 200,
+   "class": "match"
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "path": "schemas/runner-contract.schema.json",
+   "status": 200,
+   "class": "match"
+  }
+ ],
+ "headers": [
+  {
+   "url": "/",
+   "status": 200,
+   "content-type": "text/html; charset=utf-8",
+   "cache-control": "public, max-age=0, must-revalidate",
+   "etag": null,
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/releases/",
+   "status": 200,
+   "content-type": "text/html; charset=utf-8",
+   "cache-control": "public, max-age=31536000, immutable",
+   "etag": "\"50029306fd86d48fcd181af912ed7edc\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/decisions/",
+   "status": 200,
+   "content-type": "text/html; charset=utf-8",
+   "cache-control": "public, max-age=0, must-revalidate",
+   "etag": null,
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/robots.txt",
+   "status": 200,
+   "content-type": "text/plain; charset=utf-8",
+   "cache-control": "public, max-age=14400, must-revalidate",
+   "etag": "\"4c17b5bc571cafcb56cb7fe5e9d8ee40\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/",
+   "status": 200,
+   "content-type": "text/html; charset=utf-8",
+   "cache-control": "public, max-age=31536000, immutable",
+   "etag": "\"7cb257bd0ff8df217edb62f07e22c211\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md",
+   "status": 200,
+   "content-type": "text/markdown; charset=utf-8",
+   "cache-control": "public, max-age=31536000, immutable",
+   "etag": "\"5ada37d8fdb79fa9158421121fc814f0\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html",
+   "status": 200,
+   "content-type": "text/html; charset=utf-8",
+   "cache-control": "public, max-age=31536000, immutable",
+   "etag": "\"679a691fb071ce94c252d4c887982f94\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md.sha256",
+   "status": 200,
+   "content-type": "application/octet-stream",
+   "cache-control": "public, max-age=31536000, immutable",
+   "etag": "\"bbec68fa6c29fb96bde12ecb70059335\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/schemas/common.schema.json",
+   "status": 200,
+   "content-type": "application/schema+json; charset=utf-8",
+   "cache-control": "public, max-age=31536000, immutable",
+   "etag": "\"41268323e1abb2447359294b69adaef9\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/releases/v1.0.0-draft.20/vectors/constraints-and-schemas.json",
+   "status": 200,
+   "content-type": "application/json",
+   "cache-control": "public, max-age=31536000, immutable",
+   "etag": "\"185df43aa81e99d77d4a49a52db65182\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  },
+  {
+   "url": "/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html",
+   "status": 200,
+   "content-type": "text/html; charset=utf-8",
+   "cache-control": "public, max-age=31536000, immutable",
+   "etag": "\"b2aeee01c5f50ee87d2654f3679e4a2a\"",
+   "content-security-policy": "default-src 'self'; script-src 'unsafe-hashes' 'sha256-MguIPR6qNR8D3B+eAlK+bIRTZe8t3wkOY4B/56Me9FU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
+   "strict-transport-security": null,
+   "x-content-type-options": "nosniff",
+   "referrer-policy": "no-referrer",
+   "access-control-allow-origin": "*",
+   "location": null,
+   "content-disposition": null
+  }
+ ],
+ "sidecar": [
+  {
+   "tag": "v1.0.0-draft.21",
+   "file": "seallink-spec-v1.0.0-draft.21.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.21",
+   "file": "seallink-spec-v1.0.0-draft.21.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "file": "seallink-spec-v1.0.0-draft.20.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.20",
+   "file": "seallink-spec-v1.0.0-draft.20.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.19",
+   "file": "seallink-spec-v1.0.0-draft.19.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.19",
+   "file": "seallink-spec-v1.0.0-draft.19.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.18",
+   "file": "seallink-spec-v1.0.0-draft.18.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.18",
+   "file": "seallink-spec-v1.0.0-draft.18.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.16",
+   "file": "seallink-spec-v1.0.0-draft.16.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.16",
+   "file": "seallink-spec-v1.0.0-draft.16.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.15",
+   "file": "seallink-spec-v1.0.0-draft.15.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.15",
+   "file": "seallink-spec-v1.0.0-draft.15.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.14",
+   "file": "seallink-spec-v1.0.0-draft.14.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.14",
+   "file": "seallink-spec-v1.0.0-draft.14.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.13",
+   "file": "seallink-spec-v1.0.0-draft.13.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.13",
+   "file": "seallink-spec-v1.0.0-draft.13.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.12",
+   "file": "seallink-spec-v1.0.0-draft.12.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.12",
+   "file": "seallink-spec-v1.0.0-draft.12.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.9",
+   "file": "seallink-spec-v1.0.0-draft.9.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.9",
+   "file": "seallink-spec-v1.0.0-draft.9.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.11",
+   "file": "seallink-spec-v1.0.0-draft.11.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.11",
+   "file": "seallink-spec-v1.0.0-draft.11.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.10",
+   "file": "seallink-spec-v1.0.0-draft.10.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.10",
+   "file": "seallink-spec-v1.0.0-draft.10.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.8",
+   "file": "seallink-spec-v1.0.0-draft.8.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.8",
+   "file": "seallink-spec-v1.0.0-draft.8.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.7",
+   "file": "seallink-spec-v1.0.0-draft.7.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.7",
+   "file": "seallink-spec-v1.0.0-draft.7.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.6",
+   "file": "seallink-spec-v1.0.0-draft.6.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.6",
+   "file": "seallink-spec-v1.0.0-draft.6.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.5",
+   "file": "seallink-spec-v1.0.0-draft.5.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.5",
+   "file": "seallink-spec-v1.0.0-draft.5.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.4",
+   "file": "seallink-spec-v1.0.0-draft.4.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.4",
+   "file": "seallink-spec-v1.0.0-draft.4.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.3",
+   "file": "seallink-spec-v1.0.0-draft.3.html.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.3",
+   "file": "seallink-spec-v1.0.0-draft.3.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.2",
+   "file": "seallink-spec-v1.0.0-draft.2.md.sha256",
+   "ok": true
+  },
+  {
+   "tag": "v1.0.0-draft.1",
+   "file": "seallink-spec-v1.0.0-draft.1.md.sha256",
+   "ok": true
+  }
+ ],
+ "inject_all_bodies": {
+  "cf-analytics": 0,
+  "email-obf": 0,
+  "rocketloader": 0,
+  "cdn-cgi": 0
+ },
+ "requests": 151
+}

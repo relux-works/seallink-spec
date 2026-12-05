@@ -1,0 +1,18 @@
+145564131390	Spec Lint, Tag Signature & Executable Verifier	completed	success
+145567808875	Honest Vectors-Only Mutation Audit (verifier / refusal-return)	completed	success
+145567808914	Honest Vectors-Only Mutation Audit (verifier / wrong-code)	completed	success
+145567808915	Honest Vectors-Only Mutation Audit (verifier / boundary)	completed	success
+145567808926	Honest Vectors-Only Mutation Audit (verifier / logic)	completed	success
+145567808935	Honest Vectors-Only Mutation Audit (ref / all)	completed	success
+145567808958	Mutation Audit (ref / boundary)	completed	success
+145567808987	Mutation Audit (verifier / logic)	completed	success
+145567808989	Mutation Audit (adapter / refusal-return)	completed	success
+145567809002	Mutation Audit (adapter / logic)	completed	success
+145567809003	Mutation Audit (verifier / wrong-code)	completed	success
+145567809005	Mutation Audit (adapter / boundary)	completed	success
+145567809015	Mutation Audit (ref / wrong-code)	completed	success
+145567809019	Mutation Audit (ref / logic)	completed	success
+145567809027	Mutation Audit (ref / refusal-return)	completed	success
+145567809035	Mutation Audit (verifier / boundary)	completed	success
+145567809102	Mutation Audit (verifier / refusal-return)	in_progress	null
+145574397073	Portable Verifier Aggregate Floor Gate (>= 82.5%)	completed	success

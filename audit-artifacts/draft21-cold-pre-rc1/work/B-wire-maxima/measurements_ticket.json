@@ -1,0 +1,147 @@
+{
+ "cap_bytes": 1048576,
+ "elements": {
+  "absent_proof_32of32_opmax_0hops": 17725,
+  "log_checkpoint_32of32_opmax": 14651,
+  "notarization_32of32_narrow_0hops_head_eq_checkpoint": 30972,
+  "notarization_32of32_opmax_0hops_separate_head": 51024,
+  "notary_act_32of32_opmax": 13284,
+  "predecessor_hop_1of1_short": 1774,
+  "predecessor_hop_2of3_short": 2464,
+  "predecessor_hop_32of32_opmax": 14677
+ },
+ "scenarios": [
+  {
+   "bytes": 996173,
+   "fits_1MiB": true,
+   "json_depth": 10,
+   "max_n_that_fits": 64,
+   "n": 64,
+   "over_by": 0,
+   "scenario": "T1 standard q=1: 1 notarization, notary lineage 64 hops, 32-of-32 operator-max (SMT 40)",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "notary hops"
+  },
+  {
+   "bytes": 1025117,
+   "fits_1MiB": true,
+   "json_depth": 10,
+   "max_n_that_fits": 64,
+   "n": 64,
+   "over_by": 0,
+   "scenario": "T1b same with operator-inflated SMT paths (256)",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "notary hops"
+  },
+  {
+   "bytes": 848280,
+   "fits_1MiB": true,
+   "json_depth": 10,
+   "max_n_that_fits": 64,
+   "n": 64,
+   "over_by": 0,
+   "scenario": "T1c narrow-literal 32-of-32 (short name, key policies), notary lineage 64 hops",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "notary hops"
+  },
+  {
+   "bytes": 1988917,
+   "fits_1MiB": false,
+   "json_depth": 10,
+   "max_n_that_fits": 32,
+   "n": 64,
+   "over_by": 940341,
+   "scenario": "T2 require_release: log_tracked release (lineage n hops) + 1 notarization (lineage n hops), 32-of-32",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "hops per lineage"
+  },
+  {
+   "bytes": 352729,
+   "fits_1MiB": true,
+   "json_depth": 10,
+   "max_n_that_fits": 64,
+   "n": 64,
+   "over_by": 0,
+   "scenario": "T2b same, 2-of-3 policies, short names",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "hops per lineage"
+  },
+  {
+   "bytes": 1633139,
+   "fits_1MiB": false,
+   "json_depth": 8,
+   "max_n_that_fits": 20,
+   "n": 32,
+   "over_by": 584563,
+   "scenario": "T3 hardened q=32: 32 notarizations (separate head), 0 handovers, 32-of-32 operator-max",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "notarizations"
+  },
+  {
+   "bytes": 991475,
+   "fits_1MiB": true,
+   "json_depth": 8,
+   "max_n_that_fits": 32,
+   "n": 32,
+   "over_by": 0,
+   "scenario": "T3b hardened q=32: 32 notarizations, act anchored in head (no separate head), 32-of-32 narrow",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "notarizations"
+  },
+  {
+   "bytes": 600895,
+   "fits_1MiB": true,
+   "json_depth": 8,
+   "max_n_that_fits": 31,
+   "n": 31,
+   "over_by": 0,
+   "scenario": "T4 hardened n=32 q=1: 1 notarization + 31 absent proofs, 0 handovers, 32-of-32 operator-max",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "absent proofs"
+  },
+  {
+   "bytes": 5388037,
+   "fits_1MiB": false,
+   "json_depth": 10,
+   "max_n_that_fits": 10,
+   "n": 64,
+   "over_by": 4339461,
+   "scenario": "T5 hardened n=32 q=1, every notary lineage h hops (sweep h), 2-of-3 policies, short names",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "hops per notary lineage"
+  },
+  {
+   "bytes": 3951457,
+   "fits_1MiB": false,
+   "json_depth": 10,
+   "max_n_that_fits": 15,
+   "n": 64,
+   "over_by": 2902881,
+   "scenario": "T6 hardened n=32 q=1, every notary lineage h hops (sweep h), 1-of-1 policies",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "hops per notary lineage"
+  },
+  {
+   "bytes": 131581,
+   "fits_1MiB": true,
+   "json_depth": 10,
+   "max_n_that_fits": 64,
+   "n": 64,
+   "over_by": 0,
+   "scenario": "T7 baseline: 1-of-1, standard q=1, notary lineage 64 hops",
+   "schema_errors": [],
+   "schema_valid": true,
+   "sweep_variable": "notary hops"
+  }
+ ]
+}

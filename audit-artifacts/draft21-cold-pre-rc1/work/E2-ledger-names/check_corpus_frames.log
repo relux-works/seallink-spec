@@ -1,0 +1,26 @@
+decoded OK by (action, script bytes): [(('0x01', 42), 2384), (('0x01', 74), 5), (('0x02', 42), 16), (('0x02', 74), 1), (('0x03', 42), 6), (('0x04', 42), 47), (('0x04', 74), 3), (('0x05', 42), 8), (('0x07', 42), 11), (('0x08', 42), 22), (('0x09', 42), 843), (('0x0a', 42), 8), (('0x0b', 50), 148), (('0x0c', 78), 988), (('0x0d', 42), 471), (('0x0e', 42), 67), (('0x0f', 42), 339), (('0x10', 42), 103), (('0x11', 42), 31), (('0x12', 42), 450), (('0x13', 82), 366), (('0x14', 42), 2538), (('0x15', 42), 15), (('0x1a', 9), 1), (('0x1b', 42), 5), (('0x1c', 82), 1), (('0x1f', 42), 1), (('0x20', 42), 5), (('0x21', 42), 1), (('0x2f', 42), 1)]
+decode failures (suite, case, expected, action, bytes, reason):
+   ('ledger-scripts-and-opreturn.json', 'ledger-scripts-and-opreturn.json', (None, None), '0x06', 42, 'reserved/unknown action 0x06')
+   ('ledger-scripts-and-opreturn.json', 'ledger-scripts-and-opreturn.json', (None, None), '0x0c', 42, 'action 0x0c requires N=70 (got 34)')
+   ('ledger-scripts-and-opreturn.json', 'ledger-scripts-and-opreturn.json', (None, None), '0x10', 74, 'loc_type 0x01 outside allowed_locators')
+   ('ledger-scripts-and-opreturn.json', 'ledger-scripts-and-opreturn.json', (None, None), '0x13', 80, 'action 0x13 requires N=74 (got 72)')
+   ('ledger-scripts-and-opreturn.json', 'ledger-scripts-and-opreturn.json', (None, None), '0x14', 43, 'length prefix 0x4c not a direct push')
+   ('ledger-scripts-and-opreturn.json', 'ledger-scripts-and-opreturn.json', (None, None), '0x20', 84, 'script length 84 outside 9..83')
+   ('ledger-scripts-and-opreturn.json', 'ledger-scripts-and-opreturn.json', (None, None), '0x30', 9, 'reserved/unknown action 0x30')
+   ('refusal-coverage-matrix.json', 'CHAIN_FRAME_INVALID', (None, 'CHAIN_FRAME_INVALID'), '0x06', 42, 'reserved/unknown action 0x06')
+   ('security-conformance.json', 'd10-f3-name-history-0x20-malformed-frame-invalid', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x20', 25, 'standard payload must be 34 or 66 bytes (got 17)')
+   ('security-conformance.json', 'd10-h3-name-history-0x06-frame-invalid', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x06', 42, 'reserved/unknown action 0x06')
+   ('security-conformance.json', 'd10-h3-name-history-bad-loc-type-frame-invalid', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x07', 42, 'unknown loc_type 0x09')
+   ('security-conformance.json', 'd10-h3-name-history-malformed-0x0b-frame-invalid', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x0b', 19, 'action 0x0b requires N=42 (got 11)')
+   ('security-conformance.json', 'd10-l1-slnk-0x13-malformed-outer-frame-invalid', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x15', 10, 'push length mismatch / does not reach end of script')
+   ('security-conformance.json', 'd11-0x13-first-error-height-at-exact-deadline-isolated-admit', ('ADMIT_AUTONOMOUS', None), '0x06', 9, 'reserved/unknown action 0x06')
+   ('security-conformance.json', 'd12-m3-updates0-bad-slnk-frame-invalid', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x06', 9, 'reserved/unknown action 0x06')
+   ('security-conformance.json', 'd12-mut-0x13-collect-malformed-slnk-frame-invalid', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x06', 9, 'reserved/unknown action 0x06')
+   ('security-conformance.json', 'd14-b09-indexed-events-excludes-exact-first-error-height', ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'), '0x13', 10, 'push length mismatch / does not reach end of script')
+   ('security-conformance.json', 'd17-dec2-0x13-legacy-34b-frame-refuse', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x13', 42, 'action 0x13 requires N=74 (got 34)')
+   ('security-conformance.json', 'd17-dec2-0x13-nonzero-loc-type-refuse', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x13', 82, 'loc_type 0x01 not allowed')
+   ('security-conformance.json', 'd19-dec2a-0x13-legacy-80b-refuse', ('REFUSE', 'CHAIN_FRAME_INVALID'), '0x13', 80, 'action 0x13 requires N=74 (got 72)')
+name-output field classification: {'name-script': 32386, 'non-name 0x51..0x53 script': 12}
+0x0c sizes: {('0x0c', 78): 988} 0x13 sizes: {('0x13', 82): 366}
+failing frames in cases NOT expecting CHAIN_FRAME_INVALID: [('d11-0x13-first-error-height-at-exact-deadline-isolated-admit', ('ADMIT_AUTONOMOUS', None)), ('d14-b09-indexed-events-excludes-exact-first-error-height', ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'))]
+RESULT: CONFIRMED every valid 0x0c frame is 78B and every valid 0x13 frame is 82B

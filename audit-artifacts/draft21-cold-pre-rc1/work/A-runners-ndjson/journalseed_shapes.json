@@ -1,0 +1,268 @@
+{
+ "journal_instances": 990,
+ "journals_without_journal_id": 0,
+ "journals_without_journal_id_examples": [],
+ "field_types": {
+  "auth_nonces": {
+   "object": 104
+  },
+  "chain_scope": {
+   "array": 66,
+   "null": 2
+  },
+  "closures": {
+   "object": 23
+  },
+  "external_witness": {
+   "object": 4
+  },
+  "genesis": {
+   "string": 34
+  },
+  "initial_entries": {
+   "array": 87
+  },
+  "journal_id": {
+   "string": 990
+  },
+  "log_heads": {
+   "object": 32
+  },
+  "manifest_heads": {
+   "array": 6
+  },
+  "migrations_applied": {
+   "array": 10
+  },
+  "network": {
+   "string": 34
+  },
+  "nonces": {
+   "object": 1
+  },
+  "pos": {
+   "integer": 1
+  },
+  "quota_watermarks": {
+   "array": 1
+  },
+  "quotas_used": {
+   "array": 3
+  },
+  "receipt_store": {
+   "object": 1
+  },
+  "sessions": {
+   "object": 32
+  },
+  "witness_commitment": {
+   "string": 5
+  },
+  "witness_journal_id": {
+   "string": 2
+  },
+  "witness_pos": {
+   "integer": 7
+  },
+  "witness_readable": {
+   "boolean": 3
+  },
+  "write_token_active": {
+   "boolean": 2
+  }
+ },
+ "map_key_formats": {
+  "auth_nonces": {
+   "hex64": 104
+  },
+  "closures": {
+   "hex64": 3,
+   "other": 20
+  },
+  "external_witness": {
+   "other": 22
+  },
+  "log_heads": {
+   "hex64": 35
+  },
+  "nonces": {
+   "hex64": 1
+  },
+  "receipt_store": {
+   "hex64": 1
+  },
+  "sessions": {
+   "hex64": 32
+  }
+ },
+ "entry_fields": {
+  "auth_nonces": {
+   "expires_at": 104,
+   "issued_at": 104,
+   "purpose": 103,
+   "service_id": 104,
+   "used": 98,
+   "audience": 23,
+   "channel_binding": 9
+  },
+  "chain_scope": {
+   "<item:string>": 132
+  },
+  "closures": {
+   "cause": 21,
+   "subject_id": 1,
+   "subject_kind": 1,
+   "observed_at": 16,
+   "subject": 18,
+   "reason": 2,
+   "observed_height": 14
+  },
+  "external_witness": {
+   "<value:integer>": 8,
+   "<value:string>": 14
+  },
+  "initial_entries": {
+   "body": 160,
+   "kind": 160,
+   "journal_id": 159,
+   "pos": 159,
+   "prev_commitment": 159,
+   "type": 159
+  },
+  "log_heads": {
+   "block_hash": 33,
+   "checkpoint_id": 25,
+   "checkpoint_object_id": 33,
+   "checkpoint_state_id": 33,
+   "checkpoint_txid": 33,
+   "checkpoints_root": 23,
+   "confirmed_height": 33,
+   "denials_root": 25,
+   "log_id": 25,
+   "max_seq": 34,
+   "next_log_outpoint": 23,
+   "next_log_policy": 23,
+   "role": 33,
+   "terminal": 25,
+   "issuer_name": 32,
+   "issuer_registration": 32,
+   "<value:string>": 1,
+   "checkpoints_peaks": 25,
+   "cumulative_entries_count": 24,
+   "root_log_id": 24,
+   "handover_next_outpoint": 2,
+   "handover_next_policy": 2,
+   "predecessor_log_id": 1
+  },
+  "manifest_heads": {
+   "anchoring_txid": 5,
+   "anchoring_txid_active": 3,
+   "name": 6,
+   "reg_key": 6,
+   "seq": 6,
+   "sha256": 6,
+   "removed_sets": 3,
+   "sets": 2
+  },
+  "migrations_applied": {
+   "<item:string>": 2
+  },
+  "nonces": {
+   "<value:string>": 1
+  },
+  "quota_watermarks": {
+   "qkey": 1,
+   "watermark": 1
+  },
+  "quotas_used": {
+   "bucket_id": 3,
+   "quota_key": 3,
+   "scope": 3,
+   "used": 3
+  },
+  "receipt_store": {
+   "payload": 1,
+   "signatures": 1
+  },
+  "sessions": {
+   "closed": 32,
+   "exp": 32,
+   "grant_id": 32,
+   "slot_binding": 32,
+   "quotas": 24,
+   "session_id": 27,
+   "token_sha256": 5,
+   "proof_path": 11,
+   "root_recent_height": 22,
+   "recorded_at": 20,
+   "opener_auth_seal": 2,
+   "actions": 1
+  }
+ },
+ "examples": {
+  "auth_nonces/hex64": [
+   "refusal-coverage-matrix.json:auth_challenge:AUTH_CHALLENGE_EXPIRED.journal",
+   "0afbb81eb58f8b39e19b88515811be76e446db60ff6beec7c518e4a0cb535088",
+   "{\"expires_at\": 1795220005, \"issued_at\": 1795219950, \"purpose\": \"auth-challenge\", \"service_id\": \"id/mail-host-a\", \"used\": false}"
+  ],
+  "chain_scope/item-string": [
+   "security-conformance.json:log_checkpoint:d11-0x14-checkpoint-seq1-and-journal-log-head-replay-admit.journal",
+   "\"main\""
+  ],
+  "closures/hex64": [
+   "refusal-coverage-matrix.json:invocation:GRANT_CLOSED.journal",
+   "492b5584a40193172834743d4a5aa8cd1c04c309a07db0cf5f2fb36d79d54eed",
+   "{\"cause\": \"SEAL_SPENT\", \"subject_id\": \"492b5584a40193172834743d4a5aa8cd1c04c309a07db0cf5f2fb36d79d54eed\", \"subject_kind\": \"grant\"}"
+  ],
+  "closures/other": [
+   "refusal-coverage-matrix.json:log_checkpoint:LOG_COMPROMISED.journal",
+   "log:ac2119a6c08ea97b598cdbd9386a09d20205a61f59d9261211a20a5e6c362b3d",
+   "{\"cause\": \"LOG_COMPROMISED\", \"observed_at\": 1795220000, \"subject\": {\"log_id\": \"ac2119a6c08ea97b598cdbd9386a09d20205a61f59d9261211a20a5e6c362b3d\", \"role\": \"notary\", \"subject_kind\": \"log\"}}"
+  ],
+  "external_witness/other": [
+   "security-conformance.json:continuity:d19-mc1-cont-ew-wrong-net.journal",
+   "active_write_token",
+   1
+  ],
+  "initial_entries/item-object": [
+   "refusal-coverage-matrix.json:invocation:INVOKE_REPLAY.journal",
+   "{\"body\": {\"action\": \"mail/read\", \"expires_at\": 1795220300, \"grant_id\": \"492b5584a40193172834743d4a5aa8cd1c04c309a07db0cf5f2fb36d79d54eed\", \"invocation_id\": \"7bc7055b0b06e1bb97d31fdac83ce45f8447f7a982332ffdfd044f5af23cdd97\", \"nonce\": \"f35975"
+  ],
+  "log_heads/hex64": [
+   "security-conformance.json:log_checkpoint:d11-0x14-checkpoint-journal-head-rollback-refuse.journal",
+   "b274bb04b3e381dff6f9e1ce8f13b5d9064cb4cd31ec5b45f5133cb355f0e7bc",
+   "{\"block_hash\": \"d3d068b9f2f01b70e9cff97cd512bf8c16b0de71f4811f74109ce066684ac3b3\", \"checkpoint_id\": \"655e45c6259aec7e8f53f88fd5db58e067119db10d6b921c165143936c65b1a4\", \"checkpoint_object_id\": \"27418d5"
+  ],
+  "manifest_heads/item-object": [
+   "refusal-coverage-matrix.json:invocation:MANIFEST_ROLLBACK.journal",
+   "{\"anchoring_txid\": \"d64a8e1b13e909ff17aa176831e51d80df991c313cb5f5da6d4d9a7ced3abb01\", \"anchoring_txid_active\": true, \"name\": \"id/alice\", \"reg_key\": \"845ebd8c0fd0860d7c3c26df2b048f46d38892ae67140334e4a0311c3af3773c:0\", \"seq\": 5, \"sha256\": \""
+  ],
+  "migrations_applied/item-string": [
+   "security-conformance.json:migration:branch-mig-duplicate-migration-id.journal",
+   "\"201c3918f69d6ac13614812b92a21e766c0af1c0312f0c55f8a29b6f5fc9fcb5\""
+  ],
+  "nonces/hex64": [
+   "security-conformance.json:session_lifecycle:d19-mc6-so-missing-leaf-grant-before-nonce-refuse.journal",
+   "c301850f31268811e41249ff2dc5fc1d35d6049ce3e83945a56d9b13d0af3798",
+   "f14eadd91482437bc77d42e3f0de9cd96357c5a08f63ab3daa1090328f2e4f7d"
+  ],
+  "quota_watermarks/item-object": [
+   "refusal-coverage-matrix.json:invocation:QUOTA_CLOCK_REGRESSION.journal",
+   "{\"qkey\": [\"seallink/count\", \"mailbox:id/alice:work\", \"reads\", \"seconds:3600\"], \"watermark\": 1795220070}"
+  ],
+  "quotas_used/item-object": [
+   "refusal-coverage-matrix.json:invocation:QUOTA_EXCEEDED.journal",
+   "{\"bucket_id\": \"term\", \"quota_key\": [\"seallink/count\", \"mailbox:id/alice:work\", \"reads\", \"term\"], \"scope\": \"own:00e25d5dc7b82b3cd725db2b227c1debbdcec890af877c60b0a820d9ce49815e\", \"used\": 1}"
+  ],
+  "receipt_store/hex64": [
+   "security-conformance.json:invocation:d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store.journal",
+   "3cf716d536eef71ef939b68e76dccc9ee534b01368c4d3a838ed5a0f2b129de0",
+   "{\"payload\": {\"action\": \"mail/read\", \"executor_name\": \"id/mail-host-a\", \"genesis\": \"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\", \"grant_id\": \"492b5584a40193172834743d4a5aa8cd1c04c"
+  ],
+  "sessions/hex64": [
+   "refusal-coverage-matrix.json:bearer_session:SESSION_INVALID.journal",
+   "27c6be7faf4e4088eb6d9e58eb2cbcce0784017e1fa395eaeded47667a5e0756",
+   "{\"closed\": false, \"exp\": 1795219000, \"grant_id\": \"cb99f71887329f854eae0cf73fef746fbc5975eb9b0a147e186f8670c80a4307\", \"slot_binding\": \"slot-1\"}"
+  ]
+ }
+}

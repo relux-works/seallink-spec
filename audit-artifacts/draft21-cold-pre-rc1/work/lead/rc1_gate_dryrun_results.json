@@ -1,0 +1,633 @@
+{
+  "audited_commit": "bd4e015af0be5502baa41aeaeeb1e22023d1cf54",
+  "ssh_keygen": "OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026",
+  "digests": {
+    "normative_tree_sha256_independent": "3990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444",
+    "normative_tree_sha256_tool": "3990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444",
+    "normative_files": 40,
+    "vectors_tree_sha256_independent": "5fd1ec8b5090e2596ccc726af9567ffc19727ce9209097be5c0334ec4e31f1bb",
+    "vectors_tree_sha256_tool": "5fd1ec8b5090e2596ccc726af9567ffc19727ce9209097be5c0334ec4e31f1bb",
+    "vector_suites_equal": true,
+    "live_traces_sha256": "1eaead2d7a3fded58327bcc22f221d1d67c4c72686252cc8a9491f705bec6416",
+    "canonical_ndjson_sha256": "a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738",
+    "total_cases": 3050
+  },
+  "scenarios": [
+    {
+      "scenario": "valid Go+Rust detached SSH attestations",
+      "tag": "v1.0.0-rc1",
+      "expected": "PASS",
+      "exit": 0,
+      "held": true,
+      "message": "OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc1 (3050 cases, ndjson=a785619c1d5586c4..., norm_tree=3990d484240737bd..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'go-cleanroom@seallink.invalid', 'rust': 'rust-cleanroom@seallink.invalid'})."
+    },
+    {
+      "scenario": "tampered vectors_tree_sha256",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json vectors_tree_sha256 mismatch: '0fd1ec8b5090e2596ccc726af9567ffc19727ce9209097be5c0334ec4e31f1bb' != '5fd1ec8b5090e2596ccc726af9567ffc19727ce9209097be5c0334ec4e31f1bb'"
+    },
+    {
+      "scenario": "tampered normative_tree_sha256",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json normative_tree_sha256 mismatch: '0990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444' != '3990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444'"
+    },
+    {
+      "scenario": "tampered live_traces_sha256",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json live_traces_sha256 mismatch: '0eaead2d7a3fded58327bcc22f221d1d67c4c72686252cc8a9491f705bec6416' != '1eaead2d7a3fded58327bcc22f221d1d67c4c72686252cc8a9491f705bec6416'"
+    },
+    {
+      "scenario": "tampered vector_suite_sha256[security]",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json vector_suite_sha256 does not match tagged vectors/*.json"
+    },
+    {
+      "scenario": "manifest tag mismatch (other rc spelling)",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json tag mismatch: 'v1.0.0-rc.1' != 'v1.0.0-rc1'"
+    },
+    {
+      "scenario": "empty go toolchain",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json 'go' entry missing non-empty 'toolchain'"
+    },
+    {
+      "scenario": "whitespace-only rust toolchain",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json 'rust' entry missing non-empty 'toolchain'"
+    },
+    {
+      "scenario": "empty go repo_commit",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json 'go' entry missing non-empty 'repo_commit'"
+    },
+    {
+      "scenario": "empty rust repo_commit",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json 'rust' entry missing non-empty 'repo_commit'"
+    },
+    {
+      "scenario": "rust status=fail",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json missing passing 'rust' clean-room entry for v1.0.0-rc1"
+    },
+    {
+      "scenario": "missing rust entry",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json missing passing 'rust' clean-room entry for v1.0.0-rc1"
+    },
+    {
+      "scenario": "duplicate go entry",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Duplicate language entry in independent-verification.json: 'go'"
+    },
+    {
+      "scenario": "go total_cases off by one",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'go' total_cases (3051) != live Python (3050)"
+    },
+    {
+      "scenario": "go total_cases as JSON true",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'go' total_cases (True) != live Python (3050)"
+    },
+    {
+      "scenario": "rust canonical_ndjson_sha256 tampered",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'rust' canonical_ndjson_sha256 ('0785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738') != live Python ('a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738')"
+    },
+    {
+      "scenario": "bad signature (last ed25519 sig byte flipped, well-formed SSHSIG)",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    },
+    {
+      "scenario": "go sig swapped into rust entry",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'rust' (principal='rust-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    },
+    {
+      "scenario": "principal not in implementer-signers",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'go' attestation_principal 'nobody@seallink.invalid' is not declared in conformance/implementer-signers"
+    },
+    {
+      "scenario": "principal with whitespace",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'go' attestation_principal 'go-cleanroom@seallink.invalid x' is not declared in conformance/implementer-signers"
+    },
+    {
+      "scenario": "unarmored signature",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Missing or malformed armored SSH attestation_sig for 'go'"
+    },
+    {
+      "scenario": "go attestation signed under namespace 'git'",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Couldn't verify signature: namespace does not match"
+    },
+    {
+      "scenario": "go attestation signed over stale ndjson digest",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    },
+    {
+      "scenario": "rust attestation signed by unlisted key",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'rust' (principal='rust-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Could not verify signature."
+    },
+    {
+      "scenario": "py_total == 0 (empty live Python NDJSON)",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Live Python canonical NDJSON output is empty (py_total <= 0)"
+    },
+    {
+      "scenario": "vectors/*.json byte tamper (trailing LF)",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json vectors_tree_sha256 mismatch: '5fd1ec8b5090e2596ccc726af9567ffc19727ce9209097be5c0334ec4e31f1bb' != '826feb2a69f9e400dec76fdd6ac160999b4749cba71d6d99f1554c0e5f0a15e4'"
+    },
+    {
+      "scenario": "spec/ byte tamper (first MUST -> SHOULD)",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json normative_tree_sha256 mismatch: '3990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444' != '044959b0bba3504fbd1664e579aaf1b57948b65a618bd50b7c43e206cf0ed5df'"
+    },
+    {
+      "scenario": "vectors/RUNNERS.md byte tamper",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json normative_tree_sha256 mismatch: '3990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444' != '0cc2ed7c9306dece5900edf4f0866ab813384bb18da1f57ec4b20a92c7da118f'"
+    },
+    {
+      "scenario": "implementer-signers reuses REAL release key (ALLOWED_SIGNERS)",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS"
+    },
+    {
+      "scenario": "release key reused as rust implementer key w/ VALID sig",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS"
+    },
+    {
+      "scenario": "implementer-signers is a symlink",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Symlink forbidden for conformance/implementer-signers: /tmp/claude-1001/s/447856876254/scratchpad/rc1dry/repo/conformance/implementer-signers"
+    },
+    {
+      "scenario": "vectors/wire-jcs-and-hashes.json is a symlink",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Symlink forbidden inside normative/vector corpus: vectors/wire-jcs-and-hashes.json"
+    },
+    {
+      "scenario": "OBS: same SSH key attests both go and rust",
+      "tag": "v1.0.0-rc1",
+      "expected": "observation",
+      "exit": 0,
+      "held": true,
+      "message": "OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc1 (3050 cases, ndjson=a785619c1d5586c4..., norm_tree=3990d484240737bd..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'go-cleanroom@seallink.invalid', 'rust': 'rust-cleanroom@seallink.invalid'})."
+    },
+    {
+      "scenario": "OBS: live NDJSON with an ok=false row (attested consistently)",
+      "tag": "v1.0.0-rc1",
+      "expected": "observation",
+      "exit": 0,
+      "held": true,
+      "message": "OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc1 (3050 cases, ndjson=6a0fad2a8d5b9867..., norm_tree=3990d484240737bd..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'go-cleanroom@seallink.invalid', 'rust': 'rust-cleanroom@seallink.invalid'})."
+    },
+    {
+      "scenario": "OBS: repo_commit='not-a-commit' (signed)",
+      "tag": "v1.0.0-rc1",
+      "expected": "observation",
+      "exit": 0,
+      "held": true,
+      "message": "OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc1 (3050 cases, ndjson=a785619c1d5586c4..., norm_tree=3990d484240737bd..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'go-cleanroom@seallink.invalid', 'rust': 'rust-cleanroom@seallink.invalid'})."
+    },
+    {
+      "scenario": "valid Go+Rust detached SSH attestations",
+      "tag": "v1.0.0-rc.1",
+      "expected": "PASS",
+      "exit": 0,
+      "held": true,
+      "message": "OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc.1 (3050 cases, ndjson=a785619c1d5586c4..., norm_tree=3990d484240737bd..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'go-cleanroom@seallink.invalid', 'rust': 'rust-cleanroom@seallink.invalid'})."
+    },
+    {
+      "scenario": "tampered vectors_tree_sha256",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json vectors_tree_sha256 mismatch: '0fd1ec8b5090e2596ccc726af9567ffc19727ce9209097be5c0334ec4e31f1bb' != '5fd1ec8b5090e2596ccc726af9567ffc19727ce9209097be5c0334ec4e31f1bb'"
+    },
+    {
+      "scenario": "tampered normative_tree_sha256",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json normative_tree_sha256 mismatch: '0990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444' != '3990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444'"
+    },
+    {
+      "scenario": "tampered live_traces_sha256",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json live_traces_sha256 mismatch: '0eaead2d7a3fded58327bcc22f221d1d67c4c72686252cc8a9491f705bec6416' != '1eaead2d7a3fded58327bcc22f221d1d67c4c72686252cc8a9491f705bec6416'"
+    },
+    {
+      "scenario": "tampered vector_suite_sha256[security]",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json vector_suite_sha256 does not match tagged vectors/*.json"
+    },
+    {
+      "scenario": "manifest tag mismatch (other rc spelling)",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json tag mismatch: 'v1.0.0-rc1' != 'v1.0.0-rc.1'"
+    },
+    {
+      "scenario": "empty go toolchain",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json 'go' entry missing non-empty 'toolchain'"
+    },
+    {
+      "scenario": "whitespace-only rust toolchain",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json 'rust' entry missing non-empty 'toolchain'"
+    },
+    {
+      "scenario": "empty go repo_commit",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json 'go' entry missing non-empty 'repo_commit'"
+    },
+    {
+      "scenario": "empty rust repo_commit",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json 'rust' entry missing non-empty 'repo_commit'"
+    },
+    {
+      "scenario": "rust status=fail",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json missing passing 'rust' clean-room entry for v1.0.0-rc.1"
+    },
+    {
+      "scenario": "missing rust entry",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json missing passing 'rust' clean-room entry for v1.0.0-rc.1"
+    },
+    {
+      "scenario": "duplicate go entry",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Duplicate language entry in independent-verification.json: 'go'"
+    },
+    {
+      "scenario": "go total_cases off by one",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'go' total_cases (3051) != live Python (3050)"
+    },
+    {
+      "scenario": "go total_cases as JSON true",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'go' total_cases (True) != live Python (3050)"
+    },
+    {
+      "scenario": "rust canonical_ndjson_sha256 tampered",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'rust' canonical_ndjson_sha256 ('0785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738') != live Python ('a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738')"
+    },
+    {
+      "scenario": "bad signature (last ed25519 sig byte flipped, well-formed SSHSIG)",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    },
+    {
+      "scenario": "go sig swapped into rust entry",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'rust' (principal='rust-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    },
+    {
+      "scenario": "principal not in implementer-signers",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'go' attestation_principal 'nobody@seallink.invalid' is not declared in conformance/implementer-signers"
+    },
+    {
+      "scenario": "principal with whitespace",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: 'go' attestation_principal 'go-cleanroom@seallink.invalid x' is not declared in conformance/implementer-signers"
+    },
+    {
+      "scenario": "unarmored signature",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Missing or malformed armored SSH attestation_sig for 'go'"
+    },
+    {
+      "scenario": "go attestation signed under namespace 'git'",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Couldn't verify signature: namespace does not match"
+    },
+    {
+      "scenario": "go attestation signed over stale ndjson digest",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Signature verification failed: incorrect signature"
+    },
+    {
+      "scenario": "rust attestation signed by unlisted key",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: SSH implementer attestation verification failed for 'rust' (principal='rust-cleanroom@seallink.invalid', namespace='seallink-rc-attestation-v1'): Could not verify signature."
+    },
+    {
+      "scenario": "py_total == 0 (empty live Python NDJSON)",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Live Python canonical NDJSON output is empty (py_total <= 0)"
+    },
+    {
+      "scenario": "vectors/*.json byte tamper (trailing LF)",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json vectors_tree_sha256 mismatch: '5fd1ec8b5090e2596ccc726af9567ffc19727ce9209097be5c0334ec4e31f1bb' != '826feb2a69f9e400dec76fdd6ac160999b4749cba71d6d99f1554c0e5f0a15e4'"
+    },
+    {
+      "scenario": "spec/ byte tamper (first MUST -> SHOULD)",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json normative_tree_sha256 mismatch: '3990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444' != '044959b0bba3504fbd1664e579aaf1b57948b65a618bd50b7c43e206cf0ed5df'"
+    },
+    {
+      "scenario": "vectors/RUNNERS.md byte tamper",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: independent-verification.json normative_tree_sha256 mismatch: '3990d484240737bd338ff6a5fd708c55e95751102d222ac3963f599efd92a444' != '0cc2ed7c9306dece5900edf4f0866ab813384bb18da1f57ec4b20a92c7da118f'"
+    },
+    {
+      "scenario": "implementer-signers reuses REAL release key (ALLOWED_SIGNERS)",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS"
+    },
+    {
+      "scenario": "release key reused as rust implementer key w/ VALID sig",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS"
+    },
+    {
+      "scenario": "implementer-signers is a symlink",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Symlink forbidden for conformance/implementer-signers: /tmp/claude-1001/s/447856876254/scratchpad/rc1dry/repo/conformance/implementer-signers"
+    },
+    {
+      "scenario": "vectors/wire-jcs-and-hashes.json is a symlink",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Symlink forbidden inside normative/vector corpus: vectors/wire-jcs-and-hashes.json"
+    },
+    {
+      "scenario": "OBS: same SSH key attests both go and rust",
+      "tag": "v1.0.0-rc.1",
+      "expected": "observation",
+      "exit": 0,
+      "held": true,
+      "message": "OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc.1 (3050 cases, ndjson=a785619c1d5586c4..., norm_tree=3990d484240737bd..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'go-cleanroom@seallink.invalid', 'rust': 'rust-cleanroom@seallink.invalid'})."
+    },
+    {
+      "scenario": "OBS: live NDJSON with an ok=false row (attested consistently)",
+      "tag": "v1.0.0-rc.1",
+      "expected": "observation",
+      "exit": 0,
+      "held": true,
+      "message": "OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc.1 (3050 cases, ndjson=6a0fad2a8d5b9867..., norm_tree=3990d484240737bd..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'go-cleanroom@seallink.invalid', 'rust': 'rust-cleanroom@seallink.invalid'})."
+    },
+    {
+      "scenario": "OBS: repo_commit='not-a-commit' (signed)",
+      "tag": "v1.0.0-rc.1",
+      "expected": "observation",
+      "exit": 0,
+      "held": true,
+      "message": "OK: Non-draft Go + Rust + Python RC/Final gate verified for v1.0.0-rc.1 (3050 cases, ndjson=a785619c1d5586c4..., norm_tree=3990d484240737bd..., vec_tree=5fd1ec8b5090e259..., signers={'go': 'go-cleanroom@seallink.invalid', 'rust': 'rust-cleanroom@seallink.invalid'})."
+    },
+    {
+      "scenario": "draft tag with --skip-if-draft (no manifest)",
+      "tag": "v1.0.0-draft.21",
+      "expected": "PASS",
+      "exit": 0,
+      "held": true,
+      "message": "SKIP: draft tag v1.0.0-draft.21 does not require non-draft Go + Rust RC/Final gate."
+    },
+    {
+      "scenario": "non-draft tag with --skip-if-draft and NO manifest",
+      "tag": "v1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Non-draft tag v1.0.0-rc1 requires /tmp/claude-1001/s/447856876254/scratchpad/rc1dry/repo/conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D21-FIX-30)"
+    },
+    {
+      "scenario": "non-draft tag with --skip-if-draft and NO manifest",
+      "tag": "v1.0.0-rc.1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Non-draft tag v1.0.0-rc.1 requires /tmp/claude-1001/s/447856876254/scratchpad/rc1dry/repo/conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D21-FIX-30)"
+    },
+    {
+      "scenario": "non-draft tag with --skip-if-draft and NO manifest",
+      "tag": "v1.0.0",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: Non-draft tag v1.0.0 requires /tmp/claude-1001/s/447856876254/scratchpad/rc1dry/repo/conformance/independent-verification.json proving independent Go + Rust clean-room conformance (D21-FIX-30)"
+    },
+    {
+      "scenario": "malformed/odd tag name",
+      "tag": "v1.0.0-RC1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: invalid release tag 'v1.0.0-RC1'"
+    },
+    {
+      "scenario": "malformed/odd tag name",
+      "tag": "v1.0.0-draft.21-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: invalid release tag 'v1.0.0-draft.21-rc1'"
+    },
+    {
+      "scenario": "malformed/odd tag name",
+      "tag": "1.0.0-rc1",
+      "expected": "FAIL-CLOSED",
+      "exit": 1,
+      "held": true,
+      "message": "ERROR: invalid release tag '1.0.0-rc1'"
+    }
+  ]
+}

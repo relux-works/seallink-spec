@@ -1,0 +1,2 @@
+mismatches: 0
+RESULT: NOT-CONFIRMED -- 32-bit LCG and nc28.0 mod-2^h recurrences agree for h<=30

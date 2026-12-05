@@ -1,0 +1,15 @@
+seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit=b030a8a82ef79e9d6829f08c2e0bfc74db8b6c259a3b052988027ecc50ffd368
+Wrote vectors/wire-jcs-and-hashes.json (142587 bytes)
+Wrote vectors/ledger-scripts-and-opreturn.json (44927 bytes)
+Wrote vectors/constraints-and-schemas.json (73201 bytes)
+Wrote vectors/trace-01-mail-offline-revoke.json (72404 bytes)
+Wrote vectors/trace-02-guardian-succession-assent.json (319332 bytes)
+Wrote vectors/trace-03-delegation-pool-single-use.json (122944 bytes)
+Wrote vectors/trace-04-agent-guardian-intake.json (116293 bytes)
+Wrote vectors/refusal-coverage-matrix.json (3825086 bytes)
+Wrote vectors/security-conformance.json (74757661 bytes)
+
+real	5m5.171s
+user	2m2.668s
+sys	0m2.921s
+exit=0

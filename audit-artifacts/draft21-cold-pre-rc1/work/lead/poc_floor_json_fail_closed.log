@@ -1,0 +1,46 @@
+baseline (unmodified floor.json): full exit=0 ::   * tools/seallink_verifier.py   | wrong-code     : 884 | vectors-only exit=0 ::   * tools/seallink_verifier.py   | wrong-code     : 884
+[OK ] del mutation_min_sites.ref                                                     full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites target 'ref'
+[OK ] del mutation_min_sites.ref.refusal-return                                      full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.ref.refusal-return
+[OK ] del mutation_min_sites.ref.wrong-code                                          full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.ref.wrong-code
+[OK ] del mutation_min_sites.ref.boundary                                            full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.ref.boundary
+[OK ] del mutation_min_sites.ref.logic                                               full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.ref.logic
+[OK ] del mutation_min_sites.verifier                                                full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites target 'verifier'
+[OK ] del mutation_min_sites.verifier.refusal-return                                 full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.verifier.refusal-return
+[OK ] del mutation_min_sites.verifier.wrong-code                                     full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.verifier.wrong-code
+[OK ] del mutation_min_sites.verifier.boundary                                       full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.verifier.boundary
+[OK ] del mutation_min_sites.verifier.logic                                          full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.verifier.logic
+[OK ] del mutation_min_sites.adapter                                                 full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites target 'adapter'
+[OK ] del mutation_min_sites.adapter.refusal-return                                  full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.adapter.refusal-return
+[OK ] del mutation_min_sites.adapter.boundary                                        full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.adapter.boundary
+[OK ] del mutation_min_sites.adapter.logic                                           full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_sites.adapter.logic
+[OK ] del mutation_min_kill_pct.full.verifier                                        full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.full.verifier
+[OK ] del mutation_min_kill_pct.full.ref                                             full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.full.ref
+[OK ] del mutation_min_kill_pct.full.adapter                                         full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.full.adapter
+[OK ] del mutation_min_kill_pct.vectors_only.verifier                                full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.verifier
+[OK ] del mutation_min_kill_pct.vectors_only.verifier.all                            full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.verifier.all
+[OK ] del mutation_min_kill_pct.vectors_only.verifier.boundary                       full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.verifier.boundary
+[OK ] del mutation_min_kill_pct.vectors_only.verifier.logic                          full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.verifier.logic
+[OK ] del mutation_min_kill_pct.vectors_only.verifier.wrong-code                     full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.verifier.wrong-code
+[OK ] del mutation_min_kill_pct.vectors_only.verifier.refusal-return                 full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.verifier.refusal-return
+[OK ] del mutation_min_kill_pct.vectors_only.ref                                     full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.ref
+[OK ] del mutation_min_kill_pct.vectors_only.ref.all                                 full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.ref.all
+[OK ] del mutation_min_kill_pct.vectors_only.ref.boundary                            full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.ref.boundary
+[OK ] del mutation_min_kill_pct.vectors_only.ref.logic                               full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.ref.logic
+[OK ] del mutation_min_kill_pct.vectors_only.ref.wrong-code                          full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.ref.wrong-code
+[OK ] del mutation_min_kill_pct.vectors_only.ref.refusal-return                      full=1 vo=1 :: ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.ref.refusal-return
+[OK ] del mutation_min_kill_pct.full                                                 full=1 vo=1 :: ERROR: conformance/floor.json: missing 'mutation_min_kill_pct.full'
+[OK ] del mutation_min_kill_pct.vectors_only                                         full=1 vo=1 :: ERROR: conformance/floor.json: missing 'mutation_min_kill_pct.vectors_only'
+[OK ] del mutation_min_kill_pct                                                      full=1 vo=1 :: ERROR: conformance/floor.json: missing or non-object 'mutation_min_kill_pct'
+[OK ] del mutation_min_sites                                                         full=1 vo=1 :: ERROR: conformance/floor.json: missing or non-object 'mutation_min_sites'
+[OK ] mutation_min_sites.verifier.logic = true (bool)                                full=1 vo=1 :: ERROR: conformance/floor.json: mutation_min_sites.verifier.logic must be non-negative int
+[OK ] mutation_min_sites.ref.boundary = -1                                           full=1 vo=1 :: ERROR: conformance/floor.json: mutation_min_sites.ref.boundary must be non-negative int
+[OK ] mutation_min_sites.ref.boundary = 1.5 (float)                                  full=1 vo=1 :: ERROR: conformance/floor.json: mutation_min_sites.ref.boundary must be non-negative int
+[OK ] mutation_min_kill_pct.full.verifier = 101                                      full=1 vo=1 :: ERROR: conformance/floor.json: invalid mutation_min_kill_pct.full.verifier=101
+[OK ] mutation_min_kill_pct.full.verifier = "100" (string)                           full=1 vo=1 :: ERROR: conformance/floor.json: invalid mutation_min_kill_pct.full.verifier='100'
+[OK ] mutation_min_kill_pct.vectors_only.verifier = 82.5 (scalar, not per-mode object) full=1 vo=1 :: ERROR: conformance/floor.json: mutation_min_kill_pct.vectors_only.verifier must be an object with explicit mod
+[OK ] unknown mutation_min_sites target 'adaptor'                                    full=1 vo=1 :: ERROR: conformance/floor.json: unknown mutation_min_sites target 'adaptor'
+[OK ] unknown op mutation_min_sites.adapter.wrong-code                               full=1 vo=1 :: ERROR: conformance/floor.json: unknown mutation_min_sites.adapter op 'wrong-code'
+[OK ] unknown bucket mutation_min_kill_pct.partial                                   full=1 vo=1 :: ERROR: conformance/floor.json: unknown mutation_min_kill_pct bucket 'partial'
+[OK ] unknown vectors_only target adapter                                            full=1 vo=1 :: ERROR: conformance/floor.json: unknown mutation_min_kill_pct.vectors_only target 'adapter'
+[OK ] raise min_sites.verifier.logic above actual (1030)                             full=1 vo=1 :: ERROR: conformance/floor.json mutation site floor violated for (verifier, logic): actual=1029 < min=1030.
+RESULT: NOT-CONFIRMED (fail-open floor.json variants: none; 44 variants probed)

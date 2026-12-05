@@ -1,0 +1,1149 @@
+﻿2026-12-05T05:52:46.7985676Z Current runner version: '2.338.2'
+2026-12-05T05:52:46.8003913Z ##[group]Runner Image Provisioner
+2026-12-05T05:52:46.8004513Z Hosted Compute Agent
+2026-12-05T05:52:46.8004843Z Version: 20261111.635
+2026-12-05T05:52:46.8005286Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T05:52:46.8005716Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T05:52:46.8006168Z Worker ID: {c751f677-1bda-4b59-8d75-ce406809e0e4}
+2026-12-05T05:52:46.8006569Z Region: southcentralus
+2026-12-05T05:52:46.8006920Z Cloud: Azure
+2026-12-05T05:52:46.8007279Z ##[endgroup]
+2026-12-05T05:52:46.8008000Z ##[group]Operating System
+2026-12-05T05:52:46.8008377Z Ubuntu
+2026-12-05T05:52:46.8008693Z 26.04.1
+2026-12-05T05:52:46.8009019Z LTS
+2026-12-05T05:52:46.8009348Z ##[endgroup]
+2026-12-05T05:52:46.8009671Z ##[group]Runner Image
+2026-12-05T05:52:46.8010058Z Image: ubuntu-26.04
+2026-12-05T05:52:46.8010393Z Version: 20261129.15.1
+2026-12-05T05:52:46.8011402Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T05:52:46.8012220Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T05:52:46.8013034Z ##[endgroup]
+2026-12-05T05:52:46.8013726Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T05:52:46.8015129Z Contents: read
+2026-12-05T05:52:46.8015476Z Metadata: read
+2026-12-05T05:52:46.8015799Z ##[endgroup]
+2026-12-05T05:52:46.8017101Z Secret source: Actions
+2026-12-05T05:52:46.8017667Z Cache mode: write
+2026-12-05T05:52:46.8018097Z Prepare workflow directory
+2026-12-05T05:52:46.8214686Z Prepare all required actions
+2026-12-05T05:52:46.8261055Z Getting action download info
+2026-12-05T05:52:47.0546585Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T05:52:47.1239405Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T05:52:47.1947432Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-05T05:52:47.3853934Z Complete job name: Honest Vectors-Only Mutation Audit (ref / all)
+2026-12-05T05:52:47.4326710Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-05T05:52:47.4327200Z with:
+2026-12-05T05:52:47.4327460Z   ref: bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:47.4327789Z   persist-credentials: false
+2026-12-05T05:52:47.4328108Z   repository: relux-works/seallink-spec
+2026-12-05T05:52:47.4330312Z   token: ***
+2026-12-05T05:52:47.4330537Z   ssh-strict: true
+2026-12-05T05:52:47.4330768Z   ssh-user: git
+2026-12-05T05:52:47.4331116Z   clean: true
+2026-12-05T05:52:47.4331355Z   sparse-checkout-cone-mode: true
+2026-12-05T05:52:47.4331628Z   fetch-depth: 1
+2026-12-05T05:52:47.4331858Z   fetch-tags: false
+2026-12-05T05:52:47.4332091Z   show-progress: true
+2026-12-05T05:52:47.4332335Z   lfs: false
+2026-12-05T05:52:47.4332568Z   submodules: false
+2026-12-05T05:52:47.4332806Z   set-safe-directory: true
+2026-12-05T05:52:47.4333074Z   allow-unsafe-pr-checkout: false
+2026-12-05T05:52:47.4333421Z ##[endgroup]
+2026-12-05T05:52:47.6525912Z Syncing repository: relux-works/seallink-spec
+2026-12-05T05:52:47.6527562Z ##[group]Getting Git version info
+2026-12-05T05:52:47.6528229Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T05:52:47.6529143Z [command]/usr/bin/git version
+2026-12-05T05:52:47.6538503Z git version 2.56.1
+2026-12-05T05:52:47.6555216Z ##[endgroup]
+2026-12-05T05:52:47.6559383Z Temporarily overriding HOME='/home/runner/work/_temp/28a3fa5b-6de9-449a-b385-1c8578d65a3f' before making global git config changes
+2026-12-05T05:52:47.6560427Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T05:52:47.6562985Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T05:52:47.6622260Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T05:52:47.6625439Z ##[group]Initializing the repository
+2026-12-05T05:52:47.6628660Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T05:52:47.6728610Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T05:52:47.6729442Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T05:52:47.6729962Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T05:52:47.6730366Z hint: call:
+2026-12-05T05:52:47.6730594Z hint:
+2026-12-05T05:52:47.6731086Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T05:52:47.6731719Z hint:
+2026-12-05T05:52:47.6732042Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T05:52:47.6732556Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T05:52:47.6732961Z hint:
+2026-12-05T05:52:47.6733199Z hint: 	git branch -m <name>
+2026-12-05T05:52:47.6733488Z hint:
+2026-12-05T05:52:47.6733981Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T05:52:47.6742096Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+2026-12-05T05:52:47.6751306Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+2026-12-05T05:52:47.6803288Z ##[endgroup]
+2026-12-05T05:52:47.6804307Z ##[group]Disabling automatic garbage collection
+2026-12-05T05:52:47.6807364Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T05:52:47.6838384Z ##[endgroup]
+2026-12-05T05:52:47.6839000Z ##[group]Setting up auth
+2026-12-05T05:52:47.6844517Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:52:47.6877510Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:52:47.7290228Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:52:47.7318530Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:52:47.7530323Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T05:52:47.7557108Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T05:52:47.7767035Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T05:52:47.7801260Z ##[endgroup]
+2026-12-05T05:52:47.7801900Z ##[group]Fetching the repository
+2026-12-05T05:52:47.7807606Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:50.3807126Z From https://github.com/relux-works/seallink-spec
+2026-12-05T05:52:50.3808290Z  * branch            bd4e015af0be5502baa41aeaeeb1e22023d1cf54 -> FETCH_HEAD
+2026-12-05T05:52:50.3810743Z ##[endgroup]
+2026-12-05T05:52:50.3811625Z ##[group]Determining the checkout info
+2026-12-05T05:52:50.3812547Z ##[endgroup]
+2026-12-05T05:52:50.3817674Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T05:52:50.3865412Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T05:52:50.3893376Z ##[group]Checking out the ref
+2026-12-05T05:52:50.3895628Z [command]/usr/bin/git checkout --progress --force bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:50.5540112Z Note: switching to 'bd4e015af0be5502baa41aeaeeb1e22023d1cf54'.
+2026-12-05T05:52:50.5540801Z 
+2026-12-05T05:52:50.5541428Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-05T05:52:50.5542482Z changes and commit them, and you can discard any commits you make in this
+2026-12-05T05:52:50.5543825Z state without impacting any branches by switching back to a branch.
+2026-12-05T05:52:50.5544455Z 
+2026-12-05T05:52:50.5544925Z If you want to create a new branch to retain commits you create, you may
+2026-12-05T05:52:50.5545928Z do so (now or later) by using -c with the switch command. Example:
+2026-12-05T05:52:50.5546470Z 
+2026-12-05T05:52:50.5546730Z   git switch -c <new-branch-name>
+2026-12-05T05:52:50.5547128Z 
+2026-12-05T05:52:50.5547373Z Or undo this operation with:
+2026-12-05T05:52:50.5547730Z 
+2026-12-05T05:52:50.5547944Z   git switch -
+2026-12-05T05:52:50.5548246Z 
+2026-12-05T05:52:50.5548757Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-05T05:52:50.5549428Z 
+2026-12-05T05:52:50.5550351Z HEAD is now at bd4e015 docs,ci: add GUIDE-01 sets.auth warning, ref mutation calibration note, RUNNERS defaults & verbatim historical archive staging
+2026-12-05T05:52:50.5553335Z ##[endgroup]
+2026-12-05T05:52:50.5595889Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T05:52:50.5615884Z bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:50.5623641Z ##[group]Removing auth
+2026-12-05T05:52:50.5625662Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:52:50.5649983Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:52:50.5860202Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:52:50.5877433Z http.https://github.com/.extraheader
+2026-12-05T05:52:50.5882010Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T05:52:50.5907545Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:52:50.6107395Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T05:52:50.6131105Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T05:52:50.6332122Z ##[endgroup]
+2026-12-05T05:52:50.6570595Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-05T05:52:50.6625992Z with:
+2026-12-05T05:52:50.6626587Z   python-version: 3.12
+2026-12-05T05:52:50.6627205Z   check-latest: false
+2026-12-05T05:52:50.6632398Z   token: ***
+2026-12-05T05:52:50.6632933Z   update-environment: true
+2026-12-05T05:52:50.6633564Z   allow-prereleases: false
+2026-12-05T05:52:50.6634182Z   freethreaded: false
+2026-12-05T05:52:50.6634730Z ##[endgroup]
+2026-12-05T05:52:50.7509532Z ##[group]Installed versions
+2026-12-05T05:52:50.7592767Z (node:2270) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T05:52:50.7594731Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T05:52:50.7596093Z Successfully set up CPython (3.12.16)
+2026-12-05T05:52:50.7597566Z ##[endgroup]
+2026-12-05T05:52:50.7763467Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+2026-12-05T05:52:50.7764835Z [36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt[0m
+2026-12-05T05:52:50.7824444Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:52:50.7825333Z env:
+2026-12-05T05:52:50.7826022Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:50.7827120Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T05:52:50.7828518Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:50.7829801Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:50.7831215Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:50.7832614Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T05:52:50.7833714Z ##[endgroup]
+2026-12-05T05:52:53.1292506Z ##[group]Run python3 -I tools/mutation_audit.py --target "ref" --mode "all" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-ref-all.json"
+2026-12-05T05:52:53.1293099Z [36;1mpython3 -I tools/mutation_audit.py --target "ref" --mode "all" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-ref-all.json"[0m
+2026-12-05T05:52:53.1321566Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:52:53.1321728Z env:
+2026-12-05T05:52:53.1321911Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:53.1322173Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T05:52:53.1322427Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:53.1322660Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:53.1322886Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:53.1323128Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T05:52:53.1323368Z ##[endgroup]
+2026-12-05T06:17:04.7694508Z Mutation audit [target=ref, mode=all, strict_semantic=True, vectors_only=True] complete in 1360.0s (4 workers): 300/1255 killed (23.9%) | semantic_fail=300, exception=33, timeout=0, not_killed=955.
+2026-12-05T06:17:04.7695376Z   - boundary       :   97/ 320 ( 30.3%) [semantic_fail=97, exception=13, timeout=0, survived=210]
+2026-12-05T06:17:04.7695839Z   - logic          :   68/ 249 ( 27.3%) [semantic_fail=68, exception=5, timeout=0, survived=176]
+2026-12-05T06:17:04.7696358Z   - refusal-return :  101/ 500 ( 20.2%) [semantic_fail=101, exception=15, timeout=0, survived=384]
+2026-12-05T06:17:04.7696947Z   - wrong-code     :   34/ 186 ( 18.3%) [semantic_fail=34, exception=0, timeout=0, survived=152]
+2026-12-05T06:17:04.7697229Z 
+2026-12-05T06:17:04.7697318Z Surviving / unkilled sites:
+2026-12-05T06:17:04.7697931Z   [ref     |boundary      |exception    ] L  141 [guardian_approval_digest] <=-><                        | if not isinstance(slot, int) or isinstance(slot, bool) or not (1 <= slot <= 8):
+2026-12-05T06:17:04.7698805Z   [ref     |boundary      |survived     ] L  141 [guardian_approval_digest] <=-><                        | if not isinstance(slot, int) or isinstance(slot, bool) or not (1 <= slot <= 8):
+2026-12-05T06:17:04.7699735Z   [ref     |boundary      |survived     ] L  281 [_validate_string] <=-><                        | if 0x7F <= cp <= 0x9F:
+2026-12-05T06:17:04.7700294Z   [ref     |boundary      |survived     ] L  283 [_validate_string] <=-><                        | if 0xD800 <= cp <= 0xDFFF:
+2026-12-05T06:17:04.7701006Z   [ref     |boundary      |survived     ] L  283 [_validate_string] <=-><                        | if 0xD800 <= cp <= 0xDFFF:
+2026-12-05T06:17:04.7701550Z   [ref     |boundary      |survived     ] L  330 [_jcs_serialize] >->>=                        | if next_depth > 16:
+2026-12-05T06:17:04.7702091Z   [ref     |boundary      |exception    ] L  338 [_jcs_serialize] >->>=                        | if next_depth > 16:
+2026-12-05T06:17:04.7702685Z   [ref     |boundary      |survived     ] L  443 [_is_malformed_number_error] <-><=                        | if pos < 0 or pos >= len(text):
+2026-12-05T06:17:04.7703308Z   [ref     |boundary      |survived     ] L  443 [_is_malformed_number_error] >=->>                        | if pos < 0 or pos >= len(text):
+2026-12-05T06:17:04.7703951Z   [ref     |boundary      |survived     ] L  445 [_is_malformed_number_error] >=->>                        | prev = text[pos - 1] if pos >= 1 else ""
+2026-12-05T06:17:04.7704601Z   [ref     |boundary      |survived     ] L  446 [_is_malformed_number_error] >=->>                        | prev2 = text[pos - 2] if pos >= 2 else ""
+2026-12-05T06:17:04.7722589Z   [ref     |boundary      |survived     ] L  448 [_is_malformed_number_error] <-><=                        | nxt = text[pos + 1] if pos + 1 < len(text) else ""
+2026-12-05T06:17:04.7724292Z   [ref     |boundary      |survived     ] L  449 [_is_malformed_number_error] <-><=                        | nxt2 = text[pos + 2] if pos + 2 < len(text) else ""
+2026-12-05T06:17:04.7725178Z   [ref     |boundary      |survived     ] L  506 [_sanitize_malformed_numbers_for_scan] >->>=                        | prev = text[i - 1] if i > 0 else ""
+2026-12-05T06:17:04.7725761Z   [ref     |boundary      |survived     ] L  513 [_sanitize_malformed_numbers_for_scan] <-><=                        | nxt = text[j] if j < n else ""
+2026-12-05T06:17:04.7726142Z   [ref     |boundary      |survived     ] L  727 [_in_field] <=-><                        | return 0 <= val < mod
+2026-12-05T06:17:04.7726457Z   [ref     |boundary      |survived     ] L  727 [_in_field] <-><=                        | return 0 <= val < mod
+2026-12-05T06:17:04.7726788Z   [ref     |boundary      |survived     ] L  731 [_in_scalar_range] <=-><                        | return lo <= val <= hi
+2026-12-05T06:17:04.7727124Z   [ref     |boundary      |survived     ] L  731 [_in_scalar_range] <=-><                        | return lo <= val <= hi
+2026-12-05T06:17:04.7727471Z   [ref     |boundary      |survived     ] L  783 [schnorr_sign] <=-><                        | if not (1 <= d0 <= _N - 1):
+2026-12-05T06:17:04.7727798Z   [ref     |boundary      |survived     ] L  783 [schnorr_sign] <=-><                        | if not (1 <= d0 <= _N - 1):
+2026-12-05T06:17:04.7728221Z   [ref     |boundary      |survived     ] L  851 [is_valid_rp_id] <=-><                        | return isinstance(rp_id, str) and 3 <= len(rp_id) <= 253 and bool(RP_ID_RE.match(rp_id))
+2026-12-05T06:17:04.7728797Z   [ref     |boundary      |survived     ] L  851 [is_valid_rp_id] <=-><                        | return isinstance(rp_id, str) and 3 <= len(rp_id) <= 253 and bool(RP_ID_RE.match(rp_id))
+2026-12-05T06:17:04.7729212Z   [ref     |boundary      |survived     ] L  861 [_ed_recover_x] >=->>                        | if y >= _ED_P:
+2026-12-05T06:17:04.7729538Z   [ref     |boundary      |survived     ] L 1123 [_p256_decompress] >=->>                        | if x >= _P256_P:
+2026-12-05T06:17:04.7729903Z   [ref     |boundary      |survived     ] L 1145 [p256_compressed_pubkey] <=-><                        | if not (1 <= d <= _P256_N - 1):
+2026-12-05T06:17:04.7730279Z   [ref     |boundary      |survived     ] L 1145 [p256_compressed_pubkey] <=-><                        | if not (1 <= d <= _P256_N - 1):
+2026-12-05T06:17:04.7730664Z   [ref     |boundary      |survived     ] L 1177 [_p256_normalize_low_s] >->>=                        | return _P256_N - s if s > _P256_HALF_N else s
+2026-12-05T06:17:04.7731278Z   [ref     |boundary      |survived     ] L 1224 [p256_der_to_raw_low_s] <-><=                        | if len(der_sig) < 8 or der_sig[0] != 0x30 or der_sig[1] != len(der_sig) - 2:
+2026-12-05T06:17:04.7731711Z   [ref     |boundary      |survived     ] L 1229 [p256_der_to_raw_low_s] >->>=                        | if pos + 3 > len(der_sig) or der_sig[pos] != 0x02:
+2026-12-05T06:17:04.7732095Z   [ref     |boundary      |survived     ] L 1233 [p256_der_to_raw_low_s] >->>=                        | if ln == 0 or pos + ln > len(der_sig):
+2026-12-05T06:17:04.7732508Z   [ref     |boundary      |survived     ] L 1237 [p256_der_to_raw_low_s] >->>=                        | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+2026-12-05T06:17:04.7732901Z   [ref     |boundary      |survived     ] L 1240 [p256_der_to_raw_low_s] <=-><                        | if not (1 <= v < _P256_N):
+2026-12-05T06:17:04.7733250Z   [ref     |boundary      |survived     ] L 1240 [p256_der_to_raw_low_s] <-><=                        | if not (1 <= v < _P256_N):
+2026-12-05T06:17:04.7733587Z   [ref     |boundary      |survived     ] L 1284 [_cbor_head_size] <=-><                        | if ai <= 23:
+2026-12-05T06:17:04.7733961Z   [ref     |boundary      |survived     ] L 1301 [_cbor_numeric_int_key] <=-><                        | val = ai if ai <= 23 else int.from_bytes(k_raw[1:], "big")
+2026-12-05T06:17:04.7734335Z   [ref     |boundary      |survived     ] L 1324 [_cbor_consume_item] <=-><                        | if ai <= 23:
+2026-12-05T06:17:04.7734872Z   [ref     |boundary      |survived     ] L 1327 [_cbor_consume_item] >->>=                        | if pos + 1 > len(data):
+2026-12-05T06:17:04.7735220Z   [ref     |boundary      |survived     ] L 1332 [_cbor_consume_item] >->>=                        | if pos + 2 > len(data):
+2026-12-05T06:17:04.7735561Z   [ref     |boundary      |survived     ] L 1337 [_cbor_consume_item] >->>=                        | if pos + 4 > len(data):
+2026-12-05T06:17:04.7735906Z   [ref     |boundary      |survived     ] L 1342 [_cbor_consume_item] >->>=                        | if pos + 8 > len(data):
+2026-12-05T06:17:04.7736247Z   [ref     |boundary      |survived     ] L 1351 [_cbor_consume_item] <-><=                        | (ai == 24 and val < 24)
+2026-12-05T06:17:04.7736595Z   [ref     |boundary      |survived     ] L 1352 [_cbor_consume_item] <-><=                        | or (ai == 25 and val < 256)
+2026-12-05T06:17:04.7736949Z   [ref     |boundary      |survived     ] L 1353 [_cbor_consume_item] <-><=                        | or (ai == 26 and val < 65536)
+2026-12-05T06:17:04.7737301Z   [ref     |boundary      |survived     ] L 1354 [_cbor_consume_item] <-><=                        | or (ai == 27 and val < 4294967296)
+2026-12-05T06:17:04.7737680Z   [ref     |boundary      |survived     ] L 1393 [_cbor_consume_item] <=-><                        | if prev_k_raw is not None and k_raw <= prev_k_raw:
+2026-12-05T06:17:04.7738074Z   [ref     |boundary      |survived     ] L 1409 [_cbor_consume_item] >=->>                        | if pos >= len(data) or (data[pos] >> 5) != 2:
+2026-12-05T06:17:04.7738457Z   [ref     |boundary      |survived     ] L 1417 [_cbor_consume_item] <-><=                        | if len(b_payload) < 9 or b_payload[0] == 0:
+2026-12-05T06:17:04.7738818Z   [ref     |boundary      |survived     ] L 1422 [_cbor_consume_item] <-><=                        | if ai == 24 and val < 32:
+2026-12-05T06:17:04.7739193Z   [ref     |boundary      |survived     ] L 1538 [_expected_host_matches_origin] <=-><                        | if not (1 <= eh_port <= 65535):
+2026-12-05T06:17:04.7739589Z   [ref     |boundary      |survived     ] L 1538 [_expected_host_matches_origin] <=-><                        | if not (1 <= eh_port <= 65535):
+2026-12-05T06:17:04.7740041Z   [ref     |boundary      |survived     ] L 1556 [_is_valid_native_fido2_origin] <-><=                        | if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):
+2026-12-05T06:17:04.7740526Z   [ref     |boundary      |survived     ] L 1599 [_ijson_str_ok] <=-><                        | if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+2026-12-05T06:17:04.7741173Z   [ref     |boundary      |survived     ] L 1599 [_ijson_str_ok] <=-><                        | if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+2026-12-05T06:17:04.7741671Z   [ref     |boundary      |survived     ] L 1599 [_ijson_str_ok] <=-><                        | if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+2026-12-05T06:17:04.7742096Z   [ref     |boundary      |survived     ] L 1640 [_finite_int] >->>=                        | if len(s) > 17 or not (-MAX_UINT53 <= int(s) <= MAX_UINT53):
+2026-12-05T06:17:04.7742494Z   [ref     |boundary      |survived     ] L 1640 [_finite_int] <=-><                        | if len(s) > 17 or not (-MAX_UINT53 <= int(s) <= MAX_UINT53):
+2026-12-05T06:17:04.7742884Z   [ref     |boundary      |survived     ] L 1640 [_finite_int] <=-><                        | if len(s) > 17 or not (-MAX_UINT53 <= int(s) <= MAX_UINT53):
+2026-12-05T06:17:04.7743276Z   [ref     |boundary      |survived     ] L 1709 [fido2_verify_entry] <=-><                        | not (74 <= len(authenticator_data_hex) <= 2048)
+2026-12-05T06:17:04.7743664Z   [ref     |boundary      |survived     ] L 1710 [fido2_verify_entry] >->>=                        | or len(client_data_hex) > 4096
+2026-12-05T06:17:04.7744261Z   [ref     |boundary      |survived     ] L 2005 [verify_envelope_signatures] <=-><                        | if not isinstance(approvals, list) or not (1 <= len(approvals) <= 8):
+2026-12-05T06:17:04.7744800Z   [ref     |boundary      |survived     ] L 2013 [verify_envelope_signatures] <=-><                        | if not isinstance(slot, int) or isinstance(slot, bool) or not (1 <= slot <= 8) or slot <= prev_slot:
+2026-12-05T06:17:04.7745374Z   [ref     |boundary      |survived     ] L 2013 [verify_envelope_signatures] <=-><                        | if not isinstance(slot, int) or isinstance(slot, bool) or not (1 <= slot <= 8) or slot <= prev_slot:
+2026-12-05T06:17:04.7745872Z   [ref     |boundary      |survived     ] L 2075 [is_valid_branch_key_spec] <=-><                        | if not (2 <= len(pks) <= 5 and 1 <= m <= len(pks)):
+2026-12-05T06:17:04.7746241Z   [ref     |boundary      |survived     ] L 2120 [_push_data] <-><=                        | if n < 0x4C:
+2026-12-05T06:17:04.7746547Z   [ref     |boundary      |survived     ] L 2122 [_push_data] <=-><                        | if n <= 0xFF:
+2026-12-05T06:17:04.7746853Z   [ref     |boundary      |survived     ] L 2124 [_push_data] <=-><                        | if n <= 0xFFFF:
+2026-12-05T06:17:04.7747184Z   [ref     |boundary      |survived     ] L 2149 [is_witness_program_script] <-><=                        | if len(spk) < 4:
+2026-12-05T06:17:04.7747565Z   [ref     |boundary      |survived     ] L 2152 [is_witness_program_script] <=-><                        | if op0 != 0x00 and not (0x51 <= op0 <= 0x60):
+2026-12-05T06:17:04.7747966Z   [ref     |boundary      |survived     ] L 2152 [is_witness_program_script] <=-><                        | if op0 != 0x00 and not (0x51 <= op0 <= 0x60):
+2026-12-05T06:17:04.7748375Z   [ref     |boundary      |survived     ] L 2155 [is_witness_program_script] <=-><                        | return 2 <= plen <= 40 and len(spk) == 2 + plen
+2026-12-05T06:17:04.7748789Z   [ref     |boundary      |survived     ] L 2155 [is_witness_program_script] <=-><                        | return 2 <= plen <= 40 and len(spk) == 2 + plen
+2026-12-05T06:17:04.7749224Z   [ref     |boundary      |survived     ] L 2160 [parse_p2wsh_multisig_script] <-><=                        | if len(ws) < 37 or ws[-1] != 0xAE:  # OP_CHECKMULTISIG
+2026-12-05T06:17:04.7749622Z   [ref     |boundary      |survived     ] L 2184 [_parse_branch_clause] >=->>                        | if pos >= len(ws):
+2026-12-05T06:17:04.7750004Z   [ref     |boundary      |survived     ] L 2190 [_parse_branch_clause] >->>=                        | if pos + 35 > len(ws) or ws[pos + 34] != op_single:
+2026-12-05T06:17:04.7750382Z   [ref     |boundary      |survived     ] L 2196 [_parse_branch_clause] <=-><                        | if 0x51 <= b0 <= 0x55:
+2026-12-05T06:17:04.7750729Z   [ref     |boundary      |survived     ] L 2196 [_parse_branch_clause] <=-><                        | if 0x51 <= b0 <= 0x55:
+2026-12-05T06:17:04.7751228Z   [ref     |boundary      |survived     ] L 2203 [_parse_branch_clause] >->>=                        | if cur + 2 > len(ws):
+2026-12-05T06:17:04.7751660Z   [ref     |boundary      |survived     ] L 2206 [_parse_branch_clause] <=-><                        | if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:
+2026-12-05T06:17:04.7752099Z   [ref     |boundary      |survived     ] L 2217 [parse_p2wsh_branch_script] >->>=                        | if not ws or len(ws) > 349:
+2026-12-05T06:17:04.7752505Z   [ref     |boundary      |survived     ] L 2236 [parse_p2wsh_branch_script] <-><=                        | if mid_pos < len(ws) and ws[mid_pos] == OP_ELSE:
+2026-12-05T06:17:04.7752919Z   [ref     |boundary      |survived     ] L 2276 [parse_selector_bool] >->>=                        | if not isinstance(sel, str) or len(sel) > 1040:
+2026-12-05T06:17:04.7753365Z   [ref     |boundary      |survived     ] L 2382 [extract_witness_signature_items] <-><=                        | if not isinstance(txinwitness, list) or len(txinwitness) < 2:
+2026-12-05T06:17:04.7753978Z   [ref     |boundary      |survived     ] L 2412 [extract_witness_signature_items] >=->>                        | if len(stack) >= 2:
+2026-12-05T06:17:04.7754364Z   [ref     |boundary      |survived     ] L 2418 [extract_witness_signature_items] >=->>                        | if len(stack) >= 2:
+2026-12-05T06:17:04.7754754Z   [ref     |boundary      |survived     ] L 2428 [extract_witness_signature_items] >=->>                        | if len(stack) >= n_b + 1:
+2026-12-05T06:17:04.7755144Z   [ref     |boundary      |survived     ] L 2434 [extract_witness_signature_items] >=->>                        | if len(stack) >= 2:
+2026-12-05T06:17:04.7755533Z   [ref     |boundary      |survived     ] L 2439 [extract_witness_signature_items] >=->>                        | elif len(stack) >= 3:
+2026-12-05T06:17:04.7755943Z   [ref     |boundary      |survived     ] L 2469 [compile_script_policy] <=-><                        | if not (1 <= m <= len(pks) <= 15) or pks != sorted(set(pks)):
+2026-12-05T06:17:04.7756330Z   [ref     |boundary      |exception    ] L 2610 [_read_push] <=-><                        | if 1 <= op < 0x4C:
+2026-12-05T06:17:04.7756643Z   [ref     |boundary      |exception    ] L 2610 [_read_push] <-><=                        | if 1 <= op < 0x4C:
+2026-12-05T06:17:04.7756955Z   [ref     |boundary      |survived     ] L 2619 [_read_push] <-><=                        | if n < 0x4C:
+2026-12-05T06:17:04.7757260Z   [ref     |boundary      |survived     ] L 2623 [_read_push] >->>=                        | if end > len(script):
+2026-12-05T06:17:04.7757577Z   [ref     |boundary      |survived     ] L 2627 [_read_push] >->>=                        | if pos + 258 > len(script):
+2026-12-05T06:17:04.7757886Z   [ref     |boundary      |survived     ] L 2630 [_read_push] <=-><                        | if n <= 0xFF:
+2026-12-05T06:17:04.7758194Z   [ref     |boundary      |survived     ] L 2634 [_read_push] >->>=                        | if end > len(script):
+2026-12-05T06:17:04.7758520Z   [ref     |boundary      |survived     ] L 2648 [_read_consensus_push] <=-><                        | if 1 <= op < 0x4C:
+2026-12-05T06:17:04.7758910Z   [ref     |boundary      |survived     ] L 2650 [_read_consensus_push] <=-><                        | return (script[pos:end], end) if end <= len(script) else None
+2026-12-05T06:17:04.7759346Z   [ref     |boundary      |survived     ] L 2657 [_read_consensus_push] <=-><                        | return (script[pos:end], end) if end <= len(script) else None
+2026-12-05T06:17:04.7759741Z   [ref     |boundary      |survived     ] L 2659 [_read_consensus_push] >->>=                        | if pos + 2 > len(script):
+2026-12-05T06:17:04.7760134Z   [ref     |boundary      |survived     ] L 2664 [_read_consensus_push] <=-><                        | return (script[pos:end], end) if end <= len(script) else None
+2026-12-05T06:17:04.7760552Z   [ref     |boundary      |survived     ] L 2666 [_read_consensus_push] >->>=                        | if pos + 4 > len(script):
+2026-12-05T06:17:04.7761018Z   [ref     |boundary      |survived     ] L 2671 [_read_consensus_push] <=-><                        | return (script[pos:end], end) if end <= len(script) else None
+2026-12-05T06:17:04.7761418Z   [ref     |boundary      |survived     ] L 2708 [parse_name_output_raw] >->>=                        | if len(args) > want_args:
+2026-12-05T06:17:04.7761803Z   [ref     |boundary      |survived     ] L 2765 [parse_name_output] >->>=                        | if len(name) > 255 or len(rand) > 20 or len(val) > 1023:
+2026-12-05T06:17:04.7762209Z   [ref     |boundary      |exception    ] L 2765 [parse_name_output] >->>=                        | if len(name) > 255 or len(rand) > 20 or len(val) > 1023:
+2026-12-05T06:17:04.7762618Z   [ref     |boundary      |survived     ] L 2765 [parse_name_output] >->>=                        | if len(name) > 255 or len(rand) > 20 or len(val) > 1023:
+2026-12-05T06:17:04.7763001Z   [ref     |boundary      |survived     ] L 2774 [parse_name_output] >->>=                        | if len(name) > 255 or len(val) > 1023:
+2026-12-05T06:17:04.7763486Z   [ref     |boundary      |survived     ] L 2774 [parse_name_output] >->>=                        | if len(name) > 255 or len(val) > 1023:
+2026-12-05T06:17:04.7763853Z   [ref     |boundary      |survived     ] L 2863 [encode_opreturn] <=-><                        | or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)
+2026-12-05T06:17:04.7764218Z   [ref     |boundary      |survived     ] L 2863 [encode_opreturn] <=-><                        | or not (0 <= h_c <= 0xFFFFFFFFFFFFFFFF)
+2026-12-05T06:17:04.7764576Z   [ref     |boundary      |survived     ] L 2886 [encode_opreturn] <=-><                        | or not (0 <= reg_vout <= 0xFFFFFFFF)
+2026-12-05T06:17:04.7764929Z   [ref     |boundary      |survived     ] L 2886 [encode_opreturn] <=-><                        | or not (0 <= reg_vout <= 0xFFFFFFFF)
+2026-12-05T06:17:04.7765283Z   [ref     |boundary      |survived     ] L 2902 [encode_opreturn] <=-><                        | or not (0 <= b2_reg_vout <= 0xFFFFFFFF)
+2026-12-05T06:17:04.7765640Z   [ref     |boundary      |survived     ] L 2902 [encode_opreturn] <=-><                        | or not (0 <= b2_reg_vout <= 0xFFFFFFFF)
+2026-12-05T06:17:04.7765997Z   [ref     |boundary      |survived     ] L 2905 [encode_opreturn] <=-><                        | or not (0 <= delay_blocks <= 0xFFFFFFFF)
+2026-12-05T06:17:04.7766356Z   [ref     |boundary      |survived     ] L 2905 [encode_opreturn] <=-><                        | or not (0 <= delay_blocks <= 0xFFFFFFFF)
+2026-12-05T06:17:04.7766798Z   [ref     |boundary      |survived     ] L 2996 [is_slnk_opreturn] >=->>                        | return len(script) >= 6 and script[0] == 0x6A and script[1] == 0x05 and script[2:6] == SLNK_MAGIC
+2026-12-05T06:17:04.7767374Z   [ref     |boundary      |exception    ] L 3011 [decode_opreturn_with_criticality] <-><=                        | if len(script) < 9 or len(script) > 83 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
+2026-12-05T06:17:04.7768017Z   [ref     |boundary      |survived     ] L 3011 [decode_opreturn_with_criticality] >->>=                        | if len(script) < 9 or len(script) > 83 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
+2026-12-05T06:17:04.7768523Z   [ref     |boundary      |exception    ] L 3022 [decode_opreturn_with_criticality] <=-><                        | if 0x15 <= action <= 0x1F:
+2026-12-05T06:17:04.7768928Z   [ref     |boundary      |exception    ] L 3024 [decode_opreturn_with_criticality] <=-><                        | if 0x20 <= action <= 0x2F:
+2026-12-05T06:17:04.7769305Z   [ref     |boundary      |exception    ] L 3066 [build_merkle_tree] <-><=                        | if i + 1 < len(cur):
+2026-12-05T06:17:04.7769650Z   [ref     |boundary      |exception    ] L 3080 [build_merkle_tree] <-><=                        | if pos + 1 < len(lvl):
+2026-12-05T06:17:04.7770041Z   [ref     |boundary      |survived     ] L 3156 [build_salted_set_merkle] <=-><                        | if not isinstance(entries, list) or not (1 <= depth <= 60):
+2026-12-05T06:17:04.7770482Z   [ref     |boundary      |survived     ] L 3156 [build_salted_set_merkle] <=-><                        | if not isinstance(entries, list) or not (1 <= depth <= 60):
+2026-12-05T06:17:04.7771017Z   [ref     |boundary      |survived     ] L 3162 [build_salted_set_merkle] >->>=                        | if len(entries) > max_slots:
+2026-12-05T06:17:04.7771425Z   [ref     |boundary      |survived     ] L 3239 [validate_predicate] <=-><                        | if not isinstance(val, list) or not (1 <= len(val) <= 256):
+2026-12-05T06:17:04.7771841Z   [ref     |boundary      |survived     ] L 3245 [validate_predicate] <=-><                        | return isinstance(val, str) and 1 <= len(val) <= 512
+2026-12-05T06:17:04.7772251Z   [ref     |boundary      |survived     ] L 3245 [validate_predicate] <=-><                        | return isinstance(val, str) and 1 <= len(val) <= 512
+2026-12-05T06:17:04.7772804Z   [ref     |boundary      |survived     ] L 3252 [validate_predicate] <=-><                        | return 0 <= lo <= hi <= MAX_UINT64
+2026-12-05T06:17:04.7773168Z   [ref     |boundary      |survived     ] L 3252 [validate_predicate] <=-><                        | return 0 <= lo <= hi <= MAX_UINT64
+2026-12-05T06:17:04.7773527Z   [ref     |boundary      |survived     ] L 3279 [match_predicate] <=-><                        | return int(val[0]) <= v <= int(val[1])
+2026-12-05T06:17:04.7773888Z   [ref     |boundary      |survived     ] L 3329 [narrows_predicate] <=-><                        | return plo <= clo <= chi <= phi
+2026-12-05T06:17:04.7774246Z   [ref     |boundary      |survived     ] L 3329 [narrows_predicate] <=-><                        | return plo <= clo <= chi <= phi
+2026-12-05T06:17:04.7774603Z   [ref     |boundary      |survived     ] L 3329 [narrows_predicate] <=-><                        | return plo <= clo <= chi <= phi
+2026-12-05T06:17:04.7775052Z   [ref     |boundary      |survived     ] L 3331 [narrows_predicate] <=-><                        | return isinstance(cval, str) and bool(UINT64_STR_RE.match(cval)) and plo <= int(cval) <= phi
+2026-12-05T06:17:04.7775586Z   [ref     |boundary      |survived     ] L 3331 [narrows_predicate] <=-><                        | return isinstance(cval, str) and bool(UINT64_STR_RE.match(cval)) and plo <= int(cval) <= phi
+2026-12-05T06:17:04.7776098Z   [ref     |boundary      |survived     ] L 3333 [narrows_predicate] <=-><                        | return all(bool(UINT64_STR_RE.match(v)) and plo <= int(v) <= phi for v in cval)
+2026-12-05T06:17:04.7776583Z   [ref     |boundary      |survived     ] L 3333 [narrows_predicate] <=-><                        | return all(bool(UINT64_STR_RE.match(v)) and plo <= int(v) <= phi for v in cval)
+2026-12-05T06:17:04.7777022Z   [ref     |boundary      |survived     ] L 3369 [check_whole_parent_budget_r85] >->>=                        | if totals[key] > MAX_UINT64:
+2026-12-05T06:17:04.7777475Z   [ref     |boundary      |survived     ] L 3388 [check_disjoint_ranges_r86] <=-><                        | if not isinstance(cnt, int) or isinstance(cnt, bool) or not (1 <= cnt <= 2048):
+2026-12-05T06:17:04.7777945Z   [ref     |boundary      |survived     ] L 3390 [check_disjoint_ranges_r86] >->>=                        | if r["first"] < 0 or r["first"] + cnt > 0x100000000:
+2026-12-05T06:17:04.7778380Z   [ref     |boundary      |survived     ] L 3398 [check_disjoint_ranges_r86] >->>=                        | if r["stop_first"] < 0 or r["stop_first"] + cnt > 0x100000000:
+2026-12-05T06:17:04.7778829Z   [ref     |boundary      |survived     ] L 3458 [check_guardian_policy_integers] <=-><                        | if not (1 <= num <= den <= 8) or not (1 <= mn <= rev_size):
+2026-12-05T06:17:04.7779306Z   [ref     |boundary      |survived     ] L 3532 [check_guardian_policy_consistency] <-><=                        | if not isinstance(nvv, int) or isinstance(nvv, bool) or nvv < 0:
+2026-12-05T06:17:04.7779704Z   [ref     |boundary      |exception    ] L 3702 [ckpt_leaf] <-><=                        | if seq < 1:
+2026-12-05T06:17:04.7780046Z   [ref     |boundary      |survived     ] L 3732 [rfc9162_inclusion_proof] <=-><                        | if not (0 <= leaf_index < n):
+2026-12-05T06:17:04.7780415Z   [ref     |boundary      |survived     ] L 3732 [rfc9162_inclusion_proof] <-><=                        | if not (0 <= leaf_index < n):
+2026-12-05T06:17:04.7780749Z   [ref     |boundary      |survived     ] L 3740 [_path] <-><=                        | if m < p:
+2026-12-05T06:17:04.7781176Z   [ref     |boundary      |survived     ] L 3767 [rfc9162_verify_inclusion] <-><=                        | or not (0 <= leaf_index < tree_size)
+2026-12-05T06:17:04.7781555Z   [ref     |boundary      |survived     ] L 3768 [rfc9162_verify_inclusion] >->>=                        | or len(hashes) > 64
+2026-12-05T06:17:04.7781910Z   [ref     |boundary      |survived     ] L 3847 [rfc9162_consistency_proof] <-><=                        | or first < 0
+2026-12-05T06:17:04.7782476Z   [ref     |boundary      |survived     ] L 3848 [rfc9162_consistency_proof] <-><=                        | or second < first
+2026-12-05T06:17:04.7782850Z   [ref     |boundary      |exception    ] L 3849 [rfc9162_consistency_proof] >->>=                        | or second > len(leaves)
+2026-12-05T06:17:04.7783189Z   [ref     |boundary      |exception    ] L 3860 [_subproof] <=-><                        | if m <= k:
+2026-12-05T06:17:04.7783516Z   [ref     |boundary      |survived     ] L 3884 [rfc9162_verify_consistency] <-><=                        | or first < 0
+2026-12-05T06:17:04.7783875Z   [ref     |boundary      |survived     ] L 3885 [rfc9162_verify_consistency] <-><=                        | or second < first
+2026-12-05T06:17:04.7784241Z   [ref     |boundary      |survived     ] L 3891 [rfc9162_verify_consistency] >->>=                        | or len(hashes) > 64
+2026-12-05T06:17:04.7784597Z   [ref     |boundary      |survived     ] L 4071 [parse_bip66_der_sig] <-><=                        | if n < 9 or n > 73:
+2026-12-05T06:17:04.7784936Z   [ref     |boundary      |survived     ] L 4071 [parse_bip66_der_sig] >->>=                        | if n < 9 or n > 73:
+2026-12-05T06:17:04.7785288Z   [ref     |boundary      |survived     ] L 4078 [parse_bip66_der_sig] >->>=                        | if len_r == 0 or 8 + len_r > n:
+2026-12-05T06:17:04.7785677Z   [ref     |boundary      |survived     ] L 4083 [parse_bip66_der_sig] >->>=                        | if len_r > 1 and r_bytes[0] == 0x00 and not (r_bytes[1] & 0x80):
+2026-12-05T06:17:04.7786101Z   [ref     |boundary      |survived     ] L 4094 [parse_bip66_der_sig] >->>=                        | if len_s > 1 and s_bytes[0] == 0x00 and not (s_bytes[1] & 0x80):
+2026-12-05T06:17:04.7786496Z   [ref     |boundary      |survived     ] L 4098 [parse_bip66_der_sig] <=-><                        | if not (1 <= r < _N and 1 <= s < _N):
+2026-12-05T06:17:04.7786862Z   [ref     |boundary      |survived     ] L 4098 [parse_bip66_der_sig] <-><=                        | if not (1 <= r < _N and 1 <= s < _N):
+2026-12-05T06:17:04.7787227Z   [ref     |boundary      |survived     ] L 4098 [parse_bip66_der_sig] <=-><                        | if not (1 <= r < _N and 1 <= s < _N):
+2026-12-05T06:17:04.7787589Z   [ref     |boundary      |survived     ] L 4098 [parse_bip66_der_sig] <-><=                        | if not (1 <= r < _N and 1 <= s < _N):
+2026-12-05T06:17:04.7787923Z   [ref     |boundary      |survived     ] L 4145 [_read_varint] <-><=                        | if b0 < 0xFD:
+2026-12-05T06:17:04.7788235Z   [ref     |boundary      |survived     ] L 4148 [_read_varint] >->>=                        | if off + 3 > len(buf):
+2026-12-05T06:17:04.7788547Z   [ref     |boundary      |survived     ] L 4151 [_read_varint] <-><=                        | if val < 0xFD:
+2026-12-05T06:17:04.7788857Z   [ref     |boundary      |survived     ] L 4155 [_read_varint] >->>=                        | if off + 5 > len(buf):
+2026-12-05T06:17:04.7789170Z   [ref     |boundary      |survived     ] L 4158 [_read_varint] <=-><                        | if val <= 0xFFFF:
+2026-12-05T06:17:04.7789488Z   [ref     |boundary      |survived     ] L 4161 [_read_varint] >->>=                        | if off + 9 > len(buf):
+2026-12-05T06:17:04.7789804Z   [ref     |boundary      |survived     ] L 4164 [_read_varint] <=-><                        | if val <= 0xFFFFFFFF:
+2026-12-05T06:17:04.7790119Z   [ref     |boundary      |survived     ] L 4170 [_encode_varint] <-><=                        | if n < 0xFD:
+2026-12-05T06:17:04.7790430Z   [ref     |boundary      |survived     ] L 4172 [_encode_varint] <=-><                        | if n <= 0xFFFF:
+2026-12-05T06:17:04.7790747Z   [ref     |boundary      |survived     ] L 4174 [_encode_varint] <=-><                        | if n <= 0xFFFFFFFF:
+2026-12-05T06:17:04.7791145Z   [ref     |boundary      |survived     ] L 4181 [parse_raw_tx] <-><=                        | if len(raw) < 51:
+2026-12-05T06:17:04.7791472Z   [ref     |boundary      |survived     ] L 4197 [parse_raw_tx] >->>=                        | if off + 46 > len(raw):
+2026-12-05T06:17:04.7791969Z   [ref     |boundary      |survived     ] L 4203 [parse_raw_tx] >->>=                        | if off + ss_len + 9 > len(raw):
+2026-12-05T06:17:04.7792299Z   [ref     |boundary      |survived     ] L 4222 [parse_raw_tx] >->>=                        | if off + 13 > len(raw):
+2026-12-05T06:17:04.7792673Z   [ref     |boundary      |survived     ] L 4303 [compute_bip143_sighash] <-><=                        | elif base_type == 0x03 and in_idx < len(tx["vout"]):
+2026-12-05T06:17:04.7793173Z   [ref     |boundary      |survived     ] L 4391 [verify_segwit_name_update_proof] >->>=                        | or not isinstance(tx_hex, str) or len(tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(tx_hex)
+2026-12-05T06:17:04.7793769Z   [ref     |boundary      |survived     ] L 4392 [verify_segwit_name_update_proof] >->>=                        | or not isinstance(prev_tx_hex, str) or len(prev_tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(prev_tx_hex)
+2026-12-05T06:17:04.7794381Z   [ref     |boundary      |survived     ] L 4393 [verify_segwit_name_update_proof] >->>=                        | or not isinstance(cb_tx_hex, str) or len(cb_tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(cb_tx_hex)
+2026-12-05T06:17:04.7794986Z   [ref     |boundary      |survived     ] L 4424 [verify_segwit_name_update_proof] <=-><                        | if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx["t
+2026-12-05T06:17:04.7795509Z   [ref     |boundary      |survived     ] L 4501 [verify_segwit_name_update_proof] >->>=                        | if len(nb_o) > 255 or len(vb_o) > 1023:
+2026-12-05T06:17:04.7795926Z   [ref     |boundary      |survived     ] L 4501 [verify_segwit_name_update_proof] >->>=                        | if len(nb_o) > 255 or len(vb_o) > 1023:
+2026-12-05T06:17:04.7796359Z   [ref     |boundary      |survived     ] L 4628 [_verify_p2wsh_multisig_witness] <-><=                        | if len(wit) < 2 or sha256(wit[-1]).hex() != reg_spk[4:]:
+2026-12-05T06:17:04.7796874Z   [ref     |boundary      |survived     ] L 4700 [verify_legacy_firstupdate_proof] >->>=                        | or not isinstance(tx_hex, str) or len(tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(tx_hex)
+2026-12-05T06:17:04.7797469Z   [ref     |boundary      |survived     ] L 4701 [verify_legacy_firstupdate_proof] >->>=                        | or not isinstance(prev_tx_hex, str) or len(prev_tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(prev_tx_hex)
+2026-12-05T06:17:04.7798079Z   [ref     |boundary      |survived     ] L 4702 [verify_legacy_firstupdate_proof] >->>=                        | or not isinstance(cb_tx_hex, str) or len(cb_tx_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(cb_tx_hex)
+2026-12-05T06:17:04.7798681Z   [ref     |boundary      |survived     ] L 4731 [verify_legacy_firstupdate_proof] <=-><                        | if not isinstance(cb_branch, list) or not (1 <= len(cb_branch) <= 32) or not verify_btc_merkle_branch(cb_tx["t
+2026-12-05T06:17:04.7799246Z   [ref     |boundary      |survived     ] L 4764 [verify_legacy_firstupdate_proof] >->>=                        | if len(nb_o) > 255 or len(pn_raw["rand_bytes"]) > 20 or len(vb_o) > 1023:
+2026-12-05T06:17:04.7799748Z   [ref     |boundary      |survived     ] L 4764 [verify_legacy_firstupdate_proof] >->>=                        | if len(nb_o) > 255 or len(pn_raw["rand_bytes"]) > 20 or len(vb_o) > 1023:
+2026-12-05T06:17:04.7800279Z   [ref     |boundary      |survived     ] L 4840 [namecoin_retarget_ancestor_height] >=->>                        | n_blocks_back = 2016 if ((height - 1) >= auxpow_start and height > 2016) else 2015
+2026-12-05T06:17:04.7800818Z   [ref     |boundary      |survived     ] L 4840 [namecoin_retarget_ancestor_height] >->>=                        | n_blocks_back = 2016 if ((height - 1) >= auxpow_start and height > 2016) else 2015
+2026-12-05T06:17:04.7801318Z   [ref     |boundary      |survived     ] L 4855 [target_to_bits] <=-><                        | if target <= 0:
+2026-12-05T06:17:04.7801889Z   [ref     |boundary      |survived     ] L 4915 [_check_namecoin_version_rules] >=->>                        | if legacy_before != -1 and (height is None or height >= legacy_before):
+2026-12-05T06:17:04.7802357Z   [ref     |boundary      |survived     ] L 4928 [_check_namecoin_version_rules] >=->>                        | if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:
+2026-12-05T06:17:04.7802796Z   [ref     |boundary      |survived     ] L 4928 [_check_namecoin_version_rules] <-><=                        | if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:
+2026-12-05T06:17:04.7803225Z   [ref     |boundary      |survived     ] L 4931 [_check_namecoin_version_rules] >=->>                        | if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:
+2026-12-05T06:17:04.7803654Z   [ref     |boundary      |survived     ] L 4931 [_check_namecoin_version_rules] <-><=                        | if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:
+2026-12-05T06:17:04.7804070Z   [ref     |boundary      |survived     ] L 4934 [_check_namecoin_version_rules] >=->>                        | if height >= 1 and base_ver < 4:
+2026-12-05T06:17:04.7804486Z   [ref     |boundary      |survived     ] L 4937 [_check_namecoin_version_rules] >=->>                        | if height >= 1 and not is_legacy and base_ver < 1:
+2026-12-05T06:17:04.7804910Z   [ref     |boundary      |survived     ] L 4937 [_check_namecoin_version_rules] <-><=                        | if height >= 1 and not is_legacy and base_ver < 1:
+2026-12-05T06:17:04.7805301Z   [ref     |boundary      |survived     ] L 4943 [_pow_meets_target] <=-><                        | return hash_int <= target
+2026-12-05T06:17:04.7805678Z   [ref     |boundary      |survived     ] L 4950 [_height_allows_auxpow] >=->>                        | return height is None or height >= auxpow_start
+2026-12-05T06:17:04.7806118Z   [ref     |boundary      |survived     ] L 4964 [check_namecoin_bip94_timewarp] >->>=                        | if network == "regtest" and height > 0 and height % 2016 == 0:
+2026-12-05T06:17:04.7806587Z   [ref     |boundary      |survived     ] L 4965 [check_namecoin_bip94_timewarp] >=->>                        | return ntime >= prev_ntime - BIP94_MAX_TIMEWARP_SECONDS
+2026-12-05T06:17:04.7807091Z   [ref     |boundary      |survived     ] L 5008 [verify_namecoin_auxpow] >->>=                        | or not isinstance(pcb_hex, str) or len(pcb_hex) > 2000070 or not HEX_EVEN_LOWER_RE.match(pcb_hex)
+2026-12-05T06:17:04.7807585Z   [ref     |boundary      |survived     ] L 5023 [verify_namecoin_auxpow] >->>=                        | if not isinstance(cb_br_ap, list) or len(cb_br_ap) > 1024:
+2026-12-05T06:17:04.7808099Z   [ref     |boundary      |survived     ] L 5030 [verify_namecoin_auxpow] >->>=                        | if not isinstance(chain_branch, list) or len(chain_branch) > 30 or merkle_size != (1 << len(chain_branch)):
+2026-12-05T06:17:04.7808564Z   [ref     |boundary      |survived     ] L 5046 [verify_namecoin_auxpow] <-><=                        | if pc < 0:
+2026-12-05T06:17:04.7808912Z   [ref     |boundary      |survived     ] L 5049 [verify_namecoin_auxpow] >=->>                        | if mpos >= 0:
+2026-12-05T06:17:04.7809253Z   [ref     |boundary      |survived     ] L 5053 [verify_namecoin_auxpow] >->>=                        | elif pc > 20:
+2026-12-05T06:17:04.7809598Z   [ref     |boundary      |survived     ] L 5147 [_bech32_convertbits] >=->>                        | while bits >= tobits:
+2026-12-05T06:17:04.7809985Z   [ref     |boundary      |survived     ] L 5153 [_bech32_convertbits] >=->>                        | elif bits >= frombits or ((acc << (tobits - bits)) & maxv):
+2026-12-05T06:17:04.7810501Z   [ref     |boundary      |survived     ] L 5233 [_validate_authority_uri] >->>=                        | if not isinstance(uri, str) or not uri.startswith(prefix) or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E
+2026-12-05T06:17:04.7811122Z   [ref     |boundary      |survived     ] L 5266 [_validate_nostr_nip19] >->>=                        | if pos + 2 > len(raw):
+2026-12-05T06:17:04.7811658Z   [ref     |boundary      |survived     ] L 5271 [_validate_nostr_nip19] >->>=                        | if pos + tlv_l > len(raw):
+2026-12-05T06:17:04.7812121Z   [ref     |boundary      |survived     ] L 5309 [validate_locator_uri] >->>=                        | if not isinstance(uri, str) or ":" not in uri or len(uri) > 512 or any(not (0x21 <= ord(c) <= 0x7E) for c in u
+2026-12-05T06:17:04.7812718Z   [ref     |logic         |survived     ] L  166 [pii_disclosure_digest] and->or                      | if not (isinstance(holder, str) and holder and isinstance(recipient, str) and recipient and isinstance(vault, 
+2026-12-05T06:17:04.7813330Z   [ref     |logic         |survived     ] L  166 [pii_disclosure_digest] and->or                      | if not (isinstance(holder, str) and holder and isinstance(recipient, str) and recipient and isinstance(vault, 
+2026-12-05T06:17:04.7813938Z   [ref     |logic         |survived     ] L  166 [pii_disclosure_digest] and->or                      | if not (isinstance(holder, str) and holder and isinstance(recipient, str) and recipient and isinstance(vault, 
+2026-12-05T06:17:04.7814499Z   [ref     |logic         |survived     ] L  171 [pii_disclosure_digest] or->and                      | if not isinstance(k, str) or not k or not isinstance(v, str) or not HEX64_RE.match(v):
+2026-12-05T06:17:04.7814960Z   [ref     |logic         |survived     ] L  185 [journal_commit_init] or->and                      | if not isinstance(network, str) or not network:
+2026-12-05T06:17:04.7815335Z   [ref     |logic         |survived     ] L  318 [_jcs_serialize] or->and                      | if val < 0 or val > MAX_UINT53:
+2026-12-05T06:17:04.7815702Z   [ref     |logic         |survived     ] L  443 [_is_malformed_number_error] or->and                      | if pos < 0 or pos >= len(text):
+2026-12-05T06:17:04.7816157Z   [ref     |logic         |survived     ] L  451 [_is_malformed_number_error] and->or                      | if prev == "0" and ch in _ASCII_DIGITS and (prev2 in _VALUE_DELIMS or prev2 == "-"):
+2026-12-05T06:17:04.7816673Z   [ref     |logic         |survived     ] L  451 [_is_malformed_number_error] and->or                      | if prev == "0" and ch in _ASCII_DIGITS and (prev2 in _VALUE_DELIMS or prev2 == "-"):
+2026-12-05T06:17:04.7817178Z   [ref     |logic         |survived     ] L  451 [_is_malformed_number_error] or->and                      | if prev == "0" and ch in _ASCII_DIGITS and (prev2 in _VALUE_DELIMS or prev2 == "-"):
+2026-12-05T06:17:04.7817714Z   [ref     |logic         |survived     ] L  454 [_is_malformed_number_error] and->or                      | if ch == "+" and (nxt in _ASCII_DIGITS or (nxt == "." and nxt2 in _ASCII_DIGITS)) and prev in _VALUE_DELIMS:
+2026-12-05T06:17:04.7818283Z   [ref     |logic         |survived     ] L  454 [_is_malformed_number_error] or->and                      | if ch == "+" and (nxt in _ASCII_DIGITS or (nxt == "." and nxt2 in _ASCII_DIGITS)) and prev in _VALUE_DELIMS:
+2026-12-05T06:17:04.7818855Z   [ref     |logic         |survived     ] L  454 [_is_malformed_number_error] and->or                      | if ch == "+" and (nxt in _ASCII_DIGITS or (nxt == "." and nxt2 in _ASCII_DIGITS)) and prev in _VALUE_DELIMS:
+2026-12-05T06:17:04.7819534Z   [ref     |logic         |survived     ] L  454 [_is_malformed_number_error] and->or                      | if ch == "+" and (nxt in _ASCII_DIGITS or (nxt == "." and nxt2 in _ASCII_DIGITS)) and prev in _VALUE_DELIMS:
+2026-12-05T06:17:04.7820349Z   [ref     |logic         |survived     ] L  457 [_is_malformed_number_error] and->or                      | if ch == "." and nxt in _ASCII_DIGITS and (prev in _VALUE_DELIMS or prev == "-"):
+2026-12-05T06:17:04.7821056Z   [ref     |logic         |survived     ] L  457 [_is_malformed_number_error] and->or                      | if ch == "." and nxt in _ASCII_DIGITS and (prev in _VALUE_DELIMS or prev == "-"):
+2026-12-05T06:17:04.7821648Z   [ref     |logic         |survived     ] L  457 [_is_malformed_number_error] or->and                      | if ch == "." and nxt in _ASCII_DIGITS and (prev in _VALUE_DELIMS or prev == "-"):
+2026-12-05T06:17:04.7822220Z   [ref     |logic         |survived     ] L  459 [_is_malformed_number_error] and->or                      | if ch == "-" and nxt == "." and nxt2 in _ASCII_DIGITS and prev in _VALUE_DELIMS:
+2026-12-05T06:17:04.7822704Z   [ref     |logic         |survived     ] L  459 [_is_malformed_number_error] and->or                      | if ch == "-" and nxt == "." and nxt2 in _ASCII_DIGITS and prev in _VALUE_DELIMS:
+2026-12-05T06:17:04.7823191Z   [ref     |logic         |survived     ] L  459 [_is_malformed_number_error] and->or                      | if ch == "-" and nxt == "." and nxt2 in _ASCII_DIGITS and prev in _VALUE_DELIMS:
+2026-12-05T06:17:04.7823655Z   [ref     |logic         |survived     ] L  462 [_is_malformed_number_error] and->or                      | if ch == "." and prev in _ASCII_DIGITS and nxt in _ASCII_DIGITS:
+2026-12-05T06:17:04.7824114Z   [ref     |logic         |survived     ] L  462 [_is_malformed_number_error] and->or                      | if ch == "." and prev in _ASCII_DIGITS and nxt in _ASCII_DIGITS:
+2026-12-05T06:17:04.7824579Z   [ref     |logic         |survived     ] L  465 [_is_malformed_number_error] and->or                      | if ch == "." and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS):
+2026-12-05T06:17:04.7825061Z   [ref     |logic         |survived     ] L  465 [_is_malformed_number_error] and->or                      | if ch == "." and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS):
+2026-12-05T06:17:04.7825543Z   [ref     |logic         |survived     ] L  465 [_is_malformed_number_error] or->and                      | if ch == "." and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS):
+2026-12-05T06:17:04.7826011Z   [ref     |logic         |survived     ] L  467 [_is_malformed_number_error] and->or                      | if prev == "." and prev2 in _ASCII_DIGITS and ch in _END_DELIMS:
+2026-12-05T06:17:04.7826473Z   [ref     |logic         |survived     ] L  467 [_is_malformed_number_error] and->or                      | if prev == "." and prev2 in _ASCII_DIGITS and ch in _END_DELIMS:
+2026-12-05T06:17:04.7826988Z   [ref     |logic         |survived     ] L  470 [_is_malformed_number_error] and->or                      | if ch in ("e", "E") and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS or (nxt in ("+", "-") and (
+2026-12-05T06:17:04.7827566Z   [ref     |logic         |survived     ] L  470 [_is_malformed_number_error] and->or                      | if ch in ("e", "E") and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS or (nxt in ("+", "-") and (
+2026-12-05T06:17:04.7828132Z   [ref     |logic         |survived     ] L  470 [_is_malformed_number_error] or->and                      | if ch in ("e", "E") and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS or (nxt in ("+", "-") and (
+2026-12-05T06:17:04.7828700Z   [ref     |logic         |survived     ] L  470 [_is_malformed_number_error] or->and                      | if ch in ("e", "E") and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS or (nxt in ("+", "-") and (
+2026-12-05T06:17:04.7829270Z   [ref     |logic         |survived     ] L  470 [_is_malformed_number_error] and->or                      | if ch in ("e", "E") and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS or (nxt in ("+", "-") and (
+2026-12-05T06:17:04.7829837Z   [ref     |logic         |survived     ] L  470 [_is_malformed_number_error] or->and                      | if ch in ("e", "E") and prev in _ASCII_DIGITS and (nxt == "" or nxt in _END_DELIMS or (nxt in ("+", "-") and (
+2026-12-05T06:17:04.7830354Z   [ref     |logic         |survived     ] L  472 [_is_malformed_number_error] and->or                      | if prev in ("e", "E") and prev2 in _ASCII_DIGITS and ch in _END_DELIMS:
+2026-12-05T06:17:04.7830820Z   [ref     |logic         |survived     ] L  472 [_is_malformed_number_error] and->or                      | if prev in ("e", "E") and prev2 in _ASCII_DIGITS and ch in _END_DELIMS:
+2026-12-05T06:17:04.7831526Z   [ref     |logic         |survived     ] L  507 [_sanitize_malformed_numbers_for_scan] and->or                      | if ch in _NUM_TOKEN_CHARS and prev in _VALUE_DELIMS:
+2026-12-05T06:17:04.7832018Z   [ref     |logic         |survived     ] L  516 [_sanitize_malformed_numbers_for_scan] and->or                      | if (nxt == "" or nxt in _END_DELIMS) and any(d in _ASCII_DIGITS for d in tok):
+2026-12-05T06:17:04.7832531Z   [ref     |logic         |exception    ] L  549 [jcs_validate] or->and                      | if raw.startswith(b"\xef\xbb\xbf") or not text or text[0] != "{" or text[-1] in " \t\r\n":
+2026-12-05T06:17:04.7833033Z   [ref     |logic         |exception    ] L  580 [parse_int] or->and                      | if len(s) > 16 or not all(c in _ASCII_DIGITS for c in s) or (len(s) == 16 and s > MAX_UINT53_STR):
+2026-12-05T06:17:04.7833532Z   [ref     |logic         |exception    ] L  580 [parse_int] or->and                      | if len(s) > 16 or not all(c in _ASCII_DIGITS for c in s) or (len(s) == 16 and s > MAX_UINT53_STR):
+2026-12-05T06:17:04.7833947Z   [ref     |logic         |survived     ] L  646 [_jac_double] or->and                      | if y1 == 0 or z1 == 0:
+2026-12-05T06:17:04.7834316Z   [ref     |logic         |survived     ] L  780 [schnorr_sign] or->and                      | if len(msg32) != 32 or len(privkey) != 32 or len(aux_rand) != 32:
+2026-12-05T06:17:04.7834733Z   [ref     |logic         |survived     ] L  780 [schnorr_sign] or->and                      | if len(msg32) != 32 or len(privkey) != 32 or len(aux_rand) != 32:
+2026-12-05T06:17:04.7835158Z   [ref     |logic         |survived     ] L  806 [schnorr_verify] or->and                      | if not HEX64_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
+2026-12-05T06:17:04.7835573Z   [ref     |logic         |survived     ] L  921 [_ed_is_identity] and->or                      | return x % _ED_P == 0 and (y - z) % _ED_P == 0
+2026-12-05T06:17:04.7835987Z   [ref     |logic         |survived     ] L  990 [ed25519_verify] or->and                      | if not HEX64_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
+2026-12-05T06:17:04.7836469Z   [ref     |logic         |survived     ] L 1005 [ed25519_verify] and->or                      | return (lhs[0] * rhs[2] - rhs[0] * lhs[2]) % _ED_P == 0 and (lhs[1] * rhs[2] - rhs[1] * lhs[2]) % _ED_P == 0
+2026-12-05T06:17:04.7836898Z   [ref     |logic         |survived     ] L 1043 [_p256_jac_double] or->and                      | if y1 == 0 or z1 == 0:
+2026-12-05T06:17:04.7837252Z   [ref     |logic         |survived     ] L 1182 [p256_sign_low_s] or->and                      | if len(msg32) != 32 or len(privkey) != 32:
+2026-12-05T06:17:04.7837677Z   [ref     |logic         |survived     ] L 1203 [p256_verify_low_s] or->and                      | if not HEX66_COMPRESSED_RE.match(pubkey_hex) or not HEX128_RE.match(sig_hex):
+2026-12-05T06:17:04.7838104Z   [ref     |logic         |survived     ] L 1233 [p256_der_to_raw_low_s] or->and                      | if ln == 0 or pos + ln > len(der_sig):
+2026-12-05T06:17:04.7838518Z   [ref     |logic         |survived     ] L 1237 [p256_der_to_raw_low_s] or->and                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+2026-12-05T06:17:04.7838952Z   [ref     |logic         |survived     ] L 1237 [p256_der_to_raw_low_s] and->or                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+2026-12-05T06:17:04.7839385Z   [ref     |logic         |survived     ] L 1237 [p256_der_to_raw_low_s] and->or                      | if (b[0] & 0x80) != 0 or (ln > 1 and b[0] == 0x00 and (b[1] & 0x80) == 0):
+2026-12-05T06:17:04.7839784Z   [ref     |logic         |survived     ] L 1303 [_cbor_numeric_int_key] and->or                      | if major == 6 and ai in (2, 3):
+2026-12-05T06:17:04.7840156Z   [ref     |logic         |survived     ] L 1308 [_cbor_numeric_int_key] and->or                      | if major == 7 and ai in (25, 26, 27):
+2026-12-05T06:17:04.7840651Z   [ref     |logic         |survived     ] L 1311 [_cbor_numeric_int_key] and->or                      | if math.isfinite(f) and f.is_integer():
+2026-12-05T06:17:04.7841093Z   [ref     |logic         |survived     ] L 1353 [_cbor_consume_item] or->and                      | or (ai == 26 and val < 65536)
+2026-12-05T06:17:04.7841444Z   [ref     |logic         |survived     ] L 1354 [_cbor_consume_item] or->and                      | or (ai == 27 and val < 4294967296)
+2026-12-05T06:17:04.7841812Z   [ref     |logic         |survived     ] L 1427 [_cbor_consume_item] and->or                      | if math.isnan(f16) and raw_f != b"\x7e\x00":
+2026-12-05T06:17:04.7842188Z   [ref     |logic         |survived     ] L 1432 [_cbor_consume_item] or->and                      | if math.isnan(f32) or math.isinf(f32):
+2026-12-05T06:17:04.7842554Z   [ref     |logic         |survived     ] L 1443 [_cbor_consume_item] or->and                      | if math.isnan(f64) or math.isinf(f64):
+2026-12-05T06:17:04.7842981Z   [ref     |logic         |survived     ] L 1492 [_parse_webauthn_origin_tuple] and->or                      | elif allow_http_localhost and origin.startswith("http://"):
+2026-12-05T06:17:04.7843476Z   [ref     |logic         |survived     ] L 1503 [_parse_webauthn_origin_tuple] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+2026-12-05T06:17:04.7843988Z   [ref     |logic         |survived     ] L 1503 [_parse_webauthn_origin_tuple] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+2026-12-05T06:17:04.7844510Z   [ref     |logic         |survived     ] L 1535 [_expected_host_matches_origin] or->and                      | if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith("0"):
+2026-12-05T06:17:04.7845044Z   [ref     |logic         |survived     ] L 1535 [_expected_host_matches_origin] or->and                      | if not eh_port_s.isascii() or not eh_port_s.isdigit() or eh_port_s.startswith("0"):
+2026-12-05T06:17:04.7845571Z   [ref     |logic         |survived     ] L 1556 [_is_valid_native_fido2_origin] or->and                      | if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):
+2026-12-05T06:17:04.7846070Z   [ref     |logic         |survived     ] L 1556 [_is_valid_native_fido2_origin] or->and                      | if any(ord(ch) < 0x21 or ord(ch) == 0x7F or ch.isspace() for ch in origin):
+2026-12-05T06:17:04.7846542Z   [ref     |logic         |survived     ] L 1560 [_is_valid_native_fido2_origin] or->and                      | if not rest or not _NATIVE_FIDO2_SCHEME_RE.match(scheme_l):
+2026-12-05T06:17:04.7847021Z   [ref     |logic         |survived     ] L 1579 [_fido2_origin_matches_rp_id] and->or                      | if _is_valid_native_fido2_origin(origin) and origin in allowed_origins:
+2026-12-05T06:17:04.7847523Z   [ref     |logic         |survived     ] L 1585 [_fido2_origin_matches_rp_id] and->or                      | if not (host == rp_id or (rp_id != "localhost" and host.endswith("." + rp_id))):
+2026-12-05T06:17:04.7848002Z   [ref     |logic         |survived     ] L 1599 [_ijson_str_ok] or->and                      | if 0xD800 <= cp <= 0xDFFF or 0xFDD0 <= cp <= 0xFDEF or (cp & 0xFFFE) == 0xFFFE:
+2026-12-05T06:17:04.7848472Z   [ref     |logic         |survived     ] L 1704 [fido2_verify_entry] or->and                      | if alg not in FIDO2_ALGS or len(digest32) != 32 or not is_valid_rp_id(rp_id):
+2026-12-05T06:17:04.7848949Z   [ref     |logic         |survived     ] L 1704 [fido2_verify_entry] or->and                      | if alg not in FIDO2_ALGS or len(digest32) != 32 or not is_valid_rp_id(rp_id):
+2026-12-05T06:17:04.7849371Z   [ref     |logic         |survived     ] L 1710 [fido2_verify_entry] or->and                      | or len(client_data_hex) > 4096
+2026-12-05T06:17:04.7849763Z   [ref     |logic         |survived     ] L 1711 [fido2_verify_entry] or->and                      | or not HEX_EVEN_LOWER_RE.match(authenticator_data_hex)
+2026-12-05T06:17:04.7850331Z   [ref     |logic         |survived     ] L 1712 [fido2_verify_entry] or->and                      | or not HEX_EVEN_LOWER_RE.match(client_data_hex)
+2026-12-05T06:17:04.7850802Z   [ref     |logic         |survived     ] L 1732 [fido2_verify_entry] or->and                      | if cd_obj.get("type") != "webauthn.get" or cd_obj.get("challenge") != base64url_nopad(digest32):
+2026-12-05T06:17:04.7851396Z   [ref     |logic         |survived     ] L 1929 [verify_signature_set] or->and                      | or expected_policy.get("m") != m
+2026-12-05T06:17:04.7851816Z   [ref     |logic         |survived     ] L 1988 [verify_envelope_signatures] and->or                      | if "signatures" in env and "guardian_approvals" not in env:
+2026-12-05T06:17:04.7852274Z   [ref     |logic         |survived     ] L 1999 [verify_envelope_signatures] and->or                      | if "guardian_approvals" in env and "signatures" not in env:
+2026-12-05T06:17:04.7852797Z   [ref     |logic         |survived     ] L 2001 [verify_envelope_signatures] and->or                      | obj_type == "seallink-statement/1" and payload.get("statement_kind") == "identity-link"
+2026-12-05T06:17:04.7853288Z   [ref     |logic         |survived     ] L 2075 [is_valid_branch_key_spec] and->or                      | if not (2 <= len(pks) <= 5 and 1 <= m <= len(pks)):
+2026-12-05T06:17:04.7853727Z   [ref     |logic         |survived     ] L 2079 [is_valid_branch_key_spec] and->or                      | return pks == sorted(set(pks)) and _distinct_xcoords(pks)
+2026-12-05T06:17:04.7854209Z   [ref     |logic         |survived     ] L 2206 [_parse_branch_clause] or->and                      | if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:
+2026-12-05T06:17:04.7854704Z   [ref     |logic         |survived     ] L 2206 [_parse_branch_clause] or->and                      | if not (0x52 <= n_op <= 0x55) or (n_op - 0x50) != len(pks) or ws[cur + 1] != op_multi:
+2026-12-05T06:17:04.7855248Z   [ref     |logic         |survived     ] L 2384 [extract_witness_signature_items] or->and                      | if not all(isinstance(it, str) and (it == "" or HEX_EVEN_LOWER_RE.match(it)) for it in txinwitness):
+2026-12-05T06:17:04.7855835Z   [ref     |logic         |survived     ] L 2388 [extract_witness_signature_items] and->or                      | if len(txinwitness) == 2 and not is_p2wsh_hint and is_valid_compressed_pubkey(txinwitness[1]):
+2026-12-05T06:17:04.7856378Z   [ref     |logic         |survived     ] L 2490 [compile_script_policy] and->or                      | if not (is_valid_branch_key_spec(a_spec) and is_valid_branch_key_spec(b_spec)):
+2026-12-05T06:17:04.7856819Z   [ref     |logic         |survived     ] L 2519 [compile_script_policy] and->or                      | and is_valid_branch_key_spec(arb)):
+2026-12-05T06:17:04.7857236Z   [ref     |logic         |survived     ] L 2521 [compile_script_policy] or->and                      | if [a_pk, b_pk] != sorted([a_pk, b_pk]) or a_pk[2:] == b_pk[2:]:
+2026-12-05T06:17:04.7857698Z   [ref     |logic         |survived     ] L 2555 [compile_script_policy] and->or                      | if not (is_valid_branch_key_spec(disp) and is_valid_branch_key_spec(chal)
+2026-12-05T06:17:04.7858200Z   [ref     |logic         |survived     ] L 2560 [compile_script_policy] or->and                      | if not disp_xs.isdisjoint(chal_xs) or guard[2:] in disp_xs or guard[2:] in chal_xs:
+2026-12-05T06:17:04.7858718Z   [ref     |logic         |survived     ] L 2560 [compile_script_policy] or->and                      | if not disp_xs.isdisjoint(chal_xs) or guard[2:] in disp_xs or guard[2:] in chal_xs:
+2026-12-05T06:17:04.7859145Z   [ref     |logic         |exception    ] L 2608 [_read_push] and->or                      | if op == 0x00 and allow_empty:
+2026-12-05T06:17:04.7859541Z   [ref     |logic         |survived     ] L 2757 [parse_name_output] or->and                      | if len(h20) != 20 or script[pos : pos + 1] != bytes([OP_2DROP]):
+2026-12-05T06:17:04.7860162Z   [ref     |logic         |survived     ] L 2765 [parse_name_output] or->and                      | if len(name) > 255 or len(rand) > 20 or len(val) > 1023:
+2026-12-05T06:17:04.7860589Z   [ref     |logic         |survived     ] L 2765 [parse_name_output] or->and                      | if len(name) > 255 or len(rand) > 20 or len(val) > 1023:
+2026-12-05T06:17:04.7861044Z   [ref     |logic         |survived     ] L 2774 [parse_name_output] or->and                      | if len(name) > 255 or len(val) > 1023:
+2026-12-05T06:17:04.7861493Z   [ref     |logic         |exception    ] L 2786 [parse_name_output] or->and                      | if not ((len(tail) == 22 and tail[:2] == b"\x00\x14") or (len(tail) == 34 and tail[:2] == b"\x00\x20")):
+2026-12-05T06:17:04.7861978Z   [ref     |logic         |survived     ] L 2797 [parse_name_new_prefix] or->and                      | if len(h20) != 20 or script[pos : pos + 1] != bytes([OP_2DROP]):
+2026-12-05T06:17:04.7862368Z   [ref     |logic         |survived     ] L 2864 [encode_opreturn] or->and                      | or loc_type != 0x00
+2026-12-05T06:17:04.7862752Z   [ref     |logic         |survived     ] L 2943 [decode_opreturn] or->and                      | if end != len(script) or len(payload) < 34 or payload[0] != 0x01:
+2026-12-05T06:17:04.7863152Z   [ref     |logic         |survived     ] L 2981 [decode_opreturn] and->or                      | if loc == 0x00 and len(payload) == 34:
+2026-12-05T06:17:04.7863531Z   [ref     |logic         |survived     ] L 2983 [decode_opreturn] and->or                      | if loc in _ALL_32B_LOCS and len(payload) == 66:
+2026-12-05T06:17:04.7864036Z   [ref     |logic         |survived     ] L 3011 [decode_opreturn_with_criticality] or->and                      | if len(script) < 9 or len(script) > 83 or script[0] != 0x6A or script[1] != 0x05 or script[2:6] != SLNK_MAGIC:
+2026-12-05T06:17:04.7864573Z   [ref     |logic         |survived     ] L 3018 [decode_opreturn_with_criticality] or->and                      | if end != len(script) or not payload:
+2026-12-05T06:17:04.7864997Z   [ref     |logic         |survived     ] L 3029 [decode_opreturn_with_criticality] and->or                      | if loc == 0x00 and len(payload) == 34:
+2026-12-05T06:17:04.7865430Z   [ref     |logic         |survived     ] L 3031 [decode_opreturn_with_criticality] and->or                      | if loc in _ALL_32B_LOCS and len(payload) == 66:
+2026-12-05T06:17:04.7865871Z   [ref     |logic         |survived     ] L 3156 [build_salted_set_merkle] or->and                      | if not isinstance(entries, list) or not (1 <= depth <= 60):
+2026-12-05T06:17:04.7866319Z   [ref     |logic         |survived     ] L 3287 [narrows_predicate] and->or                      | if not (validate_predicate(child) and validate_predicate(parent)):
+2026-12-05T06:17:04.7866758Z   [ref     |logic         |survived     ] L 3390 [check_disjoint_ranges_r86] or->and                      | if r["first"] < 0 or r["first"] + cnt > 0x100000000:
+2026-12-05T06:17:04.7867192Z   [ref     |logic         |survived     ] L 3398 [check_disjoint_ranges_r86] or->and                      | if r["stop_first"] < 0 or r["stop_first"] + cnt > 0x100000000:
+2026-12-05T06:17:04.7867644Z   [ref     |logic         |survived     ] L 3458 [check_guardian_policy_integers] or->and                      | if not (1 <= num <= den <= 8) or not (1 <= mn <= rev_size):
+2026-12-05T06:17:04.7868079Z   [ref     |logic         |survived     ] L 3488 [check_guardian_policy_consistency] and->or                      | if not (disp and arb and chal):
+2026-12-05T06:17:04.7868494Z   [ref     |logic         |survived     ] L 3488 [check_guardian_policy_consistency] and->or                      | if not (disp and arb and chal):
+2026-12-05T06:17:04.7869026Z   [ref     |logic         |survived     ] L 3490 [check_guardian_policy_consistency] and->or                      | if not (is_valid_branch_key_spec(disp) and is_valid_branch_key_spec(arb) and is_valid_branch_key_spec(chal)):
+2026-12-05T06:17:04.7869826Z   [ref     |logic         |survived     ] L 3490 [check_guardian_policy_consistency] and->or                      | if not (is_valid_branch_key_spec(disp) and is_valid_branch_key_spec(arb) and is_valid_branch_key_spec(chal)):
+2026-12-05T06:17:04.7870433Z   [ref     |logic         |survived     ] L 3571 [derive_guardian_event_class] and->or                      | if obj_type == "seallink-statement/1" and payload.get("statement_kind") == "identity-link":
+2026-12-05T06:17:04.7871031Z   [ref     |logic         |survived     ] L 3823 [rfc9162_append_leaf_to_peaks] or->and                      | if prev_tree_size < 0 or len(peaks) != _popcount(prev_tree_size):
+2026-12-05T06:17:04.7871468Z   [ref     |logic         |survived     ] L 3852 [rfc9162_consistency_proof] or->and                      | if first == 0 or first == second:
+2026-12-05T06:17:04.7871888Z   [ref     |logic         |survived     ] L 3895 [rfc9162_verify_consistency] or->and                      | if hashes or first_root_hex != EMPTY_CHECKPOINTS_ROOT:
+2026-12-05T06:17:04.7872344Z   [ref     |logic         |survived     ] L 3899 [rfc9162_verify_consistency] and->or                      | return (not hashes) and (first_root_hex == second_root_hex)
+2026-12-05T06:17:04.7872759Z   [ref     |logic         |survived     ] L 4029 [smt_verify_proof] or->and                      | or state not in ("included", "absent")
+2026-12-05T06:17:04.7873117Z   [ref     |logic         |survived     ] L 4071 [parse_bip66_der_sig] or->and                      | if n < 9 or n > 73:
+2026-12-05T06:17:04.7873509Z   [ref     |logic         |survived     ] L 4073 [parse_bip66_der_sig] or->and                      | if sig_with_hashtype[0] != 0x30 or sig_with_hashtype[1] != n - 3:
+2026-12-05T06:17:04.7873914Z   [ref     |logic         |survived     ] L 4078 [parse_bip66_der_sig] or->and                      | if len_r == 0 or 8 + len_r > n:
+2026-12-05T06:17:04.7874283Z   [ref     |logic         |survived     ] L 4089 [parse_bip66_der_sig] or->and                      | if len_s == 0 or pos_s + 2 + len_s != n - 1:
+2026-12-05T06:17:04.7874869Z   [ref     |logic         |survived     ] L 4098 [parse_bip66_der_sig] and->or                      | if not (1 <= r < _N and 1 <= s < _N):
+2026-12-05T06:17:04.7875270Z   [ref     |logic         |survived     ] L 4303 [compute_bip143_sighash] and->or                      | elif base_type == 0x03 and in_idx < len(tx["vout"]):
+2026-12-05T06:17:04.7875749Z   [ref     |logic         |survived     ] L 4347 [derive_tier2_owner_policy_from_witness] and->or                      | if vin_n["prev_txid"] == spent_txid and vin_n["prev_vout"] == spent_vout:
+2026-12-05T06:17:04.7876316Z   [ref     |logic         |survived     ] L 4421 [verify_segwit_name_update_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+2026-12-05T06:17:04.7876896Z   [ref     |logic         |survived     ] L 4421 [verify_segwit_name_update_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+2026-12-05T06:17:04.7877388Z   [ref     |logic         |survived     ] L 4435 [verify_segwit_name_update_proof] or->and                      | or len(txid_branch) != d_tree
+2026-12-05T06:17:04.7877790Z   [ref     |logic         |survived     ] L 4436 [verify_segwit_name_update_proof] or->and                      | or len(wtxid_branch) != d_tree
+2026-12-05T06:17:04.7878194Z   [ref     |logic         |survived     ] L 4437 [verify_segwit_name_update_proof] or->and                      | or len(wtxid_cb_branch) != d_tree
+2026-12-05T06:17:04.7878664Z   [ref     |logic         |survived     ] L 4450 [verify_segwit_name_update_proof] or->and                      | if witness_commitment is None or len(cb_wit) != 1 or len(cb_wit[0]) != 32:
+2026-12-05T06:17:04.7879234Z   [ref     |logic         |survived     ] L 4497 [verify_segwit_name_update_proof] and->or                      | if not ((len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startsw
+2026-12-05T06:17:04.7880009Z   [ref     |logic         |survived     ] L 4497 [verify_segwit_name_update_proof] and->or                      | if not ((len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startsw
+2026-12-05T06:17:04.7880524Z   [ref     |logic         |survived     ] L 4501 [verify_segwit_name_update_proof] or->and                      | if len(nb_o) > 255 or len(vb_o) > 1023:
+2026-12-05T06:17:04.7881137Z   [ref     |logic         |survived     ] L 4550 [verify_segwit_name_update_proof] and->or                      | is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+2026-12-05T06:17:04.7881684Z   [ref     |logic         |survived     ] L 4550 [verify_segwit_name_update_proof] or->and                      | is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+2026-12-05T06:17:04.7882192Z   [ref     |logic         |survived     ] L 4551 [verify_segwit_name_update_proof] and->or                      | len(reg_spk_prev) == 68 and reg_spk_prev.startswith("0020")
+2026-12-05T06:17:04.7882693Z   [ref     |logic         |survived     ] L 4553 [verify_segwit_name_update_proof] or->and                      | if is_prev_native_sw and (not tx["has_witness"] or vin["script_sig"] != b""):
+2026-12-05T06:17:04.7883265Z   [ref     |logic         |survived     ] L 4558 [verify_segwit_name_update_proof] or->and                      | if p_prev["op"] not in ("NAME_FIRSTUPDATE", "NAME_UPDATE") or p_prev.get("name_bytes") != exp_name_bytes:
+2026-12-05T06:17:04.7883831Z   [ref     |logic         |survived     ] L 4560 [verify_segwit_name_update_proof] or->and                      | if vin["script_sig"] != b"" or p_prev["trailing_script_pubkey"] != exp_spk.hex():
+2026-12-05T06:17:04.7884324Z   [ref     |logic         |survived     ] L 4620 [_verify_p2wsh_multisig_witness] and->or                      | if len(reg_spk) == 44 and reg_spk.startswith("0014"):
+2026-12-05T06:17:04.7884775Z   [ref     |logic         |survived     ] L 4627 [_verify_p2wsh_multisig_witness] and->or                      | elif len(reg_spk) == 68 and reg_spk.startswith("0020"):
+2026-12-05T06:17:04.7885184Z   [ref     |logic         |survived     ] L 4718 [verify_legacy_firstupdate_proof] or->and                      | or 64 in (
+2026-12-05T06:17:04.7885564Z   [ref     |logic         |survived     ] L 4724 [verify_legacy_firstupdate_proof] or->and                      | or tx["version"] != 0x7100
+2026-12-05T06:17:04.7886056Z   [ref     |logic         |survived     ] L 4728 [verify_legacy_firstupdate_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+2026-12-05T06:17:04.7886637Z   [ref     |logic         |survived     ] L 4728 [verify_legacy_firstupdate_proof] or->and                      | if len(cb_tx["vin"]) != 1 or cb_tx["vin"][0]["prev_txid_le"] != (b"\x00" * 32) or cb_tx["vin"][0]["prev_vout"]
+2026-12-05T06:17:04.7887180Z   [ref     |logic         |survived     ] L 4764 [verify_legacy_firstupdate_proof] or->and                      | if len(nb_o) > 255 or len(pn_raw["rand_bytes"]) > 20 or len(vb_o) > 1023:
+2026-12-05T06:17:04.7887679Z   [ref     |logic         |survived     ] L 4764 [verify_legacy_firstupdate_proof] or->and                      | if len(nb_o) > 255 or len(pn_raw["rand_bytes"]) > 20 or len(vb_o) > 1023:
+2026-12-05T06:17:04.7888203Z   [ref     |logic         |survived     ] L 4802 [verify_legacy_firstupdate_proof] and->or                      | is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+2026-12-05T06:17:04.7888750Z   [ref     |logic         |survived     ] L 4802 [verify_legacy_firstupdate_proof] or->and                      | is_prev_native_sw = (len(reg_spk_prev) == 44 and reg_spk_prev.startswith("0014")) or (
+2026-12-05T06:17:04.7889340Z   [ref     |logic         |survived     ] L 4803 [verify_legacy_firstupdate_proof] and->or                      | len(reg_spk_prev) == 68 and reg_spk_prev.startswith("0020")
+2026-12-05T06:17:04.7889925Z   [ref     |logic         |survived     ] L 4840 [namecoin_retarget_ancestor_height] and->or                      | n_blocks_back = 2016 if ((height - 1) >= auxpow_start and height > 2016) else 2015
+2026-12-05T06:17:04.7890445Z   [ref     |logic         |survived     ] L 4915 [_check_namecoin_version_rules] and->or                      | if legacy_before != -1 and (height is None or height >= legacy_before):
+2026-12-05T06:17:04.7890989Z   [ref     |logic         |survived     ] L 4919 [_check_namecoin_version_rules] or->and                      | strict_chain_id = (network != "testnet") or is_auxpow
+2026-12-05T06:17:04.7891433Z   [ref     |logic         |survived     ] L 4928 [_check_namecoin_version_rules] and->or                      | if height >= NAMECOIN_BIP65_MAIN and base_ver < 4:
+2026-12-05T06:17:04.7891863Z   [ref     |logic         |survived     ] L 4931 [_check_namecoin_version_rules] and->or                      | if height >= NAMECOIN_BIP66_MAIN and base_ver < 3:
+2026-12-05T06:17:04.7892294Z   [ref     |logic         |survived     ] L 4937 [_check_namecoin_version_rules] and->or                      | if height >= 1 and not is_legacy and base_ver < 1:
+2026-12-05T06:17:04.7892725Z   [ref     |logic         |survived     ] L 4937 [_check_namecoin_version_rules] and->or                      | if height >= 1 and not is_legacy and base_ver < 1:
+2026-12-05T06:17:04.7893175Z   [ref     |logic         |survived     ] L 4964 [check_namecoin_bip94_timewarp] and->or                      | if network == "regtest" and height > 0 and height % 2016 == 0:
+2026-12-05T06:17:04.7893650Z   [ref     |logic         |survived     ] L 4964 [check_namecoin_bip94_timewarp] and->or                      | if network == "regtest" and height > 0 and height % 2016 == 0:
+2026-12-05T06:17:04.7894097Z   [ref     |logic         |survived     ] L 5153 [_bech32_convertbits] or->and                      | elif bits >= frombits or ((acc << (tobits - bits)) & maxv):
+2026-12-05T06:17:04.7894600Z   [ref     |logic         |survived     ] L 5191 [is_public_locator_host] or->and                      | if host_l in LOCATOR_NONPUBLIC_DNS_NAMES or host_l.endswith(LOCATOR_NONPUBLIC_DNS_SUFFIXES):
+2026-12-05T06:17:04.7895078Z   [ref     |logic         |survived     ] L 5199 [is_public_locator_host] and->or                      | return "." in host_l and is_valid_rp_id(host_l)
+2026-12-05T06:17:04.7895537Z   [ref     |logic         |survived     ] L 5224 [split_authority_host_port] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+2026-12-05T06:17:04.7896045Z   [ref     |logic         |survived     ] L 5224 [split_authority_host_port] or->and                      | if not port_s.isascii() or not port_s.isdigit() or port_s.startswith("0"):
+2026-12-05T06:17:04.7896487Z   [ref     |logic         |survived     ] L 5236 [_validate_authority_uri] or->and                      | if "\\" in after or "#" in after:
+2026-12-05T06:17:04.7896883Z   [ref     |logic         |survived     ] L 5294 [_validate_nostr_nip19] and->or                      | elif tlv_t == 2 and hrp in ("nevent", "naddr"):
+2026-12-05T06:17:04.7897268Z   [ref     |logic         |survived     ] L 5295 [_validate_nostr_nip19] or->and                      | if seen_t2 or tlv_l != 32:
+2026-12-05T06:17:04.7897651Z   [ref     |logic         |survived     ] L 5298 [_validate_nostr_nip19] and->or                      | elif tlv_t == 3 and hrp in ("nevent", "naddr"):
+2026-12-05T06:17:04.7898035Z   [ref     |logic         |survived     ] L 5299 [_validate_nostr_nip19] or->and                      | if seen_t3 or tlv_l != 4:
+2026-12-05T06:17:04.7898419Z   [ref     |logic         |survived     ] L 5322 [validate_locator_uri] or->and                      | if "?" in after or "#" in after or "\\" in after:
+2026-12-05T06:17:04.7898813Z   [ref     |logic         |survived     ] L 5322 [validate_locator_uri] or->and                      | if "?" in after or "#" in after or "\\" in after:
+2026-12-05T06:17:04.7899352Z   [ref     |logic         |survived     ] L 5325 [validate_locator_uri] or->and                      | if slash != "/" or not path_rest:
+2026-12-05T06:17:04.7899795Z   [ref     |logic         |survived     ] L 5375 [validate_locator_uri] or->and                      | if base_k in _MAGNET_FORBIDDEN_BASE_KEYS or k_l == "x.pe" or k_l.startswith("x.pe."):
+2026-12-05T06:17:04.7900308Z   [ref     |refusal-return|survived     ] L  142 [guardian_approval_digest] raise ValueError             | raise ValueError("guardian approval slot must be in 1..8")
+2026-12-05T06:17:04.7900820Z   [ref     |refusal-return|survived     ] L  144 [guardian_approval_digest] raise ValueError             | raise ValueError("guardian_name must be a non-empty string")
+2026-12-05T06:17:04.7901531Z   [ref     |refusal-return|survived     ] L  159 [clause_commit] raise ValueError             | raise ValueError("salt must be 32 bytes")
+2026-12-05T06:17:04.7902020Z   [ref     |refusal-return|survived     ] L  167 [pii_disclosure_digest] raise ValueError             | raise ValueError("holder, recipient, and vault must be non-empty strings")
+2026-12-05T06:17:04.7902567Z   [ref     |refusal-return|exception    ] L  169 [pii_disclosure_digest] raise ValueError             | raise ValueError("fields must be a non-empty dict of {field_name: hex64}")
+2026-12-05T06:17:04.7903118Z   [ref     |refusal-return|survived     ] L  172 [pii_disclosure_digest] raise ValueError             | raise ValueError("fields entries must map non-empty strings to 64-hex digests")
+2026-12-05T06:17:04.7903850Z   [ref     |refusal-return|survived     ] L  182 [journal_commit_init] raise ValueError             | raise ValueError("journal_id must be 32 bytes")
+2026-12-05T06:17:04.7904292Z   [ref     |refusal-return|survived     ] L  184 [journal_commit_init] raise ValueError             | raise ValueError("genesis must be 32 bytes")
+2026-12-05T06:17:04.7904745Z   [ref     |refusal-return|survived     ] L  186 [journal_commit_init] raise ValueError             | raise ValueError("network must be a non-empty string")
+2026-12-05T06:17:04.7905198Z   [ref     |refusal-return|survived     ] L  196 [journal_commit_step] raise ValueError             | raise ValueError("prev_commit must be 32 bytes")
+2026-12-05T06:17:04.7905595Z   [ref     |refusal-return|survived     ] L  284 [_validate_string] return False                 | return False
+2026-12-05T06:17:04.7905958Z   [ref     |refusal-return|survived     ] L  319 [_jcs_serialize] WIRE_NUMBER                  | raise ValueError("WIRE_NUMBER")
+2026-12-05T06:17:04.7906340Z   [ref     |refusal-return|survived     ] L  322 [_jcs_serialize] WIRE_NUMBER                  | raise ValueError("WIRE_NUMBER")
+2026-12-05T06:17:04.7906717Z   [ref     |refusal-return|survived     ] L  326 [_jcs_serialize] WIRE_STRING                  | raise ValueError("WIRE_STRING")
+2026-12-05T06:17:04.7907095Z   [ref     |refusal-return|survived     ] L  331 [_jcs_serialize] WIRE_SIZE                    | raise ValueError("WIRE_SIZE")
+2026-12-05T06:17:04.7907472Z   [ref     |refusal-return|survived     ] L  339 [_jcs_serialize] WIRE_SIZE                    | raise ValueError("WIRE_SIZE")
+2026-12-05T06:17:04.7907841Z   [ref     |refusal-return|survived     ] L  344 [_jcs_serialize] WIRE_STRING                  | raise ValueError("WIRE_STRING")
+2026-12-05T06:17:04.7908219Z   [ref     |refusal-return|survived     ] L  349 [_jcs_serialize] WIRE_VALUE                   | raise ValueError("WIRE_VALUE")
+2026-12-05T06:17:04.7908592Z   [ref     |refusal-return|survived     ] L  359 [jcs_encode] WIRE_JSON                    | raise ValueError("WIRE_JSON")
+2026-12-05T06:17:04.7908954Z   [ref     |refusal-return|survived     ] L  444 [_is_malformed_number_error] return False                 | return False
+2026-12-05T06:17:04.7909318Z   [ref     |refusal-return|survived     ] L  474 [_is_malformed_number_error] return False                 | return False
+2026-12-05T06:17:04.7909678Z   [ref     |refusal-return|exception    ] L  542 [jcs_validate] WIRE_SIZE                    | return False, "WIRE_SIZE"
+2026-12-05T06:17:04.7910203Z   [ref     |refusal-return|survived     ] L  546 [jcs_validate] WIRE_JSON                    | return False, "WIRE_JSON"
+2026-12-05T06:17:04.7910555Z   [ref     |refusal-return|exception    ] L  550 [jcs_validate] WIRE_JSON                    | return False, "WIRE_JSON"
+2026-12-05T06:17:04.7911047Z   [ref     |refusal-return|exception    ] L  594 [parse_int] WIRE_JSON                    | return False, "WIRE_JSON"
+2026-12-05T06:17:04.7911394Z   [ref     |refusal-return|survived     ] L  609 [parse_int] WIRE_JSON                    | return False, "WIRE_JSON"
+2026-12-05T06:17:04.7911738Z   [ref     |refusal-return|exception    ] L  611 [parse_int] WIRE_JSON                    | return False, "WIRE_JSON"
+2026-12-05T06:17:04.7912095Z   [ref     |refusal-return|exception    ] L  615 [parse_int] WIRE_DUPLICATE               | return False, "WIRE_DUPLICATE"
+2026-12-05T06:17:04.7912456Z   [ref     |refusal-return|exception    ] L  624 [parse_int] return (False, ...)          | return False, code
+2026-12-05T06:17:04.7912816Z   [ref     |refusal-return|exception    ] L  628 [parse_int] WIRE_NOT_CANONICAL           | return False, "WIRE_NOT_CANONICAL"
+2026-12-05T06:17:04.7913192Z   [ref     |refusal-return|survived     ] L  769 [is_valid_xonly_pubkey] return False                 | return False
+2026-12-05T06:17:04.7913589Z   [ref     |refusal-return|survived     ] L  781 [schnorr_sign] raise ValueError             | raise ValueError("BIP-340 requires 32-byte inputs")
+2026-12-05T06:17:04.7914011Z   [ref     |refusal-return|survived     ] L  784 [schnorr_sign] raise ValueError             | raise ValueError("Invalid secret key")
+2026-12-05T06:17:04.7914377Z   [ref     |refusal-return|survived     ] L  805 [schnorr_verify] return False                 | return False
+2026-12-05T06:17:04.7914710Z   [ref     |refusal-return|survived     ] L  807 [schnorr_verify] return False                 | return False
+2026-12-05T06:17:04.7915041Z   [ref     |refusal-return|survived     ] L  812 [schnorr_verify] return False                 | return False
+2026-12-05T06:17:04.7915370Z   [ref     |refusal-return|survived     ] L  819 [schnorr_verify] return False                 | return False
+2026-12-05T06:17:04.7915700Z   [ref     |refusal-return|survived     ] L  870 [_ed_recover_x] return None                  | return None
+2026-12-05T06:17:04.7916023Z   [ref     |refusal-return|survived     ] L  934 [_ed_decode_point] return None                  | return None
+2026-12-05T06:17:04.7916414Z   [ref     |refusal-return|survived     ] L  950 [ed25519_pubkey] raise ValueError             | raise ValueError("Ed25519 seed must be 32 bytes")
+2026-12-05T06:17:04.7916807Z   [ref     |refusal-return|survived     ] L  961 [is_valid_ed25519_pubkey] return False                 | return False
+2026-12-05T06:17:04.7917192Z   [ref     |refusal-return|survived     ] L  969 [ed25519_sign] raise ValueError             | raise ValueError("Ed25519 seed must be 32 bytes")
+2026-12-05T06:17:04.7917570Z   [ref     |refusal-return|survived     ] L  989 [ed25519_verify] return False                 | return False
+2026-12-05T06:17:04.7917889Z   [ref     |refusal-return|survived     ] L  991 [ed25519_verify] return False                 | return False
+2026-12-05T06:17:04.7918229Z   [ref     |refusal-return|survived     ] L 1021 [is_valid_x25519_pubkey] return False                 | return False
+2026-12-05T06:17:04.7918573Z   [ref     |refusal-return|survived     ] L 1124 [_p256_decompress] return None                  | return None
+2026-12-05T06:17:04.7918970Z   [ref     |refusal-return|survived     ] L 1146 [p256_compressed_pubkey] raise ValueError             | raise ValueError("Invalid P-256 secret key")
+2026-12-05T06:17:04.7919434Z   [ref     |refusal-return|survived     ] L 1183 [p256_sign_low_s] raise ValueError             | raise ValueError("P-256 requires 32-byte digest and secret key")
+2026-12-05T06:17:04.7919845Z   [ref     |refusal-return|survived     ] L 1202 [p256_verify_low_s] return False                 | return False
+2026-12-05T06:17:04.7920352Z   [ref     |refusal-return|survived     ] L 1204 [p256_verify_low_s] return False                 | return False
+2026-12-05T06:17:04.7920687Z   [ref     |refusal-return|survived     ] L 1207 [p256_verify_low_s] return False                 | return False
+2026-12-05T06:17:04.7921143Z   [ref     |refusal-return|survived     ] L 1225 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Invalid DER ECDSA sequence")
+2026-12-05T06:17:04.7921579Z   [ref     |refusal-return|survived     ] L 1230 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Invalid DER INTEGER tag")
+2026-12-05T06:17:04.7922013Z   [ref     |refusal-return|survived     ] L 1234 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Invalid DER INTEGER length")
+2026-12-05T06:17:04.7922455Z   [ref     |refusal-return|survived     ] L 1238 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Non-canonical DER INTEGER")
+2026-12-05T06:17:04.7922903Z   [ref     |refusal-return|survived     ] L 1241 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("DER ECDSA component out of range")
+2026-12-05T06:17:04.7923364Z   [ref     |refusal-return|survived     ] L 1244 [p256_der_to_raw_low_s] raise ValueError             | raise ValueError("Trailing bytes in DER ECDSA signature")
+2026-12-05T06:17:04.7923836Z   [ref     |refusal-return|survived     ] L 1257 [sshsig_preimage] raise ValueError             | raise ValueError("SSHSIG requires 32-byte signing_digest")
+2026-12-05T06:17:04.7924239Z   [ref     |refusal-return|survived     ] L 1275 [ssh_ed25519_verify] return False                 | return False
+2026-12-05T06:17:04.7924579Z   [ref     |refusal-return|survived     ] L 1361 [_cbor_consume_item] return None                  | return None
+2026-12-05T06:17:04.7924914Z   [ref     |refusal-return|survived     ] L 1410 [_cbor_consume_item] return None                  | return None
+2026-12-05T06:17:04.7925243Z   [ref     |refusal-return|survived     ] L 1418 [_cbor_consume_item] return None                  | return None
+2026-12-05T06:17:04.7925578Z   [ref     |refusal-return|survived     ] L 1423 [_cbor_consume_item] return None                  | return None
+2026-12-05T06:17:04.7925912Z   [ref     |refusal-return|survived     ] L 1428 [_cbor_consume_item] return None                  | return None
+2026-12-05T06:17:04.7926243Z   [ref     |refusal-return|survived     ] L 1433 [_cbor_consume_item] return None                  | return None
+2026-12-05T06:17:04.7926573Z   [ref     |refusal-return|survived     ] L 1437 [_cbor_consume_item] return None                  | return None
+2026-12-05T06:17:04.7926906Z   [ref     |refusal-return|survived     ] L 1444 [_cbor_consume_item] return None                  | return None
+2026-12-05T06:17:04.7927321Z   [ref     |refusal-return|survived     ] L 1475 [fido2_make_client_data] raise ValueError             | raise ValueError("FIDO2 requires 32-byte signing_digest")
+2026-12-05T06:17:04.7927754Z   [ref     |refusal-return|survived     ] L 1504 [_parse_webauthn_origin_tuple] return None                  | return None
+2026-12-05T06:17:04.7928129Z   [ref     |refusal-return|survived     ] L 1507 [_parse_webauthn_origin_tuple] return None                  | return None
+2026-12-05T06:17:04.7928502Z   [ref     |refusal-return|survived     ] L 1514 [_parse_webauthn_origin_tuple] return None                  | return None
+2026-12-05T06:17:04.7928879Z   [ref     |refusal-return|survived     ] L 1533 [_expected_host_matches_origin] return False                 | return False
+2026-12-05T06:17:04.7929260Z   [ref     |refusal-return|survived     ] L 1536 [_expected_host_matches_origin] return False                 | return False
+2026-12-05T06:17:04.7929643Z   [ref     |refusal-return|survived     ] L 1539 [_expected_host_matches_origin] return False                 | return False
+2026-12-05T06:17:04.7930020Z   [ref     |refusal-return|survived     ] L 1555 [_is_valid_native_fido2_origin] return False                 | return False
+2026-12-05T06:17:04.7930558Z   [ref     |refusal-return|survived     ] L 1557 [_is_valid_native_fido2_origin] return False                 | return False
+2026-12-05T06:17:04.7931002Z   [ref     |refusal-return|survived     ] L 1561 [_is_valid_native_fido2_origin] return False                 | return False
+2026-12-05T06:17:04.7931378Z   [ref     |refusal-return|survived     ] L 1576 [_fido2_origin_matches_rp_id] return False                 | return False
+2026-12-05T06:17:04.7931788Z   [ref     |refusal-return|survived     ] L 1635 [_finite_float] raise ValueError             | raise ValueError("non-finite float in clientDataJSON")
+2026-12-05T06:17:04.7932242Z   [ref     |refusal-return|survived     ] L 1672 [fido2_sign_entry] raise ValueError             | raise ValueError(f"Unsupported FIDO2 alg: {alg}")
+2026-12-05T06:17:04.7932639Z   [ref     |refusal-return|survived     ] L 1705 [fido2_verify_entry] return (False, ...)          | return False, 0
+2026-12-05T06:17:04.7932994Z   [ref     |refusal-return|survived     ] L 1707 [fido2_verify_entry] return (False, ...)          | return False, 0
+2026-12-05T06:17:04.7933344Z   [ref     |refusal-return|survived     ] L 1714 [fido2_verify_entry] return (False, ...)          | return False, 0
+2026-12-05T06:17:04.7933693Z   [ref     |refusal-return|survived     ] L 1718 [fido2_verify_entry] return (False, ...)          | return False, 0
+2026-12-05T06:17:04.7934043Z   [ref     |refusal-return|survived     ] L 1733 [fido2_verify_entry] return (False, ...)          | return False, 0
+2026-12-05T06:17:04.7934415Z   [ref     |refusal-return|survived     ] L 1760 [check_signature_set_presence] return False                 | return False
+2026-12-05T06:17:04.7934799Z   [ref     |refusal-return|survived     ] L 1764 [check_signature_set_presence] return False                 | return False
+2026-12-05T06:17:04.7935182Z   [ref     |refusal-return|survived     ] L 1769 [check_signature_set_presence] return False                 | return False
+2026-12-05T06:17:04.7935611Z   [ref     |refusal-return|survived     ] L 1805 [sign_envelope] raise ValueError             | raise ValueError(f"FIDO2 alg '{alg}' requires valid rp_id")
+2026-12-05T06:17:04.7936055Z   [ref     |refusal-return|survived     ] L 1809 [sign_envelope] raise ValueError             | raise ValueError(f"Unsupported alg: {alg}")
+2026-12-05T06:17:04.7936471Z   [ref     |refusal-return|survived     ] L 1878 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7936875Z   [ref     |refusal-return|survived     ] L 1880 [verify_signature_set] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7937270Z   [ref     |refusal-return|survived     ] L 1886 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7937668Z   [ref     |refusal-return|survived     ] L 1893 [verify_signature_set] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7938059Z   [ref     |refusal-return|survived     ] L 1895 [verify_signature_set] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7938451Z   [ref     |refusal-return|survived     ] L 1899 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7938850Z   [ref     |refusal-return|survived     ] L 1903 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7939252Z   [ref     |refusal-return|survived     ] L 1936 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7939651Z   [ref     |refusal-return|survived     ] L 1941 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7940050Z   [ref     |refusal-return|survived     ] L 1944 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7940609Z   [ref     |refusal-return|survived     ] L 1971 [verify_signature_set] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7941088Z   [ref     |refusal-return|survived     ] L 1986 [verify_envelope_signatures] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7941503Z   [ref     |refusal-return|survived     ] L 2003 [verify_envelope_signatures] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7941918Z   [ref     |refusal-return|survived     ] L 2006 [verify_envelope_signatures] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7942342Z   [ref     |refusal-return|survived     ] L 2010 [verify_envelope_signatures] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7942768Z   [ref     |refusal-return|survived     ] L 2016 [verify_envelope_signatures] WIRE_SIGNATURE               | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.7943178Z   [ref     |refusal-return|survived     ] L 2022 [verify_envelope_signatures] return (False, ...)          | return False, code
+2026-12-05T06:17:04.7943580Z   [ref     |refusal-return|survived     ] L 2024 [verify_envelope_signatures] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7943973Z   [ref     |refusal-return|survived     ] L 2074 [is_valid_branch_key_spec] return False                 | return False
+2026-12-05T06:17:04.7944335Z   [ref     |refusal-return|survived     ] L 2076 [is_valid_branch_key_spec] return False                 | return False
+2026-12-05T06:17:04.7944693Z   [ref     |refusal-return|survived     ] L 2078 [is_valid_branch_key_spec] return False                 | return False
+2026-12-05T06:17:04.7945055Z   [ref     |refusal-return|survived     ] L 2080 [is_valid_branch_key_spec] return False                 | return False
+2026-12-05T06:17:04.7945429Z   [ref     |refusal-return|survived     ] L 2126 [_push_data] raise ValueError             | raise ValueError("push too large")
+2026-12-05T06:17:04.7945810Z   [ref     |refusal-return|survived     ] L 2150 [is_witness_program_script] return False                 | return False
+2026-12-05T06:17:04.7946181Z   [ref     |refusal-return|survived     ] L 2153 [is_witness_program_script] return False                 | return False
+2026-12-05T06:17:04.7946551Z   [ref     |refusal-return|survived     ] L 2161 [parse_p2wsh_multisig_script] return None                  | return None
+2026-12-05T06:17:04.7946919Z   [ref     |refusal-return|survived     ] L 2165 [parse_p2wsh_multisig_script] return None                  | return None
+2026-12-05T06:17:04.7947287Z   [ref     |refusal-return|survived     ] L 2170 [parse_p2wsh_multisig_script] return None                  | return None
+2026-12-05T06:17:04.7947647Z   [ref     |refusal-return|survived     ] L 2185 [_parse_branch_clause] return None                  | return None
+2026-12-05T06:17:04.7947990Z   [ref     |refusal-return|survived     ] L 2191 [_parse_branch_clause] return None                  | return None
+2026-12-05T06:17:04.7948332Z   [ref     |refusal-return|survived     ] L 2194 [_parse_branch_clause] return None                  | return None
+2026-12-05T06:17:04.7948677Z   [ref     |refusal-return|survived     ] L 2207 [_parse_branch_clause] return None                  | return None
+2026-12-05T06:17:04.7949016Z   [ref     |refusal-return|survived     ] L 2210 [_parse_branch_clause] return None                  | return None
+2026-12-05T06:17:04.7949370Z   [ref     |refusal-return|survived     ] L 2218 [parse_p2wsh_branch_script] return None                  | return None
+2026-12-05T06:17:04.7949724Z   [ref     |refusal-return|survived     ] L 2277 [parse_selector_bool] return None                  | return None
+2026-12-05T06:17:04.7950069Z   [ref     |refusal-return|survived     ] L 2281 [parse_selector_bool] return None                  | return None
+2026-12-05T06:17:04.7950418Z   [ref     |refusal-return|survived     ] L 2372 [_extract_clause_sig_hexes] return None                  | return None
+2026-12-05T06:17:04.7951036Z   [ref     |refusal-return|survived     ] L 2385 [extract_witness_signature_items] return None                  | return None
+2026-12-05T06:17:04.7951422Z   [ref     |refusal-return|survived     ] L 2390 [extract_witness_signature_items] return None                  | return None
+2026-12-05T06:17:04.7951852Z   [ref     |refusal-return|survived     ] L 2454 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7952322Z   [ref     |refusal-return|survived     ] L 2459 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7952785Z   [ref     |refusal-return|survived     ] L 2468 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7953249Z   [ref     |refusal-return|survived     ] L 2472 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7953718Z   [ref     |refusal-return|survived     ] L 2474 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7954179Z   [ref     |refusal-return|survived     ] L 2487 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7954644Z   [ref     |refusal-return|survived     ] L 2491 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7955109Z   [ref     |refusal-return|survived     ] L 2493 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7955575Z   [ref     |refusal-return|survived     ] L 2504 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7956045Z   [ref     |refusal-return|survived     ] L 2520 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7956511Z   [ref     |refusal-return|survived     ] L 2522 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7956974Z   [ref     |refusal-return|survived     ] L 2539 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7957433Z   [ref     |refusal-return|survived     ] L 2541 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7957896Z   [ref     |refusal-return|survived     ] L 2554 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7958360Z   [ref     |refusal-return|survived     ] L 2557 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7958828Z   [ref     |refusal-return|survived     ] L 2561 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7959292Z   [ref     |refusal-return|survived     ] L 2574 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7959738Z   [ref     |refusal-return|survived     ] L 2600 [encode_name_output] raise ValueError             | raise ValueError(f"Unknown op {op}")
+2026-12-05T06:17:04.7960162Z   [ref     |refusal-return|survived     ] L 2605 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7960606Z   [ref     |refusal-return|survived     ] L 2613 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7961099Z   [ref     |refusal-return|survived     ] L 2617 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7961522Z   [ref     |refusal-return|survived     ] L 2624 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7962102Z   [ref     |refusal-return|survived     ] L 2628 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7962522Z   [ref     |refusal-return|survived     ] L 2631 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7962940Z   [ref     |refusal-return|survived     ] L 2635 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7963363Z   [ref     |refusal-return|survived     ] L 2637 [_read_push] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7963757Z   [ref     |refusal-return|survived     ] L 2711 [parse_name_output_raw] return None                  | return None
+2026-12-05T06:17:04.7964160Z   [ref     |refusal-return|survived     ] L 2751 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7964616Z   [ref     |refusal-return|survived     ] L 2758 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7965069Z   [ref     |refusal-return|survived     ] L 2766 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7965519Z   [ref     |refusal-return|survived     ] L 2775 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7965970Z   [ref     |refusal-return|survived     ] L 2777 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7966423Z   [ref     |refusal-return|survived     ] L 2781 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7966887Z   [ref     |refusal-return|survived     ] L 2783 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED") from exc
+2026-12-05T06:17:04.7967358Z   [ref     |refusal-return|survived     ] L 2795 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7967818Z   [ref     |refusal-return|survived     ] L 2798 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7968275Z   [ref     |refusal-return|survived     ] L 2801 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED     | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.7968714Z   [ref     |refusal-return|survived     ] L 2854 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7969136Z   [ref     |refusal-return|survived     ] L 2856 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7969555Z   [ref     |refusal-return|survived     ] L 2872 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7969978Z   [ref     |refusal-return|survived     ] L 2888 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7970393Z   [ref     |refusal-return|survived     ] L 2907 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7970807Z   [ref     |refusal-return|survived     ] L 2919 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7971314Z   [ref     |refusal-return|survived     ] L 2922 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7971728Z   [ref     |refusal-return|survived     ] L 2926 [encode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7972141Z   [ref     |refusal-return|survived     ] L 2934 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7972720Z   [ref     |refusal-return|exception    ] L 2938 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7973152Z   [ref     |refusal-return|exception    ] L 2942 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID") from exc
+2026-12-05T06:17:04.7973581Z   [ref     |refusal-return|survived     ] L 2944 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7974001Z   [ref     |refusal-return|survived     ] L 2948 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7974418Z   [ref     |refusal-return|exception    ] L 2953 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7974836Z   [ref     |refusal-return|exception    ] L 2966 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7975255Z   [ref     |refusal-return|survived     ] L 2991 [decode_opreturn] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7975697Z   [ref     |refusal-return|survived     ] L 3012 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7976185Z   [ref     |refusal-return|exception    ] L 3017 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID") from exc
+2026-12-05T06:17:04.7976677Z   [ref     |refusal-return|survived     ] L 3019 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7977154Z   [ref     |refusal-return|exception    ] L 3026 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7977634Z   [ref     |refusal-return|exception    ] L 3040 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID          | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.7978082Z   [ref     |refusal-return|survived     ] L 3045 [merkle_leaf] raise ValueError             | raise ValueError("leaf digest must be 32 bytes")
+2026-12-05T06:17:04.7978499Z   [ref     |refusal-return|survived     ] L 3059 [build_merkle_tree] raise ValueError             | raise ValueError("invalid batch size")
+2026-12-05T06:17:04.7978888Z   [ref     |refusal-return|survived     ] L 3091 [verify_merkle_proof] return False                 | return False
+2026-12-05T06:17:04.7979236Z   [ref     |refusal-return|survived     ] L 3102 [verify_merkle_proof] return False                 | return False
+2026-12-05T06:17:04.7979584Z   [ref     |refusal-return|survived     ] L 3107 [verify_merkle_proof] return False                 | return False
+2026-12-05T06:17:04.7979930Z   [ref     |refusal-return|survived     ] L 3114 [verify_merkle_proof] return False                 | return False
+2026-12-05T06:17:04.7980280Z   [ref     |refusal-return|survived     ] L 3116 [verify_merkle_proof] return False                 | return False
+2026-12-05T06:17:04.7980689Z   [ref     |refusal-return|survived     ] L 3157 [build_salted_set_merkle] raise ValueError             | raise ValueError("invalid salted set parameters")
+2026-12-05T06:17:04.7981236Z   [ref     |refusal-return|survived     ] L 3159 [build_salted_set_merkle] raise ValueError             | raise ValueError("mask_seed must be exactly 32 bytes")
+2026-12-05T06:17:04.7981715Z   [ref     |refusal-return|survived     ] L 3163 [build_salted_set_merkle] raise ValueError             | raise ValueError(f"salted set exceeds 2^{depth} slots")
+2026-12-05T06:17:04.7982199Z   [ref     |refusal-return|survived     ] L 3166 [build_salted_set_merkle] raise ValueError             | raise ValueError("duplicate salted set entry digest")
+2026-12-05T06:17:04.7982612Z   [ref     |refusal-return|survived     ] L 3234 [validate_predicate] return False                 | return False
+2026-12-05T06:17:04.7983124Z   [ref     |refusal-return|survived     ] L 3240 [validate_predicate] return False                 | return False
+2026-12-05T06:17:04.7983469Z   [ref     |refusal-return|survived     ] L 3242 [validate_predicate] return False                 | return False
+2026-12-05T06:17:04.7983819Z   [ref     |refusal-return|survived     ] L 3248 [validate_predicate] return False                 | return False
+2026-12-05T06:17:04.7984165Z   [ref     |refusal-return|survived     ] L 3250 [validate_predicate] return False                 | return False
+2026-12-05T06:17:04.7984513Z   [ref     |refusal-return|survived     ] L 3255 [validate_predicate] return False                 | return False
+2026-12-05T06:17:04.7984858Z   [ref     |refusal-return|survived     ] L 3260 [match_predicate] return False                 | return False
+2026-12-05T06:17:04.7985195Z   [ref     |refusal-return|survived     ] L 3278 [match_predicate] return False                 | return False
+2026-12-05T06:17:04.7985535Z   [ref     |refusal-return|survived     ] L 3282 [match_predicate] return False                 | return False
+2026-12-05T06:17:04.7985877Z   [ref     |refusal-return|survived     ] L 3299 [narrows_predicate] return False                 | return False
+2026-12-05T06:17:04.7986218Z   [ref     |refusal-return|survived     ] L 3308 [narrows_predicate] return False                 | return False
+2026-12-05T06:17:04.7986556Z   [ref     |refusal-return|survived     ] L 3316 [narrows_predicate] return False                 | return False
+2026-12-05T06:17:04.7986895Z   [ref     |refusal-return|survived     ] L 3324 [narrows_predicate] return False                 | return False
+2026-12-05T06:17:04.7987235Z   [ref     |refusal-return|survived     ] L 3334 [narrows_predicate] return False                 | return False
+2026-12-05T06:17:04.7987603Z   [ref     |refusal-return|survived     ] L 3348 [check_whole_parent_budget_r85] return (False, ...)          | return False, {}
+2026-12-05T06:17:04.7988001Z   [ref     |refusal-return|survived     ] L 3370 [check_whole_parent_budget_r85] return (False, ...)          | return False, {}
+2026-12-05T06:17:04.7988381Z   [ref     |refusal-return|survived     ] L 3389 [check_disjoint_ranges_r86] return False                 | return False
+2026-12-05T06:17:04.7988749Z   [ref     |refusal-return|survived     ] L 3391 [check_disjoint_ranges_r86] return False                 | return False
+2026-12-05T06:17:04.7989112Z   [ref     |refusal-return|survived     ] L 3399 [check_disjoint_ranges_r86] return False                 | return False
+2026-12-05T06:17:04.7989474Z   [ref     |refusal-return|survived     ] L 3403 [check_disjoint_ranges_r86] return False                 | return False
+2026-12-05T06:17:04.7989875Z   [ref     |refusal-return|survived     ] L 3448 [check_guardian_policy_integers] WIRE_INTEGER                 | return False, "WIRE_INTEGER"
+2026-12-05T06:17:04.7990305Z   [ref     |refusal-return|survived     ] L 3451 [check_guardian_policy_integers] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7990737Z   [ref     |refusal-return|survived     ] L 3454 [check_guardian_policy_integers] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7991237Z   [ref     |refusal-return|survived     ] L 3457 [check_guardian_policy_integers] WIRE_INTEGER                 | return False, "WIRE_INTEGER"
+2026-12-05T06:17:04.7991673Z   [ref     |refusal-return|survived     ] L 3489 [check_guardian_policy_consistency] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7992160Z   [ref     |refusal-return|survived     ] L 3491 [check_guardian_policy_consistency] WIRE_KEY                     | return False, "WIRE_KEY"
+2026-12-05T06:17:04.7992690Z   [ref     |refusal-return|survived     ] L 3506 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.7993375Z   [ref     |refusal-return|survived     ] L 3508 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.7994174Z   [ref     |refusal-return|survived     ] L 3512 [check_guardian_policy_consistency] WIRE_INTEGER                 | return False, "WIRE_INTEGER"
+2026-12-05T06:17:04.7994703Z   [ref     |refusal-return|survived     ] L 3518 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.7995321Z   [ref     |refusal-return|survived     ] L 3520 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.7995887Z   [ref     |refusal-return|survived     ] L 3533 [check_guardian_policy_consistency] WIRE_INTEGER                 | return False, "WIRE_INTEGER"
+2026-12-05T06:17:04.7996400Z   [ref     |refusal-return|survived     ] L 3535 [check_guardian_policy_consistency] ORIGIN_UNVERIFIED            | return False, "ORIGIN_UNVERIFIED"
+2026-12-05T06:17:04.7996986Z   [ref     |refusal-return|survived     ] L 3540 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.7997544Z   [ref     |refusal-return|survived     ] L 3542 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.7998129Z   [ref     |refusal-return|survived     ] L 3546 [check_guardian_policy_consistency] WIRE_MEMBER                  | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.7998688Z   [ref     |refusal-return|survived     ] L 3555 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.7999236Z   [ref     |refusal-return|survived     ] L 3557 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.7999863Z   [ref     |refusal-return|survived     ] L 3589 [derive_guardian_event_class] raise ValueError             | raise ValueError(f"Unsupported guardian_context carrier: {obj_type}")
+2026-12-05T06:17:04.8000506Z   [ref     |refusal-return|survived     ] L 3673 [compute_log_id] raise ValueError             | raise ValueError("predecessor_terminal_denials_root is required when predecessor_log_id is set")
+2026-12-05T06:17:04.8001269Z   [ref     |refusal-return|survived     ] L 3677 [compute_log_id] raise ValueError             | raise ValueError("predecessor_terminal_denials_root requires predecessor_log_id")
+2026-12-05T06:17:04.8001854Z   [ref     |refusal-return|survived     ] L 3684 [log_entry_digest] raise ValueError             | raise ValueError("invalid log entry kind_byte")
+2026-12-05T06:17:04.8002346Z   [ref     |refusal-return|survived     ] L 3686 [log_entry_digest] raise ValueError             | raise ValueError("content_addr must be 32 bytes")
+2026-12-05T06:17:04.8010684Z   [ref     |refusal-return|survived     ] L 3703 [ckpt_leaf] raise ValueError             | raise ValueError("checkpoint seq must be >= 1")
+2026-12-05T06:17:04.8011229Z   [ref     |refusal-return|survived     ] L 3705 [ckpt_leaf] raise ValueError             | raise ValueError("checkpoint_id must be 32 bytes")
+2026-12-05T06:17:04.8011670Z   [ref     |refusal-return|survived     ] L 3733 [rfc9162_inclusion_proof] raise ValueError             | raise ValueError("leaf_index out of bounds")
+2026-12-05T06:17:04.8012079Z   [ref     |refusal-return|survived     ] L 3772 [rfc9162_verify_inclusion] return False                 | return False
+2026-12-05T06:17:04.8012441Z   [ref     |refusal-return|survived     ] L 3813 [rfc9162_root_from_peaks] return None                  | return None
+2026-12-05T06:17:04.8012797Z   [ref     |refusal-return|survived     ] L 3824 [rfc9162_append_leaf_to_peaks] return None                  | return None
+2026-12-05T06:17:04.8013156Z   [ref     |refusal-return|survived     ] L 3826 [rfc9162_append_leaf_to_peaks] return None                  | return None
+2026-12-05T06:17:04.8013687Z   [ref     |refusal-return|survived     ] L 3851 [rfc9162_consistency_proof] raise ValueError             | raise ValueError("invalid consistency proof bounds")
+2026-12-05T06:17:04.8014193Z   [ref     |refusal-return|survived     ] L 3893 [rfc9162_verify_consistency] return False                 | return False
+2026-12-05T06:17:04.8014560Z   [ref     |refusal-return|survived     ] L 3896 [rfc9162_verify_consistency] return False                 | return False
+2026-12-05T06:17:04.8014929Z   [ref     |refusal-return|survived     ] L 3901 [rfc9162_verify_consistency] return False                 | return False
+2026-12-05T06:17:04.8015294Z   [ref     |refusal-return|survived     ] L 3905 [rfc9162_verify_consistency] return False                 | return False
+2026-12-05T06:17:04.8015659Z   [ref     |refusal-return|survived     ] L 3920 [rfc9162_verify_consistency] return False                 | return False
+2026-12-05T06:17:04.8016054Z   [ref     |refusal-return|survived     ] L 3955 [smt_leaf_hash] raise ValueError             | raise ValueError("SMT value must be 32-byte hex")
+2026-12-05T06:17:04.8016440Z   [ref     |refusal-return|survived     ] L 4020 [smt_verify_proof] return False                 | return False
+2026-12-05T06:17:04.8016777Z   [ref     |refusal-return|survived     ] L 4033 [smt_verify_proof] return False                 | return False
+2026-12-05T06:17:04.8017106Z   [ref     |refusal-return|survived     ] L 4037 [smt_verify_proof] return False                 | return False
+2026-12-05T06:17:04.8017433Z   [ref     |refusal-return|survived     ] L 4042 [smt_verify_proof] return False                 | return False
+2026-12-05T06:17:04.8017762Z   [ref     |refusal-return|survived     ] L 4046 [smt_verify_proof] return False                 | return False
+2026-12-05T06:17:04.8018085Z   [ref     |refusal-return|survived     ] L 4055 [smt_verify_proof] return False                 | return False
+2026-12-05T06:17:04.8018419Z   [ref     |refusal-return|survived     ] L 4072 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8018765Z   [ref     |refusal-return|survived     ] L 4074 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8019100Z   [ref     |refusal-return|survived     ] L 4076 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8019432Z   [ref     |refusal-return|survived     ] L 4079 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8019767Z   [ref     |refusal-return|survived     ] L 4082 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8020103Z   [ref     |refusal-return|survived     ] L 4084 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8020437Z   [ref     |refusal-return|survived     ] L 4087 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8020778Z   [ref     |refusal-return|survived     ] L 4090 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8021195Z   [ref     |refusal-return|survived     ] L 4093 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8021528Z   [ref     |refusal-return|survived     ] L 4095 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8021865Z   [ref     |refusal-return|survived     ] L 4099 [parse_bip66_der_sig] return None                  | return None
+2026-12-05T06:17:04.8022218Z   [ref     |refusal-return|survived     ] L 4105 [_decode_secp256k1_compressed] return None                  | return None
+2026-12-05T06:17:04.8022606Z   [ref     |refusal-return|survived     ] L 4119 [secp256k1_ecdsa_verify_bip66] return (False, ...)          | return False, -1
+2026-12-05T06:17:04.8022997Z   [ref     |refusal-return|survived     ] L 4122 [secp256k1_ecdsa_verify_bip66] return (False, ...)          | return False, -1
+2026-12-05T06:17:04.8023389Z   [ref     |refusal-return|survived     ] L 4126 [secp256k1_ecdsa_verify_bip66] return (False, ...)          | return False, sht
+2026-12-05T06:17:04.8023938Z   [ref     |refusal-return|survived     ] L 4135 [secp256k1_ecdsa_verify_bip66] return (False, ...)          | return False, sht
+2026-12-05T06:17:04.8024332Z   [ref     |refusal-return|survived     ] L 4143 [_read_varint] raise ValueError             | raise ValueError("truncated varint")
+2026-12-05T06:17:04.8024728Z   [ref     |refusal-return|survived     ] L 4149 [_read_varint] raise ValueError             | raise ValueError("truncated varint 0xfd")
+2026-12-05T06:17:04.8025125Z   [ref     |refusal-return|survived     ] L 4152 [_read_varint] raise ValueError             | raise ValueError("non-minimal varint")
+2026-12-05T06:17:04.8025521Z   [ref     |refusal-return|survived     ] L 4156 [_read_varint] raise ValueError             | raise ValueError("truncated varint 0xfe")
+2026-12-05T06:17:04.8025926Z   [ref     |refusal-return|survived     ] L 4159 [_read_varint] raise ValueError             | raise ValueError("non-minimal varint")
+2026-12-05T06:17:04.8026328Z   [ref     |refusal-return|survived     ] L 4162 [_read_varint] raise ValueError             | raise ValueError("truncated varint 0xff")
+2026-12-05T06:17:04.8026724Z   [ref     |refusal-return|survived     ] L 4165 [_read_varint] raise ValueError             | raise ValueError("non-minimal varint")
+2026-12-05T06:17:04.8027113Z   [ref     |refusal-return|survived     ] L 4182 [parse_raw_tx] raise ValueError             | raise ValueError("tx too short")
+2026-12-05T06:17:04.8027515Z   [ref     |refusal-return|survived     ] L 4188 [parse_raw_tx] raise ValueError             | raise ValueError("invalid segwit marker/flag")
+2026-12-05T06:17:04.8027920Z   [ref     |refusal-return|survived     ] L 4194 [parse_raw_tx] raise ValueError             | raise ValueError("zero inputs")
+2026-12-05T06:17:04.8028301Z   [ref     |refusal-return|survived     ] L 4198 [parse_raw_tx] raise ValueError             | raise ValueError("truncated vin")
+2026-12-05T06:17:04.8028694Z   [ref     |refusal-return|survived     ] L 4204 [parse_raw_tx] raise ValueError             | raise ValueError("truncated scriptSig")
+2026-12-05T06:17:04.8029089Z   [ref     |refusal-return|survived     ] L 4219 [parse_raw_tx] raise ValueError             | raise ValueError("zero outputs")
+2026-12-05T06:17:04.8029477Z   [ref     |refusal-return|survived     ] L 4223 [parse_raw_tx] raise ValueError             | raise ValueError("truncated vout value")
+2026-12-05T06:17:04.8029873Z   [ref     |refusal-return|survived     ] L 4244 [parse_raw_tx] raise ValueError             | raise ValueError("empty segwit witness")
+2026-12-05T06:17:04.8030289Z   [ref     |refusal-return|survived     ] L 4246 [parse_raw_tx] raise ValueError             | raise ValueError("trailing or truncated locktime")
+2026-12-05T06:17:04.8030688Z   [ref     |refusal-return|survived     ] L 4269 [verify_btc_merkle_branch] return False                 | return False
+2026-12-05T06:17:04.8031125Z   [ref     |refusal-return|survived     ] L 4274 [verify_btc_merkle_branch] return False                 | return False
+2026-12-05T06:17:04.8031487Z   [ref     |refusal-return|survived     ] L 4278 [verify_btc_merkle_branch] return False                 | return False
+2026-12-05T06:17:04.8031868Z   [ref     |refusal-return|survived     ] L 4349 [derive_tier2_owner_policy_from_witness] return None                  | return None
+2026-12-05T06:17:04.8032266Z   [ref     |refusal-return|survived     ] L 4362 [derive_tier2_owner_policy_from_witness] return None                  | return None
+2026-12-05T06:17:04.8032688Z   [ref     |refusal-return|survived     ] L 4373 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8033165Z   [ref     |refusal-return|survived     ] L 4376 [verify_segwit_name_update_proof] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8033633Z   [ref     |refusal-return|survived     ] L 4380 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8034250Z   [ref     |refusal-return|survived     ] L 4395 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8034710Z   [ref     |refusal-return|survived     ] L 4398 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8035172Z   [ref     |refusal-return|survived     ] L 4404 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8035631Z   [ref     |refusal-return|survived     ] L 4418 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8036087Z   [ref     |refusal-return|survived     ] L 4422 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8036541Z   [ref     |refusal-return|survived     ] L 4425 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8037001Z   [ref     |refusal-return|survived     ] L 4439 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8037455Z   [ref     |refusal-return|survived     ] L 4441 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8037914Z   [ref     |refusal-return|survived     ] L 4451 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8038369Z   [ref     |refusal-return|survived     ] L 4459 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8038827Z   [ref     |refusal-return|survived     ] L 4463 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8039283Z   [ref     |refusal-return|survived     ] L 4470 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8039739Z   [ref     |refusal-return|survived     ] L 4472 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8040193Z   [ref     |refusal-return|survived     ] L 4495 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8040652Z   [ref     |refusal-return|survived     ] L 4498 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8041320Z   [ref     |refusal-return|survived     ] L 4502 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8041798Z   [ref     |refusal-return|survived     ] L 4504 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8042256Z   [ref     |refusal-return|survived     ] L 4526 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8042707Z   [ref     |refusal-return|survived     ] L 4528 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8043165Z   [ref     |refusal-return|survived     ] L 4546 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8043620Z   [ref     |refusal-return|survived     ] L 4548 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8044072Z   [ref     |refusal-return|survived     ] L 4554 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8044522Z   [ref     |refusal-return|survived     ] L 4557 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8045146Z   [ref     |refusal-return|survived     ] L 4561 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8045599Z   [ref     |refusal-return|survived     ] L 4567 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8046022Z   [ref     |refusal-return|survived     ] L 4582 [_verify_p2wpkh_witness] return (False, ...)          | return False, False
+2026-12-05T06:17:04.8046403Z   [ref     |refusal-return|survived     ] L 4588 [_verify_p2wpkh_witness] return (False, ...)          | return False, False
+2026-12-05T06:17:04.8046790Z   [ref     |refusal-return|survived     ] L 4595 [_verify_p2wsh_multisig_witness] return (False, ...)          | return False, False
+2026-12-05T06:17:04.8047186Z   [ref     |refusal-return|survived     ] L 4601 [_verify_p2wsh_multisig_witness] return (False, ...)          | return False, False
+2026-12-05T06:17:04.8047587Z   [ref     |refusal-return|survived     ] L 4614 [_verify_p2wsh_multisig_witness] return (False, ...)          | return False, False
+2026-12-05T06:17:04.8048016Z   [ref     |refusal-return|survived     ] L 4622 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8048474Z   [ref     |refusal-return|survived     ] L 4625 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8048924Z   [ref     |refusal-return|survived     ] L 4629 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8049372Z   [ref     |refusal-return|survived     ] L 4634 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8049817Z   [ref     |refusal-return|survived     ] L 4644 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8050266Z   [ref     |refusal-return|survived     ] L 4652 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8050722Z   [ref     |refusal-return|survived     ] L 4682 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8051351Z   [ref     |refusal-return|survived     ] L 4684 [verify_legacy_firstupdate_proof] CHAIN_SCRIPT_UNSUPPORTED     | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8051820Z   [ref     |refusal-return|survived     ] L 4688 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8052279Z   [ref     |refusal-return|survived     ] L 4690 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8052739Z   [ref     |refusal-return|survived     ] L 4704 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8053200Z   [ref     |refusal-return|survived     ] L 4707 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8053660Z   [ref     |refusal-return|survived     ] L 4713 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8054118Z   [ref     |refusal-return|survived     ] L 4726 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8054578Z   [ref     |refusal-return|survived     ] L 4729 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8055035Z   [ref     |refusal-return|survived     ] L 4732 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8055708Z   [ref     |refusal-return|survived     ] L 4740 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8056171Z   [ref     |refusal-return|survived     ] L 4742 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8056626Z   [ref     |refusal-return|survived     ] L 4760 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8057083Z   [ref     |refusal-return|survived     ] L 4765 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8057540Z   [ref     |refusal-return|survived     ] L 4785 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8057995Z   [ref     |refusal-return|survived     ] L 4787 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8058454Z   [ref     |refusal-return|survived     ] L 4800 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8058924Z   [ref     |refusal-return|survived     ] L 4806 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8059383Z   [ref     |refusal-return|survived     ] L 4810 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID         | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8059869Z   [ref     |refusal-return|survived     ] L 4834 [_namecoin_pow_limit] raise ValueError             | raise ValueError(f"Unsupported Namecoin network: {network!r}")
+2026-12-05T06:17:04.8060315Z   [ref     |refusal-return|survived     ] L 4896 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8060713Z   [ref     |refusal-return|survived     ] L 4899 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8061163Z   [ref     |refusal-return|survived     ] L 4902 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8061533Z   [ref     |refusal-return|survived     ] L 4916 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8061904Z   [ref     |refusal-return|survived     ] L 4921 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8062273Z   [ref     |refusal-return|survived     ] L 4929 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8062641Z   [ref     |refusal-return|survived     ] L 4932 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8063010Z   [ref     |refusal-return|survived     ] L 4935 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8063386Z   [ref     |refusal-return|survived     ] L 4938 [_check_namecoin_version_rules] return False                 | return False
+2026-12-05T06:17:04.8063749Z   [ref     |refusal-return|survived     ] L 4948 [_height_allows_auxpow] return False                 | return False
+2026-12-05T06:17:04.8064108Z   [ref     |refusal-return|survived     ] L 4973 [verify_namecoin_header_pow] return False                 | return False
+2026-12-05T06:17:04.8064472Z   [ref     |refusal-return|survived     ] L 4977 [verify_namecoin_header_pow] return False                 | return False
+2026-12-05T06:17:04.8064834Z   [ref     |refusal-return|survived     ] L 4982 [verify_namecoin_header_pow] return False                 | return False
+2026-12-05T06:17:04.8065197Z   [ref     |refusal-return|survived     ] L 4985 [verify_namecoin_header_pow] return False                 | return False
+2026-12-05T06:17:04.8065552Z   [ref     |refusal-return|survived     ] L 4992 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8066025Z   [ref     |refusal-return|survived     ] L 4995 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8066375Z   [ref     |refusal-return|survived     ] L 4999 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8066723Z   [ref     |refusal-return|survived     ] L 5003 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8067069Z   [ref     |refusal-return|survived     ] L 5010 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8067417Z   [ref     |refusal-return|survived     ] L 5016 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8067764Z   [ref     |refusal-return|survived     ] L 5019 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8068116Z   [ref     |refusal-return|survived     ] L 5024 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8068471Z   [ref     |refusal-return|survived     ] L 5031 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8068818Z   [ref     |refusal-return|survived     ] L 5038 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8069164Z   [ref     |refusal-return|survived     ] L 5055 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8069513Z   [ref     |refusal-return|survived     ] L 5058 [verify_namecoin_auxpow] return False                 | return False
+2026-12-05T06:17:04.8069858Z   [ref     |refusal-return|survived     ] L 5154 [_bech32_convertbits] return None                  | return None
+2026-12-05T06:17:04.8070203Z   [ref     |refusal-return|survived     ] L 5184 [is_public_locator_host] return False                 | return False
+2026-12-05T06:17:04.8070556Z   [ref     |refusal-return|survived     ] L 5237 [_validate_authority_uri] return False                 | return False
+2026-12-05T06:17:04.8070974Z   [ref     |refusal-return|survived     ] L 5267 [_validate_nostr_nip19] return False                 | return False
+2026-12-05T06:17:04.8071320Z   [ref     |refusal-return|survived     ] L 5272 [_validate_nostr_nip19] return False                 | return False
+2026-12-05T06:17:04.8071666Z   [ref     |refusal-return|survived     ] L 5277 [_validate_nostr_nip19] return False                 | return False
+2026-12-05T06:17:04.8072009Z   [ref     |refusal-return|survived     ] L 5281 [_validate_nostr_nip19] return False                 | return False
+2026-12-05T06:17:04.8072356Z   [ref     |refusal-return|survived     ] L 5286 [_validate_nostr_nip19] return False                 | return False
+2026-12-05T06:17:04.8072698Z   [ref     |refusal-return|survived     ] L 5291 [_validate_nostr_nip19] return False                 | return False
+2026-12-05T06:17:04.8073041Z   [ref     |refusal-return|survived     ] L 5296 [_validate_nostr_nip19] return False                 | return False
+2026-12-05T06:17:04.8073386Z   [ref     |refusal-return|survived     ] L 5300 [_validate_nostr_nip19] return False                 | return False
+2026-12-05T06:17:04.8073731Z   [ref     |refusal-return|survived     ] L 5310 [validate_locator_uri] return False                 | return False
+2026-12-05T06:17:04.8074073Z   [ref     |refusal-return|survived     ] L 5313 [validate_locator_uri] return False                 | return False
+2026-12-05T06:17:04.8074418Z   [ref     |refusal-return|survived     ] L 5320 [validate_locator_uri] return False                 | return False
+2026-12-05T06:17:04.8074765Z   [ref     |refusal-return|survived     ] L 5323 [validate_locator_uri] return False                 | return False
+2026-12-05T06:17:04.8075105Z   [ref     |refusal-return|survived     ] L 5379 [validate_locator_uri] return False                 | return False
+2026-12-05T06:17:04.8075470Z   [ref     |wrong-code    |survived     ] L  319 [_jcs_serialize] WIRE_NUMBER->WIRE_JSON       | raise ValueError("WIRE_NUMBER")
+2026-12-05T06:17:04.8076010Z   [ref     |wrong-code    |survived     ] L  322 [_jcs_serialize] WIRE_NUMBER->WIRE_JSON       | raise ValueError("WIRE_NUMBER")
+2026-12-05T06:17:04.8076379Z   [ref     |wrong-code    |survived     ] L  331 [_jcs_serialize] WIRE_SIZE->WIRE_JSON         | raise ValueError("WIRE_SIZE")
+2026-12-05T06:17:04.8076742Z   [ref     |wrong-code    |survived     ] L  339 [_jcs_serialize] WIRE_SIZE->WIRE_JSON         | raise ValueError("WIRE_SIZE")
+2026-12-05T06:17:04.8077113Z   [ref     |wrong-code    |survived     ] L  344 [_jcs_serialize] WIRE_STRING->WIRE_JSON       | raise ValueError("WIRE_STRING")
+2026-12-05T06:17:04.8077482Z   [ref     |wrong-code    |survived     ] L  349 [_jcs_serialize] WIRE_VALUE->WIRE_JSON        | raise ValueError("WIRE_VALUE")
+2026-12-05T06:17:04.8077842Z   [ref     |wrong-code    |survived     ] L  359 [jcs_encode] WIRE_JSON->WIRE_SIZE         | raise ValueError("WIRE_JSON")
+2026-12-05T06:17:04.8078192Z   [ref     |wrong-code    |survived     ] L  546 [jcs_validate] WIRE_JSON->WIRE_SIZE         | return False, "WIRE_JSON"
+2026-12-05T06:17:04.8078536Z   [ref     |wrong-code    |survived     ] L  609 [parse_int] WIRE_JSON->WIRE_SIZE         | return False, "WIRE_JSON"
+2026-12-05T06:17:04.8078906Z   [ref     |wrong-code    |survived     ] L 1875 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8079309Z   [ref     |wrong-code    |survived     ] L 1878 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8079700Z   [ref     |wrong-code    |survived     ] L 1880 [verify_signature_set] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8080088Z   [ref     |wrong-code    |survived     ] L 1886 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8080474Z   [ref     |wrong-code    |survived     ] L 1893 [verify_signature_set] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8080928Z   [ref     |wrong-code    |survived     ] L 1895 [verify_signature_set] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8081315Z   [ref     |wrong-code    |survived     ] L 1899 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8081712Z   [ref     |wrong-code    |survived     ] L 1903 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8082108Z   [ref     |wrong-code    |survived     ] L 1936 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8082504Z   [ref     |wrong-code    |survived     ] L 1941 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8082896Z   [ref     |wrong-code    |survived     ] L 1944 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8083293Z   [ref     |wrong-code    |survived     ] L 1971 [verify_signature_set] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8083693Z   [ref     |wrong-code    |survived     ] L 1986 [verify_envelope_signatures] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8084102Z   [ref     |wrong-code    |survived     ] L 2003 [verify_envelope_signatures] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8084518Z   [ref     |wrong-code    |survived     ] L 2006 [verify_envelope_signatures] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8084942Z   [ref     |wrong-code    |survived     ] L 2010 [verify_envelope_signatures] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8085360Z   [ref     |wrong-code    |survived     ] L 2016 [verify_envelope_signatures] WIRE_SIGNATURE->WIRE_JSON    | return False, "WIRE_SIGNATURE"
+2026-12-05T06:17:04.8085769Z   [ref     |wrong-code    |survived     ] L 2024 [verify_envelope_signatures] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8086387Z   [ref     |wrong-code    |survived     ] L 2454 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8086879Z   [ref     |wrong-code    |survived     ] L 2459 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8087353Z   [ref     |wrong-code    |survived     ] L 2468 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8087827Z   [ref     |wrong-code    |survived     ] L 2470 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8088298Z   [ref     |wrong-code    |survived     ] L 2472 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8088780Z   [ref     |wrong-code    |survived     ] L 2474 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8089260Z   [ref     |wrong-code    |survived     ] L 2487 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8089736Z   [ref     |wrong-code    |survived     ] L 2491 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8090212Z   [ref     |wrong-code    |survived     ] L 2493 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8090693Z   [ref     |wrong-code    |survived     ] L 2504 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8091265Z   [ref     |wrong-code    |survived     ] L 2520 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8091744Z   [ref     |wrong-code    |survived     ] L 2522 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8092220Z   [ref     |wrong-code    |survived     ] L 2525 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8092691Z   [ref     |wrong-code    |survived     ] L 2539 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8093163Z   [ref     |wrong-code    |survived     ] L 2541 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8093645Z   [ref     |wrong-code    |survived     ] L 2554 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8094128Z   [ref     |wrong-code    |survived     ] L 2557 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8094607Z   [ref     |wrong-code    |survived     ] L 2561 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8095083Z   [ref     |wrong-code    |survived     ] L 2574 [compile_script_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8095543Z   [ref     |wrong-code    |survived     ] L 2605 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8095979Z   [ref     |wrong-code    |survived     ] L 2613 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8096417Z   [ref     |wrong-code    |survived     ] L 2617 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8097002Z   [ref     |wrong-code    |survived     ] L 2620 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8097431Z   [ref     |wrong-code    |survived     ] L 2624 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8097860Z   [ref     |wrong-code    |survived     ] L 2628 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8098286Z   [ref     |wrong-code    |survived     ] L 2631 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8098721Z   [ref     |wrong-code    |survived     ] L 2635 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8099150Z   [ref     |wrong-code    |survived     ] L 2637 [_read_push] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8099601Z   [ref     |wrong-code    |survived     ] L 2751 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8100066Z   [ref     |wrong-code    |survived     ] L 2758 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8100529Z   [ref     |wrong-code    |survived     ] L 2766 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8101088Z   [ref     |wrong-code    |survived     ] L 2775 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8101554Z   [ref     |wrong-code    |survived     ] L 2777 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8102019Z   [ref     |wrong-code    |survived     ] L 2781 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8102497Z   [ref     |wrong-code    |survived     ] L 2783 [parse_name_output] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED") from exc
+2026-12-05T06:17:04.8102985Z   [ref     |wrong-code    |survived     ] L 2795 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8103464Z   [ref     |wrong-code    |survived     ] L 2798 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8103939Z   [ref     |wrong-code    |survived     ] L 2801 [parse_name_new_prefix] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | raise ValueError("CHAIN_SCRIPT_UNSUPPORTED")
+2026-12-05T06:17:04.8104392Z   [ref     |wrong-code    |survived     ] L 2854 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8104818Z   [ref     |wrong-code    |survived     ] L 2856 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8105234Z   [ref     |wrong-code    |survived     ] L 2872 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8105649Z   [ref     |wrong-code    |survived     ] L 2888 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8106069Z   [ref     |wrong-code    |survived     ] L 2907 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8106491Z   [ref     |wrong-code    |survived     ] L 2919 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8106905Z   [ref     |wrong-code    |survived     ] L 2922 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8107476Z   [ref     |wrong-code    |survived     ] L 2926 [encode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8107890Z   [ref     |wrong-code    |survived     ] L 2944 [decode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8108303Z   [ref     |wrong-code    |survived     ] L 2948 [decode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8108719Z   [ref     |wrong-code    |survived     ] L 2991 [decode_opreturn] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8109167Z   [ref     |wrong-code    |survived     ] L 3012 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8109650Z   [ref     |wrong-code    |survived     ] L 3017 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID") from exc
+2026-12-05T06:17:04.8110141Z   [ref     |wrong-code    |survived     ] L 3019 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8110611Z   [ref     |wrong-code    |survived     ] L 3026 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8111148Z   [ref     |wrong-code    |survived     ] L 3040 [decode_opreturn_with_criticality] CHAIN_FRAME_INVALID->WIRE_JSON | raise ValueError("CHAIN_FRAME_INVALID")
+2026-12-05T06:17:04.8111600Z   [ref     |wrong-code    |survived     ] L 3448 [check_guardian_policy_integers] WIRE_INTEGER->WIRE_JSON      | return False, "WIRE_INTEGER"
+2026-12-05T06:17:04.8112022Z   [ref     |wrong-code    |survived     ] L 3451 [check_guardian_policy_integers] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8112442Z   [ref     |wrong-code    |survived     ] L 3454 [check_guardian_policy_integers] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8112867Z   [ref     |wrong-code    |survived     ] L 3457 [check_guardian_policy_integers] WIRE_INTEGER->WIRE_JSON      | return False, "WIRE_INTEGER"
+2026-12-05T06:17:04.8113290Z   [ref     |wrong-code    |survived     ] L 3489 [check_guardian_policy_consistency] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8113712Z   [ref     |wrong-code    |survived     ] L 3491 [check_guardian_policy_consistency] WIRE_KEY->WIRE_JSON          | return False, "WIRE_KEY"
+2026-12-05T06:17:04.8114178Z   [ref     |wrong-code    |survived     ] L 3506 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8114689Z   [ref     |wrong-code    |survived     ] L 3508 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8115163Z   [ref     |wrong-code    |survived     ] L 3512 [check_guardian_policy_consistency] WIRE_INTEGER->WIRE_JSON      | return False, "WIRE_INTEGER"
+2026-12-05T06:17:04.8115634Z   [ref     |wrong-code    |survived     ] L 3518 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8116137Z   [ref     |wrong-code    |survived     ] L 3520 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8116609Z   [ref     |wrong-code    |survived     ] L 3533 [check_guardian_policy_consistency] WIRE_INTEGER->WIRE_JSON      | return False, "WIRE_INTEGER"
+2026-12-05T06:17:04.8117057Z   [ref     |wrong-code    |survived     ] L 3535 [check_guardian_policy_consistency] ORIGIN_UNVERIFIED->WIRE_JSON | return False, "ORIGIN_UNVERIFIED"
+2026-12-05T06:17:04.8117538Z   [ref     |wrong-code    |survived     ] L 3540 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8118199Z   [ref     |wrong-code    |survived     ] L 3542 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8118671Z   [ref     |wrong-code    |survived     ] L 3546 [check_guardian_policy_consistency] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER"
+2026-12-05T06:17:04.8119139Z   [ref     |wrong-code    |survived     ] L 3555 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8119639Z   [ref     |wrong-code    |survived     ] L 3557 [check_guardian_policy_consistency] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8120125Z   [ref     |wrong-code    |survived     ] L 4373 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8120602Z   [ref     |wrong-code    |survived     ] L 4376 [verify_segwit_name_update_proof] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8121155Z   [ref     |wrong-code    |survived     ] L 4380 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8121614Z   [ref     |wrong-code    |survived     ] L 4395 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8122082Z   [ref     |wrong-code    |survived     ] L 4398 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8122539Z   [ref     |wrong-code    |survived     ] L 4404 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8122999Z   [ref     |wrong-code    |survived     ] L 4418 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8123467Z   [ref     |wrong-code    |survived     ] L 4422 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8123924Z   [ref     |wrong-code    |survived     ] L 4425 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8124390Z   [ref     |wrong-code    |survived     ] L 4439 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8124852Z   [ref     |wrong-code    |survived     ] L 4441 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8125314Z   [ref     |wrong-code    |survived     ] L 4451 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8125776Z   [ref     |wrong-code    |survived     ] L 4459 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8126238Z   [ref     |wrong-code    |survived     ] L 4463 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8126706Z   [ref     |wrong-code    |survived     ] L 4470 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8127164Z   [ref     |wrong-code    |survived     ] L 4472 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8127624Z   [ref     |wrong-code    |survived     ] L 4495 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8128087Z   [ref     |wrong-code    |survived     ] L 4498 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8128704Z   [ref     |wrong-code    |survived     ] L 4502 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8129162Z   [ref     |wrong-code    |survived     ] L 4504 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8129629Z   [ref     |wrong-code    |survived     ] L 4526 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8130091Z   [ref     |wrong-code    |survived     ] L 4528 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8130555Z   [ref     |wrong-code    |survived     ] L 4546 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8131099Z   [ref     |wrong-code    |survived     ] L 4548 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8131561Z   [ref     |wrong-code    |survived     ] L 4554 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8132021Z   [ref     |wrong-code    |survived     ] L 4557 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8132480Z   [ref     |wrong-code    |survived     ] L 4561 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8132940Z   [ref     |wrong-code    |survived     ] L 4567 [verify_segwit_name_update_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8133400Z   [ref     |wrong-code    |survived     ] L 4622 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8133859Z   [ref     |wrong-code    |survived     ] L 4625 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8134318Z   [ref     |wrong-code    |survived     ] L 4629 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8134776Z   [ref     |wrong-code    |survived     ] L 4634 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8135235Z   [ref     |wrong-code    |survived     ] L 4644 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8135687Z   [ref     |wrong-code    |survived     ] L 4652 [_verify_p2wsh_multisig_witness] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8136145Z   [ref     |wrong-code    |survived     ] L 4682 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8136627Z   [ref     |wrong-code    |survived     ] L 4684 [verify_legacy_firstupdate_proof] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return False, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:17:04.8137114Z   [ref     |wrong-code    |survived     ] L 4688 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8137576Z   [ref     |wrong-code    |survived     ] L 4690 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8138043Z   [ref     |wrong-code    |survived     ] L 4704 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8138504Z   [ref     |wrong-code    |survived     ] L 4707 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8138969Z   [ref     |wrong-code    |survived     ] L 4713 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8139638Z   [ref     |wrong-code    |survived     ] L 4726 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8140101Z   [ref     |wrong-code    |survived     ] L 4729 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8140559Z   [ref     |wrong-code    |survived     ] L 4732 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8141086Z   [ref     |wrong-code    |survived     ] L 4740 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8141545Z   [ref     |wrong-code    |survived     ] L 4742 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8142012Z   [ref     |wrong-code    |survived     ] L 4760 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8142471Z   [ref     |wrong-code    |survived     ] L 4765 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8142933Z   [ref     |wrong-code    |survived     ] L 4785 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8143397Z   [ref     |wrong-code    |survived     ] L 4787 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8143863Z   [ref     |wrong-code    |survived     ] L 4800 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8144326Z   [ref     |wrong-code    |survived     ] L 4806 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:04.8144797Z   [ref     |wrong-code    |survived     ] L 4810 [verify_legacy_firstupdate_proof] TICKET_PROOF_INVALID->WIRE_JSON | return False, "TICKET_PROOF_INVALID"
+2026-12-05T06:17:05.6835080Z Post job cleanup.
+2026-12-05T06:17:05.7601638Z (node:3280) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T06:17:05.7602261Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T06:17:05.7758585Z Post job cleanup.
+2026-12-05T06:17:05.8323405Z [command]/usr/bin/git version
+2026-12-05T06:17:05.8355974Z git version 2.56.1
+2026-12-05T06:17:05.8383417Z Temporarily overriding HOME='/home/runner/work/_temp/2a0bc8f8-9c0c-407f-9c58-c4e54a1e3eee' before making global git config changes
+2026-12-05T06:17:05.8383862Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T06:17:05.8387065Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T06:17:05.8421896Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T06:17:05.8476893Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T06:17:05.8758248Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T06:17:05.8777044Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T06:17:05.9027411Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T06:17:05.9056210Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T06:17:05.9395167Z Cleaning up orphan processes
+2026-12-05T06:17:05.9645966Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

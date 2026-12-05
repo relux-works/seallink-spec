@@ -1,0 +1,15 @@
+cleanroom_ledger.py                      exit=0  SUMMARY ledger 88/88 ok; auxpow wire 7/7 ok
+check_consensus_constants.py             exit=0  RESULT: CONFIRMED all checked constants/algorithms agree with nc28.0
+spotcheck_cases.py                       exit=0  SUMMARY 15/17 spot-checked vectors match the text-derived outcome
+poc_t2_empty_tail_code.py                exit=0  RESULT: CONFIRMED text mandates TICKET_PROOF_INVALID but vector/NDJSON pin NAME_VALUE_INVALID for d21-fix09-t2-empty-tail-unvalidated-tip-refuse
+poc_x13_offer_vs_b2_existence.py         exit=0  RESULT: CONFIRMED both fixtures are inert at check (iii) under the D21-FIX-12 order (T_offer not on b2_reg), yet vectors expect ('ADMIT_AUTONOMOUS', None) vs ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE'); d19-dec2c's ORIGIN_STATUS_INCOMPLETE is reachable only if (v) b2_reg existence precedes (iii)
+poc_cnamescript_core_divergence.py       exit=0  RESULT: CONFIRMED nc28.0 CNameScript and SPEC-02 §3.2 grammar classify 4 consensus-valid script classes differently: E1 empty trailing (name prefix + 2DROP DROP, nothing after); E2 push-first tail 01 00 | 14 <h20>; E3 P2PK tail 21 <pk33> ac; E4 truncated PUSHDATA1 tail 4c 05 aa
+poc_cnamescript_runner_coverage.py       exit=0  RESULT: CONFIRMED zero runner-level vectors carry a non-minimal push or non-standard drop sequence (5 non-canonical runner occurrences, all non-UTF-8 only); owner-authored drop-form treatment is unspecified
+poc_either_of_2_2of2_isolation.py        exit=0  RESULT: CONFIRMED 2-of-2-on-branch-a rule is unpinned: its only vector is already non-canonical; removing the rule keeps 88/88 while an ordered colliding policy aliases arbiter_or_both
+poc_x13_check_coverage.py                exit=0  RESULT: CONFIRMED no vector discriminates the max(144, nr.delay_blocks) lower bound (only nr.delay in [144, 35000]) and no vector has a non-UTF-8 b2_reg name
+poc_fixture_lineage_vs_txs.py            exit=0  RESULT: CONFIRMED 1538 REFUSE fixtures are non-materialized (68 with a present tx lacking the lineage output) vs 5 ADMIT fixtures; precedence between lineage and txs is unspecified
+poc_tvv_semantics.py                     exit=0  RESULT: CONFIRMED tip_value_validated has no defined value before the first owner-authored update, the 'closed' schema wording is wrong, and only true-valued cursors are ever admitted/spoofed in vectors
+poc_0x0c_unspent_target_abort_conflict.py exit=0  RESULT: CONFIRMED SPEC-04:209 and :210 prescribe opposite outcomes for an unspent self-funded SegWit target that fails link.origin/timing, and no vector exercises that case
+poc_decoded_keys_undefined.py            exit=0  RESULT: CONFIRMED 12 direct-suite rows assert 'decoded' keys that no normative file defines
+poc_direct_suite_mutations.py            exit=0  RESULT: CONFIRMED 16 normative rules are not pinned by the direct ledger/AuxPoW vectors (controls killed: 4)
+poc_editorial_drift.py                   exit=0  RESULT: CONFIRMED editorial/traceability drift (labels, anchor, 8 stale '80B 0x13' notes, implementation-internal references)

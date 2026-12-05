@@ -1,0 +1,3 @@
+20 releases; immutable flags: ['False', 'True']
+v1.0.0-draft.21 release present: True | v1.0.0-draft.17 present: False
+RESULT: CONFIRMED - all 18 pre-draft.21 GitHub Releases have immutable=false (only draft.21 is true)

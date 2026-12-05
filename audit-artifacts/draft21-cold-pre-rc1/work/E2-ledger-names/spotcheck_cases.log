@@ -1,0 +1,52 @@
+MATCH d21-fix12-unconsented-0x13-truncated-b2-inert-admit                      exp=('ADMIT_AUTONOMOUS', None) derived=('ADMIT_*', 'B_1 survives')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749600, "delay": 144, "b2_reg": "23d5aabc44:0", "sighash_all": true, "non_transfer": true, "delay_ok": true, "lo": 144, "qualifying_offers": [], "b2_in_txs": true, "b2_absent_evidence": false, "state": "inert(iii)"}]
+MATCH d16-h12-voluntary-rebind-delay-35001-namecoin-profile-refuse             exp=('ADMIT_AUTONOMOUS', None) derived=('ADMIT_*', 'B_1 survives')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749600, "delay": 35001, "b2_reg": "16bbac749b:0", "sighash_all": true, "non_transfer": true, "delay_ok": false, "lo": 144, "qualifying_offers": ["8ae19542d2"], "b2_in_txs": true, "b2_absent_evidence": false, "state": "inert(ii)"}]
+MATCH d14-m05-unknown-preimage-delay-over-35000-rejected                       exp=('ADMIT_AUTONOMOUS', None) derived=('ADMIT_*', 'B_1 survives')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749500, "delay": 35001, "b2_reg": "2be113b435:0", "sighash_all": true, "non_transfer": true, "delay_ok": false, "lo": 35000, "qualifying_offers": ["2ff90a148b"], "b2_in_txs": true, "b2_absent_evidence": false, "state": "inert(ii)"}]
+MATCH d17-mut-0x13-delay-min-144-promotes                                      exp=('ADMIT_AUTONOMOUS', None) derived=('ADMIT_*', 'promote b2_reg (B_2 invariants/Step-3 assumed)')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749600, "delay": 144, "b2_reg": "ab8c4c18aa:0", "sighash_all": true, "non_transfer": true, "delay_ok": true, "lo": 144, "qualifying_offers": ["5a5d15c153"], "b2_in_txs": true, "b2_absent_evidence": false, "state": "opened"}]
+MATCH d11-bnd-b2-t-offer-at-exact-h13-rejected                                 exp=('ADMIT_AUTONOMOUS', None) derived=('ADMIT_*', 'B_1 survives')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749600, "delay": 144, "b2_reg": "ca9c510d47:0", "sighash_all": true, "non_transfer": true, "delay_ok": true, "lo": 144, "qualifying_offers": [], "b2_in_txs": true, "b2_absent_evidence": false, "state": "inert(iii)"}]
+MATCH d18-dec2-0x13-unconsented-t-offer-rejected                               exp=('ADMIT_AUTONOMOUS', None) derived=('ADMIT_*', 'B_1 survives')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749600, "delay": 144, "b2_reg": "9ddd0f1ab1:0", "sighash_all": true, "non_transfer": true, "delay_ok": true, "lo": 144, "qualifying_offers": [], "b2_in_txs": true, "b2_absent_evidence": false, "state": "inert(iii)"}]
+MATCH d17-dec2-0x13-unregistered-b2-reg-inert-b1-survives                      exp=('ADMIT_AUTONOMOUS', None) derived=('ADMIT_*', 'B_1 survives')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749500, "delay": 144, "b2_reg": "abe9b2eb51:0", "sighash_all": true, "non_transfer": true, "delay_ok": true, "lo": 144, "qualifying_offers": [], "b2_in_txs": false, "b2_absent_evidence": true, "state": "inert(iii)"}]
+DIFF  d19-dec2c-missing-b2-reg-no-absent-evidence-incomplete                   exp=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') derived=('ADMIT_*', 'B_1 survives')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749500, "delay": 144, "b2_reg": "83221ffdef:0", "sighash_all": true, "non_transfer": true, "delay_ok": true, "lo": 144, "qualifying_offers": [], "b2_in_txs": false, "b2_absent_evidence": false, "state": "inert(iii)"}]
+MATCH d11-0x13-delay-window-exact-minus1-refuse                                exp=('REFUSE', 'RECOVERY_FORBIDDEN') derived=('REFUSE', 'RECOVERY_FORBIDDEN')
+      rule: SPEC-04:241-246 (i)-(v), :255
+      facts: [{"name": "id/alice-v1", "h13": 749600, "delay": 144, "b2_reg": "7ce2e14cf3:0", "sighash_all": true, "non_transfer": true, "delay_ok": true, "lo": 144, "qualifying_offers": ["6c35fdafa6"], "b2_in_txs": true, "b2_absent_evidence": false, "state": "opened"}]
+MATCH d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-promotes-admit         exp=('ADMIT_WARD', None) derived=('ADMIT_*', 'promote target (D21-FIX-13: unknown_unspent_spk never aborts)')
+      rule: SPEC-04:209-211 invariants hold; D21-FIX-13
+      facts: [{"h": 749500, "target": "230952f1eb", "target_tx_in_txs": true, "target_absent_evidence": false, "lineage": true, "fu_self_funded": true, "owner_policy_kind": "unknown_unspent_spk", "link": {"origin": "7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c525de820cd77fe46f53"}}, {"h": 749010, "target": "83a6273b4a", "target_tx_in_txs": true, "target_absent_evidence": false, "lineage": true, "fu_self_funded": true, "owner_policy_kind": "multisig", "link": {"origin": "7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c525de820cd77fe46f53"}}]
+MATCH d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-no-resurrect-refuse    exp=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') derived=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+      rule: SPEC-04:209 missing target evidence -> ORIGIN_STATUS_INCOMPLETE
+      facts: [{"h": 749500, "target": "230952f1eb", "target_tx_in_txs": false, "target_absent_evidence": false, "lineage": true, "fu_self_funded": true, "owner_policy_kind": "unknown_unspent_spk", "link": {"grant": "08778dc66ceba11cbf3e68399a9a95111fb6cb5903836a83de9000a22a7da1b3", "origin": "7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c525de820cd77fe46f53"}}, {"h": 749010, "target": "83a6273b4a", "target_tx_in_txs": false, "target_absent_evidence": false, "lineage": true, "fu_self_funded": true, "owner_policy_kind": "multisig", "link": {"origin": "7e0e5c713fba66c50f9d351e6fa5260f3db4f3174d70c525de820cd77fe46f53"}}]
+MATCH d10-f3-name-history-0x13-critical-reserved-incomplete                    exp=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE') derived=('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+      rule: SPEC-02:268 0x13 forward-only
+      facts: {"owner_authored_0x13_heights": [749010], "at_height": null}
+MATCH d11-0x13-resolve-name-before-h13-with-later-feh-admit                    exp=('ADMIT', None) derived=('ADMIT', None)
+      rule: SPEC-02:268 0x13 forward-only
+      facts: {"owner_authored_0x13_heights": [749600], "at_height": 749599}
+MATCH d21-fix08-t1-unsupported-prev-to-segwit-unknown-unspent-inert-admit      exp=('ADMIT', None) derived=('ADMIT', None)
+      rule: SPEC-02:149-151 + :138 inert non-owner values
+      facts: {"u0_owner_policy": "unsupported_script", "u0_self_funded": null, "u1_owner_policy": "unknown_unspent_spk", "prev_policy_unknown_unspent": false, "require_writer": false}
+MATCH d21-fix08-t2-non-owner-non-utf8-update-inert-admit                       exp=('ADMIT', None) derived=('ADMIT', None)
+      rule: SPEC-02:138,151 / PROFILE-artifact-v1:71 non-owner inert
+      facts: [{"op": "NAME_FIRSTUPDATE", "transfer": false, "utf8_value": true}, {"op": "NAME_UPDATE", "transfer": true, "utf8_value": false}, {"op": "NAME_UPDATE", "transfer": false, "utf8_value": true}]
+MATCH d21-fix09-t2-spoofed-tip-value-validated-true-refuse                     exp=('REFUSE', 'TICKET_PROOF_INVALID') derived=('REFUSE', 'TICKET_PROOF_INVALID')
+      rule: PROFILE-artifact-v1:68 exact equality
+      facts: {"tip_value": "{\"link\":\"bad\"}", "schema_ok": false, "next_cursor.tip_value_validated": true}
+DIFF  d21-fix09-t2-empty-tail-unvalidated-tip-refuse                           exp=('REFUSE', 'NAME_VALUE_INVALID') derived=('REFUSE', 'TICKET_PROOF_INVALID')
+      rule: PROFILE-artifact-v1:68,70
+      facts: {"writer_verified": true, "tip_value_validated": false}
+SUMMARY 15/17 spot-checked vectors match the text-derived outcome

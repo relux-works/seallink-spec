@@ -1,0 +1,8 @@
+Mutation audit [target=ref, mode=all, strict_semantic=True, vectors_only=True] complete in 1127.8s (3 workers): 86/396 killed (21.7%) | semantic_fail=86, exception=16, timeout=0, not_killed=310.
+  - boundary       :   24/  71 ( 33.8%) [semantic_fail=24, exception=5, timeout=0, survived=42]
+  - logic          :   19/  70 ( 27.1%) [semantic_fail=19, exception=2, timeout=0, survived=49]
+  - refusal-return :   23/ 154 ( 14.9%) [semantic_fail=23, exception=9, timeout=0, survived=122]
+  - wrong-code     :   20/ 101 ( 19.8%) [semantic_fail=20, exception=0, timeout=0, survived=81]
+
+Surviving / unkilled sites:
+exit=1

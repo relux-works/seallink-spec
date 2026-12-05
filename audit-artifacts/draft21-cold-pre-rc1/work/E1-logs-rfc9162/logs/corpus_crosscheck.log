@@ -1,0 +1,26 @@
+{'checkpoints': 854, 'log_id_match': 807, 'log_id_err': 25}
+log_id mismatches (all should be negative cases):
+    ('d11-mut-cp-chain-mismatch', 'REFUSE', 'CHAIN_MISMATCH', '/checkpoint')
+    ('d11-mut-cp-seq1-wrong-log-id', 'REFUSE', 'CHAIN_FRAME_INVALID', '/checkpoint')
+    ('d12-b1-cross-issuer-log-id-forgery-cp-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/checkpoint')
+    ('d13-blk5-handover-log-id-omitting-predecessor-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/checkpoint')
+    ('d14-b07-handover-seq1-empty-pred-denials-root-wipe-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/checkpoint')
+    ('d14-b07-handover-2hop-intermediate-seq1-wipe-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/predecessor_chain/0/checkpoint')
+    ('d14-b13-fraud-cp-role-mismatch-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_b')
+    ('d14-b13-fraud-forged-predecessor-issuer-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_a')
+    ('d16-mut-log-fraud-cp-genesis-outpoint-mismatch-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_a')
+    ('d17-mut-auth-cp-foreign-net-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_a')
+    ('d17-mut-auth-cp-pred-diff-actor-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_a')
+    ('d17-mut-auth-cp-pred-wrong-gen-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_a')
+    ('d17-mut-auth-cp-unknown-lid-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_a')
+    ('d19-mc5-pred-tea-log-id-mismatch-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/predecessor_chain/0/checkpoint')
+    ('d19-mc5-pred-tea-role-mismatch-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/predecessor_chain/0/checkpoint')
+    ('d19-mc5-pred-tea-issuer-mismatch-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/predecessor_chain/0/checkpoint')
+    ('d19-mc5-cp-network-mismatch-refuse', 'REFUSE', 'CHAIN_MISMATCH', '/checkpoint')
+    ('d19-mc5-fraud-authcp-network-mismatch-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_prev')
+    ('d19-mc5-fraud-authcp-forged-lid-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_next')
+    ('d19-mc5-fraud-authcp-forged-lid-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/fraud/cp_prev')
+    ('d19-mc5-pred-cycle-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/predecessor_chain/0/checkpoint')
+    ('d19-mc5-pred-cycle-refuse', 'REFUSE', 'CHAIN_FRAME_INVALID', '/predecessor_chain/1/checkpoint')
+{'head csid == csid(committed cp) True': 18, 'head csid == csid(committed cp) False': 5, 'mismatch:d12-b1-same-seq-equivocation-journal-compromised:LOG_COMPROMISED': 1, 'mismatch:d12-mut-cp-terminal-journal-same-seq-equivocation:LOG_COMPROMISED': 1, 'mismatch:d13-h7a-log-head-equivocation-writes-durable-closure:LOG_COMPROMISED': 1, 'mismatch:d18-b08-cross-handover-predecessor-equivocation-compromised:LOG_COMPROMISED': 1, 'mismatch:d19-dec1b-stateful-jump-equivocation-compromised:LOG_COMPROMISED': 1}
+{'peaks fold==root (or [])  True': 132}

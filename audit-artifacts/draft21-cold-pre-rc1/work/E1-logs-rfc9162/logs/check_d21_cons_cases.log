@@ -1,0 +1,10 @@
+d21-fix02-log-jump-with-consistency-proof-admit                          exp=ADMIT                        derived=ADMIT                        incl=True cons_bound=True cons_unbound=True 
+d21-fix02-log-jump-missing-consistency-proof-refuse                      exp=REFUSE CHAIN_FRAME_INVALID   derived=REFUSE CHAIN_FRAME_INVALID   incl=True cons_bound=None cons_unbound=None 
+d21-fix02-log-jump-bad-consistency-proof-refuse                          exp=REFUSE CHAIN_FRAME_INVALID   derived=REFUSE CHAIN_FRAME_INVALID   incl=True cons_bound=False cons_unbound=False NON-DISCRIMINATING (fails even when first/second are NOT bound)
+d21-fix02-log-seq-plus1-after-empty-peaks-requires-consistency-refuse    exp=REFUSE CHAIN_FRAME_INVALID   derived=REFUSE CHAIN_FRAME_INVALID   incl=None cons_bound=None cons_unbound=None 
+d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit         exp=ADMIT                        derived=ADMIT                        incl=True cons_bound=True cons_unbound=True 
+d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit              exp=ADMIT                        derived=ADMIT                        incl=True cons_bound=True cons_unbound=True 
+d21-fix28-log-consistency-first-mismatch-refuse                          exp=REFUSE CHAIN_FRAME_INVALID   derived=REFUSE CHAIN_FRAME_INVALID   incl=True cons_bound=False cons_unbound=False NON-DISCRIMINATING (fails even when first/second are NOT bound)
+d21-fix28-log-consistency-second-mismatch-refuse                         exp=REFUSE CHAIN_FRAME_INVALID   derived=REFUSE CHAIN_FRAME_INVALID   incl=True cons_bound=False cons_unbound=False NON-DISCRIMINATING (fails even when first/second are NOT bound)
+d21-fix28-log-reorg-jump-missing-consistency-refuse                      exp=REFUSE CHAIN_FRAME_INVALID   derived=REFUSE CHAIN_FRAME_INVALID   incl=True cons_bound=None cons_unbound=None 
+agreement: 9/9

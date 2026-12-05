@@ -1,0 +1,132 @@
+== PARITY ==
+   redirects: []
+RESULT parity v1.0.0-draft.1: compared=2 {'MISSING-LIVE(404)': 2}
+   redirects: []
+RESULT parity v1.0.0-draft.2: compared=2 {'MATCH': 2}
+   redirects: ["[(308, '/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3')]"]
+RESULT parity v1.0.0-draft.3: compared=4 {'MISMATCH': 2, 'MATCH': 2}
+   redirects: ["[(308, '/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4')]"]
+RESULT parity v1.0.0-draft.4: compared=4 {'MISMATCH': 2, 'MATCH': 2}
+   redirects: ["[(308, '/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5')]"]
+RESULT parity v1.0.0-draft.5: compared=4 {'MISMATCH': 2, 'MATCH': 2}
+   redirects: ["[(308, '/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6')]"]
+RESULT parity v1.0.0-draft.6: compared=4 {'MISMATCH': 2, 'MATCH': 2}
+   redirects: ["[(308, '/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7')]"]
+RESULT parity v1.0.0-draft.7: compared=4 {'MISMATCH': 2, 'MATCH': 2}
+   redirects: ["[(308, '/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8')]"]
+RESULT parity v1.0.0-draft.8: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9')]"]
+RESULT parity v1.0.0-draft.9: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10')]"]
+RESULT parity v1.0.0-draft.10: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11')]"]
+RESULT parity v1.0.0-draft.11: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12')]"]
+RESULT parity v1.0.0-draft.12: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13')]"]
+RESULT parity v1.0.0-draft.13: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14')]"]
+RESULT parity v1.0.0-draft.14: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15')]"]
+RESULT parity v1.0.0-draft.15: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16')]"]
+RESULT parity v1.0.0-draft.16: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17')]"]
+RESULT parity v1.0.0-draft.17: compared=4 {'NO-GH-ASSET': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18')]"]
+RESULT parity v1.0.0-draft.18: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19')]"]
+RESULT parity v1.0.0-draft.19: compared=4 {'MATCH': 4}
+   redirects: ["[(308, '/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20')]"]
+RESULT parity v1.0.0-draft.20: compared=4 {'MATCH': 4}
+   redirects: []
+RESULT parity v1.0.0-draft.21: compared=4 {'MISSING-LIVE(404)': 4}
+RESULT sidecar v1.0.0-draft.21 seallink-spec-v1.0.0-draft.21.html.sha256: OK
+RESULT sidecar v1.0.0-draft.21 seallink-spec-v1.0.0-draft.21.md.sha256: OK
+RESULT sidecar v1.0.0-draft.20 seallink-spec-v1.0.0-draft.20.html.sha256: OK
+RESULT sidecar v1.0.0-draft.20 seallink-spec-v1.0.0-draft.20.md.sha256: OK
+RESULT sidecar v1.0.0-draft.19 seallink-spec-v1.0.0-draft.19.html.sha256: OK
+RESULT sidecar v1.0.0-draft.19 seallink-spec-v1.0.0-draft.19.md.sha256: OK
+RESULT sidecar v1.0.0-draft.18 seallink-spec-v1.0.0-draft.18.html.sha256: OK
+RESULT sidecar v1.0.0-draft.18 seallink-spec-v1.0.0-draft.18.md.sha256: OK
+RESULT sidecar v1.0.0-draft.16 seallink-spec-v1.0.0-draft.16.html.sha256: OK
+RESULT sidecar v1.0.0-draft.16 seallink-spec-v1.0.0-draft.16.md.sha256: OK
+RESULT sidecar v1.0.0-draft.15 seallink-spec-v1.0.0-draft.15.html.sha256: OK
+RESULT sidecar v1.0.0-draft.15 seallink-spec-v1.0.0-draft.15.md.sha256: OK
+RESULT sidecar v1.0.0-draft.14 seallink-spec-v1.0.0-draft.14.html.sha256: OK
+RESULT sidecar v1.0.0-draft.14 seallink-spec-v1.0.0-draft.14.md.sha256: OK
+RESULT sidecar v1.0.0-draft.13 seallink-spec-v1.0.0-draft.13.html.sha256: OK
+RESULT sidecar v1.0.0-draft.13 seallink-spec-v1.0.0-draft.13.md.sha256: OK
+RESULT sidecar v1.0.0-draft.12 seallink-spec-v1.0.0-draft.12.html.sha256: OK
+RESULT sidecar v1.0.0-draft.12 seallink-spec-v1.0.0-draft.12.md.sha256: OK
+RESULT sidecar v1.0.0-draft.9 seallink-spec-v1.0.0-draft.9.html.sha256: OK
+RESULT sidecar v1.0.0-draft.9 seallink-spec-v1.0.0-draft.9.md.sha256: OK
+RESULT sidecar v1.0.0-draft.11 seallink-spec-v1.0.0-draft.11.html.sha256: OK
+RESULT sidecar v1.0.0-draft.11 seallink-spec-v1.0.0-draft.11.md.sha256: OK
+RESULT sidecar v1.0.0-draft.10 seallink-spec-v1.0.0-draft.10.html.sha256: OK
+RESULT sidecar v1.0.0-draft.10 seallink-spec-v1.0.0-draft.10.md.sha256: OK
+RESULT sidecar v1.0.0-draft.8 seallink-spec-v1.0.0-draft.8.html.sha256: OK
+RESULT sidecar v1.0.0-draft.8 seallink-spec-v1.0.0-draft.8.md.sha256: OK
+RESULT sidecar v1.0.0-draft.7 seallink-spec-v1.0.0-draft.7.html.sha256: OK
+RESULT sidecar v1.0.0-draft.7 seallink-spec-v1.0.0-draft.7.md.sha256: OK
+RESULT sidecar v1.0.0-draft.6 seallink-spec-v1.0.0-draft.6.html.sha256: OK
+RESULT sidecar v1.0.0-draft.6 seallink-spec-v1.0.0-draft.6.md.sha256: OK
+RESULT sidecar v1.0.0-draft.5 seallink-spec-v1.0.0-draft.5.html.sha256: OK
+RESULT sidecar v1.0.0-draft.5 seallink-spec-v1.0.0-draft.5.md.sha256: OK
+RESULT sidecar v1.0.0-draft.4 seallink-spec-v1.0.0-draft.4.html.sha256: OK
+RESULT sidecar v1.0.0-draft.4 seallink-spec-v1.0.0-draft.4.md.sha256: OK
+RESULT sidecar v1.0.0-draft.3 seallink-spec-v1.0.0-draft.3.html.sha256: OK
+RESULT sidecar v1.0.0-draft.3 seallink-spec-v1.0.0-draft.3.md.sha256: OK
+RESULT sidecar v1.0.0-draft.2 seallink-spec-v1.0.0-draft.2.md.sha256: OK
+RESULT sidecar v1.0.0-draft.1 seallink-spec-v1.0.0-draft.1.md.sha256: OK
+== INJECTION ==
+RESULT inject / [curl-default] status=200 len=38653 hits=0 vs_release=None redirects=[]
+RESULT inject / [chrome] status=200 len=38653 hits=0 vs_release=None redirects=[]
+RESULT inject /releases/v1.0.0-draft.21/ [curl-default] status=404 len=2105 hits=0 vs_release=None redirects=[]
+RESULT inject /releases/v1.0.0-draft.21/ [chrome] status=404 len=2105 hits=0 vs_release=None redirects=[]
+RESULT inject /releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html [curl-default] status=200 len=1958056 hits=0 vs_release=identical-to-GH-asset redirects=[(308, '/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20')]
+RESULT inject /releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html [chrome] status=200 len=1958056 hits=0 vs_release=identical-to-GH-asset redirects=[(308, '/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20')]
+RESULT inject /releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md [curl-default] status=200 len=1425974 hits=0 vs_release=identical-to-GH-asset redirects=[]
+RESULT inject /releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md [chrome] status=200 len=1425974 hits=0 vs_release=identical-to-GH-asset redirects=[]
+RESULT inject /releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html [curl-default] status=200 len=1825689 hits=0 vs_release=identical-to-GH-asset redirects=[(308, '/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19')]
+RESULT inject /releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html [chrome] status=200 len=1825689 hits=0 vs_release=identical-to-GH-asset redirects=[(308, '/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19')]
+RESULT inject /releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.html [curl-default] status=200 len=935956 hits=0 vs_release=identical-to-GH-asset redirects=[(308, '/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10')]
+RESULT inject /releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.html [chrome] status=200 len=935956 hits=0 vs_release=identical-to-GH-asset redirects=[(308, '/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10')]
+RESULT inject /releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html [curl-default] status=200 len=696494 hits=0 vs_release=DIFFERS-FROM-GH-ASSET redirects=[(308, '/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3')]
+RESULT inject /releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html [chrome] status=200 len=696494 hits=0 vs_release=DIFFERS-FROM-GH-ASSET redirects=[(308, '/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3')]
+RESULT inject /releases/v1.0.0-draft.20/ [curl-default] status=200 len=11709 hits=0 vs_release=None redirects=[]
+RESULT inject /releases/v1.0.0-draft.20/ [chrome] status=200 len=11709 hits=0 vs_release=None redirects=[]
+RESULT inject /decisions/ [curl-default] status=200 len=29077 hits=0 vs_release=None redirects=[]
+RESULT inject /decisions/ [chrome] status=200 len=29077 hits=0 vs_release=None redirects=[]
+RESULT inject-all-parity-bodies: {'cf-analytics': 0, 'email-obf': 0, 'rocketloader': 0, 'cdn-cgi': 0}
+== UA ==
+RESULT ua {"ua": "curl-default", "status": 200, "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n", "server": "cloudflare", "cf-ray": "a651378e0edc3851-CDG", "cf-mitigated": null}
+RESULT ua {"ua": "python-requests/2.32.3", "status": 200, "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n", "server": "cloudflare", "cf-ray": "a65137903aa2f67f-CDG", "cf-mitigated": null}
+RESULT ua {"ua": "Go-http-client/1.1", "status": 200, "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n", "server": "cloudflare", "cf-ray": "a6513792590cde24-CDG", "cf-mitigated": null}
+RESULT ua {"ua": "reqwest/0.12.9", "status": 200, "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n", "server": "cloudflare", "cf-ray": "a65137949e6fd53c-CDG", "cf-mitigated": null}
+RESULT ua {"ua": "curl/8.5.0", "status": 200, "body": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a  seallink-spec-v1.0.0-draft.20.md\n", "server": "cloudflare", "cf-ray": "a651379728ee02c1-CDG", "cf-mitigated": null}
+RESULT ua {"ua": "Python-urllib/3.12", "status": 403, "body": "error code: 1010\n", "server": "cloudflare", "cf-ray": "a65137997bb36f14-CDG", "cf-mitigated": null}
+RESULT ua {"ua": "urllib-default(Python-urllib/3.14)", "status": 403, "body": "error code: 1010\n", "server": "cloudflare", "cf-ray": "a651379b9b54dfcb-CDG", "cf-mitigated": null}
+== SUBTREES ==
+RESULT subtree v1.0.0-draft.21 schemas-index status=404
+RESULT subtree v1.0.0-draft.21 files=1 {'match': 0, 'mismatch': 0, 'missing_live': 1, 'missing_git': 0} git-json-not-linked=24
+RESULT subtree v1.0.0-draft.21 decisions/README.md live-status=404
+RESULT subtree v1.0.0-draft.21 decisions/ADR-002.md live-status=404
+RESULT subtree v1.0.0-draft.20 schemas-index status=200
+RESULT subtree v1.0.0-draft.20 files=25 {'match': 25, 'mismatch': 0, 'missing_live': 0, 'missing_git': 0} git-json-not-linked=0
+RESULT subtree v1.0.0-draft.20 decisions/README.md live-status=404
+RESULT subtree v1.0.0-draft.20 decisions/ADR-002.md live-status=404
+RESULT /decisions/ index status 200
+== HEADERS ==
+RESULT hdr / 200 ct= text/html; charset=utf-8 etag= None hsts= None xcto= nosniff csp= True
+RESULT hdr /releases/ 200 ct= text/html; charset=utf-8 etag= "50029306fd86d48fcd181af912ed7edc" hsts= None xcto= nosniff csp= True
+RESULT hdr /decisions/ 200 ct= text/html; charset=utf-8 etag= None hsts= None xcto= nosniff csp= True
+RESULT hdr /robots.txt 200 ct= text/plain; charset=utf-8 etag= "4c17b5bc571cafcb56cb7fe5e9d8ee40" hsts= None xcto= nosniff csp= True
+RESULT hdr /releases/v1.0.0-draft.20/ 200 ct= text/html; charset=utf-8 etag= "7cb257bd0ff8df217edb62f07e22c211" hsts= None xcto= nosniff csp= True
+RESULT hdr /releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md 200 ct= text/markdown; charset=utf-8 etag= "5ada37d8fdb79fa9158421121fc814f0" hsts= None xcto= nosniff csp= True
+RESULT hdr /releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html 200 ct= text/html; charset=utf-8 etag= "679a691fb071ce94c252d4c887982f94" hsts= None xcto= nosniff csp= True
+RESULT hdr /releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md.sha256 200 ct= application/octet-stream etag= "bbec68fa6c29fb96bde12ecb70059335" hsts= None xcto= nosniff csp= True
+RESULT hdr /releases/v1.0.0-draft.20/schemas/common.schema.json 200 ct= application/schema+json; charset=utf-8 etag= "41268323e1abb2447359294b69adaef9" hsts= None xcto= nosniff csp= True
+RESULT hdr /releases/v1.0.0-draft.20/vectors/constraints-and-schemas.json 200 ct= application/json etag= "185df43aa81e99d77d4a49a52db65182" hsts= None xcto= nosniff csp= True
+RESULT hdr /releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html 200 ct= text/html; charset=utf-8 etag= "b2aeee01c5f50ee87d2654f3679e4a2a" hsts= None xcto= nosniff csp= True
+requests: 151

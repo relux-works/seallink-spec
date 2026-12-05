@@ -1,0 +1,149 @@
+===== poc_bare_opreturn_prerequisite
+txs carrying opreturn_hex in security-conformance.json: 3
+  d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse 5c2297b0a22c expected=('REFUSE', 'CHAIN_DEPTH_INSUFFICIENT') outputs0_exact=False outputs=present frame={'ok': True, 'action': 4, 'reason': 'ok'}
+  d19-mc1-tx-confirmed-height-gt-tip-refuse 5c2297b0a22c expected=('REFUSE', 'CRED_ANCHOR_MISSING') outputs0_exact=False outputs=present frame={'ok': True, 'action': 4, 'reason': 'ok'}
+  d20-fix34-seal-tx-same-block-funding-refuse 33425504179e expected=('REFUSE', 'CHAIN_TX_CONSTRUCTION') outputs0_exact=False outputs={} frame={'ok': True, 'action': 1, 'reason': 'ok'}
+expected=('REFUSE', 'CHAIN_TX_CONSTRUCTION') baseline=('REFUSE', 'CHAIN_TX_CONSTRUCTION') materialized_outputs0=('REFUSE', 'CHAIN_TX_CONSTRUCTION') bare_field_stripped=('REFUSE', 'CHAIN_FRAME_INVALID')
+RESULT: CONFIRMED d20-fix34-seal-tx-same-block-funding-refuse: well-formed 0x01 frame carried only by bare opreturn_hex with outputs={} is consumed on the path to CHAIN_TX_CONSTRUCTION (stripped -> CHAIN_FRAME_INVALID); not a malformed-frame fixture
+exit=0
+===== poc_version_contradiction_positive
+d19-mc3-v13-u13-version2-rejected: expected=('ADMIT_AUTONOMOUS', None) note='0x13 name update with version=2 (!= 0x7100) MUST be rejected by L6026 while keeping B_1 active.'
+  id/alice-v1.updates[2] txid=7e22c968a2efc7e3 names.version=2 txs.version=28928 opreturn=6a05534c4e4b134a..
+  baseline (contradictory)              -> ('ADMIT_AUTONOMOUS', None)
+  consistent + mineable (both 0x7100)   -> ('REFUSE', 'REBIND_OUTCOME_MISMATCH:promoted')
+  consistent + UNMINEABLE (both 2)      -> ('ADMIT_AUTONOMOUS', None)
+  name-update version omitted (txs only)-> ('REFUSE', 'REBIND_OUTCOME_MISMATCH:promoted')
+RESULT: CONFIRMED positive verdict ADMIT_AUTONOMOUS holds only if the 0x13 name tx is version 2 (unmineable) or the snapshot contradicts itself; the consistent mineable snapshot yields ('REFUSE', 'REBIND_OUTCOME_MISMATCH:promoted')
+exit=0
+===== poc_selffunded_registrar_namenew
+self_funded=true FIRSTUPDATEs spending a NAME_NEW with a DIFFERENT trailing script: 2
+{"case": "d19-mc3-b2inv-idx0-authorship-guard-rejected", "expected": ["ADMIT_AUTONOMOUS", null], "name": "id/alice-v2", "upd": 0, "namenew_trailing": "001436ffa343f7ce251f0abcb7eaf4422996e6588431", "firstupdate_trailing": "0014ef7a20587884892f462d9c4a781b29fb359a0a53", "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": "00148888888888888888888888888888888888888888"}, "witness_key_hash160": "36ffa343f7ce251f0abcb7eaf4422996e6588431", "witness_signs_for": "NAME_NEW (registrar) script", "baseline": ["ADMIT_AUTONOMOUS", null], "flag_false_as_tx_data_implies": ["ADMIT_AUTONOMOUS", null], "positive": true, "load_bearing": false}
+{"case": "d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-promotes-admit", "expected": ["ADMIT_WARD", null], "name": "id/d21-13-b2", "upd": 0, "namenew_trailing": "001436ffa343f7ce251f0abcb7eaf4422996e6588431", "firstupdate_trailing": "001488324aa1c669b2bd7f31c0ba2c13ff483945d8ef", "owner_policy": {"kind": "unknown_unspent_spk", "spk_hex": "001488324aa1c669b2bd7f31c0ba2c13ff483945d8ef"}, "witness_key_hash160": "36ffa343f7ce251f0abcb7eaf4422996e6588431", "witness_signs_for": "NAME_NEW (registrar) script", "baseline": ["ADMIT_WARD", null], "flag_false_as_tx_data_implies": ["REFUSE", "ACTIVE_NAME_MISMATCH:id/child-leo"], "positive": true, "load_bearing": true}
+RESULT: CONFIRMED 2 positive self_funded=true FIRSTUPDATEs are registrar-funded per their own tx data; load-bearing for ['d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-promotes-admit'] (flag=false -> ('REFUSE', 'ACTIVE_NAME_MISMATCH:id/child-leo'))
+exit=0
+===== poc_uncertain_gate_scope
+Part A: bound MTP(b)-MTP(a) >= floor((b-a)/6) held in 25/25 random consensus-valid chains: True; tight: True
+Part B: expected verdict distribution {'REFUSE': 1894, 'ADMIT_WARD': 75, 'ADMIT_AUTONOMOUS': 113, 'ADMIT': 565, 'UNCERTAIN': 1}; d7-r1a-retry-while-unsettled-returns-uncertain expected=UNCERTAIN
+        MTP h=748000..750010: dMTP=0 vs floor((750010-748000)/6)=335 -> stall=True; distinct MTP values=[1795219995]
+        self_funded=true FIRSTUPDATEs lacking NAME_NEW evidence: [('id/alice', 'firstupdate_tx_not_materialized'), ('id/alice-acct-agent', 'firstupdate_tx_not_materialized'), ('id/mail-host-a', 'firstupdate_tx_not_materialized')]
+Part C: gate positive predicate in tools/speclint.py: [(2533, 'is_pos_i = ev_i.startswith("ADMIT")')]
+Part D: baseline=('UNCERTAIN', None); minimal tip-anchored re-timing (stalls left: 0) -> ('UNCERTAIN', None); flags->false -> ('UNCERTAIN', None)
+RESULT: CONFIRMED positive-scope (UNCERTAIN) vector d7-r1a-retry-while-unsettled-returns-uncertain has an MTP stall (dMTP=0 over 2010 blocks) and 3 unevidenced self-funded FIRSTUPDATEs, outside the gate's startswith('ADMIT') scope (non-load-bearing: UNCERTAIN/UNCERTAIN)
+exit=0
+===== poc_trace_timeline_rewrite
+{
+ "trace03_contradiction": true,
+ "trace03_published_step1_step3": [
+  [
+   "REFUSE",
+   "CHAIN_DEPTH_INSUFFICIENT"
+  ],
+  [
+   "ADMIT",
+   null,
+   2
+  ]
+ ],
+ "trace03_physical_timeline_step1_step3": [
+  [
+   "REFUSE",
+   "CHAIN_DEPTH_INSUFFICIENT"
+  ],
+  [
+   "ADMIT",
+   null,
+   2
+  ]
+ ],
+ "trace04_contradiction": true,
+ "trace04_expected": [
+  [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  [
+   "REFUSE",
+   "GUARDIAN_INACTIVE"
+  ],
+  [
+   "REFUSE",
+   "GUARDIAN_QUORUM_UNMET"
+  ],
+  [
+   "ADMIT",
+   null
+  ]
+ ],
+ "trace04_published": [
+  [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  [
+   "REFUSE",
+   "GUARDIAN_INACTIVE"
+  ],
+  [
+   "REFUSE",
+   "GUARDIAN_QUORUM_UNMET"
+  ],
+  [
+   "ADMIT",
+   null
+  ]
+ ],
+ "trace04_physical_timeline": [
+  [
+   "REFUSE",
+   "WIRE_SIGNATURE"
+  ],
+  [
+   "REFUSE",
+   "GUARDIAN_INACTIVE"
+  ],
+  [
+   "REFUSE",
+   "GUARDIAN_QUORUM_UNMET"
+  ],
+  [
+   "ADMIT",
+   null
+  ]
+ ]
+}
+RESULT: CONFIRMED trace-03 and trace-04 rewrite already-observed history at an unchanged tip (load-bearing: trace-03=False, trace-04=False under a new-tip-block physical timeline)
+exit=0
+===== poc_refuse_scope_exemption
+instances by class: {'refuse': 1775, 'positive': 686, 'trace': 12, 'schema_negative': 17}
+{
+ "refuse_chainviews": 1775,
+ "all_chainviews": 2490,
+ "mtp_floor_or_monotonic_defect": 1699,
+ "spec02_68_must_violation(non-monotonic/conflict/>tip_mtp/>tip)": 110,
+ "confirmed_double_spend_or_spent_by_conflict": 89,
+ "firstupdate_tx_materialized_without_NAME_NEW_input(updates)": 81,
+ "self_funded_true_without_materialized_firstupdate(updates)": 5690,
+ "positive_chainviews_with_same_defects": 0
+}
+load-bearing tallies (defect_class, scope, load_bearing) -> ChainViews: {'DS/refuse/False': 88, 'DS/refuse/True': 1, 'MTP/positive/False': 1, 'MTP/refuse/False': 1699, 'NS/refuse/False': 12, 'OR/refuse/False': 3, 'PI/refuse/False': 11, 'SF/positive/False': 2, 'SF/positive/True': 1, 'SF/refuse/False': 1413, 'SF/refuse/True': 258}
+gate call sites (tools/speclint.py): [(2538, '_audit_chainview_integrity(inp_i["chain"], f"sec[{cid_i}]", is_positive=is_pos_i, allow_bad_blocks=bad_blk_ok, allow_bad_prevout=bad_prev_ok)'), (2553, 'is_positive=False,')]
+RESULT: CONFIRMED 1699/1775 REFUSE ChainViews carry MTP defects (110 violate SPEC-02:68 MUST), 89 carry confirmed double spends/spent_by conflicts; ADMIT* ChainViews carry none
+exit=0
+===== poc_chain_obs_positive_waiver
+chain_obs vectors: 34 (positive 13, REFUSE 21)
+  bnd-chain-obs-lag-eq-limit-admit                        flags={"risk_class": 1}                             waiver_flags=[] physical_defects=[] full_check=None
+  bnd-chain-obs-now-eq-watermark-admit                    flags={"risk_class": 1}                             waiver_flags=[] physical_defects=[] full_check=None
+  bnd-chain-obs-header-eq-future-bound-admit              flags={"risk_class": 1}                             waiver_flags=[] physical_defects=[] full_check=None
+  bnd-chain-obs-rc1-tip-age-exact-3600-admit              flags={"risk_class": 1}                             waiver_flags=[] physical_defects=[] full_check=None
+  bnd-rebracket-rc1-tip-age-exact-3600-admit              flags={"rebracket": true, "risk_class": 1}          waiver_flags=[] physical_defects=[] full_check=('ADMIT', None)
+  bnd-chain-obs-rc2-tip-age-exact-5400-admit              flags={"risk_class": 2}                             waiver_flags=[] physical_defects=[] full_check=None
+  bnd-rebracket-rc2-tip-age-exact-5400-admit              flags={"rebracket": true, "risk_class": 2}          waiver_flags=[] physical_defects=[] full_check=('ADMIT', None)
+  d9-m1-canonical-observation-bracket-no-rebracket-tip-admit flags={"require_observation_bracket": true}         waiver_flags=[] physical_defects=[] full_check=None
+  d17-mut-rebracket-now-eq-watermark-admit                flags={"rebracket": true}                           waiver_flags=[] physical_defects=[] full_check=('ADMIT', None)
+  d19-dec10b-boundary-lag-1-admit                         flags={"risk_class": 1}                             waiver_flags=[] physical_defects=[] full_check=None
+  d19-dec10b-boundary-future-s-600-admit                  flags={"risk_class": 1}                             waiver_flags=[] physical_defects=[] full_check=None
+  d19-dec10b-boundary-class1-3600-admit                   flags={"risk_class": 1}                             waiver_flags=[] physical_defects=[] full_check=None
+  d19-dec10b-boundary-class2-5400-admit                   flags={"risk_class": 2}                             waiver_flags=[] physical_defects=[] full_check=None
+NOTE probe: rebracket path with in_ibd=true + disagreeing healthy peer -> ('ADMIT', None) (SPEC-02:193 requires the pre-effect recheck to re-verify node sync/lag and comparison peers)
+RESULT: NOT-CONFIRMED 0/13 positive chain_obs vectors use a waiver flag or carry a physical defect; all 3 rebracket-path positives also ADMIT under the full observation check
+exit=1

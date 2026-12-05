@@ -1,0 +1,236 @@
+[
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-manifest/1",
+  "ub": 562151
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-card/1",
+  "ub": 230897
+ },
+ {
+  "max_bytes": 4096,
+  "safe_by_construction": true,
+  "type": "seallink-set-head/1",
+  "ub": 881
+ },
+ {
+  "max_bytes": 4096,
+  "safe_by_construction": false,
+  "type": "seallink-auth-entry/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 4096,
+  "safe_by_construction": false,
+  "type": "seallink-device-entry/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 8192,
+  "safe_by_construction": false,
+  "type": "seallink-member-entry/1",
+  "ub": 11085
+ },
+ {
+  "max_bytes": 4096,
+  "safe_by_construction": true,
+  "type": "seallink-cert-entry/1",
+  "ub": 1194
+ },
+ {
+  "max_bytes": 131072,
+  "safe_by_construction": false,
+  "type": "seallink-statement/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-owner-command/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-auth-challenge/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-auth-upgrade/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-origin/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 4096,
+  "safe_by_construction": false,
+  "type": "seallink-name-binding/1",
+  "ub": 9071
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-guardian/1",
+  "ub": 38611
+ },
+ {
+  "max_bytes": 32768,
+  "safe_by_construction": false,
+  "type": "seallink-guardian-roster/1",
+  "ub": 67840
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-capacity/1",
+  "ub": 34054
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-end/1",
+  "ub": 26555
+ },
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-contract/1",
+  "ub": 335632
+ },
+ {
+  "max_bytes": 131072,
+  "safe_by_construction": false,
+  "type": "seallink-assent/1",
+  "ub": 161198
+ },
+ {
+  "max_bytes": 131072,
+  "safe_by_construction": false,
+  "type": "seallink-termination/1",
+  "ub": 168444
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-verdict/1",
+  "ub": 18942
+ },
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-credential/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 1024,
+  "safe_by_construction": true,
+  "type": "seallink-credential-withdrawal/1",
+  "ub": 477
+ },
+ {
+  "max_bytes": 4096,
+  "safe_by_construction": false,
+  "type": "seallink-credential-break/1",
+  "ub": 5465
+ },
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-notary/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 131072,
+  "safe_by_construction": false,
+  "type": "seallink-grant/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 2048,
+  "safe_by_construction": true,
+  "type": "seallink-issuance/1",
+  "ub": 610
+ },
+ {
+  "max_bytes": 1048576,
+  "safe_by_construction": false,
+  "type": "seallink-invocation/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-receipt/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-session-open/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-journal-entry/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-migration/1",
+  "ub": 138282
+ },
+ {
+  "max_bytes": 65536,
+  "safe_by_construction": false,
+  "type": "seallink-release/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-log-checkpoint/1",
+  "ub": 35286
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-log-revocation/1",
+  "ub": 26708
+ },
+ {
+  "max_bytes": 16384,
+  "safe_by_construction": false,
+  "type": "seallink-log-reinstatement/1",
+  "ub": 26711
+ },
+ {
+  "max_bytes": 1048576,
+  "safe_by_construction": false,
+  "type": "seallink-log-fraud/1",
+  "ub": 7625631
+ },
+ {
+  "max_bytes": 1048576,
+  "safe_by_construction": false,
+  "type": "seallink-ticket/1",
+  "ub": null
+ },
+ {
+  "max_bytes": 4194304,
+  "safe_by_construction": false,
+  "type": "seallink-tier2-name-history/1",
+  "ub": 21464444862
+ }
+]

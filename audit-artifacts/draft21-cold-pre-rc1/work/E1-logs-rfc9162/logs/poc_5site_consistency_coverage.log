@@ -1,0 +1,11 @@
+site                                head_cons reorg_cons  head_incl reorg_prev
+log_checkpoint top-level inputs             5          1          7         14
+LogCtx(credential)                          0          0          0          0
+LogCtx(notary_act)                          0          0          0          0
+LogCtx(release)                             0          0          0          0
+PredecessorTerminalCheckpoint               0          0          0          0
+NotarizationTicketEntry                     0          0          2          0
+AbsentNotaryProof                           0          0          0          0
+ArtifactTicket.release_*                    0          0          0          0
+RESULT: CONFIRMED
+reason: RFC 9162 consistency proofs are exercised only as top-level log_checkpoint inputs; 0 vectors at LogCtx, PredecessorTerminalCheckpoint, NotarizationTicketEntry, AbsentNotaryProof, ArtifactTicket release_*

@@ -1,0 +1,141 @@
+seallink-log-fraud/1 max_bytes = 1048576
+scenario                                                                                               bytes@64  fits max hops schema
+A narrow-literal: 64x32-of-32, short name, key policies, SMT 32, Mode 2a (cold)                          845664  True       64 valid
+B operator-max: 64x32-of-32, name 255, 15-of-15 owner+seal, SMT 256, Mode 2a (cold)                     1007493  True       64 valid
+C operator-max but SMT 40 siblings, Mode 2a (cold)                                                       993021  True       64 valid
+D operator-max, Mode 2c structured rec_b + rec_b_inclusion (cold)                                       1037912  True       64 valid
+E operator-max, Mode 2c rec_b_raw_hex 131072 hex + rec_b_inclusion (cold)                               1155876 False       56 valid
+F operator-max, Mode 2a + catch-up proofs on ALL hops (not reachable: walk stops at 1st persisted he    1119109 False       59 valid
+F1 operator-max, Mode 2a + catch-up proofs on the single hop where a warm walk stops                    1009237  True       64 valid
+G operator-max, Mode 3 included-slot (rec_a, rec_b, rec_b_inclusion) (cold)                             1053849 False       63 valid
+G-min operator-max, Mode 3d forward-dated-key conviction, strictly required fields only (cold)          1052105 False       63 valid
+H operator-max, Mode 4 cp_next_raw_hex 131072 hex + peaks 12 (cold)                                     1091831 False       61 valid
+I operator-max, Mode 4 structured cp_next + peaks 12 (cold)                                              975400  True       64 valid
+J narrow-literal, Mode 2c structured rec_b + rec_b_inclusion (cold)                                      872652  True       64 valid
+K narrow-literal, Mode 2a + per-hop stateful catch-up proofs                                             957280  True       64 valid
+L ADR-035 wording: 2-of-3 role policy, Mode 2a + catch-up proofs                                         286811  True       64 valid
+M baseline 1-of-1, Mode 2a + catch-up proofs                                                             240581  True       64 valid
+Z schema-max padding per hop (64-hash proofs + reorg_prev_checkpoint) -- attacker padding, irrelevan    3068850 False       20 valid
+
+Breakdown A narrow-literal: 64x32-of-32, short name, key policies, SMT 32, Mode 2a (cold):
+   type                                                                29
+   network                                                             16
+   genesis                                                             76
+   role                                                                16
+   log_id                                                              75
+   genesis_seal_outpoint                                              108
+   predecessor_log_id                                                  87
+   fraud_mode                                                          34
+   cp_a                                                             12369
+   cp_a_txid                                                           78
+   cp_b                                                             12452
+   cp_b_txid                                                           78
+   revocation                                                       11903
+   batch_proof                                                       1572
+   checkpoints_proof                                                  871
+   smt_proof                                                         2424
+   predecessor_chain (total)                                       803458
+   predecessor_chain per hop (max)                                  12554
+     hop.checkpoint.signatures (32-of-32 SignatureSet)               8932
+     hop.checkpoint.payload                                          3496
+     hop.checkpoint.payload.issuer (RoleIssuerPin)                   2406
+
+Breakdown B operator-max: 64x32-of-32, name 255, 15-of-15 owner+seal, SMT 256, Mode 2a (cold):
+   type                                                                29
+   network                                                             16
+   genesis                                                             76
+   role                                                                16
+   log_id                                                              75
+   genesis_seal_outpoint                                              108
+   predecessor_log_id                                                  87
+   fraud_mode                                                          34
+   cp_a                                                             14575
+   cp_a_txid                                                           78
+   cp_b                                                             14658
+   cp_b_txid                                                           78
+   revocation                                                       13128
+   batch_proof                                                       1572
+   checkpoints_proof                                                  871
+   smt_proof                                                        17432
+   predecessor_chain (total)                                       944642
+   predecessor_chain per hop (max)                                  14760
+     hop.checkpoint.signatures (32-of-32 SignatureSet)               8932
+     hop.checkpoint.payload                                          5702
+     hop.checkpoint.payload.issuer (RoleIssuerPin)                   3631
+
+Breakdown D operator-max, Mode 2c structured rec_b + rec_b_inclusion (cold):
+   type                                                                29
+   network                                                             16
+   genesis                                                             76
+   role                                                                16
+   log_id                                                              75
+   genesis_seal_outpoint                                              108
+   predecessor_log_id                                                  87
+   fraud_mode                                                          34
+   cp_a                                                             14575
+   cp_a_txid                                                           78
+   cp_b                                                             14658
+   cp_b_txid                                                           78
+   revocation                                                       13128
+   batch_proof                                                       1572
+   checkpoints_proof                                                  871
+   smt_proof                                                        17509
+   rec_b                                                            13126
+   rec_b_inclusion                                                  17214
+   predecessor_chain (total)                                       944642
+   predecessor_chain per hop (max)                                  14760
+     hop.checkpoint.signatures (32-of-32 SignatureSet)               8932
+     hop.checkpoint.payload                                          5702
+     hop.checkpoint.payload.issuer (RoleIssuerPin)                   3631
+
+Breakdown E operator-max, Mode 2c rec_b_raw_hex 131072 hex + rec_b_inclusion (cold):
+   type                                                                29
+   network                                                             16
+   genesis                                                             76
+   role                                                                16
+   log_id                                                              75
+   genesis_seal_outpoint                                              108
+   predecessor_log_id                                                  87
+   fraud_mode                                                          34
+   cp_a                                                             14575
+   cp_a_txid                                                           78
+   cp_b                                                             14658
+   cp_b_txid                                                           78
+   revocation                                                       13128
+   batch_proof                                                       1572
+   checkpoints_proof                                                  871
+   smt_proof                                                        17509
+   rec_b_raw_hex                                                   131090
+   rec_b_inclusion                                                  17214
+   predecessor_chain (total)                                       944642
+   predecessor_chain per hop (max)                                  14760
+     hop.checkpoint.signatures (32-of-32 SignatureSet)               8932
+     hop.checkpoint.payload                                          5702
+     hop.checkpoint.payload.issuer (RoleIssuerPin)                   3631
+
+Breakdown G-min operator-max, Mode 3d forward-dated-key conviction, strictly required fields only (cold):
+   type                                                                29
+   network                                                             16
+   genesis                                                             76
+   role                                                                16
+   log_id                                                              75
+   genesis_seal_outpoint                                              108
+   predecessor_log_id                                                  87
+   fraud_mode                                                          32
+   cp_a                                                             14575
+   cp_a_txid                                                           78
+   cp_b                                                             14658
+   cp_b_txid                                                           78
+   smt_proof_a                                                      17511
+   rec_a                                                            13126
+   smt_proof_b                                                      17511
+   rec_b                                                            13126
+   rec_b_inclusion                                                  16342
+   predecessor_chain (total)                                       944642
+   predecessor_chain per hop (max)                                  14760
+     hop.checkpoint.signatures (32-of-32 SignatureSet)               8932
+     hop.checkpoint.payload                                          5702
+     hop.checkpoint.payload.issuer (RoleIssuerPin)                   3631
+
+narrow-literal 64x32-of-32 (A): 845664 B (fits=True); operator-max scenarios over 1 MiB: ['E', 'G', 'G-min', 'H']
+RESULT: CONFIRMED -- 64x32-of-32 Mode-2a cold proof: narrow 845664 B, operator-max 1007493 B; 4 honest-required operator-max variants exceed 1048576 B (E, G, G-min, H)

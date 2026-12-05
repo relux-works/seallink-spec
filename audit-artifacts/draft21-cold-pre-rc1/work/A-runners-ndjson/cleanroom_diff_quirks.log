@@ -1,0 +1,14 @@
+mode: strict=False adopt_reference_quirks=True
+generated rows: 3050
+generated sha256: a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738
+unlisted (no-row) subsections: {"wire-jcs-and-hashes.json": ["rules"]}
+undetermined notes: 2
+  UNDETERMINED trace-02-guardian-succession-assent.json trace-02#step-5 :: RUNNERS §6.2 says 'verdict ADMIT_WARD / ADMIT_AUTONOMOUS' and the vector branch has no expected_verdict field; the verdict cannot be derived from documented expected fields
+  UNDETERMINED trace-02-guardian-succession-assent.json trace-02#step-7 :: RUNNERS §6.2 says 'verdict ADMIT_WARD / ADMIT_AUTONOMOUS' and the vector branch has no expected_verdict field; the verdict cannot be derived from documented expected fields
+reference sha256: a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738
+byte-identical: True
+reference rows: 3050
+rows in reference but not generated (missing): 0
+rows generated but not in reference (extra): 0
+rows with value differences: 0
+ordering positions differing among common rows: 0

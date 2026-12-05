@@ -1,0 +1,8 @@
+SPEC-05 walk-termination rule lines: [177] | operator re-broadcast rule lines: [167]
+expected: ADMIT None
+persisted head: max_seq=1 txid=e21c7331a373.. present in chain=False, block active=False
+persisted head fields present (SPEC-05:189 mandatory): checkpoint_id=False checkpoints_peaks=False cumulative_entries_count=False next_log_outpoint=False
+cp.seq=2 -> hops=1; walk reaches 2fcd73956b0a:1 ; target prev_head.next_log_outpoint=e21c7331a373:1 -> reached=False
+re-broadcast reorg_prev: txid=2fcd73956b0a.. csid==prev_head.csid=True, same payload object_id=True
+RESULT: CONFIRMED
+reason: literal SPEC-05:177 walk cannot reach the orphaned prev_head.next_log_outpoint (-> CHAIN_FRAME_INVALID) but the canonical vector expects ADMIT; termination at reorg_prev_checkpoint_txid is unstated

@@ -1,0 +1,35 @@
+{
+ "sha256": "a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738",
+ "bom": false,
+ "cr_bytes": 0,
+ "ends_with_lf": true,
+ "rows": 3050,
+ "schema_fail": 0,
+ "invariant_fail": 0,
+ "verdict_class_fail": 0,
+ "non_canonical_lines": 0,
+ "ok_false_rows": 0,
+ "suite_order_matches_floor": true,
+ "duplicate_ids": 0,
+ "ok_true_rows_contradicting_vector": 0,
+ "rows_without_vector_pinned_verdict": [
+  [
+   "trace-02-guardian-succession-assent.json",
+   "trace-02#step-5"
+  ],
+  [
+   "trace-02-guardian-succession-assent.json",
+   "trace-02#step-7"
+  ]
+ ],
+ "schema_probes": {
+  "REFUSE with unregistered code NOT_A_REAL_CODE": "ACCEPTED by CanonicalNdjsonRow",
+  "PASS verdict in runner suite security-conformance.json": "ACCEPTED by CanonicalNdjsonRow",
+  "ADMIT verdict in direct suite wire-jcs-and-hashes.json": "ACCEPTED by CanonicalNdjsonRow",
+  "suite not in floor.json (bogus.json)": "ACCEPTED by CanonicalNdjsonRow",
+  "FAIL outside predicate_matches": "ACCEPTED by CanonicalNdjsonRow",
+  "ok:true REFUSE with empty code (must be rejected)": "rejected",
+  "ADMIT with non-empty code (must be rejected)": "rejected"
+ }
+}
+ROW-INVARIANTS: CLEAN

@@ -1,0 +1,1199 @@
+{
+ "target": "verifier",
+ "mode": "all",
+ "strict_semantic": true,
+ "vectors_only": true,
+ "total": 423,
+ "killed": 309,
+ "semantic_fail": 309,
+ "exception": 0,
+ "timeout": 0,
+ "survived": 114,
+ "kill_pct": 73.05,
+ "by_target": {
+  "verifier": {
+   "total": 423,
+   "semantic_fail": 309,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 114,
+   "killed": 309
+  }
+ },
+ "by_operator": {
+  "boundary": {
+   "total": 25,
+   "semantic_fail": 20,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 5,
+   "killed": 20
+  },
+  "logic": {
+   "total": 176,
+   "semantic_fail": 149,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 27,
+   "killed": 149
+  },
+  "refusal-return": {
+   "total": 142,
+   "semantic_fail": 79,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 63,
+   "killed": 79
+  },
+  "wrong-code": {
+   "total": 80,
+   "semantic_fail": 61,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 19,
+   "killed": 61
+  }
+ },
+ "survivors": [
+  {
+   "target": "verifier",
+   "op": "boundary",
+   "line": 9129,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "<=-><",
+   "text": "if isinstance(seq_v, bool) or not isinstance(seq_v, int) or not (1 <= seq_v <= self._MAX_0X14_SEQ):",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "boundary",
+   "line": 9673,
+   "function": "_authenticate_predecessor_chain",
+   "code": ">=->>",
+   "text": "if anc_f_hc is not None and any(ah >= anc_f_hc for ah in anc_confirmed_heights):",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "boundary",
+   "line": 10469,
+   "function": "verify_log_checkpoint",
+   "code": "<=-><",
+   "text": "if trusted_epoch_anchor[\"terminal\"] is True or p[\"seq\"] <= trusted_epoch_anchor[\"seq\"]:",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "boundary",
+   "line": 11635,
+   "function": "_check_fraud_ancestry",
+   "code": ">=->>",
+   "text": "over_jump_inc = delta_inc is not None and delta_inc >= 0 and rbp[\"state_seq\"] > rap[\"state_seq\"] + delta_inc",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "boundary",
+   "line": 11752,
+   "function": "_check_fraud_ancestry",
+   "code": "<=-><",
+   "text": "and np_r[\"seq\"] <= self._MAX_0X14_SEQ",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 9136,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "or->and",
+   "text": "if not isinstance(iss_n_v, str) or not iss_n_v:",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 9173,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "or->and",
+   "text": "if term_v is True or isinstance(anchor[\"next_log_vout\"], bool) or anchor[\"next_log_vout\"] != 1 or not isinstan",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 9184,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "or->and",
+   "text": "if term_v is False or isinstance(anchor[\"handover_next_vout\"], bool) or anchor[\"handover_next_vout\"] != 1 or n",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 9421,
+   "function": "_authenticate_predecessor_chain",
+   "code": "or->and",
+   "text": "or pta_res[\"payload\"][\"terminal\"] is not True",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 9602,
+   "function": "_authenticate_predecessor_chain",
+   "code": "or->and",
+   "text": "or ex_anc[\"terminal\"] is not True",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 9603,
+   "function": "_authenticate_predecessor_chain",
+   "code": "or->and",
+   "text": "or ex_anc.get(\"issuer_name\") != issuer_pin[\"name\"]",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 9604,
+   "function": "_authenticate_predecessor_chain",
+   "code": "or->and",
+   "text": "or ex_anc.get(\"issuer_registration\") != issuer_pin[\"registration\"]",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 9729,
+   "function": "_authenticate_predecessor_chain",
+   "code": "or->and",
+   "text": "if first_pred_dr is None or (expected_first_denials_root is not None and first_pred_dr != expected_first_denia",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 10274,
+   "function": "verify_log_checkpoint",
+   "code": "or->and",
+   "text": "if p[\"seq\"] > self._MAX_0X14_SEQ or (p[\"seq\"] == self._MAX_0X14_SEQ and p[\"terminal\"] is not True):",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 10469,
+   "function": "verify_log_checkpoint",
+   "code": "or->and",
+   "text": "if trusted_epoch_anchor[\"terminal\"] is True or p[\"seq\"] <= trusted_epoch_anchor[\"seq\"]:",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 10497,
+   "function": "verify_log_checkpoint",
+   "code": "and->or",
+   "text": "and cp_state_id == ex_state_id_chk",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11381,
+   "function": "_check_fraud_ancestry",
+   "code": "and->or",
+   "text": "if allow_same_seq and a_seq == b_seq and a_sid == sl.checkpoint_state_id(b_p):",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11421,
+   "function": "_check_fraud_ancestry",
+   "code": "and->or",
+   "text": "smt_omitted = \"rec_b\" not in f_res and \"rec_b_raw_hex\" not in f_res",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11430,
+   "function": "_check_fraud_ancestry",
+   "code": "and->or",
+   "text": "and rbp[\"genesis\"] == self.pinned_genesis",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11431,
+   "function": "_check_fraud_ancestry",
+   "code": "and->or",
+   "text": "and rbp[\"role\"] == role",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11432,
+   "function": "_check_fraud_ancestry",
+   "code": "and->or",
+   "text": "and rbp[\"log_id\"] in valid_lids",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11433,
+   "function": "_check_fraud_ancestry",
+   "code": "and->or",
+   "text": "and rbp[\"denial_key\"] == rp[\"denial_key\"]",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11434,
+   "function": "_check_fraud_ancestry",
+   "code": "and->or",
+   "text": "and _same_actor_reg(rbp[\"issuer\"], rp[\"issuer\"])",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11500,
+   "function": "_check_fraud_ancestry",
+   "code": "or->and",
+   "text": "or rbp[\"type\"] != \"seallink-log-revocation/1\"",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11573,
+   "function": "_check_fraud_ancestry",
+   "code": "or->and",
+   "text": "or over_jump_abs",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11574,
+   "function": "_check_fraud_ancestry",
+   "code": "or->and",
+   "text": "or (",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11576,
+   "function": "_check_fraud_ancestry",
+   "code": "or->and",
+   "text": "and (rbp[\"type\"] != \"seallink-log-revocation/1\" or rbp[\"state_seq\"] != 1)",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11608,
+   "function": "_check_fraud_ancestry",
+   "code": "and->or",
+   "text": "rev_ok = \"rec_b\" not in f_res and \"rec_b_raw_hex\" not in f_res",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11637,
+   "function": "_check_fraud_ancestry",
+   "code": "or->and",
+   "text": "if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11637,
+   "function": "_check_fraud_ancestry",
+   "code": "or->and",
+   "text": "if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11811,
+   "function": "_check_fraud_ancestry",
+   "code": "or->and",
+   "text": "or np_c[\"denials_root\"] != np_c[\"predecessor_terminal_denials_root\"]",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "logic",
+   "line": 11840,
+   "function": "_check_fraud_ancestry",
+   "code": "or->and",
+   "text": "or (k == self._MAX_0X14_SEQ and np_c[\"terminal\"] is not True)",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9091,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9101,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9122,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9126,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9130,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9132,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9134,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9137,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9149,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9153,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9167,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": ""
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9171,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9174,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9178,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9182,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9185,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9189,
+   "function": "_validate_trusted_epoch_anchor",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9384,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9400,
+   "function": "_authenticate_predecessor_chain",
+   "code": "return (False, ...)",
+   "text": "return False, VerifierResult(\"REFUSE\", anc_cl_err), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9429,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9431,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9434,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9442,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9445,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9499,
+   "function": "_authenticate_predecessor_chain",
+   "code": "return (False, ...)",
+   "text": "return False, VerifierResult(\"REFUSE\", anc_cl_err2), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9551,
+   "function": "_authenticate_predecessor_chain",
+   "code": "return (False, ...)",
+   "text": "return False, VerifierResult(\"REFUSE\", anc_cl_err3), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9575,
+   "function": "_authenticate_predecessor_chain",
+   "code": "return (False, ...)",
+   "text": "return False, VerifierResult(\"REFUSE\", anc_cl_err4), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9606,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9635,
+   "function": "_authenticate_predecessor_chain",
+   "code": "return (False, ...)",
+   "text": "return False, VerifierResult(\"REFUSE\", anc_cl_err5), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9657,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 9672,
+   "function": "_authenticate_predecessor_chain",
+   "code": "return (False, ...)",
+   "text": "return False, VerifierResult(\"REFUSE\", anc_f_err), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10278,
+   "function": "verify_log_checkpoint",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", obs_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10286,
+   "function": "verify_log_checkpoint",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", jerr)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10295,
+   "function": "verify_log_checkpoint",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", anc_cl_cp)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10322,
+   "function": "verify_log_checkpoint",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", i_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10426,
+   "function": "verify_log_checkpoint",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10440,
+   "function": "verify_log_checkpoint",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", freeze_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10472,
+   "function": "verify_log_checkpoint",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10557,
+   "function": "_valid_consistency_proof",
+   "code": "return False",
+   "text": "return False",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10592,
+   "function": "_valid_consistency_proof",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", jw_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10638,
+   "function": "_valid_consistency_proof",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", jw_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10665,
+   "function": "_valid_consistency_proof",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10735,
+   "function": "_valid_consistency_proof",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", jw_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10753,
+   "function": "_valid_consistency_proof",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", jw_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10975,
+   "function": "verify_log_fraud",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", obs_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10978,
+   "function": "verify_log_fraud",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", jerr)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10990,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10993,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 10998,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11018,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11031,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11087,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11410,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", r_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11450,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", nc_err2)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11526,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", nc_err_g)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11584,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", nc_err_abs)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11640,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", nc_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11650,
+   "function": "_check_fraud_ancestry",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11654,
+   "function": "_check_fraud_ancestry",
+   "code": "CHAIN_FRAME_INVALID",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11668,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", e_p)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11677,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", e_p)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11734,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", raw_sig_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "refusal-return",
+   "line": 11866,
+   "function": "_check_fraud_ancestry",
+   "code": "REFUSE(dynamic)",
+   "text": "return VerifierResult(\"REFUSE\", jw_err)",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 9384,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 9429,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 9431,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 9434,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 9442,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 9445,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 9606,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 9657,
+   "function": "_authenticate_predecessor_chain",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return False, VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\"), {}",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 10426,
+   "function": "verify_log_checkpoint",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 10472,
+   "function": "verify_log_checkpoint",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 10665,
+   "function": "_valid_consistency_proof",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 10990,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 10993,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 10998,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 11018,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 11031,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 11087,
+   "function": "verify_log_fraud",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 11650,
+   "function": "_check_fraud_ancestry",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  },
+  {
+   "target": "verifier",
+   "op": "wrong-code",
+   "line": 11654,
+   "function": "_check_fraud_ancestry",
+   "code": "CHAIN_FRAME_INVALID->WIRE_JSON",
+   "text": "return VerifierResult(\"REFUSE\", \"CHAIN_FRAME_INVALID\")",
+   "outcome": "survived",
+   "tail": "uncovered_in_vectors_only"
+  }
+ ]
+}

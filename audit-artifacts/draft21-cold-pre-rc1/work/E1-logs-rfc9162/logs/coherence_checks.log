@@ -1,0 +1,23 @@
+PASS   5-site catch-up fields present at LogCtx(runner-contract)
+PASS   one-way dependentRequired (reorg_prev_consistency_proof -> reorg_prev_*) at LogCtx(runner-contract)
+PASS   5-site catch-up fields present at PredecessorTerminalCheckpoint
+PASS   one-way dependentRequired (reorg_prev_consistency_proof -> reorg_prev_*) at PredecessorTerminalCheckpoint
+PASS   5-site catch-up fields present at NotarizationTicketEntry
+PASS   one-way dependentRequired (reorg_prev_consistency_proof -> reorg_prev_*) at NotarizationTicketEntry
+PASS   5-site catch-up fields present at AbsentNotaryProof
+PASS   one-way dependentRequired (reorg_prev_consistency_proof -> reorg_prev_*) at AbsentNotaryProof
+PASS   5-site catch-up fields present at ArtifactTicket.release_*
+DIFF   predecessor_chain maxItems == 64 at every schema site :: {"NotarizationTicketEntry": 64, "AbsentNotaryProof": 64, "ArtifactTicket.release_predecessor_chain": 64, "LogFraudProof[0]": 64, "LogFraudProof[1]": 64, "LogFraudProof[2]": 64, "LogCtx.predecessor_chain (runner-contract)": null}
+DIFF   LogCtx.predecessor_chain items typed as PredecessorTerminalCheckpoint :: items={'type': 'object'}
+DIFF   LogCtx has no bare {"type":"object"} members :: bare=['checkpoint', 'batch_proof', 'head_checkpoint', 'checkpoints_proof', 'predecessor_chain', 'smt_proof', 'state_record', 'state_record_inclusion', 'act_smt_proof', 'target_smt_proof', 'act_state_record', 'act_state_inclusion', 'target_state_record', 'target_state_inclusion']
+PASS   LogCheckpoint.seq schema = PositiveUint53 (cap 4096 semantic, per SPEC-05:154)
+PASS   TEA.seq 1..4096 and seq==4096 => terminal
+PASS   TEA field set SPEC-05:155 == schema :: schema-only=set() spec-only=set()
+PASS   max_total_0x14_steps = 16384 in SPEC-05 and RUNNERS §2
+DIFF   Rfc9162ConsistencyProof domain matches SPEC (strict prefix => first < second) :: schema description: 'RFC 9162 §2.1.4 Merkle consistency proof proving the checkpoints_root at tree_size=first is a strict prefix of the checkpoints_root at tree_'
+DIFF   RUNNERS §5.1 rfc9162_consistency_proofs refusal code matches SPEC-05 (non-closing CHAIN_FRAME_INVALID)
+DIFF   PROFILE-artifact-v1 type name TrustedNotaryPin exists in schemas :: referenced in PROFILE §2.4 but no $defs entry
+DIFF   LogHeadSeed.required covers SPEC-05:189 mandatory log-head fields :: not required: ['checkpoint_id', 'checkpoints_peaks', 'cumulative_entries_count']
+DIFF   SPEC-05 §5.3 step 2 heartbeat exemption also lists 0x0b(log_seal) frozen head (as §6:110/176 and PROFILE §2.4 do) :: text:  (`tip_height - h_head > heartbeat_max_blocks -> CRED_WINDOW_CLOSED`, exempt ONLY for permanent EOL `terminal == true` without `handover_next_policy`), durable 
+PASS   CONFORMANCE artifact row "4-site stateful catch-up" == catch-up sites reachable inside seallink-ticket/1 :: ticket sites=['NotarizationTicketEntry', 'AbsentNotaryProof', 'ArtifactTicket.release_*', 'PredecessorTerminalCheckpoint']
+SUMMARY: 22 checks, 14 PASS, 8 DIFF

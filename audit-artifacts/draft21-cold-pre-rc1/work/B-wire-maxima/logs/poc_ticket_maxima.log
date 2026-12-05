@@ -1,0 +1,24 @@
+seallink-ticket/1 max_bytes = 1048576
+scenario                                                                                                     bytes  fits  max n sweep-var
+T1 standard q=1: 1 notarization, notary lineage 64 hops, 32-of-32 operator-max (SMT 40)                     996173  True     64 notary hops
+T1b same with operator-inflated SMT paths (256)                                                            1025117  True     64 notary hops
+T1c narrow-literal 32-of-32 (short name, key policies), notary lineage 64 hops                              848280  True     64 notary hops
+T2 require_release: log_tracked release (lineage n hops) + 1 notarization (lineage n hops), 32-of-32       1988917 False     32 hops per lineage
+T2b same, 2-of-3 policies, short names                                                                      352729  True     64 hops per lineage
+T3 hardened q=32: 32 notarizations (separate head), 0 handovers, 32-of-32 operator-max                     1633139 False     20 notarizations
+T3b hardened q=32: 32 notarizations, act anchored in head (no separate head), 32-of-32 narrow               991475  True     32 notarizations
+T4 hardened n=32 q=1: 1 notarization + 31 absent proofs, 0 handovers, 32-of-32 operator-max                 600895  True     31 absent proofs
+T5 hardened n=32 q=1, every notary lineage h hops (sweep h), 2-of-3 policies, short names                  5388037 False     10 hops per notary lineage
+T6 hardened n=32 q=1, every notary lineage h hops (sweep h), 1-of-1 policies                               3951457 False     15 hops per notary lineage
+T7 baseline: 1-of-1, standard q=1, notary lineage 64 hops                                                   131581  True     64 notary hops
+
+Element sizes (bytes):
+   notary_act_32of32_opmax                                       13284
+   log_checkpoint_32of32_opmax                                   14651
+   predecessor_hop_32of32_opmax                                  14677
+   absent_proof_32of32_opmax_0hops                               17725
+   notarization_32of32_opmax_0hops_separate_head                 51024
+   notarization_32of32_narrow_0hops_head_eq_checkpoint           30972
+   predecessor_hop_2of3_short                                     2464
+   predecessor_hop_1of1_short                                     1774
+RESULT: CONFIRMED -- ticket configurations over 1048576 B: ['T2', 'T3', 'T5', 'T6']; T1 (1 notarization, 64x32-of-32 lineage) = 996173 B; T3 (q=32, 32-of-32, 0 hops) = 1633139 B; T5 (n=32, 2-of-3) fits only up to 10 hops/lineage

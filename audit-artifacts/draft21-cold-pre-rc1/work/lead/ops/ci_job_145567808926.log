@@ -1,0 +1,372 @@
+﻿2026-12-05T05:52:50.3678511Z Current runner version: '2.338.2'
+2026-12-05T05:52:50.3697598Z ##[group]Runner Image Provisioner
+2026-12-05T05:52:50.3698169Z Hosted Compute Agent
+2026-12-05T05:52:50.3698553Z Version: 20261111.635
+2026-12-05T05:52:50.3698929Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T05:52:50.3699346Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T05:52:50.3699817Z Worker ID: {1d7790f1-cf9b-4e4a-9f45-845de866775d}
+2026-12-05T05:52:50.3700214Z Region: centralus
+2026-12-05T05:52:50.3700557Z Cloud: Azure
+2026-12-05T05:52:50.3700885Z ##[endgroup]
+2026-12-05T05:52:50.3701650Z ##[group]Operating System
+2026-12-05T05:52:50.3702061Z Ubuntu
+2026-12-05T05:52:50.3702359Z 26.04.1
+2026-12-05T05:52:50.3702649Z LTS
+2026-12-05T05:52:50.3702990Z ##[endgroup]
+2026-12-05T05:52:50.3703311Z ##[group]Runner Image
+2026-12-05T05:52:50.3703750Z Image: ubuntu-26.04
+2026-12-05T05:52:50.3704079Z Version: 20261129.15.1
+2026-12-05T05:52:50.3704853Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T05:52:50.3705892Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T05:52:50.3706795Z ##[endgroup]
+2026-12-05T05:52:50.3707419Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T05:52:50.3708839Z Contents: read
+2026-12-05T05:52:50.3709174Z Metadata: read
+2026-12-05T05:52:50.3709523Z ##[endgroup]
+2026-12-05T05:52:50.3710910Z Secret source: Actions
+2026-12-05T05:52:50.3711424Z Cache mode: write
+2026-12-05T05:52:50.3711904Z Prepare workflow directory
+2026-12-05T05:52:50.3929131Z Prepare all required actions
+2026-12-05T05:52:50.3973747Z Getting action download info
+2026-12-05T05:52:50.6412904Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T05:52:50.7123570Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T05:52:50.7973895Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-05T05:52:50.9842209Z Complete job name: Honest Vectors-Only Mutation Audit (verifier / logic)
+2026-12-05T05:52:51.0417249Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-05T05:52:51.0417815Z with:
+2026-12-05T05:52:51.0418087Z   ref: bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:51.0418432Z   persist-credentials: false
+2026-12-05T05:52:51.0418729Z   repository: relux-works/seallink-spec
+2026-12-05T05:52:51.0421078Z   token: ***
+2026-12-05T05:52:51.0421318Z   ssh-strict: true
+2026-12-05T05:52:51.0421749Z   ssh-user: git
+2026-12-05T05:52:51.0422232Z   clean: true
+2026-12-05T05:52:51.0422596Z   sparse-checkout-cone-mode: true
+2026-12-05T05:52:51.0422889Z   fetch-depth: 1
+2026-12-05T05:52:51.0423134Z   fetch-tags: false
+2026-12-05T05:52:51.0423386Z   show-progress: true
+2026-12-05T05:52:51.0423640Z   lfs: false
+2026-12-05T05:52:51.0424101Z   submodules: false
+2026-12-05T05:52:51.0424573Z   set-safe-directory: true
+2026-12-05T05:52:51.0424906Z   allow-unsafe-pr-checkout: false
+2026-12-05T05:52:51.0425617Z ##[endgroup]
+2026-12-05T05:52:51.2762186Z Syncing repository: relux-works/seallink-spec
+2026-12-05T05:52:51.2763317Z ##[group]Getting Git version info
+2026-12-05T05:52:51.2763739Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T05:52:51.2764615Z [command]/usr/bin/git version
+2026-12-05T05:52:51.2778501Z git version 2.56.1
+2026-12-05T05:52:51.2797308Z ##[endgroup]
+2026-12-05T05:52:51.2801874Z Temporarily overriding HOME='/home/runner/work/_temp/fd07a90b-a659-472e-9bde-3fae7bd14966' before making global git config changes
+2026-12-05T05:52:51.2803115Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T05:52:51.2806875Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T05:52:51.2870556Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T05:52:51.2872630Z ##[group]Initializing the repository
+2026-12-05T05:52:51.2876120Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T05:52:51.2973123Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T05:52:51.2973824Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T05:52:51.2974598Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T05:52:51.2975226Z hint: call:
+2026-12-05T05:52:51.2975499Z hint:
+2026-12-05T05:52:51.2975823Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T05:52:51.2976171Z hint:
+2026-12-05T05:52:51.2976685Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T05:52:51.2977499Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T05:52:51.2978154Z hint:
+2026-12-05T05:52:51.2978524Z hint: 	git branch -m <name>
+2026-12-05T05:52:51.2978954Z hint:
+2026-12-05T05:52:51.2979507Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T05:52:51.2994566Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+2026-12-05T05:52:51.3004561Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+2026-12-05T05:52:51.3056729Z ##[endgroup]
+2026-12-05T05:52:51.3057413Z ##[group]Disabling automatic garbage collection
+2026-12-05T05:52:51.3060011Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T05:52:51.3093840Z ##[endgroup]
+2026-12-05T05:52:51.3094478Z ##[group]Setting up auth
+2026-12-05T05:52:51.3099328Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:52:51.3134804Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:52:51.3557470Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:52:51.3587184Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:52:51.3812203Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T05:52:51.3842231Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T05:52:51.4084826Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T05:52:51.4127948Z ##[endgroup]
+2026-12-05T05:52:51.4128442Z ##[group]Fetching the repository
+2026-12-05T05:52:51.4136990Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:52.2222672Z From https://github.com/relux-works/seallink-spec
+2026-12-05T05:52:52.2223513Z  * branch            bd4e015af0be5502baa41aeaeeb1e22023d1cf54 -> FETCH_HEAD
+2026-12-05T05:52:52.2266837Z ##[endgroup]
+2026-12-05T05:52:52.2267344Z ##[group]Determining the checkout info
+2026-12-05T05:52:52.2267857Z ##[endgroup]
+2026-12-05T05:52:52.2268177Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T05:52:52.2293503Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T05:52:52.2323759Z ##[group]Checking out the ref
+2026-12-05T05:52:52.2327156Z [command]/usr/bin/git checkout --progress --force bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:52.4012281Z Note: switching to 'bd4e015af0be5502baa41aeaeeb1e22023d1cf54'.
+2026-12-05T05:52:52.4013069Z 
+2026-12-05T05:52:52.4013539Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-05T05:52:52.4014644Z changes and commit them, and you can discard any commits you make in this
+2026-12-05T05:52:52.4016278Z state without impacting any branches by switching back to a branch.
+2026-12-05T05:52:52.4016940Z 
+2026-12-05T05:52:52.4017431Z If you want to create a new branch to retain commits you create, you may
+2026-12-05T05:52:52.4018481Z do so (now or later) by using -c with the switch command. Example:
+2026-12-05T05:52:52.4019056Z 
+2026-12-05T05:52:52.4019326Z   git switch -c <new-branch-name>
+2026-12-05T05:52:52.4019749Z 
+2026-12-05T05:52:52.4020003Z Or undo this operation with:
+2026-12-05T05:52:52.4020386Z 
+2026-12-05T05:52:52.4020613Z   git switch -
+2026-12-05T05:52:52.4020945Z 
+2026-12-05T05:52:52.4021437Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-05T05:52:52.4022142Z 
+2026-12-05T05:52:52.4024417Z HEAD is now at bd4e015 docs,ci: add GUIDE-01 sets.auth warning, ref mutation calibration note, RUNNERS defaults & verbatim historical archive staging
+2026-12-05T05:52:52.4027419Z ##[endgroup]
+2026-12-05T05:52:52.4071335Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T05:52:52.4094427Z bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:52.4102868Z ##[group]Removing auth
+2026-12-05T05:52:52.4106137Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:52:52.4132437Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:52:52.4359444Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:52:52.4380967Z http.https://github.com/.extraheader
+2026-12-05T05:52:52.4386694Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T05:52:52.4414396Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:52:52.4632117Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T05:52:52.4659229Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T05:52:52.4873213Z ##[endgroup]
+2026-12-05T05:52:52.5197184Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-05T05:52:52.5198571Z with:
+2026-12-05T05:52:52.5199334Z   python-version: 3.12
+2026-12-05T05:52:52.5200217Z   check-latest: false
+2026-12-05T05:52:52.5208006Z   token: ***
+2026-12-05T05:52:52.5208613Z   update-environment: true
+2026-12-05T05:52:52.5209232Z   allow-prereleases: false
+2026-12-05T05:52:52.5209849Z   freethreaded: false
+2026-12-05T05:52:52.5210426Z ##[endgroup]
+2026-12-05T05:52:52.6100363Z ##[group]Installed versions
+2026-12-05T05:52:52.6180939Z (node:2256) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T05:52:52.6183123Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T05:52:52.6184536Z Successfully set up CPython (3.12.16)
+2026-12-05T05:52:52.6186181Z ##[endgroup]
+2026-12-05T05:52:52.6393879Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+2026-12-05T05:52:52.6395494Z [36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt[0m
+2026-12-05T05:52:52.6443805Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:52:52.6444433Z env:
+2026-12-05T05:52:52.6445444Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:52.6446934Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T05:52:52.6448403Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:52.6449770Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:52.6451142Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:52.6452770Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T05:52:52.6453628Z ##[endgroup]
+2026-12-05T05:52:54.1483941Z ##[group]Run python3 -I tools/mutation_audit.py --target "verifier" --mode "logic" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-logic.json"
+2026-12-05T05:52:54.1484624Z [36;1mpython3 -I tools/mutation_audit.py --target "verifier" --mode "logic" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-logic.json"[0m
+2026-12-05T05:52:54.1514901Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:52:54.1515249Z env:
+2026-12-05T05:52:54.1515439Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:54.1515711Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T05:52:54.1515985Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:54.1516231Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:54.1516477Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:54.1516769Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T05:52:54.1516988Z ##[endgroup]
+2026-12-05T06:04:38.6168281Z Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=True] complete in 603.3s (4 workers): 878/1029 killed (85.3%) | semantic_fail=878, exception=0, timeout=0, not_killed=151.
+2026-12-05T06:04:38.6168734Z 
+2026-12-05T06:04:38.6168812Z Surviving / unkilled sites:
+2026-12-05T06:04:38.6169163Z   [verifier|logic         |survived     ] L  383 [_is_opaque_user_map] and->or                      | if key == "params" and parent_key == "artifact_identity":
+2026-12-05T06:04:38.6169925Z   [verifier|logic         |survived     ] L  385 [_is_opaque_user_map] and->or                      | if root_type == "seallink-card/1" and key == "avatars":
+2026-12-05T06:04:38.6170712Z   [verifier|logic         |survived     ] L  725 [_normalize_qkey] and->or                      | if isinstance(qk, (tuple, list)) and len(qk) == 4 and all(isinstance(p, str) and p for p in qk):
+2026-12-05T06:04:38.6171489Z   [verifier|logic         |survived     ] L  729 [_normalize_qkey] and->or                      | if all(isinstance(p, str) and p for p in vals):
+2026-12-05T06:04:38.6172100Z   [verifier|logic         |survived     ] L  734 [_normalize_qkey] and->or                      | if len(parts) == 4 and all(parts):
+2026-12-05T06:04:38.6172742Z   [verifier|logic         |survived     ] L  910 [_validate_entry_fallback] and->or                      | if ln["account"] == "row" and "row_ordinal" not in ln:
+2026-12-05T06:04:38.6173462Z   [verifier|logic         |survived     ] L  912 [_validate_entry_fallback] and->or                      | if body["outcome"] == "uncertain" and ln["released"] != "0":
+2026-12-05T06:04:38.6174260Z   [verifier|logic         |survived     ] L  922 [_validate_entry_fallback] or->and                      | if ("sets" in body and (not isinstance(body["sets"], dict) or not body["sets"])) or (
+2026-12-05T06:04:38.6175879Z   [verifier|logic         |survived     ] L  922 [_validate_entry_fallback] or->and                      | if ("sets" in body and (not isinstance(body["sets"], dict) or not body["sets"])) or (
+2026-12-05T06:04:38.6176789Z   [verifier|logic         |survived     ] L  923 [_validate_entry_fallback] or->and                      | "removed_sets" in body and (not isinstance(body["removed_sets"], dict) or not body["removed_sets"])
+2026-12-05T06:04:38.6177740Z   [verifier|logic         |survived     ] L 1131 [replay_persisted_entries] and->or                      | j.write_token_active = (external_witness.get("active_write_token") == j.write_token) and write_token_active
+2026-12-05T06:04:38.6178712Z   [verifier|logic         |survived     ] L 1167 [check_continuity] and->or                      | self.write_token_active = (ew.get("active_write_token") == self.write_token) and self.write_token_active
+2026-12-05T06:04:38.6179620Z   [verifier|logic         |survived     ] L 1312 [append] or->and                      | or (int(body["seq"]) == int(prev_sh_chk["seq"]) and body["statement_id"] != prev_sh_chk["statement_id"])
+2026-12-05T06:04:38.6181361Z   [verifier|logic         |survived     ] L 1312 [append] and->or                      | or (int(body["seq"]) == int(prev_sh_chk["seq"]) and body["statement_id"] != prev_sh_chk["statement_id"])
+2026-12-05T06:04:38.6183020Z   [verifier|logic         |survived     ] L 2334 [_check_wire_semantics_post_key] or->and                      | or not sl.branch_key_spec_xcoords(nr.get("disposer_pk")).isdisjoint(sl.branch_key_spec_xcoords(nr.get("arbiter
+2026-12-05T06:04:38.6184109Z   [verifier|logic         |survived     ] L 3198 [resolve_name] or->and                      | if (parsed_no or {}).get("name_bytes") != name.encode("utf-8") or (parsed_no or {}).get("trailing_script_pubke
+2026-12-05T06:04:38.6185139Z   [verifier|logic         |survived     ] L 3359 [resolve_role_policy] and->or                      | if has_baseline and uh > recent_block_height:
+2026-12-05T06:04:38.6185875Z   [verifier|logic         |survived     ] L 3394 [resolve_role_policy] and->or                      | if mempool_list and not has_baseline:
+2026-12-05T06:04:38.6186585Z   [verifier|logic         |survived     ] L 3616 [_scan_confirmed_0x0b_breaks] or->and                      | or updates[0].get("op") != "NAME_FIRSTUPDATE"
+2026-12-05T06:04:38.6187294Z   [verifier|logic         |survived     ] L 3637 [_scan_confirmed_0x0b_breaks] or->and                      | if slnk_u is not None or bad_u:
+2026-12-05T06:04:38.6187994Z   [verifier|logic         |survived     ] L 3651 [_scan_confirmed_0x0b_breaks] or->and                      | if dec["h_c"] > int(uh_conf) or dec["h_c"] < reg_h:
+2026-12-05T06:04:38.6188489Z   [verifier|logic         |survived     ] L 4090 [verify_set_entry] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+2026-12-05T06:04:38.6188923Z   [verifier|logic         |survived     ] L 4213 [_commit_manifest_head] or->and                      | or not prev_active
+2026-12-05T06:04:38.6189355Z   [verifier|logic         |survived     ] L 4347 [_resolve_fido2_expected_rp_id] and->or                      | if isinstance(ex_rp, str) and ex_rp:
+2026-12-05T06:04:38.6189815Z   [verifier|logic         |survived     ] L 4436 [verify_auth_challenge] or->and                      | or nonce in journal.nonces
+2026-12-05T06:04:38.6190319Z   [verifier|logic         |survived     ] L 4450 [verify_auth_challenge] or->and                      | if account_upgraded or (rec.get("account_id") in up_set) or (p["auth_pubkey"] in up_set):
+2026-12-05T06:04:38.6190913Z   [verifier|logic         |survived     ] L 4512 [verify_auth_challenge] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+2026-12-05T06:04:38.6191359Z   [verifier|logic         |survived     ] L 4646 [verify_auth_upgrade] or->and                      | or p["account_id"] != eff_acc_id
+2026-12-05T06:04:38.6191761Z   [verifier|logic         |survived     ] L 4647 [verify_auth_upgrade] or->and                      | or ("auth", nonce) in journal.nonces
+2026-12-05T06:04:38.6192163Z   [verifier|logic         |survived     ] L 4648 [verify_auth_upgrade] or->and                      | or nonce in journal.nonces
+2026-12-05T06:04:38.6192591Z   [verifier|logic         |survived     ] L 4710 [verify_auth_upgrade] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+2026-12-05T06:04:38.6193067Z   [verifier|logic         |survived     ] L 4861 [verify_owner_command] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+2026-12-05T06:04:38.6193567Z   [verifier|logic         |survived     ] L 4971 [verify_owner_command] or->and                      | or ps_res.details.get("statement_id") != args_pa.get("statement_id")
+2026-12-05T06:04:38.6194054Z   [verifier|logic         |survived     ] L 5474 [_check_b2_step3_activated_onchain] and->or                      | if uh >= since_h and cls_u["owner_authored"]:
+2026-12-05T06:04:38.6194783Z   [verifier|logic         |survived     ] L 5845 [_tx_bt] and->or                      | if at_height is not None and self._is_genuine_mempool_tx(stx):
+2026-12-05T06:04:38.6195506Z   [verifier|logic         |survived     ] L 5854 [_tx_bt] or->and                      | if (stx.get("inputs") and not self._tx_spends_outpoint(stx, cur_status_seal)) or not self._tx_satisfies_witnes
+2026-12-05T06:04:38.6196001Z   [verifier|logic         |survived     ] L 5859 [_tx_bt] and->or                      | if end_caddr is not None and end_caddr == dec_s["commitment"]:
+2026-12-05T06:04:38.6196414Z   [verifier|logic         |survived     ] L 5898 [_tx_bt] and->or                      | if cap_caddr is not None and cap_caddr == dec_s["commitment"]:
+2026-12-05T06:04:38.6196867Z   [verifier|logic         |survived     ] L 6100 [_inspect_active_rec_seal] or->and                      | or (rout or {}).get("script_pubkey_hex") != exp_rec_spk.hex()
+2026-12-05T06:04:38.6197333Z   [verifier|logic         |survived     ] L 6101 [_inspect_active_rec_seal] or->and                      | or not self._tx_satisfies_witness_w(r_tx_cre, chain)
+2026-12-05T06:04:38.6197803Z   [verifier|logic         |survived     ] L 6116 [_inspect_active_rec_seal] and->or                      | if at_height is not None and self._is_genuine_mempool_tx(rtx):
+2026-12-05T06:04:38.6198260Z   [verifier|logic         |survived     ] L 6236 [_get_name_index] and->or                      | if prev_em_spk is not None and cur_em_spk != prev_em_spk:
+2026-12-05T06:04:38.6198666Z   [verifier|logic         |survived     ] L 6250 [_get_name_index] or->and                      | if slnk_u0 is not None or bad_u0:
+2026-12-05T06:04:38.6199093Z   [verifier|logic         |survived     ] L 6502 [_abort_rec_invalid] or->and                      | or (p_cfu_u or {}).get("trailing_script_pubkey") != cfu_spk_b.hex()
+2026-12-05T06:04:38.6199561Z   [verifier|logic         |survived     ] L 6534 [_abort_rec_invalid] or->and                      | or cfu0.get("firstupdate_self_funded") is not True
+2026-12-05T06:04:38.6199982Z   [verifier|logic         |survived     ] L 6622 [_abort_rec_invalid] and->or                      | if maj_reached_here and not cap_reached_here:
+2026-12-05T06:04:38.6200410Z   [verifier|logic         |survived     ] L 6687 [_validate_0x13_onchain] or->and                      | or ("version" in tx13 and tx13["version"] != 0x7100)
+2026-12-05T06:04:38.6200898Z   [verifier|logic         |survived     ] L 6827 [_validate_0x13_onchain] or->and                      | if h_off_tx != h_offer or ("version" in offer_tx and offer_tx["version"] != 0x7100):
+2026-12-05T06:04:38.6201378Z   [verifier|logic         |survived     ] L 6924 [_apply_0x10_cancel_reb] or->and                      | if c_b1 == "INCOMPLETE" or c_b2 == "INCOMPLETE":
+2026-12-05T06:04:38.6201863Z   [verifier|logic         |survived     ] L 6931 [_apply_0x10_cancel_reb] and->or                      | if assert_binding_id is not None and assert_binding_id == pending_reb["cand_id"]:
+2026-12-05T06:04:38.6202321Z   [verifier|logic         |survived     ] L 7053 [_add_cand] and->or                      | majority_cutoff_reached and H == eval_h
+2026-12-05T06:04:38.6202680Z   [verifier|logic         |survived     ] L 7081 [_add_cand] and->or                      | if maj_at_h and not cap_at_h:
+2026-12-05T06:04:38.6203083Z   [verifier|logic         |survived     ] L 7176 [_add_cand] and->or                      | if assert_binding_id is not None and assert_binding_id == prev_id_rb:
+2026-12-05T06:04:38.6203498Z   [verifier|logic         |survived     ] L 7372 [_add_cand] or->and                      | or binding_fin.get("name") != active_name
+2026-12-05T06:04:38.6203874Z   [verifier|logic         |survived     ] L 7373 [_add_cand] or->and                      | or binding_fin.get("registration") != active_reg
+2026-12-05T06:04:38.6204229Z   [verifier|logic         |survived     ] L 7374 [_add_cand] or->and                      | or not bnd_fin_spk_ok
+2026-12-05T06:04:38.6204578Z   [verifier|logic         |survived     ] L 7396 [_add_cand] or->and                      | or cand_fin["registration"] != active_reg
+2026-12-05T06:04:38.6206377Z   [verifier|logic         |survived     ] L 7637 [trace_slot] or->and                      | or (cur["state"] == "initial_vacant" and (uout or {}).get("script_pubkey_hex") != exp_vac_spk.hex())
+2026-12-05T06:04:38.6206948Z   [verifier|logic         |survived     ] L 7640 [trace_slot] or->and                      | if not uout or uout.get("script_pubkey_hex") != exp_vac_spk.hex() or not self._tx_satisfies_witness_w(u_tx, ch
+2026-12-05T06:04:38.6207467Z   [verifier|logic         |survived     ] L 7914 [trace_slot] and->or                      | and (not stx.get("inputs") or self._tx_spends_outpoint(stx, pop))
+2026-12-05T06:04:38.6207883Z   [verifier|logic         |survived     ] L 7915 [trace_slot] and->or                      | and self._tx_satisfies_witness_w(stx, chain)
+2026-12-05T06:04:38.6208262Z   [verifier|logic         |survived     ] L 7951 [trace_slot] and->or                      | and self._tx_spends_outpoint(stx, aop)
+2026-12-05T06:04:38.6208642Z   [verifier|logic         |survived     ] L 7952 [trace_slot] and->or                      | and self._tx_satisfies_witness_w(stx, chain)
+2026-12-05T06:04:38.6209072Z   [verifier|logic         |survived     ] L 8045 [trace_slot] or->and                      | or (rout or {}).get("script_pubkey_hex") != exp_r_spk.hex()
+2026-12-05T06:04:38.6209531Z   [verifier|logic         |survived     ] L 8046 [trace_slot] or->and                      | or not self._tx_satisfies_witness_w(r_cre_tx, chain)
+2026-12-05T06:04:38.6209930Z   [verifier|logic         |survived     ] L 8071 [trace_slot] or->and                      | or not self._tx_satisfies_witness_w(rtx, chain)
+2026-12-05T06:04:38.6210347Z   [verifier|logic         |survived     ] L 8516 [_check_anchored_assent] and->or                      | and assent_batch_proof.get("leaf_digest") == acaddr
+2026-12-05T06:04:38.6210794Z   [verifier|logic         |survived     ] L 8518 [_check_anchored_assent] and->or                      | and sl.verify_merkle_proof(assent_batch_proof)
+2026-12-05T06:04:38.6211207Z   [verifier|logic         |survived     ] L 8878 [verify_credential] and->or                      | if seal_h is not None and out:
+2026-12-05T06:04:38.6211589Z   [verifier|logic         |survived     ] L 9040 [verify_notary_act] and->or                      | if seal_h is not None and out:
+2026-12-05T06:04:38.6211976Z   [verifier|logic         |survived     ] L 9053 [verify_notary_act] or->and                      | or wd_res.get("credential_id") != act_id
+2026-12-05T06:04:38.6212382Z   [verifier|logic         |survived     ] L 9054 [verify_notary_act] or->and                      | or wd_res.get("genesis") != self.pinned_genesis
+2026-12-05T06:04:38.6212822Z   [verifier|logic         |survived     ] L 9136 [_validate_trusted_epoch_anchor] or->and                      | if not isinstance(iss_n_v, str) or not iss_n_v:
+2026-12-05T06:04:38.6213391Z   [verifier|logic         |survived     ] L 9173 [_validate_trusted_epoch_anchor] or->and                      | if term_v is True or isinstance(anchor["next_log_vout"], bool) or anchor["next_log_vout"] != 1 or not isinstan
+2026-12-05T06:04:38.6214055Z   [verifier|logic         |survived     ] L 9184 [_validate_trusted_epoch_anchor] or->and                      | if term_v is False or isinstance(anchor["handover_next_vout"], bool) or anchor["handover_next_vout"] != 1 or n
+2026-12-05T06:04:38.6214687Z   [verifier|logic         |survived     ] L 9336 [_verify_0x14_tx_layout_and_spend] or->and                      | and ((prev_out.get("spent_by_txid") == cp_txid) or self._tx_spends_outpoint(cp_tx, prev_op))
+2026-12-05T06:04:38.6215454Z   [verifier|logic         |survived     ] L 9421 [_authenticate_predecessor_chain] or->and                      | or pta_res["payload"]["terminal"] is not True
+2026-12-05T06:04:38.6215913Z   [verifier|logic         |survived     ] L 9602 [_authenticate_predecessor_chain] or->and                      | or ex_anc["terminal"] is not True
+2026-12-05T06:04:38.6216545Z   [verifier|logic         |survived     ] L 9603 [_authenticate_predecessor_chain] or->and                      | or ex_anc.get("issuer_name") != issuer_pin["name"]
+2026-12-05T06:04:38.6217044Z   [verifier|logic         |survived     ] L 9604 [_authenticate_predecessor_chain] or->and                      | or ex_anc.get("issuer_registration") != issuer_pin["registration"]
+2026-12-05T06:04:38.6217641Z   [verifier|logic         |survived     ] L 9729 [_authenticate_predecessor_chain] or->and                      | if first_pred_dr is None or (expected_first_denials_root is not None and first_pred_dr != expected_first_denia
+2026-12-05T06:04:38.6218217Z   [verifier|logic         |survived     ] L 9850 [_verify_state_record_inclusion_height] or->and                      | or not _same_actor_reg(icp["issuer"], issuer_pin)
+2026-12-05T06:04:38.6218765Z   [verifier|logic         |survived     ] L 9988 [_is_0x14_seal_chain_ancestor] or->and                      | if not isinstance(anc_txid, str) or not isinstance(desc_txid, str) or anc_txid == desc_txid:
+2026-12-05T06:04:38.6219325Z   [verifier|logic         |survived     ] L10133 [_memoize_stack] or->and                      | or (ex_head["max_seq"] == anc_stop_seq and ex_head["checkpoint_txid"] == anc_stop_txid)
+2026-12-05T06:04:38.6219846Z   [verifier|logic         |survived     ] L10133 [_memoize_stack] and->or                      | or (ex_head["max_seq"] == anc_stop_seq and ex_head["checkpoint_txid"] == anc_stop_txid)
+2026-12-05T06:04:38.6220289Z   [verifier|logic         |survived     ] L10171 [_memoize_stack] and->or                      | and rem == anc_stop_seq
+2026-12-05T06:04:38.6220719Z   [verifier|logic         |survived     ] L10172 [_memoize_stack] and->or                      | and (anc_next_spk is None or v1_out.get("script_pubkey_hex") == anc_next_spk)
+2026-12-05T06:04:38.6221261Z   [verifier|logic         |survived     ] L10274 [verify_log_checkpoint] or->and                      | if p["seq"] > self._MAX_0X14_SEQ or (p["seq"] == self._MAX_0X14_SEQ and p["terminal"] is not True):
+2026-12-05T06:04:38.6221836Z   [verifier|logic         |survived     ] L10469 [verify_log_checkpoint] or->and                      | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+2026-12-05T06:04:38.6222327Z   [verifier|logic         |survived     ] L10497 [verify_log_checkpoint] and->or                      | and cp_state_id == ex_state_id_chk
+2026-12-05T06:04:38.6222801Z   [verifier|logic         |survived     ] L11381 [_check_fraud_ancestry] and->or                      | if allow_same_seq and a_seq == b_seq and a_sid == sl.checkpoint_state_id(b_p):
+2026-12-05T06:04:38.6223312Z   [verifier|logic         |survived     ] L11421 [_check_fraud_ancestry] and->or                      | smt_omitted = "rec_b" not in f_res and "rec_b_raw_hex" not in f_res
+2026-12-05T06:04:38.6223776Z   [verifier|logic         |survived     ] L11430 [_check_fraud_ancestry] and->or                      | and rbp["genesis"] == self.pinned_genesis
+2026-12-05T06:04:38.6224196Z   [verifier|logic         |survived     ] L11431 [_check_fraud_ancestry] and->or                      | and rbp["role"] == role
+2026-12-05T06:04:38.6224594Z   [verifier|logic         |survived     ] L11432 [_check_fraud_ancestry] and->or                      | and rbp["log_id"] in valid_lids
+2026-12-05T06:04:38.6225141Z   [verifier|logic         |survived     ] L11433 [_check_fraud_ancestry] and->or                      | and rbp["denial_key"] == rp["denial_key"]
+2026-12-05T06:04:38.6225575Z   [verifier|logic         |survived     ] L11434 [_check_fraud_ancestry] and->or                      | and _same_actor_reg(rbp["issuer"], rp["issuer"])
+2026-12-05T06:04:38.6226013Z   [verifier|logic         |survived     ] L11500 [_check_fraud_ancestry] or->and                      | or rbp["type"] != "seallink-log-revocation/1"
+2026-12-05T06:04:38.6226420Z   [verifier|logic         |survived     ] L11573 [_check_fraud_ancestry] or->and                      | or over_jump_abs
+2026-12-05T06:04:38.6227004Z   [verifier|logic         |survived     ] L11574 [_check_fraud_ancestry] or->and                      | or (
+2026-12-05T06:04:38.6227424Z   [verifier|logic         |survived     ] L11576 [_check_fraud_ancestry] or->and                      | and (rbp["type"] != "seallink-log-revocation/1" or rbp["state_seq"] != 1)
+2026-12-05T06:04:38.6227912Z   [verifier|logic         |survived     ] L11608 [_check_fraud_ancestry] and->or                      | rev_ok = "rec_b" not in f_res and "rec_b_raw_hex" not in f_res
+2026-12-05T06:04:38.6228428Z   [verifier|logic         |survived     ] L11637 [_check_fraud_ancestry] or->and                      | if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:
+2026-12-05T06:04:38.6228988Z   [verifier|logic         |survived     ] L11637 [_check_fraud_ancestry] or->and                      | if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:
+2026-12-05T06:04:38.6229515Z   [verifier|logic         |survived     ] L11811 [_check_fraud_ancestry] or->and                      | or np_c["denials_root"] != np_c["predecessor_terminal_denials_root"]
+2026-12-05T06:04:38.6229996Z   [verifier|logic         |survived     ] L11840 [_check_fraud_ancestry] or->and                      | or (k == self._MAX_0X14_SEQ and np_c["terminal"] is not True)
+2026-12-05T06:04:38.6230460Z   [verifier|logic         |survived     ] L11929 [_verify_log_tracked_item] and->or                      | is_cp_head = head_cp is cp and head_cp_txid == cp_txid
+2026-12-05T06:04:38.6231021Z   [verifier|logic         |survived     ] L12107 [_verify_log_tracked_item] or->and                      | is_eol_final = (hp_final["terminal"] and "handover_next_policy" not in hp_final) or head_frozen_by_log_seal
+2026-12-05T06:04:38.6231617Z   [verifier|logic         |survived     ] L12365 [_pick_ob_for_actor] and->or                      | and any(_same_actor_reg(prp["issuer"], tr["issuer_pin"]) for tr in trusted_rel_issuers)
+2026-12-05T06:04:38.6232158Z   [verifier|logic         |survived     ] L12442 [_eff_log_id_for_pin] or->and                      | lineage_hit = 1 if ((tr_lid_v in rel_cand_lids) or (tr_tea_lid in rel_cand_lids)) else 0
+2026-12-05T06:04:38.6232650Z   [verifier|logic         |survived     ] L12455 [_eff_log_id_for_pin] or->and                      | or (rel_p["lifecycle"] != "log_tracked" and tr_has_log_pin)
+2026-12-05T06:04:38.6233183Z   [verifier|logic         |survived     ] L12772 [_eff_log_id_for_pin] or->and                      | is_eol_abs = (hp_a["terminal"] and "handover_next_policy" not in hp_a) or bool(h_res.details.get("frozen_by_lo
+2026-12-05T06:04:38.6233726Z   [verifier|logic         |survived     ] L12886 [verify_tier2_name_history_page] or->and                      | or pp["network"] != self.pinned_network
+2026-12-05T06:04:38.6234247Z   [verifier|logic         |survived     ] L13171 [_compile_t2_owner_spk] and->or                      | is_final_terminal_upd = (not pp.get("has_more")) and (idx == len(pp["updates"]) - 1)
+2026-12-05T06:04:38.6234722Z   [verifier|logic         |survived     ] L13287 [_compile_t2_owner_spk] or->and                      | or nc["height"] != prev_h_u
+2026-12-05T06:04:38.6235238Z   [verifier|logic         |survived     ] L13288 [_compile_t2_owner_spk] or->and                      | or nc["txid"] != expected_prev[0]
+2026-12-05T06:04:38.6235632Z   [verifier|logic         |survived     ] L13289 [_compile_t2_owner_spk] or->and                      | or nc["vout"] != expected_prev[1]
+2026-12-05T06:04:38.6236073Z   [verifier|logic         |survived     ] L13319 [_compile_t2_owner_spk] or->and                      | if final_owner_pol is None or final_owner_spk != init_owner_spk:
+2026-12-05T06:04:38.6236514Z   [verifier|logic         |survived     ] L13900 [verify_statement] or->and                      | or "guardian_approvals" in stmt_env
+2026-12-05T06:04:38.6236925Z   [verifier|logic         |survived     ] L13901 [verify_statement] or->and                      | or skind in self._PRIVILEGED_STATEMENT_KINDS
+2026-12-05T06:04:38.6237567Z   [verifier|logic         |survived     ] L13902 [verify_statement] or->and                      | or (expected_policy is not None and expected_policy.get("alg") not in sl.FIDO2_ALGS)
+2026-12-05T06:04:38.6238075Z   [verifier|logic         |survived     ] L13907 [verify_statement] or->and                      | has_ob = origin_bundle is not None or bool(origin_bundles_by_oid)
+2026-12-05T06:04:38.6238619Z   [verifier|logic         |survived     ] L13995 [verify_statement] and->or                      | if ("alg" not in expected_policy or expected_policy.get("alg") == "bip340") and skind not in ("migration-accep
+2026-12-05T06:04:38.6239165Z   [verifier|logic         |survived     ] L14026 [verify_statement] or->and                      | if is_foreign_service or skind in self._PRIVILEGED_STATEMENT_KINDS:
+2026-12-05T06:04:38.6239727Z   [verifier|logic         |survived     ] L14573 [admit_and_reserve] or->and                      | if self.binding_profile is None or inv_p["network"] != self.pinned_network or inv_p["genesis"] != self.pinned_
+2026-12-05T06:04:38.6240305Z   [verifier|logic         |survived     ] L14738 [admit_and_reserve] or->and                      | or (inv_p["nonce"] in journal.nonces and journal.nonces[inv_p["nonce"]] != inv_id)
+2026-12-05T06:04:38.6240874Z   [verifier|logic         |survived     ] L14840 [admit_and_reserve] or->and                      | if not isinstance(executed_resource_path, str) or executed_resource_path != args_at.get("resource_path"):
+2026-12-05T06:04:38.6241458Z   [verifier|logic         |survived     ] L15109 [_evaluate_contract_seal] or->and                      | if not tx or conf_h is None or (out or {}).get("script_pubkey_hex") != exp_spk.hex():
+2026-12-05T06:04:38.6242055Z   [verifier|logic         |survived     ] L15444 [_verify_backing_grant_chain] or->and                      | if gp_wo["revocation"]["mode"] == "window_only" and ("issuance_txid" in pe_wo or "batch_proof" in pe_wo):
+2026-12-05T06:04:38.6242584Z   [verifier|logic         |survived     ] L15571 [_verify_backing_grant_chain] and->or                      | and sl.verify_signature_set(
+2026-12-05T06:04:38.6243047Z   [verifier|logic         |survived     ] L15600 [_verify_backing_grant_chain] or->and                      | root_sig_authentic = sig_matched_live or sig_matched_hist or (
+2026-12-05T06:04:38.6243544Z   [verifier|logic         |survived     ] L15600 [_verify_backing_grant_chain] or->and                      | root_sig_authentic = sig_matched_live or sig_matched_hist or (
+2026-12-05T06:04:38.6244026Z   [verifier|logic         |survived     ] L15614 [_verify_backing_grant_chain] and->or                      | if not root_sig_authentic and oerr == "SUBJECT_ENDED":
+2026-12-05T06:04:38.6244535Z   [verifier|logic         |survived     ] L15819 [_verify_backing_grant_chain] or->and                      | if n_rc.startswith("CHAIN_") or n_rc.startswith("JOURNAL_") or n_rc in (
+2026-12-05T06:04:38.6245241Z   [verifier|logic         |survived     ] L16523 [verify_session_open] or->and                      | if ex_serr.startswith("JOURNAL_") or ex_serr in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE_DISAGREEMENT"):
+2026-12-05T06:04:38.6245740Z   [verifier|logic         |survived     ] L16589 [verify_session_open] and->or                      | and q.get("unit") == rq["unit"]
+2026-12-05T06:04:38.6246164Z   [verifier|logic         |survived     ] L16590 [verify_session_open] and->or                      | and (exp_res is None or q.get("resource") == exp_res)
+2026-12-05T06:04:38.6246719Z   [verifier|logic         |survived     ] L16753 [_validate_session_contract_env] or->and                      | hard_c = c_serr if (c_serr.startswith("JOURNAL_") or c_serr in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE_DISAGREE
+2026-12-05T06:04:38.6247271Z   [verifier|logic         |survived     ] L16853 [_verify_issuance_anchor_live] or->and                      | or rev.get("construction") != "W"
+2026-12-05T06:04:38.6247717Z   [verifier|logic         |survived     ] L16857 [_verify_issuance_anchor_live] or->and                      | or (seal_obj["txid"], seal_obj["vout"]) in itx_in_ops
+2026-12-05T06:04:38.6248412Z   [verifier|logic         |survived     ] L16900 [_sess_hard] or->and                      | if isinstance(err_v, str) and (err_v.startswith("JOURNAL_") or err_v in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE
+2026-12-05T06:04:38.6249013Z   [verifier|logic         |survived     ] L17242 [verify_bearer_session] or->and                      | if oa_serr.startswith("JOURNAL_") or oa_serr in ("CHAIN_OBSERVATION_VOID", "CHAIN_NODE_DISAGREEMENT"):
+2026-12-05T06:04:38.6249626Z   [verifier|logic         |survived     ] L17618 [verify_migration] or->and                      | if self.binding_profile is None or mp["network"] != self.pinned_network or mp["genesis"] != self.pinned_genesi
+2026-12-05T06:04:38.6250179Z   [verifier|logic         |survived     ] L17649 [verify_migration] or->and                      | has_ob_any = origin_bundle is not None or bool(origin_bundles_by_oid)
+2026-12-05T06:04:38.6250621Z   [verifier|logic         |survived     ] L17780 [_is_mig_propagate_err] or->and                      | or rc.startswith("CHAIN_")
+2026-12-05T06:04:38.6251042Z   [verifier|logic         |survived     ] L17809 [_is_mig_propagate_err] or->and                      | or fsp.get("statement_kind") != "migration-fence"
+2026-12-05T06:04:38.6360517Z   [verifier|logic         |survived     ] L17810 [_is_mig_propagate_err] or->and                      | or not _name_pin_equal(fsp.get("issuer"), src)
+2026-12-05T06:04:38.6361141Z   [verifier|logic         |survived     ] L18098 [verify_federation_disclosure] or->and                      | if not isinstance(le_name_p2, str) or not le_name_p2:
+2026-12-05T06:04:38.6361602Z   [verifier|logic         |survived     ] L18205 [verify_federation_disclosure] and->or                      | and sl.verify_signature_set(
+2026-12-05T06:04:38.6362058Z   [verifier|logic         |survived     ] L18232 [verify_federation_disclosure] and->or                      | if not fed_sig_authentic and woerr_f == "SUBJECT_ENDED":
+2026-12-05T06:04:38.6362527Z   [verifier|logic         |survived     ] L18382 [verify_federation_disclosure] or->and                      | or peer_id_p2 != rcpt_f["name"]
+2026-12-05T06:04:39.7547785Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-05T06:04:39.7548029Z with:
+2026-12-05T06:04:39.7548157Z   name: vo-mut-verifier-logic
+2026-12-05T06:04:39.7548334Z   path: /home/runner/work/_temp/vo-verifier-logic.json
+2026-12-05T06:04:39.7548511Z   retention-days: 1
+2026-12-05T06:04:39.7548639Z   if-no-files-found: warn
+2026-12-05T06:04:39.7548773Z   compression-level: 6
+2026-12-05T06:04:39.7548898Z   overwrite: false
+2026-12-05T06:04:39.7549018Z   include-hidden-files: false
+2026-12-05T06:04:39.7549154Z env:
+2026-12-05T06:04:39.7549300Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T06:04:39.7549546Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T06:04:39.7549793Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T06:04:39.7550005Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T06:04:39.7550245Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T06:04:39.7550462Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T06:04:39.7550643Z ##[endgroup]
+2026-12-05T06:04:39.8617652Z (node:3495) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T06:04:39.8618059Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T06:04:39.8647871Z With the provided path, there will be 1 file uploaded
+2026-12-05T06:04:39.8650955Z Artifact name is valid!
+2026-12-05T06:04:39.8651534Z Root directory input is valid!
+2026-12-05T06:04:40.1522456Z Beginning upload of artifact content to blob storage
+2026-12-05T06:04:40.1777223Z (node:3495) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T06:04:40.3746431Z Uploaded bytes 56199
+2026-12-05T06:04:40.4155931Z Finished uploading artifact content to blob storage!
+2026-12-05T06:04:40.4156492Z SHA256 digest of uploaded artifact zip is 891790a08bd573752d1d3596fdd453a269ed996fee81360771aa79442368c937
+2026-12-05T06:04:40.4162209Z Finalizing artifact upload
+2026-12-05T06:04:40.7475843Z Artifact vo-mut-verifier-logic.zip successfully finalized. Artifact ID 15918494467
+2026-12-05T06:04:40.7485844Z Artifact vo-mut-verifier-logic has been successfully uploaded! Final size is 56199 bytes. Artifact ID is 15918494467
+2026-12-05T06:04:40.7486512Z Artifact download URL: https://github.com/relux-works/seallink-spec/actions/runs/47484888327/artifacts/15918494467
+2026-12-05T06:04:40.7666266Z Post job cleanup.
+2026-12-05T06:04:40.8436350Z (node:3507) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T06:04:40.8436822Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T06:04:40.8597190Z Post job cleanup.
+2026-12-05T06:04:40.9200387Z [command]/usr/bin/git version
+2026-12-05T06:04:40.9237161Z git version 2.56.1
+2026-12-05T06:04:40.9259963Z Temporarily overriding HOME='/home/runner/work/_temp/8f37911a-c379-4986-93e8-2b272b846dff' before making global git config changes
+2026-12-05T06:04:40.9260659Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T06:04:40.9264178Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T06:04:40.9299579Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T06:04:40.9331436Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T06:04:40.9618034Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T06:04:40.9698456Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T06:04:41.0014573Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T06:04:41.0045872Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T06:04:41.0399967Z Cleaning up orphan processes
+2026-12-05T06:04:41.0654586Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

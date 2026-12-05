@@ -1,0 +1,6 @@
+8x32-of-32 guardian_approvals member = 74094 B (schema_valid=True); caps={'seallink-grant/1': 131072, 'seallink-assent/1': 131072, 'seallink-statement/1': 131072, 'seallink-termination/1': 131072}
+  seallink-grant/1: payload headroom = 56964 B = 55.6 KiB
+  seallink-assent/1: payload headroom = 56964 B = 55.6 KiB
+  seallink-statement/1: payload headroom = 56964 B = 55.6 KiB
+  seallink-termination/1: payload headroom = 56964 B = 55.6 KiB
+RESULT: NOT-CONFIRMED -- 8x32-of-32 approvals fit with >= 50 KiB payload headroom

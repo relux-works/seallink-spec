@@ -1,0 +1,348 @@
+{
+ "fido2_sigsets": [
+  {
+   "chrome_extra_key": false,
+   "client_data_json_bytes": 132,
+   "origin_host_len": 11,
+   "per_entry_bytes": 600.0,
+   "schema_valid": true,
+   "signers": 24,
+   "sigset_bytes": 16134
+  },
+  {
+   "chrome_extra_key": false,
+   "client_data_json_bytes": 132,
+   "origin_host_len": 11,
+   "per_entry_bytes": 600.0,
+   "schema_valid": true,
+   "signers": 32,
+   "sigset_bytes": 21486
+  },
+  {
+   "chrome_extra_key": true,
+   "client_data_json_bytes": 241,
+   "origin_host_len": 11,
+   "per_entry_bytes": 818.0,
+   "schema_valid": true,
+   "signers": 24,
+   "sigset_bytes": 21366
+  },
+  {
+   "chrome_extra_key": true,
+   "client_data_json_bytes": 241,
+   "origin_host_len": 11,
+   "per_entry_bytes": 818.0,
+   "schema_valid": true,
+   "signers": 32,
+   "sigset_bytes": 28462
+  },
+  {
+   "chrome_extra_key": true,
+   "client_data_json_bytes": 294,
+   "origin_host_len": 64,
+   "per_entry_bytes": 924.0,
+   "schema_valid": true,
+   "signers": 24,
+   "sigset_bytes": 23963
+  },
+  {
+   "chrome_extra_key": true,
+   "client_data_json_bytes": 294,
+   "origin_host_len": 64,
+   "per_entry_bytes": 924.0,
+   "schema_valid": true,
+   "signers": 32,
+   "sigset_bytes": 31907
+  },
+  {
+   "chrome_extra_key": true,
+   "client_data_json_bytes": 483,
+   "origin_host_len": 253,
+   "per_entry_bytes": 1302.0,
+   "schema_valid": true,
+   "signers": 24,
+   "sigset_bytes": 33224
+  },
+  {
+   "chrome_extra_key": true,
+   "client_data_json_bytes": 483,
+   "origin_host_len": 253,
+   "per_entry_bytes": 1302.0,
+   "schema_valid": true,
+   "signers": 32,
+   "sigset_bytes": 44192
+  }
+ ],
+ "rows": [
+  {
+   "bytes": 4111,
+   "fits": true,
+   "headroom": 4081,
+   "max_bytes": 8192,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-member-entry/1",
+   "variant": "Namecoin network 'main', 2x255 names, 15-of-15 owner+seal, 16x64-char roles"
+  },
+  {
+   "bytes": 4179,
+   "fits": true,
+   "headroom": 4013,
+   "max_bytes": 8192,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-member-entry/1",
+   "variant": "absolute schema max (64-char qualified network, vout 2^32-1)"
+  },
+  {
+   "bytes": 2020,
+   "fits": true,
+   "headroom": 2076,
+   "max_bytes": 4096,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-auth-entry/1",
+   "variant": "fido2-es256 + 253-char rp_id, 15-of-15 seal, 64-char label"
+  },
+  {
+   "bytes": 2034,
+   "fits": true,
+   "headroom": 2062,
+   "max_bytes": 4096,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-device-entry/1",
+   "variant": "as auth-entry + ceiling"
+  },
+  {
+   "bytes": 1695,
+   "fits": true,
+   "headroom": 2401,
+   "max_bytes": 4096,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-name-binding/1",
+   "variant": "initial: 255-char name, 15-of-15 owner_policy (+ both_of_2 next_recovery_policy)"
+  },
+  {
+   "bytes": 2623,
+   "fits": true,
+   "headroom": 1473,
+   "max_bytes": 4096,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-name-binding/1",
+   "variant": "recovery: 255-char name, 15-of-15 owner_policy (+ both_of_2 next_recovery_policy)"
+  },
+  {
+   "bytes": 1924,
+   "fits": true,
+   "headroom": 2172,
+   "max_bytes": 4096,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-name-binding/1",
+   "variant": "voluntary: 255-char name, 15-of-15 owner_policy (+ both_of_2 next_recovery_policy)"
+  },
+  {
+   "bytes": 2812,
+   "fits": true,
+   "headroom": 1284,
+   "max_bytes": 4096,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-credential-break/1",
+   "variant": "32-key compromised_policy, 255-char name"
+  },
+  {
+   "bytes": 13044,
+   "fits": true,
+   "headroom": 3340,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-end/1",
+   "variant": "issuer max RoleIssuerPin, 32-of-32"
+  },
+  {
+   "bytes": 15234,
+   "fits": true,
+   "headroom": 1150,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-capacity/1",
+   "variant": "issuer max pin, 2x15-of-15 policies, 32-of-32"
+  },
+  {
+   "bytes": 15033,
+   "fits": true,
+   "headroom": 1351,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-guardian/1",
+   "variant": "initial: issuer max pin, guardian NamePin max, active either_of_2(key,5-key), 32-of-32"
+  },
+  {
+   "bytes": 15998,
+   "fits": true,
+   "headroom": 386,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-guardian/1",
+   "variant": "appointed: + pending_policy guardian_slot_pending(5-key,5-key,key), active either_of_2 (SPEC-04 SL-ORIG-016(3))"
+  },
+  {
+   "bytes": 22020,
+   "fits": true,
+   "headroom": 10748,
+   "max_bytes": 32768,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-guardian-roster/1",
+   "variant": "8 new_vacant slots both_of_2(5-key,5-key), 3x5-key BranchKeySpec, 32-of-32"
+  },
+  {
+   "bytes": 9648,
+   "fits": true,
+   "headroom": 6736,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-verdict/1",
+   "variant": "32-of-32 arbiter, 1-char violated_rule"
+  },
+  {
+   "bytes": 14651,
+   "fits": true,
+   "headroom": 1733,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-log-checkpoint/1",
+   "variant": "non-terminal, max pins, 15-of-15 next_log_policy"
+  },
+  {
+   "bytes": 14660,
+   "fits": true,
+   "headroom": 1724,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-log-checkpoint/1",
+   "variant": "terminal handover, max pins"
+  },
+  {
+   "bytes": 13115,
+   "fits": true,
+   "headroom": 3269,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-log-revocation/1",
+   "variant": "max pins, 32-of-32"
+  },
+  {
+   "bytes": 13118,
+   "fits": true,
+   "headroom": 3266,
+   "max_bytes": 16384,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-log-reinstatement/1",
+   "variant": "max pins, 32-of-32"
+  },
+  {
+   "bytes": 24937,
+   "fits": true,
+   "headroom": 40599,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-origin/1",
+   "variant": "person + guardian_policy(8) + name_recovery, max pins, 32-of-32, no identity_commitments"
+  },
+  {
+   "bytes": 33538,
+   "fits": true,
+   "headroom": 31998,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-origin/1",
+   "variant": "same + 64 identity_commitments (64-char keys)"
+  },
+  {
+   "bytes": 123529,
+   "fits": false,
+   "headroom": -57993,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-contract/1",
+   "variant": "32 parties, each NamePin max + 32-key signing_policy, 32-key arbiter"
+  },
+  {
+   "bytes": 67474,
+   "fits": false,
+   "headroom": -1938,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-contract/1",
+   "variant": "17 parties, each NamePin max + 32-key signing_policy, 32-key arbiter"
+  },
+  {
+   "bytes": 63737,
+   "fits": true,
+   "headroom": 1799,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-contract/1",
+   "variant": "16 parties, each NamePin max + 32-key signing_policy, 32-key arbiter"
+  },
+  {
+   "bytes": 74601,
+   "fits": false,
+   "headroom": -9065,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-contract/1",
+   "variant": "32 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter"
+  },
+  {
+   "bytes": 67977,
+   "fits": false,
+   "headroom": -2441,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-contract/1",
+   "variant": "29 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter"
+  },
+  {
+   "bytes": 65769,
+   "fits": false,
+   "headroom": -233,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-contract/1",
+   "variant": "28 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter"
+  },
+  {
+   "bytes": 10449,
+   "fits": true,
+   "headroom": 55087,
+   "max_bytes": 65536,
+   "schema_errors": [],
+   "schema_valid": true,
+   "type": "seallink-contract/1",
+   "variant": "32 parties, 3-key signing_policy, no name_pin"
+  }
+ ]
+}

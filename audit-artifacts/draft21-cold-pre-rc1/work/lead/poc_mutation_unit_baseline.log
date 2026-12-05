@@ -1,0 +1,34 @@
+{
+ "csem/vo": {
+  "units": 3,
+  "pass_on_unmodified": 3
+ },
+ "mat/full": {
+  "units": 5,
+  "pass_on_unmodified": 5
+ },
+ "mat/vo": {
+  "units": 90,
+  "pass_on_unmodified": 90
+ },
+ "sec/full": {
+  "units": 144,
+  "pass_on_unmodified": 144
+ },
+ "sec/vo": {
+  "units": 2648,
+  "pass_on_unmodified": 2648
+ },
+ "trace/full": {
+  "units": 1,
+  "pass_on_unmodified": 1
+ },
+ "trace/vo": {
+  "units": 4,
+  "pass_on_unmodified": 4
+ }
+}
+ref non-exec golden unit on unmodified code: survived 
+0 unit-runs fail on UNMODIFIED code (of 2895); elapsed 1184s
+RESULT: NOT-CONFIRMED (every unit passes in isolation on unmodified code)
+exit=1

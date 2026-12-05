@@ -1,0 +1,50 @@
+{
+ "consensus_max_coinbase_branch": {
+  "block_stripped": 999992,
+  "entries": 31238,
+  "header_json_bytes": 2093652,
+  "single_header_page_bytes": 2094161
+ },
+ "consensus_max_parent_coinbase": {
+  "bytes": 999734,
+  "fits_cap": true,
+  "header_json_bytes": 1999959,
+  "hex_chars": 1999468,
+  "schema_cap_hex": 2000070
+ },
+ "header_1024_page_schema_valid": true,
+ "header_1025": {
+  "block_stripped_bytes": 33176,
+  "block_weight": 132704,
+  "consensus_valid": true,
+  "header_json_bytes": 69381,
+  "nc28_CheckProofOfWork_and_CAuxPow_check": [
+   true,
+   "ok"
+  ],
+  "page_schema_errors": [
+   "['headers', 0, 'auxpow', 'coinbase_branch']: ['898f01f294e5dc5982ae5fad19f637ee1b09469d18b15125faf6c98b135c7978', 'f50050282d34936dc8be99442174d353a256289d4738dcf7cfdd01c462809baf', '5e83759d98b30ddbbd42b2"
+  ],
+  "seallink_profile_auxpow_algorithm_ignoring_cap": [
+   true,
+   "ok"
+  ]
+ },
+ "name_tx_max_full_bytes_consensus": {
+  "bytes": 3999125,
+  "fits_cap": false,
+  "hex": 7998250,
+  "who_controls": "name owner (+ miner for non-standard > 400 kWU)"
+ },
+ "name_tx_max_full_bytes_standard": {
+  "bytes": 399733,
+  "fits_cap": true,
+  "hex": 799466
+ },
+ "namecoin_coinbase_tx_max_full_bytes": {
+  "bytes": 999829,
+  "fits_cap": true,
+  "hex": 1999658
+ },
+ "two_max_parent_coinbase_headers_page_bytes": 4000428
+}

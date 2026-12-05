@@ -1,0 +1,1404 @@
+{
+ "counts": {
+  "required_key_missing": 1,
+  "schema_properties_vs_md_columns": 37,
+  "schema_required_vs_md_required": 10,
+  "undocumented_input_keys": 14
+ },
+ "findings": {
+  "required_key_missing": [
+   {
+    "cases": 25,
+    "example_case": {
+     "expected_account_id": "d16-q1-fido2-disabled-auth-upgrade-action-unsupported"
+    },
+    "missing": {
+     "expected_account_id": 3
+    },
+    "runner": "auth_upgrade",
+    "suite": "security"
+   }
+  ],
+  "schema_properties_vs_md_columns": [
+   {
+    "in_md_not_schema": [
+     "origin_bundle",
+     "origin_bundles_by_oid"
+    ],
+    "in_schema_not_md": [
+     "trusted_epoch_anchor"
+    ],
+    "runner": "artifact_ticket",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "contract_anchor_txid"
+    ],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "assent",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "expect_registration",
+     "expected_channel_binding",
+     "expected_registration"
+    ],
+    "in_schema_not_md": [
+     "account_upgraded",
+     "trusted_origin_issuer_pins"
+    ],
+    "runner": "auth_challenge",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "disclosed_clauses",
+     "expect_zero_writes",
+     "framework_contract_env",
+     "origin_bundle",
+     "origin_bundles_by_oid",
+     "raw_payload_bytes",
+     "raw_payload_hex"
+    ],
+    "in_schema_not_md": [
+     "executed_resource_path",
+     "raw_body_hex",
+     "raw_brief_hex",
+     "raw_input_hex",
+     "trusted_origin_issuer_pins"
+    ],
+    "runner": "bearer_session",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "expected_log_id",
+     "heartbeat_max_blocks",
+     "issuer_origin_bundle",
+     "operator_min_depth",
+     "pinned_network",
+     "supported_kinds",
+     "trusted_origin_issuer_pins",
+     "withdrawal_doc"
+    ],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "credential",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "local_executor"
+    ],
+    "in_schema_not_md": [
+     "manifests"
+    ],
+    "runner": "federation",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "actual_quota_usage",
+     "expect_zero_closures",
+     "expect_zero_writes",
+     "external_witness",
+     "raw_message_hex",
+     "require_observation_bracket",
+     "write_race",
+     "write_token"
+    ],
+    "in_schema_not_md": [],
+    "runner": "invocation",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "expect_closure_written",
+     "expect_closures_delta",
+     "expect_entries_delta",
+     "expect_journal_writes",
+     "expect_log_head_txid",
+     "expect_pos",
+     "is_head",
+     "max_total_0x14_steps",
+     "operator_min_depth",
+     "origin_bundle",
+     "predecessor_chain",
+     "predecessor_terminal_checkpoint",
+     "replay_restart_check",
+     "restart_before"
+    ],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "log_checkpoint",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "dest_accept_stmt",
+     "expect_zero_writes",
+     "holder_assent",
+     "operator_min_depth",
+     "origin_bundle",
+     "origin_bundles_by_oid",
+     "trusted_origin_issuer_pins"
+    ],
+    "in_schema_not_md": [],
+    "runner": "migration",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "allowed_notaries",
+     "contract_obj",
+     "expected_child_binding",
+     "expected_log_id",
+     "expected_notary_name",
+     "heartbeat_max_blocks",
+     "operator_min_depth",
+     "origin_bundle",
+     "risk_class",
+     "trusted_origin_issuer_pins"
+    ],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "notary_act",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "at_height",
+     "at_time",
+     "expect_active_name",
+     "expect_emancipated_by_majority",
+     "expect_rebind_outcome",
+     "expect_recovery_burned",
+     "expect_recovery_outcome",
+     "expect_slot_states",
+     "historical_existence_only",
+     "journal",
+     "max_automaton_steps",
+     "operator_min_depth"
+    ],
+    "in_schema_not_md": [],
+    "runner": "origin_status",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [
+     "enabled_modules"
+    ],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid",
+     "trusted_origin_issuer_pins"
+    ],
+    "runner": "owner_command",
+    "suite": "matrix"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "trusted_epoch_anchor"
+    ],
+    "runner": "artifact_ticket",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "assent",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "account_upgraded",
+     "trusted_origin_issuer_pins"
+    ],
+    "runner": "auth_challenge",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [
+     "allowed_fido2_origins"
+    ],
+    "in_schema_not_md": [
+     "trusted_origin_issuer_pins"
+    ],
+    "runner": "auth_upgrade",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [
+     "raw_payload_bytes",
+     "raw_payload_hex"
+    ],
+    "in_schema_not_md": [
+     "executed_resource_path",
+     "raw_body_hex",
+     "raw_brief_hex",
+     "raw_input_hex",
+     "trusted_origin_issuer_pins"
+    ],
+    "runner": "bearer_session",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "allowed_fido2_origins"
+    ],
+    "runner": "cert_entry_proof",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "executed_resource_path",
+     "raw_body_hex",
+     "raw_brief_hex",
+     "raw_input_hex"
+    ],
+    "runner": "commit_edge",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "credential",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [
+     "local_executor"
+    ],
+    "in_schema_not_md": [
+     "manifests"
+    ],
+    "runner": "federation",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "issuer_role",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [
+     "expect_closures_delta",
+     "expect_entries_delta",
+     "expect_pos",
+     "restart_before"
+    ],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "log_checkpoint",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "log_fraud",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [
+     "account_upgraded",
+     "expect_closures_delta",
+     "expect_entries_delta",
+     "expect_pos",
+     "quota_key",
+     "restart_before"
+    ],
+    "in_schema_not_md": [],
+    "runner": "multi_step_journal",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [
+     "anchoring_txid_active",
+     "reg_key"
+    ],
+    "in_schema_not_md": [
+     "pinned_genesis",
+     "pinned_network"
+    ],
+    "runner": "name_resolve",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [
+     "risk_class"
+    ],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "notary_act",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "origin_status",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid",
+     "trusted_origin_issuer_pins"
+    ],
+    "runner": "owner_command",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "origin_bundles_by_oid"
+    ],
+    "runner": "release",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "chain_scope"
+    ],
+    "runner": "replay_journal_tamper",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "pinned_genesis",
+     "pinned_network"
+    ],
+    "runner": "seal",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "allowed_fido2_origins",
+     "expected_rp_id"
+    ],
+    "runner": "session_lifecycle",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "trusted_origin_issuer_pins"
+    ],
+    "runner": "set_entry",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "expected_config_bytes",
+     "expected_host_id",
+     "paired_statement",
+     "paired_statement_device_proof"
+    ],
+    "runner": "statement",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "executed_resource_path",
+     "raw_body_hex",
+     "raw_brief_hex",
+     "raw_input_hex"
+    ],
+    "runner": "two_phase_commit",
+    "suite": "security"
+   },
+   {
+    "in_md_not_schema": [],
+    "in_schema_not_md": [
+     "journal"
+    ],
+    "runner": "verdict",
+    "suite": "security"
+   }
+  ],
+  "schema_required_vs_md_required": [
+   {
+    "md_only_required": [],
+    "runner": "assent",
+    "schema_composition": [],
+    "schema_only_required": [
+     "origin_bundle",
+     "trusted_origin_issuer_pins"
+    ],
+    "suite": "matrix"
+   },
+   {
+    "md_only_required": [],
+    "runner": "auth_challenge",
+    "schema_composition": [],
+    "schema_only_required": [
+     "manifests"
+    ],
+    "suite": "matrix"
+   },
+   {
+    "md_only_required": [],
+    "runner": "credential",
+    "schema_composition": [],
+    "schema_only_required": [
+     "anchor_txid"
+    ],
+    "suite": "matrix"
+   },
+   {
+    "md_only_required": [],
+    "runner": "federation",
+    "schema_composition": [],
+    "schema_only_required": [
+     "journal"
+    ],
+    "suite": "matrix"
+   },
+   {
+    "md_only_required": [],
+    "runner": "invocation",
+    "schema_composition": [],
+    "schema_only_required": [
+     "actual_message_meta"
+    ],
+    "suite": "matrix"
+   },
+   {
+    "md_only_required": [],
+    "runner": "log_checkpoint",
+    "schema_composition": [],
+    "schema_only_required": [
+     "journal"
+    ],
+    "suite": "matrix"
+   },
+   {
+    "md_only_required": [],
+    "runner": "migration",
+    "schema_composition": [],
+    "schema_only_required": [
+     "local_executor_pin"
+    ],
+    "suite": "matrix"
+   },
+   {
+    "md_only_required": [],
+    "runner": "notary_act",
+    "schema_composition": [],
+    "schema_only_required": [
+     "log_ctx"
+    ],
+    "suite": "matrix"
+   },
+   {
+    "md_only_required": [
+     "expected_account_id"
+    ],
+    "runner": "auth_upgrade",
+    "schema_composition": [],
+    "schema_only_required": [],
+    "suite": "security"
+   },
+   {
+    "md_only_required": [
+     "post_expiry_anchor_txid",
+     "post_expiry_credential"
+    ],
+    "runner": "historical_rereg",
+    "schema_composition": [],
+    "schema_only_required": [],
+    "suite": "security"
+   }
+  ],
+  "undocumented_input_keys": [
+   {
+    "cases": 1,
+    "keys": {
+     "manifests": 1
+    },
+    "runner": "federation",
+    "suite": "matrix"
+   },
+   {
+    "cases": 118,
+    "keys": {
+     "origin_bundles_by_oid": 2
+    },
+    "runner": "assent",
+    "suite": "security"
+   },
+   {
+    "cases": 79,
+    "keys": {
+     "account_upgraded": 1,
+     "trusted_origin_issuer_pins": 1
+    },
+    "runner": "auth_challenge",
+    "suite": "security"
+   },
+   {
+    "cases": 25,
+    "keys": {
+     "trusted_origin_issuer_pins": 1
+    },
+    "runner": "auth_upgrade",
+    "suite": "security"
+   },
+   {
+    "cases": 34,
+    "keys": {
+     "raw_body_hex": 3,
+     "trusted_origin_issuer_pins": 1
+    },
+    "runner": "bearer_session",
+    "suite": "security"
+   },
+   {
+    "cases": 28,
+    "keys": {
+     "raw_body_hex": 2
+    },
+    "runner": "commit_edge",
+    "suite": "security"
+   },
+   {
+    "cases": 57,
+    "keys": {
+     "origin_bundles_by_oid": 1
+    },
+    "runner": "credential",
+    "suite": "security"
+   },
+   {
+    "cases": 96,
+    "keys": {
+     "manifests": 6
+    },
+    "runner": "federation",
+    "suite": "security"
+   },
+   {
+    "cases": 96,
+    "keys": {
+     "pinned_genesis": 1,
+     "pinned_network": 1
+    },
+    "runner": "name_resolve",
+    "suite": "security"
+   },
+   {
+    "cases": 409,
+    "keys": {
+     "origin_bundles_by_oid": 3
+    },
+    "runner": "origin_status",
+    "suite": "security"
+   },
+   {
+    "cases": 39,
+    "keys": {
+     "trusted_origin_issuer_pins": 1
+    },
+    "runner": "owner_command",
+    "suite": "security"
+   },
+   {
+    "cases": 32,
+    "keys": {
+     "pinned_genesis": 1,
+     "pinned_network": 1
+    },
+    "runner": "seal",
+    "suite": "security"
+   },
+   {
+    "cases": 18,
+    "keys": {
+     "trusted_origin_issuer_pins": 2
+    },
+    "runner": "set_entry",
+    "suite": "security"
+   },
+   {
+    "cases": 78,
+    "keys": {
+     "expected_host_id": 6
+    },
+    "runner": "statement",
+    "suite": "security"
+   }
+  ]
+ },
+ "key_usage": {
+  "matrix": {
+   "artifact_ticket": {
+    "__cases__": 2,
+    "chain": 2,
+    "policy": 2,
+    "ticket": 2
+   },
+   "assent": {
+    "__cases__": 3,
+    "assent": 3,
+    "chain": 3,
+    "contract": 3,
+    "origin_bundle": 3,
+    "trusted_origin_issuer_pins": 3
+   },
+   "auth_challenge": {
+    "__cases__": 3,
+    "chain": 3,
+    "challenge": 3,
+    "journal": 3,
+    "manifests": 3,
+    "service_id": 3
+   },
+   "bearer_session": {
+    "__cases__": 2,
+    "chain": 2,
+    "enabled_modules": 1,
+    "journal": 2,
+    "slot_binding": 2,
+    "token": 2
+   },
+   "credential": {
+    "__cases__": 4,
+    "anchor_txid": 4,
+    "chain": 4,
+    "credential": 4
+   },
+   "federation": {
+    "__cases__": 1,
+    "chain": 1,
+    "grant": 1,
+    "journal": 1,
+    "manifests": 1,
+    "peer_ctx": 1,
+    "policy": 1
+   },
+   "invocation": {
+    "__cases__": 49,
+    "actual_message_meta": 49,
+    "bundle": 49,
+    "chain": 49,
+    "executor_cfg": 49,
+    "invocation": 49,
+    "journal": 49,
+    "operator_min_depth": 1
+   },
+   "log_checkpoint": {
+    "__cases__": 1,
+    "chain": 1,
+    "checkpoint": 1,
+    "checkpoint_txid": 1,
+    "journal": 1
+   },
+   "migration": {
+    "__cases__": 1,
+    "chain": 1,
+    "export_bundle": 1,
+    "journal": 1,
+    "local_executor_pin": 1,
+    "manifests": 1,
+    "migration": 1,
+    "mode": 1
+   },
+   "notary_act": {
+    "__cases__": 1,
+    "chain": 1,
+    "log_ctx": 1,
+    "notary_act": 1
+   },
+   "opreturn_decode": {
+    "__cases__": 1,
+    "script_hex": 1
+   },
+   "origin_status": {
+    "__cases__": 7,
+    "assert_binding_id": 1,
+    "chain": 7,
+    "origin_bundle": 7,
+    "trusted_origin_issuer_pins": 7
+   },
+   "owner_command": {
+    "__cases__": 1,
+    "chain": 1,
+    "command": 1,
+    "device_proof": 1,
+    "is_foreign_service": 1
+   },
+   "script_parse": {
+    "__cases__": 1,
+    "script_hex": 1
+   },
+   "wire_raw": {
+    "__cases__": 13,
+    "max_bytes": 1,
+    "raw_hex": 13
+   }
+  },
+  "security": {
+   "artifact_ticket": {
+    "__cases__": 62,
+    "chain": 62,
+    "enabled_modules": 1,
+    "expect_zero_writes": 1,
+    "journal": 6,
+    "policy": 62,
+    "provisional_revocations": 7,
+    "ticket": 62
+   },
+   "assent": {
+    "__cases__": 118,
+    "anchor_height": 26,
+    "anchor_time": 24,
+    "assent": 118,
+    "assent_anchor_txid": 18,
+    "assent_batch_proof": 2,
+    "chain": 118,
+    "contract": 118,
+    "contract_anchor_txid": 5,
+    "enabled_modules": 1,
+    "journal": 7,
+    "operator_min_depth": 8,
+    "origin_bundle": 94,
+    "origin_bundles_by_oid": 2,
+    "trusted_origin_issuer_pins": 92
+   },
+   "auth_challenge": {
+    "__cases__": 79,
+    "account_upgraded": 1,
+    "allowed_fido2_origins": 1,
+    "auth_proof": 58,
+    "chain": 79,
+    "challenge": 79,
+    "enabled_modules": 8,
+    "expected_audience": 6,
+    "expected_channel_binding": 4,
+    "expected_origin_hosts": 5,
+    "expected_rp_id": 26,
+    "journal": 79,
+    "manifests": 59,
+    "origin_bundle": 1,
+    "service_id": 79,
+    "trusted_origin_issuer_pins": 1
+   },
+   "auth_upgrade": {
+    "__cases__": 25,
+    "auth_proof": 25,
+    "chain": 25,
+    "enabled_modules": 1,
+    "expected_account_id": 22,
+    "expected_audience": 7,
+    "expected_channel_binding": 5,
+    "expected_origin_hosts": 3,
+    "expected_provisional_auth_alg": 15,
+    "expected_provisional_auth_pubkey": 25,
+    "expected_provisional_rp_id": 7,
+    "expected_rp_id": 7,
+    "expected_service_id": 25,
+    "journal": 25,
+    "manifests": 25,
+    "operator_min_depth": 1,
+    "origin_bundle": 1,
+    "trusted_origin_issuer_pins": 1,
+    "upgrade": 25
+   },
+   "bearer_session": {
+    "__cases__": 34,
+    "action": 29,
+    "actual_message_meta": 8,
+    "arguments": 29,
+    "chain": 34,
+    "contract_env": 6,
+    "disclosed_clauses": 5,
+    "enabled_modules": 1,
+    "executor_cfg": 26,
+    "expect_zero_writes": 3,
+    "grant_env": 29,
+    "journal": 34,
+    "manifests": 9,
+    "origin_bundles_by_oid": 1,
+    "parent_grant_env": 7,
+    "raw_body_hex": 3,
+    "slot_binding": 34,
+    "target": 29,
+    "token": 34,
+    "trusted_origin_issuer_pins": 1
+   },
+   "cert_entry_proof": {
+    "__cases__": 15,
+    "cert_proof": 15,
+    "chain": 15,
+    "owner_manifest": 15,
+    "statement": 15
+   },
+   "chain_obs": {
+    "__cases__": 34,
+    "chain": 34,
+    "rebracket": 6,
+    "require_observation_bracket": 4,
+    "risk_class": 19
+   },
+   "commit_edge": {
+    "__cases__": 28,
+    "actual_message_meta": 17,
+    "actual_quota_usage": 4,
+    "admit_replay_after_p2": 1,
+    "bundle": 27,
+    "chain": 28,
+    "executor_cfg": 28,
+    "expect_head_commitment": 1,
+    "expect_settlement_order": 1,
+    "expect_settlement_recorded_at": 1,
+    "expect_single_use_closure_count": 1,
+    "expect_total_entries": 5,
+    "extra_commits": 3,
+    "invocation": 27,
+    "journal_id": 28,
+    "override_grant_id": 2,
+    "post_restart_new_invocation": 3,
+    "raw_body_hex": 2,
+    "receipt_env": 28,
+    "second_receipt_env": 2,
+    "self_contained_restart": 3,
+    "skip_phase1": 1,
+    "use_txid": 4
+   },
+   "continuity": {
+    "__cases__": 9,
+    "journal": 9
+   },
+   "contract_assents": {
+    "__cases__": 11,
+    "anchor_height": 2,
+    "anchor_time": 2,
+    "assents": 11,
+    "chain": 11,
+    "contract": 11,
+    "origin_bundles_by_oid": 3,
+    "trusted_origin_issuer_pins": 3
+   },
+   "credential": {
+    "__cases__": 57,
+    "allow_reinstatement": 2,
+    "anchor_txid": 49,
+    "chain": 57,
+    "credential": 57,
+    "expected_log_id": 1,
+    "heartbeat_max_blocks": 1,
+    "journal": 4,
+    "log_ctx": 7,
+    "operator_min_depth": 2,
+    "origin_bundle": 13,
+    "origin_bundles_by_oid": 1,
+    "pinned_network": 1,
+    "supported_kinds": 2,
+    "trusted_origin_issuer_pins": 14,
+    "withdrawal_doc": 4
+   },
+   "federation": {
+    "__cases__": 96,
+    "chain": 96,
+    "enabled_modules": 1,
+    "expect_zero_writes": 11,
+    "grant": 96,
+    "journal": 94,
+    "manifests": 6,
+    "peer_ctx": 96,
+    "policy": 96,
+    "trusted_origin_issuer_pins": 5
+   },
+   "historical_rereg": {
+    "__cases__": 1,
+    "chain": 1,
+    "name": 1,
+    "new_owner_policy": 1,
+    "new_registration": 1,
+    "old_anchor_txid": 1,
+    "old_credential": 1,
+    "old_owner_policy": 1,
+    "old_registration": 1,
+    "pinned_genesis": 1,
+    "pinned_network": 1,
+    "post_expiry_anchor_txid": 1,
+    "post_expiry_credential": 1
+   },
+   "init_verifier": {
+    "__cases__": 18,
+    "binding_profile": 7,
+    "enabled_modules": 14,
+    "pinned_genesis": 7,
+    "pinned_network": 7,
+    "trusted_origin_issuer_pins": 10
+   },
+   "invocation": {
+    "__cases__": 302,
+    "actual_message_meta": 243,
+    "actual_quota_usage": 1,
+    "allow_window_only": 2,
+    "bundle": 302,
+    "chain": 302,
+    "enabled_modules": 1,
+    "executor_cfg": 302,
+    "external_witness": 9,
+    "invocation": 302,
+    "journal": 302,
+    "operator_min_depth": 2,
+    "raw_body_hex": 5,
+    "raw_brief_hex": 4,
+    "raw_message_hex": 4,
+    "require_observation_bracket": 1,
+    "trusted_origin_issuer_pins": 18,
+    "use_txid": 3,
+    "write_race": 7,
+    "write_token": 9
+   },
+   "issuer_role": {
+    "__cases__": 8,
+    "anchor_height": 8,
+    "chain": 8,
+    "envelope": 8,
+    "issuer_pin": 8,
+    "require_custody_chain": 3,
+    "resolve_at_tip": 1,
+    "role": 8
+   },
+   "journal_cas_fence": {
+    "__cases__": 26,
+    "append_body": 26,
+    "append_kind": 22,
+    "chain_scope": 3,
+    "external_witness": 16,
+    "initial_entries": 12,
+    "journal_id": 26,
+    "replica_b_advance": 3,
+    "store_readable": 1,
+    "use_closure_helper": 6,
+    "witness_commitment": 4,
+    "witness_journal_id": 1,
+    "witness_pos": 4,
+    "witness_readable": 1,
+    "write_token": 3,
+    "write_token_active": 1
+   },
+   "journal_entry_wire": {
+    "__cases__": 9,
+    "body": 9,
+    "expect_gt_16384": 1,
+    "journal_id": 9,
+    "kind": 9
+   },
+   "log_checkpoint": {
+    "__cases__": 158,
+    "chain": 158,
+    "checkpoint": 158,
+    "checkpoint_txid": 158,
+    "expect_closure_written": 6,
+    "expect_cumulative_entries_count": 2,
+    "expect_journal_writes": 3,
+    "expect_log_head_txid": 2,
+    "expect_peaks_len": 3,
+    "expect_root_log_id": 3,
+    "expected_log_id": 1,
+    "genesis_seal": 6,
+    "head_consistency_proof": 5,
+    "head_inclusion_proof": 7,
+    "is_head": 2,
+    "journal": 67,
+    "max_total_0x14_steps": 1,
+    "operator_min_depth": 3,
+    "predecessor_chain": 30,
+    "predecessor_terminal_checkpoint": 5,
+    "prev_checkpoint": 9,
+    "prev_checkpoint_txid": 9,
+    "reorg_prev_checkpoint": 14,
+    "reorg_prev_checkpoint_txid": 14,
+    "reorg_prev_checkpoints_proof": 14,
+    "reorg_prev_consistency_proof": 1,
+    "replay_restart_check": 2,
+    "required_depth": 3,
+    "trusted_epoch_anchor": 23
+   },
+   "log_fraud": {
+    "__cases__": 153,
+    "chain": 153,
+    "expect_zero_closures": 22,
+    "expect_zero_writes": 4,
+    "fraud": 153,
+    "journal": 48,
+    "operator_min_depth": 2,
+    "post_fraud_policy": 1,
+    "post_fraud_ticket": 1,
+    "trusted_epoch_anchor": 5
+   },
+   "member_entry_proof": {
+    "__cases__": 10,
+    "chain": 10,
+    "journal": 1,
+    "member_pin": 10,
+    "member_proof": 10,
+    "operator_manifest": 10,
+    "operator_name": 10
+   },
+   "migration": {
+    "__cases__": 97,
+    "chain": 97,
+    "dest_accept_stmt": 64,
+    "enabled_modules": 1,
+    "expect_zero_writes": 3,
+    "export_bundle": 97,
+    "holder_assent": 68,
+    "journal": 97,
+    "local_executor_pin": 92,
+    "manifests": 97,
+    "migration": 97,
+    "mode": 79,
+    "operator_min_depth": 2,
+    "origin_bundle": 3,
+    "origin_bundles_by_oid": 2,
+    "trusted_origin_issuer_pins": 5
+   },
+   "multi_step_journal": {
+    "__cases__": 31,
+    "expect_head_commitment": 1,
+    "journal": 31,
+    "operator_min_depth": 2,
+    "steps": 31,
+    "trusted_origin_issuer_pins": 5
+   },
+   "name_resolve": {
+    "__cases__": 96,
+    "at_height": 16,
+    "chain": 96,
+    "check_manifest": 14,
+    "check_role": 22,
+    "expected_owner_policy": 4,
+    "expected_registration": 4,
+    "journal": 7,
+    "manifests": 13,
+    "max_history_steps": 1,
+    "name": 96,
+    "pinned_genesis": 1,
+    "pinned_network": 1,
+    "presented_role_policy": 5,
+    "recent_block_height": 13,
+    "require_history": 3,
+    "require_writer": 12
+   },
+   "notary_act": {
+    "__cases__": 75,
+    "allow_reinstatement": 18,
+    "allowed_notaries": 1,
+    "anchor_txid": 30,
+    "chain": 75,
+    "contract_obj": 3,
+    "expected_child_binding": 3,
+    "expected_notary_name": 1,
+    "journal": 11,
+    "log_ctx": 43,
+    "notary": 75,
+    "operator_min_depth": 3,
+    "origin_bundle": 1,
+    "trusted_epoch_anchor": 2,
+    "trusted_origin_issuer_pins": 1,
+    "withdrawal_doc": 2
+   },
+   "opreturn_decode": {
+    "__cases__": 6,
+    "script_pubkey_hex": 6
+   },
+   "origin_status": {
+    "__cases__": 409,
+    "assert_binding_id": 11,
+    "at_height": 21,
+    "at_time": 1,
+    "chain": 409,
+    "expect_active_name": 92,
+    "expect_emancipated_by_majority": 2,
+    "expect_rebind_outcome": 35,
+    "expect_recovery_burned": 22,
+    "expect_recovery_outcome": 11,
+    "expect_slot_states": 45,
+    "historical_existence_only": 6,
+    "journal": 1,
+    "max_automaton_steps": 11,
+    "operator_min_depth": 12,
+    "origin_bundle": 409,
+    "origin_bundles_by_oid": 3,
+    "trusted_origin_issuer_pins": 409
+   },
+   "owner_command": {
+    "__cases__": 39,
+    "chain": 39,
+    "command": 39,
+    "device_proof": 39,
+    "enabled_modules": 1,
+    "expected_rp_id": 6,
+    "expected_target_executor": 37,
+    "is_foreign_service": 39,
+    "journal": 36,
+    "manifests": 5,
+    "origin_bundle": 1,
+    "owner_manifest": 30,
+    "paired_statement": 2,
+    "trust_root_pin": 37,
+    "trusted_origin_issuer_pins": 1
+   },
+   "raw_wire": {
+    "__cases__": 172,
+    "enabled_modules": 4,
+    "expected_type": 26,
+    "max_wire_bytes": 1,
+    "object": 147,
+    "raw_bytes_hex": 14,
+    "raw_bytes_utf8": 11
+   },
+   "release": {
+    "__cases__": 17,
+    "allow_reinstatement": 2,
+    "anchor_txid": 10,
+    "chain": 17,
+    "heartbeat_max_blocks": 2,
+    "journal": 1,
+    "log_ctx": 6,
+    "operator_min_depth": 2,
+    "release": 17
+   },
+   "replay_journal_tamper": {
+    "__cases__": 6,
+    "entries": 6,
+    "journal_id": 6,
+    "require_witness": 1,
+    "session_token_map": 2,
+    "witness_commitment": 5,
+    "witness_pos": 5,
+    "write_token_active": 1
+   },
+   "restart_recovery": {
+    "__cases__": 3,
+    "executor_cfg": 3,
+    "journal_id": 3,
+    "post_restart_steps": 3,
+    "pre_restart_steps": 3,
+    "trusted_origin_issuer_pins": 1
+   },
+   "seal": {
+    "__cases__": 32,
+    "chain": 32,
+    "pinned_genesis": 1,
+    "pinned_network": 1,
+    "required_depth": 29,
+    "seal": 32
+   },
+   "session_lifecycle": {
+    "__cases__": 71,
+    "enabled_modules": 3,
+    "executor_cfg": 71,
+    "journal": 68,
+    "manifests": 1,
+    "steps": 71,
+    "trusted_origin_issuer_pins": 1
+   },
+   "set_entry": {
+    "__cases__": 18,
+    "chain": 18,
+    "entry_proof": 18,
+    "origin_bundle": 2,
+    "owner_manifest": 18,
+    "owner_name": 18,
+    "set_kind": 18,
+    "trusted_origin_issuer_pins": 2
+   },
+   "sibling_rows_replay": {
+    "__cases__": 2,
+    "chain": 2,
+    "check_balances": 2,
+    "executor_cfg": 2,
+    "journal": 2,
+    "steps": 2
+   },
+   "single_use_anti_dos": {
+    "__cases__": 1,
+    "actual_message_meta": 1,
+    "bundle": 1,
+    "chain": 1,
+    "executor_cfg": 1,
+    "foreign_invocation": 1,
+    "foreign_use_txid": 1,
+    "good_invocation": 1,
+    "good_use_txid": 1,
+    "journal_id": 1
+   },
+   "single_use_seal": {
+    "__cases__": 16,
+    "chain": 16,
+    "invocation_content_addr": 16,
+    "required_depth": 7,
+    "seal": 16,
+    "use_txid": 11
+   },
+   "statement": {
+    "__cases__": 78,
+    "allowed_fido2_origins": 2,
+    "chain": 78,
+    "device_proof": 22,
+    "enabled_modules": 2,
+    "expected_host_id": 6,
+    "expected_hosts": 1,
+    "expected_policy": 9,
+    "expected_rp_id": 6,
+    "is_foreign_service": 4,
+    "journal": 2,
+    "manifests": 2,
+    "origin_bundle": 10,
+    "owner_manifest": 20,
+    "pending_override": 6,
+    "private_body_hex": 2,
+    "private_body_salt_hex": 2,
+    "statement": 78,
+    "trust_root_pin": 26,
+    "trusted_origin_issuer_pins": 12
+   },
+   "termination": {
+    "__cases__": 38,
+    "chain": 38,
+    "contract": 38,
+    "journal": 1,
+    "origin_bundle": 9,
+    "origin_bundles_by_oid": 1,
+    "spend_txid": 18,
+    "termination": 38,
+    "trusted_origin_issuer_pins": 9
+   },
+   "tier2_name_history": {
+    "__cases__": 163,
+    "current_time": 8,
+    "enabled_modules": 1,
+    "expect_bridged_pre_registration": 3,
+    "expect_entries_seen": 1,
+    "expect_final_owner_policy": 3,
+    "expect_final_owner_policy_is_none": 3,
+    "expect_next_cursor_owner_policy": 3,
+    "expect_next_header_checkpoint": 1,
+    "expect_owner_authored": 9,
+    "expect_writer_verified": 1,
+    "expected_cursor": 41,
+    "expected_owner_policy": 163,
+    "expected_registration": 2,
+    "max_history_steps": 2,
+    "max_tip_age_seconds": 1,
+    "minimum_chainwork": 6,
+    "page": 163,
+    "pinned_genesis": 43,
+    "pinned_network": 163,
+    "require_writer": 1,
+    "trusted_checkpoint": 36
+   },
+   "two_phase_commit": {
+    "__cases__": 11,
+    "actual_message_meta": 11,
+    "actual_quota_usage": 4,
+    "bundle": 11,
+    "chain": 11,
+    "drop_receipt_blob_on_restart": 1,
+    "executor_cfg": 11,
+    "expect_cached_receipt_ca": 2,
+    "invocation": 11,
+    "journal_id": 11,
+    "receipt_env": 10,
+    "retry_before_commit": 1,
+    "use_txid": 1
+   },
+   "verdict": {
+    "__cases__": 14,
+    "anchor_txid": 2,
+    "chain": 14,
+    "contract": 14,
+    "prev_verdict": 6,
+    "verdict": 14
+   }
+  }
+ },
+ "matrix_runner_count": 15,
+ "md_runner_names": [
+  "artifact_ticket",
+  "assent",
+  "auth_challenge",
+  "auth_upgrade",
+  "bearer_session",
+  "cert_entry_proof",
+  "chain_obs",
+  "commit_edge",
+  "continuity",
+  "contract_assents",
+  "credential",
+  "federation",
+  "historical_rereg",
+  "init_verifier",
+  "invocation",
+  "issuer_role",
+  "journal_cas_fence",
+  "journal_entry_wire",
+  "log_checkpoint",
+  "log_fraud",
+  "member_entry_proof",
+  "migration",
+  "multi_step_journal",
+  "name_resolve",
+  "notary_act",
+  "opreturn_decode",
+  "origin_status",
+  "owner_command",
+  "raw_wire",
+  "release",
+  "replay_journal_tamper",
+  "restart_recovery",
+  "script_parse",
+  "seal",
+  "session_lifecycle",
+  "set_entry",
+  "sibling_rows_replay",
+  "single_use_anti_dos",
+  "single_use_seal",
+  "statement",
+  "termination",
+  "tier2_name_history",
+  "two_phase_commit",
+  "verdict",
+  "wire_raw"
+ ],
+ "runners_documented_in_md": 45,
+ "security_runner_count": 43,
+ "undocumented_runners": {
+  "matrix": [],
+  "security": []
+ }
+}

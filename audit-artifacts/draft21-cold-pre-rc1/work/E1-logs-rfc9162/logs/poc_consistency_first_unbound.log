@@ -1,0 +1,18 @@
+consistency-proof sites in security-conformance.json: 6
+  d21-fix02-log-jump-with-consistency-proof-admit                expect=ADMIT  bound=True  unbound=True  second-only=True 
+  d21-fix02-log-jump-bad-consistency-proof-refuse                expect=REFUSE bound=False unbound=False second-only=False
+  d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit expect=ADMIT  bound=True  unbound=True  second-only=True 
+  d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit    expect=ADMIT  bound=True  unbound=True  second-only=True 
+  d21-fix28-log-consistency-first-mismatch-refuse                expect=REFUSE bound=False unbound=False second-only=False
+  d21-fix28-log-consistency-second-mismatch-refuse               expect=REFUSE bound=False unbound=False second-only=False
+variants agree on 6/6 vector sites -> vectors cannot distinguish bound vs unbound verifiers
+attack: prev_head.max_seq=4 (tree size 3, peaks=[]), cp.seq=5 (tree size 4)
+  forged root != honest root            : True
+  head_inclusion_proof(C(4, csid_4)) ok  : True
+  bound verifier accepts consistency     : False
+  second-only verifier accepts           : True
+  fully unbound verifier accepts         : True
+  real leaf C_2 provable in forged root  : False
+  forged leaf X provable at index 2      : True
+RESULT: CONFIRMED
+reason: all 6 consistency-proof vectors (incl. d21-fix28 first/second-mismatch) give identical outcomes for bound and unbound verifiers, while an unbound-first verifier admits a rewritten prefix

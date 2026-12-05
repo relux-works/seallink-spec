@@ -1,0 +1,187 @@
+﻿2026-12-05T05:57:19.5521834Z Current runner version: '2.338.2'
+2026-12-05T05:57:19.5547735Z ##[group]Runner Image Provisioner
+2026-12-05T05:57:19.5548953Z Hosted Compute Agent
+2026-12-05T05:57:19.5549573Z Version: 20261111.635
+2026-12-05T05:57:19.5550207Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T05:57:19.5551070Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T05:57:19.5551773Z Worker ID: {cbad2c9d-a322-4b41-9a56-0bc09642d46c}
+2026-12-05T05:57:19.5552574Z Region: westus
+2026-12-05T05:57:19.5553125Z Cloud: Azure
+2026-12-05T05:57:19.5553678Z ##[endgroup]
+2026-12-05T05:57:19.5555295Z ##[group]Operating System
+2026-12-05T05:57:19.5555946Z Ubuntu
+2026-12-05T05:57:19.5556543Z 26.04.1
+2026-12-05T05:57:19.5557087Z LTS
+2026-12-05T05:57:19.5557607Z ##[endgroup]
+2026-12-05T05:57:19.5558246Z ##[group]Runner Image
+2026-12-05T05:57:19.5559042Z Image: ubuntu-26.04
+2026-12-05T05:57:19.5559697Z Version: 20261129.15.1
+2026-12-05T05:57:19.5560983Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T05:57:19.5562638Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T05:57:19.5563655Z ##[endgroup]
+2026-12-05T05:57:19.5564791Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T05:57:19.5566712Z Contents: read
+2026-12-05T05:57:19.5567833Z Metadata: read
+2026-12-05T05:57:19.5568685Z ##[endgroup]
+2026-12-05T05:57:19.5571089Z Secret source: Actions
+2026-12-05T05:57:19.5572276Z Cache mode: write
+2026-12-05T05:57:19.5573032Z Prepare workflow directory
+2026-12-05T05:57:19.5922845Z Prepare all required actions
+2026-12-05T05:57:19.5996018Z Getting action download info
+2026-12-05T05:57:19.9531550Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T05:57:20.0476830Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T05:57:20.2637222Z Complete job name: Mutation Audit (verifier / refusal-return)
+2026-12-05T05:57:20.3469214Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-05T05:57:20.3470611Z with:
+2026-12-05T05:57:20.3471128Z   ref: bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:57:20.3471756Z   persist-credentials: false
+2026-12-05T05:57:20.3472303Z   repository: relux-works/seallink-spec
+2026-12-05T05:57:20.3475983Z   token: ***
+2026-12-05T05:57:20.3476443Z   ssh-strict: true
+2026-12-05T05:57:20.3476895Z   ssh-user: git
+2026-12-05T05:57:20.3477336Z   clean: true
+2026-12-05T05:57:20.3477798Z   sparse-checkout-cone-mode: true
+2026-12-05T05:57:20.3478529Z   fetch-depth: 1
+2026-12-05T05:57:20.3478989Z   fetch-tags: false
+2026-12-05T05:57:20.3479459Z   show-progress: true
+2026-12-05T05:57:20.3479920Z   lfs: false
+2026-12-05T05:57:20.3480349Z   submodules: false
+2026-12-05T05:57:20.3480822Z   set-safe-directory: true
+2026-12-05T05:57:20.3481348Z   allow-unsafe-pr-checkout: false
+2026-12-05T05:57:20.3482160Z ##[endgroup]
+2026-12-05T05:57:20.6276257Z Syncing repository: relux-works/seallink-spec
+2026-12-05T05:57:20.6279706Z ##[group]Getting Git version info
+2026-12-05T05:57:20.6281286Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T05:57:20.6283497Z [command]/usr/bin/git version
+2026-12-05T05:57:20.6297993Z git version 2.56.1
+2026-12-05T05:57:20.6323528Z ##[endgroup]
+2026-12-05T05:57:20.6342560Z Temporarily overriding HOME='/home/runner/work/_temp/7f47d7af-df19-41a3-8e36-05434ae1ea88' before making global git config changes
+2026-12-05T05:57:20.6345856Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T05:57:20.6351419Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T05:57:20.6439192Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T05:57:20.6444147Z ##[group]Initializing the repository
+2026-12-05T05:57:20.6450037Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T05:57:20.6578057Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T05:57:20.6581107Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T05:57:20.6583560Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T05:57:20.6585444Z hint: call:
+2026-12-05T05:57:20.6586533Z hint:
+2026-12-05T05:57:20.6587806Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T05:57:20.6589687Z hint:
+2026-12-05T05:57:20.6591060Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T05:57:20.6593170Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T05:57:20.6595025Z hint:
+2026-12-05T05:57:20.6596111Z hint: 	git branch -m <name>
+2026-12-05T05:57:20.6597337Z hint:
+2026-12-05T05:57:20.6599293Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T05:57:20.6602230Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+2026-12-05T05:57:20.6611770Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+2026-12-05T05:57:20.6691255Z ##[endgroup]
+2026-12-05T05:57:20.6692834Z ##[group]Disabling automatic garbage collection
+2026-12-05T05:57:20.6709809Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T05:57:20.6792138Z ##[endgroup]
+2026-12-05T05:57:20.6800606Z ##[group]Setting up auth
+2026-12-05T05:57:20.6801516Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:57:20.6883351Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:57:20.7502273Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:57:20.7539578Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:57:20.7823432Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T05:57:20.7862002Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T05:57:20.8141887Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T05:57:20.8187749Z ##[endgroup]
+2026-12-05T05:57:20.8188894Z ##[group]Fetching the repository
+2026-12-05T05:57:20.8197964Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:57:21.6911005Z From https://github.com/relux-works/seallink-spec
+2026-12-05T05:57:21.6913615Z  * branch            bd4e015af0be5502baa41aeaeeb1e22023d1cf54 -> FETCH_HEAD
+2026-12-05T05:57:21.6919081Z ##[endgroup]
+2026-12-05T05:57:21.6921123Z ##[group]Determining the checkout info
+2026-12-05T05:57:21.6922862Z ##[endgroup]
+2026-12-05T05:57:21.6924257Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T05:57:21.6983172Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T05:57:21.7016125Z ##[group]Checking out the ref
+2026-12-05T05:57:21.7020183Z [command]/usr/bin/git checkout --progress --force bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:57:21.9300777Z Note: switching to 'bd4e015af0be5502baa41aeaeeb1e22023d1cf54'.
+2026-12-05T05:57:21.9301470Z 
+2026-12-05T05:57:21.9301877Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-05T05:57:21.9302969Z changes and commit them, and you can discard any commits you make in this
+2026-12-05T05:57:21.9303983Z state without impacting any branches by switching back to a branch.
+2026-12-05T05:57:21.9304599Z 
+2026-12-05T05:57:21.9305139Z If you want to create a new branch to retain commits you create, you may
+2026-12-05T05:57:21.9306690Z do so (now or later) by using -c with the switch command. Example:
+2026-12-05T05:57:21.9307311Z 
+2026-12-05T05:57:21.9307543Z   git switch -c <new-branch-name>
+2026-12-05T05:57:21.9307935Z 
+2026-12-05T05:57:21.9308192Z Or undo this operation with:
+2026-12-05T05:57:21.9308757Z 
+2026-12-05T05:57:21.9308966Z   git switch -
+2026-12-05T05:57:21.9309262Z 
+2026-12-05T05:57:21.9309599Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-05T05:57:21.9310109Z 
+2026-12-05T05:57:21.9310974Z HEAD is now at bd4e015 docs,ci: add GUIDE-01 sets.auth warning, ref mutation calibration note, RUNNERS defaults & verbatim historical archive staging
+2026-12-05T05:57:21.9315927Z ##[endgroup]
+2026-12-05T05:57:21.9384525Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T05:57:21.9410957Z bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:57:21.9420898Z ##[group]Removing auth
+2026-12-05T05:57:21.9424471Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:57:21.9456457Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:57:21.9738808Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:57:21.9763221Z http.https://github.com/.extraheader
+2026-12-05T05:57:21.9771820Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T05:57:21.9805418Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:57:22.0080877Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T05:57:22.0113626Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T05:57:22.0389451Z ##[endgroup]
+2026-12-05T05:57:22.0672202Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-05T05:57:22.0672712Z with:
+2026-12-05T05:57:22.0672991Z   python-version: 3.12
+2026-12-05T05:57:22.0673279Z   check-latest: false
+2026-12-05T05:57:22.0675669Z   token: ***
+2026-12-05T05:57:22.0675942Z   update-environment: true
+2026-12-05T05:57:22.0676248Z   allow-prereleases: false
+2026-12-05T05:57:22.0676538Z   freethreaded: false
+2026-12-05T05:57:22.0676804Z ##[endgroup]
+2026-12-05T05:57:22.2102074Z ##[group]Installed versions
+2026-12-05T05:57:22.3081095Z (node:2553) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T05:57:22.3082353Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T05:57:22.3083070Z Successfully set up CPython (3.12.16)
+2026-12-05T05:57:22.3083806Z ##[endgroup]
+2026-12-05T05:57:22.3377195Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+2026-12-05T05:57:22.3378803Z [36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt[0m
+2026-12-05T05:57:22.3531217Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:57:22.3531597Z env:
+2026-12-05T05:57:22.3531948Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:57:22.3532461Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T05:57:22.3532975Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:57:22.3533441Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:57:22.3533886Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:57:22.3534330Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T05:57:22.3534714Z ##[endgroup]
+2026-12-05T05:57:26.5940241Z ##[group]Run python3 -I tools/mutation_audit.py --target "verifier" --mode "refusal-return" --strict-semantic --min-kill-pct 100
+2026-12-05T05:57:26.5941432Z [36;1mpython3 -I tools/mutation_audit.py --target "verifier" --mode "refusal-return" --strict-semantic --min-kill-pct 100[0m
+2026-12-05T05:57:26.5976389Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:57:26.5976653Z env:
+2026-12-05T05:57:26.5976926Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:57:26.5977384Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T05:57:26.5977829Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:57:26.5978229Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:57:26.5978936Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:57:26.5979352Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T05:57:26.5979686Z ##[endgroup]
+2026-12-05T07:01:40.6799859Z Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 3625.7s (4 workers): 1382/1382 killed (100.0%) | semantic_fail=1382, exception=0, timeout=0, not_killed=0.
+2026-12-05T07:01:41.7662712Z Post job cleanup.
+2026-12-05T07:01:41.8943396Z (node:4669) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T07:01:41.8944472Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T07:01:41.9125342Z Post job cleanup.
+2026-12-05T07:01:42.0159427Z [command]/usr/bin/git version
+2026-12-05T07:01:42.0205289Z git version 2.56.1
+2026-12-05T07:01:42.0252703Z Temporarily overriding HOME='/home/runner/work/_temp/ecd56803-0962-4ba7-b161-5501e96e193b' before making global git config changes
+2026-12-05T07:01:42.0254005Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T07:01:42.0255108Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T07:01:42.0295895Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T07:01:42.0334116Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T07:01:42.0730595Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T07:01:42.0779606Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T07:01:42.1249331Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T07:01:42.1302137Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T07:01:42.1773948Z Cleaning up orphan processes
+2026-12-05T07:01:42.2178783Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

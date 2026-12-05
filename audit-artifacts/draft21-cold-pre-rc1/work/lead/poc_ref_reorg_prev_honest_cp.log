@@ -1,0 +1,13 @@
+honest-log precheck: C(cp1) included in cp4.checkpoints_root at leaf 0: True
+persisted head: {'max_seq': 2} | cp1.seq = 1 | csid(cp1) != prev_head.csid: True
+
+Reference verifier outcomes (tools/build_security_suite.execute_security_case, enabled_modules=['core']):
+  V0 control: unmodified ADMIT vector                                            -> verdict=ADMIT refusal=None
+  V1 + reorg_prev=honest cp1 (same log, seq1) + true inclusion proof             -> verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+  V2 as V1, head_inclusion_proof removed (reorg_prev branch only)                -> verdict=REFUSE refusal=CHAIN_FRAME_INVALID
+
+Direct verify_log_checkpoint with an explicit FencedJournal (closure observation):
+  V1: result=('REFUSE', 'CHAIN_FRAME_INVALID') closures_before=0 closures_after=0 new_closures=[]
+  V2: result=('REFUSE', 'CHAIN_FRAME_INVALID') closures_before=0 closures_after=0 new_closures=[]
+
+RESULT: NOT-CONFIRMED (V1=('REFUSE', 'CHAIN_FRAME_INVALID'), V2=('REFUSE', 'CHAIN_FRAME_INVALID'); control=('ADMIT', None)) -- reference does not close the honest log

@@ -1,0 +1,551 @@
+﻿2026-12-05T05:52:47.2852743Z Current runner version: '2.338.2'
+2026-12-05T05:52:47.2875967Z ##[group]Runner Image Provisioner
+2026-12-05T05:52:47.2876762Z Hosted Compute Agent
+2026-12-05T05:52:47.2877296Z Version: 20261111.635
+2026-12-05T05:52:47.2877889Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T05:52:47.2878473Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T05:52:47.2879088Z Worker ID: {3ec16bf2-ff08-4fda-8b7d-d673924a81bc}
+2026-12-05T05:52:47.2879700Z Region: westus2
+2026-12-05T05:52:47.2880184Z Cloud: Azure
+2026-12-05T05:52:47.2880640Z ##[endgroup]
+2026-12-05T05:52:47.2881805Z ##[group]Operating System
+2026-12-05T05:52:47.2882363Z Ubuntu
+2026-12-05T05:52:47.2882826Z 26.04.1
+2026-12-05T05:52:47.2883233Z LTS
+2026-12-05T05:52:47.2883713Z ##[endgroup]
+2026-12-05T05:52:47.2884203Z ##[group]Runner Image
+2026-12-05T05:52:47.2884945Z Image: ubuntu-26.04
+2026-12-05T05:52:47.2885472Z Version: 20261129.15.1
+2026-12-05T05:52:47.2886567Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T05:52:47.2887781Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T05:52:47.2888931Z ##[endgroup]
+2026-12-05T05:52:47.2889853Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T05:52:47.2891773Z Contents: read
+2026-12-05T05:52:47.2892268Z Metadata: read
+2026-12-05T05:52:47.2892720Z ##[endgroup]
+2026-12-05T05:52:47.2894620Z Secret source: Actions
+2026-12-05T05:52:47.2895738Z Cache mode: write
+2026-12-05T05:52:47.2896408Z Prepare workflow directory
+2026-12-05T05:52:47.3174050Z Prepare all required actions
+2026-12-05T05:52:47.3234078Z Getting action download info
+2026-12-05T05:52:47.6668952Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T05:52:47.7505136Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T05:52:47.8465882Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-05T05:52:48.1207644Z Complete job name: Honest Vectors-Only Mutation Audit (verifier / refusal-return)
+2026-12-05T05:52:48.2006952Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-05T05:52:48.2008466Z with:
+2026-12-05T05:52:48.2009260Z   ref: bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:48.2010292Z   persist-credentials: false
+2026-12-05T05:52:48.2011192Z   repository: relux-works/seallink-spec
+2026-12-05T05:52:48.2018931Z   token: ***
+2026-12-05T05:52:48.2019656Z   ssh-strict: true
+2026-12-05T05:52:48.2020378Z   ssh-user: git
+2026-12-05T05:52:48.2021085Z   clean: true
+2026-12-05T05:52:48.2021836Z   sparse-checkout-cone-mode: true
+2026-12-05T05:52:48.2022722Z   fetch-depth: 1
+2026-12-05T05:52:48.2023451Z   fetch-tags: false
+2026-12-05T05:52:48.2024194Z   show-progress: true
+2026-12-05T05:52:48.2025035Z   lfs: false
+2026-12-05T05:52:48.2025761Z   submodules: false
+2026-12-05T05:52:48.2026523Z   set-safe-directory: true
+2026-12-05T05:52:48.2027381Z   allow-unsafe-pr-checkout: false
+2026-12-05T05:52:48.2028476Z ##[endgroup]
+2026-12-05T05:52:48.4532332Z Syncing repository: relux-works/seallink-spec
+2026-12-05T05:52:48.4535515Z ##[group]Getting Git version info
+2026-12-05T05:52:48.4536974Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T05:52:48.4538815Z [command]/usr/bin/git version
+2026-12-05T05:52:48.4540039Z git version 2.56.1
+2026-12-05T05:52:48.4557045Z ##[endgroup]
+2026-12-05T05:52:48.4577444Z Temporarily overriding HOME='/home/runner/work/_temp/4efb45b8-8e05-4f24-afee-92a84b5cdb15' before making global git config changes
+2026-12-05T05:52:48.4580636Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T05:52:48.4584459Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T05:52:48.4641378Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T05:52:48.4644943Z ##[group]Initializing the repository
+2026-12-05T05:52:48.4649270Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T05:52:48.4746781Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T05:52:48.4749251Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T05:52:48.4751481Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T05:52:48.4753259Z hint: call:
+2026-12-05T05:52:48.4754197Z hint:
+2026-12-05T05:52:48.4755567Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T05:52:48.4757016Z hint:
+2026-12-05T05:52:48.4758368Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T05:52:48.4760596Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T05:52:48.4762379Z hint:
+2026-12-05T05:52:48.4763336Z hint: 	git branch -m <name>
+2026-12-05T05:52:48.4764466Z hint:
+2026-12-05T05:52:48.4766085Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T05:52:48.4768692Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+2026-12-05T05:52:48.4772929Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+2026-12-05T05:52:48.4833743Z ##[endgroup]
+2026-12-05T05:52:48.4836069Z ##[group]Disabling automatic garbage collection
+2026-12-05T05:52:48.4837830Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T05:52:48.4888618Z ##[endgroup]
+2026-12-05T05:52:48.4890448Z ##[group]Setting up auth
+2026-12-05T05:52:48.4893640Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:52:48.4940991Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:52:48.5396749Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:52:48.5431609Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:52:48.5678384Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T05:52:48.5716372Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T05:52:48.5970897Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T05:52:48.6007683Z ##[endgroup]
+2026-12-05T05:52:48.6008946Z ##[group]Fetching the repository
+2026-12-05T05:52:48.6015769Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:51.3526153Z From https://github.com/relux-works/seallink-spec
+2026-12-05T05:52:51.3535729Z  * branch            bd4e015af0be5502baa41aeaeeb1e22023d1cf54 -> FETCH_HEAD
+2026-12-05T05:52:51.3537776Z ##[endgroup]
+2026-12-05T05:52:51.3538540Z ##[group]Determining the checkout info
+2026-12-05T05:52:51.3539256Z ##[endgroup]
+2026-12-05T05:52:51.3539684Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T05:52:51.3589383Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T05:52:51.3618369Z ##[group]Checking out the ref
+2026-12-05T05:52:51.3622658Z [command]/usr/bin/git checkout --progress --force bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:51.5553080Z Note: switching to 'bd4e015af0be5502baa41aeaeeb1e22023d1cf54'.
+2026-12-05T05:52:51.5553529Z 
+2026-12-05T05:52:51.5553751Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-05T05:52:51.5554223Z changes and commit them, and you can discard any commits you make in this
+2026-12-05T05:52:51.5555364Z state without impacting any branches by switching back to a branch.
+2026-12-05T05:52:51.5555652Z 
+2026-12-05T05:52:51.5555911Z If you want to create a new branch to retain commits you create, you may
+2026-12-05T05:52:51.5556353Z do so (now or later) by using -c with the switch command. Example:
+2026-12-05T05:52:51.5556590Z 
+2026-12-05T05:52:51.5556717Z   git switch -c <new-branch-name>
+2026-12-05T05:52:51.5556903Z 
+2026-12-05T05:52:51.5557038Z Or undo this operation with:
+2026-12-05T05:52:51.5557211Z 
+2026-12-05T05:52:51.5557316Z   git switch -
+2026-12-05T05:52:51.5557517Z 
+2026-12-05T05:52:51.5557727Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-05T05:52:51.5558049Z 
+2026-12-05T05:52:51.5558438Z HEAD is now at bd4e015 docs,ci: add GUIDE-01 sets.auth warning, ref mutation calibration note, RUNNERS defaults & verbatim historical archive staging
+2026-12-05T05:52:51.5567164Z ##[endgroup]
+2026-12-05T05:52:51.5616848Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T05:52:51.5641347Z bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T05:52:51.5650473Z ##[group]Removing auth
+2026-12-05T05:52:51.5654352Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:52:51.5683412Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:52:51.5939300Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:52:51.5962111Z http.https://github.com/.extraheader
+2026-12-05T05:52:51.5968175Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T05:52:51.5999809Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:52:51.6251504Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T05:52:51.6282782Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T05:52:51.6530481Z ##[endgroup]
+2026-12-05T05:52:51.6851947Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-05T05:52:51.6852449Z with:
+2026-12-05T05:52:51.6852707Z   python-version: 3.12
+2026-12-05T05:52:51.6853007Z   check-latest: false
+2026-12-05T05:52:51.6855809Z   token: ***
+2026-12-05T05:52:51.6856069Z   update-environment: true
+2026-12-05T05:52:51.6856363Z   allow-prereleases: false
+2026-12-05T05:52:51.6856642Z   freethreaded: false
+2026-12-05T05:52:51.6856894Z ##[endgroup]
+2026-12-05T05:52:51.8074495Z ##[group]Installed versions
+2026-12-05T05:52:51.8169563Z (node:2270) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T05:52:51.8170740Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T05:52:51.8171408Z Successfully set up CPython (3.12.16)
+2026-12-05T05:52:51.8172153Z ##[endgroup]
+2026-12-05T05:52:51.8306375Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+2026-12-05T05:52:51.8307132Z [36;1mpython3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt[0m
+2026-12-05T05:52:51.8355347Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:52:51.8355723Z env:
+2026-12-05T05:52:51.8356065Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:51.8356554Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T05:52:51.8357029Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:51.8357469Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:51.8357898Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:51.8358689Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T05:52:51.8359065Z ##[endgroup]
+2026-12-05T05:52:53.8935352Z ##[group]Run python3 -I tools/mutation_audit.py --target "verifier" --mode "refusal-return" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-refusal-return.json"
+2026-12-05T05:52:53.8936359Z [36;1mpython3 -I tools/mutation_audit.py --target "verifier" --mode "refusal-return" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-refusal-return.json"[0m
+2026-12-05T05:52:53.8967655Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:52:53.8967880Z env:
+2026-12-05T05:52:53.8968119Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:53.8968483Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T05:52:53.8968827Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:53.8969133Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:53.8969452Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T05:52:53.8969805Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T05:52:53.8970080Z ##[endgroup]
+2026-12-05T06:00:32.0598451Z Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=True] complete in 331.1s (4 workers): 1052/1382 killed (76.1%) | semantic_fail=1052, exception=0, timeout=0, not_killed=330.
+2026-12-05T06:00:32.0599460Z 
+2026-12-05T06:00:32.0599606Z Surviving / unkilled sites:
+2026-12-05T06:00:32.0600550Z   [verifier|refusal-return|survived     ] L  165 [validate_against_schema] raise RuntimeError           | raise RuntimeError("jsonschema package is required for Draft 2020-12 schema enforcement")
+2026-12-05T06:00:32.0601776Z   [verifier|refusal-return|survived     ] L  166 [validate_against_schema] return None                  | return None
+2026-12-05T06:00:32.0602627Z   [verifier|refusal-return|survived     ] L  279 [_parse_service_origin] return None                  | return None
+2026-12-05T06:00:32.0603606Z   [verifier|refusal-return|survived     ] L  736 [_normalize_qkey] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0604592Z   [verifier|refusal-return|survived     ] L  886 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0605769Z   [verifier|refusal-return|survived     ] L  902 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0606783Z   [verifier|refusal-return|survived     ] L  905 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0607813Z   [verifier|refusal-return|survived     ] L  909 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0608814Z   [verifier|refusal-return|survived     ] L  911 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0609848Z   [verifier|refusal-return|survived     ] L  913 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0610866Z   [verifier|refusal-return|survived     ] L  916 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0611885Z   [verifier|refusal-return|survived     ] L  920 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0612904Z   [verifier|refusal-return|survived     ] L  925 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0613917Z   [verifier|refusal-return|survived     ] L  928 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0615897Z   [verifier|refusal-return|survived     ] L  931 [_validate_entry_fallback] WIRE_MEMBER                  | raise ValueError("WIRE_MEMBER")
+2026-12-05T06:00:32.0617591Z   [verifier|refusal-return|survived     ] L 1293 [append] WIRE_INTEGER                 | raise ValueError("WIRE_INTEGER")
+2026-12-05T06:00:32.0618496Z   [verifier|refusal-return|survived     ] L 1299 [append] SESSION_INVALID              | raise ValueError("SESSION_INVALID")
+2026-12-05T06:00:32.0619421Z   [verifier|refusal-return|survived     ] L 1301 [append] SESSION_INVALID              | raise ValueError("SESSION_INVALID")
+2026-12-05T06:00:32.0620373Z   [verifier|refusal-return|survived     ] L 1314 [append] MANIFEST_ROLLBACK            | raise ValueError("MANIFEST_ROLLBACK")
+2026-12-05T06:00:32.0621502Z   [verifier|refusal-return|survived     ] L 1789 [name_expiry_blocks] raise ValueError             | raise ValueError(f"unregistered network in ChainView: {self.network}")
+2026-12-05T06:00:32.0622741Z   [verifier|refusal-return|survived     ] L 1965 [_name_expiry_blocks] raise ValueError             | raise ValueError("unregistered LedgerBindingProfile")
+2026-12-05T06:00:32.0623819Z   [verifier|refusal-return|survived     ] L 2059 [verify_wire_bytes] return (False, ...)          | return False, err
+2026-12-05T06:00:32.0625136Z   [verifier|refusal-return|survived     ] L 2170 [_check_wire_semantics_step8_member] WIRE_MEMBER                  | return "WIRE_MEMBER"
+2026-12-05T06:00:32.0626113Z   [verifier|refusal-return|survived     ] L 2445 [_is_bracket_consistent] return False                 | return False
+2026-12-05T06:00:32.0627062Z   [verifier|refusal-return|survived     ] L 2494 [check_chain_observation] CHAIN_UNHEALTHY              | return "CHAIN_UNHEALTHY"
+2026-12-05T06:00:32.0628066Z   [verifier|refusal-return|survived     ] L 2512 [check_chain_observation] CHAIN_CLOCK_ERROR            | return "CHAIN_CLOCK_ERROR"
+2026-12-05T06:00:32.0629133Z   [verifier|refusal-return|survived     ] L 2539 [check_rebracket] CHAIN_CLOCK_ERROR            | return "CHAIN_CLOCK_ERROR"
+2026-12-05T06:00:32.0630087Z   [verifier|refusal-return|survived     ] L 2541 [check_rebracket] CHAIN_OBSERVATION_VOID       | return "CHAIN_OBSERVATION_VOID"
+2026-12-05T06:00:32.0631013Z   [verifier|refusal-return|survived     ] L 2580 [_is_der_sighash_all] return False                 | return False
+2026-12-05T06:00:32.0631869Z   [verifier|refusal-return|survived     ] L 2652 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0632742Z   [verifier|refusal-return|survived     ] L 2655 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0633622Z   [verifier|refusal-return|survived     ] L 2658 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0634497Z   [verifier|refusal-return|survived     ] L 2664 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0635479Z   [verifier|refusal-return|survived     ] L 2667 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0636353Z   [verifier|refusal-return|survived     ] L 2682 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0637234Z   [verifier|refusal-return|survived     ] L 2685 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0638107Z   [verifier|refusal-return|survived     ] L 2691 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0638968Z   [verifier|refusal-return|survived     ] L 2694 [_tx_satisfies_witness_w] return False                 | return False
+2026-12-05T06:00:32.0639973Z   [verifier|refusal-return|survived     ] L 2819 [evaluate_single_use_seal] SEAL_UNAVAILABLE             | return "unavailable", "SEAL_UNAVAILABLE", None
+2026-12-05T06:00:32.0641100Z   [verifier|refusal-return|survived     ] L 3062 [_parse_update_value_jcs_only] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:00:32.0642219Z   [verifier|refusal-return|survived     ] L 3120 [resolve_name] NAME_HISTORY_UNAVAILABLE     | return None, "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T06:00:32.0643592Z   [verifier|refusal-return|survived     ] L 3141 [resolve_name] NAME_HISTORY_UNAVAILABLE     | return None, "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T06:00:32.0644612Z   [verifier|refusal-return|survived     ] L 3197 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:00:32.0645810Z   [verifier|refusal-return|survived     ] L 3199 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:00:32.0646864Z   [verifier|refusal-return|survived     ] L 3358 [resolve_role_policy] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:00:32.0647941Z   [verifier|refusal-return|survived     ] L 3427 [resolve_role_policy] CHAIN_SCRIPT_UNSUPPORTED     | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T06:00:32.0649038Z   [verifier|refusal-return|survived     ] L 3609 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T06:00:32.0650171Z   [verifier|refusal-return|survived     ] L 3620 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T06:00:32.0651281Z   [verifier|refusal-return|survived     ] L 3624 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T06:00:32.0652380Z   [verifier|refusal-return|survived     ] L 3627 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T06:00:32.0653482Z   [verifier|refusal-return|survived     ] L 3638 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE     | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T06:00:32.0654505Z   [verifier|refusal-return|survived     ] L 3721 [_origin_bundle_references_reg] return False                 | return False
+2026-12-05T06:00:32.0655590Z   [verifier|refusal-return|survived     ] L 4086 [verify_set_entry] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0656588Z   [verifier|refusal-return|survived     ] L 4089 [verify_set_entry] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0657555Z   [verifier|refusal-return|survived     ] L 4119 [verify_set_entry] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr)
+2026-12-05T06:00:32.0658553Z   [verifier|refusal-return|survived     ] L 4158 [verify_set_entry] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err)
+2026-12-05T06:00:32.0659595Z   [verifier|refusal-return|survived     ] L 4369 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR            | return "CHAIN_CLOCK_ERROR"
+2026-12-05T06:00:32.0660661Z   [verifier|refusal-return|survived     ] L 4380 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR            | return "CHAIN_CLOCK_ERROR"
+2026-12-05T06:00:32.0661730Z   [verifier|refusal-return|survived     ] L 4424 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0662785Z   [verifier|refusal-return|survived     ] L 4511 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0663823Z   [verifier|refusal-return|survived     ] L 4520 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", nerr)
+2026-12-05T06:00:32.0665005Z   [verifier|refusal-return|survived     ] L 4537 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr)
+2026-12-05T06:00:32.0666053Z   [verifier|refusal-return|survived     ] L 4562 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err)
+2026-12-05T06:00:32.0667211Z   [verifier|refusal-return|survived     ] L 4577 [verify_auth_challenge] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0668279Z   [verifier|refusal-return|survived     ] L 4624 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0669656Z   [verifier|refusal-return|survived     ] L 4706 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", code_sig)
+2026-12-05T06:00:32.0670702Z   [verifier|refusal-return|survived     ] L 4709 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0671739Z   [verifier|refusal-return|survived     ] L 4717 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", nerr)
+2026-12-05T06:00:32.0672744Z   [verifier|refusal-return|survived     ] L 4738 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr)
+2026-12-05T06:00:32.0673761Z   [verifier|refusal-return|survived     ] L 4763 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err)
+2026-12-05T06:00:32.0674891Z   [verifier|refusal-return|survived     ] L 4775 [verify_auth_upgrade] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0675953Z   [verifier|refusal-return|survived     ] L 4839 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0676981Z   [verifier|refusal-return|survived     ] L 4872 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", nerr)
+2026-12-05T06:00:32.0678061Z   [verifier|refusal-return|survived     ] L 4977 [verify_owner_command] MANIFEST_MISMATCH            | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+2026-12-05T06:00:32.0679160Z   [verifier|refusal-return|survived     ] L 4982 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err)
+2026-12-05T06:00:32.0680180Z   [verifier|refusal-return|survived     ] L 4987 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_sh_err)
+2026-12-05T06:00:32.0681225Z   [verifier|refusal-return|survived     ] L 5002 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0682267Z   [verifier|refusal-return|survived     ] L 5024 [verify_owner_command] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_sc_err)
+2026-12-05T06:00:32.0683302Z   [verifier|refusal-return|survived     ] L 5193 [_check_emancipation_handover] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0684275Z   [verifier|refusal-return|survived     ] L 5198 [_check_emancipation_handover] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0685307Z   [verifier|refusal-return|survived     ] L 5339 [_is_0x0e_guardian_csv_branch] return False                 | return False
+2026-12-05T06:00:32.0686207Z   [verifier|refusal-return|survived     ] L 5341 [_is_0x0e_guardian_csv_branch] return False                 | return False
+2026-12-05T06:00:32.0687155Z   [verifier|refusal-return|survived     ] L 5455 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0688146Z   [verifier|refusal-return|survived     ] L 5459 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0689152Z   [verifier|refusal-return|survived     ] L 5461 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0690148Z   [verifier|refusal-return|survived     ] L 5480 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0691211Z   [verifier|refusal-return|survived     ] L 5485 [_check_b2_step3_activated_onchain] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0692367Z   [verifier|refusal-return|survived     ] L 5503 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+2026-12-05T06:00:32.0693597Z   [verifier|refusal-return|survived     ] L 5505 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0695160Z   [verifier|refusal-return|survived     ] L 5508 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0696565Z   [verifier|refusal-return|survived     ] L 5510 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+2026-12-05T06:00:32.0697753Z   [verifier|refusal-return|survived     ] L 5516 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+2026-12-05T06:00:32.0698965Z   [verifier|refusal-return|survived     ] L 5519 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0700247Z   [verifier|refusal-return|survived     ] L 5528 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID       | return None, "ORIGIN_BINDING_INVALID"
+2026-12-05T06:00:32.0701514Z   [verifier|refusal-return|survived     ] L 5536 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0702598Z   [verifier|refusal-return|survived     ] L 5685 [_tx_bt] CHAIN_TX_CONSTRUCTION        | return None, "CHAIN_TX_CONSTRUCTION"
+2026-12-05T06:00:32.0703537Z   [verifier|refusal-return|survived     ] L 5699 [_tx_bt] CHAIN_TX_CONSTRUCTION        | return None, "CHAIN_TX_CONSTRUCTION"
+2026-12-05T06:00:32.0704581Z   [verifier|refusal-return|survived     ] L 6112 [_inspect_active_rec_seal] ORIGIN_STATUS_INCOMPLETE     | return None, None, None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0705706Z   [verifier|refusal-return|survived     ] L 6429 [_abort_rec_invalid] return None                  | return None
+2026-12-05T06:00:32.0706528Z   [verifier|refusal-return|survived     ] L 6434 [_abort_rec_invalid] return None                  | return None
+2026-12-05T06:00:32.0707349Z   [verifier|refusal-return|survived     ] L 6439 [_abort_rec_invalid] return None                  | return None
+2026-12-05T06:00:32.0708167Z   [verifier|refusal-return|survived     ] L 6466 [_abort_rec_invalid] return None                  | return None
+2026-12-05T06:00:32.0709097Z   [verifier|refusal-return|survived     ] L 6476 [_abort_rec_invalid] ORIGIN_STATUS_INCOMPLETE     | return "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0709993Z   [verifier|refusal-return|survived     ] L 6543 [_abort_rec_invalid] return None                  | return None
+2026-12-05T06:00:32.0710792Z   [verifier|refusal-return|survived     ] L 6547 [_abort_rec_invalid] return None                  | return None
+2026-12-05T06:00:32.0711655Z   [verifier|refusal-return|survived     ] L 6877 [_apply_0x10_cancel_rec] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0712649Z   [verifier|refusal-return|survived     ] L 6888 [_apply_0x10_cancel_rec] ORIGIN_STATUS_INCOMPLETE     | return False, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0713630Z   [verifier|refusal-return|survived     ] L 6899 [_apply_0x10_cancel_rec] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0714624Z   [verifier|refusal-return|survived     ] L 6925 [_apply_0x10_cancel_reb] ORIGIN_STATUS_INCOMPLETE     | return False, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0715707Z   [verifier|refusal-return|survived     ] L 6935 [_apply_0x10_cancel_reb] return (False, ...)          | return False, None
+2026-12-05T06:00:32.0716717Z   [verifier|refusal-return|survived     ] L 7134 [_add_cand] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0717702Z   [verifier|refusal-return|survived     ] L 7321 [_add_cand] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0718650Z   [verifier|refusal-return|survived     ] L 7348 [_add_cand] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0719624Z   [verifier|refusal-return|survived     ] L 7382 [_add_cand] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0720927Z   [verifier|refusal-return|survived     ] L 8059 [trace_slot] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0721924Z   [verifier|refusal-return|survived     ] L 8064 [trace_slot] ORIGIN_STATUS_INCOMPLETE     | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T06:00:32.0722902Z   [verifier|refusal-return|survived     ] L 8228 [verify_ward_approvals] return (False, ...)          | return False, cb_err, {}
+2026-12-05T06:00:32.0723857Z   [verifier|refusal-return|survived     ] L 8231 [verify_ward_approvals] return (False, ...)          | return False, j_err, {}
+2026-12-05T06:00:32.0724918Z   [verifier|refusal-return|survived     ] L 8353 [verify_ward_approvals] return (False, ...)          | return False, code_s, {}
+2026-12-05T06:00:32.0725922Z   [verifier|refusal-return|survived     ] L 8369 [verify_ward_approvals] GUARDIAN_INACTIVE            | return False, "GUARDIAN_INACTIVE", {}
+2026-12-05T06:00:32.0726946Z   [verifier|refusal-return|survived     ] L 8453 [verify_assent] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0727923Z   [verifier|refusal-return|survived     ] L 8456 [verify_assent] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0728926Z   [verifier|refusal-return|survived     ] L 8555 [_check_anchored_assent] REFUSE(dynamic)              | return VerifierResult("REFUSE", wnerr)
+2026-12-05T06:00:32.0729979Z   [verifier|refusal-return|survived     ] L 8588 [_check_anchored_assent] REFUSE(dynamic)              | return VerifierResult("REFUSE", pnerr)
+2026-12-05T06:00:32.0731013Z   [verifier|refusal-return|survived     ] L 8654 [verify_contract_assents] REFUSE(dynamic)              | return VerifierResult("REFUSE", c_res)
+2026-12-05T06:00:32.0732063Z   [verifier|refusal-return|survived     ] L 8661 [verify_contract_assents] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0733118Z   [verifier|refusal-return|survived     ] L 8735 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", w_res)
+2026-12-05T06:00:32.0734131Z   [verifier|refusal-return|survived     ] L 8751 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0735254Z   [verifier|refusal-return|survived     ] L 8810 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", serr)
+2026-12-05T06:00:32.0736704Z   [verifier|refusal-return|survived     ] L 8900 [verify_credential] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0737696Z   [verifier|refusal-return|survived     ] L 8945 [verify_notary_act] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0738694Z   [verifier|refusal-return|survived     ] L 8948 [verify_notary_act] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0739676Z   [verifier|refusal-return|survived     ] L 8956 [verify_notary_act] REFUSE(dynamic)              | return VerifierResult("REFUSE", co_res)
+2026-12-05T06:00:32.0740674Z   [verifier|refusal-return|survived     ] L 9068 [verify_notary_act] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0741635Z   [verifier|refusal-return|survived     ] L 9091 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0742566Z   [verifier|refusal-return|survived     ] L 9101 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0743485Z   [verifier|refusal-return|survived     ] L 9122 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0744400Z   [verifier|refusal-return|survived     ] L 9126 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0745450Z   [verifier|refusal-return|survived     ] L 9130 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0746630Z   [verifier|refusal-return|survived     ] L 9132 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0747544Z   [verifier|refusal-return|survived     ] L 9134 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0748456Z   [verifier|refusal-return|survived     ] L 9137 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0749363Z   [verifier|refusal-return|survived     ] L 9149 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0750276Z   [verifier|refusal-return|survived     ] L 9153 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0751193Z   [verifier|refusal-return|survived     ] L 9167 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0752106Z   [verifier|refusal-return|survived     ] L 9171 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0753026Z   [verifier|refusal-return|survived     ] L 9174 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0753933Z   [verifier|refusal-return|survived     ] L 9178 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0754936Z   [verifier|refusal-return|survived     ] L 9182 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0755849Z   [verifier|refusal-return|survived     ] L 9185 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0756759Z   [verifier|refusal-return|survived     ] L 9189 [_validate_trusted_epoch_anchor] return False                 | return False
+2026-12-05T06:00:32.0757721Z   [verifier|refusal-return|survived     ] L 9226 [_check_closures_behind_anchor] LOG_COMPROMISED              | return "LOG_COMPROMISED"
+2026-12-05T06:00:32.0758879Z   [verifier|refusal-return|survived     ] L 9318 [_verify_0x14_tx_layout_and_spend] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0760169Z   [verifier|refusal-return|survived     ] L 9324 [_verify_0x14_tx_layout_and_spend] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0761472Z   [verifier|refusal-return|survived     ] L 9384 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0762749Z   [verifier|refusal-return|survived     ] L 9400 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err), {}
+2026-12-05T06:00:32.0764013Z   [verifier|refusal-return|survived     ] L 9429 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0765481Z   [verifier|refusal-return|survived     ] L 9431 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0766829Z   [verifier|refusal-return|survived     ] L 9434 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0768141Z   [verifier|refusal-return|survived     ] L 9442 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0769467Z   [verifier|refusal-return|survived     ] L 9445 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0770725Z   [verifier|refusal-return|survived     ] L 9499 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err2), {}
+2026-12-05T06:00:32.0772204Z   [verifier|refusal-return|survived     ] L 9551 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err3), {}
+2026-12-05T06:00:32.0773412Z   [verifier|refusal-return|survived     ] L 9575 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err4), {}
+2026-12-05T06:00:32.0774793Z   [verifier|refusal-return|survived     ] L 9606 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0776081Z   [verifier|refusal-return|survived     ] L 9635 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err5), {}
+2026-12-05T06:00:32.0777338Z   [verifier|refusal-return|survived     ] L 9657 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T06:00:32.0778626Z   [verifier|refusal-return|survived     ] L 9672 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_f_err), {}
+2026-12-05T06:00:32.0779667Z   [verifier|refusal-return|survived     ] L 9970 [_advance_rfc9162_peaks] return None                  | return None
+2026-12-05T06:00:32.0780624Z   [verifier|refusal-return|survived     ] L10278 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0781678Z   [verifier|refusal-return|survived     ] L10286 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", jerr)
+2026-12-05T06:00:32.0782736Z   [verifier|refusal-return|survived     ] L10295 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", anc_cl_cp)
+2026-12-05T06:00:32.0783786Z   [verifier|refusal-return|survived     ] L10322 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", i_err)
+2026-12-05T06:00:32.0785012Z   [verifier|refusal-return|survived     ] L10426 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0786124Z   [verifier|refusal-return|survived     ] L10440 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", freeze_err)
+2026-12-05T06:00:32.0787211Z   [verifier|refusal-return|survived     ] L10472 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0788243Z   [verifier|refusal-return|survived     ] L10557 [_valid_consistency_proof] return False                 | return False
+2026-12-05T06:00:32.0789216Z   [verifier|refusal-return|survived     ] L10592 [_valid_consistency_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0790272Z   [verifier|refusal-return|survived     ] L10638 [_valid_consistency_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0791401Z   [verifier|refusal-return|survived     ] L10665 [_valid_consistency_proof] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0792530Z   [verifier|refusal-return|survived     ] L10735 [_valid_consistency_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0793631Z   [verifier|refusal-return|survived     ] L10753 [_valid_consistency_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0794808Z   [verifier|refusal-return|survived     ] L10916 [_should_persist_lh] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_hop_err)
+2026-12-05T06:00:32.0795827Z   [verifier|refusal-return|survived     ] L10923 [_should_persist_lh] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0796826Z   [verifier|refusal-return|survived     ] L10975 [verify_log_fraud] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0798135Z   [verifier|refusal-return|survived     ] L10978 [verify_log_fraud] REFUSE(dynamic)              | return VerifierResult("REFUSE", jerr)
+2026-12-05T06:00:32.0799197Z   [verifier|refusal-return|survived     ] L10990 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0800300Z   [verifier|refusal-return|survived     ] L10993 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0801413Z   [verifier|refusal-return|survived     ] L10998 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0802512Z   [verifier|refusal-return|survived     ] L11018 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0803603Z   [verifier|refusal-return|survived     ] L11031 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0804865Z   [verifier|refusal-return|survived     ] L11087 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0805952Z   [verifier|refusal-return|survived     ] L11286 [_check_rec_sig_window] return (False, ...)          | return False, first_non_conclusive
+2026-12-05T06:00:32.0806987Z   [verifier|refusal-return|survived     ] L11334 [_resolve_rec_b_height] CHAIN_FRAME_INVALID          | return None, "CHAIN_FRAME_INVALID", None
+2026-12-05T06:00:32.0808032Z   [verifier|refusal-return|survived     ] L11410 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", r_err)
+2026-12-05T06:00:32.0809067Z   [verifier|refusal-return|survived     ] L11450 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err2)
+2026-12-05T06:00:32.0810100Z   [verifier|refusal-return|survived     ] L11526 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err_g)
+2026-12-05T06:00:32.0811147Z   [verifier|refusal-return|survived     ] L11584 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err_abs)
+2026-12-05T06:00:32.0812188Z   [verifier|refusal-return|survived     ] L11640 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err)
+2026-12-05T06:00:32.0813267Z   [verifier|refusal-return|survived     ] L11650 [_check_fraud_ancestry] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0814419Z   [verifier|refusal-return|survived     ] L11654 [_check_fraud_ancestry] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T06:00:32.0815637Z   [verifier|refusal-return|survived     ] L11668 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", e_p)
+2026-12-05T06:00:32.0816708Z   [verifier|refusal-return|survived     ] L11677 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", e_p)
+2026-12-05T06:00:32.0817759Z   [verifier|refusal-return|survived     ] L11734 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", raw_sig_err)
+2026-12-05T06:00:32.0818793Z   [verifier|refusal-return|survived     ] L11866 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+2026-12-05T06:00:32.0819796Z   [verifier|refusal-return|survived     ] L11907 [_verify_log_tracked_item] WIRE_MEMBER                  | return False, "WIRE_MEMBER", {}
+2026-12-05T06:00:32.0820793Z   [verifier|refusal-return|survived     ] L11928 [_verify_log_tracked_item] return (False, ...)          | return False, proof_err, {}
+2026-12-05T06:00:32.0821766Z   [verifier|refusal-return|survived     ] L12082 [_verify_log_tracked_item] return (False, ...)          | return False, proof_err, {}
+2026-12-05T06:00:32.0823038Z   [verifier|refusal-return|survived     ] L12092 [_verify_log_tracked_item] return (False, ...)          | return False, proof_err, {}
+2026-12-05T06:00:32.0824043Z   [verifier|refusal-return|survived     ] L12180 [verify_release] REFUSE(dynamic)              | return VerifierResult("REFUSE", w_res)
+2026-12-05T06:00:32.0825133Z   [verifier|refusal-return|survived     ] L12188 [verify_release] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0826114Z   [verifier|refusal-return|survived     ] L12191 [verify_release] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0827120Z   [verifier|refusal-return|survived     ] L12276 [verify_artifact_ticket] REFUSE(dynamic)              | return VerifierResult("REFUSE", jerr)
+2026-12-05T06:00:32.0828157Z   [verifier|refusal-return|survived     ] L12281 [verify_artifact_ticket] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0829188Z   [verifier|refusal-return|survived     ] L12652 [_eff_log_id_for_pin] REFUSE(dynamic)              | return VerifierResult("REFUSE", td_err)
+2026-12-05T06:00:32.0830209Z   [verifier|refusal-return|survived     ] L12683 [_eff_log_id_for_pin] REFUSE(dynamic)              | return VerifierResult("REFUSE", n_res.refusal_code)
+2026-12-05T06:00:32.0831226Z   [verifier|refusal-return|survived     ] L12810 [_eff_log_id_for_pin] REFUSE(dynamic)              | return VerifierResult("REFUSE", ad_err)
+2026-12-05T06:00:32.0832228Z   [verifier|refusal-return|survived     ] L12856 [_eff_log_id_for_pin] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_gt_err)
+2026-12-05T06:00:32.0833365Z   [verifier|refusal-return|survived     ] L13088 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T06:00:32.0834543Z   [verifier|refusal-return|survived     ] L13094 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T06:00:32.0835822Z   [verifier|refusal-return|survived     ] L13185 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T06:00:32.0836964Z   [verifier|refusal-return|survived     ] L13188 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T06:00:32.0838112Z   [verifier|refusal-return|survived     ] L13190 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T06:00:32.0839277Z   [verifier|refusal-return|survived     ] L13281 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T06:00:32.0840426Z   [verifier|refusal-return|survived     ] L13291 [_compile_t2_owner_spk] TICKET_PROOF_INVALID         | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T06:00:32.0841486Z   [verifier|refusal-return|survived     ] L13365 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", v_res)
+2026-12-05T06:00:32.0842467Z   [verifier|refusal-return|survived     ] L13369 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", c_res)
+2026-12-05T06:00:32.0843439Z   [verifier|refusal-return|survived     ] L13382 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0844432Z   [verifier|refusal-return|survived     ] L13386 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0845578Z   [verifier|refusal-return|survived     ] L13396 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", pv_res)
+2026-12-05T06:00:32.0846564Z   [verifier|refusal-return|survived     ] L13415 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", pscode)
+2026-12-05T06:00:32.0847590Z   [verifier|refusal-return|survived     ] L13423 [verify_verdict] REFUSE(dynamic)              | return VerifierResult("REFUSE", scode)
+2026-12-05T06:00:32.0848916Z   [verifier|refusal-return|survived     ] L13472 [_verify_0x08_witness_branch] return False                 | return False
+2026-12-05T06:00:32.0849878Z   [verifier|refusal-return|survived     ] L13486 [_verify_0x08_witness_branch] return False                 | return False
+2026-12-05T06:00:32.0850923Z   [verifier|refusal-return|survived     ] L13517 [verify_termination] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_res)
+2026-12-05T06:00:32.0852005Z   [verifier|refusal-return|survived     ] L13521 [verify_termination] REFUSE(dynamic)              | return VerifierResult("REFUSE", c_res)
+2026-12-05T06:00:32.0853102Z   [verifier|refusal-return|survived     ] L13534 [verify_termination] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0854216Z   [verifier|refusal-return|survived     ] L13537 [verify_termination] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0855420Z   [verifier|refusal-return|survived     ] L13589 [_verify_0x08_spend] REFUSE(dynamic)              | return VerifierResult("REFUSE", oerr)
+2026-12-05T06:00:32.0856456Z   [verifier|refusal-return|survived     ] L13648 [_verify_0x08_spend] REFUSE(dynamic)              | return VerifierResult("REFUSE", pnerr)
+2026-12-05T06:00:32.0857530Z   [verifier|refusal-return|survived     ] L13760 [verify_cert_entry_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_ce)
+2026-12-05T06:00:32.0858667Z   [verifier|refusal-return|survived     ] L13810 [verify_member_entry_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_me)
+2026-12-05T06:00:32.0859785Z   [verifier|refusal-return|survived     ] L13864 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0860912Z   [verifier|refusal-return|survived     ] L13880 [verify_statement] DEVICE_UNAUTHORIZED          | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+2026-12-05T06:00:32.0862060Z   [verifier|refusal-return|survived     ] L13916 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", nerr)
+2026-12-05T06:00:32.0863113Z   [verifier|refusal-return|survived     ] L13945 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", oerr_j)
+2026-12-05T06:00:32.0864195Z   [verifier|refusal-return|survived     ] L13951 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", gerr_j)
+2026-12-05T06:00:32.0865371Z   [verifier|refusal-return|survived     ] L13994 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+2026-12-05T06:00:32.0866454Z   [verifier|refusal-return|survived     ] L14021 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err_ep)
+2026-12-05T06:00:32.0867600Z   [verifier|refusal-return|survived     ] L14027 [verify_statement] DEVICE_UNAUTHORIZED          | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+2026-12-05T06:00:32.0868751Z   [verifier|refusal-return|survived     ] L14100 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+2026-12-05T06:00:32.0869825Z   [verifier|refusal-return|survived     ] L14110 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", merr_mig)
+2026-12-05T06:00:32.0870911Z   [verifier|refusal-return|survived     ] L14122 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", scode)
+2026-12-05T06:00:32.0871957Z   [verifier|refusal-return|survived     ] L14134 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+2026-12-05T06:00:32.0873005Z   [verifier|refusal-return|survived     ] L14155 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_ro)
+2026-12-05T06:00:32.0874041Z   [verifier|refusal-return|survived     ] L14195 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err_st)
+2026-12-05T06:00:32.0875509Z   [verifier|refusal-return|survived     ] L14247 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_st)
+2026-12-05T06:00:32.0876586Z   [verifier|refusal-return|survived     ] L14260 [verify_statement] REFUSE(dynamic)              | return VerifierResult("REFUSE", sh_jerr)
+2026-12-05T06:00:32.0877655Z   [verifier|refusal-return|survived     ] L14595 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_cb)
+2026-12-05T06:00:32.0878718Z   [verifier|refusal-return|survived     ] L14602 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_fb)
+2026-12-05T06:00:32.0879790Z   [verifier|refusal-return|survived     ] L14609 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_rm)
+2026-12-05T06:00:32.0880835Z   [verifier|refusal-return|survived     ] L14618 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", res_mv)
+2026-12-05T06:00:32.0882012Z   [verifier|refusal-return|survived     ] L14838 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED     | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+2026-12-05T06:00:32.0883298Z   [verifier|refusal-return|survived     ] L14841 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED     | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+2026-12-05T06:00:32.0884479Z   [verifier|refusal-return|survived     ] L14869 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err)
+2026-12-05T06:00:32.0885941Z   [verifier|refusal-return|survived     ] L14982 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err2)
+2026-12-05T06:00:32.0887002Z   [verifier|refusal-return|survived     ] L14988 [admit_and_reserve] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_ar)
+2026-12-05T06:00:32.0888017Z   [verifier|refusal-return|survived     ] L15070 [_match_capability_where] return False                 | return False
+2026-12-05T06:00:32.0888964Z   [verifier|refusal-return|survived     ] L15076 [_match_capability_where] return False                 | return False
+2026-12-05T06:00:32.0889971Z   [verifier|refusal-return|survived     ] L15223 [_resolve_child_0x07_anchor] return (False, ...)          | return False, err_c07, {}
+2026-12-05T06:00:32.0891358Z   [verifier|refusal-return|survived     ] L15276 [_resolve_child_0x07_anchor] return (False, ...)          | return False, err_c07_2, {}
+2026-12-05T06:00:32.0917059Z   [verifier|refusal-return|survived     ] L15340 [_resolve_child_0x07_anchor] CONTRACT_CONFIG_MISMATCH     | return False, VerifierResult("REFUSE", "CONTRACT_CONFIG_MISMATCH"), {}
+2026-12-05T06:00:32.0918323Z   [verifier|refusal-return|survived     ] L15445 [_verify_backing_grant_chain] WIRE_MEMBER                  | return False, VerifierResult("REFUSE", "WIRE_MEMBER"), {}
+2026-12-05T06:00:32.0919370Z   [verifier|refusal-return|survived     ] L15548 [_verify_backing_grant_chain] return (False, ...)          | return False, VerifierResult("REFUSE", oerr), {}
+2026-12-05T06:00:32.0920468Z   [verifier|refusal-return|survived     ] L15551 [_verify_backing_grant_chain] ORIGIN_BINDING_INVALID       | return False, VerifierResult("REFUSE", "ORIGIN_BINDING_INVALID"), {}
+2026-12-05T06:00:32.0921674Z   [verifier|refusal-return|survived     ] L15553 [_verify_backing_grant_chain] GUARDIAN_QUORUM_UNMET        | return False, VerifierResult("REFUSE", "GUARDIAN_QUORUM_UNMET"), {}
+2026-12-05T06:00:32.0922837Z   [verifier|refusal-return|survived     ] L15564 [_verify_backing_grant_chain] return (False, ...)          | return False, VerifierResult("REFUSE", oerr_j), {}
+2026-12-05T06:00:32.0923975Z   [verifier|refusal-return|survived     ] L15615 [_verify_backing_grant_chain] WIRE_SIGNATURE               | return False, VerifierResult("REFUSE", "WIRE_SIGNATURE"), {}
+2026-12-05T06:00:32.0925165Z   [verifier|refusal-return|survived     ] L16100 [commit_result] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0926413Z   [verifier|refusal-return|survived     ] L16183 [commit_result] WIRE_MEMBER                  | return VerifierResult("REFUSE", "WIRE_MEMBER")
+2026-12-05T06:00:32.0927365Z   [verifier|refusal-return|survived     ] L16185 [commit_result] WIRE_MEMBER                  | return VerifierResult("REFUSE", "WIRE_MEMBER")
+2026-12-05T06:00:32.0928265Z   [verifier|refusal-return|survived     ] L16265 [commit_result] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+2026-12-05T06:00:32.0929202Z   [verifier|refusal-return|survived     ] L16380 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0930151Z   [verifier|refusal-return|survived     ] L16383 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0931081Z   [verifier|refusal-return|survived     ] L16407 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", rg)
+2026-12-05T06:00:32.0932038Z   [verifier|refusal-return|survived     ] L16518 [verify_session_open] SESSION_INVALID              | return VerifierResult("REFUSE", "SESSION_INVALID")
+2026-12-05T06:00:32.0933012Z   [verifier|refusal-return|survived     ] L16524 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", ex_serr)
+2026-12-05T06:00:32.0933924Z   [verifier|refusal-return|survived     ] L16619 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err)
+2026-12-05T06:00:32.0980471Z   [verifier|refusal-return|survived     ] L16672 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_so)
+2026-12-05T06:00:32.0981626Z   [verifier|refusal-return|survived     ] L16713 [verify_session_open] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+2026-12-05T06:00:32.0982747Z   [verifier|refusal-return|survived     ] L16832 [_verify_issuance_anchor_live] CHAIN_TX_CONSTRUCTION        | return "CHAIN_TX_CONSTRUCTION"
+2026-12-05T06:00:32.0983873Z   [verifier|refusal-return|survived     ] L17204 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0985113Z   [verifier|refusal-return|survived     ] L17243 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", oa_serr)
+2026-12-05T06:00:32.0986222Z   [verifier|refusal-return|survived     ] L17263 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", hard_err)
+2026-12-05T06:00:32.0987310Z   [verifier|refusal-return|survived     ] L17346 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err_bs)
+2026-12-05T06:00:32.0988360Z   [verifier|refusal-return|survived     ] L17367 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", t_err_bs)
+2026-12-05T06:00:32.0989487Z   [verifier|refusal-return|survived     ] L17466 [verify_bearer_session] REFUSE(dynamic)              | return VerifierResult("REFUSE", fw_cl_err_bs)
+2026-12-05T06:00:32.0990553Z   [verifier|refusal-return|survived     ] L17526 [_bucket_for] REFUSE(dynamic)              | return VerifierResult("REFUSE", str(exc))
+2026-12-05T06:00:32.0991548Z   [verifier|refusal-return|survived     ] L17561 [_bucket_for] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_bs)
+2026-12-05T06:00:32.0992531Z   [verifier|refusal-return|survived     ] L17576 [_bucket_for] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+2026-12-05T06:00:32.0993537Z   [verifier|refusal-return|survived     ] L17624 [verify_migration] REFUSE(dynamic)              | return VerifierResult("REFUSE", cb_err)
+2026-12-05T06:00:32.0994576Z   [verifier|refusal-return|survived     ] L17627 [verify_migration] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.0995768Z   [verifier|refusal-return|survived     ] L17630 [verify_migration] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_err)
+2026-12-05T06:00:32.0997130Z   [verifier|refusal-return|survived     ] L17702 [verify_migration] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err_s)
+2026-12-05T06:00:32.0998132Z   [verifier|refusal-return|survived     ] L17803 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", f_res.refusal_code)
+2026-12-05T06:00:32.0999099Z   [verifier|refusal-return|survived     ] L17865 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", h_nerr)
+2026-12-05T06:00:32.1000065Z   [verifier|refusal-return|survived     ] L17903 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", wgerr)
+2026-12-05T06:00:32.1001036Z   [verifier|refusal-return|survived     ] L17909 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err_h)
+2026-12-05T06:00:32.1001967Z   [verifier|refusal-return|survived     ] L17945 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", jh_cerr)
+2026-12-05T06:00:32.1002959Z   [verifier|refusal-return|survived     ] L17993 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", s_res.refusal_code)
+2026-12-05T06:00:32.1003936Z   [verifier|refusal-return|survived     ] L18014 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_m)
+2026-12-05T06:00:32.1004998Z   [verifier|refusal-return|survived     ] L18018 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", sh_jerr_m)
+2026-12-05T06:00:32.1005923Z   [verifier|refusal-return|survived     ] L18035 [_is_mig_propagate_err] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+2026-12-05T06:00:32.1006892Z   [verifier|refusal-return|survived     ] L18065 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", cb_err)
+2026-12-05T06:00:32.1007902Z   [verifier|refusal-return|survived     ] L18080 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+2026-12-05T06:00:32.1009027Z   [verifier|refusal-return|survived     ] L18177 [verify_federation_disclosure] ORIGIN_BINDING_INVALID       | return VerifierResult("REFUSE", "ORIGIN_BINDING_INVALID")
+2026-12-05T06:00:32.1010401Z   [verifier|refusal-return|survived     ] L18179 [verify_federation_disclosure] GUARDIAN_QUORUM_UNMET        | return VerifierResult("REFUSE", "GUARDIAN_QUORUM_UNMET")
+2026-12-05T06:00:32.1011672Z   [verifier|refusal-return|survived     ] L18186 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", werr_f)
+2026-12-05T06:00:32.1012872Z   [verifier|refusal-return|survived     ] L18191 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", woerr_fj)
+2026-12-05T06:00:32.1014061Z   [verifier|refusal-return|survived     ] L18197 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", werr_fj)
+2026-12-05T06:00:32.1015424Z   [verifier|refusal-return|survived     ] L18224 [verify_federation_disclosure] WIRE_SIGNATURE               | return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+2026-12-05T06:00:32.1016734Z   [verifier|refusal-return|survived     ] L18233 [verify_federation_disclosure] WIRE_SIGNATURE               | return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+2026-12-05T06:00:32.1017972Z   [verifier|refusal-return|survived     ] L18234 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", woerr_f)
+2026-12-05T06:00:32.1019275Z   [verifier|refusal-return|survived     ] L18240 [verify_federation_disclosure] WARD_AUTONOMOUS_FORBIDDEN    | return VerifierResult("REFUSE", "WARD_AUTONOMOUS_FORBIDDEN")
+2026-12-05T06:00:32.1020596Z   [verifier|refusal-return|survived     ] L18334 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", r_nerr_f)
+2026-12-05T06:00:32.1022069Z   [verifier|refusal-return|survived     ] L18347 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", rb_err_rf)
+2026-12-05T06:00:32.1023390Z   [verifier|refusal-return|survived     ] L18406 [verify_federation_disclosure] FEDERATION_POLICY_DENIED     | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+2026-12-05T06:00:32.1024814Z   [verifier|refusal-return|survived     ] L18421 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", ac_parsed)
+2026-12-05T06:00:32.1026011Z   [verifier|refusal-return|survived     ] L18456 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", mh_err_f)
+2026-12-05T06:00:32.1027212Z   [verifier|refusal-return|survived     ] L18468 [verify_federation_disclosure] REFUSE(dynamic)              | return VerifierResult("REFUSE", j_aerr)
+2026-12-05T06:00:33.2417962Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-05T06:00:33.2418322Z with:
+2026-12-05T06:00:33.2418522Z   name: vo-mut-verifier-refusal-return
+2026-12-05T06:00:33.2418818Z   path: /home/runner/work/_temp/vo-verifier-refusal-return.json
+2026-12-05T06:00:33.2419102Z   retention-days: 1
+2026-12-05T06:00:33.2419287Z   if-no-files-found: warn
+2026-12-05T06:00:33.2419482Z   compression-level: 6
+2026-12-05T06:00:33.2419664Z   overwrite: false
+2026-12-05T06:00:33.2419848Z   include-hidden-files: false
+2026-12-05T06:00:33.2420046Z env:
+2026-12-05T06:00:33.2420255Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T06:00:33.2420594Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T06:00:33.2420929Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T06:00:33.2421231Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T06:00:33.2421563Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T06:00:33.2421858Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T06:00:33.2422119Z ##[endgroup]
+2026-12-05T06:00:33.3782747Z (node:3507) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T06:00:33.3783661Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T06:00:33.3822137Z With the provided path, there will be 1 file uploaded
+2026-12-05T06:00:33.3839768Z Artifact name is valid!
+2026-12-05T06:00:33.3847207Z Root directory input is valid!
+2026-12-05T06:00:33.7728409Z Beginning upload of artifact content to blob storage
+2026-12-05T06:00:33.8012911Z (node:3507) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T06:00:34.1812955Z Uploaded bytes 73437
+2026-12-05T06:00:34.2543992Z Finished uploading artifact content to blob storage!
+2026-12-05T06:00:34.2544875Z SHA256 digest of uploaded artifact zip is 6b53dc4574646cf3d1eda90de1713c6ec46f2cc5cc13f8ecec1c72d7d8d3bee6
+2026-12-05T06:00:34.2546236Z Finalizing artifact upload
+2026-12-05T06:00:34.6653241Z Artifact vo-mut-verifier-refusal-return.zip successfully finalized. Artifact ID 15918553549
+2026-12-05T06:00:34.6654257Z Artifact vo-mut-verifier-refusal-return has been successfully uploaded! Final size is 73437 bytes. Artifact ID is 15918553549
+2026-12-05T06:00:34.6660260Z Artifact download URL: https://github.com/relux-works/seallink-spec/actions/runs/47484888327/artifacts/15918553549
+2026-12-05T06:00:34.6845074Z Post job cleanup.
+2026-12-05T06:00:34.7816120Z (node:3519) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T06:00:34.7816712Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T06:00:34.7937554Z Post job cleanup.
+2026-12-05T06:00:34.8654118Z [command]/usr/bin/git version
+2026-12-05T06:00:34.8692782Z git version 2.56.1
+2026-12-05T06:00:34.8722162Z Temporarily overriding HOME='/home/runner/work/_temp/bf884732-e269-4c01-865b-a06b39026eee' before making global git config changes
+2026-12-05T06:00:34.8723860Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T06:00:34.8726353Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T06:00:34.8759998Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T06:00:34.8790886Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T06:00:34.9053609Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T06:00:34.9090957Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T06:00:34.9348099Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T06:00:34.9381858Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T06:00:34.9792291Z Cleaning up orphan processes
+2026-12-05T06:00:35.0108779Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

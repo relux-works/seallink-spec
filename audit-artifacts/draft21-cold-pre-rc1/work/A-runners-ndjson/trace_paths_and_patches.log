@@ -1,0 +1,20 @@
+(a/b) referenced key paths checked: 98, missing: 0 []
+     shorthand in RUNNERS (not a vector key) trace-01-mail-offline-revoke: grant.payload.revocation.seal exists=False
+     shorthand in RUNNERS (not a vector key) trace-03-delegation-pool-single-use: ch_a exists=False
+     shorthand in RUNNERS (not a vector key) trace-03-delegation-pool-single-use: jr_a exists=False
+     shorthand in RUNNERS (not a vector key) trace-03-delegation-pool-single-use: rb2 exists=False
+     shorthand in RUNNERS (not a vector key) trace-03-delegation-pool-single-use: use_txid exists=False
+(c) trace-01 mime: size_bytes (Uint64Str) 69==69 True, sha256 True
+(c) trace-03 child_1_trace.invocation: SHA256(raw_input_hex bytes)==arguments.input_sha256: True
+(c) trace-03 atomic_quota_rollback.invocation: SHA256(raw_input_hex bytes)==arguments.input_sha256: True
+(c) trace-03 child_2.first_invocation: SHA256(raw_input_hex bytes)==arguments.input_sha256: True
+(c) trace-04 step-1: SHA256(raw_message_utf8)==arguments.message_sha256: True
+(c) trace-04 step-2: SHA256(raw_message_utf8)==arguments.message_sha256: True
+(c) trace-04 step-3: SHA256(raw_message_utf8)==arguments.message_sha256: True
+(c) trace-04 step-4: SHA256(raw_message_utf8)==arguments.message_sha256: True
+(d) trace-01 step-2                top-keys=['now'] RFC7396==RUNNERS-prose: True; list members: []; null members: []; nulls under new objects: []
+(d) trace-01 step-3                top-keys=['best_header_height', 'blocks', 'comparison_peers', 'now', 'observation_bracket', 'tip_first_sight', 'tip_hash', 'tip_header_time', 'tip_height', 'txs'] RFC7396==RUNNERS-prose: True; list members: [('.comparison_peers', 1, 1, 'REPLACES-DIFFERENT'), ('.txs.2b8fe055c6b40eb4865d081c83503d458657dbd992f4ad5e4ecd0771b075e7e1.inputs', None, 1, 'new')]; null members: []; nulls under new objects: []
+(d) trace-01 step-4                top-keys=['now'] RFC7396==RUNNERS-prose: True; list members: []; null members: []; nulls under new objects: []
+(d) trace-03 confirm_use_tx_patch  top-keys=['blocks', 'txs'] RFC7396==RUNNERS-prose: True; list members: []; null members: []; nulls under new objects: []
+(d) trace-03 step_f chain_patch    top-keys=['now'] RFC7396==RUNNERS-prose: True; list members: []; null members: []; nulls under new objects: []
+(d) trace-04 step-3                top-keys=['blocks', 'txs'] RFC7396==RUNNERS-prose: True; list members: [('.txs.d621cbb145ea3122382a7680230f2ffd372d8b70b7fbc52b87200b0da55fee02.inputs', None, 1, 'new')]; null members: []; nulls under new objects: []

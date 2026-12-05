@@ -1,0 +1,318 @@
+=== verify_clean_checks.py
+  [spec/SPEC-06-grants-and-delegation.md:45] "...Setting `revocation.kind = "single_use"` on any grant that carries `delegate` is **STRICTLY FORBIDDEN** (`WIRE_MEMBER`, `D21-FIX-16`)..."
+  [spec/SPEC-06-grants-and-delegation.md:94] "...A grant carrying `delegate` MUST NOT use `revocation.kind = "single_use"` (`WIRE_MEMBER`, `D21-FIX-16`)..."
+[PASS] C1 D21-FIX-16 vector isolated (fails Step 8; schema-valid once delegate removed) 
+[PASS] C2 seallink-member-entry/1 cap (registry=8192, SPEC-01:17, SPEC-01:211)
+[PASS] C3 .e5/+e5 tokens listed in SPEC-01:202 and vectors expect WIRE_NUMBER 
+[PASS] C4 payload.type (SPEC-01:210) vector canonical, root.type present, payload.type absent 
+[PASS] C5 SEAL_SPENT non-closing anti-DoS consistent 
+[PASS] C6 credential tip_age<=3600 (SPEC-02:183/186, SPEC-05:118, RUNNERS:75) 
+[PASS] C7 anchor_time w/o anchor_height -> CHAIN_FRAME_INVALID (SPEC-05:43,46) 
+[PASS] C8 signer_class role/device partition (SPEC-03:102, SPEC-06:212, schema enum) and DoS vector 
+[PASS] C9 migration-applied 8 fields (SPEC-06:212, SPEC-07:45, schema) 
+[PASS] C10 root-rotate + device_proof={} -> DEVICE_UNAUTHORIZED (SPEC-03:102,114, RUNNERS:163) 
+[PASS] C11 foreign device-signed statement -> DEVICE_UNAUTHORIZED (SPEC-03:103) 
+[PASS] C12 root-cancel pending_override checks (SPEC-03:196) for the 6 override-cancel vectors 
+[PASS] C13 policy-apply w/o paired statement -> MANIFEST_UNAVAILABLE (SPEC-03:193) 
+[PASS] C14 federation forged grant: BIP-340 invalid -> Step 9b.4 WIRE_SIGNATURE, zero writes 
+[PASS] C15 bearer mail/send raw body digest mismatch -> INVOKE_CONSTRAINT_FAILED (SPEC-06:194) 
+[PASS] C16 same source_name & source_journal_pos == watermark -> SERVICE_MIGRATION_INVALID (SPEC-07:43) 
+[PASS] C17 owner-command replay after restart -> INVOKE_REPLAY (SPEC-03:190) 
+[PASS] C18 statement-head idempotent (SPEC-03:102 "skipping redundant writes") 
+RESULT: CONFIRMED 18/18 clean checks hold
+exit=0
+=== poc_extend_token_rotation.py
+case d21-fix24-session-extend-rotated-token-superseded-refuse: runner=session_lifecycle expected=ADMIT
+  step ops: ['open', 'extend', None, None]
+  open supplies bearer_token T1=6e821a9f68908f4b..; extend supplies bearer_token T2=f94bd5fabe47041a..
+  step stale-tok1-refuse: token=6e821a9f68908f4b.. want=REFUSE/SESSION_INVALID
+  step new-tok2-admit: token=f94bd5fabe47041a.. want=ADMIT/None
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:182] "...Optional caller-supplied `bearer_token` format (`op == "open"`..."
+  [spec/SPEC-06-grants-and-delegation.md:187] "...mints a **32-byte CSPRNG bearer token..."
+  [spec/SPEC-06-grants-and-delegation.md:188] "...appends an updated `session-state` entry (`op = "extend"`, `request_id`, `nonce`)..."
+  [spec/SPEC-06-grants-and-delegation.md:188] "...Any superseded `token_sha256` MUST be permanently rejected..."
+  extend bullet mentions bearer_token / mint / new token: False
+  lines tying a caller bearer_token to op="extend": none
+  text-derived outcomes for steps 3-4: [('ADMIT', None), ('REFUSE', 'SESSION_INVALID')]
+  vector outcomes for steps 3-4      : [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)]
+RESULT: CONFIRMED SPEC-06 §5 defines no extend-time token rotation; text-derived steps 3-4 = [('ADMIT', None), ('REFUSE', 'SESSION_INVALID')] vs vector [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)]
+exit=0
+=== poc_root_cancel_without_local_context.py
+root-cancel statement cases: 8
+  d21-fix19-root-cancel-admit: local_host_id=None expected_host_id=None pending_override=no device_proof=no -> ADMIT/None
+  d21-fix19-root-cancel-device-key-refuse: local_host_id=None expected_host_id=None pending_override=no device_proof=yes -> REFUSE/DEVICE_UNAUTHORIZED
+  d21-fix28-stmt-override-cancel-bad-eff-h: local_host_id=None expected_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/MANIFEST_MISMATCH
+  d21-fix28-stmt-override-cancel-bad-host-id: local_host_id=None expected_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/MANIFEST_MISMATCH
+  d21-fix28-stmt-override-cancel-bad-ov-id: local_host_id=None expected_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/MANIFEST_MISMATCH
+  d21-fix28-stmt-override-cancel-exact-eff-h: local_host_id=None expected_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/INVOKE_TIME_INVALID
+  d21-fix28-stmt-override-cancel-neg-start: local_host_id=None expected_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/MANIFEST_MISMATCH
+  d21-fix28-stmt-override-cancel-ok-before-eff: local_host_id=None expected_host_id='id/station-a' pending_override=yes device_proof=no -> ADMIT/None
+d21-fix19-root-cancel-admit subject: {"host_id": "id/station-a", "override_id": "dffc322fa7601ee45e0c530a40fd7644c686f235069d355447d22ac0e359c46b"}
+Normative text:
+  [spec/SPEC-03-identity-and-custody.md:196] "...`subject.host_id == local_host_id`, and `subject.override_id == pending_override.override_id`, failing closed **`DEVICE_UNAUTHORIZED`**..."
+  [spec/SPEC-03-identity-and-custody.md:196] "...or `subject.host_id != local_host_id`..."
+  [spec/SPEC-03-identity-and-custody.md:196] "...**`MANIFEST_MISMATCH`** on `pending_override` mismatch..."
+  [vectors/RUNNERS.md:201] "...`local_host_id`..."
+  RUNNERS.md:201 documents expected_host_id: False; vectors using local_host_id=0, expected_host_id=6
+  text-literal outcome: ('REFUSE', 'DEVICE_UNAUTHORIZED')  vector: ('ADMIT', None)
+RESULT: CONFIRMED root-cancel admitted without local_host_id/pending_override (text fails closed); expected_host_id undocumented, local_host_id unused
+exit=0
+=== poc_journalseed_contract_drift.py
+Normative text (RUNNERS §2.2):
+  [vectors/RUNNERS.md:92] "...`closures`: map keyed by canonical closure key (`"<subject_kind>|<id_fields>"`) -> `ClosureSeed` (`subject` matching `ClosureSubject`, `reason`, optional `cutoff_height`, `retired_before_height`, `recorded_at`)..."
+  [vectors/RUNNERS.md:93] "...`nonces`: list of `[scope, nonce]` pairs..."
+  [vectors/RUNNERS.md:94] "...`auth_nonces`: map `"<purpose>|<account_or_name>|<nonce>"` -> `AuthNonceSeed`..."
+  [vectors/RUNNERS.md:95] "...`quotas_used`: map `"<account>|<quota_key_json>|<bucket_id>"` -> integer used total..."
+  [vectors/RUNNERS.md:96] "...`quota_watermarks`: map `"<account>|<quota_key_json>"` -> monotonic `uint53` unix timestamp..."
+  [vectors/RUNNERS.md:97] "...`sessions`: map `"<session_id>"` -> `SessionSeed`..."
+  [vectors/RUNNERS.md:98] "...`manifest_heads`: map `"<name>"` -> `ManifestHeadSeed` (`seq`, `manifest_sha256`, `anchoring_txid`..."
+Schema (runner-contract.schema.json):
+  JournalSeed.quotas_used: {"type": "array", "items": {"$ref": "#/$defs/QuotaUsedEntry"}}
+  JournalSeed.manifest_heads: {"type": "array", "items": {"$ref": "#/$defs/ManifestHeadSeed"}} ; ManifestHeadSeed.required = ['name', 'reg_key', 'seq', 'sha256']
+  JournalSeed.auth_nonces.propertyNames: {'$ref': 'common.schema.json#/$defs/Hex64'}
+  SessionSeed.description: Closed bearer-session state seed keyed by token_sha256 (64-hex).
+  ClosureSeed.properties: ['cause', 'observed_at', 'observed_height', 'reason', 'subject', 'subject_id', 'subject_kind'] additionalProperties = False
+  [104 seeds / 104 cases] auth_nonces key is bare nonce, not "<purpose>|<account>|<nonce>"; e.g. branch-auth-challenge-wrong-service-id: b3e9cf8ae7c4e005
+  [ 23 seeds /  23 cases] closure key not "<subject_kind>|<id_fields>"; e.g. branch-inv-journal-row-stopped-closure: 71b39974d444ed1911bf25c1d494edf7c06ac381
+  [  5 seeds /   5 cases] closure seed without subject (identity only in key); e.g. branch-inv-journal-row-stopped-closure: ('71b39974d444ed1911bf25c1d494edf7c06ac381', {'cause': 'GRANT_ROW_STOPPED'})
+  [ 32 seeds /  32 cases] sessions keyed by SHA256(token), not session_id; e.g. branch-bearer-session-grant-closed: 2886d48ed6a66c04
+  [  6 seeds /   6 cases] manifest_heads is a list with reg_key/sha256, not a name-keyed map; e.g. bnd-manifest-seq-eq-prev-same-sha-admit: [{"anchoring_txid": "d64a8e1b13e909ff17aa176831e51d80df991c313cb5f5da6d4d9a7ced3abb01", "name": "id/
+  [  3 seeds /   3 cases] quotas_used is a list of {scope,quota_key,bucket_id,used}; e.g. d7-b08-agent-session-checkpoint-zero-debit-admit: [{"bucket_id": "term", "quota_key": ["seallink/count", "station:id/station-a:slot1", "starts", "term
+  [  1 seeds /   1 cases] nonces not a list of [scope, nonce] pairs; e.g. d19-mc6-so-missing-leaf-grant-before-nonce-refuse: {"c301850f31268811e41249ff2dc5fc1d35d6049ce3e83945a56d9b13d0af3798": "f14eadd914
+RESULT: CONFIRMED 168 vector cases use JournalSeed indices whose format contradicts RUNNERS §2.2 (7 distinct contradictions)
+exit=0
+=== poc_migration_watermark_nondiscriminating.py
+Normative text:
+  [spec/SPEC-07-services-and-portability.md:36] "...performs **zero journal writes**..."
+  [spec/SPEC-07-services-and-portability.md:39] "...ALL 4 mandatory proofs evaluated in exact order `(a) -> (b) -> (c) -> (d)`..."
+  [spec/SPEC-07-services-and-portability.md:40] "...`export_bundle.fencing_statement` is a valid `source_executor`-signed `seallink-statement/1`..."
+  [spec/SPEC-07-services-and-portability.md:43] "...keyed per 4-tuple **`(holder_name, service_type, label, source_name)`**..."
+migration invocations scanned: 100
+  d21-fix23-migration-return-a-to-b-to-a-admit: mode=stage missing-for-(a)/(b)/(d)=['fencing_statement', 'holder_assent', 'dest_accept_stmt'] watermarks=[('id/host-a', 10)] expected=('ADMIT', None)
+  d21-fix23-migration-stale-replay-same-source-refuse: mode=activate missing-for-(a)/(b)/(d)=['fencing_statement', 'holder_assent', 'dest_accept_stmt'] watermarks=[('id/host-a', 10)] expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+invocations that can reach proof (d) (activate + fencing_statement + holder_assent + dest_accept_stmt):
+  branch-mig-duplicate-migration-id: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d7-obj-migration-4step-cutover-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d7-6b-migration-bad-dest-accept-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d8-2a-migration-activate-full-proofs-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d8-2a-migration-activate-wrong-local-executor-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'GRANT_EXECUTOR_MISMATCH')
+  d8-mk-2a-migration-assent-exact-iat-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d8-mk-2a-migration-assent-exact-exp-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d8-mk-2a-migration-holder-manifest-rollback: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'MANIFEST_ROLLBACK')
+  d10-h14-migration-unspent-predecessor-seal-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d10-h14-migration-spent-predecessor-seal-and-fence-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d10-h14-migration-legacy-boolean-keys-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d10-h14-migration-duplicate-migration-id-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d10-l1-migration-mempool-only-predecessor-spend-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d10-l1-migration-shallow-predecessor-spend-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d10-l1-migration-unrelated-origin-bundle-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'ORIGIN_BINDING_INVALID')
+  d10-l1-migration-dest-accept-wrong-issuer-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d10-l1-migration-bad-predecessor-script-policy-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d10-l1-migration-exact-depth-predecessor-spend-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d17-dec4-migration-accept-service-receipt-key-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d17-dec4-migration-accept-forged-signer-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-mut-mig-export-space-0x20-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d17-mut-mig-export-c1-0x80-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-mut-mig-export-c1-0x9f-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-mut-mig-missing-dest-accept-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-mut-mig-unknown-dest-name-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'NAME_NOT_FOUND')
+  d17-mut-mig-missing-dest-manifest-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-mut-mig-dest-manifest-no-receipt-key-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-mut-mig-bad-dest-accept-wire-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-logic-mig-fence-jc-mismatch-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-logic-mig-fence-inv-mismatch-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-logic-mig-holder-assent-bad-target-type-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-logic-mig-holder-assent-bad-network-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'CHAIN_MISMATCH')
+  d17-logic-mig-holder-assent-bad-genesis-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'CHAIN_MISMATCH')
+  d17-logic-mig-holder-assent-future-issued-at-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d17-logic-mig-dest-accept-wrong-src-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d18-dec6-migration-label-matched-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d18-dec6-migration-label-provider-mismatch-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_PROVIDER_UNBOUND')
+  d19-mc6-stmt-deferred-sh-idempotent-via-migration-admit/mig-activate-no-dup-sh: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d19-mc6-mig-export-journal-commitment-mismatch-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d19-mc6-mig-holder-assent-ttl-72h-exact-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d19-mc6-mig-holder-assent-ttl-72h-plus1-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d19-mc6-mig-source-origin-bundle-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d19-mc6-mig-holder-autonomous-origin-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d19-mc6-mig-holder-assent-wrong-key-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d19-mc6-mig-holder-role-closure-exact-cutoff-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'CRED_ISSUER_CLOSED')
+  d19-mc6-mig-holder-0x0b-compromised-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'CRED_ISSUER_CLOSED')
+  d19-mc6-mig-nonward-holder-guardian-assent-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-activate-full-admit: 3-tuple=pass(d) 4-tuple=pass(d) expected=('ADMIT', None)
+  d21-fix28-migration-fence-bad-kind-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-fence-bad-issuer-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-fence-bad-mid-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-fence-bad-holder-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-fence-bad-dest-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-fence-bad-pos-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-pred-seal-bad-spk-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-pred-seal-non-w-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-pred-seal-unspent-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+  d21-fix28-migration-holder-0x0b-exact-hc-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'CRED_ISSUER_CLOSED')
+  d21-fix28-migration-dest-manifest-rollback-refuse: 3-tuple=pass(d) 4-tuple=pass(d) expected=('REFUSE', 'MANIFEST_ROLLBACK')
+  d21-fix28-bnd-migration-activate-eq-journal-pos-refuse: 3-tuple=REFUSE/SERVICE_MIGRATION_INVALID 4-tuple=REFUSE/SERVICE_MIGRATION_INVALID expected=('REFUSE', 'SERVICE_MIGRATION_INVALID')
+invocations where 3-tuple and 4-tuple keyings disagree: none
+RESULT: CONFIRMED 60 invocation(s) reach proof (d); 0 discriminate 3-tuple vs 4-tuple watermark keying
+exit=0
+=== poc_extend_opener_seal_nondiscriminating.py
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:184] "...4. Caller signature authentication (recipient key/group/name..."
+  [spec/SPEC-06-grants-and-delegation.md:185] "...verify pinned **`existing.opener_auth_seal`**..."
+  [spec/SPEC-06-grants-and-delegation.md:185] "...**strictly BEFORE** re-checking the backing grant (`SESSION_INVALID` if closed/spent..."
+   {'case': 'd7-obj-session-open-full-lifecycle-admit', 'step': 'extend', 'same_seal': True, 'opener_spent': False, 'grant_invalid': False, 'want': ('ADMIT', None)}
+   {'case': 'd8-2a-session-use-durable-restart-and-non-widening-extend', 'step': 'extend-widen-refuse', 'same_seal': True, 'opener_spent': False, 'grant_invalid': False, 'want': ('REFUSE', 'SESSION_INVALID')}
+   {'case': 'd17-mut-session-extend-exp-minus1-admit', 'step': 'extend', 'same_seal': True, 'opener_spent': False, 'grant_invalid': False, 'want': ('ADMIT', None)}
+   {'case': 'd17-mut-session-extend-exp-exact-refuse', 'step': 'extend', 'same_seal': True, 'opener_spent': False, 'grant_invalid': False, 'want': ('REFUSE', 'SESSION_INVALID')}
+   {'case': 'd20-fix13-session-extend-revoked-opener-auth-seal-refuse', 'step': 'extend-dev-b-after-a-spent-refuse', 'same_seal': False, 'opener_spent': True, 'grant_invalid': False, 'want': ('REFUSE', 'SESSION_INVALID')}
+   {'case': 'd21-fix24-session-extend-revoked-opener-seal-before-grant-refuse', 'step': 'extend-revoked-opener-seal', 'same_seal': True, 'opener_spent': True, 'grant_invalid': True, 'want': ('REFUSE', 'SEAL_SPENT')}
+   {'case': 'd21-fix24-session-extend-rotated-token-superseded-refuse', 'step': 'extend-rotate-tok', 'same_seal': True, 'opener_spent': False, 'grant_invalid': False, 'want': ('ADMIT', None)}
+   {'case': 'd21-fix28-bnd-session-extend-at-exact-exp-and-closure-refuse', 'step': 'extend-exact-exp', 'same_seal': True, 'opener_spent': True, 'grant_invalid': False, 'want': ('REFUSE', 'SEAL_SPENT')}
+discriminating extend steps (distinct extender seal + spent opener seal + invalid backing grant): none
+D21-FIX-24 labelled vector: [{'case': 'd21-fix24-session-extend-revoked-opener-seal-before-grant-refuse', 'step': 'extend-revoked-opener-seal', 'same_seal': True, 'opener_spent': True, 'grant_invalid': True, 'want': ('REFUSE', 'SEAL_SPENT')}]
+its note: D21-FIX-24 (R20-7 H4): op='extend' MUST check pinned opener_auth_seal BEFORE re-checking the backing grant -> SESSION_INVALID (never masked by GRANT_EXPIRED).
+RESULT: CONFIRMED 8 extend steps, 0 discriminate the opener-seal-before-grant order; labelled vector is decided at step 4 (same seal) with SEAL_SPENT while its note claims SESSION_INVALID
+exit=0
+=== poc_fragment_ban_vector.py
+  [spec/SPEC-01-wire-and-crypto.md:233] "...`#` fragments (alongside userinfo `@`, whitespace, control characters, and `\`) on closed `HttpsUri` and `RelayUri` fields are rejected at **Step 8 (`WIRE_MEMBER`)**..."
+d21-fix31-wire-uri-fragment-wire-member: note="D21-FIX-31 (L-14): HttpsUri containing '#' fragment MUST refuse WIRE_MEMBER." expected=WIRE_MEMBER
+  schema errors with fragment   : ["<root>: Additional properties are not allowed ('genesis', 'profile_uri' were unexpected)"]
+  schema errors without fragment: ["<root>: Additional properties are not allowed ('genesis', 'profile_uri' were unexpected)"]
+  https/wss strings containing "#" across vectors/*.json: [('security-conformance.json', '"https://alice.example.org/profile#frag"')]
+RESULT: CONFIRMED fragment vector fails Step 8 on unknown members independent of "#"; no other vector exercises the HttpsUri/RelayUri "#" ban
+exit=0
+=== poc_framework_fallback_nondiscriminating.py
+  [spec/SPEC-05-contracts-and-credentials.md:46] "...for a framework contract, using `framework_anchor_txid` when `0x07`-anchored, else falling back to the bound child contract's `contract_anchor_txid`..."
+  [spec/SPEC-05-contracts-and-credentials.md:46] "...OR a confirmed **`0x01` or `0x02`** grant issuance anchor for a contract-bound sealed grant..."
+  [spec/SPEC-05-contracts-and-credentials.md:53] "...For live **unanchored** contracts (`anchor_height == None`..."
+  fallback T_ref (child 0x07 block_time MTP) = 1795219485; decision_now = 1795220010; framework_anchor_txid present = False
+  (party, passes-with-fallback, passes-as-unanchored): [('client-1', True, True), ('worker-1', True, True)] -> vector ADMIT
+  framework vectors with neither framework_anchor_txid nor contract_anchor_txid (fallback target undefined): 15
+     ('branch-fw-contract-id-mismatch', 'REFUSE', 'CONTRACT_ID_MISMATCH')
+     ('branch-fw-contract-depth-gt-1', 'REFUSE', 'CONTRACT_TERMS_MISMATCH')
+     ('branch-fw-contract-missing-seal', 'REFUSE', 'CONTRACT_SEAL_MISSING')
+     ('branch-fw-contract-spent-seal', 'REFUSE', 'SEAL_SPENT')
+     ('branch-contract-grant-window-outside', 'REFUSE', 'CONTRACT_TERMS_MISMATCH')
+     ('d7-bnd-framework-exact-window-and-unix-admit', 'ADMIT', None)
+     ('d7-fw-chain-mismatch-refuse', 'REFUSE', 'CHAIN_MISMATCH')
+     ('d7-fw-nested-framework-refuse', 'REFUSE', 'CONTRACT_TERMS_MISMATCH')
+     ('d7-h18-fw-window-narrower-than-contract-refuse', 'REFUSE', 'CONTRACT_TERMS_MISMATCH')
+     ('d7-bnd-fw-not-after-unix-eq-now-refuse', 'REFUSE', 'GRANT_WINDOW_CLOSED')
+     ('d7-bnd-contract-not-after-unix-eq-now-refuse', 'REFUSE', 'GRANT_WINDOW_CLOSED')
+     ('d16-bnd-framework-not-after-unix-exact-eq-refuse', 'REFUSE', 'GRANT_WINDOW_CLOSED')
+     ('d19-mc6-admit-bundle-fw-genesis-mismatch-refuse', 'REFUSE', 'CHAIN_MISMATCH')
+     ('d19-mc6-cfw-fw-assents-missing-refuse', 'REFUSE', 'CONTRACT_ASSENT_INVALID')
+     ('d19-mc6-cfw-fw-clause-undisclosed-refuse', 'REFUSE', 'CONTRACT_TERMS_MISMATCH')
+RESULT: CONFIRMED the only D21-FIX-25 fallback vector passes under both the fallback and the unanchored rule; fallback for grant-anchored child contracts is undefined
+exit=0
+=== poc_auth_nonce_replay_order.py
+  step auth_upgrade:au-exact-depth-6-admit nonce=99ce9e966c40 want=ADMIT/None entries_delta=2
+  step replay_restart:au-restart nonce= want=None/None entries_delta=None
+  step auth_upgrade:au-nonce-replay-refuse nonce=99ce9e966c40 want=REFUSE/AUTH_CHALLENGE_INVALID entries_delta=0
+  replayed upgrade identical to the admitted one: True
+Normative text:
+  [spec/SPEC-03-identity-and-custody.md:178] "...(`AUTH_CHALLENGE_INVALID` on any mismatch or unknown/reused nonce)..."
+  [spec/SPEC-03-identity-and-custody.md:181] "...unknown, cross-purpose, or mismatched `nonce`, or `expires_at <= issued_at`, MUST refuse **`AUTH_CHALLENGE_INVALID`**, symmetric with `auth-challenge/1`..."
+  [vectors/RUNNERS.md:161] "...`[issued_at, expires_at)` (`AUTH_CHALLENGE_EXPIRED`) -> FIDO2 `expected_rp_id` OR exact host match (`AUTH_CHALLENGE_INVALID`) & `expected_hosts` (`WIRE_SIGNATURE`) -> nonce anti-replay (`INVOKE_REPLAY`)..."
+  [vectors/RUNNERS.md:155] "...the owning `spec/SPEC-*.md` and `profiles/PROFILE-*.md` sections are authoritative over this summary table..."
+  SPEC-03 reading -> AUTH_CHALLENGE_INVALID; RUNNERS §3.3 reading -> INVOKE_REPLAY; vector -> AUTH_CHALLENGE_INVALID
+RESULT: CONFIRMED RUNNERS §3.3 auth pipeline maps a replayed nonce to INVOKE_REPLAY (after expiry); SPEC-03 §5 and the vector use AUTH_CHALLENGE_INVALID
+exit=0
+=== poc_witness_ahead_code.py
+d19-mc1-cas-ew-pos-ahead: local pos=0 external_witness.pos=1 active_write_token=1 -> REFUSE/JOURNAL_FENCED
+d19-mc1-jcf-noew-pos-mismatch: local pos=1 external_witness=None witness_pos=2 -> REFUSE/JOURNAL_LOST
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:213] "...refusing **`JOURNAL_FENCED`** if another replica holds a newer `write_token` or advanced the head concurrently..."
+  [spec/SPEC-06-grants-and-delegation.md:214] "...Check continuity -> validate wire bytes -> durably stage local entry..."
+  [spec/SPEC-06-grants-and-delegation.md:215] "...(4) `store.pos == witness.pos` and equal commitment (`Intact`), or `store.pos == witness.pos + 1` with matching `prev_commitment` (`Pending` completion), else `JOURNAL_LOST`..."
+  [vectors/RUNNERS.md:110] "...`"drift"`: external CAS witness head disagrees with the local expected `(pos, commitment)` -> **`JOURNAL_LOST`**..."
+  item-4 derivation: ew-pos-ahead -> JOURNAL_LOST (vector JOURNAL_FENCED); noew-pos-mismatch -> JOURNAL_LOST (vector JOURNAL_LOST)
+RESULT: CONFIRMED external-witness-ahead expects JOURNAL_FENCED while SPEC-06 §6(4) and RUNNERS write_race "drift" give JOURNAL_LOST; no text distinguishes external vs local witness
+exit=0
+=== poc_statement_order_underdetermined.py
+Normative text:
+  [spec/SPEC-03-identity-and-custody.md:102] "...enforcing BOTH live `0x0b` compromise breaks — persisting durable `CRED_ISSUER_CLOSED` role closure when `journal` is supplied!..."
+  [vectors/RUNNERS.md:163] "...name + universal origin/ward gate + pre-auth `resolve_manifest(record_head=false)` (zero pre-auth journal mutation) -> verify exact branch..."
+  [spec/SPEC-03-identity-and-custody.md:103] "...A foreign verifier MUST refuse **EVERY** device-signed `seallink-statement/1`..."
+  [vectors/RUNNERS.md:163] "...Wire -> `is_foreign_service` when `device_proof` present (`DEVICE_UNAUTHORIZED`) -> `network`/`genesis` (`CHAIN_MISMATCH`)..."
+(a) vector step preauth-forged-stmt-0b: BIP-340 signature valid=False (=> refused at SPEC-01 §7 Step 9b.4); 0x0b frame in issuer history=True; want=REFUSE/WIRE_SIGNATURE
+    constructed stranger-signed statement: wire signature valid=True, signer 8ffcc6da03f14d6f.. != link.grant ff3dd5d92d9831df..
+    reading A (0x0b evaluated with the name-history/origin stage, before branch auth): REFUSE CRED_ISSUER_CLOSED, closure persisted pre-auth
+    reading B (branch authentication first, zero pre-auth mutation): REFUSE WIRE_SIGNATURE, 0 writes
+(b) base vector d17-mut-stmt-foreign-own-host-kind-refuse: kind=config-section foreign=True device_proof=False -> DEVICE_UNAUTHORIZED
+    constructed: same + genesis=ffffffff.. (wire signature valid=True)
+    reading A (RUNNERS §3.3 literal: foreign check only when device_proof present; network/genesis next): REFUSE CHAIN_MISMATCH
+    reading B (SPEC-03 L103 foreign refusal applied at the foreign stage for own-host kinds too): REFUSE DEVICE_UNAUTHORIZED
+RESULT: CONFIRMED existing D21-FIX-24 statement vector is wire-level only; two constructed wire-valid two-defect statements have two text-supported outcomes each
+exit=0
+=== poc_statement_trust_root_pin_code.py
+d21-fix28-stmt-junk-device-proof-non-fido2-ep-refuse: statement_kind=profile-section device_proof={} trust_root_pin present=False expected_policy present=True -> REFUSE/DEVICE_UNAUTHORIZED
+Normative text:
+  [vectors/RUNNERS.md:163] "...-> mandatory `trust_root_pin` when `device_proof` present -> name + universal origin/ward gate..."
+  [spec/SPEC-03-identity-and-custody.md:102] "...mandatory `trust_root_pin` whenever `device_proof` is supplied..."
+  [spec/SPEC-03-identity-and-custody.md:102] "...supplying `device_proof` (requiring non-null local `trust_root_pin` matching `issuer` and `not is_foreign_service`, `D20-FIX-12`)..."
+  [spec/SPEC-03-identity-and-custody.md:190] "...mandatory `trust_root_pin` matching `owner` (`NAME_OWNER_MISMATCH` if omitted or mismatched)..."
+  [vectors/RUNNERS.md:162] "...mandatory `trust_root_pin` (`NAME_OWNER_MISMATCH`)..."
+  RUNNERS.md:163 code attached to the trust_root_pin stage: none
+  "trust_root_pin ... (`CODE`)" attachments in the corpus: [('spec/SPEC-03-identity-and-custody.md:190', 'NAME_OWNER_MISMATCH'), ('vectors/RUNNERS.md:162', 'NAME_OWNER_MISMATCH')]
+RESULT: CONFIRMED no statement-side refusal code for the trust_root_pin requirement; the only attached code (owner-command) is NAME_OWNER_MISMATCH, vector expects DEVICE_UNAUTHORIZED
+exit=0
+=== poc_runner_input_drift.py
+  RUNNERS §2 global default keys: ['allow_reinstatement', 'allow_window_only', 'allowed_fido2_origins', 'enabled_modules', 'expected_provisional_auth_alg', 'is_foreign_service', 'is_head', 'max_automaton_steps', 'max_name_history_entries', 'max_tip_age_seconds', 'max_total_0x14_steps', 'minimum_chainwork', 'mode', 'operator_min_depth', 'pinned_genesis', 'pinned_network', 'recency_window_blocks', 'record_head', 'require_history', 'require_observation_bracket', 'require_witness', 'require_writer', 'required_depth', 'risk_class', 'trusted_origin_issuer_pins']
+  statement (vectors/RUNNERS.md:201): used-but-undocumented={'expected_host_id': 6} documented-but-schema-rejected=[]
+  auth_upgrade (vectors/RUNNERS.md:208): used-but-undocumented={} documented-but-schema-rejected=['allowed_fido2_origins']
+  auth_challenge (vectors/RUNNERS.md:207): used-but-undocumented={'account_upgraded': 1} documented-but-schema-rejected=[]
+  bearer_session (vectors/RUNNERS.md:249): used-but-undocumented={'raw_body_hex': 3} documented-but-schema-rejected=['raw_payload_bytes', 'raw_payload_hex']
+  federation (vectors/RUNNERS.md:252): used-but-undocumented={'manifests': 6} documented-but-schema-rejected=['local_executor']
+  assent (vectors/RUNNERS.md:216): used-but-undocumented={'origin_bundles_by_oid': 2} documented-but-schema-rejected=[]
+  credential (vectors/RUNNERS.md:226): used-but-undocumented={'origin_bundles_by_oid': 1} documented-but-schema-rejected=[]
+  multi_step_journal (vectors/RUNNERS.md:244): used-but-undocumented={} documented-but-schema-rejected=['account_upgraded', 'expect_closures_delta', 'expect_entries_delta', 'expect_pos', 'quota_key', 'restart_before']
+  [vectors/RUNNERS.md:207] "...`upgraded_accounts`..."
+  [spec/SPEC-03-identity-and-custody.md:180] "...**MUST refuse nameless provisional `auth-challenge` attempts for that upgraded cell** (`AUTH_CHALLENGE_INVALID`..."
+  d20-fix23-account-upgraded-nameless-challenge-refuse: {'seed_matches': True, 'window': True, 'ttl': True, 'service_id': True, 'nameless': True, 'signature': True, 'upgraded_accounts_key': False, 'account_upgraded': True} -> vector REFUSE AUTH_CHALLENGE_INVALID
+  outcome for a runner that consumes only the RUNNERS-documented inputs: ADMIT (provisional key-only cell)
+RESULT: CONFIRMED 6 used-but-undocumented and 10 documented-but-rejected inputs across E3 runners; account_upgraded vector flips to ADMIT if the undocumented key is ignored
+exit=0
+=== poc_policy_apply_equalities.py
+  [spec/SPEC-03-identity-and-custody.md:193] "...(1) `config_stmt.payload.issuer == trust_root_pin` [`NAME_OWNER_MISMATCH`], (2) `config_stmt.payload.subject.host_id == cmd.payload.target_executor` [`DEVICE_UNAUTHORIZED`]..."
+  [spec/SPEC-03-identity-and-custody.md:193] "...`object_id(config_stmt.payload) == cmd.payload.arguments.statement_id`..."
+  [vectors/RUNNERS.md:162] "...enforces 3 equalities against `config_stmt.payload.body_sha256`, `config_stmt.payload.seq`, and `expected_config_bytes`..."
+  [vectors/RUNNERS.md:209] "...enforces 3 equalities against `paired_statement.payload.body_sha256`, `paired_statement.payload.seq`, and `expected_config_bytes`..."
+   ('branch-oc-policy-apply-requires-presence', 'no paired_statement', 'REFUSE', 'WIRE_MEMBER')
+   ('d20-fix22-own-host-policy-apply-admit', 'all-equal', 'ADMIT', None)
+   ('d20-fix22-own-host-policy-apply-ca-mismatch-refuse', 'body', 'REFUSE', 'MANIFEST_MISMATCH')
+   ('d21-fix19-policy-apply-missing-paired-statement-refuse', 'no paired_statement', 'REFUSE', 'MANIFEST_UNAVAILABLE')
+SPEC-03 equalities without any negative vector: ['issuer', 'host_id', 'statement_id']
+RESULT: CONFIRMED RUNNERS triple (body_sha256, payload.seq, expected_config_bytes) != SPEC-03 triple; no negative vector for ['issuer', 'host_id', 'statement_id']
+exit=0
+=== poc_preauth_sites_enumeration.py
+"5 sites"/"5-site" occurrences in the normative corpus:
+   ('spec/SPEC-05-contracts-and-credentials.md', 195, '- **Mandatory 5-site stateful jump & RFC 9162 §2.1.4 consist')
+   ('spec/SPEC-05-contracts-and-credentials.md', 195, 'f`**) are propagated uniformly across **ALL 5** head/handover sites (`LogCtx`, `Prede')
+   ('vectors/RUNNERS.md', 24, 'multi-step, and regression suite across all 5 optional modules (`43` runners; validat')
+   ('vectors/RUNNERS.md', 84, 'with **`enabled_modules = ["core"]`** (all 5 optional modules disabled -> any option')
+   ('vectors/RUNNERS.md', 165, 'on -> `ex_head` issuer/equivocation/RBF/5-site catch-up `head_inclusion_proof` AND man')
+   ('vectors/RUNNERS.md', 229, 'handover propagation, `0x14` UTXO walk, 5-site stateful jump `head_inclusion_proof` +')
+   ('vectors/RUNNERS.md', 231, 'no downgrade, `valid_log_ids` handover, 5-site stateful catch-up incl. RFC 9162 §2.1.4')
+   ('profiles/PROFILE-artifact-v1.md', 31, '`, `release_state_inclusion`, mandatory 5-site stateful catch-up `release_head_inclusi')
+   ('profiles/PROFILE-artifact-v1.md', 35, 'ly `trusted_epoch_anchor` and mandatory 5-site stateful catch-up `head_inclusion_proof')
+   ('profiles/PROFILE-artifact-v1.md', 38, 'with unspent `next_log_vout`, mandatory 5-site stateful catch-up `head_inclusion_proof')
+explicit pre-auth deferral markers: ['spec/SPEC-03-identity-and-custody.md:87', 'spec/SPEC-03-identity-and-custody.md:147', 'spec/SPEC-03-identity-and-custody.md:179', 'spec/SPEC-07-services-and-portability.md:70', 'vectors/RUNNERS.md:162', 'vectors/RUNNERS.md:163', 'vectors/RUNNERS.md:166', 'vectors/RUNNERS.md:251', 'vectors/RUNNERS.md:252']
+  [spec/SPEC-06-grants-and-delegation.md:146] "...verify `invocation.signatures.policy` is a `1-of-1` policy (`WIRE_SIGNATURE`) BEFORE checking `entry.seal`..."
+  [spec/SPEC-06-grants-and-delegation.md:146] "...unspent `entry.seal` at `>= operator_min_depth` -> `MANIFEST_UNAVAILABLE` / `MANIFEST_MISMATCH` / `AUTH_KEY_UNPINNED` / `SEAL_SPENT` / `SEAL_UNAVAILABLE`), verify `invocation.signatures.policy` equals the enrolled `AuthEntry` key..."
+  [spec/SPEC-02-ledger-and-names.md:297] "...Durably write permanent `closure` entry to fenced journal (`SPEC-06 §6`) BEFORE returning refusal..."
+  [spec/SPEC-03-identity-and-custody.md:190] "...whose `seal` is unspent at `>= operator_min_depth` evaluated with the fenced journal (durable `SEAL_SPENT` closure) and whose `(alg, key, rp_id?)` matches the command's signing key..."
+vectors with stranger 1-of-1 signer + AuthEntryProof whose seal is spent: none
+RESULT: CONFIRMED no normative enumeration of the 5 sites (only the unrelated 0x14 "5-site" catch-up); SPEC-06 Step 5.5 permits a pre-auth SEAL_SPENT closure write and no vector covers it
+exit=0
+=== poc_misleading_vector_notes.py
+  [spec/SPEC-01-wire-and-crypto.md:212] "...7b. **Object-type optional-module gate..."
+  [spec/SPEC-01-wire-and-crypto.md:213] "...8. **Closed Draft 2020-12 JSON Schema validation..."
+  [spec/SPEC-01-wire-and-crypto.md:241] "...4. **`WIRE_SIGNATURE` pass..."
+  d21-* notes citing implementation line numbers "(L<n>)": 21 e.g. ['d21-fix28-bnd-assent-zero-lifetime-refuse', 'd21-fix28-bnd-tea-seq-eq-cp-refuse', 'd21-fix28-bnd-fraud-tea-seq-eq-cp-a-admit']
+   ('d21-fix24-session-extend-revoked-opener-seal-before-grant-refuse', 'note says "-> SESSION_INVALID"; extend step expects SEAL_SPENT')
+   ('d21-fix28-session-extend-journal-closure-opener-seal-refuse', 'id says "session-extend" but step ops are [\'open\']')
+   ('d21-fix23-migration-return-a-to-b-to-a-admit', 'note describes a watermark ADMIT but mode="stage" (SPEC-07 §2.2 step 1: no proof (d), zero journal writes)')
+   ('d21-fix31-wire-step7b-before-step10-first-refusal-order', 'note numbers schema validation "Step 7b" and signatures "Step 10"; SPEC-01 §7 has them at Step 8 and Step 9b.4')
+RESULT: CONFIRMED 4 D21 vector notes/ids misdescribe their content; 21 d21 notes cite implementation line numbers
+exit=0

@@ -1,0 +1,13 @@
+{'defect_class': 'DS', 'cls': 'refuse', 'load_bearing': False, 'instances': 88}
+{'defect_class': 'DS', 'cls': 'refuse', 'load_bearing': True, 'instances': 1}
+{'defect_class': 'MTP', 'cls': 'positive', 'load_bearing': False, 'instances': 1}
+{'defect_class': 'MTP', 'cls': 'refuse', 'load_bearing': False, 'instances': 1699}
+{'defect_class': 'NS', 'cls': 'refuse', 'load_bearing': False, 'instances': 12}
+{'defect_class': 'OR', 'cls': 'refuse', 'load_bearing': False, 'instances': 3}
+{'defect_class': 'PI', 'cls': 'refuse', 'load_bearing': False, 'instances': 11}
+{'defect_class': 'SF', 'cls': 'positive', 'load_bearing': False, 'instances': 2}
+{'defect_class': 'SF', 'cls': 'positive', 'load_bearing': True, 'instances': 1}
+{'defect_class': 'SF', 'cls': 'refuse', 'load_bearing': False, 'instances': 1413}
+{'defect_class': 'SF', 'cls': 'refuse', 'load_bearing': True, 'instances': 258}
+elapsed 330.8
+EXIT 0

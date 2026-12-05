@@ -1,0 +1,7 @@
+RUNNERS §5.1 rule: [(277, '- `log_entry_digests` (`#<sorted_key>`, `PASS`),'), (385, '- **Direct primitive suites (`constraints-and-schemas.json`, `ledger-scripts-and-opreturn.json`, `wire-jcs-and-hashes.json`):** Sorted lexicographically by the section prefix before `#` (exact section names listed in `§5.1–§5.3`), preserving fixture array order (or sorted member key order for dict sections like `device_signature_algorithms` and `log_entry_digests`) within each section prefix.')]
+RUNNERS lines with an explicit non-vector skip: [266] (device_signature_algorithms only)
+log_entry_digests keys: ['entry_0x01', 'entry_0x02', 'entry_0x03', 'input_content_addr']
+literal rows (4): ['artifact_and_log_primitives.log_entry_digests#entry_0x01', 'artifact_and_log_primitives.log_entry_digests#entry_0x02', 'artifact_and_log_primitives.log_entry_digests#entry_0x03', 'artifact_and_log_primitives.log_entry_digests#input_content_addr']
+canonical NDJSON rows (3): ['artifact_and_log_primitives.log_entry_digests#entry_0x01', 'artifact_and_log_primitives.log_entry_digests#entry_0x02', 'artifact_and_log_primitives.log_entry_digests#entry_0x03']
+RESULT: CONFIRMED
+reason: literal `#<sorted_key>` yields 4 rows incl. input_content_addr; canonical NDJSON has 3

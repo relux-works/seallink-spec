@@ -1,0 +1,19 @@
+  corpus wire:consistency_3_in_5                                                {'A_rfc9162': True, 'B_rfc6962_tdev': True, 'C_trailing_ok': True}
+  corpus sec:d21-fix02-log-jump-with-consistency-proof-admit                    {'A_rfc9162': True, 'B_rfc6962_tdev': True, 'C_trailing_ok': True}
+  corpus sec:d21-fix02-log-jump-bad-consistency-proof-refuse                    {'A_rfc9162': False, 'B_rfc6962_tdev': False, 'C_trailing_ok': False}
+  corpus sec:d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit   {'A_rfc9162': True, 'B_rfc6962_tdev': True, 'C_trailing_ok': True}
+  corpus sec:d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit        {'A_rfc9162': True, 'B_rfc6962_tdev': True, 'C_trailing_ok': True}
+  corpus sec:d21-fix28-log-consistency-first-mismatch-refuse                    {'A_rfc9162': False, 'B_rfc6962_tdev': False, 'C_trailing_ok': False}
+  corpus sec:d21-fix28-log-consistency-second-mismatch-refuse                   {'A_rfc9162': False, 'B_rfc6962_tdev': False, 'C_trailing_ok': False}
+all variants agree with expected outcome on 7 corpus proofs: True
+  edge   first==second==3, empty proof, equal roots    {'A_rfc9162': False, 'B_rfc6962_tdev': True, 'C_trailing_ok': False}  <-- DIVERGES
+  edge   first==0, second==5, empty proof              {'A_rfc9162': False, 'B_rfc6962_tdev': True, 'C_trailing_ok': False}  <-- DIVERGES
+  edge   first>second (5,3), empty proof               {'A_rfc9162': False, 'B_rfc6962_tdev': False, 'C_trailing_ok': False}
+  edge   valid 3->5 proof + 1 trailing hash            {'A_rfc9162': False, 'B_rfc6962_tdev': False, 'C_trailing_ok': True}  <-- DIVERGES
+  edge   valid 3->5 proof truncated by 1               {'A_rfc9162': False, 'B_rfc6962_tdev': False, 'C_trailing_ok': False}
+artifact_and_log_primitives.rfc9162_consistency_proofs present: False
+  RUNNERS.md:282: - `rfc9162_consistency_proofs[]` (`#<item.id>`, `PASS` or `REFUSE / LOG_COMPROMISED`, when present),
+  SPEC-05 lines stating failing consistency proof -> non-closing CHAIN_FRAME_INVALID: [194, 196, 197]
+  SPEC-05 lines stating the first==0 / first==second / trailing-hash rule: none
+RESULT: CONFIRMED
+reason: 3/5 edge inputs split RFC9162/RFC6962/trailing-tolerant verifiers that all pass every corpus vector; rfc9162_consistency_proofs[] absent; RUNNERS says LOG_COMPROMISED, SPEC-05 says non-closing CHAIN_FRAME_INVALID

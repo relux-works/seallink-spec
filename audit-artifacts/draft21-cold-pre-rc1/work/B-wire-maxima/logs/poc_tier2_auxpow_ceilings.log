@@ -1,0 +1,8 @@
+[1] 1025-entry coinbase_branch AuxPoW: nc28 check=True (ok); SealLink §3.2 algorithm=True (ok); block stripped=33176 B weight=132704 (<= 4000000) consensus_valid=True
+    page with that header: schema errors -> ["['headers', 0, 'auxpow', 'coinbase_branch']: ['898f01f294e5dc5982ae5fad19f637ee1b09469d18b15125faf6c98b135c7978', 'f50050282d34936dc8be99442174d353a256289d4738dcf7cfdd01c462809baf', '5e83759d98b30ddbbd42b2"] => WIRE_MEMBER (Step 8)
+    page with 1024-entry branch: schema_valid=True
+[2] consensus max coinbase_branch (block weight bound, empty other content): 31238 entries; BlockHeaderProof JSON = 2093652 B; 1-header page = 2094161 B (cap 4194304)
+[3] consensus max parent coinbase: 999734 B = 1999468 hex (cap 2000070) fits=True; header JSON 1999959 B
+[4] Namecoin coinbase max full = 999829 B -> 1999658 hex (fits 2000070: True); name tx consensus max full = 3999125 B -> 7998250 hex (fits: False); standard (400 kWU) max = 399733 B -> 799466 hex
+[5] page with 2 consensus-max AuxPoW headers (overlap header + 1 new) = 4000428 B (cap 4194304, headroom 193876 B for updates[])
+RESULT: CONFIRMED -- consensus-valid AuxPoW header with 1025-entry coinbase_branch (block weight 132704) is unrepresentable (schema maxItems 1024 -> WIRE_MEMBER); consensus bound is 31238 entries (2093652 B JSON, fits a 4 MiB page)

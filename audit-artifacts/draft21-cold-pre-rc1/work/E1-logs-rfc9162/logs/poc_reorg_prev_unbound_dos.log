@@ -1,0 +1,16 @@
+SPEC-05 lines binding reorg_prev seq/log_id/leaf_index: none
+SPEC-05 lines mandating LOG_COMPROMISED on reorg_prev csid mismatch: [196, 197]
+
+(a) honest log 22d04acf064d: persisted head seq=2, presented head cp.seq=4 (vector expects ADMIT)
+    honest history consistent (C0 == persisted root, C(2,csid_2) in cp4 root): True
+    cp1 operator-signed: True | anchored tx d618a50e830e on cp4 seal-chain walk: True
+    third party adds reorg_prev_checkpoint=cp1 (+txid, +true inclusion proof idx 0) to the ADMIT inputs
+    literal SPEC-05:196 outcome -> LOG_COMPROMISED (durable closure)
+
+(b) d19-mc5-cp-reorg-prev-wrong-lid-refuse: head on active chain=True, cp.seq=3, max_seq=1, rp.log_id==log_id: False
+    literal SPEC-05:196 outcome -> LOG_COMPROMISED (durable closure) | vector expects REFUSE CHAIN_FRAME_INVALID
+
+(c) d17-mut-log-reorg-wrong-seq-prev-refuse: rp.seq=2 max_seq=1, csid(rp)==prev_head.csid: True -> literal closure rule cannot fire; vector is non-discriminating
+
+RESULT: CONFIRMED
+reason: unbound reorg_prev lets a third party force durable LOG_COMPROMISED on an honest log; literal text yields LOG_COMPROMISED where canonical vector expects CHAIN_FRAME_INVALID

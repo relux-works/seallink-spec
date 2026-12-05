@@ -1,0 +1,6 @@
+v1.0.0-draft.3 gh=0dc35c8a41fb04b8 (693268B) live=08c07aefb61c83a2 (696494B) DIFFER
+v1.0.0-draft.4 gh=69ddaaecc4b8da2e (698115B) live=9be8198366a6c0a6 (700868B) DIFFER
+v1.0.0-draft.5 gh=f61ec726195d08fc (701850B) live=325b6dd9d54cd6fc (704629B) DIFFER
+v1.0.0-draft.6 gh=5e9e7997819b932c (704921B) live=3c4ce23114c4ae9b (707700B) DIFFER
+v1.0.0-draft.7 gh=ddbcfebcf1d20719 (839491B) live=9e7472daaf02e14a (842766B) DIFFER
+RESULT: CONFIRMED - live archived HTML differs from GitHub Release asset for ['v1.0.0-draft.3', 'v1.0.0-draft.4', 'v1.0.0-draft.5', 'v1.0.0-draft.6', 'v1.0.0-draft.7']

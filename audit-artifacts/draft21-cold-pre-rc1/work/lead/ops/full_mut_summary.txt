@@ -1,0 +1,11 @@
+Mutation audit [target=ref, mode=boundary, strict_semantic=True, vectors_only=False] complete in 360.0s (4 workers): 320/320 killed (100.0%) | semantic_fail=320, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=verifier, mode=logic, strict_semantic=True, vectors_only=False] complete in 2733.4s (4 workers): 1029/1029 killed (100.0%) | semantic_fail=1029, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=adapter, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 9.2s (4 workers): 39/39 killed (100.0%) | semantic_fail=39, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=adapter, mode=logic, strict_semantic=True, vectors_only=False] complete in 28.5s (4 workers): 75/75 killed (100.0%) | semantic_fail=75, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 877.6s (4 workers): 884/884 killed (100.0%) | semantic_fail=884, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=adapter, mode=boundary, strict_semantic=True, vectors_only=False] complete in 15.0s (4 workers): 63/63 killed (100.0%) | semantic_fail=63, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=ref, mode=wrong-code, strict_semantic=True, vectors_only=False] complete in 104.4s (4 workers): 186/186 killed (100.0%) | semantic_fail=186, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=ref, mode=logic, strict_semantic=True, vectors_only=False] complete in 118.9s (4 workers): 249/249 killed (100.0%) | semantic_fail=249, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=ref, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 502.1s (4 workers): 500/500 killed (100.0%) | semantic_fail=500, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=False] complete in 2359.3s (4 workers): 414/414 killed (100.0%) | semantic_fail=414, exception=0, timeout=0, not_killed=0.
+Mutation audit [target=verifier, mode=refusal-return, strict_semantic=True, vectors_only=False] complete in 3625.7s (4 workers): 1382/1382 killed (100.0%) | semantic_fail=1382, exception=0, timeout=0, not_killed=0.

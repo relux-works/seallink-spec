@@ -1,0 +1,4 @@
+SealLink speclint: 11 normative docs | 123 unique rule IDs | 39 object types | 90 refusal codes (90/90 executed) | 15 schemas (+1 conformance) | 9 vector suites (377 crypto/logic checks, 2765 live verifier checks, 0/10 verifier mutations killed, 17857 Draft 2020-12 schema checks) | NDJSON: 3050 rows -> /tmp/claude-1001/s/447856876254/scratchpad/runs/neg_okfalse.ndjson (sha256=ad0602e15fd52a8cbeead71f5f92523995d0d482803cd94f14fc2eef2f49c4e4)
+ERROR: constraint match 'in-fail' failed
+FAILED with 1 error(s).
+speclint exit=1

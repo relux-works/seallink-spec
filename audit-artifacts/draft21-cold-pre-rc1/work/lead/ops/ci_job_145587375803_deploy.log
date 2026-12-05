@@ -1,0 +1,115 @@
+﻿2026-12-05T07:05:27.3347829Z Current runner version: '2.338.2'
+2026-12-05T07:05:27.3364703Z ##[group]Runner Image Provisioner
+2026-12-05T07:05:27.3365410Z Hosted Compute Agent
+2026-12-05T07:05:27.3365886Z Version: 20261111.635
+2026-12-05T07:05:27.3366346Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T07:05:27.3366876Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T07:05:27.3367387Z Worker ID: {3a505c79-2624-4150-a6aa-fd5577143091}
+2026-12-05T07:05:27.3367902Z Region: us-west-2
+2026-12-05T07:05:27.3368316Z Cloud: AWS
+2026-12-05T07:05:27.3368737Z ##[endgroup]
+2026-12-05T07:05:27.3369612Z ##[group]Operating System
+2026-12-05T07:05:27.3370113Z Ubuntu
+2026-12-05T07:05:27.3370477Z 26.04.1
+2026-12-05T07:05:27.3370868Z LTS
+2026-12-05T07:05:27.3371237Z ##[endgroup]
+2026-12-05T07:05:27.3371875Z ##[group]Runner Image
+2026-12-05T07:05:27.3372418Z Image: ubuntu-26.04
+2026-12-05T07:05:27.3373023Z Version: 20261129.15.1
+2026-12-05T07:05:27.3373969Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T07:05:27.3375058Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T07:05:27.3375752Z ##[endgroup]
+2026-12-05T07:05:27.3376859Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T07:05:27.3378493Z Contents: read
+2026-12-05T07:05:27.3378912Z Deployments: write
+2026-12-05T07:05:27.3379348Z Metadata: read
+2026-12-05T07:05:27.3379733Z ##[endgroup]
+2026-12-05T07:05:27.3381268Z Secret source: Actions
+2026-12-05T07:05:27.3381894Z Cache mode: write
+2026-12-05T07:05:27.3382434Z Prepare workflow directory
+2026-12-05T07:05:27.3605291Z Prepare all required actions
+2026-12-05T07:05:27.3655721Z Getting action download info
+2026-12-05T07:05:27.7427929Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-05T07:05:29.7093169Z Download action repository 'cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd' (SHA:9acf94ace14e7dc412b076f2c5c20b8ce93c79cd)
+2026-12-05T07:05:30.0289549Z Uses: relux-works/seallink-spec/.github/workflows/deploy-site.yml@refs/tags/v1.0.0-draft.21 (bd4e015af0be5502baa41aeaeeb1e22023d1cf54)
+2026-12-05T07:05:30.0294521Z ##[group] Inputs
+2026-12-05T07:05:30.0295549Z   version: v1.0.0-draft.21
+2026-12-05T07:05:30.0296726Z   tag_commit: bd4e015af0be5502baa41aeaeeb1e22023d1cf54
+2026-12-05T07:05:30.0297927Z ##[endgroup]
+2026-12-05T07:05:30.0299329Z Complete job name: Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages
+2026-12-05T07:05:30.0929002Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-05T07:05:30.0930634Z with:
+2026-12-05T07:05:30.0931600Z   name: seallink-site
+2026-12-05T07:05:30.0932438Z   path: site
+2026-12-05T07:05:30.0933413Z   merge-multiple: false
+2026-12-05T07:05:30.0934382Z   repository: relux-works/seallink-spec
+2026-12-05T07:05:30.0935344Z   run-id: 47484888327
+2026-12-05T07:05:30.0936374Z ##[endgroup]
+2026-12-05T07:05:34.2591209Z Downloading single artifact
+2026-12-05T07:05:34.3104701Z (node:2258) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T07:05:34.3105624Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T07:05:34.6415717Z Preparing to download the following artifacts:
+2026-12-05T07:05:34.6416604Z - seallink-site (ID: 15920494968, Size: 21699435, Expected Digest: sha256:76bcb773e796c13263c741cfadadaaf815c741439994f1469367e03da702b561)
+2026-12-05T07:05:35.0239423Z Redirecting to blob download url: https://productionresultssa2.blob.core.windows.net/actions-results/c71083aa-ac33-808a-88c2-1788fffc446c/workflow-job-run-adc2905e-dea3-505d-b47a-abd684381b0f/artifacts/bda9545c346d4751427e7da1424f10bb731d414e472da7a4221580f1bc6686a4.zip
+2026-12-05T07:05:35.0240514Z Starting download of artifact to: /home/runner/work/seallink-spec/seallink-spec/site
+2026-12-05T07:05:35.3966879Z (node:2258) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-05T07:05:37.2469360Z SHA256 digest of downloaded artifact is 76bcb773e796c13263c741cfadadaaf815c741439994f1469367e03da702b561
+2026-12-05T07:05:37.2470305Z Artifact download completed successfully.
+2026-12-05T07:05:37.2470868Z Total of 1 artifact(s) downloaded
+2026-12-05T07:05:37.2472737Z Download artifact has finished successfully
+2026-12-05T07:05:37.2677298Z ##[group]Run cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd
+2026-12-05T07:05:37.2677727Z with:
+2026-12-05T07:05:37.2678471Z   apiToken: ***
+2026-12-05T07:05:37.2678840Z   accountId: ***
+2026-12-05T07:05:37.2679205Z   command: pages deploy site --project-name=seallink-org --branch=main
+2026-12-05T07:05:37.2679528Z   quiet: false
+2026-12-05T07:05:37.2679771Z ##[endgroup]
+2026-12-05T07:05:37.3688747Z ##[group]🔍 Checking for existing Wrangler installation
+2026-12-05T07:05:37.3689455Z [command]/usr/local/bin/npx --no-install wrangler --version
+2026-12-05T07:05:43.4526452Z npm error npx canceled due to missing packages and no YES option: ["wrangler@4.171.0"]
+2026-12-05T07:05:43.4527827Z npm error A complete log of this run can be found in: /home/runner/.npm/_logs/2026-12-05T07_05_41_387Z-debug-0.log
+2026-12-05T07:05:43.4748069Z ⚠️ Wrangler not found or version is incompatible. Installing...
+2026-12-05T07:05:43.4748969Z ##[endgroup]
+2026-12-05T07:05:43.4749921Z ##[group]📥 Installing Wrangler
+2026-12-05T07:05:43.4753461Z [command]/usr/local/bin/npm i wrangler@3.90.0
+2026-12-05T07:05:45.9438403Z npm warn deprecated sourcemap-codec@1.4.8: Please use @jridgewell/sourcemap-codec instead
+2026-12-05T07:05:46.0133135Z npm warn deprecated rollup-plugin-inject@3.0.2: This package has been deprecated and is no longer maintained. Please use @rollup/plugin-inject.
+2026-12-05T07:05:47.6872972Z 
+2026-12-05T07:05:47.6873940Z added 70 packages in 4s
+2026-12-05T07:05:47.6874241Z 
+2026-12-05T07:05:47.6874423Z 11 packages are looking for funding
+2026-12-05T07:05:47.6878809Z   run `npm fund` for details
+2026-12-05T07:05:47.6879396Z npm warn install-scripts 2 packages have install scripts not yet covered by allowScripts:
+2026-12-05T07:05:47.6880140Z npm warn install-scripts   esbuild@0.17.19 (postinstall: node install.js)
+2026-12-05T07:05:47.6880795Z npm warn install-scripts   workerd@1.20241106.1 (postinstall: node install.js)
+2026-12-05T07:05:47.6881335Z npm warn install-scripts
+2026-12-05T07:05:47.6882095Z npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+2026-12-05T07:05:47.7011121Z ✅ Wrangler installed
+2026-12-05T07:05:47.7012422Z ##[endgroup]
+2026-12-05T07:05:47.7020306Z [command]/usr/local/bin/npx --no-install wrangler --version
+2026-12-05T07:05:48.6651075Z 3.90.0
+2026-12-05T07:05:48.6862035Z ##[group]🚀 Running Wrangler Commands
+2026-12-05T07:05:48.6869723Z [command]/usr/local/bin/npx wrangler pages deploy site --project-name=seallink-org --branch=main
+2026-12-05T07:05:49.2982749Z 
+2026-12-05T07:05:49.3356160Z [31m✘ [41;31m[[41;97mERROR[41;31m][0m [1mA request to the Cloudflare API (/accounts/***/pages/projects/seallink-org) failed.[0m
+2026-12-05T07:05:49.3357089Z 
+2026-12-05T07:05:49.3357587Z   Authentication error [code: 10000]
+2026-12-05T07:05:49.3358071Z 
+2026-12-05T07:05:49.3358130Z 
+2026-12-05T07:05:49.3359787Z 📎 It looks like you are authenticating Wrangler via a custom API token set in an environment variable.
+2026-12-05T07:05:49.3360596Z Please ensure it has the correct permissions for this operation.
+2026-12-05T07:05:49.3360950Z 
+2026-12-05T07:05:49.3361069Z Getting User settings...
+2026-12-05T07:05:49.5043835Z ℹ️  The API Token is read from the CLOUDFLARE_API_TOKEN in your environment.
+2026-12-05T07:05:49.5046367Z 👋 You are logged in with an API Token. Unable to retrieve email for this user. Are you missing the `User->User Details->Read` permission?
+2026-12-05T07:05:49.5069619Z ┌────────────────────────────┬──────────────────────────────────┐
+2026-12-05T07:05:49.5071207Z │ Account Name               │ Account ID                       │
+2026-12-05T07:05:49.5071907Z ├────────────────────────────┼──────────────────────────────────┤
+2026-12-05T07:05:49.5073048Z │ Ivan@relux.works's Account │ *** │
+2026-12-05T07:05:49.5073888Z └────────────────────────────┴──────────────────────────────────┘
+2026-12-05T07:05:49.5074782Z 🔓 To see token permissions visit https://dash.cloudflare.com/profile/api-tokens.
+2026-12-05T07:05:49.5792374Z ##[endgroup]
+2026-12-05T07:05:49.5809832Z ##[error]The process '/usr/local/bin/npx' failed with exit code 1
+2026-12-05T07:05:49.5817606Z ##[error]🚨 Action failed
+2026-12-05T07:05:49.5925971Z Cleaning up orphan processes
+2026-12-05T07:05:49.6187645Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093, cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

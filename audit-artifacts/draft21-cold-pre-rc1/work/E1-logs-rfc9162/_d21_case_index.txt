@@ -1,0 +1,164 @@
+log_checkpoint | d11-0x14-o1-handover-seq1-admit | ADMIT None | SL-CONT-012 P1: seq=1 O(1) log handover authenticated against predecessor_terminal_checkpoint with matching denials_root admits.
+log_checkpoint | d11-0x14-o1-handover-seq1-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 P1: seq=1 O(1) log handover dropping predecessor denials_root MUST refuse CHAIN_FRAME_INVALID.
+log_fraud | d11-fraud-mode4-seq1-bad-checkpoints-root-admit | ADMIT None | SL-CONT-012 P0-CORE-2: Mode 4 invalid_checkpoint_chain proves seq=1 non-empty checkpoints_root fraud.
+log_fraud | d11-fraud-mode4-seq1-honest-not-fraud-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 P0-CORE-2: Honest seq=1 checkpoint is NOT invalid_checkpoint_chain fraud.
+log_fraud | d11-fraud-mode4-seq4-peaks-bad-append-admit | ADMIT None | SL-CONT-012 P0-CORE-2: Mode 4 invalid_checkpoint_chain verifies RFC 9162 peaks[] decomposition and proves tampered cp_4.checkpoints_root.
+log_fraud | d11-fraud-mode4-seq4-honest-not-fraud-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 P0-CORE-2: Honest seq=4 checkpoint matching append_rfc9162_leaf(peaks, 2, C_2) is NOT fraud.
+log_checkpoint | d12-b2-unauthenticated-o1-handover-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 B2: seq=1 O(1) log handover WITHOUT predecessor_terminal_checkpoint or persisted terminal log-head refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d12-b2-compromised-predecessor-o1-handover-refuse | REFUSE LOG_COMPROMISED | SL-CONT-012 B2: O(1) handover from a fraud-closed predecessor log MUST refuse LOG_COMPROMISED.
+artifact_ticket | d12-h3-0x0b-cred-issuer-closed-propagated | REFUSE CRED_ISSUER_CLOSED | SL-ARTF-003 H3: Release issuer 0x0b compromise MUST propagate CRED_ISSUER_CLOSED instead of downgrading to TICKET_PROOF_INVALID.
+log_checkpoint | d12-mut-cp-handover-unanchored-pred-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 B2: O(1) handover with unanchored predecessor_terminal_checkpoint MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d12-mut-cp-handover-persisted-pred-compromised | REFUSE LOG_COMPROMISED | SL-CONT-012 B2: O(1) handover relying on journal predecessor log_head that is fraud-closed refuses LOG_COMPROMISED.
+log_checkpoint | d13-blk2-shadow-branch-via-vout2-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 BLK-2: Intermediate 0x14 step spending vout=2 (change/P2A) instead of canonical vout=1 MUST refuse CHAIN_FRAME_INVALID.
+notary_act | d13-blk5-handover-inherited-smt-revocation-refuse | REFUSE LOG_ENTRY_REVOKED | draft.16 (Q7f): Inherited log_1 revocation in log_2.denials_root (payload.log_id == log_1 != log_2) is authenticated via predecessor_chain and refuses LOG_ENTRY
+log_checkpoint | d13-blk5-handover-log-id-omitting-predecessor-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 BLK-5: Handover checkpoint whose log_id omits predecessor_log_id MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d13-h7b-log-head-reorg-same-payload-new-txid-updates-head | ADMIT None | SL-CONT-012 H-7b: Orphaned log-head whose exact checkpoint_object_id re-confirms in a new txid updates persisted log-head atomically.
+log_checkpoint | d13-mk-handover-closed-predecessor-log-refuse | REFUSE LOG_COMPROMISED | SL-CONT-012 BLK-5: Handover from a compromised predecessor_log_id closed in journal MUST refuse LOG_COMPROMISED.
+log_checkpoint | d13-mk-handover-predecessor-cycle-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 BLK-5: Cyclic predecessor_log_id chain MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d13-mk-handover-malformed-predecessor-item-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 BLK-5: Malformed predecessor_chain entry MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d13-mk-handover-non-terminal-predecessor-refuse | REFUSE CHAIN_FRAME_INVALID | SL-CONT-012 BLK-5: Non-terminal predecessor checkpoint in predecessor_chain MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d14-b07-log-handover-2hop-iterative-admit | ADMIT None | D14-B07: 2-hop iterative on-chain handover L0 -> L1 (seq=1 terminal) -> L2 (seq=2 head) admits cleanly.
+log_checkpoint | d14-b07-pred-chain-257-hops-refuse | REFUSE CHAIN_FRAME_INVALID | draft.18 (D18-DEC-3): Cold stateless handover walk exceeding 64 predecessor hops (65 cold predecessors presented) MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d14-b07-handover-from-non-terminal-checkpoint-refuse | REFUSE CHAIN_FRAME_INVALID | D14-B07: Handover attempting to branch off a valid non-terminal checkpoint (terminal=False) MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d14-b07-journal-grandparent-closed-refuse | REFUSE LOG_COMPROMISED | D14-B07: Persisted log closure on grandparent predecessor L0 MUST refuse LOG_COMPROMISED during handover.
+log_checkpoint | d14-b07-handover-seq1-empty-pred-denials-root-wipe-refuse | REFUSE CHAIN_FRAME_INVALID | D14-B07: Handover seq=1 setting predecessor_terminal_denials_root=SMT_EMPTY_ROOT (while keeping real log_id) MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d14-b07-handover-2hop-intermediate-seq1-wipe-refuse | REFUSE CHAIN_FRAME_INVALID | D14-B07: 2-hop intermediate handover L1 (seq=1) wiping predecessor_terminal_denials_root MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d14-b12-handover-terminal-p2a-vout1-refuse | REFUSE CHAIN_FRAME_INVALID | D14-B12: Handover-capable terminal 0x14 checkpoint carrying P2A (51024e73) at vout 1 instead of handover_next_policy MUST refuse CHAIN_FRAME_INVALID.
+log_fraud | d14-b13-fraud-cross-handover-illegal-reversion-seq2-admit | ADMIT None | D14-B13: Cross-handover illegal_reversion (cp_a on L0, cp_b on L2 seq=2) with rec_b_inclusion at exact L2 seq==2 proves fraud and closes L2.
+log_checkpoint | d16-h02-honest-rbf-same-checkpoint-state-id-admit | ADMIT None | draft.16 (H-02): Honest RBF fee-bump replacing prev_log_outpoint with identical checkpoint_state_id admits without LOG_COMPROMISED.
+log_checkpoint | d16-mut-log-checkpoint-genesis-unexpected-pred-chain-refuse | REFUSE CHAIN_FRAME_INVALID | draft.16: Non-handover genesis log checkpoint with non-empty predecessor_chain MUST refuse CHAIN_FRAME_INVALID.
+log_fraud | d16-mut-log-fraud-genesis-unexpected-pred-chain-refuse | REFUSE CHAIN_FRAME_INVALID | draft.16: Non-handover genesis log fraud proof carrying predecessor_chain MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d17-mut-log-reorg-missing-prev-refuse | REFUSE CHAIN_FRAME_INVALID | draft.17 (verify_log_checkpoint L7922): Orphaned head seq jump omitting reorg_prev_checkpoint refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d17-mut-log-reorg-bad-wire-prev-refuse | REFUSE CHAIN_FRAME_INVALID | draft.17 (verify_log_checkpoint L7925): Malformed reorg_prev_checkpoint refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d17-mut-log-reorg-wrong-seq-prev-refuse | REFUSE CHAIN_FRAME_INVALID | draft.17 (verify_log_checkpoint L7928): reorg_prev_checkpoint with seq=2 != ex_head.max_seq=1 refuses CHAIN_FRAME_INVALID even with valid cp2-in-cp3 proof.
+log_checkpoint | d17-mut-log-reorg-unverified-prev-refuse | REFUSE CHAIN_FRAME_INVALID | draft.17 (verify_log_checkpoint L7943): Unverified reorg_prev_checkpoint tx refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d17-mut-log-reorg-bad-proof-refuse | REFUSE CHAIN_FRAME_INVALID | draft.17 (verify_log_checkpoint L7956): Invalid reorg_prev_checkpoints_proof refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d17-mut-log-reorg-equivocation-log-compromised-refuse | REFUSE LOG_COMPROMISED | draft.17 (verify_log_checkpoint L7968): Orphaned head checkpoint_state_id mismatch on winning fork closes log LOG_COMPROMISED.
+log_checkpoint | d17-mut-log-reorg-same-state-id-admit | ADMIT None | draft.17 (verify_log_checkpoint L7968): Orphaned head matching winning-fork checkpoint_state_id admits cleanly.
+log_checkpoint | d18-dec3-65th-stateful-handover-o1-admit | ADMIT None | draft.18 (D18-DEC-3): 65th stateful handover executes in O(1) via persisted terminal log-head without tripping the 64-hop cold stateless cap.
+log_checkpoint | d18-b08-cross-handover-predecessor-equivocation-compromised | REFUSE LOG_COMPROMISED | draft.18 (D18-B08): Predecessor checkpoint equivocation at seq==max_seq MUST be caught against FencedJournal even when verified with is_head=False during handov
+log_checkpoint | d19-dec1a-trusted-epoch-anchor-admit | ADMIT None | D19-DEC-1A: Cold 0x14 walk stops cleanly at pinned TrustedEpochAnchor (cp2) without requiring older pruned ancestry (cp1/genesis).
+log_checkpoint | d19-dec1a-trusted-epoch-anchor-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | D19-DEC-1A: Mismatched TrustedEpochAnchor.log_id cannot anchor cp3 and MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d19-dec1b-stateful-jump-missing-proof-refuse | REFUSE CHAIN_FRAME_INVALID | D19-DEC-1B: Stateful jump seq=3 > max_seq+1 (2) omitting reorg_prev_checkpoints_proof MUST refuse CHAIN_FRAME_INVALID (closes 2-hop withheld rewrite).
+log_fraud | d19-dec1b-mode4-cp-next-raw-hex-wire-dup-admit | ADMIT None | D19-DEC-1B: Mode 4 cp_next_raw_hex committing duplicate-key JSON (WIRE_DUPLICATE) on-chain proves LOG_COMPROMISED (eliminates wire-error fraud immunity).
+log_fraud | d19-dec1b-mode4-post-terminal-zombie-admit | ADMIT None | D19-DEC-1B: Mode 4 (4a) post-terminal zombie checkpoint appended after cp_prev.terminal=True proves LOG_COMPROMISED.
+log_checkpoint | d19-fix02-honest-same-seq-rbf-preserves-peaks-admit | ADMIT None | D19-FIX-02: Honest same-seq RBF (identical checkpoint_state_id) at seq=3 preserves authenticated checkpoints_peaks[] and cumulative_entries_count while updating
+notary_act | d19-mc1-tx-outputs-and-opreturn-hex-depth-refuse | REFUSE CHAIN_DEPTH_INSUFFICIENT | Transaction carrying both outputs['0'] SLNK OP_RETURN and redundant opreturn_hex prefers outputs[] without double-counting (reaches CHAIN_DEPTH_INSUFFICIENT ins
+log_checkpoint | d19-mc4-tea-issuer-reg-mismatch-handover-refuse | REFUSE CHAIN_FRAME_INVALID | TrustedEpochAnchor with matching issuer_name but mismatched issuer_registration must not anchor predecessor handover chain.
+artifact_ticket | d19-mc4-ticket-absent-overlap-predecessor-log-id-refuse | REFUSE TICKET_PROOF_INVALID | absent_notary_proofs[] overlapping a present handover notary's child log_id (in seen_present_all_lids) must refuse TICKET_PROOF_INVALID.
+artifact_ticket | d19-mc4-ticket-absent-handover-log-id-pinned-l1-admit | ADMIT None | Absent notary proof after L1->L2 handover with ap_item.log_id == policy L1 and head_checkpoint on L2 admits cleanly.
+log_checkpoint | d19-mc5-pred-tea-txid-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8331/8332: Predecessor entry checkpoint_txid mismatch against TrustedEpochAnchor refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-tea-log-id-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8332-8337: Isolated TrustedEpochAnchor predecessor field mismatch (log-id) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-tea-role-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8332-8337: Isolated TrustedEpochAnchor predecessor field mismatch (role) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-tea-terminal-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8332-8337: Isolated TrustedEpochAnchor predecessor field mismatch (terminal) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-tea-sid-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8332-8337: Isolated TrustedEpochAnchor predecessor field mismatch (sid) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-tea-denials-root-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8332-8337: Isolated TrustedEpochAnchor predecessor field mismatch (denials-root) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-tea-issuer-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8332-8337: Isolated TrustedEpochAnchor predecessor field mismatch (issuer) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-hop-seq4096-admit | ADMIT None | C5 L8371: Handover predecessor terminal checkpoint at exact seq == 4096 admits cleanly via persisted seq=4095 journal head.
+log_checkpoint | d19-mc5-pred-hop-eol-no-handover-pol-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8375/8376: EOL terminal predecessor lacking handover_next_policy MUST refuse CHAIN_FRAME_INVALID even with P2A vout 1.
+notary_act | d19-mc5-sri-cross-handover-journal-head-admit | ADMIT None | C5 L8576: Cross-handover StateRecordInclusion anchored via persisted predecessor _journal_head admits cleanly.
+notary_act | d19-mc5-sri-cross-handover-tea-admit | ADMIT None | D20-DEC-2 / C5: Cross-handover StateRecordInclusion & item anchored via policy-level TrustedEpochAnchor admits cleanly.
+notary_act | d19-mc5-sri-tea-sid-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | D20-DEC-2 / C5: StateRecordInclusion pointing to L1_cp1 whose sid != policy-level TrustedEpochAnchor (L1_cp2) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-peaks-non32-byte-refuse | REFUSE JOURNAL_LOST | C5 (D21-FIX-02): Corrupt journal log_head (missing checkpoints_root / non-32-byte checkpoints_peaks element) MUST refuse local JOURNAL_LOST rather than falsely 
+log_checkpoint | d19-mc5-utxo-vout-not-1-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8827: 0x14 continuation spending non-canonical vout=2 instead of vout=1 MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-cp-reorg-prev-wrong-lid-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L9213: Stateful jump reorg_prev_checkpoint from a different log_id (same role & seq) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-cp-reorg-prev-bad-proof-hashes-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L9238: Stateful jump reorg_prev_checkpoints_proof with valid leaf_index/tree_size but wrong hashes refuses CHAIN_FRAME_INVALID.
+log_fraud | d19-mc5-fraud-m4c-bad-prev-sid-admit | ADMIT None | C5 L10110: Mode 4c forged prev_checkpoint_id with matching seq=2 admits LOG_COMPROMISED fraud.
+log_fraud | d19-mc5-fraud-pred-no-target-cp-refuse | REFUSE WIRE_MEMBER | D20-DEC-1: Mode 4 cp_next_raw_hex omitting mandatory cp_prev/cp_prev_txid is schema-forbidden (WIRE_MEMBER).
+log_fraud | d19-mc5-fraud-m4b-seq4096-to-4097-admit | ADMIT None | C5 L9526/L10109/L10110: Mode 4b fraud cp_prev(seq=4096) -> cp_next(seq=4097 > 4096) admits LOG_COMPROMISED.
+log_fraud | d19-mc5-fraud-authcp-seq1-gen-bad-witness-refuse | REFUSE CHAIN_TX_CONSTRUCTION | C5 L9600: Mode 4 seq==1 fraud whose genesis_seal tx fails Witness Profile W refuses CHAIN_TX_CONSTRUCTION.
+log_fraud | d19-mc5-fraud-anc-same-txid-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8725: Mode 4 terminal zombie proof with cp_next_txid == cp_prev_txid refuses CHAIN_FRAME_INVALID.
+log_fraud | d19-mc5-fraud-anc-non-descendant-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8775: Mode 4 terminal zombie proof where cp_next_txid (cp3) does not descend from cp_prev_txid (cp4) refuses CHAIN_FRAME_INVALID.
+log_fraud | d19-mc5-fraud-recb-height-cross-log-no-inc-admit | ADMIT None | D20-FIX-31(a): Cross-handover absent->included forged-sig rec_b (cp_a in L1 seq=1, cp_b in L2 seq=2) without rec_b_inclusion MUST ADMIT LOG_COMPROMISED via full
+log_fraud | d19-mc5-fraud-target-sid-journal-head-admit | ADMIT None | C5 L9715/L9765 (or->and): Cross-handover fraud anchored against persisted _journal_head matches _checkpoint_state_id cleanly.
+log_fraud | d19-mc5-fraud-target-sid-tea-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L9765 (and->or): Unlinked L1_cp1 against _epoch_anchor (L1_cp2) with a_sid != tp_sid refuses CHAIN_FRAME_INVALID.
+log_fraud | d19-mc5-fraud-anc-cpr-on-epoch-anchor-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L9740: Supplying checkpoints_proof against _epoch_anchor lacking seq/checkpoints_root refuses CHAIN_FRAME_INVALID.
+log_fraud | d19-mc5-fraud-m3g-has-predecessor-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L9856/9857/10017: Genesis-mode illegal_reversion (no cp_a) on handover successor with predecessor_log_id refuses CHAIN_FRAME_INVALID.
+log_fraud | d19-mc5-fraud-m4raw-logseal-exact-hc-refuse | REFUSE CRED_ISSUER_CLOSED | C5 L10041/10042: Mode 4 cp_next_raw_hex at exact h_nr == freeze_hc (749990) refuses CRED_ISSUER_CLOSED.
+log_fraud | d19-mc5-fraud-m4raw-unlinked-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L10052: Mode 4 cp_next_raw_hex not spending cp_prev:1 refuses CHAIN_FRAME_INVALID.
+log_fraud | d19-mc5-fraud-m4raw-gen-bad-witness-refuse | REFUSE WIRE_MEMBER | D20-DEC-1: Bare genesis cp_next_raw_hex without cp_prev/cp_prev_txid is schema-forbidden (WIRE_MEMBER).
+notary_act | d19-mc5-lti-nonhead-jh-seq-mismatch-same-sid-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L10317 (and->or): Non-_epoch_anchor journal_head with atp.seq (2) != cp.seq (1) and matching sid still requires checkpoints_proof.
+log_checkpoint | d19-mc5-pred-tea-child-gen-op-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8320: Handover child genesis_seal_outpoint != (TrustedEpochAnchor.checkpoint_txid, 1) refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-tea-anc-tx-no-0x14-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8323: TrustedEpochAnchor tx missing 0x14 OP_RETURN on chain refuses CHAIN_FRAME_INVALID.
+log_checkpoint | d19-mc5-pred-first-denials-root-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | C5 L8487: Handover seq==1 predecessor_terminal_denials_root mismatching verified predecessor denials_root refuses CHAIN_FRAME_INVALID.
+log_fraud | d19-mc5-fraud-inv-chain-raw-hex-valid-cp-refuse | REFUSE CHAIN_FRAME_INVALID | D20-DEC-1: invalid_checkpoint_chain with cp_prev + cp_next_raw_hex decoding to a valid checkpoint refuses CHAIN_FRAME_INVALID (kills L9966 RR + WC).
+log_fraud | d20-dec1-mode4-bare-genesis-cp-next-raw-hex-refuse | REFUSE WIRE_MEMBER | D20-DEC-1: Mode 4 cp_next_raw_hex without authenticated cp_prev + cp_prev_txid is forbidden by schema (WIRE_MEMBER).
+log_fraud | d20-dec1-mode4-nonterminal-cp-prev-raw-hex-closes-l1-admit | ADMIT None | D20-DEC-1: Authenticated non-terminal cp_prev followed by malformed 0x14 cp_next_raw_hex closes L1 (LOG_COMPROMISED).
+log_fraud | d20-dec1-mode4-terminal-handover-raw-hex-cannot-close-l1-refuse | REFUSE CHAIN_FRAME_INVALID | D20-DEC-1: Malformed raw spend of terminal handover_next_vout MUST NEVER close honest terminated L1 (CHAIN_FRAME_INVALID).
+log_fraud | d20-dec1-mode4-terminal-handover-raw-hex-closes-l2-admit | ADMIT None | D20-DEC-1: Malformed raw spend of terminal handover_next_vout attributed to deterministic successor L2 closes L2 (LOG_COMPROMISED).
+log_checkpoint | d20-dec2-tea-nonterminal-handover-l1-to-l2-admit | ADMIT None | D20-DEC-2: Policy-pinned non-terminal TrustedEpochAnchor(L1, seq=1) verifies L1(seq=2, terminal) -> L2(seq=1) and propagates root_log_id=L1.
+log_checkpoint | d20-dec2-tea-terminal-handover-direct-l2-admit | ADMIT None | D20-DEC-2: Policy-pinned terminal handover TrustedEpochAnchor(L1, seq=2) authorizes L2(seq=1) directly and preserves root_log_id=L1.
+log_checkpoint | d20-dec2-tea-seq-alignment-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | D20-DEC-2: TrustedEpochAnchor with seq=5 MUST reject same-log cp(seq=2 <= anchor.seq) with CHAIN_FRAME_INVALID.
+log_checkpoint | d20-dec2-tea-unrelated-lineage-no-fallback-refuse | REFUSE CHAIN_FRAME_INVALID | D20-DEC-2: When policy pins TrustedEpochAnchor(L1), an unrelated log L_other MUST refuse CHAIN_FRAME_INVALID (no silent fallback).
+log_checkpoint | d20-dec2-tea-permanent-eol-exact-match-admit | ADMIT None | D20-DEC-2: Permanent EOL TrustedEpochAnchor (terminal=true, no handover_next_*) admits exact matching terminal checkpoint.
+log_checkpoint | d20-fix11-0x0b-log-seal-propagates-across-handover-l1-to-l2-refuse | REFUSE CRED_ISSUER_CLOSED | D20-FIX-11 (R19-10 H-01): Scoped 0x0b(role='log_seal', log_id=L1, h_c=749975) propagates across handover L1->L2 and refuses L2 checkpoint at h=749980 with CRED_
+log_fraud | d20-fix11-0x0b-log-seal-survives-name-expired-refuse | REFUSE CRED_ISSUER_CLOSED | D20-FIX-11 (R19-9 B-06): 0x0b(role='log_seal') freeze scan survives NAME_EXPIRED on the issuer's name, blocking post-freeze Mode 4 fraud.
+log_checkpoint | d20-fix10-reorg-seq-plus-1-cumulative-count-mismatch-refuse | REFUSE LOG_COMPROMISED | D20-FIX-10 (R19-10 H-05): Post-reorg seq==max_seq+1 checkpoint whose cumulative_entries_count mismatches ex_head.cumulative_entries_count + batch_count MUST ref
+log_checkpoint | d20-fix10-non-reorg-jump-count-reset-refuse | REFUSE LOG_COMPROMISED | D20-FIX-10 (R19-10 H-05): Non-reorg jump seq=1 -> seq=3 whose cumulative_entries_count < ex_head.cumulative_entries_count + batch_count MUST refuse LOG_COMPROMI
+log_checkpoint | d21-fix02-log-jump-with-consistency-proof-admit | ADMIT None | D21-FIX-02: Stateful jump seq=2 -> seq=4 with valid head_inclusion_proof AND RFC 9162 head_consistency_proof ADMITS.
+log_checkpoint | d21-fix02-log-jump-missing-consistency-proof-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-02: Stateful jump seq=2 -> seq=4 omitting head_consistency_proof refuses non-closing CHAIN_FRAME_INVALID (0 closures).
+log_checkpoint | d21-fix02-log-jump-bad-consistency-proof-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-02: Tampered off-chain head_consistency_proof MUST refuse non-closing CHAIN_FRAME_INVALID with 0 closures (blocks third-party DoS closing honest log).
+log_checkpoint | d21-fix02-log-seq-plus1-equivocated-checkpoints-root-compromised | REFUSE LOG_COMPROMISED | D21-FIX-02: Operator-signed consecutive seq+1 whose checkpoints_root diverges from tracked peaks MUST refuse LOG_COMPROMISED.
+log_checkpoint | d21-fix02-log-seq-plus1-after-empty-peaks-requires-consistency-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-02: seq+1 advance (4->5, non-power-of-2 prev_sz=3) after checkpoints_peaks==[] MUST require consistency proof -> CHAIN_FRAME_INVALID.
+log_checkpoint | d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit | ADMIT None | D21-FIX-02: seq+1 advance (4->5, prev_sz=3) after checkpoints_peaks==[] with valid head_inclusion_proof + head_consistency_proof ADMITS.
+log_checkpoint | d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit | ADMIT None | D21-FIX-02: Reorg catch-up jump seq=2 -> seq=4 with reorg_prev_checkpoints_proof + reorg_prev_consistency_proof ADMITS.
+log_fraud | d21-fix03-mode4-schema-valid-forged-sig-convicts-admit | ADMIT None | D21-FIX-03: Mode 4 cp_next_raw_hex carrying schema-valid checkpoint with forged BIP-340 signature MUST convict (ADMIT fraud).
+log_fraud | d21-fix03-mode4-schema-valid-lawful-successor-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-03: Mode 4 cp_next_raw_hex carrying a 100% lawful successor checkpoint MUST refuse CHAIN_FRAME_INVALID with 0 closures.
+log_checkpoint | d21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse | REFUSE CRED_ISSUER_CLOSED | D21-FIX-04: Multi-hop L0->L1->L2 with TEA on L1 (root_log_id=L0) MUST propagate 0x0b(log_seal, log_id=L0) freeze to L2 -> CRED_ISSUER_CLOSED.
+log_checkpoint | d21-fix04-tea-walk-must-encounter-anchor-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-04: Configured TrustedEpochAnchor for log_id MUST be encountered during UTXO walk (never silently bypassed to genesis).
+log_fraud | d21-fix05-mode3-post-hb-backdated-0x0b-non-convicting-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-05: Back-dated 0x0b(role) confirmed at 749999 > h_b (749998) MUST NOT convict Mode 3 -> CHAIN_FRAME_INVALID (0 closures).
+log_fraud | d21-fix05-mode3-pre-hb-0x0b-convicting-admit | ADMIT None | D21-FIX-05: 0x0b(role) confirmed at 749995 <= h_b (749998) with h_c <= h_b DOES convict Mode 3 -> ADMIT fraud.
+log_fraud | d21-fix06-mode3-cross-handover-l0-l1-l2-exact-delta-valid-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-06: Cross-handover L0->L1->L2 lawful transition (state_seq=2 == 1 + delta=1, matching prev_record_id) MUST refuse CHAIN_FRAME_INVALID.
+log_fraud | d21-fix06-mode3-cross-handover-l0-l1-l2-delta-plus1-fraud-admit | ADMIT None | D21-FIX-06: Cross-handover L0->L1->L2 transition exceeding delta (state_seq=3 > 1 + delta=1) proves illegal_reversion fraud (ADMIT).
+log_fraud | d21-fix07-mode4b-non-terminal-seq4096-convicts-admit | ADMIT None | D21-FIX-07 (M-13): Mode 4b non-terminal checkpoint at seq == 4096 MUST convict via invalid_checkpoint_chain (ADMIT).
+credential | d21-fix25-credential-risk-class1-3600s-admit | ADMIT None | D21-FIX-25 (M-20): verify_credential enforces Risk Class 1 freshness (exact tip age == 3600s ADMITS).
+credential | d21-fix25-credential-risk-class1-3601s-refuse | REFUSE CHAIN_TIP_STALE | D21-FIX-25 (M-20): verify_credential enforces Risk Class 1 freshness (tip age == 3601s > 3600s refuses CHAIN_TIP_STALE, NOT 5400s).
+artifact_ticket | d21-fix26-gatekeeper-global-deny-wins-over-pass-refuse | REFUSE ARTIFACT_POLICY_DENIED | D21-FIX-26 (R20-6 M-02): Global deny-wins MUST refuse ARTIFACT_POLICY_DENIED when notary B emits 'fail' even after notary A satisfies quorum with 'pass'.
+artifact_ticket | d21-fix26-gatekeeper-absent-notary-log-id-mismatch-refuse | REFUSE TICKET_PROOF_INVALID | D21-FIX-26 (R20-6 M-01): AbsentNotaryProof whose checkpoint log_id disagrees with TrustedNotaryPin.log_id MUST refuse TICKET_PROOF_INVALID.
+log_checkpoint | d21-fix28-log-consistency-first-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: Consistency proof with first != prev_sz MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d21-fix28-log-consistency-second-mismatch-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: Consistency proof with second != new_sz MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d21-fix28-log-reorg-jump-missing-consistency-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: Reorg catch-up jump seq=2 -> seq=4 missing reorg_prev_consistency_proof MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d21-fix28-log-freeze-exact-hc-allows-rollback-admit | ADMIT None | D21-FIX-28: Backdated 0x0b(log_seal, h_c == ex_head.confirmed_height) allows rollback verification of earlier cp1 (seq < max_seq) -> ADMIT.
+log_fraud | d21-fix28-m4raw-seq-gap | ADMIT None | D21-FIX-28: Mode 4 raw non-terminal single-field defect (seq-gap) convicts.
+log_fraud | d21-fix28-m4raw-prev-sid | ADMIT None | D21-FIX-28: Mode 4 raw non-terminal single-field defect (prev-sid) convicts.
+log_fraud | d21-fix28-m4raw-cum-count | ADMIT None | D21-FIX-28: Mode 4 raw non-terminal single-field defect (cum-count) convicts.
+log_fraud | d21-fix28-m4raw-ho-pred-lid | ADMIT None | D21-FIX-28: Mode 4 raw handover L0->L1 single-field defect (ho-pred-lid) convicts L1.
+log_fraud | d21-fix28-m4raw-ho-pred-dr | ADMIT None | D21-FIX-28: Mode 4 raw handover L0->L1 single-field defect (ho-pred-dr) convicts L1.
+log_fraud | d21-fix28-m4raw-ho-dr | ADMIT None | D21-FIX-28: Mode 4 raw handover L0->L1 single-field defect (ho-dr) convicts L1.
+log_fraud | d21-fix28-m4raw-ho-cr | ADMIT None | D21-FIX-28: Mode 4 raw handover L0->L1 single-field defect (ho-cr) convicts L1.
+log_fraud | d21-fix28-m4raw-ho-cum | ADMIT None | D21-FIX-28: Mode 4 raw handover L0->L1 single-field defect (ho-cum) convicts L1.
+log_fraud | d21-fix28-m4raw-zombie-forged-sig | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: Mode 4 zombie L0 with forged sig refuses CHAIN_FRAME_INVALID.
+log_fraud | d21-fix28-m4raw-zombie-l1-payload | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: Mode 4 zombie L0 carrying L1 log_id refuses CHAIN_FRAME_INVALID.
+log_fraud | d21-fix28-m4raw-zombie-perm-eol | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: Mode 4 zombie against permanent-EOL terminal cp_prev refuses CHAIN_FRAME_INVALID.
+log_fraud | d21-fix28-m4raw-missing-cp-prev-txid-refuse | REFUSE CRED_ANCHOR_MISSING | D21-FIX-28: Mode 4 raw with missing cp_prev_txid refuses CRED_ANCHOR_MISSING.
+log_fraud | d21-fix28-m4raw-bad-prev-vout1-spk-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: Mode 4 raw with mismatched cp_prev vout1 scriptPubKey refuses CHAIN_FRAME_INVALID.
+log_fraud | d21-fix28-m4struct-s1-batchroot | ADMIT None | D21-FIX-28: Structured Mode 4 (s1-batchroot) convicts.
+log_fraud | d21-fix28-m4struct-s2-seq-gap | ADMIT None | D21-FIX-28: Structured Mode 4 (s2-seq-gap) convicts.
+log_fraud | d21-fix28-m4struct-s2-seq-4097 | ADMIT None | D21-FIX-28: Structured Mode 4 (s2-seq-4097) convicts.
+log_fraud | d21-fix28-m4struct-s2-seq-4096-nt | ADMIT None | D21-FIX-28: Structured Mode 4 (s2-seq-4096-nt) convicts.
+log_fraud | d21-fix28-m4struct-s2-batchroot | ADMIT None | D21-FIX-28: Structured Mode 4 (s2-batchroot) convicts.
+log_fraud | d21-fix28-m3-delta2-exact-state-seq-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: Mode 3 non-adjacent delta=2 with state_seq_b == state_seq_a + delta (1 -> 3) is lawful -> REFUSE CHAIN_FRAME_INVALID.
+log_fraud | d21-fix28-m3-delta2-over-jump-admit | ADMIT None | D21-FIX-28: Mode 3 non-adjacent delta=2 with state_seq_b == state_seq_a + delta + 1 (1 -> 4) convicts.
+log_fraud | d21-fix28-m3-pop-genesis-admit | ADMIT None | D21-FIX-28: Mode 3 rec_b wrong pop-genesis convicts.
+log_fraud | d21-fix28-m3-pop-role-admit | ADMIT None | D21-FIX-28: Mode 3 rec_b wrong pop-role convicts.
+log_fraud | d21-fix28-m3-pop-lid-admit | ADMIT None | D21-FIX-28: Mode 3 rec_b wrong pop-lid convicts.
+log_fraud | d21-fix28-m3-pop-dkey-admit | ADMIT None | D21-FIX-28: Mode 3 rec_b wrong pop-dkey convicts.
+log_fraud | d21-fix28-m3-emp-genesis-admit | ADMIT None | D21-FIX-28: Mode 3 empty->populated emp-genesis convicts.
+log_fraud | d21-fix28-m3-emp-role-admit | ADMIT None | D21-FIX-28: Mode 3 empty->populated emp-role convicts.
+log_fraud | d21-fix28-m3-emp-lid-admit | ADMIT None | D21-FIX-28: Mode 3 empty->populated emp-lid convicts.
+log_fraud | d21-fix28-m3-emp-dkey-admit | ADMIT None | D21-FIX-28: Mode 3 empty->populated emp-dkey convicts.
+log_fraud | d21-fix28-m3-emp-issuer-admit | ADMIT None | D21-FIX-28: Mode 3 empty->populated emp-issuer convicts.
+log_fraud | d21-fix28-m3-emp-reinst-adj-admit | ADMIT None | D21-FIX-28: Mode 3 adjacent delta==1 empty->reinstatement(state_seq=2) convicts.
+log_checkpoint | d21-fix28-tea-root-equals-log-with-predecessor-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: TrustedEpochAnchor with predecessor_log_id set and root_log_id == log_id MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d21-fix28-tea-mismatched-log-id-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: TrustedEpochAnchor whose log_id disagrees with deterministic compute_log_id(...) MUST refuse CHAIN_FRAME_INVALID.
+log_checkpoint | d21-fix28-bnd-tea-seq-eq-cp-refuse | REFUSE CHAIN_FRAME_INVALID | D21-FIX-28: verify_log_checkpoint with p.seq == trusted_epoch_anchor.seq MUST refuse CHAIN_FRAME_INVALID (L10469).
+log_fraud | d21-fix28-bnd-fraud-tea-seq-eq-cp-a-admit | ADMIT None | D21-FIX-28: log_fraud with cp_a == trusted_epoch_anchor (seq 1 == seq 1) ADMITS cleanly (L11217 boundary).
+credential | d21-fix28-bnd-0x0b-break-at-exact-cred-height-refuse | REFUSE CRED_ISSUER_CLOSED | D21-FIX-28: 0x0b credential-break included at exact inc_h == h_cred (749900) MUST close the credential (L3585 boundary).
+log_fraud | d21-fix28-m3-gen-genesis-admit | ADMIT None | D21-FIX-28: Genesis Mode 3 (seq=1) illegal initial record (genesis) convicts (L11495-11501).
+log_fraud | d21-fix28-m3-gen-role-admit | ADMIT None | D21-FIX-28: Genesis Mode 3 (seq=1) illegal initial record (role) convicts (L11495-11501).
+log_fraud | d21-fix28-m3-gen-lid-admit | ADMIT None | D21-FIX-28: Genesis Mode 3 (seq=1) illegal initial record (lid) convicts (L11495-11501).
+log_fraud | d21-fix28-m3-gen-dkey-admit | ADMIT None | D21-FIX-28: Genesis Mode 3 (seq=1) illegal initial record (dkey) convicts (L11495-11501).
+log_fraud | d21-fix28-m3-gen-issuer-admit | ADMIT None | D21-FIX-28: Genesis Mode 3 (seq=1) illegal initial record (issuer) convicts (L11495-11501).
+log_fraud | d21-fix28-m3-gen-type-reinst-admit | ADMIT None | D21-FIX-28: Genesis Mode 3 (seq=1) illegal initial record (type-reinst) convicts (L11495-11501).
+log_fraud | d21-fix28-m3-gen-seq2-admit | ADMIT None | D21-FIX-28: Genesis Mode 3 (seq=1) illegal initial record (seq2) convicts (L11495-11501).
+163

@@ -1,0 +1,22 @@
+mode: strict=False adopt_reference_quirks=False
+generated rows: 3051
+generated sha256: 87f6020d35d893da27390e0eae2ec6b614021a4a4a66e94fe63adb67fa5c0119
+unlisted (no-row) subsections: {"wire-jcs-and-hashes.json": ["rules"]}
+undetermined notes: 2
+  UNDETERMINED trace-02-guardian-succession-assent.json trace-02#step-5 :: RUNNERS §6.2 says 'verdict ADMIT_WARD / ADMIT_AUTONOMOUS' and the vector branch has no expected_verdict field; the verdict cannot be derived from documented expected fields
+  UNDETERMINED trace-02-guardian-succession-assent.json trace-02#step-7 :: RUNNERS §6.2 says 'verdict ADMIT_WARD / ADMIT_AUTONOMOUS' and the vector branch has no expected_verdict field; the verdict cannot be derived from documented expected fields
+reference sha256: a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738
+byte-identical: False
+reference rows: 3050
+rows in reference but not generated (missing): 0
+rows generated but not in reference (extra): 1
+  EXTRA wire-jcs-and-hashes.json artifact_and_log_primitives.log_entry_digests#input_content_addr
+rows with value differences: 0
+ordering positions differing among common rows: 4
+  ORDER pos=2966 ref=('wire-jcs-and-hashes.json', 'device_signature_algorithms#owner_command_p256_low_s') gen=('wire-jcs-and-hashes.json', 'device_signature_algorithms#owner_command_fido2_eddsa')
+  ORDER pos=2967 ref=('wire-jcs-and-hashes.json', 'device_signature_algorithms#owner_command_ssh_ed25519') gen=('wire-jcs-and-hashes.json', 'device_signature_algorithms#owner_command_fido2_es256')
+  ORDER pos=2968 ref=('wire-jcs-and-hashes.json', 'device_signature_algorithms#owner_command_fido2_es256') gen=('wire-jcs-and-hashes.json', 'device_signature_algorithms#owner_command_p256_low_s')
+  ORDER pos=2969 ref=('wire-jcs-and-hashes.json', 'device_signature_algorithms#owner_command_fido2_eddsa') gen=('wire-jcs-and-hashes.json', 'device_signature_algorithms#owner_command_ssh_ed25519')
+first differing line: 2943
+  ref: {"id":"artifact_and_log_primitives.log_id_golden#0","ok":true,"refusal_code":"","suite":"wire-jcs-and-hashes.json","verdict":"PASS"}
+  gen: {"id":"artifact_and_log_primitives.log_entry_digests#input_content_addr","ok":true,"refusal_code":"","suite":"wire-jcs-and-hashes.json","verdict":"PASS"}

@@ -1,0 +1,29 @@
+metaschema schemas/card.schema.json: OK
+metaschema schemas/common.schema.json: OK
+metaschema schemas/contract.schema.json: OK
+metaschema schemas/credential.schema.json: OK
+metaschema schemas/grant.schema.json: OK
+metaschema schemas/guardian.schema.json: OK
+metaschema schemas/invocation.schema.json: OK
+metaschema schemas/log.schema.json: OK
+metaschema schemas/manifest.schema.json: OK
+metaschema schemas/name-value.schema.json: OK
+metaschema schemas/origin.schema.json: OK
+metaschema schemas/profile-agent.schema.json: OK
+metaschema schemas/profile-artifact.schema.json: OK
+metaschema schemas/profile-mail.schema.json: OK
+metaschema schemas/runner-contract.schema.json: OK
+metaschema conformance/schemas/chainview.schema.json: OK
+refusal-coverage-matrix.json vs RefusalMatrixDocument: 0 errors (5.0s)
+refusal-coverage-matrix.json vs root schema (oneOf): VALID
+security-conformance.json envelope (1 case) vs SecurityConformanceDocument: 0 errors
+security-conformance.json: 0/2648 cases invalid vs SecurityCase (0 errors) (141.0s)
+security total_cases field == len(cases): True (2648 vs 2648)
+runner-contract $defs with 'Document' suffix: ['RefusalMatrixDocument', 'SecurityConformanceDocument']
+wire-jcs-and-hashes.json: embedded positive {object,schema} pairs: 7 valid, 0 invalid; negative fixtures: 0 schema-valid, 0 schema-invalid
+ledger-scripts-and-opreturn.json: embedded positive {object,schema} pairs: 0 valid, 0 invalid; negative fixtures: 0 schema-valid, 0 schema-invalid
+constraints-and-schemas.json: embedded positive {object,schema} pairs: 0 valid, 0 invalid; negative fixtures: 3 schema-valid, 10 schema-invalid
+trace-01-mail-offline-revoke.json: embedded positive {object,schema} pairs: 18 valid, 0 invalid; negative fixtures: 0 schema-valid, 0 schema-invalid
+trace-02-guardian-succession-assent.json: embedded positive {object,schema} pairs: 17 valid, 0 invalid; negative fixtures: 0 schema-valid, 0 schema-invalid
+trace-03-delegation-pool-single-use.json: embedded positive {object,schema} pairs: 16 valid, 0 invalid; negative fixtures: 0 schema-valid, 0 schema-invalid
+trace-04-agent-guardian-intake.json: embedded positive {object,schema} pairs: 16 valid, 0 invalid; negative fixtures: 0 schema-valid, 0 schema-invalid

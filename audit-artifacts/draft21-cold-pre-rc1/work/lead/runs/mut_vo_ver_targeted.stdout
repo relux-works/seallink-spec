@@ -1,0 +1,122 @@
+Mutation audit [target=verifier, mode=all, strict_semantic=True, vectors_only=True] complete in 410.0s (3 workers): 309/423 killed (73.0%) | semantic_fail=309, exception=0, timeout=0, not_killed=114.
+  - boundary       :   20/  25 ( 80.0%) [semantic_fail=20, exception=0, timeout=0, survived=5]
+  - logic          :  149/ 176 ( 84.7%) [semantic_fail=149, exception=0, timeout=0, survived=27]
+  - refusal-return :   79/ 142 ( 55.6%) [semantic_fail=79, exception=0, timeout=0, survived=63]
+  - wrong-code     :   61/  80 ( 76.2%) [semantic_fail=61, exception=0, timeout=0, survived=19]
+
+Surviving / unkilled sites:
+  [verifier|boundary      |survived     ] L 9129 [_validate_trusted_epoch_anchor] <=-><                        | if isinstance(seq_v, bool) or not isinstance(seq_v, int) or not (1 <= seq_v <= self._MAX_0X14_SEQ):
+  [verifier|boundary      |survived     ] L 9673 [_authenticate_predecessor_chain] >=->>                        | if anc_f_hc is not None and any(ah >= anc_f_hc for ah in anc_confirmed_heights):
+  [verifier|boundary      |survived     ] L10469 [verify_log_checkpoint] <=-><                        | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+  [verifier|boundary      |survived     ] L11635 [_check_fraud_ancestry] >=->>                        | over_jump_inc = delta_inc is not None and delta_inc >= 0 and rbp["state_seq"] > rap["state_seq"] + delta_inc
+  [verifier|boundary      |survived     ] L11752 [_check_fraud_ancestry] <=-><                        | and np_r["seq"] <= self._MAX_0X14_SEQ
+  [verifier|logic         |survived     ] L 9136 [_validate_trusted_epoch_anchor] or->and                      | if not isinstance(iss_n_v, str) or not iss_n_v:
+  [verifier|logic         |survived     ] L 9173 [_validate_trusted_epoch_anchor] or->and                      | if term_v is True or isinstance(anchor["next_log_vout"], bool) or anchor["next_log_vout"] != 1 or not isinstan
+  [verifier|logic         |survived     ] L 9184 [_validate_trusted_epoch_anchor] or->and                      | if term_v is False or isinstance(anchor["handover_next_vout"], bool) or anchor["handover_next_vout"] != 1 or n
+  [verifier|logic         |survived     ] L 9421 [_authenticate_predecessor_chain] or->and                      | or pta_res["payload"]["terminal"] is not True
+  [verifier|logic         |survived     ] L 9602 [_authenticate_predecessor_chain] or->and                      | or ex_anc["terminal"] is not True
+  [verifier|logic         |survived     ] L 9603 [_authenticate_predecessor_chain] or->and                      | or ex_anc.get("issuer_name") != issuer_pin["name"]
+  [verifier|logic         |survived     ] L 9604 [_authenticate_predecessor_chain] or->and                      | or ex_anc.get("issuer_registration") != issuer_pin["registration"]
+  [verifier|logic         |survived     ] L 9729 [_authenticate_predecessor_chain] or->and                      | if first_pred_dr is None or (expected_first_denials_root is not None and first_pred_dr != expected_first_denia
+  [verifier|logic         |survived     ] L10274 [verify_log_checkpoint] or->and                      | if p["seq"] > self._MAX_0X14_SEQ or (p["seq"] == self._MAX_0X14_SEQ and p["terminal"] is not True):
+  [verifier|logic         |survived     ] L10469 [verify_log_checkpoint] or->and                      | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+  [verifier|logic         |survived     ] L10497 [verify_log_checkpoint] and->or                      | and cp_state_id == ex_state_id_chk
+  [verifier|logic         |survived     ] L11381 [_check_fraud_ancestry] and->or                      | if allow_same_seq and a_seq == b_seq and a_sid == sl.checkpoint_state_id(b_p):
+  [verifier|logic         |survived     ] L11421 [_check_fraud_ancestry] and->or                      | smt_omitted = "rec_b" not in f_res and "rec_b_raw_hex" not in f_res
+  [verifier|logic         |survived     ] L11430 [_check_fraud_ancestry] and->or                      | and rbp["genesis"] == self.pinned_genesis
+  [verifier|logic         |survived     ] L11431 [_check_fraud_ancestry] and->or                      | and rbp["role"] == role
+  [verifier|logic         |survived     ] L11432 [_check_fraud_ancestry] and->or                      | and rbp["log_id"] in valid_lids
+  [verifier|logic         |survived     ] L11433 [_check_fraud_ancestry] and->or                      | and rbp["denial_key"] == rp["denial_key"]
+  [verifier|logic         |survived     ] L11434 [_check_fraud_ancestry] and->or                      | and _same_actor_reg(rbp["issuer"], rp["issuer"])
+  [verifier|logic         |survived     ] L11500 [_check_fraud_ancestry] or->and                      | or rbp["type"] != "seallink-log-revocation/1"
+  [verifier|logic         |survived     ] L11573 [_check_fraud_ancestry] or->and                      | or over_jump_abs
+  [verifier|logic         |survived     ] L11574 [_check_fraud_ancestry] or->and                      | or (
+  [verifier|logic         |survived     ] L11576 [_check_fraud_ancestry] or->and                      | and (rbp["type"] != "seallink-log-revocation/1" or rbp["state_seq"] != 1)
+  [verifier|logic         |survived     ] L11608 [_check_fraud_ancestry] and->or                      | rev_ok = "rec_b" not in f_res and "rec_b_raw_hex" not in f_res
+  [verifier|logic         |survived     ] L11637 [_check_fraud_ancestry] or->and                      | if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:
+  [verifier|logic         |survived     ] L11637 [_check_fraud_ancestry] or->and                      | if not (struct_bad or rollback or broken_adj or over_jump_inc) and h_rb_chk is not None:
+  [verifier|logic         |survived     ] L11811 [_check_fraud_ancestry] or->and                      | or np_c["denials_root"] != np_c["predecessor_terminal_denials_root"]
+  [verifier|logic         |survived     ] L11840 [_check_fraud_ancestry] or->and                      | or (k == self._MAX_0X14_SEQ and np_c["terminal"] is not True)
+  [verifier|refusal-return|survived     ] L 9091 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9101 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9122 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9126 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9130 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9132 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9134 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9137 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9149 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9153 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9167 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9171 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9174 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9178 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9182 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9185 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9189 [_validate_trusted_epoch_anchor] return False                 | return False
+  [verifier|refusal-return|survived     ] L 9384 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9400 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err), {}
+  [verifier|refusal-return|survived     ] L 9429 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9431 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9434 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9442 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9445 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9499 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err2), {}
+  [verifier|refusal-return|survived     ] L 9551 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err3), {}
+  [verifier|refusal-return|survived     ] L 9575 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err4), {}
+  [verifier|refusal-return|survived     ] L 9606 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9635 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_cl_err5), {}
+  [verifier|refusal-return|survived     ] L 9657 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID          | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|refusal-return|survived     ] L 9672 [_authenticate_predecessor_chain] return (False, ...)          | return False, VerifierResult("REFUSE", anc_f_err), {}
+  [verifier|refusal-return|survived     ] L10278 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L10286 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", jerr)
+  [verifier|refusal-return|survived     ] L10295 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", anc_cl_cp)
+  [verifier|refusal-return|survived     ] L10322 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", i_err)
+  [verifier|refusal-return|survived     ] L10426 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10440 [verify_log_checkpoint] REFUSE(dynamic)              | return VerifierResult("REFUSE", freeze_err)
+  [verifier|refusal-return|survived     ] L10472 [verify_log_checkpoint] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10557 [_valid_consistency_proof] return False                 | return False
+  [verifier|refusal-return|survived     ] L10592 [_valid_consistency_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10638 [_valid_consistency_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10665 [_valid_consistency_proof] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10735 [_valid_consistency_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10753 [_valid_consistency_proof] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|refusal-return|survived     ] L10975 [verify_log_fraud] REFUSE(dynamic)              | return VerifierResult("REFUSE", obs_err)
+  [verifier|refusal-return|survived     ] L10978 [verify_log_fraud] REFUSE(dynamic)              | return VerifierResult("REFUSE", jerr)
+  [verifier|refusal-return|survived     ] L10990 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10993 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L10998 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11018 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11031 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11087 [verify_log_fraud] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11410 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", r_err)
+  [verifier|refusal-return|survived     ] L11450 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err2)
+  [verifier|refusal-return|survived     ] L11526 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err_g)
+  [verifier|refusal-return|survived     ] L11584 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err_abs)
+  [verifier|refusal-return|survived     ] L11640 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", nc_err)
+  [verifier|refusal-return|survived     ] L11650 [_check_fraud_ancestry] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11654 [_check_fraud_ancestry] CHAIN_FRAME_INVALID          | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|refusal-return|survived     ] L11668 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", e_p)
+  [verifier|refusal-return|survived     ] L11677 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", e_p)
+  [verifier|refusal-return|survived     ] L11734 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", raw_sig_err)
+  [verifier|refusal-return|survived     ] L11866 [_check_fraud_ancestry] REFUSE(dynamic)              | return VerifierResult("REFUSE", jw_err)
+  [verifier|wrong-code    |survived     ] L 9384 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9429 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9431 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9434 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9442 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9445 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9606 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L 9657 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+  [verifier|wrong-code    |survived     ] L10426 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10472 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10665 [_valid_consistency_proof] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10990 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10993 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L10998 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11018 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11031 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11087 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11650 [_check_fraud_ancestry] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+  [verifier|wrong-code    |survived     ] L11654 [_check_fraud_ancestry] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+exit=1
