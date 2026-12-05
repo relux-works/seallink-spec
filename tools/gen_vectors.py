@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.20.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.21.
 
 Produces nine executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json

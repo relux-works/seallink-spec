@@ -4,17 +4,18 @@ name: Deploy seallink.org
 # workflow_call from Release (strictly AFTER lint + 100% mutation_audit + publish)
 # or explicit workflow_dispatch so commits on main and unverified tags never mutate
 # already-published immutable /releases/<tag>/ endpoints.
-# Supply-chain isolation (D18-B13 / D19-FIX-19):
-#   1. ALLOWED_SIGNERS, speclint.py, build_bundle.py, build_site.py, and requirements-ci.txt
-#      are extracted strictly via `git show origin/main:...` into ${RUNNER_TEMP} (complete tag isolation).
+# Supply-chain isolation (D18-B13 / D19-FIX-19 / D21-FIX-30):
+#   1. ALLOWED_SIGNERS, speclint.py, verify_rc1_gate.py, build_bundle.py, build_site.py, and
+#      requirements-ci.txt are extracted strictly via `git show origin/main:...` into ${RUNNER_TEMP}
+#      (complete tag isolation; ZERO historical-tag code execution).
 #   2. Tag signature + embedded tag-name replay check + optional tag_commit TOCTOU pin + Tag<->$id equality.
 #   3. Build runs in a zero-secret job uploading an immutable site artifact;
-#      Cloudflare credentials exist ONLY in the separate `deploy` job.
+#      Cloudflare credentials exist ONLY in the separate `deploy` job bound to `environment: production`.
 on:
   workflow_call:
     inputs:
       version:
-        description: "Immutable release tag to publish (e.g. v1.0.0-draft.20)"
+        description: "Immutable release tag to publish (e.g. v1.0.0-draft.21)"
         required: true
         type: string
       tag_commit:
@@ -49,11 +50,11 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Stage trusted publisher/linter scripts, signers, and hash-pinned deps strictly from origin/main
+      - name: Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pinned deps strictly from origin/main
         run: |
           git fetch --no-tags origin main --depth=1
           mkdir -p "${RUNNER_TEMP}/trusted/tools"
-          for f in speclint.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do
+          for f in speclint.py verify_rc1_gate.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do
             git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}"
           done
           git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
@@ -137,56 +138,18 @@ jobs:
       - name: Install hash-pinned JSON Schema validator
         run: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
 
-      - name: Validate tagged specification using origin/main speclint (complete tag isolation, python3 -I)
+      - name: Validate tagged specification using origin/main speclint & unified verify_rc1_gate.py (complete tag isolation, D21-FIX-30)
         env:
           TAG: ${{ steps.ver.outputs.version }}
         run: |
-          SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --require-jsonschema --emit-ndjson /tmp/sl-ds-py.ndjson
-          # D20-DEC-10: Mirror fail-closed non-draft RC/Final Go + Rust parity gate on workflow_dispatch too!
-          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$ ]]; then
-            python3 -I - "${TAG}" /tmp/sl-ds-py.ndjson <<'PY'
-          import hashlib, json, pathlib, subprocess, sys
-          tag, py_ndjson_path = sys.argv[1], pathlib.Path(sys.argv[2])
-          mp = pathlib.Path("conformance/independent-verification.json")
-          if not mp.is_file():
-              raise SystemExit(f"ERROR: Non-draft tag {tag} requires {mp} proving independent Go + Rust clean-room conformance (D20-DEC-10)")
-          doc = json.loads(mp.read_text(encoding="utf-8"))
-          if doc.get("tag") != tag:
-              raise SystemExit(f"ERROR: independent-verification.json tag mismatch: {doc.get('tag')!r} != {tag!r}")
-          tracked = subprocess.check_output(
-              ["git", "ls-files", "-z", "spec/", "profiles/", "schemas/", "registry/", "conformance/schemas/", "conformance/traces-regtest/", "conformance/floor.json", "vectors/"],
-              text=False,
-          ).split(b"\x00")
-          pairs = []
-          for raw_rel in sorted(r.decode("utf-8") for r in tracked if r):
-              if raw_rel == "conformance/independent-verification.json":
-                  continue
-              fp = pathlib.Path(raw_rel)
-              if fp.is_file():
-                  pairs.append(f"{raw_rel}:{hashlib.sha256(fp.read_bytes()).hexdigest()}\n")
-          exp_tree_sha = hashlib.sha256("".join(pairs).encode("utf-8")).hexdigest()
-          if doc.get("normative_tree_sha256") != exp_tree_sha:
-              raise SystemExit(f"ERROR: independent-verification.json normative_tree_sha256 mismatch")
-          exp_suites = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(pathlib.Path("vectors").glob("*.json"))}
-          if doc.get("vector_suite_sha256") != exp_suites:
-              raise SystemExit("ERROR: independent-verification.json vector_suite_sha256 mismatch")
-          obs_p = pathlib.Path("conformance/traces-regtest/observed-traces.json")
-          if doc.get("live_traces_sha256") != hashlib.sha256(obs_p.read_bytes()).hexdigest():
-              raise SystemExit("ERROR: independent-verification.json live_traces_sha256 mismatch")
-          py_nd_bytes = py_ndjson_path.read_bytes()
-          py_nd_sha = hashlib.sha256(py_nd_bytes).hexdigest()
-          py_total = len(py_nd_bytes.splitlines())
-          impls = {r.get("language"): r for r in doc.get("implementations", []) if isinstance(r, dict)}
-          for lang in ("go", "rust"):
-              ent = impls.get(lang)
-              if not isinstance(ent, dict) or ent.get("status") != "pass":
-                  raise SystemExit(f"ERROR: independent-verification.json missing passing {lang} clean-room entry")
-              if ent.get("canonical_ndjson_sha256") != py_nd_sha or ent.get("total_cases") != py_total:
-                  raise SystemExit(f"ERROR: {lang} canonical NDJSON parity mismatch vs live Python")
-          print(f"OK: deploy-site RC/Final Go + Rust parity verified for {tag}.")
-          PY
-          fi
-          rm -f /tmp/sl-ds-py.ndjson
+          SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson"
+          python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
+            --skip-if-draft \
+            --tag "${TAG}" \
+            --ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson" \
+            --root . \
+            --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          rm -f "${RUNNER_TEMP}/sl-ds-py.ndjson"
 
       - name: Build static site, archived releases & live schema endpoints
         env:
@@ -213,6 +176,7 @@ jobs:
   deploy:
     name: Deploy seallink.org to Cloudflare Pages
     needs: [build]
+    environment: production
     runs-on: ubuntu-latest
     permissions:
       contents: read

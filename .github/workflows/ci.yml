@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -27,22 +29,28 @@ jobs:
 
       - name: Run specification consistency, schema, vector linter, and canonical NDJSON parity check
         run: |
-          python3 -I tools/speclint.py --require-jsonschema --emit-ndjson /tmp/sl-ci-full.ndjson
-          python3 -I tools/speclint.py --require-jsonschema --vectors-only --emit-ndjson /tmp/sl-ci-vo.ndjson
-          cmp -s /tmp/sl-ci-full.ndjson /tmp/sl-ci-vo.ndjson
-          sha256sum /tmp/sl-ci-full.ndjson
-          rm -f /tmp/sl-ci-full.ndjson /tmp/sl-ci-vo.ndjson
+          python3 -I tools/speclint.py --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ci-full.ndjson"
+          python3 -I tools/speclint.py --strict --require-jsonschema --vectors-only --emit-ndjson "${RUNNER_TEMP}/sl-ci-vo.ndjson"
+          cmp -s "${RUNNER_TEMP}/sl-ci-full.ndjson" "${RUNNER_TEMP}/sl-ci-vo.ndjson"
+          sha256sum "${RUNNER_TEMP}/sl-ci-full.ndjson"
+          rm -f "${RUNNER_TEMP}/sl-ci-full.ndjson" "${RUNNER_TEMP}/sl-ci-vo.ndjson"
 
-      - name: Verify two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42, D19-FIX-19)
+      - name: Verify real two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42 under python3 -P -s, D21-FIX-30)
         run: |
-          PYTHONHASHSEED=1 python3 -I tools/gen_vectors.py
-          sha256sum vectors/*.json > /tmp/sl-ci-seed1.sha
+          H1=$(PYTHONHASHSEED=1 python3 -P -s -c 'print(hash("seallink-seed-probe"))')
+          H42=$(PYTHONHASHSEED=42 python3 -P -s -c 'print(hash("seallink-seed-probe"))')
+          if [[ "${H1}" == "${H42}" ]]; then
+            echo "ERROR: PYTHONHASHSEED had no effect (H1=${H1} == H42=${H42})" >&2
+            exit 1
+          fi
+          PYTHONHASHSEED=1 python3 -P -s tools/gen_vectors.py
+          sha256sum vectors/*.json > "${RUNNER_TEMP}/sl-ci-seed1.sha"
           git diff --exit-code -- vectors/
-          PYTHONHASHSEED=42 python3 -I tools/gen_vectors.py
-          sha256sum vectors/*.json > /tmp/sl-ci-seed42.sha
-          diff -u /tmp/sl-ci-seed1.sha /tmp/sl-ci-seed42.sha
+          PYTHONHASHSEED=42 python3 -P -s tools/gen_vectors.py
+          sha256sum vectors/*.json > "${RUNNER_TEMP}/sl-ci-seed42.sha"
+          diff -u "${RUNNER_TEMP}/sl-ci-seed1.sha" "${RUNNER_TEMP}/sl-ci-seed42.sha"
           git diff --exit-code -- vectors/
-          rm -f /tmp/sl-ci-seed1.sha /tmp/sl-ci-seed42.sha
+          rm -f "${RUNNER_TEMP}/sl-ci-seed1.sha" "${RUNNER_TEMP}/sl-ci-seed42.sha"
 
       - name: Run offline Namecoin cold-observer RPC adapter self-test
         run: python3 -I tools/nc_rpc_adapter.py
@@ -58,12 +66,12 @@ jobs:
 
       - name: Smoke-test static documentation site build
         run: |
-          python3 -I tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out /tmp/seallink-site-smoke
-          if grep -qE '(^|[^0-9])0/90' /tmp/seallink-site-smoke/index.html; then
+          python3 -I tools/build_site.py --version "${GITHUB_SHA::7}" --archive-tags none --out "${RUNNER_TEMP}/seallink-site-smoke"
+          if grep -qE '(^|[^0-9])0/90' "${RUNNER_TEMP}/seallink-site-smoke/index.html"; then
             echo "ERROR: broken 0/90 metric rendered in smoke site" >&2
             exit 1
           fi
-          rm -rf /tmp/seallink-site-smoke
+          rm -rf "${RUNNER_TEMP}/seallink-site-smoke"
 
   mutation_audit:
     name: Mutation Audit (${{ matrix.target }} / ${{ matrix.mode }})
@@ -79,6 +87,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -111,6 +121,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
@@ -120,5 +132,64 @@ jobs:
       - name: Install hash-pinned JSON Schema validator
         run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
 
-      - name: Run ${{ matrix.target }} ${{ matrix.mode }} --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D20-DEC-10)
-        run: python3 -I tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --vectors-only
+      - name: Run ${{ matrix.target }} ${{ matrix.mode }} --vectors-only strict-semantic mutation audit (conformance/floor.json enforced, D21-FIX-28)
+        run: python3 -I tools/mutation_audit.py --target "${{ matrix.target }}" --mode "${{ matrix.mode }}" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-${{ matrix.target }}-${{ matrix.mode }}.json"
+
+      - name: Upload verifier vectors-only mode report for aggregate floor gate
+        if: matrix.target == 'verifier'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: vo-mut-verifier-${{ matrix.mode }}
+          path: ${{ runner.temp }}/vo-verifier-${{ matrix.mode }}.json
+          retention-days: 1
+
+  vectors_only_aggregate:
+    name: Portable Verifier Aggregate Floor Gate (>= 82.5%)
+    needs: [vectors_only_mutation_audit]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Download split portable verifier mutation reports
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: vo-mut-verifier-*
+          merge-multiple: true
+          path: ${{ runner.temp }}/vo-reports
+
+      - name: Enforce combined portable verifier kill floor from conformance/floor.json (D21-FIX-28 / R20-4 M-3)
+        run: |
+          python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
+          import json, pathlib, sys
+          rdir = pathlib.Path(sys.argv[1])
+          floor = json.loads(pathlib.Path("conformance/floor.json").read_text(encoding="utf-8"))
+          min_all = float(floor["mutation_min_kill_pct"]["vectors_only"]["verifier"]["all"])
+          min_sites = floor["mutation_min_sites"]["verifier"]
+          modes = ("refusal-return", "wrong-code", "boundary", "logic")
+          tot = killed = exc = to = 0
+          for m in modes:
+              p = rdir / f"vo-verifier-{m}.json"
+              if not p.is_file():
+                  raise SystemExit(f"ERROR: missing portable verifier report for mode {m!r}: {p}")
+              res = json.loads(p.read_text(encoding="utf-8"))["results"]
+              if len(res) < int(min_sites[m]):
+                  raise SystemExit(f"ERROR: mode {m} site count {len(res)} < floor {min_sites[m]}")
+              tot += len(res)
+              killed += sum(1 for r in res if r.get("killed"))
+              exc += sum(1 for r in res if r.get("outcome") == "exception")
+              to += sum(1 for r in res if r.get("outcome") == "timeout")
+          pct = 100.0 * killed / tot if tot else 0.0
+          if exc != 0 or to != 0:
+              raise SystemExit(f"ERROR: portable verifier aggregate had exc={exc}, timeout={to}")
+          if pct < min_all:
+              raise SystemExit(f"ERROR: combined portable verifier kill rate {pct:.2f}% ({killed}/{tot}) < floor {min_all:.2f}%")
+          print(f"OK: combined portable verifier --vectors-only kill rate = {pct:.2f}% ({killed}/{tot} >= {min_all:.2f}%, exc=0, timeout=0)")
+          PY

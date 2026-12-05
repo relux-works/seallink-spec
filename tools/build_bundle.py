@@ -95,14 +95,46 @@ def _normative_registry_files(root: Path = ROOT, *, allow_historical: bool = Fal
     for name in (actual if allow_historical else expected):
         p = reg_dir / name
         doc = json.loads(p.read_text(encoding="utf-8"))
-        if isinstance(doc, dict) and doc.get("status") == "exploratory-draft":
+        if not allow_historical and isinstance(doc, dict) and doc.get("status") == "exploratory-draft":
             raise RuntimeError(f"Exploratory draft registry forbidden inside normative registry/: {name}")
         files.append(p)
     return files
 
 
+def _assert_no_repo_symlinks(root: Path) -> None:
+    """D21-FIX-30 (R20-6 M-04): Reject symlinks across ALL repository content trees before reading or publishing."""
+    root_res = root.resolve()
+    wk = root / "well-known"
+    if wk.exists() or wk.is_symlink():
+        if wk.is_symlink():
+            raise RuntimeError(f"Symlink forbidden at well-known/: {wk}")
+        wk_res = wk.resolve()
+        for p in sorted(wk.rglob("*")):
+            if p.is_symlink():
+                raise RuntimeError(f"Symlink forbidden inside well-known/: {p}")
+            if not p.resolve().is_relative_to(wk_res):
+                raise RuntimeError(f"Path traversal outside well-known/: {p}")
+    for sub in ("spec", "profiles", "registry", "schemas", "conformance", "guides", "archive", "vectors", "decisions"):
+        d = root / sub
+        if d.is_symlink():
+            raise RuntimeError(f"Symlink forbidden at repository directory {sub}/: {d}")
+        if d.is_dir():
+            for p in sorted(d.rglob("*")):
+                if p.is_symlink():
+                    raise RuntimeError(f"Symlink forbidden inside repository content {sub}/: {p}")
+                if not p.resolve().is_relative_to(root_res):
+                    raise RuntimeError(f"Path traversal outside repository root in {sub}/: {p}")
+    for fname in ("CONFORMANCE.md", "OPEN-QUESTIONS.md", "SLIP-TEMPLATE.md", "CHANGELOG.md", "README.md", "LICENSE.md", "ALLOWED_SIGNERS"):
+        fp = root / fname
+        if fp.is_symlink():
+            raise RuntimeError(f"Symlink forbidden at repository file {fname}: {fp}")
+        if fp.exists() and not fp.resolve().is_relative_to(root_res):
+            raise RuntimeError(f"Path traversal outside repository root at {fname}: {fp}")
+
+
 def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries: bool = False) -> str:
     root = root.resolve()
+    _assert_no_repo_symlinks(root)
     spec_files = sorted((root / "spec").glob("SPEC-*.md"))
     profile_files = sorted((root / "profiles").glob("PROFILE-*.md"))
     governance_files = [
@@ -256,7 +288,7 @@ def build_bundle(version: str, root: Path = ROOT, *, allow_historical_registries
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build single-file SealLink specification Markdown bundle.")
     parser.add_argument("--root", type=Path, default=ROOT, help="Repository root directory")
-    parser.add_argument("--version", default="v1.0.0-draft.20", help="Release version label (e.g. v1.0.0-draft.20)")
+    parser.add_argument("--version", default="v1.0.0-draft.21", help="Release version label (e.g. v1.0.0-draft.21)")
     parser.add_argument("--out", help="Output path for bundled Markdown file")
     parser.add_argument("--sha256-out", help="Optional path to write SHA-256 checksum file")
     parser.add_argument("--check", action="store_true", help="Build twice independently in memory and verify non-empty byte-identical SHA-256 determinism (D19-FIX-19)")

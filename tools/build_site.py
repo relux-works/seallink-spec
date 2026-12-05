@@ -861,8 +861,7 @@ def _extract_archived_release(
                             "CONFORMANCE.md", "OPEN-QUESTIONS.md", "SLIP-TEMPLATE.md",
                             "CHANGELOG.md", "README.md", "LICENSE.md",
                         )
-                        if tag_verified_signed:
-                            allowed_prefixes = allowed_prefixes + ("tools/",)
+                        # D21-FIX-30 (R20-6 M-04, R20-7 H5, R20-8 M-05): NEVER extract or execute tools/ from historical tags!
                         if not member.name.startswith(allowed_prefixes) and member.name not in allowed_files:
                             continue
                         m_dest = (tmp_arch / member.name).resolve()
@@ -874,73 +873,35 @@ def _extract_archived_release(
                         m_dest.parent.mkdir(parents=True, exist_ok=True)
                         m_dest.write_bytes(m_f.read())
 
-                tag_bb = tmp_arch / "tools" / "build_bundle.py"
-                tag_bs = tmp_arch / "tools" / "build_site.py"
-                if tag_verified_signed and tag_bb.is_file():
-                    # Execute the SSH-verified tag's OWN build_bundle.py in isolated mode (-I) so historical .md digests NEVER mutate!
-                    subprocess.run(
-                        [
-                            sys.executable, "-I", str(tag_bb),
-                            "--version", tag,
-                            "--out", str(rel_dir / md_nm),
-                            "--sha256-out", str(rel_dir / f"{md_nm}.sha256"),
-                        ],
-                        cwd=str(tmp_arch),
-                        check=True,
-                        capture_output=True,
-                        text=True,
-                    )
-                    arch_md = (rel_dir / md_nm).read_text(encoding="utf-8")
-                else:
-                    arch_md = bb.build_bundle(tag, root=tmp_arch, allow_historical_registries=True)
-                    arch_md_b = arch_md.encode("utf-8")
-                    arch_md_sha = hashlib.sha256(arch_md_b).hexdigest()
-                    (rel_dir / md_nm).write_bytes(arch_md_b)
-                    (rel_dir / f"{md_nm}.sha256").write_text(f"{arch_md_sha}  {md_nm}\n", encoding="utf-8")
+                # Render historical archive strictly via trusted current build_bundle + build_site sanitizers
+                # (zero historical-tag code execution; for verbatim historical assets use --archived-assets-dir verified by SHA-256).
+                _ = tag_verified_signed
+                arch_md = bb.build_bundle(tag, root=tmp_arch, allow_historical_registries=True)
+                arch_md_b = arch_md.encode("utf-8")
+                arch_md_sha = hashlib.sha256(arch_md_b).hexdigest()
+                (rel_dir / md_nm).write_bytes(arch_md_b)
+                (rel_dir / f"{md_nm}.sha256").write_text(f"{arch_md_sha}  {md_nm}\n", encoding="utf-8")
 
-                # Preserve exact historical HTML digest for SSH-verified tags whose own build_site.py supports --archive-tags none!
-                built_html_from_tag = False
-                if tag_verified_signed and tag_bs.is_file() and "--archive-tags" in tag_bs.read_text(encoding="utf-8"):
-                    tmp_tag_site = (tmp_arch / "_tag_site_out").resolve()
-                    subprocess.run(
-                        [
-                            sys.executable, "-I", str(tag_bs),
-                            "--version", tag,
-                            "--archive-tags", "none",
-                            "--out", str(tmp_tag_site),
-                        ],
-                        cwd=str(tmp_arch),
-                        check=True,
-                        capture_output=True,
-                        text=True,
-                    )
-                    tag_html_src = tmp_tag_site / "releases" / tag / html_nm
-                    tag_html_sha_src = tmp_tag_site / "releases" / tag / f"{html_nm}.sha256"
-                    if tag_html_src.is_file() and tag_html_sha_src.is_file():
-                        shutil.copy2(tag_html_src, rel_dir / html_nm)
-                        shutil.copy2(tag_html_sha_src, rel_dir / f"{html_nm}.sha256")
-                        built_html_from_tag = True
-                if not built_html_from_tag:
-                    arch_body, arch_toc = markdown_to_html(arch_md, {})
-                    arch_banner = (
-                        '<div class="btn-row no-print" style="margin-bottom:12px;">'
-                        '<button class="btn btn-primary" onclick="window.print()" style="cursor:pointer;">Print / Save as PDF</button>'
-                        f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}">Download Single-File Markdown</a>'
-                        f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}.sha256">SHA-256 Checksum</a>'
-                        '</div>'
-                    )
-                    arch_html = render_page(
-                        f"SealLink Specification ({tag})",
-                        tag,
-                        arch_banner + arch_body,
-                        arch_toc,
-                        description=f"Archived standalone single-page HTML edition of the SealLink Protocol Specification ({tag}).",
-                        inline_css=True,
-                    )
-                    arch_html_b = arch_html.encode("utf-8")
-                    arch_html_sha = hashlib.sha256(arch_html_b).hexdigest()
-                    (rel_dir / html_nm).write_bytes(arch_html_b)
-                    (rel_dir / f"{html_nm}.sha256").write_text(f"{arch_html_sha}  {html_nm}\n", encoding="utf-8")
+                arch_body, arch_toc = markdown_to_html(arch_md, {})
+                arch_banner = (
+                    '<div class="btn-row no-print" style="margin-bottom:12px;">'
+                    '<button class="btn btn-primary" onclick="window.print()" style="cursor:pointer;">Print / Save as PDF</button>'
+                    f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}">Download Single-File Markdown</a>'
+                    f'<a class="btn" href="/releases/{html.escape(tag)}/{html.escape(md_nm)}.sha256">SHA-256 Checksum</a>'
+                    '</div>'
+                )
+                arch_html = render_page(
+                    f"SealLink Specification ({tag})",
+                    tag,
+                    arch_banner + arch_body,
+                    arch_toc,
+                    description=f"Archived standalone single-page HTML edition of the SealLink Protocol Specification ({tag}).",
+                    inline_css=True,
+                )
+                arch_html_b = arch_html.encode("utf-8")
+                arch_html_sha = hashlib.sha256(arch_html_b).hexdigest()
+                (rel_dir / html_nm).write_bytes(arch_html_b)
+                (rel_dir / f"{html_nm}.sha256").write_text(f"{arch_html_sha}  {html_nm}\n", encoding="utf-8")
             finally:
                 shutil.rmtree(tmp_arch, ignore_errors=True)
 
@@ -996,6 +957,7 @@ def build_site(
     root = root.resolve()
     _verify_tag_version_and_schema_ids(version, root)
     bb = _load_build_bundle(root)
+    bb._assert_no_repo_symlinks(root)
 
     if out_dir.exists():
         shutil.rmtree(out_dir)
@@ -1524,7 +1486,7 @@ def build_site(
 {f'''
 <h2 id="decisions">5. Architecture Decision Records (Non-Normative)</h2>
 <p style="color:var(--fg-muted);">
-  Permanent architectural memory across 20 drafts, 50+ adversarial audits, and 10+ clean-room Go/Rust ports — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
+  Permanent architectural memory across 21 drafts, 55+ adversarial audits, and 10+ clean-room Go/Rust ports — documenting what was chosen, what was rejected, accepted trade-offs, and <code>v2</code>/SLIP paths (<strong>excluded</strong> from normative release bundles).
 </p>
 <div class="grid-2">
   <div class="card">
@@ -1863,7 +1825,7 @@ def build_site(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Build static website & live schema host for seallink.org.")
-    parser.add_argument("--version", default="v1.0.0-draft.20", help="Release version label (e.g. v1.0.0-draft.20)")
+    parser.add_argument("--version", default="v1.0.0-draft.21", help="Release version label (e.g. v1.0.0-draft.21)")
     parser.add_argument("--root", default=str(ROOT), help="Repository root containing spec/, schemas/, registry/, vectors/, tools/")
     parser.add_argument("--out", default=None, help="Output directory for generated static site (default: <root>/site)")
     parser.add_argument(
