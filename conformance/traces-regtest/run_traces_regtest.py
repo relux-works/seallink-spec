@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0-draft.20.
+Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0-draft.21.
 
 Executes eight end-to-end SealLink protocol traces on two fresh loopback-only
 Namecoin Core 28 regtest nodes under strict standard policy (`-acceptnonstdtxn=0`,
@@ -240,17 +240,21 @@ def _bip143_sighash(
     seqs = b"".join(struct.pack("<I", i.get("sequence", 0xFFFFFFFD)) for i in inputs)
     outs = b"".join(struct.pack("<Q", val) + varint(len(spk)) + spk for val, spk in outputs)
     inp = inputs[in_idx]
+    base_sh = sighash_type & 0x1F
+    h_prevouts = b"\x00" * 32 if (sighash_type & 0x80) else dsha256(prevouts)
+    h_seqs = b"\x00" * 32 if ((sighash_type & 0x80) or base_sh in (0x02, 0x03)) else dsha256(seqs)
+    h_outs = b"\x00" * 32 if base_sh == 0x02 else dsha256(outs)
     preimage = (
         struct.pack("<I", version)
-        + dsha256(prevouts)
-        + dsha256(seqs)
+        + h_prevouts
+        + h_seqs
         + bytes.fromhex(inp["txid"])[::-1]
         + struct.pack("<I", inp["vout"])
         + varint(len(script_code))
         + script_code
         + struct.pack("<Q", value_sat)
         + struct.pack("<I", inp.get("sequence", 0xFFFFFFFD))
-        + dsha256(outs)
+        + h_outs
         + struct.pack("<I", locktime)
         + struct.pack("<I", sighash_type)
     )
@@ -280,9 +284,10 @@ def build_signed_tx(
         kind = inp["kind"]
         if kind == "p2wpkh":
             k = inp["signer"]
+            sh_t = int(inp.get("sighash_type", 0x01))
             sc = b"\x76\xa9\x14" + sl.hash160(k["comp_bytes"]) + b"\x88\xac"
-            sh = _bip143_sighash(version, inputs, outputs, locktime, idx, sc, inp["value_sat"])
-            sig = ecdsa_sign_der_low_s(sh, k["sk"])
+            sh = _bip143_sighash(version, inputs, outputs, locktime, idx, sc, inp["value_sat"], sighash_type=sh_t)
+            sig = ecdsa_sign_der_low_s(sh, k["sk"], sighash_type=sh_t)
             witnesses.append([sig, k["comp_bytes"]])
         elif kind == "p2wsh_multisig":
             ws = inp["witness_script"]
@@ -769,7 +774,7 @@ class RegtestCluster:
         for idx, nr in enumerate(new_recs):
             sp = nr["spec"]
             owner_kp = sp.get("owner_kp")
-            if owner_kp is None:
+            if owner_kp is None or sp.get("skip_auto_update"):
                 continue
             name = sp["name"]
             rec = out_map[name]
@@ -4121,19 +4126,30 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         f"Trace 07 D20-DEC-2 TEA seq mismatch expected CHAIN_FRAME_INVALID, got {r_tea_badseq}"
     )
 
-    # D20-DEC-9 / D20-FIX-15 live proof: Gatekeeper stateful skip-catchup seq=2 -> seq=4 via head_inclusion_proof!
-    # j_log_rep already persisted not_cp2 (seq=2) from Verdict 3 (tkt_ok @ ch1); skip seq=3 straight to terminal cp4 (seq=4)!
+    # D20-DEC-9 / D20-FIX-15 / D21-FIX-02 live proof: Gatekeeper stateful skip-catchup seq=2 -> seq=4 requires BOTH head_inclusion_proof AND RFC 9162 head_consistency_proof!
+    # j_log_rep already persisted not_cp2 (seq=2, tree_size=1) from Verdict 3 (tkt_ok @ ch1); skip seq=3 straight to terminal cp4 (seq=4, tree_size=3)!
     assert j_log_rep.log_heads[not_log_id]["max_seq"] == 2
+    r_cp4_nocons = v_art.verify_log_checkpoint(not_cp4, not_cp4_tx, ch3, journal=j_log_rep, head_inclusion_proof=sl.rfc9162_inclusion_proof(not_l3, 1))
+    assert (r_cp4_nocons.verdict, r_cp4_nocons.refusal_code) == ("REFUSE", "CHAIN_FRAME_INVALID"), (
+        f"Trace 07 D21-FIX-02 seq=2->4 jump without head_consistency_proof expected CHAIN_FRAME_INVALID, got {r_cp4_nocons}"
+    )
+    assert j_log_rep.log_heads[not_log_id]["max_seq"] == 2
+    not_cp2_to_4_cons = sl.rfc9162_consistency_proof(not_l3, 1, 3)
     tkt_rev_skip = copy.deepcopy(tkt_rev_rot)
     tkt_rev_skip["notarizations"][0]["head_inclusion_proof"] = sl.rfc9162_inclusion_proof(not_l3, 1)
+    tkt_rev_skip["notarizations"][0]["head_consistency_proof"] = not_cp2_to_4_cons
     r_gk_skip = v_art.verify_artifact_ticket(tkt_rev_skip, gk_pol, ch3, journal=j_log_rep)
     assert (r_gk_skip.verdict, r_gk_skip.refusal_code) == ("REFUSE", "ARTIFACT_POLICY_DENIED"), (
         f"Trace 07 D20-FIX-15 Gatekeeper skip-catchup seq=2->4 expected ARTIFACT_POLICY_DENIED, got {r_gk_skip}"
     )
     assert j_log_rep.log_heads[not_log_id]["max_seq"] == 2, "D20-FIX-15(b): Refused Gatekeeper ticket MUST NOT mutate log-head!"
-    r_cp4_skip = v_art.verify_log_checkpoint(not_cp4, not_cp4_tx, ch3, journal=j_log_rep, head_inclusion_proof=sl.rfc9162_inclusion_proof(not_l3, 1))
+    r_cp4_skip = v_art.verify_log_checkpoint(
+        not_cp4, not_cp4_tx, ch3, journal=j_log_rep,
+        head_inclusion_proof=sl.rfc9162_inclusion_proof(not_l3, 1),
+        head_consistency_proof=not_cp2_to_4_cons,
+    )
     assert r_cp4_skip.verdict == "ADMIT" and j_log_rep.log_heads[not_log_id]["max_seq"] == 4, (
-        f"Trace 07 D20-DEC-9 stateful checkpoint skip-catchup seq=2->4 expected ADMIT, got {r_cp4_skip}"
+        f"Trace 07 D21-FIX-02 stateful checkpoint skip-catchup seq=2->4 with RFC 9162 consistency proof expected ADMIT, got {r_cp4_skip}"
     )
 
     # 6. Extract a REAL MINED 4-STEP CHAINED Tier-2 SPV page (OP_NAME_FIRSTUPDATE -> OP_NAME_UPDATE -> P2WPKH->P2WSH 2-of-2 rotation -> P2WSH self-update + wire headers[] + 2-page cursor pagination) from Node B's 9-method rpcwhitelist!
@@ -4266,8 +4282,8 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         "next_cursor": {
             "entries_seen": 3, "height": rot1_spv["block_height"], "name": "id/t7-notary-1",
             "owner_policy": not_pol2, "registration": not_rec["registration"],
-            "registration_height": fu_spv["block_height"], "txid": rot_tx1, "vout": 0,
-            "writer_verified": False,
+            "registration_height": fu_spv["block_height"], "tip_value_validated": True,
+            "txid": rot_tx1, "vout": 0, "writer_verified": False,
         },
         "registration": not_rec["registration"],
         "type": "seallink-tier2-name-history/1",
@@ -5346,7 +5362,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     al_man_v1_ca = sl.content_addr(al_man_v1)
     cl.update_name_p2wpkh(al_rec, "id/t9-alice", al_own, {"link": {"grant": al_gr["xonly"]}, "m": {"h": al_man_v1_ca, "s": 1}})
 
-    f9 = cl.split_funding(26, each_sat=7_000_000)
+    f9 = cl.split_funding(34, each_sat=7_000_000)
     fi9 = 0
 
     # Mint 9.1 seals, row coins, and stop coins!
@@ -6065,6 +6081,177 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     assert st_o9["capacity"] == "autonomous" and st_o9["binding"]["name"] == "id/t9-reb-b1", f"Expected B_1 preserved, got {st_o9}"
     assert st_o9["voluntary_rebind_events"][-1]["outcome"] == "aborted_b2_invalid", f"Expected aborted_b2_invalid, got {st_o9['voluntary_rebind_events']}"
 
+    # ------------------------------------------------------------------------
+    # 9.6 Live D21-FIX-08: Consensus CNameScript non-canonical OP_DROP OP_DROP OP_DROP + non-UTF-8 inert update on nc28.0!
+    # ------------------------------------------------------------------------
+    cn_o, cn_g = kp("t9-cn-o"), kp("t9-cn-g")
+    cn_pol = {"kind": "key", "pk": cn_o["comp"]}
+    n_cn = cl.register_names_batch([
+        {"name": "id/t9-cnamescript", "owner_policy": cn_pol, "owner_kp": cn_o, "self_fund": True, "value_obj": {"link": {"grant": cn_g["xonly"]}}, "rand_label": "t9-cn"},
+    ])
+    cn_rec = n_cn["id/t9-cnamescript"]
+    # Build consensus-valid OP_NAME_UPDATE with non-canonical OP_DROP OP_DROP OP_DROP (0x75 0x75 0x75) + non-UTF-8 value bytes,
+    # signed with SIGHASH_NONE (0x02) so it is non-owner-authored & inert without breaking custody!
+    cn_name_b = b"id/t9-cnamescript"
+    cn_nonutf8_val = b"\xff\xfe\x00inert-non-utf8"
+    cn_noncanon_spk = (
+        bytes([0x53])
+        + bytes([len(cn_name_b)]) + cn_name_b
+        + bytes([len(cn_nonutf8_val)]) + cn_nonutf8_val
+        + b"\x75\x75\x75"
+        + cn_o["p2wpkh_spk"]
+    )
+    assert sl.parse_name_output_raw(cn_noncanon_spk)["value_bytes"] == cn_nonutf8_val
+    cn_inert_tx, cn_inert_raw = build_signed_tx(
+        [
+            {"txid": cn_rec["current_txid"], "vout": cn_rec["current_vout"], "value_sat": MIN_NAME_SAT, "kind": "p2wpkh", "signer": cn_o, "sighash_type": 0x02},
+            f9[fi9],
+        ],
+        [(MIN_NAME_SAT, cn_noncanon_spk), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        version=NAMECOIN_TX_VERSION,
+    )
+    fi9 += 1
+    cl.mine_raw_txs([cn_inert_raw], txids=[cn_inert_tx])
+    cn_rec["current_txid"] = cn_inert_tx
+    cn_rec["current_vout"] = 0
+    # Follow with clean owner-authored canonical update restoring tip!
+    cn_clean_tx, _ = cl.update_name_p2wpkh(cn_rec, "id/t9-cnamescript", cn_o, {"link": {"grant": cn_g["xonly"]}})
+    ch_cn_dict = cl.new_cold_observer().build_chain_view(extra_names=["id/t9-cnamescript"])
+    ch_cn_err = _validate_chainview_snapshot(ch_cn_dict)
+    assert ch_cn_err is None, f"Trace 09 D21-FIX-08 ChainViewSnapshot schema failed: {ch_cn_err}"
+    cn_lin = ch_cn_dict["names"]["id/t9-cnamescript"]
+    assert not cn_lin.get("history_truncated") and len(cn_lin["updates"]) == 4, (
+        f"Trace 09 D21-FIX-08 expected complete 4-update lineage without truncation, got {cn_lin}"
+    )
+    assert cn_lin["updates"][2]["txid"] == cn_inert_tx and cn_lin["updates"][2]["output_script_hex"] == cn_noncanon_spk.hex(), (
+        f"Trace 09 D21-FIX-08 expected non-canonical DROP*3 + non-UTF-8 inert update preserved verbatim, got {cn_lin['updates'][2]}"
+    )
+    assert sl.parse_name_output_raw(bytes.fromhex(cn_lin["updates"][2]["output_script_hex"]))["value_bytes"] == cn_nonutf8_val
+    cn_res, cn_err = v_o9.resolve_name("id/t9-cnamescript", sv.ChainView(ch_cn_dict), expected_owner_policy=cn_pol)
+    assert cn_err is None and cn_res is not None and cn_res["_value_obj"]["link"]["grant"] == cn_g["xonly"], (
+        f"Trace 09 D21-FIX-08 resolve_name expected ADMIT after inert non-UTF-8/OP_DROP*3 update, got ({cn_res}, {cn_err})"
+    )
+
+    # ------------------------------------------------------------------------
+    # 9.7 Live D21-FIX-13: Unspent self-funded P2WSH 2-of-2 B_1 & unspent self-funded 0x0c B_2 witness owner_policy recovery on nc28.0!
+    # ------------------------------------------------------------------------
+    sf_b1_k1, sf_b1_k2, sf_b1_g = kp("t9-sf-b1-k1"), kp("t9-sf-b1-k2"), kp("t9-sf-b1-g")
+    sf_b2_o, sf_bs_k, sf_st_k = kp("t9-sf-b2-o"), kp("t9-sf-bs"), kp("t9-sf-st")
+    sf_rd, sf_ra = kp("t9-sf-rd"), kp("t9-sf-ra")
+    sf_b1_ms_pol = {"kind": "multisig", "m": 2, "pks": sorted([sf_b1_k1["comp"], sf_b1_k2["comp"]])}
+    sf_b2_pol = {"kind": "key", "pk": sf_b2_o["comp"]}
+    sf_rec_pol = {"kind": "multisig", "m": 2, "pks": sorted([sf_rd["comp"], sf_ra["comp"]])}
+    sf_rec_spk, sf_rec_ws = sl.compile_script_policy(sf_rec_pol)
+    assert sf_rec_ws is not None
+    sf_seals_tx, sf_seals_raw = build_signed_tx(
+        [f9[fi9]],
+        [
+            (SEAL_SAT, sf_bs_k["p2wpkh_spk"]),
+            (SEAL_SAT, sf_st_k["p2wpkh_spk"]),
+            (SEAL_SAT, sf_rec_spk),
+            (f9[fi9]["value_sat"] - 3 * SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"]),
+        ],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(sf_seals_raw)
+    cl.mine(1)
+    # Register a fresh origin issuer id/t9-sf-oreg (since id/t9-origin-reg expired during section 9.5's 144-block loop!)
+    r9s_own, r9s_cred = kp("t9-sf-reg-own"), kp("t9-sf-reg-cred")
+    r9s_pol = {"kind": "key", "pk": r9s_own["comp"]}
+    n_r9s = cl.register_names_batch([
+        {"name": "id/t9-sf-oreg", "owner_policy": r9s_pol, "owner_kp": r9s_own, "self_fund": True, "value_obj": {"link": {"cred": r9s_cred["xonly"]}}, "rand_label": "t9-sforeg"},
+    ])
+    r9s_pin = {"name": "id/t9-sf-oreg", "owner_policy": r9s_pol, "registration": n_r9s["id/t9-sf-oreg"]["registration"]}
+    r9s_iss = {**r9s_pin, "role_policy": {"m": 1, "pks": [r9s_cred["xonly"]]}}
+    orig9s_p = {
+        "binding_seal": {"script_policy": {"kind": "key", "pk": sf_bs_k["comp"]}, "txid": sf_seals_tx, "vout": 0},
+        "claims": {"intended_name": "id/t9-sf-b1", "intended_owner_policy": sf_b1_ms_pol},
+        "genesis": cl.genesis_hash, "issuer": r9s_iss,
+        "name_recovery": {
+            "arbiter_pk": sf_ra["comp"], "delay_blocks": 144, "disposer_pk": sf_rd["comp"],
+            "mode": "dual_party_delayed",
+            "recovery_seal": {"script_policy": sf_rec_pol, "txid": sf_seals_tx, "vout": 2},
+        },
+        "network": "regtest", "origin_class": "person", "request_sha256": sl.sha256(b"t9-orig9s-req").hex(),
+        "status_seal": {"script_policy": {"kind": "key", "pk": sf_st_k["comp"]}, "txid": sf_seals_tx, "vout": 1},
+        "subject_initial_key": sf_b1_g["xonly"], "type": "seallink-origin/1",
+    }
+    orig9s_env = sl.sign_envelope(orig9s_p, [r9s_cred["sk"]])
+    oid9s = sl.object_id(orig9s_p)
+    o9s_anc_tx, o9s_anc_raw = build_signed_tx(
+        [f9[fi9]], [(0, op_return_spk(0x09, sl.content_addr(orig9s_env))), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])]
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(o9s_anc_raw)
+    cl.mine(1)
+    # Register BOTH id/t9-sf-b1 (self-funded P2WSH 2-of-2) and id/t9-sf-b2 (self-funded P2WPKH) with ZERO subsequent NAME_UPDATEs (100% UNSPENT)!
+    n_sf9 = cl.register_names_batch([
+        {"name": "id/t9-sf-b1", "owner_policy": sf_b1_ms_pol, "owner_signers": [sf_b1_k1, sf_b1_k2], "self_fund": True, "value_obj": {"link": {"grant": sf_b1_g["xonly"], "origin": oid9s}}, "rand_label": "t9-sfb1"},
+        {"name": "id/t9-sf-b2", "owner_policy": sf_b2_pol, "owner_kp": sf_b2_o, "self_fund": True, "skip_auto_update": True, "value_obj": {"link": {"origin": oid9s}}, "rand_label": "t9-sfb2"},
+    ])
+    sf_b1_obj = {
+        "binding_mode": "initial", "genesis": cl.genesis_hash, "name": "id/t9-sf-b1", "network": "regtest",
+        "origin_id": oid9s, "owner_policy": sf_b1_ms_pol, "registration": n_sf9["id/t9-sf-b1"]["registration"],
+        "seq": 1, "type": "seallink-name-binding/1",
+    }
+    sf_b1_id = sl.object_id(sf_b1_obj)
+    sf_0c_b1_tx, sf_0c_b1_raw = build_signed_tx(
+        [{"txid": sf_seals_tx, "vout": 0, "value_sat": SEAL_SAT, "kind": "p2wpkh", "signer": sf_bs_k}, f9[fi9]],
+        [(0, encode_0c_spk(sf_b1_obj)), (f9[fi9]["value_sat"] + SEAL_SAT - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(sf_0c_b1_raw)
+    cl.mine(1)
+    v_o9s = sv.Tier1Verifier(
+        pinned_network="regtest", pinned_genesis=cl.genesis_hash, operator_min_depth=1,
+        trusted_origin_issuer_pins=[{"name": r9s_pin["name"], "registration": r9s_pin["registration"]}], require_jsonschema=True, require_observation_bracket=True,
+    )
+    # First verify unspent self-funded P2WSH 2-of-2 B_1 cold -> ADMIT_AUTONOMOUS!
+    ob9s_pre = {
+        "name_binding": sf_b1_obj, "name_binding_txid": sf_0c_b1_tx,
+        "origin": orig9s_env, "origin_anchor_txid": o9s_anc_tx,
+        "recovery_bindings": [], "voluntary_rebind_bindings": [],
+    }
+    ch_9s_pre_dict = cl.new_cold_observer().build_chain_view(wire_objects=[ob9s_pre])
+    assert _validate_chainview_snapshot(ch_9s_pre_dict) is None
+    assert len(ch_9s_pre_dict["names"]["id/t9-sf-b1"]["updates"]) == 1 and ch_9s_pre_dict["names"]["id/t9-sf-b1"]["updates"][0]["owner_policy"] == sf_b1_ms_pol, (
+        f"Trace 09 D21-FIX-13 unspent self-funded P2WSH 2-of-2 B_1 must derive concrete owner_policy from NAME_NEW witness, got {ch_9s_pre_dict['names']['id/t9-sf-b1']['updates']}"
+    )
+    st_9s_pre, err_9s_pre = v_o9s.verify_origin_and_status(ob9s_pre, sv.ChainView(ch_9s_pre_dict))
+    assert err_9s_pre is None and st_9s_pre is not None and st_9s_pre["capacity"] == "autonomous" and st_9s_pre["binding"]["name"] == "id/t9-sf-b1", (
+        f"Trace 09 D21-FIX-13 unspent self-funded P2WSH 2-of-2 B_1 expected ADMIT_AUTONOMOUS, got ({st_9s_pre}, {err_9s_pre})"
+    )
+    # Now spend recovery_seal with 78B 0x0c targeting 100% UNSPENT self-funded id/t9-sf-b2 -> witness derives concrete owner_policy & origin freezes RECOVERY_FORBIDDEN (never ORIGIN_STATUS_INCOMPLETE)!
+    sf_b2_obj = {
+        "binding_mode": "recovery", "genesis": cl.genesis_hash, "name": "id/t9-sf-b2", "network": "regtest",
+        "next_recovery_policy": sf_rec_pol, "next_recovery_vout": 0,
+        "origin_id": oid9s, "owner_policy": sf_b2_pol, "registration": n_sf9["id/t9-sf-b2"]["registration"],
+        "seq": 2, "supersedes_binding_id": sf_b1_id, "type": "seallink-name-binding/1",
+    }
+    sf_0c_b2_tx, sf_0c_b2_raw = build_signed_tx(
+        [{"txid": sf_seals_tx, "vout": 2, "value_sat": SEAL_SAT, "kind": "p2wsh_multisig", "witness_script": sf_rec_ws, "signers": [sf_rd, sf_ra]}, f9[fi9]],
+        [(SEAL_SAT, sf_rec_spk), (0, encode_0c_spk(sf_b2_obj)), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+    )
+    fi9 += 1
+    cl.broadcast_and_wait_peer(sf_0c_b2_raw)
+    cl.mine(1)
+    ob9s = {
+        "name_binding": sf_b1_obj, "name_binding_txid": sf_0c_b1_tx,
+        "origin": orig9s_env, "origin_anchor_txid": o9s_anc_tx,
+        "recovery_bindings": [sf_b2_obj], "voluntary_rebind_bindings": [],
+    }
+    ch_9s_dict = cl.new_cold_observer().build_chain_view(wire_objects=[ob9s])
+    ch_9s_err = _validate_chainview_snapshot(ch_9s_dict)
+    assert ch_9s_err is None, f"Trace 09 D21-FIX-13 ChainViewSnapshot schema failed: {ch_9s_err}"
+    assert len(ch_9s_dict["names"]["id/t9-sf-b1"]["updates"]) == 1 and ch_9s_dict["names"]["id/t9-sf-b1"]["updates"][0]["owner_policy"] == sf_b1_ms_pol
+    assert len(ch_9s_dict["names"]["id/t9-sf-b2"]["updates"]) == 1 and ch_9s_dict["names"]["id/t9-sf-b2"]["updates"][0]["owner_policy"] == sf_b2_pol, (
+        f"Trace 09 D21-FIX-13 unspent self-funded B_2 must derive concrete owner_policy from NAME_NEW witness, got {ch_9s_dict['names']['id/t9-sf-b2']['updates']}"
+    )
+    st_9s, err_9s = v_o9s.verify_origin_and_status(ob9s, sv.ChainView(ch_9s_dict))
+    assert st_9s is None and err_9s == "RECOVERY_FORBIDDEN", (
+        f"Trace 09 D21-FIX-13 pending 0x0c recovery targeting unspent self-funded B_2 expected RECOVERY_FORBIDDEN, got ({st_9s}, {err_9s})"
+    )
+
     return {
         "cold_observer_adapter": "tools/nc_rpc_adapter.py:ColdNamecoinObserver",
         "batch_0x02_txid": batch02_tx,
@@ -6110,6 +6297,8 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
             "live_service_migration_wrong_label_refused": {"verdict": r_mig_badlbl.verdict, "refusal_code": r_mig_badlbl.refusal_code},
             "live_service_migration_activate_admit": {"verdict": r_mig_act.verdict},
             "live_0x13_aborted_b2_invalid_preserves_b1": {"verdict": "ADMIT_AUTONOMOUS", "active_name": st_o9["binding"]["name"], "rebind_outcome": st_o9["voluntary_rebind_events"][-1]["outcome"]},
+            "d21_fix08_live_cnamescript_noncanon_drop3_nonutf8_inert": {"verdict": "ADMIT", "history_truncated": bool(cn_lin.get("history_truncated", False)), "inert_txid": cn_inert_tx, "clean_txid": cn_clean_tx, "updates_count": len(cn_lin["updates"])},
+            "d21_fix13_live_unspent_self_funded_p2wsh_b1_and_b2_witness": {"b1_pre_verdict": "ADMIT_AUTONOMOUS", "b1_derived_kind": ch_9s_dict["names"]["id/t9-sf-b1"]["updates"][0]["owner_policy"]["kind"], "b2_derived_kind": ch_9s_dict["names"]["id/t9-sf-b2"]["updates"][0]["owner_policy"]["kind"], "b2_pending_0x0c_refusal": err_9s},
         },
     }
 
@@ -6389,7 +6578,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             got_h = hashlib.sha256(fpath.read_bytes()).hexdigest()
             assert got_h == exp_h, f"SHA256SUMS mismatch for {fname}: expected {exp_h}, got {got_h}"
         obs_doc = json.loads(obs_path.read_text(encoding="utf-8"))
-        assert obs_doc.get("spec_version") == "1.0.0-draft.20", f"Stale spec_version in observed-traces.json: {obs_doc.get('spec_version')!r}"
+        assert obs_doc.get("spec_version") == "1.0.0-draft.21", f"Stale spec_version in observed-traces.json: {obs_doc.get('spec_version')!r}"
         exp_art = _collect_artifact_hashes()
         got_art = obs_doc.get("artifact_sha256")
         assert got_art == exp_art, (
@@ -6510,7 +6699,7 @@ def _scan_node_b_opreturn_provenance(cl: RegtestCluster) -> tuple[list[str], dic
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Execute all 9 SealLink v1.0.0-draft.20 traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
+    ap = argparse.ArgumentParser(description="Execute all 9 SealLink v1.0.0-draft.21 traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
     ap.add_argument("--self-check", action="store_true", help="Run offline AST, refusal-code, schema, Trace 01/08 verifier, and provenance self-check without requiring namecoind")
     ap.add_argument("--skip-artifact-check", action="store_true", help="With --self-check, skip SHA256SUMS and observed-traces.json artifact_sha256 verification (for pre-regeneration dry-runs)")
     ap.add_argument("--bin-dir", type=Path, help="Directory containing nc28.0 namecoind and namecoin-cli")
@@ -6546,7 +6735,7 @@ def main() -> int:
         )
         report = {
             "suite": "seallink-nc28-live-traces-regtest",
-            "spec_version": "1.0.0-draft.20",
+            "spec_version": "1.0.0-draft.21",
             "artifact_sha256": _collect_artifact_hashes(),
             "live_opreturn_actions_covered": live_actions_covered,
             "live_opreturn_actions_count": len(live_actions_covered),
