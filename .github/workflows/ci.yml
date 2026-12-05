@@ -144,7 +144,7 @@ jobs:
           retention-days: 1
 
   vectors_only_aggregate:
-    name: Portable Verifier Aggregate Floor Gate (>= 82.5%)
+    name: Portable Verifier Aggregate Floor Gate (>= 83.0%)
     needs: [vectors_only_mutation_audit]
     runs-on: ubuntu-latest
     steps:

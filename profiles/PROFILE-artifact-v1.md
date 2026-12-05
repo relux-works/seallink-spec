@@ -1,6 +1,6 @@
 # PROFILE-artifact-v1: Decentralized Artifact Notarization, Release Verification & Tier-2 SPV Gatekeeper
 
-- **Version:** `1.0.0-draft.21`
+- **Version:** `1.0.0-draft.22`
 - **Status:** `decided` (optional conformance module `artifact-notarization`)
 - **Evidence / Maturity:** `vectors` (`vectors/security-conformance.json`, `vectors/refusal-coverage-matrix.json`, `conformance/traces-regtest/`)
 - **Optional Module Tag (`CONFORMANCE.md §1.1`):** `artifact-notarization`

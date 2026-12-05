@@ -1,6 +1,6 @@
 # PROFILE-domain-binding-v1: Channel 2 HTTPS `.well-known`, `.bit` (`d/`), and DNSSEC Domain Binding
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.21`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.22`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate profile for **`OQ-004`** (`OPEN-QUESTIONS.md`, `SPEC-03 §4` `SL-IDEN-009`; `OQ-004` remains `open` until a formal SLIP passes review).
 - **Core Primitives Used:** `SPEC-03 §4` (4-channel non-exclusive cascade, `registry/locator-schemes.json` SSOT SSRF & `well_known_max_redirects = 0` protection), `SPEC-03 §3.1` (unified `seallink-set-head/1` depth-20 `sets.certs`, `link.grant`-signed `transport-binding` `https-tls-spki`), `SPEC-02` (Namecoin `d/` namespace).
 

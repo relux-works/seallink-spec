@@ -1,10 +1,10 @@
 # SealLink Architecture Decision Records (ADR)
 
-- **Baseline Specification:** `1.0.0-draft.21`
+- **Baseline Specification:** `1.0.0-draft.22`
 - **Status:** **Informative (Non-Normative)** — excluded from the normative release bundle (`tools/build_bundle.py`) and from `spec/`, `schemas/`, `registry/`, and `profiles/`.
 - **Web Edition:** **[seallink.org/decisions/](https://seallink.org/decisions/)**
 
-> **Purpose of This Registry:** SealLink `v1.0` evolved through **21 draft iterations**, **60+ independent adversarial security audits**, **10+ blind clean-room Go and Rust ports**, and live two-node Namecoin Core `nc28.0` proofs. Every record below permanently preserves **what problem was faced, which alternatives were considered and rejected, why the frozen `v1.0` choice won, what trade-offs were knowingly accepted, and how a choice can (or cannot) be revisited in `v2` or via SLIP** — so future implementers and auditors never have to re-litigate closed design battles from scratch.
+> **Purpose of This Registry:** SealLink `v1.0` evolved through **22 draft iterations**, **65+ independent adversarial security audits**, **12+ blind clean-room Go and Rust ports**, and live two-node Namecoin Core `nc28.0` proofs. Every record below permanently preserves **what problem was faced, which alternatives were considered and rejected, why the frozen `v1.0` choice won, what trade-offs were knowingly accepted, and how a choice can (or cannot) be revisited in `v2` or via SLIP** — so future implementers and auditors never have to re-litigate closed design battles from scratch.
 >
 > **Normative Precedence:** In any discrepancy between an ADR and the protocol specification, the normative documents in [`spec/`](../spec/SPEC-00-architecture.md), closed Draft 2020-12 schemas in [`schemas/`](../schemas/), and the 10 machine-readable SSOT registries in [`registry/`](../registry/) prevail (`SL-ARCH-010`).
 
@@ -105,8 +105,8 @@
 | **[ADR-034](ADR-034-five-optional-modules-and-exploratory-draft-profiles.md)** | Logical Isolation of 5 Optional Modules (`enabled_modules = {"core"}`) & 3 Decided Profiles vs. 12 `profiles/drafts/` | `Accepted (v1.0)` · `Deferred Extension` | `draft.7 -> draft.16` | `CONFORMANCE §1.1`, `profiles/`, `profiles/drafts/` |
 | **[ADR-035](ADR-035-bounded-stateless-walk-ceilings-without-compaction.md)** | Bounded Cold Stateless Walk Ceilings (`64/256/1024/4096/16384`), Mandatory `TrustedEpochAnchor` Enforcement, & Unlimited Stateful Handovers | `Accepted (v1.0)` · `Deferred Extension` | `draft.11 -> draft.21` | `SPEC-02 §1.2`, `SPEC-04 §3`, `SPEC-05 §6`, `log.schema.json` |
 | **[ADR-036](ADR-036-canonical-device-key-specs-and-local-time-constants.md)** | Canonical `DeviceKeySpec` / `DeviceEntryKeySpec` (Zero Dual Encodings) & Decided Time Constants (`OQ-010`–`OQ-015`) | `Accepted (v1.0)` · `Decided OQ-010..015` | `draft.1 -> draft.21` | `common.schema.json`, `SPEC-02 §4`, `OPEN-QUESTIONS §2` |
-| **[ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md)** | Four-Stage Maturity, Upgraded Physical-Consistency Gate, Go+Rust NDJSON RC1 Gate, & 9-Trace `ColdNamecoinObserver` | `Accepted (v1.0)` | `draft.1 -> draft.20` | `CONFORMANCE §3–4`, `vectors/RUNNERS.md`, `conformance/traces-regtest/` |
-| **[ADR-038](ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md)** | Triple-File 4-Mode Full & Portable `--vectors-only` Mutation Audits, Closed `conformance/floor.json`, & Immutable Signed Releases | `Accepted (v1.0)` | `draft.4 -> draft.21` | `conformance/floor.json`, `tools/mutation_audit.py`, `ALLOWED_SIGNERS` |
+| **[ADR-037](ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md)** | Four-Stage Maturity, Upgraded Physical-Consistency Gate, Go+Rust NDJSON RC1 Gate, & 9-Trace `ColdNamecoinObserver` | `Accepted (v1.0)` | `draft.1 -> draft.22` | `CONFORMANCE §3–4`, `vectors/RUNNERS.md`, `conformance/traces-regtest/` |
+| **[ADR-038](ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md)** | Triple-File 4-Mode Full & Portable `--vectors-only` Mutation Audits, Closed `conformance/floor.json`, & Immutable Signed Releases | `Accepted (v1.0)` | `draft.4 -> draft.22` | `conformance/floor.json`, `tools/mutation_audit.py`, `ALLOWED_SIGNERS` |
 
 ---
 

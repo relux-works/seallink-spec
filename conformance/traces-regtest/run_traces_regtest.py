@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0-draft.21.
+Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0-draft.22.
 
 Executes eight end-to-end SealLink protocol traces on two fresh loopback-only
 Namecoin Core 28 regtest nodes under strict standard policy (`-acceptnonstdtxn=0`,
@@ -6578,7 +6578,7 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             got_h = hashlib.sha256(fpath.read_bytes()).hexdigest()
             assert got_h == exp_h, f"SHA256SUMS mismatch for {fname}: expected {exp_h}, got {got_h}"
         obs_doc = json.loads(obs_path.read_text(encoding="utf-8"))
-        assert obs_doc.get("spec_version") == "1.0.0-draft.21", f"Stale spec_version in observed-traces.json: {obs_doc.get('spec_version')!r}"
+        assert obs_doc.get("spec_version") == "1.0.0-draft.22", f"Stale spec_version in observed-traces.json: {obs_doc.get('spec_version')!r}"
         exp_art = _collect_artifact_hashes()
         got_art = obs_doc.get("artifact_sha256")
         assert got_art == exp_art, (
@@ -6699,7 +6699,7 @@ def _scan_node_b_opreturn_provenance(cl: RegtestCluster) -> tuple[list[str], dic
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Execute all 9 SealLink v1.0.0-draft.21 traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
+    ap = argparse.ArgumentParser(description="Execute all 9 SealLink v1.0.0-draft.22 traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
     ap.add_argument("--self-check", action="store_true", help="Run offline AST, refusal-code, schema, Trace 01/08 verifier, and provenance self-check without requiring namecoind")
     ap.add_argument("--skip-artifact-check", action="store_true", help="With --self-check, skip SHA256SUMS and observed-traces.json artifact_sha256 verification (for pre-regeneration dry-runs)")
     ap.add_argument("--bin-dir", type=Path, help="Directory containing nc28.0 namecoind and namecoin-cli")
@@ -6735,7 +6735,7 @@ def main() -> int:
         )
         report = {
             "suite": "seallink-nc28-live-traces-regtest",
-            "spec_version": "1.0.0-draft.21",
+            "spec_version": "1.0.0-draft.22",
             "artifact_sha256": _collect_artifact_hashes(),
             "live_opreturn_actions_covered": live_actions_covered,
             "live_opreturn_actions_count": len(live_actions_covered),

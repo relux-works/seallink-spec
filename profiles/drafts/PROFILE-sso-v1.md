@@ -1,6 +1,6 @@
 # PROFILE-sso-v1: Decentralized Single Sign-On, OIDC Brokering, and Zero-Install WebAuthn Passkey Portals
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.21`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.22`)
 - **Status:** `exploratory-draft (non-normative)` — NOT part of the frozen v1.0 Core conformance bar; candidate for a post-v1.0 Standard Profile SLIP (`SPEC-07 §4`).
 - **Service Type:** `sso` (`registry/service-types.json`, `manifest.service.actions = []` per `SPEC-03 §3.1`)
 - **Core Primitives Used:** `SPEC-01` (`mti_v1` `bip340`, `p256`, `ed25519`, `ssh-ed25519` + 5th optional module **`webauthn-fido2`** for `fido2-es256`/`fido2-eddsa`, `presence ∈ {"up", "uv"}`, `rp_id`), `SPEC-03 §5` (`seallink-auth-challenge/1`, `seallink-auth-upgrade/1`, depth-16 `seallink-set-head/1` `AuthEntryProof`, depth-34 `MemberEntryProof`, RFC 9266 `channel_binding`).

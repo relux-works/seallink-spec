@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Immutable release tag to publish (e.g. v1.0.0-draft.21)"
+        description: "Immutable release tag to publish (e.g. v1.0.0-draft.22)"
         required: true
         type: string
       tag_commit:

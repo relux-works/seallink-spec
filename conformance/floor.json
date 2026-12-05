@@ -17,23 +17,23 @@
     "wire-jcs-and-hashes.json"
   ],
   "min_matrix_cases": 90,
-  "min_security_cases": 2648,
-  "min_security_refuse_cases": 1894,
-  "min_vector_checks": 377,
-  "min_exec_checks": 2765,
-  "min_schema_checks": 17857,
+  "min_security_cases": 2715,
+  "min_security_refuse_cases": 1936,
+  "min_vector_checks": 412,
+  "min_exec_checks": 2832,
+  "min_schema_checks": 18320,
   "mutation_min_sites": {
     "ref": {
       "refusal-return": 500,
       "wrong-code": 186,
-      "boundary": 320,
+      "boundary": 322,
       "logic": 249
     },
     "verifier": {
-      "refusal-return": 1382,
-      "wrong-code": 884,
-      "boundary": 414,
-      "logic": 1029
+      "refusal-return": 1396,
+      "wrong-code": 890,
+      "boundary": 419,
+      "logic": 1040
     },
     "adapter": {
       "refusal-return": 39,
@@ -49,18 +49,18 @@
     },
     "vectors_only": {
       "verifier": {
-        "all": 82.5,
-        "boundary": 90.5,
-        "logic": 85.0,
-        "wrong-code": 86.0,
-        "refusal-return": 76.0
+        "all": 83.0,
+        "boundary": 91.0,
+        "logic": 85.2,
+        "wrong-code": 87.0,
+        "refusal-return": 76.2
       },
       "ref": {
-        "all": 23.5,
-        "boundary": 30.0,
-        "logic": 27.0,
-        "wrong-code": 18.0,
-        "refusal-return": 20.0
+        "all": 25.0,
+        "boundary": 30.5,
+        "logic": 28.5,
+        "wrong-code": 21.0,
+        "refusal-return": 21.5
       }
     }
   }

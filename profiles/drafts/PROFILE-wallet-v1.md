@@ -1,6 +1,6 @@
 # PROFILE-wallet-v1: Grant-Gated Treasury, Coin Spending, and Multi-Account Budget Control
 
-- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.21`)
+- **Version:** `0.1.0-draft` (targeting SealLink Core `1.0.0-draft.22`)
 - **Status:** `exploratory-draft (non-normative)` — Reserved `open` standard service type (`registry/service-types.json`, `OPEN-QUESTIONS.md §3`); requires full SLIP + Draft 2020-12 schema + conformance vectors per `SPEC-07 §4.1` before promotion.
 - **Service Type:** `wallet`
 

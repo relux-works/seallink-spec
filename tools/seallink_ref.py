@@ -2715,8 +2715,6 @@ def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
         if not is_min:
             minimal_pushes = False
         args.append(data_b)
-        if len(args) > want_args:
-            break
     if len(args) != want_args:
         return None
     had_drop_op = False
@@ -8216,6 +8214,19 @@ def _self_test_impl() -> None:
         _ap_n = {**_ap_ok, "coinbase_branch": _br_n, "parent_header_hex": _mine_hdr(1, _ap_mr_n).hex()}
         assert verify_namecoin_auxpow(_aux_hdr.hex(), _ap_n, network="regtest") is _want_ap
     assert verify_namecoin_auxpow(_aux_hdr.hex(), {**_ap_ok, "parent_coinbase_hex": "00" * 1000036}, network="regtest") is False
+    # (9f) D22-FIX-06: Exact OP_PUSHDATA2 (0xFF vs 0x100) & OP_PUSHDATA4 (0xFFFF vs 0x10000) minimality boundaries + empty-tail CNameScript
+    _pd2_255 = _read_consensus_push_info(b"\x4d" + struct.pack("<H", 0xFF) + (b"a" * 0xFF), 0)
+    assert _pd2_255 is not None and _pd2_255[2] is False
+    _pd2_256 = _read_consensus_push_info(b"\x4d" + struct.pack("<H", 0x100) + (b"a" * 0x100), 0)
+    assert _pd2_256 is not None and _pd2_256[2] is True
+    _pd4_65535 = _read_consensus_push_info(b"\x4e" + struct.pack("<I", 0xFFFF) + (b"b" * 0xFFFF), 0)
+    assert _pd4_65535 is not None and _pd4_65535[2] is False
+    _pd4_65536 = _read_consensus_push_info(b"\x4e" + struct.pack("<I", 0x10000) + (b"b" * 0x10000), 0)
+    assert _pd4_65536 is not None and _pd4_65536[2] is True
+    _et_p = parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + _push_data(b"{}") + bytes([OP_2DROP]))
+    assert _et_p is not None and _et_p["trailing_script_pubkey"] == "" and _et_p["minimal_pushes"] is True
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + _push_data(b"{}") + _push_data(b"x") + bytes([OP_2DROP])) is None
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([OP_DROP]) + _spv_spk) is None
 
     print(f"seallink_ref self_test PASS (BIP-340 + RFC8032 Ed25519 + low-S P-256 + SSHSIG + FIDO2 + SparseMerkle16/20/34 + RIPEMD-160 + RFC9162 + SMT256 + BIP66 + CAuxPow + fsverity + LocatorSSRF) | clause_commit={c_hash}")
 

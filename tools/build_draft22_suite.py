@@ -1262,3 +1262,599 @@ def add_draft22_conformance_cases(add_raw: Callable[..., None]) -> None:
         "ADMIT", None,
         "D22-FIX-19 (D22-M06): Orphaned reorg catch-up with different-seq reorg_prev_checkpoint (seq 1 != ex_head.max_seq 2) MUST refuse CHAIN_FRAME_INVALID with 0 closures (never falsely writing LOG_COMPROMISED!).",
     )
+
+    # =========================================================================
+    # SECTION 5: Portable Vectors-Only Coverage Closure (D22-FIX-19)
+    # Ensures every new draft.22 boundary/logic/refusal guard is killed strictly
+    # by portable JSON vectors (no reliance on Python-only self_test()).
+    # =========================================================================
+    # 5a. D22-FIX-06 CNameScript 1023B vs 1024B value boundaries (tip + historical require_history=True)
+    val_1023 = b'{"a":"' + (b"x" * 1015) + b'"}'
+    val_1024 = b'{"a":"' + (b"x" * 1016) + b'"}'
+    assert len(val_1023) == 1023 and len(val_1024) == 1024
+    for sz_lbl, val_b, want_rc in (("1023b", val_1023, "NAME_VALUE_INVALID"), ("1024b", val_1024, "CHAIN_SCRIPT_UNSUPPORTED")):
+        ch_vsz = copy.deepcopy(fx_et["chain"])
+        ch_vsz["names"]["id/d22-empty-tail"]["updates"][-1]["output_script_hex"] = sl.encode_name_output(
+            "NAME_UPDATE", bytes.fromhex(spk_et_b), name=b"id/d22-empty-tail", value=val_b,
+        ).hex()
+        add(
+            f"d22-fix06-cnamescript-tip-{sz_lbl}-boundary-refuse",
+            ["SL-IDEN-002"], "name_resolve",
+            {"chain": ch_vsz, "expected_owner_policy": pol_et_b, "expected_registration": et_reg, "name": "id/d22-empty-tail", "require_writer": True},
+            "REFUSE", want_rc,
+            f"D22-FIX-06: Owner-authored tip NAME_UPDATE with exact {sz_lbl} value refuses {want_rc} (pins > 1023 boundary).",
+        )
+        # Historical (non-tip) owner-authored update with 1023B / 1024B followed by clean tip:
+        ch_hsz = copy.deepcopy(ch_vsz)
+        u_last_h = ch_hsz["names"]["id/d22-empty-tail"]["updates"][-1]
+        ch_hsz["names"]["id/d22-empty-tail"]["updates"].append({
+            "confirmed_height": 749600, "op": "NAME_UPDATE",
+            "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(spk_et_b), name=b"id/d22-empty-tail", value=b"{}").hex(),
+            "owner_policy": pol_et_b,
+            "prev_input": {"sighash_bytes": [1], "txid": u_last_h["txid"], "vout": 0, "witness_policy": pol_et_b},
+            "txid": _h32(f"d22-et-htip-{sz_lbl}"), "vout": 0,
+        })
+        add(
+            f"d22-fix06-cnamescript-hist-{sz_lbl}-boundary-refuse",
+            ["SL-IDEN-002"], "name_resolve",
+            {"chain": ch_hsz, "expected_owner_policy": pol_et_b, "expected_registration": et_reg, "name": "id/d22-empty-tail", "require_history": True, "require_writer": True},
+            "REFUSE", want_rc,
+            f"D22-FIX-06: Historical owner-authored NAME_UPDATE with exact {sz_lbl} value refuses {want_rc} under require_history=True.",
+        )
+
+    # 5b. D22-FIX-03 _validate_0x13_onchain boundary & logic cases (ptx_h==h_13, diff_spk, no_vout0, h_offer==h_13, offer_tx version=2)
+    def _mk_0x13_edge(tag_e: str, ptx_h: int, ptx_outs: dict[str, Any], ptx_vout: int, ptx_pol: dict[str, Any], *, ptx_ver: int = 0x7100, keep_b2_known: bool = False, extra_uoffer_h: int | None = None, uoffer_ver: int = 0x7100) -> dict[str, Any]:
+        rb_e = bd11._build_autonomous_origin_rebind_fixture(f"d22-13e-{tag_e}", h_offer=749450, h_13=749500, h_act=None, tip_h=749800)
+        ch_e = rb_e["chain"]
+        ptx_id = _h32(f"d22-13e-ptx-{tag_e}")
+        tx13_id = rb_e["_t_rebind_txid"]
+        ptx_outs_c = copy.deepcopy(ptx_outs)
+        ptx_outs_c[str(ptx_vout)]["spent_by_txid"] = tx13_id
+        ch_e["txs"][ptx_id] = {"confirmed_height": ptx_h, "outputs": ptx_outs_c, "version": ptx_ver}
+        tx13_e = ch_e["txs"][tx13_id]
+        tx13_e["inputs"] = [i for i in tx13_e["inputs"] if i.get("prev_txid") != rb_e["_t_offer_txid"]] + [rm.make_policy_input(ptx_id, ptx_vout, ptx_pol)]
+        ch_e["txs"][rb_e["_t_offer_txid"]]["outputs"]["2"].pop("spent_by_txid", None)
+        if not keep_b2_known:
+            ch_e["names"].pop("id/alice-v2", None)
+        elif extra_uoffer_h is not None:
+            # Make b2 have an offer update u_offer at extra_uoffer_h with version uoffer_ver, plus a confirmed 0x7100 decoy input so pre-filter triggers!
+            b2_n = ch_e["names"]["id/alice-v2"]
+            b2_fu = b2_n["updates"][0]
+            b2_pol = b2_fu["owner_policy"]
+            b2_spk = _spk_hex(b2_pol)
+            b2_nm_spk = sl.encode_name_output("NAME_UPDATE", bytes.fromhex(b2_spk), name=b"id/alice-v2", value=b"{}").hex()
+            uoff_id = _h32(f"d22-13e-uoff-{tag_e}")
+            ch_e["txs"][uoff_id] = {
+                "confirmed_height": extra_uoffer_h,
+                "inputs": [rm.make_policy_input(b2_fu["txid"], 0, b2_pol)],
+                "outputs": {"0": {"script_pubkey_hex": b2_nm_spk, "value_sat": 1000}, "1": {"script_pubkey_hex": b2_spk, "spent_by_txid": tx13_id, "value_sat": 1000}},
+                "version": uoffer_ver,
+            }
+            b2_n["updates"] = [
+                b2_fu,
+                {
+                    "confirmed_height": extra_uoffer_h, "op": "NAME_UPDATE", "output_script_hex": b2_nm_spk,
+                    "owner_policy": b2_pol, "prev_input": {"sighash_bytes": [1], "txid": b2_fu["txid"], "vout": 0, "witness_policy": b2_pol},
+                    "txid": uoff_id, "vout": 0,
+                },
+            ]
+            tx13_e["inputs"].append(rm.make_policy_input(uoff_id, 1, b2_pol))
+        return rb_e
+
+    k_13e_a, k_13e_b = _kp("d22-13e-a"), _kp("d22-13e-b")
+    pol_13e_a, pol_13e_b = {"kind": "key", "pk": k_13e_a["comp"]}, {"kind": "key", "pk": k_13e_b["comp"]}
+    spk_13e_a, spk_13e_b = _spk_hex(pol_13e_a), _spk_hex(pol_13e_b)
+    nm_13e_a = sl.encode_name_output("NAME_UPDATE", bytes.fromhex(spk_13e_a), name=b"id/d22-13e-a", value=b"{}").hex()
+    nm_13e_b = sl.encode_name_output("NAME_UPDATE", bytes.fromhex(spk_13e_b), name=b"id/d22-13e-b", value=b"{}").hex()
+    rb_13_eq = _mk_0x13_edge("ptx-eq", 749500, {"0": {"script_pubkey_hex": nm_13e_a, "value_sat": 1000}, "1": {"script_pubkey_hex": spk_13e_a, "value_sat": 1000}}, 1, pol_13e_a)
+    add(
+        "d22-fix03-0x13-ptx-at-exact-h13-inert-admit",
+        ["SL-ORIG-017"], "origin_status",
+        {"chain": rb_13_eq["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_13_eq["origin_bundle"], "trusted_origin_issuer_pins": rb_13_eq["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS", None,
+        "D22-FIX-03: 0x13 input confirmed at exact ptx_h == h_13 cannot be a consent offer (pins ptx_h >= h_13 boundary).",
+    )
+    rb_13_dspk = _mk_0x13_edge("diff-spk", 749450, {"0": {"script_pubkey_hex": nm_13e_b, "value_sat": 1000}, "1": {"script_pubkey_hex": spk_13e_a, "value_sat": 1000}}, 1, pol_13e_a)
+    add(
+        "d22-fix03-0x13-ptx-diff-trailing-spk-inert-admit",
+        ["SL-ORIG-017"], "origin_status",
+        {"chain": rb_13_dspk["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_13_dspk["origin_bundle"], "trusted_origin_issuer_pins": rb_13_dspk["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS", None,
+        "D22-FIX-03: 0x13 input whose prev-tx NAME_UPDATE trailing_script_pubkey != spent output scriptPubKey stays inert.",
+    )
+    rb_13_no0 = _mk_0x13_edge("no-vout0", 749450, {"1": {"script_pubkey_hex": nm_13e_b, "value_sat": 1000}, "2": {"script_pubkey_hex": spk_13e_a, "value_sat": 1000}}, 2, pol_13e_a)
+    add(
+        "d22-fix03-0x13-ptx-no-vout0-inert-admit",
+        ["SL-ORIG-017"], "origin_status",
+        {"chain": rb_13_no0["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_13_no0["origin_bundle"], "trusted_origin_issuer_pins": rb_13_no0["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS", None,
+        "D22-FIX-03: 0x13 input whose prev-tx has NAME_UPDATE at vout 1 and no vout 0 stays inert.",
+    )
+    rb_13_uoff_eq = _mk_0x13_edge("uoff-eq", 749450, {"0": {"script_pubkey_hex": nm_13e_a, "value_sat": 1000}, "1": {"script_pubkey_hex": spk_13e_a, "value_sat": 1000}}, 1, pol_13e_a, keep_b2_known=True, extra_uoffer_h=749500)
+    add(
+        "d22-fix03-0x13-uoffer-at-exact-h13-rejected-admit",
+        ["SL-ORIG-017"], "origin_status",
+        {"chain": rb_13_uoff_eq["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_13_uoff_eq["origin_bundle"], "trusted_origin_issuer_pins": rb_13_uoff_eq["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS", None,
+        "D22-FIX-03: b2 offer update confirmed at exact h_offer == h_13 is rejected as unconsented (pins h_offer >= h_13).",
+    )
+    rb_13_uoff_v2 = _mk_0x13_edge("uoff-v2", 749450, {"0": {"script_pubkey_hex": nm_13e_a, "value_sat": 1000}, "1": {"script_pubkey_hex": spk_13e_a, "value_sat": 1000}}, 1, pol_13e_a, keep_b2_known=True, extra_uoffer_h=749450, uoffer_ver=2)
+    add(
+        "d22-fix03-0x13-uoffer-non-name-version-rejected-admit",
+        ["SL-ORIG-017"], "origin_status",
+        {"chain": rb_13_uoff_v2["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_13_uoff_v2["origin_bundle"], "trusted_origin_issuer_pins": rb_13_uoff_v2["trusted_origin_issuer_pins"]},
+        "ADMIT_AUTONOMOUS", None,
+        "D22-FIX-03: b2 offer tx carrying version=2 (!= 0x7100) is rejected as unconsented.",
+    )
+
+    # 5c. D22-FIX-04 TEA boundaries, validation & predecessor-chain lineage guards
+    tea_l1_len1 = {
+        "ancestor_log_ids": [ep[0]["log_id"]],
+        "checkpoint_state_id": ep[1]["sid"],
+        "checkpoint_txid": ep[1]["cp_tx"],
+        "denials_root": sl.SMT_EMPTY_ROOT,
+        "genesis_seal_outpoint": ep[1]["gen_op"],
+        "handover_next_policy": ho6["seal_pol"],
+        "handover_next_vout": 1,
+        "issuer_name": ho6["iss_name"],
+        "issuer_registration": ho6["iss_reg"],
+        "log_id": ep[1]["log_id"],
+        "predecessor_log_id": ep[0]["log_id"],
+        "predecessor_terminal_denials_root": sl.SMT_EMPTY_ROOT,
+        "root_log_id": ep[0]["log_id"],
+        "seq": 1,
+        "terminal": True,
+    }
+    add(
+        "d22-fix04-tea-ancestors-len1-seq1-admit",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ho6["chain"], "checkpoint": ep[2]["cp_env"], "checkpoint_txid": ep[2]["cp_tx"],
+            "expect_root_log_id": ep[0]["log_id"], "is_head": False,
+            "predecessor_chain": [{"checkpoint": ep[1]["cp_env"], "checkpoint_txid": ep[1]["cp_tx"]}],
+            "trusted_epoch_anchor": tea_l1_len1,
+        },
+        "ADMIT", None,
+        "D22-FIX-04: TEA with exact min boundary seq=1 and len(ancestor_log_ids)==1 ([L0]) ADMITS.",
+    )
+    add(
+        "d22-fix04-tea-full-prefix-wrong-root-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ho6["chain"], "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
+            "predecessor_chain": pred_full_l0_l4,
+            "trusted_epoch_anchor": {**tea_l4_base, "root_log_id": _h32("d22-tea-wrong-root")},
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Full prefix walking to L0 with misconfigured TEA.root_log_id != L0 refuses CHAIN_FRAME_INVALID.",
+    )
+    tea_unrel_gen = {"txid": _h32("d22-tea-unrel-gen"), "vout": 0}
+    tea_unrel_lid = sl.compute_log_id("main", GENESIS_MAIN, "notary", ho6["iss_name"], ho6["iss_reg"], tea_unrel_gen)
+    tea_unrel = {
+        "checkpoint_state_id": _h32("d22-tea-unrel-sid"), "checkpoint_txid": _h32("d22-tea-unrel-tx"),
+        "denials_root": sl.SMT_EMPTY_ROOT, "genesis_seal_outpoint": tea_unrel_gen,
+        "handover_next_policy": ho6["seal_pol"], "handover_next_vout": 1,
+        "issuer_name": ho6["iss_name"], "issuer_registration": ho6["iss_reg"],
+        "log_id": tea_unrel_lid, "root_log_id": tea_unrel_lid, "seq": 1, "terminal": True,
+    }
+    add(
+        "d22-fix04-tea-unrelated-not-in-seen-lids-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ho6["chain"], "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
+            "predecessor_chain": pred_full_l0_l4, "trusted_epoch_anchor": tea_unrel,
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Configured TEA whose log_id is not encountered in predecessor walk refuses CHAIN_FRAME_INVALID.",
+    )
+    add(
+        "d22-fix04-tea-handover-policy-mismatch-with-pred-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ho6["chain"], "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
+            "predecessor_chain": pred_suffix_l4,
+            "trusted_epoch_anchor": {**tea_l4_with_anc, "handover_next_policy": ho6["iss_pol"]},
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Terminal TEA handover_next_policy mismatching presented predecessor checkpoint refuses CHAIN_FRAME_INVALID.",
+    )
+    ch_ho6_v1bad = copy.deepcopy(ho6["chain"])
+    ch_ho6_v1bad["txs"][ep[4]["cp_tx"]]["outputs"]["1"]["script_pubkey_hex"] = _spk_hex(ho6["iss_pol"])
+    ch_ho6_v1bad["txs"][ep[5]["cp_tx"]]["inputs"] = [rm.make_policy_input(ep[4]["cp_tx"], 1, ho6["iss_pol"])]
+    add(
+        "d22-fix04-tea-vout1-spk-mismatch-with-pred-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ch_ho6_v1bad, "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
+            "predecessor_chain": pred_suffix_l4, "trusted_epoch_anchor": tea_l4_with_anc,
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Terminal TEA with presented predecessor whose on-chain vout 1 scriptPubKey mismatches handover_next_policy refuses CHAIN_FRAME_INVALID.",
+    )
+    tea_l4_no_hnp = {k: v for k, v in tea_l4_with_anc.items() if k not in ("handover_next_policy", "handover_next_vout")}
+    add(
+        "d22-fix04-tea-cold-no-pred-missing-hnp-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ho6["chain"], "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
+            "predecessor_chain": [], "trusted_epoch_anchor": tea_l4_no_hnp,
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Cold handover without predecessor JSON when terminal TEA omits handover_next_policy refuses CHAIN_FRAME_INVALID.",
+    )
+    add(
+        "d22-fix04-tea-cold-no-pred-vout1-mismatch-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ch_ho6_v1bad, "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
+            "predecessor_chain": [], "trusted_epoch_anchor": tea_l4_with_anc,
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Cold handover without predecessor JSON whose on-chain vout 1 scriptPubKey mismatches TEA.handover_next_policy refuses CHAIN_FRAME_INVALID.",
+    )
+    add(
+        "d22-fix04-tea-no-pred-root-ne-lid-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ho6["chain"], "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
+            "predecessor_chain": pred_full_l0_l4,
+            "trusted_epoch_anchor": {**tea_unrel, "root_log_id": _flip_hex64(tea_unrel_lid)},
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Schema-valid genesis TEA (no predecessor_log_id) with root_log_id != log_id refuses CHAIN_FRAME_INVALID.",
+    )
+    add(
+        "d22-fix04-tea-interior-l1-closure-behind-tea-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": ho6["chain"], "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
+            "journal": {
+                "chain_scope": ["main", GENESIS_MAIN],
+                "initial_entries": [{
+                    "kind": "closure",
+                    "body": {
+                        "cause": "LOG_COMPROMISED", "observed_at": now0, "observed_height": 750000,
+                        "subject": {"log_id": ep[1]["log_id"], "role": "notary", "subject_kind": "log"},
+                    },
+                }],
+                "journal_id": _h32("d22-tea-l1cl-j"),
+            },
+            "predecessor_chain": pred_suffix_l4, "trusted_epoch_anchor": tea_l4_with_anc,
+        },
+        "REFUSE", "LOG_COMPROMISED",
+        "D22-FIX-04: Persisted LOG_COMPROMISED closure on interior ancestor L1 in TEA.ancestor_log_ids refuses LOG_COMPROMISED.",
+    )
+    # Warm journal walk across L5 -> L4 (journal) -> L3 (journal) with bad ex_anc fields (non-terminal, wrong issuer_name, wrong issuer_registration):
+    def _mk_ho6_lh(ei: int, *, terminal_v: bool = True, iss_n: str | None = None, iss_r: dict[str, Any] | None = None) -> dict[str, Any]:
+        e = ep[ei]
+        b: dict[str, Any] = {
+            "block_hash": e["blk"], "checkpoint_id": sl.content_addr(e["cp_env"]),
+            "checkpoint_object_id": sl.object_id(e["cp_env"]["payload"]), "checkpoint_state_id": e["sid"],
+            "checkpoint_txid": e["cp_tx"], "checkpoints_peaks": [], "checkpoints_root": sl.EMPTY_CHECKPOINTS_ROOT,
+            "confirmed_height": e["h"], "cumulative_entries_count": 0, "denials_root": sl.SMT_EMPTY_ROOT,
+            "handover_next_outpoint": {"txid": e["cp_tx"], "vout": 1}, "handover_next_policy": ho6["seal_pol"],
+            "issuer_name": iss_n or ho6["iss_name"], "issuer_registration": iss_r or ho6["iss_reg"],
+            "log_id": e["log_id"], "max_seq": 1, "role": "notary", "root_log_id": ep[0]["log_id"], "terminal": terminal_v,
+        }
+        if not terminal_v:
+            b.pop("handover_next_outpoint")
+            b.pop("handover_next_policy")
+            b["next_log_outpoint"] = {"txid": e["cp_tx"], "vout": 1}
+            b["next_log_policy"] = ho6["seal_pol"]
+        if ei > 0:
+            b["predecessor_log_id"] = ep[ei - 1]["log_id"]
+        return b
+
+    lh_ho6_l1 = _mk_ho6_lh(1)
+    for bad_lbl, bad_l0 in (
+        ("nonterm", _mk_ho6_lh(0, terminal_v=False)),
+        ("wrong-iss-name", _mk_ho6_lh(0, iss_n="id/other-iss")),
+        ("wrong-iss-reg", _mk_ho6_lh(0, iss_r={"txid": _h32("d22-wrong-iss-reg"), "vout": 0})),
+    ):
+        add(
+            f"d22-fix04-warm-anc-journal-{bad_lbl}-refuse",
+            ["SL-CONT-012"], "log_checkpoint",
+            {
+                "chain": ho6["chain"], "checkpoint": ep[2]["cp_env"], "checkpoint_txid": ep[2]["cp_tx"],
+                "is_head": False,
+                "journal": {
+                    "chain_scope": ["main", GENESIS_MAIN],
+                    "log_heads": {ep[1]["log_id"]: lh_ho6_l1, ep[0]["log_id"]: bad_l0},
+                    "journal_id": _h32(f"d22-warm-{bad_lbl}-j"),
+                },
+                "predecessor_chain": [],
+            },
+            "REFUSE", "CHAIN_FRAME_INVALID",
+            f"D22-FIX-04: Warm journal ancestor walk L2->L1->L0 with invalid persisted root ancestor head ({bad_lbl}) refuses CHAIN_FRAME_INVALID.",
+        )
+
+    # Non-terminal TEA at seq=2 vs mismatched cp2 (seq == tea.seq -> L10709 boundary <= -> <)
+    tea_s1_nt2 = {
+        "checkpoint_state_id": _flip_hex64(log_s1["sids"][1]),
+        "checkpoint_txid": log_s1["cp_txs"][1],
+        "denials_root": sl.SMT_EMPTY_ROOT,
+        "genesis_seal_outpoint": log_s1["gen_op"],
+        "issuer_name": log_s1["iss_name"],
+        "issuer_registration": log_s1["iss_reg"],
+        "log_id": log_s1["log_id"],
+        "next_log_policy": log_s1["seal_pol"],
+        "next_log_vout": 1,
+        "root_log_id": log_s1["log_id"],
+        "seq": 2,
+        "terminal": False,
+    }
+    add(
+        "d22-fix04-tea-same-log-seq-eq-mismatch-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": log_s1["chain"], "checkpoint": log_s1["cps"][1], "checkpoint_txid": log_s1["cp_txs"][1],
+            "is_head": False, "trusted_epoch_anchor": tea_s1_nt2,
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Checkpoint at exact seq == non-terminal TEA.seq with mismatched checkpoint_state_id refuses CHAIN_FRAME_INVALID (pins seq <= tea.seq).",
+    )
+
+    # Mode 3 fraud (absent-slot illegal reversion) with non-terminal TEA pinned at exact cp_a (seq == 3 -> L11462 boundary > -> >=)
+    cp4_wipe_p = {**copy.deepcopy(eco_f1["cp4_env"]["payload"]), "batch_count": 0, "batch_root": sl.EMPTY_BATCH_ROOT, "cumulative_entries_count": eco_f1["cp3_env"]["payload"]["cumulative_entries_count"], "denials_root": sl.SMT_EMPTY_ROOT}
+    cp4_wipe_env = sl.sign_envelope(cp4_wipe_p, [eco_f1["iss_role"]["sk"]])
+    ch_f1_tea3 = copy.deepcopy(eco_f1["chain"])
+    ch_f1_tea3["txs"][eco_f1["cp4_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp4_wipe_env)).hex()
+    ch_f1_tea3["txs"][eco_f1["cp4_tx"]]["outputs"]["0"] = {"script_pubkey_hex": ch_f1_tea3["txs"][eco_f1["cp4_tx"]]["opreturn_hex"], "value_sat": 0}
+    tea_f1_nt3 = {
+        "checkpoint_state_id": sl.checkpoint_state_id(eco_f1["cp3_env"]["payload"]),
+        "checkpoint_txid": eco_f1["cp3_tx"],
+        "denials_root": eco_f1["cp3_env"]["payload"]["denials_root"],
+        "genesis_seal_outpoint": eco_f1["gen_op"],
+        "issuer_name": eco_f1["iss_name"],
+        "issuer_registration": eco_f1["iss_reg"],
+        "log_id": eco_f1["log_id"],
+        "next_log_policy": eco_f1["seal_pol"],
+        "next_log_vout": 1,
+        "root_log_id": eco_f1["log_id"],
+        "seq": 3,
+        "terminal": False,
+    }
+    add(
+        "d22-fix04-tea-mode3-cp-a-at-exact-tea-seq-admit",
+        ["SL-CONT-012", "SL-CONT-013"], "log_fraud",
+        {
+            "chain": ch_f1_tea3,
+            "fraud": {
+                "cp_a": eco_f1["cp3_env"], "cp_a_txid": eco_f1["cp3_tx"],
+                "cp_b": cp4_wipe_env, "cp_b_txid": eco_f1["cp4_tx"],
+                "fraud_mode": "illegal_reversion", "genesis": GENESIS_MAIN,
+                "genesis_seal_outpoint": eco_f1["gen_op"], "log_id": eco_f1["log_id"],
+                "network": "main", "rec_a": eco_f1["rev1_env"],
+                "role": "notary",
+                "smt_proof_a": sl.smt_prove(eco_f1["kv3"], eco_f1["denial_key"]),
+                "smt_proof_b": sl.smt_prove({}, eco_f1["denial_key"]),
+                "type": "seallink-log-fraud/1",
+            },
+            "journal": {"journal_id": _h32("d22-f1-tea3-j")},
+            "trusted_epoch_anchor": tea_f1_nt3,
+        },
+        "ADMIT", None,
+        "D22-FIX-04: Mode 3 illegal_reversion where cp_a sits at exact non-terminal TEA.seq (seq==3) ADMITS fraud (pins cp_p.seq > tea.seq).",
+    )
+
+    # 5d. D22-FIX-02 Mode 4 honest permanent-EOL carrying P2A vout 1 + change vout 2 (non_zero_keys == {"1", "2"}) -> non-convicting CHAIN_FRAME_INVALID!
+    ch_f2_eol_ok = copy.deepcopy(ch_f2_eol)
+    ch_f2_eol_ok["txs"][eco_f2["cp2_tx"]]["outputs"] = {
+        "0": {"script_pubkey_hex": ch_f2_eol_ok["txs"][eco_f2["cp2_tx"]]["opreturn_hex"], "value_sat": 0},
+        "1": {"script_pubkey_hex": sl.P2A_SCRIPTPUBKEY.hex(), "value_sat": 240},
+        "2": {"script_pubkey_hex": _spk_hex(eco_f2["iss_pol"]), "value_sat": 5000},
+    }
+    add(
+        "d22-fix02-mode4-eol-p2a-plus-change-honest-refuse",
+        ["SL-CONT-013"], "log_fraud",
+        {
+            "chain": ch_f2_eol_ok, "expect_zero_closures": True,
+            "fraud": {
+                "cp_next_raw_hex": sl.jcs_encode(cp2_eol_env).hex(),
+                "cp_next_txid": eco_f2["cp2_tx"],
+                "cp_prev": eco_f2["cp1_env"],
+                "cp_prev_txid": eco_f2["cp1_tx"],
+                "fraud_mode": "invalid_checkpoint_chain",
+                "genesis": GENESIS_MAIN,
+                "genesis_seal_outpoint": eco_f2["gen_op"],
+                "log_id": eco_f2["log_id"],
+                "network": "main",
+                "role": "notary",
+                "type": "seallink-log-fraud/1",
+            },
+            "journal": {"journal_id": _h32("d22-f02-eolok-j")},
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-02: Mode 4 cp_next_raw_hex on honest permanent-EOL carrying P2A vout 1 + change vout 2 (non_zero_keys=={'1','2'}) MUST NOT convict (0 closures).",
+    )
+
+    # 5e. D22-FIX-19 service-migration fencing_statement wrong kind / wrong issuer / propagated error
+    act_ba_wk = copy.deepcopy(act_ba)
+    act_ba_wk["exp"]["fencing_statement"] = sl.sign_envelope(
+        {
+            "body_sha256": _h32("d22-mig-wk-body"), "genesis": GENESIS_MAIN, "issuer": mb_pin, "network": "main",
+            "not_after": now0 + 600, "not_before": now0 - 100, "seq": 1, "statement_kind": "config-section",
+            "subject": {"host_id": "id/host-a", "section": "org.seallink.host/policy"}, "type": "seallink-statement/1",
+        },
+        [mb_rcpt["sk"]],
+    )
+    add(
+        "d22-fix19-migration-fence-wrong-kind-refuse",
+        ["SL-SERV-003"], "migration",
+        {
+            "chain": ch_aba_a, "dest_accept_stmt": act_ba_wk["accept"], "export_bundle": act_ba_wk["exp"],
+            "holder_assent": act_ba_wk["h_assent"], "journal": copy.deepcopy(j_aba_seed),
+            "local_executor_pin": ma_pin, "manifests": mig22_mans, "migration": act_ba_wk["mig"], "mode": "activate",
+        },
+        "REFUSE", "SERVICE_MIGRATION_INVALID",
+        "D22-FIX-19: mode='activate' whose fencing_statement is a valid signed statement with statement_kind != 'migration-fence' refuses SERVICE_MIGRATION_INVALID.",
+        module="service-migration",
+    )
+    act_ba_wi = copy.deepcopy(act_ba)
+    _fwi_p = copy.deepcopy(act_ba_wi["exp"]["fencing_statement"]["payload"])
+    _fwi_p["issuer"] = ma_pin
+    act_ba_wi["exp"]["fencing_statement"] = sl.sign_envelope(_fwi_p, [mb_rcpt["sk"]])
+    add(
+        "d22-fix19-migration-fence-wrong-issuer-refuse",
+        ["SL-SERV-003"], "migration",
+        {
+            "chain": ch_aba_a, "dest_accept_stmt": act_ba_wi["accept"], "export_bundle": act_ba_wi["exp"],
+            "holder_assent": act_ba_wi["h_assent"], "journal": copy.deepcopy(j_aba_seed),
+            "local_executor_pin": ma_pin, "manifests": mig22_mans, "migration": act_ba_wi["mig"], "mode": "activate",
+        },
+        "REFUSE", "SERVICE_MIGRATION_INVALID",
+        "D22-FIX-19: mode='activate' whose fencing_statement issuer != source_executor refuses SERVICE_MIGRATION_INVALID.",
+        module="service-migration",
+    )
+    j_aba_sroll = copy.deepcopy(j_aba_seed)
+    _f_mig_id = act_ba["exp"]["fencing_statement"]["payload"]["subject"]["migration_id"]
+    j_aba_sroll["statement_heads"] = [{
+        "issuer_name": mb_pin["name"],
+        "issuer_registration": mb_pin["registration"],
+        "scope_key": sl.sha256(sl.jcs_encode({"scope": {"migration_id": _f_mig_id}, "statement_kind": "migration-fence"})).hex(),
+        "seq": 5,
+        "statement_id": _h32("d22-prev-fence-sid"),
+        "statement_kind": "migration-fence",
+    }]
+    add(
+        "d22-fix19-migration-fence-propagate-manifest-rollback-refuse",
+        ["SL-SERV-003"], "migration",
+        {
+            "chain": ch_aba_a, "dest_accept_stmt": act_ba["accept"], "export_bundle": act_ba["exp"],
+            "holder_assent": act_ba["h_assent"], "journal": j_aba_sroll,
+            "local_executor_pin": ma_pin, "manifests": mig22_mans, "migration": act_ba["mig"], "mode": "activate",
+        },
+        "REFUSE", "MANIFEST_ROLLBACK",
+        "D22-FIX-19: mode='activate' whose fencing_statement triggers MANIFEST_ROLLBACK propagates MANIFEST_ROLLBACK rather than masking it.",
+        module="service-migration",
+    )
+
+    # 5f. Additional high-leverage logic closure cases (TEA terminal continuation, seq=4096 non-terminal,
+    # Mode 4 handover seq=1 denials_root mismatch, Mode 3 absent-slot over-jump & reinstatement, root-cancel/rotate)
+    tea_s1_t2 = {
+        "checkpoint_state_id": log_s1["sids"][1],
+        "checkpoint_txid": log_s1["cp_txs"][1],
+        "denials_root": sl.SMT_EMPTY_ROOT,
+        "genesis_seal_outpoint": log_s1["gen_op"],
+        "issuer_name": log_s1["iss_name"],
+        "issuer_registration": log_s1["iss_reg"],
+        "log_id": log_s1["log_id"],
+        "root_log_id": log_s1["log_id"],
+        "seq": 2,
+        "terminal": True,
+    }
+    add(
+        "d22-fix04-tea-term-same-log-higher-seq-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {
+            "chain": log_s1["chain"], "checkpoint": log_s1["cps"][2], "checkpoint_txid": log_s1["cp_txs"][2],
+            "is_head": False, "trusted_epoch_anchor": tea_s1_t2,
+        },
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Same-log checkpoint at seq=3 > terminal TEA.seq=2 refuses CHAIN_FRAME_INVALID (pins terminal-TEA guard).",
+    )
+    cp_4096_nt_p = {**copy.deepcopy(log_s1["cps"][1]["payload"]), "seq": 4096, "terminal": False}
+    cp_4096_nt_env = sl.sign_envelope(cp_4096_nt_p, [log_s1["iss_role"]["sk"]])
+    add(
+        "d22-fix04-cp-seq-4096-nonterm-refuse",
+        ["SL-CONT-012"], "log_checkpoint",
+        {"chain": log_s1["chain"], "checkpoint": cp_4096_nt_env, "checkpoint_txid": log_s1["cp_txs"][1]},
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D22-FIX-04: Checkpoint at exact cap seq=4096 with terminal=False refuses CHAIN_FRAME_INVALID.",
+    )
+    # Mode 4 structured handover seq=1 with denials_root != predecessor_terminal_denials_root -> ADMIT fraud (kills L12064)
+    s2_l1_baddr_p = {**copy.deepcopy(s2_l1_env["payload"]), "denials_root": _flip_hex64(sl.SMT_EMPTY_ROOT)}
+    s2_l1_baddr_env = sl.sign_envelope(s2_l1_baddr_p, [log_s2["iss_role"]["sk"]])
+    ch_s2_baddr = copy.deepcopy(ch_s2)
+    ch_s2_baddr["txs"][s2_l1_tx]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(s2_l1_baddr_env)).hex()
+    add(
+        "d22-fix02-mode4-handover-seq1-denials-root-mismatch-admit",
+        ["SL-CONT-013"], "log_fraud",
+        {
+            "chain": ch_s2_baddr,
+            "fraud": {
+                "cp_next": s2_l1_baddr_env,
+                "cp_next_txid": s2_l1_tx,
+                "fraud_mode": "invalid_checkpoint_chain",
+                "genesis": GENESIS_MAIN,
+                "genesis_seal_outpoint": s2_l1_gen,
+                "log_id": s2_l1_lid,
+                "network": "main",
+                "predecessor_chain": [{"checkpoint": log_s2["cps"][3], "checkpoint_txid": log_s2["cp_txs"][3]}],
+                "predecessor_log_id": log_s2["log_id"],
+                "role": "notary",
+                "type": "seallink-log-fraud/1",
+            },
+            "journal": {"journal_id": _h32("d22-m4-baddr-j")},
+        },
+        "ADMIT", None,
+        "D22-FIX-02: Mode 4 structured handover seq=1 whose denials_root != predecessor_terminal_denials_root convicts (ADMIT fraud).",
+    )
+    # Mode 3 absent-slot -> over-jump (cp1->cp3, delta=2, state_seq=5 > 2) (kills L11822 over_jump_abs)
+    rev_oj_p = {**copy.deepcopy(eco_f1["rev1_env"]["payload"]), "prev_record_id": _h32("d22-oj-prev"), "state_seq": 5}
+    rev_oj_env = sl.sign_envelope(rev_oj_p, [eco_f1["iss_role"]["sk"]])
+    kv3_oj = {eco_f1["denial_key"]: sl.content_addr(rev_oj_env)}
+    cp3_oj_p = {**copy.deepcopy(eco_f1["cp3_env"]["payload"]), "denials_root": sl.smt_root(kv3_oj)}
+    cp3_oj_env = sl.sign_envelope(cp3_oj_p, [eco_f1["iss_role"]["sk"]])
+    ch_f1_oj = copy.deepcopy(eco_f1["chain_at_cp3"])
+    ch_f1_oj["txs"][eco_f1["cp3_tx"]]["opreturn_hex"] = sl.encode_opreturn(0x14, sl.content_addr(cp3_oj_env)).hex()
+    ch_f1_oj["txs"][eco_f1["cp3_tx"]]["outputs"]["0"] = {"script_pubkey_hex": ch_f1_oj["txs"][eco_f1["cp3_tx"]]["opreturn_hex"], "value_sat": 0}
+    add(
+        "d22-fix19-mode3-absent-to-overjump-admit",
+        ["SL-CONT-013"], "log_fraud",
+        {
+            "chain": ch_f1_oj,
+            "fraud": {
+                "cp_a": eco_f1["cp1_env"], "cp_a_txid": eco_f1["cp1_tx"],
+                "cp_b": cp3_oj_env, "cp_b_txid": eco_f1["cp3_tx"],
+                "fraud_mode": "illegal_reversion", "genesis": GENESIS_MAIN,
+                "genesis_seal_outpoint": eco_f1["gen_op"], "log_id": eco_f1["log_id"],
+                "network": "main", "rec_b": rev_oj_env, "role": "notary",
+                "smt_proof_a": sl.smt_prove({}, eco_f1["denial_key"]),
+                "smt_proof_b": sl.smt_prove(kv3_oj, eco_f1["denial_key"]),
+                "type": "seallink-log-fraud/1",
+            },
+            "journal": {"journal_id": _h32("d22-m3-oj-j")},
+        },
+        "ADMIT", None,
+        "D22-FIX-19: Mode 3 absent-slot (cp1->cp3, delta=2) -> state_seq=5 (> 2) convicts as over_jump_abs (ADMIT fraud).",
+    )
+    # verify_statement root-cancel wrong local_host_id (kills L14152) & device-signed root-rotate local host (kills L14302)
+    rc_ov_id = _h32("d22-rc-ov-id")
+    rc_st_env = sl.sign_envelope(
+        {
+            "genesis": GENESIS_MAIN, "issuer": pa_pin, "network": "main", "not_after": now0 + 600,
+            "not_before": now0 - 10, "seq": 1, "statement_kind": "root-cancel",
+            "subject": {"host_id": "id/station-a", "override_id": rc_ov_id}, "type": "seallink-statement/1",
+        },
+        [fx_pa["_keys"]["alice_gr"]["sk"]],
+    )
+    add(
+        "d22-fix08-root-cancel-wrong-local-host-refuse",
+        ["SL-IDEN-011"], "statement",
+        {
+            "chain": fx_pa["chain"], "local_host_id": "id/station-other",
+            "pending_override": {"override_id": rc_ov_id, "subject_host": "id/station-a"},
+            "statement": rc_st_env,
+        },
+        "REFUSE", "DEVICE_UNAUTHORIZED",
+        "D22-FIX-08: root-cancel statement whose subject.host_id != local_host_id refuses DEVICE_UNAUTHORIZED.",
+    )
+    rr_dev_env = sl.sign_envelope(
+        {
+            "genesis": GENESIS_MAIN, "issuer": pa_pin, "network": "main", "not_after": now0 + 600,
+            "not_before": now0 - 10, "seq": 1, "statement_kind": "root-rotate",
+            "subject": {"host_id": "id/station-a", "new_role_policy": {"m": 1, "pks": [fx_pa["_keys"]["alice_gr"]["xonly"]]}}, "type": "seallink-statement/1",
+        },
+        [k_pa_dev["sk"]],
+    )
+    add(
+        "d22-fix08-root-rotate-device-signed-local-refuse",
+        ["SL-IDEN-011"], "statement",
+        {
+            "chain": fx_pa["chain"], "device_proof": pa_dproofs[0], "is_foreign_service": False,
+            "owner_manifest": pa_man, "statement": rr_dev_env, "trust_root_pin": pa_pin,
+        },
+        "REFUSE", "DEVICE_UNAUTHORIZED",
+        "D22-FIX-08: Device-signed privileged root-rotate statement on local host refuses DEVICE_UNAUTHORIZED.",
+    )
