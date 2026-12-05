@@ -226,6 +226,7 @@ Every stateful SealLink verifier/executor (tracking closures, single-use consump
 - **No cross-executor quota sharing:** Two independent executors MUST NEVER spend from one apparent grant quota; split budgets across separate concrete-executor grants or parent row groups verified under R8.5.
 - **Closure write failure:** If writing a newly observed `SEAL_SPENT` closure to the journal fails, the verifier MUST refuse admission and halt further admission for that seal until durable storage recovers.
 - **`window_only` containment:** Executors opting into root `window_only` MUST enforce low per-grant and global operator ceilings so a compromised `grant` key's damage is bounded even before an emergency name update propagates.
+- **Grant distribution privacy:** Implementations SHOULD NOT publish unencrypted `seallink-grant/1` objects to public DHTs, public P2P swarms, or open Nostr relays; deliver private grants point-to-point over encrypted channels or inside encrypted envelopes so organizational authorization graphs and recipient metadata are not exposed.
 
 ---
 
