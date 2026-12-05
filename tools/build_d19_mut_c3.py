@@ -543,6 +543,8 @@ def add_cases(add: Callable[..., None]) -> None:
     leo_126 = sv.make_name_history("id/child-leo", of_126["origin_bundle"]["name_binding"]["registration"], init_pol_126, {"link": {"origin": of_126["_origin_id"]}}, first_height=749010, update_height=749010, firstupdate_self_funded=True)
     leo_126["updates"][1]["opreturn_hex"] = sl.encode_opreturn(0x10, cand126_id).hex()
     of_126["chain"]["names"]["id/child-leo"] = leo_126
+    of_126["origin_bundle"]["opened_majority_unix"] = of_126["_maj_unix"]
+    of_126["origin_bundle"]["majority_salt_hex"] = rm._h32("salt-maj")
     add(
         "d19-mc3-em-state3-lockout-empty-updates-before-hq",
         ["SL-ORIG-011", "SL-ORIG-014"],
@@ -575,6 +577,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "vout": 0,
         }
     )
+    of_127["origin_bundle"]["opened_majority_unix"] = of_127["_maj_unix"]
+    of_127["origin_bundle"]["majority_salt_hex"] = rm._h32("salt-maj")
     add(
         "d19-mc3-em-state3-lockout-uncompilable-latest-owner",
         ["SL-ORIG-011", "SL-ORIG-014"],
@@ -601,6 +605,8 @@ def add_cases(add: Callable[..., None]) -> None:
     leo_u128.append(
         _name_upd("id/child-leo", init_pol_128, {}, txid=_h32("em128-c10"), height=749100, prev_txid=leo_u128[-1]["txid"], prev_pol=init_pol_128, opreturn_hex=sl.encode_opreturn(0x10, cand128_id).hex())
     )
+    of_128["origin_bundle"]["opened_majority_unix"] = of_128["_maj_unix"]
+    of_128["origin_bundle"]["majority_salt_hex"] = rm._h32("salt-maj")
     add(
         "d19-mc3-em-state3-lockout-latest-is-init-spk",
         ["SL-ORIG-011", "SL-ORIG-014"],
@@ -1383,7 +1389,15 @@ def add_cases(add: Callable[..., None]) -> None:
     rb_66 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-66", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700)
     tx13_66 = rb_66["chain"]["txs"][rb_66["_t_rebind_txid"]]
     tx13_66["outputs"]["0"] = {"script_pubkey_hex": tx13_66.pop("opreturn_hex"), "value_sat": 0}
-    tx13_66["inputs"][0]["script_sig_hex"] = "00"
+    tx13_66["outputs"]["1"] = {"script_pubkey_hex": rb_66["chain"]["names"]["id/alice-v1"]["updates"][2]["output_script_hex"], "value_sat": 1000000}
+    tx13_66["inputs"][0]["witness"][0] = tx13_66["inputs"][0]["witness"][0][:-2] + "02"  # physically mineable SIGHASH_NONE (fails Witness Profile W!)
+    u1_v1_66 = rb_66["chain"]["names"]["id/alice-v1"]["updates"][1]
+    tx13_66["inputs"][2]["prevout_script_pubkey_hex"] = u1_v1_66["output_script_hex"]
+    rb_66["chain"]["txs"].setdefault(u1_v1_66["txid"], {"confirmed_height": u1_v1_66["confirmed_height"], "outputs": {}})["outputs"]["0"] = {
+        "script_pubkey_hex": u1_v1_66["output_script_hex"],
+        "spent_by_txid": rb_66["_t_rebind_txid"],
+        "value_sat": 1000000,
+    }
     add(
         "d19-mc3-v13-tx13-bad-witness-w-rejected",
         ["SL-ORIG-017", "SL-LDGR-005"],

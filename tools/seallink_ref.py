@@ -2685,8 +2685,6 @@ def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
     """
     if not script:
         return None
-    if is_witness_program_script(script):
-        return None
     op = script[0]
     if op == OP_NAME_NEW:
         want_args = 1
@@ -2702,45 +2700,44 @@ def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
     while pos < n:
         if script[pos] in _NAME_DROP_OPS:
             break
-        if len(args) >= want_args:
-            return None
         r = _read_consensus_push(script, pos)
         if r is None:
             return None
         data_b, pos = r
         args.append(data_b)
+        if len(args) > want_args:
+            break
     if len(args) != want_args:
         return None
-    drop_count = 0
-    while pos < n:
-        pc_before = pos
-        if script[pos] in _NAME_DROP_OPS:
-            drop_count += 1
-            pos += 1
-            continue
-        pos = pc_before
-        break
-    if drop_count < 1:
-        return None
+    while pos < n and script[pos] in _NAME_DROP_OPS:
+        pos += 1
     tail = script[pos:]
     if not tail:
         return None
     if op == OP_NAME_NEW:
-        return {"op": "NAME_NEW", "hash20": args[0].hex(), "trailing_script_pubkey": tail.hex()}
+        return {"op": "NAME_NEW", "hash20": args[0].hex(), "trailing_script_pubkey": tail.hex()} if len(args) >= 1 else None
     if op == OP_NAME_FIRSTUPDATE:
-        return {
-            "op": "NAME_FIRSTUPDATE",
+        return (
+            {
+                "op": "NAME_FIRSTUPDATE",
+                "name_bytes": args[0],
+                "rand_bytes": args[1],
+                "value_bytes": args[2],
+                "trailing_script_pubkey": tail.hex(),
+            }
+            if len(args) >= 3
+            else None
+        )
+    return (
+        {
+            "op": "NAME_UPDATE",
             "name_bytes": args[0],
-            "rand_bytes": args[1],
-            "value_bytes": args[2],
+            "value_bytes": args[1],
             "trailing_script_pubkey": tail.hex(),
         }
-    return {
-        "op": "NAME_UPDATE",
-        "name_bytes": args[0],
-        "value_bytes": args[1],
-        "trailing_script_pubkey": tail.hex(),
-    }
+        if len(args) >= 2
+        else None
+    )
 
 
 def is_name_op_script(script: bytes) -> bool:
@@ -4503,7 +4500,7 @@ def verify_segwit_name_update_proof(
             vb_o = pn_raw["value_bytes"]
             if len(nb_o) > 255 or len(vb_o) > 1023:
                 return False, "TICKET_PROOF_INVALID"
-            if op_n == "NAME_FIRSTUPDATE" and len(pn_raw["rand_bytes"]) > 20:
+            if op_n == "NAME_FIRSTUPDATE" and len(pn_raw.get("rand_bytes", b"")) > 20:
                 return False, "TICKET_PROOF_INVALID"
             if nb_o == exp_name_bytes:
                 try:
@@ -4543,7 +4540,7 @@ def verify_segwit_name_update_proof(
         if p_prev is None:
             continue
         if parsed_new["op"] == "NAME_FIRSTUPDATE":
-            if p_prev["op"] != "NAME_NEW" or len(p_prev["hash20"]) != 40:
+            if p_prev["op"] != "NAME_NEW":
                 continue
             if hash160(bytes.fromhex(parsed_new["rand"]) + exp_name_bytes).hex() != p_prev.get("hash20"):
                 return False, "TICKET_PROOF_INVALID"
@@ -4762,8 +4759,6 @@ def verify_legacy_firstupdate_proof(
             if pn_raw["op"] != "NAME_FIRSTUPDATE":
                 return False, "TICKET_PROOF_INVALID"
             t_spk_hex = pn_raw["trailing_script_pubkey"]
-            if not ((len(t_spk_hex) == 44 and t_spk_hex.startswith("0014")) or (len(t_spk_hex) == 68 and t_spk_hex.startswith("0020"))):
-                return False, "TICKET_PROOF_INVALID"
             nb_o = pn_raw["name_bytes"]
             vb_o = pn_raw["value_bytes"]
             if len(nb_o) > 255 or len(pn_raw["rand_bytes"]) > 20 or len(vb_o) > 1023:
@@ -7978,8 +7973,32 @@ def _self_test_impl() -> None:
     assert rfc9162_verify_consistency(2, 4, _cp_roots[2], "badhex", ["00" * 32]) is False
     assert rfc9162_verify_consistency(2, 4, _cp_roots[2], _cp_roots[4], ["badhex"]) is False
     assert rfc9162_verify_consistency(2, 4, _cp_roots[2], _cp_roots[4], ["00" * 32] * 65) is False
-    # Exact 64-hash ceiling accepted structurally (returns False on value, not length > 64)
-    assert rfc9162_verify_consistency(1, 2, _cp_roots[1], _cp_roots[2], ["00" * 32] * 64) is False
+    # Exact 64-hash valid consistency proof (first=1, second=2^64, 64 sibling zeros) verifies True -> kills len(hashes) > 64 -> >= 64!
+    _z64_h = "00" * 32
+    _z64_b = b"\x00" * 32
+    _r64_cur = bytes.fromhex(_cp_roots[1])
+    for _ in range(64):
+        _r64_cur = ckpt_node(_r64_cur, _z64_b)
+    assert rfc9162_verify_consistency(1, 1 << 64, _cp_roots[1], _r64_cur.hex(), [_z64_h] * 64) is True
+    assert rfc9162_verify_consistency(1, 1 << 65, _cp_roots[1], ckpt_node(_r64_cur, _z64_b).hex(), [_z64_h] * 65) is False
+    # Exact boundary tests for _is_malformed_number_error, _read_consensus_push, parse_name_output_raw
+    assert jcs_validate(b'{"a":+.5}') == (False, "WIRE_NUMBER")
+    assert jcs_validate(b'{"a":+.x}') == (False, "WIRE_JSON")
+    assert jcs_validate(b'{"a":+x}') == (False, "WIRE_JSON")
+    assert jcs_validate(b'{"a":-.5}') == (False, "WIRE_NUMBER")
+    assert jcs_validate(b'{"a":1e+}') == (False, "WIRE_NUMBER")
+    assert _is_malformed_number_error('{"a":1+5}', 6) is False
+    assert _is_malformed_number_error('{"a":+.x}', 5) is False
+    assert _is_malformed_number_error('{"a":+x5}', 5) is False
+    assert _is_malformed_number_error("-.5", 1) is True
+    assert _is_malformed_number_error("1e", 1) is True
+    assert _is_malformed_number_error("1e+", 1) is True
+    assert _read_consensus_push(b"\x02ab", 0) == (b"ab", 3)
+    assert _read_consensus_push(b"\x4c\x02ab", 0) == (b"ab", 4)
+    assert parse_name_output_raw(b"\x51\x20" + b"\x11" * 32) is None  # P2TR witness v1 (0x51 == OP_NAME_NEW)
+    assert parse_name_output_raw(b"\x53\x01a\x01b\x01c\x6d" + _spv_spk) is None  # extra push arg
+    assert parse_name_output_raw(b"\x53\x01a\x6d" + _spv_spk) is None  # missing arg
+    assert parse_name_output_raw(b"\x53\x01a\x01b" + _spv_spk) is None  # zero drop ops
     # (9d) Consensus CNameScript drop/nop permutations (756d, 616d75, 757575, 6d7561) + non-UTF-8 Tier-2
     for _drops in (b"\x75\x6d", b"\x61\x6d\x75", b"\x75\x75\x75", b"\x6d\x75\x61"):
         _cn_nu = bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + _push_data(b"\xe9") + _drops + _spv_spk
@@ -7990,19 +8009,140 @@ def _self_test_impl() -> None:
     _tx_lfu_lat = _build_raw_tx(0x7100, [(_prev_lfu_t["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_latin1)])
     _ok_lat, _res_lat = verify_legacy_firstupdate_proof(_mk_lfu_pf(_tx_lfu_lat, _prev_lfu), _spv_pol, "id/t")
     assert _ok_lat is True and isinstance(_res_lat, dict) and _res_lat["parsed_update"]["value"] is None and _res_lat["parsed_update"]["value_utf8_valid"] is False and _res_lat["parsed_update"]["value_bytes"] == b"\xe9"
-    # SegWitNameUpdateProof non-UTF-8 & > 2000070 hex rejection & NAME_NEW/non-SegWit/oversized-name/oversized-value
+    # Exact 2,000,070-hex (1,000,035-byte) transport ceiling boundary (passes at == 2000070, fails at 2000072!)
+    def _pad_tx_to_exact_bytes(base_tx_b: bytes, target_len: int) -> bytes:
+        # Build a valid raw tx adding one OP_RETURN output padded with OP_PUSHDATA4 to hit exact target_len bytes!
+        t_d = parse_raw_tx(base_tx_b)
+        extra_vout_hdr = 8 + 1 + 6  # value(8) + script_len varint(3 -> wait, use 5-byte push)
+        # Re-serialize inputs & existing outputs + 1 OP_RETURN padding output
+        vins_r = [(vi["prev_txid_le"], vi["prev_vout"], vi["script_sig"], vi["sequence"], vi["witness"]) for vi in t_d["vin"]]
+        vouts_r = [(vo["value_sat"], vo["script_pubkey"]) for vo in t_d["vout"]]
+        probe_b = _build_raw_tx(t_d["version"], vins_r, vouts_r + [(0, b"\x6a\x4e\x00\x00\x00\x00" + b"\x00" * 70000)])
+        diff = target_len - len(probe_b)
+        pad_n = 70000 + diff
+        pad_spk = b"\x6a\x4e" + struct.pack("<I", pad_n) + (b"\x00" * pad_n)
+        out_b = _build_raw_tx(t_d["version"], vins_r, vouts_r + [(0, pad_spk)])
+        assert len(out_b) == target_len, (len(out_b), target_len)
+        return out_b
+    _prev_bm_exact = _pad_tx_to_exact_bytes(_prev_bm, 1000035)
+    assert len(_prev_bm_exact.hex()) == 2000070
+    _prev_bm_ex_t = parse_raw_tx(_prev_bm_exact)
+    _tx_ex_s = _build_raw_tx(0x7100, [(_prev_bm_ex_t["txid_le"], 0, b"", 0xFFFFFFFF, [b"\x30\x06\x02\x01\x01\x02\x01\x01\x01", bytes.fromhex(_spv_reg_pol["pk"])])], [(1000, _nf_latin1)])
+    # Wait: test exact 2,000,070 hex on tx_hex, prevout_tx_hex, coinbase_tx_hex for BOTH SegWit and Legacy, plus parent_coinbase_hex for AuxPoW!
+    _cb_ex_lfu = _pad_tx_to_exact_bytes(bytes.fromhex(_pf_lfu_ok["coinbase_tx_hex"]), 1000035)
+    _cb_ex_lfut = parse_raw_tx(_cb_ex_lfu)
+    _tx_lfu_orig = parse_raw_tx(bytes.fromhex(_pf_lfu_ok["tx_hex"]))
+    _mr_ex_lfu = dsha256(_cb_ex_lfut["txid_le"] + _tx_lfu_orig["txid_le"])
+    _bh_ex_lfu = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_ex_lfu + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+    assert verify_legacy_firstupdate_proof({
+        **_pf_lfu_ok, "block_hash": dsha256(_bh_ex_lfu)[::-1].hex(), "block_header_hex": _bh_ex_lfu.hex(),
+        "coinbase_tx_hex": _cb_ex_lfu.hex(), "txid_branch": [_cb_ex_lfut["txid"]],
+    }, _spv_pol, "id/t")[0] is True
+    _prev_ex_lfu = _pad_tx_to_exact_bytes(_prev_lfu, 1000035)
+    _prev_ex_lfut = parse_raw_tx(_prev_ex_lfu)
+    _tx_ex_lfu = _pad_tx_to_exact_bytes(_build_raw_tx(0x7100, [(_prev_ex_lfut["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_latin1)]), 1000035)
+    assert verify_legacy_firstupdate_proof(_mk_lfu_pf(_tx_ex_lfu, _prev_ex_lfu), _spv_pol, "id/t")[0] is True
+    # Exact 2,000,070 hex on SegWitNameUpdateProof (prevout_tx_hex, tx_hex, coinbase_tx_hex)
+    _pf_sw_ex = _mk_spv_proof(_nn_sw_reg, _nf_latin1, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw))
+    _prev_sw_ex = _pad_tx_to_exact_bytes(bytes.fromhex(_pf_sw_ex["prevout_tx_hex"]), 1000035)
+    _prev_sw_ext = parse_raw_tx(_prev_sw_ex)
+    _tx_sw_ex_base = _build_raw_tx(0x7100, [(_prev_sw_ext["txid_le"], 0, b"", 0xFFFFFFFF, [])], [(1000, _nf_latin1)])
+    _tx_sw_ex_uns = _pad_tx_to_exact_bytes(_tx_sw_ex_base, 1000035 - (2 + 1 + 1 + 72 + 1 + 33))
+    _tx_sw_ex_t0 = parse_raw_tx(_tx_sw_ex_uns)
+    _sc_sw_reg = b"\x76\xa9\x14" + hash160(bytes.fromhex(_reg_pk_sw)) + b"\x88\xac"
+    _sig_sw_ex = _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)(_tx_sw_ex_t0)
+    _vouts_adj = [(vo["value_sat"], vo["script_pubkey"]) for vo in _tx_sw_ex_t0["vout"]]
+    _tx_sw_ex_signed = _build_raw_tx(0x7100, [(_prev_sw_ext["txid_le"], 0, b"", 0xFFFFFFFF, _sig_sw_ex)], _vouts_adj)
+    for _adj_i in range(16):
+        _pad_adj = 1000035 - len(_tx_sw_ex_signed)
+        if _pad_adj == 0:
+            break
+        _old_p = _vouts_adj[-1][1]
+        _new_n = struct.unpack("<I", _old_p[2:6])[0] + _pad_adj
+        _vouts_adj[-1] = (0, b"\x6a\x4e" + struct.pack("<I", _new_n) + bytes([_adj_i & 0xFF]) + b"\x00" * (_new_n - 1))
+        _tx_sw_ex_t1 = parse_raw_tx(_build_raw_tx(0x7100, [(_prev_sw_ext["txid_le"], 0, b"", 0xFFFFFFFF, [])], _vouts_adj))
+        _sig_sw_ex1 = _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)(_tx_sw_ex_t1)
+        _tx_sw_ex_signed = _build_raw_tx(0x7100, [(_prev_sw_ext["txid_le"], 0, b"", 0xFFFFFFFF, _sig_sw_ex1)], _vouts_adj)
+    assert len(_tx_sw_ex_signed) == 1000035
+    _tx_sw_ext = parse_raw_tx(_tx_sw_ex_signed)
+    _wc_sw_ex = dsha256(dsha256(b"\x00" * 32 + _tx_sw_ext["wtxid_le"]) + _w_res_bm)
+    _cb_sw_ex_base = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x01\x01", 0xFFFFFFFF, [_w_res_bm])], [(5000, b"\x6a\x24\xaa\x21\xa9\xed" + _wc_sw_ex)])
+    _cb_sw_ex = _pad_tx_to_exact_bytes(_cb_sw_ex_base, 1000035)
+    _cb_sw_ext = parse_raw_tx(_cb_sw_ex)
+    _mr_sw_ex = dsha256(_cb_sw_ext["txid_le"] + _tx_sw_ext["txid_le"])
+    _bh_sw_ex = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_sw_ex + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+    assert verify_segwit_name_update_proof({
+        "block_hash": dsha256(_bh_sw_ex)[::-1].hex(), "block_header_hex": _bh_sw_ex.hex(),
+        "coinbase_merkle_branch": [_tx_sw_ext["txid"]], "coinbase_tx_hex": _cb_sw_ex.hex(),
+        "prevout_tx_hex": _prev_sw_ex.hex(), "tx_hex": _tx_sw_ex_signed.hex(), "tx_index": 1,
+        "txid_branch": [_cb_sw_ext["txid"]], "wtxid_branch": ["00" * 32], "wtxid_coinbase_branch": [_tx_sw_ext["wtxid"]],
+    }, _spv_pol, "id/t")[0] is True
+    # Exact 2,000,070 hex on AuxPoW parent_coinbase_hex
+    _ap_cb_base = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x28" + _aux_root_be + struct.pack("<II", 1, 0), 0xFFFFFFFF, [])], [(0, b"\x6a")])
+    _ap_cb_ex = _pad_tx_to_exact_bytes(_ap_cb_base, 1000035)
+    _ap_cb_ext = parse_raw_tx(_ap_cb_ex)
+    assert verify_namecoin_auxpow(_aux_hdr.hex(), {**_ap_ok, "parent_coinbase_hex": _ap_cb_ex.hex(), "parent_header_hex": _mine_hdr(1, _ap_cb_ext["txid_le"]).hex()}, network="regtest") is True
+    # Exact L4437 wtxid_coinbase_branch depth mismatch where BOTH tx wtxid_branch (depth 1) AND coinbase wtxid_cb_branch (depth 2) verify against wtxid_root!
+    _tx_d0t = parse_raw_tx(bytes.fromhex(_pf_ok["tx_hex"]))
+    _mid_d2 = dsha256(b"\x00" * 32 + b"\xaa" * 32)
+    _wr_d2 = dsha256(_mid_d2 + _tx_d0t["wtxid_le"])
+    _cb_d0 = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x01\x01", 0xFFFFFFFF, [_w_res_bm])], [(5000, b"\x6a\x24\xaa\x21\xa9\xed" + dsha256(_wr_d2 + _w_res_bm))])
+    _cb_d0t = parse_raw_tx(_cb_d0)
+    _mr_d0 = dsha256(_cb_d0t["txid_le"] + _tx_d0t["txid_le"])
+    _bh_d0 = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_d0 + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+    assert verify_segwit_name_update_proof({
+        **_pf_ok, "block_hash": dsha256(_bh_d0)[::-1].hex(), "block_header_hex": _bh_d0.hex(),
+        "coinbase_tx_hex": _cb_d0.hex(), "txid_branch": [_cb_d0t["txid"]],
+        "wtxid_branch": [_mid_d2[::-1].hex()], "wtxid_coinbase_branch": ["aa" * 32, _tx_d0t["wtxid"]],
+    }, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # Real-signature SegWit NAME_UPDATE rotating to bad trailing SPKs (kills L4508 both and->or!)
+    for _bad_rot_spk in (b"\x00\x14" + b"\x11" * 19, b"\x00\x20" + b"\x11" * 31, b"\x00\x15" + b"\x11" * 20, b"\x00\x21" + b"\x11" * 32):
+        _nu_bad_rot = bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + _push_data(b"{}") + b"\x6d" + _bad_rot_spk
+        assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_prev, _nu_bad_rot, _p2wpkh_wit(_spv_sk, _spv_pk)), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # Real-signature length overflows: 256B name, 1024B value, 21B rand (matching hash20 & expected_name -> kills L4512 & L4777!)
+    _nm256 = "id/" + "n" * 253
+    _h20_256 = hash160(_nf_rand_b + _nm256.encode())
+    _prev_l256 = _build_raw_tx(0x7100, [(b"\x45" * 32, 0, b"", 0xFFFFFFFF, [])], [(1000, encode_name_output("NAME_NEW", _leg_p2pkh_spk, hash20=_h20_256))])
+    _nf_256 = bytes([OP_NAME_FIRSTUPDATE]) + _push_data(_nm256.encode()) + _push_data(_nf_rand_b) + _push_data(b"{}") + b"\x6d\x6d" + _spv_spk
+    assert verify_legacy_firstupdate_proof(_mk_lfu_pf(_build_raw_tx(0x7100, [(parse_raw_tx(_prev_l256)["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_256)]), _prev_l256), _spv_pol, _nm256) == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_mk_spv_proof(encode_name_output("NAME_NEW", _reg_spk_sw, hash20=_h20_256), _nf_256, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)), _spv_pol, _nm256) == (False, "TICKET_PROOF_INVALID")
+    _nf_v1024 = bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_nf_rand_b) + _push_data(b"v" * 1024) + b"\x6d\x6d" + _spv_spk
+    assert verify_legacy_firstupdate_proof(_mk_lfu_pf(_build_raw_tx(0x7100, [(_prev_lfu_t["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_v1024)]), _prev_lfu), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nn_sw_reg, _nf_v1024, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    _r21 = b"\x99" * 21
+    _h20_r21 = hash160(_r21 + b"id/t")
+    _prev_lr21 = _build_raw_tx(0x7100, [(b"\x46" * 32, 0, b"", 0xFFFFFFFF, [])], [(1000, encode_name_output("NAME_NEW", _leg_p2pkh_spk, hash20=_h20_r21))])
+    _nf_r21 = bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_r21) + _push_data(b"{}") + b"\x6d\x6d" + _spv_spk
+    assert verify_legacy_firstupdate_proof(_mk_lfu_pf(_build_raw_tx(0x7100, [(parse_raw_tx(_prev_lr21)["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_r21)]), _prev_lr21), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    assert verify_segwit_name_update_proof(_mk_spv_proof(encode_name_output("NAME_NEW", _reg_spk_sw, hash20=_h20_r21), _nf_r21, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # SegWitNameUpdateProof > 2000070 hex rejection & wtxid_coinbase_branch depth mismatch & boundary lengths (255/1023/20 pass, 256/1024/21 fail)
+    assert verify_segwit_name_update_proof({**_pf_bm, "wtxid_coinbase_branch": []}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_segwit_name_update_proof({**_pf_bm, "tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_segwit_name_update_proof({**_pf_bm, "prevout_tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_segwit_name_update_proof({**_pf_bm, "coinbase_tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "prevout_tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     assert verify_legacy_firstupdate_proof({**_pf_lfu_ok, "coinbase_tx_hex": "00" * 1000036}, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
-    # Bad outputs inside LegacyFirstUpdateProof & SegWitNameUpdateProof: NAME_NEW, non-SegWit, value > 1023, name > 255
+    # Exact 255B name & 1023B value PASS on both LegacyFirstUpdateProof and SegWitNameUpdateProof (kills > 255 / > 1023 -> >=!)
+    _nm255 = "id/" + "n" * 252
+    _nn_255_h20 = hash160(_nf_rand_b + _nm255.encode())
+    _prev_lfu_255 = _build_raw_tx(0x7100, [(b"\x44" * 32, 0, b"", 0xFFFFFFFF, [])], [(1000, encode_name_output("NAME_NEW", _leg_p2pkh_spk, hash20=_nn_255_h20))])
+    _nf_255_1023 = bytes([OP_NAME_FIRSTUPDATE]) + _push_data(_nm255.encode()) + _push_data(_nf_rand_b) + _push_data(b"v" * 1023) + b"\x6d\x6d" + _spv_spk
+    _tx_lfu_255 = _build_raw_tx(0x7100, [(parse_raw_tx(_prev_lfu_255)["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _nf_255_1023)])
+    assert verify_legacy_firstupdate_proof(_mk_lfu_pf(_tx_lfu_255, _prev_lfu_255), _spv_pol, _nm255)[0] is True
+    _nn_sw_255 = encode_name_output("NAME_NEW", _reg_spk_sw, hash20=_nn_255_h20)
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nn_sw_255, _nf_255_1023, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)), _spv_pol, _nm255)[0] is True
+    # Bad outputs inside LegacyFirstUpdateProof & SegWitNameUpdateProof: NAME_NEW, non-SegWit, wrong 44/68-hex prefix, value > 1023, name > 255, rand > 20, duplicate name output
+    _bad_p2wpkh_pref = b"\x00\x15" + b"\x11" * 20  # 22 bytes = 44 hex but NOT 0014
+    _bad_p2wsh_pref = b"\x00\x21" + b"\x11" * 32   # 34 bytes = 68 hex but NOT 0020
     for _bad_out_b in (
         encode_name_output("NAME_NEW", _spv_spk, hash20=b"\x11" * 20),
         bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_nf_rand_b) + _push_data(b"{}") + b"\x6d\x6d" + _leg_p2pkh_spk,
+        bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_nf_rand_b) + _push_data(b"{}") + b"\x6d\x6d" + _bad_p2wpkh_pref,
+        bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_nf_rand_b) + _push_data(b"{}") + b"\x6d\x6d" + _bad_p2wsh_pref,
         bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(_nf_rand_b) + _push_data(b"a" * 1024) + b"\x6d\x6d" + _spv_spk,
         bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"a" * 256) + _push_data(_nf_rand_b) + _push_data(b"{}") + b"\x6d\x6d" + _spv_spk,
+        bytes([OP_NAME_FIRSTUPDATE]) + _push_data(b"id/t") + _push_data(b"\x99" * 21) + _push_data(b"{}") + b"\x6d\x6d" + _spv_spk,
     ):
         _tx_bo_l = _build_raw_tx(0x7100, [(_prev_lfu_t["txid_le"], 0, b"\x01\x51", 0xFFFFFFFF, [])], [(1000, _bad_out_b)])
         assert verify_legacy_firstupdate_proof(_mk_lfu_pf(_tx_bo_l, _prev_lfu), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
@@ -8017,8 +8157,27 @@ def _self_test_impl() -> None:
             "block_hash": dsha256(_bh_bo)[::-1].hex(), "block_header_hex": _bh_bo.hex(),
             "coinbase_merkle_branch": [_tx_bo_st["txid"]], "coinbase_tx_hex": _cb_bo.hex(),
             "prevout_tx_hex": _prev_bm.hex(), "tx_hex": _tx_bo_s.hex(), "tx_index": 1,
-            "txid_branch": [_cb_bot["txid"]], "wtxid_branch": ["00" * 32], "wtxid_coinbase_branch": [_tx_bo_st["txid"]],
+            "txid_branch": [_cb_bot["txid"]], "wtxid_branch": ["00" * 32], "wtxid_coinbase_branch": [_tx_bo_st["wtxid"]],
         }, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # Duplicate name outputs in one SegWit tx -> name_out_count != 1 -> TICKET_PROOF_INVALID (kills L4531)
+    _tx_dup_n = _build_raw_tx(0x7100, [(_prev_bm_t["txid_le"], 0, b"", 0xFFFFFFFF, [b"\x30\x06\x02\x01\x01\x02\x01\x01\x01", bytes.fromhex(_spv_reg_pol["pk"])])], [(1000, _nf_latin1), (1000, bytes([OP_NAME_UPDATE]) + _push_data(b"id/other") + _push_data(b"{}") + b"\x6d" + _spv_spk)])
+    _tx_dup_nt = parse_raw_tx(_tx_dup_n)
+    _wc_dn = dsha256(dsha256(b"\x00" * 32 + _tx_dup_nt["wtxid_le"]) + _w_res_bm)
+    _cb_dn = _build_raw_tx(1, [(b"\x00" * 32, 0xFFFFFFFF, b"\x01\x01", 0xFFFFFFFF, [_w_res_bm])], [(5000, b"\x6a\x24\xaa\x21\xa9\xed" + _wc_dn)])
+    _cb_dnt = parse_raw_tx(_cb_dn)
+    _mr_dn = dsha256(_cb_dnt["txid_le"] + _tx_dup_nt["txid_le"])
+    _bh_dn = struct.pack("<I", 0x00010004) + (b"\x00" * 32) + _mr_dn + struct.pack("<III", 1700000000, 0x207FFFFF, 0)
+    assert verify_segwit_name_update_proof({
+        "block_hash": dsha256(_bh_dn)[::-1].hex(), "block_header_hex": _bh_dn.hex(),
+        "coinbase_merkle_branch": [_tx_dup_nt["txid"]], "coinbase_tx_hex": _cb_dn.hex(),
+        "prevout_tx_hex": _prev_bm.hex(), "tx_hex": _tx_dup_n.hex(), "tx_index": 1,
+        "txid_branch": [_cb_dnt["txid"]], "wtxid_branch": ["00" * 32], "wtxid_coinbase_branch": [_tx_dup_nt["wtxid"]],
+    }, _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    # Bad prev_tx NAME_NEW hash20 len != 40 (kills L4546) & bad prev_tx NAME_UPDATE wrong name (kills L4561)
+    _nn_bad_len = bytes([OP_NAME_NEW]) + _push_data(b"\x11" * 19) + bytes([OP_2DROP]) + compile_script_policy(_spv_reg_pol)[0]
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nn_bad_len, _nf_latin1, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
+    _nu_wrong_nm = bytes([OP_NAME_UPDATE]) + _push_data(b"id/wrong") + _push_data(b"{}") + b"\x6d" + _spv_spk
+    assert verify_segwit_name_update_proof(_mk_spv_proof(_nu_wrong_nm, _nu_new, _p2wpkh_wit(_spv_sk, _spv_pk)), _spv_pol, "id/t") == (False, "TICKET_PROOF_INVALID")
     # SegWitNameUpdateProof non-UTF-8 non-owner-authored update succeeds (value=None, value_utf8_valid=False) AND spending a non-UTF-8/non-canonical prev update succeeds!
     _ok_swl, _res_swl = verify_segwit_name_update_proof(_mk_spv_proof(_nn_sw_reg, _nf_latin1, _p2wpkh_wit(_reg_sk_sw, _reg_pk_sw)), _spv_pol, "id/t")
     assert _ok_swl is True and isinstance(_res_swl, dict) and _res_swl["owner_authored"] is False and _res_swl["parsed_update"]["value"] is None and _res_swl["parsed_update"]["value_utf8_valid"] is False

@@ -915,7 +915,6 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
             "origin_bundles_by_oid": {oid_w1: of_w1["origin_bundle"], oid_w2: ob_w2},
             "chain": ch_mw,
             "trusted_origin_issuer_pins": of_w1["trusted_origin_issuer_pins"],
-            "anchor_time": 1795220100,
         },
         "ADMIT",
         None,
@@ -931,12 +930,15 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
             "origin_bundles_by_oid": {oid_w1: of_w1["origin_bundle"]},
             "chain": ch_mw,
             "trusted_origin_issuer_pins": of_w1["trusted_origin_issuer_pins"],
-            "anchor_time": 1795220100,
         },
         "REFUSE",
         "ORIGIN_UNVERIFIED",
         "R1-C: multi-ward contract missing the second ward's origin_bundle MUST refuse ORIGIN_UNVERIFIED.",
     )
+    ch_mw_b10 = copy.deepcopy(ch_mw)
+    b10_a1_tx, b10_a2_tx = _h32("d7-b10-a1-0x02"), _h32("d7-b10-a2-0x02")
+    ch_mw_b10["txs"][b10_a1_tx] = {"confirmed_height": 750050, "opreturn_hex": sl.encode_opreturn(0x02, sl.content_addr(ass_w1)).hex(), "outputs": {}}
+    ch_mw_b10["txs"][b10_a2_tx] = {"confirmed_height": 750050, "opreturn_hex": sl.encode_opreturn(0x02, sl.content_addr(ass_w2)).hex(), "outputs": {}}
     add(
         "d7-b10-assent-freshness-past-72h-at-anchor-time-refuse",
         ["SL-CONT-002"],
@@ -945,8 +947,9 @@ def add_draft7_conformance_cases(add: Callable[..., None]) -> None:
             "contract": c_mw,
             "assents": [ass_w1, ass_w2],
             "origin_bundles_by_oid": {oid_w1: of_w1["origin_bundle"], oid_w2: ob_w2},
-            "chain": ch_mw,
+            "chain": ch_mw_b10,
             "trusted_origin_issuer_pins": of_w1["trusted_origin_issuer_pins"],
+            "anchor_height": ch_mw_b10["tip_height"],
             "anchor_time": 1795220000 + 259201,  # > 72h after issued_at!
         },
         "REFUSE",
@@ -2781,6 +2784,10 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     of_eh2["chain"].setdefault("block_times", {})[str((tip_md - 200) + 144)] = of_eh2["_maj_unix"] + 10
     of_eh2["origin_bundle"]["recovery_bindings"] = [cand_eh]
     of_eh2["chain"]["credible_utc_interval"] = [of_eh2["_maj_unix"] + 100, of_eh2["_maj_unix"] + 200]
+    of_eh2["chain"]["tip_median_time_past"] = of_eh2["_maj_unix"] + 100
+    of_eh2["chain"]["tip_header_time"] = of_eh2["_maj_unix"] + 150
+    of_eh2["chain"]["tip_first_sight"] = of_eh2["_maj_unix"] + 155
+    of_eh2["chain"]["now"] = of_eh2["_maj_unix"] + 160
     of_eh2["chain"]["names"]["id/leo-adult"] = sv.make_name_history("id/leo-adult", new_reg_eh, new_pol_eh, {"link": {"grant": of_eh2["_keys"]["ward_gr"]["xonly"], "origin": of_eh2["_origin_id"]}}, first_height=749700, update_height=749850)
     add(
         "d7-bnd-emancipation-handover-seq2-2-updates-autonomous",

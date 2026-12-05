@@ -818,7 +818,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "nbits_hex": "1c007fff",
         "recent_11_times": [1303000001],
     }
-    gen_main_cur = {"entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "txid": _h32("d16-spv-main-cur"), "vout": 0, "writer_verified": True}
+    gen_main_cur = {"entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("d16-spv-main-cur"), "vout": 0, "writer_verified": True}
     spv_page_main = {
         "cursor_height": 0,
         "cursor_owner_policy": fx0["_alice_owner_pol"],
@@ -887,10 +887,10 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-h12-voluntary-rebind-delay-35001-namecoin-profile-refuse",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_35k["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_35k["origin_bundle"], "trusted_origin_issuer_pins": rb_35k["trusted_origin_issuer_pins"]},
+        {"chain": rb_35k["chain"], "expect_active_name": "id/alice-v1", "origin_bundle": rb_35k["origin_bundle"], "trusted_origin_issuer_pins": rb_35k["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "draft.16 (H-12): Namecoin Core LedgerBindingProfile enforces delay_blocks <= 35000 on 0x13 voluntary rebind, rejecting B_2 (outcome='rejected') while B_1 survives.",
+        "draft.16 (H-12) / D21-FIX-12: Namecoin Core LedgerBindingProfile treats 0x13 with delay_blocks == 35001 (> 35000) as inert, preserving B_1.",
     )
 
     # ========================================================================
@@ -1600,7 +1600,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-mut-wire-tier2-next-cursor-branch-refuse",
         ["SL-ARTF-005"],
         "raw_wire",
-        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "txid": _h32("nc-tx"), "vout": 0, "writer_verified": True}, "updates": []}},
+        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("nc-tx"), "vout": 0, "writer_verified": True}, "updates": []}},
         "REFUSE",
         "CHAIN_SCRIPT_UNSUPPORTED",
         "draft.16: Tier2NameHistoryPage with branch next_cursor.owner_policy MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",
@@ -2340,7 +2340,6 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
     # 6.15 verify_federation_disclosure local_executor, contract, framework_contract, and exact contract.window.not_after_unix checks (L10517, L11491, L11495, L11497)
     fed_base_pol = {
         "local_executor": {"key": fx_fw_nau["executor_cfg"]["key"], "name": fx_fw_nau["executor_cfg"]["name"]},
-        "peer_policies": {"id/peer-hosp": {"allow_pii": False}},
         "trust_root_pin": {"name": "id/alice", "owner_policy": fx_fw_nau["_alice_owner_pol"], "registration": fx_fw_nau["_alice_reg"]},
         "trusted_peers": ["id/peer-hosp"],
     }

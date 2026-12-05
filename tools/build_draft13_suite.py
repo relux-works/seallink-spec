@@ -927,7 +927,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_rot1_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot1["tx_hex"]))["txid"]
     pr_rot2_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot2["tx_hex"]))["txid"]
     pr_rot_reg = {"txid": sl.parse_raw_tx(bytes.fromhex(pr_rot1["prevout_tx_hex"]))["txid"], "vout": 0}
-    pr_rot_cur0 = {"entries_seen": 1, "height": 750009, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot_reg["txid"], "vout": 0, "writer_verified": False}
+    pr_rot_cur0 = {"entries_seen": 1, "height": 750009, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot_reg["txid"], "vout": 0, "writer_verified": False}
     pr_rot1_ntime = struct.unpack_from("<I", hdr_rot1, 68)[0]
     pr_rot1_nbits = struct.unpack_from("<I", hdr_rot1, 72)[0]
     pr_rot1_tc = {
@@ -959,7 +959,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"entries_seen": 3, "height": 750011, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot2_txid, "vout": 0, "writer_verified": True},
+                next_cursor={"entries_seen": 3, "height": 750011, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot2_txid, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest",
@@ -989,7 +989,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
+                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
                 has_more=True,
             ),
             "pinned_network": "regtest",
@@ -1006,7 +1006,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [True],
-            "expected_cursor": {"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
+            "expected_cursor": {"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
             "expected_owner_policy": t2_p2,
             "page": _mk_t2_page(
                 "id/t2-p2wsh-rot",
@@ -1175,7 +1175,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 200, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"entries_seen": 1, "height": 200, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "tip_value_validated": True, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p1,
             "page": pg_aux16,
             "pinned_network": "regtest",
@@ -1200,7 +1200,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 200, "name": pg_aux_ev["name"], "owner_policy": t2_p1, "registration": pg_aux_ev["registration"], "registration_height": 200, "txid": _h32("t2-aux-ev-c"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"entries_seen": 1, "height": 200, "name": pg_aux_ev["name"], "owner_policy": t2_p1, "registration": pg_aux_ev["registration"], "registration_height": 200, "tip_value_validated": True, "txid": _h32("t2-aux-ev-c"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p1,
             "page": pg_aux_ev,
             "pinned_network": "regtest",
@@ -1806,11 +1806,18 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         [ed_seed_h6],
         alg="ed25519",
     )
+    al_o_pol_h6_oc = {"kind": "key", "pk": fx_h6["_keys"]["alice_own"]["comp"]}
+    al_reg_h6_oc = fx_h6["chain"]["names"]["id/alice"]["registration"]
     add(
         "d13-h6-owner-command-missing-owner-manifest-refuse",
         ["SL-IDEN-008"],
         "owner_command",
-        {"chain": fx_h6["chain"], "command": cmd_h6, "device_proof": dp_h6[0], "is_foreign_service": False},
+        {
+            "chain": fx_h6["chain"], "command": cmd_h6, "device_proof": dp_h6[0],
+            "expected_target_executor": "id/station-a", "is_foreign_service": False,
+            "journal": {"journal_id": _h32("d13-h6-oc-j")},
+            "trust_root_pin": {"name": "id/alice", "owner_policy": al_o_pol_h6_oc, "registration": al_reg_h6_oc},
+        },
         "REFUSE",
         "DEVICE_UNAUTHORIZED",
         "SL-IDEN-008 H-6: verify_owner_command when confirmed owner manifest omits sets.devices MUST refuse DEVICE_UNAUTHORIZED.",
@@ -2926,7 +2933,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 750009, "name": "id/t2-1of2", "owner_policy": t2_p1, "registration": {"txid": pr_1of2_prev_txid, "vout": 0}, "registration_height": 750009, "txid": pr_1of2_prev_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"entries_seen": 1, "height": 750009, "name": "id/t2-1of2", "owner_policy": t2_p1, "registration": {"txid": pr_1of2_prev_txid, "vout": 0}, "registration_height": 750009, "tip_value_validated": True, "txid": pr_1of2_prev_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p_1of2,
             "page": _mk_t2_page(
                 "id/t2-1of2", [pr_1of2_a, pr_1of2_b],
@@ -2953,7 +2960,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 registration=pr_rot_reg,
                 headers=[{"header_hex": hdr_rot1.hex(), "height": 750010}],
                 has_more=True,
-                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750010, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
+                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750010, "tip_value_validated": True, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
             ),
             "pinned_network": "regtest",
         },
@@ -3129,17 +3136,19 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "SL-GRNT-013 H-3: verify_bearer_session with executor_cfg mismatching grant.executor MUST refuse GRANT_EXECUTOR_MISMATCH.",
         module="bearer-sessions",
     )
+    _bs_b2_raw = b"b" * 100
     add(
         "d13-mk-bearer-session-missing-required-quota-refuse",
         ["SL-GRNT-013"],
         "bearer_session",
         {
             "action": "mail/send",
-            "arguments": {"body_sha256": _h32("bs-b2"), "size_bytes": "100", "subject": "hi", "to": "bob@example.org"},
+            "arguments": {"body_sha256": sl.sha256(_bs_b2_raw).hex(), "size_bytes": "100", "subject": "hi", "to": "bob@example.org"},
             "chain": fx_h3["chain"],
             "executor_cfg": fx_h3["executor_cfg"],
             "grant_env": g_h3_env,
             "journal": j_mk_bs,
+            "raw_body_hex": _bs_b2_raw.hex(),
             "slot_binding": "slot-mk-bs",
             "target": "mailbox:id/alice:work",
             "token": tok_mk_bs,
@@ -3160,7 +3169,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
             "grant": fx_m8["bundle"]["grants"][0],
             "journal": {"journal_id": _h32("d13-mk-fed-j")},
             "peer_ctx": {"peer_id": "id/peer-b", "phase": "screening"},
-            "policy": {"require_contour_a": False, "trust_root_pin": {"name": "id/alice", "owner_policy": fx_m8["_alice_owner_pol"], "registration": fx_m8["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
+            "policy": {"trust_root_pin": {"name": "id/alice", "owner_policy": fx_m8["_alice_owner_pol"], "registration": fx_m8["_alice_reg"]}, "trusted_peers": ["id/peer-b"]},
         },
         "REFUSE",
         "CRED_ISSUER_CLOSED",
@@ -3447,7 +3456,7 @@ def _add_draft13_commit2_symmetry_cases(add: Callable[..., None], fx_ward_rev2: 
         "d13-c2-statement-device-multisig-refuse",
         ["SL-IDEN-011"],
         "statement",
-        {"chain": fx_c2["chain"], "device_proof": dev_proofs_3[0], "owner_manifest": man_c2, "statement": sl.sign_envelope(st_cfg_c2, [d_bip["sk"], a_bip["sk"]], m=2)},
+        {"chain": fx_c2["chain"], "device_proof": dev_proofs_3[0], "owner_manifest": man_c2, "statement": sl.sign_envelope(st_cfg_c2, [d_bip["sk"], a_bip["sk"]], m=2), "trust_root_pin": c2_alice_pin},
         "REFUSE",
         "DEVICE_UNAUTHORIZED",
         "Commit 2: Device-signed config-section statement with 2-of-2 policy MUST refuse DEVICE_UNAUTHORIZED.",

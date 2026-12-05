@@ -19,7 +19,7 @@ import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.20"
+VERSION = "1.0.0-draft.21"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -222,7 +222,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_hosts=inp.get("expected_hosts"),
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
-            paired_statement=inp.get("paired_statement"),
+            paired_statement=inp.get("paired_statement") or inp.get("config_statement"),
         )
         if res.verdict == "ADMIT" and "l2_statement" in inp:
             res_st = v.verify_statement(
@@ -467,6 +467,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             executor_cfg=inp.get("executor_cfg"),
             disclosed_clauses=inp.get("disclosed_clauses"),
             framework_disclosed_clauses=inp.get("framework_disclosed_clauses"),
+            raw_body_bytes=bytes.fromhex(inp["raw_body_hex"]) if "raw_body_hex" in inp else None,
+            raw_brief_bytes=bytes.fromhex(inp["raw_brief_hex"]) if "raw_brief_hex" in inp else None,
             raw_input_bytes=bytes.fromhex(inp["raw_input_hex"]) if "raw_input_hex" in inp else None,
             executed_resource_path=inp.get("executed_resource_path"),
         )
@@ -627,15 +629,19 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_log_id=inp.get("expected_log_id"),
             trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
             head_inclusion_proof=inp.get("head_inclusion_proof"),
+            head_consistency_proof=inp.get("head_consistency_proof"),
             reorg_prev_checkpoint=inp.get("reorg_prev_checkpoint"),
             reorg_prev_checkpoint_txid=inp.get("reorg_prev_checkpoint_txid"),
             reorg_prev_checkpoints_proof=inp.get("reorg_prev_checkpoints_proof"),
+            reorg_prev_consistency_proof=inp.get("reorg_prev_consistency_proof"),
         )
         if res.verdict == "ADMIT" and "expect_root_log_id" in inp:
             if res.details.get("root_log_id") != inp["expect_root_log_id"]:
                 return "REFUSE", f"ROOT_LOG_ID_MISMATCH:{res.details.get('root_log_id')}"
-        if inp.get("expect_closure_written") and j is not None and len(j.closures) <= before_cl:
-            return "REFUSE", "EXPECTED_CLOSURE_NOT_WRITTEN"
+        if "expect_closure_written" in inp and j is not None:
+            wrote_cl = len(j.closures) > before_cl
+            if bool(inp["expect_closure_written"]) != wrote_cl:
+                return "REFUSE", "EXPECTED_CLOSURE_NOT_WRITTEN" if inp["expect_closure_written"] else "UNEXPECTED_CLOSURE_WRITTEN"
         if res.verdict == "ADMIT" and "expect_journal_writes" in inp and j is not None:
             if len(j.entries) - before_n != int(inp["expect_journal_writes"]):
                 return "REFUSE", f"LOG_HEAD_WRITES_MISMATCH:{len(j.entries) - before_n}"
@@ -926,6 +932,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     executor_cfg=step["executor_cfg"] if "executor_cfg" in step else inp.get("executor_cfg"),
                     disclosed_clauses=step.get("disclosed_clauses"),
                     framework_disclosed_clauses=step.get("framework_disclosed_clauses"),
+                    raw_body_bytes=bytes.fromhex(step["raw_body_hex"]) if "raw_body_hex" in step else None,
+                    raw_brief_bytes=bytes.fromhex(step["raw_brief_hex"]) if "raw_brief_hex" in step else None,
                     raw_input_bytes=bytes.fromhex(step["raw_input_hex"]) if "raw_input_hex" in step else None,
                     executed_resource_path=step.get("executed_resource_path"),
                 )
@@ -1360,6 +1368,11 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                     required_depth=step.get("required_depth"),
                     trusted_epoch_anchor=step.get("trusted_epoch_anchor"),
                     head_inclusion_proof=step.get("head_inclusion_proof"),
+                    head_consistency_proof=step.get("head_consistency_proof"),
+                    reorg_prev_checkpoint=step.get("reorg_prev_checkpoint"),
+                    reorg_prev_checkpoint_txid=step.get("reorg_prev_checkpoint_txid"),
+                    reorg_prev_checkpoints_proof=step.get("reorg_prev_checkpoints_proof"),
+                    reorg_prev_consistency_proof=step.get("reorg_prev_consistency_proof"),
                 )
             elif op == "migration":
                 res = v.verify_migration(
@@ -1525,12 +1538,13 @@ def build_security_conformance_suite() -> dict[str, Any]:
                     wire_context=clean_inputs,
                     upgrade_witness_w=want_upgrade_w,
                     strip_bare_opreturn=is_admit_case,
-                    preserve_blocks_integrity=(preserve_blocks_int or runner == "chain_obs"),
+                    preserve_blocks_integrity=(preserve_blocks_int or (runner == "chain_obs" and not is_admit_case)),
                 )
             for list_k in ("steps", "pre_restart_steps", "post_restart_steps"):
                 if isinstance(clean_inputs.get(list_k), list):
                     for st_item in clean_inputs[list_k]:
                         if isinstance(st_item, dict) and isinstance(st_item.get("chain"), dict):
+                            st_pos = is_admit_case and str(st_item.get("want_verdict") or "ADMIT").startswith("ADMIT")
                             rm.normalize_chain_fixture(
                                 st_item["chain"],
                                 preserve_orphan_txids=preserve_orphans,
@@ -1538,8 +1552,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
                                 preserve_bad_witness_txids=preserve_bad_wit,
                                 wire_context=clean_inputs,
                                 upgrade_witness_w=want_upgrade_w,
-                                strip_bare_opreturn=is_admit_case,
-                                preserve_blocks_integrity=(preserve_blocks_int or runner == "chain_obs"),
+                                strip_bare_opreturn=st_pos,
+                                preserve_blocks_integrity=(preserve_blocks_int or (runner == "chain_obs" and not st_pos)),
                             )
         # D19-FIX-20: Materialize shorthand {kind, body} journal seed entries into full chained normative seallink-journal-entry/1 objects!
         if isinstance(clean_inputs, dict):
@@ -2200,7 +2214,6 @@ def build_security_conformance_suite() -> dict[str, Any]:
                 "disclosure_fields": fed_disc_fields,
                 "expected_target_executor": "id/mail-host-a",
                 "local_executor_name": "id/mail-host-a",
-                "require_contour_a": True,
                 "trust_root_pin": {"name": "id/alice", "owner_policy": fx_fed_pos["_alice_owner_pol"], "registration": fx_fed_pos["_alice_reg"]},
                 "trusted_peers": ["id/peer-b"],
             },
@@ -2265,6 +2278,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bmc6.add_cases(add)
     import build_draft20_suite as bd20
     bd20.add_draft20_conformance_cases(add)
+    import build_draft21_suite as bd21
+    bd21.add_draft21_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

@@ -1275,8 +1275,8 @@ def add_cases(add: Callable[..., None]) -> None:
             "journal": {"chain_scope": ["main", GENESIS_MAIN], "journal_id": _h32("j-pk16"), "log_heads": {eco["log_id"]: lh_cp2_pk16}},
         },
         "REFUSE",
-        "LOG_COMPROMISED",
-        "C5 L8706: Non-32-byte peak element in checkpoints_peaks causes _advance_rfc9162_peaks to return None -> REFUSE LOG_COMPROMISED.",
+        "JOURNAL_LOST",
+        "C5 (D21-FIX-02): Corrupt journal log_head (missing checkpoints_root / non-32-byte checkpoints_peaks element) MUST refuse local JOURNAL_LOST rather than falsely convicting the log.",
     )
 
     # =========================================================================

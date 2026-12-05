@@ -32,7 +32,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.20"
+VERSION = "1.0.0-draft.21"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -512,6 +512,8 @@ def build_wire_vectors() -> dict[str, Any]:
     g_mth_5 = sl.rfc9162_mth(g_ckpts).hex()
     g_inc_2_in_5 = sl.rfc9162_inclusion_proof(g_ckpts, 2)
     assert sl.rfc9162_verify_inclusion(g_ckpts[2], 2, 5, g_inc_2_in_5["hashes"], g_mth_5)
+    g_cons_3_in_5 = sl.rfc9162_consistency_proof(g_ckpts, 3, 5)
+    assert sl.rfc9162_verify_consistency(3, 5, g_mth_3, g_mth_5, g_cons_3_in_5["hashes"])
     g_smt_kv = {
         f"act:{h32('golden-act')}|*": h32("golden-rev-1"),
         f"target:{sl.artifact_target_id(art_fsv)}|*": h32("golden-rev-2"),
@@ -657,6 +659,7 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("cbor-indefinite-array-refuse", ext_cbor=bytes.fromhex("a1616b9f01ff"), expected_valid=False),
         _mk_f2_case("cbor-indefinite-map-refuse", ext_cbor=bytes.fromhex("bf616b01ff"), expected_valid=False),
         _mk_f2_case("cbor-noncanonical-int-refuse", ext_cbor=bytes.fromhex("a1616b1801"), expected_valid=False),
+        _mk_f2_case("cbor-ai27-truncated-7b-refuse", ext_cbor=bytes.fromhex("a1616b1b00000000000001"), expected_valid=False),
         _mk_f2_case("cbor-noncanonical-float-refuse", ext_cbor=bytes.fromhex("a1616bfb3ff0000000000000"), expected_valid=False),
         _mk_f2_case("cbor-unsorted-map-keys-refuse", ext_cbor=bytes.fromhex("a202010101"), expected_valid=False),
         _mk_f2_case("cbor-canonical-map-admit", ext_cbor=bytes.fromhex("a201010201"), expected_valid=True),
@@ -671,8 +674,8 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("clientdata-bom-prefix-refuse", cd_bytes=_cd_bom, expected_valid=False),
     ]
 
-    # D20-FIX-20 (R19-4 M-10): Canonical claim_obj golden
-    _claim_obj = {"age_over_18": True, "country": "NL", "tier": 2}
+    # D20-FIX-20 / D21-DEC-10 (M-31): Canonical ClaimObject golden matching schemas/common.schema.json#/$defs/ClaimObject
+    _claim_obj = {"key": "age_over_18", "value": True}
     claim_obj_golden = {
         "claim_obj": _claim_obj,
         "canonical_jcs": sl.jcs_encode(_claim_obj).decode("utf-8"),
@@ -794,6 +797,7 @@ def build_wire_vectors() -> dict[str, Any]:
                 "mth_4": g_mth_4,
                 "mth_5": g_mth_5,
                 "inclusion_idx2_in_5": g_inc_2_in_5,
+                "consistency_3_in_5": g_cons_3_in_5,
             },
             "smt256_fixed_depth": {
                 "D0": sl.SMT_DEFAULTS[0].hex(),
@@ -884,12 +888,16 @@ def build_ledger_vectors() -> dict[str, Any]:
         (0x01, "GRANT_ISSUANCE_private", 0x00, None, None),
         (0x01, "GRANT_ISSUANCE_blossom", 0x01, h32("blossom-ptr"), None),
         (0x02, "BATCH_ANCHOR_merkle5", 0x00, None, None),
+        (0x03, "GRANT_VIOLATION_TERMINATION", 0x00, None, None),
         (0x04, "NOTARY_ACT", 0x00, None, None),
         (0x04, "NOTARY_ACT_blossom", 0x01, h32("blossom-notary-ptr"), None),
         (0x04, "NOTARY_ACT_ipfs_cidv1_dag_pb", 0x03, h32("ipfs-notary-ptr"), None),
         (0x04, "NOTARY_ACT_bt_v2_private", 0x04, h32("btv2-notary-ptr"), None),
+        (0x05, "NOTARY_WITHDRAWAL_FOR_CAUSE", 0x00, None, None),
         (0x07, "CONTRACT_ANCHOR", 0x00, None, None),
+        (0x08, "CONTRACT_TERMINATION", 0x00, None, None),
         (0x09, "ORIGIN_OR_CRED_ANCHOR", 0x00, None, None),
+        (0x0A, "CREDENTIAL_WITHDRAWAL_FOR_CAUSE", 0x00, None, None),
         (0x0B, "KEY_COMPROMISE_BREAK", 0x00, None, 750050),
         (0x0C, "NAME_BINDING", 0x00, None, None),
         (0x0D, "GUARDIAN_APPOINTMENT", 0x00, None, None),
@@ -1057,6 +1065,32 @@ def build_ledger_vectors() -> dict[str, Any]:
             "negative": [
                 {"id": "nc-bad-firstupdate-cleanup", "script_hex": bad_first.hex(), "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED"},
                 {"id": "nc-legacy-p2pkh-tail", "script_hex": bad_legacy.hex(), "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED"},
+            ],
+            "consensus_raw_positive": [
+                {
+                    "id": "cnamescript-noncanonical-drop-seq",
+                    "script_hex": (bytes([sl.OP_NAME_UPDATE]) + sl._push_data(name_bytes) + sl._push_data(b"{}") + bytes([sl.OP_DROP, sl.OP_DROP]) + spk_p2wpkh).hex(),
+                    "expected_op": "NAME_UPDATE",
+                    "expected_name_hex": name_bytes.hex(),
+                    "expected_value_hex": b"{}".hex(),
+                    "expected_trailing_spk_hex": spk_p2wpkh.hex(),
+                },
+                {
+                    "id": "cnamescript-nonminimal-pushdata1",
+                    "script_hex": (bytes([sl.OP_NAME_UPDATE, 0x4C, len(name_bytes)]) + name_bytes + bytes([0x4C, 2]) + b"{}" + bytes([sl.OP_2DROP]) + spk_p2wpkh).hex(),
+                    "expected_op": "NAME_UPDATE",
+                    "expected_name_hex": name_bytes.hex(),
+                    "expected_value_hex": b"{}".hex(),
+                    "expected_trailing_spk_hex": spk_p2wpkh.hex(),
+                },
+                {
+                    "id": "cnamescript-non-utf8-raw-value",
+                    "script_hex": sl.encode_name_output("NAME_UPDATE", spk_p2wpkh, name=name_bytes, value=b'{"x":"\xe9\xfe"}').hex(),
+                    "expected_op": "NAME_UPDATE",
+                    "expected_name_hex": name_bytes.hex(),
+                    "expected_value_hex": b'{"x":"\xe9\xfe"}'.hex(),
+                    "expected_trailing_spk_hex": spk_p2wpkh.hex(),
+                },
             ],
         },
         "cpfp_anchor": {
@@ -1379,7 +1413,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": f"chainview-missing-{mf.replace('_', '-')}",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     k: v
                     for k, v in {
@@ -1399,7 +1433,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-invalid-network-testnet",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "testnet", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1413,7 +1447,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-nonhex-output-spk",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1429,7 +1463,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-nondict-observation-bracket",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1442,7 +1476,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-nondict-rebracket-tip",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1456,7 +1490,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-healthy-peer-missing-hash-at-tip",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1470,7 +1504,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-confirmed-tx-missing-block-hash",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1486,7 +1520,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-name-update-nonhex-output-script",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1501,7 +1535,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-tx-nonlist-inputs",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1517,7 +1551,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-tx-bad-sequence-str",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1533,7 +1567,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-tx-odd-witness-hex",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -1549,7 +1583,7 @@ def build_constraints_vectors() -> dict[str, Any]:
             {
                 "id": "chainview-tx-nonhex-prevout-spk",
                 "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot",
-                "expected_refusal": "WIRE_MEMBER",
+                "expected_refusal": "CHAIN_UNHEALTHY",
                 "object": {
                     "network": "main", "genesis": GENESIS_MAIN, "tip_height": 750010, "tip_hash": h32("cv-tip"),
                     "tip_header_time": 1795220000, "tip_first_sight": 1795220005, "now": 1795220010,
@@ -2817,9 +2851,10 @@ def build_trace_03_delegation() -> dict[str, Any]:
         sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(c1_env), "grant_id": c1_id, "type": "seallink-issuance/1"}).hex(),
     ).hex()
 
+    raw_input_c1 = b'{"cmd":"pytest","args":["-q","tests/unit"]}'
     inv1_payload = {
         "action": "agent/tool",
-        "arguments": {"input_sha256": h32("t3-pytest-args"), "max_output_bytes": "65536", "tool_name": "pytest"},
+        "arguments": {"input_sha256": sl.sha256(raw_input_c1).hex(), "max_output_bytes": "65536", "tool_name": "pytest"},
         "executor": {"key": st_a_rcpt["xonly_pk"], "name": "id/station-a"},
         "exp": 1795221000,
         "genesis": GENESIS_MAIN,
@@ -2912,10 +2947,11 @@ def build_trace_03_delegation() -> dict[str, Any]:
         sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(c2_env), "grant_id": c2_id, "type": "seallink-issuance/1"}).hex(),
     ).hex()
     c2_revoke_tx = h32("t3-c2-issuer-revoke-tx")
+    raw_input_c2 = b'{"cmd":"lint","args":["--strict","src/"]}'
     inv2_env = sl.sign_envelope(
         {
             "action": "agent/tool",
-            "arguments": {"input_sha256": h32("t3-lint-args"), "max_output_bytes": "4096", "tool_name": "lint"},
+            "arguments": {"input_sha256": sl.sha256(raw_input_c2).hex(), "max_output_bytes": "4096", "tool_name": "lint"},
             "executor": {"key": st_b_rcpt["xonly_pk"], "name": "id/station-b"},
             "exp": 1795221000,
             "genesis": GENESIS_MAIN,
@@ -2966,10 +3002,11 @@ def build_trace_03_delegation() -> dict[str, Any]:
         0x01,
         sl.signing_digest({"genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(c3_env), "grant_id": c3_id, "type": "seallink-issuance/1"}).hex(),
     ).hex()
+    raw_input_c3 = b'{"cmd":"pytest","args":["-q","tests/integration"]}'
     inv3_exceed_bytes = sl.sign_envelope(
         {
             "action": "agent/tool",
-            "arguments": {"input_sha256": h32("t3-rb-args"), "max_output_bytes": "65536", "tool_name": "pytest"},
+            "arguments": {"input_sha256": sl.sha256(raw_input_c3).hex(), "max_output_bytes": "65536", "tool_name": "pytest"},
             "executor": {"key": st_a_rcpt["xonly_pk"], "name": "id/station-a"},
             "exp": 1795221000,
             "genesis": GENESIS_MAIN,
@@ -3131,14 +3168,14 @@ def build_trace_03_delegation() -> dict[str, Any]:
     actual_usage_c1 = {"seallink/bytes|station:fleet:tools|bytes|term": 1240}
 
     # Step A: mempool unconfirmed -> CHAIN_DEPTH_INSUFFICIENT
-    ra = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage_c1)
+    ra = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage_c1, raw_input_bytes=raw_input_c1)
     assert ra.verdict == "REFUSE" and ra.refusal_code == "CHAIN_DEPTH_INSUFFICIENT", ra
 
     # Confirm use_txid at height 750110 (reusing existing active block hash at tip_height=750110, D19-DEC-10A!)
     confirm_blk_750110 = base_chain["tip_hash"]
     confirm_patch = {
         "blocks": {confirm_blk_750110: 750110},
-        "txs": {use_txid: {"block_hash": confirm_blk_750110, "block_time": 1795220040, "confirmed_height": 750110, "mempool": False}},
+        "txs": {use_txid: {"block_hash": confirm_blk_750110, "block_time": base_chain["tip_median_time_past"], "confirmed_height": 750110, "mempool": False}},
     }
     ch_a.apply_patch(confirm_patch)
 
@@ -3146,7 +3183,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
     # 1. Reserves own+row for calls+bytes in ONE atomic reservation entry (4 lines) and crashes before settlement -> UNCERTAIN
     # 2. Reconstruct a brand-new FencedJournal strictly from persisted entries + witness head and retry -> UNCERTAIN, all 4 reservations retained!
     jr_crash = sv.FencedJournal.from_dict({"journal_id": jid_crash})
-    rb1 = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_crash, exec_a, use_txid=use_txid, simulate_crash_before_settlement=True, actual_quota_usage=actual_usage_c1)
+    rb1 = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_crash, exec_a, use_txid=use_txid, simulate_crash_before_settlement=True, actual_quota_usage=actual_usage_c1, raw_input_bytes=raw_input_c1)
     assert rb1.verdict == "UNCERTAIN" and rb1.outcome == "uncertain" and len(rb1.journal_writes) == 1, rb1
     assert len(rb1.journal_writes[0]["entry"]["body"]["reservations"]) == 4
     jr_restarted = sv.FencedJournal.replay_persisted_entries(
@@ -3156,11 +3193,11 @@ def build_trace_03_delegation() -> dict[str, Any]:
         witness_pos=jr_crash.pos,
         witness_commitment=jr_crash.commitment,
     )
-    rb2 = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_restarted, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage_c1)
+    rb2 = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_restarted, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage_c1, raw_input_bytes=raw_input_c1)
     assert rb2.verdict == "UNCERTAIN" and rb2.outcome == "uncertain" and rb2.details.get("unsettled_count") == 4 and len(rb2.journal_writes) == 0, rb2
 
     # Step C: normal confirmed execute on jr_a -> ADMIT + unified 2-entry dual-account multi-quota + single_use atomic terminal journal chain!
-    rc = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, receipt_env_for_cache=rcpt1, actual_quota_usage=actual_usage_c1)
+    rc = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, receipt_env_for_cache=rcpt1, actual_quota_usage=actual_usage_c1, raw_input_bytes=raw_input_c1)
     assert rc.verdict == "ADMIT" and len(rc.journal_writes) == 2 and not jr_a.unsettled_reservations, rc
     # Verify BOTH own(c1_id) and row(parent_id, row_ordinal=1) settled to exact (1 call, 1240 bytes)!
     q_calls_k = "seallink/count|station:id/station-a:tools|calls|term"
@@ -3171,32 +3208,32 @@ def build_trace_03_delegation() -> dict[str, Any]:
     assert jr_a.quotas_used[(f"row:{parent_id}:1", sv._normalize_qkey(q_bytes_k), "term")] == 1240
 
     # Step D: unauthenticated forged replay of same invocation_id -> WIRE_SIGNATURE (Step 3b BEFORE Step 3c!)
-    rd = v.verify_invocation(inv1_forged, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
+    rd = v.verify_invocation(inv1_forged, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, raw_input_bytes=raw_input_c1)
     assert rd.verdict == "REFUSE" and rd.refusal_code == "WIRE_SIGNATURE", rd
 
     # Step E: authenticated replay of same invocation_id -> cached receipt, zero second effect
-    re_res = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
+    re_res = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, raw_input_bytes=raw_input_c1)
     assert re_res.verdict == "ADMIT" and re_res.cached_receipt_content_addr == sl.content_addr(rcpt1) and len(re_res.journal_writes) == 0, re_res
 
     # Step F: new nonce against already-consumed single-use child -> INVOKE_REPLAY
     step_f_patch = {"now": 1795220120}
     ch_a.apply_patch(step_f_patch)
-    rf = v.verify_invocation(inv1_replay_new, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
+    rf = v.verify_invocation(inv1_replay_new, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, raw_input_bytes=raw_input_c1)
     assert rf.verdict == "REFUSE" and rf.refusal_code == "INVOKE_REPLAY", rf
 
     # Atomic multi-quota rollback check on Child 3: 1st quota (calls) fits, 2nd quota (bytes) exceeds 50000 -> QUOTA_EXCEEDED + ZERO writes + ZERO balance change!
     jr_rb = sv.FencedJournal.from_dict({"journal_id": jid_rb})
     bundle_c3 = {"grants": [parent_env, c3_env]}
-    r_rb = v.verify_invocation(inv3_exceed_bytes, bundle_c3, sv.ChainView(base_chain), jr_rb, exec_a)
+    r_rb = v.verify_invocation(inv3_exceed_bytes, bundle_c3, sv.ChainView(base_chain), jr_rb, exec_a, raw_input_bytes=raw_input_c3)
     assert r_rb.verdict == "REFUSE" and r_rb.refusal_code == "QUOTA_EXCEEDED" and not r_rb.journal_writes and not jr_rb.quotas_used, r_rb
 
     # Child 2 issuer branch 1 revocation on station-b
     bundle_c2 = {"grants": [parent_env, c2_env]}
     ch_b = sv.ChainView(base_chain)
     jr_b = sv.FencedJournal.from_dict({"journal_id": jid_b})
-    rc2_first = v.verify_invocation(inv2_env, bundle_c2, ch_b, jr_b, exec_b)
+    rc2_first = v.verify_invocation(inv2_env, bundle_c2, ch_b, jr_b, exec_b, raw_input_bytes=raw_input_c2)
     assert rc2_first.verdict == "REFUSE" and rc2_first.refusal_code == "SEAL_SPENT" and len(rc2_first.journal_writes) == 1, rc2_first
-    rc2_next = v.verify_invocation(inv2_env_subseq, bundle_c2, ch_b, jr_b, exec_b)
+    rc2_next = v.verify_invocation(inv2_env_subseq, bundle_c2, ch_b, jr_b, exec_b, raw_input_bytes=raw_input_c2)
     assert rc2_next.verdict == "REFUSE" and rc2_next.refusal_code == "GRANT_CLOSED", rc2_next
 
     return {
@@ -3218,6 +3255,8 @@ def build_trace_03_delegation() -> dict[str, Any]:
         "child_1_single_use": envelope_record(c1_env, "schemas/grant.schema.json"),
         "child_1_trace": {
             "invocation": envelope_record(inv1_env, "schemas/invocation.schema.json#/$defs/Invocation"),
+            "raw_input_utf8": raw_input_c1.decode("utf-8"),
+            "raw_input_hex": raw_input_c1.hex(),
             "profile_args_schema": "schemas/profile-agent.schema.json#/$defs/AgentToolArgs",
             "use_txid_wrapper": use_txid,
             "use_opreturn_0x11_hex": use_opreturn_hex,
@@ -3270,6 +3309,8 @@ def build_trace_03_delegation() -> dict[str, Any]:
         "atomic_quota_rollback": {
             "grant": envelope_record(c3_env, "schemas/grant.schema.json"),
             "invocation": envelope_record(inv3_exceed_bytes, "schemas/invocation.schema.json#/$defs/Invocation"),
+            "raw_input_utf8": raw_input_c3.decode("utf-8"),
+            "raw_input_hex": raw_input_c3.hex(),
             "profile_args_schema": "schemas/profile-agent.schema.json#/$defs/AgentToolArgs",
             "expected_verdict": "REFUSE",
             "expected_refusal": "QUOTA_EXCEEDED",
@@ -3280,6 +3321,8 @@ def build_trace_03_delegation() -> dict[str, Any]:
             "grant": envelope_record(c2_env, "schemas/grant.schema.json"),
             "first_invocation": envelope_record(inv2_env, "schemas/invocation.schema.json#/$defs/Invocation"),
             "subsequent_invocation": envelope_record(inv2_env_subseq, "schemas/invocation.schema.json#/$defs/Invocation"),
+            "raw_input_utf8": raw_input_c2.decode("utf-8"),
+            "raw_input_hex": raw_input_c2.hex(),
             "issuer_branch_1_spend_txid": c2_revoke_tx,
             "first_observation_refusal": "SEAL_SPENT",
             "subsequent_request_refusal": "GRANT_CLOSED",
@@ -3648,13 +3691,14 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
         strip_bare_opreturn=True,
     )
     t4_blk_749025 = h32("t4-blk-749025")
+    _t4_mtp_749025 = int(initial_chain.get("block_times", {}).get("749025") or (int(initial_chain["tip_median_time_past"]) - ((750010 - 749025) // 6 + 100)))
     activate_s2_patch = {
         "blocks": {t4_blk_749025: 749025},
         "txs": {
             h32("t4-s2-vac"): {"outputs": {"0": {"script_pubkey_hex": spk_hex(vac_pol), "spent_by_txid": gb_init_tx}}},
             gb_init_tx: {
                 "block_hash": t4_blk_749025,
-                "block_time": 1795220000,
+                "block_time": _t4_mtp_749025,
                 "confirmed_height": 749025,
                 "inputs": [rm.make_policy_input(h32("t4-s2-vac"), 0, vac_pol)],
                 "outputs": {
@@ -3807,7 +3851,24 @@ def main() -> int:
     ]
     for fname, data in suites:
         out = VECTORS_DIR / fname
-        text = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
+        if fname == "security-conformance.json" and isinstance(data, dict) and isinstance(data.get("cases"), list):
+            # Compact 1-line-per-case deterministic JSON keeps vectors/security-conformance.json (~71 MiB)
+            # comfortably under GitHub's 100 MiB blob ceiling while staying 100% standard JSON & per-case diffable.
+            top_keys = sorted(k for k in data.keys() if k != "cases")
+            lines = ["{"]
+            for k in top_keys:
+                lines.append(f'  {json.dumps(k, ensure_ascii=False)}: {json.dumps(data[k], ensure_ascii=False, sort_keys=True)},')
+            lines.append('  "cases": [')
+            cases = data["cases"]
+            last_i = len(cases) - 1
+            for i, c in enumerate(cases):
+                comma = "," if i < last_i else ""
+                lines.append("    " + json.dumps(c, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + comma)
+            lines.append("  ]")
+            lines.append("}")
+            text = "\n".join(lines) + "\n"
+        else:
+            text = json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
         out.write_text(text, encoding="utf-8")
         print(f"Wrote vectors/{fname} ({len(text.encode('utf-8'))} bytes)")
     return 0

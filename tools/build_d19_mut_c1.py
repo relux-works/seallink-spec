@@ -1160,7 +1160,7 @@ def add_cases(add: Callable[..., None]) -> None:
                     "block_time": now0 - 6000,
                     "owner_policy": h0_pol,
                     "output_script_hex": h0_script,
-                    "firstupdate_self_funded": True,
+                    "firstupdate_self_funded": False,
                 }
             ],
         }

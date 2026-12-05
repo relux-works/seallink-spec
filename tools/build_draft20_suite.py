@@ -1003,7 +1003,18 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
     ch_0b_exp = copy.deepcopy(ch_d1_ho)
     ch_0b_exp["names"][ho1["eco"]["iss_name"]] = copy.deepcopy(ch_0b_ho["names"][ho1["eco"]["iss_name"]])
     ch_0b_exp["names"][ho1["eco"]["iss_name"]]["expired"] = True
-    ch_0b_exp["txs"][iss_0b_tx] = copy.deepcopy(ch_0b_ho["txs"].get(iss_0b_tx, {"confirmed_height": 749990, "opreturn_hex": op_0b_ls, "outputs": {}}))
+    ch_0b_exp["txs"][iss_0b_tx] = copy.deepcopy(
+        ch_0b_ho["txs"].get(
+            iss_0b_tx,
+            {
+                "confirmed_height": 749990,
+                "inputs": [rm.make_policy_input(iss_prev_u["txid"], iss_prev_u["vout"], iss_prev_u["owner_policy"])],
+                "opreturn_hex": op_0b_ls,
+                "outputs": {"1": {"script_pubkey_hex": iss_prev_u["output_script_hex"], "value_sat": 1000000}},
+            },
+        )
+    )
+    rm.sync_chain_tip(ch_0b_exp, 786000, _h32("d20-0b-exp-tip"))
     add(
         "d20-fix11-0x0b-log-seal-survives-name-expired-refuse",
         ["SL-CONT-009", "SL-CONT-012"],
@@ -1522,14 +1533,29 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
         },
         [k_oh_dev["sk"]],
     )
+    _sterm_gid = sl.object_id(fx_oh["bundle"]["grants"][0]["payload"])
+    _sterm_itx = fx_oh["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
+    _sterm_j = {
+        "initial_entries": [{
+            "body": {
+                "expires_at": now0 + 600, "grant_id": _sterm_gid, "nonce": _h32("d20-sterm-open-n"),
+                "op": "open", "proof_path": [{"grant_id": _sterm_gid, "issuance_txid": _sterm_itx}],
+                "quotas": [], "recorded_at": now0 - 10, "request_id": _h32("d20-sterm-open-req"),
+                "root_recent_height": 749990, "session_id": _h32("d20-sess-1"), "slot_binding": "slot:d20-oh",
+                "token_sha256": _h32("d20-sterm-tok"),
+            },
+            "kind": "session-state",
+        }],
+        "journal_id": _h32("d20-oh-j3"),
+    }
     add(
         "d20-fix22-own-host-session-terminate-admit",
         ["SL-IDEN-011"],
         "owner_command",
-        {"chain": fx_oh["chain"], "command": oc_sterm, "device_proof": oh_dproofs[0], "expected_target_executor": "id/station-a", "is_foreign_service": False, "journal": {"journal_id": _h32("d20-oh-j3")}, "owner_manifest": oh_man, "trust_root_pin": oh_pin},
+        {"chain": fx_oh["chain"], "command": oc_sterm, "device_proof": oh_dproofs[0], "expected_target_executor": "id/station-a", "is_foreign_service": False, "journal": _sterm_j, "owner_manifest": oh_man, "trust_root_pin": oh_pin},
         "ADMIT",
         None,
-        "D20-FIX-22: Own-host session-terminate command with valid L2 device proof admits cleanly.",
+        "D20-FIX-22: Own-host session-terminate command with valid L2 device proof and seeded active session admits cleanly.",
     )
     oc_khalt = sl.sign_envelope(
         {
@@ -2605,10 +2631,9 @@ def add_draft20_conformance_cases(add: Callable[..., None]) -> None:
             "origin_id": oid_i, "owner_policy": nd["opol"], "registration": nd["reg"], "seq": 1,
             "type": "seallink-name-binding/1",
         }
-        _w_in_i = [rm.make_policy_input(_h32(f"d9-f-{i_d9}"), 0, nd["opol"])]
-        ch_d9["txs"][t_bs] = {"block_hash": _d9_bh(h_o - 5), "confirmed_height": h_o - 5, "inputs": _w_in_i, "outputs": {"0": {"script_pubkey_hex": _spk_hex(bs_pol), "spent_by_txid": t_b}}}
-        ch_d9["txs"][t_ss] = {"block_hash": _d9_bh(h_o - 5), "confirmed_height": h_o - 5, "inputs": _w_in_i, "outputs": {"0": {"script_pubkey_hex": _spk_hex(ss_pol)}}}
-        ch_d9["txs"][t_o] = {"block_hash": _d9_bh(h_o), "confirmed_height": h_o, "inputs": _w_in_i, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(orig_env_i)).hex(), "outputs": {}}
+        ch_d9["txs"][t_bs] = {"block_hash": _d9_bh(h_o - 5), "confirmed_height": h_o - 5, "inputs": [rm.make_policy_input(_h32(f"d9-f-bs-{i_d9}"), 0, nd["opol"])], "outputs": {"0": {"script_pubkey_hex": _spk_hex(bs_pol), "spent_by_txid": t_b}}}
+        ch_d9["txs"][t_ss] = {"block_hash": _d9_bh(h_o - 5), "confirmed_height": h_o - 5, "inputs": [rm.make_policy_input(_h32(f"d9-f-ss-{i_d9}"), 0, nd["opol"])], "outputs": {"0": {"script_pubkey_hex": _spk_hex(ss_pol)}}}
+        ch_d9["txs"][t_o] = {"block_hash": _d9_bh(h_o), "confirmed_height": h_o, "inputs": [rm.make_policy_input(_h32(f"d9-f-o-{i_d9}"), 0, nd["opol"])], "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(orig_env_i)).hex(), "outputs": {}}
         ch_d9["txs"][t_b] = {"block_hash": _d9_bh(h_o + 2), "confirmed_height": h_o + 2, "inputs": [rm.make_policy_input(t_bs, 0, bs_pol)], "opreturn_hex": rm.encode_0c(bnd_i).hex(), "outputs": {}}
         ch_d9["names"][nd["name"]] = _d9_nh(
             nd["name"], nd["reg"], nd["opol"],

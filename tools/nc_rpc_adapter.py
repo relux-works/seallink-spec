@@ -229,7 +229,7 @@ def _is_rpc_not_found(exc: Exception) -> bool:
     msg = str(exc).lower()
     if any(tok in msg for tok in _RPC_TRANSPORT_ERR_TOKENS):
         return False
-    if "-txindex" in msg or "txindex" in msg or "provide a block hash" in msg or "no such mempool transaction" in msg:
+    if any(tok in msg for tok in ("txindex", "provide a block hash", "no such mempool transaction")):
         return False
     has_rpc_minus5 = _RPC_MINUS5_RE.search(msg) is not None
     if "404" in msg and not has_rpc_minus5:
@@ -420,14 +420,8 @@ def _collect_wire_hints(
     #   so >256-block-old historical inclusion/predecessor checkpoints NEVER trigger SPENDER_SCAN_LIMIT_EXCEEDED!
     # - Map each checkpoint txid -> genesis_seal_outpoint for per-log `trusted_log_heads` scoping.
     # - Discover `reorg_prev_checkpoint_txid` & `release_reorg_prev_checkpoint_txid` into `txids`.
-    is_standalone_sri = (
-        "batch_proof" in obj
-        and "checkpoint" in obj
-        and "checkpoint_txid" in obj
-        and "head_checkpoint" not in obj
-        and "smt_proof" not in obj
-        and "act_smt_proof" not in obj
-        and "notary_act" not in obj
+    is_standalone_sri = "batch_proof" in obj and not any(
+        k in obj for k in ("head_checkpoint", "smt_proof", "act_smt_proof", "notary_act")
     )
     eff_suppress = _suppress_log_enqueue or is_standalone_sri
     for cp_k, tx_k, head_k in (
@@ -1728,7 +1722,7 @@ class ColdNamecoinObserver:
                                     cand_fu = {"kind": "key", "pk": wit_f[1]}
                                     if sl.compile_script_policy(cand_fu)[0].hex() == t_spk_hex:
                                         resolved_fu = cand_fu
-                                elif _is_p2wsh_hex(t_spk_hex) and isinstance(wit_f, list) and len(wit_f) >= 1 and isinstance(wit_f[-1], str):
+                                elif _is_p2wsh_hex(t_spk_hex) and isinstance(wit_f, list) and bool(wit_f) and isinstance(wit_f[-1], str):
                                     try:
                                         cand_fu_w = sl.parse_p2wsh_owner_policy(bytes.fromhex(wit_f[-1]))
                                         if isinstance(cand_fu_w, dict) and sl.compile_script_policy(cand_fu_w)[0].hex() == t_spk_hex:
@@ -1738,7 +1732,7 @@ class ColdNamecoinObserver:
                                 if resolved_fu is not None:
                                     u_obj["owner_policy"] = resolved_fu
                                     policies_by_spk.setdefault(t_spk_hex, resolved_fu)
-                                elif _is_p2wsh_hex(t_spk_hex) and isinstance(wit_f, list) and len(wit_f) >= 1:
+                                elif _is_p2wsh_hex(t_spk_hex) and isinstance(wit_f, list) and bool(wit_f):
                                     u_obj["owner_policy"] = {"kind": "unsupported_script"}
                             break
                     u_obj["firstupdate_self_funded"] = fu_self
@@ -2098,8 +2092,6 @@ class ColdNamecoinObserver:
                         seen_log_back.add(ptx_id)
                         if ptx_id not in trusted_log_head_set:
                             log_back_q.append((ptx_obj, lhop + 1, seed_tid))
-                    elif (ptx_id, pv) in all_hint_outpoints or (ptx_id, pv) in log_backwalk_bridge_ops:
-                        collected_txs[ptx_id] = ptx_obj
 
             # D20-FIX-09 #3: Per-log scoping for trusted_log_heads — only suppress genesis_seal_outpoints
             # belonging to logs actually covered by trusted_log_heads, NEVER blinding unrelated logs!
@@ -2260,7 +2252,7 @@ class ColdNamecoinObserver:
                 if not isinstance(pi_13, dict):
                     return None
                 sh_b1 = pi_13.get("sighash_bytes")
-                if not (isinstance(sh_b1, list) and sh_b1 and all(b == 0x01 for b in sh_b1)):
+                if not sh_b1 or any(b != 0x01 for b in sh_b1):
                     return None
                 b1_prev_op = (pi_13.get("txid"), int(pi_13.get("vout", -1)))
                 non_b1_vins: list[dict[str, Any]] = []
@@ -2276,7 +2268,7 @@ class ColdNamecoinObserver:
                     if vin_c.get("scriptSig", {}).get("hex", "") != "":
                         continue
                     wit_c = vin_c.get("txinwitness")
-                    if isinstance(wit_c, list) and len(wit_c) >= 1:
+                    if isinstance(wit_c, list) and bool(wit_c):
                         non_b1_vins.append(vin_c)
                 if not non_b1_vins:
                     return None
@@ -2867,6 +2859,21 @@ def self_test() -> None:
       9. Mainnet `regtest_deterministic` clock refusal (`A-9`), `txindex=False` detection (`A-11`), and duplicate `SLNK` `OP_RETURN` rejection (`H-23`).
     """
     gen = "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"
+    # 0. Early _collect_wire_hints StateRecordInclusion guard (kills L423 as semantic_fail before downstream KeyError!)
+    _sri_cp_tx0 = hashlib.sha256(b"d21-sri-cp-tx0").hexdigest()
+    _sri_gen_tx0 = hashlib.sha256(b"d21-sri-gen-tx0").hexdigest()
+    _sri_cp_obj0 = {"payload": {"genesis_seal_outpoint": {"txid": _sri_gen_tx0, "vout": 0}, "next_log_vout": 1, "terminal": False}}
+    _sri_base0 = {"batch_proof": {}, "checkpoint": _sri_cp_obj0, "checkpoint_txid": _sri_cp_tx0}
+    _lop_s0: set[tuple[str, int]] = set()
+    _collect_wire_hints(_sri_base0, names=set(), policies_by_spk={}, outpoints=set(), txids=set(), block_hashes=set(), log_outpoints=_lop_s0, log_genesis_outpoints=set(), log_genesis_by_txid={}, continuation_vouts_by_frame={})
+    assert (_sri_cp_tx0, 1) not in _lop_s0
+    for _non_sri_k0 in ("smt_proof", "act_smt_proof", "notary_act"):
+        _lop_ns0: set[tuple[str, int]] = set()
+        _collect_wire_hints({**_sri_base0, _non_sri_k0: {}}, names=set(), policies_by_spk={}, outpoints=set(), txids=set(), block_hashes=set(), log_outpoints=_lop_ns0, log_genesis_outpoints=set(), log_genesis_by_txid={}, continuation_vouts_by_frame={})
+        assert (_sri_cp_tx0, 1) in _lop_ns0
+    _lop_plain0: set[tuple[str, int]] = set()
+    _collect_wire_hints({"checkpoint": _sri_cp_obj0, "checkpoint_txid": _sri_cp_tx0}, names=set(), policies_by_spk={}, outpoints=set(), txids=set(), block_hashes=set(), log_outpoints=_lop_plain0, log_genesis_outpoints=set(), log_genesis_by_txid={}, continuation_vouts_by_frame={})
+    assert (_sri_cp_tx0, 1) in _lop_plain0
 
     def _assert_raises(exc_cls: type[BaseException], fn: Callable[..., Any], *a: Any, **kw: Any) -> BaseException:
         try:
@@ -5420,6 +5427,114 @@ def self_test() -> None:
         return mock_rpc_d17(m, *a)
     _cv_nc = ColdNamecoinObserver(_mock_nc, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(extra_names=["id/d21-nc"])
     assert not _cv_nc["names"]["id/d21-nc"].get("history_truncated") and len(_cv_nc["names"]["id/d21-nc"]["updates"]) == 2
+
+    # 31f. Strict-semantic mutation coverage for D21-FIX-27 (_is_rpc_not_found, _collect_wire_hints SRI,
+    # _vin_spends_non_p2a_log_slot bridge, and _resolve_actionable_tracked_0x13 edge guards)!
+    assert not _is_rpc_not_found(RuntimeError("RPC error -5: No such mempool transaction. Use -txindex"))
+    assert not _is_rpc_not_found(RuntimeError("RPC error -5: Use txindex to query"))
+    assert not _is_rpc_not_found(RuntimeError("RPC error -5: provide a block hash to query"))
+    assert not _is_rpc_not_found(RuntimeError("RPC error -5: no such mempool transaction"))
+    # _collect_wire_hints: standalone StateRecordInclusion suppresses log_outpoints, while container with head_checkpoint/smt_proof/act_smt_proof/notary_act does NOT!
+    _sri_cp_tx = hashlib.sha256(b"d21-sri-cp-tx").hexdigest()
+    _sri_gen_tx = hashlib.sha256(b"d21-sri-gen-tx").hexdigest()
+    _sri_cp_obj = {"payload": {"genesis_seal_outpoint": {"txid": _sri_gen_tx, "vout": 0}, "next_log_vout": 1, "terminal": False}}
+    _sri_base = {"batch_proof": {}, "checkpoint": _sri_cp_obj, "checkpoint_txid": _sri_cp_tx}
+    _nm_s, _pol_s, _op_s, _tx_s, _lop_s, _lgop_s, _lgbt_s, _cv_s = set(), {}, set(), set(), set(), set(), {}, {}
+    _collect_wire_hints(_sri_base, names=_nm_s, policies_by_spk=_pol_s, outpoints=_op_s, txids=_tx_s, block_hashes=set(), log_outpoints=_lop_s, log_genesis_outpoints=_lgop_s, log_genesis_by_txid=_lgbt_s, continuation_vouts_by_frame=_cv_s)
+    assert (_sri_cp_tx, 1) not in _lop_s and _sri_cp_tx in _tx_s
+    for _non_sri_k in ("smt_proof", "act_smt_proof", "notary_act"):
+        _lop_ns: set[tuple[str, int]] = set()
+        _collect_wire_hints({**_sri_base, _non_sri_k: {}}, names=set(), policies_by_spk={}, outpoints=set(), txids=set(), block_hashes=set(), log_outpoints=_lop_ns, log_genesis_outpoints=set(), log_genesis_by_txid={}, continuation_vouts_by_frame={})
+        assert (_sri_cp_tx, 1) in _lop_ns, f"non-SRI key {_non_sri_k} must NOT suppress log_outpoints"
+    _lop_hc: set[tuple[str, int]] = set()
+    _sri_hc_tx = hashlib.sha256(b"d21-sri-hc-tx").hexdigest()
+    _collect_wire_hints({**_sri_base, "head_checkpoint": _sri_cp_obj, "head_checkpoint_txid": _sri_hc_tx}, names=set(), policies_by_spk={}, outpoints=set(), txids=set(), block_hashes=set(), log_outpoints=_lop_hc, log_genesis_outpoints=set(), log_genesis_by_txid={}, continuation_vouts_by_frame={})
+    assert (_sri_hc_tx, 1) in _lop_hc
+    # _vin_spends_non_p2a_log_slot bridge branch: 0x14 tx spending a bridge output in log_backwalk_bridge_ops (NOT in all_hint_outpoints)!
+    _br_prev = hashlib.sha256(b"d21-br-prev").hexdigest()
+    _br_cp = hashlib.sha256(b"d21-br-cp").hexdigest()
+    _br_other_gen = hashlib.sha256(b"d21-br-other-gen").hexdigest()
+    _br_txs = {
+        _br_other_gen: {"txid": _br_other_gen, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]},
+        _br_prev: {"txid": _br_prev, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]},
+        _br_cp: {"txid": _br_cp, "blockhash": b200, "confirmations": 5, "vin": [{"txid": _br_prev, "vout": 1, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk1]}], "vout": [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x14, "b1" * 32).hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": spk1.hex()}}]},
+    }
+    def _mock_br(m: str, *a: Any) -> Any:
+        if m == "getrawtransaction" and a[0] in _br_txs:
+            return _br_txs[a[0]]
+        if m == "gettxout" and a[0] in (_br_cp, _br_other_gen):
+            return {"confirmations": 5, "scriptPubKey": {"hex": spk1.hex()}}
+        return mock_rpc_d17(m, *a)
+    _br_wire = {"predecessor_chain": [{"checkpoint": {"payload": {"genesis_seal_outpoint": {"txid": _br_other_gen, "vout": 0}, "handover_next_vout": 1, "terminal": True}}, "checkpoint_txid": _br_prev}]}
+    _cv_br = ColdNamecoinObserver(_mock_br, [("peer-a", mock_compare_rpc)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_br_wire], extra_txids=[_br_cp])
+    assert _br_prev in _cv_br["txs"]
+    # _resolve_actionable_tracked_0x13 edge guards on network="main" (delay bounds 143/144/35000/35001, version!=0x7100, non-SIGHASH_ALL, legacy P2PKH b2, self-rebind, empty name, same-block T_offer)
+    _fake_sig_none = "30440220" + "11" * 32 + "0220" + "22" * 32 + "02"
+    _p2pkh_spk = bytes.fromhex("76a914" + "aa" * 20 + "88ac")
+    def _run_0x13_probe(
+        tag: str,
+        *,
+        net: str = "main",
+        ver13: int = 0x7100,
+        sig_b1: str | None = fake_sig,
+        d_blk: int = 144,
+        b2_nm: bytes = b"id/d21-tgt",
+        b2_spk_tail: bytes = spk2,
+        offer_spk_tail: bytes | None = None,
+        offer_h: int = 199,
+        h13: int = 200,
+    ) -> bool:
+        _b1_fu = hashlib.sha256(f"p13-b1fu-{tag}".encode()).hexdigest()
+        _b2_fu = hashlib.sha256(f"p13-b2fu-{tag}".encode()).hexdigest()
+        _b2_off = hashlib.sha256(f"p13-b2off-{tag}".encode()).hexdigest()
+        _tx13 = hashlib.sha256(f"p13-u13-{tag}".encode()).hexdigest()
+        _b1_nm = b"id/d21-src"
+        _off_bh = b151 if offer_h < h13 else b200
+        _off_conf = 54 if offer_h < h13 else 5
+        _eff_off_spk = offer_spk_tail if offer_spk_tail is not None else b2_spk_tail
+        _ptxs = {
+            _b1_fu: {"txid": _b1_fu, "version": 0x7100, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", spk1, name=_b1_nm, rand=b"\x91" * 20, value=v1_b).hex()}}]},
+            _b2_fu: {"txid": _b2_fu, "version": 0x7100, "blockhash": b150, "confirmations": 55, "vin": [], "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", b2_spk_tail, name=b2_nm, rand=b"\x92" * 20, value=v1_b).hex()}}]},
+            _b2_off: {"txid": _b2_off, "version": 0x7100, "blockhash": _off_bh, "confirmations": _off_conf, "vin": [{"txid": _b2_fu, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk2]}], "vout": [{"n": 0, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _eff_off_spk, name=b2_nm, value=v1_b).hex()}}, {"n": 1, "scriptPubKey": {"hex": _eff_off_spk.hex()}}]},
+            _tx13: {
+                "txid": _tx13, "version": ver13, "blockhash": b200, "confirmations": 5,
+                "vin": [
+                    {"txid": _b1_fu, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": ([sig_b1, pk1] if sig_b1 is not None else [])},
+                    {"txid": _b2_off, "vout": 1, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, pk2]},
+                ],
+                "vout": [
+                    {"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, "cc" * 32, b2_reg_txid_hex=_b2_fu, b2_reg_vout=0, delay_blocks=d_blk).hex()}},
+                    {"n": 1, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", spk1, name=_b1_nm, value=v1_b).hex()}},
+                ],
+            },
+        }
+        _seen_tgt = {"hit": False}
+        def _mr(m: str, *a: Any) -> Any:
+            if m == "getblockchaininfo":
+                res_bi = dict(mock_rpc_d17(m, *a))
+                res_bi["chain"] = net
+                return res_bi
+            if m == "getrawtransaction" and a[0] in _ptxs:
+                return _ptxs[a[0]]
+            if m == "name_history":
+                if a[0] == "id/d21-src":
+                    return [{"txid": _b1_fu, "vout": 0, "height": 150}, {"txid": _tx13, "vout": 1, "height": h13}]
+                _seen_tgt["hit"] = True
+                return [{"txid": _b2_fu, "vout": 0, "height": 150}, {"txid": _b2_off, "vout": 0, "height": offer_h}]
+            return mock_rpc_d17(m, *a)
+        ColdNamecoinObserver(_mr, [("peer-a", _mr)], network=net, clock_mode="operational" if net != "regtest" else "regtest_deterministic", allow_local_clock_for_testing=(net == "regtest"), credible_utc_interval_fn=(lambda: (1795220000, 1795220010)) if net != "regtest" else None).build_chain_view(extra_names=["id/d21-src"])
+        return _seen_tgt["hit"]
+    assert _run_0x13_probe("ok-144", d_blk=144) is True
+    assert _run_0x13_probe("ok-35000", d_blk=35000) is True
+    assert _run_0x13_probe("bad-143", d_blk=143) is False
+    assert _run_0x13_probe("bad-35001", d_blk=35001) is False
+    assert _run_0x13_probe("bad-ver", ver13=2) is False
+    assert _run_0x13_probe("bad-sighash", sig_b1=_fake_sig_none) is False
+    assert _run_0x13_probe("bad-empty-wit", sig_b1=None) is False
+    assert _run_0x13_probe("bad-p2pkh", b2_spk_tail=_p2pkh_spk, offer_spk_tail=spk2) is False
+    assert _run_0x13_probe("bad-self", b2_nm=b"id/d21-src") is False
+    assert _run_0x13_probe("bad-empty", b2_nm=b"") is False
+    assert _run_0x13_probe("bad-sameblk", offer_h=200, h13=200) is False
 
 
 if __name__ == "__main__":

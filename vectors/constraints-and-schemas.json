@@ -2,7 +2,7 @@
   "description": "All 7 Constraint Algebra predicates (match + conservative narrowing), negative schema/semantic fixtures with uniform Step 8 WIRE_MEMBER and deterministic Step 9a/9b refusal codes, and SL-ORIG-016 guardianship consistency fixtures.",
   "negative_chainview_schema_fixtures": [
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-missing-txindex",
       "object": {
         "best_header_height": 750010,
@@ -42,7 +42,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-missing-in-ibd",
       "object": {
         "best_header_height": 750010,
@@ -82,7 +82,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-missing-node-reachable",
       "object": {
         "best_header_height": 750010,
@@ -122,7 +122,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-missing-best-header-height",
       "object": {
         "blocks": {},
@@ -162,7 +162,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-missing-clock-watermark",
       "object": {
         "best_header_height": 750010,
@@ -202,7 +202,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-missing-observation-bracket",
       "object": {
         "best_header_height": 750010,
@@ -232,7 +232,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-invalid-network-testnet",
       "object": {
         "best_header_height": 750010,
@@ -273,7 +273,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-nonhex-output-spk",
       "object": {
         "best_header_height": 750010,
@@ -324,7 +324,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-nondict-observation-bracket",
       "object": {
         "best_header_height": 750010,
@@ -355,7 +355,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-nondict-rebracket-tip",
       "object": {
         "best_header_height": 750010,
@@ -397,7 +397,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-healthy-peer-missing-hash-at-tip",
       "object": {
         "best_header_height": 750010,
@@ -437,7 +437,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-confirmed-tx-missing-block-hash",
       "object": {
         "best_header_height": 750010,
@@ -483,7 +483,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-name-update-nonhex-output-script",
       "object": {
         "best_header_height": 750010,
@@ -545,7 +545,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-tx-nonlist-inputs",
       "object": {
         "best_header_height": 750010,
@@ -593,7 +593,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-tx-bad-sequence-str",
       "object": {
         "best_header_height": 750010,
@@ -647,7 +647,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-tx-odd-witness-hex",
       "object": {
         "best_header_height": 750010,
@@ -703,7 +703,7 @@
       "schema": "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"
     },
     {
-      "expected_refusal": "WIRE_MEMBER",
+      "expected_refusal": "CHAIN_UNHEALTHY",
       "id": "chainview-tx-nonhex-prevout-spk",
       "object": {
         "best_header_height": 750010,
@@ -2289,5 +2289,5 @@
     }
   ],
   "suite": "constraints-and-schemas",
-  "version": "1.0.0-draft.20"
+  "version": "1.0.0-draft.21"
 }

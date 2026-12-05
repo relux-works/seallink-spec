@@ -288,6 +288,7 @@ def execute_traces_and_matrix(
     fail_fast: bool = False,
     include_mutation_tests: bool = True,
     ndjson_rows: list[dict[str, Any]] | None = None,
+    single_suite_mode: bool = False,
 ) -> tuple[int, int, int]:
     """Execute ALL traces (trace-01..04), ALL 90/90 refusal-coverage-matrix cases,
     ALL security-conformance cases, and (unless vectors-only) 10 live verifier-mutation tests via Tier1Verifier.
@@ -482,10 +483,11 @@ def execute_traces_and_matrix(
         use_txid = c1t["use_txid_wrapper"]
         inv1 = c1t["invocation"]["object"]
         actual_usage = c1t.get("actual_quota_usage")
+        raw_inp_c1 = bytes.fromhex(c1t["raw_input_hex"]) if "raw_input_hex" in c1t else None
 
         # Step A: mempool unconfirmed
         err_b3 = len(errors)
-        ra = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage)
+        ra = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage, raw_input_bytes=raw_inp_c1)
         if ra.verdict != c1t["step_a_mempool_unconfirmed"]["expected_verdict"] or ra.refusal_code != c1t["step_a_mempool_unconfirmed"]["expected_refusal"]:
             errors.append(f"trace-03 step_a failed: got {(ra.verdict, ra.refusal_code)}")
         _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-1", len(errors) == err_b3, ra.verdict, ra.refusal_code)
@@ -496,7 +498,7 @@ def execute_traces_and_matrix(
         # Step B: crash-in-effect-window (4 dual-account reservations) + witness-verified replay_persisted_entries restart!
         err_b3 = len(errors)
         jr_crash = sv.FencedJournal.from_dict({"journal_id": t3["station_a_crash_journal_id"]})
-        rb1 = v.verify_invocation(inv1, bundle_c1, ch_a, jr_crash, exec_a, use_txid=use_txid, simulate_crash_before_settlement=True, actual_quota_usage=actual_usage)
+        rb1 = v.verify_invocation(inv1, bundle_c1, ch_a, jr_crash, exec_a, use_txid=use_txid, simulate_crash_before_settlement=True, actual_quota_usage=actual_usage, raw_input_bytes=raw_inp_c1)
         jr_restarted = sv.FencedJournal.replay_persisted_entries(
             t3["station_a_crash_journal_id"],
             [w["entry"] for w in rb1.journal_writes],
@@ -504,7 +506,7 @@ def execute_traces_and_matrix(
             witness_pos=jr_crash.pos,
             witness_commitment=jr_crash.commitment,
         )
-        rb2 = v.verify_invocation(inv1, bundle_c1, ch_a, jr_restarted, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage)
+        rb2 = v.verify_invocation(inv1, bundle_c1, ch_a, jr_restarted, exec_a, use_txid=use_txid, actual_quota_usage=actual_usage, raw_input_bytes=raw_inp_c1)
         exp_b = c1t["step_b_crash_in_effect_window"]
         if (
             rb1.verdict != "UNCERTAIN"
@@ -524,7 +526,7 @@ def execute_traces_and_matrix(
         # Step C: confirmed execution -> ADMIT + exact 10-entry dual-account multi-quota journal chain + exact settled balances!
         err_b3 = len(errors)
         exp_c = c1t["step_c_confirmed_execute"]
-        rc = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, receipt_env_for_cache=exp_c["receipt"]["object"], actual_quota_usage=actual_usage)
+        rc = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, receipt_env_for_cache=exp_c["receipt"]["object"], actual_quota_usage=actual_usage, raw_input_bytes=raw_inp_c1)
         if rc.verdict != exp_c["expected_verdict"] or len(rc.journal_writes) != len(exp_c["journal_chain"]) or jr_a.unsettled_reservations:
             errors.append(f"trace-03 step_c failed: got {(rc.verdict, rc.refusal_code, len(rc.journal_writes), len(jr_a.unsettled_reservations))}")
         else:
@@ -549,7 +551,7 @@ def execute_traces_and_matrix(
         # Step D: unauthenticated forged replay -> WIRE_SIGNATURE
         err_b3 = len(errors)
         exp_d = c1t["step_d_unauthenticated_replay_rejected"]
-        rd = v.verify_invocation(exp_d["invocation"]["object"], bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
+        rd = v.verify_invocation(exp_d["invocation"]["object"], bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, raw_input_bytes=raw_inp_c1)
         if rd.verdict != exp_d["expected_verdict"] or rd.refusal_code != exp_d["expected_refusal"]:
             errors.append(f"trace-03 step_d forged replay failed: got {(rd.verdict, rd.refusal_code)}")
         _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-4", len(errors) == err_b3, rd.verdict, rd.refusal_code)
@@ -558,7 +560,7 @@ def execute_traces_and_matrix(
         # Step E: authenticated replay same invocation_id -> cached receipt
         err_b3 = len(errors)
         exp_e = c1t["step_e_authenticated_replay_same_invocation_id"]
-        re_res = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
+        re_res = v.verify_invocation(inv1, bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, raw_input_bytes=raw_inp_c1)
         if re_res.verdict != exp_e["expected_verdict"] or re_res.cached_receipt_content_addr != exp_e["cached_receipt_content_addr"] or re_res.journal_writes:
             errors.append(f"trace-03 step_e cached replay failed: got {(re_res.verdict, re_res.cached_receipt_content_addr)}")
         _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-5", len(errors) == err_b3, re_res.verdict, re_res.refusal_code)
@@ -569,7 +571,7 @@ def execute_traces_and_matrix(
         exp_f = c1t["step_f_new_nonce_replay"]
         if "chain_patch" in exp_f:
             ch_a.apply_patch(exp_f["chain_patch"])
-        rf = v.verify_invocation(exp_f["invocation"]["object"], bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid)
+        rf = v.verify_invocation(exp_f["invocation"]["object"], bundle_c1, ch_a, jr_a, exec_a, use_txid=use_txid, raw_input_bytes=raw_inp_c1)
         if rf.verdict != exp_f["expected_verdict"] or rf.refusal_code != exp_f["expected_refusal"]:
             errors.append(f"trace-03 step_f new nonce replay failed: got {(rf.verdict, rf.refusal_code)}")
         _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-6", len(errors) == err_b3, rf.verdict, rf.refusal_code)
@@ -578,6 +580,7 @@ def execute_traces_and_matrix(
         # Atomic multi-quota rollback check
         err_b3 = len(errors)
         rb_case = t3["atomic_quota_rollback"]
+        raw_inp_rb = bytes.fromhex(rb_case["raw_input_hex"]) if "raw_input_hex" in rb_case else None
         jr_rb = sv.FencedJournal.from_dict({"journal_id": t3["station_a_rollback_journal_id"]})
         r_rb = v.verify_invocation(
             rb_case["invocation"]["object"],
@@ -585,6 +588,7 @@ def execute_traces_and_matrix(
             sv.ChainView(t3["initial_chain_state"]),
             jr_rb,
             exec_a,
+            raw_input_bytes=raw_inp_rb,
         )
         if (
             r_rb.verdict != rb_case["expected_verdict"]
@@ -598,18 +602,19 @@ def execute_traces_and_matrix(
 
         # Child 2 issuer branch-1 revocation -> SEAL_SPENT then GRANT_CLOSED
         c2 = t3["child_2_issuer_revocation"]
+        raw_inp_c2 = bytes.fromhex(c2["raw_input_hex"]) if "raw_input_hex" in c2 else None
         ch_b = sv.ChainView(t3["initial_chain_state"])
         jr_b = sv.FencedJournal.from_dict({"journal_id": t3["station_b_journal_id"]})
         bundle_c2 = {"grants": [t3["parent_grant"]["object"], c2["grant"]["object"]]}
         err_b3a = len(errors)
-        r2a = v.verify_invocation(c2["first_invocation"]["object"], bundle_c2, ch_b, jr_b, t3["station_b_config"])
+        r2a = v.verify_invocation(c2["first_invocation"]["object"], bundle_c2, ch_b, jr_b, t3["station_b_config"], raw_input_bytes=raw_inp_c2)
         if r2a.refusal_code != c2["first_observation_refusal"]:
             errors.append(f"trace-03 child_2 first revocation failed: got {r2a.refusal_code}")
         else:
             _assert_journal_write(r2a.journal_writes[0], c2["closure_journal_write"], "trace-03/child_2_closure", errors)
         _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-8", len(errors) == err_b3a, r2a.verdict, r2a.refusal_code)
         err_b3b = len(errors)
-        r2b = v.verify_invocation(c2["subsequent_invocation"]["object"], bundle_c2, ch_b, jr_b, t3["station_b_config"])
+        r2b = v.verify_invocation(c2["subsequent_invocation"]["object"], bundle_c2, ch_b, jr_b, t3["station_b_config"], raw_input_bytes=raw_inp_c2)
         if r2b.refusal_code != c2["subsequent_request_refusal"]:
             errors.append(f"trace-03 child_2 subsequent revocation failed: got {r2b.refusal_code}")
         _emit_ndjson_row(ndjson_rows, "trace-03-delegation-pool-single-use.json", "trace-03#step-9", len(errors) == err_b3b, r2b.verdict, r2b.refusal_code)
@@ -666,7 +671,8 @@ def execute_traces_and_matrix(
     if fail_fast and errors:
         return exec_checks, len(covered_refusals), 0
     if "refusal-coverage-matrix.json" not in vectors:
-        errors.append("Missing vectors/refusal-coverage-matrix.json")
+        if not single_suite_mode:
+            errors.append("Missing vectors/refusal-coverage-matrix.json")
     else:
         mat = vectors["refusal-coverage-matrix.json"]
         for case in mat.get("cases", []):
@@ -677,7 +683,7 @@ def execute_traces_and_matrix(
                 run_case = {**case, "inputs": {**case["inputs"], "enabled_modules": ["core"]}}
             got = rm.execute_matrix_case(run_case, require_jsonschema=require_jsonschema)
             ok_m = got == case["expected_refusal"]
-            _emit_ndjson_row(ndjson_rows, "refusal-coverage-matrix.json", case.get("id") or case["code"], ok_m, "REFUSE" if got else "ADMIT", got)
+            _emit_ndjson_row(ndjson_rows, "refusal-coverage-matrix.json", case["code"], ok_m, "REFUSE" if got else "ADMIT", got)
             if not ok_m:
                 errors.append(f"refusal-coverage-matrix '{case['code']}': expected {case['expected_refusal']}, verifier computed {got!r}")
                 if fail_fast:
@@ -689,7 +695,8 @@ def execute_traces_and_matrix(
     # --- Execute security-conformance.json (all adversarial false-admit & interop cases, all tagged with module!) ---
     mutations_killed = 0
     if "security-conformance.json" not in vectors:
-        errors.append("Missing vectors/security-conformance.json")
+        if not single_suite_mode:
+            errors.append("Missing vectors/security-conformance.json")
     else:
         ss = vectors["security-conformance.json"]
         seen_sec_ids: set[str] = set()
@@ -720,9 +727,10 @@ def execute_traces_and_matrix(
             )
             errors.extend(mut_errs)
 
-    missing_exec = sorted(registered_codes - covered_refusals)
-    if missing_exec:
-        errors.append(f"Incomplete executable refusal coverage ({len(covered_refusals)}/{len(registered_codes)}): missing {', '.join(missing_exec)}")
+    if not single_suite_mode:
+        missing_exec = sorted(registered_codes - covered_refusals)
+        if missing_exec:
+            errors.append(f"Incomplete executable refusal coverage ({len(covered_refusals)}/{len(registered_codes)}): missing {', '.join(missing_exec)}")
 
     return exec_checks, len(covered_refusals), mutations_killed
 
@@ -736,6 +744,7 @@ def verify_all_vectors(
     fail_fast: bool = False,
     include_mutation_tests: bool = True,
     ndjson_rows: list[dict[str, Any]] | None = None,
+    single_suite_mode: bool = False,
 ) -> tuple[int, int, int, int]:
     checked = 0
     # 1. wire-jcs-and-hashes.json
@@ -996,9 +1005,19 @@ def verify_all_vectors(
                 and sl.rfc9162_mth(ck_leaves).hex() == rt["mth_5"]
                 and sl.rfc9162_verify_inclusion(ck_leaves[2], 2, 5, rt["inclusion_idx2_in_5"]["hashes"], rt["mth_5"])
             )
+            if "consistency_3_in_5" in rt:
+                c35 = rt["consistency_3_in_5"]
+                c35_h = c35["hashes"]
+                ok_c35 = (
+                    sl.rfc9162_consistency_proof(ck_leaves, 3, 5) == c35
+                    and sl.rfc9162_verify_consistency(3, 5, rt["mth_3"], rt["mth_5"], c35_h)
+                    and (not sl.rfc9162_verify_consistency(3, 5, rt["mth_3"], rt["mth_5"], [sl.sha256(b"tamper-c35").hex()] + c35_h[1:]))
+                )
+                ok_rt_ck = ok_rt_ck and ok_c35
+                checked += 2
             if not ok_rt_ck:
                 errors.append("wire rfc9162_checkpoints_tree mismatch")
-            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.rfc9162_checkpoints_tree#0", ok_rt_ck, "PASS" if ok_rt_ck else "REFUSE")
+            _emit_ndjson_row(ndjson_rows, "wire-jcs-and-hashes.json", "artifact_and_log_primitives.rfc9162_checkpoints_tree#0", ok_rt_ck, "PASS" if ok_rt_ck else "FAIL")
             checked += 5
             sm = alp["smt256_fixed_depth"]
             ok_sm = (
@@ -1099,6 +1118,19 @@ def verify_all_vectors(
                     errors.append(f"ledger namecoin negative '{item['id']}' wrong refusal: {exc}")
             _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"namecoin_prefix_scripts.negative#{item['id']}", got_nn == item["expected_refusal"], "REFUSE" if got_nn else "PASS", got_nn)
             checked += 1
+        for item in v["namecoin_prefix_scripts"].get("consensus_raw_positive", []):
+            raw_p = sl.parse_name_output_raw(bytes.fromhex(item["script_hex"]))
+            ok_crp = (
+                isinstance(raw_p, dict)
+                and raw_p.get("op") == item["expected_op"]
+                and raw_p.get("name_bytes", b"").hex() == item["expected_name_hex"]
+                and raw_p.get("value_bytes", b"").hex() == item["expected_value_hex"]
+                and raw_p.get("trailing_script_pubkey") == item["expected_trailing_spk_hex"]
+            )
+            if not ok_crp:
+                errors.append(f"ledger namecoin consensus_raw_positive '{item['id']}' parse mismatch: got {raw_p!r}")
+            _emit_ndjson_row(ndjson_rows, "ledger-scripts-and-opreturn.json", f"namecoin_prefix_scripts.consensus_raw_positive#{item['id']}", ok_crp, "PASS" if ok_crp else "FAIL")
+            checked += 1
         for item in v["opreturn_frames"]:
             dec = sl.decode_opreturn(bytes.fromhex(item["script_hex"]))
             ok_op = dec == item["decoded"]
@@ -1189,7 +1221,7 @@ def verify_all_vectors(
             ok_pm = got_pm is c["expected"]
             if not ok_pm:
                 errors.append(f"constraint match '{c['id']}' failed")
-            _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_matches#{c['id']}", ok_pm, "PASS" if got_pm else "REFUSE")
+            _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"predicate_matches#{c['id']}", ok_pm, "PASS" if got_pm else "FAIL")
             checked += 1
         for c in v["predicate_narrowing"]:
             got_pn = sl.narrows_predicate(c["child"], c["parent"])
@@ -1201,11 +1233,20 @@ def verify_all_vectors(
         t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
         for neg in v.get("negative_semantic_fixtures", []):
             ok_w, code_w = t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
-            if neg["expected_refusal"] == "GRANT_TEXT_FORBIDDEN":
-                # Wire-valid; text ban enforced at Step 11c by mechanical effect executors
-                ok_ns = bool(ok_w and "terms_text" in neg["object"]["payload"])
+            if neg.get("stage") == "post_wire_mechanical_check" or neg["expected_refusal"] == "GRANT_TEXT_FORBIDDEN":
+                # Wire-valid; execute genuine SPEC-06 §4 Step 11c mechanical-action terms_text ban check!
+                if ok_w:
+                    gp_ns = neg["object"]["payload"]
+                    mech_violated = "terms_text" in gp_ns and any(
+                        (sv.ACTION_PROFILES.get(cap.get("action")) or {}).get("mechanical", True)
+                        for cap in gp_ns.get("capabilities", [])
+                        if isinstance(cap, dict)
+                    )
+                    if mech_violated:
+                        ok_w, code_w = False, "GRANT_TEXT_FORBIDDEN"
+                ok_ns = (not ok_w) and code_w == neg["expected_refusal"]
                 if not ok_ns:
-                    errors.append(f"semantic fixture '{neg['id']}' unexpected wire failure {code_w}")
+                    errors.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
                 _emit_ndjson_row(ndjson_rows, "constraints-and-schemas.json", f"negative_semantic_fixtures#{neg['id']}", ok_ns, "PASS" if ok_w else "REFUSE", None if ok_w else str(code_w))
             else:
                 ok_ns = (not ok_w) and code_w == neg["expected_refusal"]
@@ -1286,6 +1327,7 @@ def verify_all_vectors(
         fail_fast=fail_fast,
         include_mutation_tests=include_mutation_tests,
         ndjson_rows=ndjson_rows,
+        single_suite_mode=single_suite_mode,
     )
     return checked, exec_checks, covered_cnt, mutations_killed
 
@@ -1399,10 +1441,13 @@ def verify_jsonschema(
         for neg_cv in vdoc.get("negative_chainview_schema_fixtures", []):
             val_ncv = get_validator(neg_cv.get("schema", "conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot"))
             errs_ncv = list(val_ncv.iter_errors(neg_cv["object"]))
-            ok_ncv = bool(errs_ncv)
+            exp_ncv = neg_cv.get("expected_refusal")
+            ok_ncv = bool(errs_ncv) and (exp_ncv == "CHAIN_UNHEALTHY")
             if not errs_ncv:
                 errors.append(f"Negative ChainView schema fixture '{neg_cv['id']}' in {vname} unexpectedly PASSED schema")
-            _emit_ndjson_row(ndjson_rows, vname, f"negative_chainview_schema_fixtures#{neg_cv['id']}", ok_ncv, "REFUSE" if ok_ncv else "PASS", "CHAIN_UNHEALTHY" if ok_ncv else "")
+            elif exp_ncv != "CHAIN_UNHEALTHY":
+                errors.append(f"Negative ChainView schema fixture '{neg_cv['id']}' in {vname} must declare expected_refusal='CHAIN_UNHEALTHY' (got {exp_ncv!r})")
+            _emit_ndjson_row(ndjson_rows, vname, f"negative_chainview_schema_fixtures#{neg_cv['id']}", ok_ncv, "REFUSE" if errs_ncv else "PASS", "CHAIN_UNHEALTHY" if errs_ncv else "")
             validated += 1
         # Validate EVERY recognizable typed object inside non-WIRE_* refusal-coverage-matrix cases,
         # AND validate the entire suite document against closed schemas/runner-contract.schema.json!
@@ -1504,6 +1549,7 @@ def verify_jsonschema(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="SealLink specification consistency, schema, and executable verifier linter.")
+    parser.add_argument("--strict", action="store_true", help="Treat all warnings (e.g., uncited refusal codes or object types) as errors.")
     parser.add_argument("--require-jsonschema", action="store_true", help="Fail if 'jsonschema' package is unavailable.")
     parser.add_argument("--fail-fast", action="store_true", help="Stop immediately on first error (used by mutation_audit.py; surviving mutants still run all checks).")
     parser.add_argument("--vectors-only", action="store_true", help="Skip Python self_test() and Python monkeypatch mutation suites; validate strictly against published vectors/*.json + schemas/ (D20-DEC-10).")
@@ -2163,10 +2209,24 @@ def main() -> int:
             for hk_bt, hv_bt in raw_btimes.items():
                 if isinstance(hv_bt, int) and not isinstance(hv_bt, bool):
                     try:
-                        mtp_by_height[int(hk_bt)] = hv_bt
+                        h_bt_int = int(hk_bt)
+                        if not allow_bad_blocks and valid_tip_h and h_bt_int > th_h:
+                            errors.append(f"D21-FIX-20 physical consistency ({ctx}): block_times height {h_bt_int} > tip_height={th_h}")
+                        mtp_by_height[h_bt_int] = hv_bt
                     except ValueError:
                         pass
         tip_mtp = ch_d.get("tip_median_time_past")
+        tip_ht = ch_d.get("tip_header_time")
+        bhh_v = ch_d.get("best_header_height")
+        if is_positive and not allow_bad_blocks and valid_tip_h:
+            if isinstance(bhh_v, int) and not isinstance(bhh_v, bool) and bhh_v < th_h:
+                errors.append(f"D21-FIX-20 physical consistency ({ctx}): best_header_height={bhh_v} < tip_height={th_h}")
+            if (
+                isinstance(tip_mtp, int) and not isinstance(tip_mtp, bool)
+                and isinstance(tip_ht, int) and not isinstance(tip_ht, bool)
+                and tip_mtp > tip_ht
+            ):
+                errors.append(f"D21-FIX-20 physical consistency ({ctx}): tip_median_time_past={tip_mtp} > tip_header_time={tip_ht}")
         if is_positive and valid_tip_h and isinstance(tip_mtp, int) and not isinstance(tip_mtp, bool):
             prev_tmtp = mtp_by_height.get(th_h)
             if prev_tmtp is not None and prev_tmtp != tip_mtp:
@@ -2368,27 +2428,69 @@ def main() -> int:
                                 errors.append(
                                     f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): broken name-coin linearity prev_input=({str(u_pi_l.get('txid'))[:12]}:{u_pi_l.get('vout')}) != prior=({str(u_prev.get('txid'))[:12]}:{u_prev.get('vout')})"
                                 )
+                    # D21-FIX-20 (R20-5 H-15): Genuine spent OP_NAME_NEW input on positive firstupdate_self_funded=true!
+                    if u.get("op") == "NAME_FIRSTUPDATE" and u.get("firstupdate_self_funded") is True and not allow_bad_prevout:
+                        has_nn_inp = False
+                        if isinstance(utx, str) and utx in txs and isinstance(txs[utx], dict):
+                            for ti_fu in txs[utx].get("inputs") or []:
+                                if not isinstance(ti_fu, dict):
+                                    continue
+                                pspk_fu = ti_fu.get("prevout_script_pubkey_hex")
+                                if not isinstance(pspk_fu, str):
+                                    ptx_fu = ti_fu.get("prev_txid")
+                                    pv_fu = ti_fu.get("prev_vout")
+                                    if isinstance(ptx_fu, str) and ptx_fu in txs and isinstance(txs[ptx_fu], dict):
+                                        pouts_fu = txs[ptx_fu].get("outputs")
+                                        if isinstance(pouts_fu, dict) and str(pv_fu) in pouts_fu and isinstance(pouts_fu[str(pv_fu)], dict):
+                                            pspk_fu = pouts_fu[str(pv_fu)].get("script_pubkey_hex")
+                                if isinstance(pspk_fu, str):
+                                    try:
+                                        p_nn = sl.parse_name_output_raw(bytes.fromhex(pspk_fu))
+                                        if p_nn is not None and p_nn.get("op") == "NAME_NEW":
+                                            has_nn_inp = True
+                                            break
+                                    except ValueError:
+                                        pass
+                        if not has_nn_inp:
+                            errors.append(
+                                f"D21-FIX-20 physical consistency ({ctx} name tx {str(utx)[:12]}): positive firstupdate_self_funded=true missing spent OP_NAME_NEW input"
+                            )
                     # Concrete owner_policy <-> trailing scriptPubKey parity
                     u_pol = u.get("owner_policy")
                     if isinstance(u_pol, dict) and u_pol.get("kind") not in (None, "unknown_unspent_spk", "unsupported_script") and isinstance(uspk, str):
                         try:
                             parsed_np = sl.parse_name_output_raw(bytes.fromhex(uspk))
                             exp_trail = sl.compile_script_policy(u_pol)[0].hex()
-                            if parsed_np["trailing_script_pubkey"] != exp_trail:
+                            if parsed_np is not None and parsed_np["trailing_script_pubkey"] != exp_trail:
                                 errors.append(
                                     f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): owner_policy compiles to {exp_trail[:16]} != trailing_script_pubkey {parsed_np['trailing_script_pubkey'][:16]}"
                                 )
                         except ValueError:
                             pass
-            # Monotonic BIP-113 MTP(11): mtp[h1] <= mtp[h2] for all h1 < h2
+            # Monotonic & physically realizable BIP-113 MTP(11): mtp[h2] - mtp[h1] >= floor((h2 - h1) / 6) for ALL h1 < h2 (D21-FIX-20)
             if len(mtp_by_height) >= 2:
                 sorted_hs = sorted(mtp_by_height.keys())
-                for hi_idx in range(1, len(sorted_hs)):
-                    h_lo, h_hi = sorted_hs[hi_idx - 1], sorted_hs[hi_idx]
-                    if mtp_by_height[h_lo] > mtp_by_height[h_hi]:
-                        errors.append(
-                            f"D20-FIX-19 physical consistency ({ctx}): non-monotonic MTP(11) at h={h_lo} ({mtp_by_height[h_lo]}) > h={h_hi} ({mtp_by_height[h_hi]})"
-                        )
+                _mtp_err_hit = False
+                for lo_idx in range(len(sorted_hs)):
+                    h_lo = sorted_hs[lo_idx]
+                    for hi_idx in range(lo_idx + 1, len(sorted_hs)):
+                        h_hi = sorted_hs[hi_idx]
+                        if mtp_by_height[h_lo] > mtp_by_height[h_hi]:
+                            errors.append(
+                                f"D20-FIX-19 physical consistency ({ctx}): non-monotonic MTP(11) at h={h_lo} ({mtp_by_height[h_lo]}) > h={h_hi} ({mtp_by_height[h_hi]})"
+                            )
+                            _mtp_err_hit = True
+                            break
+                        if not allow_bad_blocks:
+                            min_dt = (h_hi - h_lo) // 6
+                            if mtp_by_height[h_hi] - mtp_by_height[h_lo] < min_dt:
+                                errors.append(
+                                    f"D21-FIX-20 physical consistency ({ctx}): unrealizable MTP(11) stall h={h_lo}->{h_hi}: "
+                                    f"dt={mtp_by_height[h_hi] - mtp_by_height[h_lo]} < floor(({h_hi}-{h_lo})/6)={min_dt}"
+                                )
+                                _mtp_err_hit = True
+                                break
+                    if _mtp_err_hit:
                         break
 
     for tname_i in (
@@ -2429,7 +2531,7 @@ def main() -> int:
             ev_i = str(sc_i.get("expected_verdict") or "")
             er_i = str(sc_i.get("expected_refusal") or "")
             is_pos_i = ev_i.startswith("ADMIT")
-            bad_blk_ok = (run_i == "chain_obs") or er_i in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")
+            bad_blk_ok = (run_i == "chain_obs" and not is_pos_i) or er_i in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")
             bad_prev_ok = er_i in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")
             inp_i = sc_i.get("inputs", {})
             if isinstance(inp_i.get("chain"), dict):
@@ -2453,7 +2555,7 @@ def main() -> int:
                     allow_bad_prevout=(code_m in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")),
                 )
 
-    ndjson_rows: list[dict[str, Any]] | None = [] if args.emit_ndjson else None
+    ndjson_rows: list[dict[str, Any]] | None = [] if not args.fail_fast or args.emit_ndjson else None
     vector_checks, exec_checks, covered_cnt, mutations_killed = verify_all_vectors(
         vectors,
         registered_codes,
@@ -2472,14 +2574,98 @@ def main() -> int:
             schemas, vectors, args.require_jsonschema, errors, warnings, ndjson_rows=ndjson_rows
         )
 
-    # 8a. Canonical NDJSON conformance emission (vectors/RUNNERS.md §7, D20-DEC-10)
+    # 8a. Canonical NDJSON conformance self-consistency check & emission (vectors/RUNNERS.md §7, D20-DEC-10, D21-FIX-01)
     ndjson_summary = ""
-    if args.emit_ndjson and ndjson_rows is not None and not (args.fail_fast and errors):
+    if ndjson_rows is not None and not (args.fail_fast and errors):
         _direct_suites = {
             "constraints-and-schemas.json",
             "ledger-scripts-and-opreturn.json",
             "wire-jcs-and-hashes.json",
         }
+        _runner_verdicts = {"ADMIT", "ADMIT_WARD", "ADMIT_AUTONOMOUS", "UNCERTAIN", "REFUSE"}
+        _direct_verdicts = {"PASS", "FAIL", "REFUSE"}
+        _direct_prefixes = {
+            "wire-jcs-and-hashes.json": {
+                "jcs_positive", "jcs_negative", "jcs_html_escaping_goldens", "clause_commitment",
+                "claim_obj_golden", "three_hashes_and_signatureset", "negative_signaturesets",
+                "device_signature_algorithms", "ed25519_speccheck", "fido2_wire_checks",
+                "journal_commit_vectors",
+                "artifact_and_log_primitives.artifact_target_ids",
+                "artifact_and_log_primitives.auxpow_expected_index_goldens",
+                "artifact_and_log_primitives.auxpow_parent_is_auxpow_reject",
+                "artifact_and_log_primitives.ed25519_mixed_order_R_reject",
+                "artifact_and_log_primitives.fsverity_sha256_linux",
+                "artifact_and_log_primitives.loc_type_frames",
+                "artifact_and_log_primitives.log_entry_digests",
+                "artifact_and_log_primitives.log_id_golden",
+                "artifact_and_log_primitives.log_id_with_predecessor",
+                "artifact_and_log_primitives.pii_disclosure_golden",
+                "artifact_and_log_primitives.rfc9162_checkpoints_tree",
+                "artifact_and_log_primitives.rfc9162_consistency_proofs",
+                "artifact_and_log_primitives.salted_set_merkle_construction",
+                "artifact_and_log_primitives.smt256_fixed_depth",
+                "artifact_and_log_primitives.smt256_multi_leaf",
+                "artifact_and_log_primitives.sshsig_real_keygen",
+                "artifact_and_log_primitives.x25519_low_order_rejects",
+            },
+            "ledger-scripts-and-opreturn.json": {
+                "bip68_csv_golden", "cast_to_bool_checks", "merkle_batch_0x02",
+                "namecoin_consensus_retargets", "mainnet_auxpow_archival",
+                "namecoin_prefix_scripts.positive", "namecoin_prefix_scripts.negative",
+                "namecoin_prefix_scripts.consensus_raw_positive",
+                "opreturn_criticality", "opreturn_frames", "opreturn_ignored", "opreturn_negative",
+                "script_policies", "script_policies_negative",
+            },
+            "constraints-and-schemas.json": {
+                "negative_chainview_schema_fixtures", "negative_guardian_consistency_fixtures",
+                "negative_schema_fixtures", "negative_semantic_fixtures",
+                "predicate_matches", "predicate_narrowing",
+            },
+        }
+        # Build vector expectation lookup for machine verification of zero contradictory ok=true rows!
+        _vec_exp_refusal: dict[tuple[str, str], str] = {}
+        _vec_exp_verdict: dict[tuple[str, str], str] = {}
+        if "refusal-coverage-matrix.json" in vectors:
+            for mc_nd in vectors["refusal-coverage-matrix.json"].get("cases", []):
+                _vec_exp_refusal[("refusal-coverage-matrix.json", mc_nd["code"])] = mc_nd["expected_refusal"]
+                _vec_exp_verdict[("refusal-coverage-matrix.json", mc_nd["code"])] = "REFUSE"
+        if "security-conformance.json" in vectors:
+            for sc_nd in vectors["security-conformance.json"].get("cases", []):
+                _vec_exp_verdict[("security-conformance.json", sc_nd["id"])] = sc_nd["expected_verdict"]
+                if sc_nd.get("expected_refusal"):
+                    _vec_exp_refusal[("security-conformance.json", sc_nd["id"])] = sc_nd["expected_refusal"]
+        if "constraints-and-schemas.json" in vectors:
+            cs_nd = vectors["constraints-and-schemas.json"]
+            for it_nd in cs_nd.get("predicate_matches", []):
+                _vec_exp_verdict[("constraints-and-schemas.json", f"predicate_matches#{it_nd['id']}")] = "PASS" if it_nd["expected"] else "FAIL"
+            for it_nd in cs_nd.get("predicate_narrowing", []):
+                _vec_exp_verdict[("constraints-and-schemas.json", f"predicate_narrowing#{it_nd['id']}")] = "PASS" if it_nd["expected"] else "REFUSE"
+                if not it_nd["expected"]:
+                    _vec_exp_refusal[("constraints-and-schemas.json", f"predicate_narrowing#{it_nd['id']}")] = "GRANT_CHILD_WIDER"
+            for sec_k_nd in ("negative_semantic_fixtures", "negative_guardian_consistency_fixtures", "negative_schema_fixtures", "negative_chainview_schema_fixtures"):
+                for it_nd in cs_nd.get(sec_k_nd, []):
+                    _vec_exp_verdict[("constraints-and-schemas.json", f"{sec_k_nd}#{it_nd['id']}")] = "REFUSE"
+                    if it_nd.get("expected_refusal"):
+                        _vec_exp_refusal[("constraints-and-schemas.json", f"{sec_k_nd}#{it_nd['id']}")] = it_nd["expected_refusal"]
+        if "wire-jcs-and-hashes.json" in vectors:
+            wj_nd = vectors["wire-jcs-and-hashes.json"]
+            for it_nd in wj_nd.get("jcs_negative", []):
+                _vec_exp_verdict[("wire-jcs-and-hashes.json", f"jcs_negative#{it_nd['id']}")] = "REFUSE"
+                _vec_exp_refusal[("wire-jcs-and-hashes.json", f"jcs_negative#{it_nd['id']}")] = it_nd["expected_refusal"]
+            for it_nd in wj_nd.get("three_hashes_and_signatureset", {}).get("negative_signaturesets", []):
+                _vec_exp_verdict[("wire-jcs-and-hashes.json", f"negative_signaturesets#{it_nd['id']}")] = "REFUSE"
+                _vec_exp_refusal[("wire-jcs-and-hashes.json", f"negative_signaturesets#{it_nd['id']}")] = it_nd["expected_refusal"]
+        if "ledger-scripts-and-opreturn.json" in vectors:
+            ls_nd = vectors["ledger-scripts-and-opreturn.json"]
+            for sec_k_nd, arr_nd in (
+                ("script_policies_negative", ls_nd.get("script_policies_negative", [])),
+                ("namecoin_prefix_scripts.negative", ls_nd.get("namecoin_prefix_scripts", {}).get("negative", [])),
+                ("opreturn_negative", ls_nd.get("opreturn_negative", [])),
+            ):
+                for it_nd in arr_nd:
+                    _vec_exp_verdict[("ledger-scripts-and-opreturn.json", f"{sec_k_nd}#{it_nd['id']}")] = "REFUSE"
+                    _vec_exp_refusal[("ledger-scripts-and-opreturn.json", f"{sec_k_nd}#{it_nd['id']}")] = it_nd["expected_refusal"]
+
         indexed_rows = list(enumerate(ndjson_rows))
         indexed_rows.sort(
             key=lambda pair: (
@@ -2490,11 +2676,37 @@ def main() -> int:
         )
         ordered_rows = [r for _, r in indexed_rows]
         seen_keys: set[tuple[str, str]] = set()
+        _trace_id_re = re.compile(r"^trace-0[1-4]#step-[1-9][0-9]*$")
         for r_nd in ordered_rows:
-            k_nd = (r_nd["suite"], r_nd["id"])
+            s_nd, id_nd, v_nd, rc_nd, ok_nd = r_nd["suite"], r_nd["id"], r_nd["verdict"], r_nd["refusal_code"], r_nd["ok"]
+            k_nd = (s_nd, id_nd)
             if k_nd in seen_keys:
                 errors.append(f"Canonical NDJSON duplicate (suite, id): {k_nd}")
             seen_keys.add(k_nd)
+            if s_nd in _direct_suites:
+                if v_nd not in _direct_verdicts:
+                    errors.append(f"Canonical NDJSON {s_nd}#{id_nd}: invalid direct-suite verdict {v_nd!r}")
+                pref_nd = id_nd.split("#", 1)[0] if "#" in id_nd else ""
+                if "#" not in id_nd or pref_nd not in _direct_prefixes[s_nd]:
+                    errors.append(f"Canonical NDJSON {s_nd}#{id_nd}: row id violates RUNNERS.md §7.2 grammar")
+            else:
+                if v_nd not in _runner_verdicts:
+                    errors.append(f"Canonical NDJSON {s_nd}#{id_nd}: invalid runner/trace verdict {v_nd!r}")
+                if s_nd == "refusal-coverage-matrix.json" and id_nd not in registered_codes:
+                    errors.append(f"Canonical NDJSON {s_nd}#{id_nd}: matrix row id must equal registered refusal code")
+                elif s_nd.startswith("trace-0") and not _trace_id_re.match(id_nd):
+                    errors.append(f"Canonical NDJSON {s_nd}#{id_nd}: trace row id violates trace-0N#step-M grammar")
+            if v_nd == "REFUSE":
+                if not rc_nd or rc_nd not in registered_codes:
+                    errors.append(f"Canonical NDJSON {s_nd}#{id_nd}: REFUSE row must carry registered non-empty refusal_code (got {rc_nd!r})")
+            else:
+                if rc_nd != "":
+                    errors.append(f"Canonical NDJSON {s_nd}#{id_nd}: non-REFUSE row ({v_nd}) must have refusal_code=='' (got {rc_nd!r})")
+            if ok_nd is True:
+                if k_nd in _vec_exp_verdict and v_nd != _vec_exp_verdict[k_nd]:
+                    errors.append(f"Canonical NDJSON contradictory ok=true on {s_nd}#{id_nd}: verdict={v_nd!r} != vector expected {_vec_exp_verdict[k_nd]!r}")
+                if k_nd in _vec_exp_refusal and rc_nd != _vec_exp_refusal[k_nd]:
+                    errors.append(f"Canonical NDJSON contradictory ok=true on {s_nd}#{id_nd}: refusal_code={rc_nd!r} != vector expected {_vec_exp_refusal[k_nd]!r}")
         if js_ok and "runner-contract.schema.json" in schemas:
             from jsonschema import Draft202012Validator
             from referencing import Registry, Resource
@@ -2511,12 +2723,13 @@ def main() -> int:
                 if errs_nd:
                     errors.append(f"Canonical NDJSON row[{idx_nd}] ({r_nd.get('suite')}#{r_nd.get('id')}) failed CanonicalNdjsonRow schema: {errs_nd[0].message}")
                     break
-        nd_bytes = b"".join(sl.jcs_encode(r_nd) + b"\n" for r_nd in ordered_rows)
-        out_nd_path = Path(args.emit_ndjson)
-        out_nd_path.parent.mkdir(parents=True, exist_ok=True)
-        out_nd_path.write_bytes(nd_bytes)
-        nd_sha = hashlib.sha256(nd_bytes).hexdigest()
-        ndjson_summary = f" | NDJSON: {len(ordered_rows)} rows -> {out_nd_path} (sha256={nd_sha})"
+        if args.emit_ndjson:
+            nd_bytes = b"".join(sl.jcs_encode(r_nd) + b"\n" for r_nd in ordered_rows)
+            out_nd_path = Path(args.emit_ndjson)
+            out_nd_path.parent.mkdir(parents=True, exist_ok=True)
+            out_nd_path.write_bytes(nd_bytes)
+            nd_sha = hashlib.sha256(nd_bytes).hexdigest()
+            ndjson_summary = f" | NDJSON: {len(ordered_rows)} rows -> {out_nd_path} (sha256={nd_sha})"
 
     # 8b. Enforce monotonic conformance floors (conformance/floor.json — blocks silent suite gutting, fail-closed on missing/non-int keys)
     floor_path = ROOT / "conformance" / "floor.json"
@@ -2564,6 +2777,11 @@ def main() -> int:
     unused_types = sorted(registered_types - used_types)
     if unused_types:
         warnings.append(f"Registered object types not cited in SPEC/PROFILE prose ({len(unused_types)}): {', '.join(unused_types)}")
+
+    if args.strict and warnings:
+        for w in warnings:
+            errors.append(f"[--strict] {w}")
+        warnings.clear()
 
     print(
         f"SealLink speclint: {len(normative_files)} normative docs | "

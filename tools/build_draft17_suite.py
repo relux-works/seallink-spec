@@ -1684,7 +1684,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
         "prev_input": {"sighash_bytes": [0x01], "txid": u_0b_prev["txid"], "vout": 0, "witness_policy": fx0["_alice_owner_pol"]},
         "txid": u_0b_tx, "vout": 0,
     })
-    ch_0b_eq["txs"][u_0b_tx] = {"confirmed_height": 749500, "opreturn_hex": u_0b_opret, "outputs": {}}
+    ch_0b_eq["txs"][u_0b_tx] = {"confirmed_height": 749500, "inputs": [rm.make_policy_input(u_0b_prev["txid"], 0, fx0["_alice_owner_pol"])], "opreturn_hex": u_0b_opret, "outputs": {}}
     ir_pin_al = {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "role_policy": {"m": 1, "pks": [fx0["_keys"]["alice_gr"]["xonly"]]}}
     ir_pin_al_np = {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"]}
     ir_env_al = sl.sign_envelope({"body_sha256": _h32("ir-body"), "genesis": GENESIS_MAIN, "issuer": ir_pin_al_np, "network": "main", "not_after": now0 + 3600, "not_before": now0 - 60, "seq": 1, "statement_kind": "config-section", "subject": {"host_id": "h1", "section": "s1"}, "type": "seallink-statement/1"}, [fx0["_keys"]["alice_gr"]["sk"]])

@@ -1089,6 +1089,9 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     of_h5_pre["chain"]["block_times"] = {str(749500 + 144): maj_t - 3600}  # promoted 1h BEFORE T!
     of_h5_pre["chain"]["credible_utc_interval"] = [maj_t + 600, maj_t + 660]
     of_h5_pre["chain"]["tip_median_time_past"] = maj_t + 600
+    of_h5_pre["chain"]["tip_header_time"] = maj_t + 620
+    of_h5_pre["chain"]["tip_first_sight"] = maj_t + 625
+    of_h5_pre["chain"]["now"] = maj_t + 630
     add(
         "d10-h5-childhood-0x0c-before-majority-no-auto-emancipation",
         ["SL-ORIG-011", "SL-ORIG-014"],
@@ -1105,6 +1108,9 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     of_h5_post["chain"]["block_times"] = {str(749600 + 144): maj_t}  # EXACT promo_time == opened_majority!
     of_h5_post["chain"]["credible_utc_interval"] = [maj_t + 600, maj_t + 660]
     of_h5_post["chain"]["tip_median_time_past"] = maj_t + 600
+    of_h5_post["chain"]["tip_header_time"] = maj_t + 620
+    of_h5_post["chain"]["tip_first_sight"] = maj_t + 625
+    of_h5_post["chain"]["now"] = maj_t + 630
     # Also record an update on b1 (id/child-leo) at EXACT block_time == maj_t using k_h5_adult:
     # before_maj MUST be False (bu_bt < opened_majority), so k_h5_adult MUST NOT be tainted into pre_trigger_pks!
     b1_h5_u = of_h5_post["chain"]["names"]["id/child-leo"]["updates"]
@@ -1202,6 +1208,9 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     of_h6_rot["chain"]["block_times"] = {str(749600 + 144): maj_h6 + 100}
     of_h6_rot["chain"]["credible_utc_interval"] = [maj_h6 + 600, maj_h6 + 660]
     of_h6_rot["chain"]["tip_median_time_past"] = maj_h6 + 600
+    of_h6_rot["chain"]["tip_header_time"] = maj_h6 + 620
+    of_h6_rot["chain"]["tip_first_sight"] = maj_h6 + 625
+    of_h6_rot["chain"]["now"] = maj_h6 + 630
     w2_pol = {"kind": "key", "pk": _kp("d10-h6-guardian-w2")["comp"]}
     w2_spk, _ = sl.compile_script_policy(w2_pol)
     b1_u = of_h6_rot["chain"]["names"]["id/child-leo"]["updates"]
@@ -1664,6 +1673,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             "invocation": fx_l11["invocation"],
             "journal_id": _h32("d10-l11-j"),
             "receipt_env": rcpt_l11_unc,
+            "use_txid": su_use,
         },
         "ADMIT",
         None,
@@ -1790,7 +1800,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
     cmd_f10 = sl.sign_envelope({"arguments": {"fields_sha256": d10_fsha, "grant_id": sl.object_id(gf_p), "recipient_name": "id/peer-b", "route_mode": "direct"}, "command": "approve-pii-disclosure", "exp": fx_f10["chain"]["now"] + 600, "genesis": GENESIS_MAIN, "iat": fx_f10["chain"]["now"] - 10, "level": 2, "network": "main", "nonce": _h32("d10-fed-n"), "owner": "id/alice", "target_executor": gf_p["executor"]["name"], "type": "seallink-owner-command/1"}, [p256_f10_sk], alg="p256")
     base_fed_ctx = {"approval_command": cmd_f10, "device_proof": dp_f10[0], "fields_sha256": d10_fsha, "issuance_txid": gf_itx, "manifests": {am_f10_h: am_f10}, "peer_id": "id/peer-b", "phase": "pii_disclosure", "route_hops": [{"actor": "id/peer-b", "role": "counterparty"}]}
     base_fed_trp = {"name": "id/alice", "owner_policy": fx_f10["_alice_owner_pol"], "registration": fx_f10["_alice_reg"]}
-    base_fed_pol = {"disclosure_fields": d10_disc_fields, "local_executor_name": gf_p["executor"]["name"], "require_contour_a": True, "trust_root_pin": base_fed_trp, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
+    base_fed_pol = {"disclosure_fields": d10_disc_fields, "local_executor_name": gf_p["executor"]["name"], "trust_root_pin": base_fed_trp, "trusted_peers": ["id/peer-b", "id/wrong-peer"]}
 
     add("d10-h11-federation-wrong-hop-actor-refuse", ["SL-SERV-004"], "federation", {"chain": fx_f10["chain"], "grant": gf_env, "journal": {"journal_id": _h32("d10-f-j1")}, "peer_ctx": {**base_fed_ctx, "route_hops": [{"actor": "id/wrong-peer", "role": "counterparty"}]}, "policy": base_fed_pol}, "REFUSE", "FEDERATION_POLICY_DENIED", "H-11: Contour A direct route hop actor MUST equal grant.recipient.name.", module="federated-screening")
     ch_f_exp = copy.deepcopy(fx_f10["chain"])

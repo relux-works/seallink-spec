@@ -463,18 +463,19 @@ def _build_autonomous_origin_rebind_fixture(
         })
         prev_b1 = b1_hist["updates"][-1]
     t_reb_out_pol = b1_pol2 if (t_rebind_changes_b1_pol and not rotate_b1_before_13) else (b1_pol if t_rebind_changes_b1_pol else eff_pol_1)
-    b1_hist["updates"].append({
-        "block_time": 1795210000,
-        "confirmed_height": h_13,
-        "op": "NAME_UPDATE",
-        "opreturn_hex": sl.encode_opreturn(0x13, b2_id, b2_reg_txid_hex=b2_reg["txid"], b2_reg_vout=b2_reg["vout"], delay_blocks=delay_blocks).hex(),
-        "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(t_reb_out_pol)), name=b"id/alice-v1", value=t_rebind_value.encode("utf-8")).hex(),
-        "owner_policy": t_reb_out_pol,
-        "prev_input": {"sighash_bytes": [1], "txid": prev_b1["txid"], "vout": prev_b1["vout"], "witness_policy": eff_pol_1},
-        "txid": t_rebind_txid,
-        "version": t_rebind_version,
-        "vout": 1 if non_default_vin_order else 0,
-    })
+    if t_rebind_version == 0x7100:
+        b1_hist["updates"].append({
+            "block_time": 1795210000,
+            "confirmed_height": h_13,
+            "op": "NAME_UPDATE",
+            "opreturn_hex": sl.encode_opreturn(0x13, b2_id, b2_reg_txid_hex=b2_reg["txid"], b2_reg_vout=b2_reg["vout"], delay_blocks=delay_blocks).hex(),
+            "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(t_reb_out_pol)), name=b"id/alice-v1", value=t_rebind_value.encode("utf-8")).hex(),
+            "owner_policy": t_reb_out_pol,
+            "prev_input": {"sighash_bytes": [1], "txid": prev_b1["txid"], "vout": prev_b1["vout"], "witness_policy": eff_pol_1},
+            "txid": t_rebind_txid,
+            "version": t_rebind_version,
+            "vout": 1 if non_default_vin_order else 0,
+        })
     if t_rebind_changes_b1_pol:
         # Confirm custody under new owner policy after inert transfer-0x13 so B_1 remains writer-verified!
         b1_hist["updates"].append({
@@ -488,7 +489,7 @@ def _build_autonomous_origin_rebind_fixture(
             "vout": 0,
         })
 
-    # B_2 name history: firstupdate (749400) -> T_offer (h_offer) -> optional corruption -> optional Step 3 activation (h_act)
+    # B_2 name history: firstupdate (749400) -> optional T_offer (h_offer, only when version==0x7100) -> optional corruption -> optional Step 3 activation (h_act)
     b2_hist: dict[str, Any] = {
         "registration": b2_reg,
         "updates": [
@@ -502,19 +503,20 @@ def _build_autonomous_origin_rebind_fixture(
                 "txid": b2_reg["txid"],
                 "vout": 0,
             },
-            {
-                "block_time": 1795206000,
-                "confirmed_height": h_offer,
-                "op": "NAME_UPDATE",
-                "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(b2_pol)), name=b"id/alice-v2", value=b"{}").hex(),
-                "owner_policy": b2_pol,
-                "prev_input": {"sighash_bytes": [1], "txid": b2_reg["txid"], "vout": 0, "witness_policy": b2_pol},
-                "txid": t_offer_txid,
-                "version": t_offer_version,
-                "vout": 0,
-            },
         ],
     }
+    if t_offer_version == 0x7100:
+        b2_hist["updates"].append({
+            "block_time": 1795206000,
+            "confirmed_height": h_offer,
+            "op": "NAME_UPDATE",
+            "output_script_hex": sl.encode_name_output("NAME_UPDATE", bytes.fromhex(_spk_hex(b2_pol)), name=b"id/alice-v2", value=b"{}").hex(),
+            "owner_policy": b2_pol,
+            "prev_input": {"sighash_bytes": [1], "txid": b2_reg["txid"], "vout": 0, "witness_policy": b2_pol},
+            "txid": t_offer_txid,
+            "version": t_offer_version,
+            "vout": 0,
+        })
     if b2_corrupt_at is not None:
         prev_b2 = b2_hist["updates"][-1]
         c_pol = b2_pol_bad if b2_corrupt_kind == "owner_policy" else b2_pol
@@ -545,7 +547,11 @@ def _build_autonomous_origin_rebind_fixture(
     fee_in = sv.make_segwit_input(_h32(f"{label}-fee"), 0)
     consent_in = rm.make_policy_input(t_offer_txid, consent_vout, b2_pol)
     b1_name_in = rm.make_policy_input(prev_b1["txid"], prev_b1["vout"], eff_pol_1)
-    reb_inputs = [fee_in, consent_in, b1_name_in] if non_default_vin_order else [b1_name_in, consent_in]
+    if t_rebind_version == 0x7100:
+        reb_inputs = [fee_in, consent_in, b1_name_in] if non_default_vin_order else [b1_name_in, consent_in]
+    else:
+        # Physically mineable version-2 non-name tx carrying 0x13 (does NOT spend or create any name output)
+        reb_inputs = [fee_in, consent_in]
 
     tip_hash = _h32(f"{label}-tip-{tip_h}")
     chain: dict[str, Any] = {
@@ -577,16 +583,27 @@ def _build_autonomous_origin_rebind_fixture(
             _h32(f"{label}-bseal-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(bind_seal_pol), "spent_by_txid": bind_txid}}},
             bind_txid: {"confirmed_height": 749010, "inputs": [rm.make_policy_input(_h32(f"{label}-bseal-tx"), 0, bind_seal_pol)], "opreturn_hex": rm.encode_0c(b1).hex(), "outputs": {}},
             _h32(f"{label}-stat-tx"): {"confirmed_height": 749000, "outputs": {"0": {"script_pubkey_hex": _spk_hex(stat_pol)}}},
-            b2_reg["txid"]: {"confirmed_height": 749400, "outputs": {"0": {"script_pubkey_hex": b2_hist["updates"][0]["output_script_hex"], "spent_by_txid": t_offer_txid}}},
-            t_offer_txid: {
-                "confirmed_height": h_offer,
-                "inputs": [rm.make_policy_input(b2_reg["txid"], b2_reg["vout"], b2_pol)],
-                "version": t_offer_version,
-                "outputs": {
-                    "0": {"script_pubkey_hex": b2_hist["updates"][1]["output_script_hex"]},
-                    str(consent_vout): {"script_pubkey_hex": _spk_hex(b2_pol), "spent_by_txid": t_rebind_txid},
-                },
-            },
+            b2_reg["txid"]: {"confirmed_height": 749400, "outputs": {"0": {"script_pubkey_hex": b2_hist["updates"][0]["output_script_hex"], **({"spent_by_txid": t_offer_txid} if t_offer_version == 0x7100 else {})}}},
+            t_offer_txid: (
+                {
+                    "confirmed_height": h_offer,
+                    "inputs": [rm.make_policy_input(b2_reg["txid"], b2_reg["vout"], b2_pol)],
+                    "version": t_offer_version,
+                    "outputs": {
+                        "0": {"script_pubkey_hex": b2_hist["updates"][1]["output_script_hex"]},
+                        str(consent_vout): {"script_pubkey_hex": _spk_hex(b2_pol), "spent_by_txid": t_rebind_txid},
+                    },
+                }
+                if t_offer_version == 0x7100
+                else {
+                    "confirmed_height": h_offer,
+                    "inputs": [sv.make_segwit_input(_h32(f"{label}-toff-fund"), 0)],
+                    "version": t_offer_version,
+                    "outputs": {
+                        str(consent_vout): {"script_pubkey_hex": _spk_hex(b2_pol), "spent_by_txid": t_rebind_txid},
+                    },
+                }
+            ),
             t_rebind_txid: {
                 "confirmed_height": h_13,
                 "inputs": reb_inputs,
@@ -1259,7 +1276,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         {
             "chain": rb_aw_13["chain"],
             "expect_active_name": "id/alice-v2",
-            "expect_rebind_outcome": "rejected",
+            "expect_rebind_outcome": "promoted",
             "origin_bundle": rb_aw_13["origin_bundle"],
             "trusted_origin_issuer_pins": rb_aw_13["trusted_origin_issuer_pins"],
         },
@@ -1276,8 +1293,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ("b2-premature-origin-in-delay", {"b2_corrupt_at": 749743, "b2_corrupt_kind": "origin", "h_act": None}, "aborted_b2_invalid"),
         ("t-rebind-changes-b1-owner-policy", {"t_rebind_changes_b1_pol": True, "h_act": None}, None),
         ("t-rebind-non-empty-value", {"t_rebind_value": '{"note":"non-empty"}', "h_act": None}, "rejected"),
-        ("t-rebind-bad-nversion", {"t_rebind_version": 2, "h_act": None}, "rejected"),
-        ("t-offer-bad-nversion", {"t_offer_version": 2, "h_act": None}, "rejected"),
+        ("t-rebind-bad-nversion", {"t_rebind_version": 2, "h_act": None}, None),
+        ("t-offer-bad-nversion", {"t_offer_version": 2, "h_act": None}, None),
     ]:
         rb_inv = _build_autonomous_origin_rebind_fixture(f"reb-inv-{cid_inv}", **kw_inv)
         inp_inv: dict[str, Any] = {
@@ -2599,7 +2616,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 2014, "name": pg_aux_ok["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_ok["registration"], "registration_height": 2014, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"entries_seen": 1, "height": 2014, "name": pg_aux_ok["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_ok["registration"], "registration_height": 2014, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": pg_aux_ok,
             "pinned_network": "regtest",
@@ -2620,7 +2637,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 2014, "name": pg_aux_bad["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_bad["registration"], "registration_height": 2014, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"entries_seen": 1, "height": 2014, "name": pg_aux_bad["name"], "owner_policy": spv_p2wpkh, "registration": pg_aux_bad["registration"], "registration_height": 2014, "tip_value_validated": True, "txid": _h32("spv-cur-2014"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": pg_aux_bad,
             "pinned_network": "regtest",
@@ -3556,16 +3573,16 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         None,
         "SL-ORIG-017 (D19-DEC-2C): T_offer at exact h_offer == h_13 (not strictly < h_13) makes 0x13 inert on chain, preserving B_1.",
     )
-    rb_b2_gap_exp = _build_autonomous_origin_rebind_fixture("bnd-b2-gap-exp", h_offer=785400, h_13=785500, h_act=None, tip_h=785700)
-    # firstupdate is at 749400 -> 749400 + 36000 == 785400 (exact expiry gap between firstupdate and T_offer!)
+    rb_b2_gap_exp = _build_autonomous_origin_rebind_fixture("bnd-b2-gap-exp", h_offer=749500, h_13=749500 + 36000 - 144, h_act=None, tip_h=785700)
+    # T_offer at 749500 -> B_2 expires at exact promotion height 749500 + 36000 == 785500 (physically mineable, zero post-expiry update!)
     add(
         "d11-bnd-b2-update-exact-expiry-gap-rejected",
         ["SL-ORIG-017"],
         "origin_status",
-        {"chain": rb_b2_gap_exp["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_b2_gap_exp["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_gap_exp["trusted_origin_issuer_pins"]},
+        {"chain": rb_b2_gap_exp["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "aborted_b2_invalid", "origin_bundle": rb_b2_gap_exp["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_gap_exp["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "SL-ORIG-017: B_2 update at exact prev_h + name_expiry_blocks MUST reject 0x13 (boundary >=).",
+        "SL-ORIG-017: B_2 expiring at exact h_offer + name_expiry_blocks == h_promo MUST abort 0x13 (boundary >=) and preserve B_1.",
     )
     rb_b2_off_pol = _build_autonomous_origin_rebind_fixture("bnd-b2-off-pol", h_act=None)
     b2_alt_pol = {"kind": "key", "pk": _kp("bnd-b2-alt")["comp"]}
@@ -4321,12 +4338,12 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "txid": p0_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"entries_seen": 1, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "tip_value_validated": True, "txid": p0_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh,
             "page": _mk_page(
                 "id/spv-chained", [spv_pair_upds[1]], limit=1, registration=spv_pair_reg,
                 cursor_height=750010, cursor_txid=p0_txid, cursor_vout=0, cursor_owner_policy=spv_p2wpkh,
-                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "txid": p1_txid, "vout": 0, "writer_verified": True}, has_more=True,
+                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/spv-chained", "owner_policy": spv_p2wpkh, "registration": spv_pair_reg, "registration_height": 750010, "tip_value_validated": True, "txid": p1_txid, "vout": 0, "writer_verified": True}, has_more=True,
             ),
             "pinned_network": "regtest",
             "trusted_checkpoint": p1_tc,
@@ -4827,7 +4844,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
             "grant": g_fed_su,
             "journal": {"journal_id": _h32("d12-h5-fed-j")},
             "peer_ctx": {"phase": "screening"},
-            "policy": {"federation_id": "fed.example/a", "peer_min_tier": 1, "pii_contour": "A"},
+            "policy": {},
         },
         "REFUSE",
         "FEDERATION_POLICY_DENIED",
@@ -5398,7 +5415,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [False, True],
-            "expected_cursor": {"entries_seen": 1, "height": 750009, "name": "id/spv-rot", "owner_policy": spv_p2wpkh, "registration": {"txid": rot1_prev_txid, "vout": 0}, "registration_height": 750009, "txid": rot1_prev_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"entries_seen": 1, "height": 750009, "name": "id/spv-rot", "owner_policy": spv_p2wpkh, "registration": {"txid": rot1_prev_txid, "vout": 0}, "registration_height": 750009, "tip_value_validated": True, "txid": rot1_prev_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": spv_p2wpkh_2,
             "page": _mk_page(
                 "id/spv-rot",
@@ -5426,7 +5443,7 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expected_owner_policy": spv_p2wpkh,
-            "page": _mk_page("id/spv-notary", [proof_low], next_cursor={"entries_seen": 1, "height": 750010, "name": "id/spv-notary", "owner_policy": spv_p2wpkh, "registration": {"txid": sl.parse_raw_tx(bytes.fromhex(proof_low["tx_hex"]))["txid"], "vout": 0}, "registration_height": 750010, "txid": _h32("wrong-nc-tx"), "vout": 0, "writer_verified": False}, has_more=True),
+            "page": _mk_page("id/spv-notary", [proof_low], next_cursor={"entries_seen": 1, "height": 750010, "name": "id/spv-notary", "owner_policy": spv_p2wpkh, "registration": {"txid": sl.parse_raw_tx(bytes.fromhex(proof_low["tx_hex"]))["txid"], "vout": 0}, "registration_height": 750010, "tip_value_validated": True, "txid": _h32("wrong-nc-tx"), "vout": 0, "writer_verified": False}, has_more=True),
             "pinned_network": "regtest",
         },
         "REFUSE",
@@ -5449,8 +5466,8 @@ def add_draft11_conformance_cases(add: Callable[..., None]) -> None:
     ).hex()
     g8_seal = g8_p["revocation"]["seal"]
     g8_iss = g8_p["issuer"]
-    g8_pol_fed = {"federation_id": "fed.example/a", "peer_min_tier": 1, "pii_contour": "A", "trust_root_pin": {"name": g8_iss["name"], "owner_policy": g8_iss["owner_policy"], "registration": g8_iss["registration"]}, "trusted_peer_keys": {"id/peer-a": {"m": 1, "pks": [fx_g8["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-a"]}
-    g8_ctx = {"phase": "screening", "peer_id": "id/peer-a", "peer_tier": 1, "issuance_txid": g8_itx}
+    g8_pol_fed = {"trust_root_pin": {"name": g8_iss["name"], "owner_policy": g8_iss["owner_policy"], "registration": g8_iss["registration"]}, "trusted_peer_keys": {"id/peer-a": {"m": 1, "pks": [fx_g8["_keys"]["agent_req"]["xonly"]]}}, "trusted_peers": ["id/peer-a"]}
+    g8_ctx = {"phase": "screening", "peer_id": "id/peer-a", "issuance_txid": g8_itx}
     add(
         "d12-mut-fed-journal-seal-closure-refuse",
         ["SL-SERV-004"],

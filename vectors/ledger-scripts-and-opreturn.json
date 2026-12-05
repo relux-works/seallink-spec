@@ -329,6 +329,32 @@
     "rule": "SL-ARTF-006"
   },
   "namecoin_prefix_scripts": {
+    "consensus_raw_positive": [
+      {
+        "expected_name_hex": "69642f616c696365",
+        "expected_op": "NAME_UPDATE",
+        "expected_trailing_spk_hex": "0014b01b238efd0b3b79fd665908c3d602da3e644dc6",
+        "expected_value_hex": "7b7d",
+        "id": "cnamescript-noncanonical-drop-seq",
+        "script_hex": "530869642f616c696365027b7d75750014b01b238efd0b3b79fd665908c3d602da3e644dc6"
+      },
+      {
+        "expected_name_hex": "69642f616c696365",
+        "expected_op": "NAME_UPDATE",
+        "expected_trailing_spk_hex": "0014b01b238efd0b3b79fd665908c3d602da3e644dc6",
+        "expected_value_hex": "7b7d",
+        "id": "cnamescript-nonminimal-pushdata1",
+        "script_hex": "534c0869642f616c6963654c027b7d6d0014b01b238efd0b3b79fd665908c3d602da3e644dc6"
+      },
+      {
+        "expected_name_hex": "69642f616c696365",
+        "expected_op": "NAME_UPDATE",
+        "expected_trailing_spk_hex": "0014b01b238efd0b3b79fd665908c3d602da3e644dc6",
+        "expected_value_hex": "7b2278223a22e9fe227d",
+        "id": "cnamescript-non-utf8-raw-value",
+        "script_hex": "530869642f616c6963650a7b2278223a22e9fe227d6d750014b01b238efd0b3b79fd665908c3d602da3e644dc6"
+      }
+    ],
     "negative": [
       {
         "expected_refusal": "CHAIN_SCRIPT_UNSUPPORTED",
@@ -487,6 +513,18 @@
       "script_hex": "6a05534c4e4b0222017c391852d26b1821a9562565b0ca1f119ecb4d42640bbc0f9bb1d696b7f5b56d00"
     },
     {
+      "action": "0x03",
+      "decoded": {
+        "action": "0x03",
+        "commitment": "824ffc20af6da31c2c52d1d476253b2510787537f6b6c391c84fbf41430fb35c",
+        "loc_type": "0x00",
+        "version": 1
+      },
+      "id": "GRANT_VIOLATION_TERMINATION",
+      "script_bytes": 42,
+      "script_hex": "6a05534c4e4b032201824ffc20af6da31c2c52d1d476253b2510787537f6b6c391c84fbf41430fb35c00"
+    },
+    {
       "action": "0x04",
       "decoded": {
         "action": "0x04",
@@ -538,6 +576,18 @@
       "script_hex": "6a05534c4e4b044201b15ae917aa5240b9ce2efa1dd4d47b29292dbfa66eb25beb5cde816def81a5320426cdd1a36371408daf75b104539182cdd490f5f776f52414b7e8db1433b24674"
     },
     {
+      "action": "0x05",
+      "decoded": {
+        "action": "0x05",
+        "commitment": "44d4a7984702dbc0b93b19a7ab5182b400e30cad17bd8ffb4d4299b014ddbe39",
+        "loc_type": "0x00",
+        "version": 1
+      },
+      "id": "NOTARY_WITHDRAWAL_FOR_CAUSE",
+      "script_bytes": 42,
+      "script_hex": "6a05534c4e4b05220144d4a7984702dbc0b93b19a7ab5182b400e30cad17bd8ffb4d4299b014ddbe3900"
+    },
+    {
       "action": "0x07",
       "decoded": {
         "action": "0x07",
@@ -550,6 +600,18 @@
       "script_hex": "6a05534c4e4b072201c68ccf611ee005469a4c667fda104518a43e6d2b0edc9dddb4c2ef087893700400"
     },
     {
+      "action": "0x08",
+      "decoded": {
+        "action": "0x08",
+        "commitment": "cae8a64403ef8c86b6d5c358d8efcf881d1e9756b2bd3d72bd0c4716e0efc94d",
+        "loc_type": "0x00",
+        "version": 1
+      },
+      "id": "CONTRACT_TERMINATION",
+      "script_bytes": 42,
+      "script_hex": "6a05534c4e4b082201cae8a64403ef8c86b6d5c358d8efcf881d1e9756b2bd3d72bd0c4716e0efc94d00"
+    },
+    {
       "action": "0x09",
       "decoded": {
         "action": "0x09",
@@ -560,6 +622,18 @@
       "id": "ORIGIN_OR_CRED_ANCHOR",
       "script_bytes": 42,
       "script_hex": "6a05534c4e4b0922014624d2ed10e85ad284066a9b4762566fee0aa74396b84e82f2006a675755bf6900"
+    },
+    {
+      "action": "0x0a",
+      "decoded": {
+        "action": "0x0a",
+        "commitment": "78391061d81b8287099945a6e83d9145e4851bedd5788c568b134fb3dae63ace",
+        "loc_type": "0x00",
+        "version": 1
+      },
+      "id": "CREDENTIAL_WITHDRAWAL_FOR_CAUSE",
+      "script_bytes": 42,
+      "script_hex": "6a05534c4e4b0a220178391061d81b8287099945a6e83d9145e4851bedd5788c568b134fb3dae63ace00"
     },
     {
       "action": "0x0b",
@@ -989,5 +1063,5 @@
     }
   ],
   "suite": "ledger-scripts-and-opreturn",
-  "version": "1.0.0-draft.20"
+  "version": "1.0.0-draft.21"
 }

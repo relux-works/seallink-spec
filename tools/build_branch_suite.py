@@ -2197,9 +2197,12 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
     gid_cs = sl.object_id(gp_cs)
     itx_cs = _h32("itx-cseal-spent")
     fx_cs["chain"]["txs"][c_seal_tx] = {"confirmed_height": 749900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(c_seal_pol), "spent_by_txid": c_seal_spend}}}
-    fx_cs["chain"]["txs"][c_seal_spend] = {"confirmed_height": 749950, "outputs": {}}
+    fx_cs["chain"]["txs"][c_seal_spend] = {"confirmed_height": 749997, "outputs": {}}
+    # Remove default alice-iss-tx so seal_tx:1 has ONE unique confirmed spender (itx_cs), avoiding double-spend!
+    fx_cs["chain"]["txs"].pop(fx_cs["invocation"]["payload"]["proof_path"][0]["issuance_txid"], None)
+    fx_cs["chain"]["txs"][gp_cs["revocation"]["seal"]["txid"]]["outputs"]["1"]["spent_by_txid"] = itx_cs
     fx_cs["chain"]["txs"][itx_cs] = {
-        "confirmed_height": 749905,
+        "confirmed_height": 749996,
         "inputs": [sv.make_segwit_input(gp_cs["revocation"]["seal"]["txid"], 1)],
         "opreturn_hex": sl.encode_opreturn(0x01, sl.signing_digest({"assent_content_addrs": sorted([sl.content_addr(a_c1), sl.content_addr(a_c2)]), "contract_id": cid_br, "genesis": GENESIS_MAIN, "grant_content_addr": sl.content_addr(g_cs), "grant_id": gid_cs, "type": "seallink-issuance/1"}).hex()).hex(),
         "outputs": {},

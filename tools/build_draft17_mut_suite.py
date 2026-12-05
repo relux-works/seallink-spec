@@ -229,6 +229,10 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
         new_tip = t_reb_h + d13_val + 10
         rb_d["chain"]["tip_height"] = new_tip
         rb_d["chain"]["tip_hash"] = _h32(f"tip-{lbl_d13}")
+        rb_d["chain"]["best_header_height"] = new_tip
+        for _cp_d in rb_d["chain"].get("comparison_peers", []):
+            _cp_d["height"] = new_tip
+            _cp_d["hash_at_tip"] = rb_d["chain"]["tip_hash"]
         if d13_val >= 30000:
             # Keep updates[0]=FU(749400), updates[1]=T_offer(749500), insert renewal at t_reb_h+15000, move updates[2](link.origin) to exact promo height!
             u_b2_offer = rb_d["chain"]["names"]["id/alice-v2"]["updates"][1]
@@ -289,25 +293,11 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     rb_b2_inc["chain"]["names"]["id/alice-v2"]["updates"][1]["prev_input"]["witness_policy"] = {"kind": "unknown_unspent_spk", "spk_hex": _spk_hex(rb_b2_inc["_b2_pol"])}
     add("d17-mut-b2-unknown-spk-incomplete-refuse", ["SL-ORIG-017"], "origin_status", {"chain": rb_b2_inc["chain"], "origin_bundle": rb_b2_inc["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_inc["trusted_origin_issuer_pins"]}, "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "draft.17 (_add_cand L5779): B2 with unknown_unspent_spk returns ORIGIN_STATUS_INCOMPLETE.")
 
-    # _validate_b2_invariant exact expiry boundaries: update at prev_h + 36000 (invalid) and check_until_h == last_h + 36000 (invalid)!
-    rb_b2_exp1 = bd11._build_autonomous_origin_rebind_fixture("b2-exp-gap")
-    u_b2_fu_h = int(rb_b2_exp1["chain"]["names"]["id/alice-v2"]["updates"][0]["confirmed_height"])
-    h_off_ex = u_b2_fu_h + 36000
-    rb_b2_exp1["chain"]["names"]["id/alice-v2"]["updates"][1]["confirmed_height"] = h_off_ex
-    rb_b2_exp1["chain"]["names"]["id/alice-v2"]["updates"][2]["confirmed_height"] = h_off_ex + 154
-    rb_b2_exp1["chain"]["txs"][rb_b2_exp1["_t_offer_txid"]]["confirmed_height"] = h_off_ex
-    rb_b2_exp1["chain"]["names"]["id/alice-v1"]["updates"][-1]["confirmed_height"] = h_off_ex + 10
-    rb_b2_exp1["chain"]["txs"][rb_b2_exp1["_t_rebind_txid"]]["confirmed_height"] = h_off_ex + 10
-    u_b1_fu1 = rb_b2_exp1["chain"]["names"]["id/alice-v1"]["updates"][0]
-    u_b1_mid1 = copy.deepcopy(rb_b2_exp1["chain"]["names"]["id/alice-v1"]["updates"][1])
-    u_b1_mid1["txid"] = _h32("b1-mid-gap")
-    u_b1_mid1["confirmed_height"] = int(u_b1_fu1["confirmed_height"]) + 20000
-    u_b1_mid1.pop("opreturn_hex", None)
-    u_b1_mid1["prev_input"] = {"sighash_bytes": [0x01], "txid": rb_b2_exp1["chain"]["names"]["id/alice-v1"]["updates"][1]["txid"], "vout": 0, "witness_policy": rb_b2_exp1["_b1_pol"]}
-    rb_b2_exp1["chain"]["names"]["id/alice-v1"]["updates"].insert(2, u_b1_mid1)
-    rb_b2_exp1["chain"]["names"]["id/alice-v1"]["updates"][3]["prev_input"]["txid"] = u_b1_mid1["txid"]
-    rm.sync_chain_tip(rb_b2_exp1["chain"], h_off_ex + 300, _h32("tip-b2-exp1"))
-    add("d17-mut-b2-exact-expiry-gap-refuse", ["SL-ORIG-017"], "origin_status", {"chain": rb_b2_exp1["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_b2_exp1["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_exp1["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "draft.17 (_validate_b2_invariant L4447): B2 update at exact prev_h + 36000 rejects rebind and preserves B1.")
+    # _validate_b2_invariant exact expiry boundaries (physically mineable — zero post-expiry update!):
+    # (1) B2 expires at exact h_13 == h_offer + 36000 -> rejected before delay;
+    # (2) B2 expires at exact promo height h_promo == h_offer + 36000 -> aborted_b2_invalid!
+    rb_b2_exp1 = bd11._build_autonomous_origin_rebind_fixture("b2-exp-gap", h_offer=749500, h_13=749500 + 36000, h_act=None, tip_h=749500 + 36000 + 300)
+    add("d17-mut-b2-exact-expiry-gap-refuse", ["SL-ORIG-017"], "origin_status", {"chain": rb_b2_exp1["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_b2_exp1["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_exp1["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "draft.17 (_validate_b2_invariant): B2 expiring at exact h_13 == h_offer + 36000 rejects rebind and preserves B1.")
 
     rb_b2_exp2 = bd11._build_autonomous_origin_rebind_fixture("b2-exp-tail")
     # Drop updates[2] so last update on B2 is T_offer (749500); put T_rebind at 749500 + 36000 - 144 so promo height == 749500 + 36000!
@@ -321,9 +311,12 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     u_b1_mid["txid"] = _h32("b1-mid-tail")
     u_b1_mid["confirmed_height"] = int(u_b1_fu["confirmed_height"]) + 20000
     u_b1_mid.pop("opreturn_hex", None)
+    u_b1_mid.pop("block_time", None)
+    u_b1_mid.pop("block_hash", None)
     u_b1_mid["prev_input"] = {"sighash_bytes": [0x01], "txid": rb_b2_exp2["chain"]["names"]["id/alice-v1"]["updates"][1]["txid"], "vout": 0, "witness_policy": rb_b2_exp2["_b1_pol"]}
     rb_b2_exp2["chain"]["names"]["id/alice-v1"]["updates"].insert(2, u_b1_mid)
     rb_b2_exp2["chain"]["names"]["id/alice-v1"]["updates"][3]["prev_input"]["txid"] = u_b1_mid["txid"]
+    rb_b2_exp2["chain"].pop("block_times", None)
     rm.sync_chain_tip(rb_b2_exp2["chain"], h13_tail + 200, _h32("tip-b2-exp2"))
     add("d17-mut-b2-exact-tail-expiry-at-promo-refuse", ["SL-ORIG-017"], "origin_status", {"chain": rb_b2_exp2["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "aborted_b2_invalid", "origin_bundle": rb_b2_exp2["origin_bundle"], "trusted_origin_issuer_pins": rb_b2_exp2["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "draft.17 (_validate_b2_invariant L4471): B2 expiring at exact promotion height aborts rebind cleanly.")
 
@@ -685,6 +678,10 @@ def _add_section10_cluster_d(add: Callable[..., None]) -> None:
     of_s3e["chain"]["txs"][c10_e] = {"confirmed_height": 750000, "opreturn_hex": op_10_e, "outputs": {}}
     of_s3e["chain"]["tip_height"] = 750120
     of_s3e["chain"]["tip_hash"] = _h32("s3e-tip")
+    of_s3e["chain"]["best_header_height"] = 750120
+    for _cp_e in of_s3e["chain"].get("comparison_peers", []):
+        _cp_e["height"] = 750120
+        _cp_e["hash_at_tip"] = of_s3e["chain"]["tip_hash"]
     add("d17-mut-0x10-same-block-as-emancipation-locked-out", ["SL-ORIG-015"], "origin_status", {"chain": of_s3e["chain"], "expect_recovery_outcome": "promoted", "origin_bundle": of_s3e["origin_bundle"], "trusted_origin_issuer_pins": of_s3e["trusted_origin_issuer_pins"]}, "ADMIT_AUTONOMOUS", None, "draft.17 (_check_0x10_at_h L5241): 0x10 cancel in exact same block as emancipation handover (h_q == h_emancipated) stays locked out so recovery promotes.")
 
     # _add_cand L5560 (cap_confirmed_height <= eff_start_lock) & L5562 (bt_lock >= opened_majority):
@@ -1104,13 +1101,13 @@ def _add_section11_cluster_e(add: Callable[..., None]) -> None:
     br_pol_t2 = {"keys": sl.canonical_branch_pair(t2_k["comp"], t2_k2["comp"]), "kind": "branch", "template": "either_of_2"}
     add("d17-mut-t2-page1-branch-policy-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": br_pol_t2, "page": t2_page_ok, "pinned_network": "regtest"}, "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "draft.17 (verify_tier2_name_history_page L9280): Page 1 expected_owner_policy kind=='branch' refuses CHAIN_SCRIPT_UNSUPPORTED.", module="artifact-notarization")
     p_cont_ok = bd13._mk_t2_page("id/e11-t2", [pr_u2], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol)
-    add("d17-mut-t2-page2-branch-cursor-policy-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": br_pol_t2, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_cont_ok, "pinned_network": "regtest"}, "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "draft.17 (verify_tier2_name_history_page L9427): Continuation expected_cursor.owner_policy kind=='branch' refuses CHAIN_SCRIPT_UNSUPPORTED.", module="artifact-notarization")
+    add("d17-mut-t2-page2-branch-cursor-policy-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": br_pol_t2, "registration": t2_reg, "registration_height": 100, "tip_value_validated": True, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_cont_ok, "pinned_network": "regtest"}, "REFUSE", "CHAIN_SCRIPT_UNSUPPORTED", "draft.17 (verify_tier2_name_history_page L9427): Continuation expected_cursor.owner_policy kind=='branch' refuses CHAIN_SCRIPT_UNSUPPORTED.", module="artifact-notarization")
     # (f) Continuation page with valid expected_cursor matching pr_u2, but mismatched pp.cursor_height=99 -> TICKET_PROOF_INVALID (mutant ADMITS!)
     p_cont_badh = bd13._mk_t2_page("id/e11-t2", [pr_u2], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=99, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol)
-    add("d17-mut-t2-page2-cursor-txid-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_cont_badh, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9423): Continuation cursor_height != expected_cursor.height refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    add("d17-mut-t2-page2-cursor-txid-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "tip_value_validated": True, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_cont_badh, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9423): Continuation cursor_height != expected_cursor.height refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (g) Continuation page with mismatched cursor_owner_policy -> TICKET_PROOF_INVALID
     p_cont_badcp = bd13._mk_t2_page("id/e11-t2", [pr_u2], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol2)
-    add("d17-mut-t2-page2-cursor-owner-pol-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_cont_badcp, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9434): Continuation cursor_owner_policy != expected_cursor.owner_policy refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    add("d17-mut-t2-page2-cursor-owner-pol-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "tip_value_validated": True, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_cont_badcp, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9434): Continuation cursor_owner_policy != expected_cursor.owner_policy refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (h) Page 1 empty updates with has_more=False -> TICKET_PROOF_INVALID (D18-DEC-5)
     p_p1_empty = bd13._mk_t2_page("id/e11-t2", [], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 100}], has_more=False)
     add("d17-mut-t2-page1-empty-no-more-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": t2_pol, "page": p_p1_empty, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.18 (D18-DEC-5): Page 1 with empty updates and has_more=False MUST refuse TICKET_PROOF_INVALID.", module="artifact-notarization")
@@ -1133,16 +1130,16 @@ def _add_section11_cluster_e(add: Callable[..., None]) -> None:
     add("d17-mut-t2-malformed-slnk-opreturn-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": t2_pol, "page": p_bslnk, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9488): Malformed SLNK OP_RETURN on authorized Tier-2 update refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (l) Continuation page where last header height < expected_cursor.height (prev_h < prev_h_u) -> TICKET_PROOF_INVALID
     p_back_h = bd13._mk_t2_page("id/e11-t2", [], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 99}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol)
-    add("d17-mut-t2-tip-below-cursor-height-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_back_h, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9544): Continuation page whose tip height < cursor height refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    add("d17-mut-t2-tip-below-cursor-height-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "tip_value_validated": True, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_back_h, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9544): Continuation page whose tip height < cursor height refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (m) has_more=True without next_cursor when updates non-empty -> schema rejects WIRE_MEMBER
     p_no_nc = bd13._mk_t2_page("id/e11-t2", [pr_fu], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 100}], has_more=True)
     add("d17-mut-t2-has-more-missing-next-cursor-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": t2_pol, "page": p_no_nc, "pinned_network": "regtest"}, "REFUSE", "WIRE_MEMBER", "draft.17 (Tier2NameHistoryPage schema): has_more=True with updates but missing next_cursor refuses WIRE_MEMBER.", module="artifact-notarization")
     # (n) next_cursor.owner_policy spk mismatch vs verified_updates[-1] -> TICKET_PROOF_INVALID
-    p_bad_nc_pol = bd13._mk_t2_page("id/e11-t2", [pr_fu], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 100}], has_more=True, next_cursor={"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol2, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0, "writer_verified": False})
+    p_bad_nc_pol = bd13._mk_t2_page("id/e11-t2", [pr_fu], registration=t2_reg, headers=[{"header_hex": hdr_fu.hex(), "height": 100}], has_more=True, next_cursor={"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol2, "registration": t2_reg, "registration_height": 100, "tip_value_validated": True, "txid": fu_txid, "vout": 0, "writer_verified": False})
     add("d17-mut-t2-next-cursor-pol-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_owner_policy": t2_pol, "page": p_bad_nc_pol, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9559): next_cursor.owner_policy mismatch refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
     # (o) Empty continuation page with mismatched next_cursor.txid -> TICKET_PROOF_INVALID
-    p_emp_bad_nc = bd13._mk_t2_page("id/e11-t2", [], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol, has_more=True, next_cursor={"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": _h32("wrong-nc-empty"), "vout": 0, "writer_verified": True})
-    add("d17-mut-t2-empty-cont-next-cursor-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_emp_bad_nc, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9567): Empty continuation page with mismatched next_cursor refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
+    p_emp_bad_nc = bd13._mk_t2_page("id/e11-t2", [], registration=t2_reg, headers=[{"header_hex": hdr_u2.hex(), "height": 101}], cursor_height=100, cursor_txid=fu_txid, cursor_vout=0, cursor_owner_policy=t2_pol, has_more=True, next_cursor={"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "tip_value_validated": True, "txid": _h32("wrong-nc-empty"), "vout": 0, "writer_verified": True})
+    add("d17-mut-t2-empty-cont-next-cursor-mismatch-refuse", ["SL-ARTF-005"], "tier2_name_history", {"expected_cursor": {"entries_seen": 1, "height": 100, "name": "id/e11-t2", "owner_policy": t2_pol, "registration": t2_reg, "registration_height": 100, "tip_value_validated": True, "txid": fu_txid, "vout": 0, "writer_verified": True}, "expected_owner_policy": t2_pol, "page": p_emp_bad_nc, "pinned_network": "regtest"}, "REFUSE", "TICKET_PROOF_INVALID", "draft.17 (verify_tier2_name_history_page L9567): Empty continuation page with mismatched next_cursor refuses TICKET_PROOF_INVALID.", module="artifact-notarization")
 
 
 def _add_section12_cluster_f(add: Callable[..., None]) -> None:

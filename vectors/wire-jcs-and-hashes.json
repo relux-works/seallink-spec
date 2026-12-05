@@ -230,6 +230,16 @@
         "27bae17e6a8a4e768b2554a7c1bf3c30bd79aa82c9cc475ff097aae4b46b4265",
         "18c8361da59e8ff82ebeff38943ceb40960c170b5f2ddd13e9d40c362f7a254e"
       ],
+      "consistency_3_in_5": {
+        "first": 3,
+        "hashes": [
+          "932a278d818e4b8455442ac39f19e7490a9d603ef8abcef8f2e66ee6cb987627",
+          "1df013bacc5c4c8b54722f2a0bbbc968afdda115940d6db5247e001e6294ddf2",
+          "d5f381c1c950ecb2b2bf59df8b7b84a5de54950e1d49a7c19f2262c8521393ba",
+          "51a69ef2abb79c6da97e6fc2b7245106da1c409f47e7ac1940098ae4e4f8da22"
+        ],
+        "second": 5
+      },
       "empty_root": "879764857a8da79fec30dd6ca78d608e114e090f6d844dc485e8a35a7944fb19",
       "inclusion_idx2_in_5": {
         "hashes": [
@@ -913,13 +923,12 @@
     ]
   },
   "claim_obj_golden": {
-    "canonical_jcs": "{\"age_over_18\":true,\"country\":\"NL\",\"tier\":2}",
+    "canonical_jcs": "{\"key\":\"age_over_18\",\"value\":true}",
     "claim_obj": {
-      "age_over_18": true,
-      "country": "NL",
-      "tier": 2
+      "key": "age_over_18",
+      "value": true
     },
-    "object_id": "ead8446945ff1ca75d14d317a1a33cf804cf7a4c2e7ad907f479b24f76e06ae3"
+    "object_id": "3440aa0cf000df8e5962b7096b5646513567d7275dd7ee2036a95f7d45519a88"
   },
   "clause_commitment": {
     "clause_jcs_hex": "7b2274657874223a22526f6f6d20696e7370656374696f6e227d",
@@ -1277,6 +1286,18 @@
       "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
       "rp_id": "auth.example.org",
       "sig_hex": "e8ccad5cbdb69a1516c6a5932f39e9ddb11f73ac511cce004abc37775b6113fc0abb83bee6756739b90699ebbafef498a092043d847a9bcb0dfefe83b1c95407"
+    },
+    {
+      "alg": "fido2-eddsa",
+      "authenticator_data_hex": "da9b7f21ad437f56753ea9b809bfb5fcb130da8ac3b7246081ced12b92650d7f8500000001a1616b1b00000000000001",
+      "client_data_hex": "7b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a2270626273654c39526d726b64666e3738706b49345678466e6e67345a66514142416657413579557952636f222c226f726967696e223a2268747470733a2f2f617574682e6578616d706c652e6f7267227d",
+      "digest_hex": "a5b6ec78bf519ab91d7e7efca642385711679e0e197d000101f580e7253245ca",
+      "expected_valid": false,
+      "id": "cbor-ai27-truncated-7b-refuse",
+      "module": "webauthn-fido2",
+      "pubkey_hex": "b9b6bc5fdf4d1d1d2559ff9676d7649e81b1b4d38563e5086c832b2f679b5187",
+      "rp_id": "auth.example.org",
+      "sig_hex": "f1ffa5090a87b7874cf8a9bc3b75b1a2701c605fa2f7639abeb5552df04b79657866f49115cf1934c95a9eaa636a9c3dc7b2b57280ab94f862a2ed4440ab4b08"
     },
     {
       "alg": "fido2-eddsa",
@@ -2556,5 +2577,5 @@
     ],
     "rule": "SL-WIRE-011"
   },
-  "version": "1.0.0-draft.20"
+  "version": "1.0.0-draft.21"
 }

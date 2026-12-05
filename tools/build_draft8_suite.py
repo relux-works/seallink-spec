@@ -1345,8 +1345,9 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
         "Tier 1 observer reporting txindex=False MUST refuse CHAIN_UNHEALTHY.",
     )
     fx_mop = rm._base_invocation_fixture()
-    iss_op_hex = fx_mop["chain"]["txs"][fx_mop["invocation"]["payload"]["proof_path"][0]["issuance_txid"]].pop("opreturn_hex")
-    fx_mop["chain"]["txs"][fx_mop["invocation"]["payload"]["proof_path"][0]["issuance_txid"]]["opreturns"] = [
+    _mop_tx = fx_mop["chain"]["txs"][fx_mop["invocation"]["payload"]["proof_path"][0]["issuance_txid"]]
+    iss_op_hex = _mop_tx.pop("opreturn_hex", None) or _mop_tx.get("outputs", {}).pop("0", {}).get("script_pubkey_hex", "")
+    _mop_tx["opreturns"] = [
         {"script_pubkey_hex": iss_op_hex, "value_sat": 0, "vout": 0},
         {"script_pubkey_hex": iss_op_hex, "value_sat": 0, "vout": 1},
     ]
@@ -1630,7 +1631,7 @@ def add_draft8_conformance_cases(add: Callable[..., None]) -> None:
     )
     fd_iss_txid = fx_fd["invocation"]["payload"]["proof_path"][0]["issuance_txid"]
     fd_trp = {"name": "id/alice", "owner_policy": fx_fd["_alice_owner_pol"], "registration": fx_fd["_alice_reg"]}
-    fd_pol_base = {"disclosure_fields": fd_disc_fields, "local_executor_name": fd_exec_name, "require_contour_a": True, "trust_root_pin": fd_trp, "trusted_peers": ["id/agent-1"]}
+    fd_pol_base = {"disclosure_fields": fd_disc_fields, "local_executor_name": fd_exec_name, "trust_root_pin": fd_trp, "trusted_peers": ["id/agent-1"]}
     add(
         "d8-2a-federation-missing-holder-manifest-refuse",
         ["SL-SERV-004"],
@@ -1873,13 +1874,13 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         {"chain": of0["chain"], "origin_bundle": {**copy.deepcopy(of0["origin_bundle"]), "roster_records": "bad"}, "trusted_origin_issuer_pins": of0["trusted_origin_issuer_pins"]},
         "REFUSE", "ORIGIN_STATUS_INCOMPLETE", "Malformed non-list roster_records MUST refuse ORIGIN_STATUS_INCOMPLETE.")
 
-    # Point credible_utc_interval [t, t] (kills interval[0] > interval[1] -> >=) & mtp=0 (kills mtp < 0 -> <=)
+    # Point credible_utc_interval [t, t] (kills interval[0] > interval[1] -> >=) with physically mineable MTP(11)!
     ch_pt = copy.deepcopy(of0["chain"])
-    ch_pt["credible_utc_interval"] = [0, 0]
-    ch_pt["tip_median_time_past"] = 0
+    ch_pt["credible_utc_interval"] = [1795219995, 1795219995]
+    ch_pt["tip_median_time_past"] = 1795219995
     add("d8-mk-origin-point-interval-and-mtp-zero-admit", ["SL-ORIG-010"], "origin_status",
         {"chain": ch_pt, "origin_bundle": of0["origin_bundle"], "trusted_origin_issuer_pins": of0["trusted_origin_issuer_pins"]},
-        "ADMIT_WARD", None, "Exact point interval [0, 0] with tip_median_time_past == 0 (< majority_unix) MUST admit ward.")
+        "ADMIT_WARD", None, "Exact point interval [t, t] with physically mineable tip_median_time_past (< majority_unix) MUST admit ward.")
 
     # Historical at_time == opened_majority -> GUARDIAN_TRANSFER_PENDING (kills eval_t >= opened_majority -> >!)
     add("d8-mk-origin-at-time-eq-majority-pending", ["SL-ORIG-011"], "origin_status",
@@ -2062,6 +2063,10 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
 
     of_rc_maj = _mk_rec_cancel_fx(749100, 749110, cancel_bt=of0["_maj_unix"])
     of_rc_maj["chain"]["credible_utc_interval"] = [of0["_maj_unix"] + 200, of0["_maj_unix"] + 300]
+    of_rc_maj["chain"]["tip_median_time_past"] = of0["_maj_unix"] + 250
+    of_rc_maj["chain"]["tip_header_time"] = of0["_maj_unix"] + 260
+    of_rc_maj["chain"]["tip_first_sight"] = of0["_maj_unix"] + 265
+    of_rc_maj["chain"]["now"] = of0["_maj_unix"] + 270
     of_rc_maj["chain"].setdefault("block_times", {})["749244"] = of0["_maj_unix"] + 10
     lu_b2_m = of_rc_maj["chain"]["names"]["id/child-leo-rec-mk"]["updates"]
     s_pol_m = {"kind": "key", "pk": _kp("d8-mk-rc-maj-s")["comp"]}

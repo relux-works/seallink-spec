@@ -2013,6 +2013,7 @@ def add_cases(add: Callable[..., None]) -> None:
     # =========================================================================
     # L4699 (<= -> <): issued_at == ref_time + lag_slack (7200s on main) -> slot 1 active!
     fx_ga1 = rm._base_origin_fixture()
+    rm.normalize_chain_fixture(fx_ga1["chain"], strip_bare_opreturn=True, materialize_opreturn=False)
     g1_init_tx = _h32("og1-init-0x12")  # Wait: use exact txid from fixture!
     # Retrieve exact g1_init_txid from chain txs (spent_by_txid of os1-vac)
     os1_tx = fx_ga1["origin_bundle"]["origin"]["payload"]["guardian_policy"]["slots"][0]["vacant_utxo"]["txid"]

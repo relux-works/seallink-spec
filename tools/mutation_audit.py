@@ -170,6 +170,81 @@ def _load_min_kill_pct_floor() -> dict[str, Any]:
     return out if isinstance(out, dict) else {}
 
 
+def _validate_floor_schema(doc: dict[str, Any]) -> list[str]:
+    """Enforce strict closed schema (no unknown AND no missing required targets/modes) on conformance/floor.json mutation sections (D21-FIX-28 / R20-5 L-4)."""
+    errs: list[str] = []
+    valid_targets = {"verifier", "ref", "adapter"}
+    req_ops_by_target = {
+        "ref": {"refusal-return", "wrong-code", "boundary", "logic"},
+        "verifier": {"refusal-return", "wrong-code", "boundary", "logic"},
+        "adapter": {"refusal-return", "boundary", "logic"},
+    }
+    valid_vo_modes = {"all", "refusal-return", "wrong-code", "boundary", "logic"}
+    ms = doc.get("mutation_min_sites")
+    if not isinstance(ms, dict):
+        errs.append("conformance/floor.json: missing or non-object 'mutation_min_sites'")
+    else:
+        for req_t in sorted(valid_targets):
+            if req_t not in ms:
+                errs.append(f"conformance/floor.json: missing required mutation_min_sites target '{req_t}'")
+        for tk, ops_map in ms.items():
+            if tk not in valid_targets:
+                errs.append(f"conformance/floor.json: unknown mutation_min_sites target '{tk}'")
+            elif not isinstance(ops_map, dict):
+                errs.append(f"conformance/floor.json: mutation_min_sites.{tk} must be an object")
+            else:
+                req_ops = req_ops_by_target[tk]
+                for req_op in sorted(req_ops):
+                    if req_op not in ops_map:
+                        errs.append(f"conformance/floor.json: missing required mutation_min_sites.{tk}.{req_op}")
+                for opk, opv in ops_map.items():
+                    if opk not in req_ops:
+                        errs.append(f"conformance/floor.json: unknown mutation_min_sites.{tk} op '{opk}'")
+                    elif not isinstance(opv, int) or isinstance(opv, bool) or opv < 0:
+                        errs.append(f"conformance/floor.json: mutation_min_sites.{tk}.{opk} must be non-negative int")
+    mk = doc.get("mutation_min_kill_pct")
+    if not isinstance(mk, dict):
+        errs.append("conformance/floor.json: missing or non-object 'mutation_min_kill_pct'")
+    else:
+        for bkt in mk:
+            if bkt not in ("full", "vectors_only"):
+                errs.append(f"conformance/floor.json: unknown mutation_min_kill_pct bucket '{bkt}'")
+        full_b = mk.get("full")
+        if not isinstance(full_b, dict):
+            errs.append("conformance/floor.json: missing 'mutation_min_kill_pct.full'")
+        else:
+            for req_t in sorted(valid_targets):
+                if req_t not in full_b:
+                    errs.append(f"conformance/floor.json: missing required mutation_min_kill_pct.full.{req_t}")
+            for tk, val in full_b.items():
+                if tk not in valid_targets:
+                    errs.append(f"conformance/floor.json: unknown mutation_min_kill_pct.full target '{tk}'")
+                elif not isinstance(val, (int, float)) or isinstance(val, bool) or not (0.0 <= float(val) <= 100.0):
+                    errs.append(f"conformance/floor.json: invalid mutation_min_kill_pct.full.{tk}={val!r}")
+        vo_b = mk.get("vectors_only")
+        if not isinstance(vo_b, dict):
+            errs.append("conformance/floor.json: missing 'mutation_min_kill_pct.vectors_only'")
+        else:
+            for req_vt in ("verifier", "ref"):
+                if req_vt not in vo_b:
+                    errs.append(f"conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.{req_vt}")
+            for tk, val in vo_b.items():
+                if tk not in ("verifier", "ref"):
+                    errs.append(f"conformance/floor.json: unknown mutation_min_kill_pct.vectors_only target '{tk}'")
+                elif not isinstance(val, dict):
+                    errs.append(f"conformance/floor.json: mutation_min_kill_pct.vectors_only.{tk} must be an object with explicit mode floors")
+                else:
+                    for req_m in sorted(valid_vo_modes):
+                        if req_m not in val:
+                            errs.append(f"conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.{tk}.{req_m}")
+                    for mk_m, mv in val.items():
+                        if mk_m not in valid_vo_modes:
+                            errs.append(f"conformance/floor.json: unknown mutation_min_kill_pct.vectors_only.{tk}.{mk_m}")
+                        elif not isinstance(mv, (int, float)) or isinstance(mv, bool) or not (0.0 <= float(mv) <= 100.0):
+                            errs.append(f"conformance/floor.json: invalid mutation_min_kill_pct.vectors_only.{tk}.{mk_m}={mv!r}")
+    return errs
+
+
 def _floor_kill_pct(
     floor_cfg: dict[str, Any],
     *,
@@ -177,7 +252,7 @@ def _floor_kill_pct(
     mode: str,
     vectors_only: bool,
 ) -> float | None:
-    bucket = floor_cfg.get("vectors_only" if vectors_only else "full", {})
+    bucket = floor_cfg.get("vectors_only" if vectors_only else "full")
     if not isinstance(bucket, dict):
         return None
     val = bucket.get(target_key)
@@ -187,9 +262,6 @@ def _floor_kill_pct(
         m_val = val.get(mode)
         if isinstance(m_val, (int, float)) and not isinstance(m_val, bool):
             return float(m_val)
-        all_val = val.get("all")
-        if isinstance(all_val, (int, float)) and not isinstance(all_val, bool):
-            return float(all_val)
     return None
 
 
@@ -1266,20 +1338,40 @@ def _collect_targets_coverage_and_hints(
                     t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
                     _flush_unit("csem", idx)
 
-            # Cover each of the 4 E2E traces individually (pure portable, include_mutation_tests=False!)
+            # Cover each of the 4 E2E traces individually (pure portable, single_suite_mode=True, D21-FIX-28!)
             for tname in sorted(k for k in preloaded_vectors if k.startswith("trace-")):
                 for cl in cur_lines.values():
                     cl.clear()
                 errs_t: list[str] = []
-                sp.execute_traces_and_matrix({tname: preloaded_vectors[tname]}, reg_codes, True, errs_t, fail_fast=False, include_mutation_tests=False)
+                sp.execute_traces_and_matrix(
+                    {tname: preloaded_vectors[tname]},
+                    reg_codes,
+                    True,
+                    errs_t,
+                    fail_fast=False,
+                    include_mutation_tests=False,
+                    single_suite_mode=True,
+                )
+                if errs_t:
+                    raise RuntimeError(f"Unmutated baseline trace unit '{tname}' failed: {errs_t[0]}")
                 _flush_unit("trace", tname)
 
             if "ref" in active_tks:
-                # Also cover wire/ledger/constraints non-semantic golden checks (D20-DEC-10: pure portable!)
+                # Also cover wire/ledger/constraints non-semantic golden checks (D20-DEC-10 / D21-FIX-28: pure portable single_suite_mode!)
                 cur_lines["ref"].clear()
                 errs_cov: list[str] = []
                 non_exec_vecs = {k: v for k, v in preloaded_vectors.items() if k in ("wire-jcs-and-hashes.json", "ledger-scripts-and-opreturn.json", "constraints-and-schemas.json")}
-                sp.verify_all_vectors(non_exec_vecs, reg_codes, True, errs_cov, fail_fast=False, include_mutation_tests=False)
+                sp.verify_all_vectors(
+                    non_exec_vecs,
+                    reg_codes,
+                    True,
+                    errs_cov,
+                    fail_fast=False,
+                    include_mutation_tests=False,
+                    single_suite_mode=True,
+                )
+                if errs_cov:
+                    raise RuntimeError(f"Unmutated baseline non_exec_vecs unit failed: {errs_cov[0]}")
                 extra_covered["ref"].update(cur_lines["ref"])
 
             sys.monitoring.set_events(tool_id, 0)
@@ -1317,6 +1409,8 @@ def _collect_targets_coverage_and_hints(
     os.waitpid(pid, 0)
     try:
         raw = json.loads(b"".join(buf).decode("utf-8"))
+        if not raw:
+            raise RuntimeError("Coverage & baseline unit guard child failed or returned empty payload")
         hints_by_t: dict[str, dict[int, list[tuple[str, Any]]]] = {}
         cov_by_t: dict[str, set[int]] = {}
         extra_by_t: dict[str, dict[int, bool]] = {}
@@ -1330,8 +1424,57 @@ def _collect_targets_coverage_and_hints(
             if exc_d:
                 extra_by_t[tk_r] = exc_d
         return hints_by_t, cov_by_t, extra_by_t
-    except Exception:
-        return {}, {}, {}
+    except Exception as exc:
+        raise RuntimeError(f"D21-FIX-28 coverage/baseline collection failed: {exc}") from exc
+
+
+def _verify_worker_units_baseline(
+    target_keys: list[str],
+    preloaded_vectors: dict[str, dict[str, Any]],
+    preloaded_schema_store: dict[str, Any] | None,
+    reg_codes: set[str],
+    *,
+    vectors_only: bool,
+) -> tuple[bool, str]:
+    """D21-FIX-28: Execute every distinct forked worker unit path on UNMODIFIED code and assert errs == [].
+    Guarantees zero false-positive kills from harness misconfiguration or missing suite checks!"""
+    if not any(tk in ("verifier", "ref") for tk in target_keys):
+        return True, ""
+    tmp_dir = Path(tempfile.mkdtemp(prefix="seallink-mut-baseguard-"))
+    try:
+        repo_copy = _make_worker_repo_copy(tmp_dir)
+        worker_tmp = tmp_dir / "tmp"
+        worker_tmp.mkdir(parents=True, exist_ok=True)
+        base_units: list[tuple[str, Any]] = []
+        for tname in sorted(k for k in preloaded_vectors if k.startswith("trace-")):
+            base_units.append(("trace", tname))
+        for csem_u in preloaded_vectors.get("constraints-and-schemas.json", {}).get("negative_semantic_fixtures", []):
+            base_units.append(("csem", csem_u))
+        mat_list = preloaded_vectors.get("refusal-coverage-matrix.json", {}).get("cases", [])
+        if mat_list:
+            base_units.append(("mat", mat_list[0]))
+        sec_list = preloaded_vectors.get("security-conformance.json", {}).get("cases", [])
+        if sec_list:
+            base_units.append(("sec", sec_list[0]))
+        for tk_b in [t for t in ("ref", "verifier") if t in target_keys]:
+            outcome, tail = _run_forked_oracle(
+                repo_copy,
+                tk_b,
+                preloaded_vectors,
+                reg_codes,
+                preloaded_schema_store,
+                base_units,
+                timeout_s=180.0,
+                vectors_only=vectors_only,
+                exact_units_only=True,
+                run_extra_ref_golden=(tk_b == "ref"),
+                worker_tmp=worker_tmp,
+            )
+            if outcome != "survived":
+                return False, f"D21-FIX-28 unmodified-baseline worker unit guard FAILED for target={tk_b}: outcome={outcome} tail={tail!r}"
+        return True, ""
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
 def _run_forked_oracle(
@@ -1345,6 +1488,7 @@ def _run_forked_oracle(
     vectors_only: bool = False,
     exact_units_only: bool = False,
     run_extra_ref_golden: bool = False,
+    worker_tmp: Path | None = None,
 ) -> tuple[str, str]:
     """Run the exact oracle in an isolated COW-forked child inheriting pre-parsed vectors & compiled schemas."""
     r_fd, w_fd = os.pipe()
@@ -1356,7 +1500,13 @@ def _run_forked_oracle(
         os.dup2(devnull, 2)
         os.close(devnull)
         outcome, tail = "survived", ""
+        child_tmp: Path | None = None
         try:
+            if worker_tmp is not None:
+                child_tmp = worker_tmp / f"p{os.getpid()}"
+                child_tmp.mkdir(parents=True, exist_ok=True)
+                os.environ["TMPDIR"] = str(child_tmp)
+                tempfile.tempdir = str(child_tmp)
             os.chdir(str(repo_copy))
             sys.dont_write_bytecode = True
             if str(repo_copy / "tools") not in sys.path:
@@ -1401,9 +1551,18 @@ def _run_forked_oracle(
                         neg = uval
                         t1v = sv.Tier1Verifier(enabled_modules=sv.ALL_OPTIONAL_MODULES)
                         ok_w, code_w = t1v.verify_wire_bytes(sl.jcs_encode(neg["object"]))
-                        if neg["expected_refusal"] == "GRANT_TEXT_FORBIDDEN":
-                            if not ok_w or "terms_text" not in neg["object"]["payload"]:
-                                errs.append(f"semantic fixture '{neg['id']}' unexpected wire failure {code_w}")
+                        if neg.get("stage") == "post_wire_mechanical_check" or neg["expected_refusal"] == "GRANT_TEXT_FORBIDDEN":
+                            if ok_w:
+                                gp_ns = neg["object"]["payload"]
+                                mech_violated = "terms_text" in gp_ns and any(
+                                    (sv.ACTION_PROFILES.get(cap.get("action")) or {}).get("mechanical", True)
+                                    for cap in gp_ns.get("capabilities", [])
+                                    if isinstance(cap, dict)
+                                )
+                                if mech_violated:
+                                    ok_w, code_w = False, "GRANT_TEXT_FORBIDDEN"
+                            if ok_w or code_w != neg["expected_refusal"]:
+                                errs.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
                                 return True
                         elif ok_w or code_w != neg["expected_refusal"]:
                             errs.append(f"semantic fixture '{neg['id']}' expected {neg['expected_refusal']}, got {(ok_w, code_w)}")
@@ -1418,6 +1577,7 @@ def _run_forked_oracle(
                                 errs,
                                 fail_fast=True,
                                 include_mutation_tests=False,
+                                single_suite_mode=True,
                             )
                             if errs:
                                 return True
@@ -1449,7 +1609,15 @@ def _run_forked_oracle(
                         k: v for k, v in preloaded_vectors.items()
                         if k in ("wire-jcs-and-hashes.json", "ledger-scripts-and-opreturn.json", "constraints-and-schemas.json")
                     }
-                    sp.verify_all_vectors(non_exec_vecs, reg_codes, True, errs, fail_fast=True, include_mutation_tests=False)
+                    sp.verify_all_vectors(
+                        non_exec_vecs,
+                        reg_codes,
+                        True,
+                        errs,
+                        fail_fast=True,
+                        include_mutation_tests=False,
+                        single_suite_mode=True,
+                    )
 
                 # Full fallback ONLY when exact coverage wasn't available (e.g. module-level sites)
                 # OR in full mode if self_test() + covering units didn't kill (run_verifier_mutation_tests() in non-vectors-only mode)
@@ -1505,6 +1673,8 @@ def _run_forked_oracle(
         except BaseException as exc:
             outcome, tail = "exception", f"{type(exc).__name__}: {exc}"[:140]
         try:
+            if child_tmp is not None:
+                shutil.rmtree(child_tmp, ignore_errors=True)
             os.write(w_fd, json.dumps([outcome, tail]).encode("utf-8"))
         finally:
             os.close(w_fd)
@@ -1554,6 +1724,10 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
     tmp_dir = Path(tempfile.mkdtemp(prefix=f"seallink-mut-{wid}-"))
     try:
         repo_copy = _make_worker_repo_copy(tmp_dir)
+        worker_tmp = tmp_dir / "tmp"
+        worker_tmp.mkdir(parents=True, exist_ok=True)
+        os.environ["TMPDIR"] = str(worker_tmp)
+        tempfile.tempdir = str(worker_tmp)
         use_fork = hasattr(os, "fork")
         preloaded_vectors: dict[str, dict[str, Any]] | None = _SHARED_FORK_STATE.get("preloaded_vectors")
         preloaded_schema_store: dict[str, Any] | None = _SHARED_FORK_STATE.get("preloaded_schema_store")
@@ -1656,6 +1830,7 @@ def _worker_run(args: tuple[int, list[dict[str, Any]], str, bool, bool, float]) 
                     vectors_only=vectors_only,
                     exact_units_only=exact_only,
                     run_extra_ref_golden=run_extra_ref,
+                    worker_tmp=worker_tmp,
                 )
                 if outcome == "semantic_fail" and tail.startswith("security-conformance '"):
                     cid_hit = tail.split("'", 2)[1]
@@ -1738,15 +1913,32 @@ def main() -> int:
         print(f"ERROR: enumerated {len(sites)} sites < --min-sites {args.min_sites}.", file=sys.stderr)
         return 1
     if fn_filter is None:
+        floor_path = ROOT / "conformance" / "floor.json"
+        if not floor_path.is_file():
+            print("ERROR: missing required conformance/floor.json (fail-closed).", file=sys.stderr)
+            return 1
+        floor_doc = json.loads(floor_path.read_text(encoding="utf-8"))
+        fl_schema_errs = _validate_floor_schema(floor_doc)
+        if fl_schema_errs:
+            for fe in fl_schema_errs:
+                print(f"ERROR: {fe}", file=sys.stderr)
+            return 1
         floors = _load_min_sites_floor()
         modes_req = ["refusal-return", "wrong-code", "boundary", "logic"] if args.mode == "all" else [args.mode]
         for tk in target_keys:
             for m_op in modes_req:
+                actual_cnt = counts_by_tm.get((tk, m_op), 0)
                 fl_min = floors.get(tk, {}).get(m_op)
-                if isinstance(fl_min, int) and counts_by_tm.get((tk, m_op), 0) < fl_min:
+                if actual_cnt > 0 and not (isinstance(fl_min, int) and not isinstance(fl_min, bool)):
+                    print(
+                        f"ERROR: conformance/floor.json missing required mutation_min_sites entry for ({tk}, {m_op}) (fail-closed).",
+                        file=sys.stderr,
+                    )
+                    return 1
+                if isinstance(fl_min, int) and actual_cnt < fl_min:
                     print(
                         f"ERROR: conformance/floor.json mutation site floor violated for ({tk}, {m_op}): "
-                        f"actual={counts_by_tm.get((tk, m_op), 0)} < min={fl_min}.",
+                        f"actual={actual_cnt} < min={fl_min}.",
                         file=sys.stderr,
                     )
                     return 1
@@ -1789,6 +1981,17 @@ def main() -> int:
         _SHARED_FORK_STATE["line_hints_by_target"] = line_hints_by_t_p
         _SHARED_FORK_STATE["covered_by_target"] = covered_by_t_p
         _SHARED_FORK_STATE["extra_cov_by_target"] = extra_cov_by_t_p
+        # D21-FIX-28: Verify EVERY distinct forked worker unit executes with 0 errors on unmodified code BEFORE running mutants!
+        guard_ok, guard_err = _verify_worker_units_baseline(
+            target_keys,
+            pre_vecs_p,
+            pre_store_p,
+            reg_codes_p,
+            vectors_only=args.vectors_only,
+        )
+        if not guard_ok:
+            print(f"ERROR: {guard_err}", file=sys.stderr)
+            return 1
     # Dispatch per-target pools so `verifier` always inherits pre-imported `seallink_ref` via COW fork (even under `--target all`)!
     all_results: list[dict[str, Any]] = []
     pool_kw: dict[str, Any] = {"max_workers": args.workers}
@@ -1900,13 +2103,19 @@ def main() -> int:
     kill_floors = _load_min_kill_pct_floor() if fn_filter is None else {}
     floor_failed = False
     if fn_filter is None:
-        # Enforce per-(target, mode) floor from conformance/floor.json
+        # Enforce closed per-(target, mode) floor from conformance/floor.json (D21-FIX-28 / R20-5 L-4: missing sub-key fails closed!)
         for tk_f in target_keys:
             tk_st = by_target.get(tk_f, {})
             tk_tot = tk_st.get("total", 0)
             tk_pct_v = 100.0 * tk_st.get("killed", 0) / tk_tot if tk_tot else 0.0
             req_tk = _floor_kill_pct(kill_floors, target_key=tk_f, mode=args.mode, vectors_only=args.vectors_only)
-            if req_tk is not None and tk_pct_v < req_tk:
+            if req_tk is None:
+                print(
+                    f"ERROR: conformance/floor.json missing required mutation_min_kill_pct entry for ({tk_f}, {args.mode}, vectors_only={args.vectors_only}) (fail-closed).",
+                    file=sys.stderr,
+                )
+                floor_failed = True
+            elif tk_pct_v < req_tk:
                 print(
                     f"ERROR: conformance/floor.json mutation_min_kill_pct violated for ({tk_f}, {args.mode}, vectors_only={args.vectors_only}): "
                     f"actual={tk_pct_v:.2f}% < floor={req_tk:.2f}%.",
@@ -1920,7 +2129,13 @@ def main() -> int:
                         continue
                     op_pct_v = 100.0 * sum(1 for r in op_res if r["killed"]) / len(op_res)
                     req_op = _floor_kill_pct(kill_floors, target_key=tk_f, mode=op_f, vectors_only=args.vectors_only)
-                    if req_op is not None and op_pct_v < req_op:
+                    if req_op is None:
+                        print(
+                            f"ERROR: conformance/floor.json missing required mutation_min_kill_pct entry for ({tk_f}, {op_f}, vectors_only={args.vectors_only}) (fail-closed).",
+                            file=sys.stderr,
+                        )
+                        floor_failed = True
+                    elif op_pct_v < req_op:
                         print(
                             f"ERROR: conformance/floor.json mutation_min_kill_pct violated for ({tk_f}, {op_f}, vectors_only={args.vectors_only}): "
                             f"actual={op_pct_v:.2f}% < floor={req_op:.2f}%.",

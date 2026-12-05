@@ -6335,6 +6335,11 @@
                   "expected_owner_policy": {
                     "type": "object"
                   },
+                  "max_history_steps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 16384
+                  },
                   "minimum_chainwork": {
                     "$ref": "common.schema.json#/$defs/Uint53"
                   },

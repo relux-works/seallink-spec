@@ -815,7 +815,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "d19-mc6-stmt-device-1of2-multisig-refuse",
         ["SL-IDEN-008"],
         "statement",
-        {"chain": ch_d12, "device_proof": dpfs_12[0], "owner_manifest": man_d12, "statement": st_dev_1of2},
+        {"chain": ch_d12, "device_proof": dpfs_12[0], "owner_manifest": man_d12, "statement": st_dev_1of2, "trust_root_pin": {"name": "id/alice", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"]}},
         "REFUSE",
         "DEVICE_UNAUTHORIZED",
         "Cluster C6 (verify_statement L11972): Device-signed statement using 1-of-2 policy (m==1, len(pks)==2) refuses DEVICE_UNAUTHORIZED.",
@@ -2886,18 +2886,20 @@ def add_cases(add: Callable[..., None]) -> None:
             }
         },
     }
+    _bsq_raw_body = b"m" * 10
     add(
         "d19-mc6-bs-missing-required-session-quota-refuse",
         ["SL-GRNT-013", "SL-GRNT-007"],
         "bearer_session",
         {
             "action": "mail/send",
-            "arguments": {"body_sha256": _h32("bsq-body"), "size_bytes": "10", "subject": "hi", "to": "bob@example.org"},
+            "arguments": {"body_sha256": sl.sha256(_bsq_raw_body).hex(), "size_bytes": "10", "subject": "hi", "to": "bob@example.org"},
             "chain": fx_bsq["chain"],
             "executor_cfg": fx_bsq["executor_cfg"],
             "grant_env": g_bsq,
             "journal": j_bsq,
             "manifests": fx_bsq["bundle"]["manifests"],
+            "raw_body_hex": _bsq_raw_body.hex(),
             "slot_binding": "slot:bsq",
             "target": "mailbox:id/alice:work",
             "token": tok_bsq,
