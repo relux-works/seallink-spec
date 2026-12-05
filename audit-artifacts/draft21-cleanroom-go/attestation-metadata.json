@@ -1,0 +1,74 @@
+{
+  "canonical_ndjson_sha256": "a86e3113aa3848a6d70cefc956248c600a772bfb90d04dfe2b6bd3d832d0b981",
+  "cgo_enabled": false,
+  "commit_sha": "bd4e015af0be5502baa41aeaeeb1e22023d1cf54",
+  "detached_attestation": null,
+  "expected_canonical_ndjson_sha256": "a785619c1d5586c41bf22b2862502709a6b8b7e46581c51dc65da8329fc89738",
+  "failed": 146,
+  "implementation": "Go",
+  "passed": 2904,
+  "ref": "v1.0.0-draft.21",
+  "repo_commit": "bd4e015af0be5502baa41aeaeeb1e22023d1cf54",
+  "runner_commit": "1b5c5f80cb1eb154379a1d38c945481e79c0fb09",
+  "skipped": 0,
+  "suite_results": [
+    {
+      "failed": 0,
+      "passed": 68,
+      "suite": "constraints-and-schemas.json",
+      "total": 68
+    },
+    {
+      "failed": 0,
+      "passed": 88,
+      "suite": "ledger-scripts-and-opreturn.json",
+      "total": 88
+    },
+    {
+      "failed": 4,
+      "passed": 86,
+      "suite": "refusal-coverage-matrix.json",
+      "total": 90
+    },
+    {
+      "failed": 142,
+      "passed": 2506,
+      "suite": "security-conformance.json",
+      "total": 2648
+    },
+    {
+      "failed": 0,
+      "passed": 4,
+      "suite": "trace-01-mail-offline-revoke.json",
+      "total": 4
+    },
+    {
+      "failed": 0,
+      "passed": 8,
+      "suite": "trace-02-guardian-succession-assent.json",
+      "total": 8
+    },
+    {
+      "failed": 0,
+      "passed": 9,
+      "suite": "trace-03-delegation-pool-single-use.json",
+      "total": 9
+    },
+    {
+      "failed": 0,
+      "passed": 4,
+      "suite": "trace-04-agent-guardian-intake.json",
+      "total": 4
+    },
+    {
+      "failed": 0,
+      "passed": 131,
+      "suite": "wire-jcs-and-hashes.json",
+      "total": 131
+    }
+  ],
+  "toolchain": "go1.26.8 linux/amd64",
+  "total_cases": 3050,
+  "tree": "f532327945baa88afa4cada3e96d314078ddaffc",
+  "verdict": "NO-GO"
+}

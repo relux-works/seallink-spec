@@ -1,0 +1,24 @@
+=== RUN   TestDraft21LogProbe
+d12-b1-cross-issuer-log-id-forgery-cp-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d13-mk-rebound-pin-at-exact-h13-boundary-refuse ADMIT  REFUSE RECOVERY_FORBIDDEN
+d14-b07-pred-chain-257-hops-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d19-mc1-tx-confirmed-height-gt-tip-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CRED_ANCHOR_MISSING
+d19-mc2-log-freeze-hc-eq-reg-and-incl ADMIT  REFUSE CRED_ISSUER_CLOSED
+d19-mc4-cred-revocable-0x0a-spend-bad-witness-refuse REFUSE SEAL_UNAVAILABLE REFUSE CHAIN_TX_CONSTRUCTION
+d19-mc4-notary-revocable-0x05-spend-bad-witness-refuse REFUSE SEAL_UNAVAILABLE REFUSE CHAIN_TX_CONSTRUCTION
+d19-mc5-utxo-cycle-path-txids-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d19-mc5-utxo-exhead-alt-txid-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d19-mc5-utxo-exhead-rem-mismatch-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d19-mc5-fraud-target-sid-journal-head-admit REFUSE CHAIN_FRAME_INVALID ADMIT <nil>
+d19-mc5-fraud-anc-m2-same-seq-diff-sid-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d19-mc5-fraud-anc-m3-same-seq-seal-desc-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d19-mc5-fraud-m3g-h0g-skips-registrar-firstupdate-admit REFUSE NAME_HISTORY_UNAVAILABLE ADMIT <nil>
+d19-mc5-lti-nonhead-same-seq-diff-sid-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d19-mc5-fraud-anc-exact-budget-zero-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d19-mc5-fraud-rec-b-inclusion-seq-eq-seq-a-refuse REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d21-fix28-m4raw-zombie-forged-sig REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d21-fix28-m4raw-zombie-l1-payload REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+d21-fix28-m4raw-zombie-perm-eol REFUSE CHAIN_OBSERVATION_VOID REFUSE CHAIN_FRAME_INVALID
+--- PASS: TestDraft21LogProbe (4.90s)
+PASS
+ok  	seallink.local/cleanroom	4.907s
