@@ -1,0 +1,16 @@
+canonical: exit 0 Enumerated 75 mutation sites [target=adapter, mode=logic]:
+absent floor: exit 1 ERROR: missing required conformance/floor.json (fail-closed).
+missing mutation bucket: exit 1 ERROR: conformance/floor.json: missing or non-object 'mutation_min_kill_pct'
+unexpected target: exit 1 ERROR: conformance/floor.json: unknown mutation_min_sites target 'unregistered'
+missing adapter logic: exit 1 ERROR: conformance/floor.json: missing required mutation_min_sites.adapter.logic
+unregistered mode: exit 1 ERROR: conformance/floor.json: unknown mutation_min_kill_pct.vectors_only.ref.unknown
+absent aggregate: exit 1 ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.verifier.all
+boolean rate: exit 1 ERROR: conformance/floor.json: invalid mutation_min_kill_pct.full.adapter=True
+rate above 100: exit 1 ERROR: conformance/floor.json: invalid mutation_min_kill_pct.vectors_only.ref.logic=101
+negative sites: exit 1 ERROR: conformance/floor.json: mutation_min_sites.ref.logic must be non-negative int
+absent required target: exit 1 ERROR: conformance/floor.json: missing required mutation_min_kill_pct.vectors_only.ref
+unexpected top-level property: exit 0 Enumerated 75 mutation sites [target=adapter, mode=logic]:
+speclint unexpected top-level property: exit 0
+guard unit counts (trace, constraints-semantic, matrix, security) = (4, 3, 90, 2715)
+unmodified guard (both targets) = True
+last unit mismatch guard = False D22-FIX-16 unmodified-baseline worker unit guard FAILED for target=verifier: outcome=semantic_fail tail="security-conformance 'd22-fix08-root-rotate-device-signed-local-refuse': expected ('REVIEW_CONTROL', 'DEVICE_UNAUTHORIZED'), got ('REFUSE', "

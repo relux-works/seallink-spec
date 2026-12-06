@@ -1,0 +1,408 @@
+{
+  "full": {
+    "target": "all",
+    "mode": "all",
+    "strict_semantic": true,
+    "vectors_only": false,
+    "total": 5179,
+    "killed": 5179,
+    "semantic_fail": 5179,
+    "exception": 0,
+    "timeout": 0,
+    "kill_pct": 100.0,
+    "by_target": {
+      "adapter": {
+        "total": 177,
+        "semantic_fail": 177,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "killed": 177
+      },
+      "ref": {
+        "total": 1257,
+        "semantic_fail": 1257,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "killed": 1257
+      },
+      "verifier": {
+        "total": 3745,
+        "semantic_fail": 3745,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "killed": 3745
+      }
+    },
+    "by_operator": {
+      "boundary": {
+        "total": 804,
+        "semantic_fail": 804,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "killed": 804
+      },
+      "logic": {
+        "total": 1364,
+        "semantic_fail": 1364,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "killed": 1364
+      },
+      "refusal-return": {
+        "total": 1935,
+        "semantic_fail": 1935,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "killed": 1935
+      },
+      "wrong-code": {
+        "total": 1076,
+        "semantic_fail": 1076,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 0,
+        "killed": 1076
+      }
+    },
+    "matches_ci_by_job": true,
+    "by_target_by_operator": {
+      "adapter": {
+        "boundary": {
+          "total": 63,
+          "semantic_fail": 63,
+          "killed": 63,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        },
+        "logic": {
+          "total": 75,
+          "semantic_fail": 75,
+          "killed": 75,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        },
+        "refusal-return": {
+          "total": 39,
+          "semantic_fail": 39,
+          "killed": 39,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        }
+      },
+      "ref": {
+        "boundary": {
+          "total": 322,
+          "semantic_fail": 322,
+          "killed": 322,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        },
+        "logic": {
+          "total": 249,
+          "semantic_fail": 249,
+          "killed": 249,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        },
+        "refusal-return": {
+          "total": 500,
+          "semantic_fail": 500,
+          "killed": 500,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        },
+        "wrong-code": {
+          "total": 186,
+          "semantic_fail": 186,
+          "killed": 186,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        }
+      },
+      "verifier": {
+        "boundary": {
+          "total": 419,
+          "semantic_fail": 419,
+          "killed": 419,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        },
+        "logic": {
+          "total": 1040,
+          "semantic_fail": 1040,
+          "killed": 1040,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        },
+        "refusal-return": {
+          "total": 1396,
+          "semantic_fail": 1396,
+          "killed": 1396,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        },
+        "wrong-code": {
+          "total": 890,
+          "semantic_fail": 890,
+          "killed": 890,
+          "not_killed": 0,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 0
+        }
+      }
+    },
+    "survived_outcome_only": 0,
+    "not_killed": 0,
+    "source": "Independent local replay at commit 20750efe02d677e7ec7922bb781577bebe9f4c81",
+    "interpreter": "/tmp/d22-mutaudit/venv/bin/python",
+    "version": "CPython 3.13.13",
+    "argv": [
+      "-I",
+      "-u",
+      "tools/mutation_audit.py",
+      "--target",
+      "all",
+      "--mode",
+      "all",
+      "--workers",
+      "8",
+      "--strict-semantic",
+      "--min-kill-pct",
+      "100",
+      "--json-out",
+      "/tmp/d22-mutaudit/run/full.json"
+    ],
+    "observation": "not_killed includes exceptions and timeouts; survived_outcome_only counts the survived outcome only.",
+    "original_json_sha256": "47264224561c4a2e4cdcbde4e0fc716f46caab72f04ab6e1603937e600aff271",
+    "start_utc": "Sun Dec  6 00:01:46 UTC 2026",
+    "report_write_utc": "2026-12-06T00:54:04.831358+00:00",
+    "summary_line": "Mutation audit [target=all, mode=all, strict_semantic=True, vectors_only=False] complete in 2966.7s (8 workers): 5179/5179 killed (100.0%) | semantic_fail=5179, exception=0, timeout=0, not_killed=0.",
+    "independent_floor_and_row_checks": {
+      "adapter/boundary": true,
+      "adapter/logic": true,
+      "adapter/refusal-return": true,
+      "adapter/all": true,
+      "ref/boundary": true,
+      "ref/logic": true,
+      "ref/refusal-return": true,
+      "ref/wrong-code": true,
+      "ref/all": true,
+      "verifier/boundary": true,
+      "verifier/logic": true,
+      "verifier/refusal-return": true,
+      "verifier/wrong-code": true,
+      "verifier/all": true
+    },
+    "runner_floor_errors_in_log": false,
+    "exit_capture": "Shell wrapper could not record the Python exit status after its complete report. All floor checks independently recalculated from raw rows."
+  },
+  "portable": {
+    "target": "all",
+    "mode": "all",
+    "strict_semantic": true,
+    "vectors_only": true,
+    "total": 5002,
+    "killed": 3441,
+    "semantic_fail": 3441,
+    "exception": 34,
+    "timeout": 0,
+    "kill_pct": 68.79,
+    "by_target": {
+      "ref": {
+        "total": 1257,
+        "semantic_fail": 321,
+        "exception": 34,
+        "timeout": 0,
+        "survived": 902,
+        "killed": 321
+      },
+      "verifier": {
+        "total": 3745,
+        "semantic_fail": 3120,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 625,
+        "killed": 3120
+      }
+    },
+    "by_operator": {
+      "boundary": {
+        "total": 741,
+        "semantic_fail": 481,
+        "exception": 13,
+        "timeout": 0,
+        "survived": 247,
+        "killed": 481
+      },
+      "logic": {
+        "total": 1289,
+        "semantic_fail": 963,
+        "exception": 5,
+        "timeout": 0,
+        "survived": 321,
+        "killed": 963
+      },
+      "refusal-return": {
+        "total": 1896,
+        "semantic_fail": 1180,
+        "exception": 16,
+        "timeout": 0,
+        "survived": 700,
+        "killed": 1180
+      },
+      "wrong-code": {
+        "total": 1076,
+        "semantic_fail": 817,
+        "exception": 0,
+        "timeout": 0,
+        "survived": 259,
+        "killed": 817
+      }
+    },
+    "matches_ci_by_job": true,
+    "by_target_by_operator": {
+      "ref": {
+        "boundary": {
+          "total": 322,
+          "semantic_fail": 99,
+          "killed": 99,
+          "not_killed": 223,
+          "exception": 13,
+          "timeout": 0,
+          "survived": 210
+        },
+        "logic": {
+          "total": 249,
+          "survived": 172,
+          "killed": 72,
+          "not_killed": 177,
+          "semantic_fail": 72,
+          "exception": 5,
+          "timeout": 0
+        },
+        "refusal-return": {
+          "total": 500,
+          "survived": 374,
+          "killed": 110,
+          "not_killed": 390,
+          "semantic_fail": 110,
+          "exception": 16,
+          "timeout": 0
+        },
+        "wrong-code": {
+          "total": 186,
+          "survived": 146,
+          "killed": 40,
+          "not_killed": 146,
+          "semantic_fail": 40,
+          "exception": 0,
+          "timeout": 0
+        }
+      },
+      "verifier": {
+        "boundary": {
+          "total": 419,
+          "survived": 37,
+          "killed": 382,
+          "not_killed": 37,
+          "semantic_fail": 382,
+          "exception": 0,
+          "timeout": 0
+        },
+        "logic": {
+          "total": 1040,
+          "semantic_fail": 891,
+          "killed": 891,
+          "not_killed": 149,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 149
+        },
+        "refusal-return": {
+          "total": 1396,
+          "semantic_fail": 1070,
+          "killed": 1070,
+          "not_killed": 326,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 326
+        },
+        "wrong-code": {
+          "total": 890,
+          "semantic_fail": 777,
+          "killed": 777,
+          "not_killed": 113,
+          "exception": 0,
+          "timeout": 0,
+          "survived": 113
+        }
+      }
+    },
+    "survived_outcome_only": 1527,
+    "not_killed": 1561,
+    "source": "Independent local replay at commit 20750efe02d677e7ec7922bb781577bebe9f4c81",
+    "interpreter": "/tmp/d22-mutaudit/venv/bin/python",
+    "version": "CPython 3.13.13",
+    "argv": [
+      "-I",
+      "-u",
+      "tools/mutation_audit.py",
+      "--target",
+      "all",
+      "--mode",
+      "all",
+      "--workers",
+      "6",
+      "--strict-semantic",
+      "--vectors-only",
+      "--json-out",
+      "/tmp/d22-mutaudit/run/portable.json"
+    ],
+    "observation": "not_killed includes exceptions and timeouts; survived_outcome_only counts the survived outcome only.",
+    "original_json_sha256": "c3756566b1cb563ba7f62d454d2732f2d8b39c8a8955c979938b80a5de7b6b4d",
+    "start_utc": "Sun Dec  6 00:01:46 UTC 2026",
+    "report_write_utc": "2026-12-06T00:37:40.676654+00:00",
+    "summary_line": "Mutation audit [target=all, mode=all, strict_semantic=True, vectors_only=True] complete in 2019.6s (6 workers): 3441/5002 killed (68.8%) | semantic_fail=3441, exception=34, timeout=0, not_killed=1561.",
+    "independent_floor_and_row_checks": {
+      "ref/boundary": true,
+      "ref/logic": true,
+      "ref/refusal-return": true,
+      "ref/wrong-code": true,
+      "ref/all": true,
+      "verifier/boundary": true,
+      "verifier/logic": true,
+      "verifier/refusal-return": true,
+      "verifier/wrong-code": true,
+      "verifier/all": true
+    },
+    "runner_floor_errors_in_log": false,
+    "exit_capture": "Shell wrapper could not record the Python exit status after its complete report. All floor checks independently recalculated from raw rows."
+  }
+}

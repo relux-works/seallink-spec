@@ -1,0 +1,1427 @@
+{
+  "started": "2026-12-06T02:28:04+00:00",
+  "finished": "2026-12-06T02:28:26+00:00",
+  "commit": "20750efe02d677e7ec7922bb781577bebe9f4c81",
+  "target_release_api": {
+    "html_url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.22",
+    "tag_name": "v1.0.0-draft.22",
+    "immutable": true,
+    "published_at": "2026-12-06T00:54:48Z"
+  },
+  "draft17_release_api": {
+    "error": "gh: Not Found (HTTP 404)"
+  },
+  "github_target_release_page": {
+    "url": "https://github.com/relux-works/seallink-spec/releases/tag/v1.0.0-draft.22",
+    "http": 200,
+    "size": 164569,
+    "sha256": "c2c29270a42fcb656e0190356eddf6d2bc3b05b2c0c9919871d06f97dd314243"
+  },
+  "release_flags": {
+    "v1.0.0-draft.22": true,
+    "v1.0.0-draft.21": true,
+    "v1.0.0-draft.20": false,
+    "v1.0.0-draft.19": false,
+    "v1.0.0-draft.18": false,
+    "v1.0.0-draft.16": false,
+    "v1.0.0-draft.15": false,
+    "v1.0.0-draft.14": false,
+    "v1.0.0-draft.13": false,
+    "v1.0.0-draft.12": false,
+    "v1.0.0-draft.9": false,
+    "v1.0.0-draft.11": false,
+    "v1.0.0-draft.10": false,
+    "v1.0.0-draft.8": false,
+    "v1.0.0-draft.7": false,
+    "v1.0.0-draft.6": false,
+    "v1.0.0-draft.5": false,
+    "v1.0.0-draft.4": false,
+    "v1.0.0-draft.3": false,
+    "v1.0.0-draft.2": false,
+    "v1.0.0-draft.1": false
+  },
+  "workflow_runs": [
+    {
+      "name": "Release",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47582875345",
+      "head_sha": "20750efe02d677e7ec7922bb781577bebe9f4c81"
+    },
+    {
+      "name": "CI",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47580900864",
+      "head_sha": "20750efe02d677e7ec7922bb781577bebe9f4c81"
+    },
+    {
+      "name": "CI",
+      "event": "pull_request",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/relux-works/seallink-spec/actions/runs/47562889093",
+      "head_sha": "20750efe02d677e7ec7922bb781577bebe9f4c81"
+    }
+  ],
+  "archives": [
+    {
+      "tag": "v1.0.0-draft.2",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.2/seallink-spec-v1.0.0-draft.2.md",
+        "http": 200,
+        "size": 441471,
+        "sha256": "7828b3198a6d66869f57af6a9aecf403b4c832bb72dbe2ffc5eb14b26c9eb59c"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.2/seallink-spec-v1.0.0-draft.2.md",
+        "http": 200,
+        "size": 441383,
+        "sha256": "1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f"
+      },
+      "asset_digest": "sha256:1521cfe55d68b60c010bbe510ab38c1fb3fb92681216183d3902a7d80345361f",
+      "asset_bytes": 441383,
+      "byte_equal": false,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.3",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.md",
+        "http": 200,
+        "size": 480389,
+        "sha256": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.md",
+        "http": 200,
+        "size": 480389,
+        "sha256": "56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d"
+      },
+      "asset_digest": "sha256:56ba8e4db61ad132e6ba9735be63b1d68f6c395710ecea28a588460309af388d",
+      "asset_bytes": 480389,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.3",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html",
+        "http": 200,
+        "size": 693268,
+        "sha256": "0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.3/seallink-spec-v1.0.0-draft.3.html",
+        "http": 200,
+        "size": 693268,
+        "sha256": "0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1"
+      },
+      "asset_digest": "sha256:0dc35c8a41fb04b88d924f09bc8047bab4e10281d46663ad9bff5dd1011c92a1",
+      "asset_bytes": 693268,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.4",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4.md",
+        "http": 200,
+        "size": 484730,
+        "sha256": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4.md",
+        "http": 200,
+        "size": 484730,
+        "sha256": "fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e"
+      },
+      "asset_digest": "sha256:fa3e7cdee086693e83dce2099a083e0d110f68f90a4864e1a3abcb9b2ee1475e",
+      "asset_bytes": 484730,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.4",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4.html",
+        "http": 200,
+        "size": 698115,
+        "sha256": "69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.4/seallink-spec-v1.0.0-draft.4.html",
+        "http": 200,
+        "size": 698115,
+        "sha256": "69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068"
+      },
+      "asset_digest": "sha256:69ddaaecc4b8da2ee5b5fb8443002995c4fa3fc10229cbe24735fdd20ddbd068",
+      "asset_bytes": 698115,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.5",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5.md",
+        "http": 200,
+        "size": 487867,
+        "sha256": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5.md",
+        "http": 200,
+        "size": 487867,
+        "sha256": "25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051"
+      },
+      "asset_digest": "sha256:25834330a34f387c52b72ebd3157f1bcf34b09f879accb36cdeaf012f835e051",
+      "asset_bytes": 487867,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.5",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5.html",
+        "http": 200,
+        "size": 701850,
+        "sha256": "f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.5/seallink-spec-v1.0.0-draft.5.html",
+        "http": 200,
+        "size": 701850,
+        "sha256": "f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071"
+      },
+      "asset_digest": "sha256:f61ec726195d08fc3a2c9d0913354eff885fdd3f25d16b2f9e08b1515813b071",
+      "asset_bytes": 701850,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.6",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6.md",
+        "http": 200,
+        "size": 490276,
+        "sha256": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6.md",
+        "http": 200,
+        "size": 490276,
+        "sha256": "28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0"
+      },
+      "asset_digest": "sha256:28ebc7a7fc2468d53eecf02caceb52a0663d1774769800c62a93e21cb2a5efc0",
+      "asset_bytes": 490276,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.6",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6.html",
+        "http": 200,
+        "size": 704921,
+        "sha256": "5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.6/seallink-spec-v1.0.0-draft.6.html",
+        "http": 200,
+        "size": 704921,
+        "sha256": "5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7"
+      },
+      "asset_digest": "sha256:5e9e7997819b932c4b392ff1b86ae5eb802ceef0f3744fbbdb519b00bf0270e7",
+      "asset_bytes": 704921,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.7",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7.md",
+        "http": 200,
+        "size": 592638,
+        "sha256": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7.md",
+        "http": 200,
+        "size": 592638,
+        "sha256": "63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538"
+      },
+      "asset_digest": "sha256:63d8024a2cec9f6f2846cf91253ea03dd4b5b7fd87b726b1601b328bfe66d538",
+      "asset_bytes": 592638,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.7",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7.html",
+        "http": 200,
+        "size": 839491,
+        "sha256": "ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.7/seallink-spec-v1.0.0-draft.7.html",
+        "http": 200,
+        "size": 839491,
+        "sha256": "ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe"
+      },
+      "asset_digest": "sha256:ddbcfebcf1d20719665c08e499d74a74b7f839a3397651dfb52bb299de04eafe",
+      "asset_bytes": 839491,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.8",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8.md",
+        "http": 200,
+        "size": 636128,
+        "sha256": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8.md",
+        "http": 200,
+        "size": 636128,
+        "sha256": "a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9"
+      },
+      "asset_digest": "sha256:a216078c96d1e7350c7358cbb6cbd943ac48be9f670ae3e00af2fdbbc3e508f9",
+      "asset_bytes": 636128,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.8",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8.html",
+        "http": 200,
+        "size": 897271,
+        "sha256": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.8/seallink-spec-v1.0.0-draft.8.html",
+        "http": 200,
+        "size": 897271,
+        "sha256": "ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d"
+      },
+      "asset_digest": "sha256:ea9ec0c35e7a3dbddfda966d435a7951ad37f5d478267d5f4ff343b6ebf3e56d",
+      "asset_bytes": 897271,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.9",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9.md",
+        "http": 200,
+        "size": 642878,
+        "sha256": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9.md",
+        "http": 200,
+        "size": 642878,
+        "sha256": "e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f"
+      },
+      "asset_digest": "sha256:e768c522824f4c954edb1fe902c1755820dfe8589a4c27839108551aa349694f",
+      "asset_bytes": 642878,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.9",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9.html",
+        "http": 200,
+        "size": 905908,
+        "sha256": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.9/seallink-spec-v1.0.0-draft.9.html",
+        "http": 200,
+        "size": 905908,
+        "sha256": "a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23"
+      },
+      "asset_digest": "sha256:a71ee4d59f43987c719724fd1cce1551fa3f1a283da082eef967e94429c74e23",
+      "asset_bytes": 905908,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.10",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.md",
+        "http": 200,
+        "size": 665732,
+        "sha256": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.md",
+        "http": 200,
+        "size": 665732,
+        "sha256": "5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148"
+      },
+      "asset_digest": "sha256:5ea3ac563af395272e71fa162da39cf5c48082fa5d8f8589a0d0f813444b3148",
+      "asset_bytes": 665732,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.10",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.html",
+        "http": 200,
+        "size": 935956,
+        "sha256": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.10/seallink-spec-v1.0.0-draft.10.html",
+        "http": 200,
+        "size": 935956,
+        "sha256": "b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988"
+      },
+      "asset_digest": "sha256:b05036af122236e98784a00735f956b312b97bbe666dce817be4d805d4105988",
+      "asset_bytes": 935956,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.11",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11.md",
+        "http": 200,
+        "size": 768478,
+        "sha256": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11.md",
+        "http": 200,
+        "size": 768478,
+        "sha256": "73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2"
+      },
+      "asset_digest": "sha256:73301aaec63e2b87aa35bb25f92bb5be4ca36730c1052a99412a6af3e2e8c9d2",
+      "asset_bytes": 768478,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.11",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11.html",
+        "http": 200,
+        "size": 1076672,
+        "sha256": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.11/seallink-spec-v1.0.0-draft.11.html",
+        "http": 200,
+        "size": 1076672,
+        "sha256": "d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72"
+      },
+      "asset_digest": "sha256:d16680654868e3486ca77bd3ea509c6b52b4ded17c3973bb123cb40eafabff72",
+      "asset_bytes": 1076672,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.12",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12.md",
+        "http": 200,
+        "size": 802645,
+        "sha256": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12.md",
+        "http": 200,
+        "size": 802645,
+        "sha256": "3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429"
+      },
+      "asset_digest": "sha256:3525ae2ef65a084a8f836dd9068f333aa5fe68485c9c296c3cdd62e38665e429",
+      "asset_bytes": 802645,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.12",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12.html",
+        "http": 200,
+        "size": 1121927,
+        "sha256": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.12/seallink-spec-v1.0.0-draft.12.html",
+        "http": 200,
+        "size": 1121927,
+        "sha256": "90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040"
+      },
+      "asset_digest": "sha256:90fc3f04eb6104c5dd76527b9bdbe966e5565f1f24e3da3997dad846f2812040",
+      "asset_bytes": 1121927,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.13",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13.md",
+        "http": 200,
+        "size": 882105,
+        "sha256": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13.md",
+        "http": 200,
+        "size": 882105,
+        "sha256": "31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09"
+      },
+      "asset_digest": "sha256:31c6aaa948f64a4ae8aced7529a9acc86df480773915c7c888bdf9bec7268c09",
+      "asset_bytes": 882105,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.13",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13.html",
+        "http": 200,
+        "size": 1226517,
+        "sha256": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.13/seallink-spec-v1.0.0-draft.13.html",
+        "http": 200,
+        "size": 1226517,
+        "sha256": "a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b"
+      },
+      "asset_digest": "sha256:a3918ded4b54a372147902d6d32abda806a91ef4fbdf223b6288d1cb10656f1b",
+      "asset_bytes": 1226517,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.14",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14.md",
+        "http": 200,
+        "size": 921925,
+        "sha256": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14.md",
+        "http": 200,
+        "size": 921925,
+        "sha256": "d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1"
+      },
+      "asset_digest": "sha256:d0cd89c710f678be95e2270e2b430efabe213941151f1a8f40960d7584cb77e1",
+      "asset_bytes": 921925,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.14",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14.html",
+        "http": 200,
+        "size": 1276619,
+        "sha256": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.14/seallink-spec-v1.0.0-draft.14.html",
+        "http": 200,
+        "size": 1276619,
+        "sha256": "ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646"
+      },
+      "asset_digest": "sha256:ab1249690b1d92538f5bb13241a1eecf8f7967b9b192cf82c661d2816019f646",
+      "asset_bytes": 1276619,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.15",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15.md",
+        "http": 200,
+        "size": 1002235,
+        "sha256": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15.md",
+        "http": 200,
+        "size": 1002235,
+        "sha256": "b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae"
+      },
+      "asset_digest": "sha256:b1ea509b093b178e70f4de7f7d8341135543c6197974eefee1d1caca520d30ae",
+      "asset_bytes": 1002235,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.15",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15.html",
+        "http": 200,
+        "size": 1383521,
+        "sha256": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.15/seallink-spec-v1.0.0-draft.15.html",
+        "http": 200,
+        "size": 1383521,
+        "sha256": "39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054"
+      },
+      "asset_digest": "sha256:39632ceacdc720038b02027268cef0190f832581b112cc1a61106fdd0c04b054",
+      "asset_bytes": 1383521,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.16",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16.md",
+        "http": 200,
+        "size": 962811,
+        "sha256": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16.md",
+        "http": 200,
+        "size": 962811,
+        "sha256": "e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15"
+      },
+      "asset_digest": "sha256:e0cea47fdf983c7e71cc8a3292dbaccabc0c98bf938277feaaeba972e30c7b15",
+      "asset_bytes": 962811,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.16",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16.html",
+        "http": 200,
+        "size": 1331788,
+        "sha256": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.16/seallink-spec-v1.0.0-draft.16.html",
+        "http": 200,
+        "size": 1331788,
+        "sha256": "cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538"
+      },
+      "asset_digest": "sha256:cde540fb66e82ce0b641d3f885bd0adb1fecc16b0ce26da86bbdab1cd2c89538",
+      "asset_bytes": 1331788,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.17",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17.md",
+        "http": 200,
+        "size": 1157165,
+        "sha256": "30e81a23cba7a1a86d938e5212e6abb5511f5a8f3e1b09f66b5416e432b0ac55"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17.md",
+        "http": 404,
+        "size": 9,
+        "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
+      },
+      "asset_digest": null,
+      "asset_bytes": null,
+      "byte_equal": false,
+      "digest_match": false
+    },
+    {
+      "tag": "v1.0.0-draft.17",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17.html",
+        "http": 200,
+        "size": 1602942,
+        "sha256": "1cb21d6d11abcb6c4b8a182191d88999fe77b96c36805fe8ccd0ff54ea03445f"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.17/seallink-spec-v1.0.0-draft.17.html",
+        "http": 404,
+        "size": 9,
+        "sha256": "0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5"
+      },
+      "asset_digest": null,
+      "asset_bytes": null,
+      "byte_equal": false,
+      "digest_match": false,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.18",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md",
+        "http": 200,
+        "size": 1042171,
+        "sha256": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.md",
+        "http": 200,
+        "size": 1042171,
+        "sha256": "4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a"
+      },
+      "asset_digest": "sha256:4650ef1987c6efc1362dd91e29d99c67ae6d97d16d29998a803cf6c80b8f275a",
+      "asset_bytes": 1042171,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.18",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html",
+        "http": 200,
+        "size": 1442622,
+        "sha256": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.18/seallink-spec-v1.0.0-draft.18.html",
+        "http": 200,
+        "size": 1442622,
+        "sha256": "77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc"
+      },
+      "asset_digest": "sha256:77b996b06d225a7cde883dbb55f8cbe1ae34f6f19bc89cfa03ac5225bdbd6fdc",
+      "asset_bytes": 1442622,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.19",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.md",
+        "http": 200,
+        "size": 1325925,
+        "sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.md",
+        "http": 200,
+        "size": 1325925,
+        "sha256": "fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed"
+      },
+      "asset_digest": "sha256:fbd4d8a018cae8069f424a44129866ed76628060569207e076be37b3e75a4aed",
+      "asset_bytes": 1325925,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.19",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html",
+        "http": 200,
+        "size": 1825689,
+        "sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.19/seallink-spec-v1.0.0-draft.19.html",
+        "http": 200,
+        "size": 1825689,
+        "sha256": "193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99"
+      },
+      "asset_digest": "sha256:193c00a2cc646bb2706ded154c84ec05e58750b9562935ae09792831c8d87a99",
+      "asset_bytes": 1825689,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.20",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md",
+        "http": 200,
+        "size": 1425974,
+        "sha256": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.md",
+        "http": 200,
+        "size": 1425974,
+        "sha256": "91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a"
+      },
+      "asset_digest": "sha256:91a5ad385e17183cf82d1fef684407c5bbfea63fb23ad7fa2386da83743b553a",
+      "asset_bytes": 1425974,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.20",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html",
+        "http": 200,
+        "size": 1958056,
+        "sha256": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.20/seallink-spec-v1.0.0-draft.20.html",
+        "http": 200,
+        "size": 1958056,
+        "sha256": "e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311"
+      },
+      "asset_digest": "sha256:e4fc912fcd766b5cb844c053a27aaeb1046c3dbaef87d46984c2febd221fd311",
+      "asset_bytes": 1958056,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.21",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.21/seallink-spec-v1.0.0-draft.21.md",
+        "http": 200,
+        "size": 1505440,
+        "sha256": "ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.21/seallink-spec-v1.0.0-draft.21.md",
+        "http": 200,
+        "size": 1505440,
+        "sha256": "ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79"
+      },
+      "asset_digest": "sha256:ead097d7d67940ac906b0418e370bb0f2ae2b57883e817e842da53fb4afdca79",
+      "asset_bytes": 1505440,
+      "byte_equal": true,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.21",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.21/seallink-spec-v1.0.0-draft.21.html",
+        "http": 200,
+        "size": 2066254,
+        "sha256": "d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.21/seallink-spec-v1.0.0-draft.21.html",
+        "http": 200,
+        "size": 2066254,
+        "sha256": "d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5"
+      },
+      "asset_digest": "sha256:d28a4d6024eab86b32c37c59d286ae5feccfc88287081ec1f6f6954a8d9605b5",
+      "asset_bytes": 2066254,
+      "byte_equal": true,
+      "digest_match": true,
+      "cf_html_markers": 0
+    },
+    {
+      "tag": "v1.0.0-draft.22",
+      "ext": "md",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.md",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.md",
+        "http": 200,
+        "size": 1575966,
+        "sha256": "9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774"
+      },
+      "asset_digest": "sha256:9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+      "asset_bytes": 1575966,
+      "byte_equal": false,
+      "digest_match": true
+    },
+    {
+      "tag": "v1.0.0-draft.22",
+      "ext": "html",
+      "site": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.html",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "github": {
+        "url": "https://github.com/relux-works/seallink-spec/releases/download/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.html",
+        "http": 200,
+        "size": 2157130,
+        "sha256": "99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef"
+      },
+      "asset_digest": "sha256:99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef",
+      "asset_bytes": 2157130,
+      "byte_equal": false,
+      "digest_match": true,
+      "cf_html_markers": 0
+    }
+  ],
+  "schemas": [
+    {
+      "path": "schemas/card.schema.json",
+      "tag_sha256": "1756dde97268236569cf9d04be3850543aef4a28aa32b611573a41c875f05b86",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/card.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/common.schema.json",
+      "tag_sha256": "98bdc4306dd2f344f9cdb554898fc08dcac9fb9c1c1eb36cdc35731a3849db0f",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/common.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/contract.schema.json",
+      "tag_sha256": "2937ef4d924986c73223a3062c0170c8f287c2b3ef83ddb247aff603603efbc5",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/contract.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/credential.schema.json",
+      "tag_sha256": "83436e9f0cf4f63fcdab45319c532f2665c04ad268053f6988f451695e963308",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/credential.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/grant.schema.json",
+      "tag_sha256": "5d9082d1f7e5f92ca5de62252d9c9b2d984a2bbbed86bba3970b888081cf4476",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/grant.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/guardian.schema.json",
+      "tag_sha256": "6c391a31336b139738708f3826f68d0131f2809282653b966cd6acedd9e274a1",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/guardian.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/invocation.schema.json",
+      "tag_sha256": "6cc417caebc0ea608fbf11b8b860f9da10b30629e7069c394b2960200507dee8",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/invocation.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/log.schema.json",
+      "tag_sha256": "864a5affe6fe7a42d2955c1ec26adbca4be54a3f6e59fb995a3929dcfc837c71",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/log.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/manifest.schema.json",
+      "tag_sha256": "eff7b35775fb90e7996867e3be7e81424cf90213da5c1ea75b56326f17c3235b",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/manifest.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/name-value.schema.json",
+      "tag_sha256": "e1e95b59e099a83c6901c7ed685090b6e255f2c2644d53263f78ec608c51f270",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/name-value.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/origin.schema.json",
+      "tag_sha256": "a09d1b7f430c7a20fb2af1a9d82fa824d1d5171f839239a86403c78e1dfa8f6e",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/origin.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/profile-agent.schema.json",
+      "tag_sha256": "c8b48eee4d3741d0df26c8422f153e5888ddb39eaff5520ca0509c9caa1df4f6",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-agent.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/profile-artifact.schema.json",
+      "tag_sha256": "ec0e2c14c0674fb1d0fcad4230aac3672fc0e619a553e3ffa5c0b51ceb70aefd",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-artifact.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/profile-mail.schema.json",
+      "tag_sha256": "c9e4dd878a1f1fc7d94d0456c005d35c4c1ca957712d93772be7dab5ea368494",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-mail.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "schemas/runner-contract.schema.json",
+      "tag_sha256": "1f8882b25cf4eddc0e68bb3d31a09e90e6a9e78e058a884032c45df3abb8058c",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/schemas/runner-contract.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "conformance/schemas/chainview.schema.json",
+      "tag_sha256": "676574ddc520dd924c3c40d68546ac6a276b47be1bef6879e54f7efdbe6404a2",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/conformance/schemas/chainview.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    },
+    {
+      "path": "conformance/schemas/independent-verification.schema.json",
+      "tag_sha256": "cef6d5891c19ac9750b9d3ae8019d98f6c7cb3fb4b1fa726a8325662d661d172",
+      "live": {
+        "url": "https://seallink.org/releases/v1.0.0-draft.22/conformance/schemas/independent-verification.schema.json",
+        "http": 404,
+        "size": 2105,
+        "sha256": "5fc785e69214c93c2ecdd65fec1f38bf9123348cffa568014fc9a8299977826e"
+      },
+      "byte_equal": false
+    }
+  ],
+  "pages": [
+    {
+      "url": "https://seallink.org/",
+      "http": 200,
+      "size": 39150,
+      "sha256": "f08f2b90e46d9f7e434536bde82f9c14709a0fd162b4697fd167a3ae79bc9135",
+      "badges": [
+        "v1.0.0-draft.21"
+      ],
+      "cf_html_markers": 0,
+      "adr_links": []
+    },
+    {
+      "url": "https://seallink.org/decisions/",
+      "http": 200,
+      "size": 29223,
+      "sha256": "4cba272b41fe9808f6a543b7a37d8fa9fa1437651488e3558e581acc7dc50573",
+      "badges": [
+        "v1.0.0-draft.21"
+      ],
+      "cf_html_markers": 0,
+      "adr_links": [
+        "/decisions/ADR-001-namecoin-utxo-ledger-and-multichain.html",
+        "/decisions/ADR-002-institutional-neutrality-and-no-global-ca.html",
+        "/decisions/ADR-003-three-valued-verdicts-and-fast-halt-asymmetry.html",
+        "/decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.html",
+        "/decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.html",
+        "/decisions/ADR-006-forward-only-reserved-opcodes-and-chain-brackets.html",
+        "/decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.html",
+        "/decisions/ADR-008-salted-sha256-disclosure-vs-zk-in-core-v1.html",
+        "/decisions/ADR-009-restricted-jcs-canonical-wire-encoding.html",
+        "/decisions/ADR-010-three-object-hashes-and-closed-json-schemas.html",
+        "/decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.html",
+        "/decisions/ADR-012-strict-key-role-separation-and-bip340-authority.html",
+        "/decisions/ADR-013-portable-three-stage-wire-pipeline.html",
+        "/decisions/ADR-014-ten-normative-ssot-registries-and-core-isolation.html",
+        "/decisions/ADR-015-seven-predicate-algebra-and-mechanical-effect-safety.html",
+        "/decisions/ADR-016-sparse-masked-salted-merkle-and-unified-set-head.html",
+        "/decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.html",
+        "/decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.html",
+        "/decisions/ADR-019-guardianship-in-core-and-one-way-capacity.html",
+        "/decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.html",
+        "/decisions/ADR-021-self-describing-0x13-and-0x0c-recovery.html",
+        "/decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.html",
+        "/decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.html",
+        "/decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.html",
+        "/decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.html",
+        "/decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.html",
+        "/decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.html",
+        "/decisions/ADR-028-content-agnostic-releases-fsverity-and-gatekeeper-veto.html",
+        "/decisions/ADR-029-depth-2-delegation-row-coins-and-r85-r86-pools.html",
+        "/decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.html",
+        "/decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.html",
+        "/decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.html",
+        "/decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.html",
+        "/decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.html",
+        "/decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.html",
+        "/decisions/ADR-036-canonical-device-key-specs-and-local-time-constants.html",
+        "/decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.html",
+        "/decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.html"
+      ]
+    }
+  ],
+  "settings": {
+    "immutable-releases": {
+      "enabled": true,
+      "enforced_by_owner": false
+    },
+    "actions/permissions/workflow": {
+      "default_workflow_permissions": "read",
+      "can_approve_pull_request_reviews": false
+    },
+    "actions/permissions": {
+      "enabled": true,
+      "allowed_actions": "all",
+      "sha_pinning_required": false
+    },
+    "rules/branches/main": [
+      {
+        "type": "deletion",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "relux-works/seallink-spec",
+        "ruleset_id": 28805365
+      },
+      {
+        "type": "non_fast_forward",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "relux-works/seallink-spec",
+        "ruleset_id": 28805365
+      },
+      {
+        "type": "required_signatures",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "relux-works/seallink-spec",
+        "ruleset_id": 28805365
+      },
+      {
+        "type": "pull_request",
+        "parameters": {
+          "required_approving_review_count": 0,
+          "dismiss_stale_reviews_on_push": false,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "dismissal_restriction": {
+            "enabled": false,
+            "allowed_actors": []
+          },
+          "require_last_push_approval": false,
+          "required_review_thread_resolution": false,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": [
+            "merge",
+            "squash",
+            "rebase"
+          ]
+        },
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "relux-works/seallink-spec",
+        "ruleset_id": 28805365
+      },
+      {
+        "type": "required_status_checks",
+        "parameters": {
+          "strict_required_status_checks_policy": false,
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check"
+            },
+            {
+              "context": "Portable Verifier Aggregate Floor Gate (>= 83.0%)",
+              "integration_id": 15368
+            }
+          ]
+        },
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "relux-works/seallink-spec",
+        "ruleset_id": 28805365
+      },
+      {
+        "type": "required_linear_history",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "relux-works/seallink-spec",
+        "ruleset_id": 28805365
+      }
+    ],
+    "environments/production": {
+      "id": 29658173266,
+      "node_id": "EN_kwDOV3GNu88AAAAG58PPUg",
+      "name": "production",
+      "url": "https://api.github.com/repos/relux-works/seallink-spec/environments/production",
+      "html_url": "https://github.com/relux-works/seallink-spec/deployments/activity_log?environments_filter=production",
+      "created_at": "2026-12-05T05:50:37Z",
+      "updated_at": "2026-12-05T05:50:37Z",
+      "can_admins_bypass": true,
+      "protection_rules": [
+        {
+          "id": 75325546,
+          "node_id": "GA_kwDOV3GNu84EfWBq",
+          "type": "branch_policy"
+        }
+      ],
+      "deployment_branch_policy": {
+        "protected_branches": false,
+        "custom_branch_policies": true
+      }
+    },
+    "environments/production/deployment-branch-policies": {
+      "total_count": 1,
+      "branch_policies": [
+        {
+          "id": 69596928,
+          "node_id": "MDE2OkdhdGVCcmFuY2hQb2xpY3k2OTU5NjkyOA==",
+          "name": "v*",
+          "type": "tag"
+        }
+      ]
+    },
+    "rulesets": [
+      {
+        "id": 28805408,
+        "name": "Protect immutable release tags",
+        "target": "tag",
+        "source_type": "Repository",
+        "source": "relux-works/seallink-spec",
+        "enforcement": "active",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "refs/tags/v*"
+            ]
+          }
+        },
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "non_fast_forward"
+          },
+          {
+            "type": "creation"
+          },
+          {
+            "type": "update"
+          },
+          {
+            "type": "required_signatures"
+          },
+          {
+            "type": "required_linear_history"
+          }
+        ],
+        "node_id": "RRS_lACqUmVwb3NpdG9yec5XcY27zgG3iSA",
+        "created_at": "2026-12-05T09:50:17.176+04:00",
+        "updated_at": "2026-12-05T09:50:17.216+04:00",
+        "bypass_actors": [
+          {
+            "actor_id": 5,
+            "actor_type": "RepositoryRole",
+            "bypass_mode": "always"
+          }
+        ],
+        "current_user_can_bypass": "always",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/relux-works/seallink-spec/rulesets/28805408"
+          },
+          "html": {
+            "href": "https://github.com/relux-works/seallink-spec/rules/28805408"
+          }
+        }
+      },
+      {
+        "id": 28805365,
+        "name": "Protect main",
+        "target": "branch",
+        "source_type": "Repository",
+        "source": "relux-works/seallink-spec",
+        "enforcement": "active",
+        "conditions": {
+          "ref_name": {
+            "exclude": [],
+            "include": [
+              "~DEFAULT_BRANCH"
+            ]
+          }
+        },
+        "rules": [
+          {
+            "type": "deletion"
+          },
+          {
+            "type": "non_fast_forward"
+          },
+          {
+            "type": "required_signatures"
+          },
+          {
+            "type": "pull_request",
+            "parameters": {
+              "required_approving_review_count": 0,
+              "dismiss_stale_reviews_on_push": false,
+              "required_reviewers": [],
+              "require_code_owner_review": false,
+              "dismissal_restriction": {
+                "enabled": false,
+                "allowed_actors": []
+              },
+              "require_last_push_approval": false,
+              "required_review_thread_resolution": false,
+              "require_extra_approval_for_unattributed_changes": true,
+              "allowed_merge_methods": [
+                "merge",
+                "squash",
+                "rebase"
+              ]
+            }
+          },
+          {
+            "type": "required_status_checks",
+            "parameters": {
+              "strict_required_status_checks_policy": false,
+              "do_not_enforce_on_create": false,
+              "required_status_checks": [
+                {
+                  "context": "Spec Lint, Draft 2020-12 Schemas, Vectors & Bundle Check"
+                },
+                {
+                  "context": "Portable Verifier Aggregate Floor Gate (>= 83.0%)",
+                  "integration_id": 15368
+                }
+              ]
+            }
+          },
+          {
+            "type": "required_linear_history"
+          }
+        ],
+        "node_id": "RRS_lACqUmVwb3NpdG9yec5XcY27zgG3iPU",
+        "created_at": "2026-12-05T09:48:02.473+04:00",
+        "updated_at": "2026-12-06T03:09:23.378+04:00",
+        "bypass_actors": [
+          {
+            "actor_id": null,
+            "actor_type": "OrganizationAdmin",
+            "bypass_mode": "always"
+          },
+          {
+            "actor_id": 5,
+            "actor_type": "RepositoryRole",
+            "bypass_mode": "always"
+          }
+        ],
+        "current_user_can_bypass": "always",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/relux-works/seallink-spec/rulesets/28805365"
+          },
+          "html": {
+            "href": "https://github.com/relux-works/seallink-spec/rules/28805365"
+          }
+        }
+      }
+    ]
+  }
+}
