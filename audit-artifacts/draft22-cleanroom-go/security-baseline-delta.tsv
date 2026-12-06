@@ -1,0 +1,46 @@
+source_line	vector_id	runner	draft21_go_on_draft22_inputs	draft22_go	fixture	classification
+155	branch-fw-contract-missing-seal	invocation	REFUSE CONTRACT_TERMS_MISMATCH	REFUSE CONTRACT_SEAL_MISSING	REFUSE CONTRACT_SEAL_MISSING	A: corrected Go
+156	branch-fw-contract-spent-seal	invocation	REFUSE CONTRACT_TERMS_MISMATCH	REFUSE SEAL_SPENT	REFUSE SEAL_SPENT	A: corrected Go
+270	d7-b03-guardians-of-ward-x-into-pinned-ward-y-refuse	invocation	REFUSE INVOKE_ACTION_DENIED	REFUSE GRANT_TARGET_UNAUTHORIZED	REFUSE GRANT_TARGET_UNAUTHORIZED	A: corrected Go
+288	d7-h08-replay-fenced-write-token-refuses-journal-fenced	replay_journal_tamper	REFUSE JOURNAL_LOST	REFUSE JOURNAL_FENCED	REFUSE JOURNAL_FENCED	A: corrected Go
+420	d7-agent-session-start-missing-contract-config-refuse	invocation	ADMIT	REFUSE CONTRACT_CONFIG_MISMATCH	REFUSE CONTRACT_CONFIG_MISMATCH	A: corrected Go
+608	d9-m3-single-use-auto-derived-use-txid-admit	commit_edge	REFUSE SEAL_SPENT	REFUSE INVOKE_REPLAY	REFUSE INVOKE_REPLAY	A: corrected Go
+999	d13-blk8-tier2-p2wsh-cold-rotation-page1-ends-on-transfer-admit	tier2_name_history	ADMIT	REFUSE TICKET_PROOF_INVALID	ADMIT	B: fixture disagreement
+1342	d16-mut-quota-non-integer-arg-fail-closed-refuse	invocation	REFUSE INVOKE_ACTION_DENIED	REFUSE QUOTA_EXCEEDED	REFUSE QUOTA_EXCEEDED	A: corrected Go
+1429	d17-bs4-orphan-issuance-block-hash-refuse	invocation	REFUSE CHAIN_OBSERVATION_VOID	REFUSE CHAIN_DEPTH_INSUFFICIENT	REFUSE CHAIN_DEPTH_INSUFFICIENT	A: corrected Go
+1574	d17-mut-stmt-ward-name-mismatch-refuse	statement	REFUSE ORIGIN_BINDING_INVALID	REFUSE ORIGIN_UNVERIFIED	REFUSE ORIGIN_UNVERIFIED	A: corrected Go
+1592	d17-mut-state3-truncated-tail-maj-eq-bt-lock-refuse	origin_status	REFUSE CHAIN_TIP_STALE	REFUSE CHAIN_TIP_STALE	REFUSE ORIGIN_STATUS_INCOMPLETE	B: fixture disagreement
+1648	d17-mut-where-nonmailread-actual-meta-fail	invocation	ADMIT	REFUSE INVOKE_CONSTRAINT_FAILED	REFUSE INVOKE_CONSTRAINT_FAILED	A: corrected Go
+1862	d19-mc1-cas-record-closure-idempotent-admit	journal_cas_fence	REFUSE JOURNAL_FENCED	ADMIT	ADMIT	A: corrected Go
+1863	d19-mc1-inv-unbound-journal-ew-wrong-net	invocation	REFUSE JOURNAL_LOST	REFUSE JOURNAL_LOST	REFUSE CHAIN_MISMATCH	B: fixture disagreement
+1864	d19-mc1-inv-unbound-journal-ew-wrong-gen	invocation	REFUSE JOURNAL_LOST	REFUSE JOURNAL_LOST	REFUSE CHAIN_MISMATCH	B: fixture disagreement
+1883	d19-mc1-bind-chain-wpos-nonzero	name_resolve	REFUSE JOURNAL_LOST	REFUSE CHAIN_MISMATCH	REFUSE CHAIN_MISMATCH	A: corrected Go
+1884	d19-mc1-bind-chain-explicit-wc	name_resolve	REFUSE JOURNAL_LOST	REFUSE CHAIN_MISMATCH	REFUSE CHAIN_MISMATCH	A: corrected Go
+1888	d19-mc1-tx-confirmed-height-gt-tip-refuse	notary_act	REFUSE CHAIN_OBSERVATION_VOID	REFUSE CRED_ANCHOR_MISSING	REFUSE CRED_ANCHOR_MISSING	A: corrected Go
+1988	d19-mc3-b2inv-idx0-expiry-guard-incomplete	origin_status	ADMIT_AUTONOMOUS	REFUSE ORIGIN_STATUS_INCOMPLETE	REFUSE ORIGIN_STATUS_INCOMPLETE	A: corrected Go
+2050	d19-mc3-cand-fin-bad-owner-policy-refuse	origin_status	ADMIT_AUTONOMOUS	ADMIT_AUTONOMOUS	REFUSE ORIGIN_BINDING_INVALID	B: fixture disagreement
+2051	d19-mc3-awaiting-activation-unresolved-in-automaton-refuse	origin_status	ADMIT_AUTONOMOUS	REFUSE ORIGIN_BINDING_INVALID	REFUSE ORIGIN_BINDING_INVALID	A: corrected Go
+2188	d19-mc5-utxo-cycle-path-txids-refuse	log_checkpoint	REFUSE CHAIN_OBSERVATION_VOID	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
+2223	d19-mc5-fraud-anc-m2-same-seq-diff-sid-refuse	log_fraud	REFUSE CHAIN_OBSERVATION_VOID	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
+2224	d19-mc5-fraud-anc-m3-same-seq-seal-desc-refuse	log_fraud	REFUSE CHAIN_OBSERVATION_VOID	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
+2257	d19-mc5-lti-nonhead-same-seq-diff-sid-refuse	notary_act	REFUSE CHAIN_OBSERVATION_VOID	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
+2266	d19-mc5-fraud-anc-exact-budget-zero-refuse	log_fraud	REFUSE CHAIN_OBSERVATION_VOID	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
+2377	d19-mc6-inv-closure-fence-ward-guardian-0x0b-refuse	invocation	REFUSE CRED_ISSUER_CLOSED	REFUSE JOURNAL_FENCED	REFUSE JOURNAL_FENCED	A: corrected Go
+2668	d22-fix04-tea-6epoch-ancestors-expected-l1-admit	log_checkpoint	REFUSE CHAIN_FRAME_INVALID	ADMIT	ADMIT	A: corrected Go
+2669	d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse	log_checkpoint	ADMIT	REFUSE CRED_ISSUER_CLOSED	REFUSE CRED_ISSUER_CLOSED	A: corrected Go
+2670	d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-admit	log_checkpoint	REFUSE CHAIN_FRAME_INVALID	ADMIT	ADMIT	A: corrected Go
+2672	d22-fix04-tea-ancestors-bad-last-refuse	log_checkpoint	ADMIT	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
+2678	d22-fix05-preauth-auth-challenge-unpinned-zero-writes-refuse	multi_step_journal	REFUSE SEAL_SPENT	ADMIT	ADMIT	A: corrected Go
+2680	d22-fix06-cnamescript-empty-tail-non-truncation-admit	name_resolve	REFUSE NAME_HISTORY_UNAVAILABLE	ADMIT	ADMIT	A: corrected Go
+2681	d22-fix06-registrar-sponsored-unspent-firstupdate-inert-read-admit	name_resolve	REFUSE NAME_HISTORY_UNAVAILABLE	ADMIT	ADMIT	A: corrected Go
+2682	d22-fix06-registrar-sponsored-unspent-firstupdate-require-writer-refuse	name_resolve	REFUSE NAME_HISTORY_UNAVAILABLE	REFUSE NAME_WRITER_UNVERIFIED	REFUSE NAME_WRITER_UNVERIFIED	A: corrected Go
+2689	d22-fix06-cnamescript-tip-1023b-boundary-refuse	name_resolve	REFUSE NAME_HISTORY_UNAVAILABLE	REFUSE NAME_VALUE_INVALID	REFUSE NAME_VALUE_INVALID	A: corrected Go
+2690	d22-fix06-cnamescript-hist-1023b-boundary-refuse	name_resolve	REFUSE NAME_HISTORY_UNAVAILABLE	REFUSE NAME_VALUE_INVALID	REFUSE NAME_VALUE_INVALID	A: corrected Go
+2691	d22-fix06-cnamescript-tip-1024b-boundary-refuse	name_resolve	REFUSE NAME_HISTORY_UNAVAILABLE	REFUSE CHAIN_SCRIPT_UNSUPPORTED	REFUSE CHAIN_SCRIPT_UNSUPPORTED	A: corrected Go
+2692	d22-fix06-cnamescript-hist-1024b-boundary-refuse	name_resolve	REFUSE NAME_HISTORY_UNAVAILABLE	REFUSE CHAIN_SCRIPT_UNSUPPORTED	REFUSE CHAIN_SCRIPT_UNSUPPORTED	A: corrected Go
+2694	d22-fix03-0x13-ptx-diff-trailing-spk-inert-admit	origin_status	REFUSE ORIGIN_STATUS_INCOMPLETE	ADMIT_AUTONOMOUS	ADMIT_AUTONOMOUS	A: corrected Go
+2695	d22-fix03-0x13-ptx-no-vout0-inert-admit	origin_status	REFUSE ORIGIN_STATUS_INCOMPLETE	ADMIT_AUTONOMOUS	ADMIT_AUTONOMOUS	A: corrected Go
+2706	d22-fix04-tea-interior-l1-closure-behind-tea-refuse	log_checkpoint	ADMIT	REFUSE LOG_COMPROMISED	REFUSE LOG_COMPROMISED	A: corrected Go
+2707	d22-fix04-warm-anc-journal-nonterm-refuse	log_checkpoint	ADMIT	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
+2708	d22-fix04-warm-anc-journal-wrong-iss-name-refuse	log_checkpoint	ADMIT	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
+2709	d22-fix04-warm-anc-journal-wrong-iss-reg-refuse	log_checkpoint	ADMIT	REFUSE CHAIN_FRAME_INVALID	REFUSE CHAIN_FRAME_INVALID	A: corrected Go
