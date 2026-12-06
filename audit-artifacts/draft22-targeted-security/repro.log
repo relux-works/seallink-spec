@@ -1,0 +1,64 @@
+================================================================================
+SealLink v1.0.0-draft.22 Targeted Security Re-Audit — Standalone PoC Suite
+Repo:   /Users/iv/.gemini/antigravity/worktrees/seallink-spec/audit_seallink_draft22_security
+Commit: 20750efe02d677e7ec7922bb781577bebe9f4c81
+Tree:   8beb5f0692f5962cecd31346692140f923200ea3
+Python: Python 3.12.16 | jsonschema 4.23.0
+================================================================================
+
+--------------------------------------------------------------------------------
+RUNNING: poc_b01_0x13_self_change_and_decoy_observer_brick.py
+--------------------------------------------------------------------------------
+=== PoC B-01 [BLOCKER]: D22-FIX-03 Bypass (B_1 Self-Change & Throwaway 0x7100 Decoy 0x13) ===
+[NEGATIVE CONTROL: plain_fee (v2 wallet UTXO)]  node_reachable=True | err=None | active=id/alice-rec
+[EXPLOIT 1: self_change (0 extra names)]        node_reachable=True | err=ORIGIN_STATUS_INCOMPLETE | active=None
+[EXPLOIT 2: self_change_coinbase (non-name b2)] node_reachable=True | err=ORIGIN_STATUS_INCOMPLETE | active=None
+[EXPLOIT 3: thief_decoy (0x7100 decoy coin)]    node_reachable=True | err=ORIGIN_STATUS_INCOMPLETE | active=None
+B-01 REPRODUCED SUCCESSFULLY (3/3 bypasses brick 0x0c recovery with ORIGIN_STATUS_INCOMPLETE; negative control recovers id/alice-rec).
+
+--------------------------------------------------------------------------------
+RUNNING: poc_b02_mode4_origin_bundle_error_smuggling_log_kill.py
+--------------------------------------------------------------------------------
+=== PoC B-02 [BLOCKER]: Mode 4 cp_next_raw_hex Origin-Bundle Error Smuggling Kills Honest Logs ===
+[SANITY] Honest cp_1=ADMIT/None | Honest cp_2=ADMIT/None
+[NEGATIVE CONTROL 1: origin_bundle=None]    REFUSE ORIGIN_UNVERIFIED | closures=0
+[NEGATIVE CONTROL 2: honest ob_real]        REFUSE RECOVERY_FORBIDDEN | closures=0
+[EXPLOIT A: WIRE_DUPLICATE bytes]           Mode4=ADMIT/None closures=1 | honest cp_1 after=REFUSE LOG_COMPROMISED
+[EXPLOIT B: pure-JSON fake 0x09 WIRE_SIG]   Mode4=ADMIT/None closures=1 | honest cp_1 after=REFUSE LOG_COMPROMISED
+[EXPLOIT C: upstream CA CRED_ISSUER_CLOSED] Mode4=ADMIT/None closures=1 | honest cp_1 after=REFUSE LOG_COMPROMISED
+B-02 REPRODUCED SUCCESSFULLY (3/3 Mode 4 origin-bundle bypasses permanently convict honest log with LOG_COMPROMISED).
+
+--------------------------------------------------------------------------------
+RUNNING: poc_b03_op_nop_cnamescript_regression_observer_brick.py
+--------------------------------------------------------------------------------
+=== PoC B-03 [BLOCKER]: D22-FIX-06 Regression Rejects Standard Mainnet OP_NOP-Only CNameScript ===
+[UNIT] OP_NOP <P2WPKH> -> None | OP_DROP <P2WPKH> -> NAME_UPDATE | P2A -> None
+[NEGATIVE CONTROL: OP_DROP <P2WPKH>]  node_reachable=True | history_truncated=False | resolve_name err=None
+[POSITIVE EXPLOIT: OP_NOP <P2WPKH>]   node_reachable=True | history_truncated=True | resolve_name err=NAME_HISTORY_UNAVAILABLE
+[LIVE nc28.0 -acceptnonstdtxn=0 PROOF] decodescript=witness_v0_keyhash | testmempoolaccept.allowed=True | mined=f2396136b0f87661... | spend_back=a48d337620144e77... | parse_name_output_raw=None!
+B-03 REPRODUCED SUCCESSFULLY (standard OP_NOP CNameScript bricks ColdNamecoinObserver -> Tier1Verifier).
+
+--------------------------------------------------------------------------------
+RUNNING: poc_h01_preauth_journal_cas_mutation_bypasses.py
+--------------------------------------------------------------------------------
+=== PoC H-01 [HIGH]: D22-FIX-05 Bypass & Residual Pre-Auth Journal/CAS Mutation (5 Entrypoints) ===
+[NEGATIVE CONTROL] verify_assent (victim key, D22-FIX-05): REFUSE SUBJECT_ENDED        | j.pos=0 ew.pos=0 closures=0
+[EXPLOIT 1] verify_assent (attacker-key contract):     REFUSE SUBJECT_ENDED        | j.pos=1 ew.pos=1 closures=1
+[EXPLOIT 2] verify_termination (attacker-key contract):REFUSE SUBJECT_ENDED        | j.pos=1 ew.pos=1 closures=1
+[EXPLOIT 3] verify_auth_upgrade (auth_proof=None):     REFUSE SUBJECT_ENDED        | j.pos=1 ew.pos=1 closures=1
+[EXPLOIT 4] verify_credential (forged sig):            REFUSE SUBJECT_ENDED        | j.pos=1 ew.pos=1 closures=1
+[EXPLOIT 5] verify_notary_act (forged sig):            REFUSE SUBJECT_ENDED        | j.pos=1 ew.pos=1 closures=1
+H-01 REPRODUCED SUCCESSFULLY (5/5 unauthenticated pre-auth journal & external CAS witness mutations confirmed).
+
+--------------------------------------------------------------------------------
+RUNNING: poc_m01_rc1_gate_glob_skew_and_wildcard_key_bypass.py
+--------------------------------------------------------------------------------
+=== PoC M-01 [MEDIUM]: RC1 Gate *-draft.* Glob Skew & Wildcard Principal Single-Key Bypass ===
+[EXPLOIT A: v1.0.0-draft.rc1 workflow else-branch] rc=0 | stdout=OK: Non-draft RC/Final gate passed for v1.0.0-draft.rc1 (cases=2, ndjson=9d6e476f5dd8a557..., normative_content=c69cebabaea0638b..., go=atk-go@evil.example, rust=atk-rust@evil.example)
+[NEGATIVE CONTROL: shared exact-principal key] rc=1 | stderr=ERROR: Go ('go-imp@seallink.org') and Rust ('rust-imp@seallink.org') implementer principals share an SSH public key in implementer-signers (D22-FIX-15)
+[EXPLOIT B: wildcard *@seallink.org 1-key]     rc=0 | stdout=OK: Non-draft RC/Final gate passed for v1.0.0 (cases=2, ndjson=9d6e476f5dd8a557..., normative_content=c69cebabaea0638b..., go=go-imp@seallink.org, rust=rust-imp@seallink.org)
+M-01 REPRODUCED SUCCESSFULLY (Part A: *-draft.* glob skew bypasses origin/main signers; Part B: wildcard principal bypasses single-key disjointness).
+
+================================================================================
+ALL 5/5 STANDALONE PoCs REPRODUCED CLEANLY (EXIT 0).
+================================================================================
