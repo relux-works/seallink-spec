@@ -1,0 +1,3 @@
+predicate_matches   : 15/15 reproduced from registry match_rule (ops ['eq', 'hash_eq', 'in', 'not_in', 'prefix', 'range', 'suffix'])
+predicate_narrowing : 15/15 reproduced from registry narrowing_rule (parent ops ['eq', 'hash_eq', 'in', 'not_in', 'prefix', 'range', 'suffix'])
+narrowing fixtures with an operand type outside registry eq operand_types [string, uint64_str, boolean]: [('eq-int-vs-bool-type-fail', {'eq': 1})]

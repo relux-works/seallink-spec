@@ -1,0 +1,14 @@
+release.yml:29 regex ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.]+)?$   release.yml:95 glob *-draft.*   tool DRAFT_TAG_RE ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$
+  v1.0.0-draft.22      workflow:valid   branch=draft    tool=draft
+  v1.0.0-draft.22.1    workflow:valid   branch=draft    tool=non-draft   <-- MISMATCH
+  v1.0.0-draft.rc1     workflow:valid   branch=draft    tool=non-draft   <-- MISMATCH
+  v1.0.0-draft.final   workflow:valid   branch=draft    tool=non-draft   <-- MISMATCH
+  v1.0.0-draft.        workflow:valid   branch=draft    tool=non-draft   <-- MISMATCH
+  v1.0.0-rc1           workflow:valid   branch=nondraft tool=non-draft
+  v1.0.0               workflow:valid   branch=nondraft tool=non-draft
+  v1.0.0-draft.rc1   verify_tag(release.yml:29-74)=0  gate(release.yml:95-111)=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-draft.rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_con
+                     deploy gate(deploy-site.yml:144-161)=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-draft.rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_con
+  v1.0.0-rc9         verify_tag(release.yml:29-74)=0  gate(release.yml:95-111)=1 :: ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', na
+                     deploy gate(deploy-site.yml:144-161)=1 :: ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', na
+RESULT: CONFIRMED -- 4 valid tags (v1.0.0-draft.22.1, v1.0.0-draft.rc1, v1.0.0-draft.final, v1.0.0-draft.) take the workflow draft branch but are non-draft for the tool; v1.0.0-draft.rc1 passes both workflow gate steps with attestations signed by keys present only in the tag tree (v1.0.0-rc9 control fails)
+exit=0

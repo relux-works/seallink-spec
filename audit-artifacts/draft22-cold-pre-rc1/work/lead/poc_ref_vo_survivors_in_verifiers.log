@@ -1,0 +1,15 @@
+not-killed ref mutants in CI log: 936 across 126 functions
+... inside verify/parse/decode/check/validate/jcs routines: 565
+     77  verify_segwit_name_update_proof
+     53  verify_legacy_firstupdate_proof
+     33  check_guardian_policy_consistency
+     25  parse_bip66_der_sig
+     23  _check_namecoin_version_rules
+     20  verify_signature_set
+     19  verify_envelope_signatures
+     19  parse_name_output
+     18  decode_opreturn_with_criticality
+     18  _verify_p2wsh_multisig_witness
+     18  verify_namecoin_auxpow
+     16  _jcs_serialize
+RESULT: CONFIRMED 565/936 not-killed ref vectors-only mutants sit in verification/parsing routines, contradicting the 'low-level signing/generator … helpers' explanation (CHANGELOG.md:7)

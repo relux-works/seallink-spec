@@ -1,0 +1,7 @@
+schemas/runner-contract.schema.json:6607 CanonicalNdjsonRow properties (draft.22): ['allow_malformed_chain', 'id', 'ok', 'refusal_code', 'suite', 'verdict']
+same $def in v1.0.0-draft.21: ['id', 'ok', 'refusal_code', 'suite', 'verdict']
+RUNNERS §7.1 mentions allow_malformed_chain: False; §7.3 mentions it: False
+canonical rows carrying allow_malformed_chain: 0
+security cases carrying allow_malformed_chain: 10 (e.g. ['d8-mk-h6-linkage-future-block-refuse', 'd17-bs4-orphan-issuance-block-hash-refuse'])
+variant file: rows=3148 schema-invalid rows=0 sha256=770057a84c3f5c2e0c8c07ccbc5b155394c0b152926cc7ce80aff96b616f23a3 (canonical d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc)
+RESULT: CONFIRMED CanonicalNdjsonRow accepts an undocumented 6th member allow_malformed_chain (any other extra key is rejected); 10 schema-valid rows of a flag-copying runner change the NDJSON sha256

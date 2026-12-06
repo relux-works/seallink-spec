@@ -1,0 +1,8 @@
+control trap3a (compact TEA + full prefix) under literal  -> ADMIT
+control trap3a (compact TEA + full prefix) under lenient  -> ADMIT
+V1 full TEA (ancestor_log_ids) + full genuine prefix                     literal -> REFUSE CHAIN_FRAME_INVALID (entries below a TEA that carries ancesto) | lenient -> ADMIT
+V2 compact TEA + partial genuine prefix [L4,L3,L2], expected_log_id=L2   literal -> REFUSE CHAIN_FRAME_INVALID (missing predecessor entry for dff882c3 () | lenient -> ADMIT
+vectors with full TEA + entries below the anchor: []
+vectors with compact TEA + partial (non-root-terminated) prefix: []
+below-anchor work not covered by ":159 counting strictly upward from the pinned anchor": up to 63 prefix epochs x 4095 UTXO steps = 257985 steps vs max_total_0x14_steps = 16384
+RESULT: CONFIRMED -- text-consistent readings disagree on 2 protocol-reachable prefix shapes (V1; V2) and no vector pins them

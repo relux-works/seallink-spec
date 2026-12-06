@@ -1,0 +1,3 @@
+OK: bundle determinism check passed (2 independent builds identical: 1575958 bytes, sha256=67f0b83bbc6a75f5b24ac131833bd3ef65564f81709e3ee1db65d318c6c761ab)
+1.60 s
+exit=0

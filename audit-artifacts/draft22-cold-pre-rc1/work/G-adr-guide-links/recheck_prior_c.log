@@ -1,0 +1,87 @@
+[C-01] FIXED  decisions/ADR-033-federated-screening-contour-a-and-bearer-sessions.md:28
+   old draft.21 quote absent from file: True  | corrected wording on line 28: True
+   corpus anchor spec/SPEC-06-grants-and-delegation.md:[190]
+   corpus anchor spec/SPEC-03-identity-and-custody.md:[166]
+[C-02] FIXED  decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md:32
+   old draft.21 quote absent from file: True  | corrected wording on line 32: True
+   corpus anchor spec/SPEC-02-ledger-and-names.md:[205]
+[C-03] FIXED  decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:31
+   old draft.21 quote absent from file: True  | corrected wording on line 31: True
+   corpus anchor profiles/PROFILE-artifact-v1.md:[75]
+   corpus anchor profiles/PROFILE-artifact-v1.md:[75]
+[C-04] FIXED-WITH-REGRESSION  decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:31
+   old draft.21 quote absent from file: True  | corrected wording on line 31: True
+   corpus anchor profiles/PROFILE-artifact-v1.md:[70]
+   regression: G-D02 (same sentence now scopes tip `NAME_EXPIRED` to terminal pages; PROFILE-artifact-v1.md:70 enforces it on EVERY post-registration page)
+[C-05] FIXED  decisions/ADR-011-four-core-mti-algorithms-and-webauthn-module.md:42
+   old draft.21 quote absent from file: True  | corrected wording on line 42: True
+   corpus anchor spec/SPEC-01-wire-and-crypto.md:[105]
+[C-06] FIXED  decisions/ADR-013-portable-three-stage-wire-pipeline.md:30
+   old draft.21 quote absent from file: True  | corrected wording on line 30: True
+   corpus anchor spec/SPEC-01-wire-and-crypto.md:[202]
+[C-07] FIXED  decisions/ADR-004-utxo-seals-and-typed-opreturn-actions.md:30
+   old draft.21 quote absent from file: True  | corrected wording on line 30: True
+   corpus anchor spec/SPEC-06-grants-and-delegation.md:[46]
+[C-08] FIXED  decisions/ADR-009-restricted-jcs-canonical-wire-encoding.md:32
+   old draft.21 quote absent from file: True  | corrected wording on line 32: True
+   corpus anchor spec/SPEC-01-wire-and-crypto.md:[21]
+[C-09] FIXED  decisions/ADR-006-forward-only-reserved-opcodes-and-chain-brackets.md:29
+   old draft.21 quote absent from file: True  | corrected wording on line 29: True
+   corpus anchor spec/SPEC-02-ledger-and-names.md:[266]
+[C-10] FIXED  decisions/ADR-007-availability-only-transport-and-ssrf-safe-locators.md:31
+   old draft.21 quote absent from file: True  | corrected wording on line 31: True
+   corpus anchor spec/SPEC-03-identity-and-custody.md:[168]
+   corpus anchor registry/locator-schemes.json:[90]
+[C-11] FIXED  decisions/ADR-019-guardianship-in-core-and-one-way-capacity.md:29
+   old draft.21 quote absent from file: True  | corrected wording on line 29: True
+   corpus anchor spec/SPEC-04-origin-and-guardianship.md:[177]
+[C-12] FIXED  decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md:33
+   old draft.21 quote absent from file: True  | corrected wording on line 33: True
+   corpus anchor spec/SPEC-04-origin-and-guardianship.md:[177]
+[C-13] FIXED  decisions/ADR-020-two-stage-guardian-succession-and-authority-reg-pins.md:31
+   old draft.21 quote absent from file: True  | corrected wording on line 31: True
+   corpus anchor spec/SPEC-04-origin-and-guardianship.md:[105]
+[C-14] FIXED  decisions/ADR-022-statement-model-foreign-devices-and-salted-profiles.md:30
+   old draft.21 quote absent from file: True  | corrected wording on line 30: True
+   corpus anchor spec/SPEC-03-identity-and-custody.md:[103]
+[C-15] FIXED  decisions/ADR-025-script-derived-termination-and-ward-assent-anchoring.md:27
+   old draft.21 quote absent from file: True  | corrected wording on line 27: True
+   corpus anchor spec/SPEC-05-contracts-and-credentials.md:[71]
+   corpus anchor spec/SPEC-05-contracts-and-credentials.md:[72]
+[C-16] FIXED  decisions/ADR-018-named-recipient-sets-auth-and-zero-authority-nostr.md:31
+   old draft.21 quote absent from file: True  | corrected wording on line 31: True
+   corpus anchor spec/SPEC-03-identity-and-custody.md:[23]
+[C-17] FIXED  decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md:29
+   old draft.21 quote absent from file: True  | corrected wording on line 29: True
+   corpus anchor spec/SPEC-03-identity-and-custody.md:[40]
+[C-18] FIXED-WITH-REGRESSION  decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md:31
+   old draft.21 quote absent from file: True  | corrected wording on line 31: True
+   corpus anchor spec/SPEC-05-contracts-and-credentials.md:[107]
+   regression: G-D01 (same sentence now says `log_id` is REQUIRED for `role == "log_seal"`; schema + SPEC-05:107 make it optional)
+[C-19] FIXED  decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:35
+   old draft.21 quote absent from file: True  | corrected wording on line 35: True
+   corpus anchor spec/SPEC-05-contracts-and-credentials.md:[195]
+[C-20] FIXED  decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:33
+   old draft.21 quote absent from file: True  | corrected wording on line 33: True
+   corpus anchor spec/SPEC-05-contracts-and-credentials.md:[201]
+[C-21] FIXED  decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md:31
+   old draft.21 quote absent from file: True  | corrected wording on line 31: True
+   corpus anchor spec/SPEC-06-grants-and-delegation.md:[147]
+[C-22] FIXED-WITH-REGRESSION  decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md:33
+   old draft.21 quote absent from file: True  | corrected wording on line 33: True
+   corpus anchor spec/SPEC-06-grants-and-delegation.md:[69]
+   regression: G-D03 (same sentence adds '(all other units/kinds debit `1`)'; SPEC-06:69 + registry/constraints.json debit argument-derived amounts for the other 5 kinds)
+[C-23] FIXED  decisions/ADR-032-four-proof-service-migration-and-receipt-key-parity.md:33
+   old draft.21 quote absent from file: True  | corrected wording on line 33: True
+   corpus anchor spec/SPEC-07-services-and-portability.md:[43]
+[C-24] FIXED  decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md:29
+   old draft.21 quote absent from file: True  | corrected wording on line 29: True
+   corpus anchor CONFORMANCE.md:[26]
+[C-25] FIXED  decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:31
+   old draft.21 quote absent from file: True  | corrected wording on line 31: True
+   corpus anchor conformance/traces-regtest/observed-traces.json:[245]
+[C-26] FIXED  decisions/ADR-038-triple-file-ast-mutation-audit-and-conformance-floor.md:34
+   old draft.21 quote absent from file: True  | corrected wording on line 34: True
+   corpus anchor CHANGELOG.md:[50]
+summary: 23/26 cleanly fixed; C-04=FIXED-WITH-REGRESSION, C-18=FIXED-WITH-REGRESSION, C-22=FIXED-WITH-REGRESSION
+RESULT: CONFIRMED 3/26 prior ADR items not cleanly fixed (C-04, C-18, C-22: fix introduced a new contradiction); 23/26 fixed

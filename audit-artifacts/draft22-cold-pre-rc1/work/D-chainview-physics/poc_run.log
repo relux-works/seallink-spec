@@ -1,0 +1,36 @@
+### survey_chainviews.py
+exit=0 (log: survey_chainviews.log)
+### physical_checker.py
+exit=0 (log: physical_checker.log)
+### timeline_checker.py
+exit=0 (log: timeline_checker.log)
+### checker_selftest.py
+RESULT: NOT-CONFIRMED checker detects every injected defect and the baseline is clean (self-test passed)
+exit=1
+### check_positive_scope_clean.py
+RESULT: NOT-CONFIRMED positive/UNCERTAIN scope clean for a,b,c,d,e,f,g,i (h: 1 positive -> see D-01); M-7/H-6/D-4 fixtures repaired
+exit=1
+### poc_m12_lineage_vs_txs.py
+RESULT: NOT-CONFIRMED 0 present txs contradict lineage outputs (was 68) and RUNNERS.md:117 now makes lineage records authoritative; 1579 case chains still omit lineage txs (permitted by that sentence)
+exit=1
+### poc_coherence_claim_false.py
+RESULT: CONFIRMED 115 non-exempt fixtures (incl. 1 positive) violate invariants RUNNERS.md:122 / D22-FIX-18 claim they all obey
+exit=0
+### poc_malformed_flag_positive_misuse.py
+RESULT: CONFIRMED 1 positive case uses the negative-only malformed-chain flag while 7 unflagged positive fixtures (5 new D22-FIX-03 vectors) rest on name txs no Namecoin chain can contain
+exit=0
+### poc_opreturns_vs_outputs_authority.py
+RESULT: CONFIRMED d14-b12-0x14-opreturn-at-vout1-refuse expects CHAIN_FRAME_INVALID only if opreturns[] (frame at vout [1]) overrides outputs{} (frame at vout [0], as SPEC-05:172 requires); vout [1] is described with two different scripts
+exit=0
+### poc_cnamescript_nop_only_run.py
+RESULT: CONFIRMED SPEC-02:127 rejects an OP_NOP-only drop run that nc28.0 CNameScript (names.cpp:25,34) accepts as a NAME_UPDATE; handling of such observed outputs is unspecified and no vector covers it (0 vector hits)
+exit=0
+### poc_fix03_vector_isolation.py
+RESULT: CONFIRMED 3/6 D22-FIX-03 vectors are inert for a textual reason other than the boundary they claim to pin (1 pins a non-textual vout-0 rule)
+exit=0
+### poc_fix06_minimal_push_runner_coverage.py
+RESULT: CONFIRMED no runner-level vector exercises SPEC-02:138 non-minimal-push CHAIN_SCRIPT_UNSUPPORTED or the alternative-drop-form 'remain valid' rule, while the only vector on such bytes expects CHAIN_SCRIPT_UNSUPPORTED
+exit=0
+### poc_step_timeline_rewrite.py
+RESULT: CONFIRMED 17 unflagged step-array cases (39 transitions) rewrite observed history; traces clean=True
+exit=0

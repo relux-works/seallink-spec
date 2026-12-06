@@ -1,0 +1,5 @@
+SPEC-05:195 quotes "initializing fr = sr = proof[0] if m is a power of two else first_root"; also says "executes exact RFC 9162 §2.1.4.2": True
+rfc9162_consistency_proofs[]: RFC reading 15/15 match, literal SPEC reading 11/15 match; literal rejects positive vectors ['pow2-2-in-5-pass', 'non-pow2-3-in-5-pass', 'non-pow2-5-in-7-pass', 'non-pow2-6-in-9-pass']
+honest generated proofs (0<m<n<=40): RFC reading accepts 780/780, literal SPEC reading accepts 0/780
+ADMIT vector d21-fix02-log-jump-with-consistency-proof-admit (first=1,second=3): RFC reading valid=True, literal reading valid=False -> literal implementation refuses CHAIN_FRAME_INVALID
+RESULT: CONFIRMED -- SPEC-05:195 rule (v) wording inverts RFC 9162 step 2/5: the literal reading accepts 0/780 honest proofs and fails 4 positive vectors

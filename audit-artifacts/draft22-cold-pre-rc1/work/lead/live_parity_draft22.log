@@ -1,0 +1,114 @@
+{
+ "release": {
+  "immutable": true,
+  "prerelease": true,
+  "draft": false,
+  "published_at": "2026-12-06T00:54:48Z",
+  "assets": [
+   {
+    "name": "seallink-spec-v1.0.0-draft.22.html",
+    "size": 2157130,
+    "digest": "sha256:99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef",
+    "download_sha256": "99b698c45c840c8649f1d4a0af45a3d98efe84de341316a466f86268a3d2d1ef",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.22.html.sha256",
+    "size": 101,
+    "digest": "sha256:3640dfcd6f3f95a5aed1cb7908a6e8412d6514482bcf4ecae52cf91d61a79317",
+    "download_sha256": "3640dfcd6f3f95a5aed1cb7908a6e8412d6514482bcf4ecae52cf91d61a79317",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.22.md",
+    "size": 1575966,
+    "digest": "sha256:9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+    "download_sha256": "9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+    "download_matches_api_digest": true
+   },
+   {
+    "name": "seallink-spec-v1.0.0-draft.22.md.sha256",
+    "size": 99,
+    "digest": "sha256:584dcf02789ba957ccd46e34d722fc9e09b7aa82332184b9c704f2e0325de269",
+    "download_sha256": "584dcf02789ba957ccd46e34d722fc9e09b7aa82332184b9c704f2e0325de269",
+    "download_matches_api_digest": true
+   }
+  ],
+  "local_build_md_sha256": "9a70e9d86fbda97c4ad141b1b9e4b4118b4342f0fd1c508649a285f376039774",
+  "local_build_md_bytes": 1575966
+ }
+}
+v1.0.0-draft.1     md:404 parity=False | html:404 parity=None | release=True immutable=False
+v1.0.0-draft.2     md:200 parity=False | html:200 parity=None | release=True immutable=False
+v1.0.0-draft.3     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.4     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.5     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.6     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.7     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.8     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.9     md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.10    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.11    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.12    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.13    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.14    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.15    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.16    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.17    md:200 parity=None | html:200 parity=None | release=False immutable=None
+v1.0.0-draft.18    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.19    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.20    md:200 parity=True | html:200 parity=True | release=True immutable=False
+v1.0.0-draft.21    md:200 parity=True | html:200 parity=True | release=True immutable=True
+schemas: 0 / 17 | registry: 0 / 10 | decisions ADR pages: 38
+injection hits: []
+UA: [('curl(default)', 200), ('Chrome/131', 200), ('python-requests/2.32.3', 200), ('Go-http-client/1.1', 200), ('reqwest/0.12', 200), ('Python-urllib (stdlib, platform-layer note)', 403)]
+requests: 151
+PROBLEM: live seallink-spec-v1.0.0-draft.22.md != release asset
+PROBLEM: live seallink-spec-v1.0.0-draft.22.md HTTP 404
+PROBLEM: live seallink-spec-v1.0.0-draft.22.html != release asset
+PROBLEM: live seallink-spec-v1.0.0-draft.22.html HTTP 404
+PROBLEM: live seallink-spec-v1.0.0-draft.22.md.sha256 != release asset
+PROBLEM: live seallink-spec-v1.0.0-draft.22.md.sha256 HTTP 404
+PROBLEM: live seallink-spec-v1.0.0-draft.22.html.sha256 != release asset
+PROBLEM: live seallink-spec-v1.0.0-draft.22.html.sha256 HTTP 404
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/card.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/common.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/contract.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/credential.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/grant.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/guardian.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/invocation.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/log.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/manifest.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/name-value.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/origin.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-agent.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-artifact.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-mail.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/schemas/runner-contract.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/conformance/schemas/chainview.schema.json: HTTP 404, identical=False
+PROBLEM: schema https://seallink.org/releases/v1.0.0-draft.22/conformance/schemas/independent-verification.schema.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/actions.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/artifact-schemes.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/constraints.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/crypto-algorithms.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/key-roles.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/locator-schemes.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/object-types.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/opreturn-actions.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/refusal-codes.json: HTTP 404, identical=False
+PROBLEM: registry https://seallink.org/releases/v1.0.0-draft.22/registry/service-types.json: HTTP 404, identical=False
+PROBLEM: archive v1.0.0-draft.1 .md: live 404 5fc785e69214 != release 4017e9af71f4
+PROBLEM: archive v1.0.0-draft.2 .md: live 200 7828b3198a6d != release 1521cfe55d68
+PROBLEM: UA curl(default) -> https://seallink.org/releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.md HTTP 404
+PROBLEM: UA Chrome/131 -> https://seallink.org/releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.md HTTP 404
+PROBLEM: UA python-requests/2.32.3 -> https://seallink.org/releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.md HTTP 404
+PROBLEM: UA Go-http-client/1.1 -> https://seallink.org/releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.md HTTP 404
+PROBLEM: UA reqwest/0.12 -> https://seallink.org/releases/v1.0.0-draft.22/seallink-spec-v1.0.0-draft.22.md HTTP 404
+PROBLEM: UA curl(default) -> https://seallink.org/releases/v1.0.0-draft.22/schemas/common.schema.json HTTP 404
+PROBLEM: UA Chrome/131 -> https://seallink.org/releases/v1.0.0-draft.22/schemas/common.schema.json HTTP 404
+PROBLEM: UA python-requests/2.32.3 -> https://seallink.org/releases/v1.0.0-draft.22/schemas/common.schema.json HTTP 404
+PROBLEM: UA Go-http-client/1.1 -> https://seallink.org/releases/v1.0.0-draft.22/schemas/common.schema.json HTTP 404
+PROBLEM: UA reqwest/0.12 -> https://seallink.org/releases/v1.0.0-draft.22/schemas/common.schema.json HTTP 404
+RESULT: CONFIRMED 47 live parity/availability problems
+exit=0

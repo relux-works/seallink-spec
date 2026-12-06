@@ -1,0 +1,22 @@
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/poc_adr_behavior_d22.py
+RESULT: CONFIRMED current ADR text contradicts reference/vector behaviour for ['G-D02']; agrees for ['C-01', 'C-11', 'C-14']
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/poc_adr_decision_contradictions.py
+RESULT: CONFIRMED 7/7 ADR contradictions (7 in Decision sections of 6 ADRs: ADR-005, ADR-023, ADR-026, ADR-027, ADR-030, ADR-034); D22-FIX-12 'all contradicting ADR Decision lines synchronized' does not hold
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/poc_adr_nondecision_conflicts.py
+RESULT: CONFIRMED 7/7 non-Decision ADR conflicts / dangling Decision-section traceability IDs
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/poc_guide01_adr017_anchor.py
+RESULT: CONFIRMED GUIDE-01:40 path fixed but fragment #L35 resolves on neither GitHub's rendered view nor seallink.org (no heading/id); targeted ADR-017:35 points back to GUIDE-01 (circular: True)
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/poc_openquestions_rc1_corpus.py
+RESULT: CONFIRMED OPEN-QUESTIONS.md:21 describes a 40-file corpus and single-digest gate; CONFORMANCE.md:64/66 define 41 files + dual digests
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/poc_outofslice_corpus_d22.py
+RESULT: NOT-CONFIRMED X-01, X-02, X-03 are all fixed on draft.22
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/poc_readme_index_timelines.py
+RESULT: CONFIRMED 23/38 README index Timeline cells end before the ADR's own History (all at draft.22 after D22-FIX-12); other index checks: 0 issue(s)
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/check_links.py
+RESULT: CONFIRMED 1 broken local link(s) in 1 tracked Markdown file(s): L5=1
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/recheck_prior_c.py
+RESULT: CONFIRMED 3/26 prior ADR items not cleanly fixed (C-04, C-18, C-22: fix introduced a new contradiction); 23/26 fixed
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/check_conformance_golden.py
+RESULT: CONFIRMED CHANGELOG says 10-field, payload has 11
+== /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/repo_counts.py
+RESULT: CONFIRMED 1 of 56 published count claims mismatch: CHANGELOG D22-FIX-14 'N-field' attestation spec vs CONFORMANCE §4.1 template @ CHANGELOG.md:29

@@ -1,0 +1,13 @@
+signature entries inside REFUSE-expecting cases: 4616; standalone primitive negatives: 22
+  bip340       entries=4509 invalid= 11 equation-skip mutant killed by: 4 case entries (of 8 raw flips) + 0 primitive vectors    e.g. [('security-conformance.json#d19-mc3-ward-approval-bad-guardian-sig-refuse/ga', 'WIRE_SIGNATURE'), ('security-conformance.json#d21-fix28-fed-forged-grant-sig-refuse', 'WIRE_SIGNATURE')]
+  p256         entries=  30 invalid=  3 equation-skip mutant killed by: 0 case entries (of 1 raw flips) + 0 primitive vectors  UNEXERCISED  e.g. []
+  ed25519      entries=   7 invalid=  2 equation-skip mutant killed by: 0 case entries (of 0 raw flips) + 2 primitive vectors    e.g. ['wire-jcs#ed25519_speccheck/ed25519-wrong-msg', 'wire-jcs#ed25519_mixed_order_R_reject']
+  ssh-ed25519  entries=   4 invalid=  0 equation-skip mutant killed by: 0 case entries (of 0 raw flips) + 0 primitive vectors  UNEXERCISED  e.g. []
+  fido2-es256  entries=  59 invalid= 24 equation-skip mutant killed by: 0 case entries (of 0 raw flips) + 0 primitive vectors  UNEXERCISED  e.g. []
+  fido2-eddsa  entries=   7 invalid=  1 equation-skip mutant killed by: 0 case entries (of 0 raw flips) + 0 primitive vectors  UNEXERCISED  e.g. []
+  demo p256         (tampered payload): full -> ('REFUSE', 'WIRE_SIGNATURE')  equation-skip mutant -> ('PASS', 'seallink-owner-command/1')
+  demo ssh-ed25519  (tampered payload): full -> ('REFUSE', 'WIRE_SIGNATURE')  equation-skip mutant -> ('PASS', 'seallink-owner-command/1')
+  demo fido2-es256  (corrupted signature): full -> ('REFUSE', 'WIRE_SIGNATURE')  equation-skip mutant -> ('PASS', 'seallink-owner-command/1')
+  demo fido2-eddsa  (corrupted signature): full -> ('REFUSE', 'WIRE_SIGNATURE')  equation-skip mutant -> ('PASS', 'seallink-owner-command/1')
+  demo ed25519      (tampered payload): full -> ('REFUSE', 'WIRE_SIGNATURE')  equation-skip mutant -> ('PASS', 'seallink-owner-command/1')
+RESULT: CONFIRMED -- no vector holds a well-formed but cryptographically invalid signature for ['p256', 'ssh-ed25519', 'fido2-es256', 'fido2-eddsa']; an equation-skipping verifier passes all vectors and admits forged envelopes

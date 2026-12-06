@@ -1,0 +1,347 @@
+=== poc_journalseed_chain_scope_default.py
+Normative text:
+  [vectors/RUNNERS.md:91] "...optional `network` & `genesis` or `chain_scope` (`null` or `[network, genesis]`; defaults to verifier `(pinned_network, pinned_genesis)`)..."
+  [spec/SPEC-06-grants-and-delegation.md:215] "...if `chain_scope` is unbound (`null`), binding succeeds ONLY when `pos == 0`, `witness_pos == 0`, no explicit `witness_commitment` is set, and any `external_witness.{network, genesis}` matches `(network, genesis)` -> else **`CHAIN_MISMATCH`**..."
+  [spec/SPEC-06-grants-and-delegation.md:215] "...(2) witness readable, local store readable, matching `journal_id` & `(network, genesis)` -> else `JOURNAL_LOST`..."
+  [spec/SPEC-06-grants-and-delegation.md:204] "...omitting `chain_scope` fails closed `JOURNAL_LOST`..."
+  [spec/SPEC-06-grants-and-delegation.md:143] "...5. **Journal continuity (`§6`):** Check `(network, genesis)` partition match (`CHAIN_MISMATCH`), then witness readability, local store readability, and `journal_id` match (`JOURNAL_LOST`)..."
+  invocation  d19-mc1-inv-unbound-journal-ew-wrong-net: seed={'external_witness': '{..}', 'journal_id': 'a75c99c4'} ew={'active_write_token': 1, 'commitment': '9b50d1c3', 'journal_id': 'a75c99c4', 'network': 'regtest', 'pos': 0}
+      reading A (omitted=>bound) -> ('REFUSE', 'JOURNAL_LOST'); reading B (omitted=>unbound) -> ('REFUSE', 'CHAIN_MISMATCH'); vector -> ('REFUSE', 'CHAIN_MISMATCH')
+  invocation  d19-mc1-inv-unbound-journal-ew-wrong-gen: seed={'external_witness': '{..}', 'journal_id': 'a75c99c4'} ew={'active_write_token': 1, 'commitment': '9b50d1c3', 'genesis': '0f9188f1', 'journal_id': 'a75c99c4', 'pos': 0}
+      reading A (omitted=>bound) -> ('REFUSE', 'JOURNAL_LOST'); reading B (omitted=>unbound) -> ('REFUSE', 'CHAIN_MISMATCH'); vector -> ('REFUSE', 'CHAIN_MISMATCH')
+  continuity  d19-mc1-cont-unbound-witness-commitment-defaults-main: seed={'journal_id': 'a75c99c4', 'witness_commitment': '9b50d1c3', 'witness_pos': 0} ew={}
+      reading A (omitted=>bound) -> ('ADMIT', None); reading B (omitted=>unbound) -> ('REFUSE', 'CHAIN_MISMATCH'); vector -> ('ADMIT', None)
+  continuity  d19-mc1-cont-ew-wrong-net: seed={'external_witness': '{..}', 'genesis': '00000000', 'journal_id': 'a75c99c4', 'network': 'main'} ew={'active_write_token': 1, 'commitment': '9b50d1c3', 'genesis': '00000000', 'journal_id': 'a75c99c4', 'network': 'regtest', 'pos': 0}
+      reading A (omitted=>bound) -> ('REFUSE', 'JOURNAL_LOST'); reading B (omitted=>unbound) -> ('REFUSE', 'JOURNAL_LOST'); vector -> ('REFUSE', 'JOURNAL_LOST')
+  continuity  d19-mc1-cont-ew-wrong-gen: seed={'external_witness': '{..}', 'genesis': '00000000', 'journal_id': 'a75c99c4', 'network': 'main'} ew={'active_write_token': 1, 'commitment': '9b50d1c3', 'genesis': '0f9188f1', 'journal_id': 'a75c99c4', 'network': 'main', 'pos': 0}
+      reading A (omitted=>bound) -> ('REFUSE', 'JOURNAL_LOST'); reading B (omitted=>unbound) -> ('REFUSE', 'JOURNAL_LOST'); vector -> ('REFUSE', 'JOURNAL_LOST')
+  omitted-scope seeds that reading B would refuse CHAIN_MISMATCH at bind time although the vector expects otherwise: 42
+  reading A fails: ['d19-mc1-inv-unbound-journal-ew-wrong-net', 'd19-mc1-inv-unbound-journal-ew-wrong-gen']
+  reading B fails: ['d19-mc1-cont-unbound-witness-commitment-defaults-main'] (+42 seeds corpus-wide)
+RESULT: CONFIRMED no reading of the omitted-chain_scope default reproduces the vectors: "bound" fails ['d19-mc1-inv-unbound-journal-ew-wrong-net', 'd19-mc1-inv-unbound-journal-ew-wrong-gen'], "unbound" fails ['d19-mc1-cont-unbound-witness-commitment-defaults-main'] and 42 other seeds
+exit=0
+=== poc_recovery_boundary_clearing.py
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:216] "...(the confirmed ledger block satisfying `boundary_header_time > fenced_at + 7200s`, cleared once confirmed via `JournalEntry(kind = "boundary")` — defaulting `recovery_boundary_cleared = false` on deserialization whenever `recovery_fenced_at` is set, enforced inside `check_continuity()` -> `JOURNAL_FENCED` until cleared!)..."
+  [spec/SPEC-06-grants-and-delegation.md:215] "...(3) active `write_token` held AND attended-recovery `boundary` wait (`header_time > fenced_at + 7200s`) satisfied if a `recovery` entry is active -> else `JOURNAL_FENCED`..."
+  invocation        d19-dec8a-recovery-cutoff-iat-below-refuse: fenced_at=1795212809 recovery.bht-fenced_at=7201 boundary.ht-fenced_at=[] tip_header-fenced_at=7191 -> want ('REFUSE', 'INVOKE_REPLAY') (needs cleared=True); cleared T1/T2/T2b/T3 = False/False/True/True
+  invocation        d19-dec8a-recovery-cutoff-iat-exact-admit: fenced_at=1795212809 recovery.bht-fenced_at=7201 boundary.ht-fenced_at=[] tip_header-fenced_at=7191 -> want ('ADMIT', None) (needs cleared=True); cleared T1/T2/T2b/T3 = False/False/True/True
+  journal_cas_fence d19-mc1-cas-rec-boundary-7200-still-fenced: fenced_at=1795220000 recovery.bht-fenced_at=7200 boundary.ht-fenced_at=[] tip_header-fenced_at=None -> want ('REFUSE', 'JOURNAL_FENCED') (needs cleared=False); cleared T1/T2/T2b/T3 = False/False/False/False
+  journal_cas_fence d19-mc1-cas-rec-boundary-7201-cleared-admit: fenced_at=1795220000 recovery.bht-fenced_at=7201 boundary.ht-fenced_at=[] tip_header-fenced_at=None -> want ('ADMIT', None) (needs cleared=True); cleared T1/T2/T2b/T3 = False/False/False/True
+  journal_cas_fence d19-mc1-cas-bnd-entry-7200-still-fenced: fenced_at=1795220000 recovery.bht-fenced_at=7200 boundary.ht-fenced_at=[7200] tip_header-fenced_at=None -> want ('REFUSE', 'JOURNAL_FENCED') (needs cleared=False); cleared T1/T2/T2b/T3 = False/False/False/False
+  journal_cas_fence d19-mc1-cas-bnd-entry-7201-cleared-admit: fenced_at=1795220000 recovery.bht-fenced_at=7200 boundary.ht-fenced_at=[7201] tip_header-fenced_at=None -> want ('ADMIT', None) (needs cleared=True); cleared T1/T2/T2b/T3 = True/False/False/True
+  continuity        d19-mc1-cont-recovery-fenced: fenced_at=1795220000 recovery.bht-fenced_at=7200 boundary.ht-fenced_at=[] tip_header-fenced_at=None -> want ('REFUSE', 'JOURNAL_FENCED') (needs cleared=False); cleared T1/T2/T2b/T3 = False/False/False/False
+  invocation        d19-mc1-recovery-burns-unsettled-single-use: fenced_at=1795212010 recovery.bht-fenced_at=7900 boundary.ht-fenced_at=[] tip_header-fenced_at=7990 -> want ('REFUSE', 'INVOKE_REPLAY') (needs cleared=True); cleared T1/T2/T2b/T3 = False/True/True/True
+  invocation        d19-mc1-recovery-does-not-burn-regular-grant: fenced_at=1795212010 recovery.bht-fenced_at=7900 boundary.ht-fenced_at=[] tip_header-fenced_at=7990 -> want ('ADMIT', None) (needs cleared=True); cleared T1/T2/T2b/T3 = False/True/True/True
+  invocation        d19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store: fenced_at=1795212010 recovery.bht-fenced_at=7900 boundary.ht-fenced_at=[] tip_header-fenced_at=7990 -> want ('REFUSE', 'INVOKE_REPLAY') (needs cleared=True); cleared T1/T2/T2b/T3 = False/True/True/True
+  journal_cas_fence d19-mc1-jcf-noew-recovery-fenced: fenced_at=1795220000 recovery.bht-fenced_at=7200 boundary.ht-fenced_at=[] tip_header-fenced_at=None -> want ('REFUSE', 'JOURNAL_FENCED') (needs cleared=False); cleared T1/T2/T2b/T3 = False/False/False/False
+  invocation        d19-mc2-su-recovery-boundary-eq: fenced_at=1795212000 recovery.bht-fenced_at=7990 boundary.ht-fenced_at=[] tip_header-fenced_at=8000 -> want ('REFUSE', 'SEAL_SPENT') (needs cleared=True); cleared T1/T2/T2b/T3 = False/True/True/True
+  owner_command     d19-mc2-oc-recovery-boundary-lt-refuse: fenced_at=1795211510 recovery.bht-fenced_at=8000 boundary.ht-fenced_at=[] tip_header-fenced_at=8490 -> want ('REFUSE', 'INVOKE_REPLAY') (needs cleared=True); cleared T1/T2/T2b/T3 = False/True/True/True
+  owner_command     d19-mc2-oc-recovery-boundary-eq-admit: fenced_at=1795211510 recovery.bht-fenced_at=8000 boundary.ht-fenced_at=[] tip_header-fenced_at=8490 -> want ('ADMIT', None) (needs cleared=True); cleared T1/T2/T2b/T3 = False/True/True/True
+  session_lifecycle d19-mc6-so-recovery-cutoff-eq-admit: fenced_at=1795211910 recovery.bht-fenced_at=8000 boundary.ht-fenced_at=[] tip_header-fenced_at=8090 -> want ('ADMIT', None) (needs cleared=True); cleared T1/T2/T2b/T3 = False/True/True/True
+  session_lifecycle d19-mc6-so-recovery-cutoff-lt-refuse: fenced_at=1795211910 recovery.bht-fenced_at=8000 boundary.ht-fenced_at=[] tip_header-fenced_at=8090 -> want ('REFUSE', 'INVOKE_REPLAY') (needs cleared=True); cleared T1/T2/T2b/T3 = False/True/True/True
+  reading T1 contradicts 11 of 16 vectors: ['d19-dec8a-recovery-cutoff-iat-below-refuse', 'd19-dec8a-recovery-cutoff-iat-exact-admit', 'd19-mc1-cas-rec-boundary-7201-cleared-admit', 'd19-mc1-recovery-burns-unsettled-single-use', 'd19-mc1-recovery-does-not-burn-regular-grant', 'd19-mc1-inv-uncertain-settlement-not-cached-from-receipt-store', 'd19-mc2-su-recovery-boundary-eq', 'd19-mc2-oc-recovery-boundary-lt-refuse', 'd19-mc2-oc-recovery-boundary-eq-admit', 'd19-mc6-so-recovery-cutoff-eq-admit', 'd19-mc6-so-recovery-cutoff-lt-refuse']
+  reading T2 contradicts 4 of 16 vectors: ['d19-dec8a-recovery-cutoff-iat-below-refuse', 'd19-dec8a-recovery-cutoff-iat-exact-admit', 'd19-mc1-cas-rec-boundary-7201-cleared-admit', 'd19-mc1-cas-bnd-entry-7201-cleared-admit']
+  reading T2b contradicts 2 of 16 vectors: ['d19-mc1-cas-rec-boundary-7201-cleared-admit', 'd19-mc1-cas-bnd-entry-7201-cleared-admit']
+  reading T3 contradicts 0 of 16 vectors: []
+RESULT: CONFIRMED every text reading fails canonical rows (literal §6(5) boundary entry: 11/16; header_time = tip header: 4/16; = decision_now: 2/16); only an undocumented rule (recovery.boundary_header_time clears without a boundary entry) reproduces all 16
+exit=0
+=== poc_replay_tamper_codes.py
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:212] "...Every `entry_n` MUST pass full `SPEC-01 §7` wire validation **BOTH before appending/mutating state AND on every replayed entry**..."
+  [spec/SPEC-06-grants-and-delegation.md:220] "...missing scope or witness head MUST fail closed with `JOURNAL_LOST`, and any divergence MUST return `JOURNAL_FENCED` or `JOURNAL_LOST`..."
+  [spec/SPEC-06-grants-and-delegation.md:220] "...Every replayed entry is wire- and schema-validated before mutating reconstructed state..."
+  [spec/SPEC-01-wire-and-crypto.md:46] "...Unknown, missing, or unregistered `type` values MUST refuse immediately (`WIRE_TYPE`)..."
+  RUNNERS §4.6 replay_journal_tamper lists session_token_map: True | defines what it does: False
+  runner-contract session_token_map: {'type': 'object', 'additionalProperties': {'$ref': 'common.schema.json#/$defs/Hex64'}}
+  d7-h08-replay-tampered-journal-refuses-journal-lost: chain+witness intact=False entries missing type=[] schema-invalid=[] session_token_map=False -> text JOURNAL_LOST ; vector JOURNAL_LOST
+  d7-h08-replay-fenced-write-token-refuses-journal-fenced: chain+witness intact=True entries missing type=[] schema-invalid=[] session_token_map=False -> text JOURNAL_FENCED ; vector JOURNAL_FENCED
+  d8-g7-11-replay-without-witness-fails-closed-journal-lost: chain+witness intact=False entries missing type=[] schema-invalid=[] session_token_map=False -> text JOURNAL_LOST ; vector JOURNAL_LOST
+  d10-l9-replay-tampered-uncertain-nonzero-released-refuse: chain+witness intact=True entries missing type=[2] schema-invalid=[2] session_token_map=False -> text WIRE_TYPE ; vector JOURNAL_LOST
+  d19-mc6-replay-session-token-map-closed-refuse: chain+witness intact=True entries missing type=[] schema-invalid=[] session_token_map=True -> text UNDEFINED (session_token_map semantics) ; vector JOURNAL_LOST
+  d19-mc6-replay-session-token-map-seen-tok-refuse: chain+witness intact=True entries missing type=[] schema-invalid=[] session_token_map=True -> text UNDEFINED (session_token_map semantics) ; vector JOURNAL_LOST
+RESULT: CONFIRMED 3 replay_journal_tamper rows not derivable: ['d10-l9-replay-tampered-uncertain-nonzero-released-refuse', 'd19-mc6-replay-session-token-map-closed-refuse', 'd19-mc6-replay-session-token-map-seen-tok-refuse']
+exit=0
+=== poc_bearer_chain_mismatch_collapse.py
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:190] "...where backing-grant liveness/closure/window/seal/stop-coin/anchor/`0x0b`/role-rotation/origin/missing-contract failures collapse to **`SESSION_INVALID`**..."
+  [spec/SPEC-06-grants-and-delegation.md:190] "...`CHAIN_CLOCK_ERROR`, `CHAIN_MISMATCH`, `JOURNAL_*`, `GRANT_EXECUTOR_MISMATCH`..."
+  [spec/SPEC-06-grants-and-delegation.md:135] "...enforcing local `(network, genesis)` match on every presented object (`CHAIN_MISMATCH`)..."
+  [spec/SPEC-06-grants-and-delegation.md:183] "...3. Presented backing grant(s) wire & chain-pin validation (`WIRE_*` / `CHAIN_MISMATCH`)..."
+  [spec/SPEC-06-grants-and-delegation.md:193] "...**require** `contract_env` (parsing raw `bytes` before inspecting `machine_clause_indices` / `config_sha256` -> `SESSION_INVALID` if omitted/invalid)..."
+  session-open analogue d8-mk-2a-session-open-wrong-net-grant step wnet -> REFUSE/CHAIN_MISMATCH
+  d19-mc6-bs-contract-network-mismatch-refuse: contract_env (network, genesis) = (regtest, 000000000062..) pinned-match=False; object_id binds to the leaf grant=True; chain & leaf grant on pin=True -> vector REFUSE/SESSION_INVALID
+  d19-mc6-bs-contract-genesis-mismatch-refuse: contract_env (network, genesis) = (main, b5893c5b4bd9..) pinned-match=False; object_id binds to the leaf grant=True; chain & leaf grant on pin=True -> vector REFUSE/SESSION_INVALID
+  d19-mc6-bs-parent-genesis-mismatch-refuse: parent_grant_env (network, genesis) = (main, 10d8cd5bbf6d..) pinned-match=False; object_id binds to the leaf grant=True; chain & leaf grant on pin=True -> vector REFUSE/SESSION_INVALID
+RESULT: CONFIRMED 3 per-use vectors whose sole defect is a foreign-chain contract/parent grant expect SESSION_INVALID, while SPEC-06 §5.2 lists CHAIN_MISMATCH as propagating verbatim and §4/§5.1 map the same defect to CHAIN_MISMATCH
+exit=0
+=== poc_pending_override_shape.py
+Normative text:
+  [spec/SPEC-03-identity-and-custody.md:196] "...persists `{override_id, host_id, proposed_trust_root, started_height, effective_height, state: "pending"}` durably..."
+  [spec/SPEC-03-identity-and-custody.md:196] "...**`MANIFEST_MISMATCH`** on omitted or mismatched `pending_override` [invalid/negative `started_height`, mismatched `override_id`/`host_id`, or `effective_height != started_height + 1008`]..."
+  [spec/SPEC-03-identity-and-custody.md:196] "...and **`INVOKE_TIME_INVALID`** once `chain.tip_height >= effective_height`..."
+  runner-contract.schema.json pending_override definitions: [{'type': 'object'}, {'type': 'object'}]
+  d21-fix19-root-cancel-admit: tip=750010 pending_override keys=['effective_height', 'host_id', 'override_id', 'started_height'] missing=['proposed_trust_root', 'state'] non-text=[]
+      text-literal (absent effective_height = mismatch) -> ('ADMIT', None); with unstated default started+1008 -> ('ADMIT', None); vector -> ('ADMIT', None)
+  d21-fix28-stmt-override-cancel-ok-before-eff: tip=750010 pending_override keys=['host_id', 'override_id', 'started_height'] missing=['effective_height', 'proposed_trust_root', 'state'] non-text=[]
+      text-literal (absent effective_height = mismatch) -> ('REFUSE', 'MANIFEST_MISMATCH'); with unstated default started+1008 -> ('ADMIT', None); vector -> ('ADMIT', None)
+  d21-fix28-stmt-override-cancel-neg-start: tip=750010 pending_override keys=['host_id', 'override_id', 'started_height'] missing=['effective_height', 'proposed_trust_root', 'state'] non-text=[]
+      text-literal (absent effective_height = mismatch) -> ('REFUSE', 'MANIFEST_MISMATCH'); with unstated default started+1008 -> ('REFUSE', 'MANIFEST_MISMATCH'); vector -> ('REFUSE', 'MANIFEST_MISMATCH')
+  d21-fix28-stmt-override-cancel-bad-ov-id: tip=750010 pending_override keys=['host_id', 'override_id', 'started_height'] missing=['effective_height', 'proposed_trust_root', 'state'] non-text=[]
+      text-literal (absent effective_height = mismatch) -> ('REFUSE', 'MANIFEST_MISMATCH'); with unstated default started+1008 -> ('REFUSE', 'MANIFEST_MISMATCH'); vector -> ('REFUSE', 'MANIFEST_MISMATCH')
+  d21-fix28-stmt-override-cancel-bad-host-id: tip=750010 pending_override keys=['host_id', 'override_id', 'started_height'] missing=['effective_height', 'proposed_trust_root', 'state'] non-text=[]
+      text-literal (absent effective_height = mismatch) -> ('REFUSE', 'MANIFEST_MISMATCH'); with unstated default started+1008 -> ('REFUSE', 'MANIFEST_MISMATCH'); vector -> ('REFUSE', 'MANIFEST_MISMATCH')
+  d21-fix28-stmt-override-cancel-bad-eff-h: tip=750010 pending_override keys=['effective_height', 'host_id', 'override_id', 'started_height'] missing=['proposed_trust_root', 'state'] non-text=[]
+      text-literal (absent effective_height = mismatch) -> ('REFUSE', 'MANIFEST_MISMATCH'); with unstated default started+1008 -> ('REFUSE', 'MANIFEST_MISMATCH'); vector -> ('REFUSE', 'MANIFEST_MISMATCH')
+  d21-fix28-stmt-override-cancel-exact-eff-h: tip=750010 pending_override keys=['host_id', 'override_id', 'started_height'] missing=['effective_height', 'proposed_trust_root', 'state'] non-text=[]
+      text-literal (absent effective_height = mismatch) -> ('REFUSE', 'MANIFEST_MISMATCH'); with unstated default started+1008 -> ('REFUSE', 'INVOKE_TIME_INVALID'); vector -> ('REFUSE', 'INVOKE_TIME_INVALID')
+  d22-fix08-root-cancel-wrong-local-host-refuse: tip=750010 pending_override keys=['override_id', 'subject_host'] missing=['effective_height', 'host_id', 'proposed_trust_root', 'started_height', 'state'] non-text=['subject_host']
+      text-literal (absent effective_height = mismatch) -> ('REFUSE', 'DEVICE_UNAUTHORIZED'); with unstated default started+1008 -> ('REFUSE', 'DEVICE_UNAUTHORIZED'); vector -> ('REFUSE', 'DEVICE_UNAUTHORIZED')
+vectors reproducible ONLY with the unstated effective_height default: ['d21-fix28-stmt-override-cancel-ok-before-eff', 'd21-fix28-stmt-override-cancel-exact-eff-h']
+RESULT: CONFIRMED 2 root-cancel vectors (d21-fix28-stmt-override-cancel-ok-before-eff, d21-fix28-stmt-override-cancel-exact-eff-h) need an unstated pending_override.effective_height default; the input is typed as a bare object with no defined shape
+exit=0
+=== poc_preauth_rule_scope_and_coverage.py
+(1) where the general rule is normative:
+  [spec/SPEC-07-services-and-portability.md:70] "...Across ALL verifier entrypoints (including federation disclosure, `verify_set_entry`, `verify_auth_challenge`, `verify_assent`, `verify_termination`, `admit_and_reserve`, and `verify_session_open`), verifiers MUST defer **ALL request-triggered durable `FencedJournal` / CAS writes..."
+  [spec/SPEC-07-services-and-portability.md:54] "...services declaring conformance to the optional v1.0 **Federated Screening & Progressive PII Disclosure** module (`CONFORMANCE.md §1.1`) MUST enforce these mandatory local-pin and verification invariants in BOTH phases..."
+  spec/profile/CONFORMANCE lines stating the general zero-pre-auth rule: ['spec/SPEC-07-services-and-portability.md:70']
+  (RUNNERS summary rows mentioning it for single entrypoints only: ['vectors/RUNNERS.md:165', 'vectors/RUNNERS.md:169', 'vectors/RUNNERS.md:255', 'vectors/RUNNERS.md:256'] )
+  -> the only spec-level statement is spec/SPEC-07-services-and-portability.md:70, a bullet of the Federated Screening module MUST-list opened at line 54
+  site-local restatements: {'SPEC-06 §4/§5': [], 'SPEC-05 assent/termination': [], 'SPEC-03 set-entry': []}
+(2) enumeration vs CHANGELOG D22-FIX-05 entrypoints:
+  claimed entrypoints not named in SPEC-07 §3 enumeration: ['verify_contract_assents']
+(3) vectors asserting a journal post-condition after an UNAUTHENTICATED request, per claimed entrypoint:
+  post-condition keys offered by runners: {'set_entry': [], 'assent': [], 'contract_assents': [], 'termination': []} | MultiStepJournalStep.kind has set_entry/assent/contract_assents/termination: []
+   verify_set_entry                          : none
+   verify_auth_challenge                     : ['d22-fix05-preauth-auth-challenge-unpinned-zero-writes-refuse']
+   verify_assent/verify_contract_assents     : none
+   verify_termination (ward)                 : none
+   admit_and_reserve (named recipient)       : none
+   verify_session_open (named recipient)     : none
+(4) site texts that still bind a durable closure to a pre-signer-match seal check:
+  [spec/SPEC-06-grants-and-delegation.md:146] "...verify `invocation.signatures.policy` is a `1-of-1` policy (`WIRE_SIGNATURE`) BEFORE checking `entry.seal`..."
+  [spec/SPEC-06-grants-and-delegation.md:146] "...unspent `entry.seal` at `>= operator_min_depth` -> `MANIFEST_UNAVAILABLE` / `MANIFEST_MISMATCH` / `AUTH_KEY_UNPINNED` / `SEAL_SPENT` / `SEAL_UNAVAILABLE`), verify `invocation.signatures.policy` equals the enrolled `AuthEntry` key..."
+  [spec/SPEC-03-identity-and-custody.md:179] "...`SEAL_SPENT` with durable closure if spent..."
+  [spec/SPEC-03-identity-and-custody.md:190] "...evaluated with the fenced journal (durable `SEAL_SPENT` closure) and whose `(alg, key, rp_id?)` matches the command's signing key..."
+RESULT: CONFIRMED the zero-pre-auth rule is normative only in the optional Federated Screening section (spec/SPEC-07-services-and-portability.md:70); 1 claimed entrypoint(s) unnamed there (verify_contract_assents); only 1/6 claimed entrypoints have a zero-write vector, 4 cannot express one (runner contract)
+exit=0
+=== poc_peruse_opener_closure_durability.py
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:190] "...(any mempool/confirmed spend or persisted closure MUST immediately persist a durable `SEAL_SPENT` closure and refuse `SESSION_INVALID`!)..."
+  [vectors/RUNNERS.md:253] "...`opener_auth_seal` & superseded-token rejection & `member_entry_seal` checks..."
+  bearer_session runner post-condition keys offered: ['expect_zero_writes']
+  per-use refusals on a spent opener_auth_seal: [('d19-dec8c-bearer-session-opener-auth-seal-spent-refuse', 'use-after-opener-auth-seal-spent', None)]
+  vectors proving the per-use closure was persisted: none
+RESULT: CONFIRMED 1 per-use opener-seal refusal(s), 0 vectors assert the MUST-persist SEAL_SPENT closure (no later unspent-chain step, no reopen, no write-count assertion)
+exit=0
+=== poc_quota_rules_coverage.py
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:69] "...`seallink/duration` -> `max_duration_sec -> max_wall_sec`, failing closed if absent..."
+  [spec/SPEC-06-grants-and-delegation.md:72] "...`bucket_id = "blk:" || decimal(anchor_h + floor((tip_height - anchor_h) / N) * N)`..."
+  [spec/SPEC-06-grants-and-delegation.md:72] "...**`anchor_h = parent.not_before_height`** for `row` accounts..."
+  [spec/SPEC-06-grants-and-delegation.md:69] "...caps direct `own` usage at `max(0, root_cap - pool_max)`..."
+  [spec/SPEC-06-grants-and-delegation.md:69] "...`seallink/count` -> `0` for `agent/session` `checkpoint`/`halt` **ONLY** when `unit == "starts"`, else `1`..."
+  quota kinds in all vectors: {'seallink/count': 1560, 'seallink/bytes': 86, 'seallink/cost': 2, 'seallink/tokens': 1, 'seallink/coins': 1}
+  quota windows: {'term': 1475, 'blocks:N': 69, 'seconds:N': 106}; bucket_id values seeded/asserted anywhere: {'term': 105}
+  direct (depth-1) invocations of a delegating root: [('d17-mut-admit-depth1-delegate-pool-exceeds-root-cap-refuse', ('REFUSE', 'GRANT_CHILD_WIDER'))]
+  agent/session invocations by (arguments.op, quota units): {('start', ('starts',)): 43, ('checkpoint', ('starts',)): 1}
+RESULT: CONFIRMED (1) no seallink/duration quota; (2) no blk:/sec: bucket_id seeded or asserted; (3) 1 direct delegating-root invocation(s), all refused at R8.5; (4) no agent/session halt, no checkpoint under a non-"starts" unit
+exit=0
+=== poc_r21_undiscriminated_rules.py
+(a) migration watermark label component
+  [spec/SPEC-07-services-and-portability.md:43] "...keyed per 4-tuple **`(holder_name, service_type, label, source_name)`**..."
+  d20-dec9-migration-distinct-label-pos-1-admit: mode=stage fencing_statement=False holder_assent=False dest_accept_stmt=False -> reaches proof (d): False; expected ADMIT/None
+  d20-dec9-migration-same-label-stale-pos-refuse: mode=activate fencing_statement=False holder_assent=False dest_accept_stmt=False -> reaches proof (d): False; expected REFUSE/SERVICE_MIGRATION_INVALID
+(c) framework-assent T_ref fallback
+  [spec/SPEC-05-contracts-and-credentials.md:46] "...for a framework contract, using `framework_anchor_txid` when `0x07`-anchored, else falling back to the bound child contract's `contract_anchor_txid`..."
+  [spec/SPEC-05-contracts-and-credentials.md:53] "...For live **unanchored** contracts (`anchor_height == None`..."
+  T_ref(child 0x07 block_time)=1795219490 decision_now=1795220010 framework_anchor_txid present=False
+  (party_id, passes with fallback T_ref, passes as live-unanchored): [('client-1', True, True), ('worker-1', True, True)] -> vector ADMIT
+(d) '#' ban on HttpsUri/RelayUri
+  [spec/SPEC-01-wire-and-crypto.md:233] "...`#` fragments (alongside userinfo `@`, whitespace, control characters, and `\`) on closed `HttpsUri` and `RelayUri` fields are rejected at **Step 8 (`WIRE_MEMBER`)**..."
+  d21-fix31-wire-uri-fragment-wire-member (seallink-manifest/1) schema errors WITH "#": ["<root>: Additional properties are not allowed ('genesis', 'profile_uri' were unexpected)"]
+  same object with the fragment removed                     : ["<root>: Additional properties are not allowed ('genesis', 'profile_uri' were unexpected)"]
+  https/wss strings containing "#" across vectors/*.json: [('security-conformance.json', '"https://alice.example.org/profile#frag"')]
+RESULT: CONFIRMED still undiscriminated on draft.22: ['a', 'c', 'd'] (a = migration watermark label component, c = framework T_ref fallback, d = HttpsUri/RelayUri "#" ban)
+exit=0
+=== poc_r21_statement_order.py
+(1) draft.22 SPEC-03 stage order and code:
+  [spec/SPEC-03-identity-and-custody.md:102] "...`verify_statement` evaluates checks in exact stage order: (1) wire/schema (`SPEC-01 §7`); (2) `(network, genesis)` (`CHAIN_MISMATCH`), chain observation (`risk_class = 1`), journal continuity, and `[not_before, not_after)` (`INVOKE_TIME_INVALID`); (3) foreign verifier refusal on own-host-only kinds..."
+  [spec/SPEC-03-identity-and-custody.md:102] "...and own-host `host_id` binding (mandatory fail-closed on `root-cancel`, `DEVICE_UNAUTHORIZED`)..."
+  [spec/SPEC-03-identity-and-custody.md:102] "...or omitted `trust_root_pin` (`DEVICE_UNAUTHORIZED`), and `trust_root_pin != issuer` (`NAME_OWNER_MISMATCH`)..."
+  [spec/SPEC-03-identity-and-custody.md:102] "...(5) branch cryptographic authentication strictly **before** persisting any `0x0b` role closure, origin closure, `manifest-head`, or `statement-head`!..."
+(2) RUNNERS §3.3 verify_statement row:
+  [vectors/RUNNERS.md:166] foreign@50 < network/genesis@258: True; branch-auth@809 < local_host_id@1071: True; mismatched pin -> DEVICE_UNAUTHORIZED: True
+  [vectors/RUNNERS.md:158] "...*(Normative precedence: the owning `spec/SPEC-*.md` and `profiles/PROFILE-*.md` sections are authoritative over this summary table.)*..."
+  RUNNERS-vs-SPEC divergences: ['a: foreign before CHAIN_MISMATCH', 'b: local_host_id after branch auth', 'c: mismatched pin -> DEVICE_UNAUTHORIZED']
+(3) vectors that would discriminate a/b/c:
+  discriminating vectors: none (canonical rows consistent with both orders)
+(4) stage of the live 0x0b / durable role-closure check:
+  0x0b/CRED_ISSUER_CLOSED evaluation placed in the 5-stage list (beyond "before persisting"): False
+  d21-fix24-preauth-statement-zero-journal-writes-refuse/preauth-forged-stmt-0b: BIP-340 SignatureSet self-consistent=False (False => decided at SPEC-01 §7 Step 9b, never reaches the 0x0b check)
+  wire-valid stranger-signed statement vectors (the case that would pin the 0x0b-vs-auth stage): none
+RESULT: CONFIRMED SPEC-03 now orders verify_statement (draft.21 gaps closed) but RUNNERS §3.3 diverges on 3 points (a: foreign before CHAIN_MISMATCH; b: local_host_id after branch auth; c: mismatched pin -> DEVICE_UNAUTHORIZED), no vector discriminates them, and the 0x0b check stage vs branch auth is still unstated
+exit=0
+=== poc_open_token_adoption_implicit.py
+Normative text:
+  [spec/SPEC-06-grants-and-delegation.md:187] "...mints a **32-byte CSPRNG bearer token encoded as strictly 64 lowercase hexadecimal ASCII characters..."
+  [spec/SPEC-06-grants-and-delegation.md:187] "...and returns `bearer_token = token` once..."
+  [spec/SPEC-06-grants-and-delegation.md:182] "...Optional caller-supplied `bearer_token` format (`op ∈ {"open", "extend"}`..."
+  op="open" bullet (line 187) mentions a caller-supplied token: no
+  RUNNERS §4.6 session_lifecycle row documents step field `bearer_token`: False
+  runner-contract SessionLifecycleStep has property bearer_token: True {"type": "string"}
+  bearer_session steps using the literal token supplied at op="open": 40; of which want ADMIT: 14 (cases: 11)
+    e.g. d10-b2-bearer-depth2-stop-coin-spent-refuse
+    e.g. d10-h10-bearer-missing-contract-and-expired-window-refuse
+    e.g. d10-h9-bearer-args-schema-and-seconds-clock-regression-refuse
+    e.g. d10-m10-bearer-multi-cap-debits-only-matched-cap-admit
+    e.g. d21-fix28-bearer-agent-brief-tool-raw-bindings-refuse
+    e.g. d7-bnd-6b-session-open-and-bearer-all-boundaries-admit
+RESULT: CONFIRMED 14 ADMIT bearer steps (in 11 cases) need open-time adoption of the caller-supplied bearer_token, which SPEC-06 §5 op="open" ("mints a 32-byte CSPRNG bearer token") never states; RUNNERS §4.6 omits the step field
+exit=0
+=== poc_r21_extend_token_rotation.py
+Normative text (draft.22):
+  [spec/SPEC-06-grants-and-delegation.md:182] "...Optional caller-supplied `bearer_token` format (`op ∈ {"open", "extend"}`, strictly 64 lowercase hex..."
+  [spec/SPEC-06-grants-and-delegation.md:188] "...optionally rotates `bearer_token` (when an explicit 64-lowercase-hex `bearer_token` is supplied on `extend`, computes the new `token_sha256 = SHA256(UTF8(bearer_token))`, atomically records it on the `session-state` entry, and permanently retires the prior `token_sha256` -> `SESSION_INVALID`)..."
+  [spec/SPEC-06-grants-and-delegation.md:188] "...Any superseded `token_sha256` MUST be permanently rejected (`SESSION_INVALID`)..."
+  [spec/SPEC-06-grants-and-delegation.md:190] "...compares `SHA256(UTF8(token))` in constant time (permanently rejecting any closed or superseded `token_sha256` -> `SESSION_INVALID`)..."
+case d21-fix24-session-extend-rotated-token-superseded-refuse: runner=session_lifecycle steps=[('session_open', 'open', 'open'), ('session_open', 'extend', 'extend-rotate-tok'), ('bearer_session', None, 'stale-tok1-refuse'), ('bearer_session', None, 'new-tok2-admit')]
+  text-derived bearer steps under "open adopts caller token": [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)]
+  text-derived bearer steps under "open mints fresh CSPRNG token": [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)]
+  vector bearer steps                         : [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)]
+RESULT: NOT-CONFIRMED draft.22 SPEC-06 §5 now defines extend-time rotation; text-derived steps [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)] == vector [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)] (BLK-3 fixed)
+exit=1
+=== poc_r21_root_cancel_local_context.py
+Normative text (draft.22):
+  [spec/SPEC-03-identity-and-custody.md:196] "...`subject.host_id == local_host_id`, and `subject.override_id == pending_override.override_id`, failing closed **`DEVICE_UNAUTHORIZED`**..."
+  [spec/SPEC-03-identity-and-custody.md:196] "...or omitted/mismatched `local_host_id` (`subject.host_id != local_host_id`)..."
+  [spec/SPEC-03-identity-and-custody.md:196] "...**`MANIFEST_MISMATCH`** on omitted or mismatched `pending_override`..."
+  RUNNERS §4.2 statement row lists local_host_id: True | pending_override: True | expected_host_id: False
+root-cancel statement vectors: 9; vectors still using undocumented expected_host_id: 0
+  d21-fix19-root-cancel-admit: local_host_id='id/station-a' pending_override=yes device_proof=no -> ADMIT/None
+  d21-fix19-root-cancel-device-key-refuse: local_host_id='id/station-a' pending_override=yes device_proof=yes -> REFUSE/DEVICE_UNAUTHORIZED
+  d21-fix28-stmt-override-cancel-ok-before-eff: local_host_id='id/station-a' pending_override=yes device_proof=no -> ADMIT/None
+  d21-fix28-stmt-override-cancel-neg-start: local_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/MANIFEST_MISMATCH
+  d21-fix28-stmt-override-cancel-bad-ov-id: local_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/MANIFEST_MISMATCH
+  d21-fix28-stmt-override-cancel-bad-host-id: local_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/MANIFEST_MISMATCH
+  d21-fix28-stmt-override-cancel-bad-eff-h: local_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/MANIFEST_MISMATCH
+  d21-fix28-stmt-override-cancel-exact-eff-h: local_host_id='id/station-a' pending_override=yes device_proof=no -> REFUSE/INVOKE_TIME_INVALID
+  d22-fix08-root-cancel-wrong-local-host-refuse: local_host_id='id/station-other' pending_override=yes device_proof=no -> REFUSE/DEVICE_UNAUTHORIZED
+d21-fix19-root-cancel-admit now carries: ['chain', 'local_host_id', 'pending_override', 'statement', 'trust_root_pin']
+RESULT: NOT-CONFIRMED every root-cancel ADMIT vector now carries a matching local_host_id + pending_override; expected_host_id unused; RUNNERS documents both inputs (BLK-4 fixed)
+exit=1
+=== poc_r21_auth_nonce_replay_order.py
+Normative text (draft.22):
+  [spec/SPEC-03-identity-and-custody.md:178] "...evaluated strictly BEFORE `[issued_at, expires_at)` expiry so unknown or already-used auth nonces deterministically refuse **`AUTH_CHALLENGE_INVALID`**, NOT `INVOKE_REPLAY`..."
+  [spec/SPEC-03-identity-and-custody.md:181] "...unknown, cross-purpose, or mismatched `nonce`, or `expires_at <= issued_at`, MUST refuse **`AUTH_CHALLENGE_INVALID`**..."
+  [vectors/RUNNERS.md:164] "...unknown or already-used `purpose`-scoped nonce / `expires_at > issued_at` (`AUTH_CHALLENGE_INVALID`, BEFORE expiry)..."
+  RUNNERS §3.3 auth row still contains an INVOKE_REPLAY stage: False
+  step auth_upgrade:au-exact-depth-6-admit nonce=99ce9e966c40 iat=1795220010 exp=1795220070 now=1795220010 want=ADMIT/None entries_delta=2
+  step replay_restart:au-restart nonce= iat=None exp=None now=None want=None/None entries_delta=None
+  step auth_upgrade:au-nonce-replay-refuse nonce=99ce9e966c40 iat=1795220010 exp=1795220070 now=1795220010 want=REFUSE/AUTH_CHALLENGE_INVALID entries_delta=0
+  replay step refusal(s): {'AUTH_CHALLENGE_INVALID'} | auth vectors expecting INVOKE_REPLAY anywhere: none
+RESULT: NOT-CONFIRMED SPEC-03 §5 and RUNNERS §3.3 now both put reused/unknown nonces at AUTH_CHALLENGE_INVALID before expiry; no auth vector expects INVOKE_REPLAY (M-13 fixed)
+exit=1
+=== poc_r21_witness_ahead_code.py
+Normative text (draft.22):
+  [spec/SPEC-06-grants-and-delegation.md:213] "...refusing **`JOURNAL_FENCED`** if another replica holds a newer `write_token` OR if the external CAS witness's `pos` has already advanced ahead of local `store.pos` during `append` (concurrent replica advance, even under the same `write_token`..."
+  [spec/SPEC-06-grants-and-delegation.md:215] "...(4) on external CAS witness checks, if the external CAS witness `pos` is strictly ahead of local `store.pos` (concurrent replica advance) -> `JOURNAL_FENCED`..."
+  [vectors/RUNNERS.md:111] "...external CAS witness ahead of local `store.pos` during `append` (concurrent replica advance, even with identical `write_token`) -> **`JOURNAL_FENCED`**..."
+  [vectors/RUNNERS.md:112] "...`"drift"`: local continuity / commitment mismatch detected by `check_continuity()` or non-CAS witness disagreement -> **`JOURNAL_LOST`**..."
+  d19-mc1-cas-ew-pos-ahead : store.pos=0 external_witness.pos=1 token=1 -> text JOURNAL_FENCED, vector JOURNAL_FENCED
+  d19-mc1-jcf-noew-pos-mismatch: store.pos=1 external_witness=None witness_pos=2 -> text JOURNAL_LOST, vector JOURNAL_LOST
+RESULT: NOT-CONFIRMED draft.22 SPEC-06 §6(2)/(4) and RUNNERS write_race now distinguish external-CAS-ahead (FENCED) from non-CAS drift (LOST); both probes derive (M-14 fixed)
+exit=1
+=== poc_r21_statement_trust_root_pin_code.py
+Normative text (draft.22):
+  [spec/SPEC-03-identity-and-custody.md:102] "...or omitted `trust_root_pin` (`DEVICE_UNAUTHORIZED`), and `trust_root_pin != issuer` (`NAME_OWNER_MISMATCH`)..."
+  [spec/SPEC-03-identity-and-custody.md:102] "...requiring non-null local `trust_root_pin` matching `issuer` -> `DEVICE_UNAUTHORIZED` if omitted, `NAME_OWNER_MISMATCH` if mismatched..."
+  [vectors/RUNNERS.md:166] "...mandatory `trust_root_pin` when `device_proof` present (`DEVICE_UNAUTHORIZED` on missing/mismatched pin)..."
+d21-fix28-stmt-junk-device-proof-non-fido2-ep-refuse: device_proof={} trust_root_pin present=False expected_policy present=True -> REFUSE/DEVICE_UNAUTHORIZED
+RESULT: NOT-CONFIRMED SPEC-03 §3.1 stage (4) now attaches DEVICE_UNAUTHORIZED to an omitted trust_root_pin (and to device_proof on a non-FIDO2 expected_policy); vector DEVICE_UNAUTHORIZED derives (E3-08 fixed; RUNNERS still says DEVICE_UNAUTHORIZED for a MISMATCHED pin where SPEC says NAME_OWNER_MISMATCH, see poc_r21_statement_order.py)
+exit=1
+=== poc_r21_extend_opener_seal_order.py
+Normative text (draft.22):
+  [spec/SPEC-06-grants-and-delegation.md:185] "...verify pinned **`existing.opener_auth_seal`** (and `existing.member_entry_seal` when present) against `FencedJournal` closures and live `ChainView` **strictly BEFORE** re-checking the backing grant..."
+  [spec/SPEC-06-grants-and-delegation.md:185] "...(if closed or spent, durably persist a `SEAL_SPENT` closure and return operational refusal **`SESSION_INVALID`**..."
+  [spec/SPEC-06-grants-and-delegation.md:190] "...(any mempool/confirmed spend or persisted closure MUST immediately persist a durable `SEAL_SPENT` closure and refuse `SESSION_INVALID`!)..."
+  extend step ('d7-obj-session-open-full-lifecycle-admit', 'extend', True, False, False, ('ADMIT', None))
+  extend step ('d8-2a-session-use-durable-restart-and-non-widening-extend', 'extend-widen-refuse', True, False, False, ('REFUSE', 'SESSION_INVALID'))
+  extend step ('d17-mut-session-extend-exp-minus1-admit', 'extend', True, False, False, ('ADMIT', None))
+  extend step ('d17-mut-session-extend-exp-exact-refuse', 'extend', True, False, False, ('REFUSE', 'SESSION_INVALID'))
+  extend step ('d20-fix13-session-extend-revoked-opener-auth-seal-refuse', 'extend-dev-b-after-a-spent-refuse', False, True, False, ('REFUSE', 'SESSION_INVALID'))
+  extend step ('d21-fix24-session-extend-revoked-opener-seal-before-grant-refuse', 'extend-revoked-opener-seal', False, True, True, ('REFUSE', 'SESSION_INVALID'))
+  extend step ('d21-fix24-session-extend-rotated-token-superseded-refuse', 'extend-rotate-tok', True, False, False, ('ADMIT', None))
+  extend step ('d21-fix28-bnd-session-extend-at-exact-exp-and-closure-refuse', 'extend-exact-exp', False, False, False, ('REFUSE', 'SESSION_INVALID'))
+  extend step ('d21-fix28-session-extend-journal-closure-opener-seal-refuse', 'extend-persists-opener-seal-closure', False, True, False, ('REFUSE', 'SESSION_INVALID'))
+  extend step ('d21-fix28-session-extend-journal-closure-opener-seal-refuse', 'extend-hits-durable-closure-on-unspent-chain', False, False, False, ('REFUSE', 'SESSION_INVALID'))
+  discriminating extend steps (distinct extender seal + spent opener seal + invalid grant -> SESSION_INVALID): [('d21-fix24-session-extend-revoked-opener-seal-before-grant-refuse', 'extend-revoked-opener-seal', False, True, True, ('REFUSE', 'SESSION_INVALID'))]
+  extend-path durability demonstrated (later step, opener seal unspent on chain, still refused): [('d21-fix28-session-extend-journal-closure-opener-seal-refuse', 'extend-hits-durable-closure-on-unspent-chain')]
+  per-use refusals on a spent opener seal: [('d19-dec8c-bearer-session-opener-auth-seal-spent-refuse', 'use-after-opener-auth-seal-spent')]
+  per-use durability demonstrated (later step on an unspent chain still refused / reopen SEAL_SPENT): none
+RESULT: NOT-CONFIRMED 1 extend step(s) now discriminate the opener-seal-before-grant order (M-10 extend item fixed); extend-path closure durability shown by 1 step(s), per-use durability by 0
+exit=1
+=== poc_r21_migration_watermark.py
+Normative text:
+  [spec/SPEC-07-services-and-portability.md:39] "...ALL 4 mandatory proofs evaluated in exact order `(a) -> (b) -> (c) -> (d)`..."
+  [spec/SPEC-07-services-and-portability.md:43] "...strictly monotonic `source_journal_pos` keyed per 4-tuple **`(holder_name, service_type, label, source_name)`**..."
+migration invocations reaching proof (d): 65
+  vectors where "4-tuple (holder, service_type, label, source_name)" and "3-tuple (holder, service_type, label)" disagree: 4
+      ('d22-fix19-migration-aba-activate-return-admit', 'pass(d)', 'REFUSE/SERVICE_MIGRATION_INVALID', ('ADMIT', None))
+      ('d22-fix19-migration-fence-wrong-kind-refuse', 'pass(d)', 'REFUSE/SERVICE_MIGRATION_INVALID', ('REFUSE', 'SERVICE_MIGRATION_INVALID'))
+      ('d22-fix19-migration-fence-wrong-issuer-refuse', 'pass(d)', 'REFUSE/SERVICE_MIGRATION_INVALID', ('REFUSE', 'SERVICE_MIGRATION_INVALID'))
+      ('d22-fix19-migration-fence-propagate-manifest-rollback-refuse', 'pass(d)', 'REFUSE/SERVICE_MIGRATION_INVALID', ('REFUSE', 'MANIFEST_ROLLBACK'))
+  vectors where "4-tuple (holder, service_type, label, source_name)" and "3-tuple w/o label (holder, service_type, source_name)" disagree: 0
+  vectors where "4-tuple (holder, service_type, label, source_name)" and "2-tuple (holder, source_name)" disagree: 0
+RESULT: NOT-CONFIRMED 4 vector(s) now discriminate source_name (4- vs 3-tuple) (M-10 watermark item fixed); label component discriminated by 0
+exit=1
+=== poc_r21_journalseed_contract.py
+RUNNERS §2.2 (draft.22):
+  [vectors/RUNNERS.md:98] "...`sessions`: map keyed strictly by **`SHA256(UTF8(token))` (`Hex64`)** -> `SessionSeed`..."
+  [vectors/RUNNERS.md:95] "...`auth_nonces`: map keyed strictly by **bare `Hex64` nonce** -> `AuthNonceSeed`..."
+  [vectors/RUNNERS.md:96] "...`quotas_used`: **array** of `QuotaUsedEntry`..."
+  [vectors/RUNNERS.md:99] "...`manifest_heads`: **array** of `ManifestHeadSeed`..."
+  [vectors/RUNNERS.md:94] "...`nonces`: map `{ "<scope>": Hex64 }`..."
+  [vectors/RUNNERS.md:93] "...map keyed by canonical closure key (`"<subject_kind>|<id_fields>"`) OR bare shorthand (`"<txid>:<vout>"`, `"<grant_id>"`, `"<grant_id>:<row_ord>"`, `"role-..."`, `"log:<hex64>"`..."
+  [vectors/RUNNERS.md:93] "...loaders index BOTH the map key and the canonical `_closure_subject_key(subject, cause)`..."
+JournalSeeds found: 1024; failing the closed JournalSeed schema: 0
+closure seeds without `subject` relying on the Hex64[:uint] shorthand (txid:vout vs grant_id:row_ord share one syntax):
+    ('branch-inv-journal-row-stopped-closure', '71b39974d444ed1911bf..1:1', 'GRANT_ROW_STOPPED')
+    ('branch-inv-journal-seal-spent-closure', '13ba8c1099dcd48c609c..f:0', 'SEAL_SPENT')
+    ('branch-bearer-session-grant-closed', '9b4f83b248ee987e893a..faa', 'SEAL_SPENT')
+    ('d7-6b-session-open-closed-grant-refuse', '6a165d3b751bdef775cf..844', 'SEAL_SPENT')
+    ('matrix:GRANT_CLOSED', '492b5584a40193172834..eed', 'SEAL_SPENT')
+RESULT: NOT-CONFIRMED all 1024 JournalSeeds validate against the closed JournalSeed schema and RUNNERS §2.2 now matches it (E3-03 fixed); residual: 5 subject-less closure seeds rely on an ambiguous shorthand and the canonical closure-key grammar / `_closure_subject_key` is undefined (RUNNERS:93)
+exit=1
+=== poc_stopcoin_notary_control.py
+(1) normative stop-coin checks:
+  [spec/SPEC-06-grants-and-delegation.md:120] "...`"optional_stop"`: range specifies confirmed stop coins (`stop_txid`, `stop_first`, `stop_script_policy`) controlled by a pinned notary (`notary_name` + `notaries[]`), evaluated at depth `>= max(root_grant.min_depth, operator_min_depth)`..."
+  [spec/SPEC-06-grants-and-delegation.md:158] "...stop coin live at `>= max(root.min_depth, operator_min_depth)` (`SEAL_UNAVAILABLE` / `GRANT_ROW_STOPPED`)..."
+  [spec/SPEC-06-grants-and-delegation.md:192] "...verify parent live seal, height/calendar window, anchor, live `stop_outpoint`..."
+  [spec/SPEC-02-ledger-and-names.md:292] "...Every standard revocable seal (grant seal, contract seal, credential seal, active guardian slot seal, device seal, member seal, auth seal, row stop coin) follows this deterministic state table..."
+  [spec/SPEC-02-ledger-and-names.md:296] "...Creation tx confirmed at `>= effective_depth`, trailing script matches compiled `ScriptPolicy`, UTXO unspent at tip and no valid spend in mempool...."
+  corpus lines binding a stop key to the notary's link.notary / owner_policy / key: none
+(2) key-role separation (registry/key-roles.json):
+  notary    : scheme='BIP-340 Schnorr' encoding=xonly_64hex published_in='Name value link.notary (direct x-only pubkey or ThresholdPolicy SHA-256 pin)' allowed=['seallink-notary/1', 'seallink-log-checkpoint/1', 'seallink-log-revocation/1', 'seallink-log-reinstatement/1'] forbidden=['seallink-grant/1', 'seallink-credential/1', 'seallink-release/1', 'chain_transactions', 'seallink-auth-challenge/1'] derivation='Dedicated isolated key outside wallet accounts for any attestor, auditor, notary, or contract arbiter (native BIP-340 HSM or enclave; never HashiCorp Vault Transit)'
+  name_owner: scheme='ECDSA (P2WPKH / P2WSH SIGHASH_ALL)' encoding=compressed_66hex published_in='Namecoin name UTXO ScriptPolicy' allowed=['OP_NAME_NEW', 'OP_NAME_FIRSTUPDATE', 'OP_NAME_UPDATE', 'KEY_COMPROMISE_BREAK (0x0b)', 'RECOVERY_CANCEL (0x10)', 'VOLUNTARY_REBIND (0x13)'] forbidden=['seallink-grant/1', 'seallink-auth-challenge/1', 'messaging', 'ordinary_fee_funding'] derivation="Separate cold seed, m/84'/7'/0'/0/i (fresh key per name or per multisig participant)"
+  stop_coin : scheme='ECDSA (P2WPKH SIGHASH_ALL)' encoding=compressed_66hex published_in='Parent seallink-grant/1 delegate.groups[].ranges[].stop_script_policy' allowed=['Notary per-row termination for cause'] forbidden=['seallink-grant/1', 'seallink-notary/1'] derivation="Notary-owned dynamic account >= 10'"
+  a "stop key == link.notary / owner key" check would contradict the registry: True
+(3) fixture evaluation:
+  notary_mode=optional_stop notary_name=id/notary-1 notaries=['id/notary-1']
+  stop outpoint=(e25ce5c5e9a0dd5a..,0) stop key=0385f36ffd93f144e6.. notary owner key=02455b61656f56cba4.. required_depth=1
+  id/notary-1 link.notary (x-only, BIP-340) = 2698431883e406dd52.. vs stop key x-coord 85f36ffd93f144e641..
+  step 0 open-d2: stop coin state (SPEC-02 §6.1) = unspent; vector want ADMIT/None
+  step 1 unspent-stop-admit: stop coin state (SPEC-02 §6.1) = unspent; vector want ADMIT/None
+  step 2 stop-spent: stop coin state (SPEC-02 §6.1) = revoked; vector want REFUSE/SESSION_INVALID
+RESULT: NOT-CONFIRMED hypothesis NOT supported: the corpus defines no notary-control check for stop keys (only SPEC-06 Step 9 / §5.2 liveness via the SPEC-02 §6.1 table), such a check would contradict registry/key-roles.json role separation, and the fixture stop coin is unspent at depth with a matching P2WPKH script at open-d2 -> canonical open-d2 ADMIT (and stop-spent SESSION_INVALID) is derivable
+exit=1
+=== verify_clean_checks.py
+  [spec/SPEC-03-identity-and-custody.md:193] "...(1) `config_stmt.payload.issuer == trust_root_pin` [`NAME_OWNER_MISMATCH`], (2) `config_stmt.payload.subject.host_id == cmd.payload.target_executor` [`DEVICE_UNAUTHORIZED`]..."
+PASS C1 policy-apply: RUNNERS/SPEC code parity=True; d22-fix19-policy-apply-paired-wrong-issuer-refuse: defects=['issuer'] -> NAME_OWNER_MISMATCH (vector NAME_OWNER_MISMATCH, sigs ok=True); d22-fix19-policy-apply-paired-wrong-host-refuse: defects=['host'] -> DEVICE_UNAUTHORIZED (vector DEVICE_UNAUTHORIZED, sigs ok=True); d22-fix19-policy-apply-paired-bad-digest-refuse: defects=['digest'] -> MANIFEST_MISMATCH (vector MANIFEST_MISMATCH, sigs ok=True)
+PASS C2 D22-FIX-05 auth-challenge vector: signature valid=True; entry.key != auth_pubkey; want AUTH_KEY_UNPINNED, deltas 0/0
+PASS C3 session-open order samples: missing proof_path grants=1 -> SESSION_INVALID; now==not_after_unix=1795220110 and exp>1795220110 -> GRANT_WINDOW_CLOSED
+PASS C4 commit_edge single-use entry count: d8-r3-b2-single-use-unified-one-entry-terminal-and-restart-replay: mail/read mailbox:id/alice:work single_use quota-free=True self_hosted=False expect_total_entries=3; d9-m3-single-use-self-contained-restart-commit-admit: mail/read mailbox:id/alice:work single_use quota-free=True self_hosted=False expect_total_entries=3; d9-m3-single-use-auto-derived-use-txid-admit: mail/read mailbox:id/alice:work single_use quota-free=True self_hosted=False expect_total_entries=3
+PASS C5 d22 migration watermark vectors: d22-fix19-migration-aba-activate-return-admit: source=id/host-b pos=5 watermarks=[('id/host-a', 20)] -> pass(d) (vector ADMIT); d22-fix19-migration-same-source-lower-pos-activate-refuse: source=id/host-a pos=19 watermarks=[('id/host-a', 20)] -> REFUSE (vector REFUSE)
+PASS C6 trace-03 step-4 discriminates Step 5.5 before 5.6: same payload (same invocation_id, cached receipt exists), wire-valid signature by a non-recipient key -> Step 5.5 WIRE_SIGNATURE precedes Step 5.6 cached-receipt ADMIT
+RESULT: CONFIRMED 6/6 verified-clean checks hold
+exit=0

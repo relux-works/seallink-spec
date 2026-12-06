@@ -1,0 +1,19 @@
+extract_log_cases                        exit=0    2s  
+run_rfc9162_primitives                   exit=0    0s  SUMMARY: SPEC+RFC 15/15 consistency rows; LITERAL-v 11/15; RFC6962 14/15; primitives 8/8 PASS
+inventory_catchup_sites                  exit=0    2s  
+inventory_tea_cases                      exit=0    1s  
+eval_catchup_proofs                      exit=0    1s  SUMMARY: 66 proofs evaluated; 47 inside REFUSE vectors (8 fail cryptographically under their own declared sizes); binding-discriminating REFUSE proofs
+derive_reorg_cases                       exit=0   10s  SUMMARY: 34/34 stateful jump/reorg vectors derived from SPEC-05 text alone match the expected outcome
+derive_tea_cases                         exit=0    8s  SUMMARY: 25/25 d22-fix04 + d19-mc5-pred-tea TEA log_checkpoint vectors derived from SPEC-05 text match
+derive_tea_cases --all                   exit=0   11s  SUMMARY: 39/39 cold TEA log_checkpoint vectors derived from SPEC-05 text match
+check_runner_input_parity                exit=0    3s  RESULT-LINE: 0 undocumented input keys across 6 log/ticket runners
+inventory_mode4_vout1                    exit=0    3s  
+poc_compact_tea_interior_bypass          exit=0    4s  RESULT: CONFIRMED -- with ancestor_log_ids omitted (schema-optional, SPEC-05:157) the text-prescribed freeze/closure lineage excludes interior L1, so 
+poc_tea_prefix_semantics                 exit=0    4s  RESULT: CONFIRMED -- text-consistent readings disagree on 2 protocol-reachable prefix shapes (V1; V2) and no vector pins them
+poc_rfc9162_rule_v_inverted              exit=0    1s  RESULT: CONFIRMED -- SPEC-05:195 rule (v) wording inverts RFC 9162 step 2/5: the literal reading accepts 0/780 honest proofs and fails 4 positive vect
+poc_catchup_negative_coverage            exit=0    1s  RESULT: CONFIRMED -- 0/47 REFUSE-vector proofs discriminate the size binding (an unbound verifier passes all vectors and admits the rewritten prefix) 
+poc_wire_budgets_d22                     exit=0   51s  RESULT: CONFIRMED -- 4 configuration(s) the draft.22 text says fit exceed 1,048,576 B and 1 zero-hop quorum configuration(s) exceed it with no applica
+poc_superfluous_proof_ambiguity          exit=0    2s  RESULT: CONFIRMED -- a superfluous head_consistency_proof (m == 0) is ADMIT under :196 and REFUSE under :195(i)/:197 symmetry; unpinned by vectors
+poc_tea_coverage_gaps                    exit=0    2s  RESULT: CONFIRMED -- 0/71 tickets configure a Gatekeeper TEA, ancestor_log_ids is exercised only by ['log_checkpoint'], and 4/5 ancestor invariants ha
+poc_mode4_vout1_unpinned                 exit=0    2s  RESULT: CONFIRMED -- 0 structured Mode 4 vectors carry an illegal vout 1 (seq==1 or continuation, nonterm/handover/EOL); only 1 raw-hex vector(s) pin 
+poc_editorial_residuals                  exit=0    0s  RESULT: CONFIRMED -- 5/5 editorial residuals present

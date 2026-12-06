@@ -1,0 +1,8 @@
+a. RUNNERS §5.1 lists rfc9162_consistency_proofs[] at top level AND as an artifact_and_log_primitives sub-section: True; sub-section present in data: False
+b. orig-disposer-rotation-forbids-retain-active: with prev_roster -> CHAIN_SCRIPT_UNSUPPORTED; guardian_policy only (as RUNNERS describes) -> PASS; expected CHAIN_SCRIPT_UNSUPPORTED; 'prev_roster' mentioned in RUNNERS: False
+c. tea-missing-seq-terminal-root-log-id (/$defs/TrustedEpochAnchor): SPEC-01 §7 pipeline -> WIRE_TYPE; direct `schema` pointer validation -> WIRE_MEMBER
+c. trusted-origin-issuer-pin-extra-owner-policy (/$defs/TrustedOriginIssuerPin): SPEC-01 §7 pipeline -> WIRE_TYPE; direct `schema` pointer validation -> WIRE_MEMBER
+c. log-ctx-smuggled-trusted-epoch-anchor (/$defs/LogCtx): SPEC-01 §7 pipeline -> WIRE_TYPE; direct `schema` pointer validation -> WIRE_MEMBER
+c. actor-registration-pin-extra-owner-policy (/$defs/ActorRegistrationPin): SPEC-01 §7 pipeline -> WIRE_TYPE; direct `schema` pointer validation -> WIRE_MEMBER
+c. name-history-cursor-missing-entries-seen (/$defs/NameHistoryCursor): SPEC-01 §7 pipeline -> WIRE_TYPE; direct `schema` pointer validation -> WIRE_MEMBER
+RESULT: CONFIRMED -- RUNNERS §5.1/§5.3 omit/misstate inputs the expected rows depend on (a, b, c)

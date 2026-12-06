@@ -1,0 +1,9 @@
+== MultiStepJournalStep   props=93  with-description=0   used=55  used-but-never-named-in-prose=2 [('expect_closures_delta', 27), ('expect_entries_delta', 31)]
+== SessionLifecycleStep   props=32  with-description=0   used=27  used-but-never-named-in-prose=0 []
+== SiblingRowStep         props=9   with-description=0   used=8   used-but-never-named-in-prose=0 []
+== RestartStep            props=15  with-description=0   used=13  used-but-never-named-in-prose=0 []
+== ExtraCommitSpec        props=11  with-description=0   used=8   used-but-never-named-in-prose=2 [('expect_pos', 3), ('restart_before', 2)]
+   multi_step_journal kind=manifest        (no runner of that name) uses {'chain': 14, 'expected_owner_policy': 10, 'expected_registration': 10, 'manifests': 14, 'name': 14, 'expect_entries_delta': 2}
+   multi_step_journal kind=record_closure  (no runner of that name) uses {'cause': 6, 'expect_entries_delta': 6, 'observed_at': 6, 'observed_height': 6, 'subject': 6}
+   multi_step_journal kind=replay_restart  (no runner of that name) uses {}
+RESULT: CONFIRMED 3 verdict-relevant step assertion members are used by vectors but named nowhere in prose: [('MultiStepJournalStep', 'expect_closures_delta', 27), ('MultiStepJournalStep', 'expect_entries_delta', 31), ('ExtraCommitSpec', 'expect_pos', 3)]

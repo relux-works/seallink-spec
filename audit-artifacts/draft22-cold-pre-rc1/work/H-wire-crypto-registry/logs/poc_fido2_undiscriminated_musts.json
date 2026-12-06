@@ -1,0 +1,254 @@
+{
+ "case_level_survivors": [
+  "challenge"
+ ],
+ "entries": 116,
+ "rows": {
+  "AT": {
+   "entries_changed": 1,
+   "examples": [
+    "security-conformance.json#d16-b02-fido2-authdata-at1-refuse"
+   ],
+   "killing_cases": [
+    [
+     "d16-b02-fido2-authdata-at1-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "authenticator_data[32] & 0x40 == 0x00"
+  },
+  "CBOR": {
+   "entries_changed": 18,
+   "examples": [
+    "security-conformance.json#d16-b02-fido2-authdata-ed1-nonmap-cbor-refuse",
+    "security-conformance.json#d16-b02-fido2-authdata-ed1-trailing-garbage-refuse",
+    "security-conformance.json#d17-h12-fido2-cbor-depth-17-refuse"
+   ],
+   "rule": "ED == 1 => exactly one deterministic RFC 8949 §4.2.1 map (whole check)"
+  },
+  "CBOR-bignum": {
+   "entries_changed": 0,
+   "examples": [],
+   "rule": "RFC 8949 §4.2.1 preferred serialization of tag-2/3 bignums (incl. d18-m01 intent)"
+  },
+  "ED0-trailing": {
+   "entries_changed": 1,
+   "examples": [
+    "security-conformance.json#d16-b02-fido2-authdata-ed0-trailing-refuse"
+   ],
+   "killing_cases": [
+    [
+     "d16-b02-fido2-authdata-ed0-trailing-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "ED == 0 => len(authenticator_data) == 37"
+  },
+  "UP": {
+   "entries_changed": 1,
+   "examples": [
+    "security-conformance.json#d15-hw-statement-fido2-up-unmet-refuse"
+   ],
+   "killing_cases": [
+    [
+     "d15-hw-statement-fido2-up-unmet-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "authenticator_data[32] & 0x01 == 0x01 (unconditional UP)"
+  },
+  "challenge": {
+   "entries_changed": 1,
+   "examples": [
+    "security-conformance.json#d17-mut-fido2-ip-rp-id-refuse"
+   ],
+   "killing_cases": [
+    [
+     "d17-mut-fido2-ip-rp-id-refuse",
+     "REFUSE",
+     "WIRE_MEMBER"
+    ]
+   ],
+   "rule": "clientData.challenge == base64url_nopad(digest)"
+  },
+  "crossOrigin": {
+   "entries_changed": 2,
+   "examples": [
+    "security-conformance.json#d16-b02-fido2-clientdata-crossorigin-true-refuse",
+    "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-cross-origin-true-refuse"
+   ],
+   "killing_cases": [
+    [
+     "d16-b02-fido2-clientdata-crossorigin-true-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-cross-origin-true-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "clientData.crossOrigin != true"
+  },
+  "ij-bom": {
+   "entries_changed": 2,
+   "examples": [
+    "security-conformance.json#d16-b02-fido2-clientdata-utf8-bom-refuse",
+    "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-bom-prefix-refuse"
+   ],
+   "killing_cases": [
+    [
+     "d16-b02-fido2-clientdata-utf8-bom-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-bom-prefix-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "clientDataJSON: no BOM"
+  },
+  "ij-depth": {
+   "entries_changed": 1,
+   "examples": [
+    "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-depth-17-refuse"
+   ],
+   "killing_cases": [
+    [
+     "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-depth-17-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "clientDataJSON: depth <= 16"
+  },
+  "ij-dup": {
+   "entries_changed": 2,
+   "examples": [
+    "security-conformance.json#d16-b02-fido2-clientdata-dup-key-refuse",
+    "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-duplicate-key-refuse"
+   ],
+   "killing_cases": [
+    [
+     "d16-b02-fido2-clientdata-dup-key-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-duplicate-key-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "clientDataJSON: no duplicate member names"
+  },
+  "ij-nonchar": {
+   "entries_changed": 0,
+   "examples": [],
+   "rule": "clientDataJSON: no Unicode noncharacters"
+  },
+  "ij-nonfinite": {
+   "entries_changed": 0,
+   "examples": [],
+   "rule": "clientDataJSON: no non-finite numbers / overflowed exponents (1e9999)"
+  },
+  "ij-root": {
+   "entries_changed": 0,
+   "examples": [],
+   "rule": "clientDataJSON: object root"
+  },
+  "ij-surrogate": {
+   "entries_changed": 1,
+   "examples": [
+    "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-unpaired-surrogate-refuse"
+   ],
+   "killing_cases": [
+    [
+     "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-unpaired-surrogate-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "clientDataJSON: no unpaired surrogates"
+  },
+  "ij-unsafe-int": {
+   "entries_changed": 1,
+   "examples": [
+    "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-unsafe-int-2p53-refuse"
+   ],
+   "killing_cases": [
+    [
+     "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-unsafe-int-2p53-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "clientDataJSON: integers within [-(2^53-1), 2^53-1]"
+  },
+  "origin": {
+   "entries_changed": 8,
+   "examples": [
+    "security-conformance.json#d16-b02-fido2-clientdata-origin-http-refuse",
+    "security-conformance.json#d16-b02-fido2-clientdata-origin-userinfo-refuse",
+    "security-conformance.json#d16-b02-fido2-clientdata-origin-path-refuse"
+   ],
+   "rule": "clientData.origin strict https://<host>[:port] bound to rp_id (or native allowlist)"
+  },
+  "rpIdHash": {
+   "entries_changed": 0,
+   "examples": [],
+   "rule": "authenticator_data[0:32] == SHA256(UTF8(rp_id))"
+  },
+  "topOrigin": {
+   "entries_changed": 2,
+   "examples": [
+    "security-conformance.json#d16-b02-fido2-clientdata-toporigin-present-refuse",
+    "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-top-origin-present-refuse"
+   ],
+   "killing_cases": [
+    [
+     "d16-b02-fido2-clientdata-toporigin-present-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "wire-jcs-and-hashes.json#fido2_wire_checks/clientdata-top-origin-present-refuse",
+     "REFUSE",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "rule": "clientData.topOrigin absent"
+  },
+  "type": {
+   "entries_changed": 0,
+   "examples": [],
+   "rule": "clientData.type == \"webauthn.get\""
+  }
+ },
+ "survivors": [
+  "rpIdHash",
+  "CBOR-bignum",
+  "ij-nonfinite",
+  "ij-nonchar",
+  "ij-root",
+  "type"
+ ],
+ "tamper_demo": {
+  "challenge_blind": [
+   "PASS",
+   "seallink-owner-command/1",
+   ""
+  ],
+  "full": [
+   "REFUSE",
+   "WIRE_SIGNATURE",
+   "bad signature"
+  ]
+ }
+}

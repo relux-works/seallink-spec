@@ -1,0 +1,7 @@
+artifact_ticket  documented=10 used=7 undocumented=[] unused-documented=['origin_bundle', 'origin_bundles_by_oid', 'trusted_epoch_anchor']
+credential       documented=17 used=15 undocumented=[] unused-documented=['issuer_origin_bundle', 'trusted_epoch_anchor']
+log_checkpoint   documented=30 used=28 undocumented=[] unused-documented=['origin_bundle', 'origin_bundles_by_oid']
+log_fraud        documented=13 used=9 undocumented=[] unused-documented=['origin_bundle', 'origin_bundles_by_oid', 'post_fraud_log_ctx', 'post_fraud_release']
+notary_act       documented=19 used=16 undocumented=[] unused-documented=['expected_log_id', 'heartbeat_max_blocks', 'origin_bundles_by_oid']
+release          documented=12 used=8 undocumented=[] unused-documented=['expected_log_id', 'origin_bundle', 'origin_bundles_by_oid', 'trusted_epoch_anchor']
+RESULT-LINE: 0 undocumented input keys across 6 log/ticket runners

@@ -1,0 +1,6 @@
+(a) schema description "in code": True
+(b) TrustedNotaryPin at PROFILE:39 without $defs: True
+(c) SPEC-05:141 "exempt ONLY" vs :176/PROFILE:35 frozen-head exemption: True
+(d) RUNNERS rfc9162_consistency_proofs[] listed at top level (line [269]) AND in composite (line [287]), data top-level only: True
+(e) "O(1) wire space" for maxItems 4096 list: True
+RESULT: CONFIRMED -- 5/5 editorial residuals present

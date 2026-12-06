@@ -1,0 +1,5 @@
+d19-mc1-inv-unbound-journal-ew-wrong-net | journal keys: ['external_witness', 'journal_id'] | expected: REFUSE CHAIN_MISMATCH
+   reference: published=('REFUSE', 'CHAIN_MISMATCH') | chain_scope=[main, genesis] (RUNNERS:91 default)=('REFUSE', 'JOURNAL_LOST') | chain_scope=null=('REFUSE', 'CHAIN_MISMATCH')
+d19-mc1-inv-unbound-journal-ew-wrong-gen | journal keys: ['external_witness', 'journal_id'] | expected: REFUSE CHAIN_MISMATCH
+   reference: published=('REFUSE', 'CHAIN_MISMATCH') | chain_scope=[main, genesis] (RUNNERS:91 default)=('REFUSE', 'JOURNAL_LOST') | chain_scope=null=('REFUSE', 'CHAIN_MISMATCH')
+RESULT: CONFIRMED the reference treats an omitted chain_scope as UNBOUND (null), contradicting the documented default (bound to the verifier scope); applying the documented default changes the first refusal

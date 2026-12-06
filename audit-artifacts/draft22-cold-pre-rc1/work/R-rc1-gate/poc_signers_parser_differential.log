@@ -1,0 +1,10 @@
+control_plain_shared         exit=1 :: ERROR: Go ('go-cleanroom@seallink.invalid') and Rust ('rust-cleanroom@seallink.invalid') implementer principals share an SSH public key in implementer
+A_wildcard                   exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroom@seal
+B_quoted_option_decoy        exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroom@seal
+C_cert_authority             exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroom@seal
+control_release_key_plain    exit=1 :: ERROR: conformance/implementer-signers MUST NOT reuse any SSH key from release ALLOWED_SIGNERS
+D_release_key_decoy          exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroom@seal
+ssh-keygen: Good "seallink-rc-attestation-v1" signature for go-cleanroom@seallink.invalid with ED25519 key SHA256:w1GBYQbH3lpRIuW9oR05p590I/LYc+KUnpop2e75z80
+ssh-keygen: Good "seallink-rc-attestation-v1" signature for rust-cleanroom@seallink.invalid with ED25519 key SHA256:w1GBYQbH3lpRIuW9oR05p590I/LYc+KUnpop2e75z80
+RESULT: CONFIRMED -- gate exits 0 when ONE ssh key attests go+rust (wildcard / quoted-option decoy / cert-authority) and when a release key attests rust (decoy); plain-listed controls are rejected
+exit=0

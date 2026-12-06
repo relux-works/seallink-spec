@@ -1,0 +1,64 @@
+== ChainView-shaped instances by path pattern ==
+    17  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object
+    75  refusal-coverage-matrix.json  case[*].inputs.chain
+     1  refusal-coverage-matrix.json  case[*].inputs.notary_act.payload
+     2  refusal-coverage-matrix.json  case[*].inputs.ticket.notarizations[].notary_act.payload
+     3  security-conformance.json  case[*].inputs.bundle.notary_act.payload
+  2196  security-conformance.json  case[*].inputs.chain
+     2  security-conformance.json  case[*].inputs.envelope.payload
+     5  security-conformance.json  case[*].inputs.extra_commits[].receipt_env.payload
+     1  security-conformance.json  case[*].inputs.journal.receipt_store.f0c90063a5f2b717c38ec1f141e3bccea8b4906b43e9fe63ad3828dbc539e5c8.payload
+    78  security-conformance.json  case[*].inputs.notary.payload
+     7  security-conformance.json  case[*].inputs.object.payload
+     1  security-conformance.json  case[*].inputs.post_fraud_ticket.notarizations[].notary_act.payload
+     7  security-conformance.json  case[*].inputs.post_restart_steps[].chain
+     4  security-conformance.json  case[*].inputs.pre_restart_steps[].chain
+     4  security-conformance.json  case[*].inputs.pre_restart_steps[].receipt_env.payload
+    38  security-conformance.json  case[*].inputs.receipt_env.payload
+     2  security-conformance.json  case[*].inputs.second_receipt_env.payload
+   249  security-conformance.json  case[*].inputs.steps[].chain
+    96  security-conformance.json  case[*].inputs.ticket.notarizations[].notary_act.payload
+     1  trace-01-mail-offline-revoke.json  $.initial_chain_state
+     1  trace-01-mail-offline-revoke.json  $.steps[].chain_patch
+     3  trace-01-mail-offline-revoke.json  $.steps[].receipt.object.payload
+     1  trace-02-guardian-succession-assent.json  $.chain_state
+     1  trace-02-guardian-succession-assent.json  $.name_recovery_positive_traces.branch_a_timely_0x10_cancel_restores_b1.chain_state
+     1  trace-02-guardian-succession-assent.json  $.name_recovery_positive_traces.branch_b_post_delay_recovery_promotes_b3.chain_state
+     1  trace-03-delegation-pool-single-use.json  $.child_1_trace.step_c_confirmed_execute.receipt.object.payload
+     1  trace-03-delegation-pool-single-use.json  $.confirm_use_tx_patch
+     1  trace-03-delegation-pool-single-use.json  $.initial_chain_state
+     1  trace-04-agent-guardian-intake.json  $.initial_chain_state
+     1  trace-04-agent-guardian-intake.json  $.steps[].chain_patch
+     1  trace-04-agent-guardian-intake.json  $.steps[].receipt.object.payload
+== ChainView-shaped instances missing ChainViewSnapshot-required keys ==
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('best_header_height',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('clock_watermark',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('in_ibd',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('node_reachable',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('observation_bracket',)
+     1  constraints-and-schemas.json  $.negative_chainview_schema_fixtures[].object  missing=('txindex',)
+     1  refusal-coverage-matrix.json  case[*].inputs.notary_act.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     2  refusal-coverage-matrix.json  case[*].inputs.ticket.notarizations[].notary_act.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     3  security-conformance.json  case[*].inputs.bundle.notary_act.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     2  security-conformance.json  case[*].inputs.envelope.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     5  security-conformance.json  case[*].inputs.extra_commits[].receipt_env.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     1  security-conformance.json  case[*].inputs.journal.receipt_store.f0c90063a5f2b717c38ec1f141e3bccea8b4906b43e9fe63ad3828dbc539e5c8.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+    78  security-conformance.json  case[*].inputs.notary.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     7  security-conformance.json  case[*].inputs.object.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     1  security-conformance.json  case[*].inputs.post_fraud_ticket.notarizations[].notary_act.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     4  security-conformance.json  case[*].inputs.pre_restart_steps[].receipt_env.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+    38  security-conformance.json  case[*].inputs.receipt_env.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     2  security-conformance.json  case[*].inputs.second_receipt_env.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+    96  security-conformance.json  case[*].inputs.ticket.notarizations[].notary_act.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     1  trace-01-mail-offline-revoke.json  $.steps[].chain_patch  missing=('clock_watermark', 'genesis', 'in_ibd', 'names', 'network', 'node_reachable', 'txindex')
+     3  trace-01-mail-offline-revoke.json  $.steps[].receipt.object.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     1  trace-03-delegation-pool-single-use.json  $.child_1_trace.step_c_confirmed_execute.receipt.object.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+     1  trace-03-delegation-pool-single-use.json  $.confirm_use_tx_patch  missing=('clock_watermark', 'genesis', 'in_ibd', 'names', 'network', 'node_reachable', 'txindex')
+     1  trace-04-agent-guardian-intake.json  $.steps[].chain_patch  missing=('clock_watermark', 'genesis', 'in_ibd', 'names', 'network', 'node_reachable', 'txindex')
+     1  trace-04-agent-guardian-intake.json  $.steps[].receipt.object.payload  missing=('best_header_height', 'blocks', 'clock_watermark', 'comparison_peers', 'in_ibd', 'names', 'node_reachable', 'now', 'observation_bracket', 'tip_first_sight', 'tip_header_time', 'txindex', 'txs')
+== *_patch objects ==
+     3  trace-01-mail-offline-revoke.json  $.steps[].chain_patch
+     1  trace-03-delegation-pool-single-use.json  $.child_1_trace.step_f_new_nonce_replay.chain_patch
+     1  trace-03-delegation-pool-single-use.json  $.confirm_use_tx_patch
+     1  trace-04-agent-guardian-intake.json  $.steps[].chain_patch
+== partial chain-like dicts ==

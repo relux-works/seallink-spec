@@ -1,0 +1,7 @@
+RUNNERS.md:269 - `rfc9162_consistency_proofs[]`: standalone RFC 9162 §2.1.4.2 consistency-proof positive (`m == n` empty proof, power-of-2 & non-power-of-2 sizes) and negative (`m == 0` bad root/hashes, `m > n`, `m == n` wrong root/non-empty proof, empty proof on `m < n`, trailing hash, `len > 64`, tampered hash) vectors (`id = "rfc9162_consistency_proofs#<item.id>"`, `verdict = "PASS"` or `"REFUSE"` / `"CHAIN_FRAME_INVALID"`).
+RUNNERS.md:287 - `rfc9162_consistency_proofs[]` (`#<item.id>`, `PASS` or `REFUSE / CHAIN_FRAME_INVALID`),
+draft.21 nested bullet: ['- `rfc9162_consistency_proofs[]` (`#<item.id>`, `PASS` or `REFUSE / LOG_COMPROMISED`, when present),']
+vector: top-level rfc9162_consistency_proofs items=15; artifact_and_log_primitives has rfc9162_consistency_proofs: False
+canonical rows: rfc9162_consistency_proofs#*=15, artifact_and_log_primitives.rfc9162_consistency_proofs#*=0
+artifact_and_log_primitives members without a §5.1 bullet: ['rules'] (bullet for 'rules': False; explicit skip rule: False)
+RESULT: CONFIRMED RUNNERS.md:287 documents a row pattern for a member absent from the vector (no 'when present'), duplicating the top-level pattern at RUNNERS.md:269 under a different id prefix

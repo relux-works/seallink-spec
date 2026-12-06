@@ -1,0 +1,753 @@
+{
+ "count_claims": [],
+ "defects": [],
+ "notes": [],
+ "prose_unknown": {},
+ "schema_tags": {
+  "seallink-assent/1": [
+   "schemas/contract.schema.json:$defs/AssentPayload/properties/type"
+  ],
+  "seallink-auth-challenge/1": [
+   "schemas/invocation.schema.json:$defs/AuthChallenge/properties/payload/properties/type"
+  ],
+  "seallink-auth-entry/1": [
+   "schemas/manifest.schema.json:$defs/AuthEntry/properties/type"
+  ],
+  "seallink-auth-upgrade/1": [
+   "schemas/invocation.schema.json:$defs/AuthUpgrade/properties/payload/properties/type"
+  ],
+  "seallink-capacity/1": [
+   "schemas/guardian.schema.json:$defs/CapacityRecord/properties/payload/properties/type"
+  ],
+  "seallink-card/1": [
+   "schemas/card.schema.json:properties/type"
+  ],
+  "seallink-cert-entry/1": [
+   "schemas/manifest.schema.json:$defs/CertEntry/properties/type"
+  ],
+  "seallink-contract/1": [
+   "schemas/contract.schema.json:$defs/Contract/properties/type",
+   "schemas/contract.schema.json:$defs/AssentPayload/properties/target_type(enum)"
+  ],
+  "seallink-credential-break/1": [
+   "schemas/credential.schema.json:$defs/CredentialBreak/properties/type"
+  ],
+  "seallink-credential-withdrawal/1": [
+   "schemas/credential.schema.json:$defs/CredentialWithdrawal/properties/type"
+  ],
+  "seallink-credential/1": [
+   "schemas/credential.schema.json:$defs/Credential/properties/payload/properties/type"
+  ],
+  "seallink-device-entry/1": [
+   "schemas/manifest.schema.json:$defs/DeviceEntry/properties/type"
+  ],
+  "seallink-end/1": [
+   "schemas/guardian.schema.json:$defs/EndRecord/properties/payload/properties/type"
+  ],
+  "seallink-grant/1": [
+   "schemas/grant.schema.json:$defs/GrantPayload/properties/type"
+  ],
+  "seallink-guardian-roster/1": [
+   "schemas/guardian.schema.json:$defs/GuardianRoster/properties/payload/properties/type"
+  ],
+  "seallink-guardian/1": [
+   "schemas/contract.schema.json:$defs/AssentPayload/properties/target_type(enum)",
+   "schemas/contract.schema.json:$defs/AssentPayload/allOf/0/if/properties/target_type(enum)",
+   "schemas/guardian.schema.json:$defs/GuardianRecord/properties/payload/oneOf/0/properties/type",
+   "schemas/guardian.schema.json:$defs/GuardianRecord/properties/payload/oneOf/1/properties/type"
+  ],
+  "seallink-invocation/1": [
+   "schemas/invocation.schema.json:$defs/Invocation/properties/payload/properties/type"
+  ],
+  "seallink-issuance/1": [
+   "schemas/grant.schema.json:$defs/IssuancePrep/properties/type"
+  ],
+  "seallink-journal-entry/1": [
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/0/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/1/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/2/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/3/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/4/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/5/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/6/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/7/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/8/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/9/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/10/properties/type",
+   "schemas/invocation.schema.json:$defs/JournalEntry/oneOf/11/properties/type"
+  ],
+  "seallink-log-checkpoint/1": [
+   "schemas/log.schema.json:$defs/LogCheckpoint/properties/payload/properties/type"
+  ],
+  "seallink-log-fraud/1": [
+   "schemas/log.schema.json:$defs/LogFraudProof/oneOf/0/properties/type",
+   "schemas/log.schema.json:$defs/LogFraudProof/oneOf/1/properties/type",
+   "schemas/log.schema.json:$defs/LogFraudProof/oneOf/2/properties/type"
+  ],
+  "seallink-log-reinstatement/1": [
+   "schemas/log.schema.json:$defs/LogReinstatement/properties/payload/properties/type"
+  ],
+  "seallink-log-revocation/1": [
+   "schemas/log.schema.json:$defs/LogRevocation/properties/payload/properties/type"
+  ],
+  "seallink-manifest/1": [
+   "schemas/manifest.schema.json:properties/type"
+  ],
+  "seallink-member-entry/1": [
+   "schemas/manifest.schema.json:$defs/MemberEntry/properties/type"
+  ],
+  "seallink-migration/1": [
+   "schemas/contract.schema.json:$defs/AssentPayload/properties/target_type(enum)",
+   "schemas/contract.schema.json:$defs/AssentPayload/allOf/0/if/properties/target_type(enum)",
+   "schemas/invocation.schema.json:$defs/MigrationManifest/properties/payload/properties/type"
+  ],
+  "seallink-name-binding/1": [
+   "schemas/guardian.schema.json:$defs/NameBinding/oneOf/0/properties/type",
+   "schemas/guardian.schema.json:$defs/NameBinding/oneOf/1/properties/type",
+   "schemas/guardian.schema.json:$defs/NameBinding/oneOf/2/properties/type"
+  ],
+  "seallink-notary/1": [
+   "schemas/credential.schema.json:$defs/NotaryAct/properties/payload/properties/type"
+  ],
+  "seallink-origin/1": [
+   "schemas/origin.schema.json:properties/payload/properties/type"
+  ],
+  "seallink-owner-command/1": [
+   "schemas/invocation.schema.json:$defs/OwnerCommand/properties/payload/oneOf/0/properties/type",
+   "schemas/invocation.schema.json:$defs/OwnerCommand/properties/payload/oneOf/1/properties/type",
+   "schemas/invocation.schema.json:$defs/OwnerCommand/properties/payload/oneOf/2/properties/type",
+   "schemas/invocation.schema.json:$defs/OwnerCommand/properties/payload/oneOf/3/properties/type",
+   "schemas/invocation.schema.json:$defs/OwnerCommand/properties/payload/oneOf/4/properties/type"
+  ],
+  "seallink-receipt/1": [
+   "schemas/invocation.schema.json:$defs/Receipt/properties/payload/properties/type"
+  ],
+  "seallink-release/1": [
+   "schemas/log.schema.json:$defs/ReleaseRecord/properties/payload/properties/type"
+  ],
+  "seallink-session-open/1": [
+   "schemas/invocation.schema.json:$defs/SessionOpen/properties/payload/properties/type"
+  ],
+  "seallink-set-head/1": [
+   "schemas/manifest.schema.json:$defs/SetHead/properties/type"
+  ],
+  "seallink-statement/1": [
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/0/properties/payload/oneOf/0/properties/type",
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/0/properties/payload/oneOf/1/properties/type",
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/0/properties/payload/oneOf/2/properties/type",
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/0/properties/payload/oneOf/3/properties/type",
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/1/properties/payload/oneOf/0/properties/type",
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/1/properties/payload/oneOf/1/properties/type",
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/1/properties/payload/oneOf/2/properties/type",
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/1/properties/payload/oneOf/3/properties/type",
+   "schemas/manifest.schema.json:$defs/Statement/oneOf/2/properties/payload/properties/type"
+  ],
+  "seallink-termination/1": [
+   "schemas/contract.schema.json:$defs/TerminationPayload/properties/type"
+  ],
+  "seallink-ticket/1": [
+   "schemas/profile-artifact.schema.json:$defs/ArtifactTicket/properties/type"
+  ],
+  "seallink-tier2-name-history/1": [
+   "schemas/profile-artifact.schema.json:$defs/Tier2NameHistoryPage/properties/type"
+  ],
+  "seallink-verdict/1": [
+   "schemas/contract.schema.json:$defs/Verdict/properties/payload/properties/type"
+  ]
+ },
+ "table": [
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/manifest.schema.json",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-manifest/1",
+   "type_consts": [
+    "seallink-manifest/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/card.schema.json",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-card/1",
+   "type_consts": [
+    "seallink-card/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 4096,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/manifest.schema.json#/$defs/SetHead",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-set-head/1",
+   "type_consts": [
+    "seallink-set-head/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 4096,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/manifest.schema.json#/$defs/AuthEntry",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-auth-entry/1",
+   "type_consts": [
+    "seallink-auth-entry/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 4096,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/manifest.schema.json#/$defs/DeviceEntry",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-device-entry/1",
+   "type_consts": [
+    "seallink-device-entry/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 8192,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/manifest.schema.json#/$defs/MemberEntry",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-member-entry/1",
+   "type_consts": [
+    "seallink-member-entry/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 4096,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/manifest.schema.json#/$defs/CertEntry",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-cert-entry/1",
+   "type_consts": [
+    "seallink-cert-entry/1"
+   ]
+  },
+  {
+   "guardian_approvals": true,
+   "max_bytes": 131072,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/manifest.schema.json#/$defs/Statement",
+   "sig_kind": [
+    "DeviceSignatureSet",
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-statement/1",
+   "type_consts": [
+    "seallink-statement/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/invocation.schema.json#/$defs/OwnerCommand",
+   "sig_kind": [
+    "DeviceSignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-owner-command/1",
+   "type_consts": [
+    "seallink-owner-command/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/invocation.schema.json#/$defs/AuthChallenge",
+   "sig_kind": [
+    "DeviceSignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-auth-challenge/1",
+   "type_consts": [
+    "seallink-auth-challenge/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/invocation.schema.json#/$defs/AuthUpgrade",
+   "sig_kind": [
+    "DeviceSignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-auth-upgrade/1",
+   "type_consts": [
+    "seallink-auth-upgrade/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/origin.schema.json",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-origin/1",
+   "type_consts": [
+    "seallink-origin/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 4096,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/guardian.schema.json#/$defs/NameBinding",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-name-binding/1",
+   "type_consts": [
+    "seallink-name-binding/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/guardian.schema.json#/$defs/GuardianRecord",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-guardian/1",
+   "type_consts": [
+    "seallink-guardian/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 32768,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/guardian.schema.json#/$defs/GuardianRoster",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-guardian-roster/1",
+   "type_consts": [
+    "seallink-guardian-roster/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/guardian.schema.json#/$defs/CapacityRecord",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-capacity/1",
+   "type_consts": [
+    "seallink-capacity/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/guardian.schema.json#/$defs/EndRecord",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-end/1",
+   "type_consts": [
+    "seallink-end/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/contract.schema.json#/$defs/Contract",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-contract/1",
+   "type_consts": [
+    "seallink-contract/1"
+   ]
+  },
+  {
+   "guardian_approvals": true,
+   "max_bytes": 131072,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/contract.schema.json#/$defs/Assent",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-assent/1",
+   "type_consts": [
+    "seallink-assent/1"
+   ]
+  },
+  {
+   "guardian_approvals": true,
+   "max_bytes": 131072,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/contract.schema.json#/$defs/TerminationStatement",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-termination/1",
+   "type_consts": [
+    "seallink-termination/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/contract.schema.json#/$defs/Verdict",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-verdict/1",
+   "type_consts": [
+    "seallink-verdict/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/credential.schema.json#/$defs/Credential",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-credential/1",
+   "type_consts": [
+    "seallink-credential/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 1024,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/credential.schema.json#/$defs/CredentialWithdrawal",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-credential-withdrawal/1",
+   "type_consts": [
+    "seallink-credential-withdrawal/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 4096,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/credential.schema.json#/$defs/CredentialBreak",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-credential-break/1",
+   "type_consts": [
+    "seallink-credential-break/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/credential.schema.json#/$defs/NotaryAct",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-notary/1",
+   "type_consts": [
+    "seallink-notary/1"
+   ]
+  },
+  {
+   "guardian_approvals": true,
+   "max_bytes": 131072,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/grant.schema.json",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-grant/1",
+   "type_consts": [
+    "seallink-grant/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 2048,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/grant.schema.json#/$defs/IssuancePrep",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-issuance/1",
+   "type_consts": [
+    "seallink-issuance/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 1048576,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/invocation.schema.json#/$defs/Invocation",
+   "sig_kind": [
+    "DeviceSignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-invocation/1",
+   "type_consts": [
+    "seallink-invocation/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/invocation.schema.json#/$defs/Receipt",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-receipt/1",
+   "type_consts": [
+    "seallink-receipt/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "bearer-sessions",
+   "payload": true,
+   "schema": "schemas/invocation.schema.json#/$defs/SessionOpen",
+   "sig_kind": [
+    "DeviceSignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-session-open/1",
+   "type_consts": [
+    "seallink-session-open/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/invocation.schema.json#/$defs/JournalEntry",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-journal-entry/1",
+   "type_consts": [
+    "seallink-journal-entry/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "service-migration",
+   "payload": true,
+   "schema": "schemas/invocation.schema.json#/$defs/MigrationManifest",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-migration/1",
+   "type_consts": [
+    "seallink-migration/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 65536,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/log.schema.json#/$defs/ReleaseRecord",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-release/1",
+   "type_consts": [
+    "seallink-release/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/log.schema.json#/$defs/LogCheckpoint",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-log-checkpoint/1",
+   "type_consts": [
+    "seallink-log-checkpoint/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/log.schema.json#/$defs/LogRevocation",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-log-revocation/1",
+   "type_consts": [
+    "seallink-log-revocation/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 16384,
+   "module": "core",
+   "payload": true,
+   "schema": "schemas/log.schema.json#/$defs/LogReinstatement",
+   "sig_kind": [
+    "SignatureSet"
+   ],
+   "signatures": true,
+   "signed": true,
+   "type": "seallink-log-reinstatement/1",
+   "type_consts": [
+    "seallink-log-reinstatement/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 1048576,
+   "module": "core",
+   "payload": false,
+   "schema": "schemas/log.schema.json#/$defs/LogFraudProof",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-log-fraud/1",
+   "type_consts": [
+    "seallink-log-fraud/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 1048576,
+   "module": "artifact-notarization",
+   "payload": false,
+   "schema": "schemas/profile-artifact.schema.json#/$defs/ArtifactTicket",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-ticket/1",
+   "type_consts": [
+    "seallink-ticket/1"
+   ]
+  },
+  {
+   "guardian_approvals": false,
+   "max_bytes": 4194304,
+   "module": "artifact-notarization",
+   "payload": false,
+   "schema": "schemas/profile-artifact.schema.json#/$defs/Tier2NameHistoryPage",
+   "sig_kind": [],
+   "signatures": false,
+   "signed": false,
+   "type": "seallink-tier2-name-history/1",
+   "type_consts": [
+    "seallink-tier2-name-history/1"
+   ]
+  }
+ ]
+}

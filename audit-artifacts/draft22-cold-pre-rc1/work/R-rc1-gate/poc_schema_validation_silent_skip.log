@@ -1,0 +1,6 @@
+extra_top_level  python -I     exit=1 :: ERROR: independent-verification.json failed closed schema validation: Additional properties are not allowed ('unreviewed_note' was
+extra_top_level  python -I -S  exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., 
+junk_entry       python -I     exit=1 :: ERROR: independent-verification.json failed closed schema validation: 'repo_commit' is a required property
+junk_entry       python -I -S  exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., 
+RESULT: CONFIRMED -- schema-invalid manifests are rejected with jsonschema but accepted (exit 0) when jsonschema is not importable
+exit=0

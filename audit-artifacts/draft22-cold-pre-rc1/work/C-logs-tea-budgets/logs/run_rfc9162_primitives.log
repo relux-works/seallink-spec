@@ -1,0 +1,33 @@
+rfc9162_consistency_proofs: 15 items
+id                                       exp    SPEC+RFC  LITERAL-v RFC6962  
+eq-size-3-empty-pass                     True   ok T      ok T      ok T     
+pow2-2-in-5-pass                         True   ok T      XX F      ok T     
+non-pow2-3-in-5-pass                     True   ok T      XX F      ok T     
+non-pow2-5-in-7-pass                     True   ok T      XX F      ok T     
+non-pow2-6-in-9-pass                     True   ok T      XX F      ok T     
+m-zero-non-empty-root-refuse             False  ok F      ok F      XX T     
+m-zero-non-empty-hashes-refuse           False  ok F      ok F      ok F     
+m-zero-second-zero-wrong-root-refuse     False  ok F      ok F      ok F     
+m-gt-n-refuse                            False  ok F      ok F      ok F     
+m-eq-n-wrong-root-refuse                 False  ok F      ok F      ok F     
+m-eq-n-nonempty-proof-refuse             False  ok F      ok F      ok F     
+nonempty-missing-hashes-refuse           False  ok F      ok F      ok F     
+trailing-hash-refuse                     False  ok F      ok F      ok F     
+len-gt-64-refuse                         False  ok F      ok F      ok F     
+tampered-hash-5-in-7-refuse              False  ok F      ok F      ok F     
+AGREE SPEC+RFC   15/15
+AGREE LITERAL-v  11/15
+AGREE RFC6962    14/15
+empty root == ckpt-empty tag: True
+086fef.. == C_0 (one-leaf root)? True 086fefbb71ce
+honest m==0 (first_root=EMPTY, n=2, []): SPEC=False RFC6962=True  (no vector carries this input)
+log_entry_digests#entry_0x01                            PASS
+log_entry_digests#entry_0x02                            PASS
+log_entry_digests#entry_0x03                            PASS
+log_id_golden#0                                         PASS
+log_id_with_predecessor#0                               PASS
+rfc9162_checkpoints_tree#0 (12/12 sub-checks)           PASS
+smt256_fixed_depth#0 (5/5)                              PASS
+smt256_multi_leaf#0 (3/3 proofs)                        PASS
+self-test: 780/780 honest proofs (0<m<n<=40) verify under SPEC+RFC; 0/780 under LITERAL-v
+SUMMARY: SPEC+RFC 15/15 consistency rows; LITERAL-v 11/15; RFC6962 14/15; primitives 8/8 PASS

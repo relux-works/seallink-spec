@@ -1,0 +1,7 @@
+RUNNERS.md:390 - **Direct primitive suites (`constraints-and-schemas.json`, `ledger-scripts-and-opreturn.json`, `wire-jcs-and-hashes.json`):** Sorted lexicographically by the section prefix before `#` (exact section names listed in `§5.1–§5.3`), preserving fixture array orde
+RUNNERS.md:299 - `merkle_batch_0x02`: root (`"merkle_batch_0x02#root"`, `PASS`), each proof in `proofs[]` (`"merkle_batch_0x02#proof-<0-based-index>"`, `PASS`), and `negative_tampered_proof` (`"merkle_batch_0x02#negative_tampered_proof"`, `REFUSE / CHAIN_FRAME_INVALID`).
+vector merkle_batch_0x02 is a dict with members ['merkle_root', 'negative_tampered_proof', 'opreturn_hex', 'proofs', 'rule', 'sorted_digests', 'unsorted_input_digests']
+canonical within-prefix order : ['root', 'proof-0', 'proof-1', 'proof-2', 'proof-3', 'proof-4', 'negative_tampered_proof']
+sorted-member-key order       : ['root', 'negative_tampered_proof', 'proof-0', 'proof-1', 'proof-2', 'proof-3', 'proof-4']
+sha256 canonical=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc alt=5a5d50431150c5e810f9e5c5c625d71bec5c15d10e6b6a7b8e212a4342258044
+RESULT: CONFIRMED applying RUNNERS.md:390 'sorted member key order for dict sections' to dict section merkle_batch_0x02 reorders 6 rows and changes the NDJSON sha256; only the §5.2 bullet order (RUNNERS.md:299) matches

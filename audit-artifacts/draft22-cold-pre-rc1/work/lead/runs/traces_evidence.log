@@ -1,0 +1,6 @@
+artifact_sha256: 21/21 match on-disk bytes
+raw-tx OP_RETURN decode: 19/19 (frame payload lengths incl. 'SLNK'+action: {'0x01': 39, '0x02': 39, '0x03': 39, '0x04': 39, '0x05': 39, '0x07': 39, '0x08': 39, '0x09': 39, '0x0a': 39, '0x0b': 47, '0x0c': 75, '0x0d': 39, '0x0e': 39, '0x0f': 39, '0x10': 39, '0x11': 39, '0x12': 39, '0x13': 79, '0x14': 39})
+registry keys: ['$comment', 'protocol', 'version', 'magic_ascii', 'magic_hex', 'reserved_sibling_prefixes', 'max_relay_script_bytes', 'header_format']
+registry action entries: 20 | sample: {'code': '0x01', 'name': 'GRANT_ISSUANCE', 'status': 'decided', 'version': '0x01', 'commitment': 'typed_digest(seallink-issuance/1)', 'allowed_locators': ['0x00', '0x01', '0x03', '0x04', '0x05']}
+non-reserved v1.0 registry actions: 19; decoded live provenance keys: 19; equal sets: True
+RESULT: CONFIRMED evidence consistent (21/21 artifacts, 19/19 raw-tx actions)

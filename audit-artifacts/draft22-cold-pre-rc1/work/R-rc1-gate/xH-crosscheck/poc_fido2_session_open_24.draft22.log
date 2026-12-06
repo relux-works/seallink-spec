@@ -1,0 +1,5 @@
+cap=16384 minimal payload=454 B; BIP-340 32-of-32 envelope=9412 B valid=True
+host='example.com'                            chrome_extra=False clientDataJSON=132 B per-entry=600 B  24-signer envelope=16614 B fits=False max-signers=23 valid=True []
+host='example.com'                            chrome_extra=True  clientDataJSON=241 B per-entry=818 B  24-signer envelope=21846 B fits=False max-signers=17 valid=True []
+host='aaaaaaaaaaaaaaaaaaaa.example.com'       chrome_extra=True  clientDataJSON=262 B per-entry=860 B  24-signer envelope=22875 B fits=False max-signers=17 valid=True []
+RESULT: CONFIRMED -- 24 fido2-es256 signers + minimal payload, 11-char host, 600 B/entry = 16614 B vs cap 16384 (max 23 signers; Chrome extra key -> 17)

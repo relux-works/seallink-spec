@@ -1,0 +1,70 @@
+RUNNERS.md:91  ...`network` & `genesis` or `chain_scope` (`null` or `[network, genesis]`; defaults to verifier `(pinned_network, pinned_genesis)`)...
+SPEC-06 §6(1)  ...omitting `chain_scope` fails closed `JOURNAL_LOST`...
+SPEC-06 §6(4)  ...if `chain_scope` is unbound (`null`), binding succeeds ONLY when `pos == 0`, `witness_pos == 0`, no explicit `witness_commitment` is set, and any `external_witness.{network, genesis}` matches -> else `CHAIN_MISMATCH`
+
+seeds whose continuity outcome depends on the omitted-scope reading: 57
+  matrix   INVOKE_REPLAY                                              invocation         expected=REFUSE/INVOKE_REPLAY  R1->None  R2->CHAIN_MISMATCH  
+  security branch-continuity-pos-gap                                  continuity         expected=REFUSE/JOURNAL_LOST  R1->JOURNAL_LOST  R2->CHAIN_MISMATCH  R2-WRONG
+  security d11-mut-ticket-release-log-compromised                     artifact_ticket    expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d11-mut-release-compromised-log-without-log-ctx            release            expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d11-mut-ticket-absent-notary-log-compromised               artifact_ticket    expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d11-bnd-cp-idempotent-same-seq-log-head-zero-writes        log_checkpoint     expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d11-bnd-log-ancestor-cp1-admits-when-journal-at-cp2        notary_act         expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d11-bnd-log-stale-head-cp1-refused-when-journal-at-cp2     notary_act         expected=REFUSE/CHAIN_FRAME_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d12-b1-same-seq-equivocation-journal-compromised           log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d12-b1-multisig-different-subset-same-payload-not-equivoca log_checkpoint     expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d12-b2-compromised-predecessor-o1-handover-refuse          log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-cp-handover-persisted-pred-compromised             log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-cp-terminal-journal-advance-refuse                 log_checkpoint     expected=REFUSE/CHAIN_FRAME_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-cp-terminal-journal-same-seq-equivocation          log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-cp-seq-plus1-mismatched-ex-head-refuse             log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-cp-eclipsed-rollback-seq-lt-max-seq                log_checkpoint     expected=REFUSE/CHAIN_FRAME_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-ticket-notary-act-journal-closed-denied            artifact_ticket    expected=REFUSE/ARTIFACT_POLICY_DENIED  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-fed-journal-seal-closure-refuse                    federation         expected=REFUSE/SEAL_SPENT  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-fed-role-cred-issuer-closed-exact-cutoff-refuse    federation         expected=REFUSE/CRED_ISSUER_CLOSED  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-fed-role-cred-issuer-closed-above-tip-admit        federation         expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d12-mut-fed-role-changed-below-rbh-refuse                  federation         expected=REFUSE/NAME_ROLE_CHANGED  R1->None  R2->CHAIN_MISMATCH  
+  security d12-mut-fed-role-changed-exact-rbh-admit                   federation         expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d13-blk5-log-head-cross-issuer-hijack-refuse               log_checkpoint     expected=REFUSE/CHAIN_FRAME_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d13-mk-handover-closed-predecessor-log-refuse              log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d13-mk-handover-predecessor-cycle-refuse                   log_checkpoint     expected=REFUSE/CHAIN_FRAME_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d14-b07-journal-ancestor-cycle-refuse                      log_checkpoint     expected=REFUSE/CHAIN_FRAME_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d14-b07-journal-grandparent-closed-refuse                  log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d14-b07-journal-grandparent-missing-refuse                 log_checkpoint     expected=REFUSE/CHAIN_FRAME_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d16-h02-honest-rbf-same-checkpoint-state-id-admit          log_checkpoint     expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d16-bnd-bearer-session-persisted-grant-not-after-unix-exac bearer_session     expected=REFUSE/SESSION_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d19-mc1-cas-ew-wrong-net                                   journal_cas_fence  expected=REFUSE/JOURNAL_LOST  R1->JOURNAL_LOST  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-cas-ew-wrong-gen                                   journal_cas_fence  expected=REFUSE/JOURNAL_LOST  R1->JOURNAL_LOST  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-cas-rec-boundary-7200-still-fenced                 journal_cas_fence  expected=REFUSE/JOURNAL_FENCED  R1->JOURNAL_FENCED  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-cas-rec-boundary-7201-cleared-admit                journal_cas_fence  expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-cas-bnd-entry-7200-still-fenced                    journal_cas_fence  expected=REFUSE/JOURNAL_FENCED  R1->JOURNAL_FENCED  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-cas-bnd-entry-7201-cleared-admit                   journal_cas_fence  expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-cas-record-closure-idempotent-admit                journal_cas_fence  expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-inv-unbound-journal-ew-wrong-net                   invocation         expected=REFUSE/CHAIN_MISMATCH  R1->JOURNAL_LOST  R2->CHAIN_MISMATCH  R1-WRONG 
+  security d19-mc1-inv-unbound-journal-ew-wrong-gen                   invocation         expected=REFUSE/CHAIN_MISMATCH  R1->JOURNAL_LOST  R2->CHAIN_MISMATCH  R1-WRONG 
+  security d19-mc1-cont-unbound-witness-commitment-defaults-main      continuity         expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-jcf-noew-recovery-fenced                           journal_cas_fence  expected=REFUSE/JOURNAL_FENCED  R1->JOURNAL_FENCED  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-jcf-noew-lag-one-admit                             journal_cas_fence  expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-jcf-noew-lag-bad-comm                              journal_cas_fence  expected=REFUSE/JOURNAL_LOST  R1->JOURNAL_LOST  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-jcf-noew-pos-mismatch                              journal_cas_fence  expected=REFUSE/JOURNAL_LOST  R1->JOURNAL_LOST  R2->CHAIN_MISMATCH  R2-WRONG
+  security d19-mc1-jcf-noew-same-pos-bad-comm                         journal_cas_fence  expected=REFUSE/JOURNAL_LOST  R1->JOURNAL_LOST  R2->CHAIN_MISMATCH  R2-WRONG
+  security d20-fix13-single-use-unsettled-reservation-diff-inv-refuse invocation         expected=REFUSE/INVOKE_REPLAY  R1->None  R2->CHAIN_MISMATCH  
+  security d20-fix22-own-host-session-terminate-admit                 owner_command      expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d20-fix15-gatekeeper-gossip-superseded-and-4site-catchup-a artifact_ticket    expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d20-fix10-reorg-seq-plus-1-cumulative-count-mismatch-refus log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d20-fix10-non-reorg-jump-count-reset-refuse                log_checkpoint     expected=REFUSE/LOG_COMPROMISED  R1->None  R2->CHAIN_MISMATCH  
+  security d20-dec9-migration-same-label-stale-pos-refuse             migration          expected=REFUSE/SERVICE_MIGRATION_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d20-dec9-migration-distinct-label-pos-1-admit              migration          expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d21-fix23-migration-return-a-to-b-to-a-admit               migration          expected=ADMIT/None  R1->None  R2->CHAIN_MISMATCH  R2-WRONG
+  security d21-fix23-migration-stale-replay-same-source-refuse        migration          expected=REFUSE/SERVICE_MIGRATION_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  security d21-fix28-stmt-expected-policy-journal-cutoff-exact-refuse statement          expected=REFUSE/CRED_ISSUER_CLOSED  R1->None  R2->CHAIN_MISMATCH  
+  security d21-fix28-migration-dest-manifest-rollback-refuse          migration          expected=REFUSE/MANIFEST_ROLLBACK  R1->None  R2->CHAIN_MISMATCH  
+  security d21-fix28-bnd-migration-activate-eq-journal-pos-refuse     migration          expected=REFUSE/SERVICE_MIGRATION_INVALID  R1->None  R2->CHAIN_MISMATCH  
+  d19-mc1-inv-unbound-journal-ew-wrong-net: chain=(main,000000000062..) invocation=(main,000000000062..) pinned_network=<default main> -> only the journal can yield CHAIN_MISMATCH; seed=['external_witness', 'journal_id']
+     note: Unbound journal with external_witness.network != pinned_network refuses CHAIN_MISMATCH (L885/886).
+  d19-mc1-inv-unbound-journal-ew-wrong-gen: chain=(main,000000000062..) invocation=(main,000000000062..) pinned_network=<default main> -> only the journal can yield CHAIN_MISMATCH; seed=['external_witness', 'journal_id']
+     note: Unbound journal with external_witness.genesis != pinned_genesis refuses CHAIN_MISMATCH (L885/886).
+
+R1 (RUNNERS §2.2 literal) contradicts 2 vector(s): ['d19-mc1-inv-unbound-journal-ew-wrong-net', 'd19-mc1-inv-unbound-journal-ew-wrong-gen']
+R2 (omitted == unbound)   contradicts 24 vector(s): ['branch-continuity-pos-gap', 'd11-bnd-cp-idempotent-same-seq-log-head-zero-writes', 'd11-bnd-log-ancestor-cp1-admits-when-journal-at-cp2', 'd12-b1-multisig-different-subset-same-payload-not-equivocation-admit', 'd12-mut-fed-role-cred-issuer-closed-above-tip-admit', 'd12-mut-fed-role-changed-exact-rbh-admit', 'd16-h02-honest-rbf-same-checkpoint-state-id-admit', 'd19-mc1-cas-ew-wrong-net', 'd19-mc1-cas-ew-wrong-gen', 'd19-mc1-cas-rec-boundary-7200-still-fenced', 'd19-mc1-cas-rec-boundary-7201-cleared-admit', 'd19-mc1-cas-bnd-entry-7200-still-fenced']
+RESULT: CONFIRMED no reading of an omitted JournalSeed chain_scope reproduces all vectors (RUNNERS-literal R1 mispredicts 2 rows, unbound R2 mispredicts 24 rows)

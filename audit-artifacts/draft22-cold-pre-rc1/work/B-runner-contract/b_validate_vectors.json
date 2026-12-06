@@ -1,0 +1,22 @@
+{
+ "elapsed_s": 77.4,
+ "matrix_case_errors": {},
+ "matrix_cases": 90,
+ "matrix_root_errors": [],
+ "metaschema_failures": [],
+ "security_case_errors": {},
+ "security_cases": 2715,
+ "security_duplicate_ids": [],
+ "security_envelope_errors": [],
+ "security_total_cases_field": 2715,
+ "trace_states": {
+  "chain": {
+   "count": 6,
+   "invalid": []
+  },
+  "journal": {
+   "count": 2,
+   "invalid": []
+  }
+ }
+}

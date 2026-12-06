@@ -1,0 +1,4 @@
+(a) proofs inside REFUSE vectors: 47; binding-discriminating (valid under declared sizes, declared != bound): 0
+(b) reorg_prev_* occurrences per site: {'LogCtx': 0, 'PredecessorTerminalCheckpoint': 0, 'NotarizationTicketEntry': 0, 'AbsentNotaryProof': 0, 'ArtifactTicket.release_*': 0, 'top:log_checkpoint': 14, 'step:log_checkpoint': 1}
+rewritten-prefix cp (prev_head max_seq=4, peaks=[], cp.seq=5): head_inclusion (bound sizes) valid=True; consistency under declared (2,4) valid=True; under bound (3,4) valid=False
+RESULT: CONFIRMED -- 0/47 REFUSE-vector proofs discriminate the size binding (an unbound verifier passes all vectors and admits the rewritten prefix) and reorg_prev_* has 0 vectors at all 5 wire sites

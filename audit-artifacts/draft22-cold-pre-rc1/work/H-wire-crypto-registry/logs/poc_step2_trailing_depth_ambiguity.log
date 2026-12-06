@@ -1,0 +1,5 @@
+b'{"a":1}[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]' len=41: (1) structural-2a -> WIRE_JSON; (2) byte-level-2a -> WIRE_JSON; (3) depth-scan-first -> WIRE_SIZE
+b'{"a":1}[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]}' len=43: (1) structural-2a -> WIRE_JSON; (2) byte-level-2a -> WIRE_SIZE; (3) depth-scan-first -> WIRE_SIZE
+b'{"a":1}{"b":2}' len=14: (1) structural-2a -> WIRE_JSON; (2) byte-level-2a -> WIRE_JSON; (3) depth-scan-first -> WIRE_JSON
+jcs_negative vectors covering trailing bytes: neg-trailing-space only (depth 1)
+RESULT: CONFIRMED -- 2 probe(s) where Step 2a/2b readings disagree (WIRE_JSON vs WIRE_SIZE)

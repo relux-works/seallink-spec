@@ -1,0 +1,21 @@
+145871138491	Spec Lint, Tag Signature & Executable Verifier	success
+145873867282	Honest Vectors-Only Mutation Audit (verifier / logic)	success
+145873867320	Honest Vectors-Only Mutation Audit (verifier / boundary)	success
+145873867326	Honest Vectors-Only Mutation Audit (verifier / wrong-code)	success
+145873867342	Honest Vectors-Only Mutation Audit (verifier / refusal-return)	success
+145873867344	Honest Vectors-Only Mutation Audit (ref / all)	success
+145873867385	Mutation Audit (verifier / boundary)	success
+145873867402	Mutation Audit (adapter / boundary)	success
+145873867410	Mutation Audit (verifier / refusal-return)	success
+145873867422	Mutation Audit (verifier / wrong-code)	success
+145873867431	Mutation Audit (ref / logic)	success
+145873867444	Mutation Audit (verifier / logic)	success
+145873867446	Mutation Audit (adapter / refusal-return)	success
+145873867449	Mutation Audit (ref / refusal-return)	success
+145873867452	Mutation Audit (ref / boundary)	success
+145873867475	Mutation Audit (adapter / logic)	success
+145873867526	Mutation Audit (ref / wrong-code)	success
+145882372860	Portable Verifier Aggregate Floor Gate (>= 83.0%)	success
+145894783996	Bundle & Publish Release	success
+145894852725	Deploy seallink.org (Post-Gate) / Verify Signed Tag & Build seallink.org Static Site (No Secrets)	success
+145895814960	Deploy seallink.org (Post-Gate) / Deploy seallink.org to Cloudflare Pages	failure

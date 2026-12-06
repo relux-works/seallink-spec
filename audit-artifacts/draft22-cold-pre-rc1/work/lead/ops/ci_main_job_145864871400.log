@@ -1,0 +1,241 @@
+﻿2026-12-05T23:09:53.5910652Z Current runner version: '2.338.2'
+2026-12-05T23:09:53.5933039Z ##[group]Runner Image Provisioner
+2026-12-05T23:09:53.5934083Z Hosted Compute Agent
+2026-12-05T23:09:53.5934563Z Version: 20261111.635
+2026-12-05T23:09:53.5935185Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T23:09:53.5935775Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T23:09:53.5936359Z Worker ID: {9ee8dda4-efc7-4cec-8598-ee4b5254ea7e}
+2026-12-05T23:09:53.5936984Z Region: centralus
+2026-12-05T23:09:53.5937440Z Cloud: Azure
+2026-12-05T23:09:53.5937954Z ##[endgroup]
+2026-12-05T23:09:53.5939125Z ##[group]Operating System
+2026-12-05T23:09:53.5939674Z Ubuntu
+2026-12-05T23:09:53.5940147Z 26.04.1
+2026-12-05T23:09:53.5940573Z LTS
+2026-12-05T23:09:53.5941033Z ##[endgroup]
+2026-12-05T23:09:53.5941488Z ##[group]Runner Image
+2026-12-05T23:09:53.5941975Z Image: ubuntu-26.04
+2026-12-05T23:09:53.5942524Z Version: 20261129.15.1
+2026-12-05T23:09:53.5943743Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T23:09:53.5945044Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T23:09:53.5945809Z ##[endgroup]
+2026-12-05T23:09:53.5946844Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T23:09:53.5948645Z Contents: read
+2026-12-05T23:09:53.5949261Z Metadata: read
+2026-12-05T23:09:53.5949733Z ##[endgroup]
+2026-12-05T23:09:53.5951542Z Secret source: Actions
+2026-12-05T23:09:53.5952283Z Cache mode: write
+2026-12-05T23:09:53.5953068Z Prepare workflow directory
+2026-12-05T23:09:53.6223708Z Prepare all required actions
+2026-12-05T23:09:53.6281214Z Getting action download info
+2026-12-05T23:09:53.8408653Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T23:09:53.9226383Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T23:09:54.0420962Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-05T23:09:54.2697094Z Complete job name: Honest Vectors-Only Mutation Audit (verifier / boundary)
+2026-12-05T23:09:54.3333735Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-05T23:09:54.3334598Z with:
+2026-12-05T23:09:54.3334968Z   persist-credentials: false
+2026-12-05T23:09:54.3335424Z   repository: relux-works/seallink-spec
+2026-12-05T23:09:54.3338808Z   token: ***
+2026-12-05T23:09:54.3339164Z   ssh-strict: true
+2026-12-05T23:09:54.3339527Z   ssh-user: git
+2026-12-05T23:09:54.3339869Z   clean: true
+2026-12-05T23:09:54.3340241Z   sparse-checkout-cone-mode: true
+2026-12-05T23:09:54.3340666Z   fetch-depth: 1
+2026-12-05T23:09:54.3341022Z   fetch-tags: false
+2026-12-05T23:09:54.3341387Z   show-progress: true
+2026-12-05T23:09:54.3341756Z   lfs: false
+2026-12-05T23:09:54.3342087Z   submodules: false
+2026-12-05T23:09:54.3342448Z   set-safe-directory: true
+2026-12-05T23:09:54.3342880Z   allow-unsafe-pr-checkout: false
+2026-12-05T23:09:54.3343741Z ##[endgroup]
+2026-12-05T23:09:54.5229765Z Syncing repository: relux-works/seallink-spec
+2026-12-05T23:09:54.5232337Z ##[group]Getting Git version info
+2026-12-05T23:09:54.5233519Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T23:09:54.5234894Z [command]/usr/bin/git version
+2026-12-05T23:09:54.5237763Z git version 2.56.1
+2026-12-05T23:09:54.5261087Z ##[endgroup]
+2026-12-05T23:09:54.5273441Z Temporarily overriding HOME='/home/runner/work/_temp/966ae2ea-29ed-484d-b4ad-825452e13c36' before making global git config changes
+2026-12-05T23:09:54.5283250Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T23:09:54.5285222Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:09:54.5325489Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T23:09:54.5328035Z ##[group]Initializing the repository
+2026-12-05T23:09:54.5332102Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:09:54.5407441Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T23:09:54.5408462Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T23:09:54.5409420Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T23:09:54.5410117Z hint: call:
+2026-12-05T23:09:54.5410805Z hint:
+2026-12-05T23:09:54.5411290Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T23:09:54.5411860Z hint:
+2026-12-05T23:09:54.5412390Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T23:09:54.5413380Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T23:09:54.5414094Z hint:
+2026-12-05T23:09:54.5414495Z hint: 	git branch -m <name>
+2026-12-05T23:09:54.5414949Z hint:
+2026-12-05T23:09:54.5415533Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T23:09:54.5424209Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+2026-12-05T23:09:54.5435837Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+2026-12-05T23:09:54.5485852Z ##[endgroup]
+2026-12-05T23:09:54.5486806Z ##[group]Disabling automatic garbage collection
+2026-12-05T23:09:54.5489819Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T23:09:54.5539714Z ##[endgroup]
+2026-12-05T23:09:54.5540617Z ##[group]Setting up auth
+2026-12-05T23:09:54.5541591Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:09:54.5563882Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:09:54.5975363Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:09:54.6010723Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:09:54.6295738Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:09:54.6339523Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:09:54.6610283Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T23:09:54.6648291Z ##[endgroup]
+2026-12-05T23:09:54.6649271Z ##[group]Fetching the repository
+2026-12-05T23:09:54.6656866Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +20750efe02d677e7ec7922bb781577bebe9f4c81:refs/remotes/origin/main
+2026-12-05T23:09:57.7654164Z From https://github.com/relux-works/seallink-spec
+2026-12-05T23:09:57.7655311Z  * [new ref]         20750efe02d677e7ec7922bb781577bebe9f4c81 -> origin/main
+2026-12-05T23:09:57.7685287Z ##[endgroup]
+2026-12-05T23:09:57.7686290Z ##[group]Determining the checkout info
+2026-12-05T23:09:57.7687303Z ##[endgroup]
+2026-12-05T23:09:57.7687918Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T23:09:57.7717552Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T23:09:57.7747826Z ##[group]Checking out the ref
+2026-12-05T23:09:57.7757662Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-05T23:09:57.9734697Z Switched to a new branch 'main'
+2026-12-05T23:09:58.0049369Z branch 'main' set up to track 'origin/main'.
+2026-12-05T23:09:58.0057635Z ##[endgroup]
+2026-12-05T23:09:58.0101383Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T23:09:58.0123865Z 20750efe02d677e7ec7922bb781577bebe9f4c81
+2026-12-05T23:09:58.0132801Z ##[group]Removing auth
+2026-12-05T23:09:58.0136558Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:09:58.0164434Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:09:58.0404435Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:09:58.0426115Z http.https://github.com/.extraheader
+2026-12-05T23:09:58.0433763Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T23:09:58.0464812Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:09:58.0698042Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:09:58.0728261Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:09:58.0969099Z ##[endgroup]
+2026-12-05T23:09:58.1336809Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-05T23:09:58.1338062Z with:
+2026-12-05T23:09:58.1338795Z   python-version: 3.12
+2026-12-05T23:09:58.1339611Z   check-latest: false
+2026-12-05T23:09:58.1347085Z   token: ***
+2026-12-05T23:09:58.1347877Z   update-environment: true
+2026-12-05T23:09:58.1348758Z   allow-prereleases: false
+2026-12-05T23:09:58.1349593Z   freethreaded: false
+2026-12-05T23:09:58.1350357Z ##[endgroup]
+2026-12-05T23:09:58.2536887Z ##[group]Installed versions
+2026-12-05T23:09:58.3112337Z (node:2360) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:09:58.3115222Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:09:58.3116960Z Successfully set up CPython (3.12.16)
+2026-12-05T23:09:58.3118459Z ##[endgroup]
+2026-12-05T23:09:58.3277002Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+2026-12-05T23:09:58.3279751Z python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+2026-12-05T23:09:58.3459703Z shell: /usr/bin/bash -e {0}
+2026-12-05T23:09:58.3460955Z env:
+2026-12-05T23:09:58.3462254Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:09:58.3464381Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T23:09:58.3466343Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:09:58.3468127Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:09:58.3469942Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:09:58.3471832Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T23:09:58.3473390Z ##[endgroup]
+2026-12-05T23:10:02.7809674Z ##[group]Run python3 -I tools/mutation_audit.py --target "verifier" --mode "boundary" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-boundary.json"
+2026-12-05T23:10:02.7810648Z python3 -I tools/mutation_audit.py --target "verifier" --mode "boundary" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-boundary.json"
+2026-12-05T23:10:02.7843385Z shell: /usr/bin/bash -e {0}
+2026-12-05T23:10:02.7843644Z env:
+2026-12-05T23:10:02.7843908Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:02.7844314Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T23:10:02.7844726Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:02.7845076Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:02.7845422Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:02.7845808Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T23:10:02.7846313Z ##[endgroup]
+2026-12-05T23:20:06.4011517Z Mutation audit [target=verifier, mode=boundary, strict_semantic=True, vectors_only=True] complete in 471.7s (4 workers): 382/419 killed (91.2%) | semantic_fail=382, exception=0, timeout=0, not_killed=37.
+2026-12-05T23:20:06.4012531Z 
+2026-12-05T23:20:06.4012668Z Surviving / unkilled sites:
+2026-12-05T23:20:06.4013551Z   [verifier|boundary      |survived     ] L  191 [_compile_spk_safe] >=->>                        | if isinstance(sh, str) and len(sh) >= 2 and len(sh) % 2 == 0:
+2026-12-05T23:20:06.4014760Z   [verifier|boundary      |survived     ] L 1303 [append] <-><=                        | if self.recovery_fenced_at is not None and int(body["fenced_at"]) < self.recovery_fenced_at:
+2026-12-05T23:20:06.4016021Z   [verifier|boundary      |survived     ] L 1322 [append] <-><=                        | int(body["seq"]) < int(prev_sh_chk["seq"])
+2026-12-05T23:20:06.4017086Z   [verifier|boundary      |survived     ] L 1384 [append] <-><=                        | if ex_hc_ls is not None and (nw_hc_ls is None or int(nw_hc_ls) < int(ex_hc_ls)):
+2026-12-05T23:20:06.4018164Z   [verifier|boundary      |survived     ] L 1400 [append] <-><=                        | if ex_hc_r is not None and (nw_hc_r is None or int(nw_hc_r) < int(ex_hc_r)):
+2026-12-05T23:20:06.4019230Z   [verifier|boundary      |survived     ] L 1405 [append] >->>=                        | if ex_rbh_r is not None and (nw_rbh_r is None or int(nw_rbh_r) > int(ex_rbh_r)):
+2026-12-05T23:20:06.4020189Z   [verifier|boundary      |survived     ] L 1945 [__init__] <=-><                        | and 0 <= reg_p["vout"] <= 0xFFFFFFFF
+2026-12-05T23:20:06.4021119Z   [verifier|boundary      |survived     ] L 3000 [_classify_name_update_authorship] >->>=                        | "custody_broken": (idx > 0),
+2026-12-05T23:20:06.4022107Z   [verifier|boundary      |survived     ] L 3415 [resolve_role_policy] >->>=                        | if has_baseline and uh > recent_block_height:
+2026-12-05T23:20:06.4023329Z   [verifier|boundary      |survived     ] L 3641 [_policy_compromised_cutoff] >->>=                        | if inc_h is not None and int(inc_h) > max_break_inclusion_height:
+2026-12-05T23:20:06.4024390Z   [verifier|boundary      |survived     ] L 3749 [_log_seal_freeze_cutoff] <=-><                        | if min_hc is None or brk["h_c"] <= min_hc:
+2026-12-05T23:20:06.4025402Z   [verifier|boundary      |survived     ] L 3756 [_log_seal_freeze_cutoff] <-><=                        | if min_hc is None or brk["h_c"] < min_hc:
+2026-12-05T23:20:06.4026382Z   [verifier|boundary      |survived     ] L 4435 [_check_provisional_auth_clock] <-><=                        | or rb_now < now_chk
+2026-12-05T23:20:06.4027283Z   [verifier|boundary      |survived     ] L 4436 [_check_provisional_auth_clock] <-><=                        | or rb_now < rb_wm
+2026-12-05T23:20:06.4028679Z   [verifier|boundary      |survived     ] L 5240 [_name_updates_active_chain_ok] <=-><                        | if ch_u is not None and (max_h is None or int(ch_u) <= max_h):
+2026-12-05T23:20:06.4029817Z   [verifier|boundary      |survived     ] L 5392 [_is_0x0e_guardian_csv_branch] <=-><                        | if isinstance(ver, bool) or not isinstance(ver, int) or not (2 <= ver <= 0xFFFFFFFF):
+2026-12-05T23:20:06.4030903Z   [verifier|boundary      |survived     ] L 5481 [_check_b2_onchain_invariant] >=->>                        | if uh >= prev_h_b2 + self._name_expiry_blocks(chain):
+2026-12-05T23:20:06.4031773Z   [verifier|boundary      |survived     ] L 5854 [_tx_bt] >->>=                        | if len(b1_upds_at_bind) > 1:
+2026-12-05T23:20:06.4032408Z   [verifier|boundary      |survived     ] L 6058 [_tx_bt] <-><=                        | or mtp < 0
+2026-12-05T23:20:06.4033087Z   [verifier|boundary      |survived     ] L 6518 [_abort_rec_invalid] >->>=                        | if h_rtx_chk > h_r:
+2026-12-05T23:20:06.4044643Z   [verifier|boundary      |survived     ] L 6553 [_abort_rec_invalid] <=-><                        | if u.get("confirmed_height") is not None and int(u["confirmed_height"]) <= h_promo
+2026-12-05T23:20:06.4046058Z   [verifier|boundary      |survived     ] L 6618 [_abort_rec_invalid] >->>=                        | elif len(cand_upds_promo) > 1:
+2026-12-05T23:20:06.4047270Z   [verifier|boundary      |survived     ] L 6630 [_abort_rec_invalid] >=->>                        | if not cand_upds_promo or h_promo >= int(cand_upds_promo[-1]["confirmed_height"]) + self._name_expiry_blocks(c
+2026-12-05T23:20:06.4048508Z   [verifier|boundary      |survived     ] L 6727 [_validate_0x13_onchain] >=->>                        | if len(seen_binding_regs) >= 257:
+2026-12-05T23:20:06.4049624Z   [verifier|boundary      |survived     ] L 6986 [_validate_0x13_onchain] >=->>                        | if offer_idx >= 1 and offer_tx.get("inputs") and not self._tx_spends_outpoint(
+2026-12-05T23:20:06.4050876Z   [verifier|boundary      |survived     ] L 7207 [_add_cand] >=->>                        | maj_at_h = (opened_majority is not None and bt_h is not None and bt_h >= opened_majority) or (
+2026-12-05T23:20:06.4052011Z   [verifier|boundary      |survived     ] L 7437 [_add_cand] >->>=                        | and (em_order_idx is None or idx13 > em_order_idx)
+2026-12-05T23:20:06.4052935Z   [verifier|boundary      |survived     ] L 8645 [verify_assent] <=-><                        | ap["expires_at"] <= ap["issued_at"]
+2026-12-05T23:20:06.4054271Z   [verifier|boundary      |survived     ] L 9314 [_validate_trusted_epoch_anchor] <=-><                        | if isinstance(seq_v, bool) or not isinstance(seq_v, int) or not (1 <= seq_v <= self._MAX_0X14_SEQ):
+2026-12-05T23:20:06.4055557Z   [verifier|boundary      |survived     ] L 9359 [_validate_trusted_epoch_anchor] <=-><                        | or not (1 <= len(anc_ids_v) <= 4096)
+2026-12-05T23:20:06.4056774Z   [verifier|boundary      |survived     ] L 9903 [_authenticate_predecessor_chain] >=->>                        | if anc_f_hc is not None and any(ah >= anc_f_hc for ah in anc_confirmed_heights):
+2026-12-05T23:20:06.4057920Z   [verifier|boundary      |survived     ] L10362 [_memoize_stack] >->>=                        | ex_head["max_seq"] > anc_stop_seq
+2026-12-05T23:20:06.4059091Z   [verifier|boundary      |survived     ] L10709 [verify_log_checkpoint] <=-><                        | if trusted_epoch_anchor["terminal"] is True or p["seq"] <= trusted_epoch_anchor["seq"]:
+2026-12-05T23:20:06.4060242Z   [verifier|boundary      |survived     ] L11462 [_auth_cp] >->>=                        | and cp_p["seq"] > trusted_epoch_anchor["seq"]
+2026-12-05T23:20:06.4061451Z   [verifier|boundary      |survived     ] L11884 [_check_fraud_ancestry] >=->>                        | over_jump_inc = delta_inc is not None and delta_inc >= 0 and rbp["state_seq"] > rap["state_seq"] + delta_inc
+2026-12-05T23:20:06.4062647Z   [verifier|boundary      |survived     ] L12011 [_cp_vout1_lawful] <=-><                        | and np_r["seq"] <= self._MAX_0X14_SEQ
+2026-12-05T23:20:06.4063979Z   [verifier|boundary      |survived     ] L14498 [verify_statement] <-><=                        | or h_start_ov < 0
+2026-12-05T23:20:07.7372458Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-05T23:20:07.7372807Z with:
+2026-12-05T23:20:07.7372993Z   name: vo-mut-verifier-boundary
+2026-12-05T23:20:07.7373466Z   path: /home/runner/work/_temp/vo-verifier-boundary.json
+2026-12-05T23:20:07.7373739Z   retention-days: 1
+2026-12-05T23:20:07.7373923Z   if-no-files-found: warn
+2026-12-05T23:20:07.7374110Z   compression-level: 6
+2026-12-05T23:20:07.7374288Z   overwrite: false
+2026-12-05T23:20:07.7374466Z   include-hidden-files: false
+2026-12-05T23:20:07.7374660Z env:
+2026-12-05T23:20:07.7374865Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:20:07.7375193Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T23:20:07.7375524Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:20:07.7375821Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:20:07.7376330Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:20:07.7376631Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T23:20:07.7376883Z ##[endgroup]
+2026-12-05T23:20:07.8779323Z (node:2983) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:20:07.8779993Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:20:07.8823572Z With the provided path, there will be 1 file uploaded
+2026-12-05T23:20:07.8836157Z Artifact name is valid!
+2026-12-05T23:20:07.8842241Z Root directory input is valid!
+2026-12-05T23:20:08.1598225Z Beginning upload of artifact content to blob storage
+2026-12-05T23:20:08.1822200Z (node:2983) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T23:20:08.3594109Z Uploaded bytes 28103
+2026-12-05T23:20:08.4021433Z Finished uploading artifact content to blob storage!
+2026-12-05T23:20:08.4022737Z SHA256 digest of uploaded artifact zip is 2d1d4b541f09df35eec8600613fb2cbebaa761a525f31f18ca1e143f2ae285a3
+2026-12-05T23:20:08.4024041Z Finalizing artifact upload
+2026-12-05T23:20:08.7310677Z Artifact vo-mut-verifier-boundary.zip successfully finalized. Artifact ID 15958179507
+2026-12-05T23:20:08.7311755Z Artifact vo-mut-verifier-boundary has been successfully uploaded! Final size is 28103 bytes. Artifact ID is 15958179507
+2026-12-05T23:20:08.7317623Z Artifact download URL: https://github.com/relux-works/seallink-spec/actions/runs/47580900864/artifacts/15958179507
+2026-12-05T23:20:08.7519281Z Post job cleanup.
+2026-12-05T23:20:08.8591843Z (node:2996) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:20:08.8592451Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:20:08.8769953Z Post job cleanup.
+2026-12-05T23:20:08.9540654Z [command]/usr/bin/git version
+2026-12-05T23:20:08.9612196Z git version 2.56.1
+2026-12-05T23:20:08.9648190Z Temporarily overriding HOME='/home/runner/work/_temp/02779cfc-2f43-4c23-8182-da2ebf674e81' before making global git config changes
+2026-12-05T23:20:08.9649194Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T23:20:08.9653409Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:20:08.9695102Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:20:08.9743797Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:20:09.0047801Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:20:09.0095397Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:20:09.0389634Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:20:09.0422656Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:20:09.0809925Z Cleaning up orphan processes
+2026-12-05T23:20:09.1128276Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

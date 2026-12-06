@@ -1,0 +1,34 @@
+d17-mut-name-target-unknown-spk-refuse name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+     ('id/alice', 'NAME_UPDATE', 'd64a8e1b', 'sf=None', 'tx_in_txs=False', "link=['grant']")
+d17-mut-name-target-wit-unknown-spk-refuse name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d17-mut-name-intermediate-wit-unknown-spk-refuse name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d17-mut-name-at-height-before-unknown-admit name_resolve ADMIT None
+d17-mut-name-at-height-exact-unknown-refuse name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d17-mut-role-mempool-unknown-spk-refuse name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d17-mut-issuer-role-custody-chain-unknown-spk-refuse issuer_role REFUSE NAME_HISTORY_UNAVAILABLE
+d17-mut-b2-unknown-spk-incomplete-refuse origin_status REFUSE ORIGIN_STATUS_INCOMPLETE
+d18-h06-resolve-name-post-at-height-0x0b-unknown-spk-refuse name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d19-mc2-name-hist-unavail-vs-dual-origin name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d19-mc2-role-future-unavail-at-height name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d19-mc2-issuer-custody-unavail issuer_role REFUSE NAME_HISTORY_UNAVAILABLE
+d19-mc2-resolve-name-unavail-at-exact-height name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d19-mc2-resolve-name-unavail-at-exact-height-refuse name_resolve REFUSE NAME_HISTORY_UNAVAILABLE
+d19-mc3-b2inv-idx0-expiry-guard-incomplete origin_status REFUSE ORIGIN_STATUS_INCOMPLETE
+d19-mc3-b2inv-idx0-authorship-guard-rejected origin_status ADMIT_AUTONOMOUS None
+     ('id/alice-v2', 'NAME_FIRSTUPDATE', 'a433388f', 'sf=True', 'tx_in_txs=True', 'link=[]')
+d19-mc3-v13-b2-spk-change-at-exact-h13-rejected origin_status ADMIT_AUTONOMOUS None
+d19-mc3-apply-0x10-rec-incomplete-refuse origin_status REFUSE ORIGIN_STATUS_INCOMPLETE
+d19-mc3-apply-0x10-reb-b1-incomplete-refuse origin_status REFUSE ORIGIN_STATUS_INCOMPLETE
+d19-mc3-pending-rec-unavail-exact-win-end-incomplete origin_status REFUSE ORIGIN_STATUS_INCOMPLETE
+d19-mc3-pending-reb-b2-unavail-post-cancel-admit origin_status ADMIT_AUTONOMOUS None
+d19-mc3-loop-unavail-exact-curh-and-nexth-incomplete origin_status REFUSE ORIGIN_STATUS_INCOMPLETE
+d21-fix08-t1-unsupported-prev-to-segwit-unknown-unspent-inert-admit name_resolve ADMIT None
+     ('id/d21-u2u', 'NAME_UPDATE', 'cd93a6a9', 'sf=None', 'tx_in_txs=False', 'link=[]')
+d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-no-resurrect-refuse origin_status REFUSE ORIGIN_STATUS_INCOMPLETE
+     ('id/d21-13-b2', 'NAME_FIRSTUPDATE', '230952f1', 'sf=True', 'tx_in_txs=False', "link=['grant', 'origin']")
+d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-promotes-admit origin_status ADMIT_WARD None
+     ('id/d21-13-b2', 'NAME_FIRSTUPDATE', '230952f1', 'sf=True', 'tx_in_txs=True', "link=['origin']")
+d22-fix06-registrar-sponsored-unspent-firstupdate-inert-read-admit name_resolve ADMIT None
+     ('id/d22-sponsored', 'NAME_FIRSTUPDATE', '1124d5dd', 'sf=False', 'tx_in_txs=False', 'link=[]')
+d22-fix06-registrar-sponsored-unspent-firstupdate-require-writer-refuse name_resolve REFUSE NAME_WRITER_UNVERIFIED
+     ('id/d22-sponsored', 'NAME_FIRSTUPDATE', '1124d5dd', 'sf=False', 'tx_in_txs=False', 'link=[]')

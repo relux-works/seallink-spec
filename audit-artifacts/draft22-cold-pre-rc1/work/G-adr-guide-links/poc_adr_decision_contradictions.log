@@ -1,0 +1,56 @@
+[G-D01] LOW ADR-023: `log_id` REQUIRED for `role == "log_seal"` breaks (corpus: optional; omitted = freeze ALL logs)
+   ADR    decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md:31 (Decision): "OR required `log_id` (and FORBIDDEN `compromised_policy`) for `role == "log_seal"`"  [present]
+   CORPUS spec/SPEC-05-contracts-and-credentials.md:107: "For **`role == "log_seal"`**: `compromised_policy` is FORBIDDEN and optional `log_id` (`Hex64`) scopes the freeze to one specific `0x14` log"  [present]
+   CORPUS spec/SPEC-05-contracts-and-credentials.md:107: "or is omitted to freeze ALL `0x14` logs under `(issuer.name, issuer.registration)`"  [present]
+   CORPUS schemas/credential.schema.json:111: "for role == 'log_seal', compromised_policy is forbidden and optional log_id scopes the freeze to one log (omitted freezes all 0x14 logs under issuer)"  [present]
+   CHECK  CredentialBreak.required=['type', 'genesis', 'issuer', 'role', 'name_input', 'h_c'] (no log_id); unscoped role=log_seal break WITHOUT log_id validates: True; same break WITH compromised_policy rejected: True  [holds]
+   WHY    Introduced by the D22-FIX-12 rewrite of C-18. An implementer following the ADR rejects (or never reconstructs) the unscoped `0x0b(role=log_seal)` candidate, so an owner's issuer-wide freeze is missed. The same ADR line later writes `0x0b(role="log_seal", log_id?)`, i.e. it is also self-inconsistent.
+   => CONFIRMED
+[G-D02] LOW ADR-027: tip `NAME_EXPIRED` scoped to terminal pages (profile: EVERY post-registration page)
+   ADR    decisions/ADR-027-mandatory-spv-checkpoint-and-pruned-sidecar-pattern.md:31 (Decision): "Tip `NAME_EXPIRED` is enforced on terminal pages, and `max_tip_age_seconds`"  [present]
+   CORPUS profiles/PROFILE-artifact-v1.md:70: "**Unconditional tip liveness/expiry on every post-registration page & configurable `max_tip_age_seconds` on terminal pages:**"  [present]
+   CORPUS profiles/PROFILE-artifact-v1.md:70: "After evaluating `updates[]` on **every** page where a registration has been observed"  [present]
+   CORPUS profiles/PROFILE-artifact-v1.md:70: "AND **`prev_h < prev_h_u + name_expiry_blocks`** (**`NAME_EXPIRED`** otherwise)"  [present]
+   CHECK  vector d14-b08-tier2-post-fu-bridging-exact-expiry-refuse: page.has_more=True (NON-terminal) -> REFUSE NAME_EXPIRED; control d17-dec5-tier2-terminal-page-unconditional-expiry-refuse: has_more=False -> NAME_EXPIRED  [holds]
+   WHY    Introduced by the D22-FIX-12 rewrite of C-04 (draft.21 text said 'unconditionally', which was right for NAME_EXPIRED). Following the ADR, a non-terminal page whose header tip passes the registration's expiry is not refused; the published vector d14-b08-tier2-post-fu-bridging-exact-expiry-refuse (has_more=true) requires NAME_EXPIRED.
+   => CONFIRMED
+[G-D03] LOW ADR-030: 'all other units/kinds debit `1`' (corpus: the 5 non-count kinds debit argument-derived amounts)
+   ADR    decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md:33 (Decision): "**only** when `unit == "starts"` (all other units/kinds debit `1`)"  [present]
+   CORPUS spec/SPEC-06-grants-and-delegation.md:69: "`seallink/count` -> `0` for `agent/session` `checkpoint`/`halt` **ONLY** when `unit == "starts"`, else `1`; `seallink/bytes` -> `size_bytes -> max_output_bytes -> max_bytes`"  [present]
+   CORPUS spec/SPEC-06-grants-and-delegation.md:69: "`seallink/duration` -> `max_duration_sec -> max_wall_sec`, failing closed if absent; `seallink/tokens -> max_tokens`; `seallink/cost -> max_cost`; `seallink/coins -> amount`"  [present]
+   CORPUS registry/constraints.json:75: ""reserve_formula": "0 if (action == 'agent/session' and unit == 'starts' and arguments.get('op') in ('checkpoint', 'halt')) else 1""  [present]
+   CHECK  registry/constraints.json non-count kinds and reserve formulas (none is the constant 1): {'seallink/bytes': "parse_uint64_str(arguments['size_bytes'] or arguments['max_o", 'seallink/duration': "parse_uint64_str(arguments['max_duration_sec'] or arguments[", 'seallink/coins': "parse_uint64_str(arguments['amount'])", 'seallink/cost': "parse_uint64_str(arguments['max_cost'])", 'seallink/tokens': "parse_uint64_str(arguments['max_tokens'])"}  [holds]
+   WHY    Introduced by the D22-FIX-12 rewrite of C-22. 'else 1' applies to `seallink/count` only; an `agent/session` checkpoint/halt under a `seallink/duration` (or bytes/tokens/cost/coins) quota debits the argument value (fail-closed QUOTA_EXCEEDED if absent), not 1.
+   => CONFIRMED
+[G-D04] LOW ADR-005: Witness Profile W (every input SegWit v0, empty scriptSig, ...) extended to every input of `OP_NAME_UPDATE` authorship
+   ADR    decisions/ADR-005-witness-profile-w-branchkeyspec-and-truc-p2a.md:32 (Decision): "and `OP_NAME_UPDATE` authorship MUST have `len(inputs) >= 1`, empty `scriptSig` (native SegWit v0 `P2WPKH`/`P2WSH`)"  [present]
+   CORPUS spec/SPEC-02-ledger-and-names.md:203: "Witness Profile `W` is enforced uniformly with zero waivers on **ALL** seal-creation and anchoring transactions (`0x01`, `0x02`, `0x04`, `0x05`, `0x07`, `0x08`, `0x09`, `0x0a`, `0x0c`, `0x0d`, `0x0e`, `0x0f`, `0x11`, `0x12`, `0x13`, `0x14`) and Profile-W-checked spends."  [present]
+   CORPUS spec/SPEC-02-ledger-and-names.md:150: "For `OP_NAME_UPDATE` (`updates[i]`, `i >= 1`): the spent previous name input's trailing `scriptPubKey` equals `compile(prev_owner_policy)`"  [present]
+   CORPUS profiles/PROFILE-artifact-v1.md:75: "empty `script_sig == b""` on the spent name input"  [present]
+   CHECK  SPEC-02:203 Profile-W tx list (16 codes) excludes name-update-borne frames ['0x0b KEY_COMPROMISE_BREAK', '0x10 RECOVERY_CANCEL']; SPEC-02:150 and PROFILE-artifact:75 scope owner-authorship checks to the spent previous name input only  [holds]
+   WHY    Pre-existing (not touched by D22-FIX-12; found by this review). The spec decides owner-authorship of a name update from the spent name input alone and lists Profile-W transactions without 0x0b/0x10. Following the ADR, an owner-authored 0x0b break or 0x10 cancel funded by a legacy (non-SegWit) fee input is treated as not owner-authored (inert), i.e. a compromise break is missed.
+   => CONFIRMED
+[G-D05] LOW ADR-026: TrustedEpochAnchor 'closed fields' list omits 7 required fields and the predecessor_log_id that the new ancestor_log_ids depends on
+   ADR    decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md:35 (Decision): "carrying closed fields `seq`, `terminal`, `root_log_id`, optional ordered `ancestor_log_ids[]`"  [present]
+   CORPUS spec/SPEC-05-contracts-and-credentials.md:155: "`{log_id, root_log_id, seq [1..4096], terminal, issuer_name, issuer_registration, genesis_seal_outpoint, checkpoint_state_id, checkpoint_txid, denials_root, predecessor_log_id?, predecessor_terminal_denials_root?, ancestor_log_ids?, next_log_vout?, next_log_policy?, handover_next_vout?, handover_next_policy?}`"  [present]
+   CORPUS schemas/log.schema.json:347: ""log_id", "root_log_id", "seq", "terminal","  [present]
+   CORPUS schemas/log.schema.json:381: ""ancestor_log_ids": ["predecessor_log_id"],"  [present]
+   CHECK  TrustedEpochAnchor.required=['log_id', 'root_log_id', 'seq', 'terminal', 'issuer_name', 'issuer_registration', 'genesis_seal_outpoint', 'checkpoint_state_id', 'checkpoint_txid', 'denials_root']; required fields absent from the ADR's 'closed fields' list: ['checkpoint_state_id', 'checkpoint_txid', 'denials_root', 'genesis_seal_outpoint', 'issuer_name', 'issuer_registration', 'log_id']; dependentRequired ancestor_log_ids -> ['predecessor_log_id'] (also absent from the ADR list); an ADR-shaped anchor fails the schema with 8 error(s), e.g. ["'checkpoint_state_id' is a required property", "'checkpoint_txid' is a required property"]  [holds]
+   WHY    Sentence extended by draft.22 (D22-FIX-04/D22-FIX-12 inserted ancestor_log_ids). The ADR's 'closed' field set cannot form a valid anchor (log_id, issuer_*, genesis_seal_outpoint, checkpoint_state_id, checkpoint_txid, denials_root missing) and pairs ancestor_log_ids with no predecessor_log_id, which the schema makes mandatory.
+   => CONFIRMED
+[G-D06] LOW ADR-030: `window_only` limited to 'root grants only', dropping the 'without `delegate`' condition
+   ADR    decisions/ADR-030-two-phase-execution-receipt-reconciliation-and-quotas.md:34 (Decision): "Strictly root grants only (`not_after_height - not_before_height <= 12` blocks, ~2 hours), disabled unless executor opts in and `actions.json` `require_seal == false`."  [present]
+   CORPUS spec/SPEC-06-grants-and-delegation.md:46: "Strictly permitted ONLY on **root** grants without `delegate` (`parent` and `delegate` MUST be absent)"  [present]
+   CORPUS schemas/grant.schema.json:411: ""not": { "anyOf": [{ "required": ["delegate"] }, { "required": ["parent"] }] }"  [present]
+   CHECK  grant.schema.json: if revocation.mode == window_only then NOT (delegate OR parent) -> a ROOT grant carrying `delegate` is schema-invalid (WIRE_MEMBER); refusal-codes.json notes 'window_only + delegate' refusal: True  [holds]
+   WHY    Pre-existing (found by this review; same class as draft.21 C-07). A delegating root grant in window_only mode satisfies every condition the ADR lists but is schema-invalid (WIRE_MEMBER); ADR-004:30 states the rule correctly ('strictly non-delegatable').
+   => CONFIRMED
+[G-D07] LOW ADR-034: `rental` filed as a blueprint and only 5 reserved-open service types listed (registry/OPEN-QUESTIONS: 6 incl. rental)
+   ADR    decisions/ADR-034-five-optional-modules-and-exploratory-draft-profiles.md:32 (Decision): "`rental`, plus reserved `open` skeletons `xmpp`, `blob`, `wallet`, `names`, `compute`)"  [present]
+   CORPUS registry/service-types.json:71: ""service_type": "rental","  [present]
+   CORPUS OPEN-QUESTIONS.md:40: "The following standard `service_type` names are reserved with `status = "open"`"  [present]
+   CORPUS OPEN-QUESTIONS.md:49: "| `rental` | `PROFILE-rental-v1.md` |"  [present]
+   CHECK  registry status=open service types: ['blob', 'compute', 'names', 'rental', 'wallet', 'xmpp'] (6); ADR-034:32 reserved-open skeleton list: ['xmpp', 'blob', 'wallet', 'names', 'compute'] (5, rental filed as a blueprint); ADR-034:3 Status itself says '6 reserved open service_types'  [holds]
+   WHY    Pre-existing (found by this review). The ADR's own Status line (ADR-034:3) says 6 reserved-open types; README.md:59 repeats the 5-skeleton split while profiles/drafts/README.md lists rental under the reserved-open skeletons.
+   => CONFIRMED
+RESULT: CONFIRMED 7/7 ADR contradictions (7 in Decision sections of 6 ADRs: ADR-005, ADR-023, ADR-026, ADR-027, ADR-030, ADR-034); D22-FIX-12 'all contradicting ADR Decision lines synchronized' does not hold

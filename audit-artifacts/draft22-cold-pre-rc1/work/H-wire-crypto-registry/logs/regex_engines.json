@@ -1,0 +1,3632 @@
+{
+ "compile_fail": [],
+ "diverge": [
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOpReturn/properties/script_pubkey_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOpReturn/properties/script_pubkey_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOpReturn/properties/script_pubkey_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOwnerPolicy/oneOf/1/properties/spk_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOwnerPolicy/oneOf/1/properties/spk_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOwnerPolicy/oneOf/1/properties/spk_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOwnerPolicy/oneOf/2/properties/spk_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOwnerPolicy/oneOf/2/properties/spk_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOwnerPolicy/oneOf/2/properties/spk_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewConfirmedNameUpdate/properties/output_script_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewConfirmedNameUpdate/properties/output_script_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewConfirmedNameUpdate/properties/output_script_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewConfirmedNameUpdate/properties/opreturn_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewConfirmedNameUpdate/properties/opreturn_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewConfirmedNameUpdate/properties/opreturn_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewNameUpdate/properties/output_script_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewNameUpdate/properties/output_script_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewNameUpdate/properties/output_script_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewNameUpdate/properties/opreturn_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewNameUpdate/properties/opreturn_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewNameUpdate/properties/opreturn_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/script_sig_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/script_sig_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/script_sig_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/witness/items/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/witness/items/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/witness/items/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/prevout_script_pubkey_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/prevout_script_pubkey_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewInput/properties/prevout_script_pubkey_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOutput/properties/script_pubkey_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOutput/properties/script_pubkey_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewOutput/properties/script_pubkey_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewTx/properties/opreturn_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewTx/properties/opreturn_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/chainview.schema.json",
+   "go": false,
+   "path": "$defs/ChainViewTx/properties/opreturn_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": false,
+   "path": "$defs/GitCommitSha40/pattern",
+   "probe": "0123456789abcdef0123456789abcdef01234567\n",
+   "python": true,
+   "re": "^[0-9a-f]{40}$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": false,
+   "path": "$defs/GitCommitSha40/pattern",
+   "probe": "747058891dcd827f2a3623359a6ef74e5238d6c3\n",
+   "python": true,
+   "re": "^[0-9a-f]{40}$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": false,
+   "path": "$defs/PrincipalStr/pattern",
+   "probe": "$comment\n",
+   "python": true,
+   "re": "^[^\\s]+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": false,
+   "path": "$defs/PrincipalStr/pattern",
+   "probe": ".relux.works\n",
+   "python": true,
+   "re": "^[^\\s]+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": false,
+   "path": "$defs/PrincipalStr/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[^\\s]+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": true,
+   "path": "$defs/PrincipalStr/pattern",
+   "probe": "a b",
+   "python": false,
+   "re": "^[^\\s]+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": true,
+   "path": "$defs/PrincipalStr/pattern",
+   "probe": " ",
+   "python": false,
+   "re": "^[^\\s]+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": true,
+   "path": "$defs/PrincipalStr/pattern",
+   "probe": "a b",
+   "python": false,
+   "re": "^[^\\s]+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": true,
+   "path": "$defs/PrincipalStr/pattern",
+   "probe": "a\u000bb",
+   "python": false,
+   "re": "^[^\\s]+$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": false,
+   "path": "$defs/ImplementerAttestation/properties/language/pattern",
+   "probe": "a\n",
+   "python": true,
+   "re": "^[a-z][a-z0-9_-]{0,31}$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": false,
+   "path": "$defs/ImplementerAttestation/properties/language/pattern",
+   "probe": "a_html\n",
+   "python": true,
+   "re": "^[a-z][a-z0-9_-]{0,31}$"
+  },
+  {
+   "ecma": false,
+   "file": "conformance/schemas/independent-verification.schema.json",
+   "go": false,
+   "path": "$defs/ImplementerAttestation/properties/language/pattern",
+   "probe": "abc\n",
+   "python": true,
+   "re": "^[a-z][a-z0-9_-]{0,31}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/0/target_pattern",
+   "probe": "mailbox:id/alice:work\n",
+   "python": true,
+   "re": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/0/target_pattern",
+   "probe": "mailbox:id/child-leo:school\n",
+   "python": true,
+   "re": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/1/target_pattern",
+   "probe": "mailbox:id/alice:work\n",
+   "python": true,
+   "re": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/1/target_pattern",
+   "probe": "mailbox:id/child-leo:school\n",
+   "python": true,
+   "re": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/2/target_pattern",
+   "probe": "mailbox:id/alice:work\n",
+   "python": true,
+   "re": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/2/target_pattern",
+   "probe": "mailbox:id/child-leo:school\n",
+   "python": true,
+   "re": "^mailbox:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/3/target_pattern",
+   "probe": "station:fleet:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/3/target_pattern",
+   "probe": "station:id/station-a:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/3/target_pattern",
+   "probe": "station:id/station-b:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/4/target_pattern",
+   "probe": "station:fleet:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/4/target_pattern",
+   "probe": "station:id/station-a:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/4/target_pattern",
+   "probe": "station:id/station-b:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/5/target_pattern",
+   "probe": "station:fleet:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/5/target_pattern",
+   "probe": "station:id/station-a:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/5/target_pattern",
+   "probe": "station:id/station-b:tools\n",
+   "python": true,
+   "re": "^station:([a-z0-9][a-z0-9./_-]{0,254}):([a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/actions.json",
+   "go": false,
+   "path": "actions/6/target_pattern",
+   "probe": "ward:5bb73547e103a8b6e4f7de55eea8cf05c2ab764c975ca4650cc8b0f98f0cdce5\n",
+   "python": true,
+   "re": "^ward:([0-9a-f]{64})$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "custom_scheme_regex",
+   "probe": "org.seallink/co-tenant-lease-v1\n",
+   "python": true,
+   "re": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "custom_scheme_regex",
+   "probe": "org.seallink/enrollment-v1\n",
+   "python": true,
+   "re": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/0/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/0/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/0/digest_pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/1/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/1/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/1/digest_pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/2/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/2/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/2/digest_pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/3/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/3/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/3/digest_pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/4/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/4/digest_pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/artifact-schemes.json",
+   "go": false,
+   "path": "schemes/4/digest_pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/constraints.json",
+   "go": false,
+   "path": "quota_windows/0/pattern",
+   "probe": "term\n",
+   "python": true,
+   "re": "^term$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/service-types.json",
+   "go": false,
+   "path": "custom_namespace_regex",
+   "probe": "org.seallink/co-tenant-lease-v1\n",
+   "python": true,
+   "re": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "registry/service-types.json",
+   "go": false,
+   "path": "custom_namespace_regex",
+   "probe": "org.seallink/enrollment-v1\n",
+   "python": true,
+   "re": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/card.schema.json",
+   "go": false,
+   "path": "properties/avatars/propertyNames/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,31}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/card.schema.json",
+   "go": false,
+   "path": "properties/avatars/propertyNames/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,31}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/card.schema.json",
+   "go": false,
+   "path": "properties/avatars/propertyNames/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,31}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Hex64/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Hex64/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Hex64/pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/XOnlyPubkey64/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/XOnlyPubkey64/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/XOnlyPubkey64/pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/CompressedPubkey66/pattern",
+   "probe": "020b8322eef0d090cf03422b4e25529b9289a65fd72053c749524d7e9ea0eb5daf\n",
+   "python": true,
+   "re": "^0[23][0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/CompressedPubkey66/pattern",
+   "probe": "0213b86cf475c9aa5c926358d51ac9b60161bd0726faf62de016da591da76bd0f2\n",
+   "python": true,
+   "re": "^0[23][0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/CompressedPubkey66/pattern",
+   "probe": "0220678a526f07a502be58d7b9d7e89e1fd20d59d3e2bb58385908318b22faf1db\n",
+   "python": true,
+   "re": "^0[23][0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/P256Pubkey66/pattern",
+   "probe": "020b8322eef0d090cf03422b4e25529b9289a65fd72053c749524d7e9ea0eb5daf\n",
+   "python": true,
+   "re": "^0[23][0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/P256Pubkey66/pattern",
+   "probe": "0213b86cf475c9aa5c926358d51ac9b60161bd0726faf62de016da591da76bd0f2\n",
+   "python": true,
+   "re": "^0[23][0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/P256Pubkey66/pattern",
+   "probe": "0220678a526f07a502be58d7b9d7e89e1fd20d59d3e2bb58385908318b22faf1db\n",
+   "python": true,
+   "re": "^0[23][0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Ed25519Pubkey64/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Ed25519Pubkey64/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Ed25519Pubkey64/pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/X25519Pubkey64/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/X25519Pubkey64/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/X25519Pubkey64/pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Sig128/pattern",
+   "probe": "01000000000000000000000000000000000000000000000000000000000000005728a327863e64ad86c4e75b13ffa0a8445a50234a7beb8b641ca841df841c0b\n",
+   "python": true,
+   "re": "^[0-9a-f]{128}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Sig128/pattern",
+   "probe": "02c582b325ae7917e415eececbb239be80661ac868b2fdf18d2d4466f73ca0abb1ce0cfa5ab67a539481142b58418f5392af22c018a993d4a2f5df60e0ca5499\n",
+   "python": true,
+   "re": "^[0-9a-f]{128}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Sig128/pattern",
+   "probe": "0460666b7677c1eb19f990217dc2582ba6de0bf85a985d043035edf245e2d26a89e66d89fd10eba4729c595ab66dfe6017fa86a32e62b6182641fd292bc80259\n",
+   "python": true,
+   "re": "^[0-9a-f]{128}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Uint64Str/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^(0|[1-9][0-9]{0,18}|1([0-7][0-9]{18}|8([0-3][0-9]{17}|4([0-3][0-9]{16}|4([0-5][0-9]{15}|6([0-6][0-9]{14}|7([0-3][0-9]{13}|4([0-3][0-9]{12}|40([0-6][0-9]{10}|7([0-2][0-9]{9}|3([0-6][0-9]{8}|70([0-8][0-9]{6}|9([0-4][0-9]{5}|5([0-4][0-9]{4}|5(0[0-9]{3}|1([0-5][0-9]{2}|6(0[0-9]|1[0-5])))))))))))))))))$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Uint64Str/pattern",
+   "probe": "1\n",
+   "python": true,
+   "re": "^(0|[1-9][0-9]{0,18}|1([0-7][0-9]{18}|8([0-3][0-9]{17}|4([0-3][0-9]{16}|4([0-5][0-9]{15}|6([0-6][0-9]{14}|7([0-3][0-9]{13}|4([0-3][0-9]{12}|40([0-6][0-9]{10}|7([0-2][0-9]{9}|3([0-6][0-9]{8}|70([0-8][0-9]{6}|9([0-4][0-9]{5}|5([0-4][0-9]{4}|5(0[0-9]{3}|1([0-5][0-9]{2}|6(0[0-9]|1[0-5])))))))))))))))))$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Uint64Str/pattern",
+   "probe": "100\n",
+   "python": true,
+   "re": "^(0|[1-9][0-9]{0,18}|1([0-7][0-9]{18}|8([0-3][0-9]{17}|4([0-3][0-9]{16}|4([0-5][0-9]{15}|6([0-6][0-9]{14}|7([0-3][0-9]{13}|4([0-3][0-9]{12}|40([0-6][0-9]{10}|7([0-2][0-9]{9}|3([0-6][0-9]{8}|70([0-8][0-9]{6}|9([0-4][0-9]{5}|5([0-4][0-9]{4}|5(0[0-9]{3}|1([0-5][0-9]{2}|6(0[0-9]|1[0-5])))))))))))))))))$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Network/pattern",
+   "probe": "main\n",
+   "python": true,
+   "re": "^(main|regtest|[a-z][a-z0-9-]{1,30}:[a-z0-9][a-z0-9._-]{0,31})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Network/pattern",
+   "probe": "regtest\n",
+   "python": true,
+   "re": "^(main|regtest|[a-z][a-z0-9-]{1,30}:[a-z0-9][a-z0-9._-]{0,31})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/RpIdStr/pattern",
+   "probe": "auth.example.org\n",
+   "python": true,
+   "re": "^(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/RpIdStr/pattern",
+   "probe": "mail.relux.works\n",
+   "python": true,
+   "re": "^(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/RpIdStr/pattern",
+   "probe": "seallink.local\n",
+   "python": true,
+   "re": "^(localhost|([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/NameStr/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9./_-]{0,254}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/NameStr/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9./_-]{0,254}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/NameStr/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9./_-]{0,254}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/PartyId/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/PartyId/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/PartyId/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ActionStr/pattern",
+   "probe": "agent/guardian-message\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ActionStr/pattern",
+   "probe": "agent/tool\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ActionStr/pattern",
+   "probe": "id/agent-nova\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ServiceTypeStr/pattern",
+   "probe": "mail\n",
+   "python": true,
+   "re": "^(mail|agent-session|xmpp|blob|wallet|names|compute|rental|sso|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ServiceTypeStr/pattern",
+   "probe": "names\n",
+   "python": true,
+   "re": "^(mail|agent-session|xmpp|blob|wallet|names|compute|rental|sso|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ServiceTypeStr/pattern",
+   "probe": "org.seallink/co-tenant-lease-v1\n",
+   "python": true,
+   "re": "^(mail|agent-session|xmpp|blob|wallet|names|compute|rental|sso|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/HttpsUri/pattern",
+   "probe": "https://mail-a.example/seallink/v1\n",
+   "python": true,
+   "re": "^https://[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?\\[\\]@!$&'()*+,;=%-]*)?$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/LocatorUri/pattern",
+   "probe": "https://mail-a.example/seallink/v1\n",
+   "python": true,
+   "re": "^[a-z][a-z0-9+.-]{1,15}:(//[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)?|[A-Za-z0-9._~:?#\\[\\]!$&'()*+,;=%-][A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/LocatorUri/pattern",
+   "probe": "mailbox:id/alice:work\n",
+   "python": true,
+   "re": "^[a-z][a-z0-9+.-]{1,15}:(//[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)?|[A-Za-z0-9._~:?#\\[\\]!$&'()*+,;=%-][A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/LocatorUri/pattern",
+   "probe": "mailbox:id/child-leo:school\n",
+   "python": true,
+   "re": "^[a-z][a-z0-9+.-]{1,15}:(//[A-Za-z0-9._~:\\[\\]-]+(/[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)?|[A-Za-z0-9._~:?#\\[\\]!$&'()*+,;=%-][A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=%-]*)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/QuotaKindStr/pattern",
+   "probe": "org.seallink/co-tenant-lease-v1\n",
+   "python": true,
+   "re": "^(seallink/[a-z0-9._-]+|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9._-]+)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/QuotaKindStr/pattern",
+   "probe": "org.seallink/enrollment-v1\n",
+   "python": true,
+   "re": "^(seallink/[a-z0-9._-]+|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9._-]+)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/QuotaKindStr/pattern",
+   "probe": "seallink/bytes\n",
+   "python": true,
+   "re": "^(seallink/[a-z0-9._-]+|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9._-]+)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/pk/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{64}|0[23][0-9a-f]{64})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/pk/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^([0-9a-f]{64}|0[23][0-9a-f]{64})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/pk/pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^([0-9a-f]{64}|0[23][0-9a-f]{64})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/authenticator_data_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/authenticator_data_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/authenticator_data_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/client_data_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/client_data_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/DeviceSignatureEntry/properties/client_data_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/Quota/properties/window/pattern",
+   "probe": "term\n",
+   "python": true,
+   "re": "^(term|blocks:[1-9][0-9]{0,8}|seconds:[1-9][0-9]{0,9})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ClaimObject/properties/key/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ClaimObject/properties/key/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/common.schema.json",
+   "go": false,
+   "path": "$defs/ClaimObject/properties/key/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/contract.schema.json",
+   "go": false,
+   "path": "$defs/Contract/properties/profile/pattern",
+   "probe": ".relux.works\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/contract.schema.json",
+   "go": false,
+   "path": "$defs/Contract/properties/profile/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/contract.schema.json",
+   "go": false,
+   "path": "$defs/Contract/properties/profile/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/credential.schema.json",
+   "go": false,
+   "path": "$defs/Credential/properties/payload/properties/credential_kind/pattern",
+   "probe": ".relux.works\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/credential.schema.json",
+   "go": false,
+   "path": "$defs/Credential/properties/payload/properties/credential_kind/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/credential.schema.json",
+   "go": false,
+   "path": "$defs/Credential/properties/payload/properties/credential_kind/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/credential.schema.json",
+   "go": false,
+   "path": "$defs/NotaryAct/properties/payload/properties/details/oneOf/4/properties/claims/items/properties/claim_id/pattern",
+   "probe": "agent/guardian-message\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/credential.schema.json",
+   "go": false,
+   "path": "$defs/NotaryAct/properties/payload/properties/details/oneOf/4/properties/claims/items/properties/claim_id/pattern",
+   "probe": "agent/tool\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/credential.schema.json",
+   "go": false,
+   "path": "$defs/NotaryAct/properties/payload/properties/details/oneOf/4/properties/claims/items/properties/claim_id/pattern",
+   "probe": "id/agent-nova\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/grant.schema.json",
+   "go": false,
+   "path": "$defs/GrantPayload/properties/executor_ref/properties/label/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/grant.schema.json",
+   "go": false,
+   "path": "$defs/GrantPayload/properties/executor_ref/properties/label/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/grant.schema.json",
+   "go": false,
+   "path": "$defs/GrantPayload/properties/executor_ref/properties/label/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/Receipt/properties/payload/properties/refusal_code/pattern",
+   "probe": "ADMIT\n",
+   "python": true,
+   "re": "^[A-Z][A-Z0-9_]{2,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/Receipt/properties/payload/properties/refusal_code/pattern",
+   "probe": "ADMIT_WARD\n",
+   "python": true,
+   "re": "^[A-Z][A-Z0-9_]{2,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/Receipt/properties/payload/properties/refusal_code/pattern",
+   "probe": "CHAIN_DEPTH_INSUFFICIENT\n",
+   "python": true,
+   "re": "^[A-Z][A-Z0-9_]{2,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/Receipt/properties/payload/properties/settlements/items/properties/window/pattern",
+   "probe": "term\n",
+   "python": true,
+   "re": "^(term|blocks:[1-9][0-9]{0,8}|seconds:[1-9][0-9]{0,9})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/BucketIdStr/pattern",
+   "probe": "term\n",
+   "python": true,
+   "re": "^(term|blk:[0-9]+|sec:[0-9]+)$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/JournalReservationLine/properties/window/pattern",
+   "probe": "term\n",
+   "python": true,
+   "re": "^(term|blocks:[1-9][0-9]{0,8}|seconds:[1-9][0-9]{0,9})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/JournalSettlementLine/properties/window/pattern",
+   "probe": "term\n",
+   "python": true,
+   "re": "^(term|blocks:[1-9][0-9]{0,8}|seconds:[1-9][0-9]{0,9})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/JournalEntry/oneOf/7/properties/body/properties/label/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/JournalEntry/oneOf/7/properties/body/properties/label/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/JournalEntry/oneOf/7/properties/body/properties/label/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/MigrationInventory/properties/label/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/MigrationInventory/properties/label/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/MigrationInventory/properties/label/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/MigrationManifest/properties/payload/properties/label/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/MigrationManifest/properties/payload/properties/label/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/invocation.schema.json",
+   "go": false,
+   "path": "$defs/MigrationManifest/properties/payload/properties/label/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/ArtifactIdentity/oneOf/2/properties/scheme/pattern",
+   "probe": "org.seallink/co-tenant-lease-v1\n",
+   "python": true,
+   "re": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/ArtifactIdentity/oneOf/2/properties/scheme/pattern",
+   "probe": "org.seallink/enrollment-v1\n",
+   "python": true,
+   "re": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/DenialKeyStr/pattern",
+   "probe": "act:83420f6652a9057ec62b03e06174a5dccae1f505554f731d305052617a2884f3|*\n",
+   "python": true,
+   "re": "^(act|rel|cred|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/DenialKeyStr/pattern",
+   "probe": "act:8e2da530cdc15a4a7fa9438c47e38e60367b56144e044e8126c35e7cec6b9594|*\n",
+   "python": true,
+   "re": "^(act|rel|cred|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/DenialKeyStr/pattern",
+   "probe": "act:e6a34d2c7626981aef3980a3ed45e0756641c35051dcb0337f3891fa28f1b53d|*\n",
+   "python": true,
+   "re": "^(act|rel|cred|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/ReleaseRecord/properties/payload/properties/product_id/pattern",
+   "probe": "agent/guardian-message\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+/[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/ReleaseRecord/properties/payload/properties/product_id/pattern",
+   "probe": "agent/tool\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+/[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/ReleaseRecord/properties/payload/properties/product_id/pattern",
+   "probe": "id/agent-nova\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+/[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogRevocation/properties/payload/properties/reason_code/pattern",
+   "probe": ".relux.works\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogRevocation/properties/payload/properties/reason_code/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogRevocation/properties/payload/properties/reason_code/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogRevocation/properties/payload/allOf/1/then/properties/denial_key/pattern",
+   "probe": "rel:0a8b7cbe634f2c847db28c5aa99bc4eec2ae44aa202d401ff278f9e3c7f6eccc|*\n",
+   "python": true,
+   "re": "^rel:[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogRevocation/properties/payload/allOf/1/then/properties/denial_key/pattern",
+   "probe": "rel:14db042d56e83317f5e938e1be635f5a782eecc62d205d7ecccaa3121cafcf45|*\n",
+   "python": true,
+   "re": "^rel:[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogRevocation/properties/payload/allOf/2/then/properties/denial_key/pattern",
+   "probe": "act:83420f6652a9057ec62b03e06174a5dccae1f505554f731d305052617a2884f3|*\n",
+   "python": true,
+   "re": "^(act|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogRevocation/properties/payload/allOf/2/then/properties/denial_key/pattern",
+   "probe": "act:8e2da530cdc15a4a7fa9438c47e38e60367b56144e044e8126c35e7cec6b9594|*\n",
+   "python": true,
+   "re": "^(act|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogRevocation/properties/payload/allOf/2/then/properties/denial_key/pattern",
+   "probe": "act:e6a34d2c7626981aef3980a3ed45e0756641c35051dcb0337f3891fa28f1b53d|*\n",
+   "python": true,
+   "re": "^(act|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogReinstatement/properties/payload/properties/reason_code/pattern",
+   "probe": ".relux.works\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogReinstatement/properties/payload/properties/reason_code/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogReinstatement/properties/payload/properties/reason_code/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogReinstatement/properties/payload/allOf/0/then/properties/denial_key/pattern",
+   "probe": "rel:0a8b7cbe634f2c847db28c5aa99bc4eec2ae44aa202d401ff278f9e3c7f6eccc|*\n",
+   "python": true,
+   "re": "^rel:[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogReinstatement/properties/payload/allOf/0/then/properties/denial_key/pattern",
+   "probe": "rel:14db042d56e83317f5e938e1be635f5a782eecc62d205d7ecccaa3121cafcf45|*\n",
+   "python": true,
+   "re": "^rel:[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogReinstatement/properties/payload/allOf/1/then/properties/denial_key/pattern",
+   "probe": "act:83420f6652a9057ec62b03e06174a5dccae1f505554f731d305052617a2884f3|*\n",
+   "python": true,
+   "re": "^(act|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogReinstatement/properties/payload/allOf/1/then/properties/denial_key/pattern",
+   "probe": "act:8e2da530cdc15a4a7fa9438c47e38e60367b56144e044e8126c35e7cec6b9594|*\n",
+   "python": true,
+   "re": "^(act|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogReinstatement/properties/payload/allOf/1/then/properties/denial_key/pattern",
+   "probe": "act:e6a34d2c7626981aef3980a3ed45e0756641c35051dcb0337f3891fa28f1b53d|*\n",
+   "python": true,
+   "re": "^(act|target):[0-9a-f]{64}\\|\\*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/0/properties/rec_b_raw_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/0/properties/rec_b_raw_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/0/properties/rec_b_raw_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/1/properties/rec_b_raw_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/1/properties/rec_b_raw_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/1/properties/rec_b_raw_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/2/properties/cp_next_raw_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/2/properties/cp_next_raw_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/log.schema.json",
+   "go": false,
+   "path": "$defs/LogFraudProof/oneOf/2/properties/cp_next_raw_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/providers/items/properties/label/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/providers/items/properties/label/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/providers/items/properties/label/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/cred/properties/supported_credential_kinds/items/pattern",
+   "probe": ".relux.works\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/cred/properties/supported_credential_kinds/items/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/cred/properties/supported_credential_kinds/items/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/notary/properties/supported_claim_ids/items/pattern",
+   "probe": "agent/guardian-message\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/notary/properties/supported_claim_ids/items/pattern",
+   "probe": "agent/tool\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/notary/properties/supported_claim_ids/items/pattern",
+   "probe": "id/agent-nova\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/notary/properties/supported_schemes/items/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._/-]*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/notary/properties/supported_schemes/items/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._/-]*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/notary/properties/supported_schemes/items/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._/-]*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/release/properties/supported_schemes/items/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._/-]*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/release/properties/supported_schemes/items/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._/-]*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "properties/release/properties/supported_schemes/items/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._/-]*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "$defs/RoleTag/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "$defs/RoleTag/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "$defs/RoleTag/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "$defs/TransportKind/pattern",
+   "probe": "org.seallink/co-tenant-lease-v1\n",
+   "python": true,
+   "re": "^(https-tls-spki|nostr|matrix|xmpp|ssh|signal|email|telegram|openpgp|age|mls|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "$defs/TransportKind/pattern",
+   "probe": "org.seallink/enrollment-v1\n",
+   "python": true,
+   "re": "^(https-tls-spki|nostr|matrix|xmpp|ssh|signal|email|telegram|openpgp|age|mls|[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63})$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "$defs/Statement/oneOf/0/properties/payload/oneOf/3/properties/subject/properties/section_kind/pattern",
+   "probe": "org.seallink/co-tenant-lease-v1\n",
+   "python": true,
+   "re": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/manifest.schema.json",
+   "go": false,
+   "path": "$defs/Statement/oneOf/0/properties/payload/oneOf/3/properties/subject/properties/section_kind/pattern",
+   "probe": "org.seallink/enrollment-v1\n",
+   "python": true,
+   "re": "^[a-z0-9-]+(\\.[a-z0-9-]+)+/[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/origin.schema.json",
+   "go": false,
+   "path": "properties/payload/properties/claims/properties/identity_commitments/propertyNames/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/origin.schema.json",
+   "go": false,
+   "path": "properties/payload/properties/claims/properties/identity_commitments/propertyNames/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/origin.schema.json",
+   "go": false,
+   "path": "properties/payload/properties/claims/properties/identity_commitments/propertyNames/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-agent.schema.json",
+   "go": false,
+   "path": "$defs/AgentToolArgs/properties/tool_name/pattern",
+   "probe": ".relux.works\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-agent.schema.json",
+   "go": false,
+   "path": "$defs/AgentToolArgs/properties/tool_name/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-agent.schema.json",
+   "go": false,
+   "path": "$defs/AgentToolArgs/properties/tool_name/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/AuxPowProof/properties/parent_header_hex/pattern",
+   "probe": "00010020000000000000000000000000000000000000000000000000000000000000000011d10d57348ebc6da75119d6dfb2273417e7e5de79440e35920da61e5334cf4300f15365ffff7f2001000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/AuxPowProof/properties/parent_header_hex/pattern",
+   "probe": "040101000000000000000000000000000000000000000000000000000000000000000000222222222222222222222222222222222222222222222222222222222222222200f15365ffff7f2000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/AuxPowProof/properties/parent_header_hex/pattern",
+   "probe": "6a05534c4e4b13480140994fc19bfcf96315fab0daaaee7995a861cbcac56e220d4cf400e505cd3ef7a78d9cd67030376255c4a712f2f95807085f9f88d3aa072d75cd0ab95c297e0300009000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/AuxPowProof/properties/parent_coinbase_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/AuxPowProof/properties/parent_coinbase_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/AuxPowProof/properties/parent_coinbase_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/TrustedHeaderCheckpoint/properties/nbits_hex/pattern",
+   "probe": "03008000\n",
+   "python": true,
+   "re": "^[0-9a-f]{8}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/TrustedHeaderCheckpoint/properties/nbits_hex/pattern",
+   "probe": "03ffff00\n",
+   "python": true,
+   "re": "^[0-9a-f]{8}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/TrustedHeaderCheckpoint/properties/nbits_hex/pattern",
+   "probe": "17058e00\n",
+   "python": true,
+   "re": "^[0-9a-f]{8}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/BlockHeaderProof/properties/header_hex/pattern",
+   "probe": "00010020000000000000000000000000000000000000000000000000000000000000000011d10d57348ebc6da75119d6dfb2273417e7e5de79440e35920da61e5334cf4300f15365ffff7f2001000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/BlockHeaderProof/properties/header_hex/pattern",
+   "probe": "040101000000000000000000000000000000000000000000000000000000000000000000222222222222222222222222222222222222222222222222222222222222222200f15365ffff7f2000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/BlockHeaderProof/properties/header_hex/pattern",
+   "probe": "6a05534c4e4b13480140994fc19bfcf96315fab0daaaee7995a861cbcac56e220d4cf400e505cd3ef7a78d9cd67030376255c4a712f2f95807085f9f88d3aa072d75cd0ab95c297e0300009000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/block_header_hex/pattern",
+   "probe": "00010020000000000000000000000000000000000000000000000000000000000000000011d10d57348ebc6da75119d6dfb2273417e7e5de79440e35920da61e5334cf4300f15365ffff7f2001000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/block_header_hex/pattern",
+   "probe": "040101000000000000000000000000000000000000000000000000000000000000000000222222222222222222222222222222222222222222222222222222222222222200f15365ffff7f2000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/block_header_hex/pattern",
+   "probe": "6a05534c4e4b13480140994fc19bfcf96315fab0daaaee7995a861cbcac56e220d4cf400e505cd3ef7a78d9cd67030376255c4a712f2f95807085f9f88d3aa072d75cd0ab95c297e0300009000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/tx_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/tx_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/tx_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/prevout_tx_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/prevout_tx_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/prevout_tx_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/coinbase_tx_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/coinbase_tx_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/SegWitNameUpdateProof/properties/coinbase_tx_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/block_header_hex/pattern",
+   "probe": "00010020000000000000000000000000000000000000000000000000000000000000000011d10d57348ebc6da75119d6dfb2273417e7e5de79440e35920da61e5334cf4300f15365ffff7f2001000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/block_header_hex/pattern",
+   "probe": "040101000000000000000000000000000000000000000000000000000000000000000000222222222222222222222222222222222222222222222222222222222222222200f15365ffff7f2000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/block_header_hex/pattern",
+   "probe": "6a05534c4e4b13480140994fc19bfcf96315fab0daaaee7995a861cbcac56e220d4cf400e505cd3ef7a78d9cd67030376255c4a712f2f95807085f9f88d3aa072d75cd0ab95c297e0300009000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{160}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/tx_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/tx_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/tx_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/prevout_tx_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/prevout_tx_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/prevout_tx_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/coinbase_tx_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/coinbase_tx_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/LegacyFirstUpdateProof/properties/coinbase_tx_hex/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/GatekeeperPolicy/properties/required_claims/items/pattern",
+   "probe": "agent/guardian-message\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/GatekeeperPolicy/properties/required_claims/items/pattern",
+   "probe": "agent/tool\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-artifact.schema.json",
+   "go": false,
+   "path": "$defs/GatekeeperPolicy/properties/required_claims/items/pattern",
+   "probe": "id/agent-nova\n",
+   "python": true,
+   "re": "^[a-z0-9._-]+(/[a-z0-9._-]+)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-mail.schema.json",
+   "go": false,
+   "path": "$defs/LowercaseDnsDomain/pattern",
+   "probe": "1.0.0-draft.22\n",
+   "python": true,
+   "re": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-mail.schema.json",
+   "go": false,
+   "path": "$defs/LowercaseDnsDomain/pattern",
+   "probe": "auth.example.org\n",
+   "python": true,
+   "re": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-mail.schema.json",
+   "go": false,
+   "path": "$defs/LowercaseDnsDomain/pattern",
+   "probe": "mail.relux.works\n",
+   "python": true,
+   "re": "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-mail.schema.json",
+   "go": false,
+   "path": "$defs/SingleAddrSpec/pattern",
+   "probe": "ivan@evil.example\n",
+   "python": true,
+   "re": "^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/profile-mail.schema.json",
+   "go": false,
+   "path": "$defs/SingleAddrSpec/pattern",
+   "probe": "ivan@relux.works\n",
+   "python": true,
+   "re": "^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RuleId/pattern",
+   "probe": "SL-ARTF-002\n",
+   "python": true,
+   "re": "^SL-[A-Z]+-[0-9]{3}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RuleId/pattern",
+   "probe": "SL-ARTF-006\n",
+   "python": true,
+   "re": "^SL-[A-Z]+-[0-9]{3}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RuleId/pattern",
+   "probe": "SL-CONT-012\n",
+   "python": true,
+   "re": "^SL-[A-Z]+-[0-9]{3}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RefusalCodeStr/pattern",
+   "probe": "ADMIT\n",
+   "python": true,
+   "re": "^[A-Z][A-Z0-9_]{3,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RefusalCodeStr/pattern",
+   "probe": "ADMIT_WARD\n",
+   "python": true,
+   "re": "^[A-Z][A-Z0-9_]{3,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RefusalCodeStr/pattern",
+   "probe": "CHAIN_DEPTH_INSUFFICIENT\n",
+   "python": true,
+   "re": "^[A-Z][A-Z0-9_]{3,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SiblingRowStep/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SiblingRowStep/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SiblingRowStep/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RestartStep/properties/raw_message_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RestartStep/properties/raw_message_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RestartStep/properties/raw_message_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RestartStep/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RestartStep/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RestartStep/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_brief_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_brief_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SessionLifecycleStep/properties/raw_brief_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_brief_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_brief_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MultiStepJournalStep/properties/raw_brief_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/3/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/6/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/10/then/properties/inputs/properties/script_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/10/then/properties/inputs/properties/script_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/10/then/properties/inputs/properties/script_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/13/then/properties/inputs/properties/script_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/13/then/properties/inputs/properties/script_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/13/then/properties/inputs/properties/script_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/14/then/properties/inputs/properties/raw_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/14/then/properties/inputs/properties/raw_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/MatrixCase/allOf/14/then/properties/inputs/properties/raw_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/4/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/5/then/properties/inputs/properties/private_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/5/then/properties/inputs/properties/private_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/5/then/properties/inputs/properties/private_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/7/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_message_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_message_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_message_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/14/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/25/then/properties/inputs/properties/script_pubkey_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/25/then/properties/inputs/properties/script_pubkey_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/25/then/properties/inputs/properties/script_pubkey_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/28/then/properties/inputs/properties/raw_bytes_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/28/then/properties/inputs/properties/raw_bytes_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/28/then/properties/inputs/properties/raw_bytes_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/38/then/properties/inputs/properties/private_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/38/then/properties/inputs/properties/private_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/38/then/properties/inputs/properties/private_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_message_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_message_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_message_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_body_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_input_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityCase/allOf/41/then/properties/inputs/properties/raw_brief_hex/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^([0-9a-f]{2})*$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/RefusalMatrixDocument/properties/version/pattern",
+   "probe": "1.0.0-draft.22\n",
+   "python": true,
+   "re": "^1\\.0\\.0(-(draft\\.[0-9]+|rc\\.?[0-9]+))?$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/SecurityConformanceDocument/properties/version/pattern",
+   "probe": "1.0.0-draft.22\n",
+   "python": true,
+   "re": "^1\\.0\\.0(-(draft\\.[0-9]+|rc\\.?[0-9]+))?$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/CorruptLogHeadFaultSeed/oneOf/2/properties/checkpoints_peaks/contains/not/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000000\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/CorruptLogHeadFaultSeed/oneOf/2/properties/checkpoints_peaks/contains/not/pattern",
+   "probe": "0000000000000000000000000000000000000000000000000000000000000080\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/CorruptLogHeadFaultSeed/oneOf/2/properties/checkpoints_peaks/contains/not/pattern",
+   "probe": "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\n",
+   "python": true,
+   "re": "^[0-9a-f]{64}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/JournalEntryShorthand/oneOf/7/properties/body/properties/label/pattern",
+   "probe": "0\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/JournalEntryShorthand/oneOf/7/properties/body/properties/label/pattern",
+   "probe": "00\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  },
+  {
+   "ecma": false,
+   "file": "schemas/runner-contract.schema.json",
+   "go": false,
+   "path": "$defs/JournalEntryShorthand/oneOf/7/properties/body/properties/label/pattern",
+   "probe": "0000\n",
+   "python": true,
+   "re": "^[a-z0-9][a-z0-9._-]{0,63}$"
+  }
+ ]
+}

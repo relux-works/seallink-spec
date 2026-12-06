@@ -1,0 +1,228 @@
+﻿2026-12-05T23:37:49.1382926Z Current runner version: '2.338.2'
+2026-12-05T23:37:49.1405947Z ##[group]Runner Image Provisioner
+2026-12-05T23:37:49.1406728Z Hosted Compute Agent
+2026-12-05T23:37:49.1407225Z Version: 20261111.635
+2026-12-05T23:37:49.1407750Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T23:37:49.1408422Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T23:37:49.1409013Z Worker ID: {06dec00a-675a-470f-8d8c-6f0347e89ba2}
+2026-12-05T23:37:49.1409650Z Region: eastus
+2026-12-05T23:37:49.1410125Z Cloud: Azure
+2026-12-05T23:37:49.1410579Z ##[endgroup]
+2026-12-05T23:37:49.1411785Z ##[group]Operating System
+2026-12-05T23:37:49.1412295Z Ubuntu
+2026-12-05T23:37:49.1412867Z 26.04.1
+2026-12-05T23:37:49.1413575Z LTS
+2026-12-05T23:37:49.1414169Z ##[endgroup]
+2026-12-05T23:37:49.1414688Z ##[group]Runner Image
+2026-12-05T23:37:49.1415215Z Image: ubuntu-26.04
+2026-12-05T23:37:49.1415709Z Version: 20261129.15.1
+2026-12-05T23:37:49.1417140Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T23:37:49.1419164Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T23:37:49.1420268Z ##[endgroup]
+2026-12-05T23:37:49.1421214Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T23:37:49.1423325Z Contents: read
+2026-12-05T23:37:49.1423919Z Metadata: read
+2026-12-05T23:37:49.1424405Z ##[endgroup]
+2026-12-05T23:37:49.1426485Z Secret source: Actions
+2026-12-05T23:37:49.1427341Z Cache mode: write
+2026-12-05T23:37:49.1428136Z Prepare workflow directory
+2026-12-05T23:37:49.1693838Z Prepare all required actions
+2026-12-05T23:37:49.1750466Z Getting action download info
+2026-12-05T23:37:49.3379622Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T23:37:49.4187685Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T23:37:49.5180492Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-05T23:37:49.8525391Z Complete job name: Portable Verifier Aggregate Floor Gate (>= 83.0%)
+2026-12-05T23:37:49.9224285Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-05T23:37:49.9225131Z with:
+2026-12-05T23:37:49.9225501Z   persist-credentials: false
+2026-12-05T23:37:49.9225955Z   repository: relux-works/seallink-spec
+2026-12-05T23:37:49.9229018Z   token: ***
+2026-12-05T23:37:49.9229383Z   ssh-strict: true
+2026-12-05T23:37:49.9229749Z   ssh-user: git
+2026-12-05T23:37:49.9230093Z   clean: true
+2026-12-05T23:37:49.9230461Z   sparse-checkout-cone-mode: true
+2026-12-05T23:37:49.9230924Z   fetch-depth: 1
+2026-12-05T23:37:49.9231276Z   fetch-tags: false
+2026-12-05T23:37:49.9231639Z   show-progress: true
+2026-12-05T23:37:49.9232007Z   lfs: false
+2026-12-05T23:37:49.9232344Z   submodules: false
+2026-12-05T23:37:49.9232845Z   set-safe-directory: true
+2026-12-05T23:37:49.9233285Z   allow-unsafe-pr-checkout: false
+2026-12-05T23:37:49.9233868Z ##[endgroup]
+2026-12-05T23:37:50.1110318Z Syncing repository: relux-works/seallink-spec
+2026-12-05T23:37:50.1113583Z ##[group]Getting Git version info
+2026-12-05T23:37:50.1114781Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T23:37:50.1116437Z [command]/usr/bin/git version
+2026-12-05T23:37:50.1131903Z git version 2.56.1
+2026-12-05T23:37:50.1147953Z ##[endgroup]
+2026-12-05T23:37:50.1169622Z Temporarily overriding HOME='/home/runner/work/_temp/e06e1065-e9be-47f1-adff-44a6e8fb7e40' before making global git config changes
+2026-12-05T23:37:50.1170990Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T23:37:50.1172100Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:37:50.1231061Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T23:37:50.1236193Z ##[group]Initializing the repository
+2026-12-05T23:37:50.1240426Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:37:50.1317091Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T23:37:50.1318324Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T23:37:50.1319675Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T23:37:50.1320507Z hint: call:
+2026-12-05T23:37:50.1321028Z hint:
+2026-12-05T23:37:50.1321851Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T23:37:50.1322939Z hint:
+2026-12-05T23:37:50.1323787Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T23:37:50.1324974Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T23:37:50.1326038Z hint:
+2026-12-05T23:37:50.1326654Z hint: 	git branch -m <name>
+2026-12-05T23:37:50.1327388Z hint:
+2026-12-05T23:37:50.1328384Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T23:37:50.1333066Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+2026-12-05T23:37:50.1345375Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+2026-12-05T23:37:50.1394927Z ##[endgroup]
+2026-12-05T23:37:50.1396601Z ##[group]Disabling automatic garbage collection
+2026-12-05T23:37:50.1414955Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T23:37:50.1464979Z ##[endgroup]
+2026-12-05T23:37:50.1466634Z ##[group]Setting up auth
+2026-12-05T23:37:50.1468286Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:37:50.1501447Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:37:50.1951927Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:37:50.1986321Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:37:50.2279789Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:37:50.2312369Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:37:50.2568051Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T23:37:50.2661752Z ##[endgroup]
+2026-12-05T23:37:50.2662529Z ##[group]Fetching the repository
+2026-12-05T23:37:50.2669864Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +20750efe02d677e7ec7922bb781577bebe9f4c81:refs/remotes/origin/main
+2026-12-05T23:37:53.0266520Z From https://github.com/relux-works/seallink-spec
+2026-12-05T23:37:53.0268278Z  * [new ref]         20750efe02d677e7ec7922bb781577bebe9f4c81 -> origin/main
+2026-12-05T23:37:53.0272380Z ##[endgroup]
+2026-12-05T23:37:53.0273729Z ##[group]Determining the checkout info
+2026-12-05T23:37:53.0274936Z ##[endgroup]
+2026-12-05T23:37:53.0277680Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T23:37:53.0327741Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T23:37:53.0467713Z ##[group]Checking out the ref
+2026-12-05T23:37:53.0471798Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-05T23:37:53.2531395Z Switched to a new branch 'main'
+2026-12-05T23:37:53.2534380Z branch 'main' set up to track 'origin/main'.
+2026-12-05T23:37:53.2545698Z ##[endgroup]
+2026-12-05T23:37:53.2591967Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T23:37:53.2617639Z 20750efe02d677e7ec7922bb781577bebe9f4c81
+2026-12-05T23:37:53.2627070Z ##[group]Removing auth
+2026-12-05T23:37:53.2630827Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:37:53.2660770Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:37:53.2905498Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:37:53.2927532Z http.https://github.com/.extraheader
+2026-12-05T23:37:53.2934899Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T23:37:53.2964141Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:37:53.3204498Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:37:53.3232109Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:37:53.3468355Z ##[endgroup]
+2026-12-05T23:37:53.3770230Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-05T23:37:53.3770810Z with:
+2026-12-05T23:37:53.3771132Z   python-version: 3.12
+2026-12-05T23:37:53.3771468Z   check-latest: false
+2026-12-05T23:37:53.3775268Z   token: ***
+2026-12-05T23:37:53.3775654Z   update-environment: true
+2026-12-05T23:37:53.3776049Z   allow-prereleases: false
+2026-12-05T23:37:53.3776410Z   freethreaded: false
+2026-12-05T23:37:53.3776744Z ##[endgroup]
+2026-12-05T23:37:53.4900840Z ##[group]Installed versions
+2026-12-05T23:37:53.4994679Z (node:2282) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:37:53.4995506Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:37:53.4995952Z Successfully set up CPython (3.12.16)
+2026-12-05T23:37:53.4996528Z ##[endgroup]
+2026-12-05T23:37:53.5142512Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-05T23:37:53.5143123Z with:
+2026-12-05T23:37:53.5143345Z   pattern: vo-mut-verifier-*
+2026-12-05T23:37:53.5143593Z   merge-multiple: true
+2026-12-05T23:37:53.5143836Z   path: /home/runner/work/_temp/vo-reports
+2026-12-05T23:37:53.5144118Z   repository: relux-works/seallink-spec
+2026-12-05T23:37:53.5144378Z   run-id: 47580900864
+2026-12-05T23:37:53.5144595Z env:
+2026-12-05T23:37:53.5144845Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:37:53.5145250Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T23:37:53.5145625Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:37:53.5145968Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:37:53.5146309Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:37:53.5146718Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T23:37:53.5147017Z ##[endgroup]
+2026-12-05T23:37:53.6618060Z (node:2290) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:37:53.6619062Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:37:53.7686971Z Found 4 artifact(s)
+2026-12-05T23:37:53.7687843Z Filtering artifacts by pattern 'vo-mut-verifier-*'
+2026-12-05T23:37:53.7702530Z Preparing to download the following artifacts:
+2026-12-05T23:37:53.7703494Z - vo-mut-verifier-logic (ID: 15959391719, Size: 56779, Expected Digest: sha256:d91909dabc5a1748599d564b2322049ed6d6fa8863bfab849bf28ad7efd1c21d)
+2026-12-05T23:37:53.7704351Z - vo-mut-verifier-refusal-return (ID: 15958850745, Size: 74262, Expected Digest: sha256:391bb4ddcd1cee04e63ceb704be92fa5f9899aef335d9a2a28b671b6ce88db9a)
+2026-12-05T23:37:53.7705217Z - vo-mut-verifier-wrong-code (ID: 15958721670, Size: 51289, Expected Digest: sha256:59826a083b7ee3e5a8e84604e1a928ed7af3038a81d24abe36676dda5e453dac)
+2026-12-05T23:37:53.7706408Z - vo-mut-verifier-boundary (ID: 15958179507, Size: 28103, Expected Digest: sha256:2d1d4b541f09df35eec8600613fb2cbebaa761a525f31f18ca1e143f2ae285a3)
+2026-12-05T23:37:53.9070147Z Redirecting to blob download url: https://productionresultssa16.blob.core.windows.net/actions-results/0fad4bcc-13fe-897d-840f-3227f905b413/workflow-job-run-a84f7205-2223-51da-b3dc-08e96b311fed/artifacts/612934ab28d070260676e830d20075eb09be4f4986fb9deb06bbe33eaf31cb97.zip
+2026-12-05T23:37:53.9071903Z Starting download of artifact to: /home/runner/work/_temp/vo-reports
+2026-12-05T23:37:53.9208507Z Redirecting to blob download url: https://productionresultssa16.blob.core.windows.net/actions-results/0fad4bcc-13fe-897d-840f-3227f905b413/workflow-job-run-59736764-e705-5336-8a4c-3e963d1dd437/artifacts/2ef140d622f2d1601b59295233cc8bc94dcafd2889adf88818686810e4d1b3c3.zip
+2026-12-05T23:37:53.9210251Z Starting download of artifact to: /home/runner/work/_temp/vo-reports
+2026-12-05T23:37:53.9319228Z Redirecting to blob download url: https://productionresultssa16.blob.core.windows.net/actions-results/0fad4bcc-13fe-897d-840f-3227f905b413/workflow-job-run-80f591cf-c30b-5081-87c9-c25e41c5b5da/artifacts/4d13abbd88232efe5b00e8df4ee542544c93276d59986f0f935d0322e6d09e82.zip
+2026-12-05T23:37:53.9320868Z Starting download of artifact to: /home/runner/work/_temp/vo-reports
+2026-12-05T23:37:53.9402422Z Redirecting to blob download url: https://productionresultssa16.blob.core.windows.net/actions-results/0fad4bcc-13fe-897d-840f-3227f905b413/workflow-job-run-bedab241-d562-5439-abf5-4f61eecec2c7/artifacts/1101090acb045d3465b4ea3ad8cedc0d0a365090f652719e0b7653e02e86da67.zip
+2026-12-05T23:37:53.9404225Z Starting download of artifact to: /home/runner/work/_temp/vo-reports
+2026-12-05T23:37:53.9529616Z (node:2290) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-05T23:37:53.9627091Z SHA256 digest of downloaded artifact is d91909dabc5a1748599d564b2322049ed6d6fa8863bfab849bf28ad7efd1c21d
+2026-12-05T23:37:53.9627870Z Artifact download completed successfully.
+2026-12-05T23:37:53.9760535Z SHA256 digest of downloaded artifact is 391bb4ddcd1cee04e63ceb704be92fa5f9899aef335d9a2a28b671b6ce88db9a
+2026-12-05T23:37:53.9761197Z Artifact download completed successfully.
+2026-12-05T23:37:53.9783852Z SHA256 digest of downloaded artifact is 2d1d4b541f09df35eec8600613fb2cbebaa761a525f31f18ca1e143f2ae285a3
+2026-12-05T23:37:53.9784491Z Artifact download completed successfully.
+2026-12-05T23:37:53.9924526Z SHA256 digest of downloaded artifact is 59826a083b7ee3e5a8e84604e1a928ed7af3038a81d24abe36676dda5e453dac
+2026-12-05T23:37:53.9925851Z Artifact download completed successfully.
+2026-12-05T23:37:53.9926568Z Total of 4 artifact(s) downloaded
+2026-12-05T23:37:53.9928981Z Download artifact has finished successfully
+2026-12-05T23:37:54.0069046Z ##[group]Run python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
+2026-12-05T23:37:54.0069546Z python3 -I - "${RUNNER_TEMP}/vo-reports" <<'PY'
+2026-12-05T23:37:54.0069880Z import json, pathlib, sys
+2026-12-05T23:37:54.0070139Z rdir = pathlib.Path(sys.argv[1])
+2026-12-05T23:37:54.0070539Z floor = json.loads(pathlib.Path("conformance/floor.json").read_text(encoding="utf-8"))
+2026-12-05T23:37:54.0071022Z min_all = float(floor["mutation_min_kill_pct"]["vectors_only"]["verifier"]["all"])
+2026-12-05T23:37:54.0071419Z min_sites = floor["mutation_min_sites"]["verifier"]
+2026-12-05T23:37:54.0071766Z modes = ("refusal-return", "wrong-code", "boundary", "logic")
+2026-12-05T23:37:54.0072073Z tot = killed = exc = to = 0
+2026-12-05T23:37:54.0072300Z for m in modes:
+2026-12-05T23:37:54.0072712Z     p = rdir / f"vo-verifier-{m}.json"
+2026-12-05T23:37:54.0073041Z     if not p.is_file():
+2026-12-05T23:37:54.0073395Z         raise SystemExit(f"ERROR: missing portable verifier report for mode {m!r}: {p}")
+2026-12-05T23:37:54.0073994Z     res = json.loads(p.read_text(encoding="utf-8"))["results"]
+2026-12-05T23:37:54.0074307Z     if len(res) < int(min_sites[m]):
+2026-12-05T23:37:54.0074670Z         raise SystemExit(f"ERROR: mode {m} site count {len(res)} < floor {min_sites[m]}")
+2026-12-05T23:37:54.0075014Z     tot += len(res)
+2026-12-05T23:37:54.0075269Z     killed += sum(1 for r in res if r.get("killed"))
+2026-12-05T23:37:54.0075598Z     exc += sum(1 for r in res if r.get("outcome") == "exception")
+2026-12-05T23:37:54.0075933Z     to += sum(1 for r in res if r.get("outcome") == "timeout")
+2026-12-05T23:37:54.0076243Z pct = 100.0 * killed / tot if tot else 0.0
+2026-12-05T23:37:54.0076493Z if exc != 0 or to != 0:
+2026-12-05T23:37:54.0076850Z     raise SystemExit(f"ERROR: portable verifier aggregate had exc={exc}, timeout={to}")
+2026-12-05T23:37:54.0077219Z if pct < min_all:
+2026-12-05T23:37:54.0077632Z     raise SystemExit(f"ERROR: combined portable verifier kill rate {pct:.2f}% ({killed}/{tot}) < floor {min_all:.2f}%")
+2026-12-05T23:37:54.0078264Z print(f"OK: combined portable verifier --vectors-only kill rate = {pct:.2f}% ({killed}/{tot} >= {min_all:.2f}%, exc=0, timeout=0)")
+2026-12-05T23:37:54.0078705Z PY
+2026-12-05T23:37:54.0118774Z shell: /usr/bin/bash -e {0}
+2026-12-05T23:37:54.0119022Z env:
+2026-12-05T23:37:54.0119269Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:37:54.0119659Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T23:37:54.0120025Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:37:54.0120348Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:37:54.0120693Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:37:54.0121019Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T23:37:54.0121302Z ##[endgroup]
+2026-12-05T23:37:54.0767810Z OK: combined portable verifier --vectors-only kill rate = 83.31% (3120/3745 >= 83.00%, exc=0, timeout=0)
+2026-12-05T23:37:54.0905607Z Post job cleanup.
+2026-12-05T23:37:54.1914027Z (node:2304) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:37:54.1914663Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:37:54.2079757Z Post job cleanup.
+2026-12-05T23:37:54.2838247Z [command]/usr/bin/git version
+2026-12-05T23:37:54.2877298Z git version 2.56.1
+2026-12-05T23:37:54.2940760Z Temporarily overriding HOME='/home/runner/work/_temp/488c1b1b-8d41-4d5e-92d7-59d0ec7831b1' before making global git config changes
+2026-12-05T23:37:54.2941560Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T23:37:54.2942096Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:37:54.2962211Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:37:54.3001518Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:37:54.3291649Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:37:54.3323515Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:37:54.3607470Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:37:54.3647500Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:37:54.4027988Z Cleaning up orphan processes
+2026-12-05T23:37:54.4359906Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

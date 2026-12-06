@@ -1,0 +1,28 @@
+OK   sha256(payload||LF) == published :: 4dda6b712715e737680d9a0ecb08c3ac8eea88f7554ec05796adad97d817c3b6
+OK   payload is Restricted-JCS of itself (sorted compact)
+OK   §4.1 says 11 fields; template has 11; golden has 11 :: canonical_ndjson_sha256,language,live_traces_sha256,normative_content_sha256,normative_tree_sha256,repo_commit,status,tag,toolchain,total_cases,vectors_tree_sha256
+OK   ssh-keygen -Y verify golden :: Good "seallink-rc-attestation-v1" signature for example-go@test.invalid with ED25519 key SHA256:IWZiVf0dwnkNzlgDcWWGEN2jI3ftwvqJrnRuqarAHV0
+OK   negative: payload without trailing LF fails :: Could not verify signature.
+Signature verification failed: incorrect signature
+OK   negative: flipped digit fails :: Could not verify signature.
+Signature verification failed: incorrect signature
+OK   negative: wrong namespace fails :: Could not verify signature.
+Couldn't verify signature: namespace does not match
+OK   negative: wrong principal fails :: Could not verify signature.
+OK   SSHSIG magic/version/key/namespace/hash :: ns=seallink-rc-attestation-v1 hash=sha512 key=1683c2b745e58e641d63af35e7698492a4c9d2f3c93c30dc46f83bd01e1bcf78
+OK   every signed payload field has a schema home :: {"canonical_ndjson_sha256": "implementation", "language": "implementation", "live_traces_sha256": "manifest", "normative_content_sha256": "manifest", "normative_tree_sha256": "manifest", "repo_commit": "implementation", "status": "implementation", "tag": "manifest", "toolchain": "implementation", "total_cases": "implementation", "vectors_tree_sha256": "manifest"}
+OK   golden field 'canonical_ndjson_sha256' valid under implementation schema def
+OK   golden field 'language' valid under implementation schema def
+OK   golden field 'live_traces_sha256' valid under manifest schema def
+OK   golden field 'normative_content_sha256' valid under manifest schema def
+OK   golden field 'normative_tree_sha256' valid under manifest schema def
+OK   golden field 'repo_commit' valid under implementation schema def
+OK   golden field 'status' valid under implementation schema def
+OK   golden field 'tag' valid under manifest schema def
+OK   golden field 'toolchain' valid under implementation schema def
+OK   golden field 'total_cases' valid under implementation schema def
+OK   golden field 'vectors_tree_sha256' valid under manifest schema def
+OK   ImplementerAttestation non-payload fields are exactly {attestation_principal, attestation_sig} :: ['attestation_principal', 'attestation_sig']
+FAIL schema `language` is an enum {go,rust} (§4.1 template says <go|rust>) :: {"type": "string", "minLength": 1, "maxLength": 32, "pattern": "^[a-z][a-z0-9_-]{0,31}$", "not": {"pattern": "\n"}}
+FAIL schema forces distinct languages / both go+rust present :: {"type": "array", "minItems": 2, "maxItems": 16, "items": {"$ref": "#/$defs/ImplementerAttestation"}}
+RESULT: NOT-CONFIRMED -- OpenSSH golden verifies (sha256 4dda6b712715..., 11 fields, negatives fail); schema language/uniqueness constraints: False,False

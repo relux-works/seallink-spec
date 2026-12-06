@@ -1,0 +1,4 @@
+(i) artifact_ticket vectors: 71; with GatekeeperPolicy trusted_epoch_anchor: 0 []
+(ii) TEA.ancestor_log_ids usage by runner: {'log_checkpoint': 9}
+(iii) negative vectors per ancestor invariant: {'[0]!=root': [], '[-1]!=pred': ['d22-fix04-tea-ancestors-bad-last-refuse'], 'log_id in list': [], 'duplicate ids': [], 'ancestors w/o predecessor': []}
+RESULT: CONFIRMED -- 0/71 tickets configure a Gatekeeper TEA, ancestor_log_ids is exercised only by ['log_checkpoint'], and 4/5 ancestor invariants have no negative vector ([0]!=root, log_id in list, duplicate ids, ancestors w/o predecessor)

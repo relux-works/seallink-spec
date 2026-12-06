@@ -1,0 +1,317 @@
+﻿2026-12-05T23:09:53.1303268Z Current runner version: '2.338.2'
+2026-12-05T23:09:53.1323732Z ##[group]Runner Image Provisioner
+2026-12-05T23:09:53.1324340Z Hosted Compute Agent
+2026-12-05T23:09:53.1324744Z Version: 20261111.635
+2026-12-05T23:09:53.1325275Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T23:09:53.1325772Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T23:09:53.1326311Z Worker ID: {99a14f97-2093-485e-8c6c-4aaee55def78}
+2026-12-05T23:09:53.1326818Z Region: us-east-1
+2026-12-05T23:09:53.1327233Z Cloud: AWS
+2026-12-05T23:09:53.1327608Z ##[endgroup]
+2026-12-05T23:09:53.1328456Z ##[group]Operating System
+2026-12-05T23:09:53.1329238Z Ubuntu
+2026-12-05T23:09:53.1329664Z 26.04.1
+2026-12-05T23:09:53.1330088Z LTS
+2026-12-05T23:09:53.1330476Z ##[endgroup]
+2026-12-05T23:09:53.1330863Z ##[group]Runner Image
+2026-12-05T23:09:53.1331324Z Image: ubuntu-26.04
+2026-12-05T23:09:53.1331708Z Version: 20261129.15.1
+2026-12-05T23:09:53.1332676Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T23:09:53.1333805Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T23:09:53.1334485Z ##[endgroup]
+2026-12-05T23:09:53.1335288Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T23:09:53.1336976Z Contents: read
+2026-12-05T23:09:53.1337425Z Metadata: read
+2026-12-05T23:09:53.1337837Z ##[endgroup]
+2026-12-05T23:09:53.1339569Z Secret source: Actions
+2026-12-05T23:09:53.1340227Z Cache mode: write
+2026-12-05T23:09:53.1340799Z Prepare workflow directory
+2026-12-05T23:09:53.1572069Z Prepare all required actions
+2026-12-05T23:09:53.1625196Z Getting action download info
+2026-12-05T23:09:53.3093710Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-05T23:09:55.4573576Z Download action repository 'actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-12-05T23:09:55.5342271Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-05T23:09:55.8742461Z Complete job name: Honest Vectors-Only Mutation Audit (verifier / wrong-code)
+2026-12-05T23:09:55.9470717Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-05T23:09:55.9472396Z with:
+2026-12-05T23:09:55.9473254Z   persist-credentials: false
+2026-12-05T23:09:55.9474241Z   repository: relux-works/seallink-spec
+2026-12-05T23:09:55.9480989Z   token: ***
+2026-12-05T23:09:55.9481776Z   ssh-strict: true
+2026-12-05T23:09:55.9482555Z   ssh-user: git
+2026-12-05T23:09:55.9483334Z   clean: true
+2026-12-05T23:09:55.9484193Z   sparse-checkout-cone-mode: true
+2026-12-05T23:09:55.9485102Z   fetch-depth: 1
+2026-12-05T23:09:55.9485859Z   fetch-tags: false
+2026-12-05T23:09:55.9486673Z   show-progress: true
+2026-12-05T23:09:55.9487532Z   lfs: false
+2026-12-05T23:09:55.9488282Z   submodules: false
+2026-12-05T23:09:55.9489234Z   set-safe-directory: true
+2026-12-05T23:09:55.9490172Z   allow-unsafe-pr-checkout: false
+2026-12-05T23:09:55.9491325Z ##[endgroup]
+2026-12-05T23:09:59.5027463Z Syncing repository: relux-works/seallink-spec
+2026-12-05T23:09:59.5030019Z ##[group]Getting Git version info
+2026-12-05T23:09:59.5030873Z Working directory is '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T23:09:59.5031861Z [command]/usr/bin/git version
+2026-12-05T23:09:59.5032338Z git version 2.56.1
+2026-12-05T23:09:59.5071318Z ##[endgroup]
+2026-12-05T23:09:59.5082518Z Temporarily overriding HOME='/home/runner/work/_temp/066a8040-b9cf-4968-a88b-cef95cccc404' before making global git config changes
+2026-12-05T23:09:59.5083591Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T23:09:59.5086485Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:09:59.5491446Z Deleting the contents of '/home/runner/work/seallink-spec/seallink-spec'
+2026-12-05T23:09:59.5502639Z ##[group]Initializing the repository
+2026-12-05T23:09:59.5505859Z [command]/usr/bin/git init /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:09:59.5901511Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T23:09:59.5902106Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T23:09:59.5902716Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T23:09:59.5903134Z hint: call:
+2026-12-05T23:09:59.5903385Z hint:
+2026-12-05T23:09:59.5903860Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T23:09:59.5904207Z hint:
+2026-12-05T23:09:59.5904536Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T23:09:59.5905080Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T23:09:59.5905478Z hint:
+2026-12-05T23:09:59.5905758Z hint: 	git branch -m <name>
+2026-12-05T23:09:59.5906020Z hint:
+2026-12-05T23:09:59.5906376Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T23:09:59.5921148Z Initialized empty Git repository in /home/runner/work/seallink-spec/seallink-spec/.git/
+2026-12-05T23:09:59.5930612Z [command]/usr/bin/git remote add origin https://github.com/relux-works/seallink-spec
+2026-12-05T23:09:59.5990671Z ##[endgroup]
+2026-12-05T23:09:59.5991213Z ##[group]Disabling automatic garbage collection
+2026-12-05T23:09:59.5993292Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T23:09:59.6016973Z ##[endgroup]
+2026-12-05T23:09:59.6017394Z ##[group]Setting up auth
+2026-12-05T23:09:59.6021781Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:09:59.6045413Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:09:59.8640692Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:09:59.8663301Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:09:59.8841923Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:09:59.8863638Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:09:59.9041380Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T23:09:59.9067652Z ##[endgroup]
+2026-12-05T23:09:59.9068131Z ##[group]Fetching the repository
+2026-12-05T23:09:59.9076369Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +20750efe02d677e7ec7922bb781577bebe9f4c81:refs/remotes/origin/main
+2026-12-05T23:10:00.5687333Z From https://github.com/relux-works/seallink-spec
+2026-12-05T23:10:00.5687814Z  * [new ref]         20750efe02d677e7ec7922bb781577bebe9f4c81 -> origin/main
+2026-12-05T23:10:00.5697682Z ##[endgroup]
+2026-12-05T23:10:00.5698325Z ##[group]Determining the checkout info
+2026-12-05T23:10:00.5698714Z ##[endgroup]
+2026-12-05T23:10:00.5700685Z [command]/usr/bin/git sparse-checkout disable
+2026-12-05T23:10:00.5749485Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-05T23:10:00.5770509Z ##[group]Checking out the ref
+2026-12-05T23:10:00.5780590Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-05T23:10:00.7797498Z Switched to a new branch 'main'
+2026-12-05T23:10:00.7803795Z branch 'main' set up to track 'origin/main'.
+2026-12-05T23:10:00.7810600Z ##[endgroup]
+2026-12-05T23:10:00.7859104Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T23:10:00.7877303Z 20750efe02d677e7ec7922bb781577bebe9f4c81
+2026-12-05T23:10:00.7883737Z ##[group]Removing auth
+2026-12-05T23:10:00.7885664Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:10:00.7905921Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:10:00.8088708Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:10:00.8104908Z http.https://github.com/.extraheader
+2026-12-05T23:10:00.8109734Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T23:10:00.8132045Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:10:00.8306205Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:10:00.8325000Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:10:00.8491802Z ##[endgroup]
+2026-12-05T23:10:00.8685545Z ##[group]Run actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+2026-12-05T23:10:00.8685931Z with:
+2026-12-05T23:10:00.8686139Z   python-version: 3.12
+2026-12-05T23:10:00.8686372Z   check-latest: false
+2026-12-05T23:10:00.8688134Z   token: ***
+2026-12-05T23:10:00.8688349Z   update-environment: true
+2026-12-05T23:10:00.8688641Z   allow-prereleases: false
+2026-12-05T23:10:00.8689067Z   freethreaded: false
+2026-12-05T23:10:00.8689305Z ##[endgroup]
+2026-12-05T23:10:00.9736403Z ##[group]Installed versions
+2026-12-05T23:10:01.3604253Z (node:2424) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:10:01.3605022Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:10:01.3621748Z Successfully set up CPython (3.12.16)
+2026-12-05T23:10:01.3622517Z ##[endgroup]
+2026-12-05T23:10:01.3730916Z ##[group]Run python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+2026-12-05T23:10:01.3731597Z python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+2026-12-05T23:10:01.4151875Z shell: /usr/bin/bash -e {0}
+2026-12-05T23:10:01.4152198Z env:
+2026-12-05T23:10:01.4152478Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:01.4152958Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T23:10:01.4153349Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:01.4153698Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:01.4154022Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:01.4154342Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T23:10:01.4154656Z ##[endgroup]
+2026-12-05T23:10:07.9868414Z ##[group]Run python3 -I tools/mutation_audit.py --target "verifier" --mode "wrong-code" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-wrong-code.json"
+2026-12-05T23:10:07.9869584Z python3 -I tools/mutation_audit.py --target "verifier" --mode "wrong-code" --strict-semantic --vectors-only --json-out "${RUNNER_TEMP}/vo-verifier-wrong-code.json"
+2026-12-05T23:10:07.9889240Z shell: /usr/bin/bash -e {0}
+2026-12-05T23:10:07.9889565Z env:
+2026-12-05T23:10:07.9889839Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:07.9890280Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T23:10:07.9890658Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:07.9890999Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:07.9891339Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:10:07.9891772Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T23:10:07.9892177Z ##[endgroup]
+2026-12-05T23:16:42.6103566Z Mutation audit [target=verifier, mode=wrong-code, strict_semantic=True, vectors_only=True] complete in 275.7s (4 workers): 777/890 killed (87.3%) | semantic_fail=777, exception=0, timeout=0, not_killed=113.
+2026-12-05T23:16:42.6104689Z 
+2026-12-05T23:16:42.6104939Z Surviving / unkilled sites:
+2026-12-05T23:16:42.6105630Z   [verifier|wrong-code    |survived     ] L  736 [_normalize_qkey] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6106504Z   [verifier|wrong-code    |survived     ] L  886 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6107472Z   [verifier|wrong-code    |survived     ] L  902 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6108466Z   [verifier|wrong-code    |survived     ] L  905 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6109578Z   [verifier|wrong-code    |survived     ] L  909 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6110578Z   [verifier|wrong-code    |survived     ] L  911 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6111454Z   [verifier|wrong-code    |survived     ] L  913 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6112383Z   [verifier|wrong-code    |survived     ] L  916 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6113268Z   [verifier|wrong-code    |survived     ] L  920 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6114334Z   [verifier|wrong-code    |survived     ] L  925 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6115244Z   [verifier|wrong-code    |survived     ] L  928 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6116084Z   [verifier|wrong-code    |survived     ] L  931 [_validate_entry_fallback] WIRE_MEMBER->WIRE_JSON       | raise ValueError("WIRE_MEMBER")
+2026-12-05T23:16:42.6116969Z   [verifier|wrong-code    |survived     ] L 1304 [append] WIRE_INTEGER->WIRE_JSON      | raise ValueError("WIRE_INTEGER")
+2026-12-05T23:16:42.6117847Z   [verifier|wrong-code    |survived     ] L 1310 [append] SESSION_INVALID->WIRE_JSON   | raise ValueError("SESSION_INVALID")
+2026-12-05T23:16:42.6118778Z   [verifier|wrong-code    |survived     ] L 1312 [append] SESSION_INVALID->WIRE_JSON   | raise ValueError("SESSION_INVALID")
+2026-12-05T23:16:42.6120375Z   [verifier|wrong-code    |survived     ] L 1325 [append] MANIFEST_ROLLBACK->WIRE_JSON | raise ValueError("MANIFEST_ROLLBACK")
+2026-12-05T23:16:42.6121783Z   [verifier|wrong-code    |survived     ] L 1683 [_record_closure_checked] WIRE_SIZE->WIRE_JSON         | return None, code_v if code_v in REGISTERED_REFUSAL_CODES else "WIRE_SIZE"
+2026-12-05T23:16:42.6122867Z   [verifier|wrong-code    |survived     ] L 2183 [_check_wire_semantics_step8_member] WIRE_MEMBER->WIRE_JSON       | return "WIRE_MEMBER"
+2026-12-05T23:16:42.6123776Z   [verifier|wrong-code    |survived     ] L 2507 [check_chain_observation] CHAIN_UNHEALTHY->WIRE_JSON   | return "CHAIN_UNHEALTHY"
+2026-12-05T23:16:42.6124639Z   [verifier|wrong-code    |survived     ] L 2525 [check_chain_observation] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+2026-12-05T23:16:42.6125539Z   [verifier|wrong-code    |survived     ] L 2552 [check_rebracket] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+2026-12-05T23:16:42.6126366Z   [verifier|wrong-code    |survived     ] L 2554 [check_rebracket] CHAIN_OBSERVATION_VOID->WIRE_JSON | return "CHAIN_OBSERVATION_VOID"
+2026-12-05T23:16:42.6127347Z   [verifier|wrong-code    |survived     ] L 2832 [evaluate_single_use_seal] SEAL_UNAVAILABLE->WIRE_JSON  | return "unavailable", "SEAL_UNAVAILABLE", None
+2026-12-05T23:16:42.6128484Z   [verifier|wrong-code    |survived     ] L 3107 [_parse_update_value_jcs_only] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T23:16:42.6129623Z   [verifier|wrong-code    |survived     ] L 3171 [resolve_name] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return None, "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T23:16:42.6130588Z   [verifier|wrong-code    |survived     ] L 3192 [resolve_name] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return None, "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T23:16:42.6131479Z   [verifier|wrong-code    |survived     ] L 3248 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T23:16:42.6132419Z   [verifier|wrong-code    |survived     ] L 3250 [resolve_name] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T23:16:42.6133367Z   [verifier|wrong-code    |survived     ] L 3414 [resolve_role_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T23:16:42.6134334Z   [verifier|wrong-code    |survived     ] L 3483 [resolve_role_policy] CHAIN_SCRIPT_UNSUPPORTED->WIRE_JSON | return None, "CHAIN_SCRIPT_UNSUPPORTED"
+2026-12-05T23:16:42.6135353Z   [verifier|wrong-code    |survived     ] L 3676 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T23:16:42.6136325Z   [verifier|wrong-code    |survived     ] L 3680 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T23:16:42.6137322Z   [verifier|wrong-code    |survived     ] L 3683 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T23:16:42.6138322Z   [verifier|wrong-code    |survived     ] L 3694 [_scan_confirmed_0x0b_breaks] NAME_HISTORY_UNAVAILABLE->WIRE_JSON | return [], "NAME_HISTORY_UNAVAILABLE"
+2026-12-05T23:16:42.6139427Z   [verifier|wrong-code    |survived     ] L 4427 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+2026-12-05T23:16:42.6140354Z   [verifier|wrong-code    |survived     ] L 4438 [_check_provisional_auth_clock] CHAIN_CLOCK_ERROR->WIRE_JSON | return "CHAIN_CLOCK_ERROR"
+2026-12-05T23:16:42.6141302Z   [verifier|wrong-code    |survived     ] L 5056 [verify_owner_command] MANIFEST_MISMATCH->WIRE_JSON | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+2026-12-05T23:16:42.6142365Z   [verifier|wrong-code    |survived     ] L 5583 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+2026-12-05T23:16:42.6143542Z   [verifier|wrong-code    |survived     ] L 5585 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6144873Z   [verifier|wrong-code    |survived     ] L 5588 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6145995Z   [verifier|wrong-code    |survived     ] L 5590 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+2026-12-05T23:16:42.6147104Z   [verifier|wrong-code    |survived     ] L 5599 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6148292Z   [verifier|wrong-code    |survived     ] L 5608 [_verify_active_binding_custody_and_owner] ORIGIN_BINDING_INVALID->WIRE_JSON | return None, "ORIGIN_BINDING_INVALID"
+2026-12-05T23:16:42.6149536Z   [verifier|wrong-code    |survived     ] L 5616 [_verify_active_binding_custody_and_owner] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6150538Z   [verifier|wrong-code    |survived     ] L 5714 [verify_origin_and_status] ORIGIN_UNVERIFIED->WIRE_JSON | return None, "ORIGIN_UNVERIFIED"
+2026-12-05T23:16:42.6151558Z   [verifier|wrong-code    |survived     ] L 5766 [_tx_bt] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return None, "CHAIN_TX_CONSTRUCTION"
+2026-12-05T23:16:42.6152383Z   [verifier|wrong-code    |survived     ] L 5780 [_tx_bt] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return None, "CHAIN_TX_CONSTRUCTION"
+2026-12-05T23:16:42.6153512Z   [verifier|wrong-code    |survived     ] L 5966 [_tx_bt] CRED_ISSUER_CLOSED->WIRE_JSON | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+2026-12-05T23:16:42.6154872Z   [verifier|wrong-code    |survived     ] L 5966 [_tx_bt] JOURNAL_FENCED->WIRE_JSON    | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+2026-12-05T23:16:42.6156195Z   [verifier|wrong-code    |survived     ] L 5966 [_tx_bt] JOURNAL_LOST->WIRE_JSON      | return None, e_iss_err if e_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+2026-12-05T23:16:42.6157440Z   [verifier|wrong-code    |survived     ] L 6005 [_tx_bt] CRED_ISSUER_CLOSED->WIRE_JSON | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+2026-12-05T23:16:42.6158623Z   [verifier|wrong-code    |survived     ] L 6005 [_tx_bt] JOURNAL_FENCED->WIRE_JSON    | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+2026-12-05T23:16:42.6160035Z   [verifier|wrong-code    |survived     ] L 6005 [_tx_bt] JOURNAL_LOST->WIRE_JSON      | return None, c_iss_err if c_iss_err in ("CRED_ISSUER_CLOSED", "JOURNAL_FENCED", "JOURNAL_LOST") else "ORIGIN_S
+2026-12-05T23:16:42.6161178Z   [verifier|wrong-code    |survived     ] L 6193 [_inspect_active_rec_seal] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, None, None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6162286Z   [verifier|wrong-code    |survived     ] L 6557 [_abort_rec_invalid] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6163244Z   [verifier|wrong-code    |survived     ] L 7080 [_apply_0x10_cancel_reb] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return False, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6164192Z   [verifier|wrong-code    |survived     ] L 7289 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6165135Z   [verifier|wrong-code    |survived     ] L 7476 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6166014Z   [verifier|wrong-code    |survived     ] L 7503 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6166898Z   [verifier|wrong-code    |survived     ] L 7537 [_add_cand] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6167976Z   [verifier|wrong-code    |survived     ] L 8219 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6169034Z   [verifier|wrong-code    |survived     ] L 8224 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, "ORIGIN_STATUS_INCOMPLETE"
+2026-12-05T23:16:42.6170163Z   [verifier|wrong-code    |survived     ] L 8267 [trace_slot] CRED_ISSUER_CLOSED->WIRE_JSON | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+2026-12-05T23:16:42.6171594Z   [verifier|wrong-code    |survived     ] L 8267 [trace_slot] JOURNAL_FENCED->WIRE_JSON    | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+2026-12-05T23:16:42.6172892Z   [verifier|wrong-code    |survived     ] L 8267 [trace_slot] JOURNAL_LOST->WIRE_JSON      | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+2026-12-05T23:16:42.6174203Z   [verifier|wrong-code    |survived     ] L 8267 [trace_slot] ORIGIN_STATUS_INCOMPLETE->WIRE_JSON | return None, r_iss_err if r_iss_err in ("CRED_ISSUER_CLOSED", "WIRE_SIGNATURE", "JOURNAL_FENCED", "JOURNAL_LOS
+2026-12-05T23:16:42.6175403Z   [verifier|wrong-code    |survived     ] L 8529 [verify_ward_approvals] GUARDIAN_INACTIVE->WIRE_JSON | return False, "GUARDIAN_INACTIVE", {}
+2026-12-05T23:16:42.6176492Z   [verifier|wrong-code    |survived     ] L 9523 [_verify_0x14_tx_layout_and_spend] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T23:16:42.6177654Z   [verifier|wrong-code    |survived     ] L 9529 [_verify_0x14_tx_layout_and_spend] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T23:16:42.6178826Z   [verifier|wrong-code    |survived     ] L 9589 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T23:16:42.6180170Z   [verifier|wrong-code    |survived     ] L 9634 [_authenticate_predecessor_chain] CHAIN_FRAME_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
+2026-12-05T23:16:42.6181258Z   [verifier|wrong-code    |survived     ] L10607 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6182341Z   [verifier|wrong-code    |survived     ] L10663 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6183379Z   [verifier|wrong-code    |survived     ] L10712 [verify_log_checkpoint] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6184444Z   [verifier|wrong-code    |survived     ] L10905 [_valid_consistency_proof] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6185488Z   [verifier|wrong-code    |survived     ] L11230 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6186461Z   [verifier|wrong-code    |survived     ] L11233 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6187492Z   [verifier|wrong-code    |survived     ] L11238 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6188543Z   [verifier|wrong-code    |survived     ] L11258 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6189928Z   [verifier|wrong-code    |survived     ] L11271 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6190957Z   [verifier|wrong-code    |survived     ] L11318 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6192044Z   [verifier|wrong-code    |survived     ] L11330 [verify_log_fraud] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6193124Z   [verifier|wrong-code    |survived     ] L11920 [_cp_vout1_lawful] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6194187Z   [verifier|wrong-code    |survived     ] L11924 [_cp_vout1_lawful] CHAIN_FRAME_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+2026-12-05T23:16:42.6195196Z   [verifier|wrong-code    |survived     ] L12161 [_verify_log_tracked_item] WIRE_MEMBER->WIRE_JSON       | return False, "WIRE_MEMBER", {}
+2026-12-05T23:16:42.6196138Z   [verifier|wrong-code    |survived     ] L13342 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T23:16:42.6197145Z   [verifier|wrong-code    |survived     ] L13348 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T23:16:42.6198314Z   [verifier|wrong-code    |survived     ] L13438 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T23:16:42.6199471Z   [verifier|wrong-code    |survived     ] L13441 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T23:16:42.6200511Z   [verifier|wrong-code    |survived     ] L13444 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T23:16:42.6201498Z   [verifier|wrong-code    |survived     ] L13446 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T23:16:42.6202459Z   [verifier|wrong-code    |survived     ] L13537 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T23:16:42.6203520Z   [verifier|wrong-code    |survived     ] L13547 [_compile_t2_owner_spk] TICKET_PROOF_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+2026-12-05T23:16:42.6204507Z   [verifier|wrong-code    |survived     ] L14303 [verify_statement] DEVICE_UNAUTHORIZED->WIRE_JSON | return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+2026-12-05T23:16:42.6205516Z   [verifier|wrong-code    |survived     ] L14491 [verify_statement] MANIFEST_MISMATCH->WIRE_JSON | return VerifierResult("REFUSE", "MANIFEST_MISMATCH")
+2026-12-05T23:16:42.6206495Z   [verifier|wrong-code    |survived     ] L15171 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+2026-12-05T23:16:42.6207524Z   [verifier|wrong-code    |survived     ] L15174 [admit_and_reserve] INVOKE_CONSTRAINT_FAILED->WIRE_JSON | return VerifierResult("REFUSE", "INVOKE_CONSTRAINT_FAILED")
+2026-12-05T23:16:42.6208692Z   [verifier|wrong-code    |survived     ] L15673 [_resolve_child_0x07_anchor] CONTRACT_CONFIG_MISMATCH->WIRE_JSON | return False, VerifierResult("REFUSE", "CONTRACT_CONFIG_MISMATCH"), {}
+2026-12-05T23:16:42.6209965Z   [verifier|wrong-code    |survived     ] L15778 [_verify_backing_grant_chain] WIRE_MEMBER->WIRE_JSON       | return False, VerifierResult("REFUSE", "WIRE_MEMBER"), {}
+2026-12-05T23:16:42.6211069Z   [verifier|wrong-code    |survived     ] L15884 [_verify_backing_grant_chain] ORIGIN_BINDING_INVALID->WIRE_JSON | return False, VerifierResult("REFUSE", "ORIGIN_BINDING_INVALID"), {}
+2026-12-05T23:16:42.6212216Z   [verifier|wrong-code    |survived     ] L15886 [_verify_backing_grant_chain] GUARDIAN_QUORUM_UNMET->WIRE_JSON | return False, VerifierResult("REFUSE", "GUARDIAN_QUORUM_UNMET"), {}
+2026-12-05T23:16:42.6213353Z   [verifier|wrong-code    |survived     ] L15948 [_verify_backing_grant_chain] WIRE_SIGNATURE->WIRE_JSON    | return False, VerifierResult("REFUSE", "WIRE_SIGNATURE"), {}
+2026-12-05T23:16:42.6214479Z   [verifier|wrong-code    |survived     ] L16516 [commit_result] WIRE_MEMBER->WIRE_JSON       | return VerifierResult("REFUSE", "WIRE_MEMBER")
+2026-12-05T23:16:42.6308230Z   [verifier|wrong-code    |survived     ] L16518 [commit_result] WIRE_MEMBER->WIRE_JSON       | return VerifierResult("REFUSE", "WIRE_MEMBER")
+2026-12-05T23:16:42.6309884Z   [verifier|wrong-code    |survived     ] L17166 [_verify_issuance_anchor_live] CHAIN_TX_CONSTRUCTION->WIRE_JSON | return "CHAIN_TX_CONSTRUCTION"
+2026-12-05T23:16:42.6311344Z   [verifier|wrong-code    |survived     ] L18115 [_is_mig_propagate_err] CRED_ISSUER_CLOSED->WIRE_JSON | return isinstance(rc, str) and ( rc.startswith("JOURNAL_") or rc.startswith("CHAIN_") or rc in ("MANIFEST_ROLL
+2026-12-05T23:16:42.6313050Z   [verifier|wrong-code    |survived     ] L18115 [_is_mig_propagate_err] SUBJECT_ENDED->WIRE_JSON     | return isinstance(rc, str) and ( rc.startswith("JOURNAL_") or rc.startswith("CHAIN_") or rc in ("MANIFEST_ROLL
+2026-12-05T23:16:42.6314801Z   [verifier|wrong-code    |survived     ] L18511 [verify_federation_disclosure] ORIGIN_BINDING_INVALID->WIRE_JSON | return VerifierResult("REFUSE", "ORIGIN_BINDING_INVALID")
+2026-12-05T23:16:42.6316893Z   [verifier|wrong-code    |survived     ] L18513 [verify_federation_disclosure] GUARDIAN_QUORUM_UNMET->WIRE_JSON | return VerifierResult("REFUSE", "GUARDIAN_QUORUM_UNMET")
+2026-12-05T23:16:42.6318293Z   [verifier|wrong-code    |survived     ] L18558 [verify_federation_disclosure] WIRE_SIGNATURE->WIRE_JSON    | return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+2026-12-05T23:16:42.6319802Z   [verifier|wrong-code    |survived     ] L18567 [verify_federation_disclosure] WIRE_SIGNATURE->WIRE_JSON    | return VerifierResult("REFUSE", "WIRE_SIGNATURE")
+2026-12-05T23:16:42.6321125Z   [verifier|wrong-code    |survived     ] L18574 [verify_federation_disclosure] WARD_AUTONOMOUS_FORBIDDEN->WIRE_JSON | return VerifierResult("REFUSE", "WARD_AUTONOMOUS_FORBIDDEN")
+2026-12-05T23:16:42.6322457Z   [verifier|wrong-code    |survived     ] L18740 [verify_federation_disclosure] FEDERATION_POLICY_DENIED->WIRE_JSON | return VerifierResult("REFUSE", "FEDERATION_POLICY_DENIED")
+2026-12-05T23:16:43.4930895Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-05T23:16:43.4931237Z with:
+2026-12-05T23:16:43.4931514Z   name: vo-mut-verifier-wrong-code
+2026-12-05T23:16:43.4931827Z   path: /home/runner/work/_temp/vo-verifier-wrong-code.json
+2026-12-05T23:16:43.4932121Z   retention-days: 1
+2026-12-05T23:16:43.4932337Z   if-no-files-found: warn
+2026-12-05T23:16:43.4932647Z   compression-level: 6
+2026-12-05T23:16:43.4932929Z   overwrite: false
+2026-12-05T23:16:43.4933188Z   include-hidden-files: false
+2026-12-05T23:16:43.4933422Z env:
+2026-12-05T23:16:43.4933668Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:16:43.4934043Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-05T23:16:43.4934432Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:16:43.4934769Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:16:43.4935184Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-05T23:16:43.4935505Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-05T23:16:43.4935781Z ##[endgroup]
+2026-12-05T23:16:43.6197825Z (node:3347) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:16:43.6198391Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:16:43.6231625Z With the provided path, there will be 1 file uploaded
+2026-12-05T23:16:43.6254810Z Artifact name is valid!
+2026-12-05T23:16:43.6259397Z Root directory input is valid!
+2026-12-05T23:16:44.0203568Z Beginning upload of artifact content to blob storage
+2026-12-05T23:16:44.1294485Z (node:3347) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-05T23:16:44.1860337Z Uploaded bytes 51289
+2026-12-05T23:16:44.2035922Z Finished uploading artifact content to blob storage!
+2026-12-05T23:16:44.2036509Z SHA256 digest of uploaded artifact zip is 59826a083b7ee3e5a8e84604e1a928ed7af3038a81d24abe36676dda5e453dac
+2026-12-05T23:16:44.2037204Z Finalizing artifact upload
+2026-12-05T23:16:44.4991601Z Artifact vo-mut-verifier-wrong-code.zip successfully finalized. Artifact ID 15958721670
+2026-12-05T23:16:44.4992265Z Artifact vo-mut-verifier-wrong-code has been successfully uploaded! Final size is 51289 bytes. Artifact ID is 15958721670
+2026-12-05T23:16:44.4997770Z Artifact download URL: https://github.com/relux-works/seallink-spec/actions/runs/47580900864/artifacts/15958721670
+2026-12-05T23:16:44.5147653Z Post job cleanup.
+2026-12-05T23:16:44.6082964Z (node:3359) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-05T23:16:44.6083750Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-05T23:16:44.6202853Z Post job cleanup.
+2026-12-05T23:16:44.6895093Z [command]/usr/bin/git version
+2026-12-05T23:16:44.6941701Z git version 2.56.1
+2026-12-05T23:16:44.6961978Z Temporarily overriding HOME='/home/runner/work/_temp/80465764-d4cc-4793-b2d3-134e8555de95' before making global git config changes
+2026-12-05T23:16:44.6966111Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T23:16:44.6967018Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/seallink-spec/seallink-spec
+2026-12-05T23:16:44.7000838Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T23:16:44.7027047Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T23:16:44.7240568Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T23:16:44.7268842Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T23:16:44.7468823Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-05T23:16:44.7496189Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-05T23:16:44.7811787Z Cleaning up orphan processes
+2026-12-05T23:16:44.8050124Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

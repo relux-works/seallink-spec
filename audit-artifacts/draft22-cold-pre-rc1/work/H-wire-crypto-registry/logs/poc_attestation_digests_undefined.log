@@ -1,0 +1,17 @@
+normative_tree_sha256      mentions= 8 with-construction-keywords=0
+normative_content_sha256   mentions= 9 with-construction-keywords=0
+vectors_tree_sha256        mentions=11 with-construction-keywords=0
+live_traces_sha256         mentions= 7 with-construction-keywords=0
+vector_suite_sha256        mentions= 3 with-construction-keywords=0
+canonical_ndjson_sha256    mentions= 9 with-construction-keywords=1
+       vectors/RUNNERS.md: The SHA-256 digest of the complete UTF-8 LF-terminated NDJSON file (`canonical_ndjson_sha256`), exact `vectors_tree_sha256`, and exact line count (`total_cases`
+41-file tree digest, 5 constructions: 5 distinct values
+   concat_sorted                7d8142ff5212a118bbc64f281671e758124fd102fab5354bbcef80cc02394702
+   sha256sum_manifest           b5fc563301aac2862ff0002f0e19977e5305bf2f1ef69cc872ea7929ad191cd5
+   len_prefixed_path_content    bb61f990a563644be44955e662a1e079ce04e3a4cf8df2576cbc4ca735028a68
+   hash_of_file_hashes          c7cf87844190b66e77bbbf9217febe1850690c77bb894f6631f1dacebedc2721
+   git_sha256_blob_manifest     cc846b5b011424d5edb1290b5e866c317f035a00c0eb76f7b83a681757171aca
+vectors tree: json-only vs json+RUNNERS.md (concat_sorted): c2956c41a9d20c62 242b015430a3979b
+promotion (labels only) changes a RUNNERS-inclusive vectors digest under 5/5 constructions
+`py_total` cited by CONFORMANCE §4 gate checks: True; property anywhere in the closed schema: False
+RESULT: CONFIRMED -- no construction specified for ['normative_tree_sha256', 'normative_content_sha256', 'vectors_tree_sha256']; 5 plausible 41-file constructions give 5 different digests; RUNNERS-inclusive vectors digest changes on label-only promotion (5/5); py_total not in schema

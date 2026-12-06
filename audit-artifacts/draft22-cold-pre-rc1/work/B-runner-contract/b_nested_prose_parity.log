@@ -1,0 +1,13 @@
+== JournalSeed            prose=27  schema=27  used=23  prose-not-schema=[] schema-not-prose=[] schema-required=['journal_id']
+   schema members never used by any vector: ['commitment', 'recovery_epoch_cutoff', 'store_readable', 'write_token']
+== ExternalWitness        prose=6   schema=8   used=6   prose-not-schema=[] schema-not-prose=['witness_commitment', 'witness_pos'] schema-required=None
+   schema members never used by any vector: ['witness_commitment', 'witness_pos']
+== recovery_epoch_cutoff  prose=3   schema=3   used=0   prose-not-schema=[] schema-not-prose=[] schema-required=['fenced_at', 'boundary_height', 'boundary_header_time']
+== LogCtx                 prose=22  schema=22  used=12  prose-not-schema=[] schema-not-prose=[] schema-required=None
+   schema members never used by any vector: ['act_smt_proof', 'act_state_inclusion', 'act_state_record', 'reorg_prev_checkpoint', 'reorg_prev_checkpoint_txid', 'reorg_prev_checkpoints_proof', 'reorg_prev_consistency_proof', 'target_smt_proof', 'target_state_inclusion', 'target_state_record']
+== Bundle                 prose=22  schema=22  used=19  prose-not-schema=[] schema-not-prose=[] schema-required=None
+   schema members never used by any vector: ['member_proof', 'notary_log_ctx', 'runtime_config_sha256']
+== ExecutorCfg            prose=19  schema=19  used=14  prose-not-schema=[] schema-not-prose=[] schema-required=None
+   schema members never used by any vector: ['allow_window_only', 'operator_min_depth', 'owner_policy', 'registration', 'trusted_epoch_anchor']
+== OriginBundle           prose=15  schema=15  used=15  prose-not-schema=[] schema-not-prose=[] schema-required=None
+   schema members never used by any vector: []

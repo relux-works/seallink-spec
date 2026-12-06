@@ -1,0 +1,7 @@
+[X-01] SPEC-06 cites $defs/ClosureCause at lines [212]; $defs/ClosureCause exists: True (enum ['SEAL_SPENT', 'NAME_ROLE_CHANGED', 'SUBJECT_ENDED', 'CRED_ISSUER_CLOSED', 'CRED_REVOKED_FOR_CAUSE', 'GRANT_CLOSED', 'GRANT_ROW_STOPPED', 'SINGLE_USE_CONSUMED', 'LOG_COMPROMISED'])
+[X-02] SPEC-00 '4-site' lines: []; '5-site stateful catch-up' lines: [103]
+[X-03] traces README:3 {'spec_version': '1.0.0-draft.22', 'verdicts': 110, 'txs': 78, 'tip': 1374, 'elapsed': 1447.85}; observed-traces.json {'spec_version': '1.0.0-draft.22', 'verdicts': 110, 'txs': 78, 'tip': 1374, 'elapsed': 1447.85}
+   X-01: fixed
+   X-02: fixed
+   X-03: fixed
+RESULT: NOT-CONFIRMED X-01, X-02, X-03 are all fixed on draft.22

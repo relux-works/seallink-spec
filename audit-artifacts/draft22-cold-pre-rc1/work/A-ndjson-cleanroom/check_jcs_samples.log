@@ -1,0 +1,18 @@
+canonical sha256=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc bytes=468946
+§7.3 sample present verbatim: True  {"id":"predicate_matches#eq-str-fail","ok":true,"refusal_code":"","suite":"constraints-and-schemas.json","verdict":"FAIL"}
+§7.3 sample present verbatim: True  {"id":"negative_semantic_fixtures#grant-terms-text-on-mechanical-mail","ok":true,"refusal_code":"GRANT_TEXT_FORBIDDEN","suite":"constraints-and-schemas.json","verdict":"REFUSE"}
+§7.3 sample present verbatim: True  {"id":"WIRE_MEMBER","ok":true,"refusal_code":"WIRE_MEMBER","suite":"refusal-coverage-matrix.json","verdict":"REFUSE"}
+§7.3 sample present verbatim: True  {"id":"trace-01#step-1","ok":true,"refusal_code":"","suite":"trace-01-mail-offline-revoke.json","verdict":"ADMIT"}
+§7.1 shape example keys == every row's keys: True
+rows with non-ASCII or C0 bytes: 0
+rows containing < > &: 0
+rows containing any backslash escape: 0
+rows containing U+2028/2029: 0
+CR bytes: 0; BOM: False; blank lines: 0
+lines whose bytes != Restricted-JCS(parse(line)) by our serializer: 0/3148
+lines that an HTML-escaping/ASCII-escaping serializer would change: 0 (=> the 'NO HTML-escaping' rule is not exercised by the canonical file)
+distinct id characters: #-.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz
+jcs probe html      -> {"id":"a<b>&c"}
+jcs probe nonascii  -> {"id":"é中😀"}
+jcs probe u2028     -> {"id":"x y"}
+jcs probe quote_bs  -> {"id":"q\"\\"}

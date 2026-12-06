@@ -1,0 +1,290 @@
+# Slice G (`G-adr-guide-links`): SealLink `v1.0.0-draft.22` (`20750ef`): ADRs, GUIDE-01, links and repo-level claims
+
+**Bottom line:** the D22-FIX-12 claim that every contradicting ADR *Decision* line was synchronized does not hold.
+- 7 Decision-section sentences in 6 ADRs still contradict the corpus.
+- 3 of the 7 were introduced by the D22-FIX-12 rewrites themselves.
+- 23 of the 26 draft.21 items are cleanly fixed.
+- No local link is missing, untracked or outside the repo. One fragment is dead: `GUIDE-01:40` → `#L35`.
+
+Findings: 1 MEDIUM, 5 LOW.
+
+## 1. Scope & method
+
+**Target and rules**
+- Repo `/home/agent/seallink-spec-d22-cold-850ae70a` at `20750efe…`, tag `v1.0.0-draft.22`.
+- This slice is not clean-room. I read `tools/` only to check claims about tooling.
+- Every finding is anchored in the 41-file normative corpus or in a published claim (CHANGELOG, README, CONFORMANCE).
+
+**Links (`check_links.py`)**
+- Covered every `git ls-files '*.md'` file: 75 files.
+- Parses GFM inline, reference, HTML and autolinks. Skips fenced code and code spans.
+- For each local target it checks: the target exists, it stays inside the repo, and it is tracked.
+- Fragments are matched against GitHub heading slugs:
+  - text lowercased; punctuation stripped except `-` and `_`;
+  - spaces become `-`; backticks, emphasis, link URLs and HTML are dropped;
+  - duplicate headings get `-1`, `-2`.
+- `#Lnn` line anchors and `#/…` JSON pointers are also checked.
+
+**ADRs: mechanical pass (`adr_xref.py`, adapted from the draft.21 slice-C script)**
+- X1: refusal codes. X2: `SL-*` rules. X3: object types.
+- X4: `$defs` pointers, in `decisions/` and across the whole corpus.
+- X5: `OP_RETURN` action bytes and frame sizes. X6: `§` references.
+- X8: README index. X9: identifiers that exist nowhere.
+
+**ADRs: Decision-sentence review**
+- Every concrete claim in all 38 Decision sections (≈80 KB of text) was checked against the corpus.
+- Four parallel sub-reviews covered ADR-001–012, 013–022, 023–030 and 031–038.
+- I also did my own pass over the 30 Decision lines that draft.22 rewrote, across 24 ADRs.
+- Every reported item was re-verified by me against the files.
+- Counting criterion (same as the draft.21 baseline): only definitive ADR statements that conflict with the corpus are counted. These go to Notes instead:
+  - descriptive, non-exhaustive lists;
+  - ambiguous wording;
+  - ADR text that mirrors a corpus-internal inconsistency.
+
+**Prior items**
+- `recheck_prior_c.py`: C-01…C-26.
+- `poc_adr_behavior_d22.py`: the draft.21 behavioural PoC paired with the current ADR text.
+- `poc_outofslice_corpus_d22.py`: X-01…X-03.
+
+**Repo-level claims**
+- `repo_counts.py`: 56 count claims. It parses the 74 MB suite once.
+- `check_conformance_golden.py`: the §4.1 golden payload, including `ssh-keygen -Y verify`.
+- `poc_openquestions_rc1_corpus.py`.
+
+**GUIDE-01:** the link at line 40, refusal-code styling, and 20 normative-sounding claims.
+
+**Hygiene**
+- All scripts are read-only, offline and deterministic. The 7 light scripts give byte-identical output under `PYTHONHASHSEED` 7 vs 99.
+- Nothing was written outside my work dir. `git status` shows only `?? audit-artifacts/`.
+
+## 2. Verified clean
+
+| Check | Evidence | Result |
+|---|---|---|
+| Local links, all 75 tracked `.md` | `check_links.py` | 425 links: 418 local, 7 external. 0 missing targets, 0 escaping the repo, 0 untracked, 0 bad JSON pointers. 7 of 8 fragments match GitHub slugs: the 6 README chapter anchors and ADR-001 → `SPEC-00#why-seallink`. The only failure is G-02. |
+| `decisions/` + `decisions/README.md` links | same | 0 broken, so D22-FIX-12's "`0` broken links" holds for `decisions/`. |
+| Own-repo permalink (`p2a-regtest/README.md:3`) | `git merge-base` | Pinned commit `b15a9cb` is an ancestor of HEAD and `OPEN-QUESTIONS.md` exists. |
+| X1 refusal codes | `adr_xref.py` | 52 distinct codes, 155 occurrences, all registered. The only unregistered token, `SEAL_SPEND_EVIDENCE`, appears in ADR-004's Status, Context and Alternatives as a rejected alternative. |
+| X2 `SL-*` rules | same | 77 distinct after expanding compound forms. All are declared in spec plus decided profiles and in `archive/rule-inventory.md`. Total is 123, matching the published claim. |
+| X3 object types | same | 107 mentions. Only 3 historical names, all in Context or Alternatives. |
+| X4 `$defs` pointers | same | 1 of 1 in `decisions/` resolves. 1,607 of 1,607 in the normative corpus resolve, so draft.21 X-01 is fixed. |
+| X5 action bytes and frame sizes | same | 9 name/byte pairs and 13 size claims match the registry. Mismatches occur only in History and Alternatives. |
+| X6 `§` references | same | 217 of 217 resolve. |
+| X9 identifiers that exist nowhere | same | 0 snake_case or camelCase identifiers. Hyphenated traceability IDs are outside X9 and covered by G-N07. Separately, 49 Decision-section identifiers exist only in `tools/`; listed as a review aid. |
+| README index structure | `poc_readme_index_timelines.py`, manual | 38 rows, ADR-001…038 in order, all 38 targets exist and match their row IDs. The first badge of every row appears in the ADR's Status line. "Chapters (38 Decisions)" is correct. Row-summary numbers hold: 8×32 / 128 KB, 1 KB–4 MiB, 82/78-byte frames, D=16/20/34, K=432, `window_only ≤ 12`, 12 drafts, OQ statuses. |
+| Prior C-01…C-26 | `recheck_prior_c.py` | The draft.21 quote is gone in all 26. 23 are cleanly fixed. C-04, C-18 and C-22 were rewritten into new errors (G-D02, G-D01, G-D03). |
+| Prior behavioural PoC | `poc_adr_behavior_d22.py` | The draft.21 `poc_adr_behavior.py` never reads `decisions/`; it hard-codes the draft.21 sentences, so its draft.22 CONFIRMED is stale. Against the current ADR text, reference behaviour agrees for C-01, C-11 (4 calendar-majority cases; withholding the opening gives `ORIGIN_STATUS_INCOMPLETE`) and C-14. |
+| Prior X-01…X-03 | `poc_outofslice_corpus_d22.py` | All fixed: the `ClosureCause` `$def` exists; SPEC-00:103 says "5-site"; the traces README matches `observed-traces.json` (110 / 78 / 1374 / 1447.85). |
+| GUIDE-01 styling (draft.21 L-15) | grep | `PLACE_CONFLICT` and `PLACE_HELD` are gone. All 6 tokens styled as refusal codes are registered. |
+| GUIDE-01 normative-sounding claims | manual check against corpus | 20 claims checked, 0 conflicts, including:<br>– `BranchKeySpec` 2≤n≤5 and 1≤m≤n; `ScriptPolicy` ≤15-of-15;<br>– 103-byte SSHSIG preimage arithmetic; the fido2-es256 DER→raw low-S MUST;<br>– `seq==4096` is terminal; permanent-EOL `vout 1` is P2A;<br>– members depth 34; 25 key roles;<br>– P2A ≥240 and `minrelaytxfee` 0.001 NMC/kvB; ≥6-conf funding (`ph_t<h_t≤a_h`, `ph_i<a_h`);<br>– statement-head scope; `checkpoint_state_id` includes `prev_checkpoint_id`;<br>– settlement advances the CAS by +1; `max_spend_hops` 257;<br>– witness policy 3600 B / 100 items / 80 B. |
+| Repo-level counts | `repo_counts.py` | 55 of 56 hold. The one mismatch is G-05. Confirmed counts:<br>– 38 ADRs, 10 registries, 15+2=17 schemas (14 named core schemas plus runner-contract), 41 normative files, 14 Version lines, 9 suites, 12 drafts;<br>– 39 object types and the 9 byte limits; 90 refusal codes; 7 actions; 5 artifact schemes; 25 key roles (README and GUIDE-01); 9 service types; 7 predicates;<br>– locator schemes 7 + 12; `well_known_max_redirects` 0; 5 reserved crypto slots; 78/82-byte frames; 123 rules;<br>– matrix 90 = 85/2/1/1/1; security suite 2715 = 2081/237/106/104/96/91, with ≥1936 refusals;<br>– 67 d22 cases, 15 RFC 9162 proofs, 73.9 MiB, BIP-68 values, 3148 NDJSON rows;<br>– traces 110/4/19/78/1374/1447.85, 9-method whitelist, 21-file `artifact_sha256`, `spec_version` draft.22. |
+| CONFORMANCE §4.1 golden | `check_conformance_golden.py` | Stated, template and payload all have 11 fields, sorted and compact. SHA-256(payload+LF) = `4dda6b71…` as stated. `ssh-keygen -Y verify` reports a good signature for `example-go@test.invalid`. |
+| Version labels | grep | 14 Version lines, 10 registry `version` fields, 17 `$id`s, the conformance `$ref`s and 9 vector suites are all draft.22. `decisions/README` baseline is draft.22. |
+| `floor.json` monotonicity | `git diff draft.21..22` | No floor was lowered (some are unchanged; see Note N-7). |
+| ADR-035 1 MiB budget text (new in draft.22) | manual | ~846 KB, ≤24 notaries at 0 hops, and 15-of-15 + 64 KiB raw-hex are identical to SPEC-05:206 and PROFILE-artifact:23. |
+| Other draft.22 rewrites | manual | Consistent with the corpus: ADR-004:30, 005 template list, 006:29, 007:31 (`mt=` banned in both registry and SPEC-03), 009:32, 013:30 (Step 2c/4c), 014:30, 017:29 (6 B, recomputed), 018:31, 019:29, 020:31/33, 022:30, 025:27, 026:33, 028:30, 032:33, 033:28–29, 034:29 (module tags on 39/39 types, 90/90, 2715/2715, 21/21 fido2), 035:31, 037:29/31, 038:31/34 (except the N-3 "Git commits … verified" wording at 038:34). |
+
+## 3. Findings
+
+| ID | Sev | Title | Anchors |
+|---|---|---|---|
+| G-01 | MEDIUM | The D22-FIX-12 claim to have synchronized all contradicting ADR Decision lines is false. 7 Decision-section contradictions remain in 6 ADRs (list below); 3 were introduced by D22-FIX-12 itself. | `CHANGELOG.md:27`; G-D01…G-D07 |
+| G-02 | LOW | `GUIDE-01:40` ADR-017 link: the path is fixed, but the `#L35` fragment is dead on GitHub's rendered view and on seallink.org, and the target line points back to GUIDE-01. | `guides/GUIDE-01-custody-and-signers.md:40`; `ADR-017:35`; `CHANGELOG.md:26` |
+| G-03 | LOW | The `decisions/README.md` Timeline column is stale for 23 of 38 ADRs after the draft.22 History updates. | `decisions/README.md:40–106` |
+| G-04 | LOW | `OPEN-QUESTIONS.md:21` (normative) still describes the pre-draft.22 40-file corpus and single-digest rc1 gate. | `OPEN-QUESTIONS.md:21` vs `CONFORMANCE.md:64,66` |
+| G-05 | LOW | CHANGELOG D22-FIX-14 calls the attestation "10-field"; the CONFORMANCE §4.1 payload has 11 fields. | `CHANGELOG.md:29`; `CONFORMANCE.md:74,77` |
+| G-06 | LOW | 6 ADR conflicts outside Decision sections, plus 4 Decision-section traceability IDs that resolve nowhere. | ADR-014:24, 005:43, 017:13, 018:6, 024:39, 038:43; ADR-032:34, 021:34, 018:33 |
+
+### G-01 (MEDIUM): "Synchronized all 25 contradicting ADR *Decision* lines" does not hold
+
+**Claim:** `CHANGELOG.md:27`: "`D22-FIX-12` (`D22-H09`): Synchronized all 25 contradicting ADR *Decision* lines across 21 ADRs (`decisions/ADR-004..038`, `decisions/README.md`) with `0` broken links."
+
+**Bar:** zero contradicting Decision sentences across ADR-001…038.
+
+#### G-D01: ADR-023 says `log_id` is required for `log_seal` breaks
+- Status: new, introduced by the D22-FIX-12 rewrite of C-18. Confidence: high.
+- ADR, `decisions/ADR-023-policy-scoped-0x0b-compromise-and-hc-bounds.md:31`: "OR required `log_id` (and FORBIDDEN `compromised_policy`) for `role == "log_seal"`". The same line also writes "`0x0b(role="log_seal", log_id?)`".
+- Corpus, `spec/SPEC-05-contracts-and-credentials.md:107`: "optional `log_id` (`Hex64`) scopes the freeze to one specific `0x14` log" … "or is omitted to freeze ALL `0x14` logs under `(issuer.name, issuer.registration)`".
+- Corpus, `schemas/credential.schema.json:110–111`: `required` does not include `log_id`. Description: "optional log_id scopes the freeze to one log (omitted freezes all 0x14 logs under issuer)".
+- Scenario: an owner confirms an unscoped `0x0b(role="log_seal")` with no `log_id`.
+  - Per spec, cold verifiers reconstruct the unscoped candidate digest, and every log of the issuer is frozen.
+  - A verifier built from the ADR never builds that candidate, so the freeze is missed (fail-open on a compromised log).
+- PoC check: an unscoped break validates against `$defs/CredentialBreak`; the same break with `compromised_policy` is rejected.
+
+#### G-D02: ADR-027 scopes tip `NAME_EXPIRED` to terminal pages
+- Status: new, introduced by the D22-FIX-12 rewrite of C-04. The draft.21 text said "unconditionally", which was right for `NAME_EXPIRED`. Confidence: high.
+- ADR, `ADR-027-…:31`: "Tip `NAME_EXPIRED` is enforced on terminal pages, and `max_tip_age_seconds`".
+- Corpus, `profiles/PROFILE-artifact-v1.md:70`: "**Unconditional tip liveness/expiry on every post-registration page & configurable `max_tip_age_seconds` on terminal pages:**" … "AND **`prev_h < prev_h_u + name_expiry_blocks`** (**`NAME_EXPIRED`** otherwise)".
+- Scenario: vector `d14-b08-tier2-post-fu-bridging-exact-expiry-refuse` has `page.has_more = true`.
+  - Expected result: `REFUSE NAME_EXPIRED`. The reference executor returns `('REFUSE','NAME_EXPIRED')`.
+  - Following the ADR, the expiry check is skipped and a `next_cursor` is issued for an expired registration.
+
+#### G-D03: ADR-030 says all other units and kinds debit 1
+- Status: new, introduced by the D22-FIX-12 rewrite of C-22. Confidence: high.
+- ADR, `ADR-030-…:33`: "**only** when `unit == "starts"` (all other units/kinds debit `1`)".
+- Corpus, `spec/SPEC-06-grants-and-delegation.md:69`: "`seallink/count` -> `0` for `agent/session` `checkpoint`/`halt` **ONLY** when `unit == "starts"`, else `1`; `seallink/bytes` -> `size_bytes -> max_output_bytes -> max_bytes`" … "`seallink/duration` -> `max_duration_sec -> max_wall_sec`, failing closed if absent; `seallink/tokens -> max_tokens`; `seallink/cost -> max_cost`; `seallink/coins -> amount`".
+- Corpus, `registry/constraints.json`: all 5 non-count kinds reserve `parse_uint64_str(arguments[...])`.
+- Scenario: an `agent/session` `checkpoint` under a `seallink/duration` quota with `max_wall_sec = 600`.
+  - Per spec, 600 is reserved, or `QUOTA_EXCEEDED` if the argument is absent.
+  - Per the ADR, 1 is debited: an under-debit, which admits where the spec would refuse.
+
+#### G-D04: ADR-005 extends Witness Profile W to every input of `OP_NAME_UPDATE` authorship
+- Status: pre-existing. Confidence: medium.
+- ADR, `ADR-005-…:32`: "and `OP_NAME_UPDATE` authorship MUST have `len(inputs) >= 1`, empty `scriptSig` (native SegWit v0 `P2WPKH`/`P2WSH`)".
+- Corpus, `spec/SPEC-02-ledger-and-names.md:203`: Profile W applies to "**ALL** seal-creation and anchoring transactions (`0x01` … `0x14`)". The 16-code list excludes `0x0b` and `0x10`.
+- Corpus, `SPEC-02:150`: "For `OP_NAME_UPDATE` (`updates[i]`, `i >= 1`): the spent previous name input's trailing `scriptPubKey` equals `compile(prev_owner_policy)`".
+- Corpus, `PROFILE-artifact-v1.md:75`: "empty `script_sig == b""` on the spent name input".
+- Scenario: an owner-authored self-update carries `0x0b(h_c)` from a P2WSH `SIGHASH_ALL` name input, with fees paid from a legacy P2PKH input.
+  - Per spec, the update is owner-authored and the break applies.
+  - Per the ADR, it is not owner-authored, so the break is inert and missed.
+
+#### G-D05: ADR-026's `TrustedEpochAnchor` "closed fields" list is incomplete
+- Status: the sentence was extended by draft.22 (D22-FIX-04/12 added `ancestor_log_ids`). Confidence: medium.
+- ADR, `ADR-026-…:35`: "carrying closed fields `seq`, `terminal`, `root_log_id`, optional ordered `ancestor_log_ids[]`" plus `next_log_*` / `handover_next_*`.
+- Corpus, `SPEC-05:155`: "`{log_id, root_log_id, seq [1..4096], terminal, issuer_name, issuer_registration, genesis_seal_outpoint, checkpoint_state_id, checkpoint_txid, denials_root, predecessor_log_id?, …, ancestor_log_ids?, …}`".
+- Corpus, `schemas/log.schema.json:347–349`: 10 required fields. `:381`: `"ancestor_log_ids": ["predecessor_log_id"]`.
+- Scenario: an anchor shaped as the ADR describes fails the closed schema with 8 errors: 7 missing required fields, plus the `predecessor_log_id` that the new `ancestor_log_ids` depends on.
+
+#### G-D06: ADR-030 drops "without `delegate`" from the `window_only` rule
+- Status: pre-existing; same class as draft.21 C-07. Confidence: medium.
+- ADR, `ADR-030-…:34`: "Strictly root grants only (`not_after_height - not_before_height <= 12` blocks, ~2 hours), disabled unless executor opts in and `actions.json` `require_seal == false`."
+- Corpus, `SPEC-06:46`: "Strictly permitted ONLY on **root** grants without `delegate` (`parent` and `delegate` MUST be absent)".
+- Corpus, `schemas/grant.schema.json:411`: `"not": { "anyOf": [{ "required": ["delegate"] }, { "required": ["parent"] }] }`.
+- Scenario: a delegating root grant in `window_only` mode meets every condition the ADR lists. The corpus refuses it with `WIRE_MEMBER`. ADR-004:30 states the rule correctly.
+
+#### G-D07: ADR-034 files `rental` as a blueprint and lists 5 reserved-`open` types
+- Status: pre-existing. Confidence: high.
+- ADR, `ADR-034-…:32`: "`rental`, plus reserved `open` skeletons `xmpp`, `blob`, `wallet`, `names`, `compute`)".
+- Corpus, `registry/service-types.json:71–73`: `rental` has `"status": "open"`. `OPEN-QUESTIONS.md:40,49` lists 6 reserved-open types, including `rental`.
+- The ADR's own Status line (`:3`) says "6 reserved `open` `service_type`s". `README.md:59` repeats the 5-skeleton split.
+
+#### Evidence
+- `poc_adr_decision_contradictions.py`: `RESULT: CONFIRMED 7/7 ADR contradictions (7 in Decision sections of 6 ADRs: ADR-005, ADR-023, ADR-026, ADR-027, ADR-030, ADR-034); D22-FIX-12 'all contradicting ADR Decision lines synchronized' does not hold`
+- `poc_adr_behavior_d22.py`: `RESULT: CONFIRMED current ADR text contradicts reference/vector behaviour for ['G-D02']; agrees for ['C-01', 'C-11', 'C-14']`
+- `recheck_prior_c.py`: `RESULT: CONFIRMED 3/26 prior ADR items not cleanly fixed (C-04, C-18, C-22: fix introduced a new contradiction); 23/26 fixed`
+
+#### Fix
+- Replace the 7 sentences with the corpus wording: optional `log_id`; `NAME_EXPIRED` on every post-registration page; non-count kinds debit argument amounts; Profile W scoped to the listed transactions and the spent name input; the full TEA field list or "see SPEC-05 §6"; root grants without `delegate`; 6 reserved-open types.
+- Re-scope the CHANGELOG claim.
+- Run this quote-pinning PoC in CI so that ADR drift fails.
+
+### G-02 (LOW): GUIDE-01 → ADR-017 link fragment is dead and the reference is circular
+- Anchors:
+  - `guides/GUIDE-01-custody-and-signers.md:40`: "see [`decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md`](../decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md#L35)"
+  - `ADR-017:35`: "non-rotating `owner_policy` exposes the L1 public key after its first renewal spend (long-term PQ trade-off documented honestly in `GUIDE-01`)."
+  - `CHANGELOG.md:26` (D22-FIX-11): "`GUIDE-01` `ADR-017` link & placeholder styling".
+  - `CHANGELOG.md:27`: "`0` broken links".
+- Scenario:
+  - The path now resolves; the draft.21 target `ADR-017-quantum-readiness-…md` did not exist.
+  - `#L35` is a source-view line anchor. GitHub renders `.md` files, so in the default view no element `L35` exists, and the 7 heading slugs of ADR-017 do not include it.
+  - On seallink.org, `build_site.markdown_to_html` emits `/decisions/ADR-017-….html#L35`, and the rendered ADR-017 page has no `id="L35"`. `build_site` only checks same-page and `/decisions/`-internal fragments, so this is not caught.
+  - The targeted line says the trade-off is documented in GUIDE-01, which in turn defers to ADR-017.
+- PoCs:
+  - `poc_guide01_adr017_anchor.py`: `RESULT: CONFIRMED GUIDE-01:40 path fixed but fragment #L35 resolves on neither GitHub's rendered view nor seallink.org (no heading/id); targeted ADR-017:35 points back to GUIDE-01 (circular: True)`
+  - `check_links.py`: `RESULT: CONFIRMED 1 broken local link(s) in 1 tracked Markdown file(s): L5=1`
+- Fix: link to `#consequences-and-trade-offs`, which has the same slug on GitHub and on the site. Write the PQ / address-reuse discussion in one of the two documents. Extend the site's fragment check to cross-page links.
+
+### G-03 (LOW): `decisions/README.md` Timeline column is stale for 23 of 38 rows
+- Anchors: `decisions/README.md:40–43, 52, 54, 56, 57, 67–70, 72, 73, 82–85, 94, 96, 97, 105, 106`. Each row ends at draft.16–21, while the ADR's own `- **History:**` line (`:5`) ends at draft.22.
+- Affected ADRs: 004, 005, 006, 007, 009, 011, 013, 014, 017, 018, 019, 020, 022, 023, 025, 026, 027, 028, 030, 032, 033, 034, 035.
+- Only ADR-037 and ADR-038 were bumped. In draft.21 all 38 matched (prior X8).
+- This is part of the README sync that D22-FIX-12 claims.
+- PoC: `poc_readme_index_timelines.py`: `RESULT: CONFIRMED 23/38 README index Timeline cells end before the ADR's own History …`
+- Fix: generate the Timeline cells from each History line and lint for parity.
+
+### G-04 (LOW): `OPEN-QUESTIONS.md:21` still defines the 40-file corpus and single-digest gate
+- Anchors:
+  - `OPEN-QUESTIONS.md:21`: "from the normative clean-room reader corpus (`spec/`, `schemas/`, `registry/`, decided `profiles/PROFILE-*.md`, `conformance/schemas/chainview.schema.json`, `CONFORMANCE.md`, `OPEN-QUESTIONS.md`, and `vectors/RUNNERS.md` …" and "checking cycle-free `normative_tree_sha256`, `vectors_tree_sha256`, `live_traces_sha256`, `canonical_ndjson_sha256`". It does not mention `independent-verification.schema.json` or `normative_content_sha256`.
+  - `CONFORMANCE.md:64`: "41-file normative clean-room reader corpus — … `conformance/schemas/*.schema.json` [`chainview.schema.json` + `independent-verification.schema.json`]".
+  - `CONFORMANCE.md:66`: "dual normative digests over all **41** normative files".
+- Scenario: two normative files define different corpus boundaries and gate digests. A reader following OPEN-QUESTIONS works from a 40-file corpus and a single digest. No vector outcome is affected.
+- PoC: `poc_openquestions_rc1_corpus.py`: `RESULT: CONFIRMED OPEN-QUESTIONS.md:21 describes a 40-file corpus and single-digest gate; CONFORMANCE.md:64/66 define 41 files + dual digests`
+- Fix: make OPEN-QUESTIONS:21 point to CONFORMANCE §4 instead of restating the corpus.
+
+### G-05 (LOW): CHANGELOG "10-field" vs CONFORMANCE §4.1 "11"
+- Anchors:
+  - `CHANGELOG.md:29`: "complete `seallink-rc-attestation-v1` 10-field OpenSSH signing spec in `CONFORMANCE.md §4`"
+  - `CONFORMANCE.md:74`: "containing all **11** fields below". The template at `:77` and the golden payload at `:87` both have 11 keys.
+- PoC: `check_conformance_golden.py`: `RESULT: CONFIRMED CHANGELOG says 10-field, payload has 11`. The digest and SSH signature both verify.
+- Fix: change the CHANGELOG to "11-field".
+
+### G-06 (LOW): ADR conflicts outside Decision sections, plus dangling Decision-section traceability IDs
+
+| Item | ADR (section) | Conflicting corpus / artifact |
+|---|---|---|
+| G-N01 | `ADR-014:24` (Alternatives, rewritten by D22-FIX-12): "mixing test-harness schemas into the normative on-the-wire schema set (Part IV) rather than separating them into companion conformance Part V" | `tools/build_bundle.py:191,196`: Part IV is "Machine-Readable Registries"; Part V is "Formal Wire & Conformance JSON Schemas", with wire and conformance schemas together. |
+| G-N02 | `ADR-005:43` (Reconsideration): "external MPC signing (`OQ-007`) can be enabled in a future `LedgerBindingProfile` SLIP once activated on L1" | `OPEN-QUESTIONS.md:17`: "remains an independent deployment option outside the v1.0 wire freeze"; `SPEC-02:89` already permits MPC signers. |
+| G-N03 | `ADR-017:13` (Context): "while parsing `521..1023`-byte historical pushes cleanly as `NAME_VALUE_INVALID`" | `SPEC-02:50`: "on `owner_authored == true` updates and inert on non-owner-authored updates". |
+| G-N04 | `ADR-018:6` (Normative Anchors): "`SL-ARCH-006`, `SL-GRNT-003`" | `SPEC-06:20`: Recipient Modes is `SL-GRNT-002`; `:27`: `SL-GRNT-003` is the executor rule. |
+| G-N05 | `ADR-024:39` (Reconsideration): "reverse-DNS `credential_kind` / `act_kind` / `scheme`" | `schemas/credential.schema.json:143`: `act_kind` is a closed 6-value enum. |
+| G-N06 | `ADR-038:43` (Reconsideration): floors "adjusted downward only with explicit `CHANGELOG.md` justification" | `conformance/floor.json:2`: "Minimum monotonic conformance floors"; `CHANGELOG.md:37`: "monotonic". |
+| G-N07 | Decision lines `ADR-032:34` (`D17-H22`), `ADR-021:34` (`D18-DEC-7A`, `D19-DEC-2D`), `ADR-018:33` (`D20-FIX-21`) | None of these IDs occurs in any other tracked file (CHANGELOG, spec, tools, vectors). |
+
+- PoC: `poc_adr_nondecision_conflicts.py`: `RESULT: CONFIRMED 7/7 non-Decision ADR conflicts / dangling Decision-section traceability IDs`
+- Fix: correct the six sentences or anchors. Replace each dangling ID with the CHANGELOG ID it stands for, or drop it.
+
+## 4. Notes (unconfirmed / borderline; not in the findings table)
+
+**N-1:** GitHub and seallink.org compute different heading IDs for 123 of 609 headings. The site's `_slugify` collapses whitespace runs and suffixes duplicates with `-2`, where GitHub uses `-1`. No current cross-document link is affected, but future anchors could break on one side.
+
+**N-2:** `ADR-019:29` and `ADR-020:33` say "whenever `majority_commitment` is withheld". The commitment is public; SPEC-04:177 says the opening (`opened_majority_unix`) is what is withheld. Wording only; C-11 and C-12 are otherwise fixed.
+
+**N-3:** Borderline ADR claims, not counted. They match the draft.21 baseline's notes or are ambiguous:
+- `ADR-001:35`: the profile-constant list omits `block_time_lag_slack_seconds`.
+- `ADR-008:34`: the commitment list omits `initial_guardian_commitment`.
+- `ADR-011:37`: the `allowed_origins` ban list omits `ws:`, `wss:`, `blob:`, `about:`, `ftp:` and control characters. The governing native-scheme-only rule is correct.
+- `ADR-012:31`: `moderator_key` and `receipt_key` are called `ThresholdPolicy`, but they are single x-only keys.
+- `ADR-006:30`: says "comparison-node `LAG`"; states the missing-`b2_reg` fail-closed rule without the SPEC-04:241 ordering; and writes `b2_reg_txid` for the `0x0c` field `target_reg_txid`.
+- `ADR-020:30`: roster changes need "only `disposer + arbiter`", without the `link.cred` roster signature.
+- `ADR-021:37`: the burn-trigger list omits the second-`T_rec` trigger.
+- `ADR-026:34`: "permanent seal spend keeps `CRED_REVOKED_FOR_CAUSE`"; a plain spend gives `SEAL_SPENT`.
+- `ADR-030:31`: the Step 5.6 summary omits two `INVOKE_REPLAY` branches.
+- `ADR-026:35` and `ADR-028:30`: "`>= 2` missed checkpoints" vs `seq >= max_seq + 2`.
+- `ADR-035:31`: `predecessor_logs ≤ 64` is an always-on schema cap, not a cold-walk-only bound.
+- `ADR-036:33`: `D = 1008` and `144` are described as "local verifier defaults", and OQ-012 is dated "promoted in draft.19" (it was frozen in draft.7).
+- `ADR-038:34`: "Git commits … verified", but the workflows only run `git tag -v`.
+- `ADR-028:3`: the Status line labels the whole ADR as an optional module, but `seallink-release/1` is Core.
+
+**N-4:** Corpus-internal tensions that the ADRs inherit (outside this slice; for lead triage):
+- `SPEC-04:213` ("observed `unsupported_script` … from non-UTF-8") vs `SPEC-02:137/69` ("NEVER classifying a valid SegWit `<trailing_script_pubkey>` as `unsupported_script` solely due to a value or push-encoding defect"). `ADR-021:38` follows SPEC-04.
+- `SPEC-04:27` (disposer + arbiter used only for `0x0c`/`0x0d`/`0x0f`) vs `SPEC-04:117` (they also co-sign `0x12`).
+- `CONFORMANCE.md:30` (3600 s cap applies to open, extend and close) vs `SPEC-06:182,189` (close is exempt). `ADR-033:28` follows CONFORMANCE.
+- `SPEC-02:238` (legacy `0x0c` frame gives `CHAIN_FRAME_INVALID`) vs `SPEC-04:208,230` (an invalid frame burns `recovery_seal` and `B_k` keeps admitting).
+- `SPEC-05:107` (log-seal lineage set) vs `SPEC-05:160` (adds `ancestor_log_ids` and `expected_log_id`).
+- `SPEC-02:38` vs `RUNNERS:40` on whether 16,384 is a fixed parameter or an overridable default.
+
+**N-5:** Published numbers in ADR non-Decision text that nothing in the repo supports:
+- `ADR-027:17`: "`423/423` real mainnet retargets and `129/129` real mainnet AuxPoW blocks". The vectors carry only 3 mainnet retargets.
+- `ADR-009:38`: "8 independent Go and Rust clean-room implementations".
+- `ADR-037:35`: "10+" ports.
+- `ADR-019:34`: "278,784".
+- `ADR-013:37`: "1,489/1,489".
+
+**N-6:** `README.md:5,111` and the ADR-038 title describe a "4-mode" audit across `nc_rpc_adapter.py`. CHANGELOG, CONFORMANCE §4 and ADR-038:31 give the adapter 3 modes (no `wrong-code`).
+
+**N-7:** CHANGELOG D22-FIX-22 says it is "strictly raising every site & kill-rate floor". In fact the ref `refusal-return`/`wrong-code`/`logic` site floors and all adapter floors are unchanged (none was lowered).
+
+**N-8:** `check_path_refs.py` finds 29 backticked path references to paths absent from the tree, all explicable: rc1-time artifacts, short names, reserved draft schemas. `conformance/implementer-signers` is absent from the tree; it is staged from `origin/main` at release (lead's ops domain).
+
+**N-9:** 15 more traceability IDs occur only in History, Context or Alternatives, as historical audit references: `S13:*`, `S14:*`, `L5-M09`, `R20-3`, `D17-B09`, `D17-H11`, `D17-H23`, `SPEC-GAP-CORE-10`.
+
+**N-10:** `conformance/p2a-regtest/README.md:3` links a commit-pinned blob URL with `#L17` on a Markdown file. It has the same rendered-view caveat as G-02, but it is an external URL.
+
+## 5. Files created
+All in `/home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/G-adr-guide-links/`. Each script has a `.log` beside it.
+
+**PoCs**
+- `poc_adr_decision_contradictions.py`: G-01.
+- `poc_adr_behavior_d22.py`: G-D02 behaviour, and the C-01/C-11/C-14 re-check.
+- `poc_guide01_adr017_anchor.py`: G-02.
+- `poc_readme_index_timelines.py`: G-03.
+- `poc_openquestions_rc1_corpus.py`: G-04.
+- `check_conformance_golden.py`: G-05 and the §4.1 golden.
+- `poc_adr_nondecision_conflicts.py`: G-06.
+
+**Checks**
+- `check_links.py`, `adr_xref.py`, `recheck_prior_c.py`, `repo_counts.py`, `poc_outofslice_corpus_d22.py`, `check_path_refs.py`.
+
+**Report:** `FINDINGS.txt` (this file).
+
+Scratch, not deliverables: `/tmp/claude-1001/s/461165892664/scratchpad/g/` (diffs, seed runs) and `…/g-sub1..4/` (sub-review scratch).

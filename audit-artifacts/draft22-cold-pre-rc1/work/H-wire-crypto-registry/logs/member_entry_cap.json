@@ -1,0 +1,360 @@
+{
+ "cap": 8192,
+ "max": {
+  "bytes": 4179,
+  "errors": [],
+  "owner_policy": "multisig15",
+  "schema_valid": true,
+  "seal_policy": "multisig15"
+ },
+ "rows": [
+  {
+   "bytes": 4179,
+   "errors": [],
+   "owner_policy": "multisig15",
+   "schema_valid": true,
+   "seal_policy": "multisig15"
+  },
+  {
+   "bytes": 3891,
+   "errors": [],
+   "owner_policy": "multisig15",
+   "schema_valid": true,
+   "seal_policy": "either_of_2(5,5)"
+  },
+  {
+   "bytes": 3889,
+   "errors": [],
+   "owner_policy": "multisig15",
+   "schema_valid": true,
+   "seal_policy": "both_of_2(5,5)"
+  },
+  {
+   "bytes": 3682,
+   "errors": [],
+   "owner_policy": "multisig15",
+   "schema_valid": true,
+   "seal_policy": "arbiter_or_both(1,1,5)"
+  },
+  {
+   "bytes": 3891,
+   "errors": [],
+   "owner_policy": "either_of_2(5,5)",
+   "schema_valid": true,
+   "seal_policy": "multisig15"
+  },
+  {
+   "bytes": 3603,
+   "errors": [],
+   "owner_policy": "either_of_2(5,5)",
+   "schema_valid": true,
+   "seal_policy": "either_of_2(5,5)"
+  },
+  {
+   "bytes": 3601,
+   "errors": [],
+   "owner_policy": "either_of_2(5,5)",
+   "schema_valid": true,
+   "seal_policy": "both_of_2(5,5)"
+  },
+  {
+   "bytes": 3394,
+   "errors": [],
+   "owner_policy": "either_of_2(5,5)",
+   "schema_valid": true,
+   "seal_policy": "arbiter_or_both(1,1,5)"
+  },
+  {
+   "bytes": 3889,
+   "errors": [],
+   "owner_policy": "both_of_2(5,5)",
+   "schema_valid": true,
+   "seal_policy": "multisig15"
+  },
+  {
+   "bytes": 3601,
+   "errors": [],
+   "owner_policy": "both_of_2(5,5)",
+   "schema_valid": true,
+   "seal_policy": "either_of_2(5,5)"
+  },
+  {
+   "bytes": 3599,
+   "errors": [],
+   "owner_policy": "both_of_2(5,5)",
+   "schema_valid": true,
+   "seal_policy": "both_of_2(5,5)"
+  },
+  {
+   "bytes": 3392,
+   "errors": [],
+   "owner_policy": "both_of_2(5,5)",
+   "schema_valid": true,
+   "seal_policy": "arbiter_or_both(1,1,5)"
+  },
+  {
+   "bytes": 3682,
+   "errors": [],
+   "owner_policy": "arbiter_or_both(1,1,5)",
+   "schema_valid": true,
+   "seal_policy": "multisig15"
+  },
+  {
+   "bytes": 3394,
+   "errors": [],
+   "owner_policy": "arbiter_or_both(1,1,5)",
+   "schema_valid": true,
+   "seal_policy": "either_of_2(5,5)"
+  },
+  {
+   "bytes": 3392,
+   "errors": [],
+   "owner_policy": "arbiter_or_both(1,1,5)",
+   "schema_valid": true,
+   "seal_policy": "both_of_2(5,5)"
+  },
+  {
+   "bytes": 3185,
+   "errors": [],
+   "owner_policy": "arbiter_or_both(1,1,5)",
+   "schema_valid": true,
+   "seal_policy": "arbiter_or_both(1,1,5)"
+  }
+ ],
+ "schema_ub": [
+  {
+   "max_bytes": 65536,
+   "schema_ub": 562151,
+   "type": "seallink-manifest/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": 230897,
+   "type": "seallink-card/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 4096,
+   "schema_ub": 881,
+   "type": "seallink-set-head/1",
+   "ub_fits": true
+  },
+  {
+   "max_bytes": 4096,
+   "schema_ub": null,
+   "type": "seallink-auth-entry/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 4096,
+   "schema_ub": null,
+   "type": "seallink-device-entry/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 8192,
+   "schema_ub": 11085,
+   "type": "seallink-member-entry/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 4096,
+   "schema_ub": 1194,
+   "type": "seallink-cert-entry/1",
+   "ub_fits": true
+  },
+  {
+   "max_bytes": 131072,
+   "schema_ub": null,
+   "type": "seallink-statement/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": null,
+   "type": "seallink-owner-command/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": null,
+   "type": "seallink-auth-challenge/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": null,
+   "type": "seallink-auth-upgrade/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 65536,
+   "schema_ub": null,
+   "type": "seallink-origin/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 4096,
+   "schema_ub": 9071,
+   "type": "seallink-name-binding/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": 38611,
+   "type": "seallink-guardian/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 32768,
+   "schema_ub": 67840,
+   "type": "seallink-guardian-roster/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": 34054,
+   "type": "seallink-capacity/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": 26555,
+   "type": "seallink-end/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 65536,
+   "schema_ub": 335632,
+   "type": "seallink-contract/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 131072,
+   "schema_ub": 161198,
+   "type": "seallink-assent/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 131072,
+   "schema_ub": 168444,
+   "type": "seallink-termination/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": 18942,
+   "type": "seallink-verdict/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 65536,
+   "schema_ub": null,
+   "type": "seallink-credential/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 1024,
+   "schema_ub": 477,
+   "type": "seallink-credential-withdrawal/1",
+   "ub_fits": true
+  },
+  {
+   "max_bytes": 4096,
+   "schema_ub": 5465,
+   "type": "seallink-credential-break/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 65536,
+   "schema_ub": null,
+   "type": "seallink-notary/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 131072,
+   "schema_ub": null,
+   "type": "seallink-grant/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 2048,
+   "schema_ub": 610,
+   "type": "seallink-issuance/1",
+   "ub_fits": true
+  },
+  {
+   "max_bytes": 1048576,
+   "schema_ub": null,
+   "type": "seallink-invocation/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 65536,
+   "schema_ub": null,
+   "type": "seallink-receipt/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": null,
+   "type": "seallink-session-open/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 65536,
+   "schema_ub": null,
+   "type": "seallink-journal-entry/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 65536,
+   "schema_ub": 138282,
+   "type": "seallink-migration/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 65536,
+   "schema_ub": null,
+   "type": "seallink-release/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": 35286,
+   "type": "seallink-log-checkpoint/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": 26708,
+   "type": "seallink-log-revocation/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 16384,
+   "schema_ub": 26711,
+   "type": "seallink-log-reinstatement/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 1048576,
+   "schema_ub": 7625631,
+   "type": "seallink-log-fraud/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 1048576,
+   "schema_ub": null,
+   "type": "seallink-ticket/1",
+   "ub_fits": false
+  },
+  {
+   "max_bytes": 4194304,
+   "schema_ub": 21464444862,
+   "type": "seallink-tier2-name-history/1",
+   "ub_fits": false
+  }
+ ]
+}

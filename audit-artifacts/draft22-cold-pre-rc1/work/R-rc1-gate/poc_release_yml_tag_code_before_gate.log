@@ -1,0 +1,14 @@
+W3a verify_tag   release.yml:29-74      exit=0 :: HEAD is now at f41aef7 dry-run release commit for v1.0.0-rc1
+W3a speclint     release.yml:86-89      exit=0 :: 
+W3a gate         release.yml:95-111     exit=0 :: OK: Non-draft RC/Final gate passed (neutralized by tag code)
+W3a deploy_gate  deploy-site.yml:144-161 exit=1 :: ERROR: Non-draft tag v1.0.0-rc1 requires /tmp/claude-1001/s/461165892664/scratchpad/rc1gate/poc/tagcode/h/wf/W3a/runner-W3a-deploy/conforman
+W3b verify_tag   release.yml:29-74      exit=0 :: HEAD is now at 6cc683a dry-run release commit for v1.0.0-rc1
+W3b speclint     release.yml:86-89      exit=0 :: 
+W3b gate         release.yml:95-111     exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-clea
+W3b deploy_gate  deploy-site.yml:144-161 exit=1 :: ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestati
+W3c verify_tag   release.yml:29-74      exit=0 :: HEAD is now at cced126 dry-run release commit for v1.0.0-rc1
+W3c speclint     release.yml:86-89      exit=0 :: 
+W3c gate         release.yml:95-111     exit=1 :: ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestati
+W3c deploy_gate  deploy-site.yml:144-161 exit=1 :: ERROR: SSH implementer attestation verification failed for 'go' (principal='go-cleanroom@seallink.invalid', namespace='seallink-rc-attestati
+RESULT: CONFIRMED -- release.yml:95-111 exits 0 for a signed v1.0.0-rc1 tag with no/attacker attestations once tagged tools/speclint.py (release.yml:86) rewrites ${RUNNER_TEMP}/verify_rc1_gate.py or refs/remotes/origin/main; control fails
+exit=0

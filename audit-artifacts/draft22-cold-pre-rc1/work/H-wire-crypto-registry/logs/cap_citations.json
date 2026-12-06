@@ -1,0 +1,693 @@
+{
+ "fp": [
+  {
+   "before": " when the caller expects `seallink-tier2-name-history/1`) and, once `type` is identified, MUST NOT exceed `max_bytes` registered for its `type` in `registry/object-types.json` (including `8192` B for ",
+   "cited": 1048576,
+   "context": "`seallink-member-entry/1` and `1048576` B / `1 MiB` for `seallink-invocation/1`, `seallink-log-fraud/1`, and `seall",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 17,
+   "ok": false,
+   "pass": 1,
+   "registry": 8192,
+   "type": "seallink-member-entry/1"
+  },
+  {
+   "before": "stateless verifiers must walk on-chain update histories, `status_seal`/roster/slot spines, and `0x14` log predecessor chains. In `draft.15`, raising `predecessor_chain` to `256` without recalibrating ",
+   "cited": 65536,
+   "context": "`seallink-log-fraud/1.max_bytes` (`65,536 B`) made portable fraud proofs fail `WIRE_SIZE` after ~32 handovers (",
+   "file": "decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md",
+   "line": 13,
+   "ok": false,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-log-fraud/1"
+  }
+ ],
+ "mismatches": [],
+ "rows": [
+  {
+   "before": " when the caller expects `seallink-tier2-name-history/1`) and, once `type` is identified, MUST NOT exceed `max_bytes` registered for its `type` in `registry/object-types.json` (including `8192` B for ",
+   "cited": 1048576,
+   "context": "`seallink-member-entry/1` and `1048576` B / `1 MiB` for `seallink-invocation/1`, `seallink-log-fraud/1`, and `seall",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 17,
+   "ok": false,
+   "pass": 1,
+   "registry": 8192,
+   "type": "seallink-member-entry/1"
+  },
+  {
+   "before": "BER` otherwise). Every signed object type in `registry/object-types.json` MUST carry `max_bytes >= 16384` (including `seallink-end/1`, `seallink-log-revocation/1`, `seallink-log-reinstatement/1`, and ",
+   "cited": 16384,
+   "context": "`seallink-session-open/1` at `16384` B) so a full `32-of-32` BIP-340 threshold envelope (`~11.8 KB` typical; a wors",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 122,
+   "ok": true,
+   "pass": 1,
+   "registry": 16384,
+   "type": "seallink-session-open/1"
+  },
+  {
+   "before": "documented in `guides/GUIDE-01-custody-and-signers.md`.)*  ---  ## 3. Unified Manifest (`seallink-manifest/1`) and Off-Chain Sets  The single `m` pin in the name value authenticates one canonical JCS ",
+   "cited": 65536,
+   "context": "`seallink-manifest/1` object (`<= 65536` bytes, `schemas/manifest.schema.json`) (`SL-IDEN-006`, `decided`).  ##",
+   "file": "spec/SPEC-03-identity-and-custody.md",
+   "line": 67,
+   "ok": true,
+   "pass": 1,
+   "registry": 65536,
+   "type": "seallink-manifest/1"
+  },
+  {
+   "before": "verified provider `NamePin` identity, NEVER blindly echoing a caller-supplied string) and SHOULD populate `channel_binding` when authenticating over TLS (`tls-exporter`, [RFC9266]). Client constructs ",
+   "cited": 16384,
+   "context": "`seallink-auth-challenge/1` (`<= 16384` B) binding `(network, genesis, service_id, optional audience, optional channe",
+   "file": "spec/SPEC-03-identity-and-custody.md",
+   "line": 178,
+   "ok": true,
+   "pass": 1,
+   "registry": 16384,
+   "type": "seallink-auth-challenge/1"
+  },
+  {
+   "before": "EW` and (`>= 12` blocks later) `OP_NAME_FIRSTUPDATE` (sponsor never owns the name). Once `OP_NAME_FIRSTUPDATE` confirms at `>= operator_min_depth` (`CHAIN_DEPTH_INSUFFICIENT` otherwise), client signs ",
+   "cited": 16384,
+   "context": "`seallink-auth-upgrade/1` (`<= 16384` B, binding `network`, `genesis`, `service_id`, optional `audience`, optional ",
+   "file": "spec/SPEC-03-identity-and-custody.md",
+   "line": 181,
+   "ok": true,
+   "pass": 1,
+   "registry": 16384,
+   "type": "seallink-auth-upgrade/1"
+  },
+  {
+   "before": "igin_bundle` is presented (verifying the presented `origin_bundle` against the actor's `NamePin` even if the registration carries no `link.origin`, refusing `ORIGIN_BINDING_INVALID` on mismatch). Raw ",
+   "cited": 65536,
+   "context": "`seallink-origin/1` byte payloads accept up to `65536` bytes (`registry/object-types.json`). 2. Self-declared",
+   "file": "spec/SPEC-04-origin-and-guardianship.md",
+   "line": 35,
+   "ok": true,
+   "pass": 1,
+   "registry": 65536,
+   "type": "seallink-origin/1"
+  },
+  {
+   "before": "NT_CONTRACT_REQUIRED`).  ---  ## 2. N-Party Structured Contracts (`seallink-contract/1`)  ### 2.1 Structure, Salted Selective Disclosure, and Machine-Clause Completeness (`SL-CONT-002`, `decided`)  A ",
+   "cited": 65536,
+   "context": "`seallink-contract/1` object (`<= 65536` bytes, `schemas/contract.schema.json`) binds `N >= 2` parties (any com",
+   "file": "spec/SPEC-05-contracts-and-credentials.md",
+   "line": 24,
+   "ok": true,
+   "pass": 1,
+   "registry": 65536,
+   "type": "seallink-contract/1"
+  },
+  {
+   "before": "`SPEC-06 §4` Step 12 `pre_effect_recheck`).  ### 2.2 Symmetric Native Assent (`seallink-assent/1`) and Anchoring (`SL-CONT-004`, `decided`)  1. **Symmetric off-chain assent (`AssentPayload`):** Every ",
+   "cited": 131072,
+   "context": "`seallink-assent/1` (`<= 131072` bytes, accommodating up to `8 × 32-of-32` `guardian_approvals[]`) carries cl",
+   "file": "spec/SPEC-05-contracts-and-credentials.md",
+   "line": 41,
+   "ok": true,
+   "pass": 1,
+   "registry": 131072,
+   "type": "seallink-assent/1"
+  },
+  {
+   "before": "g back to `h_head` when `state_record_inclusion` is omitted), propagating `CRED_ISSUER_CLOSED`, `LOG_COMPROMISED`, `JOURNAL_LOST`, and `JOURNAL_FENCED` unconditionally. 4. **3-Mode Confirmed On-Chain ",
+   "cited": 1048576,
+   "context": "`seallink-log-fraud/1` (`<= 1,048,576` B [`1 MiB`]), Operational TEA/Hop Budget (`D22-FIX-09`, FORK #5), Non-Adj",
+   "file": "spec/SPEC-05-contracts-and-credentials.md",
+   "line": 205,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-log-fraud/1"
+  },
+  {
+   "before": "stry, Mode 4 `cp_next_raw_hex`, & Unified 100% `CLOSE` (`D21-FIX-03`, `D21-FIX-05`, `D21-FIX-06`, `D21-FIX-07`, `D22-FIX-01`, `D22-FIX-02`):**    - **Operational `1 MiB` wire budget (`D22-FIX-09`):** ",
+   "cited": 1048576,
+   "context": "`seallink-log-fraud/1` retains its `1,048,576` B (`1 MiB`) wire cap, which accommodates typical P2WPKH `64 × 32-",
+   "file": "spec/SPEC-05-contracts-and-credentials.md",
+   "line": 206,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-log-fraud/1"
+  },
+  {
+   "before": " `registry/opreturn-actions.json`, `registry/refusal-codes.json` - **Schemas:** `schemas/grant.schema.json`, `schemas/invocation.schema.json`  ---  ## 1. Universal Grant Model (`seallink-grant/1`)  A ",
+   "cited": 131072,
+   "context": "`seallink-grant/1` (`<= 131072` bytes, `schemas/grant.schema.json`) is the universal authorization instrumen",
+   "file": "spec/SPEC-06-grants-and-delegation.md",
+   "line": 13,
+   "ok": true,
+   "pass": 1,
+   "registry": 131072,
+   "type": "seallink-grant/1"
+  },
+  {
+   "before": " (`seallink-invocation/1`) and Signed Receipts (`seallink-receipt/1`)  ### 2.1 Signed Invocation and Acyclic Single-Use Delivery (`SL-GRNT-006`, `decided`)  Every execution request is a canonical JCS ",
+   "cited": 1048576,
+   "context": "`seallink-invocation/1` (`<= 1 MiB`) signed by the final grant's recipient (`DeviceSignatureSet`, verifying `pres",
+   "file": "spec/SPEC-06-grants-and-delegation.md",
+   "line": 58,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-invocation/1"
+  },
+  {
+   "before": "grant, while reusing `nonce` within the same `leaf_grant_id` for a different `invocation_id` refuses `INVOKE_REPLAY`.  ### 2.3 Signed Receipt (`SL-GRNT-008`, `decided`)  Every executor answers with a ",
+   "cited": 65536,
+   "context": "`seallink-receipt/1` (`<= 65536` bytes, `schemas/invocation.schema.json`) signed by its pinned `receipt` key (",
+   "file": "spec/SPEC-06-grants-and-delegation.md",
+   "line": 88,
+   "ok": true,
+   "pass": 1,
+   "registry": 65536,
+   "type": "seallink-receipt/1"
+  },
+  {
+   "before": " session timestamps evaluate against the unified monotonic decision clock **`decision_now = rebracket_tip.now`** (falling back to `chain.now` when `rebracket_tip` is absent).  1. **Session lifecycle (",
+   "cited": 16384,
+   "context": "`seallink-session-open/1`, `<= 16384` bytes [accommodating `32` BIP-340 signers, or `<= 23` minimal / `<= 17` typic",
+   "file": "spec/SPEC-06-grants-and-delegation.md",
+   "line": 179,
+   "ok": true,
+   "pass": 1,
+   "registry": 16384,
+   "type": "seallink-session-open/1"
+  },
+  {
+   "before": " (non-empty `salt_hex` refused `WIRE_MEMBER`; ticket mismatch refused **`TICKET_PROOF_INVALID`**).  ---  ## 2. Artifact Tickets (`seallink-ticket/1`) and Gatekeeper Policy (`SL-ARTF-003`, `decided`)  ",
+   "cited": 1048576,
+   "context": "`seallink-ticket/1` (`<= 1,048,576` B [`1 MiB`], `schemas/profile-artifact.schema.json#/$defs/ArtifactTicket`",
+   "file": "profiles/PROFILE-artifact-v1.md",
+   "line": 23,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-ticket/1"
+  },
+  {
+   "before": ". Tier-2 Consensus-Exact `SegWitNameUpdateProof`, `LegacyFirstUpdateProof`, and Namecoin AuxPoW (`SL-ARTF-005`, `decided`)  For lightweight Gatekeepers verifying Namecoin name histories via paginated ",
+   "cited": 4194304,
+   "context": "`seallink-tier2-name-history/1` pages (**`<= 4,194,304` B [`4 MiB`]**, honored directly at wire parse entry `SPEC-01 §7` ",
+   "file": "profiles/PROFILE-artifact-v1.md",
+   "line": 50,
+   "ok": true,
+   "pass": 1,
+   "registry": 4194304,
+   "type": "seallink-tier2-name-history/1"
+  },
+  {
+   "before": "ctor == grant.recipient.name`) | `FEDERATION_POLICY_DENIED` | | **Artifact Notarization & Tier-2 SPV Gatekeeper** (`artifact-notarization`) | `PROFILE-artifact-v1.md` (`SL-ARTF-001`..`SL-ARTF-006`) | ",
+   "cited": 1048576,
+   "context": "`seallink-ticket/1` (`<= 1 MiB`; local `ChainView` verification, NOT a standalone offline proof bundle), `sea",
+   "file": "CONFORMANCE.md",
+   "line": 33,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-ticket/1"
+  },
+  {
+   "before": "keeper** (`artifact-notarization`) | `PROFILE-artifact-v1.md` (`SL-ARTF-001`..`SL-ARTF-006`) | `seallink-ticket/1` (`<= 1 MiB`; local `ChainView` verification, NOT a standalone offline proof bundle), ",
+   "cited": 4194304,
+   "context": "`seallink-tier2-name-history/1` (`<= 4 MiB` standalone header-verified SPV name history honoring the full 4 MiB wire cap,",
+   "file": "CONFORMANCE.md",
+   "line": 33,
+   "ok": true,
+   "pass": 1,
+   "registry": 4194304,
+   "type": "seallink-tier2-name-history/1"
+  },
+  {
+   "before": "N_UNHEALTHY`, `CHAIN_NODE_DISAGREEMENT`, `CHAIN_CLOCK_ERROR`, `CHAIN_TIP_STALE`) -> closed `GatekeeperPolicy` (`ActorRegistrationPin`) + `bootstrap_expires_at` + duplicate `trusted_notaries` -> Wire (",
+   "cited": 1048576,
+   "context": "`seallink-ticket/1`, `<= 1 MiB`) -> `target_sha256 == artifact_target_id` -> stage `log-head` writes -> same-",
+   "file": "vectors/RUNNERS.md",
+   "line": 170,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-ticket/1"
+  },
+  {
+   "before": "s`, `expect_zero_writes`, `journal`, `origin_bundle`, `origin_bundles_by_oid`, `provisional_revocations`, `trusted_epoch_anchor` | Module `artifact-notarization`: calls `verify_artifact_ticket(...)` (",
+   "cited": 1048576,
+   "context": "`seallink-ticket/1 <= 1 MiB`, `PROFILE-artifact-v1` Gatekeeper `ActorRegistrationPin`, `m-of-n` quorum, `log",
+   "file": "vectors/RUNNERS.md",
+   "line": 235,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-ticket/1"
+  },
+  {
+   "before": "max_history_steps`, `max_tip_age_seconds`, `minimum_chainwork`, `pinned_genesis`, `require_writer`, `trusted_checkpoint` | Module `artifact-notarization`: calls `verify_tier2_name_history_page(...)` (",
+   "cited": 4194304,
+   "context": "`seallink-tier2-name-history/1 <= 4 MiB`, `require_writer` defaults to **`false`**, Namecoin `nc28.0` SPV `CAuxPow` with",
+   "file": "vectors/RUNNERS.md",
+   "line": 236,
+   "ok": true,
+   "pass": 1,
+   "registry": 4194304,
+   "type": "seallink-tier2-name-history/1"
+  },
+  {
+   "before": "seallink-*/1` types (unified `seallink-set-head/1` with `set_kind ∈ {\"auth\",\"devices\",\"certs\",\"members\"}` and 4 domain-separated leaf types `seallink-{auth,device,cert,member}-entry/1`), byte limits (",
+   "cited": 4194304,
+   "context": "`seallink-tier2-name-history/1` `4194304` B, `seallink-log-fraud/1` & `seallink-ticket/1` `1048576` B, `seallink-end/1` /",
+   "file": "README.md",
+   "line": 68,
+   "ok": true,
+   "pass": 1,
+   "registry": 4194304,
+   "type": "seallink-tier2-name-history/1"
+  },
+  {
+   "before": "auth\",\"devices\",\"certs\",\"members\"}` and 4 domain-separated leaf types `seallink-{auth,device,cert,member}-entry/1`), byte limits (`seallink-tier2-name-history/1` `4194304` B, `seallink-log-fraud/1` & ",
+   "cited": 1048576,
+   "context": "`seallink-ticket/1` `1048576` B, `seallink-end/1` / `seallink-log-revocation/1` / `seallink-log-reinstatement",
+   "file": "README.md",
+   "line": 68,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-ticket/1"
+  },
+  {
+   "before": "194304` B, `seallink-log-fraud/1` & `seallink-ticket/1` `1048576` B, `seallink-end/1` / `seallink-log-revocation/1` / `seallink-log-reinstatement/1` / `auth-challenge/1` / `auth-upgrade/1` `16384` B, ",
+   "cited": 8192,
+   "context": "`seallink-member-entry/1` `8192` B), signing roles, and schema links.   - [`refusal-codes.json`](registry/refusal-c",
+   "file": "README.md",
+   "line": 68,
+   "ok": true,
+   "pass": 1,
+   "registry": 8192,
+   "type": "seallink-member-entry/1"
+  },
+  {
+   "before": "or `32-of-32` `end/1`, `log-revocation/1`, `log-reinstatement/1`, and `4 MiB` Tier-2 SPV page cap) -> `draft.21` (`D21-FIX-32` updated registry caps `1,024 B .. 4,194,304 B`: `seallink-log-fraud/1` & ",
+   "cited": 1048576,
+   "context": "`seallink-ticket/1` = `1,048,576 B`, `seallink-member-entry/1` = `8,192 B`, and `seallink-tier2-name-history/",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 5,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-ticket/1"
+  },
+  {
+   "before": "n/1`, `log-reinstatement/1`, and `4 MiB` Tier-2 SPV page cap) -> `draft.21` (`D21-FIX-32` updated registry caps `1,024 B .. 4,194,304 B`: `seallink-log-fraud/1` & `seallink-ticket/1` = `1,048,576 B`, ",
+   "cited": 8192,
+   "context": "`seallink-member-entry/1` = `8,192 B`, and `seallink-tier2-name-history/1` = `4,194,304 B` honored at wire parse en",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 5,
+   "ok": true,
+   "pass": 1,
+   "registry": 8192,
+   "type": "seallink-member-entry/1"
+  },
+  {
+   "before": "er-2 SPV page cap) -> `draft.21` (`D21-FIX-32` updated registry caps `1,024 B .. 4,194,304 B`: `seallink-log-fraud/1` & `seallink-ticket/1` = `1,048,576 B`, `seallink-member-entry/1` = `8,192 B`, and ",
+   "cited": 4194304,
+   "context": "`seallink-tier2-name-history/1` = `4,194,304 B` honored at wire parse entry) - **Normative Anchors:** [`SPEC-01 §3`](../s",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 5,
+   "ok": true,
+   "pass": 1,
+   "registry": 4194304,
+   "type": "seallink-tier2-name-history/1"
+  },
+  {
+   "before": "tionally enforcing `0x05` `withdrawal_doc` matching when a `seallink-credential-withdrawal/1` withdrawal document is presented alongside a spent revocation seal, `D20-FIX-16`; separately, subject-end ",
+   "cited": 16384,
+   "context": "`seallink-end/1` was raised to `16,384 B` under `D20-DEC-9` for 32-of-32 multisig envelopes), and `seallin",
+   "file": "decisions/ADR-024-separate-attestation-types-and-evidentiary-rulings.md",
+   "line": 29,
+   "ok": true,
+   "pass": 1,
+   "registry": 16384,
+   "type": "seallink-end/1"
+  },
+  {
+   "before": "nsitivity** while catching any `batch_root`/`denials_root`/ancestor tampering — including `O(log N)` detection of `seq > max_seq` reorg equivocation via `checkpoints_root`! 3. **Confirmed-only 3-mode ",
+   "cited": 1048576,
+   "context": "`seallink-log-fraud/1` (`1 MiB` cap, `Q2`, `D17-B05`–`B08`, `D19-DEC-1B`, `D19-FIX-01`, `D20-DEC-1`, `D20-FIX-13",
+   "file": "decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md",
+   "line": 33,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-log-fraud/1"
+  },
+  {
+   "before": "`D20-FIX-31`, `D20-FIX-36`, `D21-DEC-2`):** Delete offline Mode 1 (uniqueness of `seq` is enforced on-chain by UTXO `next_log_vout` and locally by `FencedJournal` `log-head` binding exact `cp_txid`). ",
+   "cited": 1048576,
+   "context": "`seallink-log-fraud/1.max_bytes` is raised to **`1,048,576 B` (`1 MiB`)** (`D21-DEC-2`). Retain Modes 2 (`revoc",
+   "file": "decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md",
+   "line": 33,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-log-fraud/1"
+  },
+  {
+   "before": "fraud writes **`LOG_COMPROMISED`**; reversible SMT denial returns non-closing **`LOG_ENTRY_REVOKED`** (allowing `reinstatement` when `allow_reinstatement = true`; both `seallink-log-revocation/1` and ",
+   "cited": 16384,
+   "context": "`seallink-log-reinstatement/1` are raised to `16,384 B` under `D20-DEC-9` for 32-of-32 multisig envelopes); permanent se",
+   "file": "decisions/ADR-026-0x14-logs-three-mode-fraud-and-transitive-rbf-state-id.md",
+   "line": 34,
+   "ok": true,
+   "pass": 1,
+   "registry": 16384,
+   "type": "seallink-log-reinstatement/1"
+  },
+  {
+   "before": "stateless verifiers must walk on-chain update histories, `status_seal`/roster/slot spines, and `0x14` log predecessor chains. In `draft.15`, raising `predecessor_chain` to `256` without recalibrating ",
+   "cited": 65536,
+   "context": "`seallink-log-fraud/1.max_bytes` (`65,536 B`) made portable fraud proofs fail `WIRE_SIZE` after ~32 handovers (",
+   "file": "decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md",
+   "line": 13,
+   "ok": false,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-log-fraud/1"
+  },
+  {
+   "before": "ned **`TrustedEpochAnchor` (TEA)** (enforced mandatorily whenever configured per `D21-DEC-2`, with optional ordered `ancestor_log_ids[]` per `D22-FIX-04` and zero silent fallback off-pin) or genesis (",
+   "cited": 1048576,
+   "context": "`seallink-log-fraud/1.max_bytes = 1,048,576` = `1 MiB`; `seallink-ticket/1.max_bytes = 1,048,576` = `1 MiB`; `C",
+   "file": "decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md",
+   "line": 31,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-log-fraud/1"
+  },
+  {
+   "before": " whenever configured per `D21-DEC-2`, with optional ordered `ancestor_log_ids[]` per `D22-FIX-04` and zero silent fallback off-pin) or genesis (`seallink-log-fraud/1.max_bytes = 1,048,576` = `1 MiB`; ",
+   "cited": 1048576,
+   "context": "`seallink-ticket/1.max_bytes = 1,048,576` = `1 MiB`; `ColdNamecoinObserver.max_hint_txids = 1024`). Under `D",
+   "file": "decisions/ADR-035-bounded-stateless-walk-ceilings-without-compaction.md",
+   "line": 31,
+   "ok": true,
+   "pass": 1,
+   "registry": 1048576,
+   "type": "seallink-ticket/1"
+  },
+  {
+   "cited": 4096,
+   "context": "`4096` for `seallink-set-head/1` and `seallink-{auth,device,cert}-entry/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 4096,
+   "type": "seallink-set-head/1"
+  },
+  {
+   "cited": 4096,
+   "context": "`4096` for `seallink-set-head/1` and `seallink-{auth,device,cert}-entry/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 4096,
+   "type": "seallink-auth-entry/1"
+  },
+  {
+   "cited": 4096,
+   "context": "`4096` for `seallink-set-head/1` and `seallink-{auth,device,cert}-entry/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 4096,
+   "type": "seallink-device-entry/1"
+  },
+  {
+   "cited": 4096,
+   "context": "`4096` for `seallink-set-head/1` and `seallink-{auth,device,cert}-entry/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 4096,
+   "type": "seallink-cert-entry/1"
+  },
+  {
+   "cited": 8192,
+   "context": "`8192` for `seallink-member-entry/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 8192,
+   "type": "seallink-member-entry/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16384` for `seallink-auth-challenge/1`, `seallink-auth-upgrade/1`, `seallink-end/1`, `seallink-log-revocation/1`, `seallink-log-reinstatement/1`, `seallink-ses",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-auth-challenge/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16384` for `seallink-auth-challenge/1`, `seallink-auth-upgrade/1`, `seallink-end/1`, `seallink-log-revocation/1`, `seallink-log-reinstatement/1`, `seallink-ses",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-auth-upgrade/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16384` for `seallink-auth-challenge/1`, `seallink-auth-upgrade/1`, `seallink-end/1`, `seallink-log-revocation/1`, `seallink-log-reinstatement/1`, `seallink-ses",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-end/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16384` for `seallink-auth-challenge/1`, `seallink-auth-upgrade/1`, `seallink-end/1`, `seallink-log-revocation/1`, `seallink-log-reinstatement/1`, `seallink-ses",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-log-revocation/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16384` for `seallink-auth-challenge/1`, `seallink-auth-upgrade/1`, `seallink-end/1`, `seallink-log-revocation/1`, `seallink-log-reinstatement/1`, `seallink-ses",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-log-reinstatement/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16384` for `seallink-auth-challenge/1`, `seallink-auth-upgrade/1`, `seallink-end/1`, `seallink-log-revocation/1`, `seallink-log-reinstatement/1`, `seallink-ses",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-session-open/1"
+  },
+  {
+   "cited": 65536,
+   "context": "`65536` for `seallink-manifest/1` / `seallink-contract/1` / `seallink-origin/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 65536,
+   "type": "seallink-manifest/1"
+  },
+  {
+   "cited": 65536,
+   "context": "`65536` for `seallink-manifest/1` / `seallink-contract/1` / `seallink-origin/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 65536,
+   "type": "seallink-contract/1"
+  },
+  {
+   "cited": 65536,
+   "context": "`65536` for `seallink-manifest/1` / `seallink-contract/1` / `seallink-origin/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 65536,
+   "type": "seallink-origin/1"
+  },
+  {
+   "cited": 131072,
+   "context": "`131072` for ward-signable `seallink-grant/1` / `seallink-assent/1` / `seallink-statement/1` / `seallink-termination/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 131072,
+   "type": "seallink-grant/1"
+  },
+  {
+   "cited": 131072,
+   "context": "`131072` for ward-signable `seallink-grant/1` / `seallink-assent/1` / `seallink-statement/1` / `seallink-termination/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 131072,
+   "type": "seallink-assent/1"
+  },
+  {
+   "cited": 131072,
+   "context": "`131072` for ward-signable `seallink-grant/1` / `seallink-assent/1` / `seallink-statement/1` / `seallink-termination/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 131072,
+   "type": "seallink-statement/1"
+  },
+  {
+   "cited": 131072,
+   "context": "`131072` for ward-signable `seallink-grant/1` / `seallink-assent/1` / `seallink-statement/1` / `seallink-termination/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 131072,
+   "type": "seallink-termination/1"
+  },
+  {
+   "cited": 1048576,
+   "context": "`1048576` [`1 MiB`] for `seallink-invocation/1`, `seallink-log-fraud/1`, and `seallink-ticket/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 1048576,
+   "type": "seallink-invocation/1"
+  },
+  {
+   "cited": 1048576,
+   "context": "`1048576` [`1 MiB`] for `seallink-invocation/1`, `seallink-log-fraud/1`, and `seallink-ticket/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 1048576,
+   "type": "seallink-log-fraud/1"
+  },
+  {
+   "cited": 1048576,
+   "context": "`1048576` [`1 MiB`] for `seallink-invocation/1`, `seallink-log-fraud/1`, and `seallink-ticket/1`",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 1048576,
+   "type": "seallink-ticket/1"
+  },
+  {
+   "cited": 4194304,
+   "context": "`4194304` [`4 MiB`] for `seallink-tier2-name-history/1`)",
+   "file": "spec/SPEC-01-wire-and-crypto.md",
+   "line": 211,
+   "ok": true,
+   "pass": 2,
+   "registry": 4194304,
+   "type": "seallink-tier2-name-history/1"
+  },
+  {
+   "cited": 1024,
+   "context": "`1,024 B` for `seallink-credential-withdrawal/1`",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 32,
+   "ok": true,
+   "pass": 2,
+   "registry": 1024,
+   "type": "seallink-credential-withdrawal/1"
+  },
+  {
+   "cited": 8192,
+   "context": "`8,192 B` for `seallink-member-entry/1`",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 32,
+   "ok": true,
+   "pass": 2,
+   "registry": 8192,
+   "type": "seallink-member-entry/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16,384 B` (`16 KB`) for `seallink-end/1`, `seallink-log-revocation/1`, and `seallink-log-reinstatement/1`",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 32,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-end/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16,384 B` (`16 KB`) for `seallink-end/1`, `seallink-log-revocation/1`, and `seallink-log-reinstatement/1`",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 32,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-log-revocation/1"
+  },
+  {
+   "cited": 16384,
+   "context": "`16,384 B` (`16 KB`) for `seallink-end/1`, `seallink-log-revocation/1`, and `seallink-log-reinstatement/1`",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 32,
+   "ok": true,
+   "pass": 2,
+   "registry": 16384,
+   "type": "seallink-log-reinstatement/1"
+  },
+  {
+   "cited": 65536,
+   "context": "`65,536 B` for `seallink-contract/1` and `seallink-manifest/1`",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 32,
+   "ok": true,
+   "pass": 2,
+   "registry": 65536,
+   "type": "seallink-contract/1"
+  },
+  {
+   "cited": 65536,
+   "context": "`65,536 B` for `seallink-contract/1` and `seallink-manifest/1`",
+   "file": "decisions/ADR-010-three-object-hashes-and-closed-json-schemas.md",
+   "line": 32,
+   "ok": true,
+   "pass": 2,
+   "registry": 65536,
+   "type": "seallink-manifest/1"
+  }
+ ]
+}

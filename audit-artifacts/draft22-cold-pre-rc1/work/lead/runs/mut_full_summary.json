@@ -1,0 +1,75 @@
+{
+ "target": "all",
+ "mode": "all",
+ "strict_semantic": true,
+ "vectors_only": false,
+ "total": 5179,
+ "killed": 5179,
+ "semantic_fail": 5179,
+ "exception": 0,
+ "timeout": 0,
+ "survived": 0,
+ "kill_pct": 100.0,
+ "by_target": {
+  "adapter": {
+   "total": 177,
+   "semantic_fail": 177,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 0,
+   "killed": 177
+  },
+  "ref": {
+   "total": 1257,
+   "semantic_fail": 1257,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 0,
+   "killed": 1257
+  },
+  "verifier": {
+   "total": 3745,
+   "semantic_fail": 3745,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 0,
+   "killed": 3745
+  }
+ },
+ "by_operator": {
+  "boundary": {
+   "total": 804,
+   "semantic_fail": 804,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 0,
+   "killed": 804
+  },
+  "logic": {
+   "total": 1364,
+   "semantic_fail": 1364,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 0,
+   "killed": 1364
+  },
+  "refusal-return": {
+   "total": 1935,
+   "semantic_fail": 1935,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 0,
+   "killed": 1935
+  },
+  "wrong-code": {
+   "total": 1076,
+   "semantic_fail": 1076,
+   "exception": 0,
+   "timeout": 0,
+   "survived": 0,
+   "killed": 1076
+  }
+ },
+ "n_results": 5179,
+ "not_killed": []
+}

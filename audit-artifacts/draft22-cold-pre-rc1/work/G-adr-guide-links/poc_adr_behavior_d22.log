@@ -1,0 +1,16 @@
+[C-01] current ADR-033:28 quote present: True; implies ADMIT with manifests only in chain.manifests
+[C-01] reference: presented_manifests=None + chain.manifests -> step ADMIT matched: True; control (manifests nowhere) -> REFUSE MANIFEST_UNAVAILABLE matched: True
+[C-11] d10-h5-post-majority-0x0c-handover-admits-autonomous: published ADMIT_AUTONOMOUS; opening withheld -> reference ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+[C-11] d7-bnd-emancipation-handover-seq2-2-updates-autonomous: published ADMIT_AUTONOMOUS; opening withheld -> reference ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+[C-11] d11-bnd-p2maj-exact-boundary-admit: published ADMIT_AUTONOMOUS; opening withheld -> reference ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+[C-11] d13-mk-emancipation-self-renewal-at-exact-majority-block-time-admit: published ADMIT_AUTONOMOUS; opening withheld -> reference ('REFUSE', 'ORIGIN_STATUS_INCOMPLETE')
+[C-11] current ADR-019:29 + ADR-020:33 quote present: True; implies NOT ADMIT when T is withheld; reference agrees: True
+[C-14] current ADR-022:30 quote present: True; implies REFUSE DEVICE_UNAUTHORIZED at a foreign verifier; reference ('REFUSE', 'DEVICE_UNAUTHORIZED')
+[G-D02] d14-b08-tier2-post-fu-bridging-exact-expiry-refuse: page.has_more=True, published REFUSE NAME_EXPIRED, reference ('REFUSE', 'NAME_EXPIRED')
+[G-D02] d17-dec5-tier2-terminal-page-unconditional-expiry-refuse: page.has_more=False, published REFUSE NAME_EXPIRED, reference ('REFUSE', 'NAME_EXPIRED')
+[G-D02] current ADR-027:31 quote present: True; ADR scopes tip NAME_EXPIRED to terminal pages; a non-terminal page refusing NAME_EXPIRED exists: True
+   C-01: current ADR sentence agrees with reference behaviour
+   C-11: current ADR sentence agrees with reference behaviour
+   C-14: current ADR sentence agrees with reference behaviour
+   G-D02: CURRENT ADR SENTENCE CONTRADICTS BEHAVIOUR
+RESULT: CONFIRMED current ADR text contradicts reference/vector behaviour for ['G-D02']; agrees for ['C-01', 'C-11', 'C-14']

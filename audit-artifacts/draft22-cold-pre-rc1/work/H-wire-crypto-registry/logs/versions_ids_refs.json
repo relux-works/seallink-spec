@@ -1,0 +1,105 @@
+{
+ "clean": [
+  "spec/SPEC-00-architecture.md: Version `1.0.0-draft.22`",
+  "spec/SPEC-01-wire-and-crypto.md: Version `1.0.0-draft.22`",
+  "spec/SPEC-02-ledger-and-names.md: Version `1.0.0-draft.22`",
+  "spec/SPEC-03-identity-and-custody.md: Version `1.0.0-draft.22`",
+  "spec/SPEC-04-origin-and-guardianship.md: Version `1.0.0-draft.22`",
+  "spec/SPEC-05-contracts-and-credentials.md: Version `1.0.0-draft.22`",
+  "spec/SPEC-06-grants-and-delegation.md: Version `1.0.0-draft.22`",
+  "spec/SPEC-07-services-and-portability.md: Version `1.0.0-draft.22`",
+  "profiles/PROFILE-agent-v1.md: Version `1.0.0-draft.22`",
+  "profiles/PROFILE-artifact-v1.md: Version `1.0.0-draft.22`",
+  "profiles/PROFILE-mail-v1.md: Version `1.0.0-draft.22`",
+  "CONFORMANCE.md: Version `1.0.0-draft.22`",
+  "OPEN-QUESTIONS.md: Version `1.0.0-draft.22`",
+  "vectors/RUNNERS.md: Version `1.0.0-draft.22`",
+  "vectors/RUNNERS.md:1 tag",
+  "registry/actions.json: version 1.0.0-draft.22",
+  "registry/artifact-schemes.json: version 1.0.0-draft.22",
+  "registry/constraints.json: version 1.0.0-draft.22",
+  "registry/crypto-algorithms.json: version 1.0.0-draft.22",
+  "registry/key-roles.json: version 1.0.0-draft.22",
+  "registry/locator-schemes.json: version 1.0.0-draft.22",
+  "registry/object-types.json: version 1.0.0-draft.22",
+  "registry/opreturn-actions.json: version 1.0.0-draft.22",
+  "registry/refusal-codes.json: version 1.0.0-draft.22",
+  "registry/service-types.json: version 1.0.0-draft.22",
+  "schemas/card.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/card.schema.json",
+  "schemas/common.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/common.schema.json",
+  "schemas/contract.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/contract.schema.json",
+  "schemas/credential.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/credential.schema.json",
+  "schemas/grant.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/grant.schema.json",
+  "schemas/guardian.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/guardian.schema.json",
+  "schemas/invocation.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/invocation.schema.json",
+  "schemas/log.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/log.schema.json",
+  "schemas/manifest.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/manifest.schema.json",
+  "schemas/name-value.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/name-value.schema.json",
+  "schemas/origin.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/origin.schema.json",
+  "schemas/profile-agent.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-agent.schema.json",
+  "schemas/profile-artifact.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-artifact.schema.json",
+  "schemas/profile-mail.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-mail.schema.json",
+  "schemas/runner-contract.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/schemas/runner-contract.schema.json",
+  "conformance/schemas/chainview.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/conformance/schemas/chainview.schema.json",
+  "conformance/schemas/independent-verification.schema.json: $id https://seallink.org/releases/v1.0.0-draft.22/conformance/schemas/independent-verification.schema.json",
+  "1998 $ref resolved offline across 17 schemas; styles={'schemas/card.schema.json': {'relative': 9, 'local': 2}, 'schemas/common.schema.json': {'local': 106}, 'schemas/contract.schema.json': {'relative': 55, 'local': 5}, 'schemas/credential.schema.json': {'relative': 46}, 'schemas/grant.schema.json': {'local': 4, 'relative': 59}, 'schemas/guardian.schema.json': {'relative': 81, 'local': 2}, 'schemas/invocation.schema.json': {'relative': 278, 'local': 8}, 'schemas/log.schema.json': {'relative': 94, 'local': 42}, 'schemas/manifest.schema.json': {'relative': 143, 'local': 20}, 'schemas/name-value.schema.json': {'local': 4, 'relative': 9}, 'schemas/origin.schema.json': {'relative': 25}, 'schemas/profile-agent.schema.json': {'relative': 31, 'local': 1}, 'schemas/profile-artifact.schema.json': {'relative': 99, 'local': 8}, 'schemas/profile-mail.schema.json': {'local': 5, 'relative': 15}, 'schemas/runner-contract.schema.json': {'local': 233, 'relative': 509}, 'conformance/schemas/chainview.schema.json': {'local': 26, 'absolute': 56}, 'conformance/schemas/independent-verification.schema.json': {'local': 8, 'absolute': 15}}",
+  "104 vectors schema pointers resolved (excluding security-conformance.json)"
+ ],
+ "defects": [],
+ "stale_labels": [
+  {
+   "ctx": " outputs.** | **Resolved for institutional branch roles in `v1.0.0-draft.7`:** `BranchKeySpec` natively supports B",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.7",
+   "line": 17
+  },
+  {
+   "ctx": "(**Hardware device & recipient algorithms**) was closed in `v1.0.0-draft.15` and cleanly partitioned in `v1.0.0-dra",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.15",
+   "line": 19
+  },
+  {
+   "ctx": "was closed in `v1.0.0-draft.15` and cleanly partitioned in `v1.0.0-draft.16`: deterministic 103-byte OpenSSH `ssh-e",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.16",
+   "line": 19
+  },
+  {
+   "ctx": "eader lag bound) | **`1` block — `decided`** | Promoted in `v1.0.0-draft.19`: verifier-owned config (never overrida",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.19",
+   "line": 29
+  },
+  {
+   "ctx": "stamp bound) | **`600` seconds — `decided`** | Promoted in `v1.0.0-draft.19`: verifier-owned config (never overrida",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.19",
+   "line": 30
+  },
+  {
+   "ctx": "eiling) | **`432` blocks (~72 h) — `decided`** | Frozen in `v1.0.0-draft.7`: balances offline signing ceremonies a",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.7",
+   "line": 31
+  },
+  {
+   "ctx": " cutoffs | **`3600s` / `5400s` — `decided`** | Promoted in `v1.0.0-draft.19`: Namecoin block-interval tail distribu",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.19",
+   "line": 32
+  },
+  {
+   "ctx": "y `D` | **`1008` blocks (~7 d) — `decided`** | Promoted in `v1.0.0-draft.19` and finalized in `SPEC-03 §6`: fresh `",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.19",
+   "line": 33
+  },
+  {
+   "ctx": "locks min (`1008` recommended) — `decided`** | Promoted in `v1.0.0-draft.19`: live-owner liveness & cancellation wi",
+   "file": "OPEN-QUESTIONS.md",
+   "label": "v1.0.0-draft.19",
+   "line": 34
+  }
+ ]
+}

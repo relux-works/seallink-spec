@@ -1,0 +1,9 @@
+control_wrong_rc_manifest            exit=1 :: ERROR: Promotion canonical_ndjson_sha256 mismatch vs RC 'go'
+a_wrong_rc_manifest_as_symlink       exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroo
+b_no_rc_manifest                     exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroo
+c_promoted_from_draft_root           exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroo
+d_ci_invocation_normative_change     exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3148, ndjson=d4f6c32509874316..., normative_content=dd2873ffc281fc75..., go=go-cleanroo
+d_with_promoted_from                 exit=1 :: ERROR: Promotion diff detected outside exact release-label metadata fields (v1.0.0-rc1 -> v1.0.0): ['spec/SPEC-02-ledger-and-names.md']
+workflows passing --promoted-from: {'.github/workflows/release.yml': False, '.github/workflows/deploy-site.yml': False}
+RESULT: CONFIRMED -- RC-manifest parity checks are skipped for a symlinked/absent RC manifest and for a draft root; neither workflow invokes --promoted-from, so a v1.0.0 with a normative change vs rc1 passes the CI gate
+exit=0

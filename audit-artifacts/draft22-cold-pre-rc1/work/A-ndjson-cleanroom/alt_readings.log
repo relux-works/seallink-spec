@@ -1,0 +1,11 @@
+V0 baseline: RUNNERS §5-§7 read literally (derive_ndjson.py)                   -                          rows=3148 sha256=d4f6c32509874316 == canonical
+V1 device_signature_algorithms in draft.21 hard-coded order                    RUNNERS.md:271,390         rows=3148 sha256=f18643b451ec7fd1 DIFFERS
+V2 log_entry_digests also emits #input_content_addr                            RUNNERS.md:282             rows=3149 sha256=87b8dca0f13c26dc DIFFERS
+V3 merkle_batch_0x02 rows in sorted member-key order (dict-section rule)       RUNNERS.md:299,390         rows=3148 sha256=5a5d50431150c5e8 DIFFERS
+V4 rfc9162 items also emitted under artifact_and_log_primitives.* prefix       RUNNERS.md:269,287         rows=3163 sha256=eb046b5415f6cd57 DIFFERS
+V5 generic emitter also emits unlisted alp member 'rules' (#0)                 RUNNERS.md:275-292         rows=3149 sha256=7d817d9c6f4f0641 DIFFERS
+V6 rows copy case-level allow_malformed_chain (CanonicalNdjsonRow allows it)   schema:6619 vs RUNNERS.md:366 rows=3148 sha256=770057a84c3f5c2e DIFFERS
+V7 <trace_id> taken as the vector 'suite' stem (trace-01-mail-offline-revoke#step-1) RUNNERS.md:393             rows=3148 sha256=daf77d3a30c68af3 DIFFERS
+V8 suite = vector document's own 'suite' value (no .json)                      RUNNERS.md:375             rows=3148 sha256=73571d105cd7f1a6 DIFFERS
+V9 ed25519_speccheck identity-pk refuses WIRE_KEY (SPEC-01:63)                 RUNNERS.md:272 vs SPEC-01:63 rows=3148 sha256=93c24d1e9fca3a68 DIFFERS
+V10 SPEC-05:195 paraphrase followed literally (5 rows ok=false)                SPEC-05:195                rows=3148 sha256=1176d2693904ae30 DIFFERS

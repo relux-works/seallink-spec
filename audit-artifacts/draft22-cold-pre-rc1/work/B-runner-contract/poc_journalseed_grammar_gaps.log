@@ -1,0 +1,21 @@
+schema QuotaUsedEntry.scope={'type': 'string', 'minLength': 1} BalanceAssertion.scope={'type': 'string', 'minLength': 1}
+schema ManifestHeadSeed.reg_key={'type': 'string', 'minLength': 1} StatementHeadSeed.reg_key={'type': 'string', 'pattern': '^[0-9a-f]{64}:[0-9]+$'}
+RUNNERS.md:96 - `quotas_used`: **array** of `QuotaUsedEntry` (`{scope, quota_key: [kind, resource, unit, window], bucket_id, used}`);
+RUNNERS.md:99 - `manifest_heads`: **array** of `ManifestHeadSeed` (required `name`, `reg_key`, `seq`, `sha256`; optional `anchoring_txid`, `anchoring_txid_active`, `sets`, `removed_set
+RUNNERS.md:93 - `closures`: map keyed by canonical closure key (`"<subject_kind>|<id_fields>"`) OR bare shorthand (`"<txid>:<vout>"`, `"<grant_id>"`, `"<grant_id>:<row_ord>"`, `"role-..."`, `"log:<hex64>"`; when `ClosureSeed.subject` is present, loaders index BOTH the map key and the canonical `_closure_subject_key(subject, cause)`) -> `Closu
+RUNNERS.md:94 - `nonces`: map `{ "<scope>": Hex64 }` (e.g., `{ "<grant_id>": "<nonce_hex64>" }`);
+
+G1 quota scope grammar used by vectors: {('BalanceAssertion', 'own:…'): 6, ('BalanceAssertion', 'row:…:…'): 3, ('JournalSeed.quotas_used', 'own:…'): 3, ('BalanceAssertion', 'session:…'): 2}
+   outcome-bearing cases: quotas_used=[('QUOTA_EXCEEDED', 'QUOTA_EXCEEDED'), ('d19-mc1-agent-session-start-debits-starts-quota', 'QUOTA_EXCEEDED'), ('d7-b08-agent-session-checkpoint-zero-debit-admit', None)] balance-assertion cases=[('accept-sibling-rows-isolated-accounting-and-replay', None), ('d10-m10-bearer-multi-cap-debits-only-matched-cap-admit', None), ('d9-b2-uncertain-idempotent-retry-conflict-and-reconcile', None)]
+   prose defines 'own:'/'row:'/'session:' scope strings: False
+G2 manifest_heads reg_key forms: {'<H64>:0': 6} cases=[('MANIFEST_ROLLBACK', 'MANIFEST_ROLLBACK'), ('bnd-manifest-seq-eq-prev-same-sha-admit', None), ('d17-mut-manifest-readd-removed-set-eq-seq-refuse', 'MANIFEST_ROLLBACK'), ('d17-mut-manifest-readd-removed-set-gt-seq-admit', None), ('d19-mc6-named-rcpt-manifest-rollback-refuse', 'MANIFEST_ROLLBACK'), ('d8-mk-2a-migration-holder-manifest-rollback', 'MANIFEST_ROLLBACK')]
+   prose defines manifest_heads reg_key grammar: False
+G3 closure seeds (form, has_subject, has_cause, has_reason): {('<H64>:<n>', False, True, False): 2, ("colon '<kind>:…'", True, True, False): 15, ('bare <H64>', False, True, False): 2, ('bare <H64>', False, False, True): 1, ("colon '<kind>:…'", True, False, True): 1, ("other 'role-pa-1'", True, True, False): 2}
+   prose canonical form uses '|': True ; vectors using '|': 0 ; '_closure_subject_key' defined anywhere: False
+   shorthand ambiguity: RUNNERS lists both "<txid>:<vout>" and "<grant_id>:<row_ord>": True
+   'reason' vs 'cause' semantics stated: False
+G4 nonces seeds: [('d19-mc6-so-missing-leaf-grant-before-nonce-refuse', {'<H64>': '<H64>'}, None)] ; SPEC-06 keys nonces by (scope, nonce): True ; JournalEntry nonce scope enum: ['invocation', 'auth', 'assent', 'owner-command', 'session-open']
+G5 action_profiles uses (case, verdict, code, action, #fields, fields-not-in-registry, inline args_schema): [('d8-mk-2a-session-open-non-bearer-action', 'ADMIT', None, 'com.example/non-bearer', 4, [], False), ('d8-mk-2a-session-open-requires-contract', 'ADMIT', None, 'com.example/session-read', 4, [], False), ('d8-mk-2a-bearer-session-depth2-parent-boundaries', 'ADMIT', None, 'agent/tool', 19, [], False), ('d16-mut-quota-non-integer-arg-fail-closed-refuse', 'REFUSE', 'QUOTA_EXCEEDED', 'com.example/blob-put', 11, ['target_regex'], True)]
+   registry/actions.json entry field count: 19 ; prose shape for action_profiles: False
+G6 session_token_map uses: [('d19-mc6-replay-session-token-map-closed-refuse', 'JOURNAL_LOST'), ('d19-mc6-replay-session-token-map-seen-tok-refuse', 'JOURNAL_LOST')] ; mentions in RUNNERS+SPEC+PROFILE prose: 1 (RUNNERS §4.6 optional-key list only)
+RESULT: CONFIRMED outcome-relevant JournalSeed/BalanceAssertion grammars undefined in RUNNERS+schema: ['session_token_map semantics (2 outcome-bearing vectors)', 'action_profiles shape (4 outcome-bearing vectors)', 'quota scope strings (14 uses)', 'manifest_heads reg_key (6 uses)', "closure key grammar (prose '|' vs data ':')"]

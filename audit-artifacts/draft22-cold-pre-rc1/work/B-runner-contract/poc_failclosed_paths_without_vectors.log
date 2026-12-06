@@ -1,0 +1,28 @@
+RUNNERS.md:166 ...fail-closed `root-rotate`/`root-cancel` override checks (`local_host_id` omitted/mismatched -> `DEVICE_UNAUTHORIZED`; `pending_override` omitted/mismatched -> `MANIFEST_MISMATCH`)
+RUNNERS.md:153 verify_migration / verify_federation_disclosure / verify_session_open -> WARD_AUTONOMOUS_FORBIDDEN
+RUNNERS.md:151 verify_assent / verify_contract_assents -> WARD_AUTONOMOUS_FORBIDDEN
+RUNNERS.md:154 verify_set_entry (auth/devices/members) and verify_member_entry_proof enforce forbid_ward = true
+
+P1 root-cancel/root-rotate statement vectors (kind, device_proof?, local_host_id, pending_override, verdict, code): n
+   ('root-cancel', False, 'match', 'present', 'ADMIT', None): 2
+   ('root-cancel', False, 'match', 'present', 'REFUSE', 'INVOKE_TIME_INVALID'): 1
+   ('root-cancel', False, 'match', 'present', 'REFUSE', 'MANIFEST_MISMATCH'): 4
+   ('root-cancel', False, 'mismatch', 'present', 'REFUSE', 'DEVICE_UNAUTHORIZED'): 1
+   ('root-cancel', True, 'match', 'present', 'REFUSE', 'DEVICE_UNAUTHORIZED'): 1
+   ('root-rotate', True, 'omitted', 'omitted', 'REFUSE', 'DEVICE_UNAUTHORIZED'): 3
+
+P2 WARD_AUTONOMOUS_FORBIDDEN expectations per §3.2 entrypoint:
+   verify_auth_challenge                            1
+   verify_auth_upgrade                              1
+   verify_owner_command                             1
+   verify_statement (no guardian_approvals)         1
+   verify_invocation / admit_and_reserve            5
+   verify_assent                                    2
+   verify_contract_assents                          0
+   verify_termination                               1
+   verify_migration                                 2
+   verify_federation_disclosure                     2
+   verify_session_open                              0
+   verify_set_entry (auth/devices/members owner)    1
+   verify_member_entry_proof (operator)             0
+RESULT: CONFIRMED 7 RUNNERS-enumerated fail-closed paths have zero vectors: ['root-cancel: link.grant-signed with local_host_id OMITTED (-> DEVICE_UNAUTHORIZED)', 'root-cancel: pending_override OMITTED (-> MANIFEST_MISMATCH)', 'root-rotate: link.grant-signed with local_host_id OMITTED (-> DEVICE_UNAUTHORIZED)', 'root-rotate: no link.grant-signed vector at all (no ADMIT, no host mismatch)', 'verify_contract_assents: no WARD_AUTONOMOUS_FORBIDDEN vector', 'verify_session_open: no WARD_AUTONOMOUS_FORBIDDEN vector', 'verify_member_entry_proof (operator): no WARD_AUTONOMOUS_FORBIDDEN vector']

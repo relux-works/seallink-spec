@@ -1,0 +1,15 @@
+canonical: sha256=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc rows=3148
+go: branch origin/audit/draft22-cleanroom-go@9499134 sha256=979809292c8e626b2bb659c23ddf10b29566313e4a98f7b6e6b8b61aec24d423 rows=3148 (suite,id)-order identical=True differing rows=5
+   line  1251 d13-blk8-tier2-p2wsh-cold-rotation-page1-ends-on-transfer-admit    peer REFUSE TICKET_PROOF_INVALID     | canonical ADMIT -
+   line  1844 d17-mut-state3-truncated-tail-maj-eq-bt-lock-refuse                peer REFUSE CHAIN_TIP_STALE          | canonical REFUSE ORIGIN_STATUS_INCOMPLETE
+   line  2115 d19-mc1-inv-unbound-journal-ew-wrong-net                           peer REFUSE JOURNAL_LOST             | canonical REFUSE CHAIN_MISMATCH
+   line  2116 d19-mc1-inv-unbound-journal-ew-wrong-gen                           peer REFUSE JOURNAL_LOST             | canonical REFUSE CHAIN_MISMATCH
+   line  2302 d19-mc3-cand-fin-bad-owner-policy-refuse                           peer ADMIT_AUTONOMOUS -                        | canonical REFUSE ORIGIN_BINDING_INVALID
+rust: branch origin/audit/draft22-cleanroom-rust@1a46521 sha256=227b16ea5822db7c40fca395d54d9b8baf86a110423261000f235bcd17c148ce rows=3148 (suite,id)-order identical=True differing rows=4
+   line   883 d10-b2-bearer-depth2-stop-coin-spent-refuse                        peer REFUSE SEAL_UNAVAILABLE         | canonical ADMIT -
+   line  1844 d17-mut-state3-truncated-tail-maj-eq-bt-lock-refuse                peer REFUSE CHAIN_TIP_STALE          | canonical REFUSE ORIGIN_STATUS_INCOMPLETE
+   line  2302 d19-mc3-cand-fin-bad-owner-policy-refuse                           peer ADMIT_AUTONOMOUS -                        | canonical REFUSE ORIGIN_BINDING_INVALID
+   line  2303 d19-mc3-awaiting-activation-unresolved-in-automaton-refuse         peer REFUSE ORIGIN_UNVERIFIED        | canonical REFUSE ORIGIN_BINDING_INVALID
+rows disputed by both teams: ['d17-mut-state3-truncated-tail-maj-eq-bt-lock-refuse', 'd19-mc3-cand-fin-bad-owner-policy-refuse']
+rows disputed by at least one team: 7
+RESULT: CONFIRMED neither independent clean-room implementation reproduces the canonical NDJSON (go 5 rows, rust 4 rows, 2 in common)

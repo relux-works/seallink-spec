@@ -1,0 +1,68 @@
+=== poc_journalseed_chain_scope_default.py
+RESULT: CONFIRMED no reading of the omitted-chain_scope default reproduces the vectors: "bound" fails ['d19-mc1-inv-unbound-journal-ew-wrong-net', 'd19-mc1-inv-unbound-journal-ew-wrong-gen'], "unbound" fails ['d19-mc1-cont-unbound-witness-commitment-defaults-main'] and 42 other seeds
+exit=0
+=== poc_recovery_boundary_clearing.py
+RESULT: CONFIRMED every text reading fails canonical rows (literal §6(5) boundary entry: 11/16; header_time = tip header: 4/16; = decision_now: 2/16); only an undocumented rule (recovery.boundary_header_time clears without a boundary entry) reproduces all 16
+exit=0
+=== poc_replay_tamper_codes.py
+RESULT: CONFIRMED 3 replay_journal_tamper rows not derivable: ['d10-l9-replay-tampered-uncertain-nonzero-released-refuse', 'd19-mc6-replay-session-token-map-closed-refuse', 'd19-mc6-replay-session-token-map-seen-tok-refuse']
+exit=0
+=== poc_bearer_chain_mismatch_collapse.py
+RESULT: CONFIRMED 3 per-use vectors whose sole defect is a foreign-chain contract/parent grant expect SESSION_INVALID, while SPEC-06 §5.2 lists CHAIN_MISMATCH as propagating verbatim and §4/§5.1 map the same defect to CHAIN_MISMATCH
+exit=0
+=== poc_pending_override_shape.py
+RESULT: CONFIRMED 2 root-cancel vectors (d21-fix28-stmt-override-cancel-ok-before-eff, d21-fix28-stmt-override-cancel-exact-eff-h) need an unstated pending_override.effective_height default; the input is typed as a bare object with no defined shape
+exit=0
+=== poc_preauth_rule_scope_and_coverage.py
+RESULT: CONFIRMED the zero-pre-auth rule is normative only in the optional Federated Screening section (spec/SPEC-07-services-and-portability.md:70); 1 claimed entrypoint(s) unnamed there (verify_contract_assents); only 1/6 claimed entrypoints have a zero-write vector, 4 cannot express one (runner contract)
+exit=0
+=== poc_peruse_opener_closure_durability.py
+RESULT: CONFIRMED 1 per-use opener-seal refusal(s), 0 vectors assert the MUST-persist SEAL_SPENT closure (no later unspent-chain step, no reopen, no write-count assertion)
+exit=0
+=== poc_quota_rules_coverage.py
+RESULT: CONFIRMED (1) no seallink/duration quota; (2) no blk:/sec: bucket_id seeded or asserted; (3) 1 direct delegating-root invocation(s), all refused at R8.5; (4) no agent/session halt, no checkpoint under a non-"starts" unit
+exit=0
+=== poc_r21_undiscriminated_rules.py
+RESULT: CONFIRMED still undiscriminated on draft.22: ['a', 'c', 'd'] (a = migration watermark label component, c = framework T_ref fallback, d = HttpsUri/RelayUri "#" ban)
+exit=0
+=== poc_r21_statement_order.py
+RESULT: CONFIRMED SPEC-03 now orders verify_statement (draft.21 gaps closed) but RUNNERS §3.3 diverges on 3 points (a: foreign before CHAIN_MISMATCH; b: local_host_id after branch auth; c: mismatched pin -> DEVICE_UNAUTHORIZED), no vector discriminates them, and the 0x0b check stage vs branch auth is still unstated
+exit=0
+=== poc_open_token_adoption_implicit.py
+RESULT: CONFIRMED 14 ADMIT bearer steps (in 11 cases) need open-time adoption of the caller-supplied bearer_token, which SPEC-06 §5 op="open" ("mints a 32-byte CSPRNG bearer token") never states; RUNNERS §4.6 omits the step field
+exit=0
+=== poc_r21_extend_token_rotation.py
+RESULT: NOT-CONFIRMED draft.22 SPEC-06 §5 now defines extend-time rotation; text-derived steps [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)] == vector [('REFUSE', 'SESSION_INVALID'), ('ADMIT', None)] (BLK-3 fixed)
+exit=1
+=== poc_r21_root_cancel_local_context.py
+RESULT: NOT-CONFIRMED every root-cancel ADMIT vector now carries a matching local_host_id + pending_override; expected_host_id unused; RUNNERS documents both inputs (BLK-4 fixed)
+exit=1
+=== poc_r21_auth_nonce_replay_order.py
+RESULT: NOT-CONFIRMED SPEC-03 §5 and RUNNERS §3.3 now both put reused/unknown nonces at AUTH_CHALLENGE_INVALID before expiry; no auth vector expects INVOKE_REPLAY (M-13 fixed)
+exit=1
+=== poc_r21_witness_ahead_code.py
+RESULT: NOT-CONFIRMED draft.22 SPEC-06 §6(2)/(4) and RUNNERS write_race now distinguish external-CAS-ahead (FENCED) from non-CAS drift (LOST); both probes derive (M-14 fixed)
+exit=1
+=== poc_r21_statement_trust_root_pin_code.py
+RESULT: NOT-CONFIRMED SPEC-03 §3.1 stage (4) now attaches DEVICE_UNAUTHORIZED to an omitted trust_root_pin (and to device_proof on a non-FIDO2 expected_policy); vector DEVICE_UNAUTHORIZED derives (E3-08 fixed; RUNNERS still says DEVICE_UNAUTHORIZED for a MISMATCHED pin where SPEC says NAME_OWNER_MISMATCH, see poc_r21_statement_order.py)
+exit=1
+=== poc_r21_extend_opener_seal_order.py
+RESULT: NOT-CONFIRMED 1 extend step(s) now discriminate the opener-seal-before-grant order (M-10 extend item fixed); extend-path closure durability shown by 1 step(s), per-use durability by 0
+exit=1
+=== poc_r21_migration_watermark.py
+RESULT: NOT-CONFIRMED 4 vector(s) now discriminate source_name (4- vs 3-tuple) (M-10 watermark item fixed); label component discriminated by 0
+exit=1
+=== poc_r21_journalseed_contract.py
+RESULT: NOT-CONFIRMED all 1024 JournalSeeds validate against the closed JournalSeed schema and RUNNERS §2.2 now matches it (E3-03 fixed); residual: 5 subject-less closure seeds rely on an ambiguous shorthand and the canonical closure-key grammar / `_closure_subject_key` is undefined (RUNNERS:93)
+exit=1
+=== poc_stopcoin_notary_control.py
+RESULT: NOT-CONFIRMED hypothesis NOT supported: the corpus defines no notary-control check for stop keys (only SPEC-06 Step 9 / §5.2 liveness via the SPEC-02 §6.1 table), such a check would contradict registry/key-roles.json role separation, and the fixture stop coin is unspent at depth with a matching P2WPKH script at open-d2 -> canonical open-d2 ADMIT (and stop-spent SESSION_INVALID) is derivable
+exit=1
+=== verify_clean_checks.py
+RESULT: CONFIRMED 6/6 verified-clean checks hold
+exit=0
+
+real	1m4.566s
+user	0m32.050s
+sys	0m3.561s
+exit=0

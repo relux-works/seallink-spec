@@ -1,0 +1,43 @@
+{
+ "a": true,
+ "b": [
+  [
+   "orig-disposer-rotation-forbids-retain-active",
+   "CHAIN_SCRIPT_UNSUPPORTED",
+   "PASS",
+   "CHAIN_SCRIPT_UNSUPPORTED"
+  ]
+ ],
+ "c": [
+  [
+   "tea-missing-seq-terminal-root-log-id",
+   "/$defs/TrustedEpochAnchor",
+   "WIRE_TYPE",
+   "WIRE_MEMBER"
+  ],
+  [
+   "trusted-origin-issuer-pin-extra-owner-policy",
+   "/$defs/TrustedOriginIssuerPin",
+   "WIRE_TYPE",
+   "WIRE_MEMBER"
+  ],
+  [
+   "log-ctx-smuggled-trusted-epoch-anchor",
+   "/$defs/LogCtx",
+   "WIRE_TYPE",
+   "WIRE_MEMBER"
+  ],
+  [
+   "actor-registration-pin-extra-owner-policy",
+   "/$defs/ActorRegistrationPin",
+   "WIRE_TYPE",
+   "WIRE_MEMBER"
+  ],
+  [
+   "name-history-cursor-missing-entries-seen",
+   "/$defs/NameHistoryCursor",
+   "WIRE_TYPE",
+   "WIRE_MEMBER"
+  ]
+ ]
+}

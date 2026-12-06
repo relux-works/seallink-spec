@@ -1,0 +1,6 @@
+published (#2 activate, #3 non-ALL same block, #4 {} later): ('REFUSE', 'ORIGIN_BINDING_INVALID')
+drop #3 (same-block non-ALL):                                ('ADMIT_AUTONOMOUS', None)
+drop #4 (later owner-authored {}):                            ('REFUSE', 'ORIGIN_BINDING_INVALID')
+drop #3 and #4 (activation write is final):                 ('ADMIT_AUTONOMOUS', None)
+same-block non-SIGHASH_ALL update vetoes a qualifying Step-3 activation in the reference: True
+RESULT: CONFIRMED canonical ORIGIN_BINDING_INVALID depends on an unstated activation rule (drop #3 -> ('ADMIT_AUTONOMOUS', None); drop #4 -> ('REFUSE', 'ORIGIN_BINDING_INVALID'); drop both -> ('ADMIT_AUTONOMOUS', None))

@@ -1,0 +1,33 @@
+Z1 executor configurations: 526 ; with trusted_epoch_anchor: 0 (top-level `trusted_epoch_anchor` inputs: 47)
+Z2 Bundle.notary_log_ctx occurrences: 0
+   LogCtx: 60 log_ctx objects; 10/22 members never used: ['act_smt_proof', 'act_state_inclusion', 'act_state_record', 'reorg_prev_checkpoint', 'reorg_prev_checkpoint_txid', 'reorg_prev_checkpoints_proof', 'reorg_prev_consistency_proof', 'target_smt_proof', 'target_state_inclusion', 'target_state_record']
+   JournalSeed: 1026 seeds; 4/27 members never used: ['commitment', 'recovery_epoch_cutoff', 'store_readable', 'write_token'] ; seeds with explicit `pos`: 1
+Z3 documented §4 input keys never used by any vector: 86 keys across 26 runners
+   artifact_ticket      ['origin_bundle', 'origin_bundles_by_oid', 'trusted_epoch_anchor']
+   auth_challenge       ['executor_cfg', 'expected_registration']
+   auth_upgrade         ['executor_cfg']
+   bearer_session       ['executed_resource_path', 'framework_contract_env', 'framework_disclosed_clauses', 'origin_bundle', 'raw_brief_hex', 'raw_input_hex']
+   cert_entry_proof     ['allowed_fido2_origins', 'device_proof', 'executor_cfg', 'expected_hosts', 'expected_rp_id', 'is_foreign_service', 'journal', 'manifests', 'origin_bundle', 'origin_bundles_by_oid', 'private_body_hex', 'private_body_salt_hex', 'trust_root_pin']
+   commit_edge          ['raw_brief_hex']
+   contract_assents     ['assent_anchors', 'contract_anchor_txid', 'journal', 'origin_bundle']
+   credential           ['issuer_origin_bundle', 'trusted_epoch_anchor']
+   invocation           ['expect_zero_closures', 'expect_zero_writes']
+   issuer_role          ['journal', 'origin_bundle', 'origin_bundles_by_oid']
+   journal_entry_wire   ['expect_exact_bytes']
+   log_checkpoint       ['origin_bundle', 'origin_bundles_by_oid']
+   log_fraud            ['origin_bundle', 'origin_bundles_by_oid', 'post_fraud_log_ctx', 'post_fraud_release']
+   member_entry_proof   ['expected_owner_policy', 'expected_registration', 'manifests', 'origin_bundle', 'origin_bundles_by_oid', 'required_depth']
+   name_resolve         ['record_head']
+   notary_act           ['expected_log_id', 'heartbeat_max_blocks', 'origin_bundles_by_oid']
+   owner_command        ['allowed_fido2_origins', 'executor_cfg', 'expected_config_bytes', 'expected_hosts', 'origin_bundles_by_oid', 'paired_statement_device_proof']
+   raw_wire             ['max_bytes_override']
+   release              ['expected_log_id', 'origin_bundle', 'origin_bundles_by_oid', 'trusted_epoch_anchor']
+   replay_journal_tamper ['genesis', 'network', 'receipt_store']
+   session_lifecycle    ['allowed_fido2_origins', 'expected_rp_id']
+   set_entry            ['expected_owner_policy', 'expected_registration', 'journal', 'manifests', 'origin_bundles_by_oid', 'required_depth']
+   statement            ['executor_cfg', 'origin_bundles_by_oid']
+   tier2_name_history   ['allow_unresolved_voluntary_rebind', 'expect_next_cursor']
+   two_phase_commit     ['executed_resource_path', 'raw_body_hex', 'raw_brief_hex', 'raw_input_hex', 'raw_message_hex']
+   verdict              ['journal']
+Z4 null members inside any trace chain_patch / confirm_use_tx_patch: 0
+RESULT: CONFIRMED ExecutorCfg.trusted_epoch_anchor (new in D22-FIX-10) is exercised by 0 of 526 executor configurations; 86 documented §4 keys, 10 LogCtx and 4 JournalSeed members are likewise never exercised

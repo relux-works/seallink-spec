@@ -1,0 +1,5 @@
+text anchors present: :195(i)=True :196(required-only)=True :197(verify-if-supplied, reorg only)=True
+base: notary log f844be82 prev_head.max_seq=1 -> head seq=3 (jump), head_inclusion_proof (0, 2)
+superfluous head_consistency_proof {'first': 0, 'second': 2, 'hashes': []}: rule (i) valid=False -> reading ":196 required-only" = ADMIT ; reading ":195(i) presented proofs are evaluated" = REFUSE TICKET_PROOF_INVALID
+vectors presenting a consistency proof that is not required: []
+RESULT: CONFIRMED -- a superfluous head_consistency_proof (m == 0) is ADMIT under :196 and REFUSE under :195(i)/:197 symmetry; unpinned by vectors

@@ -1,0 +1,181 @@
+total security cases parsed: 2715
+== assent: 118
+      40  REFUSE           GUARDIAN_INACTIVE
+      21  ADMIT            None
+      18  REFUSE           CONTRACT_ASSENT_INVALID
+       8  REFUSE           CRED_ISSUER_CLOSED
+       6  REFUSE           GUARDIAN_QUORUM_UNMET
+       5  REFUSE           ORIGIN_UNVERIFIED
+       4  REFUSE           CHAIN_FRAME_INVALID
+       3  REFUSE           CHAIN_MISMATCH
+       3  REFUSE           CHAIN_TX_CONSTRUCTION
+       3  REFUSE           WIRE_SIGNATURE
+       2  REFUSE           ORIGIN_BINDING_INVALID
+       2  REFUSE           ORIGIN_STATUS_INCOMPLETE
+       1  REFUSE           ACTION_UNSUPPORTED
+       1  REFUSE           WARD_AUTONOMOUS_FORBIDDEN
+       1  REFUSE           WIRE_MEMBER
+== cert_entry_proof: 15
+      10  REFUSE           MANIFEST_MISMATCH
+       2  ADMIT            None
+       2  REFUSE           WIRE_TYPE
+       1  REFUSE           WIRE_MEMBER
+== contract_assents: 11
+       5  REFUSE           CONTRACT_ASSENT_INVALID
+       2  REFUSE           CHAIN_FRAME_INVALID
+       1  ADMIT            None
+       1  REFUSE           CHAIN_MISMATCH
+       1  REFUSE           CONTRACT_TERMS_MISMATCH
+       1  REFUSE           ORIGIN_UNVERIFIED
+== credential: 57
+      17  ADMIT            None
+       9  REFUSE           CHAIN_FRAME_INVALID
+       4  REFUSE           CRED_WINDOW_CLOSED
+       3  REFUSE           CHAIN_MISMATCH
+       3  REFUSE           CRED_ISSUER_CLOSED
+       3  REFUSE           ORIGIN_UNVERIFIED
+       2  REFUSE           CHAIN_TX_CONSTRUCTION
+       2  REFUSE           CRED_ANCHOR_MISSING
+       2  REFUSE           CRED_REVOKED_FOR_CAUSE
+       2  REFUSE           LOG_ENTRY_REVOKED
+       2  REFUSE           ORIGIN_BINDING_INVALID
+       1  REFUSE           CHAIN_DEPTH_INSUFFICIENT
+       1  REFUSE           CHAIN_TIP_STALE
+       1  REFUSE           ORIGIN_STATUS_INCOMPLETE
+       1  REFUSE           RECOVERY_FORBIDDEN
+       1  REFUSE           SEAL_SPENT
+       1  REFUSE           SEAL_UNAVAILABLE
+       1  REFUSE           WARD_AUTONOMOUS_FORBIDDEN
+       1  REFUSE           WIRE_TYPE
+== historical_rereg: 1
+       1  ADMIT            None
+== init_verifier: 18
+      16  REFUSE           ORIGIN_UNVERIFIED
+       2  ADMIT            None
+== issuer_role: 8
+       3  REFUSE           CRED_ISSUER_CLOSED
+       2  REFUSE           NAME_HISTORY_UNAVAILABLE
+       1  ADMIT            None
+       1  REFUSE           NAME_NOT_FOUND
+       1  REFUSE           NAME_WRITER_UNVERIFIED
+== member_entry_proof: 10
+       5  REFUSE           MANIFEST_MISMATCH
+       2  REFUSE           SEAL_SPENT
+       1  ADMIT            None
+       1  REFUSE           WIRE_MEMBER
+       1  REFUSE           WIRE_TYPE
+== name_resolve: 103
+      23  REFUSE           NAME_HISTORY_UNAVAILABLE
+      22  ADMIT            None
+      15  REFUSE           NAME_VALUE_INVALID
+       7  REFUSE           CHAIN_FRAME_INVALID
+       7  REFUSE           CHAIN_SCRIPT_UNSUPPORTED
+       4  REFUSE           NAME_OWNER_MISMATCH
+       3  REFUSE           MANIFEST_MISMATCH
+       3  REFUSE           NAME_ROLE_CHANGED
+       3  REFUSE           NAME_WRITER_UNVERIFIED
+       3  REFUSE           ORIGIN_STATUS_INCOMPLETE
+       3  REFUSE           WIRE_SIGNATURE
+       2  REFUSE           CHAIN_MISMATCH
+       2  REFUSE           JOURNAL_LOST
+       2  REFUSE           ORIGIN_UNVERIFIED
+       2  REFUSE           WIRE_DUPLICATE
+       1  REFUSE           MANIFEST_ROLLBACK
+       1  REFUSE           MANIFEST_UNAVAILABLE
+== notary_act: 78
+      37  REFUSE           CHAIN_FRAME_INVALID
+      12  ADMIT            None
+       5  REFUSE           NOTARY_REQUIRED
+       3  REFUSE           CHAIN_MISMATCH
+       3  REFUSE           CRED_ANCHOR_MISSING
+       2  REFUSE           CHAIN_DEPTH_INSUFFICIENT
+       2  REFUSE           CHAIN_TX_CONSTRUCTION
+       2  REFUSE           CRED_ISSUER_CLOSED
+       2  REFUSE           CRED_REVOKED_FOR_CAUSE
+       2  REFUSE           WIRE_MEMBER
+       2  REFUSE           WIRE_SIGNATURE
+       1  REFUSE           CONTRACT_ID_MISMATCH
+       1  REFUSE           CONTRACT_TERMS_MISMATCH
+       1  REFUSE           LOG_ENTRY_REVOKED
+       1  REFUSE           SEAL_SPENT
+       1  REFUSE           SEAL_UNAVAILABLE
+       1  REFUSE           WIRE_INTEGER
+== origin_status: 415
+     121  ADMIT_AUTONOMOUS None
+      94  REFUSE           ORIGIN_STATUS_INCOMPLETE
+      75  ADMIT_WARD       None
+      53  REFUSE           ORIGIN_BINDING_INVALID
+      15  REFUSE           ORIGIN_UNVERIFIED
+      14  REFUSE           GUARDIAN_TRANSFER_PENDING
+      12  REFUSE           RECOVERY_FORBIDDEN
+       8  REFUSE           CHAIN_MISMATCH
+       5  REFUSE           CHAIN_TX_CONSTRUCTION
+       5  REFUSE           SUBJECT_ENDED
+       4  REFUSE           CHAIN_DEPTH_INSUFFICIENT
+       4  REFUSE           GUARDIAN_TIME_BOUNDARY
+       2  REFUSE           CHAIN_SCRIPT_UNSUPPORTED
+       2  REFUSE           WIRE_SIGNATURE
+       1  REFUSE           CHAIN_FRAME_INVALID
+== release: 17
+       5  ADMIT            None
+       2  REFUSE           CHAIN_MISMATCH
+       2  REFUSE           CRED_ANCHOR_MISSING
+       1  REFUSE           CHAIN_DEPTH_INSUFFICIENT
+       1  REFUSE           CHAIN_FRAME_INVALID
+       1  REFUSE           CHAIN_TX_CONSTRUCTION
+       1  REFUSE           CRED_ISSUER_CLOSED
+       1  REFUSE           CRED_WINDOW_CLOSED
+       1  REFUSE           LOG_COMPROMISED
+       1  REFUSE           LOG_ENTRY_REVOKED
+       1  REFUSE           WIRE_MEMBER
+== set_entry: 18
+       6  ADMIT            None
+       5  REFUSE           MANIFEST_MISMATCH
+       2  REFUSE           NAME_VALUE_INVALID
+       2  REFUSE           WIRE_MEMBER
+       1  REFUSE           NAME_NOT_FOUND
+       1  REFUSE           WARD_AUTONOMOUS_FORBIDDEN
+       1  REFUSE           WIRE_TYPE
+== statement: 80
+      21  ADMIT            None
+      17  REFUSE           DEVICE_UNAUTHORIZED
+       8  REFUSE           MANIFEST_MISMATCH
+       7  REFUSE           WIRE_SIGNATURE
+       6  REFUSE           ORIGIN_UNVERIFIED
+       5  REFUSE           CRED_ISSUER_CLOSED
+       3  REFUSE           INVOKE_TIME_INVALID
+       2  REFUSE           ACTION_UNSUPPORTED
+       2  REFUSE           CHAIN_MISMATCH
+       2  REFUSE           GUARDIAN_QUORUM_UNMET
+       1  REFUSE           CHAIN_UNHEALTHY
+       1  REFUSE           NAME_OWNER_MISMATCH
+       1  REFUSE           NAME_VALUE_INVALID
+       1  REFUSE           ORIGIN_BINDING_INVALID
+       1  REFUSE           SEAL_SPENT
+       1  REFUSE           SERVICE_MIGRATION_INVALID
+       1  REFUSE           WARD_AUTONOMOUS_FORBIDDEN
+== termination: 38
+      11  REFUSE           CHAIN_FRAME_INVALID
+       6  ADMIT            None
+       6  REFUSE           WIRE_SIGNATURE
+       3  REFUSE           CHAIN_MISMATCH
+       2  REFUSE           CHAIN_TX_CONSTRUCTION
+       2  REFUSE           CONTRACT_TERMS_MISMATCH
+       2  REFUSE           CRED_ISSUER_CLOSED
+       1  REFUSE           CONTRACT_ID_MISMATCH
+       1  REFUSE           CONTRACT_SEAL_MISSING
+       1  REFUSE           GUARDIAN_INACTIVE
+       1  REFUSE           GUARDIAN_QUORUM_UNMET
+       1  REFUSE           ORIGIN_BINDING_INVALID
+       1  REFUSE           WARD_AUTONOMOUS_FORBIDDEN
+== verdict: 14
+       7  REFUSE           CONTRACT_TERMS_MISMATCH
+       4  REFUSE           CHAIN_MISMATCH
+       2  ADMIT            None
+       1  REFUSE           CHAIN_FRAME_INVALID
+matrix cases in F runners: 15
+Traceback (most recent call last):
+  File "/home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/F-identity-origin-contracts/extract_cases.py", line 32, in <module>
+    print('   M', c['runner'], c['id'], c.get('expected_refusal'))
+                               ~^^^^^^
+KeyError: 'id'

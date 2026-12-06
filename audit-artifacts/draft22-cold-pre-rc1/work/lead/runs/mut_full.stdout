@@ -1,0 +1,8 @@
+Mutation audit [target=all, mode=all, strict_semantic=True, vectors_only=False] complete in 4134.8s (8 workers): 5179/5179 killed (100.0%) | semantic_fail=5179, exception=0, timeout=0, not_killed=0.
+  * tools/nc_rpc_adapter.py     :  177/ 177 (100.0%) [semantic_fail=177, exception=0, timeout=0, survived=0]
+  * tools/seallink_ref.py       : 1257/1257 (100.0%) [semantic_fail=1257, exception=0, timeout=0, survived=0]
+  * tools/seallink_verifier.py  : 3745/3745 (100.0%) [semantic_fail=3745, exception=0, timeout=0, survived=0]
+  - boundary       :  804/ 804 (100.0%) [semantic_fail=804, exception=0, timeout=0, survived=0]
+  - logic          : 1364/1364 (100.0%) [semantic_fail=1364, exception=0, timeout=0, survived=0]
+  - refusal-return : 1935/1935 (100.0%) [semantic_fail=1935, exception=0, timeout=0, survived=0]
+  - wrong-code     : 1076/1076 (100.0%) [semantic_fail=1076, exception=0, timeout=0, survived=0]

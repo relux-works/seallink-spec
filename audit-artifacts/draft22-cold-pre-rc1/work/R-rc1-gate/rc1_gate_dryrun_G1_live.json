@@ -1,0 +1,162 @@
+{
+  "audited_commit": "20750efe02d677e7ec7922bb781577bebe9f4c81",
+  "work": "/tmp/claude-1001/s/461165892664/scratchpad/rc1gate",
+  "python": "3.12.16 (main, Dec  1 2026, 15:53:36) [Clang 23.1.3 ]",
+  "ssh": "OpenSSH_10.2p1 Ubuntu-2ubuntu3.8, OpenSSL 3.5.5 27 Jan 2026",
+  "canonical_ndjson_sha256": "d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc",
+  "canonical_rows": 3148,
+  "live_ndjson": {
+    "v1.0.0-rc1": "/tmp/claude-1001/s/461165892664/scratchpad/rc1gate/h/cache/w0-5bf7b40a1c32ae8f32207022.ndjson",
+    "v1.0.0": "/tmp/claude-1001/s/461165892664/scratchpad/rc1gate/h/cache/w0b-327ca912a9116c797a118713.ndjson"
+  },
+  "relabel_counts": {
+    "v1.0.0-draft.22": {},
+    "v1.0.0-rc1": {
+      "md_version": 14,
+      "runners_title": 1,
+      "registry_version": 10,
+      "schema_id": 17,
+      "conformance_schema_ref": 71,
+      "guide_version": 1
+    },
+    "v1.0.0-rc.1": {
+      "md_version": 14,
+      "runners_title": 1,
+      "registry_version": 10,
+      "schema_id": 17,
+      "conformance_schema_ref": 71,
+      "guide_version": 1
+    },
+    "v1.0.0": {
+      "md_version": 14,
+      "runners_title": 1,
+      "registry_version": 10,
+      "schema_id": 17,
+      "conformance_schema_ref": 71,
+      "guide_version": 1
+    }
+  },
+  "class_matrix": null,
+  "parser_view": null,
+  "seconds": 937.7,
+  "summary": {
+    "scenarios": 8,
+    "as_expected": 8,
+    "unexpected": 0,
+    "unexpected_by_finding": {}
+  },
+  "scenarios": [
+    {
+      "group": "G1",
+      "id": "W0-release.yml:verify_tag",
+      "tag": "v1.0.0-rc1",
+      "description": "release.yml:29-74 SSH tag signature vs origin/main ALLOWED_SIGNERS + Tag<->labels",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "HEAD is now at afd7ef5 dry-run release commit for v1.0.0-rc1",
+      "data": null
+    },
+    {
+      "group": "G1",
+      "id": "W0-release.yml:speclint(LIVE)",
+      "tag": "v1.0.0-rc1",
+      "description": "release.yml:86-89 LIVE speclint full + --vectors-only + cmp (530s)",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "exit=0",
+      "data": null
+    },
+    {
+      "group": "G1",
+      "id": "W0-live-ndjson-canonical",
+      "tag": "v1.0.0-rc1",
+      "description": "live NDJSON sha256 == d4f6c325\u2026 and 3148 rows (byte-identical to the lead's canonical)",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "sha=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc rows=3148",
+      "data": null
+    },
+    {
+      "group": "G1",
+      "id": "W0-release.yml:gate(e2e)",
+      "tag": "v1.0.0-rc1",
+      "description": "release.yml:95-111 origin/main verify_rc1_gate.py on LIVE NDJSON, origin/main implementer-signers",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)",
+      "data": null
+    },
+    {
+      "group": "G1",
+      "id": "W0b-deploy-site.yml:stage",
+      "tag": "v1.0.0",
+      "description": "deploy-site.yml:50-56",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": " * branch            main       -> FETCH_HEAD",
+      "data": null
+    },
+    {
+      "group": "G1",
+      "id": "W0b-deploy-site.yml:resolve",
+      "tag": "v1.0.0",
+      "description": "deploy-site.yml:64-130",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "HEAD is now at 0fe6a77 dry-run release commit for v1.0.0",
+      "data": null
+    },
+    {
+      "group": "G1",
+      "id": "W0b-deploy-site.yml:gate(e2e)",
+      "tag": "v1.0.0",
+      "description": "deploy-site.yml:144-161 LIVE origin/main speclint; origin/main gate + implementer-signers (360s)",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroom@seallink.invalid, rust=rust-cleanroom@seallink.invalid)",
+      "data": null
+    },
+    {
+      "group": "G1",
+      "id": "W0b-live-ndjson-canonical",
+      "tag": "v1.0.0",
+      "description": "deploy-site live NDJSON sha256 == d4f6c325\u2026, 3148 rows",
+      "expected": "PASS",
+      "observed": "PASS",
+      "rc": 0,
+      "label": "PASS-as-expected",
+      "finding": null,
+      "note": null,
+      "message": "sha=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc",
+      "data": null
+    }
+  ]
+}

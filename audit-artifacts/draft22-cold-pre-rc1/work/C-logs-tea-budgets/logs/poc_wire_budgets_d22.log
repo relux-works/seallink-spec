@@ -1,0 +1,35 @@
+configuration                                                                                                               bytes  fits  max n text status
+F0 text typical P2WPKH 64x32-of-32, Mode 2a (TYP)                                                                          845664  True     64 fits (stated ~846 KB)
+F-BND P2WPKH 32-of-32 64 hops, other fields max: Mode 2a                                                                   877020  True     64 fits (not carved out)
+F-TYP P2WPKH 32-of-32 64 hops, typical fields: Mode 2a                                                                     845664  True     64 fits (not carved out)
+F-BND P2WPKH 32-of-32 64 hops, other fields max: Mode 2c structured rec_b + rec_b_inclusion                                904496  True     64 fits (not carved out)
+F-TYP P2WPKH 32-of-32 64 hops, typical fields: Mode 2c structured rec_b + rec_b_inclusion                                  872652  True     64 fits (not carved out)
+F-BND P2WPKH 32-of-32 64 hops, other fields max: Mode 2c rec_b_raw_hex 64 KiB                                             1008188  True     64 fits (not carved out)
+F-TYP P2WPKH 32-of-32 64 hops, typical fields: Mode 2c rec_b_raw_hex 64 KiB                                                976832  True     64 fits (not carved out)
+F-BND P2WPKH 32-of-32 64 hops, other fields max: Mode 3d rec_b + rec_b_inclusion (seal-chain ancestry)                     918689  True     64 fits (not carved out)
+F-TYP P2WPKH 32-of-32 64 hops, typical fields: Mode 3d rec_b + rec_b_inclusion (seal-chain ancestry)                       871837  True     64 fits (not carved out)
+F-BND P2WPKH 32-of-32 64 hops, other fields max: Mode 3 rec_b_raw_hex 64 KiB                                              1023253  True     64 fits (not carved out)
+F-TYP P2WPKH 32-of-32 64 hops, typical fields: Mode 3 rec_b_raw_hex 64 KiB                                                 976889  True     64 fits (not carved out)
+F-BND P2WPKH 32-of-32 64 hops, other fields max: Mode 4 structured cp_next + 12 peaks                                      845908  True     64 fits (not carved out)
+F-TYP P2WPKH 32-of-32 64 hops, typical fields: Mode 4 structured cp_next + 12 peaks                                        829804  True     64 fits (not carved out)
+F-BND P2WPKH 32-of-32 64 hops, other fields max: Mode 4 cp_next_raw_hex 64 KiB (P2WPKH: carve-out needs 15-of-15 AND r     964301  True     64 fits (not carved out)
+F-TYP P2WPKH 32-of-32 64 hops, typical fields: Mode 4 cp_next_raw_hex 64 KiB (P2WPKH: carve-out needs 15-of-15 AND raw     948441  True     64 fits (not carved out)
+F-MS15 15-of-15 + Mode 4 raw (carved out: TEA required)                                                                   1091831 False     61 carved out
+F-MS15b 15-of-15, Mode 3d rec_b + rec_b_inclusion, no raw-hex (carved out only if "combining" means OR)                   1052105 False     63 ambiguous carve-out
+F-MS15c 15-of-15, Mode 2c rec_b_raw_hex 64 KiB (raw-hex but not Mode 4)                                                   1138661 False     57 ambiguous carve-out
+T1 single 64-hop 32-of-32 P2WPKH chain (TYP, text "~846 KB")                                                               848280  True     64 fits (stated)
+T1-BND single 64-hop 32-of-32 P2WPKH chain, other fields max (SMT 256, 255-char names, 32 claims)                          902467  True     64 fits (stated)
+T24 24 x 32-of-32 notaries at 0 hops (TYP, text "<= 24 typical")                                                          1063923 False     23 fits (stated)
+T24-H 24 x 32-of-32 notaries at 0 hops (TYP) with every act in its log head (no separate head)                             743691  True     32 fits (stated)
+T24-SMALL 24 x 32-of-32 notaries at 0 hops, small proofs (SMT 16, batch 8, incl 8, 11-char names)                          989331  True     25 fits (stated)
+T24-N40 24 x 32-of-32 P2WPKH notaries at 0 hops, 255-char names + 32 claims, realistic SMT 40                             1294971 False     19 fits (stated)
+T24-BND 24 x 32-of-32 P2WPKH notaries at 0 hops, other fields max                                                         1989627 False     12 fits (stated)
+T24-BND1 same but SMT 256 + 255-char names, 1 claim                                                                       1801875 False     13 fits (stated)
+T32 quorum_m=32: 32 x 32-of-32 notaries at 0 hops (TYP) -- TEA cannot shorten 0 hops                                      1418451 False     23 carved out (>16-24) but no remedy
+T-H32 hardened n=32: 1 notarization + 31 absent proofs, 0 hops (TYP)                                                       509184  True     31 carved out (>16-24) but no remedy
+T-H32-BND hardened n=32: 1 notarization + 31 absent proofs, 0 hops, SMT 256 + 255 names                                   1012744  True     31 carved out (>16-24) but no remedy
+T2 require_release + 1 notary, both lineages 64-hop P2WPKH 32-of-32 (TYP)                                                 1693667 False     38 fits? (not carved out: 1 notary, no 15-of-15)
+stated-to-fit configurations over 1 MiB: ['T24:T24 24 x 32-of-32 notaries at 0 hops (TY', 'T24-N40:T24-N40 24 x 32-of-32 P2WPKH notaries at', 'T24-BND:T24-BND 24 x 32-of-32 P2WPKH notaries at', 'T24-BND1:T24-BND1 same but SMT 256 + 255-char nam', 'T2:T2 require_release + 1 notary, both line']
+carved-out configurations over 1 MiB with zero hops (TEA cannot help): ['T32']
+15-of-15 fraud configurations over 1 MiB that the literal carve-out ("15-of-15 + 64 KiB raw-hex Mode 4") does not name: ['F-MS15b', 'F-MS15c']
+RESULT: CONFIRMED -- 5 configuration(s) the draft.22 text says fit exceed 1,048,576 B and 1 zero-hop quorum configuration(s) exceed it with no applicable TEA remedy

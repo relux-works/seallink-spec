@@ -1,0 +1,44 @@
+type                                bytes      max  fits  headroom  variant
+seallink-member-entry/1              4111     8192  True      4081  Namecoin network 'main', 2x255 names, 15-of-15 owner+seal, 16x64-char roles
+seallink-member-entry/1              4179     8192  True      4013  absolute schema max (64-char qualified network, vout 2^32-1)
+seallink-auth-entry/1                2020     4096  True      2076  fido2-es256 + 253-char rp_id, 15-of-15 seal, 64-char label
+seallink-device-entry/1              2034     4096  True      2062  as auth-entry + ceiling
+seallink-name-binding/1              1695     4096  True      2401  initial: 255-char name, 15-of-15 owner_policy (+ both_of_2 next_recovery_policy)
+seallink-name-binding/1              2623     4096  True      1473  recovery: 255-char name, 15-of-15 owner_policy (+ both_of_2 next_recovery_policy)
+seallink-name-binding/1              1924     4096  True      2172  voluntary: 255-char name, 15-of-15 owner_policy (+ both_of_2 next_recovery_policy)
+seallink-credential-break/1          2812     4096  True      1284  32-key compromised_policy, 255-char name
+seallink-end/1                      13044    16384  True      3340  issuer max RoleIssuerPin, 32-of-32
+seallink-capacity/1                 15234    16384  True      1150  issuer max pin, 2x15-of-15 policies, 32-of-32
+seallink-guardian/1                 15033    16384  True      1351  initial: issuer max pin, guardian NamePin max, active either_of_2(key,5-key), 32-of-32
+seallink-guardian/1                 15998    16384  True       386  appointed: + pending_policy guardian_slot_pending(5-key,5-key,key), active either_of_2 (SPEC-04 SL-ORIG-016(3))
+seallink-guardian-roster/1          22020    32768  True     10748  8 new_vacant slots both_of_2(5-key,5-key), 3x5-key BranchKeySpec, 32-of-32
+seallink-verdict/1                   9648    16384  True      6736  32-of-32 arbiter, 1-char violated_rule
+seallink-log-checkpoint/1           14651    16384  True      1733  non-terminal, max pins, 15-of-15 next_log_policy
+seallink-log-checkpoint/1           14660    16384  True      1724  terminal handover, max pins
+seallink-log-revocation/1           13115    16384  True      3269  max pins, 32-of-32
+seallink-log-reinstatement/1        13118    16384  True      3266  max pins, 32-of-32
+seallink-origin/1                   24937    65536  True     40599  person + guardian_policy(8) + name_recovery, max pins, 32-of-32, no identity_commitments
+seallink-origin/1                   33538    65536  True     31998  same + 64 identity_commitments (64-char keys)
+seallink-contract/1                123529    65536 False    -57993  32 parties, each NamePin max + 32-key signing_policy, 32-key arbiter
+seallink-contract/1                 67474    65536 False     -1938  17 parties, each NamePin max + 32-key signing_policy, 32-key arbiter
+seallink-contract/1                 63737    65536  True      1799  16 parties, each NamePin max + 32-key signing_policy, 32-key arbiter
+seallink-contract/1                 74601    65536 False     -9065  32 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter
+seallink-contract/1                 67977    65536 False     -2441  29 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter
+seallink-contract/1                 65769    65536 False      -233  28 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter
+seallink-contract/1                 10449    65536  True     55087  32 parties, 3-key signing_policy, no name_pin
+
+FIDO2 DeviceSignatureSet (16,384 B session-open/owner-command/auth-* cap):
+   n=24 host= 11 chrome_extra=False clientDataJSON=132 B  per-entry=  600.0 B  sigset= 16134 B  valid=True
+   n=32 host= 11 chrome_extra=False clientDataJSON=132 B  per-entry=  600.0 B  sigset= 21486 B  valid=True
+   n=24 host= 11 chrome_extra=True  clientDataJSON=241 B  per-entry=  818.0 B  sigset= 21366 B  valid=True
+   n=32 host= 11 chrome_extra=True  clientDataJSON=241 B  per-entry=  818.0 B  sigset= 28462 B  valid=True
+   n=24 host= 64 chrome_extra=True  clientDataJSON=294 B  per-entry=  924.0 B  sigset= 23963 B  valid=True
+   n=32 host= 64 chrome_extra=True  clientDataJSON=294 B  per-entry=  924.0 B  sigset= 31907 B  valid=True
+   n=24 host=253 chrome_extra=True  clientDataJSON=483 B  per-entry= 1302.0 B  sigset= 33224 B  valid=True
+   n=32 host=253 chrome_extra=True  clientDataJSON=483 B  per-entry= 1302.0 B  sigset= 44192 B  valid=True
+OVER: ('seallink-contract/1', '17 parties, each NamePin max + 32-key signing_policy, 32-key arbiter')
+OVER: ('seallink-contract/1', '28 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter')
+OVER: ('seallink-contract/1', '29 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter')
+OVER: ('seallink-contract/1', '32 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter')
+OVER: ('seallink-contract/1', '32 parties, each NamePin max + 32-key signing_policy, 32-key arbiter')
+RESULT: CONFIRMED -- 5 forced-structure maxima exceed max_bytes: seallink-contract/1 [17 parties, each NamePin max + 32-key signing_policy, 32-key arbiter]; seallink-contract/1 [28 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter]; seallink-contract/1 [29 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter]; seallink-contract/1 [32 parties, 32-key signing_policy ONLY (optional name_pin omitted, 3-char party_id), 32-key arbiter]; seallink-contract/1 [32 parties, each NamePin max + 32-key signing_policy, 32-key arbiter]

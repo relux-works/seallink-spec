@@ -1,0 +1,35 @@
+OK    d11-0x14-checkpoint-journal-head-rollback-refuse                       exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  stale seq < max_seq (:199)
+OK    d12-b1-multisig-different-subset-same-payload-not-equivocation-admit   exp=ADMIT                       got=ADMIT                       orphaned=True  same-seq idempotent/re-anchor (:198)
+OK    d12-mut-cp-terminal-journal-advance-refuse                             exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  walk: no unique vout-1 input at b5b30cd3
+OK    d12-mut-cp-terminal-journal-same-seq-equivocation                      exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      orphaned=True  same-seq csid mismatch (:198)
+OK    d13-h7b-log-head-reorg-same-payload-new-txid-updates-head              exp=ADMIT                       got=ADMIT                       orphaned=True  same-seq idempotent/re-anchor (:198)
+OK    d16-h02-honest-rbf-same-checkpoint-state-id-admit                      exp=ADMIT                       got=ADMIT                       orphaned=True  same-seq idempotent/re-anchor (:198)
+OK    d17-mut-log-reorg-missing-prev-refuse                                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  reorg_prev (1) missing/wire-invalid (:197)
+OK    d17-mut-log-reorg-bad-wire-prev-refuse                                 exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  reorg_prev (1) missing/wire-invalid (:197)
+OK    d17-mut-log-reorg-wrong-seq-prev-refuse                                exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  reorg_prev (2) log_id/role/seq binding (:197)
+OK    d17-mut-log-reorg-unverified-prev-refuse                               exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  tx dc3fc22d not confirmed on active chain
+OK    d17-mut-log-reorg-bad-proof-refuse                                     exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  reorg_prev (4) proof leaf_index/tree_size binding (:197)
+OK    d17-mut-log-reorg-equivocation-log-compromised-refuse                  exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      orphaned=True  bound reorg_prev csid != prev_head csid (:197)
+OK    d17-mut-log-reorg-same-state-id-admit                                  exp=ADMIT                       got=ADMIT                       orphaned=True  all stateful rules pass
+OK    d19-dec1a-log-seq-4097-refuse                                          exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False head_inclusion_proof missing (:196)
+OK    d19-dec1b-stateful-jump-missing-proof-refuse                           exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  reorg_prev (1) missing/wire-invalid (:197)
+OK    d19-dec1b-stateful-jump-with-proof-admit                               exp=ADMIT                       got=ADMIT                       orphaned=True  all stateful rules pass
+OK    d19-dec1b-stateful-jump-equivocation-compromised                       exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      orphaned=True  bound reorg_prev csid != prev_head csid (:197)
+OK    d19-fix02-honest-same-seq-rbf-preserves-peaks-admit                    exp=ADMIT                       got=ADMIT                       orphaned=True  same-seq idempotent/re-anchor (:198)
+OK    d19-mc5-utxo-exhead-alt-txid-refuse                                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  reorg_prev (1) missing/wire-invalid (:197)
+OK    d19-mc5-utxo-exhead-rem-mismatch-refuse                                exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False walk: no unique vout-1 input at 5e59d698
+OK    d19-mc5-cp-reorg-prev-wrong-lid-refuse                                 exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False reorg_prev (2) log_id/role/seq binding (:197)
+OK    d19-mc5-cp-reorg-prev-bad-proof-hashes-refuse                          exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False reorg_prev (4) RFC 9162 inclusion fails (:197)
+OK    d20-fix10-reorg-seq-plus-1-cumulative-count-mismatch-refuse            exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      orphaned=True  consecutive (2) cumulative_entries_count (:192)
+OK    d20-fix10-non-reorg-jump-count-reset-refuse                            exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      orphaned=False cumulative_entries_count reset (:196)
+OK    d21-fix02-log-jump-with-consistency-proof-admit                        exp=ADMIT                       got=ADMIT                       orphaned=False all stateful rules pass
+OK    d21-fix02-log-jump-missing-consistency-proof-refuse                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False head_consistency_proof missing (:196)
+OK    d21-fix02-log-jump-bad-consistency-proof-refuse                        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False head_consistency_proof invalid (:196)
+OK    d21-fix02-log-seq-plus1-after-empty-peaks-requires-consistency-refuse  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False head_inclusion_proof missing (:196)
+OK    d21-fix02-log-seq-plus1-after-empty-peaks-with-consistency-admit       exp=ADMIT                       got=ADMIT                       orphaned=False all stateful rules pass
+OK    d21-fix02-log-reorg-jump-with-reorg-consistency-proof-admit            exp=ADMIT                       got=ADMIT                       orphaned=True  all stateful rules pass
+OK    d21-fix28-log-consistency-first-mismatch-refuse                        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False head_consistency_proof invalid (:196)
+OK    d21-fix28-log-consistency-second-mismatch-refuse                       exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=False head_consistency_proof invalid (:196)
+OK    d21-fix28-log-reorg-jump-missing-consistency-refuse                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  reorg_prev_consistency_proof missing (:197)
+OK    d22-fix19-reorg-prev-diff-seq-nonclosing-refuse#step0                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  orphaned=True  reorg_prev (2) log_id/role/seq binding (:197)
+SUMMARY: 34/34 stateful jump/reorg vectors derived from SPEC-05 text alone match the expected outcome

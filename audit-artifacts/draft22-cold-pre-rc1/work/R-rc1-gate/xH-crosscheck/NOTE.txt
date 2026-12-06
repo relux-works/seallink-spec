@@ -1,0 +1,29 @@
+Cross-check requested by the lead (heads-up addressed to slice H), done by slice R, time-boxed.
+PoCs copied unchanged from draft.21 work/B-wire-maxima/ (wirelib.py, poc_fido2_session_open_24.py,
+poc_type_sweep.py) into this dir so their measurement JSON lands here; run from the draft.22 repo root:
+  cd /home/agent/seallink-spec-d22-cold-850ae70a
+  /tmp/claude-1001/s/461165892664/scratchpad/venv312/bin/python audit-artifacts/draft22-cold-pre-rc1/work/R-rc1-gate/xH-crosscheck/poc_fido2_session_open_24.py
+  /tmp/claude-1001/s/461165892664/scratchpad/venv312/bin/python audit-artifacts/draft22-cold-pre-rc1/work/R-rc1-gate/xH-crosscheck/poc_type_sweep.py
+Logs: poc_fido2_session_open_24.draft22.log, poc_type_sweep.draft22.log
+
+1) FIDO2 session-open/1 bound (draft.21 B-05, D22-FIX-11)
+   Measurement is unchanged: minimal payload 454 B; 24 fido2-es256 signers with an 11-char host and minimal
+   clientDataJSON (which already contains "crossOrigin":false, 132 B, 600 B per entry) = 16,614 B > 16,384, so at most 23 fit.
+   With Chrome's extra "other_keys_can_be_added_here" member (241 B clientDataJSON, 818 B per entry) at most 17 fit,
+   and it is also 17 for a 32-char host.
+   draft.22 text: SPEC-01:122 says "`16384` B fits `<= 23` minimal signers (or `<= 17` typical Chrome `crossOrigin:false` signers ...)".
+   SPEC-06:179 says "`<= 23` minimal / `<= 17` typical Chrome `crossOrigin:false` `webauthn-fido2` signers due to ~580-690 B per FIDO2 `DeviceSignatureEntry`".
+   Verdict: the 23 and 17 bounds are now CORRECT, so the old "24" claim is gone. The PoC still prints CONFIRMED only because it
+   tests the old 24-signer claim.
+   Residual editorial nit (LOW at most): the 17 bound comes from Chrome's extra clientDataJSON member at about 818-860 B
+   per entry, not from "crossOrigin:false". The minimal 23-signer case already includes crossOrigin:false. Also, "~580-690 B
+   per entry" does not cover the 818-860 B entries that produce the 17 bound. Both bounds are conservative,
+   so this does not affect interop.
+
+2) Type sweep (draft.21 B-04)
+   All 5 OVER rows are variants of a single issue in seallink-contract/1. With 32-key signing policies, the schema maximum
+   of 32 parties does not fit the 65,536 B cap: max 27 parties without name pins, and 16 with maximal NamePins.
+   All other types fit, e.g. the appointed seallink-guardian/1 has 386 B of headroom.
+   draft.22: schemas/contract.schema.json:47 still has "maxItems": 32, registry/object-types.json:220 still has
+   "max_bytes": 65536, and SPEC-05:24 still says "<= 65536 bytes" with no stated effective party bound. No D22-FIX entry
+   addresses it. Verdict: draft.21 B-04 is still OPEN, LOW, and counts as one finding, not five.

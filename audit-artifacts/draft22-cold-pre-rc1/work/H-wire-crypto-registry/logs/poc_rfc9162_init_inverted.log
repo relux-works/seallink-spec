@@ -1,0 +1,17 @@
+eq-size-3-empty-pass                     expected_valid=True  SPEC-05-literal=True  RFC-9162=True 
+pow2-2-in-5-pass                         expected_valid=True  SPEC-05-literal=False RFC-9162=True 
+non-pow2-3-in-5-pass                     expected_valid=True  SPEC-05-literal=False RFC-9162=True 
+non-pow2-5-in-7-pass                     expected_valid=True  SPEC-05-literal=False RFC-9162=True 
+non-pow2-6-in-9-pass                     expected_valid=True  SPEC-05-literal=False RFC-9162=True 
+m-zero-non-empty-root-refuse             expected_valid=False SPEC-05-literal=False RFC-9162=False
+m-zero-non-empty-hashes-refuse           expected_valid=False SPEC-05-literal=False RFC-9162=False
+m-zero-second-zero-wrong-root-refuse     expected_valid=False SPEC-05-literal=False RFC-9162=False
+m-gt-n-refuse                            expected_valid=False SPEC-05-literal=False RFC-9162=False
+m-eq-n-wrong-root-refuse                 expected_valid=False SPEC-05-literal=False RFC-9162=False
+m-eq-n-nonempty-proof-refuse             expected_valid=False SPEC-05-literal=False RFC-9162=False
+nonempty-missing-hashes-refuse           expected_valid=False SPEC-05-literal=False RFC-9162=False
+trailing-hash-refuse                     expected_valid=False SPEC-05-literal=False RFC-9162=False
+len-gt-64-refuse                         expected_valid=False SPEC-05-literal=False RFC-9162=False
+tampered-hash-5-in-7-refuse              expected_valid=False SPEC-05-literal=False RFC-9162=False
+spec/SPEC-05-contracts-and-credentials.md:195 quote: 'initializing `fr = sr = proof[0]` if `m` is a power of two else `first_root`'
+RESULT: CONFIRMED -- SPEC-05 literal reading refuses 4 positive vector(s) ['pow2-2-in-5-pass', 'non-pow2-3-in-5-pass', 'non-pow2-5-in-7-pass', 'non-pow2-6-in-9-pass']; RFC 9162 reading matches 15/15

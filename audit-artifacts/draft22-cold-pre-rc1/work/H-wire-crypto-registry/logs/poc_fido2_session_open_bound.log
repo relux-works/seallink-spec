@@ -1,0 +1,15 @@
+cap=16384 B; minimal SessionOpen payload=454 B; 32-of-32 BIP-340 envelope=9412 B (schema-valid=True)
+alg          rp_id                       clientData cdJSON  entry +/signer max n  B@max B@max+1
+fido2-es256  example.com                 xo          132    599      669    23  15945   16614
+fido2-es256  example.com                 bare        112    559      629    25  16283   16912
+fido2-eddsa  example.com                 bare        112    557      625    25  16183   16808
+fido2-eddsa  a.b                         bare        104    541      609    26  16384   16993
+fido2-es256  a.b                         bare        104    543      613    25  15875   16488
+fido2-eddsa  localhost                   bare        110    553      621    25  16081   16702
+fido2-es256  example.com                 chrome+     241    817      887    17  15637   16524
+fido2-es256  accounts.example-bank.com   xo          146    627      697    22  15906   16603
+fido2-es256  accounts.example-bank.com   chrome+     255    845      915    17  16127   17042
+MISMATCH: smallest legal FIDO2 signers: 26 fit (text: '<= 23 minimal')
+MISMATCH: Chrome crossOrigin:false clientDataJSON (no injected member) at an 11-char rp_id: 23 fit (text: '<= 17 typical Chrome crossOrigin:false')
+MISMATCH: the '<= 17' figure needs 817 B entries, outside '~580-690 B per entry'
+RESULT: CONFIRMED -- smallest legal FIDO2 signers: 26 fit (text: '<= 23 minimal'); Chrome crossOrigin:false clientDataJSON (no injected member) at an 11-char rp_id: 23 fit (text: '<= 17 typical Chrome crossOrigin:false'); the '<= 17' figure needs 817 B entries, outside '~580-690 B per entry'

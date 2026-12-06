@@ -1,0 +1,31 @@
+== Slice G check_path_refs: 1159 backticked path references in 75 tracked Markdown files ==
+   CHANGELOG.md:11: `RUNNERS.md` -> `RUNNERS.md` not in tree
+   CHANGELOG.md:50: `conformance/implementer-signers` -> `conformance/implementer-signers` not in tree
+   CHANGELOG.md:67: `conformance/independent-verification.json` -> `conformance/independent-verification.json` not in tree
+   CHANGELOG.md:156: `registry/payment-schemes.json` -> `registry/payment-schemes.json` not in tree
+   CHANGELOG.md:430: `spec/SPEC-00` -> `spec/SPEC-00` not in tree
+   CHANGELOG.md:430: `spec/SPEC-07` -> `spec/SPEC-07` not in tree
+   CONFORMANCE.md:64: `conformance/independent-verification.json` -> `conformance/independent-verification.json` not in tree
+   OPEN-QUESTIONS.md:21: `conformance/implementer-signers` -> `conformance/implementer-signers` not in tree
+   OPEN-QUESTIONS.md:21: `conformance/independent-verification.json` -> `conformance/independent-verification.json` not in tree
+   archive/rule-inventory.md:184: `KEY-MAP.md` -> `KEY-MAP.md` not in tree
+   archive/rule-inventory.md:184: `KEY-REGISTRY.md` -> `KEY-REGISTRY.md` not in tree
+   archive/rule-inventory.md:184: `UNRESOLVED_QUESTIONS.md` -> `UNRESOLVED_QUESTIONS.md` not in tree
+   decisions/ADR-031-normative-journal-entry-cas-witness-and-manifest-head.md:24: `RUNNERS.md` -> `RUNNERS.md` not in tree
+   decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:1: `RUNNERS.md` -> `RUNNERS.md` not in tree
+   decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:5: `conformance/independent-verification.json` -> `conformance/independent-verification.json` not in tree
+   guides/GUIDE-01-custody-and-signers.md:5: `spec/SPEC-00` -> `spec/SPEC-00` not in tree
+   profiles/README.md:3: `spec/SPEC-00` -> `spec/SPEC-00` not in tree
+   profiles/README.md:3: `spec/SPEC-07` -> `spec/SPEC-07` not in tree
+   profiles/drafts/PROFILE-blob-v1.md:34: `schemas/profile-blob.schema.json` -> `schemas/profile-blob.schema.json` not in tree
+   profiles/drafts/PROFILE-compute-v1.md:33: `schemas/profile-compute.schema.json` -> `schemas/profile-compute.schema.json` not in tree
+   profiles/drafts/PROFILE-names-v1.md:35: `schemas/profile-names.schema.json` -> `schemas/profile-names.schema.json` not in tree
+   profiles/drafts/PROFILE-rental-v1.md:38: `schemas/profile-rental.schema.json` -> `schemas/profile-rental.schema.json` not in tree
+   profiles/drafts/PROFILE-wallet-v1.md:35: `schemas/profile-wallet.schema.json` -> `schemas/profile-wallet.schema.json` not in tree
+   profiles/drafts/PROFILE-xmpp-v1.md:34: `schemas/profile-xmpp.schema.json` -> `schemas/profile-xmpp.schema.json` not in tree
+   profiles/drafts/README.md:3: `spec/SPEC-00` -> `spec/SPEC-00` not in tree
+   profiles/drafts/README.md:13: `registry/payment-schemes.json` -> `registry/payment-schemes.json` not in tree
+   spec/SPEC-01-wire-and-crypto.md:233: `registry/locator-schemes.json["ssrf_protection_rules"]` -> `registry/locator-schemes.json["ssrf_protection_rules"]` not in tree
+   vectors/RUNNERS.md:375: `conformance/floor.json["required_vector_suites"]` -> `conformance/floor.json["required_vector_suites"]` not in tree
+   vectors/RUNNERS.md:403: `conformance/independent-verification.json` -> `conformance/independent-verification.json` not in tree
+RESULT: CONFIRMED 29 distinct dangling backticked path reference(s) (not links)

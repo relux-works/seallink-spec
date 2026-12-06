@@ -1,0 +1,26 @@
+OK   d19-mc5-pred-tea-txid-mismatch-refuse                          exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-log-id-mismatch-refuse                        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-role-mismatch-refuse                          exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-terminal-mismatch-refuse                      exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-sid-mismatch-refuse                           exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-denials-root-mismatch-refuse                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-issuer-mismatch-refuse                        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d19-mc5-pred-tea-child-gen-op-mismatch-refuse                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  successor gso != anchor handover outpoint (:174)
+OK   d19-mc5-pred-tea-anc-tx-no-0x14-refuse                         exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  anchor.checkpoint_txid is not a confirmed active-chain 0x14 tx (:171/:177)
+OK   d22-fix04-tea-6epoch-ancestors-expected-l1-admit               exp=ADMIT                       got=ADMIT                       admit; lineage=['035a8b', '1d255e', '5834db', '681513', 'd62f5c', 'dff882']
+OK   d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse            exp=REFUSE CRED_ISSUER_CLOSED   got=REFUSE CRED_ISSUER_CLOSED   0x0b(log_seal) on lineage, h_c=749800 <= h_cp
+OK   d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-admit     exp=ADMIT                       got=ADMIT                       admit; lineage=['035a8b', '1d255e', '5834db', '681513', 'd62f5c', 'dff882']
+OK   d22-fix04-tea-6epoch-no-ancestors-compact-suffix-l1-refuse     exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  expected_log_id not in authorized lineage (:157/:164)
+OK   d22-fix04-tea-ancestors-bad-last-refuse                        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA ancestor_log_ids endpoint/exclusion
+OK   d22-fix04-tea-ancestors-len1-seq1-admit                        exp=ADMIT                       got=ADMIT                       admit; lineage=['035a8b', '1d255e', 'dff882']
+OK   d22-fix04-tea-full-prefix-wrong-root-refuse                    exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  verified bottom root != anchor.root_log_id (:157)
+OK   d22-fix04-tea-unrelated-not-in-seen-lids-refuse                exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA never encountered (:157)
+OK   d22-fix04-tea-handover-policy-mismatch-with-pred-refuse        exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  presented anchor checkpoint != TEA (:158)
+OK   d22-fix04-tea-vout1-spk-mismatch-with-pred-refuse              exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  anchor vout 1 spk != compile(handover_next_policy) (:174)
+OK   d22-fix04-tea-cold-no-pred-missing-hnp-refuse                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  cold handover from TEA without handover_next_* (:155)
+OK   d22-fix04-tea-cold-no-pred-vout1-mismatch-refuse               exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  anchor vout 1 spk != compile(handover_next_policy) (:174)
+OK   d22-fix04-tea-no-pred-root-ne-lid-refuse                       exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  TEA predecessor_* iff log_id != root_log_id
+OK   d22-fix04-tea-interior-l1-closure-behind-tea-refuse            exp=REFUSE LOG_COMPROMISED      got=REFUSE LOG_COMPROMISED      durable closure on lineage lid ['dff882c3']
+OK   d22-fix04-tea-same-log-seq-eq-mismatch-refuse                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  non-exact checkpoint on anchor.log_id with seq <= anchor.seq (:158)
+OK   d22-fix04-tea-term-same-log-higher-seq-refuse                  exp=REFUSE CHAIN_FRAME_INVALID  got=REFUSE CHAIN_FRAME_INVALID  same-log continuation past a terminal anchor (:158)
+SUMMARY: 25/25 d22-fix04 + d19-mc5-pred-tea TEA log_checkpoint vectors derived from SPEC-05 text match

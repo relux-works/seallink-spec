@@ -1,0 +1,5 @@
+Mode 4 vectors: 59 (structured 28, raw 31)
+structured cp_next with ILLEGAL vout 1: []
+raw-hex cp_next with ILLEGAL vout 1   : [('d22-fix02-mode4-eol-non-p2a-vout1-convicts-admit', 'eol', 'ADMIT')]
+structured seq==1 vectors: [('d11-fraud-mode4-seq1-bad-checkpoints-root-admit', 'nonterm', True), ('d11-fraud-mode4-seq1-honest-not-fraud-refuse', 'nonterm', True), ('d19-mc5-fraud-authcp-seq1-gen-bad-witness-refuse', 'nonterm', True), ('d19-mc5-fraud-inv-chain-pred-cp-prev-refuse', 'nonterm', True), ('d21-fix28-m4struct-s1-batchroot', 'nonterm', True), ('d22-fix02-mode4-handover-seq1-denials-root-mismatch-admit', 'nonterm', True)]
+RESULT: CONFIRMED -- 0 structured Mode 4 vectors carry an illegal vout 1 (seq==1 or continuation, nonterm/handover/EOL); only 1 raw-hex vector(s) pin the D22-FIX-02 vout-1 rule

@@ -1,0 +1,12 @@
+(a) §6 key paths checked: 86, missing: 0 []
+(b) digest bindings hold: 10/10
+(c) chain_patch: 6 patches, RFC 7396 == §6 prose on 6, null members in patches: 0 []
+    synthetic nested-null patch {'a':{'x':{'y':null,'z':1}}} onto {}: RFC7396={'a': {'x': {'z': 1}}} prose={'a': {'x': {'z': 1}}}
+(d) trace-02 branch expected_verdict: ['ADMIT_WARD', 'ADMIT_WARD']
+(e) trace-02.trusted_origin_issuer_pins=['id/civil-registry'] (origin verification of steps 5,7; §2 default `[]` = none trusted)
+(e) trace-04.trusted_origin_issuer_pins=['id/agent-registry'] (origin verification of steps 1-4; §2 default `[]` = none trusted)
+(e) trace-04.steps[].grant_ref=['ward_grant_valid', 'ward_grant_valid', 'ward_grant_downgraded', 'ward_grant_valid'] (selects the grant; never mentioned in §6.4)
+(e) trace-02.initial_guardian_1_disclosure -> initial_guardian_disclosures slot key not stated (vector name implies "1")
+(e) trace-02.majority_disclosure{commitment_hex,majority_obj,salt_hex} -> OriginBundle{opened_majority_unix, majority_salt_hex} mapping not stated
+(e) guardian disclosures carry members outside RUNNERS §3.1 shape {salt_hex, name_pin?}: trace-02 ['commitment_hex'], trace-04 ['commitment_hex']
+RESULT: CONFIRMED §6 paths/digests/patches/pinning hold, but 6 trace-step inputs are needed yet unnamed by §6 (incl. trusted_origin_issuer_pins in trace-02/04)

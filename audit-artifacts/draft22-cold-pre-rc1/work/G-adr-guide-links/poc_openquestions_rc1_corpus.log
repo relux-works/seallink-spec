@@ -1,0 +1,3 @@
+OPEN-QUESTIONS.md:21: corpus lists only conformance/schemas/chainview.schema.json: True; mentions independent-verification.schema.json: False; mentions normative_content_sha256: False
+CONFORMANCE.md:64: 41-file corpus with both conformance schemas: True; CONFORMANCE.md:66: dual digests over 41 files
+RESULT: CONFIRMED OPEN-QUESTIONS.md:21 describes a 40-file corpus and single-digest gate; CONFORMANCE.md:64/66 define 41 files + dual digests

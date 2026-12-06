@@ -1,0 +1,7 @@
+SPEC-01-wire-and-crypto.md:63 ed25519 key encoding: '... NOT one of the 8 small-order points (including the identity point; rejected with `WIRE_KEY`)'
+SPEC-01-wire-and-crypto.md:240 'Any invalid curve point or forbidden key refuses WIRE_KEY'
+RUNNERS.md:272 - `ed25519_speccheck[]`: cofactorless RFC 8032 Ed25519 edge vectors (`id = "ed25519_speccheck#<item.id>"`, `verdict = "PASS"` or `"REFUSE"` / `"WIRE_SIGNATURE"`).
+vector ed25519_speccheck#ed25519-small-order-identity-pk: pubkey_hex=0100000000000000000000000000000000000000000000000000000000000000 decodes to (x,y)=(0, 1) (identity point: True); expected_valid=False; expected_refusal=<absent>
+vector negative_signaturesets#sigset-ed25519-small-order-pk: same pk=True, expected_refusal=WIRE_KEY
+canonical rows: {"id": "ed25519_speccheck#ed25519-small-order-identity-pk", "ok": true, "refusal_code": "WIRE_SIGNATURE", "suite": "wire-jcs-and-hashes.json", "verdict": "REFUSE"} / {"id": "negative_signaturesets#sigset-ed25519-small-order-pk", "ok": true, "refusal_code": "WIRE_KEY", "suite": "wire-jcs-and-hashes.json", "verdict": "REFUSE"}
+RESULT: CONFIRMED identity-point Ed25519 pk: SPEC-01:63 + negative_signaturesets -> WIRE_KEY, but RUNNERS:272 + canonical row ed25519_speccheck#ed25519-small-order-identity-pk -> WIRE_SIGNATURE (code not carried by the vector)

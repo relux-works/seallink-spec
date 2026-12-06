@@ -1,0 +1,16 @@
+suite order source: vectors/RUNNERS.md:378-387
+  constraints-and-schemas.json                     68 rows
+  ledger-scripts-and-opreturn.json                100 rows
+  refusal-coverage-matrix.json                     90 rows
+  security-conformance.json                      2715 rows
+  trace-01-mail-offline-revoke.json                 4 rows
+  trace-02-guardian-succession-assent.json          8 rows
+  trace-03-delegation-pool-single-use.json          9 rows
+  trace-04-agent-guardian-intake.json               4 rows
+  wire-jcs-and-hashes.json                        150 rows
+section bookkeeping: {"constraints-and-schemas.json": {"top_undocumented": []}, "ledger-scripts-and-opreturn.json": {"nested_undocumented": [], "top_undocumented": []}, "wire-jcs-and-hashes.json": {"alp_documented_absent": ["rfc9162_consistency_proofs"], "alp_unlisted_no_row": ["rules"], "top_undocumented": []}}
+assumptions: 0 []
+row provenance classes: {'runners-literal': 164, 'vector:expected_refusal': 167, 'vector:expected=true': 14, 'vector:expected=false': 16, 'vector:expected_verdict+expected_refusal': 1936, 'vector:expected_verdict': 779, 'vector:steps[0].expected_verdict': 2, 'vector:steps[1].expected_verdict': 2, 'RUNNERS': 1, 'vector:steps[3].expected_verdict': 2, 'vector:assent_verdicts[0].expected_verdict': 1, 'vector:assent_verdicts[1].expected_verdict': 1, 'vector:assent_verdicts[2].expected_verdict': 1, 'vector:co_tenant_same_role_contract.expected_verdict': 1, 'vector:branch_a.expected_verdict': 1, 'vector:branch_a.expected_cancelled_b2_refusal': 1, 'vector:branch_b.expected_verdict': 1, 'vector:branch_b.expected_superseded_b1_refusal': 1, 'vector:step_a.expected_verdict': 1, 'vector:step_b.expected_verdict_after_restart': 1, 'vector:step_c_confirmed_execute.expected_verdict': 1, 'vector:step_d_unauthenticated_replay_rejected.expected_verdict': 1, 'vector:step_e_authenticated_replay_same_invocation_id.expected_verdict': 1, 'vector:step_f_new_nonce_replay.expected_verdict': 1, 'vector:atomic_quota_rollback.expected_verdict': 1, 'vector:first_observation_refusal': 1, 'vector:subsequent_request_refusal': 1, 'vector:steps[2].expected_verdict': 1, 'vector:expected=VALID;': 5, 'vector:expected_valid=true': 11, 'vector:expected_valid=false': 31}
+derived rows: 3148
+derived sha256: d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc
+written: /home/agent/seallink-spec-d22-cold-850ae70a/audit-artifacts/draft22-cold-pre-rc1/work/A-ndjson-cleanroom/derived.ndjson

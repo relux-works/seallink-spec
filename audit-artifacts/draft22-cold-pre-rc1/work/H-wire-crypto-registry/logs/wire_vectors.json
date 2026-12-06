@@ -1,0 +1,1987 @@
+{
+ "canonical_diff": [],
+ "not_derived": [
+  "artifact_and_log_primitives.artifact_target_ids#target-id-fsverity-empty",
+  "artifact_and_log_primitives.artifact_target_ids#target-id-sha256",
+  "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz1-n0",
+  "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz16-n12345",
+  "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz2-n0",
+  "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz32-nmax",
+  "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz64-cid9",
+  "artifact_and_log_primitives.auxpow_expected_index_goldens#auxpow-idx-msz8-n0",
+  "artifact_and_log_primitives.auxpow_parent_is_auxpow_reject#0",
+  "artifact_and_log_primitives.fsverity_sha256_linux#fsverity-13b",
+  "artifact_and_log_primitives.fsverity_sha256_linux#fsverity-4196b-2blocks",
+  "artifact_and_log_primitives.fsverity_sha256_linux#fsverity-524289b-3levels",
+  "artifact_and_log_primitives.fsverity_sha256_linux#fsverity-empty",
+  "artifact_and_log_primitives.loc_type_frames#loc-0x00-none",
+  "artifact_and_log_primitives.loc_type_frames#loc-0x01-content_sha256",
+  "artifact_and_log_primitives.loc_type_frames#loc-0x02-bt_v2",
+  "artifact_and_log_primitives.loc_type_frames#loc-0x03-ipfs_cidv1_dag_pb",
+  "artifact_and_log_primitives.loc_type_frames#loc-0x04-bt_v2_private",
+  "artifact_and_log_primitives.loc_type_frames#loc-0x05-nostr_event_id",
+  "artifact_and_log_primitives.log_entry_digests#entry_0x01",
+  "artifact_and_log_primitives.log_entry_digests#entry_0x02",
+  "artifact_and_log_primitives.log_entry_digests#entry_0x03",
+  "artifact_and_log_primitives.log_id_golden#0",
+  "artifact_and_log_primitives.log_id_with_predecessor#0",
+  "artifact_and_log_primitives.pii_disclosure_golden#0",
+  "artifact_and_log_primitives.rfc9162_checkpoints_tree#0",
+  "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d16-auth",
+  "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d16-empty",
+  "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d16-slot-collision-tiebreak",
+  "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d20-certs",
+  "artifact_and_log_primitives.salted_set_merkle_construction#sparse-set-d34-members-gt-2pow32",
+  "artifact_and_log_primitives.smt256_fixed_depth#0",
+  "artifact_and_log_primitives.smt256_multi_leaf#0"
+ ],
+ "rfc9162": {
+  "eq-size-3-empty-pass": {
+   "A_rfc9162": true,
+   "B_spec05_literal": true,
+   "expected_valid": true
+  },
+  "len-gt-64-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "m-eq-n-nonempty-proof-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "m-eq-n-wrong-root-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "m-gt-n-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "m-zero-non-empty-hashes-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "m-zero-non-empty-root-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "m-zero-second-zero-wrong-root-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "non-pow2-3-in-5-pass": {
+   "A_rfc9162": true,
+   "B_spec05_literal": false,
+   "expected_valid": true
+  },
+  "non-pow2-5-in-7-pass": {
+   "A_rfc9162": true,
+   "B_spec05_literal": false,
+   "expected_valid": true
+  },
+  "non-pow2-6-in-9-pass": {
+   "A_rfc9162": true,
+   "B_spec05_literal": false,
+   "expected_valid": true
+  },
+  "nonempty-missing-hashes-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "pow2-2-in-5-pass": {
+   "A_rfc9162": true,
+   "B_spec05_literal": false,
+   "expected_valid": true
+  },
+  "tampered-hash-5-in-7-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  },
+  "trailing-hash-refuse": {
+   "A_rfc9162": false,
+   "B_spec05_literal": false,
+   "expected_valid": false
+  }
+ },
+ "rows": [
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "jcs_positive#jcs-utf16-key-order",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "jcs_positive#jcs-multiline-lf-allowed",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "jcs_positive#jcs-typed-card-role-lf-allowed",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "jcs_positive#jcs-max-integers",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "jcs_positive#jcs-depth-16-allowed",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "step 2b depth",
+   "exp_code": "WIRE_SIZE",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-depth-17",
+   "match": true,
+   "refusal_code": "WIRE_SIZE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 2b depth",
+   "exp_code": "WIRE_SIZE",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-depth-1000-iterative",
+   "match": true,
+   "refusal_code": "WIRE_SIZE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "BOM",
+   "exp_code": "WIRE_JSON",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-utf8-bom",
+   "match": true,
+   "refusal_code": "WIRE_JSON",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "trailing bytes",
+   "exp_code": "WIRE_JSON",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-trailing-space",
+   "match": true,
+   "refusal_code": "WIRE_JSON",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "first byte",
+   "exp_code": "WIRE_JSON",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-array-root",
+   "match": true,
+   "refusal_code": "WIRE_JSON",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_DUPLICATE",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-duplicate-key",
+   "match": true,
+   "refusal_code": "WIRE_DUPLICATE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_VALUE",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-null-value",
+   "match": true,
+   "refusal_code": "WIRE_VALUE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_VALUE",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-null-precedes-control-string",
+   "match": true,
+   "refusal_code": "WIRE_VALUE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-float-number",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-trailing-dot-number",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-leading-dot-number",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-neg-leading-dot-number",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-plus-prefix-number",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-incomplete-exp-number",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-leading-zero-number",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-negative-number",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-uint53-overflow",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_NUMBER",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-huge-5000-digit-int",
+   "match": true,
+   "refusal_code": "WIRE_NUMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "unexpected char 'N' at 5",
+   "exp_code": "WIRE_JSON",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-nan-constant",
+   "match": true,
+   "refusal_code": "WIRE_JSON",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "unexpected char 'I' at 5",
+   "exp_code": "WIRE_JSON",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-infinity-constant",
+   "match": true,
+   "refusal_code": "WIRE_JSON",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "expected , or } at 6",
+   "exp_code": "WIRE_JSON",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-arabic-digit-number",
+   "match": true,
+   "refusal_code": "WIRE_JSON",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-del-char",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-c1-control",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-lf-in-non-multiline",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-lf-in-untyped-terms-text",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 5",
+   "exp_code": "WIRE_NOT_CANONICAL",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-unsorted-keys",
+   "match": true,
+   "refusal_code": "WIRE_NOT_CANONICAL",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 5",
+   "exp_code": "WIRE_NOT_CANONICAL",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-pretty-whitespace",
+   "match": true,
+   "refusal_code": "WIRE_NOT_CANONICAL",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-nonchar-ufdd0",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-nonchar-ufdef",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-nonchar-ufffe",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-nonchar-uffff",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-nonchar-u1fffe",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 3/4",
+   "exp_code": "WIRE_STRING",
+   "exp_verdict": "REFUSE",
+   "id": "jcs_negative#neg-nonchar-u10ffff",
+   "match": true,
+   "refusal_code": "WIRE_STRING",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "jcs_html_escaping_goldens#jcs-no-html-escape-and-nfc",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "clause_commitment#0",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "claim_obj_golden#0",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "specB=True",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "rfc9162_consistency_proofs#eq-size-3-empty-pass",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "rfc9162_consistency_proofs#pow2-2-in-5-pass",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "rfc9162_consistency_proofs#non-pow2-3-in-5-pass",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "rfc9162_consistency_proofs#non-pow2-5-in-7-pass",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "rfc9162_consistency_proofs#non-pow2-6-in-9-pass",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#m-zero-non-empty-root-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#m-zero-non-empty-hashes-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#m-zero-second-zero-wrong-root-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#m-gt-n-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#m-eq-n-wrong-root-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#m-eq-n-nonempty-proof-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#nonempty-missing-hashes-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#trailing-hash-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#len-gt-64-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "specB=False",
+   "exp_code": "CHAIN_FRAME_INVALID",
+   "exp_verdict": "REFUSE",
+   "id": "rfc9162_consistency_proofs#tampered-hash-5-in-7-refuse",
+   "match": true,
+   "refusal_code": "CHAIN_FRAME_INVALID",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "three_hashes_and_signatureset#2of3_ab",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "three_hashes_and_signatureset#2of3_ac",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "policy bounds/order at ['signatures', 'policy']",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-5-of-2",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "sigs order/dup",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-duplicate-pk",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "sigs order/dup",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-unsorted-sigs",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 8 schema",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-explicit-bip340-alg",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "bad signature",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-tampered-sig",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "bad signature",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-p256-high-s",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "Ed25519Pubkey64 at ['signatures', 'policy', 'pks', 0]",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-ed25519-small-order-pk",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 8 schema",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-ed25519-forbidden-on-grant",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 8 schema",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-p256-forbidden-on-grant",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "bad signature",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-ed25519-tampered-sig",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "threshold",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-short-sigs",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "policy bounds/order at ['signatures', 'policy']",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-unsorted-policy-pks",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "pk not in policy",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "negative_signaturesets#sigset-pk-not-in-policy",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "device_signature_algorithms#owner_command_ed25519",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "device_signature_algorithms#owner_command_fido2_eddsa",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "step 9a",
+   "exp_code": "ACTION_UNSUPPORTED",
+   "exp_verdict": "REFUSE",
+   "id": "(extra) core-only gate owner_command_fido2_eddsa",
+   "match": true,
+   "refusal_code": "ACTION_UNSUPPORTED",
+   "suite": "derived",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "device_signature_algorithms#owner_command_fido2_es256",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "step 9a",
+   "exp_code": "ACTION_UNSUPPORTED",
+   "exp_verdict": "REFUSE",
+   "id": "(extra) core-only gate owner_command_fido2_es256",
+   "match": true,
+   "refusal_code": "ACTION_UNSUPPORTED",
+   "suite": "derived",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "device_signature_algorithms#owner_command_p256_low_s",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "device_signature_algorithms#owner_command_ssh_ed25519",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "ed25519_speccheck#ed25519-valid",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "ed25519_speccheck#ed25519-small-order-identity-pk",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "ed25519_speccheck#ed25519-small-order-R-identity",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "ed25519_speccheck#ed25519-small-order-R-order8",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "ed25519_speccheck#ed25519-noncanonical-s-eq-L",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "ed25519_speccheck#ed25519-wrong-msg",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "sig",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "fido2_wire_checks#cbor-depth-16-admit",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "CBOR depth",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-depth-17-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "sig",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "fido2_wire_checks#cbor-tag-plus-container-depth-16-admit",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "CBOR depth",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-tag-plus-container-depth-17-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "CBOR indefinite",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-indefinite-bytes-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "CBOR indefinite",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-indefinite-array-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "CBOR indefinite",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-indefinite-map-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "CBOR non-shortest",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-noncanonical-int-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "CBOR trunc",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-ai27-truncated-7b-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "CBOR non-canonical float",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-noncanonical-float-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "CBOR unsorted keys",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#cbor-unsorted-map-keys-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "sig",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "fido2_wire_checks#cbor-canonical-map-admit",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "sig",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "fido2_wire_checks#clientdata-valid-admit",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "sig",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "fido2_wire_checks#clientdata-depth-16-admit",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "clientDataJSON depth",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#clientdata-depth-17-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "clientDataJSON unsafe integer",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#clientdata-unsafe-int-2p53-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "clientDataJSON unpaired surrogate",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#clientdata-unpaired-surrogate-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "clientDataJSON duplicate key",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#clientdata-duplicate-key-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "crossOrigin",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#clientdata-cross-origin-true-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "topOrigin",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#clientdata-top-origin-present-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "clientDataJSON BOM",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "fido2_wire_checks#clientdata-bom-prefix-refuse",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "journal_commit_vectors#init",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "wire=('PASS', 'seallink-journal-entry/1', '')",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "journal_commit_vectors#step-1-closure",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "wire=('PASS', 'seallink-journal-entry/1', '')",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "journal_commit_vectors#step-2-nonce",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "Good \"seallink-v1\" signature for vec@test.invalid with ED25519 key SHA256:irW3dq/jSLtQNZpJyqCYLg7NBWOhjF3OVZB/Y033DLM",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "artifact_and_log_primitives.sshsig_real_keygen#0",
+   "match": true,
+   "refusal_code": "",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#0",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#1",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#2",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#3",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#4",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#5",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#6",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#7",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_KEY",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.x25519_low_order_rejects#8",
+   "match": true,
+   "refusal_code": "WIRE_KEY",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "WIRE_SIGNATURE",
+   "exp_verdict": "REFUSE",
+   "id": "artifact_and_log_primitives.ed25519_mixed_order_R_reject#0",
+   "match": true,
+   "refusal_code": "WIRE_SIGNATURE",
+   "suite": "wire-jcs-and-hashes.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-missing-txindex",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-missing-in-ibd",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-missing-node-reachable",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-missing-best-header-height",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-missing-clock-watermark",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-missing-observation-bracket",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-invalid-network-testnet",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-nonhex-output-spk",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-nondict-observation-bracket",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-nondict-rebracket-tip",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-healthy-peer-missing-hash-at-tip",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-confirmed-tx-missing-block-hash",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-name-update-nonhex-output-script",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-tx-nonlist-inputs",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-tx-bad-sequence-str",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-tx-odd-witness-hex",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "CHAIN_UNHEALTHY",
+   "exp_verdict": "REFUSE",
+   "id": "negative_chainview_schema_fixtures#chainview-tx-nonhex-prevout-spk",
+   "match": true,
+   "refusal_code": "CHAIN_UNHEALTHY",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "quorum effect_grant",
+   "exp_code": "WIRE_INTEGER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_guardian_consistency_fixtures#orig-quorum-num-gt-den",
+   "match": true,
+   "refusal_code": "WIRE_INTEGER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "quorum contract_assent",
+   "exp_code": "WIRE_INTEGER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_guardian_consistency_fixtures#orig-quorum-min-gt-revision-size",
+   "match": true,
+   "refusal_code": "WIRE_INTEGER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "non-monotonic",
+   "exp_code": "WIRE_INTEGER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_guardian_consistency_fixtures#orig-quorum-non-monotonic",
+   "match": true,
+   "refusal_code": "WIRE_INTEGER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "slots",
+   "exp_code": "WIRE_INTEGER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_guardian_consistency_fixtures#orig-duplicate-slot-number",
+   "match": true,
+   "refusal_code": "WIRE_INTEGER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "slots",
+   "exp_code": "WIRE_INTEGER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_guardian_consistency_fixtures#orig-slots-length-mismatch",
+   "match": true,
+   "refusal_code": "WIRE_INTEGER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "key overlap",
+   "exp_code": "ORIGIN_UNVERIFIED",
+   "exp_verdict": "REFUSE",
+   "id": "negative_guardian_consistency_fixtures#orig-disposer-equals-arbiter",
+   "match": true,
+   "refusal_code": "ORIGIN_UNVERIFIED",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "duplicate outpoints",
+   "exp_code": "ORIGIN_UNVERIFIED",
+   "exp_verdict": "REFUSE",
+   "id": "negative_guardian_consistency_fixtures#orig-duplicate-vacant-utxo",
+   "match": true,
+   "refusal_code": "ORIGIN_UNVERIFIED",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "retain_* after disposer/arbiter rotation",
+   "exp_code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "exp_verdict": "REFUSE",
+   "id": "negative_guardian_consistency_fixtures#orig-disposer-rotation-forbids-retain-active",
+   "match": true,
+   "refusal_code": "CHAIN_SCRIPT_UNSUPPORTED",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 8 schema (full pipeline)",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#grant-neither-issuer-nor-parent",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 8 schema (full pipeline)",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#grant-both-issuer-and-parent",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 8 schema (full pipeline)",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#grant-executor-ref-with-quota",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 8 schema (full pipeline)",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#grant-populated-extensions",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "step 8 schema (full pipeline)",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#log-fraud-bare-cp-next-raw-hex-without-cp-prev",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "schema pointer only",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#tea-missing-seq-terminal-root-log-id",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "schema pointer only",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#trusted-origin-issuer-pin-extra-owner-policy",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "schema pointer only",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#log-ctx-smuggled-trusted-epoch-anchor",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "schema pointer only",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#actor-registration-pin-extra-owner-policy",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "schema pointer only",
+   "exp_code": "WIRE_MEMBER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_schema_fixtures#name-history-cursor-missing-entries-seen",
+   "match": true,
+   "refusal_code": "WIRE_MEMBER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "window_only > 12",
+   "exp_code": "WIRE_INTEGER",
+   "exp_verdict": "REFUSE",
+   "id": "negative_semantic_fixtures#grant-window-only-exceeds-12-blocks",
+   "match": true,
+   "refusal_code": "WIRE_INTEGER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "unsorted in/not_in",
+   "exp_code": "WIRE_CONSTRAINT",
+   "exp_verdict": "REFUSE",
+   "id": "negative_semantic_fixtures#grant-unsorted-in-predicate",
+   "match": true,
+   "refusal_code": "WIRE_CONSTRAINT",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "Step 11c",
+   "exp_code": "GRANT_TEXT_FORBIDDEN",
+   "exp_verdict": "REFUSE",
+   "id": "negative_semantic_fixtures#grant-terms-text-on-mechanical-mail",
+   "match": true,
+   "refusal_code": "GRANT_TEXT_FORBIDDEN",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_matches#eq-str-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "FAIL",
+   "id": "predicate_matches#eq-str-fail",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "FAIL"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_matches#in-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "FAIL",
+   "id": "predicate_matches#in-fail",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "FAIL"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_matches#not-in-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "FAIL",
+   "id": "predicate_matches#not-in-fail",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "FAIL"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_matches#prefix-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "FAIL",
+   "id": "predicate_matches#prefix-fail",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "FAIL"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_matches#suffix-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "FAIL",
+   "id": "predicate_matches#suffix-fail",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "FAIL"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_matches#range-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "FAIL",
+   "id": "predicate_matches#range-fail",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "FAIL"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_matches#hash-eq-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "FAIL",
+   "id": "predicate_matches#hash-eq-literal-hex-fail",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "FAIL"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "FAIL",
+   "id": "predicate_matches#hash-eq-fail",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "FAIL"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_narrowing#in-to-eq-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "GRANT_CHILD_WIDER",
+   "exp_verdict": "REFUSE",
+   "id": "predicate_narrowing#eq-to-singleton-in-conservative-fail",
+   "match": true,
+   "refusal_code": "GRANT_CHILD_WIDER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_narrowing#not-in-to-superset-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_narrowing#not-in-to-disjoint-in-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "GRANT_CHILD_WIDER",
+   "exp_verdict": "REFUSE",
+   "id": "predicate_narrowing#not-in-to-overlapping-in-fail",
+   "match": true,
+   "refusal_code": "GRANT_CHILD_WIDER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_narrowing#prefix-narrow-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "GRANT_CHILD_WIDER",
+   "exp_verdict": "REFUSE",
+   "id": "predicate_narrowing#prefix-widen-fail",
+   "match": true,
+   "refusal_code": "GRANT_CHILD_WIDER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_narrowing#suffix-narrow-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_narrowing#range-narrow-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "GRANT_CHILD_WIDER",
+   "exp_verdict": "REFUSE",
+   "id": "predicate_narrowing#range-widen-fail",
+   "match": true,
+   "refusal_code": "GRANT_CHILD_WIDER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "",
+   "exp_verdict": "PASS",
+   "id": "predicate_narrowing#hash-eq-same-ok",
+   "match": true,
+   "refusal_code": "",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "PASS"
+  },
+  {
+   "detail": "",
+   "exp_code": "GRANT_CHILD_WIDER",
+   "exp_verdict": "REFUSE",
+   "id": "predicate_narrowing#hash-eq-diff-fail",
+   "match": true,
+   "refusal_code": "GRANT_CHILD_WIDER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "GRANT_CHILD_WIDER",
+   "exp_verdict": "REFUSE",
+   "id": "predicate_narrowing#eq-diff-value-fail",
+   "match": true,
+   "refusal_code": "GRANT_CHILD_WIDER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "GRANT_CHILD_WIDER",
+   "exp_verdict": "REFUSE",
+   "id": "predicate_narrowing#eq-int-vs-bool-type-fail",
+   "match": true,
+   "refusal_code": "GRANT_CHILD_WIDER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  },
+  {
+   "detail": "",
+   "exp_code": "GRANT_CHILD_WIDER",
+   "exp_verdict": "REFUSE",
+   "id": "predicate_narrowing#prefix-cannot-narrow-eq-fail",
+   "match": true,
+   "refusal_code": "GRANT_CHILD_WIDER",
+   "suite": "constraints-and-schemas.json",
+   "verdict": "REFUSE"
+  }
+ ]
+}

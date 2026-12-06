@@ -1,0 +1,19 @@
+OK     embedded golden envelopes: JCS + object_id + signing_digest + content_addr (SPEC-01 SL-WIRE-006/011) -- 75/75 ok
+OK     clause_commitment#0 (SPEC-01:141 commit) 
+OK     claim_obj_golden#0 (JCS + SHA256) 
+OK     journal_commit_vectors#init + steps (SPEC-06 §6 / RUNNERS §2.2) 
+OK     x25519_low_order_rejects (SPEC-01:68 -> all 9 refuse WIRE_KEY) -- 9/9 rejected
+OK     log_entry_digests#entry_0x01..03 (SPEC-05:179) 
+OK     log_id_golden#0 (SPEC-05:153 compute_log_id) 
+OK     log_id_with_predecessor#0 (SPEC-05:153 compute_log_id) 
+OK     artifact_target_ids[] (SPEC-05:234, params excluded) -- 2 items
+OK     pii_disclosure_golden#0 (SPEC-07:57) 
+OK     auxpow_expected_index_goldens[] (PROFILE-artifact §3.2 LCG) -- 6/6
+OK     rfc9162_consistency_proofs[] via rfc (15 vectors) -- 15/15 match expected_valid; mismatches=[]
+FAIL   rfc9162_consistency_proofs[] via spec_literal (15 vectors) -- 11/15 match expected_valid; mismatches=[('pow2-2-in-5-pass', 'exp', True, 'got', False), ('non-pow2-3-in-5-pass', 'exp', True, 'got', False), ('non-pow2-5-in-7-pass', 'exp', True, 'got', False), ('non-pow2-6-in-9-pass', 'exp', True, 'got', False)]
+OK     rfc9162_checkpoints_tree#0: MTH(3/4/5), empty_root, inclusion idx2-in-5, peaks_3 (SPEC-05:185) -- mth=True empty=True inclusion=True peaks=True
+OK     rfc9162_checkpoints_tree.consistency_3_in_5 (mth_3 -> mth_5) via rfc -- verified=True
+FAIL   rfc9162_checkpoints_tree.consistency_3_in_5 (mth_3 -> mth_5) via spec_literal -- verified=False
+OK     merkle_batch_0x02 root/proof-0..4/negative (SPEC-02 §5.3) -- root=True proofs=True negative_rejected=True
+OK     cast_to_bool_checks (consensus CastToBool) -- 9/9
+OK     bip68_csv_golden CScriptNum push (SPEC-02:86) and presence in witnessScript -- 7/7

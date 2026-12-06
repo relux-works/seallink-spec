@@ -1,0 +1,122 @@
+[
+ [
+  "sha256(payload||LF) == published",
+  true,
+  "4dda6b712715e737680d9a0ecb08c3ac8eea88f7554ec05796adad97d817c3b6"
+ ],
+ [
+  "payload is Restricted-JCS of itself (sorted compact)",
+  true,
+  ""
+ ],
+ [
+  "\u00a74.1 says 11 fields; template has 11; golden has 11",
+  true,
+  "canonical_ndjson_sha256,language,live_traces_sha256,normative_content_sha256,normative_tree_sha256,repo_commit,status,tag,toolchain,total_cases,vectors_tree_sha256"
+ ],
+ [
+  "ssh-keygen -Y verify golden",
+  true,
+  "Good \"seallink-rc-attestation-v1\" signature for example-go@test.invalid with ED25519 key SHA256:IWZiVf0dwnkNzlgDcWWGEN2jI3ftwvqJrnRuqarAHV0"
+ ],
+ [
+  "negative: payload without trailing LF fails",
+  true,
+  "Could not verify signature.\nSignature verification failed: incorrect signature"
+ ],
+ [
+  "negative: flipped digit fails",
+  true,
+  "Could not verify signature.\nSignature verification failed: incorrect signature"
+ ],
+ [
+  "negative: wrong namespace fails",
+  true,
+  "Could not verify signature.\nCouldn't verify signature: namespace does not match"
+ ],
+ [
+  "negative: wrong principal fails",
+  true,
+  "Could not verify signature."
+ ],
+ [
+  "SSHSIG magic/version/key/namespace/hash",
+  true,
+  "ns=seallink-rc-attestation-v1 hash=sha512 key=1683c2b745e58e641d63af35e7698492a4c9d2f3c93c30dc46f83bd01e1bcf78"
+ ],
+ [
+  "every signed payload field has a schema home",
+  true,
+  "{\"canonical_ndjson_sha256\": \"implementation\", \"language\": \"implementation\", \"live_traces_sha256\": \"manifest\", \"normative_content_sha256\": \"manifest\", \"normative_tree_sha256\": \"manifest\", \"repo_commit\": \"implementation\", \"status\": \"implementation\", \"tag\": \"manifest\", \"toolchain\": \"implementation\", \"total_cases\": \"implementation\", \"vectors_tree_sha256\": \"manifest\"}"
+ ],
+ [
+  "golden field 'canonical_ndjson_sha256' valid under implementation schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'language' valid under implementation schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'live_traces_sha256' valid under manifest schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'normative_content_sha256' valid under manifest schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'normative_tree_sha256' valid under manifest schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'repo_commit' valid under implementation schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'status' valid under implementation schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'tag' valid under manifest schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'toolchain' valid under implementation schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'total_cases' valid under implementation schema def",
+  true,
+  ""
+ ],
+ [
+  "golden field 'vectors_tree_sha256' valid under manifest schema def",
+  true,
+  ""
+ ],
+ [
+  "ImplementerAttestation non-payload fields are exactly {attestation_principal, attestation_sig}",
+  true,
+  "['attestation_principal', 'attestation_sig']"
+ ],
+ [
+  "schema `language` is an enum {go,rust} (\u00a74.1 template says <go|rust>)",
+  false,
+  "{\"type\": \"string\", \"minLength\": 1, \"maxLength\": 32, \"pattern\": \"^[a-z][a-z0-9_-]{0,31}$\", \"not\": {\"pattern\": \"\\n\"}}"
+ ],
+ [
+  "schema forces distinct languages / both go+rust present",
+  false,
+  "{\"type\": \"array\", \"minItems\": 2, \"maxItems\": 16, \"items\": {\"$ref\": \"#/$defs/ImplementerAttestation\"}}"
+ ]
+]

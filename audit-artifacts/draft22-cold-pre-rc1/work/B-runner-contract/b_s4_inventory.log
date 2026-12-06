@@ -1,0 +1,41 @@
+runner names: {"matrix": {"branches_minus_enum": [], "enum_minus_branches": [], "enum_minus_md": [], "md": 15, "md_minus_enum": [], "md_minus_vectors": [], "schema_branches": 15, "schema_enum": 15, "vectors": 15, "vectors_minus_md": []}, "section_counts": {"4.1": {"claimed": 4, "rows": 4}, "4.2": {"claimed": 10, "rows": 10}, "4.3": {"claimed": 3, "rows": 3}, "4.4": {"claimed": 6, "rows": 6}, "4.5": {"claimed": 7, "rows": 7}, "4.6": {"claimed": 15, "rows": 15}}, "security": {"branches_minus_enum": [], "enum_minus_branches": [], "enum_minus_md": [], "md": 43, "md_minus_enum": [], "md_minus_vectors": [], "schema_branches": 43, "schema_enum": 43, "vectors": 43, "vectors_minus_md": []}}
+totals: {"phantom_documented_rejected_by_schema": 66, "phantom_documented_unused_in_suite": 243}
+matrix artifact_ticket line 235 {"phantom_documented_rejected_by_schema": ["origin_bundle", "origin_bundles_by_oid"]}
+matrix assent line 220 {"phantom_documented_rejected_by_schema": ["contract_anchor_txid"]}
+matrix auth_challenge line 211 {"phantom_documented_rejected_by_schema": ["expected_channel_binding", "expected_registration"]}
+matrix bearer_session line 253 {"phantom_documented_rejected_by_schema": ["disclosed_clauses", "expect_zero_writes", "framework_contract_env", "origin_bundle", "origin_bundles_by_oid"]}
+matrix credential line 230 {"phantom_documented_rejected_by_schema": ["expected_log_id", "heartbeat_max_blocks", "issuer_origin_bundle", "operator_min_depth", "pinned_network", "supported_kinds", "trusted_origin_issuer_pins", "withdrawal_doc"]}
+matrix invocation line 242 {"phantom_documented_rejected_by_schema": ["actual_quota_usage", "expect_zero_closures", "expect_zero_writes", "external_witness", "raw_message_hex", "require_observation_bracket", "write_race", "write_token"]}
+matrix log_checkpoint line 233 {"phantom_documented_rejected_by_schema": ["expect_closure_written", "expect_journal_writes", "expect_log_head_txid", "is_head", "max_total_0x14_steps", "operator_min_depth", "origin_bundle", "predecessor_chain", "predecessor_terminal_checkpoint", "replay_restart_check"]}
+matrix migration line 255 {"phantom_documented_rejected_by_schema": ["dest_accept_stmt", "expect_zero_writes", "holder_assent", "operator_min_depth", "origin_bundle", "origin_bundles_by_oid", "trusted_origin_issuer_pins"]}
+matrix notary_act line 231 {"phantom_documented_rejected_by_schema": ["allowed_notaries", "contract_obj", "expected_child_binding", "expected_log_id", "expected_notary_name", "heartbeat_max_blocks", "operator_min_depth", "origin_bundle", "trusted_origin_issuer_pins"]}
+matrix origin_status line 219 {"phantom_documented_rejected_by_schema": ["at_height", "at_time", "expect_active_name", "expect_emancipated_by_majority", "expect_rebind_outcome", "expect_recovery_burned", "expect_recovery_outcome", "expect_slot_states", "historical_existence_only", "journal", "max_automaton_steps", "operator_min_depth", "origin_bundles_by_oid"]}
+matrix owner_command line 213 {"phantom_documented_rejected_by_schema": ["enabled_modules"]}
+documented never used in any suite:
+   raw_wire 188 ['max_bytes_override']
+   name_resolve 200 ['record_head']
+   issuer_role 201 ['journal', 'origin_bundle', 'origin_bundles_by_oid']
+   set_entry 202 ['expected_owner_policy', 'expected_registration', 'journal', 'manifests', 'origin_bundles_by_oid', 'required_depth']
+   cert_entry_proof 203 ['allowed_fido2_origins', 'device_proof', 'executor_cfg', 'expected_hosts', 'expected_rp_id', 'is_foreign_service', 'journal', 'manifests', 'origin_bundle', 'origin_bundles_by_oid', 'private_body_hex', 'private_body_salt_hex', 'trust_root_pin']
+   member_entry_proof 204 ['expected_owner_policy', 'expected_registration', 'manifests', 'origin_bundle', 'origin_bundles_by_oid', 'required_depth']
+   statement 205 ['executor_cfg', 'origin_bundles_by_oid']
+   auth_challenge 211 ['executor_cfg', 'expected_registration']
+   auth_upgrade 212 ['executor_cfg']
+   owner_command 213 ['allowed_fido2_origins', 'executor_cfg', 'expected_config_bytes', 'expected_hosts', 'origin_bundles_by_oid', 'paired_statement_device_proof']
+   contract_assents 221 ['assent_anchors', 'contract_anchor_txid', 'journal', 'origin_bundle']
+   verdict 223 ['journal']
+   credential 230 ['issuer_origin_bundle', 'trusted_epoch_anchor']
+   notary_act 231 ['expected_log_id', 'heartbeat_max_blocks', 'origin_bundles_by_oid']
+   release 232 ['expected_log_id', 'origin_bundle', 'origin_bundles_by_oid', 'trusted_epoch_anchor']
+   log_checkpoint 233 ['origin_bundle', 'origin_bundles_by_oid']
+   log_fraud 234 ['origin_bundle', 'origin_bundles_by_oid', 'post_fraud_log_ctx', 'post_fraud_release']
+   artifact_ticket 235 ['origin_bundle', 'origin_bundles_by_oid', 'trusted_epoch_anchor']
+   tier2_name_history 236 ['allow_unresolved_voluntary_rebind', 'expect_next_cursor']
+   invocation 242 ['expect_zero_closures', 'expect_zero_writes']
+   two_phase_commit 243 ['executed_resource_path', 'raw_body_hex', 'raw_brief_hex', 'raw_input_hex', 'raw_message_hex']
+   commit_edge 244 ['raw_brief_hex']
+   replay_journal_tamper 250 ['genesis', 'network', 'receipt_store']
+   journal_entry_wire 252 ['expect_exact_bytes']
+   bearer_session 253 ['executed_resource_path', 'framework_contract_env', 'framework_disclosed_clauses', 'origin_bundle', 'raw_brief_hex', 'raw_input_hex']
+   session_lifecycle 254 ['allowed_fido2_origins', 'expected_rp_id']
+ambiguous: {'notary_act': '`chain` appears only in the first alternative; treated as common'}

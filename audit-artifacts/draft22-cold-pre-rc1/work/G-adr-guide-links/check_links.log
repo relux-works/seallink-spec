@@ -1,0 +1,14 @@
+== Slice G check_links: every git-tracked *.md (SealLink v1.0.0-draft.22) ==
+files 75; links 425 (local 418, external 7, same-file anchors 6, with fragment 8, ref defs 0, html attrs 0, autolinks 0, own-repo absolute 1)
+external hosts: {'github.com': 3, 'seallink.org': 4}
+-- L1 BROKEN-PATH: 0
+-- L2 ESCAPES-REPO: 0
+-- L3 UNTRACKED: 0
+-- L4 BROKEN-ANCHOR: 0
+-- L5 LINE-ANCHOR-INTO-RENDERED-MD: 1
+   guides/GUIDE-01-custody-and-signers.md:40: (../decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md#L35) GitHub line anchor `#L35` into rendered Markdown `decisions/ADR-017-520-byte-name-value-budget-and-owner-policy-stability.md` (no heading slug; line 35 exists: '- **Costs / Accepted Limits:** Budget caps simultaneous inline roles at ~4–5 on Namecoin (')
+-- L6 BAD-LINE-ANCHOR: 0
+-- L7 BAD-JSON-POINTER: 0
+-- info I-OWNREPO: 1
+   conformance/p2a-regtest/README.md:3: (https://github.com/relux-works/seallink-spec/blob/b15a9cbb443f2a982e2e34e217626eda040d7d1a/OPEN-QUESTIONS.md#L17) absolute link into own repo (ref `b15a9cbb443f2a982e2e34e217626eda040d7d1a`), path `OPEN-QUESTIONS.md` exists in HEAD
+RESULT: CONFIRMED 1 broken local link(s) in 1 tracked Markdown file(s): L5=1

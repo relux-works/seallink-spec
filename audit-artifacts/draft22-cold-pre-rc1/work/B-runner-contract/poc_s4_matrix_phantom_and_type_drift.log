@@ -1,0 +1,20 @@
+T1 documented keys rejected by the closed MatrixCase branch of 'Both' runners: 66 keys / 11 runners
+   RUNNERS.md:235  artifact_ticket   2 rejected in matrix (used by security vectors: 0) e.g. ['origin_bundle', 'origin_bundles_by_oid']
+   RUNNERS.md:220  assent            1 rejected in matrix (used by security vectors: 1) e.g. ['contract_anchor_txid']
+   RUNNERS.md:211  auth_challenge    2 rejected in matrix (used by security vectors: 1) e.g. ['expected_channel_binding', 'expected_registration']
+   RUNNERS.md:253  bearer_session    5 rejected in matrix (used by security vectors: 3) e.g. ['disclosed_clauses', 'expect_zero_writes', 'framework_contract_env', 'origin_bundle']
+   RUNNERS.md:230  credential        8 rejected in matrix (used by security vectors: 7) e.g. ['expected_log_id', 'heartbeat_max_blocks', 'issuer_origin_bundle', 'operator_min_depth']
+   RUNNERS.md:242  invocation        8 rejected in matrix (used by security vectors: 6) e.g. ['actual_quota_usage', 'expect_zero_closures', 'expect_zero_writes', 'external_witness']
+   RUNNERS.md:233  log_checkpoint   10 rejected in matrix (used by security vectors: 9) e.g. ['expect_closure_written', 'expect_journal_writes', 'expect_log_head_txid', 'is_head']
+   RUNNERS.md:255  migration         7 rejected in matrix (used by security vectors: 7) e.g. ['dest_accept_stmt', 'expect_zero_writes', 'holder_assent', 'operator_min_depth']
+   RUNNERS.md:231  notary_act        9 rejected in matrix (used by security vectors: 7) e.g. ['allowed_notaries', 'contract_obj', 'expected_child_binding', 'expected_log_id']
+   RUNNERS.md:219  origin_status    13 rejected in matrix (used by security vectors: 13) e.g. ['at_height', 'at_time', 'expect_active_name', 'expect_emancipated_by_majority']
+   RUNNERS.md:213  owner_command     1 rejected in matrix (used by security vectors: 1) e.g. ['enabled_modules']
+T2 same-named inputs with divergent schema typing: 6
+   mode: matrix={"type": "string", "enum": ["stage", "activate"]} security={"type": "string", "minLength": 1} ; security vectors use ['activate', 'bogus', 'stage']
+   trusted_origin_issuer_pins: session_lifecycle={"type": "array", "items": {"oneOf": [{"$ref": "common.schema.json#/$defs/NameStr"}, {"$ref": "#/$defs/TrustedOriginIssuerPin"}]}} vs other runners items=$ref TrustedOriginIssuerPin
+   predecessor_chain: log_checkpoint top-level={"type": "array", "items": {"type": "object"}} (used by 50 vectors) vs LogCtx={"type": "array", "maxItems": 64, "items": {"$ref": "log.schema.json#/$defs/PredecessorTerminalCheckpoint"}} (used by 1)
+   initial_entries: journal_cas_fence={"type": "array", "items": {"type": "object"}} vs JournalSeed={"type": "array", "items": {"oneOf": [{"$ref": "invocation.schema.json#/$defs/JournalEntry
+   reorg_prev_checkpoint: matrix={"$ref": "log.schema.json#/$defs/LogCheckpoint"} security={"type": "object"}
+   reorg_prev_checkpoints_proof: matrix={"$ref": "log.schema.json#/$defs/CheckpointsInclusionProof"} security={"type": "object"}
+RESULT: CONFIRMED 66 documented optional keys are rejected by MatrixCase for 11 'Both' runners; 6 same-named inputs typed inconsistently

@@ -1,0 +1,10 @@
+S: corpus=33 gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=561d141fee4
+   build_bundle symlink guard: Symlink forbidden at repository directory spec/: /tmp/claude-1001/s/461165892664/scratchpad/rc1gate/poc/corpus/tree-S/spec; spec/ files in corpus: 0; spec/SPEC-00 readable via symlink: True
+O: corpus=40 gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=32f98eb62b2
+I: corpus=40 gate exit=0 :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=52ba4698431
+RESULT: CONFIRMED -- the gate PASSES with a 33-file corpus (committed spec/ dir symlink: SPEC files unpinned) and with 40-file corpora (OPEN-QUESTIONS.md / 17th schema removed; the latter also skips schema validation)
+
+real	0m4.062s
+user	0m3.110s
+sys	0m0.878s
+exit=0

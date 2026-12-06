@@ -1,0 +1,36 @@
+schema admits the alternative types (security branches):
+  migration.chain={'oneOf': [{'$ref': '../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot'}, {'type': 'null'}]}  federation.chain={'oneOf': [{'$ref': '../conformance/schemas/chainview.schema.json#/$defs/ChainViewSnapshot'}, {'type': 'null'}]}
+  migration.mode={'type': 'string', 'minLength': 1}  federation.policy={'oneOf': [{'$ref': '#/$defs/FederationPolicy'}, {'type': 'string'}]}
+  Bundle.manifests={'oneOf': [{'type': 'object', 'additionalProperties': {'oneOf': [{'type': 'object'}, {'type': 'string'}]}}, {'type': 'string'}]}
+  Bundle.notary_act={'oneOf': [{'type': 'object'}, {'type': 'string'}]}  OriginBundle.card={'oneOf': [{'type': 'object'}, {'type': 'string'}]}
+  OriginBundle.roster_records={'oneOf': [{'type': 'array', 'items': {'type': 'object'}}, {'type': 'string'}]}
+prose hits for chain null:                        0
+prose hits for unknown mode:                      0
+prose hits for non-dict policy:                   0
+prose hits for non-dict manifests:                0
+prose hits for non-dict card / non-list records:  0
+RUNNERS.md:56  Migration verification mode | `mode` | `"activate"` (`"stage"` \| `"activate"`)
+RUNNERS.md:255  ... `migration` | Both | `chain`, `export_bundle`, ... (chain Required)
+RUNNERS.md:137  - `card`: optional `seallink-card/1` envelope ...
+RUNNERS.md:135  - `recovery_bindings[]`, `voluntary_rebind_bindings[]`: optional candidate ... objects
+
+vectors pinning a code for an alternative-type harness input: 9
+  null-instead-of-object     inputs.chain                             migration      branch-mig-no-chain                                  -> REFUSE/SERVICE_MIGRATION_INVALID
+  string-instead-of-object   inputs.bundle.notary_act='not-an-objec'  invocation     d7-b04-required-act-string-refuse                    -> REFUSE/NOTARY_REQUIRED
+  string-instead-of-object   inputs.origin_bundle.card='not-a-dict'   origin_status  d8-mk-origin-card-non-dict                           -> REFUSE/ORIGIN_UNVERIFIED
+  string-instead-of-list     inputs.origin_bundle.recovery_bindings='bad' origin_status  d8-mk-origin-recovery-bindings-non-list              -> REFUSE/ORIGIN_STATUS_INCOMPLETE
+  string-instead-of-list     inputs.origin_bundle.roster_records='bad' origin_status  d8-mk-origin-roster-records-non-list                 -> REFUSE/ORIGIN_STATUS_INCOMPLETE
+  out-of-domain-enum         inputs.mode='bogus'                      migration      d8-mk-2a-migration-unknown-mode-refuse               -> REFUSE/SERVICE_MIGRATION_INVALID
+  string-instead-of-object   inputs.bundle.manifests='not-a-dict'     invocation     d17-mut-admit-bundle-manifests-nondict-refuse        -> REFUSE/WIRE_JSON
+  string-instead-of-object   inputs.policy='bad'                      federation     d17-mut-fed-nondict-policy-refuse                    -> REFUSE/FEDERATION_POLICY_DENIED
+  null-instead-of-object     inputs.chain                             federation     d19-mc6-fed-missing-chain-refuse                     -> REFUSE/CHAIN_UNHEALTHY
+
+codes per malformation class: {'null-instead-of-object': ['CHAIN_UNHEALTHY', 'SERVICE_MIGRATION_INVALID'], 'string-instead-of-object': ['FEDERATION_POLICY_DENIED', 'NOTARY_REQUIRED', 'ORIGIN_UNVERIFIED', 'WIRE_JSON'], 'string-instead-of-list': ['ORIGIN_STATUS_INCOMPLETE'], 'out-of-domain-enum': ['SERVICE_MIGRATION_INVALID']}
+  registry CHAIN_UNHEALTHY            Reading node is in IBD, unreachable, missing txindex, or lags header tip beyond LAG.
+  registry FEDERATION_POLICY_DENIED   Peer failed trust policy, screening cap, human disclosure gate, or Contour A PII routing invariant.
+  registry NOTARY_REQUIRED            Missing or invalid notary act where required by parent policy or verifier policy.
+  registry ORIGIN_STATUS_INCOMPLETE   Origin status_seal, roster_seal, or confirmed 0x0c recovery_seal was spent on chain (or spine walk reached depth limit /
+  registry ORIGIN_UNVERIFIED          Origin certificate missing, untrusted issuer policy, class mismatch, mismatched majority_commitment opening, or invalid 
+  registry SERVICE_MIGRATION_INVALID  Export/import handover incomplete, unclosed predecessor grant, credentials leaked in export, or rollback.
+  registry WIRE_JSON                  Invalid UTF-8, BOM present, trailing bytes, or malformed RFC 8259 JSON object.
+RESULT: CONFIRMED 9 canonical rows pin refusal codes for schema-admitted alternative-type harness inputs that no normative text defines; same malformation maps to different codes {'null-instead-of-object': ['CHAIN_UNHEALTHY', 'SERVICE_MIGRATION_INVALID'], 'string-instead-of-object': ['FEDERATION_POLICY_DENIED', 'NOTARY_REQUIRED', 'ORIGIN_UNVERIFIED', 'WIRE_JSON']}

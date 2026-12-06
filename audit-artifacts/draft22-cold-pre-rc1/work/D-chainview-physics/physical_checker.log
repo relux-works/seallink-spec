@@ -1,0 +1,106 @@
+== ChainView snapshots enumerated ==
+    17  ('constraints-and-schemas.json', 'schema_negative', 'schema_negative')
+    75  ('refusal-coverage-matrix.json', 'matrix', 'negative')
+    10  ('security-conformance.json', 'case', 'exempt')
+  1602  ('security-conformance.json', 'case', 'negative')
+   583  ('security-conformance.json', 'case', 'positive')
+     1  ('security-conformance.json', 'case', 'uncertain')
+   136  ('security-conformance.json', 'step', 'negative')
+   124  ('security-conformance.json', 'step', 'positive')
+     3  ('trace-01-mail-offline-revoke.json', 'trace', 'negative')
+     1  ('trace-01-mail-offline-revoke.json', 'trace', 'positive')
+     4  ('trace-02-guardian-succession-assent.json', 'trace', 'negative')
+     4  ('trace-02-guardian-succession-assent.json', 'trace', 'positive')
+     6  ('trace-03-delegation-pool-single-use.json', 'trace', 'negative')
+     2  ('trace-03-delegation-pool-single-use.json', 'trace', 'positive')
+     1  ('trace-03-delegation-pool-single-use.json', 'trace', 'uncertain')
+     3  ('trace-04-agent-guardian-intake.json', 'trace', 'negative')
+     1  ('trace-04-agent-guardian-intake.json', 'trace', 'positive')
+  2573  TOTAL
+
+== Findings by category/sub/scope: instances | distinct fixture ids ==
+  a              confirmed_x_confirmed                                      exempt          inst=    86 ids=    5
+  a              confirmed_x_confirmed(lineage/spent_by)                    negative        inst=     7 ids=    7
+  b              spent_by_txid_not_in_spender_inputs                        negative        inst=    25 ids=   25
+  b              spent_by_txid_vs_other_spender                             exempt          inst=    86 ids=    5
+  b              spent_by_txid_vs_other_spender                             negative        inst=     3 ids=    3
+  b_soft         absent_from_utxo_omitted_with_confirmed_spender            exempt          inst=   263 ids=   10
+  b_soft         absent_from_utxo_omitted_with_confirmed_spender            negative        inst= 20381 ids= 1765
+  b_soft         absent_from_utxo_omitted_with_confirmed_spender            positive        inst= 15819 ids=  657
+  b_soft         absent_from_utxo_omitted_with_confirmed_spender            uncertain       inst=    31 ids=    2
+  b_soft         spent_by_txid_dangling                                     negative        inst=    18 ids=   16
+  b_soft         spent_by_txid_dangling                                     positive        inst=     2 ids=    1
+  b_soft         spent_by_txid_spender_has_no_inputs                        negative        inst=     1 ids=    1
+  c              two_name_outputs_same_vout                                 negative        inst=     4 ids=    4
+  c              txs_opreturns_vout_vs_non_opreturn_output                  negative        inst=     1 ids=    1
+  d              parent_height_gt_spender_height                            exempt          inst=     2 ids=    2
+  d              parent_height_gt_spender_height                            negative        inst=     3 ids=    3
+  e              block_times_height_gt_tip                                  negative        inst=     2 ids=    2
+  e              blocks_height_gt_tip                                       exempt          inst=     1 ids=    1
+  e              tx_confirmed_height_gt_tip                                 exempt          inst=     1 ids=    1
+  f              self_funded_without_namenew_input                          negative        inst=    76 ids=   75
+  f_unevidenced  self_funded_fu_tx_not_materialized                         exempt          inst=    34 ids=    9
+  f_unevidenced  self_funded_fu_tx_not_materialized                         negative        inst=  5867 ids= 1661
+  g              opreturn_hex_not_materialized_in_any_output                exempt          inst=     1 ids=    1
+  g              opreturn_hex_not_materialized_in_any_output                negative        inst=     1 ids=    1
+  h              seal_mtp_gt_assent_issued_at                               negative        inst=     1 ids=    1
+  h              seal_mtp_gt_assent_issued_at                               positive        inst=     1 ids=    1
+  h_info         seal_tx_absent                                             negative        inst=   100 ids=  100
+  h_info         seal_tx_absent                                             positive        inst=    22 ids=   22
+  h_info         seal_tx_unconfirmed                                        negative        inst=     1 ids=    1
+  i              bracket_eq_but_ne_tip                                      negative        inst=     1 ids=    1
+  i              bracket_missing                                            schema_negative inst=     2 ids=    2
+  i              bracket_start_ne_end                                       negative        inst=     2 ids=    2
+  i              rebracket_tip_ne_tip                                       negative        inst=     4 ids=    4
+  x1             lineage_confirmed_but_tx_unconfirmed                       negative        inst=     1 ids=    1
+  x1             lineage_tx_not_in_txs                                      exempt          inst=    67 ids=    9
+  x1             lineage_tx_not_in_txs                                      negative        inst= 11645 ids= 1658
+  x1             lineage_tx_not_in_txs                                      positive        inst=    12 ids=    6
+  x1             lineage_tx_not_in_txs                                      schema_negative inst=     1 ids=    1
+  x1             txs_vs_lineage_block_time_mismatch                         negative        inst=     1 ids=    1
+  x10            name_firstupdate_output_without_name_input                 negative        inst=    77 ids=   76
+  x10            name_firstupdate_output_without_name_input                 positive        inst=     4 ids=    4
+  x10            name_update_output_without_name_input                      positive        inst=     6 ids=    6
+  x11            multiple_name_outputs_in_one_tx                            negative        inst=     1 ids=    1
+  x12_soft       name_input_without_materialized_name_output                negative        inst=    14 ids=   14
+  x12_soft       name_input_without_materialized_name_output                positive        inst=     5 ids=    5
+  x16            second_firstupdate_of_live_name                            positive        inst=     2 ids=    2
+  x17            lineage_confirmed_value_gt_1023_bytes                      negative        inst=     2 ids=    2
+  x2             name_tx_version_ne_0x7100                                  exempt          inst=     1 ids=    1
+  x2             name_tx_version_ne_0x7100                                  positive        inst=     1 ids=    1
+  x2             name_update_version_ne_0x7100                              exempt          inst=     1 ids=    1
+  x4             lineage_prev_input_not_previous_update                     negative        inst=     3 ids=    3
+  x5             mtp_decreasing_with_height                                 exempt          inst=     2 ids=    1
+  x5             mtp_decreasing_with_height                                 negative        inst=   369 ids=  173
+  x5             mtp_floor_div6_stall                                       exempt          inst=     9 ids=    9
+  x5             mtp_floor_div6_stall                                       negative        inst=  1736 ids= 1689
+  x5             mtp_gt_tip_mtp                                             negative        inst=    26 ids=   26
+  x5             mtp_multiple_values_same_height                            negative        inst=   199 ids=  169
+  x6             blocks_tip_hash_height_mismatch                            negative        inst=     1 ids=    1
+  x6             confirmed_tx_block_hash_not_in_blocks                      exempt          inst=     1 ids=    1
+  x6             confirmed_tx_block_hash_not_in_blocks                      negative        inst=     1 ids=    1
+  x6             confirmed_tx_block_hash_not_in_blocks                      schema_negative inst=     6 ids=    6
+  x6             name_update_block_hash_not_in_blocks                       negative        inst=     3 ids=    3
+  x6             name_update_block_hash_not_in_blocks                       schema_negative inst=     1 ids=    1
+  x9             lineage_output_not_cnamescript                             negative        inst=     3 ids=    3
+  x9             lineage_output_not_cnamescript                             schema_negative inst=     1 ids=    1
+  x9             owner_policy_ne_output_trailing                            negative        inst=     1 ids=    1
+
+== Claimed-invariant table: distinct fixture ids per scope (snapshot instances) ==
+  cat                                positive             uncertain              negative                exempt       schema_negative
+  a                          0 ids (    0 sn)      0 ids (    0 sn)      7 ids (    7 sn)      5 ids (    5 sn)      0 ids (    0 sn)
+  b                          0 ids (    0 sn)      0 ids (    0 sn)     28 ids (   28 sn)      5 ids (    5 sn)      0 ids (    0 sn)
+  c                          0 ids (    0 sn)      0 ids (    0 sn)      5 ids (    5 sn)      0 ids (    0 sn)      0 ids (    0 sn)
+  d                          0 ids (    0 sn)      0 ids (    0 sn)      3 ids (    3 sn)      2 ids (    2 sn)      0 ids (    0 sn)
+  e                          0 ids (    0 sn)      0 ids (    0 sn)      2 ids (    2 sn)      1 ids (    1 sn)      0 ids (    0 sn)
+  f                          0 ids (    0 sn)      0 ids (    0 sn)     75 ids (   75 sn)      0 ids (    0 sn)      0 ids (    0 sn)
+  g(no outputs['0'])         0 ids (    0 sn)      0 ids (    0 sn)      0 ids (    0 sn)      0 ids (    0 sn)      0 ids (    0 sn)
+  h                          1 ids (    1 sn)      0 ids (    0 sn)      1 ids (    1 sn)      0 ids (    0 sn)      0 ids (    0 sn)
+  i                          0 ids (    0 sn)      0 ids (    0 sn)      6 ids (    6 sn)      0 ids (    0 sn)      2 ids (    2 sn)
+
+== REFUSE-scope split (snapshot instances; distinct case ids) ==
+  double-spend / spent_by conflict (a|b)     non-exempt REFUSE:    32 snapshots /    32 ids;  allow_malformed_chain REFUSE:   5 snapshots /   5 ids
+  SPEC-02:68 MTP MUST violation              non-exempt REFUSE:   226 snapshots /   222 ids;  allow_malformed_chain REFUSE:   1 snapshots /   1 ids
+  any MTP defect incl. floor/6 stall         non-exempt REFUSE:  1736 snapshots /  1689 ids;  allow_malformed_chain REFUSE:   9 snapshots /   9 ids
+
+wrote 57052 rows to audit-artifacts/draft22-cold-pre-rc1/work/D-chainview-physics/physical_checker_results.json

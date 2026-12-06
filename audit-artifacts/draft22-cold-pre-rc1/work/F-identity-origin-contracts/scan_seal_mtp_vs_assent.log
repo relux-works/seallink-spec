@@ -1,0 +1,15 @@
+security cases scanned: 2715
+   ('contract', '<') 133
+   ('contract', '==') 2
+   ('contract', '>') 2
+   ('contract', 'no-seal') 5
+   ('contract', 'seal-tx-missing') 118
+   ('contract', 'seal-unconfirmed') 1
+   ('framework', '<') 62
+   ('framework', 'no-seal') 1
+   ('framework', 'seal-tx-missing') 1
+pairs with seal_mtp >= assent.issued_at:
+   ('d17-mut-contract-seal-depth-insufficient-unavailable-refuse', 'invocation', 'REFUSE', 'SEAL_UNAVAILABLE', 'contract', 'seal_mtp=1795219990', 'issued_at=1795219990', '==')
+   ('d17-mut-contract-seal-depth-insufficient-unavailable-refuse', 'invocation', 'REFUSE', 'SEAL_UNAVAILABLE', 'contract', 'seal_mtp=1795219990', 'issued_at=1795219990', '==')
+   ('d18-dec7b-historical-assent-within-block-time-slack-admit', 'assent', 'ADMIT', None, 'contract', 'seal_mtp=1795218989', 'issued_at=1795217200', '>')
+   ('d18-dec7b-historical-assent-over-block-time-slack-refuse', 'assent', 'REFUSE', 'CONTRACT_ASSENT_INVALID', 'contract', 'seal_mtp=1795218980', 'issued_at=1795217201', '>')

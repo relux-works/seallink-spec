@@ -1,0 +1,162 @@
+{
+ "demo": {
+  "ed25519": {
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutant": [
+    "PASS",
+    "seallink-owner-command/1"
+   ]
+  },
+  "fido2-eddsa": {
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutant": [
+    "PASS",
+    "seallink-owner-command/1"
+   ]
+  },
+  "fido2-es256": {
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutant": [
+    "PASS",
+    "seallink-owner-command/1"
+   ]
+  },
+  "p256": {
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutant": [
+    "PASS",
+    "seallink-owner-command/1"
+   ]
+  },
+  "ssh-ed25519": {
+   "full": [
+    "REFUSE",
+    "WIRE_SIGNATURE"
+   ],
+   "mutant": [
+    "PASS",
+    "seallink-owner-command/1"
+   ]
+  }
+ },
+ "rows": {
+  "bip340": {
+   "case_level_flips": [
+    [
+     "security-conformance.json#d19-mc3-ward-approval-bad-guardian-sig-refuse/ga",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "security-conformance.json#d21-fix28-fed-forged-grant-sig-refuse",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "wire-jcs#negative_signaturesets/sigset-tampered-sig",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "wire-jcs#negative_signaturesets/sigset-pk-not-in-policy",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "entries_in_refuse_cases": 4509,
+   "flips": [
+    [
+     "security-conformance.json#d8-mk-wire-type-mismatch-in-constraint",
+     "WIRE_MEMBER"
+    ],
+    [
+     "security-conformance.json#d8-mk-wire-type-mismatch-on-uint53",
+     "WIRE_MEMBER"
+    ],
+    [
+     "security-conformance.json#d14-b03-origin-off-curve-disposer-pk-wire-key",
+     "WIRE_KEY"
+    ],
+    [
+     "security-conformance.json#d19-mc3-ward-approval-bad-guardian-sig-refuse/ga",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "security-conformance.json#d21-fix31-wire-step7b-before-step10-first-refusal-order",
+     "WIRE_MEMBER"
+    ],
+    [
+     "security-conformance.json#d21-fix28-fed-forged-grant-sig-refuse",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "wire-jcs#negative_signaturesets/sigset-tampered-sig",
+     "WIRE_SIGNATURE"
+    ],
+    [
+     "wire-jcs#negative_signaturesets/sigset-pk-not-in-policy",
+     "WIRE_SIGNATURE"
+    ]
+   ],
+   "invalid": 11,
+   "primitive_flips": []
+  },
+  "ed25519": {
+   "case_level_flips": [],
+   "entries_in_refuse_cases": 7,
+   "flips": [],
+   "invalid": 2,
+   "primitive_flips": [
+    "wire-jcs#ed25519_speccheck/ed25519-wrong-msg",
+    "wire-jcs#ed25519_mixed_order_R_reject"
+   ]
+  },
+  "fido2-eddsa": {
+   "case_level_flips": [],
+   "entries_in_refuse_cases": 7,
+   "flips": [],
+   "invalid": 1,
+   "primitive_flips": []
+  },
+  "fido2-es256": {
+   "case_level_flips": [],
+   "entries_in_refuse_cases": 59,
+   "flips": [],
+   "invalid": 24,
+   "primitive_flips": []
+  },
+  "p256": {
+   "case_level_flips": [],
+   "entries_in_refuse_cases": 30,
+   "flips": [
+    [
+     "security-conformance.json#d13-c2-auth-challenge-invalid-p256-curve-point-refuse",
+     "WIRE_KEY"
+    ]
+   ],
+   "invalid": 3,
+   "primitive_flips": []
+  },
+  "ssh-ed25519": {
+   "case_level_flips": [],
+   "entries_in_refuse_cases": 4,
+   "flips": [],
+   "invalid": 0,
+   "primitive_flips": []
+  }
+ },
+ "unexercised": [
+  "p256",
+  "ssh-ed25519",
+  "fido2-es256",
+  "fido2-eddsa"
+ ]
+}

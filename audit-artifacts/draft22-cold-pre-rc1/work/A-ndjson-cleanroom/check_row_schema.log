@@ -1,0 +1,43 @@
+jsonschema 4.23.0
+registry codes=90 schema refusal_code enum (non-empty)=90 then-enum=90; enum==registry: True; then==registry: True
+schema suite enum == RUNNERS §7.2 list: True
+schema properties: ['allow_malformed_chain', 'id', 'ok', 'refusal_code', 'suite', 'verdict'] (RUNNERS §7.1 defines 5: id, ok, refusal_code, suite, verdict)
+reference rows valid vs CanonicalNdjsonRow: 3148/3148
+derived rows valid vs CanonicalNdjsonRow: 3148/3148
+
+crafted row (violated §7.1 invariant / probe)                               schema verdict
+REFUSE with unregistered code                                               rejected
+REFUSE with empty refusal_code                                              rejected
+PASS with non-empty refusal_code                                            rejected
+ADMIT with non-empty refusal_code                                           rejected
+UNCERTAIN with non-empty refusal_code                                       rejected
+refusal_code null                                                           rejected
+PASS in runner suite (security)                                             rejected
+PASS in trace suite                                                         rejected
+ADMIT_WARD in direct suite                                                  rejected
+UNCERTAIN in direct suite                                                   rejected
+FAIL outside predicate_matches (same suite)                                 rejected
+FAIL in another direct suite                                                rejected
+FAIL in runner suite                                                        rejected
+verdict not in enum (lowercase pass)                                        rejected
+unknown suite                                                               rejected
+suite given as stem without .json                                           rejected
+extra key                                                                   rejected
+extra key allow_malformed_chain=true (schema-declared, NOT in §7.1)         ACCEPTED
+missing ok                                                                  rejected
+ok as string                                                                rejected
+id empty                                                                    rejected
+id length 257                                                               rejected
+id length 256 (boundary, legal)                                             ACCEPTED
+id containing LF                                                            rejected
+id containing CR (not Restricted-JCS-representable)                         ACCEPTED
+id containing TAB (not Restricted-JCS-representable)                        ACCEPTED
+id containing NUL (not Restricted-JCS-representable)                        ACCEPTED
+id/suite mismatch (trace id in security suite)                              ACCEPTED
+direct-suite id without '#'                                                 ACCEPTED
+trace id not of form trace-0N#step-n                                        ACCEPTED
+matrix row with ADMIT (matrix cases always REFUSE, RUNNERS:177)             ACCEPTED
+ok:false row (legal shape; conformance failure)                             ACCEPTED
+
+SCHEMA-ENFORCED (22): REFUSE with unregistered code; REFUSE with empty refusal_code; PASS with non-empty refusal_code; ADMIT with non-empty refusal_code; UNCERTAIN with non-empty refusal_code; refusal_code null; PASS in runner suite (security); PASS in trace suite; ADMIT_WARD in direct suite; UNCERTAIN in direct suite; FAIL outside predicate_matches (same suite); FAIL in another direct suite; FAIL in runner suite; verdict not in enum (lowercase pass); unknown suite; suite given as stem without .json; extra key; missing ok; ok as string; id empty; id length 257; id containing LF
+PROSE-ONLY / NOT ENFORCED (8): extra key allow_malformed_chain=true (schema-declared, NOT in §7.1); id containing CR (not Restricted-JCS-representable); id containing TAB (not Restricted-JCS-representable); id containing NUL (not Restricted-JCS-representable); id/suite mismatch (trace id in security suite); direct-suite id without '#'; trace id not of form trace-0N#step-n; matrix row with ADMIT (matrix cases always REFUSE, RUNNERS:177)

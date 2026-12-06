@@ -1,0 +1,11 @@
+units in corpus: trace=4 csem=3 matrix=90 security=2715 total=2812
+P2 unmodified guard: ok=True err=''
+   oracle call: {'target': 'ref', 'units': 2812, 'kinds': {'trace': 4, 'csem': 3, 'mat': 90, 'sec': 2715}, 'outcome': 'survived', 'tail': '', 'secs': 123.6, 'exact_units_only': True, 'vectors_only': True}
+   oracle call: {'target': 'verifier', 'units': 2812, 'kinds': {'trace': 4, 'csem': 3, 'mat': 90, 'sec': 2715}, 'outcome': 'survived', 'tail': '', 'secs': 118.3, 'exact_units_only': True, 'vectors_only': True}
+P3 last security-conformance case: corrupted unit='d22-fix08-root-rotate-device-signed-local-refuse' -> guard ok=False names_unit=True err='D22-FIX-16 unmodified-baseline worker unit guard FAILED for target=verifier: outcome=semantic_fail tail="security-conformance \'d22-fix08-root-rotate-device-signed-local-refuse\': expected (\'REFUSE\', \'WIRE_MEMBER\'), got (\''
+P3 last refusal-coverage-matrix case: corrupted unit='WIRE_VALUE' -> guard ok=False names_unit=True err='D22-FIX-16 unmodified-baseline worker unit guard FAILED for target=verifier: outcome=semantic_fail tail="refusal-coverage-matrix \'WIRE_VALUE\': expected WIRE_MEMBER, got \'WIRE_VALUE\'"'
+P3 last negative_semantic_fixture: corrupted unit='grant-terms-text-on-mechanical-mail' -> guard ok=False names_unit=True err='D22-FIX-16 unmodified-baseline worker unit guard FAILED for target=verifier: outcome=semantic_fail tail="semantic fixture \'grant-terms-text-on-mechanical-mail\' expected WIRE_TYPE, got (False, \'GRANT_TEXT_FORBIDDEN\')"'
+RESULT: NOT-CONFIRMED guard runs all 2812 units per target on unmodified code and fails closed on late-unit regressions
+Command exited with non-zero status 1
+405.63 s wall
+exit=1

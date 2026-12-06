@@ -1,0 +1,58 @@
+== Slice G repo_counts: published count claims vs repository (v1.0.0-draft.22) ==
+OK        ADR count  @ README.md:24  claimed=38  observed=38
+OK        ADR count (index)  @ decisions/README.md:23  claimed=38  observed=38
+OK        decisions/README rows  @ decisions/README.md:23  claimed=38  observed=38
+OK        registry files  @ README.md:5  claimed=10  observed=10
+OK        schemas in schemas/  @ README.md:5  claimed=15  observed=15
+OK        conformance schemas  @ README.md:5  claimed=2  observed=2
+OK        total schemas  @ README.md:5  claimed=17  observed=17
+OK        14 closed core wire schemas (named)  @ README.md:78  claimed=['card', 'common', 'contract', 'credential', 'grant', 'guardian', 'invocation', 'log', 'manifest', 'name-value', 'origin', 'profile-agent', 'profile-artifact', 'profile-mail']  observed=['card', 'common', 'contract', 'credential', 'grant', 'guardian', 'invocation', 'log', 'manifest', 'name-value', 'origin', 'profile-agent', 'profile-artifact', 'profile-mail']
+OK        normative files  @ README.md:5  claimed=41  observed=41
+OK        normative files (CONFORMANCE)  @ CONFORMANCE.md:64  claimed=41  observed=41
+OK        Markdown files with '- **Version:**' (dual-digest normalisation)  @ CONFORMANCE.md:66  claimed=14  observed=14
+OK        vector suites  @ CONFORMANCE.md:64  claimed=9  observed=9
+OK        exploratory draft profiles  @ decisions/README.md:105  claimed=12  observed=12
+OK        object types  @ README.md:68  claimed=39  observed=39
+OK        object types (floor)  @ conformance/floor.json:5  claimed=39  observed=39
+OK        object-type byte limits (README list)  @ README.md:68  claimed={'seallink-tier2-name-history/1': 4194304, 'seallink-log-fraud/1': 1048576, 'seallink-ticket/1': 1048576, 'seallink-end/1': 16384, 'seallink-log-revocation/1': 16384, 'seallink-log-reinstatement/1': 16384, 'seallink-auth-challenge/1': 16384, 'seallink-auth-upgrade/1': 16384, 'seallink-member-entry/1': 8192}  observed={'seallink-tier2-name-history/1': 4194304, 'seallink-log-fraud/1': 1048576, 'seallink-ticket/1': 1048576, 'seallink-end/1': 16384, 'seallink-log-revocation/1': 16384, 'seallink-log-reinstatement/1': 16384, 'seallink-auth-challenge/1': 16384, 'seallink-auth-upgrade/1': 16384, 'seallink-member-entry/1': 8192}
+OK        refusal codes  @ README.md:69  claimed=90  observed=90
+OK        named refusal codes registered  @ README.md:69  claimed=[]  observed=[]
+OK        standard profile actions  @ README.md:70  claimed=7  observed=7
+OK        artifact schemes  @ README.md:71  claimed=5  observed=5
+OK        key roles  @ README.md:73  claimed=25  observed=25
+OK        key roles (GUIDE-01)  @ guides/GUIDE-01-custody-and-signers.md:27  claimed=25  observed=25
+OK        service types  @ README.md:74  claimed=9  observed=9
+OK        constraint predicates  @ README.md:75  claimed=7  observed=7
+OK        allowed locator schemes  @ README.md:76  claimed=['blossom', 'https', 'ipfs', 'magnet', 'nostr', 'seallink', 'sftp']  observed=['blossom', 'https', 'ipfs', 'magnet', 'nostr', 'seallink', 'sftp']
+OK        forbidden locator schemes  @ README.md:76  claimed=12  observed=12
+OK        well_known_max_redirects  @ README.md:76  claimed=0  observed=0
+OK        reserved_optional_module slots  @ README.md:77  claimed=['bip340+ml-dsa-65', 'brainpoolp256r1', 'gost-r-34.10-2012-256', 'ml-dsa-65', 'sm2']  observed=['bip340+ml-dsa-65', 'brainpoolp256r1', 'gost-r-34.10-2012-256', 'ml-dsa-65', 'sm2']
+OK        0x0c frame bytes  @ README.md:66  claimed=78  observed=78
+OK        0x13 frame bytes  @ README.md:72  claimed=82  observed=82
+OK        declared SL-* rules (spec + decided profiles)  @ README.md:92  claimed=123  observed=123
+OK        rule inventory  @ README.md:92  claimed=123  observed=123
+OK        refusal matrix modules  @ README.md:87  claimed={'core': 85, 'artifact-notarization': 2, 'bearer-sessions': 1, 'service-migration': 1, 'federated-screening': 1}  observed={'core': 85, 'artifact-notarization': 2, 'federated-screening': 1, 'service-migration': 1, 'bearer-sessions': 1}
+OK        security cases  @ README.md:88  claimed=2715  observed=2715
+OK        security cases by module  @ README.md:88  claimed={'core': 2081, 'artifact-notarization': 237, 'bearer-sessions': 106, 'service-migration': 104, 'federated-screening': 96, 'webauthn-fido2': 91}  observed={'core': 2081, 'service-migration': 104, 'federated-screening': 96, 'bearer-sessions': 106, 'artifact-notarization': 237, 'webauthn-fido2': 91}
+OK        security total_cases field  @ conformance/floor.json:20  claimed=2715  observed=2715
+OK        security REFUSE cases >= floor  @ conformance/floor.json:21  claimed='>=1936'  observed=1936
+OK        D22-FIX-19 new portable security cases  @ CHANGELOG.md:34  claimed=67  observed=67
+OK        rfc9162_consistency_proofs entries  @ CHANGELOG.md:34  claimed=15  observed=15
+OK        security-conformance.json size  @ CHANGELOG.md:35  claimed='73.9'  observed='73.9'
+OK        BIP-68 CSV golden values  @ README.md:81  claimed=[16, 17, 127, 128, 32767, 32768, 65535]  observed=[16, 17, 127, 128, 32767, 32768, 65535]
+OK        canonical NDJSON rows  @ README.md:5  claimed=3148  observed=3148
+OK        live verdicts  @ README.md:66  claimed=110  observed=110
+OK        offline checks  @ README.md:66  claimed=4  observed=4
+OK        live action bytes covered  @ README.md:66  claimed=19  observed=19
+OK        live raw txs decoded  @ README.md:66  claimed=78  observed=78
+OK        final_tip_height  @ README.md:66  claimed=1374  observed=1374
+OK        elapsed seconds  @ README.md:5  claimed=1447.85  observed=1447.85
+OK        rpcwhitelist methods  @ README.md:66  claimed=9  observed=9
+OK        artifact_sha256 files  @ README.md:66  claimed=21  observed=21
+OK        observed-traces spec_version  @ CHANGELOG.md:36  claimed='1.0.0-draft.22'  observed='1.0.0-draft.22'
+OK        ADR-037 live verdicts  @ decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:31  claimed=110  observed=110
+OK        ADR-037 decoded txs  @ decisions/ADR-037-four-stage-maturity-runners-contract-and-cold-observer.md:31  claimed=78  observed=78
+OK        CONFORMANCE §4.1 stated field count vs template  @ CONFORMANCE.md:74  claimed=11  observed=11
+MISMATCH  CHANGELOG D22-FIX-14 'N-field' attestation spec vs CONFORMANCE §4.1 template  @ CHANGELOG.md:29  claimed=10  observed=11
+OK        independent-verification.schema.json root object is closed (additionalProperties false)  @ CONFORMANCE.md:64  claimed=False  observed=False
+RESULT: CONFIRMED 1 of 56 published count claims mismatch: CHANGELOG D22-FIX-14 'N-field' attestation spec vs CONFORMANCE §4.1 template @ CHANGELOG.md:29

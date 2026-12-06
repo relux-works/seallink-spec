@@ -1,0 +1,60 @@
+L34  pinned_network                     runners=6   uses=174  
+       values: {'"regtest"': 161, '"main"': 10, '"nmc:main"': 1, '"nmc-test:bounds"': 1, '"nmc-test:regtest-bounds"': 1}
+L35  pinned_genesis                     runners=5   uses=53   
+       values: {'"0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206"': 46, '"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"': 6, '"4487ebbea612b9d7025094b35c5de9e94e41d5de4adf9b9713fbd6e1eda3cf8b"': 1}
+L36  operator_min_depth                 runners=13  uses=40   
+       values: {'6': 16, '2': 14, '20': 2, '22': 2, '500': 1, '3': 1}
+L37  allow_window_only                  runners=2   uses=2    
+       values: {'true': 2}
+L38  trusted_origin_issuer_pins         runners=26  uses=607  
+       values: {'[{"name": "id/civil-registry", "registration": {"txid": "3aa0187aadf6e7bf0237ac5': 428, '[{"name": "id/reg-d11", "registration": {"txid": "af8451d77d505ecf08f880cff95181': 12, '[{"name": "id/reg-d11", "registration": {"txid": "32b2ade10e786773358ad7fb63c796': 6, '[{"name": "id/reg-d11", "registration": {"txid": "ff03d37e06d909f8fe2d2aa409ab56': 4, '[{"name": "id/reg-d11", "registration": {"txid": "b59cef1f0506943942d670f4bc97e5': 4, '[{"name": "id/reg-d11", "registration": {"txid": "c598f1a685bf6777915c7287a9312e': 3}
+L40  profile.max_name_history_entries   runners=0   uses=0      <== NOT AN INPUT KEY OF ANY RUNNER
+L41  max_automaton_steps                runners=1   uses=11   
+       values: {'2': 6, '1': 4, '1024': 1}
+L42  max_total_0x14_steps               runners=1   uses=1    
+       values: {'2': 1}
+L43  is_head                            runners=1   uses=8    
+       values: {'false': 7, 'true': 1}
+L44  require_observation_bracket        runners=2   uses=5    
+       values: {'true': 5}
+L47  profile.recency_window_blocks      runners=0   uses=0      <== NOT AN INPUT KEY OF ANY RUNNER
+L48  allowed_fido2_origins              runners=7   uses=3    
+       values: {'["android:apk-key-hash:d16-native-app"]': 1, '["https://station.example.org"]': 1, '["https://example.org"]': 1}
+L49  record_head                        runners=1   uses=0    
+L50  allow_reinstatement                runners=5   uses=22   
+       values: {'true': 20, 'false': 2}
+L51  is_foreign_service                 runners=4   uses=48   
+       values: {'false': 42, 'true': 6}
+L52  risk_class                         runners=1   uses=19   
+       values: {'1': 14, '2': 5}
+L53  required_depth                     runners=6   uses=39   
+       values: {'1': 35, '6': 2, '999': 1, '3': 1}
+L54  require_writer                     runners=2   uses=20   
+       values: {'false': 11, 'true': 9}
+L55  require_history                    runners=1   uses=5    
+       values: {'true': 4, 'false': 1}
+L56  mode                               runners=2   uses=85   
+       values: {'"activate"': 67, '"stage"': 17, '"bogus"': 1}
+L57  expected_provisional_auth_alg      runners=1   uses=15   
+       values: {'"fido2-es256"': 9, '"p256"': 3, '"bip340"': 2, '"ssh-ed25519"': 1}
+L58  minimum_chainwork                  runners=1   uses=6    
+       values: {'2199090366464': 2, '0': 1, '2199090366465': 1, '4': 1, '5': 1}
+L59  max_tip_age_seconds                runners=1   uses=1    
+       values: {'0': 1}
+L60  require_witness                    runners=1   uses=1    
+       values: {'true': 1}
+L60  write_token_active                 runners=2   uses=2    
+       values: {'false': 2}
+§2.0 explicit-null column vs schema nullability:
+L68  tier2_name_history   require_writer           null-col=—                                                            schema-null={'security': False}
+L69  auth_challenge       journal                  null-col=Passes `journal = None` -> refuses **`JOURNAL_LOST`**        schema-null={'matrix': True, 'security': True}
+L70  auth_upgrade         journal                  null-col=Passes `journal = None` -> refuses **`JOURNAL_LOST`**        schema-null={'security': True}
+L71  session_lifecycle    journal                  null-col=—                                                            schema-null={'security': False}
+L72  statement            journal                  null-col=Same as omitted                                              schema-null={'security': False}
+L73  owner_command        journal                  null-col=Same as omitted                                              schema-null={'matrix': False, 'security': False}
+L74  chain_obs            risk_class               null-col=—                                                            schema-null={'security': False}
+L75  credential           risk_class               null-col=—                                                            schema-null={'matrix': 'absent', 'security': 'absent'}
+L76  log_checkpoint       is_head                  null-col=—                                                            schema-null={'matrix': 'absent', 'security': False}
+L77  name_resolve         record_head              null-col=—                                                            schema-null={'security': False}
+L78  journal_cas_fence    external_witness         null-col=Explicit `null` runs without an external witness             schema-null={'security': True}
+L79  executor_cfg         executor_cfg.actions     null-col=Same as omitted                                              schema-null={}

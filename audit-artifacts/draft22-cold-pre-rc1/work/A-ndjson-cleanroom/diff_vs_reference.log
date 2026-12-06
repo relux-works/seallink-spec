@@ -1,0 +1,9 @@
+reference: audit-artifacts/draft22-cold-pre-rc1/work/lead/runs/canonical_full_seed1.ndjson.gz rows=3148 sha256=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc (brief says d4f6c3250987: True)
+derived  : audit-artifacts/draft22-cold-pre-rc1/work/A-ndjson-cleanroom/derived.ndjson rows=3148 sha256=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc
+byte-identical: True
+rows in reference not derived: 0
+rows derived not in reference: 0
+value differences: 0
+order differences among common rows: 0
+differing lines: 0
+reference rows with keys beyond the 5 of RUNNERS §7.1: none

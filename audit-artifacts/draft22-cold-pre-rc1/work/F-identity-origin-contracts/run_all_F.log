@@ -1,0 +1,43 @@
+=== check_member_entry_budget.py
+RESULT: NOT-CONFIRMED maximal schema-valid seallink-member-entry/1 is 4179 B <= 8192 B (cap holds; over-cap -> WIRE_SIZE at SPEC-01 Step 7)
+exit=1
+=== check_clean_and_prior_fixes.py
+CHECK H5: PASS d19-dec2c: qualifying T_offer on b2_reg=1, b2_reg lineage in names[]=False, expected REFUSE/ORIGIN_STATUS_INCOMPLETE (draft.21 H-5 fixed by fixture rebuild)
+CHECK X13: PASS d19..vidence-incomplete:REFUSE/ORIGIN_STATUS_INCOMPLETE q=[1]; d17..-inert-b1-survives:ADMIT_AUTONOMOUS/None q=[0]; d22..ted-b2-inert-admit:ADMIT_AUTONOMOUS/None q=[0]; d22..ct-h13-inert-admit:ADMIT_AUTONOMOUS/None q=[0]; d22..ng-spk-inert-admit:ADMIT_AUTONOMOUS/None q=[0]; d22..-vout0-inert-admit:ADMIT_AUTONOMOUS/None q=[0]; d22..h13-rejected-admit:ADMIT_AUTONOMOUS/None q=[0]; d22..ion-rejected-admit:ADMIT_AUTONOMOUS/None q=[0]; d19..ight-fu-incomplete:ADMIT_AUTONOMOUS/None q=[0]
+CHECK M7: PASS target FIRSTUPDATE spends OP_NAME_NEW with identical trailing spk (draft.21 M-7 fixed)
+CHECK M9-text: PASS SPEC-04:209 narrowed + :210 enumerates abort triggers (vector coverage: see poc_spec04_negative_coverage.py)
+CHECK FIX11: PASS SPEC-04:78 + ward identity-link vectors by (relation, event_class): {('member-of', 'contract_assent'): 5, ('contact', 'contract_assent'): 2}
+CHECK QUO: PASS ADMIT ward envelopes checked=20, with approvals < required(E): []
+CHECK HC: PASS exact h_c boundary vectors: ['d9-b1-ward-assent-0x0b-grant-hc-minus-1-admit', 'd9-b1-ward-assent-0x0b-grant-hc-exact-refuse', 'd10-m1-notary-0x0b-before-hc-admit', 'd10-m1-notary-0x0b-at-hc-refuse']
+CLEAN: 7/7 checks hold
+exit=0
+=== poc_unknown_spk_promotion_underdetermined.py
+RESULT: CONFIRMED REFUSE/ORIGIN_STATUS_INCOMPLETE of d21-fix13-unspent-self-funded-0x0c-b2-unknown-spk-no-resurrect-refuse is not derivable: the only deltas vs the ADMIT_WARD sibling are an extra link.grant key (disjoint from the disclosed owner key; no rule ties it to unknown_unspent_spk) and non-materialized target txs (not a fail-closed trigger, cf. ADMIT_WARD d17-b02-recovery-firstupdate-non-self-funded-aborted-admit); text-following promotion yields ADMIT_WARD
+exit=0
+=== poc_contract_seal_code_mapping.py
+RESULT: CONFIRMED 2 canonical vectors pin CONTRACT_SEAL_MISSING for an inconclusive (not-proven-absent) and an unconfirmed contract seal, where SPEC-05:63 + SPEC-02:68/298 give SEAL_UNAVAILABLE (SPEC-05:73: CHAIN_FRAME_INVALID); only the overlapping registry description supports the vectors
+exit=0
+=== poc_awaiting_activation_row2051.py
+RESULT: CONFIRMED expected ORIGIN_BINDING_INVALID needs awaiting_activation==true at tip, but the owner-authored SIGHASH_ALL update at h_act=749645 > H=749644 writing link.origin==origin_id clears it (SPEC-04:251/256/258); text then leaves the post-activation removal underdetermined (SPEC-04:62 never unbinds -> ADMIT_AUTONOMOUS vs SPEC-04:256 -> REFUSE ORIGIN_UNVERIFIED)
+exit=0
+=== poc_nonward_guardian_approvals_code.py
+RESULT: CONFIRMED no normative rule maps guardian_approvals on a non-ward origin to a refusal; 2 canonical vectors pin GUARDIAN_QUORUM_UNMET, while the ward precedence (SPEC-04:99-106) gives GUARDIAN_INACTIVE for the emancipated case (revision matches, slots closed)
+exit=0
+=== poc_spec04_negative_coverage.py
+RESULT: CONFIRMED 0 vectors for all 6 SPEC-04 §6/§6.1 MUST branches (0x0c target wrong/missing link.origin, non-minimal push, positively-absent/mempool target, duplicate seen_binding_regs; 0x13 max(144, nr.delay_blocks) lower bound, non-UTF-8 b2_reg name)
+exit=0
+=== poc_seal_mtp_after_assent_claim.py
+RESULT: CONFIRMED 2 fixture(s) violate the claimed "seal MTP <= assent issued_at" gate (incl. positive d18-dec7b-historical-assent-within-block-time-slack-admit: seal MTP 1795218989 > issued_at 1795217200), and its anchor_time contradicts the ChainView MTP at the same height
+exit=0
+=== poc_m6_unmineable_positive.py
+RESULT: CONFIRMED 1 positive case(s) use allow_malformed_chain (reserved for negatives) and 2 positive case(s) rely on unmineable non-0x7100 name txs whose inertness rule is absent from SPEC-04:241-246
+exit=0
+=== poc_init_verifier_codes.py
+RESULT: CONFIRMED 7 init_verifier vectors without issuer pins pin ORIGIN_UNVERIFIED for profile/module validation failures; the corpus defines that code only for malformed pins and routes profile defects to CHAIN_MISMATCH (SPEC-02:38)
+exit=0
+=== poc_origin_assertion_vocab.py
+RESULT: CONFIRMED 4 asserted outcome value(s) ['cancelled_restored', 'intercepted_by_0x0c', 'promoted', 'rejected'] (used by 43 origin_status assertions) are defined by no normative prose
+exit=0
+=== poc_runners_summary_drift.py
+RESULT: CONFIRMED RUNNERS.md §3.3 (lines 166-167) contradicts SPEC-03:102 stage order / trust_root_pin code and mislabels capacity/end as 0x08 (registry: 0x09); owning text prevails per RUNNERS.md:158 (prec anchor=True)
+exit=0

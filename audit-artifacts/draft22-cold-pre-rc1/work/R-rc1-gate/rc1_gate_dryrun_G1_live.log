@@ -1,0 +1,11 @@
+# ---- G1 Verbatim workflow run: blocks, LIVE speclint, SSH-signed tags against a local origin/main. ----
+PASS-as-expected  [G1] W0-release.yml:verify_tag                      v1.0.0-rc1        rc=0 :: release.yml:29-74 SSH tag signature vs origin/main ALLOWED_SIGNERS + Tag<->labels :: HEAD is now at afd7ef5 dry-run release commit for v1.0.0-rc1
+PASS-as-expected  [G1] W0-release.yml:speclint(LIVE)                  v1.0.0-rc1        rc=0 :: release.yml:86-89 LIVE speclint full + --vectors-only + cmp (530s) :: exit=0
+PASS-as-expected  [G1] W0-live-ndjson-canonical                       v1.0.0-rc1        rc=0 :: live NDJSON sha256 == d4f6c325… and 3148 rows (byte-identical to the lead's canonical) :: sha=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc rows=3148
+PASS-as-expected  [G1] W0-release.yml:gate(e2e)                       v1.0.0-rc1        rc=0 :: release.yml:95-111 origin/main verify_rc1_gate.py on LIVE NDJSON, origin/main implementer-signers :: OK: Non-draft RC/Final gate passed for v1.0.0-rc1 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroom@seal
+PASS-as-expected  [G1] W0b-deploy-site.yml:stage                      v1.0.0            rc=0 :: deploy-site.yml:50-56 ::  * branch            main       -> FETCH_HEAD
+PASS-as-expected  [G1] W0b-deploy-site.yml:resolve                    v1.0.0            rc=0 :: deploy-site.yml:64-130 :: HEAD is now at 0fe6a77 dry-run release commit for v1.0.0
+PASS-as-expected  [G1] W0b-deploy-site.yml:gate(e2e)                  v1.0.0            rc=0 :: deploy-site.yml:144-161 LIVE origin/main speclint; origin/main gate + implementer-signers (360s) :: OK: Non-draft RC/Final gate passed for v1.0.0 (cases=3148, ndjson=d4f6c32509874316..., normative_content=c69cebabaea0638b..., go=go-cleanroom@seallink
+PASS-as-expected  [G1] W0b-live-ndjson-canonical                      v1.0.0            rc=0 :: deploy-site live NDJSON sha256 == d4f6c325…, 3148 rows :: sha=d4f6c325098743169ccd5e02bb75b3a5a647b56158c089b3a351e8f79b8f35dc
+RESULT: 8/8 scenarios as expected; UNEXPECTED=0 {} (json: /tmp/claude-1001/s/461165892664/scratchpad/rc1gate/test-g1.json; 938s)
+exit=0

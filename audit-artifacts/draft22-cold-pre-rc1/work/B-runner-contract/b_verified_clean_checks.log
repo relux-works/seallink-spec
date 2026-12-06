@@ -1,0 +1,9 @@
+C1 PASS  open placeholders reachable: JournalSeed=0 LogCtx=0
+C2 PASS  sessions keyed by SHA256(UTF8(token)) 32/32 ; auth_nonces keyed by presented nonce 105/105
+C3 PASS  106 seeds with initial_entries, 192 full-form entries, 0 inconsistent
+C4 PASS  identical bodies 12/12 kinds
+C5 PASS  well-formed keys 8 ; malformed keys all in WIRE_MEMBER vectors 3 (others 0)
+C6 PASS  schema oneOf=3 vectors={('object',): 147, ('raw_bytes_utf8',): 11, ('raw_bytes_hex',): 14}
+C7 PASS  modules={'core': 2081, 'service-migration': 104, 'federated-screening': 96, 'bearer-sessions': 106, 'artifact-notarization': 237, 'webauthn-fido2': 91} ; matrix codes=90 registry=90
+C8 PASS  origin_txid=0 origin_anchor_txid=627
+C9 PASS  expected_host_id occurrences=0 ; local_host_id in vectors=9 ; account_upgraded documented=True

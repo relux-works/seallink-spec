@@ -1,0 +1,28 @@
+RUNNERS.md:302 - `opreturn_criticality[]`: (`id = "opreturn_criticality#<item.id>"`, `PASS`).
+RUNNERS.md:303 - `opreturn_frames[]`: (`id = "opreturn_frames#<item.id>"`, `PASS`).
+RUNNERS §5.2 mentions 'decoded': False
+decoded key action          defined in 22 normative file(s)
+decoded key advisory        defined in 0 normative file(s)  <-- UNDEFINED
+decoded key b2_reg_txid     defined in 5 normative file(s)
+decoded key b2_reg_vout     defined in 3 normative file(s)
+decoded key commitment      defined in 17 normative file(s)
+decoded key critical_scope  defined in 0 normative file(s)  <-- UNDEFINED
+decoded key delay_blocks    defined in 8 normative file(s)
+decoded key h_c             defined in 11 normative file(s)
+decoded key loc_type        defined in 5 normative file(s)
+decoded key pointer         defined in 2 normative file(s)
+decoded key reg_txid        defined in 0 normative file(s)  <-- UNDEFINED
+decoded key reg_vout        defined in 0 normative file(s)  <-- UNDEFINED
+decoded key version         defined in 19 normative file(s)
+rows asserting an undefined decoded key: 9/32
+   opreturn_frames#NAME_BINDING ['reg_txid', 'reg_vout']
+   opreturn_frames#NAME_BINDING_VOUT_GT_65535 ['reg_txid', 'reg_vout']
+   opreturn_criticality#future-0x15-forward_only ['critical_scope']
+   opreturn_criticality#future-0x1a-forward_only ['critical_scope']
+   opreturn_criticality#future-0x1b-forward_only ['critical_scope']
+   opreturn_criticality#future-0x1c-forward_only ['critical_scope']
+   opreturn_criticality#future-0x1f-forward_only ['critical_scope']
+   opreturn_criticality#future-0x20-advisory ['advisory']
+   opreturn_criticality#future-0x2f-advisory ['advisory']
+SPEC-02-ledger-and-names.md:235 names the 0x0c fields binding_id / target_reg_txid / target_reg_vout_le32; registry/opreturn-actions.json names the ranges critical_forward_only_reserved_range / advisory_ignorable_range
+RESULT: CONFIRMED 9 direct-suite PASS rows assert decoded keys ['advisory', 'critical_scope', 'reg_txid', 'reg_vout'] that no normative file defines, and RUNNERS §5.2 does not define the PASS assertion

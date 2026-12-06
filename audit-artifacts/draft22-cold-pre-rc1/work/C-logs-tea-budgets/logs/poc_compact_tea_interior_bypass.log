@@ -1,0 +1,10 @@
+head L5 log_id=d62f5c0e05bf seq=1 h_cp=749860; TEA(L4)=5834db170c55 root=035a8b44e282 anc=['035a8b44', 'dff882c3', '1d255e7d', '68151335']
+full TEA (vector)                          lineage=['035a8b44', '1d255e7d', '5834db17', '68151335', 'd62f5c0e', 'dff882c3'] -> matching 0x0b candidates: [('dff882c3', 'h_c=749800')]
+compact TEA (ancestor_log_ids omitted)     lineage=['035a8b44', '5834db17', '68151335', 'd62f5c0e'] -> matching 0x0b candidates: NONE
+on-chain 0x0b: h_c=749800 inclusion_height=749950; equals log-scoped break for interior L1=dff882c3f011: True; head h_cp>=h_c: True
+freeze case shares head/pred_chain/TEA with ADMIT vector d22-fix04-tea-6epoch-ancestors-expected-l1-admit: True; identical 0x14 spine txs (ignoring ['block_time']): True
+closure vector: journal closes ['dff882c3']; full-TEA lineage hits: ['dff882c3']; compact-TEA lineage hits: NONE
+compact-TEA vectors expecting CRED_ISSUER_CLOSED/LOG_COMPROMISED: ['d20-fix11-0x0b-log-seal-propagates-across-handover-l1-to-l2-refuse', 'd21-fix04-multihop-tea-l0-0x0b-log-seal-freezes-l2-refuse']
+derive(d22-fix04-tea-6epoch-interior-l1-0x0b-freeze-refuse): vector TEA -> REFUSE CRED_ISSUER_CLOSED ; same inputs with compact TEA -> ADMIT
+derive(d22-fix04-tea-interior-l1-closure-behind-tea-refuse): vector TEA -> REFUSE LOG_COMPROMISED ; same inputs with compact TEA -> ADMIT
+RESULT: CONFIRMED -- with ancestor_log_ids omitted (schema-optional, SPEC-05:157) the text-prescribed freeze/closure lineage excludes interior L1, so the 0x0b(log_seal,L1) freeze and the L1 LOG_COMPROMISED closure are not detected and the frozen/closed L5 descendant is ADMITted

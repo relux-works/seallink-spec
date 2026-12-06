@@ -1,0 +1,12 @@
+a. schema accepts [go, go]: True; [go, python]: True
+b. PrincipalStr on 'a\xa0b': python=False go(RE2)=True ecma=False
+b. PrincipalStr on 'a\u2028b': python=False go(RE2)=True ecma=False
+b. PrincipalStr on 'a\x0bb': python=False go(RE2)=True ecma=False
+b. PrincipalStr on 'alice@example': python=True go(RE2)=True ecma=True
+c. three sorted-compact serializations of one payload differ: True
+   python-default: ..."toolchain":"rustc 1.83.0 (x86_64-unknown-linux-gnu) <stable> \u2014 M\u00fcnchen"
+   utf8-literal  : ..."toolchain":"rustc 1.83.0 (x86_64-unknown-linux-gnu) <stable> — München"
+   go-html-escape: ..."toolchain":"rustc 1.83.0 (x86_64-unknown-linux-gnu) \u003cstable\u003e — München"
+d. CHANGELOG draft.22 says 10-field; CONFORMANCE §4.1 says 11
+e. OPEN-QUESTIONS rc1-gate paragraph lists chainview.schema.json but not independent-verification.schema.json nor normative_content_sha256: True
+RESULT: CONFIRMED -- attestation-contract drift a-e observed

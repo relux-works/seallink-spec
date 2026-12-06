@@ -1,0 +1,18 @@
+SPEC-03:193 ...enforcing all three exact equalities: (1) issuer==trust_root_pin [NAME_OWNER_MISMATCH], (2) subject.host_id==target_executor [DEVICE_UNAUTHORIZED], (3) statement_kind==config-section, object_id(config_stmt.payload)==arguments.statement_id, AND body_sha256==arguments.config_sha256 -- plus SHA256(config_bytes)==config_sha256 ... MANIFEST_MISMATCH
+policy-apply vectors: 7
+  branch-oc-policy-apply-requires-presence                     step=None expected=WIRE_MEMBER            failing=['4']      refuses before pairing / not discriminating
+  d20-fix22-own-host-policy-apply-admit                        step=None expected=None                   failing=[]         positive control
+  d20-fix22-own-host-policy-apply-ca-mismatch-refuse           step=None expected=MANIFEST_MISMATCH      failing=['3c']     discriminates (3c)
+  d21-fix19-policy-apply-missing-paired-statement-refuse       step=None expected=MANIFEST_UNAVAILABLE   failing=['4']      discriminates (4)
+  d22-fix19-policy-apply-paired-wrong-issuer-refuse            step=None expected=NAME_OWNER_MISMATCH    failing=['1']      discriminates (1)
+  d22-fix19-policy-apply-paired-wrong-host-refuse              step=None expected=DEVICE_UNAUTHORIZED    failing=['2']      discriminates (2)
+  d22-fix19-policy-apply-paired-bad-digest-refuse              step=None expected=MANIFEST_MISMATCH      failing=['3c']     discriminates (3c)
+vectors supplying expected_config_bytes: 0 ; paired_statement_device_proof: 0
+  check (1) -> NAME_OWNER_MISMATCH    discriminating vectors: ['d22-fix19-policy-apply-paired-wrong-issuer-refuse']
+  check (2) -> DEVICE_UNAUTHORIZED    discriminating vectors: ['d22-fix19-policy-apply-paired-wrong-host-refuse']
+  check (3a) -> MANIFEST_MISMATCH      discriminating vectors: NONE
+  check (3b) -> MANIFEST_MISMATCH      discriminating vectors: NONE
+  check (3c) -> MANIFEST_MISMATCH      discriminating vectors: ['d20-fix22-own-host-policy-apply-ca-mismatch-refuse', 'd22-fix19-policy-apply-paired-bad-digest-refuse']
+  check (3d) -> MANIFEST_MISMATCH      discriminating vectors: NONE
+  check (4) -> MANIFEST_UNAVAILABLE   discriminating vectors: ['d21-fix19-policy-apply-missing-paired-statement-refuse']
+RESULT: CONFIRMED 3/7 normative policy-apply checks have no discriminating vector: ['(3a)', '(3b)', '(3d)'] (draft.22 adds negatives only for (1),(2),(3c))

@@ -1,0 +1,8 @@
+owner=multisig15               seal=multisig15                4179 B valid=True []
+owner=multisig15               seal=either_of_2(5,5)          3891 B valid=True []
+owner=either_of_2(5,5)         seal=multisig15                3891 B valid=True []
+owner=multisig15               seal=both_of_2(5,5)            3889 B valid=True []
+owner=both_of_2(5,5)           seal=multisig15                3889 B valid=True []
+owner=multisig15               seal=arbiter_or_both(1,1,5)    3682 B valid=True []
+types whose generic schema UB already fits their cap: seallink-set-head/1(881<=4096), seallink-cert-entry/1(1194<=4096), seallink-credential-withdrawal/1(477<=1024), seallink-issuance/1(610<=2048)
+RESULT: NOT-CONFIRMED -- absolute schema-max seallink-member-entry/1 = 4179 B (multisig15 owner, multisig15 seal) <= 8192 B; generic UB = 11085 B

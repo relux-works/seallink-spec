@@ -1,0 +1,10 @@
+total cases 2715 selected 480
+  runner log_checkpoint 181
+  runner log_fraud 161
+  runner artifact_ticket 69
+  runner notary_act 47
+  runner credential 8
+  runner release 7
+  runner multi_step_journal 4
+  runner name_resolve 2
+  runner raw_wire 1

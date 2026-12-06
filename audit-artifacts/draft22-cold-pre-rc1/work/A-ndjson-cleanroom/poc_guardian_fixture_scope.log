@@ -1,0 +1,13 @@
+RUNNERS.md:312 - `negative_guardian_consistency_fixtures[]`: `SL-ORIG-016` guardian policy structural checks (`id = "negative_guardian_consistency_fixtures#<item.id>"`, `verdict = "REFUSE"`, `refusal_code = <expected_refusal>`).
+RUNNERS.md mentions prev_roster: False; SL-ORIG-015: False
+orig-quorum-num-gt-den                         rule=SL-ORIG-016 expected=WIRE_INTEGER             origin-guardian_policy schema-valid=True  extra inputs=[]
+orig-quorum-min-gt-revision-size               rule=SL-ORIG-016 expected=WIRE_INTEGER             origin-guardian_policy schema-valid=True  extra inputs=[]
+orig-quorum-non-monotonic                      rule=SL-ORIG-016 expected=WIRE_INTEGER             origin-guardian_policy schema-valid=True  extra inputs=[]
+orig-duplicate-slot-number                     rule=SL-ORIG-016 expected=WIRE_INTEGER             origin-guardian_policy schema-valid=True  extra inputs=[]
+orig-slots-length-mismatch                     rule=SL-ORIG-016 expected=WIRE_INTEGER             origin-guardian_policy schema-valid=True  extra inputs=[]
+orig-disposer-equals-arbiter                   rule=SL-ORIG-016 expected=ORIGIN_UNVERIFIED        origin-guardian_policy schema-valid=True  extra inputs=[]
+orig-duplicate-vacant-utxo                     rule=SL-ORIG-016 expected=ORIGIN_UNVERIFIED        origin-guardian_policy schema-valid=True  extra inputs=[]
+orig-disposer-rotation-forbids-retain-active   rule=SL-ORIG-015 expected=CHAIN_SCRIPT_UNSUPPORTED origin-guardian_policy schema-valid=False extra inputs=['prev_roster']  (Additional properties are not allowed ('next_roster_policy' was unexpected))
+SPEC-04-origin-and-guardianship.md:[160] carries the SL-ORIG-015 rule the fixture exercises
+canonical row: {"id": "negative_guardian_consistency_fixtures#orig-disposer-rotation-forbids-retain-active", "ok": true, "refusal_code": "CHAIN_SCRIPT_UNSUPPORTED", "suite": "constraints-and-schemas.json", "verdict": "REFUSE"}
+RESULT: CONFIRMED ['orig-disposer-rotation-forbids-retain-active'] is an SL-ORIG-015 roster-transition fixture with undocumented input prev_roster whose guardian_policy fails the origin guardian_policy schema; RUNNERS.md:312 documents only SL-ORIG-016 guardian-policy checks

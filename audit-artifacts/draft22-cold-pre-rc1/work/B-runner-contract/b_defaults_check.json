@@ -1,0 +1,588 @@
+{
+ "s2": [
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`\"main\"`",
+   "is_runner_input": true,
+   "key": "pinned_network",
+   "line": 34,
+   "param": "Pinned network",
+   "runners": [
+    "s:credential",
+    "s:historical_rereg",
+    "s:init_verifier",
+    "s:name_resolve",
+    "s:seal",
+    "s:tier2_name_history"
+   ],
+   "vector_uses": 174,
+   "vector_values": {
+    "\"main\"": 10,
+    "\"nmc-test:bounds\"": 1,
+    "\"nmc-test:regtest-bounds\"": 1,
+    "\"nmc:main\"": 1,
+    "\"regtest\"": 161
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\"` (Namecoin mainnet)",
+   "is_runner_input": true,
+   "key": "pinned_genesis",
+   "line": 35,
+   "param": "Pinned genesis hash",
+   "runners": [
+    "s:historical_rereg",
+    "s:init_verifier",
+    "s:name_resolve",
+    "s:seal",
+    "s:tier2_name_history"
+   ],
+   "vector_uses": 53,
+   "vector_values": {
+    "\"000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770\"": 6,
+    "\"0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206\"": 46,
+    "\"4487ebbea612b9d7025094b35c5de9e94e41d5de4adf9b9713fbd6e1eda3cf8b\"": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`1`",
+   "is_runner_input": true,
+   "key": "operator_min_depth",
+   "line": 36,
+   "param": "Operator min confirmation depth",
+   "runners": [
+    "m:assent",
+    "m:invocation",
+    "s:assent",
+    "s:auth_upgrade",
+    "s:credential",
+    "s:invocation",
+    "s:log_checkpoint",
+    "s:log_fraud",
+    "s:migration",
+    "s:multi_step_journal",
+    "s:notary_act",
+    "s:origin_status",
+    "s:release"
+   ],
+   "vector_uses": 40,
+   "vector_values": {
+    "2": 14,
+    "20": 2,
+    "22": 2,
+    "3": 1,
+    "500": 1,
+    "6": 16
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`false`",
+   "is_runner_input": true,
+   "key": "allow_window_only",
+   "line": 37,
+   "param": "Allow root `window_only` grants",
+   "runners": [
+    "m:invocation",
+    "s:invocation"
+   ],
+   "vector_uses": 2,
+   "vector_values": {
+    "true": 2
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`[]` (none trusted)",
+   "is_runner_input": true,
+   "key": "trusted_origin_issuer_pins",
+   "line": 38,
+   "param": "Trusted origin issuer pins",
+   "runners": [
+    "m:assent",
+    "m:auth_challenge",
+    "m:bearer_session",
+    "m:federation",
+    "m:invocation",
+    "m:origin_status",
+    "m:owner_command",
+    "s:assent",
+    "s:auth_challenge",
+    "s:auth_upgrade",
+    "s:bearer_session",
+    "s:contract_assents",
+    "s:credential",
+    "s:federation",
+    "s:init_verifier",
+    "s:invocation",
+    "s:migration",
+    "s:multi_step_journal",
+    "s:notary_act",
+    "s:origin_status",
+    "s:owner_command",
+    "s:restart_recovery",
+    "s:session_lifecycle",
+    "s:set_entry",
+    "s:statement",
+    "s:termination"
+   ],
+   "vector_uses": 607,
+   "vector_values": {
+    "[{\"name\": \"id/civil-registry\", \"registration\": {\"txid\": \"3aa0187aadf6e7bf0237ac5": 428,
+    "[{\"name\": \"id/reg-d11\", \"registration\": {\"txid\": \"32b2ade10e786773358ad7fb63c796": 6,
+    "[{\"name\": \"id/reg-d11\", \"registration\": {\"txid\": \"af8451d77d505ecf08f880cff95181": 12,
+    "[{\"name\": \"id/reg-d11\", \"registration\": {\"txid\": \"b59cef1f0506943942d670f4bc97e5": 4,
+    "[{\"name\": \"id/reg-d11\", \"registration\": {\"txid\": \"c598f1a685bf6777915c7287a9312e": 3,
+    "[{\"name\": \"id/reg-d11\", \"registration\": {\"txid\": \"ff03d37e06d909f8fe2d2aa409ab56": 4
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`16384` (consensus `LedgerBindingProfile` parameter)",
+   "is_runner_input": false,
+   "key": "profile.max_name_history_entries",
+   "line": 40,
+   "param": "Max name-history walk entries",
+   "runners": [],
+   "vector_uses": 0,
+   "vector_values": {}
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`1024`",
+   "is_runner_input": true,
+   "key": "max_automaton_steps",
+   "line": 41,
+   "param": "Max `0x13` automaton steps",
+   "runners": [
+    "s:origin_status"
+   ],
+   "vector_uses": 11,
+   "vector_values": {
+    "1": 4,
+    "1024": 1,
+    "2": 6
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`16384` (hard per-log `seq <= 4096`)",
+   "is_runner_input": true,
+   "key": "max_total_0x14_steps",
+   "line": 42,
+   "param": "Max cumulative `0x14` walk steps",
+   "runners": [
+    "s:log_checkpoint"
+   ],
+   "vector_uses": 1,
+   "vector_values": {
+    "2": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`true` (checks `vout 1` liveness & heartbeat unless explicitly `false` or frozen by `0x0b(log_seal)`)",
+   "is_runner_input": true,
+   "key": "is_head",
+   "line": 43,
+   "param": "Log checkpoint head check",
+   "runners": [
+    "s:log_checkpoint"
+   ],
+   "vector_uses": 8,
+   "vector_values": {
+    "false": 7,
+    "true": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`true`",
+   "is_runner_input": true,
+   "key": "require_observation_bracket",
+   "line": 44,
+   "param": "Observation bracket check",
+   "runners": [
+    "s:chain_obs",
+    "s:invocation"
+   ],
+   "vector_uses": 5,
+   "vector_values": {
+    "true": 5
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`432` blocks",
+   "is_runner_input": false,
+   "key": "profile.recency_window_blocks",
+   "line": 47,
+   "param": "Grant recency ceiling (`K`)",
+   "runners": [],
+   "vector_uses": 0,
+   "vector_values": {}
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`[]` (native non-web app origins only, e.g., `android:apk-key-hash:...` / `ios:bundle-id:...`; web `http://`, `https://`, `file:`, `javascript:`, `data:`, `vbsc",
+   "is_runner_input": true,
+   "key": "allowed_fido2_origins",
+   "line": 48,
+   "param": "Native FIDO2 allowed origins",
+   "runners": [
+    "m:auth_challenge",
+    "m:owner_command",
+    "s:auth_challenge",
+    "s:cert_entry_proof",
+    "s:owner_command",
+    "s:session_lifecycle",
+    "s:statement"
+   ],
+   "vector_uses": 3,
+   "vector_values": {
+    "[\"android:apk-key-hash:d16-native-app\"]": 1,
+    "[\"https://example.org\"]": 1,
+    "[\"https://station.example.org\"]": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`true` (persisted on confirmed manifests strictly after journal continuity check; empty `sets` / `removed_sets` omitted)",
+   "is_runner_input": true,
+   "key": "record_head",
+   "line": 49,
+   "param": "Manifest head persistence (`SL-IDEN-008`)",
+   "runners": [
+    "s:name_resolve"
+   ],
+   "vector_uses": 0,
+   "vector_values": {}
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`true`",
+   "is_runner_input": true,
+   "key": "allow_reinstatement",
+   "line": 50,
+   "param": "Log reinstatement allowed",
+   "runners": [
+    "m:credential",
+    "m:notary_act",
+    "s:credential",
+    "s:notary_act",
+    "s:release"
+   ],
+   "vector_uses": 22,
+   "vector_values": {
+    "false": 2,
+    "true": 20
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`false` (note: `verify_statement` / `verify_cert_entry_proof` require mandatory `trust_root_pin` whenever `device_proof` is supplied)",
+   "is_runner_input": true,
+   "key": "is_foreign_service",
+   "line": 51,
+   "param": "Foreign-service verifier flag",
+   "runners": [
+    "m:owner_command",
+    "s:cert_entry_proof",
+    "s:owner_command",
+    "s:statement"
+   ],
+   "vector_uses": 48,
+   "vector_values": {
+    "false": 42,
+    "true": 6
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "Per-entrypoint default: for `invocation` and `bearer_session`, derived per-action from `registry/actions.json` (`2` [`5400s`] for `mail/list`, `mail/read`, `age",
+   "is_runner_input": true,
+   "key": "risk_class",
+   "line": 52,
+   "param": "Risk class for chain freshness",
+   "runners": [
+    "s:chain_obs"
+   ],
+   "vector_uses": 19,
+   "vector_values": {
+    "1": 14,
+    "2": 5
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`max(1, operator_min_depth)`",
+   "is_runner_input": true,
+   "key": "required_depth",
+   "line": 53,
+   "param": "Seal confirmation depth",
+   "runners": [
+    "m:log_checkpoint",
+    "s:log_checkpoint",
+    "s:member_entry_proof",
+    "s:seal",
+    "s:set_entry",
+    "s:single_use_seal"
+   ],
+   "vector_uses": 39,
+   "vector_values": {
+    "1": 35,
+    "3": 1,
+    "6": 2,
+    "999": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "**`true`** for `name_resolve`; **`false`** for `tier2_name_history` (see `\u00a72.0`)",
+   "is_runner_input": true,
+   "key": "require_writer",
+   "line": 54,
+   "param": "Name resolution writer check",
+   "runners": [
+    "s:name_resolve",
+    "s:tier2_name_history"
+   ],
+   "vector_uses": 20,
+   "vector_values": {
+    "false": 11,
+    "true": 9
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`true`",
+   "is_runner_input": true,
+   "key": "require_history",
+   "line": 55,
+   "param": "Name resolution history check",
+   "runners": [
+    "s:name_resolve"
+   ],
+   "vector_uses": 5,
+   "vector_values": {
+    "false": 1,
+    "true": 4
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`\"activate\"` (`\"stage\"` \\| `\"activate\"`)",
+   "is_runner_input": true,
+   "key": "mode",
+   "line": 56,
+   "param": "Migration verification mode",
+   "runners": [
+    "m:migration",
+    "s:migration"
+   ],
+   "vector_uses": 85,
+   "vector_values": {
+    "\"activate\"": 67,
+    "\"bogus\"": 1,
+    "\"stage\"": 17
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`\"bip340\"`",
+   "is_runner_input": true,
+   "key": "expected_provisional_auth_alg",
+   "line": 57,
+   "param": "Provisional auth algorithm",
+   "runners": [
+    "s:auth_upgrade"
+   ],
+   "vector_uses": 15,
+   "vector_values": {
+    "\"bip340\"": 2,
+    "\"fido2-es256\"": 9,
+    "\"p256\"": 3,
+    "\"ssh-ed25519\"": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`0`",
+   "is_runner_input": true,
+   "key": "minimum_chainwork",
+   "line": 58,
+   "param": "Tier-2 SPV minimum chainwork",
+   "runners": [
+    "s:tier2_name_history"
+   ],
+   "vector_uses": 6,
+   "vector_values": {
+    "0": 1,
+    "2199090366464": 2,
+    "2199090366465": 1,
+    "4": 1,
+    "5": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`5400` seconds (`CHAIN_TIP_STALE` when exceeded)",
+   "is_runner_input": true,
+   "key": "max_tip_age_seconds",
+   "line": 59,
+   "param": "Tier-2 SPV terminal tip max age",
+   "runners": [
+    "s:tier2_name_history"
+   ],
+   "vector_uses": 1,
+   "vector_values": {
+    "0": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`true` / `true`",
+   "is_runner_input": true,
+   "key": "require_witness",
+   "line": 60,
+   "param": "Journal witness verification",
+   "runners": [
+    "s:replay_journal_tamper"
+   ],
+   "vector_uses": 1,
+   "vector_values": {
+    "true": 1
+   }
+  },
+  {
+   "default_rejected_by_schema_in": [],
+   "documented_default": "`true` / `true`",
+   "is_runner_input": true,
+   "key": "write_token_active",
+   "line": 60,
+   "param": "Journal witness verification",
+   "runners": [
+    "s:journal_cas_fence",
+    "s:replay_journal_tamper"
+   ],
+   "vector_uses": 2,
+   "vector_values": {
+    "false": 2
+   }
+  }
+ ],
+ "s2_0": [
+  {
+   "line": 68,
+   "null_column": "\u2014",
+   "param": "require_writer",
+   "runner": "tier2_name_history",
+   "schema_accepts_null": {
+    "security": false
+   }
+  },
+  {
+   "line": 69,
+   "null_column": "Passes `journal = None` -> refuses **`JOURNAL_LOST`**",
+   "param": "journal",
+   "runner": "auth_challenge",
+   "schema_accepts_null": {
+    "matrix": true,
+    "security": true
+   }
+  },
+  {
+   "line": 70,
+   "null_column": "Passes `journal = None` -> refuses **`JOURNAL_LOST`**",
+   "param": "journal",
+   "runner": "auth_upgrade",
+   "schema_accepts_null": {
+    "security": true
+   }
+  },
+  {
+   "line": 71,
+   "null_column": "\u2014",
+   "param": "journal",
+   "runner": "session_lifecycle",
+   "schema_accepts_null": {
+    "security": false
+   }
+  },
+  {
+   "line": 72,
+   "null_column": "Same as omitted",
+   "param": "journal",
+   "runner": "statement",
+   "schema_accepts_null": {
+    "security": false
+   }
+  },
+  {
+   "line": 73,
+   "null_column": "Same as omitted",
+   "param": "journal",
+   "runner": "owner_command",
+   "schema_accepts_null": {
+    "matrix": false,
+    "security": false
+   }
+  },
+  {
+   "line": 74,
+   "null_column": "\u2014",
+   "param": "risk_class",
+   "runner": "chain_obs",
+   "schema_accepts_null": {
+    "security": false
+   }
+  },
+  {
+   "line": 75,
+   "null_column": "\u2014",
+   "param": "risk_class",
+   "runner": "credential",
+   "schema_accepts_null": {
+    "matrix": "absent",
+    "security": "absent"
+   }
+  },
+  {
+   "line": 76,
+   "null_column": "\u2014",
+   "param": "is_head",
+   "runner": "log_checkpoint",
+   "schema_accepts_null": {
+    "matrix": "absent",
+    "security": false
+   }
+  },
+  {
+   "line": 77,
+   "null_column": "\u2014",
+   "param": "record_head",
+   "runner": "name_resolve",
+   "schema_accepts_null": {
+    "security": false
+   }
+  },
+  {
+   "line": 78,
+   "null_column": "Explicit `null` runs without an external witness",
+   "param": "external_witness",
+   "runner": "journal_cas_fence",
+   "schema_accepts_null": {
+    "security": true
+   }
+  },
+  {
+   "line": 79,
+   "null_column": "Same as omitted",
+   "param": "executor_cfg.actions",
+   "runner": "executor_cfg",
+   "schema_accepts_null": {}
+  }
+ ]
+}

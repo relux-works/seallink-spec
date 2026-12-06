@@ -1,0 +1,41 @@
+{
+ "bip340_32_signers_bytes": 9412,
+ "bip340_schema_valid": true,
+ "cap": 16384,
+ "fido2": [
+  {
+   "bytes_24_signers": 16614,
+   "chrome_extra_key": false,
+   "client_data_json_bytes": 132,
+   "fits": false,
+   "host": "example.com",
+   "max_signers": 23,
+   "per_entry_bytes": 599.9583333333334,
+   "schema_errors": [],
+   "schema_valid": true
+  },
+  {
+   "bytes_24_signers": 21846,
+   "chrome_extra_key": true,
+   "client_data_json_bytes": 241,
+   "fits": false,
+   "host": "example.com",
+   "max_signers": 17,
+   "per_entry_bytes": 817.9583333333334,
+   "schema_errors": [],
+   "schema_valid": true
+  },
+  {
+   "bytes_24_signers": 22875,
+   "chrome_extra_key": true,
+   "client_data_json_bytes": 262,
+   "fits": false,
+   "host": "aaaaaaaaaaaaaaaaaaaa.example.com",
+   "max_signers": 17,
+   "per_entry_bytes": 859.9583333333334,
+   "schema_errors": [],
+   "schema_valid": true
+  }
+ ],
+ "minimal_payload_bytes": 454
+}

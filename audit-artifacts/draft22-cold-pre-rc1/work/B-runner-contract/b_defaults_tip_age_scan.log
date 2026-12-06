@@ -1,0 +1,9 @@
+cases with 3600 < tip_age <= 5400 (default-class-sensitive): 8
+  security-conformance.json    chain_obs        bnd-chain-obs-rc1-tip-age-3601-refuse                        tip_age=3601  class=1 (explicit) expected=REFUSE/CHAIN_TIP_STALE CONSISTENT
+  security-conformance.json    chain_obs        bnd-chain-obs-rc2-tip-age-exact-5400-admit                   tip_age=5400  class=2 (explicit) expected=ADMIT/None CONSISTENT
+  security-conformance.json    bearer_session   d10-l1-bearer-class1-action-4000s-tip-stale                  tip_age=4000  class=1 (action:agent/session) expected=REFUSE/CHAIN_TIP_STALE CONSISTENT
+  security-conformance.json    chain_obs        d19-dec10b-boundary-class1-3601-refuse                       tip_age=3601  class=1 (explicit) expected=REFUSE/CHAIN_TIP_STALE CONSISTENT
+  security-conformance.json    chain_obs        d19-dec10b-boundary-class2-5400-admit                        tip_age=5400  class=2 (explicit) expected=ADMIT/None CONSISTENT
+  security-conformance.json    invocation       d20-fix23-risk-class2-agent-brief-4000s-tip-age-admit        tip_age=4000  class=2 (action:agent/brief) expected=ADMIT/None CONSISTENT
+  security-conformance.json    invocation       d20-fix23-risk-class1-mail-send-4000s-tip-age-refuse         tip_age=4000  class=1 (action:mail/send) expected=REFUSE/CHAIN_TIP_STALE CONSISTENT
+  security-conformance.json    credential       d21-fix25-credential-risk-class1-3601s-refuse                tip_age=3601  class=1 (default) expected=REFUSE/CHAIN_TIP_STALE CONSISTENT

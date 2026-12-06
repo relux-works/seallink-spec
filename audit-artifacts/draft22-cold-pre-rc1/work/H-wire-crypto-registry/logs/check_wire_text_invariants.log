@@ -1,0 +1,21 @@
+OK   x-seallink-allow-lf at schemas/card.schema.json:properties/role keys=['maxLength', 'type', 'x-seallink-allow-lf']
+OK   x-seallink-allow-lf at schemas/contract.schema.json:$defs/ClauseObject/properties/text keys=['maxLength', 'minLength', 'type', 'x-seallink-allow-lf']
+OK   x-seallink-allow-lf at schemas/contract.schema.json:$defs/TerminationPayload/properties/reason keys=['maxLength', 'minLength', 'type', 'x-seallink-allow-lf']
+OK   x-seallink-allow-lf at schemas/grant.schema.json:$defs/GrantPayload/properties/terms_text keys=['maxLength', 'minLength', 'type', 'x-seallink-allow-lf']
+OK   350 regexes scanned (schemas + registries); lookaround/backref-free; all compile in Python re
+OK   35 `$`-anchored patterns without the `not: {pattern: "\n"}` guard (see log)
+OK   H_tag tags quoted in the 41 files: 24; reserved domains never quoted with H_tag(...): []
+OK   Step 9a / 9b.3 opaque-map skip lists identical (7 maps)
+    unguarded: schemas/log.schema.json:$defs/LogRevocation/properties/payload/allOf/1/then/properties/denial_key: ^rel:[0-9a-f]{64}\|\*$
+    unguarded: schemas/log.schema.json:$defs/LogRevocation/properties/payload/allOf/2/then/properties/denial_key: ^(act|target):[0-9a-f]{64}\|\*$
+    unguarded: schemas/log.schema.json:$defs/LogRevocation/properties/payload/allOf/3/then/properties/denial_key: ^cred:[0-9a-f]{64}\|\*$
+    unguarded: schemas/log.schema.json:$defs/LogReinstatement/properties/payload/allOf/0/then/properties/denial_key: ^rel:[0-9a-f]{64}\|\*$
+    unguarded: schemas/log.schema.json:$defs/LogReinstatement/properties/payload/allOf/1/then/properties/denial_key: ^(act|target):[0-9a-f]{64}\|\*$
+    unguarded: schemas/log.schema.json:$defs/LogReinstatement/properties/payload/allOf/2/then/properties/denial_key: ^cred:[0-9a-f]{64}\|\*$
+    unguarded: schemas/runner-contract.schema.json:$defs/RuleId: ^SL-[A-Z]+-[0-9]{3}$
+    unguarded: schemas/runner-contract.schema.json:$defs/RefusalCodeStr: ^[A-Z][A-Z0-9_]{3,63}$
+    unguarded: schemas/runner-contract.schema.json:$defs/SiblingRowStep/properties/raw_input_hex: ^([0-9a-f]{2})*$
+    unguarded: schemas/runner-contract.schema.json:$defs/RestartStep/properties/raw_message_hex: ^([0-9a-f]{2})*$
+    unguarded: schemas/runner-contract.schema.json:$defs/RestartStep/properties/raw_input_hex: ^([0-9a-f]{2})*$
+    unguarded: schemas/runner-contract.schema.json:$defs/SessionLifecycleStep/properties/raw_body_hex: ^([0-9a-f]{2})*$
+RESULT: NOT-CONFIRMED -- SL-WIRE-005 allow-lf, regex dialect, domain separation, 9a/9b.3 lists consistent

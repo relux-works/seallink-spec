@@ -1,0 +1,65 @@
+[BAD] work/A-runners-ndjson/poc_absent_sections.py                             exit=2     0.0s :: RESULT: NOT-CONFIRMED error: AssertionError()
+[BAD] work/A-runners-ndjson/poc_dsa_order.py                                   exit=2     0.0s :: RESULT: NOT-CONFIRMED error: AssertionError('- `jcs_html_escaping_goldens[]`: raw UTF-8 JCS strings conta')
+[BAD] work/A-runners-ndjson/poc_journalseed_prose_vs_schema.py                 exit=1     0.5s :: RESULT: NOT-CONFIRMED RUNNERS §2.2 shapes are consistent with schema/vectors
+[BAD] work/A-runners-ndjson/poc_log_entry_digests_rowcount.py                  exit=2     0.0s :: RESULT: NOT-CONFIRMED error: AssertionError('  - `auxpow_expected_index_goldens[]` (`#<item.id>`, `PASS`),')
+[BAD] work/A-runners-ndjson/poc_ndjson_row_schema_weak.py                      exit=1     0.1s :: RESULT: NOT-CONFIRMED schema enforces the §7.1 constraints
+[BAD] work/A-runners-ndjson/poc_policy_apply_equalities.py                     exit=2     0.0s :: RESULT: NOT-CONFIRMED error: AssertionError()
+[BAD] work/A-runners-ndjson/poc_runner_inputs_undocumented.py                  exit=1     0.9s :: AssertionError: ('auth_upgrade', 'allowed_fido2_origins')
+[BAD] work/A-runners-ndjson/poc_runners_s6_editorial.py                        exit=1     0.0s :: RESULT: NOT-CONFIRMED (i)=True (ii)=False (iii)=True
+[BAD] work/A-runners-ndjson/poc_trace02_unpinned_verdict.py                    exit=2     0.0s :: RESULT: NOT-CONFIRMED error: AssertionError()
+[OK ] work/B-wire-maxima/poc_cap_citations.py                                  exit=1     0.1s :: RESULT: NOT-CONFIRMED -- all type->byte citations agree
+[OK ] work/B-wire-maxima/poc_fido2_session_open_24.py                          exit=0     0.1s :: RESULT: CONFIRMED -- 24 fido2-es256 signers + minimal payload, 11-char host, 600 B/entry = 16614 B vs cap 16384 (max 23 signers; Chrome extra key -> 1
+[OK ] work/B-wire-maxima/poc_logfraud_64x32of32.py                             exit=0    10.0s :: RESULT: CONFIRMED -- 64x32-of-32 Mode-2a cold proof: narrow 845664 B, operator-max 1007493 B; 4 honest-required operator-max variants exceed 1048576 B
+[OK ] work/B-wire-maxima/poc_ticket_maxima.py                                  exit=0     8.2s :: RESULT: CONFIRMED -- ticket configurations over 1048576 B: ['T2', 'T3', 'T5', 'T6']; T1 (1 notarization, 64x32-of-32 lineage) = 996173 B; T3 (q=32, 32
+[OK ] work/B-wire-maxima/poc_tier2_auxpow_ceilings.py                          exit=0     1.1s :: RESULT: CONFIRMED -- consensus-valid AuxPoW header with 1025-entry coinbase_branch (block weight 132704) is unrepresentable (schema maxItems 1024 -> W
+[OK ] work/B-wire-maxima/poc_type_sweep.py                                     exit=0     0.3s :: RESULT: CONFIRMED -- 5 forced-structure maxima exceed max_bytes: seallink-contract/1 [17 parties, each NamePin max + 32-key signing_policy, 32-key arb
+[OK ] work/C-adr-coherence/poc_adr_behavior.py                                 exit=0     1.0s :: RESULT: CONFIRMED reference behaviour contradicts the ADR sentences for ['C-01', 'C-11', 'C-14']
+[BAD] work/C-adr-coherence/poc_outofslice_corpus.py                            exit=2     0.0s :: RESULT: NOT-CONFIRMED error while running PoC
+[BAD] work/D-vector-physics/poc_bare_opreturn_prerequisite.py                  exit=1     0.5s :: RESULT: NOT-CONFIRMED target case not found
+[OK ] work/D-vector-physics/poc_chain_obs_positive_waiver.py                   exit=1     0.7s :: RESULT: NOT-CONFIRMED 0/13 positive chain_obs vectors use a waiver flag or carry a physical defect; all 3 rebracket-path positives also ADMIT under th
+[OK ] work/D-vector-physics/poc_refuse_scope_exemption.py                      exit=0     1.7s :: RESULT: CONFIRMED 1745/1822 REFUSE ChainViews carry MTP defects (227 violate SPEC-02:68 MUST), 36 carry confirmed double spends/spent_by conflicts; AD
+[BAD] work/D-vector-physics/poc_selffunded_registrar_namenew.py                exit=1     0.9s :: RESULT: NOT-CONFIRMED no load-bearing registrar-funded self_funded=true FIRSTUPDATE in a positive vector
+[BAD] work/D-vector-physics/poc_trace_timeline_rewrite.py                      exit=1     0.6s :: RESULT: NOT-CONFIRMED contradiction not reproduced
+[BAD] work/D-vector-physics/poc_uncertain_gate_scope.py                        exit=1     1.1s :: RESULT: NOT-CONFIRMED
+[BAD] work/D-vector-physics/poc_version_contradiction_positive.py              exit=1     0.7s :: RESULT: NOT-CONFIRMED no names-vs-txs version contradiction
+[BAD] work/E1-logs-rfc9162/poc_5site_consistency_coverage.py                   exit=1     0.9s :: RESULT: NOT-CONFIRMED
+[OK ] work/E1-logs-rfc9162/poc_consistency_first_unbound.py                    exit=0     0.5s :: RESULT: CONFIRMED
+[BAD] work/E1-logs-rfc9162/poc_log_entry_digests_rowid.py                      exit=1     0.0s :: RESULT: NOT-CONFIRMED
+[BAD] work/E1-logs-rfc9162/poc_reorg_prev_unbound_dos.py                       exit=1     0.6s :: RESULT: NOT-CONFIRMED
+[OK ] work/E1-logs-rfc9162/poc_reorg_walk_termination.py                       exit=0     0.5s :: RESULT: CONFIRMED
+[BAD] work/E1-logs-rfc9162/poc_rfc9162_edge_domain.py                          exit=1     0.5s :: RESULT: NOT-CONFIRMED
+[BAD] work/E2-ledger-names/poc_0x0c_unspent_target_abort_conflict.py           exit=1     0.4s :: RESULT: NOT-CONFIRMED
+[BAD] work/E2-ledger-names/poc_cnamescript_core_divergence.py                  exit=2     0.0s :: RESULT: NOT-CONFIRMED error: TypeError("'NoneType' object is not subscriptable")
+[BAD] work/E2-ledger-names/poc_cnamescript_runner_coverage.py                  exit=1     1.2s :: RESULT: NOT-CONFIRMED
+[OK ] work/E2-ledger-names/poc_decoded_keys_undefined.py                       exit=0     0.0s :: RESULT: CONFIRMED 12 direct-suite rows assert 'decoded' keys that no normative file defines
+[BAD] work/E2-ledger-names/poc_direct_suite_mutations.py                       exit=1     0.8s :: RESULT: NOT-CONFIRMED base=(106, 107) bad=[] controls=['C01 control: allowed_locators not enforced', 'C02 control: custom-length (0x0c=70B, 0x13=74B) 
+[BAD] work/E2-ledger-names/poc_editorial_drift.py                              exit=1     0.4s :: RESULT: NOT-CONFIRMED
+[BAD] work/E2-ledger-names/poc_either_of_2_2of2_isolation.py                   exit=1     0.7s :: RESULT: NOT-CONFIRMED
+[BAD] work/E2-ledger-names/poc_fixture_lineage_vs_txs.py                       exit=1     0.4s :: RESULT: NOT-CONFIRMED
+[BAD] work/E2-ledger-names/poc_t2_empty_tail_code.py                           exit=1     0.6s :: RESULT: NOT-CONFIRMED derived=('REFUSE', 'TICKET_PROOF_INVALID') expected=('REFUSE', 'TICKET_PROOF_INVALID')
+[BAD] work/E2-ledger-names/poc_tvv_semantics.py                                exit=1     0.4s :: RESULT: NOT-CONFIRMED
+[OK ] work/E2-ledger-names/poc_x13_check_coverage.py                           exit=0     0.5s :: RESULT: CONFIRMED no vector discriminates the max(144, nr.delay_blocks) lower bound (only nr.delay in [144, 35000]) and no vector has a non-UTF-8 b2_r
+[BAD] work/E2-ledger-names/poc_x13_offer_vs_b2_existence.py                    exit=1     0.5s :: RESULT: NOT-CONFIRMED inert_by_iii={'d17-dec2-0x13-unregistered-b2-reg-inert-b1-survives': True, 'd19-dec2c-missing-b2-reg-no-absent-evidence-incomple
+[BAD] work/E3-identity-grants-journal/poc_auth_nonce_replay_order.py           exit=2     1.0s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[BAD] work/E3-identity-grants-journal/poc_extend_opener_seal_nondiscriminating.py exit=2     0.0s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[BAD] work/E3-identity-grants-journal/poc_extend_token_rotation.py             exit=2     1.0s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[OK ] work/E3-identity-grants-journal/poc_fragment_ban_vector.py               exit=0     1.2s :: RESULT: CONFIRMED fragment vector fails Step 8 on unknown members independent of "#"; no other vector exercises the HttpsUri/RelayUri "#" ban
+[OK ] work/E3-identity-grants-journal/poc_framework_fallback_nondiscriminating.py exit=0     0.9s :: RESULT: CONFIRMED the only D21-FIX-25 fallback vector passes under both the fallback and the unanchored rule; fallback for grant-anchored child contra
+[BAD] work/E3-identity-grants-journal/poc_journalseed_contract_drift.py        exit=2     0.0s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[BAD] work/E3-identity-grants-journal/poc_migration_watermark_nondiscriminating.py exit=1     1.0s :: RESULT: NOT-CONFIRMED 65 invocation(s) reach proof (d); 0 discriminate 3-tuple vs 4-tuple watermark keying
+[BAD] work/E3-identity-grants-journal/poc_misleading_vector_notes.py           exit=1     0.9s :: RESULT: NOT-CONFIRMED 2 D21 vector notes/ids misdescribe their content; 22 d21 notes cite implementation line numbers
+[BAD] work/E3-identity-grants-journal/poc_policy_apply_equalities.py           exit=2     0.0s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[OK ] work/E3-identity-grants-journal/poc_preauth_sites_enumeration.py         exit=0     0.9s :: RESULT: CONFIRMED no normative enumeration of the 5 sites (only the unrelated 0x14 "5-site" catch-up); SPEC-06 Step 5.5 permits a pre-auth SEAL_SPENT 
+[BAD] work/E3-identity-grants-journal/poc_root_cancel_without_local_context.py exit=2     1.0s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[BAD] work/E3-identity-grants-journal/poc_runner_input_drift.py                exit=2     0.9s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[BAD] work/E3-identity-grants-journal/poc_statement_order_underdetermined.py   exit=2     0.9s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[BAD] work/E3-identity-grants-journal/poc_statement_trust_root_pin_code.py     exit=2     0.9s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[BAD] work/E3-identity-grants-journal/poc_witness_ahead_code.py                exit=2     0.9s :: RESULT: NOT-CONFIRMED (error) exception during PoC
+[SKIP] work/F-live-site/poc_archived_html_not_verbatim.py
+[SKIP] work/F-live-site/poc_release_not_immutable.py
+[BAD] work/lead/poc_floor_json_fail_closed.py                                  exit=0   368.2s :: RESULT: CONFIRMED (fail-open floor.json variants: ['raise min_sites.verifier.logic above actual (1030)']; 44 variants probed)
+[SKIP] work/lead/poc_mutation_unit_baseline.py
+[OK ] work/lead/poc_ref_reorg_prev_honest_cp.py                                exit=1     1.9s :: RESULT: NOT-CONFIRMED (V1=('REFUSE', 'CHAIN_FRAME_INVALID'), V2=('REFUSE', 'CHAIN_FRAME_INVALID'); control=('ADMIT', None)) -- reference does not clos
+[BAD] work/C-adr-coherence/check_adr_claims.py                                 exit=1     3.3s :: RESULT: NOT-CONFIRMED 0/26 confirmed; not confirmed: ['C-01', 'C-02', 'C-03', 'C-04', 'C-05', 'C-06', 'C-07', 'C-08', 'C-09', 'C-10', 'C-11', 'C-12', 
+[OK ] work/lead/triangulate_dsa_order.py                                       exit=0     0.0s :: RESULT: CONFIRMED (sorted-DSA digest == independent Go/Rust hypothetical digest)
+SUMMARY: 18/61 PoCs produced their expected outcome (3 skipped)

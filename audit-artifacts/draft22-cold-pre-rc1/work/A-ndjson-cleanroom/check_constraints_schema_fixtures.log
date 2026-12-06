@@ -1,0 +1,4 @@
+negative_chainview_schema_fixtures       17/17 FAIL their schema as RUNNERS §5.3 requires
+negative_schema_fixtures                 10/10 FAIL their schema as RUNNERS §5.3 requires
+negative_semantic_fixtures               3/3 PASS their schema as RUNNERS §5.3 requires
+negative_guardian_consistency_fixtures   7/8 guardian_policy objects valid vs origin.schema.json guardian_policy (semantic refusal reachable)  NOT schema-valid: [('orig-disposer-rotation-forbids-retain-active', 'SL-ORIG-015', 'CHAIN_SCRIPT_UNSUPPORTED')] (see poc_guardian_fixture_scope.py)
