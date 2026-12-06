@@ -1,0 +1,60 @@
+{
+  "command": "python3 -I -u conformance/traces-regtest/run_traces_regtest.py --bin-dir <nc28.0/bin> --output-json <audit scratch>/observed-traces.json",
+  "pinned_commit": "945e99c2f0dc4c0b10bc331a743aeabff2cf267f",
+  "archive_sha256": "2d301e2d5db537a6ab316165929ebaf8e62ccb698825991c82721efe2a5311c4",
+  "local_capture_sha256": "52b612473205b2bae0cc98148faaaf415688b84ac0ed5aa89d7486613202ec8d",
+  "node_meta": {
+    "initial_tip_height": 175,
+    "regtest_genesis_hash": "0f9188f13cb7b2c71f2a335e3a4fc328bf5beb436012afca590b1a11466e2206",
+    "subversion": "/Satoshi:28.0.0/",
+    "version": 280000
+  },
+  "policy": "standard (-acceptnonstdtxn=0 -txindex=1 -namehistory=1), two loopback-only nodes (node A writer outbound -> node B read-only cold observer with -disablewallet=1 and -rpcwhitelistdefault=0)",
+  "elapsed_seconds": 1439.89,
+  "tip": 1375,
+  "stopped_all_owned_processes": true,
+  "per_trace": {
+    "trace_01": 5,
+    "trace_02": 10,
+    "trace_03": 13,
+    "trace_04": 3,
+    "trace_05": 10,
+    "trace_06": 9,
+    "trace_07": 15,
+    "trace_08": 21,
+    "trace_09": 25
+  },
+  "offline": 4,
+  "cold_action_representatives_independently_decoded": 19,
+  "action_observations": 78,
+  "artifact_map_sizes": {
+    "artifact_sha256": 21,
+    "artifact_content_sha256": 21
+  },
+  "trace09_nop": {
+    "history_truncated": false,
+    "op_nop_txid": "d02ce7f7aa155a4251ba0f29d06ed27f6899a2bd3b5172e4463dc95014cbb619",
+    "testmempoolaccept_allowed": true,
+    "updates_count": 5,
+    "verdict": "ADMIT"
+  },
+  "observer_mined_nop_proof": {
+    "txid": "d02ce7f7aa155a4251ba0f29d06ed27f6899a2bd3b5172e4463dc95014cbb619",
+    "vout": 0,
+    "value_sat": 1000000,
+    "script_hex": "531169642f74392d636e616d657363726970744c557b226c696e6b223a7b226772616e74223a2234663836386237333333656464666231323962363839393631353234396139386630303664623134633634393663633238343731616163336334633531643538227d7d610014e0be5aa1ce2d5718f2edf068a511c54c79e095b6",
+    "tx_index": 1,
+    "raw_transaction_hex": "00710000000102069cd084ae97897f55364a1668121881609b1f70576bf030113d44b59aeb67e70000000000fdffffffdc19f3db676aa82a52216480ce6d16e68f8a6a38e9e9592d79f9c2c6f613f2c11200000000fdffffff0240420f000000000081531169642f74392d636e616d657363726970744c557b226c696e6b223a7b226772616e74223a2234663836386237333333656464666231323962363839393631353234396139386630303664623134633634393663633238343731616163336334633531643538227d7d610014e0be5aa1ce2d5718f2edf068a511c54c79e095b680c26700000000001600148787042c14c1fbdc1dc19c73a678b6d85c94d68e024830450221009ab990f8ddaf7cb87345c007505c5a5b79121a148c721f1fe6d6a6d14839d113022004c14aa4ba1a56e5861435ca4e284a2456522280d780db5d3c3598b6f393381f01210295a70899ed2e6972ee1685548445fd62250f779b18b02c47fa6345f1a74fe2650247304402201e1ed47d2f674059afaf39db5cc9d86244d21c9ef332d5ab1c2fcef0d101ae74022076b744dc4a7d405046d94629d938a678d0bb502010b6b1df9bfb05af65cdd996012103e4c82de113b65f953b3473f0a2d93400512026b9a96c2b4a41c23c225ce6817200000000",
+    "name": "id/t9-cnamescript",
+    "separator": "OP_NOP",
+    "tail": "P2WPKH",
+    "header_hex": "04010100d380a9cb6b0f5079d631280e691c3ed24efeb688adffd19eb7a3e3924928308724767cae3069d2d84335331266271b0b1b97b571f16401b1f71f9a566d5f24daa0e2156bffff7f2000000000",
+    "merkle_siblings_display_order": [
+      "56d7e106b277b70608be52f25d75b4d07a389dada891f8a9bddc008ab67e450d"
+    ],
+    "block_hash": "0ae72daeba893ea570ccd77dfead1836e2f3034bc47fe672fc8d535ead4db811",
+    "block_merkle_root": "da245f6d569a1ff7b10164f171b5971b0b1b276612333543d8d26930ae7c7624",
+    "block_transaction_count": 2,
+    "merkle_root_verified": true
+  }
+}
