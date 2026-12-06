@@ -21,7 +21,7 @@ During the `draft.15` 15-reviewer audit, two systemic packaging/SSOT defects eme
 ## Considered Alternatives (and Why Rejected)
 
 - **Directory globbing `registry/*.json` in `build_bundle.py` / `build_site.py`:** Automatically promotes any experimental JSON file dropped into `registry/` into the frozen normative standard.
-- **Keeping `ChainViewSnapshot` inside normative wire `schemas/common.schema.json` or mixing test-harness schemas into the normative on-the-wire schema set (Part IV) rather than separating them into companion conformance Part V:** Blurs the boundary between on-the-wire protocol objects and test-runner presentation contracts.
+- **Keeping `ChainViewSnapshot` inside normative wire `schemas/common.schema.json` rather than isolating it under `conformance/schemas/` (alongside `independent-verification.schema.json` in the bundle's Schema appendix, Part V, separate from the Part IV Registries):** Blurs the boundary between on-the-wire protocol objects and test-runner/verification presentation contracts.
 - **Keeping vendor-specific `works.relux.curator/content-v2` with `status: "decided"` inside `registry/artifact-schemes.json`:** Pollutes a neutral standard registry with one vendor's scheme (belongs in `PROFILE-artifact-v1` reverse-DNS examples).
 
 ## Decision

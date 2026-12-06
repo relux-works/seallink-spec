@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.22/schemas/invocation.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/invocation.schema.json",
   "title": "SealLink v1.0 Invocation, Receipt, Sessions, Auth, Owner Control, Journal & Migration",
   "$defs": {
     "Invocation": {
@@ -478,13 +478,14 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["subject_kind", "name", "registration", "cutoff_height"],
-          "description": "Durable 0x0b(role='log_seal') freeze closure scoped to (name, registration, log_id or '*') and monotonically narrowed by min(cutoff_height) (D20-DEC-9).",
+          "description": "Durable 0x0b(role='log_seal') freeze closure scoped to (name, registration, log_id or '*') and monotonically narrowed by min(cutoff_height), optionally scoped by min_log_root_height = h_seg when issued after a custody break (D20-DEC-9, D23-FIX-07b).",
           "properties": {
             "subject_kind": { "const": "log_seal" },
             "name": { "$ref": "common.schema.json#/$defs/NameStr" },
             "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
             "cutoff_height": { "$ref": "common.schema.json#/$defs/Uint53" },
-            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" }
+            "log_id": { "$ref": "common.schema.json#/$defs/Hex64" },
+            "min_log_root_height": { "$ref": "common.schema.json#/$defs/Uint53" }
           }
         },
         {

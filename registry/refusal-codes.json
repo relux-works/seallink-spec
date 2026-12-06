@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Authoritative Refusal Code Registry. No normative document may emit a refusal code absent from this file. Verifiers report the FIRST failing code in each pipeline's deterministic check order.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.22",
+  "version": "1.0.0-draft.23",
   "codes": [
     {"code": "WIRE_SIZE", "category": "wire", "owning_spec": "SPEC-01", "creates_closure": false, "retryable": false, "description": "Document exceeds type max_bytes or nesting depth > 16."},
     {"code": "WIRE_JSON", "category": "wire", "owning_spec": "SPEC-01", "creates_closure": false, "retryable": false, "description": "Invalid UTF-8, BOM present, trailing bytes, or malformed RFC 8259 JSON object."},
@@ -28,7 +28,7 @@
     {"code": "CHAIN_FRAME_INVALID", "category": "ledger", "owning_spec": "SPEC-02", "creates_closure": false, "retryable": false, "description": "Missing, duplicate, reserved, or malformed SLNK OP_RETURN commitment frame or invalid Merkle inclusion proof."},
     {"code": "CHAIN_DEPTH_INSUFFICIENT", "category": "ledger", "owning_spec": "SPEC-02", "creates_closure": false, "retryable": true, "description": "Required transaction confirmation depth is below max(signed_min_depth, operator_floor)."},
     {"code": "CHAIN_RECENCY_INVALID", "category": "ledger", "owning_spec": "SPEC-02", "creates_closure": false, "retryable": false, "description": "Recent block hash R is off active chain or anchor height falls outside (R, R + K]."},
-    {"code": "SEAL_UNAVAILABLE", "category": "ledger", "owning_spec": "SPEC-02", "creates_closure": false, "retryable": true, "description": "Seal UTXO is unconfirmed, has mismatched script, single-use seal not yet spent by grantee, or chain read is inconclusive; never treated as unspent or closed."},
+    {"code": "SEAL_UNAVAILABLE", "category": "ledger", "owning_spec": "SPEC-02", "creates_closure": false, "retryable": true, "description": "Non-contract seal UTXO is unknown, unconfirmed, shallow, or has mismatched script; single-use seal not yet spent by grantee; or confirmed matching contract/framework seal has shallow depth (< operator_min_depth) or inconclusive spend read. Never treated as unspent or closed."},
     {"code": "SEAL_SPENT", "category": "ledger", "owning_spec": "SPEC-02", "creates_closure": true, "retryable": false, "description": "Validated revocation spend of a live seal UTXO (mempool or block); recorded as permanent closure EXCEPT on the anti-DoS mismatching-presentation branch of single-use grantee consumption (SPEC-02 §6.2)."},
 
     {"code": "NAME_NOT_FOUND", "category": "identity", "owning_spec": "SPEC-03", "creates_closure": false, "retryable": true, "description": "Name does not exist or has no confirmed output on active chain."},
@@ -60,7 +60,7 @@
     {"code": "CONTRACT_NOT_PRESENTED", "category": "contract", "owning_spec": "SPEC-05", "creates_closure": false, "retryable": true, "description": "Grant or action profile requires a bound contract (and framework if named) that was not presented."},
     {"code": "CONTRACT_ID_MISMATCH", "category": "contract", "owning_spec": "SPEC-05", "creates_closure": false, "retryable": false, "description": "Recomputed salted contract_id (or framework_id) does not match bound reference."},
     {"code": "CONTRACT_ASSENT_INVALID", "category": "contract", "owning_spec": "SPEC-05", "creates_closure": false, "retryable": false, "description": "Missing, expired, replayed, or invalid party seallink-assent/1."},
-    {"code": "CONTRACT_SEAL_MISSING", "category": "contract", "owning_spec": "SPEC-05", "creates_closure": false, "retryable": false, "description": "Required contract or framework seal is absent, unconfirmed, or has mismatched ScriptPolicy."},
+    {"code": "CONTRACT_SEAL_MISSING", "category": "contract", "owning_spec": "SPEC-05", "creates_closure": false, "retryable": false, "description": "Required contract or framework seal object is omitted, its creation tx is absent from the chain snapshot or unconfirmed, its output vout is missing, or its scriptPubKey mismatches compile(seal.script_policy)."},
     {"code": "CONTRACT_TERMS_MISMATCH", "category": "contract", "owning_spec": "SPEC-05", "creates_closure": false, "retryable": false, "description": "Grant window, executor, party binding, or machine capabilities violate bound contract, framework nesting, or undisclosed machine_clause_indices."},
     {"code": "CONTRACT_CONFIG_MISMATCH", "category": "contract", "owning_spec": "SPEC-05", "creates_closure": false, "retryable": false, "description": "Agreed configuration manifest hash does not match runtime configuration."},
     {"code": "CRED_ANCHOR_MISSING", "category": "credential", "owning_spec": "SPEC-05", "creates_closure": false, "retryable": true, "description": "Signed-form credential or notary anchor (0x09 / 0x04) missing or below required depth."},

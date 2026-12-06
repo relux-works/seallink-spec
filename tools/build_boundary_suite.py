@@ -1258,4 +1258,5 @@ def add_boundary_and_recovery_cases(add: Callable[..., None]) -> None:
     add("bnd-chain-obs-bracket-tip-mismatch-refuse", ["SL-LDGR-008"], "chain_obs",
         {"chain": ch_ob_void, "risk_class": 1},
         "REFUSE", "CHAIN_OBSERVATION_VOID",
-        "A ChainView whose observation_bracket closing tip differs from the starting tip MUST refuse CHAIN_OBSERVATION_VOID during check_chain_observation.")
+        "A ChainView whose observation_bracket closing tip differs from the starting tip MUST refuse CHAIN_OBSERVATION_VOID during check_chain_observation.",
+        allow_malformed_chain=True)

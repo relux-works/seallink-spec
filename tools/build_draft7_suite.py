@@ -3456,7 +3456,7 @@ def _add_draft7_mutation_and_boundary_cases(add: Callable[..., None]) -> None:
     ch_br_peer = copy.deepcopy(fx_sz["chain"])
     ch_br_peer["rebracket_tip"] = {"hash": _h32("other-tip"), "height": ch_br_peer["tip_height"] + 1}
     ch_br_peer["comparison_peers"] = [{"hash_at_tip": _h32("peer-fork"), "healthy": True, "height": ch_br_peer["tip_height"] + 5, "id": "p-disagree"}]
-    add("d7-r1b-bracket-void-precedes-peer-disagreement-refuse", ["SL-LDGR-008"], "chain_obs", {"chain": ch_br_peer, "require_observation_bracket": True}, "REFUSE", "CHAIN_OBSERVATION_VOID", "SPEC-02 §4: Step 4a CHAIN_OBSERVATION_VOID MUST precede Step 4d CHAIN_NODE_DISAGREEMENT.")
+    add("d7-r1b-bracket-void-precedes-peer-disagreement-refuse", ["SL-LDGR-008"], "chain_obs", {"chain": ch_br_peer, "require_observation_bracket": True}, "REFUSE", "CHAIN_OBSERVATION_VOID", "SPEC-02 §4: Step 4a CHAIN_OBSERVATION_VOID MUST precede Step 4d CHAIN_NODE_DISAGREEMENT.", allow_malformed_chain=True)
 
     # F2 (L1454): Target update carrying unsupported ScriptPolicy in resolve_name -> CHAIN_SCRIPT_UNSUPPORTED
     fx_prev_unsup = rm._base_invocation_fixture()

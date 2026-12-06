@@ -818,7 +818,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "nbits_hex": "1c007fff",
         "recent_11_times": [1303000001],
     }
-    gen_main_cur = {"entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("d16-spv-main-cur"), "vout": 0, "writer_verified": True}
+    gen_main_cur = {"custody_broken": False, "entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": fx0["_alice_owner_pol"], "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("d16-spv-main-cur"), "vout": 0, "writer_verified": True}
     spv_page_main = {
         "cursor_height": 0,
         "cursor_owner_policy": fx0["_alice_owner_pol"],
@@ -1612,7 +1612,7 @@ def add_draft16_conformance_cases(add: Callable[..., None]) -> None:
         "d16-mut-wire-tier2-next-cursor-branch-refuse",
         ["SL-ARTF-005"],
         "raw_wire",
-        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("nc-tx"), "vout": 0, "writer_verified": True}, "updates": []}},
+        {"object": {**spv_page_cur, "has_more": True, "next_cursor": {"custody_broken": False, "entries_seen": 1, "height": 0, "name": "id/spv-main", "owner_policy": br_pol_t2, "registration": fx0["_alice_reg"], "registration_height": 0, "tip_value_validated": True, "txid": _h32("nc-tx"), "vout": 0, "writer_verified": True}, "updates": []}},
         "REFUSE",
         "CHAIN_SCRIPT_UNSUPPORTED",
         "draft.16: Tier2NameHistoryPage with branch next_cursor.owner_policy MUST refuse CHAIN_SCRIPT_UNSUPPORTED.",

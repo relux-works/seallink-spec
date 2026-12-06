@@ -1718,7 +1718,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
         "grant_id": gid_l11,
         "invocation_id": _h32("d10-l9-inv"),
         "outcome": "uncertain",
-        "receipt_content_addr": _h32("d10-l9-rcpt"),
+        "receipt_sha256": _h32("d10-l9-rcpt"),
         "recorded_at": 1795220000,
         "settlements": [
             {
@@ -1727,6 +1727,7 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
                 "grant_id": gid_l11,
                 "quota_kind": "seallink/count",
                 "released": "1",
+                "reserved": "1",
                 "resource": "mailbox:id/alice:work",
                 "settled": "0",
                 "unit": "calls",
@@ -1734,7 +1735,16 @@ def add_draft10_conformance_cases(add: Callable[..., None]) -> None:
             }
         ],
     }
-    e2_l9 = {"body": tampered_body, "kind": "settlement", "pos": 2, "prev_commitment": j_l9.commitment}
+    e2_l9 = {
+        "body": tampered_body,
+        "genesis": GENESIS_MAIN,
+        "journal_id": j_l9.journal_id,
+        "kind": "settlement",
+        "network": "main",
+        "pos": 2,
+        "prev_commitment": j_l9.commitment,
+        "type": "seallink-journal-entry/1",
+    }
     c2_l9 = sl.journal_commit_step(j_l9.commitment, e2_l9)
     add(
         "d10-l9-replay-tampered-uncertain-nonzero-released-refuse",

@@ -594,7 +594,7 @@ def add_cases(add: Callable[..., None]) -> None:
     ch_08_badw, stx_badw = _mk_0x08_chain("badw")
     ftx_08w = _h32("t08-ftx-badw")
     fpol_08w = {"kind": "key", "pk": _kp("t08-fw")["comp"]}
-    ch_08_badw["txs"][ftx_08w] = {"confirmed_height": 749400, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fpol_08w)}}}
+    ch_08_badw["txs"][ftx_08w] = {"confirmed_height": 748900, "outputs": {"0": {"script_pubkey_hex": _spk_hex(fpol_08w)}}}
     bad_inp_08w = rm.make_policy_input(ftx_08w, 0, fpol_08w)
     bad_inp_08w["script_sig_hex"] = "0101"
     ch_08_badw["txs"][c_seal08["txid"]]["inputs"] = [bad_inp_08w]
@@ -660,10 +660,11 @@ def add_cases(add: Callable[..., None]) -> None:
         "d19-mc6-term-0x08-input-not-spending-seal-refuse",
         ["SL-CONT-005"],
         "termination",
-        {"chain": ch_08_nosp, "contract": c_t0, "spend_txid": stx_nosp, "termination": t_good08},
+        {"_preserve_blocks_integrity": True, "chain": ch_08_nosp, "contract": c_t0, "spend_txid": stx_nosp, "termination": t_good08},
         "REFUSE",
         "CHAIN_FRAME_INVALID",
-        "Cluster C6 (_verify_0x08_spend L11585): 0x08 spend tx not spending contract seal outpoint refuses CHAIN_FRAME_INVALID.",
+        "SPEC-05 §3.2: 0x08 spend tx not spending contract seal outpoint refuses CHAIN_FRAME_INVALID.",
+        allow_malformed_chain=True,
     )
 
     # 1.4 verify_termination L11691 (>=->>) & L11692 (CRED_ISSUER_CLOSED RR + WC): exact cutoff_height == tip_height

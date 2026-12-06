@@ -710,17 +710,18 @@ def add_draft22_conformance_cases(add_raw: Callable[..., None]) -> None:
         "REFUSE", "CRED_ISSUER_CLOSED",
         "D22-FIX-04: 0x0b(log_seal, log_id=L1) targeting interior ancestor L1 in TEA.ancestor_log_ids MUST freeze L5 (CRED_ISSUER_CLOSED).",
     )
-    # CAA-1 Trap #3A: Compact TEA WITHOUT ancestor_log_ids + full genuine prefix L0..L4 -> retains verified L1 -> ADMIT!
+    # D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Multi-hop TEA omitting ancestor_log_ids (when predecessor_log_id != root_log_id)
+    # AND trailing predecessor_chain entries below TEA MUST fail closed CHAIN_FRAME_INVALID!
     add(
-        "d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-admit",
+        "d22-fix04-tea-6epoch-no-ancestors-full-prefix-trap3a-refuse",
         ["SL-CONT-012"], "log_checkpoint",
         {
             "chain": ho6["chain"], "checkpoint": ep[5]["cp_env"], "checkpoint_txid": ep[5]["cp_tx"],
-            "expect_root_log_id": ep[0]["log_id"], "expected_log_id": ep[1]["log_id"],
+            "expected_log_id": ep[1]["log_id"],
             "predecessor_chain": pred_full_l0_l4, "trusted_epoch_anchor": tea_l4_base,
         },
-        "ADMIT", None,
-        "D22-FIX-04 (CAA-1 Trap #3A): Compact TEA(L4) omitting ancestor_log_ids MUST NOT reject a full genuine prefix L0..L4 and MUST retain verified interior L1.",
+        "REFUSE", "CHAIN_FRAME_INVALID",
+        "D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Multi-hop TEA(L4) omitting ancestor_log_ids (predecessor_log_id != root_log_id) and trailing entries below TEA MUST refuse CHAIN_FRAME_INVALID.",
     )
     # Compact TEA WITHOUT ancestor_log_ids + compact suffix [L4] + expected_log_id=L1 -> cannot prove L1 -> CHAIN_FRAME_INVALID!
     add(
@@ -1834,7 +1835,13 @@ def add_draft22_conformance_cases(add_raw: Callable[..., None]) -> None:
         ["SL-IDEN-011"], "statement",
         {
             "chain": fx_pa["chain"], "local_host_id": "id/station-other",
-            "pending_override": {"override_id": rc_ov_id, "subject_host": "id/station-a"},
+            "pending_override": {
+                "effective_height": int(fx_pa["chain"]["tip_height"]) + 900,
+                "host_id": "id/station-a",
+                "override_id": rc_ov_id,
+                "started_height": int(fx_pa["chain"]["tip_height"]) - 108,
+                "state": "pending",
+            },
             "statement": rc_st_env,
         },
         "REFUSE", "DEVICE_UNAUTHORIZED",

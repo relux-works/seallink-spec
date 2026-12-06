@@ -1812,7 +1812,8 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     ch_hs["names"]["id/alice"]["updates"][0]["output_script_hex"] = "00"
     add("d8-mk-resolve-name-corrupt-hist-script", ["SL-LDGR-003"], "name_resolve",
         {"chain": ch_hs, "name": "id/alice", "require_writer": False}, "REFUSE", "NAME_HISTORY_UNAVAILABLE",
-        "Historical update with unparseable output_script_hex MUST refuse NAME_HISTORY_UNAVAILABLE.")
+        "Historical update with unparseable output_script_hex MUST refuse NAME_HISTORY_UNAVAILABLE.",
+        allow_malformed_chain=True)
 
     ch_hj = copy.deepcopy(fx_w0["chain"])
     ch_hj["names"]["id/alice"]["updates"][0]["output_script_hex"] = sl.encode_name_output("NAME_FIRSTUPDATE", al_spk_nv, name=b"id/alice", rand=b"\x01" * 20, value=b"{bad").hex()
@@ -2231,6 +2232,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     c_iss_own = _kp("d8-mk-cr-own")
     c_iss_pol = {"kind": "key", "pk": c_iss_own["comp"]}
     c_iss_reg = {"txid": _h32("d8-mk-cr-reg"), "vout": 0}
+    not_iss_reg = {"txid": _h32("d8-mk-not-reg"), "vout": 0}
     cr_p = {"claims": {"k": "v"}, "credential_kind": "test/cert", "genesis": GENESIS_MAIN, "issued_at": 1795220000, "issuer": {"name": "id/uni-mk", "owner_policy": c_iss_pol, "registration": c_iss_reg, "role_policy": {"m": 1, "pks": [c_iss_k["xonly"]]}}, "lifecycle": "eternal", "network": "main", "not_before_height": 749000, "subject": {"key": _kp("d8-mk-cr-s")["xonly"], "mode": "key"}, "type": "seallink-credential/1"}
     cr_env = sl.sign_envelope(cr_p, [c_iss_k["sk"]])
     cr_id = sl.object_id(cr_p)
@@ -2242,7 +2244,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
         "genesis": GENESIS_MAIN,
         "lifecycle": "eternal",
         "network": "main",
-        "notary": {"name": "id/notary-mk", "owner_policy": c_iss_pol, "registration": c_iss_reg, "role_policy": {"m": 1, "pks": [c_iss_k["xonly"]]}},
+        "notary": {"name": "id/notary-mk", "owner_policy": c_iss_pol, "registration": not_iss_reg, "role_policy": {"m": 1, "pks": [c_iss_k["xonly"]]}},
         "target_sha256": _h32("d8-mk-not-s"),
         "tip_hash": fx_w0["chain"]["tip_hash"],
         "tip_height": fx_w0["chain"]["tip_height"],
@@ -2253,7 +2255,7 @@ def _add_draft8_mutation_kill_cases(add: Callable[..., None]) -> None:
     not_atx = _h32("d8-mk-not-atx")
     ch_crcl = copy.deepcopy(fx_w0["chain"])
     ch_crcl["names"]["id/uni-mk"] = sv.make_name_history("id/uni-mk", c_iss_reg, c_iss_pol, {"link": {"cred": c_iss_k["xonly"]}}, first_height=748000, update_height=748500)
-    ch_crcl["names"]["id/notary-mk"] = sv.make_name_history("id/notary-mk", c_iss_reg, c_iss_pol, {"link": {"notary": c_iss_k["xonly"]}}, first_height=748000, update_height=748500)
+    ch_crcl["names"]["id/notary-mk"] = sv.make_name_history("id/notary-mk", not_iss_reg, c_iss_pol, {"link": {"notary": c_iss_k["xonly"]}}, first_height=748000, update_height=748500)
     ch_crcl["txs"][cr_atx] = {"confirmed_height": 749100, "opreturn_hex": sl.encode_opreturn(0x09, sl.content_addr(cr_env)).hex(), "outputs": {}}
     ch_crcl["txs"][not_atx] = {"confirmed_height": 749100, "opreturn_hex": sl.encode_opreturn(0x04, sl.content_addr(not_env)).hex(), "outputs": {}}
     j_crcl = sv.FencedJournal(_h32("d8-mk-crcl"), chain_scope=("main", GENESIS_MAIN))

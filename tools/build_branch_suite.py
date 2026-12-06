@@ -1285,18 +1285,15 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
         "REFUSE", "GUARDIAN_INACTIVE", "Guardian whose calendar ceiling_height has passed MUST refuse GUARDIAN_INACTIVE.")
     # Duplicate guardian registration across two slots -> GUARDIAN_INACTIVE
     def _dup_guardian_reg(ow: dict[str, Any]) -> None:
-        g1_reg = ow["origin_bundle"]["guardian_records"][0]["payload"]["guardian"]["registration"]
+        g1_pin = copy.deepcopy(ow["origin_bundle"]["guardian_records"][0]["payload"]["guardian"])
         gp2 = copy.deepcopy(ow["origin_bundle"]["guardian_records"][1]["payload"])
-        gp2["guardian"]["registration"] = copy.deepcopy(g1_reg)
+        gp2["guardian"] = copy.deepcopy(g1_pin)
         g2rec = sl.sign_envelope(gp2, [ow["_keys"]["reg_cred"]["sk"]])
         ow["origin_bundle"]["guardian_records"][1] = g2rec
         ow["origin_bundle"]["guardian_assents"][1] = sl.sign_envelope(
-            {**ow["origin_bundle"]["guardian_assents"][1]["payload"], "target_id": sl.object_id(gp2)}, [ow["_g2"]["gr"]["sk"]]
+            {**ow["origin_bundle"]["guardian_assents"][1]["payload"], "target_id": sl.object_id(gp2)}, [ow["_keys"]["g1_gr"]["sk"]]
         )
-        ow["chain"]["names"]["id/parent-b"]["registration"] = copy.deepcopy(g1_reg)
-        ow["chain"]["names"]["id/parent-b"]["updates"][0]["txid"] = g1_reg["txid"]
-        ow["chain"]["names"]["id/parent-b"]["updates"][1]["prev_input"]["txid"] = g1_reg["txid"]
-        ow["origin_bundle"]["initial_guardian_disclosures"]["2"]["name_pin"]["registration"] = copy.deepcopy(g1_reg)
+        ow["origin_bundle"]["initial_guardian_disclosures"]["2"]["name_pin"] = copy.deepcopy(g1_pin)
         op_m = copy.deepcopy(ow["origin_bundle"]["origin"]["payload"])
         op_m["guardian_policy"]["slots"][1]["initial_guardian_commitment"] = sl.clause_commit(
             ow["origin_bundle"]["initial_guardian_disclosures"]["2"]["salt_hex"], gp2["guardian"]
@@ -1311,9 +1308,8 @@ def add_acceptance_and_branch_cases(add: Callable[..., None]) -> None:
             gp_x = {**ow["origin_bundle"]["guardian_records"][gr_idx]["payload"], "origin_id": oid_m}
             grec_x = sl.sign_envelope(gp_x, [ow["_keys"]["reg_cred"]["sk"]])
             ow["origin_bundle"]["guardian_records"][gr_idx] = grec_x
-            sk_x = ow["_keys"]["g1_gr"]["sk"] if gr_idx == 0 else ow["_g2"]["gr"]["sk"]
             ow["origin_bundle"]["guardian_assents"][gr_idx] = sl.sign_envelope(
-                {**ow["origin_bundle"]["guardian_assents"][gr_idx]["payload"], "target_id": sl.object_id(gp_x)}, [sk_x]
+                {**ow["origin_bundle"]["guardian_assents"][gr_idx]["payload"], "target_id": sl.object_id(gp_x)}, [ow["_keys"]["g1_gr"]["sk"]]
             )
         ow["chain"]["txs"][ow["origin_bundle"]["origin_anchor_txid"]]["opreturn_hex"] = sl.encode_opreturn(0x09, sl.content_addr(o_m)).hex()
         rm.sync_ward_origin_link(ow, ow["_origin_id"])

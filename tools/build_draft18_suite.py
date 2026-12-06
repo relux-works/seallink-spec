@@ -281,7 +281,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-005", "SL-CONT-009"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 102, "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "tip_value_validated": True, "txid": prev_0b_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 102, "name": "id/d18-t2-0b", "owner_policy": t2_pol, "registration": p2_0b_reg, "registration_height": 100, "tip_value_validated": True, "txid": prev_0b_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_pol,
             "page": p2_0b_low,
             "pinned_network": "regtest",
@@ -503,7 +503,7 @@ def add_draft18_conformance_cases(add: Callable[..., None]) -> None:
     fx_slk = rm._contract_fx()
     c_slk = fx_slk["bundle"]["contract"]
     cid_slk = sl.object_id(c_slk)
-    anc_bt = 1795210000
+    anc_bt = 1795219975
     a_slk_ok = sl.sign_envelope({"expires_at": anc_bt + 20000, "genesis": GENESIS_MAIN, "issued_at": anc_bt + 7200, "network": "main", "nonce": _h32("d18-slk-ok"), "party_id": "client-1", "party_role": "client", "target_id": cid_slk, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fx_slk["_keys"]["alice_gr"]["sk"]])
     a_slk_over = sl.sign_envelope({"expires_at": anc_bt + 20000, "genesis": GENESIS_MAIN, "issued_at": anc_bt + 7201, "network": "main", "nonce": _h32("d18-slk-over"), "party_id": "client-1", "party_role": "client", "target_id": cid_slk, "target_type": "seallink-contract/1", "type": "seallink-assent/1"}, [fx_slk["_keys"]["alice_gr"]["sk"]])
     a_slk_ok_tx = _h32("d18-slk-ok-0x01")

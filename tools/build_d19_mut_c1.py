@@ -1026,7 +1026,7 @@ def add_cases(add: Callable[..., None]) -> None:
         ("ew-wrong-gen", {**ew_base_no_scope, "genesis": GENESIS_REGTEST}, "Unbound journal with external_witness.genesis != pinned_genesis refuses CHAIN_MISMATCH (L885/886)."),
     ]:
         fx_ub = copy.deepcopy(fx0)
-        fx_ub["journal"] = {"journal_id": jid0, "external_witness": ew_ov}
+        fx_ub["journal"] = {"chain_scope": None, "journal_id": jid0, "external_witness": ew_ov}
         add(
             f"d19-mc1-inv-unbound-journal-{cid_s}",
             ["SL-GRNT-008", "SL-LDGR-001"],
@@ -1525,8 +1525,9 @@ def add_cases(add: Callable[..., None]) -> None:
         {"anchor_txid": op_anc_tx, "chain": ch_op, "notary": not_op, "operator_min_depth": 6},
         "REFUSE",
         "CHAIN_DEPTH_INSUFFICIENT",
-        "Transaction carrying both outputs['0'] SLNK OP_RETURN and redundant opreturn_hex prefers outputs[] without double-counting (reaches CHAIN_DEPTH_INSUFFICIENT instead of CRED_ANCHOR_MISSING, kills L2178 and->or).",
+        "Transaction carrying both outputs['0'] SLNK OP_RETURN and redundant opreturn_hex prefers outputs[] without double-counting (reaches CHAIN_DEPTH_INSUFFICIENT instead of CRED_ANCHOR_MISSING, SPEC-02 §2.2).",
         normalize_chain=False,
+        allow_malformed_chain=True,
     )
 
     # L1806 (_tx_confirmed_height h > chain.tip_height -> return None): anchor tx with confirmed_height = tip_height + 1 -> CRED_ANCHOR_MISSING!

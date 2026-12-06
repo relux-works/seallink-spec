@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.22/schemas/profile-artifact.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/profile-artifact.schema.json",
   "title": "SealLink v1.0 PROFILE-artifact-v1: Artifact Tickets, Tier-2 SPV SegWitNameUpdateProof, AuxPoW & Gatekeeper Policy",
   "$defs": {
     "AuxPowProof": {
@@ -130,8 +130,8 @@
     "NameHistoryCursor": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["name", "registration", "height", "txid", "vout", "owner_policy", "registration_height", "entries_seen", "writer_verified", "tip_value_validated"],
-      "description": "Verifier-carried Tier-2 SPV pagination cursor binding the exact name, registration outpoint, latest verified name outpoint, active owner_policy, OP_NAME_FIRSTUPDATE registration_height, cumulative entries_seen (<= 16384), latest writer_verified authorship state, and verifier-computed tip_value_validated terminal name-value validity flag (D20-DEC-5, D20-DEC-9, D21-DEC-4).",
+      "required": ["name", "registration", "height", "txid", "vout", "owner_policy", "registration_height", "entries_seen", "writer_verified", "tip_value_validated", "custody_broken"],
+      "description": "Verifier-carried Tier-2 SPV pagination cursor binding the exact name, registration outpoint, latest verified name outpoint, active owner_policy, OP_NAME_FIRSTUPDATE registration_height, cumulative entries_seen (<= 16384), latest writer_verified authorship state, verifier-computed tip_value_validated terminal name-value validity flag, and monotonic custody_broken continuity flag (D20-DEC-5, D20-DEC-9, D21-DEC-4, D23-FIX-07a).",
       "properties": {
         "name": { "$ref": "common.schema.json#/$defs/NameStr" },
         "registration": { "$ref": "common.schema.json#/$defs/Outpoint" },
@@ -142,7 +142,8 @@
         "registration_height": { "$ref": "common.schema.json#/$defs/Uint53" },
         "entries_seen": { "type": "integer", "minimum": 1, "maximum": 16384 },
         "writer_verified": { "type": "boolean" },
-        "tip_value_validated": { "type": "boolean" }
+        "tip_value_validated": { "type": "boolean" },
+        "custody_broken": { "type": "boolean" }
       }
     },
     "Tier2NameHistoryPage": {

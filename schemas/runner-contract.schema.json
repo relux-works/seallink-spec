@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.22/schemas/runner-contract.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/runner-contract.schema.json",
   "title": "SealLink Conformance Vector Runner Contract Schema",
   "description": "Closed Draft 2020-12 schema validating case envelopes and fully typed per-runner input subschemas (zero empty {} stubs, additionalProperties: false) for vectors/refusal-coverage-matrix.json and vectors/security-conformance.json (see vectors/RUNNERS.md).",
   "oneOf": [
@@ -73,14 +73,13 @@
         },
         "active_write_token": {
           "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "witness_pos": {
-          "$ref": "common.schema.json#/$defs/Uint53"
-        },
-        "witness_commitment": {
-          "$ref": "common.schema.json#/$defs/Hex64"
         }
-      }
+      },
+      "required": [
+        "journal_id",
+        "pos",
+        "active_write_token"
+      ]
     },
     "QuotaUsedEntry": {
       "type": "object",
@@ -94,7 +93,8 @@
       "properties": {
         "scope": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^(own:[0-9a-f]{64}|row:[0-9a-f]{64}:[1-9][0-9]*|session:[0-9a-f]{64})$"
         },
         "quota_key": {
           "type": "array",
@@ -151,7 +151,8 @@
         },
         "reg_key": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^[0-9a-f]{64}:(0|[1-9][0-9]*)$"
         },
         "seq": {
           "$ref": "common.schema.json#/$defs/PositiveUint53"
@@ -620,13 +621,23 @@
           "$ref": "common.schema.json#/$defs/ServiceTypeStr"
         },
         "actions": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          }
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
         },
         "action_profiles": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ActionProfileOverride"
+          }
         },
         "expected_rp_id": {
           "type": "string"
@@ -644,10 +655,38 @@
           }
         },
         "mailbox_bindings": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": {
+            "oneOf": [
+              {
+                "$ref": "common.schema.json#/$defs/NamePin"
+              },
+              {
+                "$ref": "common.schema.json#/$defs/ActorRegistrationPin"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "origin_id"
+                ],
+                "properties": {
+                  "origin_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  }
+                }
+              }
+            ]
+          }
         },
         "station_slot_bindings": {
-          "type": "object"
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/NamePin"
+            }
+          }
         },
         "pinned_ward_origin_id": {
           "$ref": "common.schema.json#/$defs/Hex64"
@@ -1010,7 +1049,8 @@
       "properties": {
         "scope": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^(own:[0-9a-f]{64}|row:[0-9a-f]{64}:[1-9][0-9]*|session:[0-9a-f]{64})$"
         },
         "qkey": {
           "type": "array",
@@ -1679,7 +1719,7 @@
           "type": "object"
         },
         "pending_override": {
-          "type": "object"
+          "$ref": "#/$defs/PendingOverride"
         },
         "account_upgraded": {
           "type": "boolean"
@@ -1901,6 +1941,15 @@
                   },
                   "expect_zero_writes": {
                     "type": "boolean"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -1985,6 +2034,15 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "contract_anchor_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -2088,6 +2146,18 @@
                     "$ref": "#/$defs/ExecutorCfg"
                   },
                   "account_upgraded": {
+                    "type": "boolean"
+                  },
+                  "expected_channel_binding": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expected_registration": {
+                    "$ref": "common.schema.json#/$defs/Outpoint"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
                     "type": "boolean"
                   }
                 }
@@ -2218,6 +2288,24 @@
                     "not": {
                       "pattern": "\n"
                     }
+                  },
+                  "disclosed_clauses": {
+                    "type": "object"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "framework_contract_env": {
+                    "type": "object"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
                   }
                 }
               }
@@ -2282,6 +2370,42 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "expected_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "heartbeat_max_blocks": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "issuer_origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "pinned_network": {
+                    "$ref": "common.schema.json#/$defs/Network"
+                  },
+                  "supported_kinds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
+                  "withdrawal_doc": {
+                    "type": "object"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -2456,6 +2580,37 @@
                     "not": {
                       "pattern": "\n"
                     }
+                  },
+                  "actual_quota_usage": {
+                    "type": "object"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "external_witness": {
+                    "$ref": "#/$defs/ExternalWitness"
+                  },
+                  "raw_message_hex": {
+                    "type": "string",
+                    "pattern": "^([0-9a-f]{2})*$"
+                  },
+                  "require_observation_bracket": {
+                    "type": "boolean"
+                  },
+                  "write_race": {
+                    "type": "string",
+                    "enum": [
+                      "fence",
+                      "drift",
+                      "oversized_entry",
+                      "value_err"
+                    ]
+                  },
+                  "write_token": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
                   }
                 }
               }
@@ -2547,6 +2702,39 @@
                   },
                   "reorg_prev_consistency_proof": {
                     "$ref": "log.schema.json#/$defs/Rfc9162ConsistencyProof"
+                  },
+                  "expect_closure_written": {
+                    "type": "boolean"
+                  },
+                  "expect_journal_writes": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "expect_log_head_txid": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "is_head": {
+                    "type": "boolean"
+                  },
+                  "max_total_0x14_steps": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "predecessor_chain": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "predecessor_terminal_checkpoint": {
+                    "type": "object"
+                  },
+                  "replay_restart_check": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -2625,6 +2813,36 @@
                       "stage",
                       "activate"
                     ]
+                  },
+                  "dest_accept_stmt": {
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "holder_assent": {
+                    "type": "object"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   }
                 }
               }
@@ -2689,6 +2907,53 @@
                   },
                   "withdrawal_doc": {
                     "type": "object"
+                  },
+                  "allowed_notaries": {
+                    "type": "array",
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "common.schema.json#/$defs/NamePin"
+                        },
+                        {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      ]
+                    }
+                  },
+                  "contract_obj": {
+                    "type": "object"
+                  },
+                  "expected_child_binding": {
+                    "type": "object"
+                  },
+                  "expected_log_id": {
+                    "$ref": "common.schema.json#/$defs/Hex64"
+                  },
+                  "expected_notary_name": {
+                    "type": "string"
+                  },
+                  "heartbeat_max_blocks": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "origin_bundle": {
+                    "$ref": "#/$defs/OriginBundle"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -2760,6 +3025,59 @@
                     "items": {
                       "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
+                  },
+                  "at_height": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "at_time": {
+                    "$ref": "common.schema.json#/$defs/Uint53"
+                  },
+                  "origin_bundles_by_oid": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "$ref": "#/$defs/OriginBundle"
+                    }
+                  },
+                  "expect_active_name": {
+                    "type": "string"
+                  },
+                  "expect_emancipated_by_majority": {
+                    "type": "boolean"
+                  },
+                  "expect_rebind_outcome": {
+                    "type": "string",
+                    "enum": [
+                      "promoted",
+                      "cancelled_restored",
+                      "rejected",
+                      "aborted_b2_invalid",
+                      "intercepted_by_0x0c",
+                      "pending"
+                    ]
+                  },
+                  "expect_recovery_burned": {
+                    "type": "boolean"
+                  },
+                  "expect_recovery_outcome": {
+                    "type": "string"
+                  },
+                  "expect_slot_states": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "historical_existence_only": {
+                    "type": "boolean"
+                  },
+                  "journal": {
+                    "$ref": "#/$defs/JournalSeed"
+                  },
+                  "max_automaton_steps": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "operator_min_depth": {
+                    "$ref": "common.schema.json#/$defs/PositiveUint53"
                   }
                 }
               }
@@ -2823,7 +3141,14 @@
                     "type": "boolean"
                   },
                   "journal": {
-                    "$ref": "#/$defs/JournalSeed"
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/JournalSeed"
+                      }
+                    ]
                   },
                   "manifests": {
                     "type": "object",
@@ -2867,6 +3192,18 @@
                   },
                   "expected_config_bytes": {
                     "type": "string"
+                  },
+                  "enabled_modules": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/ModuleTag"
+                    }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -3190,6 +3527,12 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -3298,6 +3641,12 @@
                     "$ref": "#/$defs/ExecutorCfg"
                   },
                   "account_upgraded": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
                     "type": "boolean"
                   }
                 }
@@ -3414,6 +3763,12 @@
                   },
                   "executor_cfg": {
                     "$ref": "#/$defs/ExecutorCfg"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -3913,6 +4268,12 @@
                     "items": {
                       "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -4006,6 +4367,12 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -4467,7 +4834,14 @@
                   "initial_entries": {
                     "type": "array",
                     "items": {
-                      "type": "object"
+                      "oneOf": [
+                        {
+                          "$ref": "invocation.schema.json#/$defs/JournalEntry"
+                        },
+                        {
+                          "$ref": "#/$defs/JournalEntryShorthand"
+                        }
+                      ]
                     }
                   },
                   "journal_id": {
@@ -4741,6 +5115,12 @@
                   "trusted_epoch_anchor": {
                     "$ref": "log.schema.json#/$defs/TrustedEpochAnchor"
                   },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
+                  },
                   "origin_bundles_by_oid": {
                     "type": "object",
                     "additionalProperties": {
@@ -4824,6 +5204,12 @@
                   },
                   "required_depth": {
                     "$ref": "common.schema.json#/$defs/PositiveUint53"
+                  },
+                  "trusted_origin_issuer_pins": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
+                    }
                   }
                 }
               }
@@ -5173,6 +5559,12 @@
                   },
                   "withdrawal_doc": {
                     "type": "object"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -5366,7 +5758,14 @@
                     "type": "boolean"
                   },
                   "journal": {
-                    "$ref": "#/$defs/JournalSeed"
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/JournalSeed"
+                      }
+                    ]
                   },
                   "manifests": {
                     "type": "object",
@@ -5410,6 +5809,12 @@
                   },
                   "expected_config_bytes": {
                     "type": "string"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -5592,6 +5997,12 @@
                     "additionalProperties": {
                       "$ref": "#/$defs/OriginBundle"
                     }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -5823,14 +6234,7 @@
                   "trusted_origin_issuer_pins": {
                     "type": "array",
                     "items": {
-                      "oneOf": [
-                        {
-                          "$ref": "common.schema.json#/$defs/NameStr"
-                        },
-                        {
-                          "$ref": "#/$defs/TrustedOriginIssuerPin"
-                        }
-                      ]
+                      "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
                   }
                 }
@@ -5917,6 +6321,12 @@
                   "set_kind": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -6125,7 +6535,14 @@
                     "type": "boolean"
                   },
                   "journal": {
-                    "$ref": "#/$defs/JournalSeed"
+                    "oneOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "$ref": "#/$defs/JournalSeed"
+                      }
+                    ]
                   },
                   "manifests": {
                     "type": "object",
@@ -6189,7 +6606,13 @@
                     }
                   },
                   "pending_override": {
-                    "type": "object"
+                    "$ref": "#/$defs/PendingOverride"
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -6247,6 +6670,12 @@
                     "items": {
                       "$ref": "#/$defs/TrustedOriginIssuerPin"
                     }
+                  },
+                  "expect_zero_writes": {
+                    "type": "boolean"
+                  },
+                  "expect_zero_closures": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -6369,6 +6798,9 @@
                     "type": "boolean"
                   },
                   "require_writer": {
+                    "type": "boolean"
+                  },
+                  "require_custody_chain": {
                     "type": "boolean"
                   }
                 }
@@ -6616,9 +7048,6 @@
         "verdict"
       ],
       "properties": {
-        "allow_malformed_chain": {
-          "type": "boolean"
-        },
         "id": {
           "type": "string",
           "minLength": 1,
@@ -8278,6 +8707,170 @@
           }
         }
       ]
+    },
+    "PendingOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed local pending admin trust-root override record for root-cancel verification (SPEC-03 \u00a76).",
+      "required": [
+        "override_id"
+      ],
+      "properties": {
+        "override_id": {
+          "$ref": "common.schema.json#/$defs/Hex64"
+        },
+        "host_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "not": {
+            "pattern": "\n"
+          }
+        },
+        "started_height": {
+          "type": "integer"
+        },
+        "effective_height": {
+          "type": "integer"
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "proposed_trust_root": {
+          "$ref": "common.schema.json#/$defs/NamePin"
+        }
+      }
+    },
+    "ActionProfileOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Closed local SLIP action profile override entry in ExecutorCfg.action_profiles (RUNNERS.md \u00a72.2).",
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "allowed_where_predicates": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "allows_bearer_session": {
+          "type": "boolean"
+        },
+        "allows_executor_ref": {
+          "type": "boolean"
+        },
+        "args_schema": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "discloses_data": {
+          "type": "boolean"
+        },
+        "external_mutation": {
+          "type": "boolean"
+        },
+        "guardian_event_class": {
+          "type": "string",
+          "enum": [
+            "routine_read",
+            "effect_grant",
+            "contract_assent",
+            "custody_change"
+          ]
+        },
+        "mechanical": {
+          "type": "boolean"
+        },
+        "profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quota_consuming": {
+          "type": "boolean"
+        },
+        "require_seal": {
+          "type": "boolean"
+        },
+        "required_quotas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "resource",
+              "unit"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "resource": {
+                "type": "string",
+                "minLength": 1
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "requires_contract": {
+          "type": "boolean"
+        },
+        "result_schema": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "risk_class": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "service_type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_authority": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_pattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_regex": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }

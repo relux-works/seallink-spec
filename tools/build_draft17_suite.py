@@ -1566,7 +1566,7 @@ def add_draft17_conformance_cases(add: Callable[..., None]) -> None:
     add("d17-mut-chain-obs-network-mismatch-refuse", ["SL-LDGR-001"], "chain_obs", {"chain": ch_net_mm}, "REFUSE", "CHAIN_MISMATCH", "draft.17 (_check_chain_binding): Foreign chain network MUST refuse CHAIN_MISMATCH.")
     ch_tip_mm = copy.deepcopy(fx0["chain"])
     ch_tip_mm["blocks"][ch_tip_mm["tip_hash"]] = ch_tip_mm["tip_height"] - 1
-    add("d17-mut-chain-obs-tip-blocks-height-mismatch-refuse", ["SL-LDGR-015"], "chain_obs", {"chain": ch_tip_mm}, "REFUSE", "CHAIN_OBSERVATION_VOID", "draft.17 (D17-B14): blocks[tip_hash] != tip_height MUST refuse CHAIN_OBSERVATION_VOID.")
+    add("d17-mut-chain-obs-tip-blocks-height-mismatch-refuse", ["SL-LDGR-015"], "chain_obs", {"chain": ch_tip_mm}, "REFUSE", "CHAIN_OBSERVATION_VOID", "draft.17 (D17-B14): blocks[tip_hash] != tip_height MUST refuse CHAIN_OBSERVATION_VOID.", allow_malformed_chain=True)
     ch_rb_wm = copy.deepcopy(fx0["chain"])
     ch_rb_wm["now"] = now0 - 100
     ch_rb_wm["clock_watermark"] = now0

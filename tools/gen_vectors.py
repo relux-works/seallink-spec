@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.22.
+Deterministic Conformance Vector Generator for SealLink v1.0.0-draft.23.
 
 Produces nine executable JSON vector suites under vectors/:
   1. wire-jcs-and-hashes.json
@@ -32,7 +32,7 @@ import build_security_suite as sec
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.22"
+VERSION = "1.0.0-draft.23"
 GENESIS_MAIN = "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770"
 VECTORS_DIR = ROOT / "vectors"
 
@@ -310,6 +310,39 @@ def build_wire_vectors() -> dict[str, Any]:
     assert sl.verify_envelope_signatures(bad_foreign_pk) == (False, "WIRE_SIGNATURE")
     assert sl.verify_envelope_signatures(bad_unsorted_sigs) == (False, "WIRE_SIGNATURE")
 
+    # D23-FIX-13 (R22-5 H-3): Well-formed-but-cryptographically-invalid signatures for p256, ssh-ed25519 (wrong digest & wrong namespace), fido2-es256, fido2-eddsa!
+    _alt_p256 = sl.sign_envelope({**dev_cmd_payload, "nonce": h32("wire-p256-alt-msg")}, [p256_sk], alg="p256")
+    bad_p256_tampered = copy.deepcopy(env_cmd_p256)
+    bad_p256_tampered["signatures"]["sigs"][0]["sig"] = _alt_p256["signatures"]["sigs"][0]["sig"]
+    assert sl.verify_envelope_signatures(bad_p256_tampered) == (False, "WIRE_SIGNATURE")
+
+    _alt_ssh = sl.sign_envelope({**dev_cmd_payload, "nonce": h32("wire-ssh-alt-msg")}, [ed_seed], alg="ssh-ed25519")
+    bad_ssh_tampered = copy.deepcopy(env_cmd_ssh)
+    bad_ssh_tampered["signatures"]["sigs"][0]["sig"] = _alt_ssh["signatures"]["sigs"][0]["sig"]
+    assert sl.verify_envelope_signatures(bad_ssh_tampered) == (False, "WIRE_SIGNATURE")
+
+    _ssh_dig_ok = sl.signing_digest(env_cmd_ssh["payload"])
+    _ssh_wrong_ns_pre = (
+        b"SSHSIG"
+        + struct.pack(">I", len(b"wrong-ns")) + b"wrong-ns"
+        + struct.pack(">I", 0)
+        + struct.pack(">I", 6) + b"sha512"
+        + struct.pack(">I", 64) + hashlib.sha512(_ssh_dig_ok).digest()
+    )
+    bad_ssh_wrong_ns = copy.deepcopy(env_cmd_ssh)
+    bad_ssh_wrong_ns["signatures"]["sigs"][0]["sig"] = sl.ed25519_sign(_ssh_wrong_ns_pre, ed_seed)
+    assert sl.verify_envelope_signatures(bad_ssh_wrong_ns) == (False, "WIRE_SIGNATURE")
+
+    _alt_f2_es = sl.sign_envelope({**dev_cmd_payload, "nonce": h32("wire-f2es-alt-msg")}, [p256_sk], alg="fido2-es256", rp_id="seallink.local", fido2_flags=0x05)
+    bad_fido2_es_tampered = copy.deepcopy(env_cmd_fido2_es)
+    bad_fido2_es_tampered["signatures"]["sigs"][0]["sig"] = _alt_f2_es["signatures"]["sigs"][0]["sig"]
+    assert sl.verify_envelope_signatures(bad_fido2_es_tampered) == (False, "WIRE_SIGNATURE")
+
+    _alt_f2_ed = sl.sign_envelope({**dev_cmd_payload, "nonce": h32("wire-f2ed-alt-msg")}, [ed_seed], alg="fido2-eddsa", rp_id="seallink.local", fido2_flags=0x01)
+    bad_fido2_ed_tampered = copy.deepcopy(env_cmd_fido2_ed)
+    bad_fido2_ed_tampered["signatures"]["sigs"][0]["sig"] = _alt_f2_ed["signatures"]["sigs"][0]["sig"]
+    assert sl.verify_envelope_signatures(bad_fido2_ed_tampered) == (False, "WIRE_SIGNATURE")
+
     # Explicit "alg": "bip340" on ThresholdPolicy MUST refuse WIRE_MEMBER (canonical single encoding)
     bad_explicit_bip340 = copy.deepcopy(env_2of3_a)
     bad_explicit_bip340["signatures"]["policy"]["alg"] = "bip340"
@@ -553,6 +586,7 @@ def build_wire_vectors() -> dict[str, Any]:
         {"id": "trailing-hash-refuse", "first": 3, "second": 5, "first_root": _rt9[3], "second_root": _rt9[5], "hashes": _pf_3_5 + ["00" * 32], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
         {"id": "len-gt-64-refuse", "first": 2, "second": 4, "first_root": _rt9[2], "second_root": _rt9[4], "hashes": ["00" * 32] * 65, "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
         {"id": "tampered-hash-5-in-7-refuse", "first": 5, "second": 7, "first_root": _rt9[5], "second_root": _rt9[7], "hashes": _pf_5_7_bad, "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
+        {"id": "first-zero-refuse", "first": 0, "second": 4, "first_root": _rt9[0], "second_root": _rt9[4], "hashes": [], "expected_valid": False, "expected_refusal": "CHAIN_FRAME_INVALID"},
     ]
     for _rc_c in rfc9162_consistency_proofs:
         assert sl.rfc9162_verify_consistency(_rc_c["first"], _rc_c["second"], _rc_c["first_root"], _rc_c["second_root"], _rc_c["hashes"]) is _rc_c["expected_valid"], _rc_c["id"]
@@ -658,14 +692,24 @@ def build_wire_vectors() -> dict[str, Any]:
     _f2_rp = "auth.example.org"
     _f2_pk = sl.ed25519_pubkey(ed_seed)
 
-    def _mk_f2_case(cid: str, *, ext_cbor: bytes | None = None, cd_bytes: bytes | None = None, expected_valid: bool) -> dict[str, Any]:
+    def _mk_f2_case(
+        cid: str,
+        *,
+        ext_cbor: bytes | None = None,
+        cd_bytes: bytes | None = None,
+        ad_rp_id: str | None = None,
+        expected_hosts: list[str] | None = None,
+        expected_valid: bool,
+    ) -> dict[str, Any]:
         flags_b = 0x85 if ext_cbor is not None else 0x05
-        ad_b = sl.fido2_make_authenticator_data(_f2_rp, flags=flags_b, sign_count=1, extensions_cbor=ext_cbor or b"")
+        ad_b = sl.fido2_make_authenticator_data(ad_rp_id or _f2_rp, flags=flags_b, sign_count=1, extensions_cbor=ext_cbor or b"")
         cd_b = cd_bytes if cd_bytes is not None else sl.fido2_make_client_data(_f2_dig, f"https://{_f2_rp}")
         sig_h = sl.ed25519_sign(ad_b + sl.sha256(cd_b), ed_seed)
-        got_ok, _ = sl.fido2_verify_entry("fido2-eddsa", _f2_dig, _f2_pk, sig_h, ad_b.hex(), cd_b.hex(), _f2_rp)
+        got_ok, _ = sl.fido2_verify_entry(
+            "fido2-eddsa", _f2_dig, _f2_pk, sig_h, ad_b.hex(), cd_b.hex(), _f2_rp, expected_hosts=expected_hosts
+        )
         assert got_ok is expected_valid, f"fido2_wire_checks {cid}: expected {expected_valid}, got {got_ok}"
-        return {
+        rec_f2: dict[str, Any] = {
             "id": cid,
             "module": "webauthn-fido2",
             "alg": "fido2-eddsa",
@@ -677,6 +721,9 @@ def build_wire_vectors() -> dict[str, Any]:
             "rp_id": _f2_rp,
             "expected_valid": expected_valid,
         }
+        if expected_hosts is not None:
+            rec_f2["expected_hosts"] = expected_hosts
+        return rec_f2
 
     # Outer CBOR map is depth=0; its value starts at depth=1 (max allowed container/tag depth is 16).
     _cbor_ok_16 = b"\xa1\x61k" + (b"\x81" * 14) + b"\x80"      # map(0) -> 14x arr(1..14) -> arr(15) -> depth 16 OK
@@ -692,6 +739,13 @@ def build_wire_vectors() -> dict[str, Any]:
     _cd_cross_true = json.dumps({"challenge": _f2_chal, "crossOrigin": True, "origin": f"https://{_f2_rp}", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
     _cd_top_origin = json.dumps({"challenge": _f2_chal, "origin": f"https://{_f2_rp}", "topOrigin": "https://parent.example.org", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
     _cd_bom = b"\xef\xbb\xbf" + _cd_ok
+    _f2_wrong_chal = sl.base64url_nopad(bytes.fromhex(h32("f2-wrong-chal")))
+    _cd_wrong_chal = json.dumps({"challenge": _f2_wrong_chal, "origin": f"https://{_f2_rp}", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
+    _cd_wrong_type = json.dumps({"challenge": _f2_chal, "origin": f"https://{_f2_rp}", "type": "webauthn.create"}, separators=(",", ":")).encode("utf-8")
+    _cd_nonfinite = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":1e309}'
+    _cd_nonchar = b'{"challenge":"' + _f2_chal.encode() + b'","origin":"https://auth.example.org","type":"webauthn.get","x":"\\ufffe"}'
+    _cd_nonobj_root = b'["not-an-object"]'
+    _cd_port_8443 = json.dumps({"challenge": _f2_chal, "origin": f"https://{_f2_rp}:8443", "type": "webauthn.get"}, separators=(",", ":")).encode("utf-8")
     fido2_wire_checks = [
         _mk_f2_case("cbor-depth-16-admit", ext_cbor=_cbor_ok_16, expected_valid=True),
         _mk_f2_case("cbor-depth-17-refuse", ext_cbor=_cbor_bad_17, expected_valid=False),
@@ -705,6 +759,7 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("cbor-noncanonical-float-refuse", ext_cbor=bytes.fromhex("a1616bfb3ff0000000000000"), expected_valid=False),
         _mk_f2_case("cbor-unsorted-map-keys-refuse", ext_cbor=bytes.fromhex("a202010101"), expected_valid=False),
         _mk_f2_case("cbor-canonical-map-admit", ext_cbor=bytes.fromhex("a201010201"), expected_valid=True),
+        _mk_f2_case("cbor-tag2-bignum-noncanonical-refuse", ext_cbor=bytes.fromhex("a101c24101"), expected_valid=False),
         _mk_f2_case("clientdata-valid-admit", cd_bytes=_cd_ok, expected_valid=True),
         _mk_f2_case("clientdata-depth-16-admit", cd_bytes=_cd_d16, expected_valid=True),
         _mk_f2_case("clientdata-depth-17-refuse", cd_bytes=_cd_d17, expected_valid=False),
@@ -714,6 +769,14 @@ def build_wire_vectors() -> dict[str, Any]:
         _mk_f2_case("clientdata-cross-origin-true-refuse", cd_bytes=_cd_cross_true, expected_valid=False),
         _mk_f2_case("clientdata-top-origin-present-refuse", cd_bytes=_cd_top_origin, expected_valid=False),
         _mk_f2_case("clientdata-bom-prefix-refuse", cd_bytes=_cd_bom, expected_valid=False),
+        _mk_f2_case("clientdata-wrong-challenge-refuse", cd_bytes=_cd_wrong_chal, expected_valid=False),
+        _mk_f2_case("authdata-wrong-rpid-hash-refuse", ad_rp_id="evil.example.org", expected_valid=False),
+        _mk_f2_case("clientdata-wrong-type-refuse", cd_bytes=_cd_wrong_type, expected_valid=False),
+        _mk_f2_case("clientdata-nonfinite-number-refuse", cd_bytes=_cd_nonfinite, expected_valid=False),
+        _mk_f2_case("clientdata-unicode-nonchar-refuse", cd_bytes=_cd_nonchar, expected_valid=False),
+        _mk_f2_case("clientdata-non-object-root-refuse", cd_bytes=_cd_nonobj_root, expected_valid=False),
+        _mk_f2_case("expected-hosts-port-mismatch-refuse", cd_bytes=_cd_port_8443, expected_hosts=[_f2_rp], expected_valid=False),
+        _mk_f2_case("expected-hosts-explicit-port-admit", cd_bytes=_cd_port_8443, expected_hosts=[f"{_f2_rp}:8443"], expected_valid=True),
     ]
 
     # D20-FIX-20 / D21-DEC-10 (M-31): Canonical ClaimObject golden matching schemas/common.schema.json#/$defs/ClaimObject
@@ -756,6 +819,11 @@ def build_wire_vectors() -> dict[str, Any]:
                 {"id": "sigset-short-sigs", "object": bad_short_sigs, "expected_refusal": "WIRE_SIGNATURE"},
                 {"id": "sigset-unsorted-policy-pks", "object": bad_unsorted_pks, "expected_refusal": "WIRE_SIGNATURE"},
                 {"id": "sigset-pk-not-in-policy", "object": bad_foreign_pk, "expected_refusal": "WIRE_SIGNATURE"},
+                {"id": "sigset-p256-tampered-sig", "object": bad_p256_tampered, "expected_refusal": "WIRE_SIGNATURE"},
+                {"id": "sigset-ssh-ed25519-tampered-sig", "object": bad_ssh_tampered, "expected_refusal": "WIRE_SIGNATURE"},
+                {"id": "sigset-ssh-ed25519-wrong-namespace", "object": bad_ssh_wrong_ns, "expected_refusal": "WIRE_SIGNATURE"},
+                {"id": "sigset-fido2-es256-tampered-sig", "object": bad_fido2_es_tampered, "expected_refusal": "WIRE_SIGNATURE", "module": "webauthn-fido2"},
+                {"id": "sigset-fido2-eddsa-tampered-sig", "object": bad_fido2_ed_tampered, "expected_refusal": "WIRE_SIGNATURE", "module": "webauthn-fido2"},
             ],
         },
         "device_signature_algorithms": {
@@ -1981,7 +2049,7 @@ def build_trace_01_mail() -> dict[str, Any]:
     # Execute through Tier1Verifier to derive exact journal writes and assert every step!
     v = sv.Tier1Verifier()
     ch = sv.ChainView(initial_chain_state)
-    jr = sv.FencedJournal.from_dict(initial_journal_state)
+    jr = sv.FencedJournal.from_dict(initial_journal_state, default_chain_scope=(v.pinned_network, v.pinned_genesis))
     bundle = {
         "grants": [grant_env],
         "manifests": {
@@ -3255,7 +3323,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
     v = sv.Tier1Verifier()
     bundle_c1 = {"grants": [parent_env, c1_env]}
     ch_a = sv.ChainView(base_chain)
-    jr_a = sv.FencedJournal.from_dict({"journal_id": jid_a})
+    jr_a = sv.FencedJournal.from_dict({"journal_id": jid_a}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
     actual_usage_c1 = {"seallink/bytes|station:fleet:tools|bytes|term": 1240}
 
     # Step A: mempool unconfirmed -> CHAIN_DEPTH_INSUFFICIENT
@@ -3286,7 +3354,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
     # Step B (crash-in-effect-window with FULL atomic dual-account multi-quota replay from persisted entries!):
     # 1. Reserves own+row for calls+bytes in ONE atomic reservation entry (4 lines) and crashes before settlement -> UNCERTAIN
     # 2. Reconstruct a brand-new FencedJournal strictly from persisted entries + witness head and retry -> UNCERTAIN, all 4 reservations retained!
-    jr_crash = sv.FencedJournal.from_dict({"journal_id": jid_crash})
+    jr_crash = sv.FencedJournal.from_dict({"journal_id": jid_crash}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
     rb1 = v.verify_invocation(inv1_env, bundle_c1, ch_a, jr_crash, exec_a, use_txid=use_txid, simulate_crash_before_settlement=True, actual_quota_usage=actual_usage_c1, raw_input_bytes=raw_input_c1)
     assert rb1.verdict == "UNCERTAIN" and rb1.outcome == "uncertain" and len(rb1.journal_writes) == 1, rb1
     assert len(rb1.journal_writes[0]["entry"]["body"]["reservations"]) == 4
@@ -3326,7 +3394,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
     assert rf.verdict == "REFUSE" and rf.refusal_code == "INVOKE_REPLAY", rf
 
     # Atomic multi-quota rollback check on Child 3: 1st quota (calls) fits, 2nd quota (bytes) exceeds 50000 -> QUOTA_EXCEEDED + ZERO writes + ZERO balance change!
-    jr_rb = sv.FencedJournal.from_dict({"journal_id": jid_rb})
+    jr_rb = sv.FencedJournal.from_dict({"journal_id": jid_rb}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
     bundle_c3 = {"grants": [parent_env, c3_env]}
     r_rb = v.verify_invocation(inv3_exceed_bytes, bundle_c3, sv.ChainView(base_chain), jr_rb, exec_a, raw_input_bytes=raw_input_c3)
     assert r_rb.verdict == "REFUSE" and r_rb.refusal_code == "QUOTA_EXCEEDED" and not r_rb.journal_writes and not jr_rb.quotas_used, r_rb
@@ -3334,7 +3402,7 @@ def build_trace_03_delegation() -> dict[str, Any]:
     # Child 2 issuer branch 1 revocation on station-b
     bundle_c2 = {"grants": [parent_env, c2_env]}
     ch_b = sv.ChainView(base_chain)
-    jr_b = sv.FencedJournal.from_dict({"journal_id": jid_b})
+    jr_b = sv.FencedJournal.from_dict({"journal_id": jid_b}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
     rc2_first = v.verify_invocation(inv2_env, bundle_c2, ch_b, jr_b, exec_b, raw_input_bytes=raw_input_c2)
     assert rc2_first.verdict == "REFUSE" and rc2_first.refusal_code == "SEAL_SPENT" and len(rc2_first.journal_writes) == 1, rc2_first
     rc2_next = v.verify_invocation(inv2_env_subseq, bundle_c2, ch_b, jr_b, exec_b, raw_input_bytes=raw_input_c2)
@@ -3851,7 +3919,7 @@ def build_trace_04_agent_guardian_intake() -> dict[str, Any]:
     # Live-execute all 4 steps through Tier1Verifier!
     v = sv.Tier1Verifier(trusted_origin_issuer_pins=[ag_reg_issuer_pin])
     ch = sv.ChainView(initial_chain)
-    jr = sv.FencedJournal.from_dict({"journal_id": jid})
+    jr = sv.FencedJournal.from_dict({"journal_id": jid}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
     bundle_ok = {"grants": [ward_grant_ok], "origin_bundle": origin_bundle}
     bundle_down = {"grants": [ward_grant_down], "origin_bundle": origin_bundle}
 

@@ -9,19 +9,29 @@ permissions:
   contents: read
 
 jobs:
-  lint:
-    name: Spec Lint, Tag Signature & Executable Verifier
+  rc1_gate:
+    name: Isolated Tag Signature, Main Ancestry & RC1/Final Conformance Gate
     runs-on: ubuntu-latest
     outputs:
       tag_commit: ${{ steps.verify_tag.outputs.tag_commit }}
     steps:
-      - name: Checkout tagged source
+      - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Verify release tag signature against main ALLOWED_SIGNERS and pin commit SHA
+      - name: Stage trusted gate/linter scripts, signers, and hash-pinned deps strictly from origin/main (D23-FIX-18)
+        run: |
+          git fetch --no-tags origin main
+          mkdir -p "${RUNNER_TEMP}/trusted/tools"
+          for f in speclint.py verify_rc1_gate.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do
+            git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}"
+          done
+          git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+          git show origin/main:tools/requirements-ci.txt > "${RUNNER_TEMP}/requirements-ci.txt"
+
+      - name: Verify release tag signature, origin/main ancestry, and Tag<->Schema equality
         id: verify_tag
         env:
           TAG: ${{ github.ref_name }}
@@ -30,10 +40,7 @@ jobs:
             echo "ERROR: invalid release tag name '${TAG}'" >&2
             exit 1
           fi
-          git fetch --no-tags origin main --depth=1
           git fetch --no-tags origin "refs/tags/${TAG}:refs/tags/${TAG}" --force
-          git show origin/main:ALLOWED_SIGNERS > "${RUNNER_TEMP}/ALLOWED_SIGNERS"
-          git show origin/main:tools/verify_rc1_gate.py > "${RUNNER_TEMP}/verify_rc1_gate.py"
           git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${TAG}"
           # D19-FIX-19 (R184 H-1): Block tag-name replay spoof by asserting signed tag object's embedded `tag` header == TAG!
           EMBEDDED_TAG=$(git cat-file tag "refs/tags/${TAG}" | sed -n 's/^tag //p' | head -n 1)
@@ -42,11 +49,20 @@ jobs:
             exit 1
           fi
           TAG_COMMIT=$(git rev-parse --verify "refs/tags/${TAG}^{commit}")
+          # D23-FIX-18 (R22-5 H-11 / CAA-1 Trap #4): Enforce tagged commit ancestry on origin/main BEFORE executing any code!
+          if ! git merge-base --is-ancestor "${TAG_COMMIT}" origin/main; then
+            echo "ERROR: tagged commit ${TAG_COMMIT} (${TAG}) is not an ancestor of origin/main" >&2
+            exit 1
+          fi
           git checkout --detach "${TAG_COMMIT}"
           if [[ "$(git rev-parse HEAD)" != "${TAG_COMMIT}" ]]; then
             echo "ERROR: HEAD does not match verified tag commit ${TAG_COMMIT}" >&2
             exit 1
           fi
+          # Link read-only data directories (never tools/) alongside origin/main trusted scripts so Path(__file__).parent.parent resolves tagged data
+          for d in registry schemas conformance vectors spec profiles; do
+            ln -sfn "$PWD/${d}" "${RUNNER_TEMP}/trusted/${d}"
+          done
           # D19-FIX-19 + D22-FIX-14: Enforce Tag <-> Protocol-Version <-> all schemas/*.schema.json & conformance/schemas/*.schema.json $id URL equality!
           BARE_VER="${TAG#v}"
           python3 -I - "${TAG}" "${BARE_VER}" <<'PY'
@@ -78,30 +94,55 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install hash-pinned JSON Schema validator
-        run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+      - name: Install hash-pinned JSON Schema validator strictly from origin/main
+        run: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
 
-      - name: Run specification consistency, schema, vector linter, and emit canonical Python NDJSON
-        run: |
-          python3 -I tools/speclint.py --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"
-          python3 -I tools/speclint.py --strict --require-jsonschema --vectors-only --emit-ndjson "${RUNNER_TEMP}/sl-rel-vo.ndjson"
-          cmp -s "${RUNNER_TEMP}/sl-rel-py.ndjson" "${RUNNER_TEMP}/sl-rel-vo.ndjson"
-          rm -f "${RUNNER_TEMP}/sl-rel-vo.ndjson"
-
-      - name: Enforce unified non-draft RC/Final Go + Rust independent conformance gate (origin/main verify_rc1_gate.py, D22-FIX-15)
+      - name: Emit canonical Python NDJSON and enforce RC1/Final gate strictly via origin/main tools (zero tag code execution, D23-FIX-18)
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          if [[ "${TAG}" != *-draft.* ]]; then
+          SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"
+          SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --vectors-only --emit-ndjson "${RUNNER_TEMP}/sl-rel-vo.ndjson"
+          cmp -s "${RUNNER_TEMP}/sl-rel-py.ndjson" "${RUNNER_TEMP}/sl-rel-vo.ndjson"
+          rm -f "${RUNNER_TEMP}/sl-rel-vo.ndjson"
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$ ]]; then
             git show origin/main:conformance/implementer-signers > "${RUNNER_TEMP}/implementer-signers"
-            python3 -I "${RUNNER_TEMP}/verify_rc1_gate.py" \
+            PROMO_ARGS=()
+            if [[ "${TAG}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+              git fetch --no-tags origin 'refs/tags/*:refs/tags/*' --force
+              RC_TAG=$(git -c versionsort.suffix=- tag --list "${TAG}-rc*" --sort=-v:refname | grep -E "^${TAG//./\\.}-rc\.?[0-9]+$" | head -n 1 || true)
+              if [[ -z "${RC_TAG}" ]]; then
+                echo "ERROR: final release ${TAG} requires a prior SSH-signed ${TAG}-rc* tag for promotion verification (D23-FIX-18)." >&2
+                exit 1
+              fi
+              git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${RC_TAG}"
+              RC_EMBEDDED=$(git cat-file tag "refs/tags/${RC_TAG}" | sed -n 's/^tag //p' | head -n 1)
+              if [[ "${RC_EMBEDDED}" != "${RC_TAG}" ]]; then
+                echo "ERROR: RC tag-name replay mismatch (embedded='${RC_EMBEDDED}', ref='${RC_TAG}')" >&2
+                exit 1
+              fi
+              RC_COMMIT=$(git rev-parse --verify "refs/tags/${RC_TAG}^{commit}")
+              if ! git merge-base --is-ancestor "${RC_COMMIT}" origin/main; then
+                echo "ERROR: promoted RC commit ${RC_COMMIT} (${RC_TAG}) is not an ancestor of origin/main" >&2
+                exit 1
+              fi
+              rm -rf "${RUNNER_TEMP}/promoted_rc"
+              git worktree add --detach "${RUNNER_TEMP}/promoted_rc" "${RC_COMMIT}"
+              PROMO_ARGS=(--promoted-from "${RUNNER_TEMP}/promoted_rc" --promoted-from-tag "${RC_TAG}")
+            fi
+            python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
               --tag "${TAG}" \
               --ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson" \
               --root . \
               --implementer-signers "${RUNNER_TEMP}/implementer-signers" \
-              --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+              --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS" \
+              --require-explicit-signers \
+              ${PROMO_ARGS[@]+"${PROMO_ARGS[@]}"}
+            if [[ -d "${RUNNER_TEMP}/promoted_rc" ]]; then
+              git worktree remove --force "${RUNNER_TEMP}/promoted_rc"
+            fi
           else
-            python3 -I "${RUNNER_TEMP}/verify_rc1_gate.py" \
+            python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
               --skip-if-draft \
               --tag "${TAG}" \
               --ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson" \
@@ -109,6 +150,35 @@ jobs:
               --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
           fi
           rm -f "${RUNNER_TEMP}/sl-rel-py.ndjson"
+
+  lint:
+    name: Tagged Spec Lint, Determinism & Self-Checks (Post-RC1-Gate)
+    needs: [rc1_gate]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout verified tag commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ needs.rc1_gate.outputs.tag_commit }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install hash-pinned JSON Schema validator
+        run: python3 -I -m pip install --quiet --require-hashes -r tools/requirements-ci.txt
+
+      - name: Run tagged specification consistency, schema, vector linter, and canonical NDJSON parity check
+        run: |
+          python3 -I tools/speclint.py --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-rel-py.ndjson"
+          python3 -I tools/speclint.py --strict --require-jsonschema --vectors-only --emit-ndjson "${RUNNER_TEMP}/sl-rel-vo.ndjson"
+          cmp -s "${RUNNER_TEMP}/sl-rel-py.ndjson" "${RUNNER_TEMP}/sl-rel-vo.ndjson"
+          rm -f "${RUNNER_TEMP}/sl-rel-py.ndjson" "${RUNNER_TEMP}/sl-rel-vo.ndjson"
+
+      - name: Run RC1/Final conformance gate self-test
+        run: python3 -I tools/verify_rc1_gate.py --self-test
 
       - name: Verify real two-seed vector regeneration determinism (PYTHONHASHSEED=1 vs 42 under python3 -P -s, D21-FIX-30)
         run: |
@@ -138,7 +208,7 @@ jobs:
 
   mutation_audit:
     name: Mutation Audit (${{ matrix.target }} / ${{ matrix.mode }})
-    needs: [lint]
+    needs: [rc1_gate, lint]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
@@ -152,7 +222,7 @@ jobs:
       - name: Checkout verified tag commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ needs.lint.outputs.tag_commit }}
+          ref: ${{ needs.rc1_gate.outputs.tag_commit }}
           persist-credentials: false
 
       - name: Set up Python
@@ -168,7 +238,7 @@ jobs:
 
   vectors_only_mutation_audit:
     name: Honest Vectors-Only Mutation Audit (${{ matrix.target }} / ${{ matrix.mode }})
-    needs: [lint]
+    needs: [rc1_gate, lint]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
@@ -188,7 +258,7 @@ jobs:
       - name: Checkout verified tag commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ needs.lint.outputs.tag_commit }}
+          ref: ${{ needs.rc1_gate.outputs.tag_commit }}
           persist-credentials: false
 
       - name: Set up Python
@@ -211,14 +281,14 @@ jobs:
           retention-days: 1
 
   vectors_only_aggregate:
-    name: Portable Verifier Aggregate Floor Gate (>= 83.0%)
-    needs: [lint, vectors_only_mutation_audit]
+    name: Portable Verifier Aggregate Floor Gate
+    needs: [rc1_gate, lint, vectors_only_mutation_audit]
     runs-on: ubuntu-latest
     steps:
       - name: Checkout verified tag commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ needs.lint.outputs.tag_commit }}
+          ref: ${{ needs.rc1_gate.outputs.tag_commit }}
           persist-credentials: false
 
       - name: Set up Python
@@ -264,7 +334,7 @@ jobs:
 
   publish:
     name: Bundle & Publish Release
-    needs: [lint, mutation_audit, vectors_only_mutation_audit, vectors_only_aggregate]
+    needs: [rc1_gate, lint, mutation_audit, vectors_only_mutation_audit, vectors_only_aggregate]
     permissions:
       contents: write
     runs-on: ubuntu-latest
@@ -272,7 +342,7 @@ jobs:
       - name: Checkout verified tag commit
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: ${{ needs.lint.outputs.tag_commit }}
+          ref: ${{ needs.rc1_gate.outputs.tag_commit }}
           persist-credentials: false
 
       - name: Set up Python
@@ -314,7 +384,7 @@ jobs:
         run: |
           SHA_MD=$(awk '{print $1}' "dist/seallink-spec-${TAG}.md.sha256")
           SHA_HTML=$(awk '{print $1}' "dist/seallink-spec-${TAG}.html.sha256")
-          FLAGS=(--title "SealLink Specification ${TAG}" --target "${{ needs.lint.outputs.tag_commit }}")
+          FLAGS=(--title "SealLink Specification ${TAG}" --target "${{ needs.rc1_gate.outputs.tag_commit }}")
           if [[ "${PRERELEASE}" == "true" ]]; then
             FLAGS+=(--prerelease)
           fi
@@ -333,8 +403,8 @@ jobs:
           - Conformance Requirements (5 Optional Modules incl. \`webauthn-fido2\`), Open Questions (\`OQ-005\` closed), and SLIP Template
           - Machine-Readable Registries (\`registry/*.json\`: exact 10 normative SSOT registries + exploratory \`profiles/drafts/registry/payment-schemes.json\`)
           - Formal Draft 2020-12 Wire JSON Schemas (\`schemas/*.schema.json\`: 14 closed wire schemas + companion conformance harness \`runner-contract.schema.json\`, plus \`conformance/schemas/{chainview,independent-verification}.schema.json\` — 17 schemas across 41 normative files) — live at \`https://seallink.org/releases/${TAG}/schemas/\`
-          - Informative Guides (\`GUIDE-01\`), Clean-Room Conformance Runner Contract (\`vectors/RUNNERS.md\`), Complete 123-Rule Inventory (mechanically checked against \`registry/refusal-codes.json\`), and Conformance Vector Manifest (9 deterministic suites verified byte-identical across real \`PYTHONHASHSEED=1\` vs \`42\` under \`python3 -P -s\` with global \`ChainView\` Physical-Coherence Gate [\`D22-FIX-17/18\`], canonical \`--emit-ndjson\` parity with zero contradictory \`ok=true\` rows & sorted \`device_signature_algorithms\` [\`3148\` rows, \`D22-FIX-13\`], exact 10 normative SSOT registries, all 5 unanimously ratified \`draft.22\` Governance Forks [#1–#5 Option A] & 22 traceable fixes [\`D22-FIX-01\`–\`D22-FIX-22\`] closing 7/7 \`R21-3\` PoCs incl. \`TrustedEpochAnchor.ancestor_log_ids\` & Pass-1 prefix retention, 41-file dual-digest \`normative_tree_sha256\`/\`normative_content_sha256\` RC1 promotion gate + \`independent-verification.schema.json\`, Mode 4 conclusive allowlist & \`seq == 1\`/EOL P2A closure, unconsented \`0x13\` fee-UTXO inertness, 6-entrypoint pre-auth zero-mutation hardening, empty-tail \`CNameScript\` & sponsored unspent \`FIRSTUPDATE\` parity, Tier-2 empty-tail \`TICKET_PROOF_INVALID\` alignment, and 17-schema / 41-file release verification, 412 standalone crypto/logic checks, 2832 live verifier checks across 2715 module-tagged \`security-conformance.json\` cases [\`core\`: 2081, \`artifact-notarization\`: 237, \`bearer-sessions\`: 106, \`service-migration\`: 104, \`federated-screening\`: 96, \`webauthn-fido2\`: 91] and 90/90 module-tagged \`refusal-coverage-matrix.json\` cases, 18320 Draft 2020-12 schema checks, 39/39 exercised object types, hardened cold-observer RPC adapter \`tools/nc_rpc_adapter.py\`, full 4-mode strict-semantic AST mutation audits via \`tools/mutation_audit.py --target all --mode all --strict-semantic --min-kill-pct 100\`: \`seallink_verifier.py\` \`1396/1396\` \`refusal-return\` + \`890/890\` \`wrong-code\` + \`419/419\` \`boundary\` + \`1040/1040\` \`logic\` = \`3745/3745\` [100.0%], \`seallink_ref.py\` \`500/500\` \`refusal-return\` + \`186/186\` \`wrong-code\` + \`322/322\` \`boundary\` + \`249/249\` \`logic\` = \`1257/1257\` [100.0%], and \`nc_rpc_adapter.py\` \`39/39\` \`refusal-return\` + \`63/63\` \`boundary\` + \`75/75\` \`logic\` = \`177/177\` [100.0%] — \`5179/5179\` total, \`0\` exceptions, \`0\` survivors, \`0\` timeouts, PLUS honest unmodified-baseline-verified portable \`--vectors-only\` 4-mode strict-semantic audits [\`D22-FIX-16\`]: \`seallink_verifier.py\` \`3120/3745\` [83.3%, \`0\` exceptions, \`0\` timeouts, aggregate \`>= 83.0%\` enforced in CI] & \`seallink_ref.py\` \`321/1257\` [25.5%, \`0\` timeouts, aggregate \`>= 25.0%\` enforced in CI])
-          - Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`conformance/p2a-regtest/\`, untouched) and live **9-trace** cold-observer end-to-end proof (\`conformance/traces-regtest/\`: **110 live cold-observed \`Tier1Verifier\` verdicts** + **4 cleanly separated \`offline_supplementary_checks\`**, **19/19 non-reserved v1.0 \`OP_RETURN\` action bytes [\`0x01\`–\`0x14\` excl. \`0x06\`, 78 raw txs dynamically decoded from Node B with full \`live_opreturn_provenance\`]**, exact **\`240 sat\` P2A dust floor** with live \`239 sat\` \`dust\` rejection, \`final_tip_height: 1374\`, \`1447.85 s\`, Traces 01–09 covering all \`draft.22\` upgrades incl. Trace 07 mandatory RFC 9162 \`head_consistency_proof\` on \`seq=2->4\` skip-catchup + \`NameHistoryCursor.tip_value_validated\`, Trace 09 live consensus non-canonical \`OP_DROP*3\` + non-UTF-8 \`SIGHASH_NONE\` inert update observed cold without truncation, and live 100% unspent self-funded P2WSH 2-of-2 \`B_1\` & unspent self-funded \`0x0c\` \`B_2\` deriving concrete \`owner_policy\` from \`NAME_NEW\` spend witness, with \`SHA256SUMS\` and 21-file \`artifact_sha256\` verified)
+          - Informative Guides (\`GUIDE-01\`), Clean-Room Conformance Runner Contract (\`vectors/RUNNERS.md\`), Complete 123-Rule Inventory (mechanically checked against \`registry/refusal-codes.json\`), and Conformance Vector Manifest (9 deterministic suites verified byte-identical across real \`PYTHONHASHSEED=1\` vs \`42\` under \`python3 -P -s\` with global \`ChainView\` Physical-Coherence Gate [\`0\` non-opt-out diffs], canonical \`--emit-ndjson\` parity with zero contradictory \`ok=true\` rows & sorted \`device_signature_algorithms\` [\`3261\` rows], exact 10 normative SSOT registries, all 6 unanimously ratified \`draft.23\` Governance Forks [#1–#6 Option A] + CAA-1 Traps #1–#4 & 20 traceable fixes [\`D23-FIX-01\`–\`D23-FIX-20\`] closing 100% of all 7 \`draft.22\` audit & clean-room tracks [\`R22-1\`–\`R22-7\`], isolated zero-tag-exec \`rc1_gate\` + canonical ASCII signer grammar + binary \`PROTOCOL.sshsig\` key extraction + automatic \`--promoted-from\` RC verification, 432 standalone crypto/logic checks, 2930 live verifier checks across 2813 module-tagged \`security-conformance.json\` cases [\`core\`: 2158, \`artifact-notarization\`: 246, \`bearer-sessions\`: 113, \`service-migration\`: 109, \`federated-screening\`: 96, \`webauthn-fido2\`: 91] and 90/90 module-tagged \`refusal-coverage-matrix.json\` cases, 18968 Draft 2020-12 schema checks, 39/39 exercised object types, hardened cold-observer RPC adapter \`tools/nc_rpc_adapter.py\`, full 4-mode strict-semantic AST mutation audits via \`tools/mutation_audit.py --target all --mode all --strict-semantic --min-kill-pct 100\`: \`seallink_verifier.py\` \`1410/1410\` \`refusal-return\` + \`898/898\` \`wrong-code\` + \`423/423\` \`boundary\` + \`1050/1050\` \`logic\` = \`3781/3781\` [100.0%], \`seallink_ref.py\` \`504/504\` \`refusal-return\` + \`186/186\` \`wrong-code\` + \`322/322\` \`boundary\` + \`249/249\` \`logic\` = \`1261/1261\` [100.0%], and \`nc_rpc_adapter.py\` \`39/39\` \`refusal-return\` + \`63/63\` \`boundary\` + \`76/76\` \`logic\` = \`178/178\` [100.0%] — \`5220/5220\` total, \`0\` exceptions, \`0\` survivors, \`0\` timeouts, PLUS honest unmodified-baseline-verified portable \`--vectors-only\` 4-mode strict-semantic audits: \`seallink_verifier.py\` \`3149/3781\` [83.3%, \`0\` exceptions, \`0\` timeouts, aggregate \`>= 83.0%\` enforced in CI] & \`seallink_ref.py\` \`328/1261\` [26.0%, \`0\` timeouts, aggregate \`>= 25.5%\` enforced in CI])
+          - Two-node Namecoin Core \`nc28.0\` regtest proofs: standalone \`P2A\` package relay positive control (\`conformance/p2a-regtest/\`, untouched) and live **9-trace** cold-observer end-to-end proof (\`conformance/traces-regtest/\`: **111 live cold-observed \`Tier1Verifier\` verdicts** + **4 cleanly separated \`offline_supplementary_checks\`**, **19/19 non-reserved v1.0 \`OP_RETURN\` action bytes [\`0x01\`–\`0x14\` excl. \`0x06\`, 78 raw txs dynamically decoded from Node B with full \`live_opreturn_provenance\`]**, exact **\`240 sat\` P2A dust floor** with live \`239 sat\` \`dust\` rejection, \`final_tip_height: 1375\`, \`1436.12 s\`, Traces 01–09 covering all \`draft.23\` upgrades incl. Trace 09 §9.6 live mainnet-standard \`OP_NOP\`-only \`CNameScript\` accepted under \`-acceptnonstdtxn=0\` and observed cold without truncation, Trace 07 mandatory RFC 9162 \`head_consistency_proof\` on \`seq=2->4\` skip-catchup + \`NameHistoryCursor.tip_value_validated\`, Trace 09 live consensus non-canonical \`OP_DROP*3\` + non-UTF-8 \`SIGHASH_NONE\` inert update, and live 100% unspent self-funded P2WSH 2-of-2 \`B_1\` & unspent self-funded \`0x0c\` \`B_2\` deriving concrete \`owner_policy\` from \`NAME_NEW\` spend witness, with \`SHA256SUMS\` and dual 21-file \`artifact_sha256\` & \`artifact_content_sha256\` verified)
 
           **SHA-256 (\`seallink-spec-${TAG}.md\`):** \`${SHA_MD}\`  
           **SHA-256 (\`seallink-spec-${TAG}.html\`):** \`${SHA_HTML}\`
@@ -343,11 +413,12 @@ jobs:
 
   deploy_site:
     name: Deploy seallink.org (Post-Gate)
-    needs: [lint, publish]
+    needs: [rc1_gate, lint, publish]
     permissions:
       contents: read
       deployments: write
     uses: ./.github/workflows/deploy-site.yml
+    secrets: inherit
     with:
       version: ${{ github.ref_name }}
-      tag_commit: ${{ needs.lint.outputs.tag_commit }}
+      tag_commit: ${{ needs.rc1_gate.outputs.tag_commit }}

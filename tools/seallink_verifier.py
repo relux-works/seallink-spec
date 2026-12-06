@@ -69,6 +69,7 @@ _FORBIDDEN_EXPORT_MEDIA_TYPES = frozenset({
 })
 _FORBIDDEN_EXPORT_DIR_SEGMENTS = frozenset({".seallink", "seallink-secrets", "secrets", "keys"})
 _FORBIDDEN_EXPORT_EXTENSIONS = (".pem", ".key", ".p12", ".pfx", ".jks", ".keystore", ".seed", ".mnemonic", ".env")
+_FORBIDDEN_EXPORT_FILENAMES = frozenset({"wallet.dat", "id_rsa", "id_ed25519", "id_ecdsa"})
 
 
 def _is_forbidden_export_item(item: dict[str, Any]) -> bool:
@@ -104,7 +105,7 @@ def _is_forbidden_export_item(item: dict[str, Any]) -> bool:
     if any(seg in _FORBIDDEN_EXPORT_DIR_SEGMENTS for seg in segs[:-1]):
         return True
     base = segs[-1]
-    if base == ".env" or base.startswith(".env.") or base.endswith(_FORBIDDEN_EXPORT_EXTENSIONS):
+    if base == ".env" or base.startswith(".env.") or base in _FORBIDDEN_EXPORT_FILENAMES or base.endswith(_FORBIDDEN_EXPORT_EXTENSIONS):
         return True
     return False
 
@@ -960,8 +961,6 @@ class FencedJournal:
             n_c = cfg.get("network")
             g_c = cfg.get("genesis")
             scope = (n_c, g_c) if (n_c is not None and g_c is not None) else default_chain_scope
-            if scope is None and (cfg.get("initial_entries") or "witness_commitment" in cfg or cfg.get("witness_pos", 0) != 0):
-                scope = ("main", "000000000062b72c5e2ceb45fbc8587e807c155b0da735e6483dfba2f0a9c770")
         j = cls(
             cfg["journal_id"],
             external_witness=copy.deepcopy(cfg.get("external_witness")),
@@ -1304,12 +1303,28 @@ class FencedJournal:
                     raise ValueError("WIRE_INTEGER")
             elif kind == "session-state":
                 prev_ss_chk = self.sessions_by_id.get(body.get("session_id"))
+                op_ss_chk = body.get("op")
                 if isinstance(prev_ss_chk, dict):
                     # D21-FIX-24 (R20-6 H-06): Reject duplicate op="open" on ANY existing session_id (open OR closed) BEFORE CAS mutation!
-                    if body.get("op") == "open":
+                    if op_ss_chk == "open":
                         raise ValueError("SESSION_INVALID")
-                    if prev_ss_chk.get("closed") is True and body.get("op") == "extend":
+                    if prev_ss_chk.get("closed") is True and op_ss_chk == "extend":
                         raise ValueError("SESSION_INVALID")
+                # D23-FIX-07c (R22-4 F-05 + D23-A11): Reject closed/superseded/cross-session bearer token reuse BEFORE CAS mutation,
+                # while explicitly allowing idempotent op="extend" carrying the exact active current token of the SAME non-closed session!
+                if "token_sha256" in body:
+                    th_chk = body["token_sha256"]
+                    if op_ss_chk == "open":
+                        if th_chk in self._seen_session_tokens:
+                            raise ValueError("SESSION_INVALID")
+                    elif op_ss_chk == "extend":
+                        is_idemp_same = (
+                            isinstance(prev_ss_chk, dict)
+                            and prev_ss_chk.get("closed") is not True
+                            and prev_ss_chk.get("token_sha256") == th_chk
+                        )
+                        if not is_idemp_same and th_chk in self._seen_session_tokens:
+                            raise ValueError("SESSION_INVALID")
             elif kind == "statement-head":
                 sh_k_chk = (
                     body["issuer_name"],
@@ -3294,8 +3309,11 @@ class Tier1Verifier:
         historical_origin_id = next(iter(hist_origins)) if hist_origins else None
 
         # Derive 0x0b compromise breaks, 0x10 recovery cancels, & 0x13 voluntary rebinds from confirmed owner-authored
-        # updates in history (SPEC-02 §3.3 & §5.2, D19-DEC-3A: non-owner-authored updates are strictly inert!)
+        # updates in history (SPEC-02 §3.3 & §5.2, D19-DEC-3A: non-owner-authored updates are strictly inert;
+        # D23-FIX-07b / FORK #4 Option A: track latest custody-break segment height h_seg; any 0x0b with h_c < h_seg is strictly inert!)
         reg_h = int(updates[0]["confirmed_height"]) if updates[0].get("confirmed_height") is not None else 0
+        h_seg = reg_h
+        had_custody_break = False
         compromised_breaks: list[dict[str, Any]] = []
         recovery_cancels: list[dict[str, Any]] = []
         voluntary_rebinds: list[dict[str, Any]] = []
@@ -3309,6 +3327,9 @@ class Tier1Verifier:
                 if slnk_u is not None or bad_u:
                     return None, "NAME_HISTORY_UNAVAILABLE"
                 continue
+            if cls_u.get("custody_broken"):
+                h_seg = int(uh_conf)
+                had_custody_break = True
             if not cls_u["owner_authored"]:
                 continue
             slnk_b, frame_bad = self._extract_slnk_bytes_strict(u)
@@ -3335,18 +3356,23 @@ class Tier1Verifier:
                     if at_height is None or int(uh_conf) <= at_height:
                         return None, "CHAIN_FRAME_INVALID"
                     continue
+                if dec["h_c"] < h_seg:
+                    continue
                 pinp = u.get("prev_input")
                 n_in = (
                     {"txid": pinp["txid"], "vout": pinp["vout"]}
                     if isinstance(pinp, dict) and "txid" in pinp and "vout" in pinp
                     else {"txid": u["txid"], "vout": u["vout"]}
                 )
-                compromised_breaks.append({
+                brk_ent: dict[str, Any] = {
                     "h_c": dec["h_c"],
                     "commitment": dec["commitment"],
                     "inclusion_height": int(uh_conf),
                     "name_input": n_in,
-                })
+                }
+                if had_custody_break:
+                    brk_ent["post_break_h_seg"] = h_seg
+                compromised_breaks.append(brk_ent)
                 continue
             if dec["action"] == "0x13":
                 voluntary_rebinds.append({
@@ -3682,6 +3708,8 @@ class Tier1Verifier:
             if u.get("confirmed_height") is not None and self._tx_confirmed_height(u, chain) is None:
                 return [], "NAME_HISTORY_UNAVAILABLE"
         reg_h = int(updates[0]["confirmed_height"]) if updates[0].get("confirmed_height") is not None else 0
+        h_seg = reg_h
+        had_custody_break = False
         breaks: list[dict[str, Any]] = []
         for idx, u in enumerate(updates):
             uh_conf = u.get("confirmed_height")
@@ -3693,6 +3721,9 @@ class Tier1Verifier:
                 if slnk_u is not None or bad_u:
                     return [], "NAME_HISTORY_UNAVAILABLE"
                 continue
+            if cls_u.get("custody_broken"):
+                h_seg = int(uh_conf)
+                had_custody_break = True
             if not cls_u["owner_authored"]:
                 continue
             slnk_b, frame_bad = self._extract_slnk_bytes_strict(u)
@@ -3704,7 +3735,7 @@ class Tier1Verifier:
                 continue
             if dec.get("action") != "0x0b":
                 continue
-            if dec["h_c"] > int(uh_conf) or dec["h_c"] < reg_h:
+            if dec["h_c"] > int(uh_conf) or dec["h_c"] < h_seg:
                 continue
             pinp = u.get("prev_input")
             n_in = (
@@ -3712,12 +3743,15 @@ class Tier1Verifier:
                 if isinstance(pinp, dict) and "txid" in pinp and "vout" in pinp
                 else {"txid": u["txid"], "vout": u["vout"]}
             )
-            breaks.append({
+            brk_ent: dict[str, Any] = {
                 "h_c": dec["h_c"],
                 "commitment": dec["commitment"],
                 "inclusion_height": int(uh_conf),
                 "name_input": n_in,
-            })
+            }
+            if had_custody_break:
+                brk_ent["post_break_h_seg"] = h_seg
+            breaks.append(brk_ent)
         return breaks, None
 
     def _log_seal_freeze_cutoff(
@@ -3726,8 +3760,11 @@ class Tier1Verifier:
         issuer_pin: dict[str, Any],
         log_id: str | set[str] | frozenset[str] | list[str],
         chain: ChainView,
+        *,
+        log_root_height: int | None = None,
+        _post_break_h_seg_out: list[int | None] | None = None,
     ) -> tuple[int | None, str | None]:
-        """Reconstruct 0x0b(role='log_seal', log_id?) owner freeze cutoff min(h_c) & matched scope log_id (None = unscoped) (D19-DEC-1D, D20-FIX-11)."""
+        """Reconstruct 0x0b(role='log_seal', log_id?) owner freeze cutoff min(h_c) & matched scope log_id (None = unscoped) (D19-DEC-1D, D20-FIX-11, D23-FIX-07b)."""
         issuer_reg_pin = {
             "name": issuer_pin["name"],
             "registration": issuer_pin["registration"],
@@ -3735,7 +3772,11 @@ class Tier1Verifier:
         lids = [log_id] if isinstance(log_id, str) else list(log_id)
         min_hc: int | None = None
         matched_lid: str | None = None
+        matched_pb_h_seg: int | None = None
         for brk in nrec.get("_compromised_breaks", []):
+            pb_h_seg = brk.get("post_break_h_seg")
+            if log_root_height is not None and pb_h_seg is not None and log_root_height < int(pb_h_seg):
+                continue
             cand_all = {
                 "genesis": chain.genesis,
                 "h_c": brk["h_c"],
@@ -3749,6 +3790,7 @@ class Tier1Verifier:
                 if min_hc is None or brk["h_c"] <= min_hc:
                     min_hc = brk["h_c"]
                     matched_lid = None
+                    matched_pb_h_seg = int(pb_h_seg) if pb_h_seg is not None else None
                 continue
             for lid_c in lids:
                 cand_scoped = {**cand_all, "log_id": lid_c}
@@ -3756,7 +3798,10 @@ class Tier1Verifier:
                     if min_hc is None or brk["h_c"] < min_hc:
                         min_hc = brk["h_c"]
                         matched_lid = lid_c
+                        matched_pb_h_seg = int(pb_h_seg) if pb_h_seg is not None else None
                     break
+        if _post_break_h_seg_out is not None:
+            _post_break_h_seg_out.append(matched_pb_h_seg)
         return min_hc, matched_lid
 
     def _is_policy_compromised_at(
@@ -3825,6 +3870,18 @@ class Tier1Verifier:
             return None
         if ob is None:
             return "ORIGIN_STATUS_INCOMPLETE" if rebs else "ORIGIN_UNVERIFIED"
+        # D23-FIX-03 (R22-3 B-02): Validate ob["origin"] wire & hist_oid match BEFORE verify_origin_and_status so malformed/forged
+        # origin bundles never smuggle WIRE_DUPLICATE / WIRE_SIGNATURE out of _verify_rebound_pin!
+        raw_ob_orig = ob.get("origin") if isinstance(ob, dict) else None
+        ok_ob_orig, parsed_ob_orig = (
+            self._verify_object_wire(raw_ob_orig, expected_type="seallink-origin/1")
+            if isinstance(raw_ob_orig, (dict, bytes, bytearray))
+            else (False, None)
+        )
+        if not ok_ob_orig or not isinstance(parsed_ob_orig, dict):
+            return "ORIGIN_UNVERIFIED"
+        if isinstance(hist_oid, str) and sl.object_id(parsed_ob_orig["payload"]) != hist_oid:
+            return "ORIGIN_BINDING_INVALID" if has_bound_ob else "ORIGIN_UNVERIFIED"
         wst, oerr = self.verify_origin_and_status(
             ob,
             chain,
@@ -3837,8 +3894,6 @@ class Tier1Verifier:
         if oerr:
             return oerr
         assert wst is not None
-        if isinstance(hist_oid, str) and wst["origin_id"] != hist_oid:
-            return "ORIGIN_UNVERIFIED"
         if forbid_ward and wst["capacity"] == "ward":
             return "WARD_AUTONOMOUS_FORBIDDEN"
         eb = wst.get("effective_binding", wst.get("binding")) or {}
@@ -3896,12 +3951,24 @@ class Tier1Verifier:
                     return "NAME_HISTORY_UNAVAILABLE"
                 if cls_cc["status"] != "ok" or cls_cc["custody_broken"]:
                     return "NAME_WRITER_UNVERIFIED"
+        # D23-FIX-06 (R22-3 H-01): Authenticate role policy + signature BEFORE persisting SUBJECT_ENDED or CRED_ISSUER_CLOSED to journal!
+        rpol, rerr = self.resolve_role_policy(nrec, role, issuer_pin.get("role_policy"))
+        ok_sig = False
+        scode: str | None = None
+        if rerr is None and rpol is not None:
+            ok_sig, scode = sl.verify_signature_set(
+                sl.signing_digest(env["payload"]),
+                env.get("signatures", {}),
+                expected_policy=rpol,
+                obj_type=env["payload"]["type"],
+            )
+        eff_j = journal if ok_sig else None
         rb_err = self._verify_rebound_pin(
             nrec,
             issuer_pin,
             origin_bundle,
             chain,
-            journal,
+            eff_j,
             at_height=eval_h_opt,
             at_time=at_time,
             origin_bundles_by_oid=origin_bundles_by_oid,
@@ -3911,7 +3978,6 @@ class Tier1Verifier:
         )
         if rb_err:
             return rb_err
-        rpol, rerr = self.resolve_role_policy(nrec, role, issuer_pin.get("role_policy"))
         if rerr:
             return rerr
         assert rpol is not None
@@ -3942,9 +4008,9 @@ class Tier1Verifier:
                 max_break_inclusion_height=max_break_inclusion_height,
             )
             if min_hc is not None and anchor_height >= min_hc:
-                if journal is not None:
+                if eff_j is not None:
                     _, jw_err = _record_closure_checked(
-                        journal,
+                        eff_j,
                         {**role_subj, "cutoff_height": min_hc},
                         "CRED_ISSUER_CLOSED",
                         observed_at=chain.now,
@@ -3953,12 +4019,6 @@ class Tier1Verifier:
                     if jw_err is not None:
                         return jw_err
                 return "CRED_ISSUER_CLOSED"
-        ok_sig, scode = sl.verify_signature_set(
-            sl.signing_digest(env["payload"]),
-            env.get("signatures", {}),
-            expected_policy=rpol,
-            obj_type=env["payload"]["type"],
-        )
         if not ok_sig:
             return scode
         return None
@@ -4072,6 +4132,7 @@ class Tier1Verifier:
         pin_mismatch_err: str,
         journal: FencedJournal | None = None,
         expected_rp_id: str | None = None,
+        check_seal: bool = True,
     ) -> tuple[dict[str, Any] | None, str | None]:
         """Verify fixed-depth (16-step) size-hiding salted sparse Merkle auth/device entry proof & durable seal state (SPEC-03 §3.1/§5)."""
         _, e_res, perr = self._verify_set_entry_proof_core(
@@ -4101,14 +4162,15 @@ class Tier1Verifier:
             dormant_pins = self._collect_dormant_role_pin_hashes(name_rec)
             if dormant_pins and sl.sha256(sl.jcs_encode({"m": 1, "pks": [e_res["key"]]})).hex() in dormant_pins:
                 return None, "NAME_VALUE_INVALID"
-        seal_subj = {"outpoint": {"txid": e_res["seal"]["txid"], "vout": e_res["seal"]["vout"]}, "subject_kind": "seal"}
-        if journal is not None and journal.lookup_closure(seal_subj) is not None:
-            return None, "SEAL_SPENT"
-        _, serr, _ = self.evaluate_seal(
-            e_res["seal"], chain, required_depth=required_depth, journal=journal, closure_subject=seal_subj
-        )
-        if serr:
-            return None, serr
+        if check_seal:
+            seal_subj = {"outpoint": {"txid": e_res["seal"]["txid"], "vout": e_res["seal"]["vout"]}, "subject_kind": "seal"}
+            if journal is not None and journal.lookup_closure(seal_subj) is not None:
+                return None, "SEAL_SPENT"
+            _, serr, _ = self.evaluate_seal(
+                e_res["seal"], chain, required_depth=required_depth, journal=journal, closure_subject=seal_subj
+            )
+            if serr:
+                return None, serr
         return e_res, None
 
     def verify_set_entry(
@@ -4800,42 +4862,62 @@ class Tier1Verifier:
         fu_h = nrec["updates"][0].get("confirmed_height")
         if fu_h is None or chain.tip_height - int(fu_h) + 1 < self.operator_min_depth:
             return VerifierResult("REFUSE", "CHAIN_DEPTH_INSUFFICIENT")
+        # D23-FIX-06 (R22-3 H-01): Validate manifest + auth_proof + presence read-only BEFORE passing journal into _verify_rebound_pin or seal closure persistence!
+        man, merr = self.resolve_manifest(p["name"], nrec, presented_manifests or {}, chain, journal, record_head=False)
+        matched_u: dict[str, Any] | None = None
+        aerr: str | None = None
+        auth_ok_u = False
+        if merr is None and man is not None:
+            matched_u, aerr = self._verify_salted_set_entry_proof(
+                auth_proof,
+                set_key="auth",
+                entry_type="seallink-auth-entry/1",
+                owner_name=p["name"],
+                expected_alg=expected_provisional_auth_alg,
+                expected_key=expected_provisional_auth_pubkey,
+                name_rec=nrec,
+                man=man,
+                chain=chain,
+                required_depth=self.operator_min_depth,
+                unpinned_err="AUTH_KEY_UNPINNED",
+                pin_mismatch_err="AUTH_KEY_UNPINNED",
+                journal=journal,
+                expected_rp_id=up_rp_id,
+                check_seal=False,
+            )
+            if aerr is None and matched_u is not None:
+                auth_ok_u = sl.check_signature_set_presence(upgrade_env["signatures"], matched_u.get("presence"))
         rb_err = self._verify_rebound_pin(
             nrec,
             {"name": p["name"], "registration": nrec["registration"], "owner_policy": nrec["owner_policy"]},
             origin_bundle,
             chain,
-            journal,
+            journal if auth_ok_u else None,
             origin_bundles_by_oid=origin_bundles_by_oid,
             enforce_origin_if_bound=True,
             forbid_ward=True,
         )
         if rb_err:
             return VerifierResult("REFUSE", rb_err)
-        man, merr = self.resolve_manifest(p["name"], nrec, presented_manifests or {}, chain, journal, record_head=False)
         if merr:
             return VerifierResult("REFUSE", merr)
         assert man is not None
-        matched_u, aerr = self._verify_salted_set_entry_proof(
-            auth_proof,
-            set_key="auth",
-            entry_type="seallink-auth-entry/1",
-            owner_name=p["name"],
-            expected_alg=expected_provisional_auth_alg,
-            expected_key=expected_provisional_auth_pubkey,
-            name_rec=nrec,
-            man=man,
-            chain=chain,
-            required_depth=self.operator_min_depth,
-            unpinned_err="AUTH_KEY_UNPINNED",
-            pin_mismatch_err="AUTH_KEY_UNPINNED",
-            journal=journal,
-            expected_rp_id=up_rp_id,
-        )
         if aerr:
             return VerifierResult("REFUSE", aerr)
         assert matched_u is not None
-        if not sl.check_signature_set_presence(upgrade_env["signatures"], matched_u.get("presence")):
+        au_seal_subj = {"outpoint": {"txid": matched_u["seal"]["txid"], "vout": matched_u["seal"]["vout"]}, "subject_kind": "seal"}
+        if journal.lookup_closure(au_seal_subj) is not None:
+            return VerifierResult("REFUSE", "SEAL_SPENT")
+        _, au_serr, _ = self.evaluate_seal(
+            matched_u["seal"],
+            chain,
+            required_depth=self.operator_min_depth,
+            journal=journal if auth_ok_u else None,
+            closure_subject=au_seal_subj,
+        )
+        if au_serr:
+            return VerifierResult("REFUSE", au_serr)
+        if not auth_ok_u:
             return VerifierResult("REFUSE", "WIRE_SIGNATURE")
         mh_err = self._commit_manifest_head(p["name"], nrec, man, chain, journal)
         if mh_err:
@@ -4957,6 +5039,7 @@ class Tier1Verifier:
         if merr:
             return VerifierResult("REFUSE", merr)
         assert man is not None
+        # D23-FIX-06 (R22-3 L-05): Authenticate device ceiling & FIDO2 rp_id/hosts/presence BEFORE persisting SEAL_SPENT to journal!
         matched, derr = self._verify_salted_set_entry_proof(
             device_proof,
             set_key="devices",
@@ -4972,14 +5055,16 @@ class Tier1Verifier:
             pin_mismatch_err="MANIFEST_MISMATCH",
             journal=journal,
             expected_rp_id=sig_pol.get("rp_id"),
+            check_seal=False,
         )
         if derr:
             return VerifierResult("REFUSE", derr)
         assert matched is not None
+        dev_auth_err: str | None = None
         if p["level"] > matched["ceiling"]:
-            return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+            dev_auth_err = "DEVICE_UNAUTHORIZED"
         # D17-B13 / D18-H01 / D19-FIX-11 / D20-FIX-12: Bind FIDO2 owner-command rp_id & exact origin host strictly!
-        if sig_alg in sl.FIDO2_ALGS:
+        if dev_auth_err is None and sig_alg in sl.FIDO2_ALGS:
             eff_rp = self._resolve_fido2_expected_rp_id(expected_rp_id, executor_cfg)
             eff_hosts: frozenset[str] | None = (
                 frozenset(expected_hosts)
@@ -5005,7 +5090,21 @@ class Tier1Verifier:
                 else (False, "WIRE_SIGNATURE")
             )
             if not ok_fs:
-                return VerifierResult("REFUSE", fscode)
+                dev_auth_err = fscode
+        oc_seal_subj = {"outpoint": {"txid": matched["seal"]["txid"], "vout": matched["seal"]["vout"]}, "subject_kind": "seal"}
+        if journal.lookup_closure(oc_seal_subj) is not None:
+            return VerifierResult("REFUSE", "SEAL_SPENT")
+        _, oc_serr, _ = self.evaluate_seal(
+            matched["seal"],
+            chain,
+            required_depth=self.operator_min_depth,
+            journal=journal if dev_auth_err is None else None,
+            closure_subject=oc_seal_subj,
+        )
+        if oc_serr:
+            return VerifierResult("REFUSE", oc_serr)
+        if dev_auth_err is not None:
+            return VerifierResult("REFUSE", dev_auth_err)
         # D21-FIX-24 (R20-6 H-01): Run universal origin/ward/end gate strictly AFTER authenticating device_proof & signature (zero pre-auth journal mutation)!
         rb_err = self._verify_rebound_pin(
             nrec,
@@ -5147,10 +5246,12 @@ class Tier1Verifier:
             or (ap["expires_at"] - ap["issued_at"]) > 259200
         ):
             return False
-        if ref_time is not None:
-            lag_slack = self.binding_profile.block_time_lag_slack_seconds if self.binding_profile is not None else 0
-            if not (ap["issued_at"] <= ref_time + lag_slack and ref_time < ap["expires_at"]):
-                return False
+        # D23-FIX-07f (R22-4 F-08): Fail closed when incoming guardian 0x12/0x0d anchor block_time (ref_time) is absent!
+        if ref_time is None:
+            return False
+        lag_slack = self.binding_profile.block_time_lag_slack_seconds if self.binding_profile is not None else 0
+        if not (ap["issued_at"] <= ref_time + lag_slack and ref_time < ap["expires_at"]):
+            return False
         gnrec, gerr = self.resolve_name(
             gpin["name"],
             chain,
@@ -5528,8 +5629,9 @@ class Tier1Verifier:
         chain: ChainView,
         *,
         h_offer: int | None = None,
+        require_writer_at_until: bool = True,
     ) -> tuple[bool, dict[str, Any] | None]:
-        """Purely on-chain Step 3 activation & post-activation link.origin/custody check (SPEC-04 §6.1, D18-DEC-2, D19-DEC-2C, D19-DEC-3A, D20-FIX-37)."""
+        """Purely on-chain Step 3 activation & post-activation link.origin/custody check (SPEC-04 §6.1, D18-DEC-2, D19-DEC-2C, D19-DEC-3A, D20-FIX-37, D23-FIX-12)."""
         b2_nrec = chain.get_name_for_registration(b2_name, b2_reg, historical=True)
         if not self._binding_history_ok_until(b2_nrec, until_h):
             return False, None
@@ -5565,7 +5667,7 @@ class Tier1Verifier:
                         return False, None
                     if not activated:
                         activated = True
-        if not activated or not writer_verified or until_h >= int(updates[-1]["confirmed_height"]) + self._name_expiry_blocks(chain):
+        if not activated or (require_writer_at_until and not writer_verified) or until_h >= int(updates[-1]["confirmed_height"]) + self._name_expiry_blocks(chain):
             return False, None
         return True, copy.deepcopy(updates[-1]["owner_policy"])
 
@@ -5673,6 +5775,10 @@ class Tier1Verifier:
         op = origin_env["payload"]
         if op["network"] != self.pinned_network or op["genesis"] != self.pinned_genesis:
             return None, "CHAIN_MISMATCH"
+        # D23-FIX-09 (FORK #5a Option A, R22-5 BLK-1): Enforce chain observation health & staleness on verify_origin_and_status (SPEC-02 §4, RUNNERS.md)!
+        obs_err = self.check_chain_observation(chain, risk_class=1)
+        if obs_err:
+            return None, obs_err
         card_obj: dict[str, Any] | None = None
         if "card" in origin_bundle:
             raw_card = origin_bundle.get("card")
@@ -5976,7 +6082,7 @@ class Tier1Verifier:
                     if jw_err is not None:
                         return None, jw_err
                 return None, "SUBJECT_ENDED"
-            if cap_caddr is not None and cap_caddr == dec_s["commitment"]:
+            if "guardian_policy" in op and cap_caddr is not None and cap_caddr == dec_s["commitment"]:
                 assert isinstance(cap_rec, dict)
                 cp = cap_rec["payload"]
                 if (
@@ -6791,9 +6897,42 @@ class Tier1Verifier:
             if not non_b1_inputs:
                 return None, False
 
-            # D22-FIX-03 (R21-3 B-03): Filter out plain non-consent wallet fee inputs BEFORE checking b2_nrec!
-            # Any confirmed input prevout tx whose version != 0x7100 OR which contains NO NAME_FIRSTUPDATE/NAME_UPDATE
-            # output matching the spent prevout scriptPubKey is deterministically a plain fee UTXO (not T_offer).
+            # D22-FIX-03 / D23-FIX-02 (R22-3 B-01): Resolve b2_reg target & filter plain fee / B_1 self-change / decoy inputs!
+            b2_name, b2_nrec = _find_name_for_reg(b2_reg)
+            b2_name_bytes_opt: bytes | None = b2_name.encode("utf-8") if b2_name is not None else None
+            b2_tx_chk_pre: dict[str, Any] | None = None
+            if b2_name is None or b2_nrec is None:
+                if chain.is_txid_known_absent(b2_reg["txid"]):
+                    return None, False
+                b2_tx_chk_pre = chain.get_tx(b2_reg["txid"])
+                if isinstance(b2_tx_chk_pre, dict):
+                    # D20-FIX-02(g): Mempool-resident b2_reg_txid is positively inert (never ORIGIN_STATUS_INCOMPLETE!)
+                    if self._is_genuine_mempool_tx(b2_tx_chk_pre):
+                        return None, False
+                    h_b2tx = self._tx_confirmed_height(b2_tx_chk_pre, chain)
+                    if h_b2tx is not None:
+                        # D22-FIX-17: T_offer requires h_offer < h_13, so a b2_reg FIRSTUPDATE at h_b2tx >= h_13 can NEVER have a valid T_offer -> deterministically inert!
+                        if h_b2tx >= h_13:
+                            return None, False
+                        if isinstance(b2_tx_chk_pre.get("outputs"), dict):
+                            b2_vout_obj = chain.get_output(b2_reg["txid"], b2_reg["vout"])
+                            if not isinstance(b2_vout_obj, dict):
+                                return None, False
+                            spk_hex_b2 = b2_vout_obj.get("script_pubkey_hex")
+                            if not isinstance(spk_hex_b2, str):
+                                return None, False
+                            try:
+                                parsed_b2_txo = sl.parse_name_output_raw(bytes.fromhex(spk_hex_b2))
+                            except (ValueError, KeyError, TypeError):
+                                return None, False
+                            if (parsed_b2_txo or {}).get("op") != "NAME_FIRSTUPDATE":
+                                return None, False
+                            try:
+                                parsed_b2_txo["name_bytes"].decode("utf-8")
+                            except (UnicodeDecodeError, KeyError, AttributeError):
+                                return None, False
+                            b2_name_bytes_opt = parsed_b2_txo["name_bytes"]
+            active_name_bytes = active_name.encode("utf-8")
             cand_non_b1_inputs: list[tuple[str, int]] = []
             for ptxid_c, pvout_c in non_b1_inputs:
                 ptx_c = chain.get_tx(ptxid_c)
@@ -6832,20 +6971,30 @@ class Tier1Verifier:
                             _op = None
                         if _op is not None:
                             has_any_name_out = True
+                            _op_nb = _op.get("name_bytes")
                             if (
                                 _op.get("op") in ("NAME_FIRSTUPDATE", "NAME_UPDATE")
                                 and _op.get("trailing_script_pubkey") == pv_spk_hex
+                                and _op_nb != active_name_bytes
+                                and (b2_name_bytes_opt is None or _op_nb == b2_name_bytes_opt)
                             ):
                                 has_matching_name_out = True
                                 break
                     if not has_matching_name_out:
+                        if has_any_name_out:
+                            continue
                         # Also recognize synthetic ChainViews where T_offer's name output is recorded under names/name_registrations
                         # rather than materialized in txs[ptxid_c]["outputs"]["0"].
                         in_name_updates = False
-                        for _nr_cand in list(chain.raw.get("names", {}).values()) + [
-                            _r_i for _rl_i in chain.raw.get("name_registrations", {}).values() if isinstance(_rl_i, list) for _r_i in _rl_i
+                        for _nm_k, _nr_cand in list(chain.raw.get("names", {}).items()) + [
+                            (_nm_r, _r_i)
+                            for _nm_r, _rl_i in chain.raw.get("name_registrations", {}).items()
+                            if isinstance(_rl_i, list)
+                            for _r_i in _rl_i
                         ]:
-                            if not isinstance(_nr_cand, dict):
+                            if not isinstance(_nr_cand, dict) or _nm_k == active_name:
+                                continue
+                            if b2_name_bytes_opt is not None and isinstance(_nm_k, str) and _nm_k.encode("utf-8") != b2_name_bytes_opt:
                                 continue
                             for _u_cand in _nr_cand.get("updates", []):
                                 if isinstance(_u_cand, dict) and _u_cand.get("txid") == ptxid_c and _u_cand.get("op") in ("NAME_FIRSTUPDATE", "NAME_UPDATE"):
@@ -6853,44 +7002,14 @@ class Tier1Verifier:
                                     break
                             if in_name_updates:
                                 break
-                        if not in_name_updates and (has_any_name_out or "0" in ptx_outs):
+                        if not in_name_updates and "0" in ptx_outs:
                             continue
                 cand_non_b1_inputs.append((ptxid_c, pvout_c))
             if not cand_non_b1_inputs:
                 return None, False
             non_b1_inputs = cand_non_b1_inputs
 
-            b2_name, b2_nrec = _find_name_for_reg(b2_reg)
             if b2_name is None or b2_nrec is None:
-                if chain.is_txid_known_absent(b2_reg["txid"]):
-                    return None, False
-                b2_tx_chk = chain.get_tx(b2_reg["txid"])
-                if isinstance(b2_tx_chk, dict):
-                    # D20-FIX-02(g): Mempool-resident b2_reg_txid is positively inert (never ORIGIN_STATUS_INCOMPLETE!)
-                    if self._is_genuine_mempool_tx(b2_tx_chk):
-                        return None, False
-                    h_b2tx = self._tx_confirmed_height(b2_tx_chk, chain)
-                    if h_b2tx is not None:
-                        # D22-FIX-17: T_offer requires h_offer < h_13, so a b2_reg FIRSTUPDATE at h_b2tx >= h_13 can NEVER have a valid T_offer -> deterministically inert!
-                        if h_b2tx >= h_13:
-                            return None, False
-                        if isinstance(b2_tx_chk.get("outputs"), dict):
-                            b2_vout_obj = chain.get_output(b2_reg["txid"], b2_reg["vout"])
-                            if not isinstance(b2_vout_obj, dict):
-                                return None, False
-                            spk_hex_b2 = b2_vout_obj.get("script_pubkey_hex")
-                            if not isinstance(spk_hex_b2, str):
-                                return None, False
-                            try:
-                                parsed_b2_txo = sl.parse_name_output_raw(bytes.fromhex(spk_hex_b2))
-                            except (ValueError, KeyError, TypeError):
-                                return None, False
-                            if (parsed_b2_txo or {}).get("op") != "NAME_FIRSTUPDATE":
-                                return None, False
-                            try:
-                                parsed_b2_txo["name_bytes"].decode("utf-8")
-                            except (UnicodeDecodeError, KeyError, AttributeError):
-                                return None, False
                 return None, True
             if (b2_name, _outpoint_key(b2_reg)) in seen_binding_regs:
                 return None, False
@@ -7246,6 +7365,7 @@ class Tier1Verifier:
                     H,
                     chain,
                     h_offer=awaiting_activation_h_offer,
+                    require_writer_at_until=False,
                 )
                 if s3_ok and s3_pol is not None:
                     awaiting_activation = False
@@ -7347,6 +7467,7 @@ class Tier1Verifier:
                     H,
                     chain,
                     h_offer=awaiting_activation_h_offer,
+                    require_writer_at_until=False,
                 )
                 if s3_now and s3_now_pol is not None:
                     awaiting_activation = False
@@ -7591,7 +7712,7 @@ class Tier1Verifier:
         if final_active_nrec is not None and not self._binding_history_ok_until(final_active_nrec, eval_h):
             return None, "ORIGIN_STATUS_INCOMPLETE"
         voluntary_latest_pol: dict[str, Any] | None = None
-        if awaiting_activation or active_binding.get("binding_mode") == "voluntary":
+        if active_binding.get("binding_mode") == "voluntary":
             s3_since = active_onchain_reb["maturity_h"] if active_onchain_reb is not None else 0
             s3_h_off = active_onchain_reb["h_offer"] if active_onchain_reb is not None else None
             s3_spk_hex = (
@@ -7602,8 +7723,9 @@ class Tier1Verifier:
             s3_fin_ok, voluntary_latest_pol = self._check_b2_step3_activated_onchain(
                 active_name, active_reg, s3_spk_hex, origin_id, s3_since, eval_h, chain, h_offer=s3_h_off
             )
-            if awaiting_activation or not s3_fin_ok or voluntary_latest_pol is None:
+            if not s3_fin_ok:
                 return None, "ORIGIN_BINDING_INVALID"
+            assert voluntary_latest_pol is not None
         if recovery_burned and assert_binding_id is not None and assert_binding_id != active_id:
             return None, "RECOVERY_FORBIDDEN"
 
@@ -8157,14 +8279,18 @@ class Tier1Verifier:
                         return cur
                     # No spend visible in ChainView (unspent OR mempool/shallow halt tx evicted/reorged):
                     # durable journal SEAL_SPENT holds the slot permanently in halted (NEVER resurrecting revoked guardian!).
+                    # D23-FIX-07f (R22-4 F-09): When snapshotting Rev R at max_h = roster_eff_h, ignore closures observed strictly AFTER max_h
+                    # so a post-eff_h evicted mempool halt does not falsely burn retain_active eligibility (applied cleanly on Rev R+1 tip trace!).
                     if not is_hist_cutoff and journal is not None:
                         scl = journal.lookup_closure(slot_subj)
                         if scl is not None:
-                            cur = {
-                                "state": "halted",
-                                "prev_active_outpoint": aop,
-                            }
-                            return cur
+                            scl_h = scl.get("observed_height")
+                            if max_h is None or not (isinstance(scl_h, int) and not isinstance(scl_h, bool) and scl_h > max_h):
+                                cur = {
+                                    "state": "halted",
+                                    "prev_active_outpoint": aop,
+                                }
+                                return cur
                     if aout.get("absent_from_utxo"):
                         # D20-FIX-06 / D21-FIX-22 (R20-5 GUARD-06): Persist durable SEAL_SPENT closure and transition to halted (SPEC-04 §3.4)!
                         if not is_hist_cutoff and journal is not None:
@@ -8778,12 +8904,14 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", pnerr)
             assert pnrec is not None
             eval_h_a = chain.tip_height if anchor_height is None else anchor_height
+            # D23-FIX-06 (R22-3 H-01): Validate live link.grant role policy BEFORE passing journal into _verify_rebound_pin!
+            rpol_p, rerr_p = self.resolve_role_policy(pnrec, "grant", party["signing_policy"])
             rb_err_a = self._verify_rebound_pin(
                 pnrec,
                 npin,
                 origin_bundle,
                 chain,
-                journal if ok_s else None,
+                journal if (ok_s and rerr_p is None) else None,
                 at_height=anchor_height,
                 at_time=anchor_time,
                 origin_bundles_by_oid=origin_bundles_by_oid,
@@ -8791,7 +8919,6 @@ class Tier1Verifier:
             )
             if rb_err_a:
                 return VerifierResult("REFUSE", rb_err_a)
-            rpol_p, rerr_p = self.resolve_role_policy(pnrec, "grant", party["signing_policy"])
             if rerr_p:
                 return VerifierResult("REFUSE", "CONTRACT_ASSENT_INVALID")
             assert rpol_p is not None
@@ -8969,6 +9096,31 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "CHAIN_TX_CONSTRUCTION")
             if chain.tip_height - h_anchor + 1 < self.operator_min_depth:
                 return VerifierResult("REFUSE", "CHAIN_DEPTH_INSUFFICIENT")
+        # D23-FIX-06 (R22-3 H-01): Authenticate issuer signature read-only BEFORE allowing Step 5 subject checks to persist journal closures!
+        cred_iss_authed = cp["lifecycle"] == "log_tracked"
+        if not cred_iss_authed and journal is not None:
+            iss_pre = cp["issuer"]
+            iss_eval_pre = None if cp["lifecycle"] != "eternal" else h_anchor
+            inrec_pre, inerr_pre = self.resolve_name(
+                iss_pre["name"],
+                chain,
+                expected_owner_policy=iss_pre["owner_policy"],
+                expected_registration=iss_pre["registration"],
+                require_writer=True,
+                require_history=True,
+                at_height=iss_eval_pre,
+                allow_unresolved_voluntary_rebind=(issuer_origin_bundle is not None or bool(origin_bundles_by_oid)),
+            )
+            if inerr_pre is None and inrec_pre is not None:
+                irpol_pre, irerr_pre = self.resolve_role_policy(inrec_pre, "cred", iss_pre.get("role_policy"))
+                if irerr_pre is None and irpol_pre is not None:
+                    cred_iss_authed, _ = sl.verify_signature_set(
+                        sl.signing_digest(cp),
+                        cred_env.get("signatures", {}),
+                        expected_policy=irpol_pre,
+                        obj_type=cp["type"],
+                    )
+        subj_journal = journal if cred_iss_authed else None
         # 5. Subject verification: eternal AND log_tracked check subject historically at h_anchor (SPEC-05 §4.2, D18-H03)
         subj = cp["subject"]
         is_hist_subj = cp["lifecycle"] in ("eternal", "log_tracked")
@@ -8999,7 +9151,7 @@ class Tier1Verifier:
                     subj["name_pin"],
                     origin_bundle,
                     chain,
-                    journal,
+                    subj_journal,
                     at_height=eval_s_h,
                     at_time=h_anchor_bt,
                     origin_bundles_by_oid=origin_bundles_by_oid,
@@ -9012,7 +9164,7 @@ class Tier1Verifier:
             wstate, oerr = self.verify_origin_and_status(
                 subj_ob,
                 chain,
-                journal=journal,
+                journal=subj_journal,
                 at_height=h_anchor if is_hist_subj else None,
                 at_time=h_anchor_bt,
                 historical_existence_only=is_hist_subj,
@@ -9344,13 +9496,15 @@ class Tier1Verifier:
                 or not sl.HEX64_RE.fullmatch(pred_lid)
                 or not isinstance(pred_dr, str)
                 or not sl.HEX64_RE.fullmatch(pred_dr)
-                or anchor["root_log_id"] == anchor["log_id"]
             ):
                 return False
         else:
             if anchor["root_log_id"] != anchor["log_id"]:
                 return False
-        # D22-FIX-04 (FORK #1 Option A): Validate optional ancestor_log_ids [root_log_id, ..., predecessor_log_id]
+        # D22-FIX-04 / D23-FIX-05 (FORK #2 Option A): Mandatory ancestor_log_ids [root_log_id, ..., predecessor_log_id]
+        # whenever predecessor_log_id is present AND predecessor_log_id != root_log_id!
+        if has_pred_lid and pred_lid != anchor["root_log_id"] and "ancestor_log_ids" not in anchor:
+            return False
         if "ancestor_log_ids" in anchor:
             anc_ids_v = anchor.get("ancestor_log_ids")
             if (
@@ -9439,6 +9593,48 @@ class Tier1Verifier:
                     queue.append(r_c)
         return None
 
+    def _resolve_log_root_height(
+        self,
+        gen_op: dict[str, Any] | None,
+        chain: ChainView,
+        *,
+        pred_cps_by_lid: dict[str, dict[str, Any]] | None = None,
+        anc_confirmed_heights: list[int] | None = None,
+        trusted_epoch_anchor: dict[str, Any] | None = None,
+        h_cp: int | None = None,
+    ) -> int | None:
+        """Compute earliest known root/anchoring height of a 0x14 log lineage for FORK #4 Option A post-break 0x0b(log_seal) isolation."""
+        cand_hs: list[int] = []
+        if anc_confirmed_heights:
+            cand_hs.extend(int(h) for h in anc_confirmed_heights)
+        if h_cp is not None:
+            cand_hs.append(int(h_cp))
+        ops_to_check: list[dict[str, Any]] = []
+        if isinstance(gen_op, dict) and isinstance(gen_op.get("txid"), str):
+            ops_to_check.append(gen_op)
+        if isinstance(trusted_epoch_anchor, dict):
+            t_gop = trusted_epoch_anchor.get("genesis_seal_outpoint")
+            if isinstance(t_gop, dict) and isinstance(t_gop.get("txid"), str):
+                ops_to_check.append(t_gop)
+            t_ctx = trusted_epoch_anchor.get("checkpoint_txid")
+            if isinstance(t_ctx, str):
+                th = self._tx_confirmed_height(chain.get_tx(t_ctx), chain)
+                if th is not None:
+                    cand_hs.append(th)
+        if isinstance(pred_cps_by_lid, dict):
+            for ent in pred_cps_by_lid.values():
+                if not isinstance(ent, dict):
+                    continue
+                ep = ent.get("payload", {})
+                egop = ep.get("genesis_seal_outpoint") if isinstance(ep, dict) else None
+                if isinstance(egop, dict) and isinstance(egop.get("txid"), str):
+                    ops_to_check.append(egop)
+        for op_c in ops_to_check:
+            gh = self._tx_confirmed_height(chain.get_tx(op_c["txid"]), chain)
+            if gh is not None:
+                cand_hs.append(gh)
+        return min(cand_hs) if cand_hs else None
+
     def _log_seal_freeze_for_issuer(
         self,
         issuer_pin: dict[str, Any],
@@ -9448,15 +9644,25 @@ class Tier1Verifier:
         *,
         at_height: int | None = None,
         persist_to_journal: bool = False,
+        log_root_height: int | None = None,
     ) -> tuple[int | None, str | None]:
-        """Return (earliest confirmed 0x0b(role='log_seal', log_id?) freeze cutoff h_c, err_code) across full lineage independent of NAME_EXPIRED or non-owner values (SPEC-05 §6, D20-FIX-11)."""
+        """Return (earliest confirmed 0x0b(role='log_seal', log_id?) freeze cutoff h_c, err_code) across full lineage independent of NAME_EXPIRED or non-owner values (SPEC-05 §6, D20-FIX-11, D23-FIX-07b)."""
         lids = [log_id] if isinstance(log_id, str) else sorted({lid for lid in log_id if isinstance(lid, str)})
         min_hc: int | None = None
         raw_rec = chain.get_name_for_registration(issuer_pin["name"], issuer_pin["registration"], historical=True)
         breaks, scan_err = self._scan_confirmed_0x0b_breaks(raw_rec, chain)
         if scan_err:
             return None, scan_err
-        hc_chain, matched_lid = self._log_seal_freeze_cutoff({"_compromised_breaks": breaks}, issuer_pin, lids, chain)
+        pb_h_out: list[int | None] = []
+        hc_chain, matched_lid = self._log_seal_freeze_cutoff(
+            {"_compromised_breaks": breaks},
+            issuer_pin,
+            lids,
+            chain,
+            log_root_height=log_root_height,
+            _post_break_h_seg_out=pb_h_out,
+        )
+        matched_pb_h = pb_h_out[0] if pb_h_out else None
         if hc_chain is not None:
             min_hc = hc_chain
             if persist_to_journal and journal is not None:
@@ -9468,6 +9674,8 @@ class Tier1Verifier:
                 }
                 if matched_lid is not None:
                     ls_subj["log_id"] = matched_lid
+                if matched_pb_h is not None:
+                    ls_subj["min_log_root_height"] = matched_pb_h
                 _, jw_ls_err = _record_closure_checked(
                     journal,
                     ls_subj,
@@ -9488,6 +9696,9 @@ class Tier1Verifier:
             for subj_ls in cand_subjs:
                 cl_ls = journal.lookup_closure(subj_ls, cause="CRED_ISSUER_CLOSED")
                 if cl_ls is not None:
+                    cl_min_rh = cl_ls.get("subject", {}).get("min_log_root_height")
+                    if cl_min_rh is not None and log_root_height is not None and log_root_height < int(cl_min_rh):
+                        continue
                     hc_j = cl_ls.get("subject", {}).get("cutoff_height")
                     hc_val = 0 if hc_j is None else int(hc_j)
                     min_hc = hc_val if min_hc is None else min(min_hc, hc_val)
@@ -9640,15 +9851,8 @@ class Tier1Verifier:
                     pta_rec = dict(pta_res)
                     pta_rec["_root_log_id"] = trusted_epoch_anchor["root_log_id"]
                     pred_cps_by_lid[cur_pred_lid] = pta_rec
-                    # D22-FIX-04 (CAA-1 Trap #3A): If caller presents genuine prefix entries below a terminal TEA,
-                    # continue walking and cryptographically verifying the prefix down to root_log_id!
-                    if idx + 1 < len(pred_items):
-                        hops.append((cur_pred_lid, pta_res, pt_txid_a, cur_child_gen_op, pt_ent_a if isinstance(pt_ent_a, dict) else {}))
-                        seen_lids.add(cur_pred_lid)
-                        idx += 1
-                        cur_child_gen_op = pta_res["payload"]["genesis_seal_outpoint"]
-                        cur_pred_lid = pta_res["payload"].get("predecessor_log_id")
-                        continue
+                    # D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Pass 1 ALWAYS terminates immediately at TEA;
+                    # any trailing predecessor_chain entries below TEA fail closed CHAIN_FRAME_INVALID at idx != len(pred_items)!
                     idx += 1
                 else:
                     # Cold L0 -> L1 handover without L0 full JSON requires handover_next_policy on the terminal anchor!
@@ -9708,8 +9912,8 @@ class Tier1Verifier:
                 pred_cps_by_lid[cur_pred_lid] = pt_cp
                 seen_lids.add(cur_pred_lid)
                 idx += 1
-                # D20-DEC-2 / D21-FIX-04 / D22-FIX-04 (CAA-1 Trap #3A): If this hop IS on the non-terminal TrustedEpochAnchor's log_id,
-                # stop only when no further prefix entries are presented; when caller presents a genuine prefix below TEA, continue walking to root_log_id!
+                # D20-DEC-2 / D21-FIX-04 / D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2):
+                # Pass 1 ALWAYS stops immediately when cur_pred_lid == trusted_epoch_anchor["log_id"]; trailing entries fail closed below!
                 if anchor_valid and trusted_epoch_anchor is not None and cur_pred_lid == trusted_epoch_anchor["log_id"]:
                     anc_cl_err2 = self._check_closures_behind_anchor(trusted_epoch_anchor, role, journal)
                     if anc_cl_err2:
@@ -9717,15 +9921,14 @@ class Tier1Verifier:
                     pt_rec_nt = dict(pt_cp)
                     pt_rec_nt["_root_log_id"] = trusted_epoch_anchor["root_log_id"]
                     pred_cps_by_lid[cur_pred_lid] = pt_rec_nt
-                    if idx == len(pred_items):
-                        tail_anchor_dr = trusted_epoch_anchor.get("predecessor_terminal_denials_root")
-                        tail_root_lid = trusted_epoch_anchor["root_log_id"]
-                        tail_anc_lids.add(trusted_epoch_anchor["root_log_id"])
-                        if isinstance(trusted_epoch_anchor.get("predecessor_log_id"), str):
-                            tail_anc_lids.add(trusted_epoch_anchor["predecessor_log_id"])
-                        for _aid_nt in trusted_epoch_anchor.get("ancestor_log_ids") or ():
-                            tail_anc_lids.add(_aid_nt)
-                        break
+                    tail_anchor_dr = trusted_epoch_anchor.get("predecessor_terminal_denials_root")
+                    tail_root_lid = trusted_epoch_anchor["root_log_id"]
+                    tail_anc_lids.add(trusted_epoch_anchor["root_log_id"])
+                    if isinstance(trusted_epoch_anchor.get("predecessor_log_id"), str):
+                        tail_anc_lids.add(trusted_epoch_anchor["predecessor_log_id"])
+                    for _aid_nt in trusted_epoch_anchor.get("ancestor_log_ids") or ():
+                        tail_anc_lids.add(_aid_nt)
+                    break
                 cur_child_gen_op = pt_p["genesis_seal_outpoint"]
                 cur_pred_lid = pt_p.get("predecessor_log_id")
             elif journal is not None:
@@ -9878,13 +10081,12 @@ class Tier1Verifier:
         if idx != len(pred_items):
             return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
 
-        # D20-DEC-2 / D22-FIX-04: If policy configured a trusted_epoch_anchor, the predecessor walk MUST pass through it
-        # and (when a full prefix was walked below TEA) MUST root at trusted_epoch_anchor["root_log_id"]!
+        # D20-DEC-2 / D23-FIX-05: If policy configured a trusted_epoch_anchor, the predecessor walk MUST pass through it!
         if anchor_valid and trusted_epoch_anchor is not None:
-            if trusted_epoch_anchor["log_id"] not in seen_lids or tail_root_lid != trusted_epoch_anchor["root_log_id"]:
+            if trusted_epoch_anchor["log_id"] not in seen_lids:
                 return False, VerifierResult("REFUSE", "CHAIN_FRAME_INVALID"), {}
 
-        # D20-FIX-11 / D21-FIX-04 / D22-FIX-04: Check 0x0b(role="log_seal") freeze cutoff across ALL persisted journal/anchor ancestors (incl. root_log_id, predecessor_log_id & ancestor_log_ids)!
+        # D20-FIX-11 / D21-FIX-04 / D22-FIX-04 / D23-FIX-07b: Check 0x0b(role="log_seal") freeze cutoff across ALL persisted journal/anchor ancestors!
         all_lineage_lids: set[str] = set(seen_lids) | set(tail_anc_lids)
         if tail_root_lid is not None:
             all_lineage_lids.add(tail_root_lid)
@@ -9895,8 +10097,20 @@ class Tier1Verifier:
             for _aid_al in trusted_epoch_anchor.get("ancestor_log_ids") or ():
                 all_lineage_lids.add(_aid_al)
         if anc_confirmed_heights:
+            anc_root_h = self._resolve_log_root_height(
+                child_gen_op,
+                chain,
+                pred_cps_by_lid=pred_cps_by_lid,
+                anc_confirmed_heights=anc_confirmed_heights,
+                trusted_epoch_anchor=trusted_epoch_anchor,
+            )
             anc_f_hc, anc_f_err = self._log_seal_freeze_for_issuer(
-                issuer_pin, all_lineage_lids, chain, journal=journal, persist_to_journal=(journal is not None)
+                issuer_pin,
+                all_lineage_lids,
+                chain,
+                journal=journal,
+                persist_to_journal=(journal is not None),
+                log_root_height=anc_root_h,
             )
             if anc_f_err:
                 return False, VerifierResult("REFUSE", anc_f_err), {}
@@ -10283,9 +10497,10 @@ class Tier1Verifier:
         _step_budget: list[int] | None = None,
         _verified_nodes: set[tuple[str, int, str]] | None = None,
         _enforce_prev_sid_on_head: bool = True,
+        _enforce_prev_sid_on_anc: bool = True,
         _require_anchor_encounter: bool = False,
     ) -> bool:
-        """Iteratively walk confirmed 0x14 single-use-seal UTXO chain backwards along canonical non-P2A vout=1 to ex_head, TrustedEpochAnchor, or genesis_seal_outpoint with !terminal & log_id continuity (SPEC-05 §6, D18-B08, D19-DEC-1A/1B, D21-FIX-04)."""
+        """Iteratively walk confirmed 0x14 single-use-seal UTXO chain backwards along canonical non-P2A vout=1 to ex_head, TrustedEpochAnchor, or genesis_seal_outpoint with !terminal & log_id continuity (SPEC-05 §6, D18-B08, D19-DEC-1A/1B, D21-FIX-04, D23-FIX-05)."""
         failed_states: set[tuple[str, int]] = set()
         budget = _step_budget if _step_budget is not None else [self.max_total_0x14_steps]
         gen_key = _outpoint_key(gen_op)
@@ -10297,6 +10512,7 @@ class Tier1Verifier:
         anc_stop_txid: str | None = None
         anc_stop_seq: int | None = None
         anc_stop_terminal: bool | None = None
+        anc_stop_sid: str | None = None
         anc_next_spk: str | None = None
         if (
             isinstance(trusted_epoch_anchor, dict)
@@ -10306,6 +10522,7 @@ class Tier1Verifier:
             anc_stop_txid = trusted_epoch_anchor.get("checkpoint_txid")
             anc_stop_seq = trusted_epoch_anchor.get("seq")
             anc_stop_terminal = trusted_epoch_anchor.get("terminal")
+            anc_stop_sid = trusted_epoch_anchor.get("checkpoint_state_id")
             if isinstance(trusted_epoch_anchor.get("next_log_policy"), dict):
                 try:
                     anc_next_spk = sl.compile_script_policy(trusted_epoch_anchor["next_log_policy"])[0].hex()
@@ -10392,13 +10609,14 @@ class Tier1Verifier:
                     failed_states.add((tid, rem))
                     stack.pop()
                     continue
-                # D20-DEC-2 / D21-FIX-04: Stopping at pinned TrustedEpochAnchor MUST verify exact rem == anchor.seq, terminal == False, vout == 1, & optional next_log_policy!
+                # D20-DEC-2 / D21-FIX-04 / D23-FIX-05 (R22-4 F-07): Stopping at pinned TrustedEpochAnchor MUST verify exact rem == anchor.seq, terminal == False, vout == 1, checkpoint_state_id, & optional next_log_policy!
                 if tid == anc_stop_txid:
                     if (
                         anc_stop_terminal is False
                         and isinstance(anc_stop_seq, int)
                         and not isinstance(anc_stop_seq, bool)
                         and rem == anc_stop_seq
+                        and (not _enforce_prev_sid_on_anc or exp_sid is None or exp_sid == anc_stop_sid)
                         and (anc_next_spk is None or v1_out.get("script_pubkey_hex") == anc_next_spk)
                     ):
                         _memoize_stack()
@@ -10576,7 +10794,10 @@ class Tier1Verifier:
         if pred_lid_opt is not None:
             if _verified_pred_denials_root is not None:
                 pred_term_dr = _verified_pred_denials_root
-            elif anchor_matches_this_log and trusted_epoch_anchor is not None and not predecessor_chain and predecessor_terminal_checkpoint is None:
+            elif anchor_matches_this_log and trusted_epoch_anchor is not None:
+                # D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Never walk below TEA when head itself is on TEA!
+                if predecessor_chain or predecessor_terminal_checkpoint is not None:
+                    return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                 pred_term_dr = trusted_epoch_anchor.get("predecessor_terminal_denials_root")
             else:
                 exp_first_dr = p["predecessor_terminal_denials_root"] if p["seq"] == 1 else None
@@ -10593,18 +10814,13 @@ class Tier1Verifier:
                     origin_bundles_by_oid=origin_bundles_by_oid,
                     require_custody_chain=require_custody_chain,
                     expected_first_denials_root=exp_first_dr,
-                    trusted_epoch_anchor=None if anchor_matches_this_log else trusted_epoch_anchor,
+                    trusted_epoch_anchor=trusted_epoch_anchor,
                     risk_class=risk_class,
                     _step_budget=budget,
                     _verified_nodes=_verified_nodes,
                 )
                 if pred_vr is not None:
                     return pred_vr
-                # D22-FIX-04 (CAA-1 Trap #3A): When head itself is on TEA and caller presented a full prefix below TEA,
-                # verify the prefix's root_log_id agrees with TEA!
-                if anchor_matches_this_log and trusted_epoch_anchor is not None:
-                    if pred_data.get("root_log_id") != trusted_epoch_anchor["root_log_id"]:
-                        return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                 valid_pred_lids |= pred_data["seen_lids"] | pred_data.get("ancestor_lids", set())
                 pred_term_dr = pred_data["first_pred_dr"]
                 pred_cps_by_lid_out = pred_data["pred_cps_by_lid"]
@@ -10667,7 +10883,14 @@ class Tier1Verifier:
         if expected_log_id is not None and expected_log_id not in known_lineage_lids:
             return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
 
-        # D20-FIX-11: Owner 0x0b(role="log_seal", h_c, log_id?) freeze cutoff checked across FULL lineage independent of NAME_EXPIRED/non-owner values & durably persisted!
+        # D20-FIX-11 / D23-FIX-07b: Owner 0x0b(role="log_seal", h_c, log_id?) freeze cutoff checked across FULL lineage independent of NAME_EXPIRED/non-owner values & durably persisted!
+        cp_log_root_h = self._resolve_log_root_height(
+            gen_op,
+            chain,
+            pred_cps_by_lid=pred_cps_by_lid_out,
+            trusted_epoch_anchor=trusted_epoch_anchor,
+            h_cp=h_cp,
+        )
         freeze_hc, freeze_err = self._log_seal_freeze_for_issuer(
             p["issuer"],
             known_lineage_lids,
@@ -10675,6 +10898,7 @@ class Tier1Verifier:
             journal=journal,
             at_height=h_cp,
             persist_to_journal=(journal is not None),
+            log_root_height=cp_log_root_h,
         )
         if freeze_err:
             return VerifierResult("REFUSE", freeze_err)
@@ -10750,6 +10974,13 @@ class Tier1Verifier:
                     and p["seq"] == eff_ex_head["max_seq"] + 1
                     and prev_op == eff_ex_head.get("next_log_outpoint")
                 )
+                is_consec_from_anc = (
+                    anchor_matches_this_log
+                    and trusted_epoch_anchor is not None
+                    and trusted_epoch_anchor["terminal"] is False
+                    and p["seq"] == trusted_epoch_anchor["seq"] + 1
+                    and prev_op == {"txid": trusted_epoch_anchor["checkpoint_txid"], "vout": 1}
+                )
                 if not self._verify_0x14_utxo_chain(
                     p["seq"],
                     prev_op,
@@ -10763,6 +10994,7 @@ class Tier1Verifier:
                     _step_budget=budget,
                     _verified_nodes=_verified_nodes,
                     _enforce_prev_sid_on_head=not is_consec_from_head,
+                    _enforce_prev_sid_on_anc=not is_consec_from_anc,
                     _require_anchor_encounter=(
                         anchor_matches_this_log
                         and trusted_epoch_anchor is not None
@@ -10771,6 +11003,26 @@ class Tier1Verifier:
                     ),
                 ):
                     return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
+                # D23-FIX-05 (R22-4 F-07): Direct non-terminal TEA continuation MUST match TEA.checkpoint_state_id
+                # (and seq==2 checkpoints_root == ckpt_leaf(1, TEA.checkpoint_state_id)), else durable LOG_COMPROMISED!
+                if is_consec_from_anc:
+                    assert trusted_epoch_anchor is not None
+                    anc_sid_c = trusted_epoch_anchor["checkpoint_state_id"]
+                    anc_inc_fraud = p.get("prev_checkpoint_id") != anc_sid_c
+                    if p["seq"] == 2 and p["checkpoints_root"] != sl.ckpt_leaf(1, anc_sid_c).hex():
+                        anc_inc_fraud = True
+                    if anc_inc_fraud:
+                        if journal is not None:
+                            _, jw_err_anc = _record_closure_checked(
+                                journal,
+                                {"log_id": log_id, "role": p["role"], "subject_kind": "log"},
+                                "LOG_COMPROMISED",
+                                observed_at=chain.now,
+                                observed_height=chain.tip_height,
+                            )
+                            if jw_err_anc:
+                                return VerifierResult("REFUSE", jw_err_anc)
+                        return VerifierResult("REFUSE", "LOG_COMPROMISED")
 
         # D18-B08 / D19-DEC-1B / D20-FIX-10 / D20-FIX-11 / D20-DEC-9 / D21-FIX-02:
         # Run ALL FencedJournal equivocation, incremental peaks/counts, rollback, and stateful jump/consistency checks BEFORE prev_cp_env hint AND outside `if is_head:`!
@@ -11291,7 +11543,10 @@ class Tier1Verifier:
             and fraud_pred_lid == trusted_epoch_anchor.get("predecessor_log_id")
         )
         if fraud_pred_lid is not None:
-            if anchor_matches_fraud_log and trusted_epoch_anchor is not None and not eff_pred_chain_f and eff_pred_term_f is None:
+            if anchor_matches_fraud_log and trusted_epoch_anchor is not None:
+                # D23-FIX-05 (FORK #2 Option A + CAA-1 Trap #2): Never walk below TEA when fraud log itself is on TEA!
+                if eff_pred_chain_f or eff_pred_term_f is not None:
+                    return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                 pred_term_dr = trusted_epoch_anchor.get("predecessor_terminal_denials_root")
             else:
                 # D19-FIX-03: Always pass journal into _authenticate_predecessor_chain!
@@ -11306,16 +11561,13 @@ class Tier1Verifier:
                     journal=journal,
                     origin_bundle=origin_bundle,
                     origin_bundles_by_oid=origin_bundles_by_oid,
-                    trusted_epoch_anchor=None if anchor_matches_fraud_log else trusted_epoch_anchor,
+                    trusted_epoch_anchor=trusted_epoch_anchor,
                     risk_class=risk_class,
                     _step_budget=budget,
                     _verified_nodes=verified_0x14_nodes,
                 )
                 if p_vr_f is not None:
                     return p_vr_f
-                if anchor_matches_fraud_log and trusted_epoch_anchor is not None:
-                    if pf_data.get("root_log_id") != trusted_epoch_anchor["root_log_id"]:
-                        return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                 pred_lids_f = pf_data["seen_lids"]
                 pred_term_dr = pf_data["first_pred_dr"]
                 pred_cps_by_lid = pf_data["pred_cps_by_lid"]
@@ -11404,13 +11656,30 @@ class Tier1Verifier:
                 return None, lay_vr_f.refusal_code
             tx, h_c = lf_data["cp_tx"], lf_data["h_cp"]
             assert tx is not None and h_c is not None
-            # D20-FIX-11: Enforce 0x0b(role="log_seal") freeze cutoff across full lineage!
+            # D20-FIX-11 / D23-FIX-06 (R22-3 L-05) / D23-FIX-07b: Authenticate checkpoint signature BEFORE persisting log_seal closure to journal!
+            cp_f_root_h = self._resolve_log_root_height(
+                cp_gen_op,
+                chain,
+                pred_cps_by_lid=pred_cps_by_lid,
+                trusted_epoch_anchor=trusted_epoch_anchor,
+                h_cp=h_c,
+            )
             f_hc, f_err = self._log_seal_freeze_for_issuer(
-                cp_p["issuer"], valid_lids, chain, journal=journal, at_height=h_c, persist_to_journal=(journal is not None)
+                cp_p["issuer"], valid_lids, chain, journal=journal, at_height=h_c, persist_to_journal=False, log_root_height=cp_f_root_h
             )
             if f_err:
                 return None, f_err
+            i_e = self.verify_issuer_role_at_height(
+                cp_p["issuer"], cp_e, role, h_c, chain, journal=None, origin_bundle=origin_bundle,
+                origin_bundles_by_oid=origin_bundles_by_oid, ignore_role_break=True
+            )
             if f_hc is not None and h_c >= f_hc:
+                if i_e is None and journal is not None:
+                    _, fp_err = self._log_seal_freeze_for_issuer(
+                        cp_p["issuer"], valid_lids, chain, journal=journal, at_height=h_c, persist_to_journal=True, log_root_height=cp_f_root_h
+                    )
+                    if fp_err:
+                        return None, fp_err
                 return None, "CRED_ISSUER_CLOSED"
             if verify_utxo_chain:
                 anc_valid_cp = (
@@ -11463,12 +11732,15 @@ class Tier1Verifier:
                         ),
                     ):
                         return None, "CHAIN_FRAME_INVALID"
-            # D19-DEC-1C: Checkpoint spine header authenticated by link.<role> at h_c without role 0x0b break killing spine!
-            i_e = self.verify_issuer_role_at_height(
-                cp_p["issuer"], cp_e, role, h_c, chain, journal=None, origin_bundle=origin_bundle,
-                origin_bundles_by_oid=origin_bundles_by_oid, ignore_role_break=True
-            )
-            return (None, i_e) if i_e else (h_c, None)
+            if i_e:
+                return None, i_e
+            if f_hc is not None and journal is not None:
+                _, fp_err2 = self._log_seal_freeze_for_issuer(
+                    cp_p["issuer"], valid_lids, chain, journal=journal, at_height=h_c, persist_to_journal=True, log_root_height=cp_f_root_h
+                )
+                if fp_err2:
+                    return None, fp_err2
+            return h_c, None
 
         def _extract_rec_b(exp_smt_val: str) -> tuple[str, dict[str, Any] | None]:
             """Resolve rec_b OR rec_b_raw_hex (L2-15) against SMT leaf value.
@@ -11962,13 +12234,21 @@ class Tier1Verifier:
                 if not prev_v1_out or prev_v1_out.get("script_pubkey_hex") != exp_v1_spk_r:
                     return VerifierResult("REFUSE", "CHAIN_FRAME_INVALID")
                 # _auth_cp already verified _scan_confirmed_0x0b_breaks(pp_c["issuer"], chain) cleanly and persist_to_journal=False cannot fail journal writes.
+                m4_root_h = self._resolve_log_root_height(
+                    pp_c["genesis_seal_outpoint"],
+                    chain,
+                    pred_cps_by_lid=pred_cps_by_lid,
+                    trusted_epoch_anchor=trusted_epoch_anchor,
+                    h_cp=h_nr,
+                )
                 f_hc_r, _ = self._log_seal_freeze_for_issuer(
-                    pp_c["issuer"], valid_lids, chain, journal=journal, at_height=h_nr, persist_to_journal=False
+                    pp_c["issuer"], valid_lids, chain, journal=journal, at_height=h_nr, persist_to_journal=False, log_root_height=m4_root_h
                 )
                 if f_hc_r is not None and h_nr >= f_hc_r:
                     return VerifierResult("REFUSE", "CRED_ISSUER_CLOSED")
-                # D21-FIX-03 / D22-FIX-02: Eliminate Mode 4 dead zone — wire/schema-valid cp_next_raw_hex refuses CHAIN_FRAME_INVALID
-                # ONLY when parsed_cp is a 100% lawful successor to cp_prev (non-conclusive errors like ORIGIN_UNVERIFIED propagate cleanly)!
+                # D21-FIX-03 / D22-FIX-02 / D23-FIX-03 (R22-3 B-02, FORK #5f Option A):
+                # Decouple _verify_rebound_pin from parsed_cp's own role signature check so attacker-supplied origin_bundle
+                # errors (WIRE_DUPLICATE / fake 0x09 WIRE_SIGNATURE / upstream CA CRED_ISSUER_CLOSED) NEVER convict honest cp_1!
                 ok_raw_cp, parsed_cp = self._verify_object_wire(raw_cp_b, expected_type="seallink-log-checkpoint/1")
                 if not ok_raw_cp:
                     # Terminal L1_zombie raw-hex targeting L1 MUST NEVER close honest L1 on malformed bytes (D20-DEC-1)!
@@ -11978,18 +12258,48 @@ class Tier1Verifier:
                     assert isinstance(parsed_cp, dict)
                     np_r = parsed_cp["payload"]
                     sig_iss_r = np_r["issuer"] if _same_actor_reg(np_r["issuer"], pp_c["issuer"]) else pp_c["issuer"]
-                    raw_sig_err = self.verify_issuer_role_at_height(
-                        sig_iss_r,
-                        parsed_cp,
-                        role,
-                        h_nr,
+                    m4_conclusive = self._CONCLUSIVE_FRAUD_SIG_ERRS - {"CRED_ISSUER_CLOSED"}
+                    nrec_r, nerr_r = self.resolve_name(
+                        sig_iss_r["name"],
                         chain,
-                        journal=None,
-                        origin_bundle=origin_bundle,
-                        origin_bundles_by_oid=origin_bundles_by_oid,
-                        ignore_role_break=True,
+                        expected_owner_policy=sig_iss_r["owner_policy"],
+                        expected_registration=sig_iss_r["registration"],
+                        require_writer=True,
+                        require_history=True,
+                        at_height=h_nr,
+                        allow_unresolved_voluntary_rebind=(origin_bundle is not None or bool(origin_bundles_by_oid)),
                     )
-                    if raw_sig_err is not None and raw_sig_err not in self._CONCLUSIVE_FRAUD_SIG_ERRS:
+                    raw_sig_err: str | None = None
+                    if nerr_r is not None:
+                        raw_sig_err = nerr_r
+                    else:
+                        assert nrec_r is not None
+                        rb_err_r = self._verify_rebound_pin(
+                            nrec_r,
+                            sig_iss_r,
+                            origin_bundle,
+                            chain,
+                            None,
+                            at_height=h_nr,
+                            origin_bundles_by_oid=origin_bundles_by_oid,
+                            enforce_origin_if_bound=True,
+                            forbid_ward=True,
+                        )
+                        if rb_err_r is not None:
+                            return VerifierResult("REFUSE", rb_err_r)
+                        rpol_r, rerr_r = self.resolve_role_policy(nrec_r, role, sig_iss_r.get("role_policy"))
+                        if rerr_r is not None:
+                            raw_sig_err = rerr_r
+                        else:
+                            assert rpol_r is not None
+                            ok_sig_r, scode_r = sl.verify_signature_set(
+                                sl.signing_digest(np_r),
+                                parsed_cp.get("signatures", {}),
+                                expected_policy=rpol_r,
+                                obj_type=np_r["type"],
+                            )
+                            raw_sig_err = None if ok_sig_r else scode_r
+                    if raw_sig_err is not None and raw_sig_err not in m4_conclusive:
                         return VerifierResult("REFUSE", raw_sig_err)
                     if is_raw_terminal_l1_zombie_cand:
                         # Only convict honest L1 if parsed_cp is genuinely signed by L1's link.<role> with log_id == L1!
@@ -12648,10 +12958,13 @@ class Tier1Verifier:
             if isinstance(tn_pl.get("log_id"), str):
                 pl_set.add(tn_pl["log_id"])
             if isinstance(tn_pl.get("trusted_epoch_anchor"), dict):
-                if isinstance(tn_pl["trusted_epoch_anchor"].get("log_id"), str):
-                    pl_set.add(tn_pl["trusted_epoch_anchor"]["log_id"])
-                if isinstance(tn_pl["trusted_epoch_anchor"].get("root_log_id"), str):
-                    pl_set.add(tn_pl["trusted_epoch_anchor"]["root_log_id"])
+                tn_pl_tea = tn_pl["trusted_epoch_anchor"]
+                for _tk_pl in ("log_id", "root_log_id", "predecessor_log_id"):
+                    if isinstance(tn_pl_tea.get(_tk_pl), str):
+                        pl_set.add(tn_pl_tea[_tk_pl])
+                for _ta_pl in tn_pl_tea.get("ancestor_log_ids") or ():
+                    if isinstance(_ta_pl, str):
+                        pl_set.add(_ta_pl)
         # D20-FIX-15(b): Collect all log-head journal writes and flush ONLY after ticket ADMIT (zero pre-refusal log-head mutation)!
         deferred_log_heads: list[dict[str, Any]] = []
         # D21-FIX-26 (R20-6 M-02): Defer non-hard release/notarization errors until ALL notarizations, absent_notary_proofs, and gossip vetoes are evaluated
@@ -12679,24 +12992,35 @@ class Tier1Verifier:
                         rl_p = rpe["checkpoint"]["payload"].get("log_id")
                         if isinstance(rl_p, str):
                             rel_cand_lids.add(rl_p)
-                # Match by issuer + product prefix first (longest matching prefix is authoritative, config-order independent!)
-                tr_prefix_cands: list[tuple[int, int, str, dict[str, Any]]] = []
+                # D23-FIX-01 (R22-4 F-01): Compute global longest matching prefix across ALL trusted_release_issuers FIRST!
+                # Reject broad-prefix hijacks AND ambiguous multi-issuer equal-length ties fail-closed with ARTIFACT_POLICY_DENIED!
+                all_rel_prefix_matches: list[tuple[int, dict[str, Any]]] = []
                 for tr in trusted_rel_issuers:
-                    if not _same_actor_reg(rel_p["issuer"], tr["issuer_pin"]):
-                        continue
                     match_lens = [
                         len(pref) for pref in tr["allowed_product_prefixes"]
                         if pref.endswith("/") and rel_p["product_id"].startswith(pref)
                     ]
-                    if not match_lens:
-                        continue
-                    best_len = max(match_lens)
-                    tr_lid_v = tr.get("log_id")
-                    tr_tea_lid = tr["trusted_epoch_anchor"].get("log_id") if isinstance(tr.get("trusted_epoch_anchor"), dict) else None
-                    lineage_hit = 1 if ((tr_lid_v in rel_cand_lids) or (tr_tea_lid in rel_cand_lids)) else 0
-                    tr_prefix_cands.append((best_len, lineage_hit, str(tr_lid_v or tr_tea_lid or ""), tr))
-                tr_prefix_cands.sort(key=lambda t: (-t[0], -t[1], t[2]))
-                tr_match = tr_prefix_cands[0][3] if tr_prefix_cands else None
+                    if match_lens:
+                        all_rel_prefix_matches.append((max(match_lens), tr))
+                tr_match = None
+                if all_rel_prefix_matches:
+                    global_best_len = max(ln for ln, _ in all_rel_prefix_matches)
+                    best_trs = [tr for ln, tr in all_rel_prefix_matches if ln == global_best_len]
+                    winning_rel_actors = {
+                        (tr["issuer_pin"]["name"], _outpoint_key(tr["issuer_pin"]["registration"]))
+                        for tr in best_trs
+                    }
+                    if len(winning_rel_actors) == 1:
+                        tr_prefix_cands: list[tuple[int, str, dict[str, Any]]] = []
+                        for tr in best_trs:
+                            if not _same_actor_reg(rel_p["issuer"], tr["issuer_pin"]):
+                                continue
+                            tr_lid_v = tr.get("log_id")
+                            tr_tea_lid = tr["trusted_epoch_anchor"].get("log_id") if isinstance(tr.get("trusted_epoch_anchor"), dict) else None
+                            lineage_hit = 1 if ((tr_lid_v in rel_cand_lids) or (tr_tea_lid in rel_cand_lids)) else 0
+                            tr_prefix_cands.append((lineage_hit, str(tr_lid_v or tr_tea_lid or ""), tr))
+                        tr_prefix_cands.sort(key=lambda t: (-t[0], t[1]))
+                        tr_match = tr_prefix_cands[0][2] if tr_prefix_cands else None
                 if tr_match is None:
                     policy_denied = True
                 else:
@@ -12717,10 +13041,13 @@ class Tier1Verifier:
                             if isinstance(tr_match.get("log_id"), str):
                                 rpl_set.add(tr_match["log_id"])
                             if isinstance(tr_match.get("trusted_epoch_anchor"), dict):
-                                if isinstance(tr_match["trusted_epoch_anchor"].get("log_id"), str):
-                                    rpl_set.add(tr_match["trusted_epoch_anchor"]["log_id"])
-                                if isinstance(tr_match["trusted_epoch_anchor"].get("root_log_id"), str):
-                                    rpl_set.add(tr_match["trusted_epoch_anchor"]["root_log_id"])
+                                tr_m_tea = tr_match["trusted_epoch_anchor"]
+                                for _rk_pl in ("log_id", "root_log_id", "predecessor_log_id"):
+                                    if isinstance(tr_m_tea.get(_rk_pl), str):
+                                        rpl_set.add(tr_m_tea[_rk_pl])
+                                for _ra_pl in tr_m_tea.get("ancestor_log_ids") or ():
+                                    if isinstance(_ra_pl, str):
+                                        rpl_set.add(_ra_pl)
                         rel_log_ctx = None
                         if rel_p["lifecycle"] == "log_tracked":
                             rel_log_ctx = {
@@ -12976,21 +13303,31 @@ class Tier1Verifier:
             tn_key = f"{tn['notary_pin']['name']}:{_outpoint_key(tn['notary_pin']['registration'])}"
             tn_lid = _eff_log_id_for_pin(tn)
             tn_tea = tn.get("trusted_epoch_anchor")
-            tn_root_lid = tn_tea.get("root_log_id") if isinstance(tn_tea, dict) and isinstance(tn_tea.get("root_log_id"), str) else None
-            # D17-B10 / D19-DEC-9C / D21-FIX-26 (R20-6 M-01): Enforce absent-notary veto whenever policy pins log_id OR trusted_epoch_anchor!
+            tn_tea_lids: list[str] = []
+            if isinstance(tn_tea, dict):
+                for _tk_a in ("root_log_id", "predecessor_log_id"):
+                    if isinstance(tn_tea.get(_tk_a), str):
+                        tn_tea_lids.append(tn_tea[_tk_a])
+                for _ta_a in tn_tea.get("ancestor_log_ids") or ():
+                    if isinstance(_ta_a, str):
+                        tn_tea_lids.append(_ta_a)
+            # D17-B10 / D19-DEC-9C / D21-FIX-26 / D23-FIX-05 (R22-3 L-04): Enforce absent-notary veto across TEA & ancestor_log_ids!
             if tn_lid is None or tn_lid in seen_trusted_log_ids:
                 continue
-            ap_item = (
-                absent_by_log.get(tn_lid)
-                or (absent_by_log.get(tn_root_lid) if tn_root_lid is not None else None)
-                or absent_by_actor.get(tn_key)
-            )
+            ap_item = absent_by_log.get(tn_lid)
+            if ap_item is None:
+                for _cand_alid in tn_tea_lids:
+                    if _cand_alid in absent_by_log:
+                        ap_item = absent_by_log[_cand_alid]
+                        break
+            if ap_item is None:
+                ap_item = absent_by_actor.get(tn_key)
             if ap_item is None:
                 if policy["mode"] == "hardened" and first_proof_err is None:
                     first_proof_err = "TICKET_PROOF_INVALID"
                 continue
             hp_a = ap_item["head_checkpoint"]["payload"]
-            allowed_ap_lids = {x for x in (tn_lid, hp_a["log_id"], tn_root_lid) if isinstance(x, str)}
+            allowed_ap_lids = {x for x in (tn_lid, hp_a["log_id"], *tn_tea_lids) if isinstance(x, str)}
             # L5-M02: Validate role, issuer, and log_id alignment BEFORE calling verify_log_checkpoint(..., journal=journal)!
             if (
                 hp_a["role"] != "notary"
@@ -13129,6 +13466,7 @@ class Tier1Verifier:
         minimum_chainwork: int = 0,
         allow_unresolved_voluntary_rebind: bool = False,
         require_writer: bool = False,
+        require_custody_chain: bool = False,
     ) -> VerifierResult:
         """Verify PROFILE-artifact-v1 Tier-2 SPV seallink-tier2-name-history/1 page (D19-DEC-9A/9B, D19-FIX-12/18/20)."""
         ok_p, pp = self._verify_object_wire(page_obj, expected_type="seallink-tier2-name-history/1")
@@ -13287,7 +13625,8 @@ class Tier1Verifier:
         reg_h_t2: int | None = None
         entries_seen = 0
         writer_verified = False
-        tip_value_validated = True
+        tip_value_validated = False
+        custody_broken = False
         if expected_cursor is None:
             if has_cursor_fields:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
@@ -13300,6 +13639,7 @@ class Tier1Verifier:
                     outcome="executed",
                     details={
                         "bridged_pre_registration": True,
+                        "custody_broken": False,
                         "entries_seen": 0,
                         "final_owner_policy": None,
                         "name": pp["name"],
@@ -13346,7 +13686,7 @@ class Tier1Verifier:
                 require_jsonschema=self.require_jsonschema,
             ) is not None:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-            req_cur_keys = ("name", "registration", "txid", "vout", "height", "owner_policy", "registration_height", "entries_seen", "writer_verified", "tip_value_validated")
+            req_cur_keys = ("name", "registration", "txid", "vout", "height", "owner_policy", "registration_height", "entries_seen", "writer_verified", "tip_value_validated", "custody_broken")
             if (
                 set(expected_cursor.keys()) != set(req_cur_keys)
                 or expected_cursor["name"] != pp["name"]
@@ -13361,6 +13701,7 @@ class Tier1Verifier:
                 or not isinstance(expected_cursor["entries_seen"], int)
                 or not isinstance(expected_cursor["writer_verified"], bool)
                 or not isinstance(expected_cursor["tip_value_validated"], bool)
+                or not isinstance(expected_cursor["custody_broken"], bool)
                 or expected_cursor["registration_height"] < 0
                 or expected_cursor["registration_height"] > expected_cursor["height"]
                 or expected_cursor["entries_seen"] < 1
@@ -13372,6 +13713,7 @@ class Tier1Verifier:
             entries_seen = expected_cursor["entries_seen"]
             writer_verified = expected_cursor["writer_verified"]
             tip_value_validated = expected_cursor["tip_value_validated"]
+            custody_broken = expected_cursor["custody_broken"]
             reg_h_t2 = expected_cursor["registration_height"]
             cur_owner_pol = copy.deepcopy(expected_cursor["owner_policy"])
             cur_owner_spk_opt = _compile_t2_owner_spk(cur_owner_pol)
@@ -13433,25 +13775,30 @@ class Tier1Verifier:
             else:
                 raw_val_t2 = bytes(raw_val_t2)
             val_utf8_ok_t2 = bool(pu.get("value_utf8_valid", pu.get("value") is not None))
-            cur_upd_val_ok = True
-            if spv_res["owner_authored"] and not pu.get("minimal_pushes", True):
-                return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-            if spv_res["owner_authored"] and raw_val_t2 != b"":
-                if not val_utf8_ok_t2:
+            # D23-FIX-07a (R22-5 BLK-3): Reset tip_value_validated = False on ANY update where not owner_authored
+            # (matching PROFILE-artifact-v1.md:68,71); compute exact schema + SL-IDEN-003 validity on owner-authored updates!
+            if not spv_res["owner_authored"]:
+                cur_upd_val_ok = False
+            else:
+                cur_upd_val_ok = True
+                if not pu.get("minimal_pushes", True):
                     return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-                ok_v, v_obj_t2 = sl.jcs_validate(raw_val_t2, max_bytes=520, allow_typed_lf=False)
-                if not ok_v:
-                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-                if any(k not in ("link", "m", "nostr") and k.casefold() in ("link", "m", "nostr") for k in v_obj_t2):
-                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
-                sch_ok_t2 = not (
-                    self.enforce_schemas
-                    and validate_against_schema("schemas/name-value.schema.json", v_obj_t2, require_jsonschema=self.require_jsonschema) is not None
-                )
-                disj_ok_t2 = self._check_name_value_disjointness(v_obj_t2, signing_owner_pol)
-                cur_upd_val_ok = sch_ok_t2 and disj_ok_t2
-                if is_final_terminal_upd and not cur_upd_val_ok:
-                    return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                if raw_val_t2 != b"":
+                    if not val_utf8_ok_t2:
+                        return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                    ok_v, v_obj_t2 = sl.jcs_validate(raw_val_t2, max_bytes=520, allow_typed_lf=False)
+                    if not ok_v:
+                        return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                    if any(k not in ("link", "m", "nostr") and k.casefold() in ("link", "m", "nostr") for k in v_obj_t2):
+                        return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
+                    sch_ok_t2 = not (
+                        self.enforce_schemas
+                        and validate_against_schema("schemas/name-value.schema.json", v_obj_t2, require_jsonschema=self.require_jsonschema) is not None
+                    )
+                    disj_ok_t2 = self._check_name_value_disjointness(v_obj_t2, signing_owner_pol)
+                    cur_upd_val_ok = sch_ok_t2 and disj_ok_t2
+                    if is_final_terminal_upd and not cur_upd_val_ok:
+                        return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             tip_value_validated = cur_upd_val_ok
             # D20-DEC-5(2) / D20-FIX-17: Tier-1 <-> Tier-2 SLNK parity — SLNK frames authorized strictly by owner_authored!
             slnk_authorized = spv_res["owner_authored"]
@@ -13489,6 +13836,8 @@ class Tier1Verifier:
                     cur_owner_spk = new_spk
             entries_seen += 1
             writer_verified = bool(spv_res["owner_authored"])
+            # D23-FIX-07a (FORK #3 Option A, R22-4 F-03): Monotonic custody_broken tracking across pages (Tier-1 parity)!
+            custody_broken = custody_broken or (owner_rotated and not spv_res["prev_owner_sighash_all"])
             vu_entry: dict[str, Any] = {
                 "block_height": uh,
                 "name_vout": spv_res["name_vout"],
@@ -13527,6 +13876,7 @@ class Tier1Verifier:
                 or nc.get("entries_seen") != entries_seen
                 or nc.get("writer_verified") is not writer_verified
                 or nc.get("tip_value_validated") is not tip_value_validated
+                or nc.get("custody_broken") is not custody_broken
             ):
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             if verified_updates:
@@ -13576,11 +13926,14 @@ class Tier1Verifier:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
             if require_writer and not writer_verified:
                 return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
-            # D22-FIX-07 (FORK #4 Option A, R21-6 M-02): Align empty-tail unvalidated tip to TICKET_PROOF_INVALID (pagination-independent, matching PROFILE-artifact-v1.md:68,70 & Go/Rust)!
-            if not verified_updates and not tip_value_validated:
+            if require_custody_chain and custody_broken:
+                return VerifierResult("REFUSE", "NAME_WRITER_UNVERIFIED")
+            # D22-FIX-07 / D23-FIX-07a (R22-5 BLK-3): Enforce tip_value_validated on empty-tail terminal pages whenever writer_verified == True!
+            if not verified_updates and writer_verified and not tip_value_validated:
                 return VerifierResult("REFUSE", "TICKET_PROOF_INVALID")
 
         res_details: dict[str, Any] = {
+            "custody_broken": custody_broken,
             "entries_seen": entries_seen,
             "final_owner_policy": final_owner_pol,
             "name": pp["name"],
@@ -13590,9 +13943,10 @@ class Tier1Verifier:
             "verified_updates": verified_updates,
             "writer_verified": writer_verified,
         }
-        # L4-01 / D18-DEC-5 / D20-DEC-5 / D20-DEC-9 / D21-FIX-09: Return verifier-computed next_cursor binding tip_value_validated!
+        # L4-01 / D18-DEC-5 / D20-DEC-5 / D20-DEC-9 / D21-FIX-09 / D23-FIX-07a: Return verifier-computed next_cursor binding tip_value_validated & custody_broken!
         if pp.get("has_more") and prev_h_u is not None and final_owner_pol is not None and reg_h_t2 is not None:
             res_details["next_cursor"] = {
+                "custody_broken": custody_broken,
                 "entries_seen": entries_seen,
                 "height": prev_h_u,
                 "name": pp["name"],
@@ -13915,12 +14269,14 @@ class Tier1Verifier:
             if pnerr:
                 return VerifierResult("REFUSE", pnerr)
             if pnrec is not None:
+                # D23-FIX-06 (R22-3 H-01): Verify live link.grant role policy BEFORE passing journal into _verify_rebound_pin!
+                _, rerr_t = self.resolve_role_policy(pnrec, "grant", matched_pol)
                 rb_err = self._verify_rebound_pin(
                     pnrec,
                     npin,
                     origin_bundle,
                     chain,
-                    journal,
+                    journal if rerr_t is None else None,
                     origin_bundles_by_oid=origin_bundles_by_oid,
                     forbid_ward=True,
                 )
@@ -14310,6 +14666,7 @@ class Tier1Verifier:
                 if merr:
                     return VerifierResult("REFUSE", merr)
                 assert man is not None
+                # D23-FIX-06 (R22-3 L-05): Authenticate device ceiling & FIDO2 rp_id/hosts/presence BEFORE persisting SEAL_SPENT to journal!
                 matched, derr = self._verify_salted_set_entry_proof(
                     device_proof,
                     set_key="devices",
@@ -14325,17 +14682,19 @@ class Tier1Verifier:
                     pin_mismatch_err="MANIFEST_MISMATCH",
                     journal=journal,
                     expected_rp_id=sig_pol.get("rp_id"),
+                    check_seal=False,
                 )
                 if derr:
                     return VerifierResult("REFUSE", derr)
                 assert matched is not None
+                st_dev_auth_err: str | None = None
                 if skind == "config-section":
                     if matched["ceiling"] < 2:
-                        return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+                        st_dev_auth_err = "DEVICE_UNAUTHORIZED"
                 elif matched["ceiling"] < 1:
-                    return VerifierResult("REFUSE", "DEVICE_UNAUTHORIZED")
+                    st_dev_auth_err = "DEVICE_UNAUTHORIZED"
                 # D17-B13 / D18-H01 / D19-FIX-11 / D20-FIX-12: Enforce explicit expected_rp_id + exact origin host!
-                if sig_pol.get("alg") in sl.FIDO2_ALGS:
+                if st_dev_auth_err is None and sig_pol.get("alg") in sl.FIDO2_ALGS:
                     eff_rp = self._resolve_fido2_expected_rp_id(expected_rp_id, executor_cfg)
                     eff_hosts_dev = (
                         frozenset(expected_hosts)
@@ -14361,7 +14720,21 @@ class Tier1Verifier:
                         else (False, "WIRE_SIGNATURE")
                     )
                     if not ok_fs:
-                        return VerifierResult("REFUSE", fscode)
+                        st_dev_auth_err = fscode
+                st_dev_seal_subj = {"outpoint": {"txid": matched["seal"]["txid"], "vout": matched["seal"]["vout"]}, "subject_kind": "seal"}
+                if journal is not None and journal.lookup_closure(st_dev_seal_subj) is not None:
+                    return VerifierResult("REFUSE", "SEAL_SPENT")
+                _, st_dev_serr, _ = self.evaluate_seal(
+                    matched["seal"],
+                    chain,
+                    required_depth=self.operator_min_depth,
+                    journal=journal if st_dev_auth_err is None else None,
+                    closure_subject=st_dev_seal_subj,
+                )
+                if st_dev_serr:
+                    return VerifierResult("REFUSE", st_dev_serr)
+                if st_dev_auth_err is not None:
+                    return VerifierResult("REFUSE", st_dev_auth_err)
                 rb_err = self._verify_rebound_pin(
                     nrec,
                     iss,
@@ -14496,6 +14869,8 @@ class Tier1Verifier:
                 isinstance(h_start_ov, bool)
                 or not isinstance(h_start_ov, int)
                 or h_start_ov < 0
+                or h_start_ov > chain.tip_height
+                or pending_override.get("state", "pending") != "pending"
                 or ov_id != sp["subject"].get("override_id")
                 or ov_host != sp["subject"].get("host_id")
             ):
@@ -16141,7 +16516,7 @@ class Tier1Verifier:
                     log_ctx=bundle.get("notary_log_ctx"),
                     heartbeat_max_blocks=bundle.get("notary_heartbeat_max_blocks"),
                     expected_log_id=bundle.get("notary_expected_log_id"),
-                    trusted_epoch_anchor=executor_cfg.get("notary_trusted_epoch_anchor") if isinstance(executor_cfg, dict) else None,
+                    trusted_epoch_anchor=executor_cfg.get("trusted_epoch_anchor") if isinstance(executor_cfg, dict) else None,
                     origin_bundle=bundle.get("notary_origin_bundle"),
                     origin_bundles_by_oid=origin_bundles_by_oid,
                     risk_class=risk_class,
@@ -16999,6 +17374,25 @@ class Tier1Verifier:
         if not quotas_ok or not state_ok:
             return VerifierResult("REFUSE", "SESSION_INVALID")
 
+        # D23-FIX-07c (R22-4 F-05 + D23-A11): Pre-compute bearer token & reject reused/closed/superseded/active cross-session tokens
+        # BEFORE committing deferred manifest heads or appending to journal (explicitly allowing idempotent non-rotating op="extend")!
+        tok: str | None = None
+        t_hash: str | None = None
+        if op == "open":
+            tok = bearer_token if bearer_token is not None else secrets.token_hex(32)
+            t_hash = sl.sha256(tok.encode("utf-8")).hex()
+            if t_hash in journal._seen_session_tokens:
+                return VerifierResult("REFUSE", "SESSION_INVALID")
+        elif op == "extend" and bearer_token is not None:
+            t_hash = sl.sha256(bearer_token.encode("utf-8")).hex()
+            is_idemp_extend = (
+                isinstance(existing, dict)
+                and existing.get("closed") is not True
+                and existing.get("token_sha256") == t_hash
+            )
+            if not is_idemp_extend and t_hash in journal._seen_session_tokens:
+                return VerifierResult("REFUSE", "SESSION_INVALID")
+
         # D19-FIX-07: Commit all deferred manifest-head watermarks strictly AFTER all session checks pass!
         for dm_name, dm_nrec, dm_man in deferred_mhs_s:
             mh_err_so = self._commit_manifest_head(dm_name, dm_nrec, dm_man, chain, journal)
@@ -17031,16 +17425,13 @@ class Tier1Verifier:
             eff_member_seal = copy.deepcopy(existing["member_entry_seal"])
         if eff_member_seal is not None and op in ("open", "extend"):
             body["member_entry_seal"] = copy.deepcopy(eff_member_seal)
-        t_hash: str | None = None
         if op == "open":
-            tok = bearer_token if bearer_token is not None else secrets.token_hex(32)
-            t_hash = sl.sha256(tok.encode("utf-8")).hex()
+            assert tok is not None and t_hash is not None
             body["token_sha256"] = t_hash
             body["proof_path"] = copy.deepcopy(ppath)
             if bg.get("root_recent_h") is not None:
                 body["root_recent_height"] = int(bg["root_recent_h"])
-        elif op == "extend" and bearer_token is not None:
-            t_hash = sl.sha256(bearer_token.encode("utf-8")).hex()
+        elif op == "extend" and t_hash is not None:
             body["token_sha256"] = t_hash
         jw, j_aerr = _append_journal_checked(journal, "session-state", body)
         if j_aerr is not None:
@@ -19661,11 +20052,13 @@ def self_test() -> None:
     _, err_m06 = v_orig.verify_origin_and_status({**ob_o, "recovery_bindings": [fake_rec_b]}, _clean_ch(ch_o), at_height=748950)
     assert err_m06 == "RECOVERY_FORBIDDEN", err_m06
     assert Tier1Verifier._origin_bundle_references_reg({"name_binding": sl.jcs_encode(b1_obj)}, b1_reg) is True
-    # _verify_rebound_pin hist_oid mismatch -> ORIGIN_UNVERIFIED (L3056)
+    # _verify_rebound_pin D23-FIX-03: malformed ob["origin"] -> ORIGIN_UNVERIFIED; hist_oid mismatch -> ORIGIN_BINDING_INVALID (bound) vs ORIGIN_UNVERIFIED (unbound)
     _nr_rp, _ = v_orig.resolve_name("id/b2", _clean_ch(ch_o_p2b), at_height=749144)
     assert _nr_rp is not None
     _nr_rp["_historical_origin_id"] = _h32("wrong-hist-oid")
-    _assert_returns("ORIGIN_UNVERIFIED", v_orig._verify_rebound_pin, _nr_rp, {"name": "id/b2", "owner_policy": kb2_o["owner_pol"], "registration": b2_reg}, ob_with_b2, _clean_ch(ch_o_p2b), None, at_height=749144, enforce_origin_if_bound=True)
+    _assert_returns("ORIGIN_BINDING_INVALID", v_orig._verify_rebound_pin, _nr_rp, {"name": "id/b2", "owner_policy": kb2_o["owner_pol"], "registration": b2_reg}, ob_with_b2, _clean_ch(ch_o_p2b), None, at_height=749144, enforce_origin_if_bound=True)
+    _assert_returns("ORIGIN_UNVERIFIED", v_orig._verify_rebound_pin, _nr_rp, {"name": "id/b2", "owner_policy": kb2_o["owner_pol"], "registration": b2_reg}, ob_o, _clean_ch(ch_o_p2b), None, at_height=749144, enforce_origin_if_bound=True)
+    _assert_returns("ORIGIN_UNVERIFIED", v_orig._verify_rebound_pin, _nr_rp, {"name": "id/b2", "owner_policy": kb2_o["owner_pol"], "registration": b2_reg}, {"origin": "bad"}, _clean_ch(ch_o_p2b), None, at_height=749144, enforce_origin_if_bound=True)
 
     # (9f) D18-B07: Guardian lawful active -> vacant spend at mempool depth 0 & shallow depth < operator_min_depth -> halt_pending (0 closures, non-signing!)
     ch_g = _make_chain(tip_h=750000)
@@ -21379,8 +21772,8 @@ def self_test() -> None:
     assert v_rt.verify_tier2_name_history_page(_t2_full_pg, kn["owner_pol"], current_time=1296688660).refusal_code == "TICKET_PROOF_INVALID"
     # D19-DEC-9B: Terminal tip staleness check -> CHAIN_TIP_STALE when current_time - nTime > max_tip_age_seconds (default 5400)!
     assert v_rt.verify_tier2_name_history_page(_t2_full_pg, _t2_ms_pol, current_time=1296688630 + 5401).refusal_code == "CHAIN_TIP_STALE"
-    # L9899 / D19-FIX-18 / D20-FIX-17: next_cursor binds name + registration + registration_height + entries_seen + writer_verified
-    _t2_p1_cur = {"entries_seen": 1, "height": 1, "name": "id/t2b5", "owner_policy": kn["owner_pol"], "registration": _t2_reg, "registration_height": 1, "tip_value_validated": True, "txid": _t2_fu_t["txid"], "vout": 0, "writer_verified": True}
+    # L9899 / D19-FIX-18 / D20-FIX-17 / D23-FIX-07a: next_cursor binds name + registration + registration_height + entries_seen + writer_verified + custody_broken
+    _t2_p1_cur = {"custody_broken": False, "entries_seen": 1, "height": 1, "name": "id/t2b5", "owner_policy": kn["owner_pol"], "registration": _t2_reg, "registration_height": 1, "tip_value_validated": True, "txid": _t2_fu_t["txid"], "vout": 0, "writer_verified": True}
     _t2_p1_more = {"genesis": rt_genesis, "has_more": True, "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": _t2_h1.hex(), "height": 1}], "limit": 10, "name": "id/t2b5", "network": "regtest", "next_cursor": {**_t2_p1_cur, "registration_height": 0}, "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": [_t2_u1]}
     assert v_rt.verify_tier2_name_history_page(_t2_p1_more, kn["owner_pol"]).refusal_code == "TICKET_PROOF_INVALID"
     # L9665..9667 (trusted_checkpoint at height=1), L9724..9725 (next_header_checkpoint), L9767..9770 (expected_cursor)
@@ -23073,7 +23466,7 @@ def self_test() -> None:
     _jl_ho2_no0 = copy.deepcopy(_jl_ho2); _jl_ho2_no0.log_heads.pop(_ho0_lid)
     assert v._authenticate_predecessor_chain(_ho1_lid, _ho2_op, "notary", l_pin, _clean_ch(_ch_ho2), journal=_jl_ho2_no0, trusted_epoch_anchor=_tea_ho0)[0] is True
     _jl_ho2_no0_c = copy.deepcopy(_jl_ho2_no0); _jl_ho2_no0_c.record_closure({"log_id": _h32("anc-r0"), "role": "notary", "subject_kind": "log"}, "LOG_COMPROMISED", observed_at=1700000100, observed_height=750000)
-    _tea_ho0_sub = {**_tea_ho0, "predecessor_log_id": _h32("anc-p0"), "predecessor_terminal_denials_root": sl.SMT_EMPTY_ROOT, "root_log_id": _h32("anc-r0")}
+    _tea_ho0_sub = {**_tea_ho0, "ancestor_log_ids": [_h32("anc-r0"), _h32("anc-p0")], "predecessor_log_id": _h32("anc-p0"), "predecessor_terminal_denials_root": sl.SMT_EMPTY_ROOT, "root_log_id": _h32("anc-r0")}
     _tea_ho0_sub["log_id"] = sl.compute_log_id("main", genesis, "notary", "id/notary1", l_reg, gen_op, predecessor_log_id=_tea_ho0_sub["predecessor_log_id"], predecessor_terminal_denials_root=sl.SMT_EMPTY_ROOT)
     _jl_ho2_sub = copy.deepcopy(_jl_ho2_no0_c); _jl_ho2_sub.log_heads[_ho1_lid]["predecessor_log_id"] = _tea_ho0_sub["log_id"]
     assert _rc1(v._authenticate_predecessor_chain(_ho1_lid, _ho2_op, "notary", l_pin, _clean_ch(_ch_ho2), journal=_jl_ho2_sub, trusted_epoch_anchor=_tea_ho0_sub)) == "LOG_COMPROMISED"
@@ -23539,7 +23932,7 @@ def self_test() -> None:
     _t2_nv_t = sl.parse_raw_tx(_t2_nv_raw)
     _t2_nv_h2, _t2_nv_u2 = _blk_spv_b5(_t2_h1, 2, 1296688620, _t2_fu_raw, _t2_nv_raw)
     # Non-terminal page ending at _t2_nv_u2 (has_more=True -> NOT is_final_terminal_upd -> ADMIT!), vs terminal page (has_more=False -> fails name-value schema -> TICKET_PROOF_INVALID!)
-    _t2_nv_cur = {"entries_seen": 2, "height": 2, "name": "id/t2b5", "owner_policy": kn["owner_pol"], "registration": _t2_reg, "registration_height": 1, "tip_value_validated": False, "txid": _t2_nv_t["txid"], "vout": 0, "writer_verified": True}
+    _t2_nv_cur = {"custody_broken": False, "entries_seen": 2, "height": 2, "name": "id/t2b5", "owner_policy": kn["owner_pol"], "registration": _t2_reg, "registration_height": 1, "tip_value_validated": False, "txid": _t2_nv_t["txid"], "vout": 0, "writer_verified": True}
     _t2_nv_more = {"genesis": rt_genesis, "has_more": True, "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": _t2_h1.hex(), "height": 1}, {"header_hex": _t2_nv_h2.hex(), "height": 2}], "limit": 10, "name": "id/t2b5", "network": "regtest", "next_cursor": _t2_nv_cur, "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": [_t2_u1, _t2_nv_u2]}
     assert v_rt.verify_tier2_name_history_page(_t2_nv_more, kn["owner_pol"]).verdict == "ADMIT"
     assert v_rt.verify_tier2_name_history_page({k: val for k, val in {**_t2_nv_more, "has_more": False}.items() if k != "next_cursor"}, kn["owner_pol"], current_time=1296688660).refusal_code == "TICKET_PROOF_INVALID"
@@ -23557,8 +23950,8 @@ def self_test() -> None:
     _t2_bj_raw = _raw_tx_b5(0x7100, [(_t2_fu_t["txid_le"], 0, [_ecdsa_der_b5(_t2_bj_z, kn["sk"]), bytes.fromhex(kn["pk33"])])], [(1000, _t2_bj_spk)])
     _t2_bj_h2, _t2_bj_u2 = _blk_spv_b5(_t2_h1, 2, 1296688620, _t2_fu_raw, _t2_bj_raw)
     assert v_rt.verify_tier2_name_history_page({**_t2_nv_more, "has_more": False, "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": _t2_h1.hex(), "height": 1}, {"header_hex": _t2_bj_h2.hex(), "height": 2}], "updates": [_t2_u1, _t2_bj_u2]} if False else {"genesis": rt_genesis, "has_more": False, "headers": [{"header_hex": rt_gen_hdr.hex(), "height": 0}, {"header_hex": _t2_h1.hex(), "height": 1}, {"header_hex": _t2_bj_h2.hex(), "height": 2}], "limit": 10, "name": "id/t2b5", "network": "regtest", "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": [_t2_u1, _t2_bj_u2]}, kn["owner_pol"], current_time=1296688660).refusal_code == "TICKET_PROOF_INVALID"
-    # next_cursor field mismatches (registration, entries_seen, writer_verified, tip_value_validated spoof, height, txid, vout, owner_policy spk)
-    for _nc_mut in ({"registration": {"txid": _h32("oth-r"), "vout": 0}}, {"entries_seen": 9}, {"writer_verified": False}, {"tip_value_validated": True}, {"height": 1}, {"txid": _h32("oth-tx")}, {"vout": 1}, {"owner_policy": kb1_o["owner_pol"]}):
+    # next_cursor field mismatches (registration, entries_seen, writer_verified, tip_value_validated spoof, custody_broken spoof, height, txid, vout, owner_policy spk)
+    for _nc_mut in ({"registration": {"txid": _h32("oth-r"), "vout": 0}}, {"entries_seen": 9}, {"writer_verified": False}, {"tip_value_validated": True}, {"custody_broken": True}, {"height": 1}, {"txid": _h32("oth-tx")}, {"vout": 1}, {"owner_policy": kb1_o["owner_pol"]}):
         assert v_rt.verify_tier2_name_history_page({**_t2_nv_more, "next_cursor": {**_t2_nv_cur, **_nc_mut}}, kn["owner_pol"]).refusal_code == "TICKET_PROOF_INVALID", _nc_mut
     # Empty-updates continuation page (has_more=True, updates=[]) valid + mismatches on height, txid, vout, owner_policy!
     _t2_emp_pg = {"cursor_height": 1, "cursor_owner_policy": kn["owner_pol"], "cursor_txid": _t2_fu_t["txid"], "cursor_vout": 0, "genesis": rt_genesis, "has_more": True, "headers": [{"header_hex": _t2_h1.hex(), "height": 1}, {"header_hex": _t2_h2.hex(), "height": 2}], "limit": 10, "name": "id/t2b5", "network": "regtest", "next_cursor": _t2_p1_cur, "registration": _t2_reg, "type": "seallink-tier2-name-history/1", "updates": []}
@@ -24896,13 +25289,16 @@ def self_test() -> None:
     # Compact TEA WITH ancestor_log_ids -> expected_log_id=L1 ADMITS in O(1)!
     assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), trusted_epoch_anchor=_tea_l4_term_anc, expected_log_id=_e1["lid"]).verdict == "ADMIT"
     assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), predecessor_chain=[{"checkpoint": _e4["cp2"], "checkpoint_txid": _e4["tx2"]}], trusted_epoch_anchor=_tea_l4_nt_anc, expected_log_id=_e1["lid"]).verdict == "ADMIT"
-    # Compact TEA WITHOUT ancestor_log_ids + compact suffix -> expected_log_id=L1 REFUSES CHAIN_FRAME_INVALID!
+    # Compact TEA WITHOUT ancestor_log_ids (multi-hop predecessor_log_id != root_log_id) -> CHAIN_FRAME_INVALID (FORK #2 Option A + CAA-1 Trap #2)!
     assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), trusted_epoch_anchor=_tea_l4_term_base, expected_log_id=_e1["lid"]).refusal_code == "CHAIN_FRAME_INVALID"
-    # CAA-1 Trap #3A: Compact TEA WITHOUT ancestor_log_ids + FULL genuine prefix [L4,L3,L2,L1,L0] -> ADMITS & retains L1!
-    assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred, trusted_epoch_anchor=_tea_l4_term_base, expected_log_id=_e1["lid"]).verdict == "ADMIT"
-    assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred, trusted_epoch_anchor=_tea_l4_nt_base, expected_log_id=_e1["lid"]).verdict == "ADMIT"
-    # Head-on-TEA (L4) + full prefix [L3,L2,L1,L0] -> ADMITS & retains L1!
-    assert v.verify_log_checkpoint(_e4["cp2"], _e4["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred[1:], trusted_epoch_anchor=_tea_l4_nt_base, expected_log_id=_e1["lid"], is_head=False).verdict == "ADMIT"
+    assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred, trusted_epoch_anchor=_tea_l4_term_base, expected_log_id=_e1["lid"]).refusal_code == "CHAIN_FRAME_INVALID"
+    assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred, trusted_epoch_anchor=_tea_l4_nt_base, expected_log_id=_e1["lid"]).refusal_code == "CHAIN_FRAME_INVALID"
+    # Trailing predecessor_chain entries below TEA (even with valid ancestor_log_ids!) -> CHAIN_FRAME_INVALID (CAA-1 Trap #2)!
+    assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred, trusted_epoch_anchor=_tea_l4_term_anc, expected_log_id=_e1["lid"]).refusal_code == "CHAIN_FRAME_INVALID"
+    assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred, trusted_epoch_anchor=_tea_l4_nt_anc, expected_log_id=_e1["lid"]).refusal_code == "CHAIN_FRAME_INVALID"
+    # Head-on-TEA (L4) + trailing prefix [L3..L0] -> CHAIN_FRAME_INVALID; Head-on-TEA (L4) WITHOUT trailing prefix -> ADMIT & retains L1!
+    assert v.verify_log_checkpoint(_e4["cp2"], _e4["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred[1:], trusted_epoch_anchor=_tea_l4_nt_anc, expected_log_id=_e1["lid"], is_head=False).refusal_code == "CHAIN_FRAME_INVALID"
+    assert v.verify_log_checkpoint(_e4["cp2"], _e4["tx2"], _clean_ch(_ch_t6), trusted_epoch_anchor=_tea_l4_nt_anc, expected_log_id=_e1["lid"], is_head=False).verdict == "ADMIT"
     # Interior closure on L1 behind TEA -> LOG_COMPROMISED!
     _j_t6_cl = FencedJournal(_h32("j-t6-cl"), chain_scope=j_scope)
     _j_t6_cl.record_closure({"log_id": _e1["lid"], "role": "notary", "subject_kind": "log"}, "LOG_COMPROMISED", observed_at=1795220000, observed_height=750010)
@@ -25035,13 +25431,13 @@ def self_test() -> None:
     # (4) b2_fu < h_13 with second update u_offer at exact h_offer == h_13 (749100), properly spending b2_fu:0 & matched by tx13 -> inert (if L6961 >= -> >, outcome becomes non-rejected!)
     _u_off_eq = _h32("p13-uoff-eq")
     _d7100_tx1 = _h32("p13-d7100-1")
-    _d7100_obj = {"block_hash": _bh(749050), "confirmed_height": 749050, "outputs": {"0": {"script_pubkey_hex": _fee_26_nm_spk, "value_sat": 1000}, "1": {"script_pubkey_hex": _k_fee_26["p2wpkh_spk"], "value_sat": 1000}}, "version": 0x7100}
+    _d7100_obj = {"block_hash": _bh(749050), "confirmed_height": 749050, "outputs": {"0": {"script_pubkey_hex": _b2_26_nm_spk, "value_sat": 1000}, "1": {"script_pubkey_hex": _k_b2_26["p2wpkh_spk"], "value_sat": 1000}}, "version": 0x7100}
     _c13_5 = _mk_ch_0x13_26(
         _u_off_eq, 1,
         {"block_hash": _bh(749100), "confirmed_height": 749100, "inputs": [_w_input(ch_o, _b2_26_reg["txid"], 0, key_info=_k_b2_26)], "outputs": {"0": {"script_pubkey_hex": _b2_26_nm_spk, "value_sat": 1000}, "1": {"script_pubkey_hex": _k_b2_26["p2wpkh_spk"], "value_sat": 1000}}, "version": 0x7100},
         ptx_key=_k_b2_26, include_b2=True,
         extra_b2_upds=[{"block_hash": _bh(749100), "confirmed_height": 749100, "op": "NAME_UPDATE", "output_script_hex": _b2_26_nm_spk, "owner_policy": _k_b2_26["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _b2_26_reg["txid"], "vout": 0, "witness_policy": _k_b2_26["owner_pol"]}, "txid": _u_off_eq, "vout": 0}],
-        extra_tx13_inp=(_d7100_tx1, 1, _d7100_obj, _k_fee_26),
+        extra_tx13_inp=(_d7100_tx1, 1, _d7100_obj, _k_b2_26),
     )
     _st13_5, _e13_5 = v_orig.verify_origin_and_status(ob_o, _clean_ch(_c13_5))
     assert _e13_5 is None and _st13_5 is not None and _st13_5["binding"]["name"] == "id/b1" and _st13_5["voluntary_rebind_events"][0]["outcome"] == "rejected", (_e13_5, _st13_5)
@@ -25053,7 +25449,7 @@ def self_test() -> None:
         {"block_hash": _bh(749050), "confirmed_height": 749050, "inputs": [_w_input(ch_o, _b2_26_reg["txid"], 0, key_info=_k_b2_26)], "outputs": {"0": {"script_pubkey_hex": _b2_26_nm_spk, "value_sat": 1000}, "1": {"script_pubkey_hex": _k_b2_26["p2wpkh_spk"], "value_sat": 1000}}, "version": 2},
         ptx_key=_k_b2_26, include_b2=True,
         extra_b2_upds=[{"block_hash": _bh(749050), "confirmed_height": 749050, "op": "NAME_UPDATE", "output_script_hex": _b2_26_nm_spk, "owner_policy": _k_b2_26["owner_pol"], "prev_input": {"sighash_bytes": [1], "txid": _b2_26_reg["txid"], "vout": 0, "witness_policy": _k_b2_26["owner_pol"]}, "txid": _u_off_v2, "vout": 0}],
-        extra_tx13_inp=(_d7100_tx2, 1, _d7100_obj, _k_fee_26),
+        extra_tx13_inp=(_d7100_tx2, 1, _d7100_obj, _k_b2_26),
     )
     _st13_6, _e13_6 = v_orig.verify_origin_and_status(ob_o, _clean_ch(_c13_6))
     assert _e13_6 is None and _st13_6 is not None and _st13_6["binding"]["name"] == "id/b1" and _st13_6["voluntary_rebind_events"][0]["outcome"] == "rejected", (_e13_6, _st13_6)
@@ -25084,7 +25480,7 @@ def self_test() -> None:
     _anc_4096 = [_e0["lid"]] + [f"{i:064x}" for i in range(1, 4095)] + [_e3["lid"]]
     assert len(_anc_4096) == 4096 and v._validate_trusted_epoch_anchor({**_tea_l4_term_base, "ancestor_log_ids": _anc_4096}, "notary", _t6_ipin) is True
     assert v._validate_trusted_epoch_anchor({**_tea_l4_term_base, "ancestor_log_ids": _anc_4096[:-1] + [f"{4095:064x}", _e3["lid"]]}, "notary", _t6_ipin) is False
-    # Misconfigured TEA with wrong root_log_id while full prefix walks down to real _e0["lid"] -> CHAIN_FRAME_INVALID (kills L9926, L10652, L11366)!
+    # Trailing prefix below TEA on head-on-TEA fraud & misconfigured TEA -> CHAIN_FRAME_INVALID (FORK #2 Option A + CAA-1 Trap #2)!
     _tea_l4_bad_root = {**_tea_l4_term_base, "root_log_id": _h32("d22-wrong-root")}
     _tea_l4_nt_bad_root = {**_tea_l4_nt_base, "root_log_id": _h32("d22-wrong-root")}
     assert v.verify_log_checkpoint(_e5["cp2"], _e5["tx2"], _clean_ch(_ch_t6), predecessor_chain=_t6_full_pred, trusted_epoch_anchor=_tea_l4_bad_root).refusal_code == "CHAIN_FRAME_INVALID"
@@ -25095,7 +25491,7 @@ def self_test() -> None:
         "log_id": _e4["lid"], "network": "main", "predecessor_chain": _t6_full_pred[1:], "predecessor_log_id": _e3["lid"],
         "role": "notary", "type": "seallink-log-fraud/1",
     }
-    assert v.verify_log_fraud(_fr_bad_root, _clean_ch(_ch_t6), trusted_epoch_anchor=_tea_l4_nt_bad_root).refusal_code == "CHAIN_FRAME_INVALID"
+    assert v.verify_log_fraud(_fr_bad_root, _clean_ch(_ch_t6), trusted_epoch_anchor=_tea_l4_nt_anc).refusal_code == "CHAIN_FRAME_INVALID"
     # Honest permanent-EOL cp2 carrying P2A vout 1 + change vout 2 (non_zero_keys == {"1", "2"}) -> Mode 4 MUST refuse CHAIN_FRAME_INVALID (kills L11960 <= -> <)!
     _ch_eol2 = copy.deepcopy(_ch_t6)
     _eol2_p = {k: val for k, val in _e0["cp2"]["payload"].items() if k not in ("handover_next_policy", "handover_next_vout")}
@@ -25146,7 +25542,121 @@ def self_test() -> None:
     _so_er_ext = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": _exp_er + 120, "genesis": genesis, "iat": _exp_er, "network": "main", "nonce": _h32("d22-soer-ext"), "op": "extend", "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "quotas": [], "session_id": _r_so_er.details["session_id"], "slot_binding": _h32("b6-sber"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
     assert v.verify_session_open(_so_er_ext, {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}, _clean_ch(_ch_er_exp), _j_er_bs, q_ecfg).refusal_code == "SESSION_INVALID"
 
-    print("seallink_verifier self_test PASS (26 Wave-2/4/6/D22 regression & mutation-audit suites: D18 + D19 + D20 + D21 + D22-FIX-01..10)")
+    # 27. D23 Regression & Mutation-Hardening Suite (D23-FIX-01..12 exact boundaries & branches)
+    # (27a) bind_chain with external_witness omitting network/genesis -> succeeds (kills L943 and->or x2!)
+    _j_ew_om = FencedJournal(_h32("d23-ew-om"), chain_scope=None, external_witness={"journal_id": _h32("d23-ew-om"), "pos": 0, "active_write_token": 1})
+    assert _j_ew_om.bind_chain("main", genesis) is None and _j_ew_om.chain_scope == ("main", genesis)
+    # (27b) FencedJournal.append & verify_session_open bearer token reuse on op="open" & op="extend" (kills L1319, L1327, L17398!)
+    _j_tok23 = FencedJournal(_h32("d23-jtok"), chain_scope=j_scope)
+    _tok23_a = _h32("d23-ta")
+    _tok23_b = _h32("d23-tb")
+    _j_tok23.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn1"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-r1"), "session_id": _h32("d23-s1"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_a.encode()).hex()})
+    _j_tok23.append("session-state", {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn2"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-r2"), "session_id": _h32("d23-s2"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_b.encode()).hex()})
+    for _bad_ss_b in (
+        {"expires_at": ch_q["now"] + 300, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn3"), "op": "open", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-r3"), "session_id": _h32("d23-s3"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_a.encode()).hex()},
+        {"expires_at": ch_q["now"] + 400, "grant_id": _q_eref_gid, "nonce": _h32("d23-jn4"), "op": "extend", "quotas": [], "recorded_at": ch_q["now"], "request_id": _h32("d23-r4"), "session_id": _h32("d23-s1"), "slot_binding": "s", "token_sha256": sl.sha256(_tok23_b.encode()).hex()},
+    ):
+        try:
+            _j_tok23.append("session-state", _bad_ss_b)
+            raise AssertionError("expected SESSION_INVALID")
+        except ValueError as _exc_ss:
+            assert str(_exc_ss) == "SESSION_INVALID", _exc_ss
+    _j_so_x = FencedJournal(_h32("d23-sox"), chain_scope=j_scope)
+    _so_x_bun = {"grants": [_q_eref_g], "manifests": {q_aman_h: q_aman, _q_hman_h: _q_hman}}
+    _so_x1 = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("d23-sox-n1"), "op": "open", "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "quotas": [], "slot_binding": _h32("d23-sbx"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
+    _so_x2 = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 300, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("d23-sox-n2"), "op": "open", "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "quotas": [], "slot_binding": _h32("d23-sbx"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
+    _rx1 = v.verify_session_open(_so_x1, _so_x_bun, _clean_ch(_ch_er), _j_so_x, q_ecfg, bearer_token=_tok23_a)
+    _rx2 = v.verify_session_open(_so_x2, _so_x_bun, _clean_ch(_ch_er), _j_so_x, q_ecfg, bearer_token=_tok23_b)
+    assert _rx1.verdict == "ADMIT" and _rx2.verdict == "ADMIT"
+    _so_x1_ext = sl.sign_envelope({"executor": {"key": k_q_r["xonly"], "name": "id/qhost"}, "exp": ch_q["now"] + 350, "genesis": genesis, "iat": ch_q["now"], "network": "main", "nonce": _h32("d23-sox-n3"), "op": "extend", "proof_path": [{"grant_id": _q_eref_gid, "issuance_txid": _q_eref_itx}], "quotas": [], "session_id": _rx1.details["session_id"], "slot_binding": _h32("d23-sbx"), "type": "seallink-session-open/1"}, [k_q_a["sk"]])
+    assert v.verify_session_open(_so_x1_ext, _so_x_bun, _clean_ch(_ch_er), _j_so_x, q_ecfg, bearer_token=_tok23_b).refusal_code == "SESSION_INVALID"
+    # (27c) Post-break 0x0b(log_seal) exact boundary log_root_height == h_seg (kills L3778 & L9701 <-><=!)
+    _ls23_nrec = {"_compromised_breaks": [{"commitment": "", "h_c": 749100, "inclusion_height": 749105, "name_input": {"txid": _h32("ls23-ni"), "vout": 0}, "post_break_h_seg": 749100}]}
+    _ls23_ipin = {"name": "id/d23-ls23", "registration": {"txid": _h32("ls23-reg"), "vout": 0}}
+    _ls23_brk_doc = {"genesis": genesis, "h_c": 749100, "issuer": _ls23_ipin, "name_input": {"txid": _h32("ls23-ni"), "vout": 0}, "role": "log_seal", "type": "seallink-credential-break/1"}
+    _ls23_nrec["_compromised_breaks"][0]["commitment"] = sl.signing_digest(_ls23_brk_doc).hex()
+    assert v._log_seal_freeze_cutoff(_ls23_nrec, _ls23_ipin, _h32("ls23-lid"), _clean_ch(ch_q), log_root_height=749099) == (None, None)
+    assert v._log_seal_freeze_cutoff(_ls23_nrec, _ls23_ipin, _h32("ls23-lid"), _clean_ch(ch_q), log_root_height=749100) == (749100, None)
+    _j_ls23 = FencedJournal(_h32("d23-jls"), chain_scope=j_scope)
+    _j_ls23.record_closure({"cutoff_height": 749100, "min_log_root_height": 749100, "name": _ls23_ipin["name"], "registration": _ls23_ipin["registration"], "subject_kind": "log_seal"}, "CRED_ISSUER_CLOSED", observed_at=ch_q["now"], observed_height=749105)
+    _ch_ls23 = copy.deepcopy(ch_q)
+    _k_ls23 = _kp("d23-ls23-o")
+    _add_name(_ch_ls23, _ls23_ipin["name"], _ls23_ipin["registration"], _k_ls23["owner_pol"], {"link": {"notary": _k_ls23["xonly"]}}, first_h=748000, upd_h=748500)
+    assert v._log_seal_freeze_for_issuer({**_ls23_ipin, "owner_policy": _k_ls23["owner_pol"]}, _h32("ls23-lid"), _clean_ch(_ch_ls23), journal=_j_ls23, log_root_height=749099) == (None, None)
+    assert v._log_seal_freeze_for_issuer({**_ls23_ipin, "owner_policy": _k_ls23["owner_pol"]}, _h32("ls23-lid"), _clean_ch(_ch_ls23), journal=_j_ls23, log_root_height=749100) == (749100, None)
+    # (27d) verify_issuer_role_at_height: unconfirmed mid-chain unavailable update (passes resolve_name L3219/L3273, hits L3951!)
+    _ch_ir_un = copy.deepcopy(ch_o)
+    _u_ir_0 = _ch_ir_un["names"]["id/b1"]["updates"][0]
+    _u_ir_1 = _ch_ir_un["names"]["id/b1"]["updates"][1]
+    _u_ir_mid = {**copy.deepcopy(_u_ir_1), "confirmed_height": None, "prev_input": {"sighash_bytes": [1], "txid": _u_ir_0["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}}, "txid": _h32("ir23-mid")}
+    _u_ir_mid.pop("block_hash", None)
+    _ch_ir_un["blocks"][_bh(748700)] = 748700
+    _u_ir_tip = {**copy.deepcopy(_u_ir_1), "block_hash": _bh(748700), "confirmed_height": 748700, "prev_input": {"sighash_bytes": [1], "txid": _h32("ir23-mid"), "vout": 0, "witness_policy": kb1_o["owner_pol"]}, "txid": _h32("ir23-tip")}
+    _ch_ir_un["names"]["id/b1"]["updates"] = [_u_ir_0, _u_ir_mid, _u_ir_tip]
+    _ir_env = sl.sign_envelope({"body_sha256": _h32("ir23"), "genesis": genesis, "issuer": {"name": "id/b1", "owner_policy": kb1_o["owner_pol"], "registration": b1_reg}, "network": "main", "not_after": ch_o["now"] + 600, "not_before": ch_o["now"] - 10, "seq": 1, "statement_kind": "profile-section", "subject": {"section_kind": "org.seallink.profile/bio"}, "type": "seallink-statement/1"}, [kb1_o["sk"]])
+    assert v_orig.verify_issuer_role_at_height({"name": "id/b1", "owner_policy": kb1_o["owner_pol"], "registration": b1_reg}, _ir_env, "grant", 749000, _clean_ch(_ch_ir_un), require_custody_chain=True) == "NAME_HISTORY_UNAVAILABLE"
+    # (27e) verify_auth_upgrade pre-closed seal & on-chain spent seal (kills L4910 & L4919!)
+    _au_seal_23 = _ae_pf["entry"]["seal"]
+    _j_au_cl23 = FencedJournal(_h32("d23-au-cl"), chain_scope=j_scope)
+    _j_au_cl23.record_closure({"outpoint": {"txid": _au_seal_23["txid"], "vout": _au_seal_23["vout"]}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=_ch_m2["now"], observed_height=_ch_m2["tip_height"])
+    _j_au_cl23.auth_nonces[_n_au] = dict(_rec_au_ok)
+    assert _v0.verify_auth_upgrade(_au_ok, "https://sub.example.org", _f2_pk_b2, _clean_ch(_ch_m2), _j_au_cl23, {_man_m2_ca: _man_m2}, expected_provisional_auth_alg="fido2-es256", auth_proof=_ae_pf, expected_audience="aud-1", expected_account_id="acct-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "SEAL_SPENT"
+    _ch_au_sp23 = copy.deepcopy(_ch_m2)
+    _au_sptx23 = _h32("d23-au-sptx")
+    _ch_au_sp23["txs"][_au_seal_23["txid"]]["outputs"][str(_au_seal_23["vout"])]["spent_by_txid"] = _au_sptx23
+    _add_tx(_ch_au_sp23, _au_sptx23, 749990, {}, inputs=[_w_input(_ch_au_sp23, _au_seal_23["txid"], _au_seal_23["vout"])])
+    _j_au_sp23 = FencedJournal(_h32("d23-au-sp"), chain_scope=j_scope)
+    _j_au_sp23.auth_nonces[_n_au] = dict(_rec_au_ok)
+    assert _v0.verify_auth_upgrade(_au_ok, "https://sub.example.org", _f2_pk_b2, _clean_ch(_ch_au_sp23), _j_au_sp23, {_man_m2_ca: _man_m2}, expected_provisional_auth_alg="fido2-es256", auth_proof=_ae_pf, expected_audience="aud-1", expected_account_id="acct-1", expected_channel_binding=_h32("cb1"), expected_rp_id="example.org").refusal_code == "SEAL_SPENT"
+    # (27f) verify_ward_approvals duplicate guardian registration across distinct slots with clean id/g1 1-of-2 link.grant policy pin (kills L8564!)
+    _k_wa_dup2 = _kp("d23-wa-dup2")
+    _ch_wa_dup23 = copy.deepcopy(ch_b06)
+    _dup_g_pol = {"m": 1, "pks": sorted([kg1_gr["xonly"], _k_wa_dup2["xonly"]])}
+    _dup_g_val = sl.jcs_encode({"link": {"grant": {"p": _policy_sha256(_dup_g_pol)}}})
+    _g1_u_last = _ch_wa_dup23["names"]["id/g1"]["updates"][-1]
+    _g1_u_spk = sl.compile_script_policy(_g1_u_last["owner_policy"])[0]
+    _g1_u_last["output_script_hex"] = sl.encode_name_output("NAME_UPDATE", _g1_u_spk, name=b"id/g1", value=_dup_g_val).hex()
+    _g1_u_last["value"] = _dup_g_val.decode()
+    _wst_dup23 = copy.deepcopy(wst_b06)
+    _wst_dup23["roster"]["revision_size"] = 2
+    _wst_dup23["roster"]["quorums"]["contract_assent"] = {"den": 2, "min": 2, "num": 2}
+    _wst_dup23["slots"][2] = copy.deepcopy(_wst_dup23["slots"][1])
+    _wa_sig_dup1 = {"policy": _dup_g_pol, "sigs": [{"pk": kg1_gr["xonly"], "sig": sl.schnorr_sign(sl.guardian_approval_digest(_wa_p_ok, 1, "id/g1"), kg1_gr["sk"])}]}
+    _wa_sig_dup2 = {"policy": _dup_g_pol, "sigs": [{"pk": _k_wa_dup2["xonly"], "sig": sl.schnorr_sign(sl.guardian_approval_digest(_wa_p_ok, 2, "id/g1"), _k_wa_dup2["sk"])}]}
+    assert v_w6.verify_ward_approvals({"guardian_approvals": [{"guardian_name": "id/g1", "revision": 1, "signatures": _wa_sig_dup1, "slot": 1}, {"guardian_name": "id/g1", "revision": 1, "signatures": _wa_sig_dup2, "slot": 2}], "payload": _wa_p_ok}, _wst_dup23, _clean_ch(_ch_wa_dup23)) == (False, "GUARDIAN_INACTIVE", {})
+    # (27g) _validate_trusted_epoch_anchor malformed predecessor_terminal_denials_root with enforce_schemas=False (kills L9500!) + _authenticate_predecessor_chain permanent-EOL predecessor (kills L9907!)
+    _bad_pdr_lid = sl.compute_log_id("main", genesis, "notary", "id/d22tea6", _t6_reg, _e1["gen_op"], predecessor_log_id=_e0["lid"], predecessor_terminal_denials_root="bad")
+    assert Tier1Verifier(pinned_genesis=genesis, enforce_schemas=False)._validate_trusted_epoch_anchor({**_tea_l1_1, "log_id": _bad_pdr_lid, "predecessor_terminal_denials_root": "bad"}, "notary", _t6_ipin) is False
+    assert v._authenticate_predecessor_chain(_e0["lid"], _e1["gen_op"], "notary", _e1["cp1"]["payload"]["issuer"], _clean_ch(_ch_eol2), predecessor_chain=[{"checkpoint": _eol2_env, "checkpoint_txid": _e0["tx2"]}])[0] is False
+    # (27h) verify_log_checkpoint F-07 non-terminal TEA forged prev_checkpoint_id on fenced journal -> JOURNAL_FENCED (kills L11025!)
+    _cp3_f07_23 = sl.sign_envelope({**_d21_cps[2][0]["payload"], "prev_checkpoint_id": _h32("d23-f07-bad")}, [_k_d21_r["sk"]])
+    _ch_f07_23 = copy.deepcopy(_d21_cps[2][2])
+    _ch_f07_23["txs"][_d21_cps[2][1]]["outputs"]["0"]["script_pubkey_hex"] = sl.encode_opreturn(0x14, sl.content_addr(_cp3_f07_23)).hex()
+    assert v.verify_log_checkpoint(_cp3_f07_23, _d21_cps[2][1], _clean_ch(_ch_f07_23), journal=_FailAppendJ("closure", label="f07-cl"), trusted_epoch_anchor=_tea_d21_ok).refusal_code == "JOURNAL_FENCED"
+    # (27i) verify_log_fraud Mode 4 cp_next_raw_hex: valid cp_prev at h_cp1, unavailable authorship at h_cp2 (valid prev_input link, no witness_policy) -> hits L12303!
+    _ch_m4_tr = copy.deepcopy(_ch_eol2)
+    _h_e0_cp2 = int(_ch_m4_tr["txs"][_e0["tx2"]]["confirmed_height"])
+    _u_m4_prev = _ch_m4_tr["names"]["id/d22tea6"]["updates"][-1]
+    _u_m4_unav = {**copy.deepcopy(_u_m4_prev), "block_hash": _bh(_h_e0_cp2), "confirmed_height": _h_e0_cp2, "prev_input": {"sighash_bytes": [1], "txid": _u_m4_prev["txid"], "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": "0014" + "88" * 20}}, "txid": _h32("m4-unav-u")}
+    _ch_m4_tr["names"]["id/d22tea6"]["updates"].append(_u_m4_unav)
+    assert v.verify_log_fraud({"cp_next_raw_hex": sl.jcs_encode(_eol2_env).hex(), "cp_next_txid": _e0["tx2"], "cp_prev": _e0["cp1"], "cp_prev_txid": _e0["tx1"], "fraud_mode": "invalid_checkpoint_chain", "genesis": genesis, "genesis_seal_outpoint": _e0["gen_op"], "log_id": _e0["lid"], "network": "main", "role": "notary", "type": "seallink-log-fraud/1"}, _clean_ch(_ch_m4_tr)).refusal_code == "NAME_HISTORY_UNAVAILABLE"
+    # (27j) Tier-2 verify_tier2_name_history_page: custody_broken=True with require_custody_chain=False ADMITS & require_custody_chain=True REFUSES (kills L13933!)
+    _t2_cb_ec = {**_t2_nv_cur, "custody_broken": True, "tip_value_validated": True}
+    assert v_rt.verify_tier2_name_history_page(_t2_nv_tail, kn["owner_pol"], trusted_checkpoint=_t2_nv_nhc, expected_cursor=_t2_cb_ec, require_custody_chain=False, current_time=1296688660).verdict == "ADMIT"
+    assert v_rt.verify_tier2_name_history_page(_t2_nv_tail, kn["owner_pol"], trusted_checkpoint=_t2_nv_nhc, expected_cursor=_t2_cb_ec, require_custody_chain=True, current_time=1296688660).refusal_code == "NAME_WRITER_UNVERIFIED"
+    # (27k) verify_statement device seal pre-closed & on-chain spent (kills L14730 & L14739!) + root-cancel started_height == tip_height ADMIT (kills L14876!)
+    _st_ds23 = _de_c2_pf["entry"]["seal"]
+    _j_st_cl23 = FencedJournal(_h32("d23-st-cl"), chain_scope=j_scope)
+    _j_st_cl23.record_closure({"outpoint": {"txid": _st_ds23["txid"], "vout": _st_ds23["vout"]}, "subject_kind": "seal"}, "SEAL_SPENT", observed_at=_ch_c2["now"], observed_height=_ch_c2["tip_height"])
+    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_c2), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=_j_st_cl23).refusal_code == "SEAL_SPENT"
+    _ch_st_sp23 = copy.deepcopy(_ch_c2)
+    _st_sptx23 = _h32("d23-st-sptx")
+    _ch_st_sp23["txs"][_st_ds23["txid"]]["outputs"][str(_st_ds23["vout"])]["spent_by_txid"] = _st_sptx23
+    _add_tx(_ch_st_sp23, _st_sptx23, 749990, {}, inputs=[_w_input(_ch_st_sp23, _st_ds23["txid"], _st_ds23["vout"])])
+    assert v.verify_statement(_cs_st_env, _clean_ch(_ch_st_sp23), device_proof=_de_c2_pf, trust_root_pin=_tr_m2, owner_manifest=_man_c2, expected_rp_id="example.org", journal=FencedJournal(_h32("d23-st-sp"), chain_scope=j_scope)).refusal_code == "SEAL_SPENT"
+    assert v.verify_statement(_st_priv_e, _clean_ch(_ch_m2), expected_policy=_ep_b2g, local_host_id="id/host-m2", pending_override={**_ov_base, "started_height": _ch_m2["tip_height"], "effective_height": _ch_m2["tip_height"] + 1008}).verdict == "ADMIT"
+
+    print("seallink_verifier self_test PASS (27 Wave-2/4/6/D22/D23 regression & mutation-audit suites: D18 + D19 + D20 + D21 + D22 + D23-FIX-01..12)")
 
 
 if __name__ == "__main__":

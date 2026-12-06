@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       version:
-        description: "Immutable release tag to publish (e.g. v1.0.0-draft.22)"
+        description: "Immutable release tag to publish (e.g. v1.0.0-draft.23)"
         required: true
         type: string
       tag_commit:
@@ -47,7 +47,7 @@ jobs:
 
       - name: Stage trusted publisher/linter/RC1-gate scripts, signers, and hash-pinned deps strictly from origin/main
         run: |
-          git fetch --no-tags origin main --depth=1
+          git fetch --no-tags origin main
           mkdir -p "${RUNNER_TEMP}/trusted/tools"
           for f in speclint.py verify_rc1_gate.py build_bundle.py build_site.py seallink_ref.py seallink_verifier.py build_refusal_matrix.py build_security_suite.py nc_rpc_adapter.py; do
             git show "origin/main:tools/${f}" > "${RUNNER_TEMP}/trusted/tools/${f}"
@@ -91,6 +91,10 @@ jobs:
           EMBEDDED_TAG=$(git cat-file tag "refs/tags/${TAG}" | sed -n 's/^tag //p' | head -n 1)
           if [[ "${EMBEDDED_TAG}" != "${TAG}" ]]; then
             echo "ERROR: tag-name replay mismatch (embedded='${EMBEDDED_TAG}', ref='${TAG}')." >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "${TAG_COMMIT}" origin/main; then
+            echo "ERROR: tagged commit ${TAG_COMMIT} (${TAG}) is not an ancestor of origin/main." >&2
             exit 1
           fi
           git checkout --detach "${TAG_COMMIT}"
@@ -137,19 +141,47 @@ jobs:
       - name: Install hash-pinned JSON Schema validator
         run: python3 -I -m pip install --quiet --require-hashes -r "${RUNNER_TEMP}/requirements-ci.txt"
 
-      - name: Validate tagged specification using origin/main speclint & unified verify_rc1_gate.py (complete tag isolation, D22-FIX-15)
+      - name: Validate tagged specification using origin/main speclint & unified verify_rc1_gate.py (complete tag isolation, D23-FIX-18)
         env:
           TAG: ${{ steps.ver.outputs.version }}
         run: |
           SEALLINK_ROOT="$PWD" python3 -I "${RUNNER_TEMP}/trusted/tools/speclint.py" --strict --require-jsonschema --emit-ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson"
-          if [[ "${TAG}" != *-draft.* ]]; then
+          if [[ ! "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-draft\.[0-9]+$ ]]; then
             git show origin/main:conformance/implementer-signers > "${RUNNER_TEMP}/implementer-signers"
+            PROMO_ARGS=()
+            if [[ "${TAG}" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
+              git fetch --no-tags origin 'refs/tags/*:refs/tags/*' --force
+              RC_TAG=$(git -c versionsort.suffix=- tag --list "${TAG}-rc*" --sort=-v:refname | grep -E "^${TAG//./\\.}-rc\.?[0-9]+$" | head -n 1 || true)
+              if [[ -z "${RC_TAG}" ]]; then
+                echo "ERROR: final release ${TAG} requires a prior SSH-signed ${TAG}-rc* tag for promotion verification (D23-FIX-18)." >&2
+                exit 1
+              fi
+              git -c gpg.ssh.allowedSignersFile="${RUNNER_TEMP}/ALLOWED_SIGNERS" tag -v -- "${RC_TAG}"
+              RC_EMBEDDED=$(git cat-file tag "refs/tags/${RC_TAG}" | sed -n 's/^tag //p' | head -n 1)
+              if [[ "${RC_EMBEDDED}" != "${RC_TAG}" ]]; then
+                echo "ERROR: RC tag-name replay mismatch (embedded='${RC_EMBEDDED}', ref='${RC_TAG}')" >&2
+                exit 1
+              fi
+              RC_COMMIT=$(git rev-parse --verify "refs/tags/${RC_TAG}^{commit}")
+              if ! git merge-base --is-ancestor "${RC_COMMIT}" origin/main; then
+                echo "ERROR: promoted RC commit ${RC_COMMIT} (${RC_TAG}) is not an ancestor of origin/main." >&2
+                exit 1
+              fi
+              rm -rf "${RUNNER_TEMP}/promoted_rc"
+              git worktree add --detach "${RUNNER_TEMP}/promoted_rc" "${RC_COMMIT}"
+              PROMO_ARGS=(--promoted-from "${RUNNER_TEMP}/promoted_rc" --promoted-from-tag "${RC_TAG}")
+            fi
             python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
               --tag "${TAG}" \
               --ndjson "${RUNNER_TEMP}/sl-ds-py.ndjson" \
               --root . \
               --implementer-signers "${RUNNER_TEMP}/implementer-signers" \
-              --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS"
+              --release-signers "${RUNNER_TEMP}/ALLOWED_SIGNERS" \
+              --require-explicit-signers \
+              ${PROMO_ARGS[@]+"${PROMO_ARGS[@]}"}
+            if [[ -d "${RUNNER_TEMP}/promoted_rc" ]]; then
+              git worktree remove --force "${RUNNER_TEMP}/promoted_rc"
+            fi
           else
             python3 -I "${RUNNER_TEMP}/trusted/tools/verify_rc1_gate.py" \
               --skip-if-draft \

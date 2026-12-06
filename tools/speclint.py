@@ -301,7 +301,7 @@ def execute_traces_and_matrix(
         t1 = vectors["trace-01-mail-offline-revoke.json"]
         v = sv.Tier1Verifier(require_jsonschema=require_jsonschema)
         ch = sv.ChainView(t1["initial_chain_state"])
-        jr = sv.FencedJournal.from_dict(t1["initial_journal_state"])
+        jr = sv.FencedJournal.from_dict(t1["initial_journal_state"], default_chain_scope=(v.pinned_network, v.pinned_genesis))
         exec_cfg = t1["executor_config"]
         alice_man = t1["ledger_state"]["alice_manifest"]["object"]
         host_man = t1["ledger_state"]["host_manifest"]["object"]
@@ -482,7 +482,7 @@ def execute_traces_and_matrix(
         t3 = vectors["trace-03-delegation-pool-single-use.json"]
         v = sv.Tier1Verifier(require_jsonschema=require_jsonschema)
         ch_a = sv.ChainView(t3["initial_chain_state"])
-        jr_a = sv.FencedJournal.from_dict({"journal_id": t3["station_a_journal_id"]})
+        jr_a = sv.FencedJournal.from_dict({"journal_id": t3["station_a_journal_id"]}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
         exec_a = t3["station_a_config"]
         c1t = t3["child_1_trace"]
         bundle_c1 = {"grants": [t3["parent_grant"]["object"], t3["child_1_single_use"]["object"]]}
@@ -503,7 +503,7 @@ def execute_traces_and_matrix(
 
         # Step B: crash-in-effect-window (4 dual-account reservations) + witness-verified replay_persisted_entries restart!
         err_b3 = len(errors)
-        jr_crash = sv.FencedJournal.from_dict({"journal_id": t3["station_a_crash_journal_id"]})
+        jr_crash = sv.FencedJournal.from_dict({"journal_id": t3["station_a_crash_journal_id"]}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
         rb1 = v.verify_invocation(inv1, bundle_c1, ch_a, jr_crash, exec_a, use_txid=use_txid, simulate_crash_before_settlement=True, actual_quota_usage=actual_usage, raw_input_bytes=raw_inp_c1)
         jr_restarted = sv.FencedJournal.replay_persisted_entries(
             t3["station_a_crash_journal_id"],
@@ -587,7 +587,7 @@ def execute_traces_and_matrix(
         err_b3 = len(errors)
         rb_case = t3["atomic_quota_rollback"]
         raw_inp_rb = bytes.fromhex(rb_case["raw_input_hex"]) if "raw_input_hex" in rb_case else None
-        jr_rb = sv.FencedJournal.from_dict({"journal_id": t3["station_a_rollback_journal_id"]})
+        jr_rb = sv.FencedJournal.from_dict({"journal_id": t3["station_a_rollback_journal_id"]}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
         r_rb = v.verify_invocation(
             rb_case["invocation"]["object"],
             {"grants": [t3["parent_grant"]["object"], rb_case["grant"]["object"]]},
@@ -610,7 +610,7 @@ def execute_traces_and_matrix(
         c2 = t3["child_2_issuer_revocation"]
         raw_inp_c2 = bytes.fromhex(c2["raw_input_hex"]) if "raw_input_hex" in c2 else None
         ch_b = sv.ChainView(t3["initial_chain_state"])
-        jr_b = sv.FencedJournal.from_dict({"journal_id": t3["station_b_journal_id"]})
+        jr_b = sv.FencedJournal.from_dict({"journal_id": t3["station_b_journal_id"]}, default_chain_scope=(v.pinned_network, v.pinned_genesis))
         bundle_c2 = {"grants": [t3["parent_grant"]["object"], c2["grant"]["object"]]}
         err_b3a = len(errors)
         r2a = v.verify_invocation(c2["first_invocation"]["object"], bundle_c2, ch_b, jr_b, t3["station_b_config"], raw_input_bytes=raw_inp_c2)
@@ -636,7 +636,7 @@ def execute_traces_and_matrix(
             require_jsonschema=require_jsonschema,
         )
         ch = sv.ChainView(t4["initial_chain_state"])
-        jr = sv.FencedJournal.from_dict(t4["initial_journal_state"])
+        jr = sv.FencedJournal.from_dict(t4["initial_journal_state"], default_chain_scope=(v.pinned_network, v.pinned_genesis))
         exec_cfg = t4["executor_config"]
         raw_msg = t4["raw_message_utf8"].encode("utf-8")
         origin_bundle = {
@@ -1558,6 +1558,8 @@ def verify_jsonschema(
                             validated += 1
                 if exp_r.startswith("WIRE_") and exp_r not in ("WIRE_SIGNATURE", "WIRE_KEY"):
                     continue
+                if case.get("runner") == "replay_journal_tamper" and exp_r == "JOURNAL_LOST":
+                    continue
                 typed_objs = []
                 _collect_typed_objects(case["inputs"], reg_types, typed_objs, f"security[{case['id']}]")
                 for sref, inst, hint in typed_objs:
@@ -2187,17 +2189,17 @@ def main() -> int:
         ctx: str,
         *,
         is_positive: bool,
-        allow_bad_blocks: bool = False,
-        allow_bad_prevout: bool = False,
         allow_malformed: bool = False,
         bundle_ctx: dict[str, Any] | None = None,
-        expected_refusal: str | None = None,
+        extra_contract_assents: list[tuple[str, dict[str, Any], list[dict[str, Any]]]] | None = None,
     ) -> None:
+        if is_positive and allow_malformed:
+            errors.append(f"D23-FIX-10 physical consistency ({ctx}): allow_malformed_chain=true is strictly forbidden on positive cases")
         blocks = ch_d.get("blocks")
         th = ch_d.get("tip_hash")
         th_h = ch_d.get("tip_height")
         valid_tip_h = isinstance(th_h, int) and not isinstance(th_h, bool)
-        if not allow_bad_blocks and not allow_malformed and isinstance(blocks, dict):
+        if not allow_malformed and isinstance(blocks, dict):
             vals = list(blocks.values())
             if len(set(vals)) != len(vals):
                 errors.append(f"D22-FIX-18 physical consistency ({ctx}): blocks maps two distinct hashes to the same height")
@@ -2207,9 +2209,11 @@ def main() -> int:
                 for b_hk, b_hv in blocks.items():
                     if isinstance(b_hv, int) and not isinstance(b_hv, bool) and b_hv > th_h:
                         errors.append(f"D22-FIX-18 physical consistency ({ctx}): future active block {str(b_hk)[:12]} at h={b_hv} > tip_height={th_h}")
-        if not allow_bad_blocks and not allow_malformed and valid_tip_h and isinstance(th, str):
+        if not allow_malformed and valid_tip_h and isinstance(th, str):
             ob = ch_d.get("observation_bracket")
-            if isinstance(ob, dict) and (is_positive or ob.get("consistent") is True):
+            if isinstance(ob, dict):
+                if ob.get("consistent") is False:
+                    errors.append(f"D23-FIX-10 physical consistency ({ctx}): observation_bracket.consistent=false without allow_malformed_chain=true")
                 for bk_k in ("start", "end"):
                     ep_b = ob.get(bk_k)
                     if isinstance(ep_b, dict):
@@ -2218,18 +2222,25 @@ def main() -> int:
                                 f"D22-FIX-18 physical consistency ({ctx}): observation_bracket.{bk_k}="
                                 f"({ep_b.get('height')},{str(ep_b.get('hash'))[:12]}) != tip=({th_h},{th[:12]})"
                             )
+            rbt = ch_d.get("rebracket_tip")
+            if isinstance(rbt, dict):
+                if rbt.get("height") != th_h or rbt.get("hash") != th:
+                    errors.append(
+                        f"D23-FIX-10 physical consistency ({ctx}): rebracket_tip="
+                        f"({rbt.get('height')},{str(rbt.get('hash'))[:12]}) != tip=({th_h},{th[:12]})"
+                    )
         txs = ch_d.get("txs")
         if not isinstance(txs, dict):
             return
-        # Track physical-chain invariants across positive fixtures:
-        #   (1) <=1 confirmed spender per (txid, vout)
+        # Track physical-chain invariants across ALL positive AND non-exempt negative fixtures (D23-FIX-10):
+        #   (1) <=1 confirmed spender per (txid, vout) across txs AND names/name_registrations
         #   (2) funding_h <= spend_h on every confirmed spend (acyclic if equal) & no confirmed spend of mempool parent
-        #   (3) single monotonic MTP(11) per height across tip_median_time_past, block_times, txs, names, name_registrations
-        #   (4) single confirming block (height, hash) per txid, confirmed_height <= tip_height
-        #   (5) single scriptPubKey per outpoint between txs and names/name_registrations
-        #   (6) materialized indexed zero-value outputs[] (no bare opreturn_hex shortcuts)
+        #   (3) single monotonic MTP(11) per height across tip_median_time_past, block_times, txs, names, name_registrations (positives)
+        #   (4) single confirming block (height, hash) per txid, confirmed_height <= tip_height (positives)
+        #   (5) single scriptPubKey per outpoint between txs, opreturns[], and names/name_registrations + zero duplicate registrations
+        #   (6) materialized indexed zero-value outputs[] (no bare opreturn_hex shortcuts on positives)
         #   (7) bidirectional spent_by_txid <-> inputs[] parity + temporal h_spender >= h_output
-        #   (8) name_history <-> txs parity (opreturn_hex, prev_input, linearity, concrete owner_policy)
+        #   (8) name_history <-> txs parity (opreturn_hex, prev_input, linearity, concrete owner_policy, firstupdate_self_funded OP_NAME_NEW)
         confirmed_spenders: dict[tuple[str, int], str] = {}
         same_h_deps: dict[str, set[str]] = {}
         mtp_by_height: dict[int, int] = {}
@@ -2240,7 +2251,7 @@ def main() -> int:
                 if isinstance(hv_bt, int) and not isinstance(hv_bt, bool):
                     try:
                         h_bt_int = int(hk_bt)
-                        if not allow_bad_blocks and valid_tip_h and h_bt_int > th_h:
+                        if not allow_malformed and valid_tip_h and h_bt_int > th_h:
                             errors.append(f"D21-FIX-20 physical consistency ({ctx}): block_times height {h_bt_int} > tip_height={th_h}")
                         mtp_by_height[h_bt_int] = hv_bt
                     except ValueError:
@@ -2248,7 +2259,7 @@ def main() -> int:
         tip_mtp = ch_d.get("tip_median_time_past")
         tip_ht = ch_d.get("tip_header_time")
         bhh_v = ch_d.get("best_header_height")
-        if is_positive and not allow_bad_blocks and valid_tip_h:
+        if is_positive and not allow_malformed and valid_tip_h:
             if isinstance(bhh_v, int) and not isinstance(bhh_v, bool) and bhh_v < th_h:
                 errors.append(f"D21-FIX-20 physical consistency ({ctx}): best_header_height={bhh_v} < tip_height={th_h}")
             if (
@@ -2272,11 +2283,11 @@ def main() -> int:
             if is_positive and "opreturn_hex" in tx_v:
                 errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): positive fixture MUST use indexed outputs[] instead of bare opreturn_hex")
             if is_positive and tx_confirmed:
-                if not allow_bad_blocks and valid_tip_h and tx_h > th_h:
+                if not allow_malformed and valid_tip_h and tx_h > th_h:
                     errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): confirmed_height={tx_h} > tip_height={th_h}")
                 if isinstance(tx_bh, str):
                     tx_block_loc[txid_k] = (tx_h, tx_bh)
-                    if not allow_bad_blocks and isinstance(blocks, dict) and blocks.get(tx_bh) != tx_h:
+                    if not allow_malformed and isinstance(blocks, dict) and blocks.get(tx_bh) != tx_h:
                         errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]}): block_hash not bound to confirmed_height={tx_h} in blocks")
                 tx_bt = tx_v.get("block_time")
                 if isinstance(tx_bt, int) and not isinstance(tx_bt, bool):
@@ -2286,6 +2297,17 @@ def main() -> int:
                     else:
                         mtp_by_height[tx_h] = tx_bt
             outs_m = tx_v.get("outputs") if isinstance(tx_v.get("outputs"), dict) else {}
+            if not allow_malformed and isinstance(tx_v.get("opreturns"), list) and outs_m:
+                for op_it in tx_v["opreturns"]:
+                    if isinstance(op_it, dict) and isinstance(op_it.get("vout"), int) and not isinstance(op_it.get("vout"), bool):
+                        op_vk = str(op_it["vout"])
+                        if op_vk in outs_m and isinstance(outs_m[op_vk], dict):
+                            o_spk = outs_m[op_vk].get("script_pubkey_hex")
+                            i_spk = op_it.get("script_pubkey_hex")
+                            if isinstance(o_spk, str) and isinstance(i_spk, str) and o_spk != i_spk:
+                                errors.append(
+                                    f"D23-FIX-10 physical consistency ({ctx} tx {txid_k[:12]}:{op_vk}): opreturns[] script disagrees with outputs[{op_vk}]"
+                                )
             for vk_o, ov_o in outs_m.items():
                 if not isinstance(ov_o, dict):
                     continue
@@ -2298,28 +2320,27 @@ def main() -> int:
                         except ValueError:
                             pass
                 sp_ref = ov_o.get("spent_by_txid")
-                if not allow_bad_prevout and isinstance(sp_ref, str) and sp_ref in txs and isinstance(txs[sp_ref], dict):
+                if not allow_malformed and isinstance(sp_ref, str) and sp_ref in txs and isinstance(txs[sp_ref], dict):
                     sp_tx = txs[sp_ref]
                     sp_h = sp_tx.get("confirmed_height")
                     if tx_confirmed and isinstance(sp_h, int) and not isinstance(sp_h, bool) and sp_h < tx_h:
                         errors.append(
                             f"D20-FIX-19 physical consistency ({ctx} {txid_k[:12]}:{vk_o}): temporal ORPHAN_SPENT_BY h_spender={sp_h} < h_output={tx_h}"
                         )
-                    if is_positive:
-                        sp_inps = sp_tx.get("inputs")
-                        if isinstance(sp_inps, list) and len(sp_inps) > 0:
-                            try:
-                                vk_int = int(vk_o)
-                            except ValueError:
-                                vk_int = -1
-                            if not any(
-                                isinstance(si, dict) and si.get("prev_txid") == txid_k and si.get("prev_vout") == vk_int
-                                for si in sp_inps
-                            ):
-                                errors.append(
-                                    f"D20-FIX-19 physical consistency ({ctx} {txid_k[:12]}:{vk_o}): spent_by_txid={sp_ref[:12]} has no matching input"
-                                )
-            if not allow_bad_prevout:
+                    sp_inps = sp_tx.get("inputs")
+                    if isinstance(sp_inps, list) and len(sp_inps) > 0:
+                        try:
+                            vk_int = int(vk_o)
+                        except ValueError:
+                            vk_int = -1
+                        if not any(
+                            isinstance(si, dict) and si.get("prev_txid") == txid_k and si.get("prev_vout") == vk_int
+                            for si in sp_inps
+                        ):
+                            errors.append(
+                                f"D23-FIX-10 physical consistency ({ctx} {txid_k[:12]}:{vk_o}): spent_by_txid={sp_ref[:12]} has no matching input"
+                            )
+            if not allow_malformed:
                 for inp_i, inp_v in enumerate(tx_v.get("inputs") or []):
                     if not isinstance(inp_v, dict):
                         continue
@@ -2334,12 +2355,12 @@ def main() -> int:
                             out_spk = p_out_obj.get("script_pubkey_hex")
                             if isinstance(in_spk, str) and isinstance(out_spk, str) and out_spk != in_spk:
                                 errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): prevout_script_pubkey_hex disagrees with funding tx output")
-                            if (is_positive or not allow_malformed) and tx_confirmed and p_out_obj.get("spent_by_txid") != txid_k:
+                            if tx_confirmed and p_out_obj.get("spent_by_txid") != txid_k:
                                 if is_positive or p_out_obj.get("spent_by_txid") is not None:
                                     errors.append(
                                         f"D22-FIX-18 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): consumed output {ptx_id[:12]}:{pv_i} has spent_by_txid={p_out_obj.get('spent_by_txid')!r} != {txid_k[:12]}"
                                     )
-                        if (is_positive or not allow_malformed) and tx_confirmed:
+                        if tx_confirmed:
                             ph = ptx_obj.get("confirmed_height")
                             if ptx_obj.get("in_mempool") is True and not (isinstance(ph, int) and not isinstance(ph, bool)):
                                 errors.append(
@@ -2350,7 +2371,7 @@ def main() -> int:
                                     errors.append(f"D22-FIX-18 physical consistency ({ctx} tx {txid_k[:12]} in[{inp_i}]): future-funded prevout {ptx_id[:12]}:{pv_i} at h={ph} > spend h={tx_h}")
                                 elif ph == tx_h:
                                     same_h_deps.setdefault(txid_k, set()).add(ptx_id)
-                    if (is_positive or not allow_malformed) and tx_confirmed and isinstance(ptx_id, str) and isinstance(pv_i, int) and not isinstance(pv_i, bool):
+                    if tx_confirmed and isinstance(ptx_id, str) and isinstance(pv_i, int) and not isinstance(pv_i, bool):
                         op_key = (ptx_id, pv_i)
                         prior_sp = confirmed_spenders.get(op_key)
                         if prior_sp is not None and prior_sp != txid_k:
@@ -2383,32 +2404,120 @@ def main() -> int:
             for n_tx in sorted(same_h_deps.keys()):
                 if vis_state.get(n_tx, 0) == 0 and _has_cycle(n_tx):
                     errors.append(f"D20-FIX-19 physical consistency ({ctx} tx {n_tx[:12]}): cyclic same-block input dependency")
-        # D22-FIX-18: Enforce zero vout name+OP_RETURN collisions on ALL non-exempt snapshots (positive AND negative)!
+        # D22-FIX-18 / D23-FIX-10: Enforce global name-history physical coherence on ALL non-exempt snapshots (positive AND negative)!
         if not allow_malformed:
-            _nrecs_all: list[dict[str, Any]] = []
+            _nrecs_named: list[tuple[str, dict[str, Any]]] = []
             if isinstance(ch_d.get("names"), dict):
-                _nrecs_all.extend(nr for nr in ch_d["names"].values() if isinstance(nr, dict))
+                _nrecs_named.extend((str(nk), nr) for nk, nr in ch_d["names"].items() if isinstance(nr, dict))
             if isinstance(ch_d.get("name_registrations"), dict):
-                for _lins in ch_d["name_registrations"].values():
+                for _nk_r, _lins in ch_d["name_registrations"].items():
                     if isinstance(_lins, list):
-                        _nrecs_all.extend(nr for nr in _lins if isinstance(nr, dict))
-            for _nr in _nrecs_all:
-                for _u in _nr.get("updates", []):
+                        _nrecs_named.extend((str(_nk_r), nr) for nr in _lins if isinstance(nr, dict))
+            seen_name_outpoints: dict[tuple[str, int], str] = {}
+            for _nm_key, _nr in _nrecs_named:
+                _upds_all = _nr.get("updates", [])
+                _prev_uh_all: int | None = None
+                for _ui_a, _u in enumerate(_upds_all):
                     if not isinstance(_u, dict):
                         continue
                     _utx, _uv, _uspk = _u.get("txid"), _u.get("vout"), _u.get("output_script_hex")
+                    _uh_a = _u.get("confirmed_height")
+                    _uh_ok = isinstance(_uh_a, int) and not isinstance(_uh_a, bool)
+                    # Duplicate distinct-name vout collision check
+                    if _uh_ok and isinstance(_utx, str) and isinstance(_uv, int) and not isinstance(_uv, bool):
+                        _nop = (_utx, _uv)
+                        _prev_nm = seen_name_outpoints.get(_nop)
+                        if _prev_nm is not None and _prev_nm != _nm_key:
+                            errors.append(
+                                f"D23-FIX-10 physical consistency ({ctx} tx {_utx[:12]}:{_uv}): vout collision between names {_prev_nm!r} and {_nm_key!r}"
+                            )
+                        else:
+                            seen_name_outpoints[_nop] = _nm_key
+                    # Name-history chronological parent height check (parent_h <= spender_h)
+                    if _uh_ok:
+                        if _prev_uh_all is not None and _uh_a < _prev_uh_all:
+                            errors.append(
+                                f"D23-FIX-10 physical consistency ({ctx} name {_nm_key} upd[{_ui_a}]): confirmed_height={_uh_a} < prior update height={_prev_uh_all}"
+                            )
+                        _prev_uh_all = _uh_a
+                        _pi_a = _u.get("prev_input")
+                        if isinstance(_pi_a, dict) and isinstance(_pi_a.get("txid"), str) and isinstance(_pi_a.get("vout"), int) and not isinstance(_pi_a.get("vout"), bool):
+                            _pop_a = (_pi_a["txid"], _pi_a["vout"])
+                            _prior_sp_a = confirmed_spenders.get(_pop_a)
+                            if _prior_sp_a is not None and isinstance(_utx, str) and _prior_sp_a != _utx:
+                                errors.append(
+                                    f"D23-FIX-10 physical consistency ({ctx}): confirmed double spend of {_pi_a['txid'][:12]}:{_pi_a['vout']} by {_prior_sp_a[:12]} and {_utx[:12]}"
+                                )
+                            elif isinstance(_utx, str):
+                                confirmed_spenders[_pop_a] = _utx
+                            _ptx_a = txs.get(_pi_a["txid"])
+                            if isinstance(_ptx_a, dict):
+                                _ph_a = _ptx_a.get("confirmed_height")
+                                if isinstance(_ph_a, int) and not isinstance(_ph_a, bool) and _ph_a > _uh_a:
+                                    errors.append(
+                                        f"D23-FIX-10 physical consistency ({ctx} name {_nm_key} upd[{_ui_a}]): prev_input {_pi_a['txid'][:12]} at h={_ph_a} > update h={_uh_a}"
+                                    )
                     if isinstance(_utx, str) and _utx in txs and isinstance(txs[_utx], dict) and isinstance(_uv, int):
                         _t_outs = txs[_utx].get("outputs")
                         if isinstance(_t_outs, dict) and str(_uv) in _t_outs and isinstance(_t_outs[str(_uv)], dict):
                             _tspk = _t_outs[str(_uv)].get("script_pubkey_hex")
                             if isinstance(_tspk, str) and _tspk.startswith("6a"):
                                 errors.append(f"D22-FIX-18 physical consistency ({ctx} tx {_utx[:12]}:{_uv}): name output vout collides with OP_RETURN in txs")
-        # D22-FIX-18: Contract & framework seal MTP <= assent issued_at chronology gate on non-exempt fixtures!
-        if not allow_malformed and isinstance(bundle_ctx, dict) and expected_refusal not in ("CONTRACT_ASSENT_INVALID", "CONTRACT_SEAL_MISSING", "SEAL_UNAVAILABLE"):
-            for _ckey, _akey in (("contract", "contract_assents"), ("framework_contract", "framework_assents")):
-                _cobj = bundle_ctx.get(_ckey)
-                _aobjs = bundle_ctx.get(_akey)
-                if isinstance(_cobj, dict) and isinstance(_cobj.get("seal"), dict) and isinstance(_aobjs, list) and _aobjs:
+                    # D23-FIX-10: firstupdate_self_funded == true MUST have genuine OP_NAME_NEW prevout + exact trailing SPK on ALL positives AND materialized non-exempt negatives!
+                    if _u.get("op") == "NAME_FIRSTUPDATE" and _u.get("firstupdate_self_funded") is True and (is_positive or (isinstance(_utx, str) and _utx in txs and isinstance(txs[_utx], dict))):
+                        has_nn_inp = False
+                        nn_spk_match = False
+                        fu_trail_spk: str | None = None
+                        if isinstance(_uspk, str):
+                            try:
+                                _p_fu = sl.parse_name_output_raw(bytes.fromhex(_uspk))
+                                if _p_fu is not None:
+                                    fu_trail_spk = _p_fu.get("trailing_script_pubkey")
+                            except ValueError:
+                                pass
+                        if isinstance(_utx, str) and _utx in txs and isinstance(txs[_utx], dict):
+                            for ti_fu in txs[_utx].get("inputs") or []:
+                                if not isinstance(ti_fu, dict):
+                                    continue
+                                pspk_fu = ti_fu.get("prevout_script_pubkey_hex")
+                                if not isinstance(pspk_fu, str):
+                                    ptx_fu = ti_fu.get("prev_txid")
+                                    pv_fu = ti_fu.get("prev_vout")
+                                    if isinstance(ptx_fu, str) and ptx_fu in txs and isinstance(txs[ptx_fu], dict):
+                                        pouts_fu = txs[ptx_fu].get("outputs")
+                                        if isinstance(pouts_fu, dict) and str(pv_fu) in pouts_fu and isinstance(pouts_fu[str(pv_fu)], dict):
+                                            pspk_fu = pouts_fu[str(pv_fu)].get("script_pubkey_hex")
+                                if isinstance(pspk_fu, str):
+                                    try:
+                                        p_nn = sl.parse_name_output_raw(bytes.fromhex(pspk_fu))
+                                        if p_nn is not None and p_nn.get("op") == "NAME_NEW":
+                                            has_nn_inp = True
+                                            if fu_trail_spk is None or p_nn.get("trailing_script_pubkey") == fu_trail_spk:
+                                                nn_spk_match = True
+                                            break
+                                    except ValueError:
+                                        pass
+                        if not has_nn_inp:
+                            errors.append(
+                                f"D23-FIX-10 physical consistency ({ctx} name tx {str(_utx)[:12]}): firstupdate_self_funded=true missing spent OP_NAME_NEW input"
+                            )
+                        elif not nn_spk_match:
+                            errors.append(
+                                f"D23-FIX-10 physical consistency ({ctx} name tx {str(_utx)[:12]}): firstupdate_self_funded=true OP_NAME_NEW trailing SPK != NAME_FIRSTUPDATE trailing SPK"
+                            )
+        # D22-FIX-18 / D23-FIX-10: Contract & framework seal MTP <= assent issued_at chronology gate on ALL non-exempt fixtures (bundle AND top-level assent/contract_assents)!
+        if not allow_malformed:
+            _ca_pairs: list[tuple[str, dict[str, Any], list[dict[str, Any]]]] = []
+            if isinstance(bundle_ctx, dict):
+                for _ckey, _akey in (("contract", "contract_assents"), ("framework_contract", "framework_assents")):
+                    _cobj = bundle_ctx.get(_ckey)
+                    _aobjs = bundle_ctx.get(_akey)
+                    if isinstance(_cobj, dict) and isinstance(_aobjs, list) and _aobjs:
+                        _ca_pairs.append((_ckey, _cobj, _aobjs))
+            if extra_contract_assents:
+                _ca_pairs.extend(extra_contract_assents)
+            for _ckey, _cobj, _aobjs in _ca_pairs:
+                if isinstance(_cobj.get("seal"), dict):
                     _stxid = _cobj["seal"].get("txid")
                     _stx = txs.get(_stxid) if isinstance(_stxid, str) else None
                     if isinstance(_stx, dict) and isinstance(_stx.get("block_time"), int) and not isinstance(_stx.get("block_time"), bool):
@@ -2418,7 +2527,7 @@ def main() -> int:
                                 _iat_a = _ae["payload"].get("issued_at")
                                 if isinstance(_iat_a, int) and not isinstance(_iat_a, bool) and _sbt > _iat_a:
                                     errors.append(
-                                        f"D22-FIX-18 physical consistency ({ctx} {_ckey}): seal MTP {_sbt} > assent issued_at {_iat_a}"
+                                        f"D23-FIX-10 physical consistency ({ctx} {_ckey}): seal MTP {_sbt} > assent issued_at {_iat_a}"
                                     )
         # Cross-check names & name_registrations against txs & blocks & block_times on positive snapshots
         if is_positive:
@@ -2441,7 +2550,7 @@ def main() -> int:
                     ubt = u.get("block_time")
                     uspk = u.get("output_script_hex")
                     if isinstance(uh, int) and not isinstance(uh, bool):
-                        if not allow_bad_blocks and valid_tip_h and uh > th_h:
+                        if not allow_malformed and valid_tip_h and uh > th_h:
                             errors.append(f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): confirmed_height={uh} > tip_height={th_h}")
                         if isinstance(ubt, int) and not isinstance(ubt, bool):
                             prev_bt = mtp_by_height.get(uh)
@@ -2473,7 +2582,7 @@ def main() -> int:
                                     f"D20-FIX-19 physical consistency ({ctx} name tx {utx[:12]}): name_history opreturn_hex missing indexed value_sat=0 output in txs"
                                 )
                         u_pi = u.get("prev_input")
-                        if not allow_bad_prevout and isinstance(u_pi, dict) and isinstance(u_pi.get("txid"), str) and isinstance(u_pi.get("vout"), int):
+                        if not allow_malformed and isinstance(u_pi, dict) and isinstance(u_pi.get("txid"), str) and isinstance(u_pi.get("vout"), int):
                             t_inps = t_obj.get("inputs")
                             if isinstance(t_inps, list) and len(t_inps) > 0:
                                 if not any(
@@ -2488,7 +2597,7 @@ def main() -> int:
                             f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): name_history opreturn_hex lacks materialized tx in txs"
                         )
                     # Name-coin linearity across consecutive confirmed NAME_UPDATE entries
-                    if u_idx >= 1 and not allow_bad_prevout and u.get("op") == "NAME_UPDATE":
+                    if u_idx >= 1 and not allow_malformed and u.get("op") == "NAME_UPDATE":
                         u_prev = upds_nr[u_idx - 1]
                         u_pi_l = u.get("prev_input")
                         if isinstance(u_prev, dict) and isinstance(u_pi_l, dict):
@@ -2496,48 +2605,6 @@ def main() -> int:
                                 errors.append(
                                     f"D20-FIX-19 physical consistency ({ctx} name tx {str(utx)[:12]}): broken name-coin linearity prev_input=({str(u_pi_l.get('txid'))[:12]}:{u_pi_l.get('vout')}) != prior=({str(u_prev.get('txid'))[:12]}:{u_prev.get('vout')})"
                                 )
-                    # D21-FIX-20 / D22-FIX-18: Genuine spent OP_NAME_NEW input AND exact trailing SPK parity on positive firstupdate_self_funded=true!
-                    if u.get("op") == "NAME_FIRSTUPDATE" and u.get("firstupdate_self_funded") is True and not allow_bad_prevout:
-                        has_nn_inp = False
-                        nn_spk_match = False
-                        fu_trail_spk: str | None = None
-                        if isinstance(uspk, str):
-                            try:
-                                _p_fu = sl.parse_name_output_raw(bytes.fromhex(uspk))
-                                if _p_fu is not None:
-                                    fu_trail_spk = _p_fu.get("trailing_script_pubkey")
-                            except ValueError:
-                                pass
-                        if isinstance(utx, str) and utx in txs and isinstance(txs[utx], dict):
-                            for ti_fu in txs[utx].get("inputs") or []:
-                                if not isinstance(ti_fu, dict):
-                                    continue
-                                pspk_fu = ti_fu.get("prevout_script_pubkey_hex")
-                                if not isinstance(pspk_fu, str):
-                                    ptx_fu = ti_fu.get("prev_txid")
-                                    pv_fu = ti_fu.get("prev_vout")
-                                    if isinstance(ptx_fu, str) and ptx_fu in txs and isinstance(txs[ptx_fu], dict):
-                                        pouts_fu = txs[ptx_fu].get("outputs")
-                                        if isinstance(pouts_fu, dict) and str(pv_fu) in pouts_fu and isinstance(pouts_fu[str(pv_fu)], dict):
-                                            pspk_fu = pouts_fu[str(pv_fu)].get("script_pubkey_hex")
-                                if isinstance(pspk_fu, str):
-                                    try:
-                                        p_nn = sl.parse_name_output_raw(bytes.fromhex(pspk_fu))
-                                        if p_nn is not None and p_nn.get("op") == "NAME_NEW":
-                                            has_nn_inp = True
-                                            if fu_trail_spk is None or p_nn.get("trailing_script_pubkey") == fu_trail_spk:
-                                                nn_spk_match = True
-                                            break
-                                    except ValueError:
-                                        pass
-                        if not has_nn_inp:
-                            errors.append(
-                                f"D21-FIX-20 physical consistency ({ctx} name tx {str(utx)[:12]}): positive firstupdate_self_funded=true missing spent OP_NAME_NEW input"
-                            )
-                        elif not nn_spk_match:
-                            errors.append(
-                                f"D22-FIX-18 physical consistency ({ctx} name tx {str(utx)[:12]}): positive firstupdate_self_funded=true OP_NAME_NEW trailing SPK != NAME_FIRSTUPDATE trailing SPK"
-                            )
                     # Concrete owner_policy <-> trailing scriptPubKey parity
                     u_pol = u.get("owner_policy")
                     if isinstance(u_pol, dict) and u_pol.get("kind") not in (None, "unknown_unspent_spk", "unsupported_script") and isinstance(uspk, str):
@@ -2564,7 +2631,7 @@ def main() -> int:
                             )
                             _mtp_err_hit = True
                             break
-                        if not allow_bad_blocks:
+                        if not allow_malformed:
                             min_dt = (h_hi - h_lo) // 6
                             if mtp_by_height[h_hi] - mtp_by_height[h_lo] < min_dt:
                                 errors.append(
@@ -2610,58 +2677,57 @@ def main() -> int:
     if "security-conformance.json" in vectors:
         for sc_i in vectors["security-conformance.json"].get("cases", []):
             cid_i = sc_i.get("id", "?")
-            run_i = sc_i.get("runner", "")
             ev_i = str(sc_i.get("expected_verdict") or "")
-            er_i = str(sc_i.get("expected_refusal") or "")
             is_pos_i = ev_i.startswith("ADMIT") or ev_i == "UNCERTAIN"
             allow_mal_i = bool(sc_i.get("allow_malformed_chain", False))
-            bad_blk_ok = (run_i == "chain_obs" and not is_pos_i) or er_i in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")
-            bad_prev_ok = er_i in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")
             inp_i = sc_i.get("inputs", {})
             b_ctx_i = inp_i.get("bundle") if isinstance(inp_i.get("bundle"), dict) else None
+            extra_ca_i: list[tuple[str, dict[str, Any], list[dict[str, Any]]]] = []
+            if isinstance(inp_i.get("contract"), dict):
+                if isinstance(inp_i.get("assent"), dict):
+                    extra_ca_i.append(("contract", inp_i["contract"], [inp_i["assent"]]))
+                elif isinstance(inp_i.get("assents"), list):
+                    extra_ca_i.append(("contract", inp_i["contract"], [a for a in inp_i["assents"] if isinstance(a, dict)]))
             if isinstance(inp_i.get("chain"), dict):
                 _audit_chainview_integrity(
                     inp_i["chain"],
                     f"sec[{cid_i}]",
                     is_positive=is_pos_i,
-                    allow_bad_blocks=bad_blk_ok,
-                    allow_bad_prevout=bad_prev_ok,
                     allow_malformed=allow_mal_i,
                     bundle_ctx=b_ctx_i,
-                    expected_refusal=er_i or None,
+                    extra_contract_assents=extra_ca_i or None,
                 )
             for lk_i in ("steps", "pre_restart_steps", "post_restart_steps"):
                 for st_idx_i, st_i in enumerate(inp_i.get(lk_i, []) if isinstance(inp_i.get(lk_i), list) else []):
                     if isinstance(st_i, dict) and isinstance(st_i.get("chain"), dict):
                         _stv_i = str(st_i.get("want_verdict") or "ADMIT")
                         st_pos = is_pos_i and (_stv_i.startswith("ADMIT") or _stv_i == "UNCERTAIN")
-                        st_er = str(st_i.get("want_refusal") or "")
                         _audit_chainview_integrity(
                             st_i["chain"],
                             f"sec[{cid_i}].{lk_i}[{st_idx_i}]",
                             is_positive=st_pos,
-                            allow_bad_blocks=bad_blk_ok or st_er in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR"),
-                            allow_bad_prevout=bad_prev_ok or st_er in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE"),
                             allow_malformed=allow_mal_i,
                             bundle_ctx=(st_i.get("bundle") if isinstance(st_i.get("bundle"), dict) else b_ctx_i),
-                            expected_refusal=st_er or None,
                         )
     if "refusal-coverage-matrix.json" in vectors:
         for mc_i in vectors["refusal-coverage-matrix.json"].get("cases", []):
-            run_m = mc_i.get("runner", "")
             code_m = mc_i.get("code", "?")
             inp_m = mc_i.get("inputs", {})
             allow_mal_m = bool(mc_i.get("allow_malformed_chain", False))
+            extra_ca_m: list[tuple[str, dict[str, Any], list[dict[str, Any]]]] = []
+            if isinstance(inp_m.get("contract"), dict):
+                if isinstance(inp_m.get("assent"), dict):
+                    extra_ca_m.append(("contract", inp_m["contract"], [inp_m["assent"]]))
+                elif isinstance(inp_m.get("assents"), list):
+                    extra_ca_m.append(("contract", inp_m["contract"], [a for a in inp_m["assents"] if isinstance(a, dict)]))
             if isinstance(inp_m.get("chain"), dict):
                 _audit_chainview_integrity(
                     inp_m["chain"],
                     f"matrix[{code_m}]",
                     is_positive=False,
-                    allow_bad_blocks=(run_m == "chain_obs" or code_m in ("CHAIN_OBSERVATION_VOID", "CHAIN_UNHEALTHY", "CHAIN_CLOCK_ERROR")),
-                    allow_bad_prevout=(code_m in ("CHAIN_TX_CONSTRUCTION", "GRANT_ROW_INVALID", "SEAL_UNAVAILABLE")),
                     allow_malformed=allow_mal_m,
                     bundle_ctx=(inp_m.get("bundle") if isinstance(inp_m.get("bundle"), dict) else None),
-                    expected_refusal=code_m,
+                    extra_contract_assents=extra_ca_m or None,
                 )
 
     ndjson_rows: list[dict[str, Any]] | None = [] if not args.fail_fast or args.emit_ndjson else None
@@ -2887,9 +2953,21 @@ def main() -> int:
                                 if s_all_k != md_all_k:
                                     errors.append(f"RUNNERS.md §4 {rname} input keys mismatch vs SecurityCase schema: omitted={sorted(s_all_k - md_all_k)}, phantom={sorted(md_all_k - s_all_k)}")
                         if rname in sch_mat:
-                            _, m_all_k = sch_mat[rname]
+                            m_req_k, m_all_k = sch_mat[rname]
                             if m_all_k - md_all_k:
                                 errors.append(f"RUNNERS.md §4 {rname} omits MatrixCase keys: {sorted(m_all_k - md_all_k)}")
+                            if rname in sch_sec and rname not in ("opreturn_decode", "notary_act"):
+                                _, s_all_k = sch_sec[rname]
+                                if m_all_k != s_all_k:
+                                    errors.append(
+                                        f"runner-contract.schema.json MatrixCase vs SecurityCase key drift on {rname}: "
+                                        f"missing_in_matrix={sorted(s_all_k - m_all_k)}, extra_in_matrix={sorted(m_all_k - s_all_k)}"
+                                    )
+                            elif rname not in sch_sec:
+                                if m_req_k != rb_k:
+                                    errors.append(f"RUNNERS.md §4 {rname} required keys mismatch vs MatrixCase schema: missing={sorted(m_req_k - rb_k)}, extra={sorted(rb_k - m_req_k)}")
+                                if m_all_k != md_all_k:
+                                    errors.append(f"RUNNERS.md §4 {rname} input keys mismatch vs MatrixCase schema: omitted={sorted(m_all_k - md_all_k)}, phantom={sorted(md_all_k - m_all_k)}")
         if js_ok and "runner-contract.schema.json" in schemas:
             from jsonschema import Draft202012Validator
             from referencing import Registry, Resource
@@ -2921,6 +2999,32 @@ def main() -> int:
     elif not (args.fail_fast and errors):
         floor_cfg = load_json(floor_path, errors)
         if isinstance(floor_cfg, dict):
+            # D23-FIX-14 (R22-7 L3): Enforce strict closed top-level + nested schema on conformance/floor.json!
+            _floor_top_keys = {
+                "description",
+                "min_normative_docs",
+                "min_unique_rule_ids",
+                "min_object_types",
+                "min_refusal_codes",
+                "min_schemas",
+                "required_vector_suites",
+                "min_matrix_cases",
+                "min_security_cases",
+                "min_security_refuse_cases",
+                "min_vector_checks",
+                "min_exec_checks",
+                "min_schema_checks",
+                "mutation_min_sites",
+                "mutation_min_kill_pct",
+            }
+            _unk_fl = sorted(set(floor_cfg.keys()) - _floor_top_keys)
+            _mis_fl = sorted(_floor_top_keys - set(floor_cfg.keys()))
+            if _unk_fl:
+                errors.append(f"conformance/floor.json: unknown top-level keys {_unk_fl}")
+            if _mis_fl:
+                errors.append(f"conformance/floor.json: missing required top-level keys {_mis_fl}")
+            if "description" in floor_cfg and (not isinstance(floor_cfg["description"], str) or not floor_cfg["description"].strip()):
+                errors.append("conformance/floor.json: 'description' must be a non-empty string")
             req_suites = floor_cfg.get("required_vector_suites")
             if not isinstance(req_suites, list) or not req_suites or not all(isinstance(s, str) for s in req_suites):
                 errors.append("conformance/floor.json: required_vector_suites must be a non-empty list of strings")
@@ -2966,6 +3070,11 @@ def main() -> int:
             errors.append(f"[--strict] {w}")
         warnings.clear()
 
+    mut_summary = (
+        "verifier meta-mutations skipped (--vectors-only)"
+        if args.vectors_only
+        else f"{mutations_killed}/10 verifier mutations killed"
+    )
     print(
         f"SealLink speclint: {len(normative_files)} normative docs | "
         f"{len(rule_locations)} unique rule IDs | "
@@ -2973,7 +3082,7 @@ def main() -> int:
         f"{len(registered_codes)} refusal codes ({covered_cnt}/{len(registered_codes)} executed) | "
         f"{len(schemas)} schemas (+{len(conformance_schemas)} conformance) | "
         f"{len(vectors)} vector suites ({vector_checks} crypto/logic checks, {exec_checks} live verifier checks, "
-        f"{mutations_killed}/10 verifier mutations killed"
+        f"{mut_summary}"
         + (f", {schema_checks} Draft 2020-12 schema checks)" if js_ok else ")")
         + ndjson_summary
     )

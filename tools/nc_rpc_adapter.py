@@ -1257,6 +1257,9 @@ class ColdNamecoinObserver:
                             stub = funding_prevouts_out.get(prev_txid)
                             if stub is None:
                                 stub = {"in_mempool": prev_txid in mempool_set, "outputs": {}}
+                                ptx_ver = ptx_prev.get("version")
+                                if isinstance(ptx_ver, int) and not isinstance(ptx_ver, bool):
+                                    stub["version"] = int(ptx_ver)
                                 if "blockhash" in ptx_prev:
                                     pact = self._active_confirmed_height(ptx_prev["blockhash"], ptx_prev.get("confirmations"))
                                     if pact is not None:
@@ -2283,28 +2286,14 @@ class ColdNamecoinObserver:
                 )
                 if b2_txd is None or "blockhash" not in b2_txd:
                     return None
-                b2_out = next((o for o in b2_txd.get("vout", []) if int(o.get("n", -1)) == b2_v), None)
-                if b2_out is None:
-                    return None
-                b2_spk_hex = b2_out.get("scriptPubKey", {}).get("hex", "")
-                try:
-                    b2_spk_b = bytes.fromhex(b2_spk_hex)
-                except ValueError:
-                    return None
-                b2_parsed = sl.parse_name_output_raw(b2_spk_b)
-                if b2_parsed is None or b2_parsed.get("op") != "NAME_FIRSTUPDATE":
-                    return None
-                if not _is_sw_v0_hex(b2_parsed.get("trailing_script_pubkey", "")):
-                    return None
-                try:
-                    b2_name_bytes = b2_parsed["name_bytes"]
-                    b2_nm_str = b2_name_bytes.decode("utf-8")
-                except (UnicodeDecodeError, KeyError):
-                    return None
-                if not b2_nm_str or b2_nm_str == src_name:
-                    return None
                 h_13_conf = u_ent.get("confirmed_height")
-                matched_offer_tx: dict[str, Any] | None = None
+                src_nm_bytes = src_name.encode("utf-8")
+
+                # D23-FIX-02 (R22-3 B-01): Inspect non-B_1 confirmed 0x7100 prevouts once; whenever ANY non-B_1 input
+                # spends a matching-SPK output of a foreign-name (!= src_name) 0x7100 tx and b2_txd was already fetched
+                # (proven unconsented or non-NAME_FIRSTUPDATE), materialize collected_txs[b2_tid] = b2_txd so Tier1Verifier
+                # deterministically marks 0x13 inert instead of ORIGIN_STATUS_INCOMPLETE (1 tx, 0 extra name_history calls)!
+                offer_cands: list[tuple[dict[str, Any], dict[str, Any], bytes, str]] = []
                 for vin_c in non_b1_vins:
                     ptx_id = vin_c["txid"]
                     pv = int(vin_c["vout"])
@@ -2318,7 +2307,10 @@ class ColdNamecoinObserver:
                         off_act = self._active_confirmed_height(offer_tx["blockhash"], offer_tx.get("confirmations"))
                         if off_act is None or off_act[0] >= h_13_conf:
                             continue
-                    offer_t_spk: str | None = None
+                    consent_out = next((o for o in offer_tx.get("vout", []) if int(o.get("n", -1)) == pv), None)
+                    c_spk = consent_out.get("scriptPubKey", {}).get("hex", "") if isinstance(consent_out, dict) else ""
+                    if not c_spk:
+                        continue
                     for ov in offer_tx.get("vout", []):
                         ov_hex = ov.get("scriptPubKey", {}).get("hex", "")
                         if not ov_hex:
@@ -2330,21 +2322,50 @@ class ColdNamecoinObserver:
                         if (
                             ov_p is not None
                             and ov_p.get("op") in ("NAME_FIRSTUPDATE", "NAME_UPDATE")
-                            and ov_p.get("name_bytes") == b2_name_bytes
-                            and _is_sw_v0_hex(ov_p.get("trailing_script_pubkey", ""))
+                            and ov_p.get("name_bytes") != src_nm_bytes
+                            and ov_p.get("trailing_script_pubkey") == c_spk
                         ):
-                            offer_t_spk = ov_p["trailing_script_pubkey"]
+                            offer_cands.append((vin_c, offer_tx, ov_p["name_bytes"], c_spk))
                             break
-                    if offer_t_spk is None:
-                        continue
-                    consent_out = next((o for o in offer_tx.get("vout", []) if int(o.get("n", -1)) == pv), None)
-                    if consent_out is None or consent_out.get("scriptPubKey", {}).get("hex", "") != offer_t_spk:
+                if not offer_cands:
+                    return None
+
+                b2_out = next((o for o in b2_txd.get("vout", []) if int(o.get("n", -1)) == b2_v), None)
+                if b2_out is None:
+                    collected_txs[b2_tid] = b2_txd
+                    return None
+                b2_spk_hex = b2_out.get("scriptPubKey", {}).get("hex", "")
+                try:
+                    b2_spk_b = bytes.fromhex(b2_spk_hex)
+                except ValueError:
+                    collected_txs[b2_tid] = b2_txd
+                    return None
+                b2_parsed = sl.parse_name_output_raw(b2_spk_b)
+                if b2_parsed is None or b2_parsed.get("op") != "NAME_FIRSTUPDATE":
+                    collected_txs[b2_tid] = b2_txd
+                    return None
+                if not _is_sw_v0_hex(b2_parsed.get("trailing_script_pubkey", "")):
+                    collected_txs[b2_tid] = b2_txd
+                    return None
+                try:
+                    b2_name_bytes = b2_parsed["name_bytes"]
+                    b2_nm_str = b2_name_bytes.decode("utf-8")
+                except (UnicodeDecodeError, KeyError):
+                    collected_txs[b2_tid] = b2_txd
+                    return None
+                if not b2_nm_str or b2_nm_str == src_name:
+                    collected_txs[b2_tid] = b2_txd
+                    return None
+                matched_offer_tx: dict[str, Any] | None = None
+                for vin_c, offer_tx, off_nm_b, offer_t_spk in offer_cands:
+                    if off_nm_b != b2_name_bytes or not _is_sw_v0_hex(offer_t_spk):
                         continue
                     sh_c = _extract_sighash_bytes(vin_c.get("txinwitness", []), prevout_spk_hex=offer_t_spk)
                     if sh_c and all(b == 0x01 for b in sh_c):
                         matched_offer_tx = offer_tx
                         break
                 if matched_offer_tx is None:
+                    collected_txs[b2_tid] = b2_txd
                     return None
                 collected_txs[b2_tid] = b2_txd
                 collected_txs[matched_offer_tx["txid"]] = matched_offer_tx
@@ -5619,7 +5640,7 @@ def self_test() -> None:
         _tx_b1_nn: _mk_e2e_tx(_tx_b1_nn, 185, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_NEW", _s_b1, hash20=sl.hash160(b"\x02" * 20 + b"id/d22-b1")).hex()}}], 0x7100),
         _tx_b1_fu: _mk_e2e_tx(_tx_b1_fu, 200, [{"txid": _tx_b1_nn, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b1, name=b"id/d22-b1", rand=b"\x02" * 20, value=_v_oid22).hex()}}], 0x7100),
         _tx_b1_u1: _mk_e2e_tx(_tx_b1_u1, 202, [{"txid": _tx_b1_fu, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=_v_oid22).hex()}}], 0x7100),
-        _tx_b1_13: _mk_e2e_tx(_tx_b1_13, 210, [{"txid": _tx_b1_u1, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}, {"txid": _tx_fee, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_fee["pk"]]}], [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, "dd" * 32, b2_reg_txid_hex=_tx_stranger, b2_reg_vout=0, delay_blocks=144).hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=_v_oid22).hex()}}], 0x7100),
+        _tx_b1_13: _mk_e2e_tx(_tx_b1_13, 210, [{"txid": _tx_b1_u1, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}, {"txid": _tx_fee, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_fee["pk"]]}], [{"n": 0, "value_sat": 0, "scriptPubKey": {"hex": sl.encode_opreturn(0x13, "dd" * 32, b2_reg_txid_hex=_tx_stranger, b2_reg_vout=0, delay_blocks=144).hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b1, name=b"id/d22-b1", value=b"{}").hex()}}], 0x7100),
         _tx_b2_nn: _mk_e2e_tx(_tx_b2_nn, 200, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_NEW", _s_b2, hash20=sl.hash160(b"\x03" * 20 + b"id/d22-b2")).hex()}}], 0x7100),
         _tx_b2_fu: _mk_e2e_tx(_tx_b2_fu, 212, [{"txid": _tx_b2_nn, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b2["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b2, name=b"id/d22-b2", rand=b"\x03" * 20, value=_v_oid22).hex()}}], 0x7100),
         _tx_b2_u1: _mk_e2e_tx(_tx_b2_u1, 385, [{"txid": _tx_b2_fu, "vout": 0, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b2["pk"]]}], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_UPDATE", _s_b2, name=b"id/d22-b2", value=_v_oid22).hex()}}], 0x7100),
@@ -5655,7 +5676,7 @@ def self_test() -> None:
         if m == "getblockchaininfo":
             return {"chain": "regtest", "blocks": _tip22, "headers": _tip22, "bestblockhash": _bh22(_tip22), "initialblockdownload": False, "mediantime": _now22 - 600, "time": _now22}
         if m == "getindexinfo":
-            return {"txindex": {"synced": True}}
+            return {"txindex": {"synced": True, "best_block_height": _tip22}}
         if m == "getrawmempool":
             return []
         if m == "getblockhash":
@@ -5690,10 +5711,57 @@ def self_test() -> None:
     _st22, _err22 = _v22_e2e.verify_origin_and_status(_ob22, _CV22(_cv22_raw))
     assert _err22 is None and _st22 is not None and _st22["binding"]["name"] == "id/d22-b2" and _st22["binding"]["seq"] == 2, (_st22, _err22)
 
+    # 33. D23-FIX-02 (R22-3 B-01): End-to-end regressions for self_change, self_change_coinbase, & thief_decoy (kills L2361 or->and!)
+    _sk_dc = sl.deterministic_privkey("d23-e2e-decoy")
+    _p_dc = {"kind": "key", "pk": sl.compressed_pubkey(_sk_dc)}
+    _s_dc = sl.compile_script_policy(_p_dc)[0]
+    _tx_dc_fu = hashlib.sha256(b"d23-e2e-decoy-fu").hexdigest()
+    _tx_str_fu = hashlib.sha256(b"d23-e2e-stranger-fu").hexdigest()
+    for _b01_mode in ("self_change", "self_change_coinbase", "thief_decoy"):
+        _txs23 = copy.deepcopy(_e2e_txs)
+        _txs23[_tx_b1_u1]["vout"].append({"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": _s_b1.hex()}})
+        _extra_b01_nh: dict[str, list[dict[str, Any]]] = {}
+        if _b01_mode == "self_change":
+            _txs23[_tx_b1_13]["vin"][1] = {"txid": _tx_b1_u1, "vout": 1, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}
+            _target_b2_23 = _tx_stranger
+        elif _b01_mode == "self_change_coinbase":
+            _txs23[_tx_b1_13]["vin"][1] = {"txid": _tx_b1_u1, "vout": 1, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_b1["pk"]]}
+            _target_b2_23 = _tx_cb
+            _txs23[_tx_b1_13]["vout"][0]["scriptPubKey"]["hex"] = sl.encode_opreturn(0x13, "dd" * 32, b2_reg_txid_hex=_tx_cb, b2_reg_vout=0, delay_blocks=144).hex()
+        else:
+            _txs23[_tx_dc_fu] = _mk_e2e_tx(_tx_dc_fu, 203, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_dc, name=b"id/d23-decoy", rand=b"\x07" * 20, value=b"{}").hex()}}, {"n": 1, "value_sat": 1000, "scriptPubKey": {"hex": _s_dc.hex()}}], 0x7100)
+            _txs23[_tx_str_fu] = _mk_e2e_tx(_tx_str_fu, 203, [], [{"n": 0, "value_sat": 1000, "scriptPubKey": {"hex": sl.encode_name_output("NAME_FIRSTUPDATE", _s_b2, name=b"id/d23-stranger", rand=b"\x08" * 20, value=b"{}").hex()}}], 0x7100)
+            _txs23[_tx_b1_13]["vin"][1] = {"txid": _tx_dc_fu, "vout": 1, "scriptSig": {"hex": ""}, "txinwitness": [fake_sig, _p_dc["pk"]]}
+            _txs23[_tx_b1_13]["vout"][0]["scriptPubKey"]["hex"] = sl.encode_opreturn(0x13, "dd" * 32, b2_reg_txid_hex=_tx_str_fu, b2_reg_vout=0, delay_blocks=144).hex()
+            _target_b2_23 = _tx_str_fu
+            _extra_b01_nh["id/d23-stranger"] = [{"txid": _tx_str_fu, "vout": 0, "height": 203}]
+        _nh_calls_23: list[str] = []
+        def _mr_b01(m: str, *a: Any, _txs_m: dict[str, Any] = _txs23, _enh: dict[str, Any] = _extra_b01_nh, _nhc: list[str] = _nh_calls_23) -> Any:
+            if m == "getblock":
+                _hh = _e2e_bh_to_h[a[0]]
+                _btxs = [td if (len(a) > 1 and a[1] == 2) else t for t, td in _txs_m.items() if td["blockhash"] == a[0]]
+                return {"hash": a[0], "height": _hh, "confirmations": _tip22 - _hh + 1, "time": _now22 - (_tip22 - _hh) * 600, "mediantime": _now22 - (_tip22 - _hh) * 600 - 300, "tx": _btxs}
+            if m == "getrawtransaction":
+                if a[0] in _txs_m:
+                    return _txs_m[a[0]]
+                raise RuntimeError("RPC error -5: No such mempool or blockchain transaction")
+            if m == "name_history":
+                _nhc.append(a[0])
+                if a[0] in _enh:
+                    return _enh[a[0]]
+                return _mr_e2e(m, *a)
+            return _mr_e2e(m, *a)
+        _cv23_raw = ColdNamecoinObserver(_mr_b01, [("peer-a", _mr_b01)], network="regtest", clock_mode="regtest_deterministic", allow_local_clock_for_testing=True).build_chain_view(wire_objects=[_ob22])
+        if _b01_mode == "thief_decoy":
+            assert "id/d23-stranger" not in _nh_calls_23, _nh_calls_23
+            assert _tx_str_fu in _cv23_raw["txs"]
+        _st23, _err23 = _v22_e2e.verify_origin_and_status(_ob22, _CV22(_cv23_raw))
+        assert _err23 is None and _st23 is not None and _st23["binding"]["name"] == "id/d22-b2" and _st23["binding"]["seq"] == 2, (_b01_mode, _st23, _err23)
+
 
 if __name__ == "__main__":
     self_test()
     print(
         "nc_rpc_adapter self_test PASS "
-        "(D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + D21-FIX-08/13/27 + D22-FIX-03/06)"
+        "(D18 + D19 + D20-DEC-4/5/8 + D20-FIX-09 #1..#9 + D21-FIX-08/13/27 + D22-FIX-03/06 + D23-FIX-02)"
     )

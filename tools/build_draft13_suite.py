@@ -927,7 +927,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
     pr_rot1_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot1["tx_hex"]))["txid"]
     pr_rot2_txid = sl.parse_raw_tx(bytes.fromhex(pr_rot2["tx_hex"]))["txid"]
     pr_rot_reg = {"txid": sl.parse_raw_tx(bytes.fromhex(pr_rot1["prevout_tx_hex"]))["txid"], "vout": 0}
-    pr_rot_cur0 = {"entries_seen": 1, "height": 750009, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot_reg["txid"], "vout": 0, "writer_verified": False}
+    pr_rot_cur0 = {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot_reg["txid"], "vout": 0, "writer_verified": False}
     pr_rot1_ntime = struct.unpack_from("<I", hdr_rot1, 68)[0]
     pr_rot1_nbits = struct.unpack_from("<I", hdr_rot1, 72)[0]
     pr_rot1_tc = {
@@ -959,7 +959,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"entries_seen": 3, "height": 750011, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot2_txid, "vout": 0, "writer_verified": True},
+                next_cursor={"custody_broken": False, "entries_seen": 3, "height": 750011, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot2_txid, "vout": 0, "writer_verified": True},
                 has_more=True,
             ),
             "pinned_network": "regtest",
@@ -989,7 +989,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 cursor_txid=pr_rot_reg["txid"],
                 cursor_vout=0,
                 cursor_owner_policy=t2_p1,
-                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
+                next_cursor={"custody_broken": False, "entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": False, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
                 has_more=True,
             ),
             "pinned_network": "regtest",
@@ -1006,7 +1006,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         "tier2_name_history",
         {
             "expect_owner_authored": [True],
-            "expected_cursor": {"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": True, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p2, "registration": pr_rot_reg, "registration_height": 750009, "tip_value_validated": False, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
             "expected_owner_policy": t2_p2,
             "page": _mk_t2_page(
                 "id/t2-p2wsh-rot",
@@ -1175,7 +1175,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 200, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "tip_value_validated": True, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 200, "name": pg_aux16["name"], "owner_policy": t2_p1, "registration": pg_aux16["registration"], "registration_height": 200, "tip_value_validated": True, "txid": _h32("t2-aux16-c"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p1,
             "page": pg_aux16,
             "pinned_network": "regtest",
@@ -1200,7 +1200,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 200, "name": pg_aux_ev["name"], "owner_policy": t2_p1, "registration": pg_aux_ev["registration"], "registration_height": 200, "tip_value_validated": True, "txid": _h32("t2-aux-ev-c"), "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 200, "name": pg_aux_ev["name"], "owner_policy": t2_p1, "registration": pg_aux_ev["registration"], "registration_height": 200, "tip_value_validated": True, "txid": _h32("t2-aux-ev-c"), "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p1,
             "page": pg_aux_ev,
             "pinned_network": "regtest",
@@ -2955,7 +2955,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
         ["SL-ARTF-006"],
         "tier2_name_history",
         {
-            "expected_cursor": {"entries_seen": 1, "height": 750009, "name": "id/t2-1of2", "owner_policy": t2_p1, "registration": {"txid": pr_1of2_prev_txid, "vout": 0}, "registration_height": 750009, "tip_value_validated": True, "txid": pr_1of2_prev_txid, "vout": 0, "writer_verified": True},
+            "expected_cursor": {"custody_broken": False, "entries_seen": 1, "height": 750009, "name": "id/t2-1of2", "owner_policy": t2_p1, "registration": {"txid": pr_1of2_prev_txid, "vout": 0}, "registration_height": 750009, "tip_value_validated": True, "txid": pr_1of2_prev_txid, "vout": 0, "writer_verified": True},
             "expected_owner_policy": t2_p_1of2,
             "page": _mk_t2_page(
                 "id/t2-1of2", [pr_1of2_a, pr_1of2_b],
@@ -2982,7 +2982,7 @@ def add_draft13_conformance_cases(add: Callable[..., None]) -> None:
                 registration=pr_rot_reg,
                 headers=[{"header_hex": hdr_rot1.hex(), "height": 750010}],
                 has_more=True,
-                next_cursor={"entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750010, "tip_value_validated": True, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
+                next_cursor={"custody_broken": False, "entries_seen": 2, "height": 750010, "name": "id/t2-p2wsh-rot", "owner_policy": t2_p1, "registration": pr_rot_reg, "registration_height": 750010, "tip_value_validated": True, "txid": pr_rot1_txid, "vout": 0, "writer_verified": False},
             ),
             "pinned_network": "regtest",
         },

@@ -955,7 +955,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     bad_tip_txid = sl.parse_raw_tx(bytes.fromhex(pr_bad_tip["tx_hex"]))["txid"]
     bad_tip_reg = {"txid": bad_tip_txid, "vout": 0}
     nc_spoof = {
-        "entries_seen": 1, "height": 1, "name": "id/d21-tvv", "owner_policy": t2_pol,
+        "custody_broken": False, "entries_seen": 1, "height": 1, "name": "id/d21-tvv", "owner_policy": t2_pol,
         "registration": bad_tip_reg, "registration_height": 1,
         "tip_value_validated": True,  # SPOOFED! Tip value is invalid schema '{"link":"bad"}' -> computed tip_value_validated is False!
         "txid": bad_tip_txid, "vout": 0, "writer_verified": True,
@@ -2861,7 +2861,7 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
         "height": 1, "nbits_hex": "207fffff", "recent_11_times": [1296688602, 1795220000],
     }
     cur_p1_ok = {
-        "entries_seen": 1, "height": 1, "name": "id/d21-m7", "owner_policy": t2_pol,
+        "custody_broken": False, "entries_seen": 1, "height": 1, "name": "id/d21-m7", "owner_policy": t2_pol,
         "registration": sw_reg, "registration_height": 1, "tip_value_validated": True,
         "txid": sw_txid, "vout": 0, "writer_verified": True,
     }
@@ -3173,10 +3173,21 @@ def add_draft21_conformance_cases(add: Callable[..., None]) -> None:
     auto_ob = rb_u13["origin_bundle"]
     auto_pins = rb_u13["trusted_origin_issuer_pins"]
     ch_auto_base = copy.deepcopy(rb_u13["chain"])
+    _removed_13_txids = {
+        u["txid"] for u in ch_auto_base["names"][auto_b1_nm]["updates"]
+        if isinstance(u.get("opreturn_hex"), str) and u["opreturn_hex"].startswith("6a")
+    }
     ch_auto_base["names"][auto_b1_nm]["updates"] = [
         u for u in ch_auto_base["names"][auto_b1_nm]["updates"]
-        if not (isinstance(u.get("opreturn_hex"), str) and u["opreturn_hex"].startswith("6a"))
+        if u["txid"] not in _removed_13_txids
     ]
+    for _rtid in _removed_13_txids:
+        ch_auto_base["txs"].pop(_rtid, None)
+    _au_tip_tx = ch_auto_base["txs"].get(ch_auto_base["names"][auto_b1_nm]["updates"][-1]["txid"])
+    if isinstance(_au_tip_tx, dict) and isinstance(_au_tip_tx.get("outputs"), dict):
+        for _ao in _au_tip_tx["outputs"].values():
+            if isinstance(_ao, dict) and _ao.get("spent_by_txid") in _removed_13_txids:
+                _ao.pop("spent_by_txid", None)
     # (6a) L5515 exact expiry gap (uh == prev_h + 36000) -> ORIGIN_BINDING_INVALID (D22-FIX-17: chain from updates[-1] with real NAME_UPDATE script!)
     ch_au_gap = copy.deepcopy(ch_auto_base)
     au_prev = ch_au_gap["names"][auto_b1_nm]["updates"][-1]

@@ -13,13 +13,14 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from typing import Any
 
 import build_refusal_matrix as rm
 import seallink_ref as sl
 import seallink_verifier as sv
 
-VERSION = "1.0.0-draft.22"
+VERSION = "1.0.0-draft.23"
 GENESIS_MAIN = rm.GENESIS_MAIN
 
 
@@ -34,6 +35,23 @@ def _kp(label: str) -> dict[str, Any]:
 
 def _spk_hex(policy: dict[str, Any]) -> str:
     return sl.compile_script_policy(policy)[0].hex()
+
+
+def _sanitize_normative_note(note: str, rules: list[str]) -> str:
+    """D23-FIX-14 (L-13): Strip Python reference line-number artifacts (L1234, kills L...) from portable vector notes."""
+    s = note
+    # Strip trailing/inline parenthetical clauses that exist only to cite Python lines (e.g., "(kills L885/886)", "(L1892)")
+    s = re.sub(r"\s*\((?:kills\s+)?L\d{2,5}(?:[^()]*)\)", "", s)
+    # Strip embedded Python line citations inside multi-part parentheticals (e.g., "(D17-B12 L11828/11829)" -> "(D17-B12)")
+    s = re.sub(r"(?<=\()([^()]*?)\s*(?:,\s*)?(?:kills\s+)?\bL\d{2,5}(?:[/,\-&+\s]+(?:L)?\d{2,5})*(?:\s+(?:or->and|and->or|RR|WC|boundary|pass|wrong-code|x\d+))*\b", r"\1", s)
+    # Strip bare inline "at L1234", "kills L1234", or standalone "L1234/1235" tokens
+    s = re.sub(r"\s*\b(?:at|kills|via)\s+L\d{2,5}(?:[/,\-&+\s]+(?:L)?\d{2,5})*(?:\s+(?:or->and|and->or|RR|WC|boundary|pass|wrong-code|x\d+))*", "", s)
+    s = re.sub(r"\bL\d{3,5}(?:/\d{2,5})?\b", rules[0] if rules else "SPEC", s)
+    # Clean empty parens or double whitespace/punctuation left behind
+    s = re.sub(r"\(\s*[,;:\-/]*\s*\)", f"({rules[0]})" if rules else "", s)
+    s = re.sub(r"\s{2,}", " ", s)
+    s = re.sub(r"\s+([.,;:])", r"\1", s)
+    return s.strip()
 
 
 def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = True) -> tuple[str, str | None]:
@@ -81,9 +99,25 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         allowed_fido2_origins=inp.get("allowed_fido2_origins"),
         expected_rp_id=inp.get("expected_rp_id"),
     )
+    _def_scope = (v.pinned_network, v.pinned_genesis)
+
+    def _from_j(cfg_j: dict[str, Any]) -> sv.FencedJournal:
+        return sv.FencedJournal.from_dict(cfg_j, default_chain_scope=_def_scope)
+
+    def _check_zero_mut(
+        j_obj: sv.FencedJournal | None, b_ent: int, b_cl: int, b_comm: str | None
+    ) -> tuple[str, str] | None:
+        if j_obj is None:
+            return None
+        if inp.get("expect_zero_closures") and len(j_obj.closures) != b_cl:
+            return "REFUSE", f"UNEXPECTED_CLOSURES:{len(j_obj.closures) - b_cl}"
+        if inp.get("expect_zero_writes") and (len(j_obj.entries) != b_ent or j_obj.commitment != b_comm):
+            return "REFUSE", f"UNEXPECTED_WRITES:{len(j_obj.entries) - b_ent}"
+        return None
+
     if runner == "origin_status":
         chain = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if "journal" in inp else None
         st, err = v.verify_origin_and_status(
             inp["origin_bundle"],
             chain,
@@ -123,7 +157,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return ("ADMIT_AUTONOMOUS" if st.get("capacity") == "autonomous" else "ADMIT_WARD"), None
     if runner == "assent":
         chain = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_assent(
             inp["assent"],
             inp["contract"],
@@ -137,10 +172,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             journal=j,
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "invocation":
         chain = sv.ChainView(inp["chain"])
-        journal = sv.FencedJournal.from_dict(inp["journal"])
+        journal = _from_j(inp["journal"])
         if "external_witness" in inp:
             journal.external_witness = copy.deepcopy(inp["external_witness"])
             journal.write_token = inp.get("write_token", 1)
@@ -187,7 +225,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "migration":
         chain = sv.ChainView(inp["chain"]) if inp.get("chain") is not None else None
-        journal = sv.FencedJournal.from_dict(inp["journal"])
+        journal = _from_j(inp["journal"])
         before_n = len(journal.entries)
         res = v.verify_migration(
             inp["migration"],
@@ -207,7 +245,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "owner_command":
         chain = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_owner_command(
             inp["command"],
             inp.get("device_proof"),
@@ -226,6 +265,9 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             paired_statement_device_proof=inp.get("paired_statement_device_proof"),
             expected_config_bytes=(inp["expected_config_bytes"].encode("utf-8") if isinstance(inp.get("expected_config_bytes"), str) else None),
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         if res.verdict == "ADMIT" and "l2_statement" in inp:
             res_st = v.verify_statement(
                 inp["l2_statement"],
@@ -240,11 +282,14 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 expected_rp_id=inp.get("expected_rp_id"),
                 expected_hosts=inp.get("expected_hosts"),
             )
+            zm2 = _check_zero_mut(j, b_ent, b_cl, b_comm)
+            if zm2 is not None:
+                return zm2
             return res_st.verdict, res_st.refusal_code
         return res.verdict, res.refusal_code
     if runner == "federation":
         chain = sv.ChainView(inp["chain"]) if inp.get("chain") is not None else None
-        journal = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        journal = _from_j(inp["journal"]) if "journal" in inp else None
         before_n = len(journal.entries) if journal is not None else 0
         res = v.verify_federation_disclosure(
             inp["policy"],
@@ -260,7 +305,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
     if runner == "credential":
         chain = sv.ChainView(inp["chain"])
         sk = set(inp["supported_kinds"]) if inp.get("supported_kinds") is not None else None
-        journal = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        journal = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(journal.entries), len(journal.closures), journal.commitment) if journal is not None else (0, 0, None)
         res = v.verify_credential(
             inp["credential"],
             inp.get("anchor_txid"),
@@ -277,10 +323,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_log_id=inp.get("expected_log_id"),
             trusted_epoch_anchor=inp.get("trusted_epoch_anchor"),
         )
+        zm = _check_zero_mut(journal, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "issuer_role":
         chain = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if "journal" in inp else None
         err = v.verify_issuer_role_at_height(
             inp["issuer_pin"],
             inp["envelope"],
@@ -296,7 +345,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return ("REFUSE", err) if err else ("ADMIT", None)
     if runner == "sibling_rows_replay":
         chain = sv.ChainView(inp["chain"])
-        journal = sv.FencedJournal.from_dict(inp["journal"])
+        journal = _from_j(inp["journal"])
         for step in inp["steps"]:
             before_n = len(journal.entries)
             res = v.verify_invocation(
@@ -356,7 +405,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
                 return "REFUSE", "WIRE_SIZE"
         return ("ADMIT", None) if ok else ("REFUSE", res)
     if runner == "continuity":
-        journal = sv.FencedJournal.from_dict(inp["journal"])
+        journal = _from_j(inp["journal"])
         err = journal.check_continuity()
         return ("REFUSE", err) if err else ("ADMIT", None)
     if runner == "chain_obs":
@@ -404,7 +453,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             return ("REFUSE", rerr) if rerr else ("ADMIT", None)
         if inp.get("check_manifest"):
             assert nrec is not None
-            journal = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+            journal = _from_j(inp["journal"]) if "journal" in inp else None
             _, merr = v.resolve_manifest(
                 inp["name"], nrec, inp.get("manifests", {}), chain, journal, record_head=inp.get("record_head", True)
             )
@@ -412,7 +461,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return "ADMIT", None
     if runner == "auth_challenge":
         chain = sv.ChainView(inp["chain"])
-        journal = None if ("journal" in inp and inp["journal"] is None) else sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("ac-j")}))
+        journal = None if ("journal" in inp and inp["journal"] is None) else _from_j(inp.get("journal", {"journal_id": _h32("ac-j")}))
+        b_ent, b_cl, b_comm = (len(journal.entries), len(journal.closures), journal.commitment) if journal is not None else (0, 0, None)
         res = v.verify_auth_challenge(
             inp["challenge"],
             chain,
@@ -428,13 +478,17 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundle=inp.get("origin_bundle"),
             account_upgraded=bool(inp.get("account_upgraded", False)) or bool(inp.get("upgraded_accounts")),
         )
+        zm = _check_zero_mut(journal, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         if res.verdict == "ADMIT" and "expect_registration" in inp:
             if res.details.get("registration") != inp["expect_registration"]:
                 return "REFUSE", f"AUTH_REG_MISMATCH:{res.details.get('registration')}"
         return res.verdict, res.refusal_code
     if runner == "contract_assents":
         chain = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_contract_assents(
             inp["contract"],
             inp["assents"],
@@ -447,10 +501,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             assent_anchors=inp.get("assent_anchors"),
             journal=j,
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "bearer_session":
         chain = sv.ChainView(inp["chain"])
-        journal = sv.FencedJournal.from_dict(inp["journal"])
+        journal = _from_j(inp["journal"])
         before_n = len(journal.entries)
         res = v.verify_bearer_session(
             inp["token"],
@@ -570,7 +627,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return "ADMIT", None
     if runner == "auth_upgrade":
         ch = sv.ChainView(inp["chain"])
-        j = None if ("journal" in inp and inp["journal"] is None) else sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("au-j")}))
+        j = None if ("journal" in inp and inp["journal"] is None) else _from_j(inp.get("journal", {"journal_id": _h32("au-j")}))
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_auth_upgrade(
             inp["upgrade"],
             inp["expected_service_id"],
@@ -588,10 +646,14 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_channel_binding=inp.get("expected_channel_binding"),
             origin_bundle=inp.get("origin_bundle"),
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "notary_act":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_notary_act(
             inp["notary"],
             inp.get("anchor_txid"),
@@ -610,10 +672,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "log_checkpoint":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if "journal" in inp else None
         before_n = len(j.entries) if j is not None else 0
         before_cl = len(j.closures) if j is not None else 0
         res = v.verify_log_checkpoint(
@@ -677,7 +742,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "log_fraud":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if "journal" in inp else None
         before_cl = len(j.closures) if j is not None else 0
         before_ent = len(j.entries) if j is not None else 0
         res = v.verify_log_fraud(
@@ -703,7 +768,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "release":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_release(
             inp["release"],
             ch,
@@ -717,10 +783,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundle=inp.get("origin_bundle"),
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "artifact_ticket":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if "journal" in inp else None
         before_n = len(j.entries) if j is not None else 0
         res = v.verify_artifact_ticket(
             inp["ticket"],
@@ -746,6 +815,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             minimum_chainwork=int(inp.get("minimum_chainwork", 0)),
             allow_unresolved_voluntary_rebind=inp.get("allow_unresolved_voluntary_rebind", False),
             require_writer=inp.get("require_writer", False),
+            require_custody_chain=inp.get("require_custody_chain", False),
         )
         if res.verdict == "ADMIT":
             if "expect_entries_seen" in inp and res.details.get("entries_seen") != int(inp["expect_entries_seen"]):
@@ -789,7 +859,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "termination":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_termination(
             inp["termination"],
             inp["contract"],
@@ -799,10 +870,14 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             journal=j,
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "set_entry":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         res = v.verify_set_entry(
             inp.get("entry_proof"),
             inp["set_kind"],
@@ -817,10 +892,13 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             origin_bundles_by_oid=inp.get("origin_bundles_by_oid"),
             required_depth=inp.get("required_depth"),
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "cert_entry_proof":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if "journal" in inp else None
         p_bytes = bytes.fromhex(inp["private_body_hex"]) if "private_body_hex" in inp else None
         res = v.verify_cert_entry_proof(
             inp.get("cert_proof"),
@@ -840,7 +918,7 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "member_entry_proof":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if "journal" in inp else None
         res = v.verify_member_entry_proof(
             inp.get("member_proof"),
             inp["member_pin"],
@@ -858,7 +936,8 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
         return res.verdict, res.refusal_code
     if runner == "statement":
         ch = sv.ChainView(inp["chain"])
-        j = sv.FencedJournal.from_dict(inp["journal"]) if "journal" in inp else None
+        j = _from_j(inp["journal"]) if inp.get("journal") is not None else None
+        b_ent, b_cl, b_comm = (len(j.entries), len(j.closures), j.commitment) if j is not None else (0, 0, None)
         p_bytes = bytes.fromhex(inp["private_body_hex"]) if "private_body_hex" in inp else None
         res = v.verify_statement(
             inp["statement"],
@@ -879,9 +958,12 @@ def execute_security_case(case: dict[str, Any], *, require_jsonschema: bool = Tr
             expected_host_id=inp.get("local_host_id") or inp.get("expected_host_id"),
             pending_override=inp.get("pending_override"),
         )
+        zm = _check_zero_mut(j, b_ent, b_cl, b_comm)
+        if zm is not None:
+            return zm
         return res.verdict, res.refusal_code
     if runner == "session_lifecycle":
-        j = sv.FencedJournal.from_dict(inp.get("journal", {"journal_id": _h32("sl-j")}))
+        j = _from_j(inp.get("journal", {"journal_id": _h32("sl-j")}))
         captured_token: str | None = None
         for step in inp["steps"]:
             op_kind = step["kind"]
@@ -1588,7 +1670,7 @@ def build_security_conformance_suite() -> dict[str, Any]:
             "inputs": clean_inputs,
             "expected_verdict": expected_verdict,
             "expected_refusal": expected_refusal,
-            "note": note,
+            "note": _sanitize_normative_note(note, rules),
         }
         if allow_malformed_chain:
             case["allow_malformed_chain"] = True
@@ -2291,6 +2373,8 @@ def build_security_conformance_suite() -> dict[str, Any]:
     bd21.add_draft21_conformance_cases(add)
     import build_draft22_suite as bd22
     bd22.add_draft22_conformance_cases(add)
+    import build_draft23_suite as bd23
+    bd23.add_draft23_conformance_cases(add)
 
     return {
         "suite": "security-conformance",

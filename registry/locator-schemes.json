@@ -1,7 +1,7 @@
 {
   "$comment": "SealLink v1.0 Safe-by-Design Off-Chain Locator URI Scheme Registry (SPEC-00 §5, SPEC-01 §7, SPEC-03 §4). Sole SSOT enforced in Step 9b: forbidden_schemes and malformed allowed_schemes refuse WIRE_STRING; unrecognized future schemes pass wire validation but MUST NEVER be auto-fetched by older verifiers.",
   "protocol": "SealLink",
-  "version": "1.0.0-draft.22",
+  "version": "1.0.0-draft.23",
   "governance": "Registry Update (SPEC-00 §5)",
   "syntax_invariants": {
     "ascii_printable_only": true,
@@ -26,6 +26,8 @@
     "block_special_use_and_benchmark": ["192.0.0.0/24", "192.88.99.0/24", "198.18.0.0/15", "100::/64", "2001::/23", "2001:2::/48", "2001:10::/28", "2001:20::/28", "2001:30::/28", "5f00::/16"],
     "block_nonpublic_dns_names": ["localhost", "home.arpa"],
     "block_nonpublic_dns_suffixes": [".localhost", ".internal", ".local", ".home.arpa", ".corp", ".lan"],
+    "public_dns_hostname_pattern": "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]([a-z0-9-]{0,61}[a-z0-9])?$",
+    "forbid_trailing_dot_and_noncanonical_ipv4": true,
     "unwrap_ipv4_mapped_ipv6_before_check": true,
     "forbid_ipv6_zone_ids": true,
     "pin_resolved_ip_on_connect": true,
@@ -34,7 +36,7 @@
     "max_redirects": 3,
     "well_known_max_redirects": 0,
     "apply_ssrf_rules_to_relay_service_and_embedded_urls": true,
-    "notes": "Authoritative sole-SSOT SSRF guard (D20-FIX-23) for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, or profile-section locators. Verifiers MUST evaluate ONLY the explicit CIDR tables and DNS suffix lists above (plus IPv4-mapped/SIIT/6to4 IPv6 unwrapping — never language-runtime-dependent ipaddress.is_global heuristics!), resolve DNS, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), reject embedded magnet tr=/ws=/xs=/as=/x.pe=/mt= parameters and '#' fragments on wire (Step 8 WIRE_MEMBER on HttpsUri/RelayUri schema patterns; Step 9b.2 WIRE_STRING on other LocatorUri fields), validate every magnet xt/xt.* parameter, enforce wss:// + SSRF rules on Nostr NIP-19 TLV relay hints and RelayUri fields, enforce public-host SSRF rules on HttpsUri fields, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
+    "notes": "Authoritative sole-SSOT SSRF guard (D20-FIX-23, D23-FIX-07) for any automatic off-chain fetch initiated from untrusted manifest, card, mirror, relay, service.endpoint, or profile-section locators. Every <public-host> MUST be EITHER a strict canonical dotted-decimal IPv4 / bracketed IPv6 literal outside ALL explicit CIDR tables above (plus IPv4-mapped/SIIT/6to4 IPv6 unwrapping — never language-runtime-dependent ipaddress.is_global heuristics!) OR a strict lowercase ASCII RFC-1035 multi-label DNS hostname matching public_dns_hostname_pattern (no trailing '.', at least one internal '.', alphabetic-leading final TLD label, blocking trailing-dot FQDNs like 'localhost.' and octal/hex/decimal/shorthand IPv4 literals like '0177.0.0.1' / '127.1' / '2130706433') outside block_nonpublic_dns_names and block_nonpublic_dns_suffixes. Verifiers MUST resolve DNS, dial the validated IP directly (preventing DNS-rebinding TOCTOU while keeping SNI/Host for TLS), forbid cross-scheme redirects (0 redirects on Channel 2 /.well-known/; <= 3 same-scheme HTTPS redirects elsewhere with per-hop revalidation), reject embedded magnet tr=/ws=/xs=/as=/x.pe=/mt= parameters and '#' fragments on wire (Step 8 WIRE_MEMBER on HttpsUri/RelayUri schema patterns; Step 9b.2 WIRE_STRING on other LocatorUri fields), validate every magnet xt/xt.* parameter, enforce wss:// + SSRF rules on Nostr NIP-19 TLV relay hints and RelayUri fields, enforce public-host SSRF rules on HttpsUri fields, enforce response byte ceilings, and verify SHA-256 content addressing before parsing."
   },
   "allowed_schemes": [
     {

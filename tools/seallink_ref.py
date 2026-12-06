@@ -2682,13 +2682,13 @@ _NAME_DROP_OPS = frozenset({OP_DROP, OP_2DROP, OP_NOP})
 
 
 def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
-    """Binary-safe Namecoin Core nc28.0 exact CNameScript prefix parser (D20-DEC-5, D21-FIX-08, D22-FIX-06).
+    """Binary-safe Namecoin Core nc28.0 exact CNameScript prefix parser (D20-DEC-5, D21-FIX-08, D22-FIX-06, D23-FIX-04).
 
     Accepts exact consensus grammar `<OP_NAME_*> <consensus_push>{N} (OP_DROP | OP_2DROP | OP_NOP)+ <tail>`
     where N = 1 (OP_NAME_NEW), 3 (OP_NAME_FIRSTUPDATE), or 2 (OP_NAME_UPDATE), handles non-UTF-8 values,
     non-minimal pushes (0x00..0x4E, surfaced via `minimal_pushes`), arbitrary consensus drop/nop sequences
-    (requiring at least one OP_DROP/OP_2DROP so P2A/P2TR/bare-multisig stay excluded), legacy P2PKH/P2SH tails,
-    AND consensus-valid empty `<tail>` (`b""`, D22-FIX-06).
+    (including OP_NOP-only separator runs standard on nc28.0, while P2A/P2TR/bare-multisig stay excluded
+    because they carry zero separator opcodes), legacy P2PKH/P2SH tails, AND consensus-valid empty `<tail>` (`b""`).
     """
     if not script:
         return None
@@ -2717,12 +2717,11 @@ def parse_name_output_raw(script: bytes) -> dict[str, Any] | None:
         args.append(data_b)
     if len(args) != want_args:
         return None
-    had_drop_op = False
+    sep_count = 0
     while pos < n and script[pos] in _NAME_DROP_OPS:
-        if script[pos] in (OP_DROP, OP_2DROP):
-            had_drop_op = True
+        sep_count += 1
         pos += 1
-    if not had_drop_op:
+    if sep_count == 0:
         return None
     tail = script[pos:]
     if op == OP_NAME_NEW:
@@ -3888,26 +3887,27 @@ def rfc9162_verify_consistency(
     second_root_hex: str,
     hashes: list[str],
 ) -> bool:
-    """Verify RFC 9162 §2.1.4.2 consistency proof between first_root (size=first) and second_root (size=second) (D21-FIX-02)."""
+    """Verify RFC 9162 §2.1.4.2 consistency proof between first_root (size=first) and second_root (size=second) (D21-FIX-02, D23-FIX-07f)."""
     if (
         isinstance(first, bool)
         or not isinstance(first, int)
         or isinstance(second, bool)
         or not isinstance(second, int)
-        or first < 0
-        or second < first
-        or not isinstance(first_root_hex, str)
+    ):
+        return False
+    if first < 1:
+        return False
+    if (
+        not isinstance(first_root_hex, str)
         or not HEX64_RE.match(first_root_hex)
         or not isinstance(second_root_hex, str)
         or not HEX64_RE.match(second_root_hex)
-        or not isinstance(hashes, list)
-        or len(hashes) > 64
     ):
         return False
-    if first == 0:
-        if hashes or first_root_hex != EMPTY_CHECKPOINTS_ROOT:
-            return False
-        return (second_root_hex == EMPTY_CHECKPOINTS_ROOT) if second == 0 else True
+    if not isinstance(hashes, list):
+        return False
+    if second < first or len(hashes) > 64:
+        return False
     if first == second:
         return (not hashes) and (first_root_hex == second_root_hex)
     if not hashes:
@@ -7717,7 +7717,11 @@ def _self_test_impl() -> None:
     _et_nu = parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x00, OP_2DROP, OP_DROP]))
     assert _et_nu is not None and _et_nu["op"] == "NAME_UPDATE" and _et_nu["trailing_script_pubkey"] == ""
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x4C, 2, 0x7B, 0x7D, OP_2DROP, OP_DROP]) + _leg_p2pkh_spk)["minimal_pushes"] is False
-    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x00, OP_NOP])) is None  # OP_NOP alone without OP_DROP/OP_2DROP
+    _et_nop = parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x00, OP_NOP]))
+    assert _et_nop is not None and _et_nop["op"] == "NAME_UPDATE" and _et_nop["trailing_script_pubkey"] == ""  # D23-FIX-04: OP_NOP-only valid on nc28.0
+    _nop_p2wpkh = parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + _push_data(b"{}") + bytes([OP_NOP]) + _spv_spk)
+    assert _nop_p2wpkh is not None and _nop_p2wpkh["op"] == "NAME_UPDATE" and _nop_p2wpkh["trailing_script_pubkey"] == _spv_spk.hex()
+    assert parse_name_output_raw(bytes([OP_NAME_UPDATE]) + _push_data(b"id/t") + bytes([0x00])) is None  # zero separators rejected
     assert parse_name_output_raw(bytes.fromhex("51024e73")) is None  # P2A witness v1 must NEVER match OP_NAME_NEW
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x4C])) is None
     assert parse_name_output_raw(bytes([OP_NAME_UPDATE, 0x4D, 1])) is None
@@ -7953,10 +7957,10 @@ def _self_test_impl() -> None:
     assert jcs_validate(b'{"a":.e5,"a":1}') == (False, "WIRE_DUPLICATE")
     for _bad_json_tok in ("NaN", "Infinity", "-", "+", ".", "e", "0\u0661"):
         assert jcs_validate(('{"a":' + _bad_json_tok + "}").encode("utf-8")) == (False, "WIRE_JSON"), _bad_json_tok
-    # (9c) RFC 9162 §2.1.4 consistency proofs: exhaustive 0 <= first <= second <= 20 + negative controls
+    # (9c) RFC 9162 §2.1.4 consistency proofs: exhaustive 1 <= first <= second <= 20 + negative controls (D23-FIX-07f: first <= 0 strictly False)
     _cp_leaves = [ckpt_leaf(i + 1, sha256(f"d21-cp-{i + 1}".encode()).hex()) for i in range(20)]
     _cp_roots = [rfc9162_mth(_cp_leaves[:n]).hex() for n in range(21)]
-    for _m in range(21):
+    for _m in range(1, 21):
         for _n in range(_m, 21):
             _cpr = rfc9162_consistency_proof(_cp_leaves, _m, _n)
             assert _cpr["first"] == _m and _cpr["second"] == _n
@@ -7966,7 +7970,7 @@ def _self_test_impl() -> None:
                 _th = list(_cpr["hashes"])
                 _th[_hi] = ("0" if _th[_hi][0] != "0" else "1") + _th[_hi][1:]
                 assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _cp_roots[_n], _th) is False
-            if _m < _n and _m > 0:
+            if _m < _n:
                 # Tamper first_root or second_root, truncate, or append extra hash
                 _bad_r1 = ("0" if _cp_roots[_m][0] != "0" else "1") + _cp_roots[_m][1:]
                 _bad_r2 = ("0" if _cp_roots[_n][0] != "0" else "1") + _cp_roots[_n][1:]
@@ -7974,6 +7978,12 @@ def _self_test_impl() -> None:
                 assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _bad_r2, _cpr["hashes"]) is False
                 assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _cp_roots[_n], []) is False
                 assert rfc9162_verify_consistency(_m, _n, _cp_roots[_m], _cp_roots[_n], _cpr["hashes"] + ["00" * 32]) is False
+    assert rfc9162_consistency_proof(_cp_leaves, 0, 5) == {"first": 0, "hashes": [], "second": 5}
+    assert rfc9162_verify_consistency(0, 0, EMPTY_CHECKPOINTS_ROOT, EMPTY_CHECKPOINTS_ROOT, []) is False
+    assert rfc9162_verify_consistency(0, 5, EMPTY_CHECKPOINTS_ROOT, _cp_roots[5], []) is False
+    assert rfc9162_verify_consistency(True, 1, _cp_roots[1], _cp_roots[1], []) is False  # type: ignore[arg-type]
+    assert rfc9162_verify_consistency(1, True, _cp_roots[1], _cp_roots[1], []) is False  # type: ignore[arg-type]
+    assert rfc9162_verify_consistency(1, 2, _cp_roots[1], _cp_roots[2], "not-a-list") is False  # type: ignore[arg-type]
     # Boundary & type negatives for rfc9162_consistency_proof & rfc9162_verify_consistency
     for _bad_b in ((True, 1), (0, False), (-1, 1), (3, 2), (0, 21)):
         try:

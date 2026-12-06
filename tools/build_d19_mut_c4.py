@@ -1979,7 +1979,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "recent_11_times": r11_2015,
     }
     cur_2014 = {
-        "entries_seen": 1,
+        "custody_broken": False, "entries_seen": 1,
         "height": 2014,
         "name": "id/mc4-t2-tw",
         "owner_policy": t2_p1,
@@ -2031,7 +2031,7 @@ def add_cases(add: Callable[..., None]) -> None:
         "recent_11_times": [t2_t0],
     }
     nc_ok_u1 = {
-        "entries_seen": 1,
+        "custody_broken": False, "entries_seen": 1,
         "height": 750010,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
@@ -2171,7 +2171,7 @@ def add_cases(add: Callable[..., None]) -> None:
 
     # 7.13 Continuation page with tip height < cursor height (kills L11277 refusal-return & wrong-code)
     cur_hi = {
-        "entries_seen": 1,
+        "custody_broken": False, "entries_seen": 1,
         "height": 750015,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
@@ -2210,7 +2210,7 @@ def add_cases(add: Callable[..., None]) -> None:
 
     # 7.14 & 7.15 next_cursor.name & next_cursor.registration mismatch (kills L11287, L11288, L11290)
     nc_ok_u1 = {
-        "entries_seen": 1,
+        "custody_broken": False, "entries_seen": 1,
         "height": 750010,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,
@@ -2252,7 +2252,7 @@ def add_cases(add: Callable[..., None]) -> None:
 
     # 7.16 Empty-updates continuation page with next_cursor.height mismatch (kills original c4.json L11306!)
     cur_eq = {
-        "entries_seen": 1,
+        "custody_broken": False, "entries_seen": 1,
         "height": 750010,
         "name": "id/mc4-t2",
         "owner_policy": t2_p1,

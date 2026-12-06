@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://seallink.org/releases/v1.0.0-draft.22/schemas/log.schema.json",
+  "$id": "https://seallink.org/releases/v1.0.0-draft.23/schemas/log.schema.json",
   "title": "SealLink v1.0 Release Records, Transparency/Denial Logs (0x14), Fixed-Depth-256 SMT & 3-Mode Fraud Proofs",
   "$defs": {
     "ArtifactIdentity": {
@@ -368,7 +368,7 @@
           "minItems": 1,
           "maxItems": 4096,
           "uniqueItems": true,
-          "description": "Optional ordered list of verified ancestor log_ids from root_log_id (index 0) through predecessor_log_id (index -1) enabling O(1) verification of interior ancestor expected_log_id and 0x0b(role='log_seal') freezes without presenting pre-anchor epochs (D22-FIX-04)."
+          "description": "Ordered list of verified ancestor log_ids from root_log_id (index 0) through predecessor_log_id (index -1). REQUIRED whenever predecessor_log_id is present and predecessor_log_id != root_log_id (FORK #2 Option A, D23-FIX-05); optional when predecessor_log_id == root_log_id, forbidden when predecessor_log_id is absent."
         },
         "next_log_vout": { "type": "integer", "const": 1 },
         "next_log_policy": { "$ref": "common.schema.json#/$defs/ScriptPolicy" },
@@ -400,10 +400,10 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["first", "second", "hashes"],
-      "description": "RFC 9162 §2.1.4 Merkle consistency proof proving the checkpoints_root at tree_size=first is a strict prefix of the checkpoints_root at tree_size=second using SealLink domain tags (first <= second enforced semantically in code; D21-DEC-2).",
+      "description": "RFC 9162 §2.1.4 Merkle consistency proof proving the checkpoints_root at tree_size=first is a strict prefix of the checkpoints_root at tree_size=second using SealLink domain tags (1 <= first <= second enforced strictly; D21-DEC-2, D23-FIX-07f).",
       "properties": {
-        "first": { "$ref": "common.schema.json#/$defs/Uint53" },
-        "second": { "$ref": "common.schema.json#/$defs/Uint53" },
+        "first": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
+        "second": { "$ref": "common.schema.json#/$defs/PositiveUint53" },
         "hashes": {
           "type": "array",
           "maxItems": 64,

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0-draft.22.
+Live Two-Node Namecoin Core nc28.0 Regtest Conformance Harness for SealLink v1.0.0.
 
 Executes eight end-to-end SealLink protocol traces on two fresh loopback-only
 Namecoin Core 28 regtest nodes under strict standard policy (`-acceptnonstdtxn=0`,
@@ -92,6 +92,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import struct
@@ -107,6 +108,7 @@ sys.path.insert(0, str(REPO_ROOT / "tools"))
 import nc_rpc_adapter as nca  # noqa: E402
 import seallink_ref as sl  # noqa: E402
 import seallink_verifier as sv  # noqa: E402
+import verify_rc1_gate as rc1_gate  # noqa: E402
 
 NAMECOIN_TX_VERSION = 0x7100
 MIN_NAME_SAT = 1_000_000  # 0.01 NMC (Namecoin Core MinNameCoinAmount)
@@ -135,10 +137,17 @@ def _validate_chainview_snapshot(ch_dict: dict[str, Any]) -> str | None:
     return str(err) if err is not None else None
 
 
-def _collect_artifact_hashes() -> dict[str, str]:
-    """Record exact SHA-256 digests of reference tools, runner script, registries, and schemas for provenance in observed-traces.json."""
-    out: dict[str, str] = {}
-    targets = [
+def _read_current_spec_version() -> str:
+    """Dynamically read the active protocol version from spec/SPEC-00-architecture.md (D23-FIX-15)."""
+    spec0 = (REPO_ROOT / "spec" / "SPEC-00-architecture.md").read_text(encoding="utf-8")
+    m = re.search(r"^- \*\*Version:\*\*\s*`([^`\n]+)`$", spec0, re.MULTILINE)
+    if not m:
+        raise RuntimeError("Could not parse protocol version from spec/SPEC-00-architecture.md")
+    return m.group(1)
+
+
+def _artifact_targets() -> list[Path]:
+    return [
         REPO_ROOT / "conformance" / "traces-regtest" / "run_traces_regtest.py",
         REPO_ROOT / "registry" / "opreturn-actions.json",
         REPO_ROOT / "tools" / "seallink_ref.py",
@@ -146,9 +155,32 @@ def _collect_artifact_hashes() -> dict[str, str]:
         REPO_ROOT / "tools" / "nc_rpc_adapter.py",
         REPO_ROOT / "conformance" / "schemas" / "chainview.schema.json",
     ] + sorted((REPO_ROOT / "schemas").glob("*.schema.json"))
-    for p in targets:
+
+
+def _collect_artifact_hashes() -> dict[str, str]:
+    """Record exact raw SHA-256 digests of reference tools, runner script, registries, and schemas for provenance in observed-traces.json."""
+    out: dict[str, str] = {}
+    for p in _artifact_targets():
         if p.is_file():
             out[str(p.relative_to(REPO_ROOT))] = hashlib.sha256(p.read_bytes()).hexdigest()
+    return out
+
+
+def _collect_artifact_content_hashes(tag: str) -> dict[str, str]:
+    """Record release-label-normalized SHA-256 digests (D23-FIX-15 / FORK #1 Option A):
+    normative schemas/registries use verify_rc1_gate.normalize_normative_file(rel, raw, tag);
+    the 4 executable Python scripts are hashed raw byte-for-byte."""
+    out: dict[str, str] = {}
+    for p in _artifact_targets():
+        if not p.is_file():
+            continue
+        rel = str(p.relative_to(REPO_ROOT))
+        raw = p.read_bytes()
+        if rel.endswith(".py"):
+            out[rel] = hashlib.sha256(raw).hexdigest()
+        else:
+            norm = rc1_gate.normalize_normative_file(rel, raw, tag)
+            out[rel] = hashlib.sha256(norm).hexdigest()
     return out
 
 
@@ -4280,9 +4312,9 @@ def run_trace_07(cl: RegtestCluster, *, spv_fixture_out: Path | None = None) -> 
         "genesis": cl.genesis_hash, "has_more": True, "headers": p1_headers,
         "limit": 3, "name": "id/t7-notary-1", "network": "regtest",
         "next_cursor": {
-            "entries_seen": 3, "height": rot1_spv["block_height"], "name": "id/t7-notary-1",
+            "custody_broken": False, "entries_seen": 3, "height": rot1_spv["block_height"], "name": "id/t7-notary-1",
             "owner_policy": not_pol2, "registration": not_rec["registration"],
-            "registration_height": fu_spv["block_height"], "tip_value_validated": True,
+            "registration_height": fu_spv["block_height"], "tip_value_validated": False,
             "txid": rot_tx1, "vout": 0, "writer_verified": False,
         },
         "registration": not_rec["registration"],
@@ -6116,20 +6148,53 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
     cn_rec["current_vout"] = 0
     # Follow with clean owner-authored canonical update restoring tip!
     cn_clean_tx, _ = cl.update_name_p2wpkh(cn_rec, "id/t9-cnamescript", cn_o, {"link": {"grant": cn_g["xonly"]}})
+    # Live D23-FIX-04 / D23-FIX-19 (R22-3 B-03): Mainnet-standard (-acceptnonstdtxn=0) OP_NOP-only CNameScript
+    # (`OP_NAME_UPDATE <name> <val> OP_NOP <P2WPKH>`) accepted by testmempoolaccept, relayed P2P, mined, and
+    # cold-observed without history_truncated!
+    cn_nop_val = sl.jcs_encode({"link": {"grant": cn_g["xonly"]}})
+    cn_nop_spk = (
+        bytes([0x53])
+        + sl._push_data(cn_name_b)
+        + sl._push_data(cn_nop_val)
+        + bytes([0x61])
+        + cn_o["p2wpkh_spk"]
+    )
+    assert sl.parse_name_output_raw(cn_nop_spk)["value_bytes"] == cn_nop_val
+    cn_nop_tx, cn_nop_raw = build_signed_tx(
+        [
+            {"txid": cn_rec["current_txid"], "vout": cn_rec["current_vout"], "value_sat": MIN_NAME_SAT, "kind": "p2wpkh", "signer": cn_o},
+            f9[fi9],
+        ],
+        [(MIN_NAME_SAT, cn_nop_spk), (f9[fi9]["value_sat"] - FEE_SAT, cl.fund_key["p2wpkh_spk"])],
+        version=NAMECOIN_TX_VERSION,
+    )
+    fi9 += 1
+    cn_nop_tma = cl.rpc(0, "testmempoolaccept", [cn_nop_raw])
+    assert isinstance(cn_nop_tma, list) and len(cn_nop_tma) == 1 and cn_nop_tma[0].get("allowed") is True, (
+        f"Trace 09 D23-FIX-04 OP_NOP-only CNameScript must pass standard testmempoolaccept under -acceptnonstdtxn=0, got {cn_nop_tma}"
+    )
+    cl.broadcast_and_wait_peer(cn_nop_raw)
+    cl.mine(1)
+    cn_rec["current_txid"] = cn_nop_tx
+    cn_rec["current_vout"] = 0
     ch_cn_dict = cl.new_cold_observer().build_chain_view(extra_names=["id/t9-cnamescript"])
     ch_cn_err = _validate_chainview_snapshot(ch_cn_dict)
-    assert ch_cn_err is None, f"Trace 09 D21-FIX-08 ChainViewSnapshot schema failed: {ch_cn_err}"
+    assert ch_cn_err is None, f"Trace 09 D21-FIX-08/D23-FIX-04 ChainViewSnapshot schema failed: {ch_cn_err}"
     cn_lin = ch_cn_dict["names"]["id/t9-cnamescript"]
-    assert not cn_lin.get("history_truncated") and len(cn_lin["updates"]) == 4, (
-        f"Trace 09 D21-FIX-08 expected complete 4-update lineage without truncation, got {cn_lin}"
+    assert not cn_lin.get("history_truncated") and len(cn_lin["updates"]) == 5, (
+        f"Trace 09 D21-FIX-08/D23-FIX-04 expected complete 5-update lineage without truncation, got {cn_lin}"
     )
     assert cn_lin["updates"][2]["txid"] == cn_inert_tx and cn_lin["updates"][2]["output_script_hex"] == cn_noncanon_spk.hex(), (
         f"Trace 09 D21-FIX-08 expected non-canonical DROP*3 + non-UTF-8 inert update preserved verbatim, got {cn_lin['updates'][2]}"
     )
     assert sl.parse_name_output_raw(bytes.fromhex(cn_lin["updates"][2]["output_script_hex"]))["value_bytes"] == cn_nonutf8_val
+    assert cn_lin["updates"][4]["txid"] == cn_nop_tx and cn_lin["updates"][4]["output_script_hex"] == cn_nop_spk.hex(), (
+        f"Trace 09 D23-FIX-04 expected OP_NOP-only CNameScript update preserved verbatim, got {cn_lin['updates'][4]}"
+    )
+    assert sl.parse_name_output_raw(bytes.fromhex(cn_lin["updates"][4]["output_script_hex"]))["value_bytes"] == cn_nop_val
     cn_res, cn_err = v_o9.resolve_name("id/t9-cnamescript", sv.ChainView(ch_cn_dict), expected_owner_policy=cn_pol)
     assert cn_err is None and cn_res is not None and cn_res["_value_obj"]["link"]["grant"] == cn_g["xonly"], (
-        f"Trace 09 D21-FIX-08 resolve_name expected ADMIT after inert non-UTF-8/OP_DROP*3 update, got ({cn_res}, {cn_err})"
+        f"Trace 09 D21-FIX-08/D23-FIX-04 resolve_name expected ADMIT after OP_DROP*3 & OP_NOP-only CNameScript updates, got ({cn_res}, {cn_err})"
     )
 
     # ------------------------------------------------------------------------
@@ -6298,6 +6363,7 @@ def run_trace_09(cl: RegtestCluster) -> dict[str, Any]:
             "live_service_migration_activate_admit": {"verdict": r_mig_act.verdict},
             "live_0x13_aborted_b2_invalid_preserves_b1": {"verdict": "ADMIT_AUTONOMOUS", "active_name": st_o9["binding"]["name"], "rebind_outcome": st_o9["voluntary_rebind_events"][-1]["outcome"]},
             "d21_fix08_live_cnamescript_noncanon_drop3_nonutf8_inert": {"verdict": "ADMIT", "history_truncated": bool(cn_lin.get("history_truncated", False)), "inert_txid": cn_inert_tx, "clean_txid": cn_clean_tx, "updates_count": len(cn_lin["updates"])},
+            "d23_fix04_live_cnamescript_op_nop_only_standard": {"verdict": "ADMIT", "testmempoolaccept_allowed": True, "history_truncated": bool(cn_lin.get("history_truncated", False)), "op_nop_txid": cn_nop_tx, "updates_count": len(cn_lin["updates"])},
             "d21_fix13_live_unspent_self_funded_p2wsh_b1_and_b2_witness": {"b1_pre_verdict": "ADMIT_AUTONOMOUS", "b1_derived_kind": ch_9s_dict["names"]["id/t9-sf-b1"]["updates"][0]["owner_policy"]["kind"], "b2_derived_kind": ch_9s_dict["names"]["id/t9-sf-b2"]["updates"][0]["owner_policy"]["kind"], "b2_pending_0x0c_refusal": err_9s},
         },
     }
@@ -6321,6 +6387,8 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
                 raise AssertionError(f"Missing seallink_verifier attribute sv.{attr} at line {node.lineno}")
             if vname == "nca" and not hasattr(nca, attr):
                 raise AssertionError(f"Missing nc_rpc_adapter attribute nca.{attr} at line {node.lineno}")
+            if vname == "rc1_gate" and not hasattr(rc1_gate, attr):
+                raise AssertionError(f"Missing verify_rc1_gate attribute rc1_gate.{attr} at line {node.lineno}")
     name_ops = {"NAME_NEW", "NAME_FIRSTUPDATE", "NAME_UPDATE"}
     ref_prefixes = (
         "WIRE_", "CHAIN_", "SEAL_", "NAME_", "MANIFEST_", "ORIGIN_", "GUARDIAN_", "WARD_",
@@ -6578,13 +6646,46 @@ def _run_offline_self_check(*, skip_artifact_check: bool = False) -> int:
             got_h = hashlib.sha256(fpath.read_bytes()).hexdigest()
             assert got_h == exp_h, f"SHA256SUMS mismatch for {fname}: expected {exp_h}, got {got_h}"
         obs_doc = json.loads(obs_path.read_text(encoding="utf-8"))
-        assert obs_doc.get("spec_version") == "1.0.0-draft.22", f"Stale spec_version in observed-traces.json: {obs_doc.get('spec_version')!r}"
+        cur_ver = _read_current_spec_version()
+        cur_tag = f"v{cur_ver}"
+        obs_ver = obs_doc.get("spec_version")
         exp_art = _collect_artifact_hashes()
+        exp_cart = _collect_artifact_content_hashes(cur_tag)
         got_art = obs_doc.get("artifact_sha256")
-        assert got_art == exp_art, (
-            f"Stale observed-traces.json artifact_sha256 (mismatched keys: "
-            f"{sorted(k for k in set(exp_art) | set(got_art or {}) if exp_art.get(k) != (got_art or {}).get(k))})"
+        got_cart = obs_doc.get("artifact_content_sha256")
+        assert isinstance(got_art, dict) and set(got_art.keys()) == set(exp_art.keys()), (
+            f"observed-traces.json artifact_sha256 key mismatch: expected {sorted(exp_art)}, got {sorted(got_art or {})}"
         )
+        assert isinstance(got_cart, dict) and set(got_cart.keys()) == set(exp_cart.keys()), (
+            f"observed-traces.json artifact_content_sha256 key mismatch: expected {sorted(exp_cart)}, got {sorted(got_cart or {})}"
+        )
+        is_final_from_rc = bool(
+            re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", cur_ver)
+            and isinstance(obs_ver, str)
+            and re.fullmatch(rf"{re.escape(cur_ver)}-rc\.?[0-9]+", obs_ver)
+        )
+        if obs_ver == cur_ver:
+            assert got_art == exp_art, (
+                f"Stale observed-traces.json artifact_sha256 (mismatched keys: "
+                f"{sorted(k for k in exp_art if exp_art[k] != got_art.get(k))})"
+            )
+            assert got_cart == exp_cart, (
+                f"Stale observed-traces.json artifact_content_sha256 (mismatched keys: "
+                f"{sorted(k for k in exp_cart if exp_cart[k] != got_cart.get(k))})"
+            )
+        elif is_final_from_rc:
+            # D23-FIX-15 (FORK #1 Option A / CAA-1 Trap #1): Byte-identical RC -> Final promotion verifies
+            # exact raw bytes of all 4 Python scripts AND exact normalized content hashes of all 17 schemas/registries.
+            py_keys = sorted(k for k in exp_art if k.endswith(".py"))
+            assert len(py_keys) == 4, f"Expected 4 executable Python script hashes, found {py_keys}"
+            bad_py = [k for k in py_keys if got_art.get(k) != exp_art[k]]
+            assert not bad_py, f"RC->Final promotion forbids Python script changes in observed-traces.json: {bad_py}"
+            bad_cart = sorted(k for k in exp_cart if exp_cart[k] != got_cart.get(k))
+            assert not bad_cart, f"RC->Final promotion artifact_content_sha256 mismatch: {bad_cart}"
+        else:
+            raise AssertionError(
+                f"Stale or incompatible spec_version in observed-traces.json: {obs_ver!r} (current spec={cur_ver!r})"
+            )
         # D19-FIX-22: Cryptographically re-decode EVERY one of the 19/19 Node B raw txs recorded in live_opreturn_provenance!
         opret_reg_sc = json.loads((REPO_ROOT / "registry" / "opreturn-actions.json").read_text(encoding="utf-8"))
         exp_v1_sc = sorted(a["code"] for a in opret_reg_sc["actions"] if a.get("status") != "reserved")
@@ -6699,7 +6800,7 @@ def _scan_node_b_opreturn_provenance(cl: RegtestCluster) -> tuple[list[str], dic
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Execute all 9 SealLink v1.0.0-draft.22 traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
+    ap = argparse.ArgumentParser(description="Execute all 9 SealLink traces live on two Namecoin Core nc28.0 regtest nodes via ColdNamecoinObserver.")
     ap.add_argument("--self-check", action="store_true", help="Run offline AST, refusal-code, schema, Trace 01/08 verifier, and provenance self-check without requiring namecoind")
     ap.add_argument("--skip-artifact-check", action="store_true", help="With --self-check, skip SHA256SUMS and observed-traces.json artifact_sha256 verification (for pre-regeneration dry-runs)")
     ap.add_argument("--bin-dir", type=Path, help="Directory containing nc28.0 namecoind and namecoin-cli")
@@ -6733,10 +6834,13 @@ def main() -> int:
         assert live_actions_covered == expected_v1_actions and len(live_actions_covered) == 19, (
             f"Expected 19/19 dynamically decoded non-reserved OP_RETURN actions from Node B, got {live_actions_covered} vs {expected_v1_actions}"
         )
+        cur_ver = _read_current_spec_version()
+        cur_tag = f"v{cur_ver}"
         report = {
             "suite": "seallink-nc28-live-traces-regtest",
-            "spec_version": "1.0.0-draft.22",
+            "spec_version": cur_ver,
             "artifact_sha256": _collect_artifact_hashes(),
+            "artifact_content_sha256": _collect_artifact_content_hashes(cur_tag),
             "live_opreturn_actions_covered": live_actions_covered,
             "live_opreturn_actions_count": len(live_actions_covered),
             "live_opreturn_action_counts": live_action_counts,

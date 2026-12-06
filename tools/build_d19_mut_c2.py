@@ -207,7 +207,8 @@ def add_cases(add: Callable[..., None]) -> None:
         {"chain": ch_brk, "rebracket": False, "risk_class": 1},
         "REFUSE",
         "CHAIN_OBSERVATION_VOID",
-        "rebracket_tip matching tip_height but mismatched hash MUST refuse CHAIN_OBSERVATION_VOID (kills L2259 or->and).",
+        "rebracket_tip matching tip_height but mismatched hash MUST refuse CHAIN_OBSERVATION_VOID (SPEC-02 §2.2).",
+        allow_malformed_chain=True,
     )
 
     # =========================================================================
@@ -1387,8 +1388,8 @@ def add_cases(add: Callable[..., None]) -> None:
         "registration": cc_reg,
         "updates": [
             _mk_upd("id/ccunavail", "NAME_FIRSTUPDATE", cc_u0, 0, 750000, pol_cc, {"link": {"cred": k_cc_r["xonly"]}}, firstupdate_self_funded=True),
-            _mk_upd("id/ccunavail", "NAME_UPDATE", cc_u1, 0, 750005, pol_cc, {"link": {"cred": k_cc_r["xonly"]}}, prev_input={"txid": cc_u0, "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": spk_cc}, "sighash_bytes": [1]}),
-            _mk_upd("id/ccunavail", "NAME_UPDATE", cc_u2, 0, 750002, pol_cc, {"link": {"cred": k_cc_r["xonly"]}}, prev_input={"txid": cc_u1, "vout": 0, "witness_policy": pol_cc, "sighash_bytes": [1]}),
+            _mk_upd("id/ccunavail", "NAME_UPDATE", cc_u1, 0, 750002, pol_cc, {"link": {"cred": k_cc_r["xonly"]}}, prev_input={"txid": cc_u0, "vout": 0, "witness_policy": {"kind": "unknown_unspent_spk", "spk_hex": spk_cc}, "sighash_bytes": [1]}),
+            _mk_upd("id/ccunavail", "NAME_UPDATE", cc_u2, 0, 750005, pol_cc, {"link": {"cred": k_cc_r["xonly"]}}, prev_input={"txid": cc_u1, "vout": 0, "witness_policy": pol_cc, "sighash_bytes": [1]}),
         ],
     }
     cc_stmt = sl.sign_envelope(
@@ -1415,7 +1416,7 @@ def add_cases(add: Callable[..., None]) -> None:
             "issuer_pin": {"name": "id/ccunavail", "owner_policy": pol_cc, "registration": cc_reg, "role_policy": {"m": 1, "pks": [k_cc_r["xonly"]]}},
             "envelope": cc_stmt,
             "role": "cred",
-            "anchor_height": 750002,
+            "anchor_height": 750005,
             "resolve_at_tip": False,
             "require_custody_chain": True,
         },

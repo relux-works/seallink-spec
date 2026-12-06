@@ -600,6 +600,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "CHAIN_OBSERVATION_VOID",
         "D8-M1: observation_bracket with start != end refuses CHAIN_OBSERVATION_VOID even if consistent=True is spoofed.",
+        allow_malformed_chain=True,
     )
     ch_m1_tip = copy.deepcopy(ch_m1)
     ch_m1_tip["observation_bracket"]["start"] = {"hash": _h32("m1-wrong-tip"), "height": ch_m1["tip_height"]}
@@ -612,6 +613,7 @@ def add_draft9_conformance_cases(add: Callable[..., None]) -> None:
         "REFUSE",
         "CHAIN_OBSERVATION_VOID",
         "D8-M1: observation_bracket with start == end != (tip_hash, tip_height) refuses CHAIN_OBSERVATION_VOID.",
+        allow_malformed_chain=True,
     )
 
     # =========================================================================

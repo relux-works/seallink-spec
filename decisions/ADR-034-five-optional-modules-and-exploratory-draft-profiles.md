@@ -29,7 +29,7 @@ Not every SealLink deployment needs every subsystem: a standalone mail server do
 1. **Logical isolation of 5 opt-in v1.0 Conformance Modules (`CONFORMANCE.md §1.1`):** `bearer-sessions`, `service-migration`, `federated-screening`, `artifact-notarization`, and `webauthn-fido2`. Every verifier defaults fail-closed to **`enabled_modules = {"core"}`**; disabled modules return strictly `ACTION_UNSUPPORTED` with zero journal mutation. Every object type in `registry/object-types.json` and every case in `vectors/refusal-coverage-matrix.json` and `vectors/security-conformance.json` (plus optional-module direct items such as `fido2_wire_checks`) carries an explicit `"module"` tag, while untagged direct cases default to `"core"`, so clean-room implementations test exact subsets.
 2. **Strict profile taxonomy:**
    - **3 Decided Standard Profiles (`profiles/`):** `PROFILE-mail-v1`, `PROFILE-agent-v1`, `PROFILE-artifact-v1` (closed schemas, 100% vector-verified, bundled in releases).
-   - **12 Exploratory Draft Profiles (`profiles/drafts/`):** Non-normative SLIP blueprints (`ssh`, `sso`, `payment`, `e2ee-messaging`, `social`, `domain-binding`, `rental`, plus reserved `open` skeletons `xmpp`, `blob`, `wallet`, `names`, `compute`), excluded from the normative bundle and visually flagged with an amber warning banner on `seallink.org`.
+   - **12 Exploratory Draft Profiles (`profiles/drafts/`):** Non-normative SLIP blueprints (`ssh`, `sso`, `payment`, `e2ee-messaging`, `social`, `domain-binding`, plus the 6 reserved `open` service-type skeletons `xmpp`, `blob`, `wallet`, `names`, `compute`, `rental`), excluded from the normative bundle and visually flagged with an amber warning banner on `seallink.org`.
 
 ## Consequences and Trade-offs
 

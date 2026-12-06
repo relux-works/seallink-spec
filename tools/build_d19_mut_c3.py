@@ -591,7 +591,8 @@ def add_cases(add: Callable[..., None]) -> None:
         },
         "REFUSE",
         "ORIGIN_BINDING_INVALID",
-        "State-3 0x10 lockout encountering uncompilable latest_owner at h_q-1 (L4823) MUST lock out 0x10 so 0x0c supersedes asserted B_1 -> ORIGIN_BINDING_INVALID.",
+        "State-3 0x10 lockout encountering uncompilable latest_owner at h_q-1 (SPEC-04 §3.5) MUST lock out 0x10 so 0x0c supersedes asserted B_1 -> ORIGIN_BINDING_INVALID.",
+        allow_malformed_chain=True,
     )
 
     # 1.11 #128 (L4826 return False,None -> True,None): State-3 0x10 lockout where latest_spk == init_spk at h_q - 1
@@ -1368,8 +1369,7 @@ def add_cases(add: Callable[..., None]) -> None:
         {"chain": rb_62["chain"], "expect_active_name": "id/alice-v1", "expect_rebind_outcome": "rejected", "origin_bundle": rb_62["origin_bundle"], "trusted_origin_issuer_pins": rb_62["trusted_origin_issuer_pins"]},
         "ADMIT_AUTONOMOUS",
         None,
-        "D22-FIX-17: Consistent malformed-chain 0x13 update with version=2 (!= 0x7100) on BOTH names[] and txs[] MUST be rejected while keeping B_1 active.",
-        allow_malformed_chain=True,
+        "D22-FIX-17 / D23-FIX-10 (SPEC-04 §6.1): 0x13 update with version=2 (!= 0x7100) on BOTH names[] and txs[] MUST be inert/rejected while keeping B_1 active.",
     )
 
     rb_63 = bd11._build_autonomous_origin_rebind_fixture("mc3-v13-63", h_offer=749450, h_13=749500, h_act=749644, tip_h=749700, rotate_b1_before_13=True)
@@ -1781,12 +1781,11 @@ def add_cases(add: Callable[..., None]) -> None:
             f"Final active voluntary binding cand_fin with isolated {lbl_cf} mismatch MUST refuse ORIGIN_BINDING_INVALID.",
         )
 
-    # 8.12 #86 (L7628 awaiting_activation [or->and] not s3_fin_ok):
-    # D22-FIX-17 (SPEC-04:238,247): Keep maturity height 749644 clean (h_act=None); put u_a(link.origin, [0x01]) + u_b({}, [0x02]) strictly AFTER maturity at 749645 (keeping awaiting_activation=True), then clean renewal u_c({}, [0x01]) at 749650 (making s3_fin_ok=True)!
+    # 8.12 D23-FIX-12 (FORK #5d / SPEC-04 §6.1): Non-SIGHASH_ALL update carrying link.origin is INERT and does NOT activate B_2;
+    # subsequent clean empty renewal leaves B_2 awaiting Step-3 activation -> ORIGIN_BINDING_INVALID!
     rb_86 = bd11._build_autonomous_origin_rebind_fixture("mc3-s3-86", h_offer=749450, h_13=749500, h_act=None, tip_h=749800)
     b2_u86 = rb_86["chain"]["names"]["id/alice-v2"]["updates"]
-    b2_u86.append(_name_upd("id/alice-v2", rb_86["_b2_pol"], {"link": {"origin": rb_86["_oid"]}}, txid=_h32("s3-86-act"), height=749645, prev_txid=b2_u86[-1]["txid"], prev_pol=rb_86["_b2_pol"]))
-    b2_u86.append(_name_upd("id/alice-v2", rb_86["_b2_pol"], {}, txid=_h32("s3-86-na"), height=749645, prev_txid=b2_u86[-1]["txid"], prev_pol=rb_86["_b2_pol"], sighash=[0x02]))
+    b2_u86.append(_name_upd("id/alice-v2", rb_86["_b2_pol"], {"link": {"origin": rb_86["_oid"]}}, txid=_h32("s3-86-act"), height=749645, prev_txid=b2_u86[-1]["txid"], prev_pol=rb_86["_b2_pol"], sighash=[0x02]))
     b2_u86.append(_name_upd("id/alice-v2", rb_86["_b2_pol"], {}, txid=_h32("s3-86-ren"), height=749650, prev_txid=b2_u86[-1]["txid"], prev_pol=rb_86["_b2_pol"]))
     add(
         "d19-mc3-awaiting-activation-unresolved-in-automaton-refuse",
@@ -1795,7 +1794,7 @@ def add_cases(add: Callable[..., None]) -> None:
         {"chain": rb_86["chain"], "origin_bundle": rb_86["origin_bundle"], "trusted_origin_issuer_pins": rb_86["trusted_origin_issuer_pins"]},
         "REFUSE",
         "ORIGIN_BINDING_INVALID",
-        "awaiting_activation==True despite s3_fin_ok==True MUST refuse ORIGIN_BINDING_INVALID at L6637.",
+        "D23-FIX-12 (FORK #5d): Non-SIGHASH_ALL link.origin update on B_2 is inert and leaves B_2 awaiting Step-3 activation despite subsequent clean {} renewal -> ORIGIN_BINDING_INVALID.",
     )
 
     # 8.13 #158 & #173 (L6650): State-1 ward with majority_commitment omitting opened_majority_unix & majority_salt_hex -> ORIGIN_STATUS_INCOMPLETE!

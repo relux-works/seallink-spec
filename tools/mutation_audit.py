@@ -171,8 +171,35 @@ def _load_min_kill_pct_floor() -> dict[str, Any]:
 
 
 def _validate_floor_schema(doc: dict[str, Any]) -> list[str]:
-    """Enforce strict closed schema (no unknown AND no missing required targets/modes) on conformance/floor.json mutation sections (D21-FIX-28 / R20-5 L-4)."""
+    """Enforce strict closed schema (top-level AND nested mutation sections) on conformance/floor.json (D21-FIX-28, D23-FIX-14 / R22-7 L3)."""
     errs: list[str] = []
+    req_top_keys = {
+        "description",
+        "min_normative_docs",
+        "min_unique_rule_ids",
+        "min_object_types",
+        "min_refusal_codes",
+        "min_schemas",
+        "required_vector_suites",
+        "min_matrix_cases",
+        "min_security_cases",
+        "min_security_refuse_cases",
+        "min_vector_checks",
+        "min_exec_checks",
+        "min_schema_checks",
+        "mutation_min_sites",
+        "mutation_min_kill_pct",
+    }
+    if not isinstance(doc, dict):
+        return ["conformance/floor.json: top-level must be a JSON object"]
+    unknown_top = sorted(set(doc.keys()) - req_top_keys)
+    missing_top = sorted(req_top_keys - set(doc.keys()))
+    if unknown_top:
+        errs.append(f"conformance/floor.json: unknown top-level keys {unknown_top}")
+    if missing_top:
+        errs.append(f"conformance/floor.json: missing required top-level keys {missing_top}")
+    if "description" in doc and (not isinstance(doc["description"], str) or not doc["description"].strip()):
+        errs.append("conformance/floor.json: 'description' must be a non-empty string")
     valid_targets = {"verifier", "ref", "adapter"}
     req_ops_by_target = {
         "ref": {"refusal-return", "wrong-code", "boundary", "logic"},

@@ -55,6 +55,9 @@ jobs:
       - name: Run offline Namecoin cold-observer RPC adapter self-test
         run: python3 -I tools/nc_rpc_adapter.py
 
+      - name: Run RC1/Final conformance gate self-test
+        run: python3 -I tools/verify_rc1_gate.py --self-test
+
       - name: Run offline regtest trace runner AST, schema, and verifier self-check
         run: python3 -I conformance/traces-regtest/run_traces_regtest.py --self-check
 
@@ -144,7 +147,7 @@ jobs:
           retention-days: 1
 
   vectors_only_aggregate:
-    name: Portable Verifier Aggregate Floor Gate (>= 83.0%)
+    name: Portable Verifier Aggregate Floor Gate
     needs: [vectors_only_mutation_audit]
     runs-on: ubuntu-latest
     steps:
